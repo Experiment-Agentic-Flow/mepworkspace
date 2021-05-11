@@ -1,13 +1,29 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild, ElementRef } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  ViewChild,
+  ElementRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { NumberFormatPipe } from '../../pipes/number-format/number-format.pipe';
 import { PriceLaborQuantity } from './../../models/price-labor-quantity';
 
 @Component({
   selector: 'mep-price-and-labor',
   templateUrl: './price-and-labor.component.html',
   styleUrls: ['./price-and-labor.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PriceAndLaborComponent implements OnInit {
   @ViewChild('priceCell') priceCell: ElementRef;
+  @ViewChild('laborCell') laborCell: ElementRef;
+  @ViewChild('priceUnitCell') priceUnitCell: ElementRef;
+  @ViewChild('laborUnitCell') laborUnitCell: ElementRef;
+
   @Input() set priceLaborQuantity(value: PriceLaborQuantity) {
     this.priceLabor = { ...value };
   }
@@ -23,18 +39,43 @@ export class PriceAndLaborComponent implements OnInit {
   isLaborValid = true;
   isPriceLaborUnitValid = true;
 
-  constructor() {}
+  priceAndLaborForm: FormGroup;
+
+  constructor(private formBuilder: FormBuilder, private numberFormatPipe: NumberFormatPipe) {}
 
   ngOnInit() {
+    this.priceAndLaborForm = this.formBuilder.group({
+      price: new FormControl(this.numberFormatPipe.transform(this.priceLabor.price.price, 2, 2), [
+        Validators.min(0),
+        Validators.max(99999.0),
+      ]),
+      labor: new FormControl(this.numberFormatPipe.transform(this.priceLabor.labor.labor, 3, 3), [Validators.min(0)]),
+      priceUnit: new FormControl(this.priceLabor.priceLaborUnit, [Validators.min(0.0000000000001)]),
+      laborUnit: new FormControl(this.priceLabor.priceLaborUnit, [Validators.min(0.0000000000001)]),
+    });
+
     this.updatePriceLaborQuantity();
   }
 
+  public get priceUnit() {
+    return this.priceAndLaborForm?.get('priceUnit') || undefined;
+  }
+  public get laborUnit() {
+    return this.priceAndLaborForm?.get('laborUnit') || undefined;
+  }
+
+  public get price() {
+    return this.priceAndLaborForm?.get('price') || undefined;
+  }
+
+  public get labor() {
+    return this.priceAndLaborForm?.get('labor') || undefined;
+  }
+
   onPriceChanged(event) {
-    if (event.target.value < 0 || event.target.value > 99999) {
-      this.isPriceValid = false;
+    if (!this.priceAndLaborForm.valid) {
       this.priceCell.nativeElement.focus();
     } else {
-      this.isPriceValid = true;
       this.emitTotalPriceLaborEvent(
         event.target.value,
         this.priceLabor.labor.labor,
@@ -45,10 +86,9 @@ export class PriceAndLaborComponent implements OnInit {
   }
 
   onLaborChanged(event) {
-    if (event.target.value < 0) {
-      this.isLaborValid = false;
+    if (!this.priceAndLaborForm.valid) {
+      this.laborCell.nativeElement.focus();
     } else {
-      this.isLaborValid = true;
       this.emitTotalPriceLaborEvent(
         this.priceLabor.price.price,
         event.target.value,
@@ -59,12 +99,29 @@ export class PriceAndLaborComponent implements OnInit {
   }
 
   onPriceLaborUnitChanged(event) {
+    if (!this.priceAndLaborForm.valid) {
+      this.priceUnitCell.nativeElement.focus();
+    } else {
     this.emitTotalPriceLaborEvent(
       this.priceLabor.price.price,
       this.priceLabor.labor.labor,
       this.priceLabor.quantity,
       event.target.value
     );
+    }
+  }
+
+  onLaborUnitChanged(event) {
+    if (!this.priceAndLaborForm.valid) {
+      this.laborUnitCell.nativeElement.focus();
+    } else {
+    this.emitTotalPriceLaborEvent(
+      this.priceLabor.price.price,
+      this.priceLabor.labor.labor,
+      this.priceLabor.quantity,
+      event.target.value
+    );
+    }
   }
 
   private emitTotalPriceLaborEvent(price: number, labor: number, quantity: number, priceLaborUnit: number) {
@@ -84,8 +141,41 @@ export class PriceAndLaborComponent implements OnInit {
   }
 
   onEndPriceEditing() {
-    if (!this.isPriceValid) {
+    if (!this.priceAndLaborForm.valid) {
       this.priceCell.nativeElement.focus();
+    } else {
+      let formatedValue = this.numberFormatPipe.transform(this.priceLabor.price.price, 2, 2);
+      this.priceAndLaborForm.get('price').setValue(formatedValue);
     }
+  }
+
+  onEndLaborEditing() {
+    if (!this.priceAndLaborForm.valid) {
+      this.laborCell.nativeElement.focus();
+    } else {
+      let formatedValue = this.numberFormatPipe.transform(this.priceLabor.labor.labor, 3, 3);
+      this.priceAndLaborForm.get('labor').setValue(formatedValue);
+    }
+  }
+
+  onEndPriceLaborUnitEditing() {
+    if (!this.priceAndLaborForm.valid) {
+      this.priceUnitCell.nativeElement.focus();
+    }
+  }
+  onEndLaborUnitEditing() {
+    if (!this.priceAndLaborForm.valid) {
+      this.laborUnitCell.nativeElement.focus();
+    }
+  }
+  private convertFormattedRepresentationToNumber(formattedValue: string): number {
+    const valueString = formattedValue.toString().replace(/,|’/g, '');
+    const valueNumber = parseFloat(valueString);
+    return valueNumber;
+  }
+
+  onStartEditing(cellName: string) {
+    let numberValue = this.convertFormattedRepresentationToNumber(this.priceAndLaborForm.get(cellName).value);
+    this.priceAndLaborForm.get(cellName).setValue(numberValue);
   }
 }
