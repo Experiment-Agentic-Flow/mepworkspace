@@ -28,8 +28,13 @@
       [(selectedItemKeys)]="selectedDrawingIds"
       (onSelectionChanged)="onSelectionChanged($event)"
 
-      class="full-row-reorder"
+      (onItemReordered)="itemReordered($event)"            
       searchExpr="name">
+
+      <!-- Removed full-row-reorder class as it breaks the new dx-list reorder  -->
+
+      <dxo-item-dragging [allowReordering]="allowReordering$ | async">
+      </dxo-item-dragging>
 
       <dxo-search-editor-options
         placeholder=" {{ t('searchByDrawingName') }} "
@@ -37,7 +42,7 @@
       </dxo-search-editor-options>
 
       <div *dxTemplate="let item of 'item'; let i = index">
-        <mep-drawings-list-item
+        <mep-drawings-list-item            
             [index]="i"
             [drawing]="item"
             [isEditing]="(currentlyEditingDrawing$ | async) === item"
