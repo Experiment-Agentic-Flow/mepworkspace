@@ -9,7 +9,7 @@
     <div *dxTemplate="let data of 'quickTakeoffTemplate'">
       <a id="quickTakeoff" class="btn btn-light trimble-icon-anchor toolbar-icon toolbar-button" [class.disabled]="_isAddTakeoffDisabled"
          (click)="quickTakeOffClicked.emit()">
-        <i class="ticons ticons-star_border"></i>
+        <i class="ticons ticons-star_border toolbar-icon"></i>
         <span class="custom-item-icon-text toolbar-tab-text"> {{ t('quickTakeoff') }}</span>
       </a>
     </div>
