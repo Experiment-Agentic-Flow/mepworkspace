@@ -1,120 +1,148 @@
-<div id="priceAndLaborPanel" *transloco="let t; read: 'pricingLabor'">
-  <div class="price-and-labor-panel-heading">{{ t('pricingAndLabor') }}</div>
-  <div class="takeoff-price-and-labor-grid">
-    <table id="takeoffPricingGrid">
-      <caption>
-        {{
-          t('price')
-        }}
-      </caption>
-      <thead>
-        <tr>
-          <th>{{ t(isPriceLaborUnitColumnVisible ? 'price' : 'pricePerUnit') }} ({{ currencySymbol }})</th>
-          <th *ngIf="isPriceLaborUnitColumnVisible">{{ t('priceLaborUnit') }}</th>
-          <th>{{ t('totalPrice') }} ({{ currencySymbol }})</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td [ngClass]="{ 'editable-cell': isEditable, 'invalid-cell': !isPriceValid }">
-            <!-- <input
-              #priceCell
-              [readonly]="!isEditable"
-              [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
-              [ngModel]="priceLabor.price.price | numberFormat: 2:2"
-              (ngModelChange)="priceLabor.price.price = $event"
-              [ngModelOptions]="{ updateOn: 'blur' }"
-              dlNumericInput
-            /> -->
-            <input
-              value="{{
-                priceLabor.price.price | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-              }}"
-              [readonly]="!isEditable"
-              (change)="onPriceChanged($event)"
-              [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
-              [attr.data-test-field]="'price'"
-              dlNumericInput
-            />
-          </td>
-          <td *ngIf="isPriceLaborUnitColumnVisible" [ngClass]="{ 'editable-cell': isEditable }">
-            <input
-              value="{{ priceLabor.priceLaborUnit }}"
-              [readonly]="!isEditable"
-              (change)="onPriceLaborUnitChanged($event)"
-              [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
-              [attr.data-test-field]="'priceLaborUnit'"
-            />
-          </td>
-          <td>
-            <input
-              value="{{
-                priceLabor.price.totalPrice | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-              }}"
-              readonly
-              class="read-only-input"
-              [attr.data-test-field]="'totalPrice'"
-            />
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <div *ngIf="!isPriceValid" class="error-message">
-      {{ t('priceValidationRangeMessage') }}
+<form id="priceAndLaborForm" [formGroup]="priceAndLaborForm" autocomplete="off">
+  <div id="priceAndLaborPanel" *transloco="let t; read: 'pricingLabor'">
+    <div class="price-and-labor-panel-heading">{{ t('pricingAndLabor') }}</div>
+    <div class="takeoff-price-and-labor-grid">
+      <table id="takeoffPricingGrid">
+        <caption>
+          {{
+            t('price')
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th>{{ t(isPriceLaborUnitColumnVisible ? 'price' : 'pricePerUnit') }} ({{ currencySymbol }})</th>
+            <th *ngIf="isPriceLaborUnitColumnVisible">{{ t('priceLaborUnit') }}</th>
+            <th>{{ t('totalPrice') }} ({{ currencySymbol }})</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td
+              [ngClass]="{
+                'editable-cell': isEditable,
+                'invalid-cell': price.invalid && price.errors && (price.dirty || price.touched)
+              }"
+            >
+              <input
+                #priceCell
+                [readonly]="!isEditable"
+                [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
+                value="{{ priceLabor.price.price }}"
+                (change)="onPriceChanged($event)"
+                (focusout)="onEndPriceEditing()"
+                (focusin)="onStartEditing('price')"
+                formControlName="price"
+                dlNumericInput
+                [attr.data-test-field]="'price'"
+              />
+            </td>
+            <td *ngIf="isPriceLaborUnitColumnVisible"  [ngClass]="{
+              'editable-cell': isEditable,
+              'invalid-cell': priceUnit.invalid && priceUnit.errors && (priceUnit.dirty || priceUnit.touched)
+            }">
+              <input
+                #priceUnitCell
+                value="{{ priceLabor.priceLaborUnit }}"
+                [readonly]="!isEditable"
+                (change)="onPriceLaborUnitChanged($event)"
+                [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
+                (focusout)="onEndPriceLaborUnitEditing()"
+                formControlName="priceUnit"
+                dlNumericInput
+                [attr.data-test-field]="'priceLaborUnit'"
+              />
+            </td>
+            <td>
+              <input
+                value="{{
+                  priceLabor.price.totalPrice | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                }}"
+                readonly
+                class="read-only-input"
+                [attr.data-test-field]="'totalPrice'"
+              />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div *ngIf="price.invalid && price.errors && (price.dirty || price.touched)" class="error-message">
+        {{ t('priceValidationRangeMessage') }}
+      </div>
+      <div *ngIf="priceUnit.invalid && priceUnit.errors && (priceUnit.dirty || priceUnit.touched)" class="error-message">
+        {{ t('priceLaborValidationRangeMessage') }}
+      </div>
     </div>
-  </div>
 
-  <div class="takeoff-price-and-labor-grid">
-    <table id="takeoffLaborGrid">
-      <caption>
-        {{
-          t('labor')
-        }}
-      </caption>
-      <thead>
-        <tr>
-          <th>{{ t(isPriceLaborUnitColumnVisible ? 'labor' : 'laborPerUnit') }} ({{ t('hrs') }})</th>
-          <th *ngIf="isPriceLaborUnitColumnVisible">{{ t('priceLaborUnit') }}</th>
-          <th>{{ t('totalLabor') }} ({{ t('hrs') }})</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td [ngClass]="{ 'editable-cell': isEditable, 'invalid-cell': !isLaborValid }">
-            <input
-              value="{{
-                priceLabor.labor.labor | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }
-              }}"
-              [readonly]="!isEditable"
-              (change)="onLaborChanged($event)"
-              [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
-              [attr.data-test-field]="'labor'"
-            />
-          </td>
-          <td *ngIf="isPriceLaborUnitColumnVisible" [ngClass]="{ 'editable-cell': isEditable }">
-            <input
-              value="{{ priceLabor.priceLaborUnit }}"
-              [readonly]="!isEditable"
-              (change)="onPriceLaborUnitChanged($event)"
-              [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
-              [attr.data-test-field]="'priceLaborUnit'"
-            />
-          </td>
-          <td>
-            <input
-              value="{{
-                priceLabor.labor.totalLabor | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }
-              }}"
-              readonly
-              class="read-only-input"
-              [attr.data-test-field]="'totalLabor'"
-            />
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <div *ngIf="!isLaborValid" class="error-message">
-      {{ t('laborValidationRangeMessage') }}
+    <div class="takeoff-price-and-labor-grid">
+      <table id="takeoffLaborGrid">
+        <caption>
+          {{
+            t('labor')
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th>{{ t(isPriceLaborUnitColumnVisible ? 'labor' : 'laborPerUnit') }} ({{ t('hrs') }})</th>
+            <th *ngIf="isPriceLaborUnitColumnVisible">{{ t('priceLaborUnit') }}</th>
+            <th>{{ t('totalLabor') }} ({{ t('hrs') }})</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td
+              [ngClass]="{
+                'editable-cell': isEditable,
+                'invalid-cell': labor.invalid && labor.errors && (labor.dirty || labor.touched)
+              }"
+            >
+              <input
+                #laborCell
+                [readonly]="!isEditable"
+                [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
+                value="{{ priceLabor.labor.labor }}"
+                (change)="onLaborChanged($event)"
+                (focusout)="onEndLaborEditing()"
+                (focusin)="onStartEditing('labor')"
+                formControlName="labor"
+                dlNumericInput
+                [attr.data-test-field]="'labor'"
+              />
+            </td>
+            <td *ngIf="isPriceLaborUnitColumnVisible"  [ngClass]="{
+              'editable-cell': isEditable,
+              'invalid-cell': laborUnit.invalid && laborUnit.errors && (laborUnit.dirty || laborUnit.touched)
+            }">
+              <input
+                #laborUnitCell
+                value="{{ priceLabor.priceLaborUnit }}"
+                [readonly]="!isEditable"
+                (change)="onLaborUnitChanged($event)"
+                [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
+                (focusout)="onEndLaborUnitEditing()"
+                formControlName="laborUnit"
+                dlNumericInput
+                [attr.data-test-field]="'priceLaborUnit'"
+              />
+            </td>
+            <td>
+              <input
+                value="{{
+                  priceLabor.labor.totalLabor | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }
+                }}"
+                readonly
+                class="read-only-input"
+                [attr.data-test-field]="'totalLabor'"
+              />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div *ngIf="labor.invalid && labor.errors && (labor.dirty || labor.touched)" class="error-message">
+        {{ t('laborValidationRangeMessage') }}
+      </div>
+      <div *ngIf="laborUnit.invalid && laborUnit.errors && (laborUnit.dirty || laborUnit.touched)" class="error-message">
+        {{ t('priceLaborValidationRangeMessage') }}
+      </div>
     </div>
   </div>
-</div>
+</form>

@@ -89,6 +89,10 @@
     border: 2px solid $col_red;
   }
 
+  td.invalid-cell {
+    border: 2px solid $col_red;
+  }
+
   input.editable-input:focus {
     background-color: $col_white;
   }
