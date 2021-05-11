@@ -771,6 +771,7 @@
       "annotate": "Kommentieren",
       "nextSummary": "Weiter: Zusammenfassung",
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
+      "polygon": "[Polygon]",
       "rectangle": "Rechteck",
       "circle": "Zirkel",
       "arrow": "Pfeil",

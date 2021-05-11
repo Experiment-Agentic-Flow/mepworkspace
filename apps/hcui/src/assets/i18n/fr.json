@@ -771,6 +771,7 @@
       "annotate": "Annoter",
       "nextSummary": "Suivant : Aperçu",
       "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies",
+      "polygon": "[Polygon]",
       "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
