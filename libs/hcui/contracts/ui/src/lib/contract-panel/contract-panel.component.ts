@@ -73,6 +73,10 @@ export class ContractPanelComponent implements OnInit {
     this.contractIdInput.nativeElement.focus();
   }
 
+  endEditId() {
+    this.contractId.setValue(this.contractId.value.trim());
+  }
+
   onSubmit() {
     this.hasSubmit = true;
 
@@ -98,7 +102,7 @@ export class ContractPanelComponent implements OnInit {
     return this.formBuilder.group({
       contractId: [
         '',
-        [Validators.required, Validators.minLength(4)],
+        [Validators.required],
         this.customUniqueIdValidator.bind(this),
       ],
       contractName: [],
@@ -116,7 +120,7 @@ export class ContractPanelComponent implements OnInit {
       filter(() => !!control.value?.trim()),
       delay(500),
       switchMap((validationFailureResult) => {
-        return this.contractsService.contractExists(control.value)
+        return this.contractsService.contractExists(control.value.trim())
           .pipe(map((contractExists) => (contractExists ? validationFailureResult : null)));
       })
     );

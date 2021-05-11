@@ -358,6 +358,18 @@ describe('ContractPanelComponent', () => {
         expect(contractId.classList.contains('ng-invalid')).toBeFalsy();
         expect(duplicateIdLabel).toBeFalsy();
       }));
+
+
+      it('endEditId should trim leading and trailing spaces from the contract Id', () => {
+        const fixture = TestBed.createComponent(ContractPanelComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.contractId.setValue('  abc  ');
+        component.endEditId();
+    
+        expect(component.contractId.value).toEqual('abc');
+      });
     });
 
     describe('Contract Name', () => {
