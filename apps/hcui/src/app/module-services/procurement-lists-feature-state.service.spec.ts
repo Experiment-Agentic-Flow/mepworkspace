@@ -3,6 +3,8 @@ import { ProcurementListsFeatureStateService } from './procurement-lists-feature
 import { TestBed } from '@angular/core/testing';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { EMPTY, of } from 'rxjs';
+import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
+import { PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
 
 describe('ProcurementListsFeatureStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
@@ -13,6 +15,28 @@ describe('ProcurementListsFeatureStateService', () => {
   const contentViewTypeServiceStub = <any>{
     get viewType$() {
       return EMPTY;
+    },
+  };
+
+  const purchaseOrders: PurchaseOrder[] = [
+    {
+      id: '111',
+      poNumber: '1234',
+      status: 'draft',
+      supplier: 'Supplier',
+      description: 'Description of the Purchase Order',
+      dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+      creationDate: new Date('2021-01-25T08:28:18.000Z'),
+      internalNotes: 'Notes',
+      externalNotes: 'External Notes',
+      contact: null,
+      site: null,
+    },
+  ];
+
+  const purchaseOrdersFacadeStub = <any>{
+    get purchaseOrders$() {
+      return of(purchaseOrders);
     },
   };
 
@@ -27,6 +51,10 @@ describe('ProcurementListsFeatureStateService', () => {
         {
           provide: MepAuthenticateFacade,
           useFactory: () => mepAuthenticateFacadeStub,
+        },
+        {
+          provide: PurchaseOrdersFacade,
+          useFactory: () => purchaseOrdersFacadeStub,
         },
       ],
     });
@@ -79,5 +107,17 @@ describe('ProcurementListsFeatureStateService', () => {
     service.ngOnDestroy();
 
     expect(service.alive).toEqual(false);
+  });
+
+  it('should set the purchaseOrders$ with the purchaseOrders from purchaseOrdersFacade', () => {
+    const purchaseOrderFacade: PurchaseOrdersFacade = TestBed.inject(PurchaseOrdersFacade);
+    const expectedPurchaseOrders = purchaseOrders;
+    spyOnProperty(purchaseOrderFacade, 'purchaseOrders$').and.returnValue(of(expectedPurchaseOrders));
+
+    const service: ProcurementListsFeatureStateService = TestBed.inject(ProcurementListsFeatureStateService);
+    let result: PurchaseOrder[] = [];
+    service.purchaseOrders$.subscribe((res) => (result = res));
+
+    expect(result).toEqual(expectedPurchaseOrders);
   });
 });
