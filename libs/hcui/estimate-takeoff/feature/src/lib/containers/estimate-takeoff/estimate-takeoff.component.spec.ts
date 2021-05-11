@@ -9,7 +9,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 
 describe('EstimateTakeoffComponent', () => {
   let component: EstimateTakeoffComponent;
@@ -20,7 +20,7 @@ describe('EstimateTakeoffComponent', () => {
       isAddTakeoffItemSliderOpened$: of(false)
     };
 
-    const licenseFacadeStub = <any> {
+    const stateStub = <any> {
       featureTakeoffListMgmt$: of(true)
     };
 
@@ -35,7 +35,7 @@ describe('EstimateTakeoffComponent', () => {
       declarations: [EstimateTakeoffComponent],
       providers: [
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+        { provide: StateService, useFactory: () => stateStub }
       ]
     }).compileComponents();
   }));
