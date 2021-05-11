@@ -19,7 +19,7 @@ describe('AssemblyItemsGridDefinition', () => {
           alignment: 'left',
           allowEditing: false,
           allowResizing: false,
-          width: '40%',
+          width: '35%',
         },
       },
       {
@@ -29,7 +29,7 @@ describe('AssemblyItemsGridDefinition', () => {
           alignment: 'left',
           allowEditing: false,
           allowResizing: false,
-          width: '20%',
+          width: '25%',
         },
       },
       {

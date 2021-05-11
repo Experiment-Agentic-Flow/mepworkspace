@@ -627,7 +627,9 @@
       "title": "Voyons si cet élément existe déjà",
       "cancelSearch": "Annuler"
     },
-    "auditTrail": "Liste d'articles"
+    "auditTrail": "Liste d'articles",
+    "library": "Bibliothèque",
+    "customItemText": "Articles personnalisés"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
