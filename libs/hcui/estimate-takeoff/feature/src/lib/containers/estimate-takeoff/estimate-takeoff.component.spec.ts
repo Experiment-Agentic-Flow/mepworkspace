@@ -77,18 +77,4 @@ describe('EstimateTakeoffComponent', () => {
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/audit-trail');
     });
   });
-  describe('Footer with button to navigate to summary', () => {
-    it('Should be visible on all /estimate-takeoff pages', () =>{
-      const mepFooter = fixture.debugElement.nativeElement.querySelector("mep-estimate-footer");
-
-      component.onTakeoffToolbarCustomItem();
-      expect(mepFooter).toBeTruthy();
-
-      component.onTakeoffToolbarSearch();
-      expect(mepFooter).toBeTruthy();
-
-      component.onTakeoffToolbarAuditTrail();
-      expect(mepFooter).toBeTruthy();
-    });
-  });
 });

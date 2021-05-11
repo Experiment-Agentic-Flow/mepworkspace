@@ -1,14 +1,14 @@
-import { Injectable } from "@angular/core";
-import { createColumnOptions, MEPColumnOptions } from "@hcworkspace/hcui/shared/ui";
-import { TranslocoService } from "@ngneat/transloco";
+import { Injectable } from '@angular/core';
+import { ContractStatus } from '@hcworkspace/data-models/estimate-models';
+import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/hcui/shared/ui';
+import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-
 export class ContractsListColumnDefinition {
-
-  constructor(private translocoService: TranslocoService) { }
+  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
 
   get id(): MEPColumnOptions {
     return createColumnOptions({
@@ -34,13 +34,16 @@ export class ContractsListColumnDefinition {
     });
   }
 
-  get creationDate(): MEPColumnOptions {
+  get createdDate(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'creationDate',
+      dataField: 'createdDate',
       caption: this.translocoService.translate('contracts.list.creationDate'),
       sortIndex: 0,
       sortOrder: 'desc',
       width: '15%',
+      customizeText: (cellInfo: { value: Date }) => {
+        return this.translocoLocaleService.localizeDate(cellInfo.value, this.translocoService.getActiveLang());
+      },
     });
   }
 
@@ -49,6 +52,18 @@ export class ContractsListColumnDefinition {
       dataField: 'status',
       caption: this.translocoService.translate('contracts.list.status'),
       width: '15%',
+      customizeText: (cellInfo: { value: string }) => {
+        switch (cellInfo.value as ContractStatus) {
+          case ContractStatus.InProgress:
+            return this.translocoService.translate('contracts.contractStatuses.inProgress');
+          case ContractStatus.Complete:
+            return this.translocoService.translate('contracts.contractStatuses.complete');
+          case ContractStatus.OnHold:
+            return this.translocoService.translate('contracts.contractStatuses.onHold');
+          default:
+            return '';
+        }
+      },
     });
   }
 }
