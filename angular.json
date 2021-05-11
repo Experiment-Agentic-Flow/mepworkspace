@@ -5691,7 +5691,7 @@
             "tsConfig": "apps/livecount/tsconfig.spec.json",
             "karmaConfig": "apps/livecount/karma.conf.js",
             "styles": [],
-            "scripts": [],
+            "scripts": ["node_modules/jquery/dist/jquery.js"],
             "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"]
           },
           "outputs":["testreports/livecount"]

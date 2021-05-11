@@ -23,7 +23,7 @@ export const environment: IEnvironment = {
   drawingConvertURI: '',
   drawingScalesURI: '',
   notificationsSettings: { //TODO
-    notificationsURI: '',
+    notificationsURI: 'https://stg-portal.mepdevelopment.com/notifications',
     notificationsHubName: 'NotificationsHub'
   },
 };

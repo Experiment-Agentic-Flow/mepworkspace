@@ -35,6 +35,6 @@ export const environment: IEnvironment = {
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   notificationsSettings: { 
     notificationsURI: 'https://dev-portal.mepdevelopment.com/notifications',
-    notificationsHubName: 'NotificationHub'
+    notificationsHubName: 'NotificationsHub'
   },
 };
