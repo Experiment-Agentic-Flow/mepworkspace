@@ -5,6 +5,6 @@ export interface Contract {
   id: string;
   name: string;
   description: string;
-  creationDate: Date;
+  createdDate: Date;
   status: ContractStatus;
 }
