@@ -6,7 +6,7 @@
   <div class="breakdown-global">
     <mep-breakglobal
       (globalFactorsChanged)="onGlobalFactorsChanged($event)"
-      [subSectionShown]="showSystemBreakdown || showDrawingBreakdown"
+      [subSectionShown]="showSystemBreakdown || showDrawingBreakdown || showWbsBreakdown"
     ></mep-breakglobal>
     <div style="margin-top: -4px" *ngIf="showSystemBreakdown">
       <mep-breaksystem (systemBreakdownsChanged)="onSystemBreakdownsChanged($event)"></mep-breaksystem>
