@@ -262,6 +262,7 @@ describe('GraphicalTakeoffComponent', () => {
         userId$: of(),
         featureWBS$: EMPTY,
         lastUsedNode$: EMPTY,
+        featureTakeoffListMgmt$: of(),
 
         addCanvasCommand(command: CanvasCommand) { },
         addEstimateItem (estimateLineItem: EstimateLineItem, node: WbsNode){},
