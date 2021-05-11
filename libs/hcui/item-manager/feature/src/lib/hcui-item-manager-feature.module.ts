@@ -39,6 +39,7 @@ import { FilterGroupingEditToolbarComponent } from './components/filter-grouping
 import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { TakeoffListModalComponent } from './components/takeoff-list-modal/takeoff-list-modal.component';
+import { FavouritesGridConfig } from './containers/takeoff-lists/configuration/favourites-grid.config';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -109,7 +110,10 @@ export const itemManagerRoutes: Routes = [
     NgSelectModule,
     HcuiSharedUiModule
   ],
-  providers: [DecimalPipe],
+  providers: [
+    DecimalPipe,
+    FavouritesGridConfig
+  ],
   declarations: [
     ItemManagerComponent,
     ContentPaneComponent,
