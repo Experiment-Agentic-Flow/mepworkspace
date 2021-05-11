@@ -18,4 +18,12 @@
   </div>
 </div>
 
-<mep-contract-panel id="contractPanel" [(opened)]="isContractPanelOpened" mode="add"> </mep-contract-panel>
+<mep-contract-panel 
+  id="contractPanel" 
+  (createContract)="onCreateContract($event)" 
+  [showBusy]="isSpinnerVisible$ | async" 
+  [opened]="isPanelOpen$ | async"  
+  (panelClosed)="onPanelClosed()"
+  mode="add"
+  >
+</mep-contract-panel>

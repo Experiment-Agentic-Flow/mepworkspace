@@ -84,7 +84,7 @@ describe('ContentDataService', () => {
     const spy = spyOn(service as any, 'getFilteredDataByManufacturerOrCategory').and.returnValue(Promise.resolve(testData));
 
     const testGetFilteredList = await service
-      .getManufacturerOrCategoryFilteredList(['manufacturer', 'Belimo']);
+      .getManufacturerOrCategoryFilteredList(['Manufacturer', 'Belimo']);
 
     expect(testGetFilteredList.length).toBeGreaterThan(0);
     expect(spy).toHaveBeenCalledTimes(1);
@@ -104,7 +104,7 @@ describe('ContentDataService', () => {
 
     const spy = spyOn(service as any, 'getData').and.returnValue(Promise.resolve(testData));
 
-    const testGetFilteredList = await (service as any).getFilteredDataByManufacturerOrCategory('manufacturer', 'Belimo');
+    const testGetFilteredList = await (service as any).getFilteredDataByManufacturerOrCategory('Manufacturer', 'Belimo');
 
     expect(testGetFilteredList.length).toBeGreaterThan(0);
     expect(spy).toHaveBeenCalledTimes(1);
@@ -124,7 +124,7 @@ describe('ContentDataService', () => {
 
     const spy = spyOn(service as any, 'getData').and.returnValue(Promise.resolve(testData));
 
-    const testGetFilteredList = await (service as any).getFilteredDataByManufacturerOrCategory('category', 'Pipe');
+    const testGetFilteredList = await (service as any).getFilteredDataByManufacturerOrCategory('Category', 'Pipe');
 
     expect(testGetFilteredList.length).toBeGreaterThan(0);
     expect(spy).toHaveBeenCalledTimes(1);
