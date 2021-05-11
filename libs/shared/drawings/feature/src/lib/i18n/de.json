@@ -5,9 +5,7 @@
   "drawings": {
     "dragAndDrop": "Ziehen Sie Ihre Dateien hierher ODER",
     "browseFiles": "Dateien suchen",
-    "takeOffWithoutDrawings": "Ohne Zeichnungen fortfahren",
-    "continue": "Fortsetzen",
-    "searchByDrawingName": "Suche nach dem Zeichnungsnamen",
+   "searchByDrawingName": "Suche nach dem Zeichnungsnamen",
     "uploaded": "Hochgeladen"
   },
   "takeoff": {
