@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-estimate-takeoff',
@@ -14,11 +14,11 @@ export class EstimateTakeoffComponent implements OnInit {
 
   URL_ROOT = '/estimate-takeoff';
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
-  showQuickTakeoff$ = this.licenseFacade.featureTakeoffListMgmt$;
+  showQuickTakeoff$ = this.stateService.featureTakeoffListMgmt$;
 
   constructor(private router: Router,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private licenseFacade: LicenseFacade) {}
+    private stateService: StateService) {}
 
   ngOnInit() {
   }
