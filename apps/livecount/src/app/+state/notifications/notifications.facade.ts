@@ -7,7 +7,7 @@ export const notificationReducerKey: string = 'notificationReducerKey';
 
 @Injectable()
 export class NotificationsFacade {
-  notificationsActions$ = this.store.select(notificationsQuery.notificationsConnectionStatus);
+  notificationsStatus$ = this.store.select(notificationsQuery.notificationsConnectionStatus);
 
   constructor(private store: Store<typeof signalrReducer>) {}
 }

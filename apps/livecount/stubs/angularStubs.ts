@@ -1,6 +1,7 @@
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
+import { NotificationsFacade } from '../src/app/+state/notifications/notifications.facade';
 
 export const routerStub: Router = <any>{
   navigate: jasmine.createSpy('Router.navigate'),
@@ -15,6 +16,10 @@ export const storeStub: Store<any> = <any>{
 export const navigatorStub = <any>{
   languages: jasmine.createSpy('window.navigator.languages').and.returnValue(['en-US']),
   language: jasmine.createSpy('window.navigator.language').and.returnValue('en-US'),
+}
+
+export const notificationsFacadeStub: NotificationsFacade = <any>{
+  notificationsStatus$: of()
 }
 
 export const windowStub = <any>{

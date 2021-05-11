@@ -1,4 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { BaseSignalRStoreState } from 'ngrx-signalr';
 
 import { environment } from '../../../environments/environment';
 
@@ -6,7 +7,7 @@ const notificationReducerKey: string = 'notificationReducerKey';
 
 const getNotificationsStore = createFeatureSelector(notificationReducerKey);
 
-const notificationsConnectionStatus = createSelector(getNotificationsStore, (state: any) => {
+const notificationsConnectionStatus = createSelector(getNotificationsStore, (state: BaseSignalRStoreState) => {
   let hubStatuses = state.hubStatuses;
 
   if (hubStatuses && hubStatuses.length > 0) {

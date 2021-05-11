@@ -24,7 +24,7 @@ export const environment: IEnvironment = {
   drawingConvertURI: '',
   drawingScalesURI: '',
   notificationsSettings: { //TODO
-    notificationsURI: '',
+    notificationsURI: 'https://livecount.trimble.com/notifications',
     notificationsHubName: 'NotificationsHub'
   },
 };
