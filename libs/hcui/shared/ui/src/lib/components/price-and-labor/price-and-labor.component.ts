@@ -72,7 +72,7 @@ export class PriceAndLaborComponent implements OnInit {
     return this.priceAndLaborForm?.get('labor') || undefined;
   }
 
-  onPriceChanged(event) {
+  onPriceChanged(event: any) {
     if (!this.priceAndLaborForm.valid) {
       this.priceCell.nativeElement.focus();
     } else {
@@ -82,10 +82,15 @@ export class PriceAndLaborComponent implements OnInit {
         this.priceLabor.quantity,
         this.priceLabor.priceLaborUnit
       );
+      if (event.type === 'keyup' && event.key === 'Enter') {
+        let formatedValue = this.numberFormatPipe.transform(this.priceLabor.price.price, 2, 2);
+        this.priceAndLaborForm.get('price').setValue(formatedValue);
+        this.priceCell.nativeElement.blur();
+      }
     }
   }
 
-  onLaborChanged(event) {
+  onLaborChanged(event: any) {
     if (!this.priceAndLaborForm.valid) {
       this.laborCell.nativeElement.focus();
     } else {
@@ -95,32 +100,43 @@ export class PriceAndLaborComponent implements OnInit {
         this.priceLabor.quantity,
         this.priceLabor.priceLaborUnit
       );
+      if (event.type === 'keyup' && event.key === 'Enter') {
+        let formatedValue = this.numberFormatPipe.transform(this.priceLabor.labor.labor, 3, 3);
+        this.priceAndLaborForm.get('labor').setValue(formatedValue);
+        this.laborCell.nativeElement.blur();
+      }
     }
   }
 
-  onPriceUnitChanged(event) {
+  onPriceUnitChanged(event: any) {
     if (!this.priceAndLaborForm.valid) {
       this.priceUnitCell.nativeElement.focus();
     } else {
-    this.emitTotalPriceLaborEvent(
-      this.priceLabor.price.price,
-      this.priceLabor.labor.labor,
-      this.priceLabor.quantity,
-      event.target.value
-    );
+      this.emitTotalPriceLaborEvent(
+        this.priceLabor.price.price,
+        this.priceLabor.labor.labor,
+        this.priceLabor.quantity,
+        event.target.value
+      );
+      if (event.type === 'keyup' && event.key === 'Enter') {
+        this.priceUnitCell.nativeElement.blur();
+      }
     }
   }
 
-  onLaborUnitChanged(event) {
+  onLaborUnitChanged(event: any) {
     if (!this.priceAndLaborForm.valid) {
       this.laborUnitCell.nativeElement.focus();
     } else {
-    this.emitTotalPriceLaborEvent(
-      this.priceLabor.price.price,
-      this.priceLabor.labor.labor,
-      this.priceLabor.quantity,
-      event.target.value
-    );
+      this.emitTotalPriceLaborEvent(
+        this.priceLabor.price.price,
+        this.priceLabor.labor.labor,
+        this.priceLabor.quantity,
+        event.target.value
+      );
+      if (event.type === 'keyup' && event.key === 'Enter') {
+        this.laborUnitCell.nativeElement.blur();
+      }
     }
   }
 

@@ -1,6 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, Input, ViewChild } from '@angular/core';
 import { EstimateLineItem, WbsNode, TakeoffMode } from '@hcworkspace/data-models/estimate-models';
-import { FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { FilterOptions, PriceAndLaborService, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
@@ -8,7 +8,6 @@ import { take, takeWhile } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
-import { PriceAndLaborService } from 'libs/hcui/estimate-takeoff/data-access/src/lib/services/price-and-labor.service';
 import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 
 @Component({

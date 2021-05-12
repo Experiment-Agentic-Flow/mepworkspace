@@ -8,6 +8,7 @@ import {
   EstimateTakeoffConfig,
   EstimateTakeoffFacade,
   FilterOptions,
+  PriceAndLaborService,
   RequestOptions,
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
@@ -18,7 +19,6 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
-import { PriceAndLaborService } from 'libs/hcui/estimate-takeoff/data-access/src/lib/services/price-and-labor.service';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 
 describe('CustomItemsOverviewComponent', () => {
