@@ -85,11 +85,9 @@ export class ContractPanelComponent implements OnInit {
   onSubmit() {
     this.hasSubmit = true;
 
-    console.log('here 1'); //!!!
     if (!this.contractForm.valid) {
       return;
     }
-    console.log('here 2'); //!!!
 
     const contract: Contract = {
       id: undefined,
