@@ -63,6 +63,7 @@ export class DrawingComponent implements OnInit, OnDestroy {
     private router: Router
     ) {
     this.hideSystems$ = navService.hideSystems$;
+    
     this.takeoffLink$ = navService.menuItems$.pipe(
       map((items) => items.filter((i) => i.link === '/takeoff' || i.link === '/ticksheet').map((i) => i.link))
     );

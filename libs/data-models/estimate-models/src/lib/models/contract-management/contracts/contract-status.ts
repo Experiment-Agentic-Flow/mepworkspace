@@ -1,5 +1,5 @@
 export enum ContractStatus {
-  InProgress = 'In Progress',
-  Done = 'Done',
-  DoneArchived = 'Done (Archived)',
+  InProgress = 'inProgress',
+  OnHold = 'onHold',
+  Complete = 'complete',
 }

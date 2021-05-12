@@ -28,7 +28,7 @@ export class ContractsListConfig {
       this.columnDefinitions.id,
       this.columnDefinitions.name,
       this.columnDefinitions.description,
-      this.columnDefinitions.creationDate,
+      this.columnDefinitions.createdDate,
       this.columnDefinitions.status,
     ];
   }
