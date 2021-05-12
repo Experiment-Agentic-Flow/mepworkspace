@@ -7,7 +7,7 @@ import { MockComponent } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Catalog, EstimateLineItem, WbsNode, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
-import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { ContentViewType, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { using } from 'jasmine-test-cases';
@@ -87,7 +87,7 @@ describe('TakeoffSearchComponent', () => {
   };
 
   const priceAndLaborServiceStub = <any>{
-    calculateTotalPriceLabor() { },
+    calculateTotalPriceLabor(price: number, labor: number, quantity: number, priceLaborUnit: number) { },
   };
 
   beforeEach(waitForAsync(() => {
@@ -465,7 +465,30 @@ describe('TakeoffSearchComponent', () => {
       }
   );
 
-  // describe('Calculate Price Labor Total',()=>{
-  //   it("should call ")
-  // });
+  it('should call calculateTotalPriceLabor from PriceAndLaborService and set priceTotal and laborTotal for estimateLineItem', () => {
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    const priceLaborQuantity: PriceLaborQuantity = {
+      price: { price: 10 },
+      labor: { labor: 20 },
+      quantity: 5,
+      priceLaborUnit: 2,
+    };
+    const priceAndLaborService: PriceAndLaborService = TestBed.inject(PriceAndLaborService);
+    const calculateTotalPriceLaborSpy = spyOn(priceAndLaborService, 'calculateTotalPriceLabor').and.returnValue(
+      of({ totalPrice: 25, totalLabor: 50 })
+    );
+    component.estimateLineItem = estimateLineItem;
+
+    component.calculatePriceLaborTotal(priceLaborQuantity);
+
+    expect(calculateTotalPriceLaborSpy).toHaveBeenCalledWith(
+      priceLaborQuantity.price.price,
+      priceLaborQuantity.labor.labor,
+      priceLaborQuantity.quantity,
+      priceLaborQuantity.priceLaborUnit
+    );
+    expect(component.estimateLineItem.priceTotal).toEqual(25);
+    expect(component.estimateLineItem.laborTotal).toEqual(50);
+  });
 });
