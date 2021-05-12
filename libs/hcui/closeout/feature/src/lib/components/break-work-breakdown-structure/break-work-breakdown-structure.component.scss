@@ -1,0 +1,32 @@
+
+.wbs-breakdown {
+  border: 1px solid #E2E2E7;
+  border-left: none;
+  margin-left: 12px;
+  padding: 0;
+  background-color: #FFFFFF;
+  display: inline-flex;
+}
+
+.blue-left-border {
+  width: 5px;
+  background-color: #07599B;
+}
+
+.gridHeaderBorder {
+  border-top:3px solid #A45DC3;
+  line-height: 40px;
+  margin-left: -8px;
+  margin-right: -8px;
+  width: calc(100% + 16px);
+  text-align: center;
+}
+
+h4 {
+  font-size: 14px;
+}
+
+:host ::ng-deep .dx-user-name-cell {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}

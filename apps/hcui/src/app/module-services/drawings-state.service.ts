@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/drawings/feature';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
@@ -11,6 +11,8 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 
 @Injectable({ providedIn: 'root' })
 export class DrawingsStateService extends StateService {
+  enableMultiSelection$: Observable<boolean> = of(false);
+  enableReordering$: Observable<boolean> = of(false);
   physicalDrawings$: Observable<PhysicalDrawing[]>;
   featureFlags$: Observable<any>;
   featureScheduleItems$: Observable<boolean>;

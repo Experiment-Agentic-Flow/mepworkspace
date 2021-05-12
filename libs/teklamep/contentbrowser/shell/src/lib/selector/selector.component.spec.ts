@@ -8,6 +8,9 @@ import { Store } from '@ngrx/store';
 import { SelectorComponent } from './selector.component';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { TreeViewState } from '../+state/content-browser.reducer';
+import { RouterTestingModule } from '@angular/router/testing';
+import { using } from 'jasmine-test-cases';
+import { ErrorState } from '@hcworkspace/teklamep/shared/state';
 
 describe('SelectorComponent', () => {
   let component: SelectorComponent;
@@ -15,32 +18,114 @@ describe('SelectorComponent', () => {
   let contentBrowserFacade: ContentBrowserFacade;
   let store: MockStore<{
     TreeView: TreeViewState;
+    Error: ErrorState;
   }>;
 
-  const testfilter = {
-    id: 'testId',
-    filterKey: 'testFilterKey',
-    filterHeading: 'testFilterHeading',
-    hasChildren: false,
-  };
-
-  const testKey = 'testKey';
+  const filtersMock = [
+    {
+      filterKey: 'manufacturers',
+      filterHeading: 'Manufacturer',
+      filterValue: 'manufacturers',
+      hasChildren: true,
+      id: 'manufacturer_id',
+      children: [
+        {
+          filterHeading: 'Trimble Generic - Trimble Generic',
+          filterKey: 'Trimble Generic - Trimble Generic',
+          hasChildren: true,
+          filterValue: 'Trimble Generic - Trimble Generic',
+          id: 'c2b07b47-1e6a-f00a-81de-7ba6c0a8070f'
+        },
+        {
+          filterHeading: 'Eaton Corporation - Crouse-Hinds',
+          filterKey: 'Eaton Corporation - Crouse-Hinds',
+          hasChildren: true,
+          filterValue: 'Eaton Corporation - Crouse-Hinds',
+          id: 'f2dd7512-2ca0-0a9d-2548-8f6899c95259'
+        },
+        {
+          filterHeading: 'General Electric Company - GE',
+          filterKey: 'General Electric Company - GE',
+          hasChildren: true,
+          filterValue: 'General Electric Company - GE',
+          id: '43cd45eb-7e83-7789-6251-5c232b62bfb1'
+        }
+      ]
+    },
+    {
+      filterKey: 'categories',
+      filterHeading: 'Category',
+      filterValue: 'categories',
+      hasChildren: true,
+      id: 'category_id',
+      children: [
+        {
+          filterHeading: undefined,
+          filterKey: undefined,
+          hasChildren: undefined,
+          filterValue: undefined,
+          id: undefined
+        },
+        {
+          filterHeading: 'Lighting',
+          filterKey: 'Lighting',
+          hasChildren: false,
+          filterValue: 'Lighting',
+          id: 'a2b816b6-8c33-2190-b67a-f7cf81e38c48'
+        },
+        {
+          filterHeading: 'Grounding & Bonding',
+          filterKey: 'Grounding & Bonding',
+          hasChildren: true,
+          filterValue: 'Grounding & Bonding',
+          id: 'ad4c1a04-a8c7-8abd-e2ea-238d52166770'
+        },
+        {
+          filterHeading: 'Electrical Equipment',
+          filterKey: 'Electrical Equipment',
+          hasChildren: true,
+          filterValue: 'Electrical Equipment',
+          id: '85938bf7-e13f-2dbc-06c8-da1b76e78424'
+        },
+        {
+          filterHeading: 'Conduit Systems',
+          filterKey: 'Conduit Systems',
+          hasChildren: true,
+          filterValue: 'Conduit Systems',
+          id: '2f404023-26bb-dd32-dc9b-e7876f2f8176'
+        },
+        {
+          filterHeading: 'Pipe Fittings',
+          filterKey: 'Pipe Fittings',
+          hasChildren: true,
+          filterValue: 'Pipe Fittings',
+          id: '696b969b-9fd7-67c6-57ab-02821e5265b3'
+        }
+      ]
+    }
+  ]
 
   const mockedState = {
+    Error: {
+      error: undefined,
+      warning: undefined
+    },
     TreeView: {
       isLoadingFilters: false,
-      filterCategories: [testfilter],
-      selectedFilterKeys: [testKey],
+      filterCategories: filtersMock,
+      selectedFilterKeys: [],
     },
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SelectorComponent],
+      imports: [RouterTestingModule],
       providers: [provideMockStore({ initialState: mockedState })],
     }).compileComponents();
-    store = TestBed.inject<Store<{ TreeView: TreeViewState }>>(Store) as MockStore<{
+    store = TestBed.inject<Store<{ TreeView: TreeViewState, Error: ErrorState }>>(Store) as MockStore<{
       TreeView: TreeViewState;
+      Error: ErrorState;
     }>;
     contentBrowserFacade = TestBed.inject(ContentBrowserFacade) as ContentBrowserFacade;
   });
@@ -57,6 +142,22 @@ describe('SelectorComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('initialize with selection', () => {
+    store.setState({
+      ...mockedState,
+      TreeView : {
+        isLoadingFilters: false,
+        filterCategories: filtersMock,
+        selectedFilterKeys: [filtersMock[1].id, filtersMock[1].children[0].id]
+      }
+    });
+
+    component.ngOnInit();
+
+    expect(component.hasPreviousSelection).toEqual(true);
+    expect(component.selectedFilterIds).toEqual([filtersMock[1].id, filtersMock[1].children[0].id]);
   });
 
   it('should expand', () => {
@@ -79,15 +180,28 @@ describe('SelectorComponent', () => {
     expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledWith(expectedResult);
   });
 
-  it('change selection', () => {
-    const testEvent = 'testEvent';
+  using.cases(
+    [ [filtersMock[1].id], [filtersMock[1].children[1].id], 0, 1 ],
+    [ [filtersMock[0].id], [filtersMock[0].children[2].id], 1, 0],
+    [ undefined, undefined, 1, 0],
+    [ [], [], 1, 0 ]
+  ).it('change selection', (selectedFilterKeys, event, updateFiltersCalls, navigateCalls) => {
+    store.setState({
+      ...mockedState,
+      TreeView : {
+        isLoadingFilters: false,
+        filterCategories: filtersMock,
+        selectedFilterKeys: selectedFilterKeys
+      }
+    });
 
     spyOn(contentBrowserFacade, 'updateSelectedFilters');
-    spyOn(contentBrowserFacade, 'updateFiltersCategories');
-    component.selectionChanged(testEvent);
+    spyOn((component as any).router, 'navigate');
 
-    expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledWith(testEvent);
-    expect(contentBrowserFacade.updateFiltersCategories).toHaveBeenCalled();
+    component.selectionChanged(event);
+
+    expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledTimes(updateFiltersCalls);
+    expect((component as any).router.navigate).toHaveBeenCalledTimes(navigateCalls);
   });
 
   it('change senection index', () => {
@@ -98,5 +212,25 @@ describe('SelectorComponent', () => {
     component.selectionIndexChanged(1);
 
     expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledWith(expectedResult);
+  });
+
+  using.cases(
+    [{ error: 'errorMock' }, 2],
+    [{ error: undefined }, 0]
+  ).it('set error', (errorState, expectedDisableCalls) => {
+    spyOn(component, 'disableUiInteractions');
+    store.setState({
+      ...mockedState,
+      Error: errorState
+    });
+    
+    (component as any).setError();
+
+    expect(component.disableUiInteractions).toHaveBeenCalledTimes(expectedDisableCalls);
+  });
+
+  it('change senection index', () => {
+    // TODO: write test when disableUiInteractions function is written;
+    component.disableUiInteractions();
   });
 });

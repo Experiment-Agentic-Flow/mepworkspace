@@ -3,8 +3,7 @@
 .takeoff-lists-view-container {
   display: flex;
   flex: 0 0 100%;
-  flex-direction: column;
-  padding: 32px;
+  flex-direction: column; 
   height: 100%;
 }
 
@@ -24,4 +23,8 @@
 
 mep-no-items {
   height: 100%;
+}
+
+:host ::ng-deep .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+  border-top: none !important;
 }

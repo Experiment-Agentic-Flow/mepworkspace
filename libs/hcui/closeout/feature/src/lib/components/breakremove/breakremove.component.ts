@@ -1,29 +1,47 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { Component, OnInit, Input, Output, EventEmitter, OnChanges } from '@angular/core';
+import { BreakdownType, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-breakremove',
   templateUrl: './breakremove.component.html',
-  styleUrls: ['./breakremove.component.scss']
+  styleUrls: ['./breakremove.component.scss'],
 })
-export class BreakremoveComponent implements OnInit {
-  @Input() showSystem: boolean;
+export class BreakremoveComponent implements OnInit, OnChanges {
+  @Input() selectedBreakdownType: BreakdownType;
   @Output() cancelRemove: EventEmitter<any> = new EventEmitter();
   @Output() removeBreakdownType: EventEmitter<boolean> = new EventEmitter();
   buttonText: string;
-  constructor(private closeoutFacade: CloseoutFacade, private translocoService: TranslocoService) { }
+  translatedContent: string;
+
+  constructor(private closeoutFacade: CloseoutFacade, private translocoService: TranslocoService) {}
 
   ngOnInit() {
-    //this.buttonText = this.showSystem ? 'Remove System Breakdown' : 'Remove Drawing Breakdown';
     this.buttonText = this.translocoService.translate('breakdownFactoring.removeBreakdown');
+    this.setContent();
   }
+
+  ngOnChanges() {
+    this.setContent();
+  }
+
   onCancel(e) {
     this.cancelRemove.emit();
   }
 
-  onRemoveBreakdown(e) {
+  onRemoveBreakdown() {
     this.closeoutFacade.BreakdownDefineDDLShow(false);
-    this.removeBreakdownType.emit(this.showSystem);
+    this.removeBreakdownType.emit();
+  }
+
+  private setContent() {
+    const selectedBreakdownTypeAsString = this.selectedBreakdownType?.toString();
+    if (this.selectedBreakdownType === BreakdownType.System || selectedBreakdownTypeAsString === '0') {
+      this.translatedContent = this.translocoService.translate('breakdownFactoring.removingYourSystem');
+    } else if (this.selectedBreakdownType === BreakdownType.Drawing || selectedBreakdownTypeAsString === '1') {
+      this.translatedContent = this.translocoService.translate('breakdownFactoring.removingYourDrawing');
+    } else if (this.selectedBreakdownType === BreakdownType.WorkBreakdown || selectedBreakdownTypeAsString === '2') {
+      this.translatedContent = this.translocoService.translate('breakdownFactoring.removingYourWbs');
+    }
   }
 }

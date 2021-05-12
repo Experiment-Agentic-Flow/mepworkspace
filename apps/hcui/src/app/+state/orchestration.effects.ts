@@ -26,10 +26,11 @@ import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/
 import { RouterNavigationAction, ROUTER_NAVIGATION, ROUTER_REQUEST, ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui/summary/data-access';
-import { DrawingsFacade, SelectDrawing } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
-import { PurchaseOrdersActionTypes } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { loadPurchaseOrders, PurchaseOrdersActionTypes } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { ProcurementListsActionTypes } from '@hcworkspace/hcui/procurement-lists/data-access';
 import { loadSites } from '@hcworkspace/shared/sites/data-access';
 
 @Injectable()
@@ -170,7 +171,7 @@ export class OrchestrationEffects {
       map(() => ContactsLoadContactsAction())
     )
   );
-  
+
   loadSites$ = createEffect(() =>
     this.actions$.pipe(
       ofType(PurchaseOrdersActionTypes.LoadSites),
@@ -182,9 +183,15 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(PurchaseOrdersActionTypes.LoadContacts),
       map(() => ContactsLoadContactsAction())
-      )
+    )
   );
 
+  loadPurchaseOrdersForProcurementLists$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProcurementListsActionTypes.LoadPurchaseOrders),
+      map(() => loadPurchaseOrders())
+    )
+  );
 
   @Effect()
   loadEstimateFinalPricing$ = this.actions$.pipe(
@@ -218,7 +225,7 @@ export class OrchestrationEffects {
     mergeMap(() => [
       EstimateTakeoffActions.clearSelectedEstimateLineItem(),
       EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
-      ContentSearchActions.clearSearchResultsKeys()
+      ContentSearchActions.clearSearchResultsKeys(),
     ])
   );
 

@@ -49,7 +49,7 @@ export const createNodeSuccess = createAction('[Wbs] Create Node Success', props
 
 export const createAdditionalTreesForForest = createAction(
   '[Wbs] Create Additional Trees For Forest',
-  props<{ forestId: string; referenceTreeIdList: string[] }>()
+  props<{ forestId: string; referenceTreeIdList: string[]; customerId: string }>()
 );
 
 export const createAdditionalTreesForForestSuccess = createAction(
@@ -70,18 +70,20 @@ export const checkAdditionalTreesForForest = createAction('[Wbs] Check Additiona
 
 export const additionalTreesForForestChecked = createAction('[Wbs] Additional Trees For Forest Checked');
 
-export const setLastUserWbsNode = createAction(
-  '[Wbs] Set Last User Wbs Node',
-  props<{ lastUsedNode: WbsNode }>()
+export const setLastUserWbsNode = createAction('[Wbs] Set Last User Wbs Node', props<{ lastUsedNode: WbsNode }>());
+
+export const resetLastUserWbsNode = createAction('[Wbs] Reset Last User Wbs Node');
+
+export const toggleManageWbsSlider = createAction('[Wbs] Toggle Manage WBS Slider', props<{ isOpened: boolean }>());
+
+export const checkAndCreateCustomerWbsForest = createAction(
+  '[Wbs] Check And Create Customer Wbs Forest',
+  props<{ customerId: string; referenceTreeIdList: string[] }>()
 );
 
-export const resetLastUserWbsNode = createAction(
-  '[Wbs] Reset Last User Wbs Node'
-);
-
-export const toggleManageWbsSlider = createAction(
-  '[Wbs] Toggle Manage WBS Slider',
-  props<{ isOpened: boolean }>()
+export const updateWbsForestAndTrees = createAction(
+  '[Wbs] Update Wbs Forest And Trees',
+  props<{ forestId: string; additionalTreeIdList: string[]; existingTrees: WbsTreeResponse[] }>()
 );
 
 const wbsActions = union({
@@ -107,7 +109,9 @@ const wbsActions = union({
   additionalTreesForForestChecked,
   setLastUserWbsNode,
   resetLastUserWbsNode,
-  toggleManageWbsSlider
+  toggleManageWbsSlider,
+  checkAndCreateCustomerWbsForest,
+  updateWbsForestAndTrees,
 });
 
 export type WbsActionsUnion = typeof wbsActions;

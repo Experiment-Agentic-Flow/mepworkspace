@@ -1,0 +1,11 @@
+<div class="direct-costs-grid-container mep-grid mep-grid-list" *transloco="let t; read: 'directCosts'">
+  <mep-grid id="directCostsGrid" [gridOptions]="gridOptions"> </mep-grid>
+  <div id="noDataContainer" class="hide">
+    <div class="no-data-container">
+      <div class="no-data">
+        <img id="noDataImg" src="assets/images/sad.svg" />
+        <div id="noDataTextMessage">{{ t('grid.noDataText') }}</div>
+      </div>
+    </div>
+  </div>
+</div>

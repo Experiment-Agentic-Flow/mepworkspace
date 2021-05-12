@@ -8,7 +8,7 @@ import {
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -26,6 +26,7 @@ describe('SummaryGridComponent', () => {
       sorting: {},
       onOptionChanged: undefined,
       columns: [<any>{}],
+      paging: {}
     };
   };
 
@@ -34,7 +35,7 @@ describe('SummaryGridComponent', () => {
       const stateServiceStub = MockService(StateService, {
         contentViewType$: of(ContentViewType.NAMechanical),
         selectedEstimateId$: EMPTY,
-        sessionToken$: EMPTY
+        sessionToken$: EMPTY,
       });
 
       const summaryFacadeStub = MockService(SummaryFacade, {
@@ -44,7 +45,7 @@ describe('SummaryGridComponent', () => {
       });
 
       const estimateLineItemSummaryServiceStub = MockService(EstimateLineItemSummaryService, {
-        getDataSourceConfiguration: () => (<any>{})
+        getDataSourceConfiguration: () => <any>{},
       });
 
       const routerStub = MockService(Router);
@@ -58,7 +59,7 @@ describe('SummaryGridComponent', () => {
       });
 
       const gridConfigFactoryStub = MockService(SummaryGridConfigFactory, {
-        getGridOptions: () => mockGridOptions()
+        getGridOptions: () => mockGridOptions(),
       });
 
       const groupingServiceStub = MockService(GroupingService, {
@@ -71,14 +72,8 @@ describe('SummaryGridComponent', () => {
       });
 
       TestBed.configureTestingModule({
-        imports: [
-          TranslocoTestingModule, 
-          TranslocoLocaleModule.init()
-        ],
-        declarations: [
-          SummaryGridComponent, 
-          MockComponent(MEPGridComponent)
-        ],
+        imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+        declarations: [SummaryGridComponent, MockComponent(MEPGridComponent)],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: SummaryGridColumnDefinition, useFactory: () => columnDefinitionsStub },
@@ -135,6 +130,23 @@ describe('SummaryGridComponent', () => {
       expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
     });
 
+    it('should allow virtual scroll and on demand loading', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
+      expect(mepGrid.gridOptions.scrolling.mode).toEqual('virtual');
+    });
+
+    it('should load only 100 data on demand', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.paging.pageSize).toEqual(100);
+    });
+
     it('should allow sorting on multiple columns', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
@@ -172,7 +184,7 @@ describe('SummaryGridComponent', () => {
     it('should use selectedEstimateId to create the custom store for the summary datagrid', () => {
       const stateService = TestBed.inject(StateService);
       stateService.selectedEstimateId$ = of('estimate-id');
-      stateService.sessionToken$ = of(<any>{ accessToken: 'access-token'})
+      stateService.sessionToken$ = of(<any>{ accessToken: 'access-token' });
 
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
       spyOn(estimateLineItemSummaryService, 'getDataSourceConfiguration')
@@ -333,15 +345,16 @@ describe('SummaryGridComponent', () => {
       });
 
       it('should customize text for priceTotal', () => {
+        const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+        translocoLocaleService.setLocale('en-GB');
         const fixture = TestBed.createComponent(SummaryGridComponent);
         fixture.detectChanges();
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
-        mepGrid.gridOptions.currencySymbol = '€';
         const result = mepGrid.gridOptions.summary.totalItems[0].customizeText({ value: 2 });
 
-        expect(result).toEqual('€2.00');
+        expect(result).toEqual('£2.00');
       });
 
       it('should customize text for laborTotal', () => {
@@ -1094,14 +1107,16 @@ describe('SummaryGridComponent', () => {
         dataField: 'itemId',
         sortIndex: 99,
       });
-     
+
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
       const subject = fixture.componentInstance;
       subject.mepGrid.dxGrid = <any>{
-        instance: { element() {
-          return {};
-        },},
+        instance: {
+          element() {
+            return {};
+          },
+        },
       };
 
       // Act
@@ -1109,8 +1124,8 @@ describe('SummaryGridComponent', () => {
       const args = <any>{
         fullName: 'columns[0].sortOrder',
         component: {
-          instance: () => instance
-        }
+          instance: () => instance,
+        },
       };
 
       subject.gridOptions.onOptionChanged(args);

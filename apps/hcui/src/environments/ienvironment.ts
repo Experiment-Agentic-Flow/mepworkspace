@@ -20,15 +20,19 @@ export interface IEnvironment {
     readonly authenticationURI: string;
     readonly authenticationURIv2: string;
     readonly closeoutURI: string;
+    readonly connectEcomURI: string;
     readonly consumerURI: string;
     readonly contactsURI: string;
     readonly contractManagementAppURI: string;
     readonly contractManagementURI: string;
+    readonly contractsURI: string;
+    readonly directCostURI: string;
     readonly drawingConvertURI: string;
     readonly drawingScalesURI: string;
     readonly drawingsURI: string;
     readonly estimateLineItemURI: string;
     readonly estimateURI: string;
+    readonly favoriteURI: string;
     readonly featureFlagURI: string;
     readonly ipServiceURI: string;
     readonly itemManagerFolderURI: string;
@@ -57,6 +61,7 @@ export interface IEnvironment {
     readonly topazURI: string;
     readonly trimbleEcom: string;
     readonly wbsReferenceDataURI: string;
+
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -81,15 +86,19 @@ export class IEnvironmentTest implements IEnvironment {
     authenticationURI = null;
     authenticationURIv2 = null;
     closeoutURI = null;
+    connectEcomURI = null;
     consumerURI = null;
     contactsURI = null;
     contractManagementAppURI = null;
     contractManagementURI = null;
+    contractsURI = null;
+    directCostURI = null;
     drawingConvertURI = null;
     drawingScalesURI = null;
     drawingsURI = null;
     estimateLineItemURI = null;
     estimateURI = null;
+    favoriteURI = null;
     featureFlagURI = null;
     ipServiceURI = null;
     itemManagerFolderURI = null;
@@ -118,4 +127,5 @@ export class IEnvironmentTest implements IEnvironment {
     topazURI = null;
     trimbleEcom = null;
     wbsReferenceDataURI = null;
+
 }

@@ -1,16 +1,14 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 
 import { ItemQuantityComponent } from './item-quantity.component';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-
-@Component({ selector: 'mep-measure-type', template: '' })
-class MockMeasureTypeComponent {
-  @Input() selectedMeasureType: any;
-  @Input() title: any;
-  @Input() isDisabled: any;
-  @Output() measureTypeChanged: EventEmitter<any> = new EventEmitter<any>();
-}
+import { using } from 'jasmine-test-cases';
+import { By } from '@angular/platform-browser';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockComponent } from 'ng-mocks';
+import { MeasureTypeComponent } from '../measure-type/measure-type.component';
+import { TakeoffMode } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffIdentifier } from '../../models/takeoff-identifier';
 
 describe('ItemQuantityComponent', () => {
   let component: ItemQuantityComponent;
@@ -18,15 +16,14 @@ describe('ItemQuantityComponent', () => {
 
   // create new instance of FormBuilder
   const formBuilder: FormBuilder = new FormBuilder();
-
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [FormsModule, ReactiveFormsModule],
-        declarations: [ItemQuantityComponent, MockMeasureTypeComponent],
+        imports: [TranslocoTestingModule],
+        declarations: [ItemQuantityComponent, MockComponent(MeasureTypeComponent)],
         providers: [
-          // FormBuilder,
-          // { provide: FormBuilder, useFactory: () => formBuilder },
+        { provide: FormBuilder, useFactory: () => formBuilder },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
         ],
       }).compileComponents();
     })
@@ -57,6 +54,32 @@ describe('ItemQuantityComponent', () => {
 
     expect(component.quantityNumericRepresentation).toBe(1.0);
   });
+
+  it('should set value if takeoff mode is "existing item" and parent form is "add item"', () => {
+    component.parentId = TakeoffIdentifier.AddItem;
+    component.takeoffMode = TakeoffMode.ExistingCustomItem;
+    const setSpy = spyOn(component.quantity ,'setValue');
+    component.quantityNumericRepresentation = 0;
+
+    component.value = 1;
+
+    expect(component.quantityNumericRepresentation).toBe(1.0);
+    expect(setSpy).toHaveBeenCalled();
+  });
+
+
+  it('should not set value if takeoff mode is "existing item" and the parent form is not "add item"', () => {
+    component.parentId = TakeoffIdentifier.AddCustomItemGraphical;
+    component.takeoffMode = TakeoffMode.ExistingCustomItem;
+    const setSpy = spyOn(component.quantity ,'setValue');
+    component.quantityNumericRepresentation = 0;
+
+    component.value = 1;
+
+    expect(component.quantityNumericRepresentation).toBe(0);
+    expect(setSpy).not.toHaveBeenCalled();
+  });
+
 
   it('should set quantityNumericRepresentation upon setting value even if quantity is falsy', () => {
     component.quantityNumericRepresentation = 0;
@@ -127,9 +150,9 @@ describe('ItemQuantityComponent', () => {
     component.onValueChanged(event);
 
     expect(component.quantityNumericRepresentation).toEqual(event.value);
-    expect(component.quantityInput).toEqual(undefined);
     expect(emitValueSpy).toHaveBeenCalled();
   });
+
   it('should change quantityNumericRepresentation and call emitValue when input value changed', () => {
     const event = { value: 123 };
     const emitValueSpy = spyOn(component, 'emitValue');
@@ -139,7 +162,7 @@ describe('ItemQuantityComponent', () => {
     expect(component.quantityNumericRepresentation).toEqual(event.value);
     expect(emitValueSpy).toHaveBeenCalled();
   });
-  
+
   it('should emit a form canceled event', () => {
     const cancelFormSpy = spyOn(component.cancelFormEvent, 'emit');
 
@@ -191,7 +214,7 @@ describe('ItemQuantityComponent', () => {
 
   it('should clear the form input when clearQuantityInput is called', () => {
     component.clearQuantityInput();
-  
+
     expect(component.quantity.value).toEqual(null);
   });
 
@@ -199,13 +222,13 @@ describe('ItemQuantityComponent', () => {
     const quantityEditedSpy = spyOn(component.quantityEdited, 'emit');
 
     component.clearQuantityInput();
-  
+
     expect(quantityEditedSpy).toHaveBeenCalledWith(0);
   });
 
   it('should set quantityNumericRepresentation to undefined when clearQuantityInput is called', () => {
     component.clearQuantityInput();
-  
+
     expect(component.quantityNumericRepresentation).toEqual(undefined);
   });
 
@@ -225,5 +248,51 @@ describe('ItemQuantityComponent', () => {
     component.clearQuantityInput(false);
 
     expect(quantityClearedSpy).not.toHaveBeenCalled();
+  });
+
+  using
+    .cases([null], [99999999999999999999999], [undefined], [-9999999999999999999999])
+    .it('should check if submitQuantityForm button is disabled', (quantityValue) => {
+      component.ngOnInit();
+      component.quantity.setValue(quantityValue);
+
+      fixture.detectChanges();
+
+      const submitQuantityFormButton = fixture.debugElement.query(By.css('.submit-quantity-form'))
+        .nativeElement as HTMLInputElement;
+
+      expect(submitQuantityFormButton.disabled).toBeTruthy();
+    });
+
+  it('quantity field should be blank and does not have any default values', () => {
+    component.ngOnInit();
+    component.parentId = null;
+    fixture.detectChanges();
+
+    const quantityInput = fixture.debugElement.query(By.css('#quantityInput'))
+      .nativeElement as HTMLInputElement;
+
+    expect(quantityInput.innerText).toEqual('');
+  });
+
+  it('should emit an event when the form contains a negative value and is submitted', () => {
+    component.quantityNumericRepresentation = -1;
+    const quantitySubmittedSpy = spyOn(component.quantitySubmitted, 'emit');
+
+    component.onFormSubmit();
+
+    expect(quantitySubmittedSpy).toHaveBeenCalledWith(-1);
+  });
+
+  it('should check if submitQuantityForm button is enabled when quantity contains a value', () => {
+    component.quantityNumericRepresentation = 1;
+    component.ngOnInit();
+
+    fixture.detectChanges();
+
+    const submitQuantityFormButton = fixture.debugElement.query(By.css('.submit-quantity-form'))
+      .nativeElement as HTMLInputElement;
+
+    expect(submitQuantityFormButton.disabled).toBeFalsy();
   });
 });

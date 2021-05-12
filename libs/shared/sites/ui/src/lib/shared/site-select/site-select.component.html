@@ -8,10 +8,11 @@
         [searchFn]="searchSiteFn"
         placeholder="{{ t('typeToFilterOrEnter') }}"
         notFoundText="{{ t('noSitesFound') }}"
-        clearAllText=""        
+        clearAllText=""
         formControlName="selectedSitesFormControl"
         [multiple]="true"
         (add)="onAdd($event)"
+        (change)="onSelectionChanged($event)"
       >
         <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
           <div class="site-option text-truncate" [ngOptionHighlight]="search">

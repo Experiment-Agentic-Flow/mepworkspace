@@ -1,6 +1,32 @@
+@import '../../../../../shared/styles/colors.scss';
+
 .grid-selection-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  display: block;
+  justify-content: flex-start;
+  align-items: flex-start;
   height: 100%;
+  padding: 8px;
+  background-color: white;
+  border: 1px solid $col_gray_1;
+
+  .selection-button {
+    margin: 8px;
+    width: 120px;
+    height: 48px;
+    padding: 8px;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    display: inline-block;
+    border: 1px solid $col_gray_1;
+    background-color: white;
+  }
+
+  .selection-button:focus{
+    outline: none;
+  }
+  .selection-button:focus-visible{
+    outline: none;
+  }
 }

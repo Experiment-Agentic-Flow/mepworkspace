@@ -4,7 +4,7 @@ import { OrchestrationEffects } from './orchestration.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of } from 'rxjs';
 import { hot, getTestScheduler, cold } from 'jasmine-marbles';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import {
   EstimateSelected,
   EstimateCreated,
@@ -30,13 +30,15 @@ import {
   ApplyPricingUpdateSuccess,
   LoadContacts as SummaryLoadContactsAction,
 } from '@hcworkspace/hcui/summary/data-access';
-import { DrawingsFacade, SelectDrawing } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
 import { loadSites as PurchaseOrdersLoadSitesAction } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { loadSites as SitesLoadSitesAction } from '@hcworkspace/shared/sites/data-access';
-import { loadContacts as PurchaseOrdersLoadContactsAction} from '@hcworkspace/hcui/purchase-orders/data-access';
+import { loadContacts as PurchaseOrdersLoadContactsAction } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { loadPurchaseOrders as ProcurementListLoadPurchaseOrdersAction} from '@hcworkspace/hcui/procurement-lists/data-access';
+import { loadPurchaseOrders as PurchaseOrdersLoadPurchaseOrdersAction} from '@hcworkspace/hcui/purchase-orders/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -434,6 +436,14 @@ describe('Orchestration effects', () => {
     actions$ = hot('a', { a: PurchaseOrdersLoadSitesAction() });
 
     expect(subject.loadSites$).toBeObservable(hot('a', { a: SitesLoadSitesAction() }));
+  });
+
+  it('should dispatch [PurchaseOrders] loadPurchaseOrders action on [ProcurementList] loadPurchaseOrders action', () => {
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    actions$ = hot('a', { a: ProcurementListLoadPurchaseOrdersAction() });
+
+    expect(subject.loadPurchaseOrdersForProcurementLists$).toBeObservable(hot('a', { a: PurchaseOrdersLoadPurchaseOrdersAction() }));
   });
 
   it('should dispatch [Contacts] loadContacts action on [PurchaseOrders] loadContacts action', () => {

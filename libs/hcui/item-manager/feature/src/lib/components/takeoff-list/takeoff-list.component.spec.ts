@@ -6,6 +6,7 @@ import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngn
 import { TakeoffListComponent } from './takeoff-list.component';
 import { AreaType, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { ActivatedRoute } from '@angular/router';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('TakeoffListComponent', () => {
 
@@ -167,9 +168,9 @@ describe('TakeoffListComponent', () => {
         const component = fixture.componentInstance;
 
         component.populateNavItems([
-          {id: "ID1", name: "Takeoff List 1"},
-          {id: "ID2", name: "Takeoff List 2"},
-          {id: "ID3", name: "Takeoff List 3"}
+          {id: "ID1", name: "Takeoff List 1", industry: DiscriminatorIndustry.Electrical},
+          {id: "ID2", name: "Takeoff List 2", industry: DiscriminatorIndustry.Mechanical},
+          {id: "ID3", name: "Takeoff List 3", industry: DiscriminatorIndustry.Electrical},
         ],"ID2");
 
 
@@ -188,9 +189,9 @@ describe('TakeoffListComponent', () => {
         const component = fixture.componentInstance;
 
         component.populateNavItems([
-          {id: "ID1", name: "Takeoff List 1"},
-          {id: "ID2", name: "Takeoff List 2"},
-          {id: "ID3", name: "Takeoff List 3"}
+          {id: "ID1", name: "Takeoff List 1", industry: DiscriminatorIndustry.Electrical},
+          {id: "ID2", name: "Takeoff List 2", industry: DiscriminatorIndustry.Mechanical},
+          {id: "ID3", name: "Takeoff List 3", industry: DiscriminatorIndustry.Electrical},
         ],"ID4");
 
 
