@@ -1,9 +1,10 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Contract, ContractsDataAccessConfig, ContractsFacade, ContractsService, ContractStatus } from '@hcworkspace/hcui/contracts/data-access';
+import { Contract, ContractStatus } from '@hcworkspace/data-models/estimate-models';
+import { ContractsFacade } from '@hcworkspace/hcui/contracts/data-access';
 import { ContractPanelComponent } from '@hcworkspace/hcui/contracts/ui';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ContractsListComponent } from '../../components/contracts-list/contracts-list.component';
 import { ContractsOverviewComponent } from './contracts-overview.component';
@@ -12,7 +13,6 @@ describe('ContractsOverviewComponent', () => {
   let contractsFacadeStub: ContractsFacade;
 
   contractsFacadeStub = <any>{
-
     openPanel() {},
     closePanel() {},
     get isBusy$() {
@@ -76,19 +76,26 @@ describe('ContractsOverviewComponent', () => {
     expect(contractsFacadeStub.closePanel).toHaveBeenCalledTimes(1);
   });
 
-  it('should save the contract onCreateContract', () => {
-    const fixture = TestBed.createComponent(ContractsOverviewComponent);
-    const contract: Contract = {
-      id: '1',
-      description: '1',
-      name: '1',
-      creationDate: null,
-      status: ContractStatus.InProgress,
-    };
-    const spy = spyOn(contractsFacadeStub, 'createContract');
+  describe('onCreateContract', () => {
+    it('should create new contract', () => {
+      const fixture = TestBed.createComponent(ContractsOverviewComponent);
+      fixture.detectChanges();
+      const contractsFacade = TestBed.inject(ContractsFacade);
+      spyOn(contractsFacade, 'createContract');
 
-    fixture.componentInstance.onCreateContract(contract);
+      const contract: Contract = {
+        id: '1',
+        description: 'Description 1',
+        name: 'Name 1',
+        createdDate: new Date(),
+        status: ContractStatus.InProgress,
+      };
+      const contractPanelComponent = fixture.debugElement
+        .query(By.directive(ContractPanelComponent))
+        .injector.get(ContractPanelComponent);
+      contractPanelComponent.createContract.emit(contract);
 
-    expect(spy).toHaveBeenCalledWith(contract);
+      expect(contractsFacade.createContract).toHaveBeenCalledWith(contract);
+    });
   });
 });

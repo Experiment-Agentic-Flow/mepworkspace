@@ -85,7 +85,9 @@ describe('DrawingComponent', () => {
       selectedEstimateId$: EMPTY,
       clearToken: () => { },
       selectedEstimate$ :of({}),
-      accessToken$: of('accessToken')
+      accessToken$: of('accessToken'),
+      enableMultiselection: of(true),
+      enableReordering: of(true)
     };
 
     TestBed.configureTestingModule({

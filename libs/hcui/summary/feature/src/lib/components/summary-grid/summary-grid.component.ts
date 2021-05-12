@@ -22,7 +22,7 @@ import * as $ from 'jquery';
 import { combineLatest } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { formatDate } from '@angular/common';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 import { GroupingService } from '../../services/grouping.service';
@@ -229,10 +229,15 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     return notification;
   }
 
-  private localizeNumber = (value: any, minimumFractionDigits: number, maximumFractionDigits) => {
-    return this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
+  private localizeNumber = (
+    value: any,
+    type: NumberTypes,
+    minimumFractionDigits: number,
+    maximumFractionDigits: number
+  ) => {
+    return this.translocoLocaleService.localizeNumber(value, type, undefined, {
       minimumFractionDigits,
-      maximumFractionDigits,
+      maximumFractionDigits
     });
   };
 
@@ -246,7 +251,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
           showInGroupFooter: false,
           alignByColumn: true,
           showInColumn: this.summaryGridColumnDefinition.priceTotal.dataField,
-          customizeText: (e) => this.localizeNumber(e.value, 2, 2),
+          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
         },
         {
           column: this.summaryGridColumnDefinition.laborTotal.dataField,
@@ -254,19 +259,19 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
           showInGroupFooter: false,
           alignByColumn: true,
           showInColumn: this.summaryGridColumnDefinition.laborTotal.dataField,
-          customizeText: (e) => this.localizeNumber(e.value, 3, 3),
+          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 3, 3),
         },
       ],
       totalItems: [
         {
           column: this.summaryGridColumnDefinition.priceTotal.dataField,
           summaryType: 'sum',
-          customizeText: (e) => `${this.gridOptions.currencySymbol}${this.localizeNumber(e.value, 2, 2)}`,
+          customizeText: (e) => this.localizeNumber(e.value, 'currency', 2, 2),
         },
         {
           column: this.summaryGridColumnDefinition.laborTotal.dataField,
           summaryType: 'sum',
-          customizeText: (e) => `${this.localizeNumber(e.value, 3, 3)}`,
+          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 3, 3),
         },
       ],
     };
