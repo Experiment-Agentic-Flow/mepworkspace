@@ -1,19 +1,35 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ManageWorkBreakdownsComponent } from './manage-work-breakdowns.component';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { of } from 'rxjs';
+import { WbsFacade, WbsReferenceData, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
+import { DiscriminatorIndustry, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
+import { using } from 'jasmine-test-cases';
 
 describe('ManageWorkBreakdownsComponent', () => {
   let component: ManageWorkBreakdownsComponent;
   let fixture: ComponentFixture<ManageWorkBreakdownsComponent>;
 
   const wbsFacadeStub = <any>{
+    get customerForestId$() {
+      return EMPTY;
+    },
     customerWbsNodes$: of([]),
-    toggleManageWbsSlider() {}
+    isWbsUpdateInProgress$: of(false),
+    getWbsReferenceData() {},
+    toggleManageWbsSlider() {},
+    bulkUpdateNodes() {}
   };
+
+  const wbsStateService = <any>{
+    get estimateRegion$() {
+      return EMPTY;
+    },
+    get estimateIndustry$() {
+      return EMPTY;
+    }
+  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -22,6 +38,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
+        { provide: WbsStateService, useFactory: () => wbsStateService}
       ],
     })
     .compileComponents();
@@ -144,7 +161,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     fixture.detectChanges();
 
     component.gridOptions.onSelectionChanged(options);
-    
+
     let isEnableDeleteButtonResult = false;
     component.isEnableDeleteButton$
       .pipe(take(1))
@@ -161,7 +178,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       fixture.detectChanges();
 
       component.gridOptions.onSelectionChanged(options);
-      
+
       let isEnableDeleteButtonResult = false;
       component.isEnableDeleteButton$
         .pipe(take(1))
@@ -170,4 +187,53 @@ describe('ManageWorkBreakdownsComponent', () => {
       expect(isEnableDeleteButtonResult).toBeFalsy();
     });
   });
+
+  it('onSave() should call bulkUpdateNodes() method', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const bulkUpdateNodesSpy = spyOn(wbsFacade, 'bulkUpdateNodes'); 
+    spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerId'));
+    
+    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+    spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of('UK'));
+    spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
+    const wbsReferenceData: WbsReferenceData = <any> {
+      treeId: 'regionIndustryReferenceTreeId'
+    }
+    spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
+
+    const nodes: WbsNode[] = [
+      <WbsNode>{
+        forestId: 'forestId',
+        treeId: 'treeId',
+        id: 'nodeId',
+        nodeName: 'nodeName',
+      }
+    ];
+
+    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.nodesToBeDeleted = nodes;
+    component.onSave();
+
+    expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(nodes, 'customerId', 'regionIndustryReferenceTreeId');
+  });
+
+  using
+    .cases([{ treeId: 'treeId' }, 'treeId'], [undefined, undefined])
+    .it('ngOnInit() should set regionIndustryReferenceTreeId', (wbsReferenceData, expectedResult) => {
+      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+
+      spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of('UK'));
+      spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
+
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.regionIndustryReferenceTreeId).toEqual(expectedResult);
+    });
 });
