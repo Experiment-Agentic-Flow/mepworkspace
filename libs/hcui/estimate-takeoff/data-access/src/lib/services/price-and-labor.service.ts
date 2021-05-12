@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { EstimateTakeoffConfig } from '../..';
+import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 
 @Injectable({

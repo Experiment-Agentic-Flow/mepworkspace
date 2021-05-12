@@ -3,6 +3,7 @@ import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-mod
 import {
   EstimateTakeoffConfig,
   FilterOptions,
+  PriceAndLaborService,
   RequestOptions,
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { CustomItemGridComponent} from '@hcworkspace/hcui/estimate-takeoff/feature';
@@ -19,7 +20,6 @@ import * as _ from 'lodash';
 import { GraphicalTakeoffCustomItemsOverviewComponent } from './graphical-takeoff-custom-items-overview.component';
 import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
-import { PriceAndLaborService } from 'libs/hcui/estimate-takeoff/data-access/src/lib/services/price-and-labor.service';
 
 describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
   const stateService: StateService = <any>{
