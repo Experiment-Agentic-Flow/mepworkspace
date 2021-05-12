@@ -25,6 +25,7 @@ export class NotificationEffects {
     mergeMapHubToAction(({ hub }) => {
       const whenEvent$ = hub.on<string>('ReceiveMessageToUser').pipe(
         map((x) => {
+          // TODO : tbd how to handle actions from estimating
           console.log(x);
           //return createAction(x);
           return of(true);

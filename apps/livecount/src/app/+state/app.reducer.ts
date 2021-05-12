@@ -16,7 +16,7 @@ export interface AppState {
 }
 
 export const reducers: ActionReducerMap<AppState> = {
-  notificationReducerKey: signalrReducer
+  notificationReducerKey: signalrReducer,
 };
 
 // Ngrx Store Resets after browser refresh, How to make the application preserve the state?

@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { ActionReducer, combineReducers, StoreModule } from '@ngrx/store';
+import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { EffectsModule } from '@ngrx/effects';
@@ -24,7 +24,7 @@ import { MepfeatureModule } from '@hcworkspace/mepfeature';
 import { LoggerModule } from '@hcworkspace/logger';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { SignalREffects, signalrReducer } from 'ngrx-signalr';
+import { SignalREffects } from 'ngrx-signalr';
 
 import { reducers, metaReducers } from './+state/app.reducer';
 import * as env from '../environments/environment';
@@ -100,7 +100,7 @@ import { NotificationsFacade } from './+state/notifications/notifications.facade
     { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
-    NotificationsFacade
+    NotificationsFacade,
   ],
   bootstrap: [AppComponent],
 })
