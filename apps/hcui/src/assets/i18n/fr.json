@@ -828,11 +828,11 @@
     "select": "Sélectionner",
     "removeSystemBreakdown": "Supprimer la répartition du système ?",
     "removeDrawingBreakdown": "Supprimer la répartition du dessin ?",
-    "removeWbsBreakdown": "Remove Work Breakdown Structure Breakdown?",
+    "removeWbsBreakdown": "Supprimer la répartition du travail?",
     "removeBreakdown": "Supprimer la répartition",
     "removingYourSystem": "En supprimant votre répartition du système, vous effacerez les modifications de facteurs que vous avez apportées.",
     "removingYourDrawing": "En supprimant votre répartition de dessin, vous effacerez les modifications de facteurs que vous avez apportées.",
-    "removingYourWbs": "Removing your work breakdown structure breakdown will clear out any factoring changes you have made with that breakdown.",
+    "removingYourWbs": "La suppression de votre répartition du travail effacera toutes les modifications de factorisation que vous avez effectuées avec cette répartition.",
     "factorGrids": {
       "initialHours": "Heures prévues",
       "globalFactor": "Facteur global",
@@ -848,10 +848,10 @@
       "systemFactor": "Facteur du groupe",
       "systemHours": "Heures ajustées",
       "totalSystemHours": "Total des heures",
-      "wbsBreakdown": "Work Breakdown",
-      "wbsFactor": "Work Breakdown Factor",
-      "wbsHours": "Work Breakdown Adj. Hours",
-      "totalWbsHours": "Total Work Breakdown Hours"
+      "wbsBreakdown": "Subdivision",
+      "wbsFactor": "Facteur de répartition du travail",
+      "wbsHours": "Heures ajustées de répartition du travail",
+      "totalWbsHours": "Heures totales de répartition du travail"
     },
     "footer": {
       "unfactoredLaborHours": "Heures non calculés",
