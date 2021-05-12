@@ -3,4 +3,5 @@ export interface WbsNode {
   nodeName: string;
   treeId: string;
   forestId: string;
+  deleted?: boolean;
 }

@@ -178,7 +178,7 @@ export class EstimatesHelper {
     }
     
     // Please let Rich Olson know why this was commented out - I have tests that need it
-    await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.bidDateTime);
+   // await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.bidDateTime);
 
     if (estimate.laborUnits) {
       await this.CreateEstimatePage.ClickDropDownArrowForLaborUnits();
