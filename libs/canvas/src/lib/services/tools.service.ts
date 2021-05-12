@@ -6,7 +6,6 @@ import {
   CanvasCommandRequest, CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY,
   CANVAS_OBJECT_GROUP_TYPE, KEY_BINDING_ACTION
 } from '@hcworkspace/data-models/estimate-models';
-import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 @Injectable({
@@ -16,7 +15,7 @@ export class ToolsService {
   private newCanvasFramework = false;
 
   constructor(stateService: StateService, private translocoService: TranslocoService) {
-    stateService.newCanvasFramework$.pipe(take(1)).subscribe((x) => (this.newCanvasFramework = x));
+    stateService.newCanvasFramework$.subscribe((x) => (this.newCanvasFramework = x));
   }
 
   buildCommand(request: CanvasCommandRequest): Observable<CanvasCommand> {
