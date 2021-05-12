@@ -7,6 +7,7 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 export class NumberFormatPipe implements PipeTransform {
   constructor(private translocoLocaleService: TranslocoLocaleService) {}
   transform(value: number | string, minFractionDigits: number = 2, maxFractionDigits: number = 2): string {
+    value = value || "";
     value = value.toString().replace(',', '');
     return new Intl.NumberFormat(this.translocoLocaleService.getLocale(), {
       minimumFractionDigits: minFractionDigits,

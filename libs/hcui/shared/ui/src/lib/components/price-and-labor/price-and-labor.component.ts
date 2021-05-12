@@ -98,7 +98,7 @@ export class PriceAndLaborComponent implements OnInit {
     }
   }
 
-  onPriceLaborUnitChanged(event) {
+  onPriceUnitChanged(event) {
     if (!this.priceAndLaborForm.valid) {
       this.priceUnitCell.nativeElement.focus();
     } else {
