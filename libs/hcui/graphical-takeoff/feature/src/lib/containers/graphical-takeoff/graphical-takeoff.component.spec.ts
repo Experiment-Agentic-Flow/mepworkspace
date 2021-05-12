@@ -1,3 +1,4 @@
+import { PriceAndLaborService } from 'libs/hcui/estimate-takeoff/data-access/src/lib/services/price-and-labor.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
@@ -49,6 +50,7 @@ import { EMPTY, NEVER, Observable, of, Subject, throwError } from 'rxjs';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
+import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -398,6 +400,10 @@ describe('GraphicalTakeoffComponent', () => {
         },
       };
 
+      const priceAndLaborServiceStub = <any>{
+        calculateTotalPriceLabor(price: number, labor: number, quantity: number, priceLaborUnit: number) { },
+      };
+
       const mockGraphicalTakeoffFacade = <any>{
         saveAnnotationsSuccess$: of(false),
         saveAnnotationsFailure$: of(false),
@@ -446,6 +452,7 @@ describe('GraphicalTakeoffComponent', () => {
           { provide: LoggerService, useValue: {} },
           { provide: LoggerConfig, useValue: {} },
           { provide: LogsFacade, useValue: {} },
+          { provide: PriceAndLaborService, useFactory: () => priceAndLaborServiceStub }
         ],
       }).compileComponents();
     })
@@ -496,8 +503,8 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it(`onTakeOffToolbarAddCustomItem should do the following:
-          set activeBottomPanel to addCustomItem 
-          call and set addCustomItemSliderOpen to true 
+          set activeBottomPanel to addCustomItem
+          call and set addCustomItemSliderOpen to true
           call toggleAddTakeoffItemSlider setting the value to false
           set customItemQuantity to 0
           set isActiveTakeoff to false`, () => {
@@ -508,7 +515,7 @@ describe('GraphicalTakeoffComponent', () => {
       const stateService = TestBed.inject(StateService);
 
       spyOn(stateService, 'toggleAddTakeoffItemSlider');
-      
+
       component.onTakeOffToolbarAddCustomItem();
 
       expect(component.activeBottomPanel).toBe('addCustomItem');
@@ -1460,7 +1467,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       it('should call EndRun when command is endRun', () => {
         const stateService = TestBed.inject(StateService);
-        spyOn(component, 'endRun');       
+        spyOn(component, 'endRun');
 
         component.processCommandRequest(COMMAND.endRun);
         fixture.detectChanges();
@@ -2380,7 +2387,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
-        
+
         spyOn(component, 'isItemValid').and.returnValue(true);
 
         component.takeoffMode = TakeoffMode.ContentSearch;
@@ -3061,14 +3068,14 @@ describe('GraphicalTakeoffComponent', () => {
           quantity: 1,
           measureType: 'count'
         };
-  
+
         component.newCustomItem = <any> {id: 'estimate-item-id', measureType: 'count'};
         const commitTakeoffSpy = spyOn(component, 'commitTakeoff');
         component.newCustomItem  = <any> {};
 
         component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any> {}});
         fixture.detectChanges();
-  
+
         expect(commitTakeoffSpy).toHaveBeenCalled();
       });
 
@@ -3093,18 +3100,18 @@ describe('GraphicalTakeoffComponent', () => {
           drawingId: "draw-1",
           drawingName: "test drawing"
         };
-        
+
         component.activeDrawing = <any>{id: "draw-1", name: "test drawing"}
         component.newCustomItem = <any> {id: 'estimate-item-id-custom', measureType: 'count'};
-        
+
         component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any> {}});
         fixture.detectChanges();
-  
+
         expect(addEstimateItemSpy).toHaveBeenCalledWith(updatedLineItem,{});
       });
     });
 
-   
+
     it('handleCustomItemSelected should set takeoffMode to ExistingCustomItem if input is truthy and call state service', () => {
       const stateService = TestBed.inject(StateService);
 
@@ -3348,5 +3355,32 @@ describe('GraphicalTakeoffComponent', () => {
         expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
         }
     );
+  });
+
+  it('should call calculateTotalPriceLabor from PriceAndLaborService and set priceTotal and laborTotal for estimateLineItem', () => {
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const component = fixture.componentInstance;
+    const priceLaborQuantity: PriceLaborQuantity = {
+      price: { price: 10 },
+      labor: { labor: 20 },
+      quantity: 5,
+      priceLaborUnit: 2,
+    };
+    const priceAndLaborService: PriceAndLaborService = TestBed.inject(PriceAndLaborService);
+    const calculateTotalPriceLaborSpy = spyOn(priceAndLaborService, 'calculateTotalPriceLabor').and.returnValue(
+      of({ totalPrice: 25, totalLabor: 50 })
+    );
+    component.estimateLineItem = <EstimateLineItem>{ priceTotal: 0, laborTotal: 0 };
+
+    component.calculatePriceLaborTotal(priceLaborQuantity);
+
+    expect(calculateTotalPriceLaborSpy).toHaveBeenCalledWith(
+      priceLaborQuantity.price.price,
+      priceLaborQuantity.labor.labor,
+      priceLaborQuantity.quantity,
+      priceLaborQuantity.priceLaborUnit
+    );
+    expect(component.estimateLineItem.priceTotal).toEqual(25);
+    expect(component.estimateLineItem.laborTotal).toEqual(50);
   });
 });

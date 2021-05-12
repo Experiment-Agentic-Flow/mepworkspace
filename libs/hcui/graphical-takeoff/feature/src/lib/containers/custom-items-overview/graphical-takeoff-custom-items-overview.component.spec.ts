@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { CustomItemGridComponent} from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
-import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { HcuiSharedUiModule, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { HcuiTakeoffUiModule, TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
@@ -19,6 +19,7 @@ import * as _ from 'lodash';
 import { GraphicalTakeoffCustomItemsOverviewComponent } from './graphical-takeoff-custom-items-overview.component';
 import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
+import { PriceAndLaborService } from 'libs/hcui/estimate-takeoff/data-access/src/lib/services/price-and-labor.service';
 
 describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
   const stateService: StateService = <any>{
@@ -57,6 +58,11 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     success(): any {},
     error(message: string) {},
   };
+
+  const priceAndLaborServiceStub = <any>{
+    calculateTotalPriceLabor(price: number, labor: number, quantity: number, priceLaborUnit: number) { },
+  };
+
   let component;
   let fixture;
 
@@ -74,6 +80,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
         { provide: EstimateTakeoffConfig, useFactory: () => config },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: PriceAndLaborService, useFactory: () => priceAndLaborServiceStub },
       ],
     }).compileComponents();
 
@@ -331,5 +338,32 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     expect(takeoffAddCustomItemComponent.panelHeight).toEqual('calc(100% - 48px)');
     expect(takeoffAddCustomItemComponent.panelTopPosition).toEqual('48px');
     done();
+  });
+
+  it('should call calculateTotalPriceLabor from PriceAndLaborService and set totalPrice and totalLabor for priceLaborTotal', () => {
+    const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    const priceLaborQuantity: PriceLaborQuantity = {
+      price: { price: 10 },
+      labor: { labor: 20 },
+      quantity: 5,
+      priceLaborUnit: 2,
+    };
+    const priceAndLaborService: PriceAndLaborService = TestBed.inject(PriceAndLaborService);
+    const calculateTotalPriceLaborSpy = spyOn(priceAndLaborService, 'calculateTotalPriceLabor').and.returnValue(
+      of({ totalPrice: 25, totalLabor: 50 })
+    );
+    component.priceLaborTotal = priceLaborQuantity;
+
+    component.calculateTotalPriceLabor(priceLaborQuantity);
+
+    expect(calculateTotalPriceLaborSpy).toHaveBeenCalledWith(
+      priceLaborQuantity.price.price,
+      priceLaborQuantity.labor.labor,
+      priceLaborQuantity.quantity,
+      priceLaborQuantity.priceLaborUnit
+    );
+    expect(component.priceLaborTotal.price.totalPrice).toEqual(25);
+    expect(component.priceLaborTotal.labor.totalLabor).toEqual(50);
   });
 });
