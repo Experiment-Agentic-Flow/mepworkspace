@@ -6,7 +6,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE
 } from '@hcworkspace/data-models/estimate-models';
-import { AddTakeoffCanvasCommand } from '@hcworkspace/hcui/takeoff/data-access';
+import { AddTakeoffCanvasCommand } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { hot } from '@nrwl/angular/testing';
