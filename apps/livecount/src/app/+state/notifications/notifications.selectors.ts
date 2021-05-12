@@ -8,17 +8,17 @@ const notificationReducerKey: string = 'notificationReducerKey';
 const getNotificationsStore = createFeatureSelector(notificationReducerKey);
 
 const notificationsConnectionStatus = createSelector(getNotificationsStore, (state: BaseSignalRStoreState) => {
-  let hubStatuses = state.hubStatuses;
+  const hubStatuses = state.hubStatuses;
 
-  if (hubStatuses && hubStatuses.length > 0) {
+  if (hubStatuses) {
     const notificationHub = hubStatuses.find((x) => x.hubName === environment.notificationsSettings.notificationsHubName);
 
     if (notificationHub) {
       return notificationHub.state;
     }
-
-    return 'disconnected';
   }
+
+  return 'disconnected';
 });
 
 export const notificationsQuery = {

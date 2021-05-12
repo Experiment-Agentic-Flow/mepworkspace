@@ -7,7 +7,8 @@ export const environment: IEnvironment = {
   redirectUrl: 'https://stg-livecountapp.mepdevelopment.com/login',
   clientIdQ: '&client_id=',
   consumerKey: '4kvij4F7wF2QcVnwxZ3QvShL8t4a',
-  logoutUrl: 'https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fstg-livecountapp.mepdevelopment.com%2Flogin',
+  logoutUrl:
+    'https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fstg-livecountapp.mepdevelopment.com%2Flogin',
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications',
 
   productSKUs: [
@@ -22,8 +23,8 @@ export const environment: IEnvironment = {
   drawingsURI: '', //TODO
   drawingConvertURI: '',
   drawingScalesURI: '',
-  notificationsSettings: { //TODO
+  notificationsSettings: {
     notificationsURI: 'https://stg-portal.mepdevelopment.com/notifications',
-    notificationsHubName: 'NotificationsHub'
+    notificationsHubName: 'NotificationHub',
   },
 };

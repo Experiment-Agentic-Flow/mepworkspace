@@ -10,7 +10,6 @@ import { drawingRoutes, DrawingsResolver } from '@hcworkspace/hcui/drawings/feat
 
 import { CustomerGuard } from './services/guards/customer.guard';
 import { ROUTE_PATHS } from './app.constants';
-import { AppComponent } from './app.component';
 
 const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.ESTIMATES, pathMatch: 'full' },
@@ -32,7 +31,6 @@ const routes: Routes = [
   },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
-  //{ path: '', component: AppComponent, canActivate: [MepAuthenticateGuard] },
 ];
 
 @NgModule({
