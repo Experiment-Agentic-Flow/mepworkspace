@@ -1,0 +1,40 @@
+{
+  "save": "Speichern",
+  "create": "Erstellen",
+  "cancel": "Abbrechen",
+  "drawings": {
+    "dragAndDrop": "Ziehen Sie Ihre Dateien hierher ODER",
+    "browseFiles": "Dateien suchen",
+   "searchByDrawingName": "Suche nach dem Zeichnungsnamen",
+    "uploaded": "Hochgeladen"
+  },
+  "takeoff": {
+    "uploadNewDrawing": "Neue Zeichnung hochladen",
+    "drawingScaleMessage": "Legen Sie als erstes den Masstab fest,",
+    "canBeginTakeoff": " erst dann können Sie mit der Stückliste beginnen",
+    "annotateOnDrawingMessage": "Sie können die Zeichnung jederzeit mit Anmerkungen versehen, ohne den Masstab festlegen zu müssen.",
+    "customDrawingNotification": "Klicken Sie, um einen Abstand in der Zeichnung zu zeichnen. Geben Sie die Abmessung der bekannten Länge ein.",
+    "footer": {
+      "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
+      "rotateLeft": "Nach links drehen",
+      "rotateRight": "Nach rechts drehen"
+    },
+    "drawingPopup": {
+      "uploadYourDrawings": "Ihre Zeichnungen hochladen",
+      "addDrawing": "Zeichnung hinzufügen",
+      "drawingName": "Zeichnungsname",
+      "drawingCode": "Code",
+      "drawingNameRequired": "Zeichnungsname ist erforderlich",
+      "deleteDrawing": "Zeichnung löschen",
+      "noDrawing": "Keine Zeichnungen"
+    },
+    "drawingScale": {
+      "chooseAScale": "Ein Masstab wählen",
+      "setScale": "Masstab setzen",
+      "or": "- ODER -",
+      "drawScale": "Manuelle Masstabs-Eingabe",
+      "dimension": "Abmessung",
+      "unitOfMeasurement": "Masseinheit"
+    }
+  }
+}
