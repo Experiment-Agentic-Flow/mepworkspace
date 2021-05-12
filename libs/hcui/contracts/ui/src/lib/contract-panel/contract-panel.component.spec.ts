@@ -405,7 +405,7 @@ describe('ContractPanelComponent', () => {
   });
 
   describe('On Submit', () => {
-    it('should emit createContract event when Create button is pressed ', () => {
+    it('should emit createContract event when Create button is pressed', fakeAsync(() => {
       const fixture = TestBed.createComponent(ContractPanelComponent);
       const component = fixture.componentInstance;
       component.opened = true;
@@ -437,12 +437,17 @@ describe('ContractPanelComponent', () => {
       component.selectedStatus = ContractStatus.Complete;
       fixture.detectChanges();
 
+      contractsService = TestBed.inject(ContractsService) as jasmine.SpyObj<ContractsService>;
+      spyOn(contractsService, 'contractExists').and.returnValue(of(false));
+
       spyOn(component.createContract, 'emit');
+      tick(501);
       component.onSubmit();
+      fixture.detectChanges();
 
       expect(component.createContract.emit).toHaveBeenCalledWith(contract);
       expect(component.createContract.emit).toHaveBeenCalledTimes(1);
-    });
+    }));
 
     it('should close the slider when the form is submitted', () => {
       fixture = TestBed.createComponent(ContractPanelComponent);
