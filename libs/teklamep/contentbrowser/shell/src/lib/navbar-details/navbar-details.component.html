@@ -1,7 +1,8 @@
 <dx-button
+  *transloco="let t"
   class="navigate_button"
   routerLink="/selector"
-  [text]="'Back to Overview'"
+  [text]="t('toOverview')"
   [disabled]="backButtonDisabled"
 ></dx-button>
 <label class="label_spacing">{{ label }}</label>

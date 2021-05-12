@@ -48,11 +48,6 @@
     font-style: italic;
   }
 
-  .number-box.dx-state-focused {
-    border: 1px solid $col_gray_1;
-    border-bottom: 2px solid $col_trimble_blue;
-  }
-
   .number-box {
     border-radius: 0;
     outline: none;
@@ -83,8 +78,17 @@
       font-style: $font-style-italic;
       font-weight: $font-weight-regular;
     }
-  }
 
+    &.dx-state-focused {
+      border: 1px solid $col_gray_1;
+      border-bottom: 2px solid $col_trimble_blue;
+    }
+
+    &.invalid {
+      border-bottom: 2px solid $col_red;
+    }
+  }
+  
   .ng-select.ng-invalid .ng-select-container {
     border-bottom: 2px solid $col_red;
   }

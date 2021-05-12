@@ -60,4 +60,14 @@ describe('ProcurementLists Facade', () => {
 
     expect(action).toEqual(ProcurementListsAction.closePanel());
   });
+
+  it('loadPurchaseOrders() should dispatch a LoadPurchaseOrders action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch');
+    const facade = new ProcurementListsFacade(store);
+
+    facade.loadPurchaseOrders();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(ProcurementListsAction.loadPurchaseOrders());
+  });
 });

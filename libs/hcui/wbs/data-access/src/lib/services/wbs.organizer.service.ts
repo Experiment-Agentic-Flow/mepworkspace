@@ -6,11 +6,14 @@ import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { OrganizerClient } from './organizer.client';
 import * as TC from 'trimble-connect-sdk';
 import {
+  ChangeNodeRequest,
   CreateNodeRequest,
   CreateTreeRequest,
   ListNodesResponse,
   ListTreesResponse,
   NodeResponse,
+  OrgChangesetRequest,
+  OrgChangesetResponseInline,
 } from 'trimble-connect-sdk';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
@@ -29,6 +32,30 @@ export class WbsOrganizerService {
     private httpClient: HttpClient
   ) {}
 
+  bulkUpdateNodes(
+    wbsNodes: WbsNode[],
+    forestId: string,
+    treeId: string
+  ): Observable<TC.ServiceResponse<OrgChangesetResponseInline>> {
+    const changeNodeRequestList: ChangeNodeRequest[] = wbsNodes.map((node) => {
+      const changeNode: ChangeNodeRequest = {
+        id: node.id,
+        deleted: node.deleted,
+        name: node.nodeName,
+      };
+      return changeNode;
+    });
+
+    const changesetRequest: OrgChangesetRequest = {
+      nodes: changeNodeRequestList,
+    };
+
+    const changesetResult = this.organizerClient.changeset(forestId, treeId, changesetRequest) as Promise<
+      TC.ServiceResponse<OrgChangesetResponseInline>
+    >;
+    return from(changesetResult);
+  }
+
   createCustomerForest(
     forestId: string,
     treeId: string,
@@ -40,7 +67,7 @@ export class WbsOrganizerService {
     forestId = `${forestId}_${this.wbsConfig.environmentType}`;
     const treeName = 'Work Breakdown';
 
-    return this.createTree(forestId, treeId, treeName, accountPolicyClaim);
+    return this.createTreeWithRetry(forestId, treeId, treeName, accountPolicyClaim);
   }
 
   //creates a tree using the account claim policy set with customer id in order to allow read/write operations only for users who are part of that customer
