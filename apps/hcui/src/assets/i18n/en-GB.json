@@ -1184,7 +1184,8 @@
       "requestListWorkBreakdownCategoriesFailed": "Failed to list Work Breakdown categories",
       "requestAdditionalWorkBreakdownCategoriesFailed": "Failed to create additional Work Breakdown categories",
       "referenceDataCategory": "Work Breakdown data reference category not defined",
-      "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository"
+      "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository",
+      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
     }
   },
   "countries": {

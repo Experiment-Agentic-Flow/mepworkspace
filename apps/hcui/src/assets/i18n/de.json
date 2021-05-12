@@ -1184,7 +1184,8 @@
       "requestListWorkBreakdownCategoriesFailed": "Fehler beim Auflisten der Gliederungskategorien",
       "requestAdditionalWorkBreakdownCategoriesFailed": "Zusätzliche Gliederungskategorien konnten nicht erstellt werden",
       "referenceDataCategory": "Referenzkategorie für Gliederungsdaten nicht definiert",
-      "requestAuthenticateWithWorkBreakdownFailed": "Gliederungsarchiv konnte nicht authentifiziert werden"
+      "requestAuthenticateWithWorkBreakdownFailed": "Gliederungsarchiv konnte nicht authentifiziert werden",
+      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
     }
   },
   "countries": {
