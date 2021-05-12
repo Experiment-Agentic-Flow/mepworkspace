@@ -74,15 +74,22 @@ export class ContractPanelComponent implements OnInit {
   }
 
   endEditId() {
-    this.contractId.setValue(this.contractId.value.trim());
+    const trimmedId = this.contractId.value.trim();
+    if (this.contractId.value !== trimmedId) {
+      this.contractForm.patchValue({
+        'contractId': trimmedId,
+      });
+    }
   }
 
   onSubmit() {
     this.hasSubmit = true;
 
-    if (this.contractId.errors) {
+    console.log('here 1'); //!!!
+    if (!this.contractForm.valid) {
       return;
     }
+    console.log('here 2'); //!!!
 
     const contract: Contract = {
       id: undefined,
