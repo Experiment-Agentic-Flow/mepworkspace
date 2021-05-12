@@ -90,8 +90,10 @@ describe('ProcurementListComponent', () => {
 
   @Component({ selector: 'mep-add-purchase-orders-items', template: '' })
   class AddPurchaseOrdersItemsStub {
-    @Input() raiseOrderVisible;
     @Input() purchaseOrders;
+    @Input() dialogVisible;
+    @Input() numberOfSelectedItems;
+    @Input() isOpenPurchaseOrder;
   }
 
   procurementListsFacadeStub = <any>{
@@ -283,7 +285,15 @@ describe('ProcurementListComponent', () => {
     expect(component.addPurchaseOrderDialogVisible).toEqual(true);
   });
 
-  it('closeAddItemsDialog() should set addPurchaseOrderDialogVisible to true from event', () => {
+  it('openAddItemsDialog() should set isOpenPurchaseOrder to false', () => {
+    component.isOpenPurchaseOrder = true;
+
+    component.openAddItemsDialog();
+
+    expect(component.isOpenPurchaseOrder).toEqual(false);
+  });
+
+  it('closeAddItemsDialog() should set addPurchaseOrderDialogVisible value', () => {
     component.addPurchaseOrderDialogVisible = false;
 
     component.closeAddItemsDialog({ openPurchaseOrder: true, dialogVisible: true });
@@ -291,15 +301,7 @@ describe('ProcurementListComponent', () => {
     expect(component.addPurchaseOrderDialogVisible).toEqual(true);
   });
 
-  it('closeAddItemsDialog() should set addPurchaseOrderDialogVisible to false from event', () => {
-    component.addPurchaseOrderDialogVisible = true;
-
-    component.closeAddItemsDialog({ openPurchaseOrder: false, dialogVisible: false });
-
-    expect(component.addPurchaseOrderDialogVisible).toEqual(false);
-  });
-
-  it('closeAddItemsDialog() should set isOpenPurchaseOrder to true from event', () => {
+  it('closeAddItemsDialog() should set isOpenPurchaseOrder value', () => {
     component.isOpenPurchaseOrder = false;
 
     component.closeAddItemsDialog({ openPurchaseOrder: true, dialogVisible: true });
@@ -307,15 +309,7 @@ describe('ProcurementListComponent', () => {
     expect(component.isOpenPurchaseOrder).toEqual(true);
   });
 
-  it('closeAddItemsDialog() should set isOpenPurchaseOrder to false from event', () => {
-    component.isOpenPurchaseOrder = true;
-
-    component.closeAddItemsDialog({ openPurchaseOrder: false, dialogVisible: false });
-
-    expect(component.isOpenPurchaseOrder).toEqual(false);
-  });
-
-  it('addToExistingPurchaseOrder() should set isOpenPurchaseOrder to true from event', () => {
+  it('addToExistingPurchaseOrder() should set isOpenPurchaseOrder value', () => {
     component.isOpenPurchaseOrder = false;
 
     component.addToExistingPurchaseOrder({ openPurchaseOrder: true, dialogVisible: true });
@@ -323,11 +317,11 @@ describe('ProcurementListComponent', () => {
     expect(component.isOpenPurchaseOrder).toEqual(true);
   });
 
-  it('addToExistingPurchaseOrder() should set isOpenPurchaseOrder to false from event', () => {
-    component.isOpenPurchaseOrder = true;
+  it('assignNumberOfSelectedItems should set the numberOfSelectedItems value if the event has a number value', () => {
+    component.numberOfSelectedItems = 5;
 
-    component.addToExistingPurchaseOrder({ openPurchaseOrder: false, dialogVisible: false });
+    component.assignNumberOfSelectedItems(2);
 
-    expect(component.isOpenPurchaseOrder).toEqual(false);
+    expect(component.numberOfSelectedItems).toEqual(2);
   });
 });

@@ -21,7 +21,7 @@
     </div>
   </div>
   <div class="procurement-list-container">
-    <mep-procurement-list-grid [dataSource]="procurementListItems"> </mep-procurement-list-grid>
+    <mep-procurement-list-grid (numberOfSelectedItems)="assignNumberOfSelectedItems($event)" [dataSource]="procurementListItems"> </mep-procurement-list-grid>
   </div>
   <mep-procurement-lists-panel
     [isPanelOpen]="isPanelOpen$ | async"
@@ -34,7 +34,7 @@
   [dialogVisible]="addPurchaseOrderDialogVisible"
   [isOpenPurchaseOrder]="isOpenPurchaseOrder"
   [purchaseOrders]="purchaseOrders$ | async"
-  [totalItems]="totalItems"
+  [numberOfSelectedItems]="numberOfSelectedItems"
   (closeDialog)="closeAddItemsDialog($event)"
   (addPurchaseOrder)="addToExistingPurchaseOrder($event)"
 >

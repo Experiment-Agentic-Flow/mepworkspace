@@ -1632,7 +1632,7 @@
     },
     "procurementDialog": {
       "title": "Ajouter au bon de commande existant",
-      "description": "Ajouter {{totalItems}} article(s) au bon de commande sélectionné ci-dessous",
+      "description": "Ajouter {{numberOfSelectedItems}} article(s) au bon de commande sélectionné ci-dessous",
       "placeholder": "Taper pour filtrer",
       "openPurchaseOrder": "Ouvrir le bon de commande",
       "addButton": "Ajouter",
