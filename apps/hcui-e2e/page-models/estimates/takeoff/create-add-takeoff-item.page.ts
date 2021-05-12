@@ -48,14 +48,17 @@ export class CreateAndAddTakeoffItemPage {
     itemDescriptionInputBox = element(by.id('txtItemDescription'));
     descriptionClearButton = element(by.id('txtItemDescriptionClearBtn'));
     catalogNumberInputBox = element(by.id('txtCatalogNumber'));
-    quantityInputBox = element(by.id('customItemSidePanel')).element(by.id('quantityInput'));
-    takeoffItemQuantityInputBox = element(by.id('addTakeoffItemSlider')).element(by.id('quantityInput'));
-    quantityClearButton = element(by.id('customItemSidePanel')).element(by.id('quantityInputClearBtn'));
-    takeoffitemquantityClearButton = element(by.id('addTakeoffItemSlider')).element(by.id('quantityInputClearBtn'));
+    quantity = element(by.id('quantityInput-takeoff-add-custom-item-nongraphical'));
+    quantityInputBox = this.quantity.element(by.css('input[class="dx-texteditor-input"]'));
+    quantityInputBoxPlaceholder = this.quantity.element(by.css('div[class="dx-placeholder"]'));
+    takeoffItemQuantity = element(by.id('quantityInput-takeoff-add-item'));
+    takeoffItemQuantityInputBox = this.takeoffItemQuantity.element(by.css('input[class="dx-texteditor-input"]'));
+    takeoffItemQuantityInputBoxPlaceholder = this.takeoffItemQuantity.element(by.css('div[class="dx-placeholder"]'));
+    quantityClearButton = element(by.id('customItemSidePanel')).element(by.id('quantityInput-takeoff-add-custom-item-nongraphicalClearBtn'));
+    takeoffitemquantityClearButton = element(by.id('addTakeoffItemSlider')).element(by.id('quantityInput-takeoff-add-itemClearBtn'));
     itemIsDropDown = element(by.id('customItemSidePanel')).element(by.id('measureTypeSelect'));
-
-    createAndCommitButton = element(by.id('customItemSidePanel')).element(by.id('submitQuantityForm'));
-    takeoffItemCommitButton = element(by.id('addTakeoffItemSlider')).element(by.id('submitQuantityForm'));
+    createAndCommitButton = element(by.id('submitQuantityForm-takeoff-add-custom-item-nongraphical'));
+    takeoffItemCommitButton = element(by.id('submitQuantityForm-takeoff-add-item'));
 
     //Item Details
     sizeOneInputBox = element(by.id('txtSizeOne'));
@@ -84,8 +87,8 @@ export class CreateAndAddTakeoffItemPage {
         await this.priceLaborPanel.click();
     }
 
-    quantityWarningMessage = element(by.id('customItemSidePanel')).element(by.id('quantityForm')).element(by.css('div[class="t-input-error-message"]'));
-    takeoffQuantityWarningMessage = element(by.id('addTakeoffItemSlider')).element(by.id('quantityForm')).element(by.css('div[class="t-input-error-message"]'));
+    quantityWarningMessage = element(by.id('customItemSidePanel')).element(by.id('quantityForm-takeoff-add-custom-item-nongraphical')).element(by.css('div[class="t-input-error-message"]'));
+    takeoffQuantityWarningMessage = element(by.id('addTakeoffItemSlider')).element(by.id('quantityForm-takeoff-add-item')).element(by.css('div[class="t-input-error-message"]'));
     itemDescriptionWarningMessage = element(by.id('item-catalog-description')).element(by.css('div[class="t-input-error-message"]'));
 
     async enterItemDescription(description: string): Promise<void> {
@@ -97,7 +100,10 @@ export class CreateAndAddTakeoffItemPage {
     }
 
     async enterQuantity(quantity: string): Promise<void> {
-        await this.eventHandler.sendKeys(quantity, this.quantityInputBox);
+        await this.quantity.click();
+        await this.quantityInputBox.clear();
+        await this.quantityInputBox.sendKeys(quantity);
+       // await this.eventHandler.sendKeys(quantity, this.quantityInputBox);
     }
 
     async enterTakeOffItemQuantity(quantity: string): Promise<void> {

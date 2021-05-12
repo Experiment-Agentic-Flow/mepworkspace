@@ -1,11 +1,11 @@
 import { AreaType } from '../models/area-type';
-import { TakeoffList } from '../models/takeoff-list.model';
 import { ItemManagerState, itemManagerReducer } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
 import { ItemManagerObject, Origin, Discriminator, PartViewModel, initFolderInfo } from '../models/item-manager.model';
 import { ActiveArea } from '../models/active-area';
 import { Breadcrumb } from '../models/breadcrumb.model';
-import { QuantityIs } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteViewModel } from '../models/favorite.model';
 
 describe('Item Manager Reducer', () => {
   let testFolder: ItemManagerObject;
@@ -259,18 +259,22 @@ describe('Item Manager Reducer', () => {
 
   describe('Takeoff Lists', () => {
     it('should load Takeoff lists and set takeOffListsLoaded to true', () => {
-      let mockTakeoffLists: TakeoffList[] = [
+      let mockTakeoffLists: FavoriteViewModel[] = [
         {
           id: '1001',
-          name: 'List1'
+          name: 'List1',
+          industry: DiscriminatorIndustry.Electrical
+
         },
         {
           id: '1002',
-          name: 'List2'
+          name: 'List2',
+          industry: DiscriminatorIndustry.Mechanical
         },
         {
           id: '1003',
-          name: 'List3'
+          name: 'List3',
+          industry: DiscriminatorIndustry.Electrical
         }
       ];
       let initialState: ItemManagerState = <any>{
@@ -290,9 +294,10 @@ describe('Item Manager Reducer', () => {
         takeoffLists: []
       };
 
-      let mockTakeoffList: TakeoffList = {
+      let mockTakeoffList: FavoriteViewModel = {
         id: '1001',
-        name: 'List1'
+        name: 'List1',
+        industry: DiscriminatorIndustry.Electrical
       };
 
       const initialAction = ItemManagerActions.addTakeoffListSuccess(<any>mockTakeoffList);

@@ -163,10 +163,11 @@ describe('Wbs Reducer', () => {
     expect(newState.customerTrees).toEqual(expectedCustomerTrees);
   });
 
-  it('checkForCustomerWbsForest action should clear customerForest and customerTrees', () => {
+  it('checkForCustomerWbsForest action should clear customerForest, customerTrees and additionalTreesToCreate', () => {
     const initialState: WbsState = <any>{
       customerForest: 'test',
       customerTrees: [<any>{ forestId: 'id', treeId: 'tree123' }],
+      additionalTreesToCreate: ['1234'],
     };
     const action = WbsActions.checkForCustomerWbsForest({ referenceTreeIdList: [] });
 
@@ -174,11 +175,12 @@ describe('Wbs Reducer', () => {
 
     expect(newState.customerForest).toBeNull();
     expect(newState.customerTrees).toEqual([]);
+    expect(newState.additionalTreesToCreate).toEqual([]);
   });
 
   it('setLastUsedNode action should set lastUsedNode in state', () => {
     const initialState: WbsState = <any>{
-      lastUsedNode: null
+      lastUsedNode: null,
     };
     const expectedNode: WbsNode = <any>{ nodeName: 'testNode' };
     const action = WbsActions.setLastUserWbsNode({ lastUsedNode: expectedNode });
@@ -190,7 +192,7 @@ describe('Wbs Reducer', () => {
 
   it('resetLastUsedNode action should set lastUsedNode in state', () => {
     const initialState: WbsState = <any>{
-      lastUsedNode: <any>{ nodeName: 'testNode' }
+      lastUsedNode: <any>{ nodeName: 'testNode' },
     };
     const action = WbsActions.resetLastUserWbsNode();
 
@@ -200,15 +202,38 @@ describe('Wbs Reducer', () => {
   });
 
   using
-  .cases([true, false])
-  .it(
-    "should open or hide the manage wbs slider based on toggleManageWbsSlider action's payload",
-    (payload: boolean) => {
-      const action = WbsActions.toggleManageWbsSlider({ isOpened: payload });
-      const newState = wbsReducer(initialState, action);
+    .cases([true, false])
+    .it(
+      "should open or hide the manage wbs slider based on toggleManageWbsSlider action's payload",
+      (payload: boolean) => {
+        const action = WbsActions.toggleManageWbsSlider({ isOpened: payload });
+        const newState = wbsReducer(initialState, action);
 
-      expect(newState).toBeDefined();
-      expect(newState.isManageWbsSliderOpened).toBe(payload);
-    }
-  );
+        expect(newState).toBeDefined();
+        expect(newState.isManageWbsSliderOpened).toBe(payload);
+      }
+    );
+
+  it('updateWbsForestAndTrees action should set customerForest, customerTrees and additionalTreesToCreate in state', () => {
+    const initialState: WbsState = <any>{
+      customerForest: null,
+      customerTrees: [],
+      additionalTreesToCreate: [],
+    };
+    const expectedForestId = '1234';
+    const expectedCustomerTrees = [<any>{}];
+    const expectedAdditionalTreesToCreate = [<any>{}, <any>{}];
+
+    const action = WbsActions.updateWbsForestAndTrees({
+      forestId: expectedForestId,
+      existingTrees: expectedCustomerTrees,
+      additionalTreeIdList: expectedAdditionalTreesToCreate,
+    });
+
+    const newState = wbsReducer(initialState, action);
+
+    expect(newState.customerForest).toEqual(expectedForestId);
+    expect(newState.customerTrees).toEqual(expectedCustomerTrees);
+    expect(newState.additionalTreesToCreate).toEqual(expectedAdditionalTreesToCreate);
+  });
 });

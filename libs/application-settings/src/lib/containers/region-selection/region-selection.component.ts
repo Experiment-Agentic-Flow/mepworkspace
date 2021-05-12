@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { CompanySettings, RegionRecord, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AppSettingsStateService } from '../../application-services/state.service';
 import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
-import { Customer } from '@hcworkspace/hcui/mep-license/data-access';
+import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 
 @Component({
   selector: 'mep-region-selection',

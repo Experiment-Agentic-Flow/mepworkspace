@@ -176,7 +176,10 @@ export class EstimatesHelper {
     if (estimate.contentLanguage) {
       await this.CreateEstimatePage.selectContentLanguage(estimate.contentLanguage);
     }
-    //await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.bidDateTime);
+    
+    // Please let Rich Olson know why this was commented out - I have tests that need it
+   // await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.bidDateTime);
+
     if (estimate.laborUnits) {
       await this.CreateEstimatePage.ClickDropDownArrowForLaborUnits();
       await this.CreateEstimatePage.selectLaborUnit(estimate.laborUnits);

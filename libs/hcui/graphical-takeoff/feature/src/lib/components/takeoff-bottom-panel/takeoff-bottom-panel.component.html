@@ -7,6 +7,10 @@
 >
 
 <ng-template #panelContent>
+  <div id="quickTakeoffContainer" [class.hidden]="activePanel !== 'quickTakeoff'">
+    <div></div>
+  </div>
+
   <div id="contentSearchContainer" [class.hidden]="activePanel !== 'search'">
     <mep-content-search data-test="new-content-search"></mep-content-search>
   </div>
@@ -27,6 +31,7 @@
       [isEUContent$]="isEUContent$"
       [estimateIndustry$]="estimateIndustry$"
       [shouldDeselectRow]="shouldDeselectRow"
+      [takeoffMode]="takeoffMode"
 
       (customItemFormUpdated)="handleCustomItemFormUpdated($event)"
       (customItemDescriptionChanged)="handleCustomItemDescriptionChanged($event)"

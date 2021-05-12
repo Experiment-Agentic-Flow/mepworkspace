@@ -60,9 +60,9 @@ export class TakeoffItemSliderPage {
   PriceGrid = element(by.id('takeoffPricingGrid'))
   LaborGrid = element(by.id('takeoffLaborGrid'))
   TakeoffItemSldier = element(by.id('sidePanel'));
-  CancelTakeoffItemButton = element(by.id('cancelQuantityForm'));
-  CommitTakeoffItemButton = element(by.id('submitQuantityForm'));
-  QuanityInputBox = element(by.id('quantityInput'));
+  CancelTakeoffItemButton = element(by.id('cancelQuantityForm-takeoff-add-item'));
+  CommitTakeoffItemButton = element(by.id('submitQuantityForm-takeoff-add-item'));
+  QuanityInputBox = element(by.id('quantityInput-takeoff-add-item')).element(by.css('[class="dx-texteditor-input"]'));
 
   
   public async ClickCancelButton() {

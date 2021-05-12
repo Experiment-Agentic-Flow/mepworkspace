@@ -1,6 +1,7 @@
 export enum BreakdownType {
     System = "System",
-    Drawing = "Drawing"
+    Drawing = "Drawing",
+    WorkBreakdown = "Work Breakdown"
 }
 
 export interface BreakdownPayloadModel
@@ -11,6 +12,7 @@ export interface BreakdownPayloadModel
     globalFactors: GlobalFactors[];
     systemBreakdowns: Breakdown[];
     drawingBreakdowns: Breakdown[];
+    wbsBreakdowns: Breakdown[];
 
     // footer values
     unfactoredLaborHours: number;
@@ -52,9 +54,9 @@ export class NewGlobalFactorsViewModel implements GlobalFactors {
   totalGlobalHours: number;
 
     constructor(globalFactors: Partial<GlobalFactors>) {
-    
+
       Object.assign(this, globalFactors);
-  
+
     }
   }
 
@@ -72,11 +74,10 @@ export class NewGlobalFactorsViewModel implements GlobalFactors {
     adjHoursDisplay: string;
 
     constructor(breakdowns: Partial<Breakdown>) {
-    
+
       Object.assign(this, breakdowns);
-  
+
     }
   }
 
 
- 

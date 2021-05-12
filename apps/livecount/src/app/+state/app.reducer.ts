@@ -6,7 +6,7 @@ import {
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 // TODO: these libraries shared with hcui are not in a shared scope
-import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/hcui/mep-license/data-access';
+import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license/data-access';
 import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 
 import { signalrReducer } from 'ngrx-signalr';

@@ -1,5 +1,6 @@
 {
   "save": "Speichern",
+  "create": "Erstellen",
   "cancel": "Abbrechen",
   "name": "Name",
   "edit": "Bearbeiten",
@@ -21,6 +22,8 @@
   "warningQuit": "Vorgenommene Änderungen werden nicht gespeichert",
   "quit": "Beenden",
   "stay": "Bleiben",
+  "createdBy": "Created By",
+  "lastModified": "Last Modified",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -319,13 +322,8 @@
   "drawings": {
     "title": "Laden Sie Ihre Zeichnungen hoch",
     "takeOffWithDrawings": "Laden Sie Ihre Zeichnungen hoch",
-    "dragAndDrop": "Ziehen Sie Ihre Dateien hierher ODER",
-    "browseFiles": "Dateien suchen",
-    "takeOffWithoutDrawings": "Ohne Zeichnungen fortfahren",
-    "continue": "Fortsetzen",
     "searchByDrawingName": "Suche nach dem Zeichnungsnamen",
-    "uploaded": "Hochgeladen",
-    "scheduleItems": "Weiter: Zeitplanelemente",
+     "scheduleItems": "Weiter: Zeitplanelemente",
     "selectSystems": "Weiter: Systeme",
     "continueWithoutDrawings": "Ohne Zeichnungen fortfahren",
     "deleteDrawing": "Zeichnung löschen",
@@ -624,7 +622,10 @@
       "title": "Mal sehen, ob dieser Artikel bereits vorhanden ist",
       "cancelSearch": "Abbrechen"
     },
-    "auditTrail": "Stückliste"
+    "auditTrail": "Stückliste",
+    "quickTakeoff": "Favoriten",
+    "library": "Bibliothek",
+    "customItemText": "Benutzerdefinierte Artikel"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Hinzufügen",
@@ -713,11 +714,15 @@
       "cancel": "Abbrechen",
       "itemDescription": "Artikel Bezeichnung",
       "size": "Abmessung",
-      "catalogNumber": "Katalognummer"
+      "catalogNumber": "Katalognummer",
+      "noAssemblyItems": "Keine Baugruppenelemente gefunden",
+      "itemIs": "Artikel ist",
+      "assemblyIs": "Baugruppe ist"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
-      "commit": "Erstellen und festlegen"
+      "commit": "Erstellen und festlegen",
+      "itemIs": "Artikel ist"
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht",
@@ -739,15 +744,10 @@
   "takeoff": {
     "countBased": "Anzahl",
     "lengthBased": "Länge",
-    "itemIs": "Artikel ist",
     "addTakeoffButton": "Hinzufügen",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
     "manageDrawingList": "Zeichnungsliste verwalten",
     "addTakeoffText": "Klicken Sie auf die Leinwand, um Rechts die Anzahl oder den Typ des Artikel hinzuzufügen.",
-    "drawingScaleMessage": "Legen Sie als erstes den Masstab fest,",
-    "canBeginTakeoff": " erst dann können Sie mit der Stückliste beginnen",
-    "annotateOnDrawingMessage": "Sie können die Zeichnung jederzeit mit Anmerkungen versehen, ohne den Masstab festlegen zu müssen.",
-    "customDrawingNotification": "Klicken Sie, um einen Abstand in der Zeichnung zu zeichnen. Geben Sie die Abmessung der bekannten Länge ein.",
     "clickYellowButton": "Klicken Sie auf die gelbe Schaltfläche \"Stückliste erstellen\"",
     "toBeginTakeoff": " ausziehen Artikel beginnen.",
     "clickSummaryToReview": "Wenn Sie mit der Stückliste fertig sind, klicken Sie auf Zusammenfassung, um eine vollständige Stückliste anzuzeigen.",
@@ -764,7 +764,6 @@
       "navigate": "Navigieren",
       "annotate": "Kommentieren",
       "nextSummary": "Weiter: Zusammenfassung",
-      "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rectangle": "Rechteck",
       "circle": "Zirkel",
       "arrow": "Pfeil",
@@ -773,9 +772,7 @@
       "currentDrawing": "Aktuelle Zeichnung",
       "pan": "Schwenken",
       "zoomIn": "Vergrössern",
-      "zoomOut": "Verkleinern",
-      "rotateLeft": "Nach links drehen",
-      "rotateRight": "Nach rechts drehen"
+      "zoomOut": "Verkleinern"   
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",
@@ -795,8 +792,7 @@
       "chooseAScale": "Ein Masstab wählen",
       "setScale": "Masstab setzen",
       "or": "- ODER -",
-      "drawScale": "Manuelle Masstabs-Eingabe",
-      "dimension": "Abmessung",
+       "dimension": "Abmessung",
       "unitOfMeasurement": "Masseinheit",
       "meters": "Meter",
       "feet": "Füße",
@@ -815,12 +811,15 @@
     "breakdown": "Gruppe",
     "system": "System",
     "drawing": "Zeichnung",
+    "workBreakdown": "Gliederung",
     "select": "Wählen",
     "removeSystemBreakdown": "Systemgruppe löschen?",
     "removeDrawingBreakdown": "Zeichnungsgruppe löschen?",
+    "removeWbsBreakdown": "Arbeitsaufschlüsselung entfernen?",
     "removeBreakdown": "Gruppe löschen",
     "removingYourSystem": "Durch das löschen Ihres Systemgruppe werden alle Faktor-Änderungen gelöscht die Sie in dieser Gruppe vorgenommen haben.",
     "removingYourDrawing": "Wenn Sie Ihre Zeichnungsgruppe löschen, werden alle Faktor-Änderungen gelöscht die Sie in dieser Gruppe vorgenommen haben.",
+    "removingYourWbs": "Durch das Entfernen Ihrer Arbeitsaufschlüsselung werden alle Faktorisierungs-Änderungen gelöscht, die Sie mit dieser Aufschlüsselung vorgenommen haben.",
     "factorGrids": {
       "initialHours": "Geplante Std",
       "globalFactor": "Gesamtheitlicher Faktor",
@@ -835,7 +834,11 @@
       "systemBreakdown": "Systemgruppe",
       "systemFactor": "Gruppenfaktor",
       "systemHours": "Angepasste Std",
-      "totalSystemHours": "Gesamtstunden"
+      "totalSystemHours": "Gesamtstunden",
+      "wbsBreakdown": "Gliederung",
+      "wbsFactor": "Arbeitsaufschlüsselungsfaktor",
+      "wbsHours": "Arbeitsaufschlüsselung Stundenanpassung",
+      "totalWbsHours": "Gesamtstunden Arbeitsaufschlüsselung"
     },
     "footer": {
       "unfactoredLaborHours": "Nicht verrechnete Arbeitsstunden",
@@ -870,6 +873,8 @@
     "industryResetError": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
   },
   "itemManager": {
+    "namePlaceholder": "Name eingeben",
+    "industry": "Branche",
     "addTakeofflistError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
@@ -912,7 +917,7 @@
     "takeoffListName": "Name der Artikelliste",
     "loadItemListError": "Fehler beim Laden der Artikelliste",
     "takeoffLists": "Favoritenlisten",
-    "takeoffListsDuplicateNameMessage": "Die Artikelliste ist bereits vorhanden. Bitte geben Sie einen neuen Namen ein.",
+    "takeoffListsDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein.",
     "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
     "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
     "createFolder": "Ordner erstellen",
@@ -1166,7 +1171,7 @@
   "workBreakdownStructure": {
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
-      "workBreakdownPlaceholder": "[Filtern oder neues Tag hinzufügen]",
+      "workBreakdownPlaceholder": "Filtern oder neue Kennzeichnung hinzufügen",
       "manageWorkBreakdownOption": "Gliederungen verwalten"
     },
     "workBreakdownData": {
@@ -1458,7 +1463,7 @@
   },
   "contracts": {
     "overview": {
-      "contractsTitle": "[Aufträge]",
+      "contractsTitle": "Aufträge",
       "createNewContract":"Auftrag erstellen"
     },
     "contractsPanel": {
@@ -1485,7 +1490,8 @@
       "creationDate": "Erstellungsdatum",
       "status": "Status"
     },
-    "failedLoadContracts": "Fehler beim Laden der Aufträge"
+    "failedLoadContracts": "Fehler beim Laden der Aufträge",
+    "failedCreateContract": "Fehler beim Speichern des Auftrags"
   },
   "estimateExport": {
     "finalPricing": {
@@ -1502,9 +1508,9 @@
       "material": "Material",
       "labor": "Arbeit",
       "equipment": "Mietausrüstung",
-      "expenses": "Kosten",
+      "expenses": "Allgemeine Kosten",
       "tax": "MWST",
-      "subTotal": "Zwischensumme",
+      "subtotal": "Zwischensumme",
       "overhead": "Gemeinkosten",
       "markup": "Zuschlag",
       "total": "Total",
@@ -1586,7 +1592,8 @@
     "failedDeletePurchaseOrder": "Bestellung konnte nicht gelöscht werden"
   },
   "procurementLists": {
-    "grid":{
+    "title": "[Procurement List]",
+    "grid": {
       "itemType": "Artikeltyp",
       "catalogNumber": "Katalognummer",
       "itemDescription": "Artikelbeschreibung",
@@ -1605,9 +1612,20 @@
       "notes": "Anmerkungen"
     },
     "createProcurementListButton": "[Create Procurement List]",
+    "raiseOrderButton": "Bestellung auslösen",
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
       "cancelButton": "Abbrechen"
+    },
+    "procurementDialog": {
+      "title": "Zu vorhandener Bestellung hinzufügen",
+      "description": "{{totalItems}} Artikel zu einer unten ausgewählten Bestellung hinzufügen",
+      "placeholder": "Filterbegriff eingeben",
+      "openPurchaseOrder": "Bestellung öffnen",
+      "addButton": "Hinzufügen",
+      "cancelButton": "Abbrechen",
+      "noItemError": "Bitte wählen Sie eine Bestellung aus",
+      "noItemFound": "Keine Bestellungen gefunden"
     }
   },
   "directCosts": {
@@ -1615,7 +1633,44 @@
     "directCostsPanel": {
       "panelTitleCreate": "Kosten erstellen",
       "cancelButton": "Abbrechen",
-      "createButton": "Erstellen"
+      "createButton": "Erstellen",
+      "category": "Kategorie",
+      "categoryPlaceholder": "Kategorie auswählen",
+      "categoryRequired": "Die Kategorie ist erforderlich",
+      "quantityRequired": "Die Menge ist erforderlich",
+      "costRequired": "Die Kosten erforderlich",
+      "description": "Bezeichnung",
+      "descriptionPlaceholder": "Bezeichnung eingeben",
+      "descriptionRequired": "Die Bezeichnung ist erforderlich",
+      "status": "Status",
+      "pricing": "Preisgestaltung",
+      "quantity": "Menge",
+      "quantityPlaceholder": "Menge eingeben",
+      "cost": "Kosten",
+      "costPlaceholder": "Kosten eingeben",
+      "total": "Total"
+    },
+    "categories": {
+      "generalExpenses": "Allgemeine Kosten",
+      "labor": "Arbeit",
+      "material": "Material",
+      "rentalEquipment": "Mietausrüstung",
+      "subContractors": "Subunternehmer"
+    },
+    "statuses": {
+      "approved": "Angenommen",
+      "nonApproved": "Nicht angenommen"
+    },
+    "failedLoadDirectCosts": "Fehler beim Laden der Liste der Einzelkosten",
+    "grid": {
+      "category": "Kategorie",
+      "description": "Bezeichnung",
+      "status": "Status",
+      "creationDate": "Erstellungsdatum",
+      "approvedDate": "Annahmedatum",
+      "total": "Total",
+      "noData": "Keine Daten",
+      "noDataText": "Hier gibt es keine Kosten! Tippen Sie auf „Kosten erstellen“, um Ihre ersten Kosten in diese Liste einzutragen."
     }
   }
 }

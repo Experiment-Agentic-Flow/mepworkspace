@@ -1,8 +1,8 @@
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WbsFacade } from './wbs.facade';
-import { map, switchMap, tap, catchError, take, exhaustMap, withLatestFrom, mergeMap } from 'rxjs/operators';
+import { map, switchMap, tap, catchError, take, exhaustMap, withLatestFrom } from 'rxjs/operators';
 import { Observable, of, zip } from 'rxjs';
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { WbsOrganizerService } from '../services/wbs.organizer.service';
 import * as WbsActions from './wbs.actions';
@@ -14,6 +14,7 @@ import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { ServiceResponse } from 'trimble-connect-sdk';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
+import { WbsConfig } from '../config/wbsConfig';
 
 @Injectable()
 export class WbsEffects {
@@ -28,7 +29,8 @@ export class WbsEffects {
     private router: Router,
     private wbsFacade: WbsFacade,
     private wbsStateService: WbsStateService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    @Inject(WbsConfig) private wbsConfig: WbsConfig
   ) {}
 
   checkForCustomerWbsForest$ = createEffect(() =>
@@ -37,7 +39,7 @@ export class WbsEffects {
       withLatestFrom(this.wbsStateService.companySettings$),
       map(([action, companySettings]) => {
         if (companySettings.estimationSettings?.wbsForestId == null) {
-          return WbsActions.createCustomerWbsForest({
+          return WbsActions.checkAndCreateCustomerWbsForest({
             customerId: companySettings.tenant,
             referenceTreeIdList: action.referenceTreeIdList,
           });
@@ -47,6 +49,43 @@ export class WbsEffects {
             referenceTreeIdList: action.referenceTreeIdList,
           });
         }
+      })
+    )
+  );
+
+  checkAndCreateCustomerWbsForest$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.checkAndCreateCustomerWbsForest),
+      switchMap((action) => {
+        const customerForestId = `${this.WBS_CUSTOMER_KEY}_${action.customerId}_${this.wbsConfig.environmentType}`;
+        return this.organizerService.listTrees(customerForestId).pipe(
+          map((result) => {
+            if (result.data.items.length > 0) {
+              const treesToCreate = [];
+              action.referenceTreeIdList.forEach((treeId) => {
+                if (result.data.items.find((tree) => tree.id === treeId) == null) {
+                  treesToCreate.push(treeId);
+                }
+              });
+              const existingTrees = result.data.items.map((tree) => {
+                const wbsTree = <WbsTreeResponse>tree;
+                wbsTree.forestId = customerForestId;
+                return wbsTree;
+              });
+
+              return WbsActions.updateWbsForestAndTrees({
+                forestId: customerForestId,
+                additionalTreeIdList: treesToCreate,
+                existingTrees: existingTrees,
+              });
+            }
+
+            return WbsActions.createCustomerWbsForest({
+              customerId: action.customerId,
+              referenceTreeIdList: action.referenceTreeIdList,
+            });
+          })
+        );
       })
     )
   );
@@ -64,7 +103,7 @@ export class WbsEffects {
           additionalTreesForForest = action.referenceTreeIdList.slice(1, action.referenceTreeIdList.length);
         }
         return this.organizerService
-          .createCustomerForest(`${this.WBS_CUSTOMER_KEY}_${action.customerId}`, firstTreeInForest)
+          .createCustomerForest(`${this.WBS_CUSTOMER_KEY}_${action.customerId}`, firstTreeInForest, action.customerId)
           .pipe(
             map((result) => {
               if (result.response.ok) {
@@ -83,16 +122,24 @@ export class WbsEffects {
                 });
               }
             }),
-            catchError((error) =>
-              of(
+            catchError((error) => {
+              if (error.retry === true) {
+                return of(
+                  WbsActions.checkAndCreateCustomerWbsForest({
+                    customerId: action.customerId,
+                    referenceTreeIdList: action.referenceTreeIdList,
+                  })
+                );
+              }
+              return of(
                 WbsActions.wbsSetupError({
                   message: this.translocoService.translate(
                     'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailed'
                   ),
                   error,
                 })
-              )
-            )
+              );
+            })
           );
       })
     )
@@ -145,11 +192,13 @@ export class WbsEffects {
     )
   );
 
+  //On the first login, an user is not authorized to list nodes for a specific tree which has policy claim set with accountId (customerId)
+  //The retry mechanism after refreshing the user activations and claims in Connect Organizer (refresh done in wbs.organizer.service) is handled here by returning listNodes action (currently on catchError when 'retry' boolean is true)
   loadNodes$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.loadNodes),
       switchMap((action) => {
-        return this.organizerService.listNodes(action.forestId, action.treeId).pipe(
+        return this.organizerService.listNodesWithRetry(action.forestId, action.treeId).pipe(
           map((result) => {
             const nodes: WbsNode[] = result.data.items.map(
               (item) => <WbsNode>{ forestId: item.forestId, id: item.id, nodeName: item.name, treeId: item.treeId }
@@ -157,6 +206,9 @@ export class WbsEffects {
             return WbsActions.loadNodesSuccess({ payload: nodes });
           }),
           catchError((error) => {
+            if (error.retry === true) {
+              return of(WbsActions.loadNodes({ forestId: action.forestId, treeId: action.treeId }));
+            }
             this.logsFacade.saveLog(`${error.message}`, 'error');
             return of(WbsActions.loadNodesError());
           })
@@ -252,7 +304,8 @@ export class WbsEffects {
   setOrCreateCustomerTrees$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.checkExistingCustomerTrees),
-      switchMap((action) => {
+      withLatestFrom(this.wbsStateService.companySettings$),
+      switchMap(([action, companySettings]) => {
         const treesToCreate = [];
         return this.organizerService.listTrees(action.forestId).pipe(
           map((result) => {
@@ -266,6 +319,7 @@ export class WbsEffects {
               return WbsActions.createAdditionalTreesForForest({
                 forestId: action.forestId,
                 referenceTreeIdList: treesToCreate,
+                customerId: companySettings.tenant,
               });
             }
             return WbsActions.setCustomerTrees({
@@ -287,28 +341,48 @@ export class WbsEffects {
     )
   );
 
+  //This effect is done in case there is already an existing forest or when a new one is set for a customer and additional trees have to be created for that forest
+  //The customer forest contains trees set with customer id (account id) as claim policy so only users with the specified customer id can access the trees
+  //Before creating additional trees for a customer, a request to list all existing trees is done in order to not create the same tree again
+  //When no tree is returned it means the user has not access to it because it is on the first login and the cache from Connect Organizer is not cleared
+  //Based on the above descriptions, the retry mechanism after refreshing the user activations and claims in Connect Organizer (refresh done in wbs.organizer.service) is handled here by returning checkExistingCustomerTrees action(currently on catchError when 'retry' boolean is true)
   createAdditionalTreesForForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.createAdditionalTreesForForest),
       switchMap((action) => {
         const additionalTrees: Observable<ServiceResponse<WbsTreeResponse>>[] = [];
         action.referenceTreeIdList.forEach((treeId) => {
-          additionalTrees.push(this.organizerService.createTree(action.forestId, treeId, this.WBS_REFERENCE_TREE_NAME));
+          additionalTrees.push(
+            this.organizerService.createTreeWithRetry(
+              action.forestId,
+              treeId,
+              this.WBS_REFERENCE_TREE_NAME,
+              action.customerId
+            )
+          );
         });
         return zip(...additionalTrees).pipe(
           map((result) =>
             WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: result.map((item) => item.data) })
           ),
-          catchError((error) =>
-            of(
+          catchError((error) => {
+            if (error.retry === true) {
+              return of(
+                WbsActions.checkExistingCustomerTrees({
+                  forestId: action.forestId,
+                  referenceTreeIdList: action.referenceTreeIdList,
+                })
+              );
+            }
+            return of(
               WbsActions.wbsSetupError({
                 message: this.translocoService.translate(
                   'workBreakdownStructure.workBreakdownData.requestAdditionalWorkBreakdownCategoriesFailed'
                 ),
                 error,
               })
-            )
-          )
+            );
+          })
         );
       })
     )
@@ -317,12 +391,17 @@ export class WbsEffects {
   checkAdditionalTreesForForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.checkAdditionalTreesForForest),
-      withLatestFrom(this.wbsFacade.customerForestId$, this.wbsFacade.additionalTreesToCreate$),
-      map(([_, customerForestId, additionalTreesToCreate]) => {
+      withLatestFrom(
+        this.wbsFacade.customerForestId$,
+        this.wbsFacade.additionalTreesToCreate$,
+        this.wbsStateService.companySettings$
+      ),
+      map(([_, customerForestId, additionalTreesToCreate, companySettings]) => {
         if (additionalTreesToCreate?.length > 0) {
           return WbsActions.createAdditionalTreesForForest({
             forestId: customerForestId,
             referenceTreeIdList: additionalTreesToCreate,
+            customerId: companySettings.tenant,
           });
         }
 

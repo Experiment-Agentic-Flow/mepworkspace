@@ -19,7 +19,7 @@ import { DxDataGridComponent } from "devextreme-angular";
 import { combineLatest, Observable } from 'rxjs';
 import { distinctUntilChanged, filter, takeWhile, withLatestFrom } from 'rxjs/operators';
 import * as _ from 'lodash';
-import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
+import { StateService } from '../../application-services/state.service';
 import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
 
 @Component({
@@ -59,16 +59,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   selectedPartName: string;
   selectedItemId: string;
   sidePanelOpen = false;
-  featureFlagData$ = this.itemManagerStateService.featureFlagData$;
   selectedItem: CustomItemFormModel;
-  canEdit = false;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
     private route: ActivatedRoute,
     private appSettingsFacade: ApplicationSettingsFacade,
     private translocoService: TranslocoService,
-    private itemManagerStateService: ItemManagerStateService
+    private itemManagerStateService: StateService
   ) {
 
     this.itemManagerFacade.resetFolderState();
@@ -114,8 +112,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     this.manufacturersList$ = this.itemManagerFacade.manufacturersList$;
 
     this.createCustomItemModalState$.pipe(takeWhile(() => this.alive)).subscribe(state =>this.sidePanelOpen = state); 
-
-    this.featureFlagData$.pipe(takeWhile(() => this.alive)).subscribe(data => this.canEdit = data.TruEst_EditItem);
   }
 
   ngOnInit() {

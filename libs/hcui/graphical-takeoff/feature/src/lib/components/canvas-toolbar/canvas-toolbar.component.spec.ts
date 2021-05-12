@@ -1,8 +1,9 @@
 import { waitForAsync, ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { CanvasModule, ToolbarComponent } from '@hcworkspace/canvas';
-import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
-import { DrawingRotationComponent, HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
+import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
 import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { UiCommonModule } from "@hcworkspace/ui-common";
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
@@ -10,6 +11,8 @@ import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
 import { of } from 'rxjs';
 import { CanvasToolbarComponent } from './canvas-toolbar.component';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 const takeoffStateServiceStub = <any>{
   selectedEstimateId$: of(),
@@ -55,16 +58,23 @@ describe('CanvasToolbarComponent', () => {
     loadAllScales() {},
     editDrawingScale() {}
   };
-
+  const translocoServceStub = {
+    translateObject() { },
+    config: {
+      reRenderOnLangChange: false
+    },
+    langChanges$: of()
+  };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [ CanvasModule, HcuiDrawingsFeatureModule, FormsModule, NgSelectModule, UiCommonModule ],
+      imports: [ CanvasModule, HcuiDrawingsFeatureModule, FormsModule, NgSelectModule, UiCommonModule,TranslocoLocaleModule,TranslocoTestingModule ],
       declarations: [ CanvasToolbarComponent, ToolbarComponent, DrawingRotationComponent ],
       providers: [
         { provide: HotkeysService, useFactory: () => ({ add: () => { } }) },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-        { provide: StateService, useFactory: () => takeoffStateServiceStub }
+        { provide: StateService, useFactory: () => takeoffStateServiceStub },
+        { provide: TranslocoService, useFactory: () => translocoServceStub }
       ]
     })
     .compileComponents();

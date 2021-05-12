@@ -11,6 +11,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerService } from '../services/item-manager.service';
 import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager.model';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteViewModel } from '../models/favorite.model';
 
 describe('Item Manager Effects', () => {
 
@@ -310,23 +312,24 @@ describe('Item Manager Effects', () => {
     expect(result).toBeFalsy(ItemManagerActions.loadItemListError(mockItemList));
   });
 
-  it('should make an API request to save a takeoffList', () => {
-    const featureService: MepFeatureApi = TestBed.inject(MepFeatureApi);
-    featureService.region$ = of('region');
-
-    let mockTakeoffList = Object.assign({}, {...mockFolder, id: '1'});
+  it('should make an API request to save a favoriteList', () => {
+    let mockFavoriteList = {
+      name: "list 1",
+      industry: DiscriminatorIndustry.Electrical,
+      companyId: "companyId"
+    } as FavoriteViewModel;
     const service: ItemManagerService = TestBed.inject(ItemManagerService);
-    service.saveTakeoffList = jasmine.createSpy('savedTakeoffList').and.returnValue(of(mockTakeoffList));
+    service.saveTakeoffList = jasmine.createSpy('savedTakeoffList').and.returnValue(of(mockFavoriteList));
     subject = <ItemManagerEffects>TestBed.inject(ItemManagerEffects);
 
     // Act
-    actions$.next(ItemManagerActions.addTakeoffList(<any> mockTakeoffList));
+    actions$.next(ItemManagerActions.addTakeoffList(<any> mockFavoriteList));
     let emits = [];
     subject.addTakeoffList$.subscribe(action => emits.push(action));
 
     // Assert
-    expect(service.saveTakeoffList).toHaveBeenCalledWith(<any>mockTakeoffList, 'region');
-    expect(emits[0]).toEqual(ItemManagerActions.addTakeoffListSuccess(mockTakeoffList));
+    expect(service.saveTakeoffList).toHaveBeenCalledWith(<any>mockFavoriteList);
+    expect(emits[0]).toEqual(ItemManagerActions.addTakeoffListSuccess(mockFavoriteList));
   });
 
   it('should fire an addTakeoffListFailed action with addTakeoffList error', () => {
@@ -337,7 +340,7 @@ describe('Item Manager Effects', () => {
     let expectedResult = ItemManagerActions.addTakeoffListFailed("translation");
 
     // Act
-    actions$.next(ItemManagerActions.addTakeoffList("test"));
+    actions$.next(ItemManagerActions.addTakeoffList(new FavoriteViewModel()));
 
     // Assert
     expect(result).toEqual(expectedResult);

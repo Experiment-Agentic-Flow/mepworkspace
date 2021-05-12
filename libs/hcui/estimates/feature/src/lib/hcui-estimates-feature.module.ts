@@ -14,12 +14,12 @@ import {
   DxDropDownButtonModule,
   DxRadioGroupModule
 } from 'devextreme-angular';
-import { ViewComponent } from './components/view/view.component';
+import { EstimateListComponent } from './components/estimate-list/estimate-list.component';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { NewestimateComponent } from './components/newestimate/newestimate.component';
-import { StartsWithPipe, ContainsPipe } from './components/view/list-filters.pipe';
+import { StartsWithPipe, ContainsPipe } from './components/estimate-list/list-filters.pipe';
 import { EstimateNameComponent } from './components/estimate-name/estimate-name.component';
 
 import { EstimatesResolverService } from './services/estimates-resolver.service';
@@ -66,7 +66,7 @@ export const estimatesRoutes: Route[] = [
   declarations: [
     EstimatesComponent,
     CreateComponent,
-    ViewComponent,
+    EstimateListComponent,
     NewestimateComponent,
     StartsWithPipe,
     ContainsPipe,
