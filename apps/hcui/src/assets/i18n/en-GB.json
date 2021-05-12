@@ -627,6 +627,7 @@
       "cancelSearch": "Cancel"
     },
     "auditTrail": "Audit Trail",
+    "quickTakeoff": "Favourites",
     "library": "Library",
     "customItemText": "Custom Items"
   },
@@ -827,11 +828,11 @@
     "select": "Select",
     "removeSystemBreakdown": "Remove System Breakdown?",
     "removeDrawingBreakdown": "Remove Drawing Breakdown?",
-    "removeWbsBreakdown": "Remove Work Breakdown Structure Breakdown?",
+    "removeWbsBreakdown": "Remove Work Breakdown?",
     "removeBreakdown": "Remove Breakdown",
     "removingYourSystem": "Removing your system breakdown will clear out any factoring changes you have made with that breakdown.",
     "removingYourDrawing": "Removing your drawing breakdown will clear out any factoring changes you have made with that breakdown.",
-    "removingYourWbs": "Removing your work breakdown structure breakdown will clear out any factoring changes you have made with that breakdown.",
+    "removingYourWbs": "Removing your Work Breakdown will clear out any factoring changes you have made with that breakdown",
     "factorGrids": {
       "initialHours": "Initial Hours",
       "globalFactor": "Global Factor",
