@@ -42,9 +42,10 @@
             }">
               <input
                 #priceUnitCell
+                id="priceUnitId"
                 value="{{ priceLabor.priceLaborUnit }}"
                 [readonly]="!isEditable"
-                (change)="onPriceLaborUnitChanged($event)"
+                (change)="onPriceUnitChanged($event)"
                 [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
                 (focusout)="onEndPriceLaborUnitEditing()"
                 formControlName="priceUnit"
@@ -115,6 +116,7 @@
             }">
               <input
                 #laborUnitCell
+                id="laborUnitId"
                 value="{{ priceLabor.priceLaborUnit }}"
                 [readonly]="!isEditable"
                 (change)="onLaborUnitChanged($event)"

@@ -1,18 +1,41 @@
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { PriceAndLaborComponent } from './price-and-labor.component';
-import { using } from 'jasmine-test-cases';
+import { FormBuilder } from '@angular/forms';
+import { NumberFormatPipe } from '../../pipes/number-format/number-format.pipe';
+import { Pipe, PipeTransform } from '@angular/core';
+import { By } from '@angular/platform-browser';
+
+@Pipe({ name: 'numberFormat' })
+class NumberFormatPipeStub implements PipeTransform {
+  transform(value: string, ...args: any[]) {
+    value = value || '';
+    value = value.toString().replace(',', '');
+    return new Intl.NumberFormat('en-Us', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(Number(value));
+  }
+}
 
 describe('PriceAndLaborComponent', () => {
   let component: PriceAndLaborComponent;
   let fixture: ComponentFixture<PriceAndLaborComponent>;
+  // create new instance of FormBuilder
+  const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        declarations: [PriceAndLaborComponent],
+        declarations: [PriceAndLaborComponent, NumberFormatPipeStub],
+        providers: [
+          { provide: FormBuilder, useFactory: () => formBuilder },
+
+          { provide: NumberFormatPipe, useFactory: () => new NumberFormatPipeStub() },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        ],
         imports: [TranslocoTestingModule, DevextremeTestDoublesModule, TranslocoLocaleModule.init()],
       }).compileComponents();
     })
@@ -31,121 +54,317 @@ describe('PriceAndLaborComponent', () => {
   });
 
   it('should create', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
 
-  // it('ngOnChanges() should initialize the priceLaborQuantity and set totals for price and labor', () => {
-  //   const fixture = TestBed.createComponent(PriceAndLaborComponent);
-  //   const component = fixture.componentInstance;
+  it('should not emit a price labor quantity event when the price value changed is not valid', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 12, totalPrice: 11111 },
+      labor: { labor: 45, totalLabor: 200 },
+      quantity: 1,
+      priceLaborUnit: 1,
+    };
+    fixture.detectChanges();
 
-  //   const priceLaborQuantity = {
-  //     price: { price: undefined, totalPrice: 20 },
-  //     labor: { labor: undefined, totalLabor: 80 },
-  //     quantity: 10,
-  //     priceLaborUnit: undefined,
-  //   };
-  //   const calculateTotalPriceSpy = spyOn(component, 'setTotalPrice').and.callThrough();
-  //   const calculateTotalLaborSpy = spyOn(component, 'setTotalLabor').and.callThrough();
+    const priceLaborQuantityEventSpy = spyOn(component.priceLaborQuantityEvent, 'emit');
+    const event = { target: { value: -1 } };
 
-  //   component.priceLaborQuantity = priceLaborQuantity;
+    component.price.setValue(-1);
+    component.onPriceChanged(event);
+    expect(priceLaborQuantityEventSpy).not.toHaveBeenCalled();
+  });
 
-  //   component.ngOnChanges();
+  it('should emit a price labor quantity event when the price value changed is valid', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 12, totalPrice: 11111 },
+      labor: { labor: 45, totalLabor: 200 },
+      quantity: 1,
+      priceLaborUnit: 1,
+    };
+    fixture.detectChanges();
 
-  //   fixture.detectChanges();
+    const priceLaborQuantityEventSpy = spyOn(component.priceLaborQuantityEvent, 'emit');
+    const event = { target: { value: 10 } };
 
-  //   expect(component.priceLaborQuantity.price.price).toEqual(0);
-  //   expect(component.priceLaborQuantity.labor.labor).toEqual(0);
-  //   expect(component.priceLaborQuantity.priceLaborUnit).toEqual(0);
-  //   expect(component.priceLaborQuantity.price.totalPrice).toEqual(0);
-  //   expect(component.priceLaborQuantity.labor.totalLabor).toEqual(0);
-  //   expect(calculateTotalPriceSpy).toHaveBeenCalled();
-  //   expect(calculateTotalLaborSpy).toHaveBeenCalled();
-  // });
+    component.onPriceChanged(event);
 
-  // describe('Total Price Value', () => {
-  //   using
-  //     .cases(
-  //       [{ price: 30, priceLaborUnit: 1, expectedTotalPrice: 120 }],
-  //       [{ price: 0, priceLaborUnit: 1, expectedTotalPrice: 0 }],
-  //       [{ price: 30, priceLaborUnit: undefined, expectedTotalPrice: 0 }],
-  //       [{ price: 5.234, priceLaborUnit: 2, expectedTotalPrice: 10.47 }]
-  //     )
-  //     .it('should calculate total price and set the new price for priceLaborQuantity', (payload) => {
-  //       const fixture = TestBed.createComponent(PriceAndLaborComponent);
-  //       const component = fixture.componentInstance;
+    expect(priceLaborQuantityEventSpy).toHaveBeenCalled();
+  });
 
-  //       component.priceLaborQuantity = {
-  //         price: { price: payload.price, totalPrice: 20 },
-  //         labor: { labor: 40, totalLabor: 200 },
-  //         quantity: 4,
-  //         priceLaborUnit: payload.priceLaborUnit,
-  //       };
+  it('should not emit a price labor quantity event when the labor value changed is not valid', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 12, totalPrice: 11111 },
+      labor: { labor: 45, totalLabor: 200 },
+      quantity: 1,
+      priceLaborUnit: 1,
+    };
+    fixture.detectChanges();
 
-  //       component.setTotalPrice();
+    const priceLaborQuantityEventSpy = spyOn(component.priceLaborQuantityEvent, 'emit');
+    const event = { target: { value: -1 } };
 
-  //       expect(component.priceLaborQuantity.price.totalPrice).toEqual(payload.expectedTotalPrice);
-  //     });
+    component.labor.setValue(-1);
+    component.onLaborChanged(event);
 
-  //   it('should NOT calculate total price when totals calculations have been disabled', () => {
-  //     const fixture = TestBed.createComponent(PriceAndLaborComponent);
-  //     const component = fixture.componentInstance;
-  //     component.isTotalsCalculationsEnabled = false;
+    expect(priceLaborQuantityEventSpy).not.toHaveBeenCalled();
+  });
 
-  //     component.priceLaborQuantity = <any>{
-  //       quantity: 10,
-  //       labor: {},
-  //       price: { price: 50, totalPrice: 100 },
-  //       priceLaborUnit: 2,
-  //     };
-  //     fixture.detectChanges();
+  it('should emit a price labor quantity event when the labor value changed is valid', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 12, totalPrice: 11111 },
+      labor: { labor: 45, totalLabor: 200 },
+      quantity: 1,
+      priceLaborUnit: 1,
+    };
+    fixture.detectChanges();
 
-  //     component.setTotalPrice();
+    const priceLaborQuantityEventSpy = spyOn(component.priceLaborQuantityEvent, 'emit');
+    const event = { target: { value: 10 } };
 
-  //     expect(component.priceLaborQuantity.price.totalPrice).toEqual(100);
-  //   });
-  // });
+    component.onLaborChanged(event);
 
-  // describe('Total Labor Value', () => {
-  //   using
-  //     .cases(
-  //       [{ labor: 40, priceLaborUnit: 5, expectedTotalLabor: 80 }],
-  //       [{ labor: 0, priceLaborUnit: 1, expectedTotalLabor: 0 }],
-  //       [{ labor: 30, priceLaborUnit: undefined, expectedTotalLabor: 0 }],
-  //       [{ labor: 4.43, priceLaborUnit: 7, expectedTotalLabor: 6.329 }]
-  //     )
-  //     .it('should calculate total labor and set the new labor for priceLaborQuantity', (payload) => {
-  //       const fixture = TestBed.createComponent(PriceAndLaborComponent);
-  //       const component = fixture.componentInstance;
+    expect(priceLaborQuantityEventSpy).toHaveBeenCalled();
+  });
 
-  //       component.priceLaborQuantity = {
-  //         price: { price: 50, totalPrice: 20 },
-  //         labor: { labor: payload.labor, totalLabor: 200 },
-  //         quantity: 10,
-  //         priceLaborUnit: payload.priceLaborUnit,
-  //       };
+  it('should not emit a price labor quantity event when the price labor unit value changed is not valid', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 12, totalPrice: 11111 },
+      labor: { labor: 45, totalLabor: 200 },
+      quantity: 1,
+      priceLaborUnit: 1,
+    };
+    fixture.detectChanges();
 
-  //       component.setTotalLabor();
+    const priceLaborQuantityEventSpy = spyOn(component.priceLaborQuantityEvent, 'emit');
+    const event = { target: { value: -1 } };
 
-  //       expect(component.priceLaborQuantity.labor.totalLabor).toEqual(payload.expectedTotalLabor);
-  //     });
+    component.priceUnit.setValue(-1);
+    component.onPriceUnitChanged(event);
 
-  //   it('should NOT calculate total labor when totals calculations have been disabled', () => {
-  //     const fixture = TestBed.createComponent(PriceAndLaborComponent);
-  //     const component = fixture.componentInstance;
-  //     component.isTotalsCalculationsEnabled = false;
+    expect(priceLaborQuantityEventSpy).not.toHaveBeenCalled();
+  });
 
-  //     component.priceLaborQuantity = <any>{
-  //       quantity: 10,
-  //       labor: { totalLabor: 100 },
-  //       price: {},
-  //     };
-  //     fixture.detectChanges();
+  it('should emit a price labor quantity event when the price labor unit value changed is valid', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 12, totalPrice: 11111 },
+      labor: { labor: 45, totalLabor: 200 },
+      quantity: 1,
+      priceLaborUnit: 1,
+    };
+    fixture.detectChanges();
 
-  //     component.setTotalLabor();
+    const priceLaborQuantityEventSpy = spyOn(component.priceLaborQuantityEvent, 'emit');
+    const event = { target: { value: 10 } };
 
-  //     expect(component.priceLaborQuantity.labor.totalLabor).toEqual(100);
-  //   });
-  // });
+    component.onPriceUnitChanged(event);
+
+    expect(priceLaborQuantityEventSpy).toHaveBeenCalled();
+  });
+
+  it('should not emit a price labor quantity event when the labor unit value changed is not valid', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 12, totalPrice: 11111 },
+      labor: { labor: 45, totalLabor: 200 },
+      quantity: 1,
+      priceLaborUnit: 1,
+    };
+    fixture.detectChanges();
+
+    const priceLaborQuantityEventSpy = spyOn(component.priceLaborQuantityEvent, 'emit');
+    const event = { target: { value: -1 } };
+
+    component.laborUnit.setValue(-1);
+    component.onLaborUnitChanged(event);
+
+    expect(priceLaborQuantityEventSpy).not.toHaveBeenCalled();
+  });
+
+  it('should emit a price labor quantity event when the labor unit value changed is valid', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 12, totalPrice: 11111 },
+      labor: { labor: 45, totalLabor: 200 },
+      quantity: 1,
+      priceLaborUnit: 1,
+    };
+    fixture.detectChanges();
+
+    const priceLaborQuantityEventSpy = spyOn(component.priceLaborQuantityEvent, 'emit');
+    const event = { target: { value: 10 } };
+
+    component.onLaborUnitChanged(event);
+
+    expect(priceLaborQuantityEventSpy).toHaveBeenCalled();
+  });
+
+  it('should not formated the price when the priceAndLaborForm is not valid', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: -1000 },
+      labor: { labor: 40, totalLabor: 80 },
+      quantity: 10,
+      priceLaborUnit: 1,
+    };
+
+    fixture.detectChanges();
+    component.onEndPriceEditing();
+
+    expect(component.priceAndLaborForm.valid).toBe(false);
+    expect(component.priceAndLaborForm.get('price').value).toBe(-1000);
+  });
+
+  it('should formated the price when the priceAndLaborForm is valid', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 1000 },
+      labor: { labor: 40, totalLabor: 80 },
+      quantity: 10,
+      priceLaborUnit: 1,
+    };
+
+    fixture.detectChanges();
+    component.onEndPriceEditing();
+
+    expect(component.priceAndLaborForm.valid).toBe(true);
+    expect(component.priceAndLaborForm.get('price').value).toBe('1,000.00');
+  });
+
+  it('should not formated the labor when the priceAndLaborForm is not valid', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 1000 },
+      labor: { labor: -40, totalLabor: 80 },
+      quantity: 10,
+      priceLaborUnit: 1,
+    };
+
+    fixture.detectChanges();
+    component.onEndLaborEditing();
+
+    expect(component.priceAndLaborForm.valid).toBe(false);
+    expect(component.priceAndLaborForm.get('labor').value).toBe(-40);
+  });
+
+  it('should formated the labor when the priceAndLaborForm is valid', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 1000 },
+      labor: { labor: 1000, totalLabor: 80 },
+      quantity: 10,
+      priceLaborUnit: 1,
+    };
+
+    fixture.detectChanges();
+    component.onEndLaborEditing();
+
+    expect(component.priceAndLaborForm.valid).toBe(true);
+    expect(component.priceAndLaborForm.get('labor').value).toBe('1,000.00');
+  });
+
+  it('should be focused the priceUnit cell when onEndPriceLaborUnitEditing is triggered and priceAndLaborForm is not valid', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: -1000 },
+      labor: { labor: 40, totalLabor: 80 },
+      quantity: 10,
+      priceLaborUnit: 1,
+    };
+
+    fixture.detectChanges();
+
+    const priceUnitId = fixture.debugElement.query(By.css('#priceUnitId'));
+    priceUnitId.nativeElement.focus = jasmine.createSpy('focus');
+
+    // Act
+    fixture.componentInstance.onEndPriceLaborUnitEditing();
+
+    expect(priceUnitId.nativeElement.focus).toHaveBeenCalled();
+  });
+
+  it('should be not focused the priceUnit cell when onEndPriceLaborUnitEditing is triggered and priceAndLaborForm is valid', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 1000 },
+      labor: { labor: 40, totalLabor: 80 },
+      quantity: 10,
+      priceLaborUnit: 1,
+    };
+
+    fixture.detectChanges();
+
+    const priceUnitId = fixture.debugElement.query(By.css('#priceUnitId'));
+    priceUnitId.nativeElement.focus = jasmine.createSpy('focus');
+
+    // Act
+    fixture.componentInstance.onEndPriceLaborUnitEditing();
+
+    expect(priceUnitId.nativeElement.focus).not.toHaveBeenCalled();
+  });
+
+  it('should be focused the laborUnit cell when onEndPriceLaborUnitEditing is triggered and priceAndLaborForm is not valid', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 1000 },
+      labor: { labor: -40, totalLabor: 80 },
+      quantity: 10,
+      priceLaborUnit: 1,
+    };
+
+    fixture.detectChanges();
+
+    const priceUnitId = fixture.debugElement.query(By.css('#laborUnitId'));
+    priceUnitId.nativeElement.focus = jasmine.createSpy('focus');
+
+    // Act
+    fixture.componentInstance.onEndLaborUnitEditing();
+
+    expect(priceUnitId.nativeElement.focus).toHaveBeenCalled();
+  });
+
+  it('should be not focused the laborUnit cell when onEndPriceLaborUnitEditing is triggered and priceAndLaborForm is valid', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 1000 },
+      labor: { labor: 40, totalLabor: 80 },
+      quantity: 10,
+      priceLaborUnit: 1,
+    };
+
+    fixture.detectChanges();
+
+    const priceUnitId = fixture.debugElement.query(By.css('#laborUnitId'));
+    priceUnitId.nativeElement.focus = jasmine.createSpy('focus');
+
+    // Act
+    fixture.componentInstance.onEndLaborUnitEditing();
+
+    expect(priceUnitId.nativeElement.focus).not.toHaveBeenCalled();
+  });
 
   it('should set priceLaborQuantity.price to 0 if the priceLaborQuantity.price is undefined', async () => {
     const fixture = TestBed.createComponent(PriceAndLaborComponent);
@@ -155,11 +374,10 @@ describe('PriceAndLaborComponent', () => {
       labor: { labor: 40, totalLabor: 80 },
       quantity: 10,
       priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1',
     };
 
     fixture.detectChanges();
-    expect(component.priceLaborQuantity.price.price).toEqual(0);
+    expect(component.priceLabor.price.price).toEqual(0);
   });
 
   it('should set priceLaborQuantity.labor to 0 if the priceLaborQuantity.labor is undefined', async () => {
@@ -173,6 +391,31 @@ describe('PriceAndLaborComponent', () => {
     };
 
     fixture.detectChanges();
-    expect(component.priceLaborQuantity.labor.labor).toEqual(0);
+    expect(component.priceLabor.labor.labor).toEqual(0);
   });
+
+  it('should return undefined if the form does not have a priceUnit key', () => {
+    component.priceAndLaborForm = formBuilder.group({});
+
+    expect(component.priceUnit).toEqual(undefined);
+  });
+
+  it('should return undefined if the form does not have a laborUnit key', () => {
+    component.priceAndLaborForm = formBuilder.group({});
+
+    expect(component.laborUnit).toEqual(undefined);
+  });
+
+  it('should return undefined if the form does not have a price key', () => {
+    component.priceAndLaborForm = formBuilder.group({});
+
+    expect(component.price).toEqual(undefined);
+  });
+
+  it('should return undefined if the form does not have a labor key', () => {
+    component.priceAndLaborForm = formBuilder.group({});
+
+    expect(component.labor).toEqual(undefined);
+  });
+
 });
