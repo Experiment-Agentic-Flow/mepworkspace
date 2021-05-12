@@ -8,7 +8,7 @@ import {
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -345,15 +345,16 @@ describe('SummaryGridComponent', () => {
       });
 
       it('should customize text for priceTotal', () => {
+        const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+        translocoLocaleService.setLocale('en-GB');
         const fixture = TestBed.createComponent(SummaryGridComponent);
         fixture.detectChanges();
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
-        mepGrid.gridOptions.currencySymbol = '€';
         const result = mepGrid.gridOptions.summary.totalItems[0].customizeText({ value: 2 });
 
-        expect(result).toEqual('€2.00');
+        expect(result).toEqual('£2.00');
       });
 
       it('should customize text for laborTotal', () => {
