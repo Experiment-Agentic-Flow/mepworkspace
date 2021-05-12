@@ -14,6 +14,8 @@ import { ItemManagerModalComponent } from '../../components/item-manager-modal/i
 import { StateService } from '../../application-services/state.service';
 import { FavoriteViewModel } from 'libs/hcui/item-manager/data-access/src/lib/models/favorite.model';
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Router, ActivatedRoute } from '@angular/router';
 
 
 describe('TakeoffListsComponent', () => {
@@ -40,6 +42,10 @@ describe('TakeoffListsComponent', () => {
 
       } }
     }
+
+    const router: Router = <any>{
+      navigateByUrl() { }
+    };
 
     const itemManagerFacadeStub = {
       addTakeoffList: undefined,
@@ -94,6 +100,7 @@ describe('TakeoffListsComponent', () => {
         { provide: ItemManagerFacade, useValue: itemManagerFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => itemManagerStateService },
+        { provide: Router, useFactory: () => router },
         { provide: FavouritesGridConfig, useFactory: () => favouritesGridConfigStub },
         { provide: AppSettingsStateService, useFactory: () => appSettingsStateServiceStub },
         {
@@ -179,7 +186,8 @@ describe('TakeoffListsComponent', () => {
         },
         remoteOperations: true,
         wordWrapEnabled: false,
-        hoverStateEnabled: true
+        hoverStateEnabled: true,
+        onRowDblClick: component.onRowDblClick
       })
     });
   });
@@ -489,6 +497,21 @@ describe('TakeoffListsComponent', () => {
       component.selectTakeOffList(null);
 
       expect(itemManagerFacadeStub.setSelectedItem).toHaveBeenCalledWith(undefined);
+    });
+  });
+
+  describe('onRowDblClick()', () => {
+    it('should navigate to the favorite items component with the selected favorite list ID', () => {
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+      const routerStub = <Router>TestBed.inject(Router);
+      const routeSpy = spyOn(routerStub, 'navigateByUrl');
+      const expected = "asdf123";
+      const fakeEvent = { data: { id: expected } };
+
+      component.onRowDblClick(fakeEvent);
+
+      expect(routeSpy).toHaveBeenCalledWith(`/mycontent/takeofflists/${expected}`);
     });
   });
 });
