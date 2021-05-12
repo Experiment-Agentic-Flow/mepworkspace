@@ -66,7 +66,8 @@ export class ContractPanelComponent implements OnInit {
     }
 
     const contract: Contract = {
-      id: this.contractForm.get('contractId').value.trim(),
+      id: undefined,
+      contractId: this.contractForm.get('contractId').value.trim(),
       description: this.contractForm.get('contractDescription').value
         ? this.contractForm.get('contractDescription').value.trim()
         : '',
