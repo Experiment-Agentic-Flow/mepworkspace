@@ -951,7 +951,8 @@
       "deleteItemListErrorMessage": "Fehler beim Löschen der Artikelliste"
     },
     "noItemsMessage": "Hier gibt es keine Verzeichnisse oder Artikellisten! Klicken Sie auf „Neue hinzufügen“, um Ihr erstes Verzeichnis oder Ihre erste Artikelliste hinzuzufügen.",
-    "noFavoritesMessage": "Hier gibt es keine Listen! Tippen Sie auf „Liste erstellen“, um Ihre erste Favoritenliste hinzuzufügen."
+    "noFavoritesMessage": "Hier gibt es keine Listen! Tippen Sie auf „Liste erstellen“, um Ihre erste Favoritenliste hinzuzufügen.",
+    "noFavoriteItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel hinzufügen“, um Ihr erstes Artikel in diese Liste einzutragen."
   },
   "itemList": {
     "description": "Artikel Bezeichnung",

@@ -1,0 +1,17 @@
+<div
+  class="favorite-items-view-container"
+  data-dismiss="selected"
+  [mepBusy]="!isDataLoaded"
+  mepBusySize="large"
+  mepBusyPosition="centre"
+>
+
+  <ng-template *ngIf="hasFavouriteItems; else showNoItems">
+    <!-- TODO: replace ngtemplate with mep-grid -->
+  </ng-template>
+
+  <ng-template #showNoItems>
+    <mep-no-items *ngIf="!hasFavouriteItems" [message]="'itemManager.noFavoriteItemsMessage' | transloco"></mep-no-items>
+  </ng-template>
+
+</div>
