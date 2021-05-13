@@ -1,0 +1,23 @@
+@import '../../../../styles.scss';
+
+.action-icon{
+    position: inherit;  
+    min-width: 20px;
+    font-size: 18px;
+    margin-right: 8px;
+  }
+
+  .btn-disabled{
+    pointer-events: none;
+    color: $col_gray_2;
+  }
+
+  .action-button {
+    min-width: 105px; // using min width to force width when breadcrumbs set to 100% width
+    height: 32px;
+    font-family: $primary-font;
+    line-height: 17px;
+    text-align: center;
+    align-self: center;
+    
+  }
