@@ -1,7 +1,7 @@
 import { using } from 'jasmine-test-cases';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DirectCostsFacade, Status } from '@hcworkspace/hcui/direct-costs/data-access';
+import { Category, DirectCost, DirectCostsFacade, Status } from '@hcworkspace/hcui/direct-costs/data-access';
 import { of } from 'rxjs';
 import { Component, Input } from '@angular/core';
 import { DirectCostsComponent } from './direct-costs.component';
@@ -13,6 +13,7 @@ describe('DirectCostsComponent', () => {
   const directCostsFacadeStub = <any>{
     isPanelOpened$: of(false),
     togglePanel() {},
+    saveDirectCost() {},
   };
 
   @Component({ selector: 'mep-direct-costs-panel', template: '' })
@@ -76,6 +77,28 @@ describe('DirectCostsComponent', () => {
 
         expect(component.selectedDirectCost).toEqual(expectedSelectedDirectCost);
       });
+    });
+  });
+
+  describe('Direct Cost saving', () => {
+    it('should save the direct cost onSaveDirectCost', () => {
+      const directCost: DirectCost = {
+        id: '111',
+        status: Status.Approved,
+        category: Category.GeneralExpenses,
+        description: 'Description of the Direct Cost  1',
+        creationDate: new Date('2021-01-25T06:28:18.000Z'),
+        approvedDate: new Date('2021-01-25T08:28:18.000Z'),
+        quantity: 1,
+        cost: 2,
+        total: 2,
+        contractId: 'contractId1',
+      };
+      const spy = spyOn(directCostsFacadeStub, 'saveDirectCost');
+
+      component.onSaveDirectCost(directCost);
+
+      expect(spy).toHaveBeenCalledWith(directCost);
     });
   });
 });

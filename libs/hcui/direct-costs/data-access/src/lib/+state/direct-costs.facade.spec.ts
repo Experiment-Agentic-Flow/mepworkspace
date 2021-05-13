@@ -113,4 +113,27 @@ describe('DirectCostsFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(DirectCostsActions.loadDirectCosts({ contractId: 'contractId' }));
     });
   });
+
+  describe('saveDirectCost', () => {
+    it('should dispatch an action to save Direct Cost', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DirectCostsFacade);
+      const directCost: DirectCost = {
+        id: '111',
+        status: Status.Approved,
+        category: Category.GeneralExpenses,
+        description: 'Description of the Direct Cost  1',
+        creationDate: new Date('2021-01-25T06:28:18.000Z'),
+        approvedDate: new Date('2021-01-25T08:28:18.000Z'),
+        quantity: 1,
+        cost: 2,
+        total: 2,
+        contractId: 'contractId1',
+      };
+      subject.saveDirectCost(directCost);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(DirectCostsActions.saveDirectCost({ directCost: directCost }));
+    });
+  });
 });

@@ -14,7 +14,7 @@ export class DirectCostsEffects {
     private actions$: Actions<DirectCostsActions.DirectCostsActionsUnion>,
     private translocoService: TranslocoService,
     private directCostsService: DirectCostsService,
-    private toastService: ToastService,
+    private toastService: ToastService
   ) {}
 
   loadDirectCosts$ = createEffect(() =>
@@ -28,6 +28,23 @@ export class DirectCostsEffects {
           catchError((_) => {
             this.toastService.error(this.translocoService.translate('directCosts.failedLoadDirectCosts'));
             return of(DirectCostsActions.loadDirectCostsFailure());
+          })
+        );
+      })
+    )
+  );
+
+  saveDirectCost$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DirectCostsActions.saveDirectCost.type),
+      concatMap((action) => {
+        return this.directCostsService.saveDirectCost(action.directCost).pipe(
+          map((directCost) => {
+            return DirectCostsActions.saveDirectCostSuccess({ payload: directCost });
+          }),
+          catchError((_) => {
+            this.toastService.error(this.translocoService.translate('directCosts.failedSaveDirectCost'));
+            return of(DirectCostsActions.saveDirectCostFailure());
           })
         );
       })

@@ -35,7 +35,15 @@ export const directCostsReducer = createReducer(
     ...state,
     directCosts: [],
     hasLoadedDirectCosts: false,
-  }))
+  })),
+  on(DirectCostsActions.saveDirectCostSuccess, (state, action) => {
+    let updatedDirectCosts: DirectCost[];
+    updatedDirectCosts = [action.payload, ...state.directCostsList];
+    return {
+      ...state,
+      directCostsList: updatedDirectCosts,
+    };
+  }),
 );
 
 export function reducer(state: DirectCostsState | undefined, action: Action) {
