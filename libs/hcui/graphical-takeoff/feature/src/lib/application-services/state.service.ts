@@ -23,6 +23,7 @@ export abstract class StateService {
   abstract currencySymbol$: Observable<string>;
   abstract drawingsConvertURI: string;
   abstract estimateIndustry$: Observable<any>;
+  abstract featureTakeoffListMgmt$: Observable<boolean>;
   abstract isAddTakeoffItemSliderOpened$: Observable<boolean>;
   abstract isCanvasRefreshEnabled$: Observable<boolean>;
   abstract isCustomItemSpinnerVisible$: Observable<any>;
@@ -48,10 +49,8 @@ export abstract class StateService {
   abstract clearCanvasCommand(id: string);
   abstract clearSession();
   abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
-  abstract saveAnnotations(): Observable<any>;
   abstract createAnnotationGroup(payload: any);
   abstract createEstimateLineItem(estimateLineItemCreationConfig: EstimateLineItemCreationConfig);
-  abstract deleteTakeoff(estimateLineItemId: string, itemDescription: string): Observable<any>;
   abstract deleteAnnotationGroupById(id: string);
   abstract deleteDrawing(drawingId: string);
   abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
@@ -70,8 +69,6 @@ export abstract class StateService {
   abstract setScale(scale, activeDrawing): void;
   abstract toggleAddTakeoffItemSlider(value: boolean);
   abstract toggleCanvasRefresh(isCanvasRefreshEnabled: boolean);
-  abstract updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number);
-  abstract updateAnnotationsAndEstimateItemsForScaleChange(drawingId: string, scaleMultiplierRatio: number);
   abstract updateCurrentAnnotationGroup(shapes: Annotation[]);
   abstract updateCustomItemSpinnerSource(showSpinner: boolean);
   abstract updateCustomItemSubmittedSource(shouldClearForm: boolean);

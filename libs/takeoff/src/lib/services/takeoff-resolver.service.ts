@@ -4,7 +4,7 @@ import { Resolve, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/r
 import { Observable, merge } from 'rxjs';
 import { take, filter } from 'rxjs/operators';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
-import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
+import { StateService } from '@hcworkspace/hcui/old-takeoff/data-access';
 
 @Injectable({
   providedIn: 'root'

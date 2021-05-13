@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Category, DirectCost, Status } from '@hcworkspace/hcui/direct-costs/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
@@ -55,13 +55,25 @@ export class DirectCostsPanelComponent implements OnInit {
       category: [null, Validators.required],
       description: ['', Validators.required],
       status: '',
-      quantity: null,
-      cost: null,
+      quantity: [null, this.conditionallyRequiredValidator],
+      cost: [null, this.conditionallyRequiredValidator],
       total: null,
     });
 
     this.createCategorySelect();
     this.createStatusSelect();
+  }
+
+  private conditionallyRequiredValidator(formControl: AbstractControl) {
+    if (!formControl.parent) {
+      return null;
+    }
+
+    if (formControl.parent.get('status').value === Status.Approved) {
+      return Validators.required(formControl);
+    }
+
+    return null;
   }
 
   private createCategorySelect() {
@@ -115,6 +127,8 @@ export class DirectCostsPanelComponent implements OnInit {
   onStatusChanged(event) {
     this.currentStatus = event;
     this.directCostsForm.get('status').setValue(this.currentStatus.key);
+    this.directCostsForm.get('quantity').updateValueAndValidity();
+    this.directCostsForm.get('cost').updateValueAndValidity();
   }
 
   calculateTotal() {
@@ -132,6 +146,18 @@ export class DirectCostsPanelComponent implements OnInit {
   onCostChanged(event) {
     this.cost = event.value;
     this.calculateTotal();
+  }
+
+  public get status(): typeof Status {
+    return Status;
+  }
+
+  public get showWarningForRequiredCost() {
+    return this.directCostsForm.get('cost').invalid && this.isFormSubmitted;
+  }
+
+  public get showWarningForRequiredQuantity() {
+    return this.directCostsForm.get('quantity').invalid && this.isFormSubmitted;
   }
 
   public get showWarningForRequiredCategory() {
