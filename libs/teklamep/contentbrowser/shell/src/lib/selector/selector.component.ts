@@ -31,9 +31,9 @@ export class SelectorComponent implements OnInit {
       this.contentBrowserFacade.filterCategories$,
       this.contentBrowserFacade.selectedFilterCategories$,
     ]).subscribe(([filterCategories, selectedFilterCategories]) => {
-      this.selectedFilterIds = selectedFilterCategories.map((filter) => filter?.id);
+      this.selectedFilterIds = selectedFilterCategories.map((filter) => filter.id);
       this.filterCategories = filterCategories;
-      this.breadCrumbs = selectedFilterCategories.map((filter) => ({ name: filter?.filterHeading }));
+      this.breadCrumbs = selectedFilterCategories.map((filter) => ({ name: filter.filterHeading }));
       this.hasPreviousSelection = !this.hasPreviousSelection && selectedFilterCategories.length > 0;
     });
   }

@@ -33,7 +33,7 @@ import {
   StateService,
   TakeoffFacade,
   takeoffReducer
-} from '@hcworkspace/hcui/takeoff/data-access';
+} from '@hcworkspace/hcui/old-takeoff/data-access';
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
 import { TicksheetTotalsComponent } from '../../components/ticksheet-totals/ticksheet-totals.component';
 import {
@@ -52,8 +52,8 @@ import { By } from '@angular/platform-browser';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListComponent, DrawingListItemComponent,
-  DrawingSelectComponent, FileUploadComponent } from '@hcworkspace/hcui/drawings/feature';
-import {DrawingScaleComponent,DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
+  DrawingSelectComponent  } from '@hcworkspace/hcui/drawings/feature';;
+import {DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent } from '@hcworkspace/shared/drawings/feature';;
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { InstructionsService } from '../../services/instructions.service';
 

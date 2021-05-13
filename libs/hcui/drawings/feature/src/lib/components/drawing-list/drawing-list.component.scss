@@ -83,3 +83,12 @@
     width: 100%;
     z-index: 4000;
 }
+
+:host ::ng-deep  #drawing-list .dx-list-item-ghost-reordering {    
+    border: 0px;
+
+    & .row-holder {
+        margin-top: auto;
+        border-style: none;
+    }    
+}

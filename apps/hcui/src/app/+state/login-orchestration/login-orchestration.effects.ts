@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Effect, Actions, ofType, USER_PROVIDED_EFFECTS } from '@ngrx/effects';
+import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
@@ -39,11 +39,12 @@ import {
   NewCustomerSelection,
   RequestInitialFeatureFlags,
   RequestTrial,
-} from '@hcworkspace/hcui/mep-license/data-access';
+} from '@hcworkspace/shared/mep-license/data-access';
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import { OrchestrationFacade } from '../orchestration.facade';
 import * as OrchestrationActions from '../orchestration.actions';
 import jwt_decode from 'jwt-decode';
+import { cloneDeep } from 'lodash';
 
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
@@ -290,10 +291,24 @@ export class LoginOrchestrationEffects {
     ofType(WbsActions.createCustomerForestWbsSuccess),
     withLatestFrom(this.appSettingsFacade.companySettings$),
     map(([action, companySettings]) => {
-      companySettings.estimationSettings = {
+      const companySettingsToUpdate = cloneDeep(companySettings);
+      companySettingsToUpdate.estimationSettings = {
         wbsForestId: action.wbsTreeResponse.forestId,
       };
-      return new SaveCompanyWbsForest(companySettings);
+      return new SaveCompanyWbsForest(companySettingsToUpdate);
+    })
+  );
+
+  @Effect()
+  updateWbsForestAndAdditionalTrees$ = this.actions$.pipe(
+    ofType(WbsActions.updateWbsForestAndTrees),
+    withLatestFrom(this.appSettingsFacade.companySettings$),
+    map(([action, companySettings]) => {
+      const companySettingsToUpdate = cloneDeep(companySettings);
+      companySettingsToUpdate.estimationSettings = {
+        wbsForestId: action.forestId,
+      };
+      return new SaveCompanyWbsForest(companySettingsToUpdate);
     })
   );
 
@@ -351,7 +366,7 @@ export class LoginOrchestrationEffects {
           family_name: 'unknown',
         };
       }
-      
+
       userFields.id = sessionToken.uuid;
       userFields.email = sessionToken.email;
       userFields.lastName = userDetails.family_name ?? userDetails['http://wso2.org/claims/lastname'];

@@ -13,7 +13,7 @@ import {
   MepCustomerComponent,
   CustomerResolverService,
   LicenseExpiredComponent,
-} from '@hcworkspace/hcui/mep-license/feature';
+} from '@hcworkspace/shared/mep-license/feature';
 import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService, TakeoffGuard } from '@hcworkspace/takeoff';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/hcui/drawings/feature';
 import { EstimatesGuard } from '@hcworkspace/hcui/estimates/feature';
@@ -56,6 +56,7 @@ import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/sh
 import { AccessGuard } from './services/guards/access.guard';
 import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { directCostsRoutes } from '@hcworkspace/hcui/direct-costs/feature';
+import { CanvasFrameworkResolver } from '@hcworkspace/canvas';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -159,7 +160,7 @@ const appRoutes: Routes = [
       ScheduleItemsSavingGuard,
       TakeoffGuard,
     ],
-    resolve: { TakeoffResolverService },
+    resolve: { TakeoffResolverService, canvasFramework: CanvasFrameworkResolver },
     data: {
       estimateV1Guard: { routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' },
       estimatesGuard: { redirectTo: 'estimates' },
@@ -203,7 +204,7 @@ const appRoutes: Routes = [
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: { routeOldTicksheet: 'ticksheet', routeOldTakeoff: 'takeoff', routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' }
     },
-    resolve: { WbsNodesResolverService }
+    resolve: { WbsNodesResolverService, canvasFramework: CanvasFrameworkResolver }
   },
   {
     path: 'summary',

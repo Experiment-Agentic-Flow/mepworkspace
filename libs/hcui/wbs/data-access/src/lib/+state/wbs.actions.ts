@@ -4,6 +4,16 @@ import { WbsReferenceData } from '../models/wbsReferenceData';
 import { TreeResponse } from 'trimble-connect-sdk/organizer';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 
+export const bulkUpdateNodes = createAction(
+  '[Wbs] Bulk Update Nodes',
+  props<{ nodes: WbsNode[]; forestId: string; treeId: string }>()
+);
+
+export const bulkUpdateNodesSuccess = createAction(
+  '[Wbs] Bulk Update Nodes Success', 
+  props<{ nodes: WbsNode[] }>()
+);
+
 export const checkForCustomerWbsForest = createAction(
   '[Wbs] Check For Customer Wbs Forest',
   props<{ referenceTreeIdList: string[] }>()
@@ -76,7 +86,19 @@ export const resetLastUserWbsNode = createAction('[Wbs] Reset Last User Wbs Node
 
 export const toggleManageWbsSlider = createAction('[Wbs] Toggle Manage WBS Slider', props<{ isOpened: boolean }>());
 
+export const checkAndCreateCustomerWbsForest = createAction(
+  '[Wbs] Check And Create Customer Wbs Forest',
+  props<{ customerId: string; referenceTreeIdList: string[] }>()
+);
+
+export const updateWbsForestAndTrees = createAction(
+  '[Wbs] Update Wbs Forest And Trees',
+  props<{ forestId: string; additionalTreeIdList: string[]; existingTrees: WbsTreeResponse[] }>()
+);
+
 const wbsActions = union({
+  bulkUpdateNodes,
+  bulkUpdateNodesSuccess,
   checkForCustomerWbsForest,
   createCustomerWbsForest,
   createCustomerForestWbsSuccess,
@@ -100,6 +122,8 @@ const wbsActions = union({
   setLastUserWbsNode,
   resetLastUserWbsNode,
   toggleManageWbsSlider,
+  checkAndCreateCustomerWbsForest,
+  updateWbsForestAndTrees,
 });
 
 export type WbsActionsUnion = typeof wbsActions;
