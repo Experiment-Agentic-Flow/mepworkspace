@@ -5,11 +5,13 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable, of } from 'rxjs';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
+import { MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { StateService } from '../../application-services/state.service';
 import { take, takeWhile } from 'rxjs/operators';
-import { AppSettingsStateService } from '@hcworkspace/application-settings';
-import { Customer } from '@hcworkspace/hcui/mep-license/data-access';
+import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { FavoriteViewModel } from 'libs/hcui/item-manager/data-access/src/lib/models/favorite.model';
+import { AppSettingsStateService } from '@hcworkspace/application-settings';
+import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 
 @Component({
   selector: 'mep-takeoff-lists',
@@ -18,27 +20,35 @@ import { FavoriteViewModel } from 'libs/hcui/item-manager/data-access/src/lib/mo
 })
 export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit, OnDestroy {
   @ViewChild('ItemManagerModal') modal: DxPopupComponent;
-
-  alive = true;
+  
   companyIndustry = "";
-  companyId = "";
-  takeoffLists$: Observable<FavoriteViewModel[]> = of([{id:"12345", name: "test", industry: DiscriminatorIndustry.Electrical}]);  //test data until this.itemManagerFacade.takeoffLists$ is reimplemnented
+  favouriteLists$: Observable<FavoriteViewModel[]>;
+  companyId = "";  
   itemSelected: EventEmitter<any> = new EventEmitter();
   selectedItemId$: Observable<string>;
   modalParameters: any;
   industryList = [];
+  gridOptions: MEPGridOptions;
+  isAlive = true;
+  hasFavourites = false;
+  isDataLoaded = false;
 
   constructor(
     private translocoService: TranslocoService,
     private itemManagerFacade: ItemManagerFacade,
-    private stateService: ItemManagerStateService,
+    private favouritesGridConfig: FavouritesGridConfig,
+    private stateService: StateService,
     private appSettingsStateService: AppSettingsStateService,
     ) {
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffLists });
-    //this.takeoffLists$ = this.itemManagerFacade.takeoffLists$; needs to be reimplemented
+    this.itemManagerFacade.loadTakeoffLists();
+    this.favouriteLists$ = this.itemManagerFacade.takeoffLists$.pipe(takeWhile(() => this.isAlive));
+   
+    
+    
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
     this.stateService.companyIndustry$.pipe(
-      takeWhile(()=>this.alive))
+      takeWhile(() => this.isAlive))
       .subscribe((industry) => this.companyIndustry = industry);
 
     this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
@@ -48,6 +58,17 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     });
 
     this.populateNavItems();
+    this.configureGridOptions();
+  }
+
+  private configureGridOptions(){
+    this.gridOptions = this.favouritesGridConfig.getGridOptions();
+    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.remoteOperations = true;
+    this.gridOptions.paging.pageSize = 100;
+    this.gridOptions.wordWrapEnabled = false;
+    this.gridOptions.hoverStateEnabled = true;
   }
 
   ngOnInit() {
@@ -56,6 +77,18 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
     }
 
+    this.favouriteLists$.pipe(
+      takeWhile(() => this.isAlive)).subscribe((list) => {
+      this.hasFavourites =  list?.length > 0;
+
+      //set the industry based on the localised value
+      list?.forEach((item) => {
+        item.industry = this.translocoService.translate(`region.${item.industry.toLowerCase()}`);        
+      });
+
+      this.gridOptions.dataSource = list;
+      this.isDataLoaded = true;
+    });
   }
 
   submitButtonIsEnabled(input: string) {
@@ -87,7 +120,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
       sender: this,
-      list$: this.takeoffLists$,
+      list$: this.favouriteLists$,
       duplicateNameErrorMessage: this.translocoService.translate('itemManager.takeoffListsDuplicateNameMessage')
     };
   }
@@ -146,7 +179,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.itemManagerFacade.setSelectedItem(undefined);
   }
 
-  ngOnDestroy() {
-    this.alive = false;
+  ngOnDestroy(): void {
+    this.isAlive = false;
   }
 }

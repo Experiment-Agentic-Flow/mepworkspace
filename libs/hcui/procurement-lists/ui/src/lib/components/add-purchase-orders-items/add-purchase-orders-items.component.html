@@ -1,0 +1,65 @@
+<div id="procurement-lists-dialog" *transloco="let t; read: 'procurementLists.procurementDialog'" class="dropdown">
+  <dx-popup
+    class="raise-order-popup"
+    [width]="500"
+    [height]="'auto'"
+    [showTitle]="true"
+    [deferRendering]="false"
+    title="{{ t('title') }}"
+    [dragEnabled]="false"
+    [closeOnOutsideClick]="false"
+    [(visible)]="dialogVisible"
+    (onHidden)="onCancelAddItems($event)"
+  >
+    <div *dxTemplate="let data of 'content'" class="fill-modal-space">
+      <div class="row">
+        {{ t('description', { totalItems: totalItems }) }}
+      </div>
+      <div class="row">
+        <div id="purchase-orders-select-container">
+          <ng-select
+            #chosePurchaseOrdersChild
+            class="purchase-orders-select"
+            [items]="purchaseOrders"
+            [multiple]="false"
+            [clearable]="false"
+            [searchFn]="searchPurchaseOrdersFn"
+            [placeholder]="t('placeholder')"
+            [notFoundText]="t('noItemFound')"
+            bindLabel="poNumber"
+            (change)="onSelectionChanged($event)"
+            (search)="onSearch($event)"
+            [(ngModel)]="currentPurchaseOrder"
+            [editableSearchTerm]="true"
+            [virtualScroll]="true"
+            [appendTo]="'.dropdown'"
+          >
+            <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+              <div class="purchase-orders-dropdown" [ngOptionHighlight]="search">
+                {{ item.poNumber }}
+              </div>
+            </ng-template>
+          </ng-select>
+          <div class="theme-input-error-message" *ngIf="showWarningUnselectedPurchaseOrder">
+            {{ t('noItemError') }}
+          </div>
+        </div>
+      </div>
+
+      <div class="row procurement-lists-dialog-footer">
+        <div class="left">
+          <dx-check-box text="{{ t('openPurchaseOrder') }}" [(value)]="isOpenPurchaseOrder" [width]="230">
+          </dx-check-box>
+        </div>
+        <div class="right">
+          <button class="theme-button-secondary" type="button" (click)="onCancelAddItems($event)">
+            {{ t('cancelButton') }}
+          </button>
+          <button class="theme-button-primary" type="button" id="addItems" (click)="onAddItems($event)">
+            {{ t('addButton') }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </dx-popup>
+</div>

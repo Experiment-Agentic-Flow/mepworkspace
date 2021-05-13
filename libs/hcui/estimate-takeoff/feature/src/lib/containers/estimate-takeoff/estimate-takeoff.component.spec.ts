@@ -9,6 +9,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 
 describe('EstimateTakeoffComponent', () => {
   let component: EstimateTakeoffComponent;
@@ -17,6 +18,10 @@ describe('EstimateTakeoffComponent', () => {
   beforeEach(async(() => {
     const estimateTakeoffFacadeStub = {
       isAddTakeoffItemSliderOpened$: of(false)
+    };
+
+    const stateStub = <any> {
+      featureTakeoffListMgmt$: of(true)
     };
 
     TestBed.configureTestingModule({
@@ -29,7 +34,8 @@ describe('EstimateTakeoffComponent', () => {
       ],
       declarations: [EstimateTakeoffComponent],
       providers: [
-        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub }
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: StateService, useFactory: () => stateStub }
       ]
     }).compileComponents();
   }));
@@ -76,19 +82,13 @@ describe('EstimateTakeoffComponent', () => {
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/audit-trail');
     });
-  });
-  describe('Footer with button to navigate to summary', () => {
-    it('Should be visible on all /estimate-takeoff pages', () =>{
-      const mepFooter = fixture.debugElement.nativeElement.querySelector("mep-estimate-footer");
+    it('should navigate to /estimate-takeoff/quick on onTakeoffToolbarQuickTakeoff call', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigateByUrl');
 
-      component.onTakeoffToolbarCustomItem();
-      expect(mepFooter).toBeTruthy();
+      component.onTakeOffToolbarQuickTakeoff();
 
-      component.onTakeoffToolbarSearch();
-      expect(mepFooter).toBeTruthy();
-
-      component.onTakeoffToolbarAuditTrail();
-      expect(mepFooter).toBeTruthy();
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/quick');
     });
   });
 });

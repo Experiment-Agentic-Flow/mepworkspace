@@ -180,7 +180,7 @@ describe('Wbs Reducer', () => {
 
   it('setLastUsedNode action should set lastUsedNode in state', () => {
     const initialState: WbsState = <any>{
-      lastUsedNode: null
+      lastUsedNode: null,
     };
     const expectedNode: WbsNode = <any>{ nodeName: 'testNode' };
     const action = WbsActions.setLastUserWbsNode({ lastUsedNode: expectedNode });
@@ -192,7 +192,7 @@ describe('Wbs Reducer', () => {
 
   it('resetLastUsedNode action should set lastUsedNode in state', () => {
     const initialState: WbsState = <any>{
-      lastUsedNode: <any>{ nodeName: 'testNode' }
+      lastUsedNode: <any>{ nodeName: 'testNode' },
     };
     const action = WbsActions.resetLastUserWbsNode();
 
@@ -202,15 +202,94 @@ describe('Wbs Reducer', () => {
   });
 
   using
-  .cases([true, false])
-  .it(
-    "should open or hide the manage wbs slider based on toggleManageWbsSlider action's payload",
-    (payload: boolean) => {
-      const action = WbsActions.toggleManageWbsSlider({ isOpened: payload });
-      const newState = wbsReducer(initialState, action);
+    .cases([true, false])
+    .it(
+      "should open or hide the manage wbs slider based on toggleManageWbsSlider action's payload",
+      (payload: boolean) => {
+        const action = WbsActions.toggleManageWbsSlider({ isOpened: payload });
+        const newState = wbsReducer(initialState, action);
 
-      expect(newState).toBeDefined();
-      expect(newState.isManageWbsSliderOpened).toBe(payload);
-    }
-  );
+        expect(newState).toBeDefined();
+        expect(newState.isManageWbsSliderOpened).toBe(payload);
+      }
+    );
+
+  it('updateWbsForestAndTrees action should set customerForest, customerTrees and additionalTreesToCreate in state', () => {
+    const initialState: WbsState = <any>{
+      customerForest: null,
+      customerTrees: [],
+      additionalTreesToCreate: [],
+    };
+    const expectedForestId = '1234';
+    const expectedCustomerTrees = [<any>{}];
+    const expectedAdditionalTreesToCreate = [<any>{}, <any>{}];
+
+    const action = WbsActions.updateWbsForestAndTrees({
+      forestId: expectedForestId,
+      existingTrees: expectedCustomerTrees,
+      additionalTreeIdList: expectedAdditionalTreesToCreate,
+    });
+
+    const newState = wbsReducer(initialState, action);
+
+    expect(newState.customerForest).toEqual(expectedForestId);
+    expect(newState.customerTrees).toEqual(expectedCustomerTrees);
+    expect(newState.additionalTreesToCreate).toEqual(expectedAdditionalTreesToCreate);
+  });
+
+  it('bulkUpdateNodes action should set isManageWbsSliderOpened to true in state ', () => {
+    const nodes: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Level 1',
+      }
+    ];
+    const action = WbsActions.bulkUpdateNodes({nodes: nodes, forestId: 'testForestId', treeId: 'testTreeId'});
+    const newState = wbsReducer(initialState, action);
+
+    expect(newState.isWbsUpdateInProgress).toEqual(true);
+  });
+
+  it('bulkUpdateNodesSuccess action should set nodes, isManageWbsSliderOpened to false and isManageWbsSliderOpened to false in state ', () => {
+    const nodes: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Level 1',
+        deleted: true
+      },
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 2',
+        deleted: false
+      },
+    ];
+
+    const oldNodes = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Level 1'
+      },
+    ];
+
+    const expectedNodes: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 2',
+        deleted: false
+      },
+    ];
+
+    const initialState: WbsState = <any>{ nodes: oldNodes };
+    const action = WbsActions.bulkUpdateNodesSuccess({nodes: nodes});
+    const newState = wbsReducer(initialState, action);
+
+    expect(newState.nodes).toEqual(expectedNodes);
+    expect(newState.isManageWbsSliderOpened).toEqual(false);
+    expect(newState.isWbsUpdateInProgress).toEqual(false);
+  });
 });

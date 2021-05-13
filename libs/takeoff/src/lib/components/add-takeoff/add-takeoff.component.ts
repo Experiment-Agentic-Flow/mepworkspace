@@ -17,8 +17,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile, map, take } from 'rxjs/operators';
 import { Observable, combineLatest } from 'rxjs';
 import { FlatSystemsView, TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
-import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
-import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
+import { StateService } from '@hcworkspace/hcui/old-takeoff/data-access';
+import { TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access'
 
 @Component({
