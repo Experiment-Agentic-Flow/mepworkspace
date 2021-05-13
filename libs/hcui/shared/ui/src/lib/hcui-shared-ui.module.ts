@@ -15,7 +15,6 @@ import { MEPTemplateDirective } from './components/mep-grid/templates/mep-templa
 import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
 import { DxAccordionModule, DxDataGridModule, DxNumberBoxModule, DxPopupModule } from 'devextreme-angular';
 import { ItemQuantityComponent } from './components/item-quantity/item-quantity.component';
-import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
 import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep-estimate-footer.component';
 import { NotificationCardComponent } from './components/messages/notification-card/notification-card.component';
@@ -64,7 +63,6 @@ import { NumericInputModule, NUMERIC_INPUT_LOCALE } from '@ng-dl/numeric-input';
     CommonCellTemplatesComponent,
     ContentHostDirective,
     ItemQuantityComponent,
-    PricingLaborComponent,
     ItemDetailsComponent,
     MepEstimateFooterComponent,
     NotificationCardComponent,
@@ -84,7 +82,6 @@ import { NumericInputModule, NUMERIC_INPUT_LOCALE } from '@ng-dl/numeric-input';
     MEPGridComponent,
     MEPTemplateDirective,
     ItemQuantityComponent,
-    PricingLaborComponent,
     ItemCatalogDescriptionComponent,
     ItemDetailsComponent,
     MepEstimateFooterComponent,
