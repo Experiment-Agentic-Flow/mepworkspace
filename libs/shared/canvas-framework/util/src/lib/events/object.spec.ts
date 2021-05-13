@@ -95,22 +95,30 @@ describe('ObjectEvents', () => {
           expect(DataSerializer.deleteObject).toHaveBeenCalledWith(obj, jasmine.anything());
         });
 
-        it('should NOT delete polygonWorkspaceCircle, if Shift key is NOT pressed', () => {
+        it('should delete polygonWorkspaceCircle, if Shift key is NOT pressed', () => {
+          const polygon = { type: 'polygon' };
           (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [
-            { groupType: 'polygonWorkspaceCircle', type: 'polygonWorkspaceCircle' },
+            { groupType: 'polygonWorkspaceCircle', type: 'polygonWorkspaceCircle', polygon },
           ]);
           CanvasMocks.fireKeyUpDelete(ActiveCanvas.canvas);
 
-          expect(DataSerializer.deleteObject).not.toHaveBeenCalled();
+          expect(DataSerializer.deleteObject).toHaveBeenCalledWith(polygon, {
+            removeGroup: true,
+            hardDelete: true,
+          });
         });
 
-        it('should NOT delete polygonCircle, if Shift key is NOT pressed', () => {
+        it('should delete polygonCircle, if Shift key is NOT pressed', () => {
+          const polygon = { type: 'polygon' };
           (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [
-            { groupType: 'polygonCircle', type: 'polygonCircle' },
+            { groupType: 'polygonCircle', type: 'polygonCircle', polygon },
           ]);
           CanvasMocks.fireKeyUpDelete(ActiveCanvas.canvas);
 
-          expect(DataSerializer.deleteObject).not.toHaveBeenCalled();
+          expect(DataSerializer.deleteObject).toHaveBeenCalledWith(polygon, {
+            removeGroup: true,
+            hardDelete: true,
+          });
         });
 
         [
