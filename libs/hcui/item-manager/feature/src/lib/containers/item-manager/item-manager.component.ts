@@ -34,6 +34,21 @@ export class ItemManagerComponent implements OnInit {
   header : string;
   sidePanelOpen = false;
   browserLang: string;
+  toolbarItems =  [
+    {
+      location: "after", 
+      template: "deleteAction",
+    },
+    {
+      location: "after", 
+      template: "editAction"
+    },
+    {
+      location: "after", 
+      template: "createAction",
+      text: "Create List"
+    }
+  ];
   private activeArea$: Observable<{ id: string, isItemList: boolean, type: AreaType }>;
 
 
