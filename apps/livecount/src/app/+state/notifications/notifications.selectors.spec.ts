@@ -10,7 +10,7 @@ describe('Notifications Selectors', () => {
       notificationReducerKey: {
         hubStatuses: [
           {
-            hubName: 'NotificationsHub',
+            hubName: 'NotificationHub',
             state: 'connected',
           },
         ],

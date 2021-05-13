@@ -1,10 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Actions, Effect, ofType } from '@ngrx/effects';
+import { createAction, props } from '@ngrx/store';
 import { map, mergeMap, catchError } from 'rxjs/operators';
-import { combineLatest, of } from 'rxjs';
-
-import { environment } from '../../../environments/environment';
-
+import { combineLatest, merge, of } from 'rxjs';
+import { SignalRExtendedConnectionOptions } from 'ngrx-signalr/lib/models';
 import {
   mergeMapHubToAction,
   SIGNALR_HUB_UNSTARTED,
@@ -15,24 +14,51 @@ import {
   hubNotFound,
 } from 'ngrx-signalr';
 
+import { environment } from '../../../environments/environment';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+
+interface EstimatingAction {
+  action: string,
+  actionParams: object
+}
+
 @Injectable()
 export class NotificationEffects {
-  constructor(private actions$: Actions<HubAction>) {}
+  constructor(private actions$: Actions<HubAction>, private mepAuthenticationFacade: MepAuthenticateFacade) {}
 
   @Effect()
   initRealtime$ = this.actions$.pipe(
     ofType(SIGNALR_HUB_UNSTARTED),
     mergeMapHubToAction(({ hub }) => {
       const whenEvent$ = hub.on<string>('ReceiveMessageToUser').pipe(
-        map((x) => {
+        map((message: string) => {
           // TODO : tbd how to handle actions from estimating
-          console.log(x);
-          //return createAction(x);
-          return of(true);
+          const payload = JSON.parse(message) as EstimatingAction;
+          const action = payload.action
+          const actionParams = payload.actionParams;
+          console.log(payload);
+          console.log(actionParams);
+          
+          return createAction(action)();
         })
       );
 
-      return combineLatest([whenEvent$, of(startSignalRHub(hub))]);
+      const hubStart$ = combineLatest([this.mepAuthenticationFacade.userId$, this.mepAuthenticationFacade.token$]).pipe(
+        map(([userId, authToken]) => {
+          const extendedOptions: SignalRExtendedConnectionOptions = {
+            qs: {
+              userId,
+              authToken,
+            },
+          };
+
+          hub.extendedOptions = extendedOptions;
+
+          return startSignalRHub(hub);
+        })
+      );
+
+      return merge(whenEvent$, hubStart$);
     })
   );
 

@@ -1,12 +1,17 @@
 import { MockComponent } from 'ng-mocks';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
-import { notificationsFacadeStub, storeStub } from 'apps/livecount/stubs/angularStubs';
+import { storeStub } from 'apps/livecount/stubs/angularStubs';
 import { TestBed } from '@angular/core/testing';
 
 import { AppComponent } from './app.component';
 import { NavHeaderComponent } from './nav-header/nav-header.component';
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
+import { of } from 'rxjs';
+
+const notificationsFacadeStub: NotificationsFacade = <any>{
+  notificationsStatus$: of(),
+};
 
 describe('AppComponent', () => {
   beforeEach(async () => {

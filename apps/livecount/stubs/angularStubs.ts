@@ -18,10 +18,6 @@ export const navigatorStub = <any>{
   language: jasmine.createSpy('window.navigator.language').and.returnValue('en-US'),
 }
 
-export const notificationsFacadeStub: NotificationsFacade = <any>{
-  notificationsStatus$: of()
-}
-
 export const windowStub = <any>{
   location: <any>{
     href: '',
