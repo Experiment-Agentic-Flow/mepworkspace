@@ -757,7 +757,7 @@
     "canBeginTakeoff": "pouvoir commencer le sélection",
     "annotateOnDrawingMessage": "Vous pouvez annoter sur le dessin à tout moment, sans avoir besoin de définir l'échelle",
     "customDrawingNotification": "Cliquez pour dessiner sur le dessin. Entrez la dimension de la longueur connue.",
-    "clickYellowButton": "Cliquez sur \"le bouton jaune \"",
+      "clickYellowButton": "Cliquez sur \"le bouton jaune \"",
     "toBeginTakeoff": " pour commencer la liste d'articles.",
     "clickSummaryToReview": "Lorsque vous avez terminé la saisie, cliquez sur Aperçu pour afficher une vue complète du matériel.",
     "grid": {
@@ -775,7 +775,7 @@
       "nextSummary": "Suivant : Aperçu",
       "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies",
       "polygon": "[Polygon]",
-      "rectangle": "Rectangle",
+       "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
       "note": "Note",
@@ -786,7 +786,7 @@
       "zoomOut": "Dézoomer",
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite"
-    },
+        },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
       "addDrawing": "Ajouter un dessin",
@@ -806,7 +806,7 @@
       "setScale": "Configurer l'échelle",
       "or": "- OU -",
       "drawScale": "Dessiner une échelle",
-      "dimension": "Dimension",
+       "dimension": "Dimension",
       "unitOfMeasurement": "Unité de mesure",
       "meters": "Mètres",
       "feet": "Pieds",
@@ -1198,7 +1198,8 @@
       "requestListWorkBreakdownCategoriesFailed": "Erreur lors de l'affichage de la liste des catégories de répartition du travail",
       "requestAdditionalWorkBreakdownCategoriesFailed": "Erreur lors de la création de catégories supplémentaires de répartition du travail",
       "referenceDataCategory": "La catégorie de données de référence de répartition du travail n'est pas définie.",
-      "requestAuthenticateWithWorkBreakdownFailed": "Erreur lors de l'authentification du répertoire de répartition du travail"
+      "requestAuthenticateWithWorkBreakdownFailed": "Erreur lors de l'authentification du répertoire de répartition du travail",
+      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
     }
   },
   "countries": {

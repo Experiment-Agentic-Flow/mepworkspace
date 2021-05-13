@@ -21,6 +21,7 @@ describe('ContactsService', () => {
       const contracts: Contract[] = [
         {
           id: '111',
+          contractId: 'contract 1',
           description: 'test description 1',
           name: 'test name 1',
           createdDate: null,
@@ -28,6 +29,7 @@ describe('ContactsService', () => {
         },
         {
           id: '222',
+          contractId: 'contract 2',
           description: 'test description 2',
           name: 'test name 2',
           createdDate: null,
@@ -51,6 +53,7 @@ describe('ContactsService', () => {
     it('should create contract', () => {
       const contract: Contract = {
         id: '111',
+        contractId: 'contract 1',
         description: 'test description',
         name: 'test name',
         createdDate: null,

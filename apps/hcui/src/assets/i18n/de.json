@@ -773,7 +773,6 @@
       "navigate": "Navigieren",
       "annotate": "Kommentieren",
       "nextSummary": "Weiter: Zusammenfassung",
-      "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "polygon": "[Polygon]",
       "rectangle": "Rechteck",
       "circle": "Zirkel",
@@ -783,9 +782,11 @@
       "currentDrawing": "Aktuelle Zeichnung",
       "pan": "Schwenken",
       "zoomIn": "Vergrössern",
-      "zoomOut": "Verkleinern",
+      "zoomOut": "Verkleinern"   ,
+      "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen"
+      
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",
@@ -805,9 +806,9 @@
       "chooseAScale": "Ein Masstab wählen",
       "setScale": "Masstab setzen",
       "or": "- ODER -",
-      "drawScale": "Manuelle Masstabs-Eingabe",
-      "dimension": "Abmessung",
+       "dimension": "Abmessung",
       "unitOfMeasurement": "Masseinheit",
+      "drawScale": "Manuelle Masstabs-Eingabe",
       "meters": "Meter",
       "feet": "Füße",
       "drawNotificationMessage": "Klicken Sie, um zwei Punkte einer bekannten Entfernung zu zeichnen.",
@@ -1198,7 +1199,8 @@
       "requestListWorkBreakdownCategoriesFailed": "Fehler beim Auflisten der Gliederungskategorien",
       "requestAdditionalWorkBreakdownCategoriesFailed": "Zusätzliche Gliederungskategorien konnten nicht erstellt werden",
       "referenceDataCategory": "Referenzkategorie für Gliederungsdaten nicht definiert",
-      "requestAuthenticateWithWorkBreakdownFailed": "Gliederungsarchiv konnte nicht authentifiziert werden"
+      "requestAuthenticateWithWorkBreakdownFailed": "Gliederungsarchiv konnte nicht authentifiziert werden",
+      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
     }
   },
   "countries": {

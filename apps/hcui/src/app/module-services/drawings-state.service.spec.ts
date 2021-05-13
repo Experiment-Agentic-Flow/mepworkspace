@@ -4,7 +4,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { of } from 'rxjs';
 import { TakeoffView, TakeoffDataModel } from '@hcworkspace/data-models/estimate-models';
-import { TakeoffService } from '@hcworkspace/hcui/takeoff/data-access';
+import { TakeoffService } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 describe('DrawingStateService', () => {

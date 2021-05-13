@@ -77,6 +77,7 @@ describe('ContractsListComponent', () => {
       const contracts: Contract[] = [
         {
           id: '1',
+          contractId: 'Contract 1',
           description: 'Description 1',
           name: 'Name 1',
           createdDate: new Date(),
@@ -84,6 +85,7 @@ describe('ContractsListComponent', () => {
         },
         {
           id: '2',
+          contractId: 'Contract 2',
           description: 'Description 2',
           name: 'Name 2',
           createdDate: new Date(),
@@ -102,6 +104,7 @@ describe('ContractsListComponent', () => {
       const contracts: Contract[] = [
         {
           id: '1',
+          contractId: 'Contract 1',
           description: 'Description 1',
           name: 'Name 1',
           createdDate: new Date(),
@@ -109,6 +112,7 @@ describe('ContractsListComponent', () => {
         },
         {
           id: '2',
+          contractId: 'Contract 2',
           description: 'Description 2',
           name: 'Name 2',
           createdDate: new Date(),

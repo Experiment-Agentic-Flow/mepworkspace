@@ -51,3 +51,5 @@ export const loadFilterCategoriesSuccess = createAction(
   '[Content Search] LOAD_FILTER_CATEGORIES_SUCCESS',
   props<{ selectionElementChildren: SearchFilterCategory[] }>()
 );
+
+export const changeSelectedEntity = createAction('[Entity] CHANGE_SELECTED_ENTITY', props<{ selectedEntity: any }>());
