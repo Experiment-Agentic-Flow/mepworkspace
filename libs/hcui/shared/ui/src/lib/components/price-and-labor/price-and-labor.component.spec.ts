@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { PriceAndLaborComponent } from './price-and-labor.component';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { NumberFormatPipe } from '../../pipes/number-format/number-format.pipe';
 import { Pipe, PipeTransform } from '@angular/core';
 import { By } from '@angular/platform-browser';
@@ -36,7 +36,12 @@ describe('PriceAndLaborComponent', () => {
           { provide: NumberFormatPipe, useFactory: () => new NumberFormatPipeStub() },
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         ],
-        imports: [TranslocoTestingModule, DevextremeTestDoublesModule, TranslocoLocaleModule.init()],
+        imports: [
+          TranslocoTestingModule,
+          DevextremeTestDoublesModule,
+          TranslocoLocaleModule.init(),
+          ReactiveFormsModule,
+        ],
       }).compileComponents();
     })
   );
@@ -97,6 +102,26 @@ describe('PriceAndLaborComponent', () => {
     expect(priceLaborQuantityEventSpy).toHaveBeenCalled();
   });
 
+  it('should blur and format the price cell when the price was changed and Enter was pressed', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 12, totalPrice: 11111 },
+      labor: { labor: 45, totalLabor: 200 },
+      quantity: 1,
+      priceLaborUnit: 1,
+    };
+    fixture.detectChanges();
+    const event = { target: { value: 1200 }, type: 'keyup', key: 'Enter' };
+    const cell = fixture.debugElement.query(By.css('#priceId'));
+    cell.nativeElement.blur = jasmine.createSpy('blur');
+
+    component.onPriceChanged(event);
+
+    expect(cell.nativeElement.blur).toHaveBeenCalled();
+    expect(component.priceAndLaborForm.get('price').value).toBe('1,200.00');
+  });
+
   it('should not emit a price labor quantity event when the labor value changed is not valid', () => {
     const fixture = TestBed.createComponent(PriceAndLaborComponent);
     const component = fixture.componentInstance;
@@ -134,6 +159,26 @@ describe('PriceAndLaborComponent', () => {
     component.onLaborChanged(event);
 
     expect(priceLaborQuantityEventSpy).toHaveBeenCalled();
+  });
+
+  it('should blur and format the labor cell when the labor was changed and Enter was pressed', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 12, totalPrice: 11111 },
+      labor: { labor: 45, totalLabor: 200 },
+      quantity: 1,
+      priceLaborUnit: 1,
+    };
+    fixture.detectChanges();
+    const event = { target: { value: 1200 }, type: 'keyup', key: 'Enter' };
+    const cell = fixture.debugElement.query(By.css('#laborId'));
+    cell.nativeElement.blur = jasmine.createSpy('blur');
+
+    component.onLaborChanged(event);
+
+    expect(cell.nativeElement.blur).toHaveBeenCalled();
+    expect(component.priceAndLaborForm.get('labor').value).toBe('1,200.00');
   });
 
   it('should not emit a price labor quantity event when the price labor unit value changed is not valid', () => {
@@ -175,6 +220,25 @@ describe('PriceAndLaborComponent', () => {
     expect(priceLaborQuantityEventSpy).toHaveBeenCalled();
   });
 
+  it('should blur the price/labor unit cell in Price table when the price/labor unit was changed and Enter was pressed', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 12, totalPrice: 11111 },
+      labor: { labor: 45, totalLabor: 200 },
+      quantity: 1,
+      priceLaborUnit: 1,
+    };
+    fixture.detectChanges();
+    const event = { target: { value: 10 }, type: 'keyup', key: 'Enter' };
+    const cell = fixture.debugElement.query(By.css('#priceUnitId'));
+    cell.nativeElement.blur = jasmine.createSpy('blur');
+
+    component.onPriceUnitChanged(event);
+
+    expect(cell.nativeElement.blur).toHaveBeenCalled();
+  });
+
   it('should not emit a price labor quantity event when the labor unit value changed is not valid', () => {
     const fixture = TestBed.createComponent(PriceAndLaborComponent);
     const component = fixture.componentInstance;
@@ -212,6 +276,25 @@ describe('PriceAndLaborComponent', () => {
     component.onLaborUnitChanged(event);
 
     expect(priceLaborQuantityEventSpy).toHaveBeenCalled();
+  });
+
+  it('should blur the price/labor unit cell in Labor table when the price/labor unit was changed and Enter was pressed', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 12, totalPrice: 11111 },
+      labor: { labor: 45, totalLabor: 200 },
+      quantity: 1,
+      priceLaborUnit: 1,
+    };
+    fixture.detectChanges();
+    const event = { target: { value: 10 }, type: 'keyup', key: 'Enter' };
+    const cell = fixture.debugElement.query(By.css('#laborUnitId'));
+    cell.nativeElement.blur = jasmine.createSpy('blur');
+
+    component.onLaborUnitChanged(event);
+
+    expect(cell.nativeElement.blur).toHaveBeenCalled();
   });
 
   it('should not formated the price when the priceAndLaborForm is not valid', () => {
@@ -297,7 +380,6 @@ describe('PriceAndLaborComponent', () => {
     const priceUnitId = fixture.debugElement.query(By.css('#priceUnitId'));
     priceUnitId.nativeElement.focus = jasmine.createSpy('focus');
 
-    // Act
     fixture.componentInstance.onEndPriceLaborUnitEditing();
 
     expect(priceUnitId.nativeElement.focus).toHaveBeenCalled();
@@ -318,7 +400,6 @@ describe('PriceAndLaborComponent', () => {
     const priceUnitId = fixture.debugElement.query(By.css('#priceUnitId'));
     priceUnitId.nativeElement.focus = jasmine.createSpy('focus');
 
-    // Act
     fixture.componentInstance.onEndPriceLaborUnitEditing();
 
     expect(priceUnitId.nativeElement.focus).not.toHaveBeenCalled();
@@ -339,7 +420,6 @@ describe('PriceAndLaborComponent', () => {
     const priceUnitId = fixture.debugElement.query(By.css('#laborUnitId'));
     priceUnitId.nativeElement.focus = jasmine.createSpy('focus');
 
-    // Act
     fixture.componentInstance.onEndLaborUnitEditing();
 
     expect(priceUnitId.nativeElement.focus).toHaveBeenCalled();
@@ -360,7 +440,6 @@ describe('PriceAndLaborComponent', () => {
     const priceUnitId = fixture.debugElement.query(By.css('#laborUnitId'));
     priceUnitId.nativeElement.focus = jasmine.createSpy('focus');
 
-    // Act
     fixture.componentInstance.onEndLaborUnitEditing();
 
     expect(priceUnitId.nativeElement.focus).not.toHaveBeenCalled();
@@ -417,5 +496,4 @@ describe('PriceAndLaborComponent', () => {
 
     expect(component.labor).toEqual(undefined);
   });
-
 });
