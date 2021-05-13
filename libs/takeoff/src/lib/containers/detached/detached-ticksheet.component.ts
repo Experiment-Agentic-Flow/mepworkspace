@@ -7,7 +7,7 @@ import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
 import { ToolsService } from '@hcworkspace/canvas';
 import { combineLatest, Observable } from 'rxjs';
-import { StateService, TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
+import { StateService, TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
 import {
   AuditTrailRecord,
   TakeoffViewModel,

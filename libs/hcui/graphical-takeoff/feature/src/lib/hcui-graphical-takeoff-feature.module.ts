@@ -23,6 +23,7 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { HcuiEstimateTakeoffFeatureModule } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { GraphicalTakeoffCustomItemsOverviewComponent } from './containers/custom-items-overview/graphical-takeoff-custom-items-overview.component'
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
+import { HcuiTakeoffUiModule } from '@hcworkspace/hcui/takeoff/ui';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 
 export const graphicalTakeoffRoutes: Route[] = [
@@ -55,6 +56,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     UtilsCommonModule,
     DxContextMenuModule,
     HcuiWbsFeatureModule,
+    HcuiTakeoffUiModule,
     SharedDrawingsFeatureModule
   ],
   declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent, CanvasToolbarComponent, DrawingTabComponent, CalibrateDrawingPaneComponent, GraphicalTakeoffCustomItemsOverviewComponent]

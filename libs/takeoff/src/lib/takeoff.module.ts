@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TakeoffComponent } from './containers/hctakeoff/takeoff.component';
-import { SettingsService } from '@hcworkspace/hcui/takeoff/data-access';
+import { SettingsService } from '@hcworkspace/hcui/old-takeoff/data-access';
 import {
   DxDataGridModule,
   DxColorBoxModule,
