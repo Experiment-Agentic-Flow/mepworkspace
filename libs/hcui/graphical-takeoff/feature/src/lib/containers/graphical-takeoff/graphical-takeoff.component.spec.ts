@@ -27,7 +27,7 @@ import {
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/devextreme-test-doubles';
 import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingListModel } from '@hcworkspace/hcui/drawings/feature';
+import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
 import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimateTakeoffConfig, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';

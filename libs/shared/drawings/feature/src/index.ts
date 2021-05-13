@@ -3,3 +3,7 @@ export * from './lib/components/file-upload/file-upload.component';
 export * from './lib/components/drawing-scale/drawing-scale.component';
 export * from './lib/components/drawing-rotation/drawing-rotation.component';
 export * from './lib/components/drawing-list-actions/drawing-list-actions.component';
+export * from './lib/components/drawing-list/drawing-list.component';
+export * from './lib/models/drawing-list.model';
+export * from './lib/components/drawing-list-item/drawing-list-item.component';
+export * from './lib/application-services/state.service';
