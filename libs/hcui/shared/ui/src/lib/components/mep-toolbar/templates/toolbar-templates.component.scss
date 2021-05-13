@@ -21,3 +21,25 @@
     align-self: center;
     
   }
+
+//   ::ng-deep .dx-overlay-content{  
+//     background-color: $col_trimble_gray  !important;
+//     color: $col_white !important;
+//     padding: 0px !important;
+//     font-size: 12px !important; 
+//     font-weight: 600 !important;
+//   }  
+  
+  
+  
+  ::ng-deep #actionToolBar > dx-toolbar > div > div.dx-toolbar-after > div:nth-child(2) > div > dx-tooltip > div {  
+    background-color: $col_trimble_gray  !important;
+  }  
+  
+  :host ::ng-deep #elementId > .dx-overlay-content{  
+    background-color: $col_trimble_gray  !important;
+    color: $col_white !important;
+    padding: 0px !important;
+    font-size: 12px !important; 
+    font-weight: 600 !important;
+  }  

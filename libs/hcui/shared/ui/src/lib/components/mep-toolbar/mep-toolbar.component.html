@@ -20,26 +20,8 @@
     <mep-toolbar-templates 
         [itemSelected]="itemSelected" 
         [createButtonText]="createButtonText"
+        (actionItemClicked)="onItemClicked($event)"
     ></mep-toolbar-templates>
 
 </dx-toolbar>
 
-<dx-tooltip   
-    target="#editButton"
-    showEvent="dxhoverstart"
-    hideEvent="dxhoverend"
-    >
-    <div *dxTemplate="let data of 'content'" >
-        <span>Edit Item</span>
-    </div>
-</dx-tooltip>
-
-<dx-tooltip 
-    target="#deleteButton"
-    showEvent="dxhoverstart"
-    hideEvent="dxhoverend" 
-    >
-    <div *dxTemplate="let data of 'content'">
-        <span>Delete Item</span>
-    </div>
-</dx-tooltip>
