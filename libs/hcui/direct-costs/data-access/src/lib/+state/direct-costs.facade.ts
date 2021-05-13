@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
+import { DirectCost } from '../models/direct-cost';
 import * as DirectCostsActions from './direct-costs.actions';
 import { DirectCostsPartialState } from './direct-costs.reducer';
 import { directCostsQuery } from './direct-costs.selectors';
@@ -16,7 +17,11 @@ export class DirectCostsFacade {
     this.store.dispatch(DirectCostsActions.togglePanel({ opened }));
   }
 
-  loadDirectCosts(contractId:string ) {
-    this.store.dispatch(DirectCostsActions.loadDirectCosts({contractId}));
+  loadDirectCosts(contractId: string) {
+    this.store.dispatch(DirectCostsActions.loadDirectCosts({ contractId }));
+  }
+
+  saveDirectCost(directCost: DirectCost) {
+    this.store.dispatch(DirectCostsActions.saveDirectCost({ directCost: directCost }));
   }
 }

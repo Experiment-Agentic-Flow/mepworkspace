@@ -6,11 +6,11 @@
     [isPanelOpened]="isPanelOpened$ | async"
     [selectedDirectCost]="selectedDirectCost"
     (closeDirectCostsPanel)="onToggleDirectCostsPanel(false)"
+    (saveDirectCost)="onSaveDirectCost($event)"
   >
   </mep-direct-costs-panel>
 
   <div id="directCostsContainerGrid">
     <mep-direct-costs-grid></mep-direct-costs-grid>
   </div>
-
 </div>

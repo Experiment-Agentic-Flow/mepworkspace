@@ -114,6 +114,49 @@ describe('DirectCostsPanelComponent', () => {
       expect(initFormSpy).toHaveBeenCalled();
       expect(component.isFormSubmitted).toEqual(false);
     });
+
+    it('should emit saveDirectCost event when Create button is pressed ', () => {
+      fixture = TestBed.createComponent(DirectCostsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.directCostsForm.controls['category'].setValue(Category.GeneralExpenses);
+      component.directCostsForm.controls['description'].setValue('description');
+      spyOn(component.saveDirectCost, 'emit');
+
+      component.onSubmit();
+
+      expect(component.saveDirectCost.emit).toHaveBeenCalledTimes(1);
+    });
+
+    it('getFormValue should return the value in the form when there is a value filled', () => {
+      fixture = TestBed.createComponent(DirectCostsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const directCost = {
+        id: '',
+        description: 'test',
+      };
+      component.directCostsForm.patchValue(directCost);
+      const result = component.getFormValue('description');
+
+      expect(result).toEqual('test');
+    });
+
+    using
+      .cases([null], [undefined])
+      .it('getFormValue should return empty string when the value is invalid', (value) => {
+        fixture = TestBed.createComponent(DirectCostsPanelComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        const directCost = {
+          id: '',
+          description: value,
+        };
+        component.directCostsForm.patchValue(directCost);
+        const result = component.getFormValue('description');
+
+        expect(result).toEqual('');
+      });
   });
 
   it('should set isFormSubmitted to false and replace changed properties in directCostsForm when side panel is opened', () => {

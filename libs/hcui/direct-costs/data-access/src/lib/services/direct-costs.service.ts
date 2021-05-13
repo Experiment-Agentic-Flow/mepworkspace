@@ -21,4 +21,11 @@ export class DirectCostsService {
         this.headers
       );
   }
+
+  saveDirectCost(directCost: DirectCost): Observable<DirectCost> {
+    return this.httpClient.post<DirectCost>(
+      `${this.directCostConfig.directCostURI}/directcosts/`,
+      directCost,
+    );
+  }
 }

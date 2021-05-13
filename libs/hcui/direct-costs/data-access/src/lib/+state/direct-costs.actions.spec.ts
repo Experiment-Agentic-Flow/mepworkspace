@@ -1,3 +1,4 @@
+import { DirectCost } from '../models/direct-cost';
 import * as DirectCostsActions from './direct-costs.actions';
 
 describe('DirectCosts Actions', () => {
@@ -19,5 +20,23 @@ describe('DirectCosts Actions', () => {
 
   it('should return loadDirectCostsFailure action', () => {
     expect(DirectCostsActions.loadDirectCostsFailure().type).toBe('[Direct Costs] Load DirectCosts Failure');
+  });
+
+  it('should return saveDirectCost action', () => {
+    expect(DirectCostsActions.saveDirectCost({directCost : <DirectCost>{} }).type).toBe(
+      '[Direct Costs] Save DirectCost'
+    );
+  });
+
+  it('should return saveDirectCostSuccess action', () => {
+    expect(DirectCostsActions.saveDirectCostSuccess({payload : <DirectCost>{} }).type).toBe(
+      '[Direct Costs] Save DirectCost Success'
+    );
+  });
+
+  it('should return saveDirectCostFailure action', () => {
+    expect(DirectCostsActions.saveDirectCostFailure().type).toBe(
+      '[Direct Costs] Save DirectCost Failure'
+    );
   });
 });

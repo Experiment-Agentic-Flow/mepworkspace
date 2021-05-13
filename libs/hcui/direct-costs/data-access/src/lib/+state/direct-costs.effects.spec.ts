@@ -18,6 +18,9 @@ describe('DirectCostsEffects', () => {
     getDirectCosts() {
       return of([]);
     },
+    saveDirectCost() {
+      return of();
+    },
   };
 
   beforeEach(() => {
@@ -96,7 +99,6 @@ describe('DirectCostsEffects', () => {
     });
 
     it('should show a red toaster to notify the user that load has failed when the service returns an error', () => {
-
       const effect = TestBed.inject(DirectCostsEffects);
       const error = 'Network communication error';
 
@@ -118,5 +120,93 @@ describe('DirectCostsEffects', () => {
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
-});
 
+  describe('saveDirectCost$', () => {
+    it('should call saveDirectCost() method and dispatch saveDirectCostSuccess() action when service result is valid', () => {
+      const directCost: DirectCost = {
+        id: '111',
+        status: Status.Approved,
+        category: Category.GeneralExpenses,
+        description: 'Description of the Direct Cost  1',
+        creationDate: new Date('2021-01-25T06:28:18.000Z'),
+        approvedDate: new Date('2021-01-25T08:28:18.000Z'),
+        quantity: 1,
+        cost: 2,
+        total: 2,
+        contractId: 'contractId1',
+      };
+
+      const directCostsService = TestBed.inject(DirectCostsService);
+      const serviceSpy = spyOn(directCostsService, 'saveDirectCost').and.returnValue(of(directCost));
+
+      actions$.next(DirectCostsActions.saveDirectCost({ directCost: directCost }));
+      const effect = TestBed.inject(DirectCostsEffects);
+
+      const emits = [];
+      effect.saveDirectCost$.subscribe((action) => emits.push(action));
+      expect(emits[0]).toEqual(DirectCostsActions.saveDirectCostSuccess({ payload: directCost }));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch saveDirectCostsFailure action when there is an error thrown by directCostsService.saveDirectCost()', () => {
+      const directCost: DirectCost = {
+        id: '111',
+        status: Status.Approved,
+        category: Category.GeneralExpenses,
+        description: 'Description of the Direct Cost  1',
+        creationDate: new Date('2021-01-25T06:28:18.000Z'),
+        approvedDate: new Date('2021-01-25T08:28:18.000Z'),
+        quantity: 1,
+        cost: 2,
+        total: 2,
+        contractId: 'contractId1',
+      };
+
+      actions$.next(DirectCostsActions.saveDirectCost({ directCost: directCost }));
+      const directCostsService = TestBed.inject(DirectCostsService);
+
+      const errorMessage = { message: 'Server error' };
+      spyOn(directCostsService, 'saveDirectCost').and.returnValue(throwError(errorMessage));
+
+      const effect = TestBed.inject(DirectCostsEffects);
+
+      effect.saveDirectCost$.subscribe((result) => {
+        expect(result).toEqual(DirectCostsActions.saveDirectCostFailure());
+      });
+    });
+
+    it('should show a red toaster to notify the user that save has failed when the service returns an error', () => {
+      const directCost: DirectCost = {
+        id: '111',
+        status: Status.Approved,
+        category: Category.GeneralExpenses,
+        description: 'Description of the Direct Cost  1',
+        creationDate: new Date('2021-01-25T06:28:18.000Z'),
+        approvedDate: new Date('2021-01-25T08:28:18.000Z'),
+        quantity: 1,
+        cost: 2,
+        total: 2,
+        contractId: 'contractId1',
+      };
+      const effect = TestBed.inject(DirectCostsEffects);
+
+      const directCostsService = TestBed.inject(DirectCostsService);
+      const errorMessage = { message: 'Server error' };
+      spyOn(directCostsService, 'saveDirectCost').and.returnValue(throwError(errorMessage));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
+      actions$.next(DirectCostsActions.saveDirectCost({ directCost: directCost }));
+      effect.saveDirectCost$.subscribe((result) => {
+        expect(result).toEqual(DirectCostsActions.saveDirectCostFailure());
+      });
+      expect(toastSpy).toHaveBeenCalledTimes(1);
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+});

@@ -9,11 +9,21 @@ export const loadDirectCostsSuccess = createAction(
 );
 export const loadDirectCostsFailure = createAction('[Direct Costs] Load DirectCosts Failure');
 
+export const saveDirectCost = createAction('[Direct Costs] Save DirectCost', props<{ directCost: DirectCost }>());
+export const saveDirectCostSuccess = createAction(
+  '[Direct Costs] Save DirectCost Success',
+  props<{ payload: DirectCost }>()
+);
+export const saveDirectCostFailure = createAction('[Direct Costs] Save DirectCost Failure');
+
 const directCostsActions = union({
   togglePanel,
   loadDirectCosts,
   loadDirectCostsSuccess,
   loadDirectCostsFailure,
+  saveDirectCost,
+  saveDirectCostSuccess,
+  saveDirectCostFailure,
 });
 
 export type DirectCostsActionsUnion = typeof directCostsActions;

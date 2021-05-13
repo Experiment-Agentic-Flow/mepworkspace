@@ -33,4 +33,8 @@ export class DirectCostsComponent implements OnInit {
       };
     }
   }
+
+  onSaveDirectCost(directCost: DirectCost) {
+    this.directCostsFacade.saveDirectCost(directCost);
+  }
 }
