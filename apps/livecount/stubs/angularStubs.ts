@@ -1,7 +1,6 @@
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { NotificationsFacade } from '../src/app/+state/notifications/notifications.facade';
 
 export const routerStub: Router = <any>{
   navigate: jasmine.createSpy('Router.navigate'),
