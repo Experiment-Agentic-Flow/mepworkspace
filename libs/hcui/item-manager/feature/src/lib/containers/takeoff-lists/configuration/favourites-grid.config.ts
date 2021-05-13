@@ -15,11 +15,22 @@ export class FavouritesGridConfig {
   constructor(private columnDefinitions: FavouritesGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
-      toolbar: createToolbarOptions({
-        showCreate: true,
-        showDelete: true,
-        showEdit: true,
-        createButtonText: "test",
+      toolbarOptions: createToolbarOptions({
+        items: [
+          {
+            location: "after", 
+            template: "deleteAction",
+          },
+          {
+            location: "after", 
+            template: "editAction"
+          },
+          {
+            location: "after", 
+            template: "createAction",
+            text: "Create List"
+          }
+        ],
         visible: true
       })
     });

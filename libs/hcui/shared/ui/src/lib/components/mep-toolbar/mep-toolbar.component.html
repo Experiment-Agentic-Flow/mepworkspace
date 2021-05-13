@@ -1,21 +1,7 @@
 <dx-toolbar [height]="toolbarHeight" [hint]="test"
-    [hoverStateEnabled]="true">    
-    <dxi-item 
-        location="after" 
-        template="deleteAction"
-    >
-    </dxi-item>
-    <dxi-item 
-        location="after" 
-        template="editAction"
-    >
-    </dxi-item>
-    <dxi-item *ngIf="showCreate" 
-        location="after" 
-        template="createAction"
-    >
-       
-    </dxi-item>
+    [hoverStateEnabled]="true"
+    [items]="toolbarItems"
+    (onItemClick)="testClick($event)">    
 
     <mep-toolbar-templates 
         [itemSelected]="itemSelected" 
