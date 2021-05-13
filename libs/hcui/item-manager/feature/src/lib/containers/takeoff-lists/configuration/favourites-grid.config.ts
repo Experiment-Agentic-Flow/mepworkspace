@@ -16,21 +16,6 @@ export class FavouritesGridConfig {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions({
-        items: [
-          {
-            location: "after", 
-            template: "deleteAction",
-          },
-          {
-            location: "after", 
-            template: "editAction"
-          },
-          {
-            location: "after", 
-            template: "createAction",
-            text: "Create List"
-          }
-        ],
         visible: false
       })
     });

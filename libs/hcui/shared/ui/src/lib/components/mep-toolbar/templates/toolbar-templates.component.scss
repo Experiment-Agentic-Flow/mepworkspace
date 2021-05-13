@@ -22,6 +22,12 @@
     
   }
 
+  #createButton {
+    &:lang(de), &:lang(fr) {
+      min-width: 132px;
+    }
+  }
+
   ::ng-deep .dx-overlay-content[role="tooltip"]{  
     background-color: $col_trimble_gray  !important;
     color: $col_white !important;
@@ -30,9 +36,6 @@
     font-weight: 600 !important;
   }  
   
-  
-  
-
 ::ng-deep .dx-tooltip-wrapper.dx-popover-wrapper .dx-popover-arrow:after {  
     background-color: $col_trimble_gray  !important;
   }  
