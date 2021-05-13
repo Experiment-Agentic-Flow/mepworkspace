@@ -143,9 +143,7 @@ export default class ObjectEvents {
 
       const circleOfPolygon = objects.find(isCircleOfPolygon);
       if (circleOfPolygon) {
-        if (!removeGroup) {
-          return;
-        }
+        removeGroup = true;
         objects.length = 0;
         objects.push((circleOfPolygon as any).polygon);
         clearObjectsToRemove();
