@@ -1,6 +1,7 @@
 import { createAction, props, union } from '@ngrx/store';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
+import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 
 export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
 
@@ -77,6 +78,11 @@ export const deleteEstimateLineItemReloadSuccess = createAction(
   '[EstimateTakeoff] Delete EstimateLineItem Reload Success'
 );
 
+export const graphicalQuantityChanged = createAction(
+  '[EstimateTakeoff] Graphical Quantity Changed',
+  props<{ priceLaborQuantity: PriceLaborTotalResponse }>()
+);
+
 const estimateTakeoffActions = union({
   setActivateTakeoff,
   toggleAddTakeoffItemSlider,
@@ -94,7 +100,8 @@ const estimateTakeoffActions = union({
   updateEstimateLineItemQuantitySuccess,
   deleteEstimateLineItem,
   deleteEstimateLineItemSuccess,
-  deleteEstimateLineItemReloadSuccess
+  deleteEstimateLineItemReloadSuccess,
+  graphicalQuantityChanged
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

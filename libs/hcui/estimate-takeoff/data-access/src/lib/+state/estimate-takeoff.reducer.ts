@@ -25,7 +25,7 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemCreated: false,
   isEstimateItemQuantityUpdated: false,
   isEstimateItemDeleted: false,
-  isEstimateItemError: false
+  isEstimateItemError: false,
 };
 
 export function estimatesTakeoffReducer(
@@ -64,7 +64,10 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.setSelectedEstimateLineItemMeasureType.type: {
       state = {
         ...state,
-        selectedEstimateLineItem: { ...state.selectedEstimateLineItem, measureType: action.measureType as ItemMeasureType }
+        selectedEstimateLineItem: {
+          ...state.selectedEstimateLineItem,
+          measureType: action.measureType as ItemMeasureType,
+        },
       };
       break;
     }
@@ -72,7 +75,7 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         isEstimateItemCreated: false,
-        isEstimateItemError: false
+        isEstimateItemError: false,
       };
       break;
     }
@@ -81,7 +84,7 @@ export function estimatesTakeoffReducer(
         ...state,
         selectedEstimateLineItem: undefined,
         isAddTakeoffSliderOpened: false,
-        isEstimateItemCreated: true
+        isEstimateItemCreated: true,
       };
       break;
     }
@@ -89,14 +92,14 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         isEstimateItemQuantityUpdated: false,
-        isEstimateItemError: false
+        isEstimateItemError: false,
       };
       break;
     }
     case EstimateTakeoffActions.updateEstimateLineItemQuantitySuccess.type: {
       state = {
         ...state,
-        isEstimateItemQuantityUpdated: true
+        isEstimateItemQuantityUpdated: true,
       };
       break;
     }
@@ -104,14 +107,14 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         isEstimateItemDeleted: false,
-        isEstimateItemError: false
+        isEstimateItemError: false,
       };
       break;
     }
     case EstimateTakeoffActions.deleteEstimateLineItemSuccess.type: {
       state = {
         ...state,
-        isEstimateItemDeleted: true
+        isEstimateItemDeleted: true,
       };
       break;
     }
@@ -119,7 +122,7 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         selectedEstimateLineItem: { ...state.selectedEstimateLineItem, quantity: undefined },
-        isEstimateItemError: true
+        isEstimateItemError: true,
       };
       break;
     }
@@ -128,7 +131,7 @@ export function estimatesTakeoffReducer(
         ...state,
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
-          quantity: action.quantity
+          quantity: action.quantity,
         },
       };
       if (action.quantity === 0) {
@@ -146,6 +149,17 @@ export function estimatesTakeoffReducer(
           labor: action.calculated.unitLabor,
           priceTotal: action.calculated.totalPrice,
           laborTotal: action.calculated.totalLabor,
+        },
+      };
+      break;
+    }
+    case EstimateTakeoffActions.graphicalQuantityChanged.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: {
+          ...state.selectedEstimateLineItem,
+          priceTotal: action.priceLaborQuantity.totalPrice,
+          laborTotal: action.priceLaborQuantity.totalLabor,
         },
       };
       break;

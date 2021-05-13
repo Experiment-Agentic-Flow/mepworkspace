@@ -1,3 +1,4 @@
+import { PriceAndLaborService } from './../services/price-and-labor.service';
 import { concatMap, filter, withLatestFrom, switchMap } from 'rxjs/operators';
 import { catchError, map } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
@@ -16,8 +17,9 @@ export class EstimateTakeoffEffects {
     private estimateItemService: EstimateLineItemService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private toastService: ToastService,
-    private translocoService: TranslocoService
-  ) { }
+    private translocoService: TranslocoService,
+    private priceAndLaborService: PriceAndLaborService
+  ) {}
 
   createEstimateLineItem$ = createEffect(() =>
     this.actions$.pipe(
@@ -44,7 +46,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.updateEstimateLineItemQuantity),
       concatMap((action) =>
-        this.estimateItemService.updateEstimateLineItemQuantity(action.itemId,action.quantity).pipe(
+        this.estimateItemService.updateEstimateLineItemQuantity(action.itemId, action.quantity).pipe(
           map((item) => {
             return EstimateTakeoffActions.updateEstimateLineItemQuantitySuccess();
           }),
@@ -99,6 +101,28 @@ export class EstimateTakeoffEffects {
             return of(EstimateTakeoffActions.assemblyQuantityChangedCalculationFailed());
           })
         );
+      })
+    )
+  );
+
+  graphicalQuantityChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.takeoffQuantityChanged),
+      withLatestFrom(this.estimateTakeoffFacade.selectedEstimateLineItem$),
+      filter(([action, selectedEstimateLineItem]) => action.quantity && !selectedEstimateLineItem.isAssembly),
+      switchMap(([action, selectedEstimateLineItem]) => {
+        return this.priceAndLaborService
+          .calculateTotalPriceLabor(
+            selectedEstimateLineItem.unitPrice,
+            selectedEstimateLineItem.labor,
+            selectedEstimateLineItem.quantity,
+            selectedEstimateLineItem.priceLaborUnit
+          )
+          .pipe(
+            map((response) => {
+              return EstimateTakeoffActions.graphicalQuantityChanged({ priceLaborQuantity: response });
+            })
+          );
       })
     )
   );

@@ -26,6 +26,7 @@ export class PriceAndLaborComponent implements OnInit {
 
   @Input() set priceLaborQuantity(value: PriceLaborQuantity) {
     this.priceLabor = { ...value };
+    this.updateForm();
   }
 
   @Input() isPriceLaborUnitColumnVisible = true;
@@ -35,10 +36,6 @@ export class PriceAndLaborComponent implements OnInit {
   @Output() priceLaborQuantityEvent = new EventEmitter<PriceLaborQuantity>();
 
   priceLabor: PriceLaborQuantity;
-  isPriceValid = true;
-  isLaborValid = true;
-  isPriceLaborUnitValid = true;
-
   priceAndLaborForm: FormGroup;
 
   constructor(private formBuilder: FormBuilder, private numberFormatPipe: NumberFormatPipe) {}
@@ -53,6 +50,13 @@ export class PriceAndLaborComponent implements OnInit {
       priceUnit: new FormControl(this.priceLabor.priceLaborUnit, [Validators.min(0.0000000000001)]),
       laborUnit: new FormControl(this.priceLabor.priceLaborUnit, [Validators.min(0.0000000000001)]),
     });
+
+    if (!this.isEditable) {
+      this.priceAndLaborForm.get('price').clearValidators();
+      this.priceAndLaborForm.get('labor').clearValidators();
+      this.priceAndLaborForm.get('priceUnit').clearValidators();
+      this.priceAndLaborForm.get('laborUnit').clearValidators();
+    }
 
     this.updatePriceLaborQuantity();
   }
@@ -145,7 +149,9 @@ export class PriceAndLaborComponent implements OnInit {
     this.priceLabor.labor.labor = labor;
     this.priceLabor.quantity = quantity;
     this.priceLabor.priceLaborUnit = priceLaborUnit;
-    this.priceLaborQuantityEvent.emit(this.priceLabor);
+    if (this.isTotalsCalculationsEnabled) {
+      this.priceLaborQuantityEvent.emit(this.priceLabor);
+    }
   }
 
   private updatePriceLaborQuantity() {
@@ -191,7 +197,22 @@ export class PriceAndLaborComponent implements OnInit {
   }
 
   onStartEditing(cellName: string) {
-    let numberValue = this.convertFormattedRepresentationToNumber(this.priceAndLaborForm.get(cellName).value);
-    this.priceAndLaborForm.get(cellName).setValue(numberValue);
+    if (this.isEditable) {
+      let numberValue = this.convertFormattedRepresentationToNumber(this.priceAndLaborForm.get(cellName).value);
+      this.priceAndLaborForm.get(cellName).setValue(numberValue);
+    }
+  }
+
+  updateForm() {
+    if (this.priceAndLaborForm) {
+      let formatedPriceValue = this.numberFormatPipe.transform(this.priceLabor.price.price, 2, 2);
+      this.priceAndLaborForm.get('price').setValue(formatedPriceValue);
+
+      let formatedLaborValue = this.numberFormatPipe.transform(this.priceLabor.labor.labor, 3, 3);
+      this.priceAndLaborForm.get('labor').setValue(formatedLaborValue);
+
+      this.priceAndLaborForm.get('priceUnit').setValue(this.priceLabor.priceLaborUnit);
+      this.priceAndLaborForm.get('laborUnit').setValue(this.priceLabor.priceLaborUnit);
+    }
   }
 }
