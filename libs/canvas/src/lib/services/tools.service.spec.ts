@@ -33,6 +33,14 @@ describe('ToolsService', () => {
     expect(service).toBeTruthy();
   }));
 
+  it('ngOnDestroy() should set alive to false', () => {
+    const subject = TestBed.inject(ToolsService);
+    expect(subject.alive).toBe(true);
+
+    subject.ngOnDestroy();
+    expect(subject.alive).toBe(false);
+  });
+
   describe('buildCommand', ()=>{
     it('should build a start takeoff command', inject([ToolsService], (service: ToolsService) =>{
       const commandRequest = {command: COMMAND.startRun,

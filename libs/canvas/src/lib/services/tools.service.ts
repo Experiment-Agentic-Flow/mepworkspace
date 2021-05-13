@@ -1,6 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { Guid } from 'guid-typescript';
 import { of, Observable } from 'rxjs';
+import { takeWhile } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import {
   CanvasCommandRequest, CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY,
@@ -11,11 +12,18 @@ import { StateService } from '../application-services/state.service';
 @Injectable({
   providedIn: 'root'
 })
-export class ToolsService {
+export class ToolsService implements OnDestroy {
   private newCanvasFramework = false;
+  alive = true;
 
   constructor(stateService: StateService, private translocoService: TranslocoService) {
-    stateService.newCanvasFramework$.subscribe((x) => (this.newCanvasFramework = x));
+    stateService.newCanvasFramework$.pipe(takeWhile(() => this.alive)).subscribe((x) => {
+      this.newCanvasFramework = x;
+    });
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 
   buildCommand(request: CanvasCommandRequest): Observable<CanvasCommand> {
