@@ -30,6 +30,7 @@ import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { PriceAndLaborService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -137,6 +138,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     overflow: 'visible'
   };
   shouldDeselectCustomItemRow = new BehaviorSubject(false);
+  showQuickTakeoff$ = this.stateService.featureTakeoffListMgmt$.pipe(
+    takeWhile(_ => this.alive)
+  );
   styles = null;
   summaryRouterLink = "/summary";
   systems;
@@ -767,6 +771,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.addCustomItemSliderOpen = false;
     this.toggleManageWbsSlider(false);
     this.takeoffMode = TakeoffMode.ContentSearch;
+  }
+
+  onTakeOffToolbarQuickTakeoff() {
+    this.setActiveBottomPanel('quickTakeoff');
+    this.addCustomItemSliderOpen = false;
+    this.toggleManageWbsSlider(false);
   }
 
   //When you click the custom item button on the takeoff toolbar.

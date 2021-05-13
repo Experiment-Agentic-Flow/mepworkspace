@@ -628,6 +628,7 @@
       "cancelSearch": "Cancel"
     },
     "auditTrail": "Audit Trail",
+    "quickTakeoff": "Favorites",
     "library": "Library",
     "customItemText": "Custom Items"
   },
@@ -784,6 +785,7 @@
       "zoomOut": "Zoom Out",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right"
+      
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
@@ -804,7 +806,7 @@
       "setScale": "Set Scale",
       "or": "- OR -",
       "drawScale": "Draw Scale",
-      "dimension": "Dimension",
+       "dimension": "Dimension",
       "unitOfMeasurement": "Unit of Measurement",
       "meters": "Meter",
       "feet": "Feet",
@@ -827,11 +829,11 @@
     "select": "Select",
     "removeSystemBreakdown": "Remove System Breakdown?",
     "removeDrawingBreakdown": "Remove Drawing Breakdown?",
-    "removeWbsBreakdown": "Remove Work Breakdown Structure Breakdown?",
+    "removeWbsBreakdown": "Remove Work Breakdown?",
     "removeBreakdown": "Remove Breakdown",
     "removingYourSystem": "Removing your system breakdown will clear out any factoring changes you have made with that breakdown.",
     "removingYourDrawing": "Removing your drawing breakdown will clear out any factoring changes you have made with that breakdown.",
-    "removingYourWbs": "Removing your work breakdown structure breakdown will clear out any factoring changes you have made with that breakdown.",
+    "removingYourWbs": "Removing your Work Breakdown will clear out any factoring changes you have made with that breakdown",
     "factorGrids": {
       "initialHours": "Initial Hours",
       "globalFactor": "Global Factor",
@@ -1196,7 +1198,8 @@
       "requestListWorkBreakdownCategoriesFailed": "Failed to list Work Breakdown categories",
       "requestAdditionalWorkBreakdownCategoriesFailed": "Failed to create additional Work Breakdown categories",
       "referenceDataCategory": "Work Breakdown data reference category not defined",
-      "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository"
+      "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository",
+      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
     }
   },
   "countries": {

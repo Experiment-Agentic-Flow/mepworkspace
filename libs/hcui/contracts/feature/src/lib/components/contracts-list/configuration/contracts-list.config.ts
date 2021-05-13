@@ -25,7 +25,7 @@ export class ContractsListConfig {
 
   private getGridColumns() {
     return [
-      this.columnDefinitions.id,
+      this.columnDefinitions.contractId,
       this.columnDefinitions.name,
       this.columnDefinitions.description,
       this.columnDefinitions.createdDate,

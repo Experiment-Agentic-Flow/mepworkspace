@@ -62,8 +62,8 @@ import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
 import {
   StateService as TakeoffStateServiceInterface,
-  HcuiTakeoffDataAccessModule,
-} from '@hcworkspace/hcui/takeoff/data-access';
+  HcuiOldTakeoffDataAccessModule
+} from '@hcworkspace/hcui/old-takeoff/data-access';
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import { HcuiItemManagerDataAccessModule } from '@hcworkspace/hcui/item-manager/data-access';
 import {
@@ -259,7 +259,7 @@ import { contractsConfig } from './module-configs/contracts-data-access-config';
     HotkeyModule.forRoot(),
     HcuiEstimatesFeatureModule,
     TakeoffModule,
-    HcuiTakeoffDataAccessModule.forRoot(takeoffConfig),
+    HcuiOldTakeoffDataAccessModule.forRoot(takeoffConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     ScheduleItemsModule.forRoot(scheduleItemConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),

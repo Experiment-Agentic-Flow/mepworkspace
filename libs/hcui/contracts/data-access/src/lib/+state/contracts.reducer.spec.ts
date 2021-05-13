@@ -20,6 +20,7 @@ describe('Contracts Reducer', () => {
     const dummyContracts: Contract[] = [
       {
         id: '1',
+        contractId: 'contract 1',
         name: 'test 1',
         description: 'description 1',
         createdDate: new Date('02/01/2021'),
@@ -27,6 +28,7 @@ describe('Contracts Reducer', () => {
       },
       {
         id: '2',
+        contractId: 'contract 2',
         name: 'test 2',
         description: 'description 2',
         createdDate: new Date('02/03/2021'),
@@ -62,6 +64,7 @@ describe('Contracts Reducer', () => {
     initialState.isBusy = true;
     const contract: Contract = {
       id: 'id',
+      contractId: 'contract 1',
       name: 'test',
       description: 'test',
       status: ContractStatus.InProgress,
@@ -123,6 +126,7 @@ describe('Contracts Reducer', () => {
       const contracts = [
         {
           id: '1',
+          contractId: 'Contract 1',
           description: 'Description 1',
           name: 'Name 1',
           createdDate: new Date(),
@@ -130,6 +134,7 @@ describe('Contracts Reducer', () => {
         },
         {
           id: '2',
+          contractId: 'Contract 2',
           description: 'Description 2',
           name: 'Name 2',
           createdDate: new Date(),
@@ -144,6 +149,7 @@ describe('Contracts Reducer', () => {
       };
       const newContract = {
         id: '3',
+        contractId: 'Contract 3',
         description: 'Description 3',
         name: 'Name 3',
         createdDate: new Date(),

@@ -327,7 +327,7 @@
     "continue": "Continue",
     "searchByDrawingName": "Search by drawing name",
     "uploaded": "Uploaded",
-    "scheduleItems": "Next: Schedule Items",
+     "scheduleItems": "Next: Schedule Items",
     "selectSystems": "Next: Systems",
     "continueWithoutDrawings": "Continue without drawings",
     "deleteDrawing": "Delete drawing",
@@ -627,6 +627,7 @@
       "cancelSearch": "Cancel"
     },
     "auditTrail": "Audit Trail",
+    "quickTakeoff": "Favourites",
     "library": "Library",
     "customItemText": "Custom Items"
   },
@@ -756,7 +757,7 @@
     "canBeginTakeoff": "can begin takeoff",
     "annotateOnDrawingMessage": "You may annotate on the drawing anytime, without needing to set your scale.",
     "customDrawingNotification": "Click to draw a distance on the drawing. Enter the dimension of the known length.",
-    "clickYellowButton": "Click the yellow \"Start Takeoff\" button",
+     "clickYellowButton": "Click the yellow \"Start Takeoff\" button",
     "toBeginTakeoff": " to begin taking off items.",
     "clickSummaryToReview": "After you are done with takeoff, click Summary to review a full bill of material.",
     "grid": {
@@ -784,7 +785,7 @@
       "zoomOut": "Zoom Out",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right"
-    },
+         },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
       "addDrawing": "Add a Drawing",
@@ -827,11 +828,11 @@
     "select": "Select",
     "removeSystemBreakdown": "Remove System Breakdown?",
     "removeDrawingBreakdown": "Remove Drawing Breakdown?",
-    "removeWbsBreakdown": "Remove Work Breakdown Structure Breakdown?",
+    "removeWbsBreakdown": "Remove Work Breakdown?",
     "removeBreakdown": "Remove Breakdown",
     "removingYourSystem": "Removing your system breakdown will clear out any factoring changes you have made with that breakdown.",
     "removingYourDrawing": "Removing your drawing breakdown will clear out any factoring changes you have made with that breakdown.",
-    "removingYourWbs": "Removing your work breakdown structure breakdown will clear out any factoring changes you have made with that breakdown.",
+    "removingYourWbs": "Removing your Work Breakdown will clear out any factoring changes you have made with that breakdown",
     "factorGrids": {
       "initialHours": "Initial Hours",
       "globalFactor": "Global Factor",
@@ -1196,7 +1197,8 @@
       "requestListWorkBreakdownCategoriesFailed": "Failed to list Work Breakdown categories",
       "requestAdditionalWorkBreakdownCategoriesFailed": "Failed to create additional Work Breakdown categories",
       "referenceDataCategory": "Work Breakdown data reference category not defined",
-      "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository"
+      "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository",
+      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
     }
   },
   "countries": {
