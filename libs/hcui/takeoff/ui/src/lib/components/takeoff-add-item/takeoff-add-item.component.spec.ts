@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { ContentViewType, ItemQuantityComponent, PricingLaborComponent, SliderPanelComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
+import { ContentViewType, ItemQuantityComponent, SliderPanelComponent, PriceLaborQuantity, PriceAndLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { BusyDirective } from '@hcworkspace/utils-common';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -64,7 +64,7 @@ describe('TakeoffAddItemComponent', () => {
         MockDirective(BusyDirective),
         MockDirective(SpinnerDirective),
         MockComponent(ItemQuantityComponent),
-        MockComponent(PricingLaborComponent),
+        MockComponent(PriceAndLaborComponent),
         MockComponent(AssemblyDetailsComponent),
         MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
       ],
