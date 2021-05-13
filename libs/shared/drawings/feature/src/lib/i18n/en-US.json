@@ -1,0 +1,40 @@
+{
+  "save": "Save",
+  "create": "Create",
+  "cancel": "Cancel",
+  "drawings": {
+    "dragAndDrop": "Drag and drop your files here OR",
+    "browseFiles": "Browse files",
+    "searchByDrawingName": "Search by drawing name",
+    "uploaded": "Uploaded"
+  },
+  "takeoff": {
+    "uploadNewDrawing": "Upload new drawing",
+    "drawingScaleMessage": "You must set your drawing scale before you ",
+    "canBeginTakeoff": "can begin takeoff",
+    "annotateOnDrawingMessage": "You may annotate on the drawing anytime, without needing to set your scale.",
+    "customDrawingNotification": "Click to draw a distance on the drawing. Enter the dimension of the known length.",
+    "footer": {
+      "unableToRotate": "Unable to rotate drawing because there are annotations or takeoffs",
+      "rotateLeft": "Rotate Left",
+      "rotateRight": "Rotate Right"
+    },
+    "drawingPopup": {
+      "uploadYourDrawings": "Upload your drawings",
+      "addDrawing": "Add a Drawing",
+      "drawingName": "Drawing Name",
+      "drawingCode": "Code",
+      "drawingNameRequired": "Drawing Name is required",
+      "deleteDrawing": "Delete Drawing",
+      "noDrawing": "No Drawings"
+    },
+    "drawingScale": {
+      "chooseAScale": "Choose a Scale",
+      "setScale": "Set Scale",
+      "or": "- OR -",
+      "drawScale": "Draw Scale",
+      "dimension": "Dimension",
+      "unitOfMeasurement": "Unit of Measurement"
+    }
+  }
+}

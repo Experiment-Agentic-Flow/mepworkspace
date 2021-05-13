@@ -1,10 +1,14 @@
 import { HttpClientModule } from '@angular/common/http';
-import { Component, Input, Directive } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Routes, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ApplicationSettingsConfig, ApplicationSettingsFacade, ApplicationSettingsConfigService } from '@hcworkspace/application-settings';
+import {
+  ApplicationSettingsConfig,
+  ApplicationSettingsFacade,
+  ApplicationSettingsConfigService,
+} from '@hcworkspace/application-settings';
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
@@ -41,28 +45,28 @@ describe('TopNavigationComponent', () => {
 
   const appSettingsConfig: ApplicationSettingsConfig = {
     applicationSettingsURI: 'https://applicationsettingsTest',
-    regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
+    regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   };
 
-  beforeEach((() => {
+  beforeEach(() => {
     routes = [
       { path: 'takeoff', component: StubComponent },
       { path: 'ticksheet', component: StubComponent },
       { path: 'eula', component: StubComponent },
       { path: 'region', component: StubComponent },
       { path: 'customers', component: StubComponent },
-      { path: 'estimate-takeoff', component: StubComponent }
+      { path: 'estimate-takeoff', component: StubComponent },
     ];
 
     const storeStub = {
       select: () => of(),
       dispatch: () => {},
-      pipe: () => of()
+      pipe: () => of(),
     };
     const navigationServiceStub: NavigationService = <any>{
       get menuItems$() {
         return;
-      }
+      },
     };
     const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
       get sessionToken$() {
@@ -70,28 +74,28 @@ describe('TopNavigationComponent', () => {
       },
       get isLogRocketEnabled$() {
         return EMPTY;
-      }
+      },
     };
     const customerFacadeStub: CustomerFacade = <any>{
       get sku$() {
         return of(null);
-      }
+      },
     };
     const appSettingsFacadeStub = {
       region$: EMPTY,
       get companySettings$() {
         return of(<any>{ region: null });
-      }
+      },
     };
     const productSetupStub: ProductSetupService = <any>{
       setFavicon() {},
       getHeaderIcon() {},
       setGenericPage() {},
-      getProduct() {}
+      getProduct() {},
     };
 
     const aptrinsicServiceStub = {
-      initializeGainsight() {}
+      initializeGainsight() {},
     };
 
     TestBed.configureTestingModule({
@@ -100,14 +104,9 @@ describe('TopNavigationComponent', () => {
         HttpClientModule,
         CommonModule,
         FeatureToggleModule,
-        TranslocoTestingModule
+        TranslocoTestingModule,
       ],
-      declarations: [
-        TopNavigationComponent,
-        MepParentNavStubComponent,
-        SettingsMenuStubComponent,
-        StubComponent
-      ],
+      declarations: [TopNavigationComponent, MepParentNavStubComponent, SettingsMenuStubComponent, StubComponent],
       providers: [
         DataPersistence,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -119,10 +118,10 @@ describe('TopNavigationComponent', () => {
         { provide: ProductSetupService, useFactory: () => productSetupStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
-        { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub }
-      ]
+        { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
+      ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TopNavigationComponent);
@@ -139,120 +138,21 @@ describe('TopNavigationComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should set isMenuHidden false when route url is /takeoff', async done => {
-    const router: Router = TestBed.inject(Router);
+  ['/drawings', '/picklist', '/summary', '/closeout', '/estimate-setup', '/systems', '/scheduleitems'].forEach(
+    (route) => {
+      it(`should set showTopNav true when route url is ${route}`, () => {
+        fixture = TestBed.createComponent(TopNavigationComponent);
+        subject = fixture.componentInstance;
+        fixture.detectChanges();
 
-    router.navigate(['/takeoff']).then(() => {
-      fixture = TestBed.createComponent(TopNavigationComponent);
-      subject = fixture.componentInstance;
-      fixture.detectChanges();
+        subject.onCurrentRouteChanged(route);
 
-      expect(subject.isMenuHidden).toBe(false);
-      done();
-    });
-  });
+        expect(subject.showTopNav).toBe(true);
+      });
+    }
+  );
 
-  it('should set isMenuHidden false when route url is /ticksheet', async done => {
-    const router: Router = TestBed.inject(Router);
-
-    router.navigate(['/ticksheet']).then(() => {
-      fixture = TestBed.createComponent(TopNavigationComponent);
-      subject = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(subject.isMenuHidden).toBe(false);
-      done();
-    });
-  });
-
-  it('should set isMenuHidden false when route url starts with /estimate-takeoff', async done => {
-    const router: Router = TestBed.inject(Router);
-
-    router.navigate(['/estimate-takeoff']).then(() => {
-      fixture = TestBed.createComponent(TopNavigationComponent);
-      subject = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(subject.isMenuHidden).toBe(false);
-      done();
-    });
-  });
-
-  [
-    '/takeoff',
-    '/ticksheet',
-    '/estimate-takeoff',
-    '/graphical-takeoff'
-  ].forEach(route => {
-    it(`should set isMenuHidden to false if route url is ${route}`, () => {
-      fixture = TestBed.createComponent(TopNavigationComponent);
-      subject = fixture.componentInstance;
-      fixture.detectChanges();
-
-      subject.onCurrentRouteChanged(route);
-
-      expect(subject.isMenuHidden).toBe(false);
-    });
-  });
-
-  [
-    '/drawings',
-    '/picklist',
-    '/summary',
-    '/closeout',
-    '/estimate-setup',
-    '/systems',
-    '/scheduleitems'
-  ].forEach(route => {
-    it(`should set isMenuHidden and showTopNav true when route url is ${route}`, () => {
-      fixture = TestBed.createComponent(TopNavigationComponent);
-      subject = fixture.componentInstance;
-      fixture.detectChanges();
-
-      subject.onCurrentRouteChanged(route);
-
-      expect(subject.isMenuHidden).toBe(true);
-      expect(subject.showTopNav).toBe(true);
-    });
-  });
-
-  it('should set clickedInside false when click() is called', () => {
-    fixture = TestBed.createComponent(TopNavigationComponent);
-    subject = fixture.componentInstance;
-    subject.clickedInside = true;
-
-    fixture.detectChanges();
-    subject.click({ event: "e" });
-
-    expect(subject.clickedInside).toBeFalsy();
-  });
-
-  it('should set clickedInside and popupVisible false when clickout() is called and clickedInside is false', () => {
-    fixture = TestBed.createComponent(TopNavigationComponent);
-    subject = fixture.componentInstance;
-    subject.clickedInside = false;
-
-    fixture.detectChanges();
-    subject.click({ event: "e" });
-
-    expect(subject.clickedInside).toBeFalsy();
-    expect(subject.showVerticalMenu).toBeFalsy();
-  });
-
-  it('should set isMenuHidden true when route url is not /ticksheet or /takeoff', async done => {
-    const router: Router = TestBed.inject(Router);
-
-    router.navigate(['/region']).then(() => {
-      fixture = TestBed.createComponent(TopNavigationComponent);
-      subject = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(subject.isMenuHidden).toBe(true);
-      done();
-    });
-  });
-
-  it('should hide logo, gainsight, and settings cog and call setGenericPage when route url is /region', async done => {
+  it('should hide logo, gainsight, and settings cog and call setGenericPage when route url is /region', async (done) => {
     const router: Router = TestBed.inject(Router);
     const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
     const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
@@ -266,7 +166,7 @@ describe('TopNavigationComponent', () => {
     });
   });
 
-  it('should hide logo, gainsight, and settings cog and call setGenericPage when route url is /eula', async done => {
+  it('should hide logo, gainsight, and settings cog and call setGenericPage when route url is /eula', async (done) => {
     const router: Router = TestBed.inject(Router);
     const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
     const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
@@ -280,7 +180,7 @@ describe('TopNavigationComponent', () => {
     });
   });
 
-  it('should hide logo, gainsight, and settings cog and call setGenericPage when route url is /customers', async done => {
+  it('should hide logo, gainsight, and settings cog and call setGenericPage when route url is /customers', async (done) => {
     const router: Router = TestBed.inject(Router);
     const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
     const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
@@ -294,7 +194,7 @@ describe('TopNavigationComponent', () => {
     });
   });
 
-  it('should show logo, gainsight, and settings cog and call setFavicon when route url is not /region, /eula or /customers', async done => {
+  it('should show logo, gainsight, and settings cog and call setFavicon when route url is not /region, /eula or /customers', async (done) => {
     const router: Router = TestBed.inject(Router);
     const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
     const productSetupServiceSpy = spyOn(productSetupService, 'setFavicon');
@@ -311,21 +211,6 @@ describe('TopNavigationComponent', () => {
       expect(subject.isGainsightIconHidden).toBe(false);
       expect(productSetupServiceSpy).toHaveBeenCalledWith(product);
       done();
-    });
-  });
-
-  it('should call getHeaderIcon with TRIMMET product and isMenuHidden variables', () => {
-    const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
-    const productSetupServiceSpy = spyOn(productSetupService, 'getHeaderIcon');
-    const product = 'TRIMMET';
-    spyOn(productSetupService, 'getProduct').and.returnValue(product);
-
-    fixture = TestBed.createComponent(TopNavigationComponent);
-    subject = fixture.componentInstance;
-    fixture.detectChanges();
-
-    subject.headerIcon$.subscribe(() => {
-      expect(productSetupServiceSpy).toHaveBeenCalledWith(product, subject.isMenuHidden);
     });
   });
 });

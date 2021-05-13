@@ -11,6 +11,7 @@ import {
   ListNodesResponse,
   ListTreesResponse,
   NodeResponse,
+  OrgChangesetResponseInline,
   TreeResponse,
 } from 'trimble-connect-sdk';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -32,6 +33,7 @@ describe('WbsOrganizerService', () => {
     listNodes() {},
     createNode() {},
     listTrees() {},
+    changeset() {}
   };
 
   const logsFacade: LogsFacade = <any>{
@@ -488,4 +490,48 @@ describe('WbsOrganizerService', () => {
     const requestActivations = httpTestingController.expectOne(`${wbsConfig.connectEcomURI}activations?refresh=true`);
     expect(requestActivations.request.method).toEqual('GET');
   });
+
+  it('bulkUpdateNodes should call changeset() using "forestId_environmentType" as forestName', fakeAsync(() => {
+    const service: WbsOrganizerService = TestBed.inject(WbsOrganizerService);
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+
+    const forestId = 'testForest';
+    const treeId = 'testtreeId';
+
+    const wbsNodes: WbsNode[] = [
+      {
+        forestId: 'forestId',
+        treeId: 'treeId',
+        id: 'nodeId',
+        nodeName: 'Level 1',
+        deleted: true
+      }
+    ];
+
+    const nodes: NodeResponse[] = [
+      <any>{
+        forestId: 'forestId',
+        treeId: 'treeId',
+        id: 'nodeId',
+        nodeName: 'Level 1',
+        deleted: true
+      }
+    ];
+   
+    const expectedServiceResponse: TC.ServiceResponse<OrgChangesetResponseInline> = <any>{
+      data: { nodes: nodes },
+      response: <any>{ ok: true, status: 200, statusText: 'OK' },
+    };
+
+    const orgClientSpy = spyOn(orgClient, 'changeset').and.returnValue(Promise.resolve(expectedServiceResponse));
+
+    const results = [];
+    service.bulkUpdateNodes(wbsNodes, forestId, treeId).subscribe((result) => {
+      results.push(result);
+    });
+    tick();
+
+    expect(results[0]).toEqual(expectedServiceResponse);
+    expect(orgClientSpy).toHaveBeenCalledTimes(1);
+  }));
 });
