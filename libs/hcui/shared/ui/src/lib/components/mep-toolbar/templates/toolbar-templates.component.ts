@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 
 
 export type MEPCellTemplate = 'defaultCell' | 'precisionOneCell' | 'precisionTwoCell' | 'precisionThreeCell';
@@ -12,5 +12,10 @@ export type MEPCellTemplate = 'defaultCell' | 'precisionOneCell' | 'precisionTwo
 export class ToolbarTemplates  {
   @Input() itemSelected: boolean;
   @Input() createButtonText: string;
+  @Output() actionItemClicked: EventEmitter<any> = new EventEmitter();
+
+  onItemClicked(e){   
+    this.actionItemClicked.emit(e);
+  }
  
 }

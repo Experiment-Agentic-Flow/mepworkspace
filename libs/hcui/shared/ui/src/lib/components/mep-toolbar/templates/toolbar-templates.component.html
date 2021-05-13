@@ -9,6 +9,15 @@
       class="t-input-icon t-input-icon-new ticons ticons-delete action-icon" 
       (click)="onItemClicked('delete')">
   </button>
+  <dx-tooltip [elementAttr]="{ id: 'elementId', class: 'tooltip' }"
+    target="#deleteButton"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend" 
+    >
+    <div *dxTemplate="let data of 'content'">
+        <span>Delete Item</span>
+    </div>
+  </dx-tooltip>
 </div>
 
 <div *dxTemplate="let action of 'editAction'" >
@@ -17,6 +26,16 @@
     class="t-input-icon t-input-icon-new ticons ticons-edit action-icon" 
     (click)="onItemClicked('edit')">
   </button>
+  <dx-tooltip   
+    target="#editButton"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+    >
+    <div *dxTemplate="let data of 'content'" >
+        <span>Edit Item</span>
+    </div>
+</dx-tooltip>
+
 </div>
 
 <div *dxTemplate="let action of 'createAction'" >
@@ -29,6 +48,9 @@
       {{ createButtonText }}
   </button>
 </div>
+
+
+
 
 
 
