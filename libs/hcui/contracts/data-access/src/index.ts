@@ -1,5 +1,4 @@
 export * from './lib/hcui-contracts-data-access.module';
-export * from './lib/models/contract';
 export * from './lib/services/contracts.service';
 export * from './lib/services/contracts-resolver.service';
 export * from './lib/+state/contracts.facade';
@@ -7,4 +6,4 @@ export * from './lib/+state/contracts.actions';
 export * from './lib/+state/contracts.effects';
 export * from './lib/+state/contracts.selectors';
 export * from './lib/+state/contracts.reducer';
-export * from './lib/models/contract-status';
+export * from './lib/config/contracts.config';

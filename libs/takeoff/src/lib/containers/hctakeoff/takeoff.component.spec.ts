@@ -33,7 +33,7 @@ import {
   StateService,
   TakeoffFacade,
   takeoffReducer
-} from '@hcworkspace/hcui/takeoff/data-access';
+} from '@hcworkspace/hcui/old-takeoff/data-access';
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
 import { TicksheetTotalsComponent } from '../../components/ticksheet-totals/ticksheet-totals.component';
 import {

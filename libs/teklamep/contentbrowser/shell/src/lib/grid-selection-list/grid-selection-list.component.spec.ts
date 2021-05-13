@@ -9,6 +9,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { TreeViewState } from '../+state/content-browser.reducer';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { Store } from '@ngrx/store';
+import { using } from 'jasmine-test-cases';
 
 describe('GridSelectionListComponent', () => {
   let component: GridSelectionListComponent;
@@ -18,17 +19,59 @@ describe('GridSelectionListComponent', () => {
     TreeView: TreeViewState;
   }>;
 
-  const testfilter = {
-    id: 'testId',
-    filterKey: 'testFilterKey',
-    filterHeading: 'testFilterHeading',
-    hasChildren: false,
-  };
+  const filtersMock = [
+    {
+      filterKey: 'manufacturers',
+      filterHeading: 'Manufacturer',
+      filterValue: 'manufacturers',
+      hasChildren: true,
+      id: 'manufacturer_id',
+      children: [
+        {
+          filterHeading: 'Trimble Generic - Trimble Generic',
+          filterKey: 'Trimble Generic - Trimble Generic',
+          hasChildren: true,
+          filterValue: 'Trimble Generic - Trimble Generic',
+          id: 'c2b07b47-1e6a-f00a-81de-7ba6c0a8070f'
+        },
+        {
+          filterHeading: 'Eaton Corporation - Crouse-Hinds',
+          filterKey: 'Eaton Corporation - Crouse-Hinds',
+          hasChildren: false,
+          filterValue: 'Eaton Corporation - Crouse-Hinds',
+          id: 'f2dd7512-2ca0-0a9d-2548-8f6899c95259'
+        }
+      ]
+    },
+    {
+      filterKey: 'categories',
+      filterHeading: 'Category',
+      filterValue: 'categories',
+      hasChildren: true,
+      id: 'category_id',
+      children: [
+        {
+          filterHeading: undefined,
+          filterKey: undefined,
+          hasChildren: undefined,
+          filterValue: undefined,
+          id: undefined
+        },
+        {
+          filterHeading: 'Pipe Fittings',
+          filterKey: 'Pipe Fittings',
+          hasChildren: true,
+          filterValue: 'Pipe Fittings',
+          id: '696b969b-9fd7-67c6-57ab-02821e5265b3'
+        }
+      ]
+    }
+  ]
 
   const mockedState = {
     TreeView: {
       isLoadingFilters: false,
-      filterCategories: [testfilter],
+      filterCategories: filtersMock,
       selectedFilterKeys: [],
     },
   };
@@ -53,5 +96,41 @@ describe('GridSelectionListComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('initialize filters', () => {
+    expect(component.filterCategories).toEqual(filtersMock);
+    expect(component.selectedCategoriesIds).toEqual([]);
+  });
+
+  it('change filters if a selection is made', () => {
+    const selection = [filtersMock[1].id];
+
+    store.setState({
+      ...mockedState,
+      TreeView : {
+        isLoadingFilters: false,
+        filterCategories: filtersMock,
+        selectedFilterKeys: [filtersMock[1].id]
+      }
+    });
+
+    expect(component.filterCategories).toEqual(filtersMock[1].children);
+    expect(component.selectedCategoriesIds).toEqual(selection);
+  });
+
+  using.cases(
+    [ filtersMock, filtersMock[0].id, 1, 0],
+    [ filtersMock[0].children, filtersMock[0].children[0].id, 1, 0],
+    [ filtersMock[0].children, filtersMock[0].children[1].id, 0, 1]
+  ).it('select item', (currentFilters, selectedId, facadeUpdateCalls, routerCalls) => {
+    spyOn(contentBrowserFacade, 'updateSelectedFilters');
+    spyOn((component as any).router, 'navigate');
+    component.filterCategories = currentFilters
+
+    component.selectItem(selectedId);
+
+    expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledTimes(facadeUpdateCalls);
+    expect((component as any).router.navigate).toHaveBeenCalledTimes(routerCalls);
   });
 });

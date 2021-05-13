@@ -188,6 +188,19 @@ export class CommonGridsPage {
         return allCellValues;
     }
 
+    async getAllCellValuesForTablesWithInput(rowNumber: number): Promise<string[]> {
+        await browser.sleep(1000);
+
+        const allCellValues = [];
+        const keys = Object.keys(this.columns);
+        for (let i = 0; i <= keys.length - 1; i++) {
+            await browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowNumber, this.columns[keys[i]]));
+            const cellValue = await this.getGridCell(rowNumber, this.columns[keys[i]]).getAttribute('value');
+            allCellValues.push(cellValue);
+        }
+        return allCellValues;
+    }
+
     async getAllCellValuesForGroupedRow(rowNumber: number, groupedByColumn: SummaryGroupByColumns): Promise<string[]> {
         await browser.sleep(1000);
 

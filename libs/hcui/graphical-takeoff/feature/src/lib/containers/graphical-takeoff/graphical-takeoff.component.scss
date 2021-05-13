@@ -78,3 +78,28 @@
 :host ::ng-deep takeoff-bottom-panel #add-search-item {
   margin-right: 8px;
 }
+
+.bottom-open {
+  height: 344px;
+  bottom: 300px !important;
+}
+
+#takeoffBottom {
+  transition: 0.3s;
+  position: relative;
+  height: 46px !important;
+  bottom: 0px;
+}
+
+#takeoff-toolbar {
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  right: 0px;
+}
+
+:host ::ng-deep takeoff-bottom-panel #sidePanel.vertical-panel-bottom{
+  position: absolute;
+  top: 46px;
+  width: 100% !important;
+}

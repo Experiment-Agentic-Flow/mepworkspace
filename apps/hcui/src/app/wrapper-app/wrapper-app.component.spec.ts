@@ -63,4 +63,26 @@ describe('WrapperAppComponent', () => {
     expect(component).toBeTruthy();
     expect(component.isNewLayout).toEqual(false);
   });
+
+  it('should set the body height to 100% if the NewApplicationNavigation flag is present', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(true));
+
+    fixture = TestBed.createComponent(WrapperAppComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(document.body.style.height).toEqual("100%");
+  });
+
+  it('should set the body height to regular value if the NewApplicationNavigation flag is not present', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(false));
+
+    fixture = TestBed.createComponent(WrapperAppComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(document.body.style.height).toEqual("calc(100% - 164px)");
+  });
 });
