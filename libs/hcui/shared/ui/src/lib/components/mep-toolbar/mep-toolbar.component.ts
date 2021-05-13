@@ -2,11 +2,11 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-action-bar',
-  templateUrl: './action-bar.component.html',
-  styleUrls: ['./action-bar.component.scss']
+  selector: 'mep-toolbar',
+  templateUrl: './mep-toolbar.component.html',
+  styleUrls: ['./mep-toolbar.component.scss']
 })
-export class ActionBarComponent implements OnInit {
+export class MepToolbarComponent implements OnInit {
 
   browserLang: string;
   defaultVisible = false;
