@@ -8,6 +8,7 @@ import { ContractsFacade, ContractsResolverService } from '@hcworkspace/hcui/con
 import { DxDataGridModule } from 'devextreme-angular';
 import { ContractsListComponent } from './components/contracts-list/contracts-list.component';
 import { HcuiContractsUiModule } from '@hcworkspace/hcui/contracts/ui';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 export const contractsRoutes: Route[] = [
   {
@@ -21,11 +22,11 @@ export const contractsRoutes: Route[] = [
   imports: [
     CommonModule, 
     TranslocoModule, 
+    TranslocoLocaleModule,
     HcuiSharedUiModule, 
     DxDataGridModule,
     HcuiContractsUiModule
   ],
-  providers: [ContractsFacade, ContractsResolverService],
   declarations: [ContractsOverviewComponent, ContractsListComponent ],
 })
 export class HcuiContractsFeatureModule { }

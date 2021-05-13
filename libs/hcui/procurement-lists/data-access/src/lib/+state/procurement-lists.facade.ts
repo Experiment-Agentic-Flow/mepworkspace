@@ -6,7 +6,6 @@ import { ProcurementListsState } from './procurement-lists.reducer';
 
 @Injectable()
 export class ProcurementListsFacade {
-
   isPanelOpen$ = this.store.select(procurementListsQuery.getStatusPanel);
 
   constructor(private store: Store<ProcurementListsState>) {}
@@ -17,5 +16,9 @@ export class ProcurementListsFacade {
 
   closeSliderPanel() {
     this.store.dispatch(ProcurementListsAction.closePanel());
+  }
+
+  loadPurchaseOrders() {
+    this.store.dispatch(ProcurementListsAction.loadPurchaseOrders());
   }
 }

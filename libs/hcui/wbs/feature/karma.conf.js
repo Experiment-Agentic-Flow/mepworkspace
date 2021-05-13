@@ -19,10 +19,10 @@ module.exports = function(config) {
       thresholds: {
         emitWarning: true,
         global: {
-          statements: 95,
+          statements: 100,
           branches: 100,
-          functions: 92,
-          lines: 95
+          functions: 100,
+          lines: 100
         }
       }
     }

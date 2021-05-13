@@ -16,6 +16,7 @@ export interface WbsState {
   additionalTreesToCreate: string[];
   lastUsedNode: WbsNode;
   isManageWbsSliderOpened: boolean;
+  isWbsUpdateInProgress: boolean;
 }
 
 export interface WbsPartialState {
@@ -31,7 +32,8 @@ export const initialState: WbsState = {
   lastCreatedNode: null,
   additionalTreesToCreate: [],
   lastUsedNode: null,
-  isManageWbsSliderOpened: false
+  isManageWbsSliderOpened: false,
+  isWbsUpdateInProgress: false
 };
 
 export const reducer = createReducer(
@@ -107,7 +109,30 @@ export const reducer = createReducer(
   on(WbsActions.toggleManageWbsSlider, (state, action) => ({
     ...state,
     isManageWbsSliderOpened: action.isOpened
-  }))
+  })),
+  on(WbsActions.updateWbsForestAndTrees, (state, action) => ({
+    ...state,
+    customerForest: action.forestId,
+    customerTrees: [...state.customerTrees, ...action.existingTrees],
+    additionalTreesToCreate: [...state.additionalTreesToCreate, ...action.additionalTreeIdList]
+  })),
+  on(WbsActions.bulkUpdateNodes, (state) => ({
+    ...state,
+    isWbsUpdateInProgress: true
+  })),
+  on(WbsActions.bulkUpdateNodesSuccess, (state, action) => {
+    const oldNodes = [...state.nodes];
+    const activatedNodes = action.nodes.filter(node => node.deleted === false);
+    const actualNodes = oldNodes.filter(node => !action.nodes.some(updatedNode => (updatedNode.id === node.id)));
+    actualNodes.push(...activatedNodes);
+
+    return {
+      ...state,
+      nodes: actualNodes,
+      isManageWbsSliderOpened: false,
+      isWbsUpdateInProgress: false
+    };
+  })
 );
 
 export function wbsReducer(state: WbsState | undefined, action: Action) {

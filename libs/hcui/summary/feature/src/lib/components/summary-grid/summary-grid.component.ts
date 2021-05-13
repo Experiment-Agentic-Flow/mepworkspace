@@ -22,16 +22,17 @@ import * as $ from 'jquery';
 import { combineLatest } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { formatDate } from '@angular/common';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 import { GroupingService } from '../../services/grouping.service';
 import { FilteringService } from '../../services/filtering.service';
+import { createScrollOptions } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/scroll-options';
 @Component({
   selector: 'mep-summary-grid',
   templateUrl: './summary-grid.component.html',
   styleUrls: ['./summary-grid.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SummaryGridComponent implements OnDestroy, OnInit {
   isAlive = true;
@@ -220,18 +221,23 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     const notification = greenCellNotificationOption;
     notification.visible = this.priceUpdateItems[cell.data.itemId];
     return notification;
-  };
+  }
 
   private showMissingValueCellNotification(cell) {
     const notification = amberCellNotificationOption;
     notification.visible = !(cell.data[cell.column.dataField] > 0);
     return notification;
-  };
+  }
 
-  private localizeNumber = (value: any, minimumFractionDigits: number, maximumFractionDigits) => {
-    return this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
+  private localizeNumber = (
+    value: any,
+    type: NumberTypes,
+    minimumFractionDigits: number,
+    maximumFractionDigits: number
+  ) => {
+    return this.translocoLocaleService.localizeNumber(value, type, undefined, {
       minimumFractionDigits,
-      maximumFractionDigits,
+      maximumFractionDigits
     });
   };
 
@@ -245,7 +251,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
           showInGroupFooter: false,
           alignByColumn: true,
           showInColumn: this.summaryGridColumnDefinition.priceTotal.dataField,
-          customizeText: (e) => this.localizeNumber(e.value, 2, 2),
+          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
         },
         {
           column: this.summaryGridColumnDefinition.laborTotal.dataField,
@@ -253,19 +259,19 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
           showInGroupFooter: false,
           alignByColumn: true,
           showInColumn: this.summaryGridColumnDefinition.laborTotal.dataField,
-          customizeText: (e) => this.localizeNumber(e.value, 3, 3),
+          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 3, 3),
         },
       ],
       totalItems: [
         {
           column: this.summaryGridColumnDefinition.priceTotal.dataField,
           summaryType: 'sum',
-          customizeText: (e) => `${this.gridOptions.currencySymbol}${this.localizeNumber(e.value, 2, 2)}`,
+          customizeText: (e) => this.localizeNumber(e.value, 'currency', 2, 2),
         },
         {
           column: this.summaryGridColumnDefinition.laborTotal.dataField,
           summaryType: 'sum',
-          customizeText: (e) => `${this.localizeNumber(e.value, 3, 3)}`,
+          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 3, 3),
         },
       ],
     };
@@ -296,7 +302,12 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.filterRow = this.setupFilterRow();
     this.gridOptions.remoteOperations = true;
-    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.scrolling = createScrollOptions({
+      showScrollbar: 'onHover',
+      mode: 'virtual',
+      rowRenderingMode: 'virtual',
+    });
+    this.gridOptions.paging.pageSize = 100;
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.selection = createSelectionOptions({
       mode: 'multiple',

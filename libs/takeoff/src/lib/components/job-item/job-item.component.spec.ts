@@ -5,7 +5,7 @@ import { of } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { StateService, CreateJobItemMultiSizeViewModel } from '@hcworkspace/hcui/takeoff/data-access';
+import { StateService, CreateJobItemMultiSizeViewModel } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { By } from '@angular/platform-browser';
 

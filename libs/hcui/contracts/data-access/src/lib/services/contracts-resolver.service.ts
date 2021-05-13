@@ -6,20 +6,18 @@ import { merge, throwError, Observable } from 'rxjs';
 import { ContractsFacade } from '../+state/contracts.facade';
 import { ContractsActionTypes } from '../+state/contracts.actions';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class ContractsResolverService implements Resolve<boolean> {
   constructor(private contractsFacade: ContractsFacade, private actions$: Actions) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
     this.contractsFacade.loadContracts();
 
-    const success$ = this.contractsFacade.loadedContractsStatus$.pipe(
-      filter(loaded => loaded)
-    );
+    const success$ = this.contractsFacade.loadedContractsStatus$.pipe(filter((loaded) => loaded));
 
     const error$ = this.actions$.pipe(
-      ofType(ContractsActionTypes.ContractsError),
-      switchMap(error => throwError(error))
+      ofType(ContractsActionTypes.LoadContractsFailure),
+      switchMap((error) => throwError(error))
     );
 
     return merge(success$, error$).pipe(take(1));
