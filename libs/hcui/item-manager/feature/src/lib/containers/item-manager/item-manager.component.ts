@@ -34,21 +34,7 @@ export class ItemManagerComponent implements OnInit {
   header : string;
   sidePanelOpen = false;
   browserLang: string;
-  toolbarItems =  [
-    {
-      location: "after", 
-      template: "deleteAction",
-    },
-    {
-      location: "after", 
-      template: "editAction"
-    },
-    {
-      location: "after", 
-      template: "createAction",
-      text: "Create List"
-    }
-  ];
+  toolbarItems: any[]; 
   private activeArea$: Observable<{ id: string, isItemList: boolean, type: AreaType }>;
 
 
@@ -82,6 +68,7 @@ export class ItemManagerComponent implements OnInit {
 
     this.header$ = itemManagerFacade.header$;
     this.itemManagerFacade.createCustomItemModalState$.pipe(takeWhile(() => this.alive)).subscribe(state =>this.sidePanelOpen = state);
+
   }
 
   isItemListUrl = () => this.router.url.includes('/mycontent/lists/') || false;
@@ -107,9 +94,28 @@ export class ItemManagerComponent implements OnInit {
 
     this.header$.pipe(takeWhile(() => this.alive)).subscribe(header => this.header = header);
     this.browserLang = getBrowserCultureLang();
+    this.configureToolbarItems();
   }
 
   ngAfterViewInit(): void {
+  }
+
+  configureToolbarItems(){
+    this.toolbarItems = [
+      {
+        location: "after", 
+        template: "deleteAction",
+      },
+      {
+        location: "after", 
+        template: "editAction"
+      },
+      {
+        location: "after", 
+        template: "createAction",
+        text: "Create List"
+      }
+    ];
   }
 
   onActionItemClicked(action: string){

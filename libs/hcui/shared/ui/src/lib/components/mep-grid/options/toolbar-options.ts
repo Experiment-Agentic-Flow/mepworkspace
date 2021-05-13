@@ -10,11 +10,9 @@ export interface MEPToolbarOptions extends dxToolbarOptions {
 }
 
 export const defaultToolbarOptions: MEPToolbarOptions = {
-  showCreate: true,
-  showEdit: true,
-  showDelete:true,
   visible: false,
-  height: 55  
+  items: [],
+  height: 55
 };
 
 /**

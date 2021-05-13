@@ -1,42 +1,7 @@
 @import '../../../styles.scss';
 
-.action-button {
-  min-width: 105px; // using min width to force width when breadcrumbs set to 100% width
-  height: 32px;
-  font-family: $primary-font;
-  line-height: 17px;
-  text-align: center;
-  align-self: center;
-  
-}
-
-.action-icon{
-  position: inherit;  
-  min-width: 20px;
-  font-size: 18px;
-  margin-right: 8px;
-}
-
-#createButton {
-  &:lang(de), &:lang(fr) {
-    min-width: 132px;
-  }
-}
-
 ::ng-deep .dx-toolbar .dx-toolbar-items-container{
   height:inherit !important;
 }
-
-.btn-disabled{
-  pointer-events: none;
-  color: $col_gray_2;
-}
-
-
- 
- 
-
-
-
 
 

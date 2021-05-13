@@ -27,10 +27,4 @@ export class MepToolbarComponent implements OnInit {
     this.actionItemClicked.emit(e);
   }
 
-  onToolTipShowing(e) {
-    console.log(e);
-  }
-
-
-
 }
