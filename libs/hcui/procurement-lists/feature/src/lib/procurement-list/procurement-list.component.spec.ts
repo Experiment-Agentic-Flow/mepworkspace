@@ -9,6 +9,7 @@ import { Component, Input } from '@angular/core';
 import { ProcurementListsFacade } from '@hcworkspace/hcui/procurement-lists/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
+import { By } from '@angular/platform-browser';
 
 describe('ProcurementListComponent', () => {
   let component: ProcurementListComponent;
@@ -323,5 +324,30 @@ describe('ProcurementListComponent', () => {
     component.assignNumberOfSelectedItems(2);
 
     expect(component.numberOfSelectedItems).toEqual(2);
+  });
+
+  describe('raiseOrderButton', () => {
+    it('should be disabled on component init', () => {
+      const raiseOrderButton = fixture.debugElement.query(By.css('#raiseOrderButton'));
+
+      expect(raiseOrderButton.nativeElement.disabled).toBeTruthy();
+    });
+
+    it('should be disabled if there are no selected items', () => {
+      component.numberOfSelectedItems = 0;
+
+      const raiseOrderButton = fixture.debugElement.query(By.css('#raiseOrderButton'));
+
+      expect(raiseOrderButton.nativeElement.disabled).toBeTruthy();
+    });
+
+    it('should be enabled if there are selected items', () => {
+      component.numberOfSelectedItems = 5;
+      fixture.detectChanges();
+
+      const raiseOrderButton = fixture.debugElement.query(By.css('#raiseOrderButton'));
+
+      expect(raiseOrderButton.nativeElement.disabled).toBeFalsy();
+    });
   });
 });
