@@ -627,7 +627,10 @@
       "title": "Voyons si cet élément existe déjà",
       "cancelSearch": "Annuler"
     },
-    "auditTrail": "Liste d'articles"
+    "auditTrail": "Liste d'articles",
+    "quickTakeoff": "Favoris",
+    "library": "Bibliothèque",
+    "customItemText": "Articles personnalisés"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
@@ -754,7 +757,7 @@
     "canBeginTakeoff": "pouvoir commencer le sélection",
     "annotateOnDrawingMessage": "Vous pouvez annoter sur le dessin à tout moment, sans avoir besoin de définir l'échelle",
     "customDrawingNotification": "Cliquez pour dessiner sur le dessin. Entrez la dimension de la longueur connue.",
-    "clickYellowButton": "Cliquez sur \"le bouton jaune \"",
+      "clickYellowButton": "Cliquez sur \"le bouton jaune \"",
     "toBeginTakeoff": " pour commencer la liste d'articles.",
     "clickSummaryToReview": "Lorsque vous avez terminé la saisie, cliquez sur Aperçu pour afficher une vue complète du matériel.",
     "grid": {
@@ -771,7 +774,7 @@
       "annotate": "Annoter",
       "nextSummary": "Suivant : Aperçu",
       "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies",
-      "rectangle": "Rectangle",
+       "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
       "note": "Note",
@@ -782,7 +785,7 @@
       "zoomOut": "Dézoomer",
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite"
-    },
+        },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
       "addDrawing": "Ajouter un dessin",
@@ -802,7 +805,7 @@
       "setScale": "Configurer l'échelle",
       "or": "- OU -",
       "drawScale": "Dessiner une échelle",
-      "dimension": "Dimension",
+       "dimension": "Dimension",
       "unitOfMeasurement": "Unité de mesure",
       "meters": "Mètres",
       "feet": "Pieds",
@@ -825,11 +828,11 @@
     "select": "Sélectionner",
     "removeSystemBreakdown": "Supprimer la répartition du système ?",
     "removeDrawingBreakdown": "Supprimer la répartition du dessin ?",
-    "removeWbsBreakdown": "Remove Work Breakdown Structure Breakdown?",
+    "removeWbsBreakdown": "Supprimer la répartition du travail?",
     "removeBreakdown": "Supprimer la répartition",
     "removingYourSystem": "En supprimant votre répartition du système, vous effacerez les modifications de facteurs que vous avez apportées.",
     "removingYourDrawing": "En supprimant votre répartition de dessin, vous effacerez les modifications de facteurs que vous avez apportées.",
-    "removingYourWbs": "Removing your work breakdown structure breakdown will clear out any factoring changes you have made with that breakdown.",
+    "removingYourWbs": "La suppression de votre répartition du travail effacera toutes les modifications de factorisation que vous avez effectuées avec cette répartition.",
     "factorGrids": {
       "initialHours": "Heures prévues",
       "globalFactor": "Facteur global",
@@ -845,10 +848,10 @@
       "systemFactor": "Facteur du groupe",
       "systemHours": "Heures ajustées",
       "totalSystemHours": "Total des heures",
-      "wbsBreakdown": "Work Breakdown",
-      "wbsFactor": "Work Breakdown Factor",
-      "wbsHours": "Work Breakdown Adj. Hours",
-      "totalWbsHours": "Total Work Breakdown Hours"
+      "wbsBreakdown": "Subdivision",
+      "wbsFactor": "Facteur de répartition du travail",
+      "wbsHours": "Heures ajustées de répartition du travail",
+      "totalWbsHours": "Heures totales de répartition du travail"
     },
     "footer": {
       "unfactoredLaborHours": "Heures non calculés",
@@ -1194,7 +1197,8 @@
       "requestListWorkBreakdownCategoriesFailed": "Erreur lors de l'affichage de la liste des catégories de répartition du travail",
       "requestAdditionalWorkBreakdownCategoriesFailed": "Erreur lors de la création de catégories supplémentaires de répartition du travail",
       "referenceDataCategory": "La catégorie de données de référence de répartition du travail n'est pas définie.",
-      "requestAuthenticateWithWorkBreakdownFailed": "Erreur lors de l'authentification du répertoire de répartition du travail"
+      "requestAuthenticateWithWorkBreakdownFailed": "Erreur lors de l'authentification du répertoire de répartition du travail",
+      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
     }
   },
   "countries": {
@@ -1602,6 +1606,7 @@
     "failedDeletePurchaseOrder": "Erreur lors de la suppression du bon de commande"
   },
   "procurementLists": {
+    "title": "[Procurement List]",
     "grid": {
       "itemType": "Type d'élément",
       "catalogNumber": "Référence catalogue",
@@ -1621,9 +1626,20 @@
       "notes": "Notes"
     },
     "createProcurementListButton": "[Create Procurement List]",
+    "raiseOrderButton": "Passer la commande",
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
       "cancelButton": "Annuler"
+    },
+    "procurementDialog": {
+      "title": "Ajouter au bon de commande existant",
+      "description": "Ajouter {{totalItems}} article(s) au bon de commande sélectionné ci-dessous",
+      "placeholder": "Taper pour filtrer",
+      "openPurchaseOrder": "Ouvrir le bon de commande",
+      "addButton": "Ajouter",
+      "cancelButton": "Annuler",
+      "noItemError": "Veuillez sélectionner un bon de commande",
+      "noItemFound": "Aucun bon de commande trouvé"
     }
   },
   "directCosts": {
@@ -1635,6 +1651,8 @@
       "category": "Catégorie",
       "categoryPlaceholder": "Sélectionner une catégorie",
       "categoryRequired": "La catégorie est requise",
+      "quantityRequired": "La quantité est requise",
+      "costRequired": "Le coût est requise",
       "description": "Description",
       "descriptionPlaceholder": "Entrer une description",
       "descriptionRequired": "La description est requise",

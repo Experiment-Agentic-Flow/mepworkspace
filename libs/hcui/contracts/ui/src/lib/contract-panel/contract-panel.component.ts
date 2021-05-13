@@ -1,8 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
-import { ContractStatus } from './contract-status.model';
-import { Contract } from '@hcworkspace/data-models/estimate-models';
+import { Contract, ContractStatus } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-contract-panel',
@@ -67,13 +66,14 @@ export class ContractPanelComponent implements OnInit {
     }
 
     const contract: Contract = {
-      id: this.contractForm.get('contractId').value.trim(),
+      id: undefined,
+      contractId: this.contractForm.get('contractId').value.trim(),
       description: this.contractForm.get('contractDescription').value
         ? this.contractForm.get('contractDescription').value.trim()
         : '',
       name: this.contractForm.get('contractName').value ? this.contractForm.get('contractName').value.trim() : '',
       status: this.contractForm.get('contractStatus').value,
-      creationDate: null,
+      createdDate: undefined
     };
 
     this.createContract.emit(contract);

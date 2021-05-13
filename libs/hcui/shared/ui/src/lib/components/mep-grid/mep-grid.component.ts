@@ -45,7 +45,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   rowSelected = false;
 
 
-  constructor(private componentFactoryResolver: ComponentFactoryResolver) {}
+  constructor(private componentFactoryResolver: ComponentFactoryResolver) { }
 
   ngOnInit() {
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');

@@ -627,7 +627,10 @@
       "title": "Mal sehen, ob dieser Artikel bereits vorhanden ist",
       "cancelSearch": "Abbrechen"
     },
-    "auditTrail": "Stückliste"
+    "auditTrail": "Stückliste",
+    "quickTakeoff": "Favoriten",
+    "library": "Bibliothek",
+    "customItemText": "Benutzerdefinierte Artikel"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Hinzufügen",
@@ -770,7 +773,6 @@
       "navigate": "Navigieren",
       "annotate": "Kommentieren",
       "nextSummary": "Weiter: Zusammenfassung",
-      "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rectangle": "Rechteck",
       "circle": "Zirkel",
       "arrow": "Pfeil",
@@ -779,9 +781,11 @@
       "currentDrawing": "Aktuelle Zeichnung",
       "pan": "Schwenken",
       "zoomIn": "Vergrössern",
-      "zoomOut": "Verkleinern",
+      "zoomOut": "Verkleinern"   ,
+      "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen"
+      
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",
@@ -801,9 +805,9 @@
       "chooseAScale": "Ein Masstab wählen",
       "setScale": "Masstab setzen",
       "or": "- ODER -",
-      "drawScale": "Manuelle Masstabs-Eingabe",
-      "dimension": "Abmessung",
+       "dimension": "Abmessung",
       "unitOfMeasurement": "Masseinheit",
+      "drawScale": "Manuelle Masstabs-Eingabe",
       "meters": "Meter",
       "feet": "Füße",
       "drawNotificationMessage": "Klicken Sie, um zwei Punkte einer bekannten Entfernung zu zeichnen.",
@@ -825,11 +829,11 @@
     "select": "Wählen",
     "removeSystemBreakdown": "Systemgruppe löschen?",
     "removeDrawingBreakdown": "Zeichnungsgruppe löschen?",
-    "removeWbsBreakdown": "Remove Work Breakdown Structure Breakdown?",
+    "removeWbsBreakdown": "Arbeitsaufschlüsselung entfernen?",
     "removeBreakdown": "Gruppe löschen",
     "removingYourSystem": "Durch das löschen Ihres Systemgruppe werden alle Faktor-Änderungen gelöscht die Sie in dieser Gruppe vorgenommen haben.",
     "removingYourDrawing": "Wenn Sie Ihre Zeichnungsgruppe löschen, werden alle Faktor-Änderungen gelöscht die Sie in dieser Gruppe vorgenommen haben.",
-    "removingYourWbs": "Removing your work breakdown structure breakdown will clear out any factoring changes you have made with that breakdown.",
+    "removingYourWbs": "Durch das Entfernen Ihrer Arbeitsaufschlüsselung werden alle Faktorisierungs-Änderungen gelöscht, die Sie mit dieser Aufschlüsselung vorgenommen haben.",
     "factorGrids": {
       "initialHours": "Geplante Std",
       "globalFactor": "Gesamtheitlicher Faktor",
@@ -845,10 +849,10 @@
       "systemFactor": "Gruppenfaktor",
       "systemHours": "Angepasste Std",
       "totalSystemHours": "Gesamtstunden",
-      "wbsBreakdown": "Work Breakdown",
-      "wbsFactor": "Work Breakdown Factor",
-      "wbsHours": "Work Breakdown Adj. Hours",
-      "totalWbsHours": "Total Work Breakdown Hours"
+      "wbsBreakdown": "Gliederung",
+      "wbsFactor": "Arbeitsaufschlüsselungsfaktor",
+      "wbsHours": "Arbeitsaufschlüsselung Stundenanpassung",
+      "totalWbsHours": "Gesamtstunden Arbeitsaufschlüsselung"
     },
     "footer": {
       "unfactoredLaborHours": "Nicht verrechnete Arbeitsstunden",
@@ -1194,7 +1198,8 @@
       "requestListWorkBreakdownCategoriesFailed": "Fehler beim Auflisten der Gliederungskategorien",
       "requestAdditionalWorkBreakdownCategoriesFailed": "Zusätzliche Gliederungskategorien konnten nicht erstellt werden",
       "referenceDataCategory": "Referenzkategorie für Gliederungsdaten nicht definiert",
-      "requestAuthenticateWithWorkBreakdownFailed": "Gliederungsarchiv konnte nicht authentifiziert werden"
+      "requestAuthenticateWithWorkBreakdownFailed": "Gliederungsarchiv konnte nicht authentifiziert werden",
+      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
     }
   },
   "countries": {
@@ -1602,6 +1607,7 @@
     "failedDeletePurchaseOrder": "Bestellung konnte nicht gelöscht werden"
   },
   "procurementLists": {
+    "title": "[Procurement List]",
     "grid": {
       "itemType": "Artikeltyp",
       "catalogNumber": "Katalognummer",
@@ -1621,9 +1627,20 @@
       "notes": "Anmerkungen"
     },
     "createProcurementListButton": "[Create Procurement List]",
+    "raiseOrderButton": "Bestellung auslösen",
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
       "cancelButton": "Abbrechen"
+    },
+    "procurementDialog": {
+      "title": "Zu vorhandener Bestellung hinzufügen",
+      "description": "{{totalItems}} Artikel zu einer unten ausgewählten Bestellung hinzufügen",
+      "placeholder": "Filterbegriff eingeben",
+      "openPurchaseOrder": "Bestellung öffnen",
+      "addButton": "Hinzufügen",
+      "cancelButton": "Abbrechen",
+      "noItemError": "Bitte wählen Sie eine Bestellung aus",
+      "noItemFound": "Keine Bestellungen gefunden"
     }
   },
   "directCosts": {
@@ -1635,6 +1652,8 @@
       "category": "Kategorie",
       "categoryPlaceholder": "Kategorie auswählen",
       "categoryRequired": "Die Kategorie ist erforderlich",
+      "quantityRequired": "Die Menge ist erforderlich",
+      "costRequired": "Die Kosten erforderlich",
       "description": "Bezeichnung",
       "descriptionPlaceholder": "Bezeichnung eingeben",
       "descriptionRequired": "Die Bezeichnung ist erforderlich",

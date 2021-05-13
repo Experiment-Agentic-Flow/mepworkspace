@@ -627,7 +627,10 @@
       "title": "Let's see if this item already exists",
       "cancelSearch": "Cancel"
     },
-    "auditTrail": "Audit Trail"
+    "auditTrail": "Audit Trail",
+    "quickTakeoff": "Favorites",
+    "library": "Library",
+    "customItemText": "Custom Items"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Takeoff",
@@ -782,6 +785,7 @@
       "zoomOut": "Zoom Out",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right"
+      
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
@@ -802,7 +806,7 @@
       "setScale": "Set Scale",
       "or": "- OR -",
       "drawScale": "Draw Scale",
-      "dimension": "Dimension",
+       "dimension": "Dimension",
       "unitOfMeasurement": "Unit of Measurement",
       "meters": "Meter",
       "feet": "Feet",
@@ -825,11 +829,11 @@
     "select": "Select",
     "removeSystemBreakdown": "Remove System Breakdown?",
     "removeDrawingBreakdown": "Remove Drawing Breakdown?",
-    "removeWbsBreakdown": "Remove Work Breakdown Structure Breakdown?",
+    "removeWbsBreakdown": "Remove Work Breakdown?",
     "removeBreakdown": "Remove Breakdown",
     "removingYourSystem": "Removing your system breakdown will clear out any factoring changes you have made with that breakdown.",
     "removingYourDrawing": "Removing your drawing breakdown will clear out any factoring changes you have made with that breakdown.",
-    "removingYourWbs": "Removing your work breakdown structure breakdown will clear out any factoring changes you have made with that breakdown.",
+    "removingYourWbs": "Removing your Work Breakdown will clear out any factoring changes you have made with that breakdown",
     "factorGrids": {
       "initialHours": "Initial Hours",
       "globalFactor": "Global Factor",
@@ -1194,7 +1198,8 @@
       "requestListWorkBreakdownCategoriesFailed": "Failed to list Work Breakdown categories",
       "requestAdditionalWorkBreakdownCategoriesFailed": "Failed to create additional Work Breakdown categories",
       "referenceDataCategory": "Work Breakdown data reference category not defined",
-      "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository"
+      "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository",
+      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
     }
   },
   "countries": {
@@ -1602,6 +1607,7 @@
     "failedDeletePurchaseOrder": "Failed to delete the purchase order"
   },
   "procurementLists": {
+    "title": "[Procurement List]",
     "grid": {
       "itemType": "Item Type",
       "catalogNumber": "Catalog Number",
@@ -1621,9 +1627,20 @@
       "notes": "Notes"
     },
     "createProcurementListButton": "[Create Procurement List]",
+    "raiseOrderButton": "Raise Order",
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
       "cancelButton": "Cancel"
+    },
+    "procurementDialog": {
+      "title": "Add To Existing Purchase Order",
+      "description": "Add {{totalItems}} item(s) to a purchase order selected below",
+      "placeholder": "Type to filter",
+      "openPurchaseOrder": "Open purchase order",
+      "addButton": "Add",
+      "cancelButton": "Cancel",
+      "noItemError": "Please select a purchase order",
+      "noItemFound": "No purchase order found"
     }
   },
   "directCosts": {
@@ -1635,6 +1652,8 @@
       "category": "Category",
       "categoryPlaceholder": "Select category",
       "categoryRequired": "Category is required",
+      "quantityRequired": "Quantity is required",
+      "costRequired": "Cost is required",
       "description": "Description",
       "descriptionPlaceholder": "Enter description",
       "descriptionRequired": "Description is required",

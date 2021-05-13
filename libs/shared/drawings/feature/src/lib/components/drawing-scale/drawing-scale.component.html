@@ -1,6 +1,6 @@
 <!-- Instructions Block -->
 <div class="row" *ngIf="showInstructions">
-  <div class="px-4" style="padding-bottom: 16px;" *transloco="let t; read: 'takeoff'">
+  <div class="px-4" style="padding-bottom: 16px;" *transloco="let t; read: 'drawingsFeature.takeoff'">
     <span *ngIf="!customScale">
       <strong>{{ t('drawingScaleMessage') }}<br>{{ t('canBeginTakeoff') }}</strong><br><br>
       {{ t('annotateOnDrawingMessage') }}<br>
@@ -43,7 +43,7 @@
 </div> -->
 
 <!-- Select or create a new scale -->
-<div *transloco="let t; read: 'takeoff'">
+<div *transloco="let t; read: 'drawingsFeature.takeoff'">
   <!-- presets -->
   <div *ngIf="!customScale">
     <div class="scale-select">

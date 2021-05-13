@@ -1,0 +1,12 @@
+#mainContainer {
+  max-height: calc(100% - 40px);
+}
+
+#mainContent {
+  overflow: auto;
+  min-height: 100px;
+}
+
+// #mainContainer ::ng-deep:nth-child(2) > div:first-child {
+//   margin: 0px !important;
+// }
