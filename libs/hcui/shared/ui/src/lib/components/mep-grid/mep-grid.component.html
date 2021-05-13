@@ -23,7 +23,7 @@
   <!-- Provide the viewContainerRef where we can inject dxTemplates dynamically that have been specified as part of the grid column options -->
   <ng-template content-host></ng-template>
   
-    <mep-action-bar *dxTemplate="let data of 'actionToolbar'"
+    <mep-toolbar *dxTemplate="let data of 'actionToolbar'"
       id="actionToolBar"
       [itemSelected]="rowSelected"      
       [showCreate]="gridOptions?.toolbar?.showCreate"
@@ -31,7 +31,7 @@
       [toolbarHeight]="gridOptions?.toolbar?.height"
       (actionItemClicked)="onToolbarItemClicked($event)"
     >
-    </mep-action-bar>
+    </mep-toolbar>
 
 </dx-data-grid>
 

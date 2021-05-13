@@ -32,7 +32,7 @@ import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-in
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
 import { AccordionComponent } from './components/accordion/accordion.component';
 import { PriceAndLaborComponent } from './components/price-and-labor/price-and-labor.component';
-import { ActionBarComponent } from './components/action-bar/action-bar.component';
+import { MepToolbarComponent } from './components/mep-toolbar/mep-toolbar.component';
 
 @NgModule({
   imports: [
@@ -77,7 +77,7 @@ import { ActionBarComponent } from './components/action-bar/action-bar.component
     AutoFocusDirective,
     AccordionComponent,
     PriceAndLaborComponent,
-    ActionBarComponent,
+    MepToolbarComponent,
   ],
 
   exports: [
@@ -95,7 +95,7 @@ import { ActionBarComponent } from './components/action-bar/action-bar.component
     MEPCellNotificationDirective,
     ScrollIntoViewDirective,
     AutoFocusDirective,
-    ActionBarComponent,
+    MepToolbarComponent,
     PriceAndLaborComponent,
     AccordionComponent
   ],
