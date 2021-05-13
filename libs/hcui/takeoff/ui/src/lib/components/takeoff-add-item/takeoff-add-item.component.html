@@ -82,7 +82,7 @@
         [priceLaborQuantity]="priceLaborQuantity"
         [isPriceLaborUnitColumnVisible]="!estimateLineItem?.isAssembly"
         [currencySymbol]="currencySymbol"
-        [isTotalsCalculationsEnabled]="!(estimateLineItem?.isAssembly)"
+        [isTotalsCalculationsEnabled]="!estimateLineItem?.isAssembly"
         (priceLaborQuantityEvent)="calculatePriceLabor($event)"
         [isEditable]="false"
       ></mep-price-and-labor>

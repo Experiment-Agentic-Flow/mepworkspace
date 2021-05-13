@@ -23,7 +23,6 @@ class NumberFormatPipeStub implements PipeTransform {
 describe('PriceAndLaborComponent', () => {
   let component: PriceAndLaborComponent;
   let fixture: ComponentFixture<PriceAndLaborComponent>;
-  // create new instance of FormBuilder
   const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(

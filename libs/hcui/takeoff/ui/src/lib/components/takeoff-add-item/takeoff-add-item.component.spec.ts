@@ -379,6 +379,7 @@ describe('TakeoffAddItemComponent', () => {
     };
     component.priceLaborQuantity = { price: { price: 20 }, labor: { labor: 23 }, quantity: 3, priceLaborUnit: 2 };
     component.priceLabor = priceLabor;
+
     expect(component.priceLaborQuantity).toEqual(priceLabor);
   });
 });
