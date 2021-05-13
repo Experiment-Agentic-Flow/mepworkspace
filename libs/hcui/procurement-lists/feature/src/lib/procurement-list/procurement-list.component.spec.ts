@@ -335,6 +335,7 @@ describe('ProcurementListComponent', () => {
 
     it('should be disabled if there are no selected items', () => {
       component.numberOfSelectedItems = 0;
+      fixture.detectChanges();
 
       const raiseOrderButton = fixture.debugElement.query(By.css('#raiseOrderButton'));
 
