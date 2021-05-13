@@ -1634,7 +1634,7 @@
     },
     "procurementDialog": {
       "title": "Add To Existing Purchase Order",
-      "description": "Add {{totalItems}} item(s) to a purchase order selected below",
+      "description": "Add {{numberOfSelectedItems}} item(s) to a purchase order selected below",
       "placeholder": "Type to filter",
       "openPurchaseOrder": "Open purchase order",
       "addButton": "Add",

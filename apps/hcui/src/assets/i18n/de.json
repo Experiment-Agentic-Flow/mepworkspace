@@ -1635,7 +1635,7 @@
     },
     "procurementDialog": {
       "title": "Zu vorhandener Bestellung hinzufügen",
-      "description": "{{totalItems}} Artikel zu einer unten ausgewählten Bestellung hinzufügen",
+      "description": "{{numberOfSelectedItems}} Artikel zu einer unten ausgewählten Bestellung hinzufügen",
       "placeholder": "Filterbegriff eingeben",
       "openPurchaseOrder": "Bestellung öffnen",
       "addButton": "Hinzufügen",
