@@ -85,6 +85,7 @@ describe('ContractsOverviewComponent', () => {
 
       const contract: Contract = {
         id: '1',
+        contractId: 'Contract 1',
         description: 'Description 1',
         name: 'Name 1',
         createdDate: new Date(),

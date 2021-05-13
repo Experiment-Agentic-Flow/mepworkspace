@@ -18,9 +18,9 @@ describe('ContractsListColumnDefinition', () => {
   describe('configure contract list columns', () => {
     const cases = [
       {
-        propertyName: 'id',
+        propertyName: 'contractId',
         expected: {
-          dataField: 'id',
+          dataField: 'contractId',
           width: '15%',
         },
       },

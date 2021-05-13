@@ -10,6 +10,7 @@ export abstract class StateService {
   abstract contentViewType$: Observable<ContentViewType>;
   abstract isEUContent$: Observable<boolean>;
   abstract estimateIndustry$: Observable<DiscriminatorIndustry>;
+  abstract featureTakeoffListMgmt$: Observable<boolean>;
   abstract isSwissRegion$: Observable<boolean>;
   abstract featureWBS$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;

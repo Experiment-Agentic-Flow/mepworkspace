@@ -3,6 +3,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { ActivatedRoute } from '@angular/router';
 import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
 import {
   AuditTrailRecord,
@@ -49,6 +50,7 @@ import { EMPTY, NEVER, Observable, of, Subject, throwError } from 'rxjs';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -261,6 +263,7 @@ describe('GraphicalTakeoffComponent', () => {
         userId$: of(),
         featureWBS$: EMPTY,
         lastUsedNode$: EMPTY,
+        featureTakeoffListMgmt$: of(),
 
         addCanvasCommand(command: CanvasCommand) { },
         addEstimateItem (estimateLineItem: EstimateLineItem, node: WbsNode){},
@@ -405,7 +408,19 @@ describe('GraphicalTakeoffComponent', () => {
         updateScale(drawingId: string, scaleMultiplierRatio: number) {},
         updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number) {},
         deleteTakeoff(estimateLineItemId: string, itemDescription: string) {}
-      }
+      };
+
+      const mockLicenseFacade = <any> {
+        featureTakeoffListMgmt$: of(true)
+      };
+
+      const activatedRouteStub: ActivatedRoute = <any>{
+        snapshot: {
+          data: {
+            canvasFramework: null,
+          }
+        },
+      };
 
       TestBed.configureTestingModule({
         imports: [
@@ -443,9 +458,11 @@ describe('GraphicalTakeoffComponent', () => {
           { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
           { provide: EstimateTakeoffConfig, useFactory: () => mockEstimateTakeoffConfig },
           { provide: GraphicalTakeoffFacade, useFactory: () => mockGraphicalTakeoffFacade },
+          { provide: LicenseFacade, useFactory: () => mockLicenseFacade },
           { provide: LoggerService, useValue: {} },
           { provide: LoggerConfig, useValue: {} },
           { provide: LogsFacade, useValue: {} },
+          { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         ],
       }).compileComponents();
     })
@@ -493,6 +510,18 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.activeBottomPanel).toBe('search');
       expect(component.addCustomItemSliderOpen).toBe(false);
+    });
+
+    it('should set activeBottomPanel to quickTakeoff on onTakeOffToolbarQuickTakeoff call, set addCustomItemSliderOpen to false, and close wbs slider', () => {
+      component.activeBottomPanel = null;
+      component.addCustomItemSliderOpen = true;
+      spyOn(component, 'toggleManageWbsSlider');
+
+      component.onTakeOffToolbarQuickTakeoff();
+
+      expect(component.activeBottomPanel).toBe('quickTakeoff');
+      expect(component.addCustomItemSliderOpen).toBe(false);
+      expect(component.toggleManageWbsSlider).toHaveBeenCalledWith(false);
     });
 
     it(`onTakeOffToolbarAddCustomItem should do the following:
