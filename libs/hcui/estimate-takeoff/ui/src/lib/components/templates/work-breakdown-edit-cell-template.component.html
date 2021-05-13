@@ -1,0 +1,14 @@
+<div
+  id="workbreakdown-edit-template"
+  *dxTemplate="let cell of 'workBreakdownEditTemplate'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
+  <mep-work-breakdown-selection
+    [form]="itemForm"
+    [items]="wbsNodes"
+    [selectedItem]="setSelectedItem(cell.data.workBreakdown1)"
+    [showHeader]="false"
+  >
+  </mep-work-breakdown-selection>
+</div>

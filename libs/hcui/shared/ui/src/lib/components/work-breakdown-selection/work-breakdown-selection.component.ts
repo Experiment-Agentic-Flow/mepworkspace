@@ -25,8 +25,8 @@ export class WorkBreakdownSelectionComponent implements OnInit, OnChanges {
 
   ngOnChanges(event) {
     this.items = this.sortItems(this.items);
-    this.selectedItem = event.selectedItem;
-    console.log(this.selectedItem);
+    this.selectedItem = event.selectedItem.currentValue;
+    console.log(this.selectedItem); 
   }
 
   onCreateNewWbs(name: string) {
