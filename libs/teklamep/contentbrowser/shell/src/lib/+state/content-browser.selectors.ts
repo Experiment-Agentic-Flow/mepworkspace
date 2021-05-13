@@ -4,7 +4,7 @@
 
 import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { TreeViewState } from './content-browser.reducer';
+import { EntityState, TreeViewState } from './content-browser.reducer';
 
 // TREE VIEW SECTION
 export const getTreeViewState = createFeatureSelector<TreeViewState>('TreeView');
@@ -33,7 +33,15 @@ const getSelectedFilterCategories = createSelector(getTreeViewState, (state: Tre
   return [];
 });
 
+// ENTITY SECTION
+export const getEntityState = createFeatureSelector<EntityState>('Entity');
+
+const getSelectedEntity = createSelector(getEntityState, (state: EntityState) => {
+  return state.selectedEntity;
+});
+
 export const contentBrowserSelectors = {
   getFilterCategories,
   getSelectedFilterCategories,
+  getSelectedEntity,
 };

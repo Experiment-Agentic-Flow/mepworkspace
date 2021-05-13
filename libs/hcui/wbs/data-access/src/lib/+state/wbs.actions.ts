@@ -4,6 +4,16 @@ import { WbsReferenceData } from '../models/wbsReferenceData';
 import { TreeResponse } from 'trimble-connect-sdk/organizer';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 
+export const bulkUpdateNodes = createAction(
+  '[Wbs] Bulk Update Nodes',
+  props<{ nodes: WbsNode[]; forestId: string; treeId: string }>()
+);
+
+export const bulkUpdateNodesSuccess = createAction(
+  '[Wbs] Bulk Update Nodes Success', 
+  props<{ nodes: WbsNode[] }>()
+);
+
 export const checkForCustomerWbsForest = createAction(
   '[Wbs] Check For Customer Wbs Forest',
   props<{ referenceTreeIdList: string[] }>()
@@ -87,6 +97,8 @@ export const updateWbsForestAndTrees = createAction(
 );
 
 const wbsActions = union({
+  bulkUpdateNodes,
+  bulkUpdateNodesSuccess,
   checkForCustomerWbsForest,
   createCustomerWbsForest,
   createCustomerForestWbsSuccess,
