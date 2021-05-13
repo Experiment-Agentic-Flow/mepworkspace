@@ -7,7 +7,7 @@ import { MockComponent, MockPipe } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EMPTY, of, Subject } from 'rxjs';
-import { CreateCustomItemService, StateService } from '@hcworkspace/hcui/takeoff/data-access';
+import { CreateCustomItemService, StateService } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('ContentSearchDialogComponent', () => {

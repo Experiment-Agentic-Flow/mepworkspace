@@ -7,8 +7,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MockComponent } from 'ng-mocks';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { ContractStatus } from './contract-status.model';
-import { Contract } from '@hcworkspace/data-models/estimate-models';
+import { Contract, ContractStatus } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -344,15 +343,16 @@ describe('ContractPanelComponent', () => {
       fixture.detectChanges();
 
       const contract: Contract = {
-        id: 'testId',
+        id: undefined,
+        contractId: 'testId',
         description: 'testDescription',
         name: 'testName',
-        creationDate: null,
+        createdDate: undefined,
         status: <any>ContractStatus.Complete,
       };
 
       const contractIdInput = fixture.debugElement.query(By.css('#contractId')).nativeElement as HTMLInputElement;
-      contractIdInput.value = contract.id;
+      contractIdInput.value = contract.contractId;
       contractIdInput.dispatchEvent(new Event('input'));
 
       const contractDescriptionInput = fixture.debugElement.query(By.css('#contractDescription'))

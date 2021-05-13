@@ -40,7 +40,7 @@ import {
   CreateCustomItemService,
   CustomMultiSizeDataViewModel,
   CreateJobItemMultiSizeViewModel
-} from '@hcworkspace/hcui/takeoff/data-access';
+} from '@hcworkspace/hcui/old-takeoff/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { LogsFacade } from '@hcworkspace/logger';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';

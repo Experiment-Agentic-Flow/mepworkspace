@@ -1,27 +1,32 @@
-import { Component, OnInit } from "@angular/core";
-import { ContractsService } from "@hcworkspace/hcui/contracts/data-access";
-import { MEPGridOptions } from "@hcworkspace/hcui/shared/ui";
-import DataSource from "devextreme/data/data_source";
-import { ContractsListConfig } from "./configuration/contracts-list.config";
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ContractsFacade, ContractsService } from '@hcworkspace/hcui/contracts/data-access';
+import { MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { TranslocoService } from '@ngneat/transloco';
+import DataSource from 'devextreme/data/data_source';
+import { takeWhile } from 'rxjs/operators';
+import { ContractsListConfig } from './configuration/contracts-list.config';
 
 @Component({
-    selector: 'mep-contracts-list',
-    templateUrl: './contracts-list.component.html',
-    styleUrls: ['./contracts-list.component.scss'],
+  selector: 'mep-contracts-list',
+  templateUrl: './contracts-list.component.html',
+  styleUrls: ['./contracts-list.component.scss'],
 })
+export class ContractsListComponent implements OnInit, OnDestroy {
+  gridOptions: MEPGridOptions;
+  isAlive = true;
 
-export class ContractsListComponent implements OnInit {
-    gridOptions: MEPGridOptions;
+  constructor(private gridConfig: ContractsListConfig, private contractsFacade: ContractsFacade, private translocoService: TranslocoService) {
+    this.gridOptions = this.gridConfig.options;
+    this.gridOptions.noDataText = "No data found.";
+  }
 
-    constructor(
-        private gridConfig: ContractsListConfig,
-        private contractsService: ContractsService
-    ) {
-        this.gridOptions = this.gridConfig.options;
-    }
+  ngOnInit() {
+    this.contractsFacade.contracts$.pipe(takeWhile(() => this.isAlive)).subscribe((contracts) => {
+      this.gridOptions.dataSource = contracts;
+    });
+  }
 
-    ngOnInit() {
-        this.gridConfig.options.dataSource = new DataSource(this.contractsService.mockedContracts);        
-    }
-
+  ngOnDestroy() {
+    this.isAlive = false;
+  }
 }
