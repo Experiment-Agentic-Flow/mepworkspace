@@ -39,9 +39,9 @@ export class GraphicalTakeoffEffects {
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.saveAnnotations),
       switchMap((action) => {
-        const { isLineItemError$: isEstimateItemError$, isLineItemCreated$: isEstimateItemCreated$ } = this.estimateTakeoffFacade;
+        const { isLineItemError$, isLineItemCreated$ } = this.estimateTakeoffFacade;
 
-        const errorOrSuccess$ = combineLatest([isEstimateItemError$, isEstimateItemCreated$]).pipe(take(1));
+        const errorOrSuccess$ = combineLatest([isLineItemError$, isLineItemCreated$]).pipe(take(1));
 
         const saveAnnotation$ = this.annotationsFacade.currentAnnotation$.pipe(
           take(1),
@@ -128,12 +128,12 @@ export class GraphicalTakeoffEffects {
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateAnnotationGroup),
       switchMap((action) => {
-        const { isLineItemQuantityUpdated$: isEstimateItemQuantityUpdated$, isLineItemError$: isEstimateItemError$ } = this.estimateTakeoffFacade;
+        const { isLineItemQuantityUpdated$, isLineItemError$ } = this.estimateTakeoffFacade;
         const { isAnnotationGroupUpdated$, isAnnotationGroupError$ } = this.annotationsFacade;
 
         this.estimateTakeoffFacade.updateLineItemQuantity(action.annotationGroup.estimateLineItemId, action.quantity);
 
-        const estimateLineItemErrorOrSuccess$ = combineLatest([isEstimateItemError$, isEstimateItemQuantityUpdated$]).pipe(
+        const estimateLineItemErrorOrSuccess$ = combineLatest([isLineItemError$, isLineItemQuantityUpdated$]).pipe(
           filter(([error, success]) => error || success),
           take(1),
           map(([error, success])=> {
