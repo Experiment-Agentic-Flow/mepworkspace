@@ -58,7 +58,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   isCanvasRefreshEnabled$ = this.annotationsFacade.isCanvasRefreshEnabled$;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
-  selectedEstimateLineItem$ = this.estimateTakeoffFacade.selectedEstimateLineItem$;
+  selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
   selectedPhysicalDrawingId$: Observable<string>;
   annotationGroups$ = this.annotationsFacade.annotationGroups$;
   userId$: Observable<string>;
@@ -70,8 +70,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
 
   isCustomItemSpinnerVisible$: Observable<any> = this.estimateLineItemService.isCustomItemSpinnerVisible$;
   isCustomItemSubmitted$: Observable<any> = this.estimateLineItemService.isCustomItemSubmitted$;
-  isEstimateItemCreated$: Observable<any> = this.estimateTakeoffFacade.isEstimateItemCreated$;
-  isEstimateItemError$: Observable<any> = this.estimateTakeoffFacade.isEstimateItemError$;
+  isLineItemCreated$: Observable<any> = this.estimateTakeoffFacade.isLineItemCreated$;
+  isLineItemError$: Observable<any> = this.estimateTakeoffFacade.isLineItemError$;
 
   estimateIndustry$: Observable<any> = this.estimatesFacade.selectedEstimateIndustry$;
   isEUContent$: Observable<boolean> = this.licenseFacade.isEUContent$;
@@ -83,7 +83,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
   clearCanvasCommand = (id: string) => this.takeoffFacade.clearCanvasCommand(id)
   clearSession = () => this.mepAuthenticationFacade.clearSession();
-  clearSelectedEstimateLineItem = () => this.estimateTakeoffFacade.clearSelectedEstimateLineItem();
+  clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
   deleteAnnotationGroupById = (id: string) => this.annotationsFacade.deleteAnnotationGroupById(id);
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
@@ -101,17 +101,16 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   saveNonTakeoffAnnotations = (annotationGroup: AnnotationGroup) => this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   selectDrawingScale = (scaleId: string) => this.drawingsFacade.selectDrawingScale(scaleId);
-  setSelectedEstimateLineItem = (lineItem: EstimateLineItem) => this.estimateTakeoffFacade.setSelectedEstimateLineItem(lineItem);
-  takeoffQuantityChanged = (quantity: number) => this.estimateTakeoffFacade.takeoffQuantityChanged(quantity);
+  setSelectedLineItem = (lineItem: EstimateLineItem) => this.estimateTakeoffFacade.setSelectedLineItem(lineItem);
+  updateSelectedLineItemQuantity = (quantity: number) => this.estimateTakeoffFacade.updateSelectedLineItemQuantity(quantity);
   toggleAddTakeoffItemSlider = (value: boolean) => this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(value);
   updateCustomItemSubmittedSource = (shouldClearForm: boolean) => this.estimateLineItemService.updateCustomItemSubmittedSource(shouldClearForm);
   updateCustomItemSpinnerSource = (showSpinner: boolean) => this.estimateLineItemService.updateCustomItemSpinnerSource(showSpinner);
   updateCurrentAnnotationGroup = (shapes: Annotation[]) => this.annotationsFacade.updateCurrentAnnotationGroup(shapes);
-  updateSelectedEstimateLineItemMeasureType = (measureType: string) => this.estimateTakeoffFacade.setSelectedEstimateLineItemMeasureType(measureType);
+  updateSelectedLineItemMeasureType = (measureType: string) => this.estimateTakeoffFacade.setSelectedLineItemMeasureType(measureType);
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
-    private annotationsService: AnnotationsService,
     private config: DrawingsDataAccessConfig,
     private contentProviderFactory: ContentProviderFactory,
     private contentViewTypeService: ContentViewTypeService,
@@ -123,8 +122,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private takeoffFacade: TakeoffFacade,
-    private toastService: ToastService,
-    private translocoService: TranslocoService,
     private licenseFacade: LicenseFacade,
     private wbsFacade: WbsFacade
   ) {

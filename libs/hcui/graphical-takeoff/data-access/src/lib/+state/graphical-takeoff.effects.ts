@@ -39,7 +39,7 @@ export class GraphicalTakeoffEffects {
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.saveAnnotations),
       switchMap((action) => {
-        const { isEstimateItemError$, isEstimateItemCreated$ } = this.estimateTakeoffFacade;
+        const { isLineItemError$: isEstimateItemError$, isLineItemCreated$: isEstimateItemCreated$ } = this.estimateTakeoffFacade;
 
         const errorOrSuccess$ = combineLatest([isEstimateItemError$, isEstimateItemCreated$]).pipe(take(1));
 
@@ -128,10 +128,10 @@ export class GraphicalTakeoffEffects {
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateAnnotationGroup),
       switchMap((action) => {
-        const { isEstimateItemQuantityUpdated$, isEstimateItemError$ } = this.estimateTakeoffFacade;
+        const { isLineItemQuantityUpdated$: isEstimateItemQuantityUpdated$, isLineItemError$: isEstimateItemError$ } = this.estimateTakeoffFacade;
         const { isAnnotationGroupUpdated$, isAnnotationGroupError$ } = this.annotationsFacade;
 
-        this.estimateTakeoffFacade.updateEstimateLineItemQuantity(action.annotationGroup.estimateLineItemId, action.quantity);
+        this.estimateTakeoffFacade.updateLineItemQuantity(action.annotationGroup.estimateLineItemId, action.quantity);
 
         const estimateLineItemErrorOrSuccess$ = combineLatest([isEstimateItemError$, isEstimateItemQuantityUpdated$]).pipe(
           filter(([error, success]) => error || success),
@@ -180,12 +180,12 @@ export class GraphicalTakeoffEffects {
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.deleteTakeoff),
       switchMap((action) => {
-        const isEstimateItemDeleted$ = this.estimateTakeoffFacade.isEstimateItemDeleted$;
-        const isEstimateItemError$ = this.estimateTakeoffFacade.isEstimateItemError$;
+        const isEstimateItemDeleted$ = this.estimateTakeoffFacade.isLineItemDeleted$;
+        const isEstimateItemError$ = this.estimateTakeoffFacade.isLineItemError$;
         const isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
         const isAnnotationGroupError$ = this.annotationsFacade.isAnnotationGroupError$;
 
-        this.estimateTakeoffFacade.deleteEstimateLineItem(action.estimateLineItemId);
+        this.estimateTakeoffFacade.deleteLineItem(action.estimateLineItemId);
 
         const estimateLineItemErrorOrSuccess$ = combineLatest([isEstimateItemError$, isEstimateItemDeleted$]).pipe(
           filter(([error, success]) => error || success),
