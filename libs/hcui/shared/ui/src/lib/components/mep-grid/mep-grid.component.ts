@@ -146,16 +146,16 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   }
 
   onToolbarPreparing(e) {
-    if(this.gridOptions?.toolbar?.visible){
+    if(this.gridOptions?.toolbarOptions?.visible){
       e.toolbarOptions.items.unshift({
           location: 'after',
-          template: 'actionToolbar'
+          template: 'actionToolbar'         
       })
     }
   }
 
   onToolbarItemClicked(e){
-    this.gridOptions.toolbar.toolbarItemClicked(e);
+    this.gridOptions.toolbarOptions.toolbarItemClicked(e);
   }
 
 }

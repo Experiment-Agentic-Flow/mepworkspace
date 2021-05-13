@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { getBrowserCultureLang } from '@ngneat/transloco';
+import { dxToolbarItem } from 'devextreme/ui/toolbar';
 
 @Component({
   selector: 'mep-toolbar',
@@ -11,11 +12,9 @@ export class MepToolbarComponent implements OnInit {
   browserLang: string;
   defaultVisible = false;
   @Input() itemSelected: boolean;
-  @Input() showEdit: boolean;
-  @Input() showDelete: boolean;
-  @Input() showCreate: boolean;
   @Input() createButtonText: string;
   @Input() toolbarHeight: string;
+  @Input() toolbarItems:dxToolbarItem[];
   @Output() actionItemClicked: EventEmitter<any> = new EventEmitter();
 
   constructor() { }

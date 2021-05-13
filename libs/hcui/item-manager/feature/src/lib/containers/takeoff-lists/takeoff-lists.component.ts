@@ -70,7 +70,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.hoverStateEnabled = true;
-    this.gridOptions.toolbar.toolbarItemClicked = (e) => this.onToolbarItemClicked(e);
+    this.gridOptions.toolbarOptions.toolbarItemClicked = (e) => this.onToolbarItemClicked(e);
   };
 
   ngOnInit() {
