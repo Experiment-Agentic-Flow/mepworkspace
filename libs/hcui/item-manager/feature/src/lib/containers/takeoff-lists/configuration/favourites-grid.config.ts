@@ -31,7 +31,7 @@ export class FavouritesGridConfig {
             text: "Create List"
           }
         ],
-        visible: true
+        visible: false
       })
     });
   }
