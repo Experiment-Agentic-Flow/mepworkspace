@@ -15,6 +15,7 @@ import { QuantityCellTemplateComponent } from './components/templates/quantity-c
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { WorkBreakdownEditCellTemplateComponent } from './components/templates/work-breakdown-edit-cell-template.component';
 
 @NgModule({
   imports: [
@@ -38,6 +39,7 @@ import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
     PriceLaborUnitCellTemplateComponent,
     WorkBreakdownCellTemplateComponent,
     QuantityCellTemplateComponent,
+    WorkBreakdownEditCellTemplateComponent
   ],
   exports: [
     TakeoffToolbarComponent,
@@ -45,6 +47,7 @@ import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
     PriceLaborUnitCellTemplateComponent,
     WorkBreakdownCellTemplateComponent,
     QuantityCellTemplateComponent,
+    WorkBreakdownEditCellTemplateComponent
   ],
 })
 export class HcuiEstimateTakeoffUiModule {

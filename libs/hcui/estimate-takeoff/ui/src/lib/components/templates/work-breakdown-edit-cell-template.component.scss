@@ -1,0 +1,23 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#workbreakdown-edit-template ::ng-deep .workBreakdownSection {
+  margin-left: -8px;
+  margin-right: -8px;
+
+  .form-group {
+    margin: 0;
+  }
+
+  .ng-dropdown-panel.ng-select-bottom {
+    left: auto !important;
+    top: auto !important;
+    position: fixed;
+    min-width: 200px;
+    max-width: 230px;
+  }
+
+  .ng-dropdown-panel .ng-dropdown-panel-items .ng-option,
+  .wbsDisplayValue {
+    line-height: 21px;
+  }
+}
