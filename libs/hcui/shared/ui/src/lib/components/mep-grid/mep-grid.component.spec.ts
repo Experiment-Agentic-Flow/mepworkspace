@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, ComponentFactoryResolver, Input } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { MEPGridComponent } from './mep-grid.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -18,6 +18,7 @@ import {
 } from './extensions/extension-methods';
 import { using } from 'jasmine-test-cases';
 import { Currency } from '@hcworkspace/utils-common';
+import { MepToolbarComponent } from '../mep-toolbar/mep-toolbar.component';
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -57,6 +58,7 @@ describe('MEPGridComponent', () => {
         MockCellTemplateComponent,
         MockComponent(CommonHeaderCellTemplatesComponent),
         MockComponent(CommonCellTemplatesComponent),
+        MockComponent(MepToolbarComponent),
         MockDirective(MEPGridOptionsDirective),
         MockDirective(MEPTemplateDirective),
         GridWrapperComponent,
@@ -354,10 +356,11 @@ describe('MEPGridComponent', () => {
     });
   });
 
-  it('should emit when onSelectionChanged is called ', () => {
+  it('should emit when onSelectionChanged is called and set rowSelected to true', () => {
     const fixture = TestBed.createComponent(MEPGridComponent);
     const component = fixture.componentInstance;
     component.gridOptions = <any>{ columns: [{}], editing: {} };
+    component.rowSelected = false;
 
     spyOn(component.selectedRowEvent, 'emit');
 
@@ -370,14 +373,17 @@ describe('MEPGridComponent', () => {
 
     fixture.detectChanges();
     expect(component.selectedRowEvent.emit).toHaveBeenCalledWith(row.selectedRowsData);
+    expect(component.rowSelected).toBe(true);
+
   });
 
   using
     .cases([undefined], [{ selectedRowsData: [] }], [{ selectedRowKeys: '', selectedRowsData: [] }])
-    .it('should not emit when onSelectionChanged is called and event is not defined ', (event) => {
+    .it('should not emit and set rowSelected to false when onSelectionChanged is called and event is not defined ', (event) => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
       component.gridOptions = <any>{ columns: [{}], editing: {} };
+      component.rowSelected = true;
 
       spyOn(component.selectedRowEvent, 'emit');
 
@@ -385,6 +391,7 @@ describe('MEPGridComponent', () => {
 
       fixture.detectChanges();
       expect(component.selectedRowEvent.emit).not.toHaveBeenCalled();
+      expect(component.rowSelected).toBe(false);
     });
 
   describe('summary read only cell', () => {
@@ -443,5 +450,149 @@ describe('MEPGridComponent', () => {
       expect(columns[1].cssClass).toEqual('read-only-cell');
       expect(columns[2].cssClass).toEqual('editing-class read-only-cell');
     });
+  });
+
+  describe('onToolbarPreparing', () => {
+    it(`should set the grids toolbar to the mep toolbar if toolbar is visible`, () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{
+        editing: {
+          allowUpdating: false,
+        },
+        columns: [
+          {
+            allowEditing: false,
+            cssClass: 'custom-class',
+          },
+          {
+            allowEditing: false,
+          },
+          {
+            allowEditing: true,
+            cssClass: 'editing-class',
+          },
+        ],
+        toolbarOptions: {
+          items: [{template: "123456"}],
+          visible: true
+        },
+      };
+      fixture.detectChanges();
+
+      const gridToolbar = {toolbarOptions: {
+        items: []
+      }};
+
+      fixture.componentInstance.onToolbarPreparing(gridToolbar);
+
+      expect(gridToolbar.toolbarOptions.items).toEqual([{
+        location: 'after',
+        template: 'actionToolbar'         
+      }]);
+    });
+
+    it(`should not set the grid toolbar if visible is false `, () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{
+        editing: {
+          allowUpdating: false,
+        },
+        columns: [
+          {
+            allowEditing: false,
+            cssClass: 'custom-class',
+          },
+          {
+            allowEditing: false,
+          },
+          {
+            allowEditing: true,
+            cssClass: 'editing-class',
+          },
+        ],
+        toolbarOptions: {
+          items: [{template: "123456"}],
+          visible: false
+        },
+      };
+      fixture.detectChanges();
+
+      const gridToolbar = {toolbarOptions: {
+        items: []
+      }};
+
+      fixture.componentInstance.onToolbarPreparing(gridToolbar);
+
+      expect(gridToolbar.toolbarOptions.items).toEqual([]);
+    });
+
+    it(`should not set the grid toolbar if toolbar options is null`, () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{
+        editing: {
+          allowUpdating: false,
+        },
+        columns: [
+          {
+            allowEditing: false,
+            cssClass: 'custom-class',
+          },
+          {
+            allowEditing: false,
+          },
+          {
+            allowEditing: true,
+            cssClass: 'editing-class',
+          },
+        ],
+        toolbarOptions: null,
+      };
+      fixture.detectChanges();
+
+      const gridToolbar = {toolbarOptions: {
+        items: []
+      }};
+
+      fixture.componentInstance.onToolbarPreparing(gridToolbar);
+
+      expect(gridToolbar.toolbarOptions.items).toEqual([]);
+    });
+  });
+
+  describe('onToolbarItemClicked', () => {
+    it(`should call the toolbarItemclicked method on the toolbarOptions`, () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{
+        editing: {
+          allowUpdating: false,
+        },
+        columns: [
+          {
+            allowEditing: false,
+            cssClass: 'custom-class',
+          },
+          {
+            allowEditing: false,
+          },
+          {
+            allowEditing: true,
+            cssClass: 'editing-class',
+          },
+        ],
+        toolbarOptions: {
+          items: [{template: "123456"}],
+          visible: true,
+          toolbarItemClicked(){}
+        },
+      };
+
+      spyOn(fixture.componentInstance.gridOptions.toolbarOptions, 'toolbarItemClicked');
+      fixture.detectChanges();
+
+      fixture.componentInstance.onToolbarItemClicked('');
+
+      expect(fixture.componentInstance.gridOptions.toolbarOptions.toolbarItemClicked).toHaveBeenCalled();
+    });
+   
   });
 });

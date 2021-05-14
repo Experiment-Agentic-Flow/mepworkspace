@@ -1,20 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ActionBarComponent } from './action-bar.component';
+import { MepToolbarComponent } from './mep-toolbar.component';
 
-describe('ActionBarComponent', () => {
-  let component: ActionBarComponent;
-  let fixture: ComponentFixture<ActionBarComponent>;
+describe('MepToolbarComponent', () => {
+  let component: MepToolbarComponent;
+  let fixture: ComponentFixture<MepToolbarComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ActionBarComponent ]
+      declarations: [ MepToolbarComponent ]
     })
     .compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ActionBarComponent);
+    fixture = TestBed.createComponent(MepToolbarComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
