@@ -4,9 +4,7 @@
     [ngStyle]="{'height': toolbarHeight + 'px'}"
    >    
 
-    <mep-toolbar-templates 
-        [itemSelected]="itemSelected" 
-        [createButtonText]="createButtonText"
+    <mep-toolbar-templates  
         (actionItemClicked)="onItemClicked($event)"
     ></mep-toolbar-templates>
 

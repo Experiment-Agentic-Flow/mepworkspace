@@ -5,11 +5,11 @@
 -->
 <div *dxTemplate="let action of 'deleteAction'" >
   <button id="deleteButton" 
-      [ngClass]="{'btn-disabled' : !itemSelected}" 
+      [ngClass]="{'btn-disabled' : (action.disableItem | async)}" 
       class="t-input-icon t-input-icon-new ticons ticons-delete action-icon" 
       (click)="onItemClicked('delete')">
   </button>
-  <dx-tooltip [elementAttr]="{ id: 'elementId', class: 'tooltip' }"
+  <dx-tooltip 
     target="#deleteButton"
     showEvent="dxhoverstart"
     hideEvent="dxhoverend" 
@@ -22,7 +22,7 @@
 
 <div *dxTemplate="let action of 'editAction'" >
   <button  id="editButton" 
-    [ngClass]="{'btn-disabled' : !itemSelected}" 
+    [ngClass]="{'btn-disabled' : (action.disableItem | async)}" 
     class="t-input-icon t-input-icon-new ticons ticons-edit action-icon" 
     (click)="onItemClicked('edit')">
   </button>
