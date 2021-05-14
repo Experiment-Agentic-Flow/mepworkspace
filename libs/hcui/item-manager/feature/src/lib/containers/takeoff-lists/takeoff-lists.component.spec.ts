@@ -17,7 +17,7 @@ import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 
 
-fdescribe('TakeoffListsComponent', () => {
+describe('TakeoffListsComponent', () => {
   let component: TakeoffListsComponent;
   let fixture: ComponentFixture<TakeoffListsComponent>;
   beforeEach(() => {
