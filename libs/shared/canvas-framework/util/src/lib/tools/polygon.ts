@@ -9,6 +9,7 @@ import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
 import ObjectFactory from '../core/object-factory';
 import Utilities from '../core/utilities';
+import { PolarUtilties } from '../core/utilities.polar';
 
 export default class PolygonTool {
   static bind() {
@@ -47,7 +48,7 @@ export default class PolygonTool {
       const pointer = canvas.getPointer(event.e);
       const startPoint = pointer;
 
-      if (ActiveCanvas.isPolarActive() && line) {
+      if (PolarUtilties.isPolarActive() && line) {
         startPoint.x = line.x2;
         startPoint.y = line.y2;
       }
@@ -92,7 +93,7 @@ export default class PolygonTool {
       let x2 = pointer.x;
       let y2 = pointer.y;
 
-      if (ActiveCanvas.isPolarActive()) {
+      if (PolarUtilties.isPolarActive()) {
         const points = Calculate.calculatePolarAngle(line.x1, line.y1, pointer.x, pointer.y);
         x2 = points.x2;
         y2 = points.y2;
@@ -241,9 +242,8 @@ export default class PolygonTool {
 
     /**
      * Creates event handler (function) for this tool.
-     * @param {function} handler
      */
-    function createHandler(handler: any) {
+    function createHandler(handler: (args?) => void) {
       return function (eventArg: any) {
         if (
           ActiveTool.tool &&

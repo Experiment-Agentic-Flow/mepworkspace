@@ -216,7 +216,7 @@ describe('ToolsService', () => {
 
       const result = toolsService.getCanvasTools();
 
-      expect(result.length).toEqual(10);
+      expect(result.length).toEqual(11);
     });
   });
 

@@ -1,0 +1,30 @@
+import ActiveCanvas from '../+state/active-canvas';
+import { ActiveKeys } from '../+state/active-keys';
+import Calculate from './calculate';
+
+export class PolarUtilties {
+  static isPolarActive() {
+    const override = ActiveKeys.keys.active === 'Control';
+    return (ActiveCanvas.polarMode && !override) || (!ActiveCanvas.polarMode && override);
+  }
+
+  /**
+   * Returns pointer coordinates adjusted if polar mode is active.
+   */
+  static getPointerOrPolarCoords(mouseEvent: Event, startX: number, startY: number) {
+    const pointer = ActiveCanvas.canvas.getPointer(mouseEvent);
+
+    let x: number;
+    let y: number;
+    if (this.isPolarActive()) {
+      const points = Calculate.calculatePolarAngle(startX, startY, pointer.x, pointer.y);
+      x = points.x2;
+      y = points.y2;
+    } else {
+      x = pointer.x;
+      y = pointer.y;
+    }
+
+    return { x, y };
+  }
+}

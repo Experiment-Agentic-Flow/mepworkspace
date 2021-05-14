@@ -1,15 +1,17 @@
 import ActiveCanvas from '../+state/active-canvas';
-import { ActiveKeys } from '../+state/active-keys';
 import ActiveMode from '../+state/active-mode';
+import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
+import CallbackHandler from '../core/callback-handler';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import ObjectFactory from '../core/object-factory';
 import Utilities from '../core/utilities';
+import { PolarUtilties } from '../core/utilities.polar';
 
 /** DimensionLine Tool
  *  Tool that measures between 2 points
@@ -21,147 +23,183 @@ import Utilities from '../core/utilities';
  */
 export default class DimensionLineTool {
   static bindToolDimensionLine() {
-    var isDimensionLine = function () {
-      return 'dimensionLine' === ActiveTool.name && ActiveMode.name !== Constants.MODES.pan;
-    };
+    const options = resetOptions();
 
-    var options = {
-      groupId: '',
-      groupType: 'dimensionLine',
-      ordinal: 0,
-      lineEnding: '',
-      detailScaleMultiplier: 0,
-      workspaceId: '',
-    };
+    let runStarted = false;
+    let checkedDetailScale = false;
+    let line;
+    let endVertex;
+    let startVertex;
+    const objectsToSave = [];
 
-    var runStarted = false;
-    var checkedDetailScale = false;
-    var line: any;
-    var endVertex: any;
-    var startVertex: any;
-    var objectsToSave: any[] = [];
+    const canvas = ActiveCanvas.canvas;
 
-    ActiveCanvas.canvas.on('mouse:up', function (event: any) {
-      if (isDimensionLine() && event.e.button === 0) {
-        if (runStarted) {
-          runStarted = false;
-          options.groupId = '';
-          checkedDetailScale = false;
-          DataSerializer.saveObjects(objectsToSave, { isNew: true, unCount: false, notify: false, context: null });
-          objectsToSave.length = 0;
-          Utilities.resetActiveTool();
-          return;
-        } else {
-          runStarted = true;
-          var pointer = ActiveCanvas.canvas.getPointer(event.e);
-          options.groupId = Utilities.generateGuid();
+    canvas.on('mouse:up', createHandler(onMouseUp));
+    canvas.on('mouse:move', createHandler(onMouseMove));
+    canvas.on('key:down', createHandler(onKeyDown));
+    canvas.on(Constants.EVENTS.cancelRun, createHandler(cancelRun));
 
-          line = ObjectFactory.buildLine(options, [pointer.x, pointer.y, pointer.x, pointer.y]);
-          var lengthText = Decoration.drawLengthText('', null);
-          Decoration.attach(line, lengthText, true);
+    return;
 
-          options.lineEnding = 'doubleLine';
-          options.ordinal = 0;
-          startVertex = ObjectFactory.buildAmorphousVertex(options, line.x2, line.y2);
-
-          options.ordinal = 1;
-          endVertex = ObjectFactory.buildAmorphousVertex(options, line.x1, line.y1);
-
-          var connectionStart: ObjectConnection[] = [
-            { attach: 'start', line: line, mirror: true, mirrorObj: endVertex },
-          ];
-          var connectionEnd: ObjectConnection[] = [{ attach: 'end', line: line, mirror: true, mirrorObj: startVertex }];
-
-          Connection.connect(startVertex, connectionStart);
-
-          Connection.connect(endVertex, connectionEnd);
-
-          ActiveCanvas.canvas.add(line);
-          ActiveCanvas.canvas.add(startVertex);
-          ActiveCanvas.canvas.add(endVertex);
-
-          objectsToSave.push(endVertex);
-          objectsToSave.push(startVertex);
-          objectsToSave.push(line);
-
-          if (!checkedDetailScale) {
-            var detailScale = Utilities.getDetailScale(startVertex);
-            options.detailScaleMultiplier = detailScale.detailScaleMultiplier;
-            options.workspaceId = detailScale.workspaceId;
-            line.detailScaleMultiplier = options.detailScaleMultiplier;
-            line.workspaceId = options.workspaceId;
-            startVertex.detailScaleMultiplier = options.detailScaleMultiplier;
-            startVertex.workspaceId = options.workspaceId;
-            endVertex.detailScaleMultiplier = options.detailScaleMultiplier;
-            endVertex.workspaceId = options.workspaceId;
-            for (var i = 0; i < objectsToSave.length; i++) {
-              objectsToSave[i].detailScaleMultiplier = options.detailScaleMultiplier;
-              objectsToSave[i].workspaceId = options.workspaceId;
-            }
-            checkedDetailScale = true;
-          }
-        }
+    function onMouseUp(event) {
+      if (event.e.button !== 0) {
+        return;
       }
-    });
 
-    ActiveCanvas.canvas.on('mouse:move', function (event) {
-      if (isDimensionLine()) {
-        if (!runStarted) {
-          return;
-        }
+      if (runStarted) {
+        DataSerializer.saveObjects(objectsToSave, { isNew: true, unCount: false, notify: false, context: null });
 
-        var pointer = ActiveCanvas.canvas.getPointer(event.e);
-        var x2, y2;
+        resetToolState();
+        canvas.requestRenderAll();
+        return;
+      }
 
-        if (
-          (ActiveCanvas.polarMode && ActiveKeys.keys.active !== 'Control') ||
-          (!ActiveCanvas.polarMode && ActiveKeys.keys.active === 'Control')
-        ) {
-          var points = Calculate.calculatePolarAngle(line.x1, line.y1, pointer.x, pointer.y);
-          x2 = points.x2;
-          y2 = points.y2;
-        } else {
-          x2 = pointer.x;
-          y2 = pointer.y;
-        }
-        line.set({
-          x2: x2,
-          y2: y2,
-          scaleX: 1,
-          scaleY: 1,
+      runStarted = true;
+      const pointer = ActiveCanvas.canvas.getPointer(event.e);
+      options.groupId = Utilities.generateGuid();
+
+      line = ObjectFactory.buildLine(options, [pointer.x, pointer.y, pointer.x, pointer.y]);
+      const lengthText = Decoration.drawLengthText('');
+      Decoration.attach(line, lengthText, true);
+
+      options.lineEnding = 'doubleLine';
+      options.ordinal = 0;
+      startVertex = ObjectFactory.buildAmorphousVertex(options, line.x2, line.y2);
+
+      options.ordinal = 2;
+      endVertex = ObjectFactory.buildAmorphousVertex(options, line.x1, line.y1);
+
+      const connectionStart: ObjectConnection[] = [{ attach: 'start', line: line, mirror: true, mirrorObj: endVertex }];
+      const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: line, mirror: true, mirrorObj: startVertex }];
+
+      Connection.connect(startVertex, connectionStart);
+
+      Connection.connect(endVertex, connectionEnd);
+
+      ActiveCanvas.canvas.add(line);
+      ActiveCanvas.canvas.add(startVertex);
+      ActiveCanvas.canvas.add(endVertex);
+
+      objectsToSave.push(line);
+      objectsToSave.push(startVertex);
+      objectsToSave.push(endVertex);
+
+      if (!checkedDetailScale) {
+        const detailScale = Utilities.getDetailScale(startVertex);
+
+        [options, line, startVertex, endVertex, ...objectsToSave].forEach((o) => {
+          o.detailScaleMultiplier = detailScale.detailScaleMultiplier;
+          o.workspaceId = detailScale.workspaceId;
         });
 
-        endVertex.set({
-          left: x2,
-          top: y2,
-          scaleX: 1,
-          scaleY: 1,
-        });
-
-        var rawLength = Calculate.lineLength(line.x1, line.y1, pointer.x, pointer.y);
-        var calcLength = 0;
-        if (options.detailScaleMultiplier) {
-          calcLength = rawLength * options.detailScaleMultiplier;
-        } else {
-          calcLength = rawLength * Config.SCALEMULTIPLIER;
-        }
-
-        calcLength = Math.round(calcLength * 1e2) / 1e2;
-        line.rawLength = rawLength;
-        line.length = calcLength;
-
-        if (line.decorations) {
-          line.updateDecorations(true);
-          line.showDecorations(true);
-        }
-
-        var angle = Calculate.lineAngle(line.x1, line.y1, line.x2, line.y2);
-        startVertex.angle = angle;
-        endVertex.angle = angle;
-        line.setCoords();
-        endVertex.setCoords();
-        ActiveCanvas.canvas.requestRenderAll();
+        checkedDetailScale = true;
       }
-    });
+    }
+
+    function onMouseMove(event) {
+      if (!runStarted) {
+        return;
+      }
+
+      const pCoords = PolarUtilties.getPointerOrPolarCoords(event.e, line.x1, line.x2);
+
+      line.set({
+        x2: pCoords.x,
+        y2: pCoords.y,
+        scaleX: 1,
+        scaleY: 1,
+      });
+
+      endVertex.set({
+        left: pCoords.x,
+        top: pCoords.y,
+        scaleX: 1,
+        scaleY: 1,
+      });
+
+      const rawLength = Calculate.lineLength(line.x1, line.y1, pCoords.x, pCoords.y);
+      let calcLength = 0;
+      if (options.detailScaleMultiplier) {
+        calcLength = rawLength * options.detailScaleMultiplier;
+      } else {
+        calcLength = rawLength * Config.SCALEMULTIPLIER;
+      }
+
+      calcLength = Math.round(calcLength * 1e2) / 1e2;
+      line.rawLength = rawLength;
+      line.length = calcLength;
+
+      if (line.decorations) {
+        line.updateDecorations(true);
+        line.showDecorations(true);
+      }
+
+      const angle = Calculate.lineAngle(line.x1, line.y1, line.x2, line.y2);
+      startVertex.angle = angle;
+      endVertex.angle = angle;
+      line.setCoords();
+      endVertex.setCoords();
+      ActiveCanvas.canvas.requestRenderAll();
+    }
+
+    function onKeyDown(e) {
+      if (e.which === Constants.KEY_CODES.Escape) {
+        cancelRun();
+      }
+    }
+
+    function cancelRun(external = false) {
+      external = external === true;
+
+      ActiveRun.inProgress = false;
+
+      objectsToSave.forEach((obj) => {
+        if (obj.decorations) {
+          obj.removeDecorations();
+        }
+        canvas.remove(obj);
+      });
+
+      resetToolState();
+      canvas.requestRenderAll();
+
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.cancelRunCallBack,
+        type: 'notify',
+        data: { external },
+      });
+    }
+
+    function resetToolState() {
+      runStarted = false;
+      objectsToSave.length = 0;
+
+      resetOptions(options);
+
+      checkedDetailScale = false;
+      Utilities.resetActiveTool();
+    }
+
+    function resetOptions(options = {}) {
+      return Object.assign(options, {
+        groupId: '',
+        groupType: 'dimensionLine',
+        ordinal: 1,
+        lineEnding: '',
+        detailScaleMultiplier: null,
+        workspaceId: '',
+      });
+    }
+
+    /**
+     * Creates event handler (function) for this tool.
+     */
+    function createHandler(handler: (args?) => void) {
+      return function (eventArg) {
+        if (ActiveTool.tool?.name === 'dimensionLine' && ActiveMode.mode?.name !== Constants.MODES.pan) {
+          handler(eventArg);
+        }
+      };
+    }
   }
 }

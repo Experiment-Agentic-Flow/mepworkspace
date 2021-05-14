@@ -6,6 +6,7 @@ import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
 import ObjectFactory from '../core/object-factory';
 import Utilities from '../core/utilities';
+import { PolarUtilties } from '../core/utilities.polar';
 import { FabricExtensionsPolyVertex } from '../extensions/fabric.extensions.poly-vertex';
 import PolygonTool from './polygon';
 
@@ -32,7 +33,7 @@ describe('PolygonTool', () => {
 
   beforeEach(() => {
     spyResults = {
-      ActiveCanvas: {
+      PolarUtilties: {
         isPolarActive: false,
       },
       Calculate: {
@@ -41,7 +42,7 @@ describe('PolygonTool', () => {
     };
 
     spyOn(CallbackHandler, 'invoke');
-    spyOn(ActiveCanvas, 'isPolarActive').and.callFake(() => spyResults.ActiveCanvas.isPolarActive);
+    spyOn(PolarUtilties, 'isPolarActive').and.callFake(() => spyResults.PolarUtilties.isPolarActive);
 
     spyOn(Calculate, 'calculatePolarAngle').and.callFake(() => spyResults.Calculate.calculatePolarAngle);
     spyOn(Calculate, 'polygonPerimeter');
@@ -173,7 +174,7 @@ describe('PolygonTool', () => {
       });
 
       it('should create the polyVertex and line controls on polar mode', () => {
-        spyResults.ActiveCanvas.isPolarActive = true;
+        spyResults.PolarUtilties.isPolarActive = true;
 
         // draw the first point and line
         const firstPoint = { x: 12, y: 45 };
@@ -246,7 +247,7 @@ describe('PolygonTool', () => {
       });
 
       it('should set coords x2, y2 for line on polar mode', () => {
-        spyResults.ActiveCanvas.isPolarActive = true;
+        spyResults.PolarUtilties.isPolarActive = true;
         const polarPoint = { x2: 123, y2: 456 };
         spyResults.Calculate.calculatePolarAngle = polarPoint;
 

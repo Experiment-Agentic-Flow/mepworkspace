@@ -775,6 +775,7 @@
       "nextSummary": "Next: Summary",
       "unableToRotate": "Unable to rotate drawing because there are annotations or takeoffs",
       "polygon": "Polygon",
+      "dimension": "Dimension",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",
