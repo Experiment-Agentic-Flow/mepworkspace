@@ -410,21 +410,6 @@ export class ToolsService implements OnDestroy {
         order: 18
       },
       // {
-      //   // Dimension Annotation Tool
-      //   id: '16',
-      //   type: TOOL_TYPE.annotation,
-      //   command: COMMAND.drawAnnotation,
-      //   category: TOOL_CATEGORY.annotations,
-      //   name: 'Dimension',
-      //   tool: { name: 'dimensionLine' },
-      //   cssIcon: 'fas fa-ruler-combined',
-      //   svgIcon: null, // '/img/icon-dimensions.svg',
-      //   enabled: true,
-      //   active: false,
-      //   hotkey: null,
-      //   order: 19
-      // },
-      // {
       //   id:'99',
       //   type: TOOL_TYPE.simple,
       //   category: TOOL_CATEGORY.annotations,
@@ -786,6 +771,21 @@ export class ToolsService implements OnDestroy {
         active: false,
         hotkey: KEY_BINDING_ACTION.polygon,
         order: 13, // TODO: order is not used
+      });
+
+      tools.push({
+        // Dimension Annotation Tool
+        id: 'canvasToolDimensionLine',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.dimension'),
+        tool: { name: CANVAS_OBJECT_GROUP_TYPE.dimensionLine },
+        cssIcon: 'fas fa-ruler-combined',
+        enabled: true,
+        active: false,
+        order: 19,
       });
     }
 

@@ -1,3 +1,4 @@
+import { FabricExtensionsAmorphousVertex } from './fabric.extensions.amorphous-vertex';
 import { FabricExtensionsObject } from './fabric.extensions.object';
 import { FabricExtensionsPolyVertex } from './fabric.extensions.poly-vertex';
 import { FabricExtensionsService } from './fabric.extensions.service';
@@ -5,12 +6,18 @@ import { FabricExtensionsStickyNote } from './fabric.extensions.sticky-note';
 
 describe('FabricExtensionsService', () => {
   beforeEach(() => {
+    spyOn(FabricExtensionsAmorphousVertex, 'initialize');
     spyOn(FabricExtensionsObject, 'initialize');
     spyOn(FabricExtensionsPolyVertex, 'initialize');
     spyOn(FabricExtensionsStickyNote, 'initialize');
   });
 
   describe('initialize()', () => {
+    it('should initialize FabricExtensionsAmorphousVertex', () => {
+      FabricExtensionsService.initialize();
+      expect(FabricExtensionsAmorphousVertex.initialize).toHaveBeenCalledWith();
+    });
+
     it('should initialize FabricExtensionsObject', () => {
       FabricExtensionsService.initialize();
       expect(FabricExtensionsObject.initialize).toHaveBeenCalledWith();

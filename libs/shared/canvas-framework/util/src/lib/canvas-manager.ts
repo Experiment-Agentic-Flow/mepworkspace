@@ -78,9 +78,15 @@ export class CanvasManager implements IMEPCanvas {
                 var connection = [
                   { attach: foundObj.attach, line: objToConnect[0], mirror: foundObj.mirror, mirrorObj: null },
                 ];
-                if (foundObj.mirror && foundObj.mirrorObjId) {
+                if (/*foundObj.mirror &&*/ foundObj.mirrorObjId) {
+                  // TODO: mirror boolean looks redundant, presence of a mirrorObjId should suffice to conclude if mirror behaviour should be applied
+                  // TODO: confirm this ^ and maybe remove "mirror" checks
+                  foundObj.mirror = true;
+
                   const mirrorObj = objects.filter((objs: { id: any }) => objs.id === foundObj.mirrorObjId);
                   connection[0].mirrorObj = mirrorObj[0];
+
+                  connection[0].mirror = true;
                 }
                 Connection.connect(objects[obj], connection);
                 objects[obj].updateConnections(true);
