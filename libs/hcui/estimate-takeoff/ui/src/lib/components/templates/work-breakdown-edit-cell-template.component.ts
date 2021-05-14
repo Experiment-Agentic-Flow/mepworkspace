@@ -33,9 +33,4 @@ export class WorkBreakdownEditCellTemplateComponent extends BaseCellTemplateComp
   ngOnDestroy() {
     this.isAlive = false;
   }
-
-  setSelectedItem(nodeName: string) {
-    const selectedNode = this.wbsNodes.find((item) => item.nodeName === nodeName);
-    return selectedNode;
-  }
 }

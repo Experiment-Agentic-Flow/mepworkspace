@@ -15,7 +15,7 @@
       addTagText=""
       [selectOnTab]="true"
       [clearable]="false"
-      (change)="onNodeChange($event)"
+      (change)="isEditMode ? onNodeChange($event, gridCellInfo) : onNodeChange($event)"
       [(ngModel)]="selectedItem"
     >
       <div *ngIf="selectedItem && selectedItem.nodeName; else emptyNode">
