@@ -9,9 +9,8 @@ export type MEPCellTemplate = 'defaultCell' | 'precisionOneCell' | 'precisionTwo
   styleUrls: ['./toolbar-templates.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ToolbarTemplates  {
-  @Input() itemSelected: boolean;
-  @Input() createButtonText: string;
+export class ToolbarTemplates  {  
+  
   @Output() actionItemClicked: EventEmitter<any> = new EventEmitter();
 
   onItemClicked(e){   

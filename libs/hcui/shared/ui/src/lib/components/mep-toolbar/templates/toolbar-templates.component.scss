@@ -12,6 +12,11 @@
     color: $col_gray_2;
   }
 
+  ::ng-deep .dx-state-disabled.dx-item.dx-toolbar-item.dx-toolbar-button{
+    pointer-events: none;
+    color: $col_gray_2;
+  }
+
   .action-button {
     min-width: 105px; // using min width to force width when breadcrumbs set to 100% width
     height: 32px;

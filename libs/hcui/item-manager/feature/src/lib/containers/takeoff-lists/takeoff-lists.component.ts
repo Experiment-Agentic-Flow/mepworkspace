@@ -7,7 +7,7 @@ import { Observable, of } from 'rxjs';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { StateService } from '../../application-services/state.service';
-import { take, takeWhile } from 'rxjs/operators';
+import { map, take, takeWhile } from 'rxjs/operators';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { FavoriteViewModel } from 'libs/hcui/item-manager/data-access/src/lib/models/favorite.model';
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
@@ -33,6 +33,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   isAlive = true;
   hasFavourites = false;
   isDataLoaded = false;
+  disableToolbarItem$: Observable<boolean>;
 
   constructor(
     private translocoService: TranslocoService,
@@ -58,6 +59,13 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       }
     });
 
+    this.disableToolbarItem$ = this.selectedItemId$.pipe(
+      takeWhile(() => this.isAlive),
+      map((selectedItem) => {
+        return !selectedItem;
+      }));
+
+
     this.populateNavItems();
     this.configureGridOptions();
   }
@@ -71,6 +79,23 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.toolbarOptions.toolbarItemClicked = (e) => this.onToolbarItemClicked(e);
+    this.gridOptions.toolbarOptions.items = [
+      {
+        location: "after", 
+        template: "deleteAction",        
+        disableItem: this.disableToolbarItem$
+      },
+      {
+        location: "after", 
+        template: "editAction",
+        disableItem: this.disableToolbarItem$
+      },
+      {
+        location: "after", 
+        template: "createAction",
+        text: "Create List"        
+      }
+    ];
   };
 
   ngOnInit() {
