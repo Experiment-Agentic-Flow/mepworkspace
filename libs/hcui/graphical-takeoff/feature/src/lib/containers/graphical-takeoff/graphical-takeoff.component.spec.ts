@@ -416,7 +416,8 @@ describe('GraphicalTakeoffComponent', () => {
       };
 
       const mockLicenseFacade = <any> {
-        featureTakeoffListMgmt$: of(true)
+        featureTakeoffListMgmt$: of(true),
+        featureServerSideCalculations$: of(true)
       };
 
       TestBed.configureTestingModule({

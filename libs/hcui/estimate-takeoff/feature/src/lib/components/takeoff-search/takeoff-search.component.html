@@ -19,6 +19,7 @@
     (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
     [userId]="userId"
     (priceLaborEvent)="calculatePriceLaborTotal($event)"
+    [isServerSideCalculationsEnabled] = "true"
   ></mep-takeoff-add-item>
   <mep-manage-work-breakdowns
     class="manage-work-breakdowns"

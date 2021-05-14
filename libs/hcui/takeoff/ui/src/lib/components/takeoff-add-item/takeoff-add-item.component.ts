@@ -36,6 +36,7 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Input() set priceLabor(value: PriceLaborQuantity) {
     this.priceLaborQuantity = { ...value };
   }
+  @Input() isServerSideCalculationsEnabled: boolean;
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();

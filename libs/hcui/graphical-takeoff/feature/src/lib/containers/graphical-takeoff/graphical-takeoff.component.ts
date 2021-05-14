@@ -113,6 +113,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isRemoveDialogVisible = false;
   isScaleSet = false;
   isAddTakeoffBusy = false;
+  isServerSideCalculationsFeatureFlagOn: boolean;
   measureType = 'count';
   keybindings;
   knownLength = {
@@ -199,7 +200,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private contentSearchService: ContentSearchService,
     private priceAndLaborService: PriceAndLaborService,
-    private graphicalTakeoffFacade: GraphicalTakeoffFacade
+    private graphicalTakeoffFacade: GraphicalTakeoffFacade,
+    private licenseFacade: LicenseFacade
   ) {
     this.scales$ = stateService.allScales$;
     this.tools = this.toolsService.getCanvasTools('pro', false);
@@ -215,6 +217,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
 
     this.stateService.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe(groups => this.annotationGroups = groups);
+    this.licenseFacade.featureServerSideCalculations$.pipe(takeWhile(() => this.alive)).subscribe(featureFlag => this.isServerSideCalculationsFeatureFlagOn = featureFlag);
   }
 
   ngOnInit() {

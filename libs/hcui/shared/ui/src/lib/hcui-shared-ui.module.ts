@@ -33,6 +33,7 @@ import { AccordionComponent } from './components/accordion/accordion.component';
 import { PriceAndLaborComponent } from './components/price-and-labor/price-and-labor.component';
 import { NumberFormatPipe } from './pipes/number-format/number-format.pipe';
 import { NumericInputModule, NUMERIC_INPUT_LOCALE } from '@ng-dl/numeric-input';
+import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 
 @NgModule({
   imports: [
@@ -75,6 +76,7 @@ import { NumericInputModule, NUMERIC_INPUT_LOCALE } from '@ng-dl/numeric-input';
     AutoFocusDirective,
     AccordionComponent,
     PriceAndLaborComponent,
+    PricingLaborComponent,
     NumberFormatPipe,
   ],
 
@@ -94,6 +96,7 @@ import { NumericInputModule, NUMERIC_INPUT_LOCALE } from '@ng-dl/numeric-input';
     AutoFocusDirective,
     NumberFormatPipe,
     PriceAndLaborComponent,
+    PricingLaborComponent,
     AccordionComponent
   ],
   providers: [NumberFormatPipe],
