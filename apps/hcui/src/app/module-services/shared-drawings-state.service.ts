@@ -7,12 +7,12 @@ import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
-  enableMultiSelection$: Observable<boolean> = of(true);
-  enableReordering$: Observable<boolean> = of(true);
+  enableMultiSelection$: Observable<boolean> = of(false);
+  enableReordering$: Observable<boolean> = of(false);
   constructor( private takeoffService: TakeoffService ) {
     super();
   }
-  
+
   canDeleteDrawing(id: string): Observable<boolean> {
     //TODO: This kind of logics we can move into corresponding service/facade itself as we are using
     return this.takeoffService.getAllTakeoffRecordsByDrawingId(id).pipe(map(takeoff => takeoff.auditList.length < 1));
