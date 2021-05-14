@@ -72,6 +72,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 1,
       priceLaborUnit: 1,
     };
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
 
     const priceLaborQuantityEventSpy = spyOn(component.priceLaborQuantityEvent, 'emit');
@@ -91,6 +93,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 1,
       priceLaborUnit: 1,
     };
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
 
     const priceLaborQuantityEventSpy = spyOn(component.priceLaborQuantityEvent, 'emit');
@@ -110,6 +114,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 1,
       priceLaborUnit: 1,
     };
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
     const event = { target: { value: 1200 }, type: 'keyup', key: 'Enter' };
     const cell = fixture.debugElement.query(By.css('#priceId'));
@@ -130,6 +136,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 1,
       priceLaborUnit: 1,
     };
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
 
     const priceLaborQuantityEventSpy = spyOn(component.priceLaborQuantityEvent, 'emit');
@@ -150,6 +158,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 1,
       priceLaborUnit: 1,
     };
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
 
     const priceLaborQuantityEventSpy = spyOn(component.priceLaborQuantityEvent, 'emit');
@@ -169,6 +179,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 1,
       priceLaborUnit: 1,
     };
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
     const event = { target: { value: 1200 }, type: 'keyup', key: 'Enter' };
     const cell = fixture.debugElement.query(By.css('#laborId'));
@@ -189,6 +201,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 1,
       priceLaborUnit: 1,
     };
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
 
     const priceLaborQuantityEventSpy = spyOn(component.priceLaborQuantityEvent, 'emit');
@@ -209,6 +223,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 1,
       priceLaborUnit: 1,
     };
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
 
     const priceLaborQuantityEventSpy = spyOn(component.priceLaborQuantityEvent, 'emit');
@@ -228,6 +244,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 1,
       priceLaborUnit: 1,
     };
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
     const event = { target: { value: 10 }, type: 'keyup', key: 'Enter' };
     const cell = fixture.debugElement.query(By.css('#priceUnitId'));
@@ -247,6 +265,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 1,
       priceLaborUnit: 1,
     };
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
 
     const priceLaborQuantityEventSpy = spyOn(component.priceLaborQuantityEvent, 'emit');
@@ -267,6 +287,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 1,
       priceLaborUnit: 1,
     };
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
 
     const priceLaborQuantityEventSpy = spyOn(component.priceLaborQuantityEvent, 'emit');
@@ -286,6 +308,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 1,
       priceLaborUnit: 1,
     };
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
     const event = { target: { value: 10 }, type: 'keyup', key: 'Enter' };
     const cell = fixture.debugElement.query(By.css('#laborUnitId'));
@@ -305,7 +329,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 10,
       priceLaborUnit: 1,
     };
-
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
     component.onEndPriceEditing();
 
@@ -322,7 +347,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 10,
       priceLaborUnit: 1,
     };
-
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
     component.onEndPriceEditing();
 
@@ -339,7 +365,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 10,
       priceLaborUnit: 1,
     };
-
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
     component.onEndLaborEditing();
 
@@ -356,7 +383,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 10,
       priceLaborUnit: 1,
     };
-
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
     component.onEndLaborEditing();
 
@@ -373,7 +401,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 10,
       priceLaborUnit: 1,
     };
-
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
 
     const priceUnitId = fixture.debugElement.query(By.css('#priceUnitId'));
@@ -393,7 +422,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 10,
       priceLaborUnit: 1,
     };
-
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
 
     const priceUnitId = fixture.debugElement.query(By.css('#priceUnitId'));
@@ -413,7 +443,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 10,
       priceLaborUnit: 1,
     };
-
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
 
     const priceUnitId = fixture.debugElement.query(By.css('#laborUnitId'));
@@ -433,7 +464,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 10,
       priceLaborUnit: 1,
     };
-
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
 
     const priceUnitId = fixture.debugElement.query(By.css('#laborUnitId'));
@@ -453,7 +485,8 @@ describe('PriceAndLaborComponent', () => {
       quantity: 10,
       priceLaborUnit: 1,
     };
-
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
     fixture.detectChanges();
     expect(component.priceLabor.price.price).toEqual(0);
   });
@@ -494,5 +527,72 @@ describe('PriceAndLaborComponent', () => {
     component.priceAndLaborForm = formBuilder.group({});
 
     expect(component.labor).toEqual(undefined);
+  });
+
+  it('should update form controls values when updateForm is called', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 12, totalPrice: 11111 },
+      labor: { labor: 45, totalLabor: 200 },
+      quantity: 1,
+      priceLaborUnit: 1,
+    };
+    component.isTotalsCalculationsEnabled = true;
+    component.isEditable = true;
+
+    fixture.detectChanges();
+
+    component.priceLaborQuantity = {
+      price: { price: 1200, totalPrice: 11111 },
+      labor: { labor: 6000, totalLabor: 200 },
+      quantity: 1,
+      priceLaborUnit: 1,
+    };
+
+    component.updateForm();
+
+    expect(component.priceAndLaborForm.get('price').value).toBe('1,200.00');
+    expect(component.priceAndLaborForm.get('labor').value).toBe('6,000.00');
+    expect(component.priceAndLaborForm.get('priceUnit').value).toBe(1);
+    expect(component.priceAndLaborForm.get('laborUnit').value).toBe(1);
+  });
+
+  it('should not emit a price labor quantity event when isTotalsCalculationsEnabled is false', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 12, totalPrice: 11111 },
+      labor: { labor: 45, totalLabor: 200 },
+      quantity: 1,
+      priceLaborUnit: 1,
+    };
+    component.isTotalsCalculationsEnabled = false;
+    component.isEditable = true;
+    fixture.detectChanges();
+
+    const priceLaborQuantityEventSpy = spyOn(component.priceLaborQuantityEvent, 'emit');
+    const event = { target: { value: 1 } };
+
+    component.price.setValue(1);
+    component.onPriceChanged(event);
+    expect(priceLaborQuantityEventSpy).not.toHaveBeenCalled();
+  });
+
+  it('should format cell value before onStartEditing is called', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 1200, totalPrice: 11111 },
+      labor: { labor: 4500, totalLabor: 200 },
+      quantity: 1,
+      priceLaborUnit: 1,
+    };
+    component.isTotalsCalculationsEnabled = false;
+    component.isEditable = false;
+    fixture.detectChanges();
+
+    component.onStartEditing("price");
+    expect(component.priceAndLaborForm.get('price').value).toBe('1,200.00');
   });
 });
