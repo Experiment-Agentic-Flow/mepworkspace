@@ -122,6 +122,17 @@ describe('ItemManagerComponent', () => {
       expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
       expect(component.navDataItems.some(item=>item.path==="takeofflists")).toEqual(false);
     });
+
+    it('should configure the toolbar items', () => {
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+
+      component.toolbarItems = [];
+      fixture.detectChanges();
+
+      expect(component.toolbarItems.length).toEqual(3);
+     
+    });
   });
 
   describe('Add New Button', () => {
