@@ -32,7 +32,8 @@ export class NewGraphicalTakeoffHelper {
     yArray,
     source,
     region,
-    isRightClickMenuCommit?
+    isRightClickMenuCommit?,
+    measureType?
   ) {
     await new EstimatesHelper().CreateFirstEstimate(estimate, region);
     await browser.sleep(3000);
@@ -58,6 +59,13 @@ export class NewGraphicalTakeoffHelper {
     await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickTakeoffButton();
     await browser.sleep(3000);
+  
+    if (measureType === 'Length Based') {
+      await this.NewGraphicalTakeoffPage.ClickMeasureType();
+      await this.NewGraphicalTakeoffPage.ClickItemIsToSelect(measureType);
+    }
+    await browser.sleep(3000);
+
     await this.AnnotationHelper.MoveMouseToXYCoordsArrayClick(xArray, yArray);
     await browser.sleep(3000);
 

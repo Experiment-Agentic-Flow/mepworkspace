@@ -2,9 +2,6 @@ import { browser, by, element, protractor } from 'protractor/built';
 import { EventHandler } from '../../../common/handlers/event-handler';
 import { BrowserWaitHelper } from '../../../common/helpers/common/browser-wait.helper';
 
-
-
-
 export class NewGraphicalTakeoffPage {
   constructor() {
     this.EventHandler = new EventHandler();
@@ -31,6 +28,10 @@ export class NewGraphicalTakeoffPage {
   EnterQuantityCustomItemGraphicalTextbox = element(by.id('quantityInput-takeoff-add-custom-item-graphical'));
   EnterQuantityCustomItemFullScreenTextbox = element(by.id('quantityInput-takeoff-add-custom-item-nongraphical'));
   FirstRecordReturnedFromSearch = element(by.css('[data-test-row="0"]'));
+
+  MeasureType = element(by.id('measureTypeSelect'));
+  MeasureTypeToSelect = element.all(by.css('[class="ng-option-label"]'));
+
   ItemToSelectInScaleDropdown = element.all(by.css('[class="ng-option-label"]'));
   ManufacturerFilteredNames = element.all(by.css('[class="dx-item-content dx-list-item-content"]'));
   ManufacturerFilterIcon = element.all(by.css('[class="dx-header-filter dx-header-filter-empty"]')).get(3);
@@ -42,7 +43,7 @@ export class NewGraphicalTakeoffPage {
   TakeoffButton = element(by.id('add-search-item'));
   TypeHereToSearchTextbox = element(by.id('contentSearchInput'));
 
-  RightMenuCommitItem = element(by.id('commitRunMenuItem'))
+  RightMenuCommitItem = element(by.id('commitRunMenuItem'));
 
   public async ClickArrowShape() {
     await this.EventHandler.Click(this.ArrowShape);
@@ -66,6 +67,14 @@ export class NewGraphicalTakeoffPage {
 
   public async ClickCreateAndCommitFullScreenButton() {
     await this.EventHandler.Click(this.CreateAndCommitFullScreenButton);
+  }
+
+  public async ClickMeasureType() {
+    await this.EventHandler.Click(this.MeasureType);
+  }
+
+  public async ClickItemIsToSelect(ItemIs) {
+     await this.EventHandler.SelectValueFromElement(this.MeasureTypeToSelect, ItemIs);
   }
 
   public async ClickContentSource() {
@@ -107,7 +116,7 @@ export class NewGraphicalTakeoffPage {
   }
 
   public async ClickRighClickCommitItem() {
-  await this.EventHandler.Click(this.RightMenuCommitItem);
+    await this.EventHandler.Click(this.RightMenuCommitItem);
   }
 
   public async ClickSearchButton() {
@@ -153,5 +162,4 @@ export class NewGraphicalTakeoffPage {
   public async WaitForBusySpinnerInSearchToDisappear(timeout) {
     await new BrowserWaitHelper().BrowserWaitUntilInvisibilityOf(this.BusySpinnerInSearch, timeout);
   }
- 
 } // end NewGraphicalTakeoffPage
