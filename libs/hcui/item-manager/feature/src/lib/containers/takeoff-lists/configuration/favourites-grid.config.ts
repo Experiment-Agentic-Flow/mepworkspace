@@ -15,9 +15,7 @@ export class FavouritesGridConfig {
   constructor(private columnDefinitions: FavouritesGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
-      toolbarOptions: createToolbarOptions({
-        visible: false
-      })
+      toolbarOptions: createToolbarOptions()
     });
   }
 
