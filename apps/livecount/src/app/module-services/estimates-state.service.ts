@@ -33,10 +33,10 @@ export class EstimatesStateService extends StateService {
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;
     this.userName$ = mepAuthenticateFacade.userName$;
     this.featureWBS$ = licenseFacade.featureWBS$;
-    this.companySettings$ =  appSettingsFacade.companySettings$;
+    this.companySettings$ = appSettingsFacade.companySettings$;
   }
 
-  resetUnassignedScheduleItems() {}
+  resetUnassignedScheduleItems() { }
 
-  resetLastUserWbsNode() {}
+  resetLastUserWbsNode() { }
 }

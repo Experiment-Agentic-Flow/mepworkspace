@@ -1,13 +1,13 @@
 import { async, ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
 import { DrawingListItemComponent} from './drawing-list-item.component';
 import { Input, Directive, forwardRef } from '@angular/core';
-import { DrawingListModel } from '../drawing-list/drawing-list.model';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DrawingListModel } from '../../models/drawing-list.model';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
