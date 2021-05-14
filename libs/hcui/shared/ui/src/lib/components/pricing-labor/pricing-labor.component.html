@@ -1,0 +1,225 @@
+<div class="takeoff-pricing-labor-container" *transloco="let t; read: 'pricingLabor'">
+  <div class="panel-group" id="priceLaborPanel">
+    <div class="panel panel-default">
+      <div class="panel-heading">{{ t('pricingAndLabor') }}</div>
+    </div>
+
+    <div class="panel panel-default panel-body-container mep-grid mep-grid-compact">
+      <div class="panel-body">{{ t('price') }}</div>
+      <dx-data-grid
+        #takeoffPricingGrid
+        id="takeoffPricingGrid"
+        [showColumnHeaders]="true"
+        [showBorders]="true"
+        [hoverStateEnabled]="true"
+        [height]="'100%'"
+        [noDataText]="t('noData')"
+        [dataSource]="priceDataSource"
+        [allowColumnResizing]="true"
+        [columnAutoWidth]="true"
+        [wordWrapEnabled]="true"
+      >
+        <dxo-sorting mode="none"></dxo-sorting>
+        <dxo-editing mode="cell" [allowUpdating]="true"> </dxo-editing>
+        <dxi-column
+          dataField="price"
+          [width]="showPriceLaborUnitColumn ? '33%' : '50%'"
+          cellTemplate="precisionTwoCellBold"
+          [allowEditing]="editable"
+          headerCellTemplate="priceHeader"
+          editCellTemplate="priceEditTemplate"
+          [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
+        >
+          <dxi-validation-rule
+            type="range"
+            min="0.00"
+            max="99999.00"
+            message="{{ t('priceValidationRangeMessage') }}"
+          ></dxi-validation-rule>
+        </dxi-column>
+        <dxi-column
+          width="33%"
+          [allowEditing]="editable"
+          dataField="priceLaborUnit"
+          editCellTemplate="priceLaborUnitEditTemplate"
+          cellTemplate="priceLaborUnitCellTemplate"
+          [caption]="t('priceLaborUnit')"
+          [visible]="showPriceLaborUnitColumn"
+          [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
+        >
+          <dxi-validation-rule
+            type="range"
+            min="0.0000000000001"
+            message="{{ t('priceLaborValidationRangeMessage') }}"
+          ></dxi-validation-rule>
+        </dxi-column>
+        <dxi-column
+          [width]="showPriceLaborUnitColumn ? '33%' : '50%'"
+          dataField="totalPrice"
+          cellTemplate="precisionTwoCellBold"
+          cssClass="read-only-cell"
+          headerCellTemplate="totalPriceHeader"
+          [allowEditing]="false"
+          [calculateCellValue]="calculateTotalPrice"
+        ></dxi-column>
+
+        <div *dxTemplate="let cell of 'priceHeader'" [attr.data-test-header]="cell.column.dataField" [attr.class]="showPriceLaborUnitColumn ? '' : 'dx-header-right-align'">
+          {{ t(showPriceLaborUnitColumn? 'price' : 'pricePerUnit') }} ({{ currencySymbol }})
+        </div>
+
+        <div *dxTemplate="let cell of 'totalPriceHeader'" [attr.data-test-header]="cell.column.dataField" [attr.class]="'dx-header-right-align'">
+          {{ t('totalPrice') }} ({{ currencySymbol }})
+        </div>
+        <div
+          *dxTemplate="let cell of 'precisionTwoCellBold'"
+          [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField"
+          [ngClass]="editable && cell.column.dataField === 'price' ? 'editable-cell' : ''"
+        >
+          {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+        </div>
+
+        <div
+          *dxTemplate="let cell of 'priceLaborUnitCellTemplate'"
+          [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField"
+        >
+         {{cell.text | translocoDecimal: { minimumFractionDigits: 0, maximumFractionDigits: 3 } }}
+        </div>
+
+        <div *dxTemplate="let data of 'priceLaborUnitEditTemplate'">
+          <dx-number-box
+            #tbPriceLaborUnit
+            id="tbPriceLaborUnit"
+            [(value)]="data.data.priceLaborUnit"
+            (onValueChanged)="onPricePerLaborUnitChanged(data, this.tbPriceLaborUnit.value, 'takeoffLaborGrid')"
+            format="#,##0.###"
+            dataType="number"
+          >
+          </dx-number-box>
+        </div>
+
+        <div *dxTemplate="let priceDataSource of 'priceEditTemplate'">
+          <dx-number-box
+            #tbPrice
+            id="tbPrice"
+            [(value)]="priceDataSource.data.price"
+            (onValueChanged)="onPriceChanged(priceDataSource, this.tbPrice.value)"
+            valueChangeEvent="change"
+            format="#,##0.##"
+            dataType="number"
+          >
+          </dx-number-box>
+        </div>
+      </dx-data-grid>
+    </div>
+
+    <div class="panel panel-default panel-body-container mep-grid mep-grid-compact">
+      <div class="panel-body">{{ t('labor') }}</div>
+      <dx-data-grid
+        #takeoffLaborGrid
+        id="takeoffLaborGrid"
+        [showColumnHeaders]="true"
+        [showBorders]="true"
+        [hoverStateEnabled]="true"
+        [height]="'100%'"
+        [noDataText]="t('noData')"
+        [dataSource]="laborDataSource"
+        [allowColumnResizing]="true"
+        [columnAutoWidth]="true"
+        [columnResizingMode]="'widget'"
+        wordWrapEnabled="true"
+      >
+        <dxo-sorting mode="none"></dxo-sorting>
+        <dxo-editing mode="cell" [allowUpdating]="true"> </dxo-editing>
+        <dxi-column
+          [width]="showPriceLaborUnitColumn ? '33%' : '50%'"
+          dataField="labor"
+          cellTemplate="precisionThreeCellBold"
+          [allowEditing]="editable"
+          headerCellTemplate="laborHeader"
+          editCellTemplate="laborEditTemplate"
+          [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
+        >
+          <dxi-validation-rule
+            type="range"
+            min="0.000"
+            message="{{ t('laborValidationRangeMessage') }}"
+          ></dxi-validation-rule>
+        </dxi-column>
+        <dxi-column
+          width="33%"
+          [allowEditing]="editable"
+          dataField="priceLaborUnit"
+          editCellTemplate="priceLaborUnitEditTemplate"
+          cellTemplate='priceLaborUnitCellTemplate'
+          [caption]="t('priceLaborUnit')"
+          [visible]="showPriceLaborUnitColumn"
+          [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
+        >
+          <dxi-validation-rule
+            type="range"
+            min="0.0000000000001"
+            message="{{ t('priceLaborValidationRangeMessage') }}"
+          ></dxi-validation-rule>
+        </dxi-column>
+        <dxi-column
+          [width]="showPriceLaborUnitColumn ? '33%' : '50%'"
+          dataField="totalLabor"
+          cellTemplate="precisionThreeCellBold"
+          cssClass="read-only-cell"
+          [allowEditing]="false"
+          headerCellTemplate="totalLaborHeader"
+          [calculateCellValue]="calculateTotalLabor"
+        ></dxi-column>
+        <div *dxTemplate="let laborDataSource of 'laborEditTemplate'">
+          <dx-number-box
+            #tbLabor
+            id="tbLabor"
+            [(value)]="laborDataSource.data.labor"
+            (onValueChanged)="onLaborChanged(laborDataSource, this.tbLabor.value)"
+            format="#,##0.###"
+            dataType="number"
+          >
+          </dx-number-box>
+        </div>
+        <div *dxTemplate="let data of 'priceLaborUnitEditTemplate'">
+          <dx-number-box
+            #tbPriceLaborUnit
+            id="tbPriceLaborUnit"
+            [(value)]="data.data.priceLaborUnit"
+            (onValueChanged)="onPricePerLaborUnitChanged(data, this.tbPriceLaborUnit.value, 'takeoffPricingGrid')"
+            format="#,##0.###"
+            dataType="number"
+          >
+          </dx-number-box>
+        </div>
+
+        <div
+          *dxTemplate="let cell of 'priceLaborUnitCellTemplate'"
+          [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField"
+         >
+          {{cell.text | translocoDecimal: { minimumFractionDigits: 0, maximumFractionDigits: 3 } }}
+        </div>
+
+        <div
+          *dxTemplate="let cell of 'precisionThreeCellBold'"
+          [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField"
+          [ngClass]="editable && cell.column.dataField === 'labor' ? 'editable-cell' : ''"
+        >
+          {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
+        </div>
+
+        <div *dxTemplate="let cell of 'laborHeader'" [attr.data-test-header]="cell.column.dataField" [attr.class]="showPriceLaborUnitColumn ? '' : 'dx-header-right-align'">
+          {{ t(showPriceLaborUnitColumn? 'labor' : 'laborPerUnit') }} ({{ t('hrs') }})
+        </div>
+
+        <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField" [attr.class]=" 'dx-header-right-align'">
+          {{ t('totalLabor') }} ({{ t('hrs') }})
+        </div>
+      </dx-data-grid>
+    </div>
+  </div>
+</div>
