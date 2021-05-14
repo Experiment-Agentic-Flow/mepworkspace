@@ -33,8 +33,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   isAlive = true;
   hasFavourites = false;
   isDataLoaded = false;
-  disableToolbarItem$: Observable<boolean>;
-
+ 
   constructor(
     private translocoService: TranslocoService,
     private itemManagerFacade: ItemManagerFacade,
@@ -59,13 +58,6 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       }
     });
 
-    this.disableToolbarItem$ = this.selectedItemId$.pipe(
-      takeWhile(() => this.isAlive),
-      map((selectedItem) => {
-        return !selectedItem;
-      }));
-
-
     this.populateNavItems();
     this.configureGridOptions();
   }
@@ -78,24 +70,27 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.hoverStateEnabled = true;
-    this.gridOptions.toolbarOptions.toolbarItemClicked = (e) => this.onToolbarItemClicked(e);
-    this.gridOptions.toolbarOptions.items = [
-      {
-        location: "after", 
-        template: "deleteAction",        
-        disableItem: this.disableToolbarItem$
-      },
-      {
-        location: "after", 
-        template: "editAction",
-        disableItem: this.disableToolbarItem$
-      },
-      {
-        location: "after", 
-        template: "createAction",
-        text: "Create List"        
-      }
-    ];
+
+    //This commented code has been left in as an example how to implement the toolbar for a grid.
+
+    // this.gridOptions.toolbarOptions.toolbarItemClicked = (e) => this.onToolbarItemClicked(e);
+    // this.gridOptions.toolbarOptions.items = [
+    //   {
+    //     location: "after", 
+    //     template: "deleteAction",        
+    //     disableItem: this.disableToolbarItem$
+    //   },
+    //   {
+    //     location: "after", 
+    //     template: "editAction",
+    //     disableItem: this.disableToolbarItem$
+    //   },
+    //   {
+    //     location: "after", 
+    //     template: "createAction",
+    //     text: "Create List"        
+    //   }
+    // ];
   };
 
   ngOnInit() {
@@ -118,20 +113,6 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     });
   }
 
-  onToolbarItemClicked(action: string){
-    switch(action){
-      case "create":{
-        this.addItem();
-      }
-      case "edit":{
-        //add edit method
-      }
-      case "delete":{
-        //add delete method
-      }
-    }
-  }
-
   submitButtonIsEnabled(input: string) {
     if (!input) {
       return false;
@@ -139,7 +120,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     return input.trim().length > 0;
   }
 
-  addItem(itemType?) {
+  addItem(itemType) {
     this.modalParameters = null;
 
     this.modalParameters = {

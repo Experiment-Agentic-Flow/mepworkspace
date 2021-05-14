@@ -14,9 +14,10 @@ import { ItemManagerModalComponent } from '../../components/item-manager-modal/i
 import { StateService } from '../../application-services/state.service';
 import { FavoriteViewModel } from 'libs/hcui/item-manager/data-access/src/lib/models/favorite.model';
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';
+import { MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 
 
-describe('TakeoffListsComponent', () => {
+fdescribe('TakeoffListsComponent', () => {
   let component: TakeoffListsComponent;
   let fixture: ComponentFixture<TakeoffListsComponent>;
   beforeEach(() => {
@@ -47,7 +48,8 @@ describe('TakeoffListsComponent', () => {
       setSelectedArea() {},
       takeoffLists$: of(<any>[]),
       setHeader(header: string) {},
-      setBreadcrumbs(breadcrumbs: string) {}
+      setBreadcrumbs(breadcrumbs: string) {},
+      selectedItemId$: of(null)
     
     }
    
@@ -86,7 +88,7 @@ describe('TakeoffListsComponent', () => {
       declarations: [
         TakeoffListsComponent,
         ItemManagerModalComponent,
-        MockComponent(GridViewComponent),
+        MockComponent(MEPGridComponent),
         UniqueItemNameStubDirective
       ],
       providers: [
@@ -440,55 +442,96 @@ describe('TakeoffListsComponent', () => {
     });
   });
 
-  describe('selectTakeOffList', () => {
-    it('should set the selected item in state to the takkeoff list id ', () => {
+  describe('onFavouriteListSelected', () => {
+    it('should set the selected item in state to the takeoff list id ', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
 
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
 
-      component.selectTakeOffList(<any>{ id: 'takeoff list id' });
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            deselectAll(){}
+          }
+        }
+      }
+      component.onFavouriteListSelected(<any>[{ id: 'takeoff list id' }]);
 
       expect(itemManagerFacadeStub.setSelectedItem).toHaveBeenCalledWith('takeoff list id');
     });
 
-    it('should set the selected item in state to undefined if the takeoff list is null', () => {
+    it('should call clearSelectedItem if the takeoff list is empty', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
+      
 
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
 
-      component.selectTakeOffList(null);
+      component.clearSelectedItem = jasmine.createSpy('setSelectedItem');
 
-      expect(itemManagerFacadeStub.setSelectedItem).toHaveBeenCalledWith(undefined);
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            deselectAll(){}
+          }
+        }
+      }
+
+      component.onFavouriteListSelected([]);
+
+      expect(component.clearSelectedItem).toHaveBeenCalled();
+    });
+   
+    it('should call clearSelectedItem if the takeoff list is null', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
+      
+
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+
+      component.clearSelectedItem = jasmine.createSpy('setSelectedItem');
+
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            deselectAll(){}
+          }
+        }
+      }
+
+      component.onFavouriteListSelected(null);
+
+      expect(component.clearSelectedItem).toHaveBeenCalled();
     });
   });
 
   describe('clearSelectedItem', () => {
-    it('should set the selected item to undefined ', () => {
+    it('should set the selected item to undefined and deselect all rows on the grid', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
 
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            deselectAll(){}
+          }
+        }
+      }
+
+      component.mepGrid.dxGrid.instance.deselectAll = jasmine.createSpy('deselectAll');
 
       component.clearSelectedItem();
 
       expect(itemManagerFacadeStub.setSelectedItem).toHaveBeenCalledWith(undefined);
-    });
-
-    it('should set the selected item in state to undefined if the takeoff list is null', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
-
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
-      const component = fixture.componentInstance;
-
-      component.selectTakeOffList(null);
-
-      expect(itemManagerFacadeStub.setSelectedItem).toHaveBeenCalledWith(undefined);
+      expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
     });
   });
+
+ 
 });

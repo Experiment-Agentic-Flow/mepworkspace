@@ -28,7 +28,6 @@ export class ItemManagerComponent implements OnInit {
   activeArea: AreaType;
   activeComponent: ItemManagerChildComponent;
   selectedItemId$: Observable<string>;
-  enableToolbarItem: boolean;
   disableToolbarItem$: Observable<boolean>;
   header$: Observable<string>;
   breadCrumbs$: Observable<BreadCrumb[]>;
@@ -68,20 +67,11 @@ export class ItemManagerComponent implements OnInit {
       delay(5)
     );
 
-    this.selectedItemId$.pipe(
-      takeWhile(() => this.alive))
-      .subscribe((selectedItem) => {
-        this.enableToolbarItem = !!selectedItem;
-      });
-
-      this.disableToolbarItem$ = this.selectedItemId$.pipe(
-        takeWhile(() => this.alive),
-        map((selectedItem) => {
-          return !selectedItem;
-        }));
-  
-    
-     
+    this.disableToolbarItem$ = this.selectedItemId$.pipe(
+      takeWhile(() => this.alive),
+      map((selectedItem) => {
+        return !selectedItem;
+    }));
     
     this.header$ = itemManagerFacade.header$;
     this.itemManagerFacade.createCustomItemModalState$.pipe(takeWhile(() => this.alive)).subscribe(state =>this.sidePanelOpen = state);
