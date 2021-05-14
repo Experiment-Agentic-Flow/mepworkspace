@@ -12,6 +12,8 @@ export class WorkBreakdownSelectionComponent implements OnInit, OnChanges {
   @Input() form: FormGroup = null;
   @Input() items: WbsNode[];
   @Input() isBaseManageWbsEnabled = false;
+  @Input() isEditMode = false;
+  @Input() gridCellInfo = null;
 
   @Input() selectedItem: WbsNode;
   @Input() showHeader = true;
@@ -23,10 +25,8 @@ export class WorkBreakdownSelectionComponent implements OnInit, OnChanges {
     this.items = this.sortItems(this.items);
   }
 
-  ngOnChanges(event) {
+  ngOnChanges() {
     this.items = this.sortItems(this.items);
-    this.selectedItem = event.selectedItem.currentValue;
-    console.log(this.selectedItem); 
   }
 
   onCreateNewWbs(name: string) {
@@ -39,11 +39,15 @@ export class WorkBreakdownSelectionComponent implements OnInit, OnChanges {
     return wbsNode;
   }
 
-  onNodeChange(event: WbsNode) {
+  onNodeChange(event: WbsNode, cellInfo = null) {
     //when a new wbs is created, the items list is sorted alphabetically
     if (event != null && !this.items.find(item => item.nodeName === event.nodeName)) {
       this.items = [...this.items, event];
       this.items = this.sortItems(this.items);
+    }
+
+    if(this.isEditMode && cellInfo?.value != event?.nodeName){
+      cellInfo.setValue(event?.nodeName);
     }
   }
 
