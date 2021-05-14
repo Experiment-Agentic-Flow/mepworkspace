@@ -61,6 +61,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input()  set priceLabor(value: PriceLaborQuantity) {
     this.priceLaborQuantity =  {...value};
   }
+  @Input() isServerSideCalculationsEnabled: boolean;
 
   @Output() priceLaborEvent = new EventEmitter<PriceLaborQuantity>();
 

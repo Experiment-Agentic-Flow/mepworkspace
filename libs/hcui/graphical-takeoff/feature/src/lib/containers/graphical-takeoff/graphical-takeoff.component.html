@@ -254,6 +254,7 @@
   (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
   [userId]="userId"
   (priceLaborEvent)="calculatePriceLaborTotal($event)"
+  [isServerSideCalculationsEnabled] = "isServerSideCalculationsFeatureFlagOn"
 ></mep-takeoff-add-item>
 
 <mep-manage-work-breakdowns

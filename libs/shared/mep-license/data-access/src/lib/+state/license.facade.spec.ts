@@ -30,7 +30,8 @@ describe('LicenseFacade', () => {
         'TruEst_Dev_SetCountLength',
         'TruEst_Assemblies',
         'TruEst_NewApplicationNavigation',
-        'TruEst_ContractManagement'
+        'TruEst_ContractManagement',
+        'TruEst_ServerSideCalculations'
       ])
     };
 
@@ -299,6 +300,21 @@ describe('LicenseFacade', () => {
 
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(jasmine.any(RequestInitialFeatureFlags));
+    });
+
+    it('featureServerSideCalculations$ should return whether the current user has the TruEst_ServerSideCalculations feature flag', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_ServerSideCalculations: true });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureServerSideCalculations$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
     });
   });
 

@@ -9,6 +9,7 @@ import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/takeoff/ui';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff-custom-items-overview',
@@ -29,6 +30,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   isCustomFormSubmitted = false;
   isCustomFormCleared = false;
   priceLaborTotal: PriceLaborQuantity;
+  isServerSideCalculationsFeatureFlagOn: boolean;
 
   @Input() takeoffMode: TakeoffMode;
   @Input() shouldDeselectRow: BehaviorSubject<boolean>;
@@ -53,7 +55,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   @Output() customItemMeasureTypeChanged = new EventEmitter<any>();
   @Output() customItemSelected = new EventEmitter<EstimateLineItem>();
 
-  constructor(private stateService: StateService, private priceAndLaborService: PriceAndLaborService) {}
+  constructor(private stateService: StateService, private priceAndLaborService: PriceAndLaborService, private licenseFacade: LicenseFacade) {}
 
   ngOnInit() {
     combineLatest([this.selectedEstimateId$, this.accessToken$])
@@ -101,6 +103,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
       });
 
     this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
+    this.licenseFacade.featureServerSideCalculations$.pipe(takeWhile(() => this.isAlive)).subscribe(featureFlag => this.isServerSideCalculationsFeatureFlagOn = featureFlag);
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {

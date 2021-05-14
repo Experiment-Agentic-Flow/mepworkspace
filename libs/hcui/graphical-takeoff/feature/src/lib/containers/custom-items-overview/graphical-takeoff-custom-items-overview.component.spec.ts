@@ -1,3 +1,4 @@
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import {
@@ -63,6 +64,10 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     calculateTotalPriceLabor(price: number, labor: number, quantity: number, priceLaborUnit: number) { },
   };
 
+  const mockLicenseFacade = <any> {
+    featureServerSideCalculations$: of(true)
+  };
+
   let component;
   let fixture;
 
@@ -81,6 +86,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: PriceAndLaborService, useFactory: () => priceAndLaborServiceStub },
+        { provide: LicenseFacade, useFactory: () => mockLicenseFacade },
       ],
     }).compileComponents();
 

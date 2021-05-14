@@ -78,14 +78,25 @@
         ></mep-assembly-details>
       </div>
 
-      <mep-price-and-labor
-        [priceLaborQuantity]="priceLaborQuantity"
-        [isPriceLaborUnitColumnVisible]="!estimateLineItem?.isAssembly"
-        [currencySymbol]="currencySymbol"
-        [isTotalsCalculationsEnabled]="!estimateLineItem?.isAssembly"
-        (priceLaborQuantityEvent)="calculatePriceLabor($event)"
-        [isEditable]="false"
-      ></mep-price-and-labor>
+      <div *ngIf="isServerSideCalculationsEnabled">
+        <mep-price-and-labor
+          [priceLaborQuantity]="priceLaborQuantity"
+          [isPriceLaborUnitColumnVisible]="!estimateLineItem?.isAssembly"
+          [currencySymbol]="currencySymbol"
+          [isTotalsCalculationsEnabled]="!estimateLineItem?.isAssembly"
+          (priceLaborQuantityEvent)="calculatePriceLabor($event)"
+          [isEditable]="false"
+        ></mep-price-and-labor>
+      </div>
+      <div *ngIf="!isServerSideCalculationsEnabled">
+        <mep-pricing-labor
+          #pricingLabor
+          [(priceLaborQuantity)]="priceLaborQuantity"
+          [currencySymbol]="currencySymbol"
+          [showPriceLaborUnitColumn]="!estimateLineItem?.isAssembly"
+          [totalsCalculationsEnabled]="!estimateLineItem?.isAssembly"
+        ></mep-pricing-labor>
+      </div>
     </form>
   </ng-template>
 </mep-slider-panel>

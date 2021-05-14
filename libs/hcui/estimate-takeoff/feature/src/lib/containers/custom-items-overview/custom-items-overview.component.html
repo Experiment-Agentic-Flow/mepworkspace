@@ -25,6 +25,7 @@
   [panelHeight]="'calc(100% - 95px)'"
   (priceLaborEvent)="calculateTotalPriceLabor($event)"
   [priceLabor] ="priceLaborTotal"
+  [isServerSideCalculationsEnabled]="true"
 ></mep-takeoff-add-custom-item>
 <mep-takeoff-add-item
   id="takeoffItemSlider"
@@ -43,6 +44,7 @@
   (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
   (priceLaborEvent)="calculateTotalPriceLaborForSelectItem($event)"
   [priceLabor] ="priceLaborTotal"
+  [isServerSideCalculationsEnabled] = "true"
 ></mep-takeoff-add-item>
 <mep-manage-work-breakdowns
   class="manage-work-breakdowns"
