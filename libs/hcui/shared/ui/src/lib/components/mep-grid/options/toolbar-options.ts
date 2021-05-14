@@ -4,7 +4,8 @@ import { Observable } from "rxjs";
 
 export interface MEPToolbarOptions extends dxToolbarOptions {
   toolbarItemClicked?: ((e: string) => any);
-  items: MEPToolbarItem[]
+  items: MEPToolbarItem[],
+  toolbarHeight: string
 }
 export interface MEPToolbarItem extends dxToolbarItem {
   itemClicked?: ((e: any) => any);
@@ -14,11 +15,9 @@ export interface MEPToolbarItem extends dxToolbarItem {
 export const defaultToolbarOptions: MEPToolbarOptions = {
   visible: false,
   items: [],
-  height: 55
+  toolbarHeight: '55'
 };
 
-export const defaultToolbarItem: MEPToolbarItem = {
-};
 
 /**
  * Create default scrolling options for the MEP Grid.
@@ -28,8 +27,5 @@ export const createToolbarOptions = (options?: Partial<MEPToolbarOptions>): MEPT
   return { ...defaultToolbarOptions, ...options };
 };
 
-export const createToolbarItem = (item?: Partial<MEPToolbarItem>): MEPToolbarItem => {
-  return { ...defaultToolbarItem, ...item };
-};
 
 
