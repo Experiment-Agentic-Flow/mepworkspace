@@ -7,9 +7,10 @@
   <mep-work-breakdown-selection
     [form]="itemForm"
     [items]="wbsNodes"
+    [selectedItem]="setSelectedItem(cell.data.workBreakdown1)"
     [showHeader]="false"
     [isEditMode]="true"
-    [gridCellInfo]="cell"
+    (onItemChanged)="onItemChanged($event, cell)"
   >
   </mep-work-breakdown-selection>
 </div>
