@@ -2,10 +2,9 @@ import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angu
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { delay, filter, map, switchMap } from 'rxjs/operators';
+import { delay, map, switchMap } from 'rxjs/operators';
 import { ContractsService } from '@hcworkspace/hcui/contracts/data-access';
 import { Contract, ContractStatus } from '@hcworkspace/data-models/estimate-models';
-
 @Component({
   selector: 'mep-contract-panel',
   templateUrl: './contract-panel.component.html',
@@ -37,14 +36,18 @@ export class ContractPanelComponent implements OnInit {
   }
 
   get hasContractIdErrors() {
-    return this.hasContractIdFailedRequiredValidation || this.hasDuplicateContractId;
+    return this.hasContractIdFailedRequiredValidation || this.hasDuplicateContractId || this.hasValidContractIdError;
+  }
+
+  get hasValidContractIdError() {
+    return this.contractId.errors?.whitespace;
   }
 
   constructor(
     private formBuilder: FormBuilder,
     private translocoService: TranslocoService,
     private contractsService: ContractsService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     const translatedStatuses = this.translocoService.translateObject('contracts.contractStatuses');
@@ -73,14 +76,11 @@ export class ContractPanelComponent implements OnInit {
     this.contractIdInput.nativeElement.focus();
   }
 
-  endEditId() {
-    const trimmedId = this.contractId.value.trim();
-    if (this.contractId.value !== trimmedId) {
-      this.contractForm.patchValue({
-        'contractId': trimmedId,
-      });
-    }
-  }
+  // endEditId() {
+  //   this.contractForm.patchValue({
+  //     contractId: this.contractId.value,
+  //   });
+  // }
 
   onSubmit() {
     this.hasSubmit = true;
@@ -97,7 +97,7 @@ export class ContractPanelComponent implements OnInit {
         : '',
       name: this.contractForm.get('contractName').value ? this.contractForm.get('contractName').value.trim() : '',
       status: this.contractForm.get('contractStatus').value,
-      createdDate: undefined
+      createdDate: undefined,
     };
 
     this.createContract.emit(contract);
@@ -105,11 +105,7 @@ export class ContractPanelComponent implements OnInit {
 
   private createContractFormGroup() {
     return this.formBuilder.group({
-      contractId: [
-        '',
-        [Validators.required],
-        this.customUniqueIdValidator.bind(this),
-      ],
+      contractId: ['', [Validators.required], this.customUniqueIdValidator.bind(this)],
       contractName: [],
       contractDescription: [],
       contractStatus: [this.selectedStatus, []],
@@ -122,11 +118,11 @@ export class ContractPanelComponent implements OnInit {
 
   customUniqueIdValidator(control: AbstractControl) {
     return of({ duplicateId: true }).pipe(
-      filter(() => !!control.value?.trim()),
       delay(500),
-      switchMap((validationFailureResult) => {
-        return this.contractsService.contractExists(control.value.trim())
-          .pipe(map((contractExists) => (contractExists ? validationFailureResult : null)));
+      switchMap((validationFailed) => {
+        return this.contractsService.contractExists(control.value.trim()).pipe(
+          map((contractExists) => (contractExists ? validationFailed : null))
+        );
       })
     );
   }
