@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { concatMap, map, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
@@ -18,6 +18,7 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./summary-new.component.scss'],
 })
 export class SummaryNewComponent implements OnInit, OnDestroy {
+  @Output() contactsPanelFormChanged = new EventEmitter<any>();
   @ViewChild(SummaryGridComponent, { static: true }) summaryGrid: SummaryGridComponent;
   @ViewChild(SummaryHeaderComponent, { static: true }) header: SummaryHeaderComponent;
 
@@ -145,6 +146,10 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
       .subscribe((quoteModel) => {
         this.newQuoteModel = quoteModel;
       });
+  }
+
+  onContactsPanelFormChanged(event) {
+    this.contactsPanelFormChanged.emit(event);
   }
 
   ngOnDestroy() {

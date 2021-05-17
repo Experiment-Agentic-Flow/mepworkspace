@@ -1,5 +1,8 @@
-<mep-summary-new *ngIf="isNewSummary$ | async"></mep-summary-new>
+<mep-summary-new 
+  *ngIf="isNewSummary$ | async"
+  (contactsPanelFormChanged)="onContactsPanelFormChanged($event)">
+</mep-summary-new>
 
 <div *ngIf="!(isNewSummary$ | async)">
-  <router-outlet></router-outlet>
+  <router-outlet (activate)="onActivate($event)"></router-outlet>
 </div>

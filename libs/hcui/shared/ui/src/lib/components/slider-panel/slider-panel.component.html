@@ -11,7 +11,7 @@
   <div class="header" [hidden]="isHeaderHidden">
     <ng-template [ngTemplateOutlet]="headerTitleTemplate"></ng-template>
     <div *ngIf="showCloseBtn">
-      <button id="closePanel" class="btn close-icon-holder" (click)="closePanel()">
+      <button id="closePanel" type="button" class="btn close-icon-holder" (click)="closePanel()">
         <i class="ticons ticons-content_close"></i>
       </button>
     </div>
