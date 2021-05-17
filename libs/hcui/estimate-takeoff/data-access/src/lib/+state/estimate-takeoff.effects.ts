@@ -21,7 +21,7 @@ export class EstimateTakeoffEffects {
 
   createEstimateLineItem$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.createEstimateLineItem),
+      ofType(EstimateTakeoffActions.createLineItem),
       concatMap((action) =>
         this.estimateItemService.createEstimateLineItem(action.item).pipe(
           map((item) => {
@@ -29,7 +29,7 @@ export class EstimateTakeoffEffects {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription })
             );
-            return EstimateTakeoffActions.createEstimateLineItemSuccess({ item });
+            return EstimateTakeoffActions.createLineItemSuccess({ item });
           }),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
@@ -42,11 +42,11 @@ export class EstimateTakeoffEffects {
 
   updateEstimateLineItemQuantity$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.updateEstimateLineItemQuantity),
+      ofType(EstimateTakeoffActions.updateLineItemQuantity),
       concatMap((action) =>
         this.estimateItemService.updateEstimateLineItemQuantity(action.itemId,action.quantity).pipe(
           map((item) => {
-            return EstimateTakeoffActions.updateEstimateLineItemQuantitySuccess();
+            return EstimateTakeoffActions.updateLineItemQuantitySuccess();
           }),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('estimateTakeoff.updateItem.failedUpdate'));
@@ -59,11 +59,11 @@ export class EstimateTakeoffEffects {
 
   deleteEstimateLineItem$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.deleteEstimateLineItem),
+      ofType(EstimateTakeoffActions.deleteLineItem),
       concatMap((action) =>
         this.estimateItemService.deleteEstimateLineItem(action.itemId).pipe(
           map((item) => {
-            return EstimateTakeoffActions.deleteEstimateLineItemSuccess();
+            return EstimateTakeoffActions.deleteLineItemSuccess();
           }),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
@@ -76,18 +76,18 @@ export class EstimateTakeoffEffects {
 
   deleteEstimateLineItemSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.deleteEstimateLineItemSuccess),
+      ofType(EstimateTakeoffActions.deleteLineItemSuccess),
       switchMap((action) => {
         this.estimateItemService.reloadItems();
-        return of(EstimateTakeoffActions.deleteEstimateLineItemReloadSuccess());
+        return of(EstimateTakeoffActions.deleteLineItemReloadSuccess());
       })
     )
   );
 
   takeoffAssemblyQuantityChanged$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.takeoffQuantityChanged),
-      withLatestFrom(this.estimateTakeoffFacade.selectedEstimateLineItem$),
+      ofType(EstimateTakeoffActions.updateSelectedLineItemQuantity),
+      withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$),
       filter(([action, selectedEstimateLineItem]) => action.quantity && selectedEstimateLineItem.isAssembly),
       switchMap(([action, selectedEstimateLineItem]) => {
         return this.estimateItemService.calculateAssemblyPriceLabor(action.quantity, selectedEstimateLineItem).pipe(
