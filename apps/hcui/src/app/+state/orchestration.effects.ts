@@ -1,3 +1,4 @@
+import { PriceAndLaborService } from './../../../../../libs/hcui/estimate-takeoff/data-access/src/lib/services/price-and-labor.service';
 import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Injectable } from '@angular/core';
@@ -43,7 +44,8 @@ export class OrchestrationEffects {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private closeoutService: CloseoutService,
     private estimatesFacade: EstimatesFacade,
-    private drawingFacade: DrawingsFacade
+    private drawingFacade: DrawingsFacade,
+    private priceAndLaborService: PriceAndLaborService
   ) {}
 
   @Effect()
@@ -241,4 +243,30 @@ export class OrchestrationEffects {
     const errorStringText = JSON.stringify(errorString);
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
   }
+
+  @Effect()
+  graphicalQuantityChanged$ = this.actions$.pipe(
+    ofType(EstimateTakeoffActions.takeoffQuantityChanged),
+    withLatestFrom(this.estimateTakeoffFacade.selectedEstimateLineItem$, this.drawingFacade.allDrawings$),
+    filter(([action, selectedEstimateLineItem, allDrawings]) => {
+      const hasDigitalDrawing = allDrawings?.some((d) => d.isDigitalDrawing);
+      return action.quantity && !selectedEstimateLineItem.isAssembly && hasDigitalDrawing;
+    }),
+    switchMap(([action, selectedEstimateLineItem]) => {
+      if (action.quantity) {
+        return this.priceAndLaborService
+          .calculateTotalPriceLabor(
+            selectedEstimateLineItem.unitPrice,
+            selectedEstimateLineItem.labor,
+            selectedEstimateLineItem.quantity,
+            selectedEstimateLineItem.priceLaborUnit
+          )
+          .pipe(
+            map((response) => {
+              return EstimateTakeoffActions.graphicalQuantityChanged({ priceLaborQuantity: response });
+            })
+          );
+      }
+    })
+  );
 }
