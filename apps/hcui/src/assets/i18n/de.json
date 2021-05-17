@@ -322,8 +322,13 @@
   "drawings": {
     "title": "Laden Sie Ihre Zeichnungen hoch",
     "takeOffWithDrawings": "Laden Sie Ihre Zeichnungen hoch",
+    "dragAndDrop": "Ziehen Sie Ihre Dateien hierher ODER",
+    "browseFiles": "Dateien suchen",
+    "takeOffWithoutDrawings": "Ohne Zeichnungen fortfahren",
+    "continue": "Fortsetzen",
     "searchByDrawingName": "Suche nach dem Zeichnungsnamen",
-     "scheduleItems": "Weiter: Zeitplanelemente",
+    "uploaded": "Hochgeladen",
+    "scheduleItems": "Weiter: Zeitplanelemente",
     "selectSystems": "Weiter: Systeme",
     "continueWithoutDrawings": "Ohne Zeichnungen fortfahren",
     "deleteDrawing": "Zeichnung löschen",
@@ -748,6 +753,10 @@
     "uploadNewDrawing": "Neue Zeichnung hochladen",
     "manageDrawingList": "Zeichnungsliste verwalten",
     "addTakeoffText": "Klicken Sie auf die Leinwand, um Rechts die Anzahl oder den Typ des Artikel hinzuzufügen.",
+    "drawingScaleMessage": "Legen Sie als erstes den Masstab fest,",
+    "canBeginTakeoff": " erst dann können Sie mit der Stückliste beginnen",
+    "annotateOnDrawingMessage": "Sie können die Zeichnung jederzeit mit Anmerkungen versehen, ohne den Masstab festlegen zu müssen.",
+    "customDrawingNotification": "Klicken Sie, um einen Abstand in der Zeichnung zu zeichnen. Geben Sie die Abmessung der bekannten Länge ein.",
     "clickYellowButton": "Klicken Sie auf die gelbe Schaltfläche \"Stückliste erstellen\"",
     "toBeginTakeoff": " ausziehen Artikel beginnen.",
     "clickSummaryToReview": "Wenn Sie mit der Stückliste fertig sind, klicken Sie auf Zusammenfassung, um eine vollständige Stückliste anzuzeigen.",
@@ -772,7 +781,11 @@
       "currentDrawing": "Aktuelle Zeichnung",
       "pan": "Schwenken",
       "zoomIn": "Vergrössern",
-      "zoomOut": "Verkleinern"   
+      "zoomOut": "Verkleinern"   ,
+      "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
+      "rotateLeft": "Nach links drehen",
+      "rotateRight": "Nach rechts drehen"
+      
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",
@@ -794,6 +807,7 @@
       "or": "- ODER -",
        "dimension": "Abmessung",
       "unitOfMeasurement": "Masseinheit",
+      "drawScale": "Manuelle Masstabs-Eingabe",
       "meters": "Meter",
       "feet": "Füße",
       "drawNotificationMessage": "Klicken Sie, um zwei Punkte einer bekannten Entfernung zu zeichnen.",
@@ -937,7 +951,8 @@
       "deleteItemListErrorMessage": "Fehler beim Löschen der Artikelliste"
     },
     "noItemsMessage": "Hier gibt es keine Verzeichnisse oder Artikellisten! Klicken Sie auf „Neue hinzufügen“, um Ihr erstes Verzeichnis oder Ihre erste Artikelliste hinzuzufügen.",
-    "noFavoritesMessage": "Hier gibt es keine Listen! Tippen Sie auf „Liste erstellen“, um Ihre erste Favoritenliste hinzuzufügen."
+    "noFavoritesMessage": "Hier gibt es keine Listen! Tippen Sie auf „Liste erstellen“, um Ihre erste Favoritenliste hinzuzufügen.",
+    "noFavoriteItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel hinzufügen“, um Ihr erstes Artikel in diese Liste einzutragen."
   },
   "itemList": {
     "description": "Artikel Bezeichnung",
@@ -1622,7 +1637,7 @@
     },
     "procurementDialog": {
       "title": "Zu vorhandener Bestellung hinzufügen",
-      "description": "{{totalItems}} Artikel zu einer unten ausgewählten Bestellung hinzufügen",
+      "description": "{{numberOfSelectedItems}} Artikel zu einer unten ausgewählten Bestellung hinzufügen",
       "placeholder": "Filterbegriff eingeben",
       "openPurchaseOrder": "Bestellung öffnen",
       "addButton": "Hinzufügen",

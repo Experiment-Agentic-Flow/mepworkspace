@@ -9,6 +9,7 @@ import { Component, Input } from '@angular/core';
 import { ProcurementListsFacade } from '@hcworkspace/hcui/procurement-lists/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
+import { By } from '@angular/platform-browser';
 
 describe('ProcurementListComponent', () => {
   let component: ProcurementListComponent;
@@ -90,8 +91,10 @@ describe('ProcurementListComponent', () => {
 
   @Component({ selector: 'mep-add-purchase-orders-items', template: '' })
   class AddPurchaseOrdersItemsStub {
-    @Input() raiseOrderVisible;
     @Input() purchaseOrders;
+    @Input() dialogVisible;
+    @Input() numberOfSelectedItems;
+    @Input() isOpenPurchaseOrder;
   }
 
   procurementListsFacadeStub = <any>{
@@ -283,7 +286,15 @@ describe('ProcurementListComponent', () => {
     expect(component.addPurchaseOrderDialogVisible).toEqual(true);
   });
 
-  it('closeAddItemsDialog() should set addPurchaseOrderDialogVisible to true from event', () => {
+  it('openAddItemsDialog() should set isOpenPurchaseOrder to false', () => {
+    component.isOpenPurchaseOrder = true;
+
+    component.openAddItemsDialog();
+
+    expect(component.isOpenPurchaseOrder).toEqual(false);
+  });
+
+  it('closeAddItemsDialog() should set addPurchaseOrderDialogVisible value', () => {
     component.addPurchaseOrderDialogVisible = false;
 
     component.closeAddItemsDialog({ openPurchaseOrder: true, dialogVisible: true });
@@ -291,15 +302,7 @@ describe('ProcurementListComponent', () => {
     expect(component.addPurchaseOrderDialogVisible).toEqual(true);
   });
 
-  it('closeAddItemsDialog() should set addPurchaseOrderDialogVisible to false from event', () => {
-    component.addPurchaseOrderDialogVisible = true;
-
-    component.closeAddItemsDialog({ openPurchaseOrder: false, dialogVisible: false });
-
-    expect(component.addPurchaseOrderDialogVisible).toEqual(false);
-  });
-
-  it('closeAddItemsDialog() should set isOpenPurchaseOrder to true from event', () => {
+  it('closeAddItemsDialog() should set isOpenPurchaseOrder value', () => {
     component.isOpenPurchaseOrder = false;
 
     component.closeAddItemsDialog({ openPurchaseOrder: true, dialogVisible: true });
@@ -307,15 +310,7 @@ describe('ProcurementListComponent', () => {
     expect(component.isOpenPurchaseOrder).toEqual(true);
   });
 
-  it('closeAddItemsDialog() should set isOpenPurchaseOrder to false from event', () => {
-    component.isOpenPurchaseOrder = true;
-
-    component.closeAddItemsDialog({ openPurchaseOrder: false, dialogVisible: false });
-
-    expect(component.isOpenPurchaseOrder).toEqual(false);
-  });
-
-  it('addToExistingPurchaseOrder() should set isOpenPurchaseOrder to true from event', () => {
+  it('addToExistingPurchaseOrder() should set isOpenPurchaseOrder value', () => {
     component.isOpenPurchaseOrder = false;
 
     component.addToExistingPurchaseOrder({ openPurchaseOrder: true, dialogVisible: true });
@@ -323,11 +318,37 @@ describe('ProcurementListComponent', () => {
     expect(component.isOpenPurchaseOrder).toEqual(true);
   });
 
-  it('addToExistingPurchaseOrder() should set isOpenPurchaseOrder to false from event', () => {
-    component.isOpenPurchaseOrder = true;
+  it('assignNumberOfSelectedItems should set the numberOfSelectedItems value if the event has a number value', () => {
+    component.numberOfSelectedItems = 5;
 
-    component.addToExistingPurchaseOrder({ openPurchaseOrder: false, dialogVisible: false });
+    component.assignNumberOfSelectedItems(2);
 
-    expect(component.isOpenPurchaseOrder).toEqual(false);
+    expect(component.numberOfSelectedItems).toEqual(2);
+  });
+
+  describe('raiseOrderButton', () => {
+    it('should be disabled on component init', () => {
+      const raiseOrderButton = fixture.debugElement.query(By.css('#raiseOrderButton'));
+
+      expect(raiseOrderButton.nativeElement.disabled).toBeTruthy();
+    });
+
+    it('should be disabled if there are no selected items', () => {
+      component.numberOfSelectedItems = 0;
+      fixture.detectChanges();
+
+      const raiseOrderButton = fixture.debugElement.query(By.css('#raiseOrderButton'));
+
+      expect(raiseOrderButton.nativeElement.disabled).toBeTruthy();
+    });
+
+    it('should be enabled if there are selected items', () => {
+      component.numberOfSelectedItems = 5;
+      fixture.detectChanges();
+
+      const raiseOrderButton = fixture.debugElement.query(By.css('#raiseOrderButton'));
+
+      expect(raiseOrderButton.nativeElement.disabled).toBeFalsy();
+    });
   });
 });

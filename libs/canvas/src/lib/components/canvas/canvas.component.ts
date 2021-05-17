@@ -11,6 +11,7 @@ import {
   ElementRef,
   AfterViewInit
 } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK, TOOL_TYPE, COMMAND, CANVAS_CALLBACK_TYPE, MEPCanvas, IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -22,7 +23,16 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   // tslint:disable-next-line:no-shadowed-variable
-  constructor(@Inject(MEPCanvas) public MEPCanvas: IMEPCanvas, private translocoService: TranslocoService) {}
+  constructor(
+    @Inject(MEPCanvas) public MEPCanvas: IMEPCanvas,
+    private translocoService: TranslocoService,
+    private activatedRoute: ActivatedRoute
+  ) {
+    const canvasFramework = this.activatedRoute.snapshot.data.canvasFramework;
+    if (canvasFramework) {
+      this.MEPCanvas = canvasFramework;
+    }
+  }
 
   @Input() userSettings: any;
   @Input() appSettings: any;
