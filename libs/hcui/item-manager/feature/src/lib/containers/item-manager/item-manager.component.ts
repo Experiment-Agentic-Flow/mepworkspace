@@ -124,7 +124,7 @@ export class ItemManagerComponent implements OnInit {
       {
         location: "after", 
         template: "createAction",
-        text: "Create List"        
+        text: this.translocoService.translate('itemManager.createList')        
       }
     ];
   }
