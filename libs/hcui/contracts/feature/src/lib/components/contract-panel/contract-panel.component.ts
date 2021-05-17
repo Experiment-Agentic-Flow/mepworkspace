@@ -76,12 +76,12 @@ export class ContractPanelComponent implements OnInit {
     this.contractIdInput.nativeElement.focus();
   }
 
-  // endEditId() {
-  //   this.contractForm.patchValue({
-  //     contractId: this.contractId.value,
-  //   });
-  // }
-
+  onContractIdFocus() {
+    if (this.contractId.value !== this.contractId.value.trim()) {
+      this.contractId.setValue(this.contractId.value.trim());
+    }
+  }
+  
   onSubmit() {
     this.hasSubmit = true;
 
@@ -120,9 +120,9 @@ export class ContractPanelComponent implements OnInit {
     return of({ duplicateId: true }).pipe(
       delay(500),
       switchMap((validationFailed) => {
-        return this.contractsService.contractExists(control.value.trim()).pipe(
-          map((contractExists) => (contractExists ? validationFailed : null))
-        );
+        return this.contractsService
+          .contractExists(control.value.trim())
+          .pipe(map((contractExists) => (contractExists ? validationFailed : null)));
       })
     );
   }
