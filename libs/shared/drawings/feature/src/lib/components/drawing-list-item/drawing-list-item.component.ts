@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild, AfterViewInit, ElementRef } from '@angular/core';
-import { DrawingListModel } from '../drawing-list/drawing-list.model';
 import { filter, tap, takeWhile, switchMap, mapTo } from 'rxjs/operators';
 import { fromEvent, of, merge } from 'rxjs';
+import { DrawingListModel } from '../../models/drawing-list.model';
 
 @Component({
   selector: 'mep-drawings-list-item',

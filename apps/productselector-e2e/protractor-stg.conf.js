@@ -5,15 +5,14 @@ const defaultConfig = require('./protractor.conf.js');
 let stgConfig = {
   allScriptsTimeout: 200000,
   jasmineNodeOpts: {
-    defaultTimeoutInterval: 100000
+    defaultTimeoutInterval: 100000,
   },
   params: {
     credentials: {
-      username: 'test_oh@test.test',
-      password: 'Trimble2018!',
-      authorizationToken: `Basic Sl9YZkNocDVaYWVrcmZEdzRxemc4YmtEUE9zYTp5MWNxYlJsZ21yV2xvNTNSd0w3Z2dFZnFMSGth`,
-      url: 'https://identity-stg.trimble.com/'
-    }
-  }
+      username: 'test_email@mailinator.com',
+      password: 'Welcome12345!',
+      url: 'https://dev-services.trimbleplatform.ninja/',
+    },
+  },
 };
 exports.config = Object.assign(defaultConfig.config, stgConfig);

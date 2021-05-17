@@ -12,6 +12,7 @@ import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { FavoriteViewModel } from 'libs/hcui/item-manager/data-access/src/lib/models/favorite.model';
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-takeoff-lists',
@@ -40,6 +41,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     private favouritesGridConfig: FavouritesGridConfig,
     private stateService: StateService,
     private appSettingsStateService: AppSettingsStateService,
+    private router: Router,
     ) {
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffLists });
     this.itemManagerFacade.loadTakeoffLists();
@@ -91,7 +93,9 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     //     text: "Create List"        
     //   }
     // ];
-  };
+  
+    this.gridOptions.onRowDblClick = this.onRowDblClick;
+  }
 
   ngOnInit() {
     for (const industry in DiscriminatorIndustry) {
@@ -111,6 +115,10 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       this.gridOptions.dataSource = list;
       this.isDataLoaded = true;
     });
+  }
+
+  onRowDblClick = (e) => {
+    this.router.navigateByUrl(`/mycontent/takeofflists/${e.data.id}`)
   }
 
   submitButtonIsEnabled(input: string) {

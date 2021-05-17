@@ -9,8 +9,12 @@ import { DrawingRotationComponent } from './components/drawing-rotation/drawing-
 import { FormsModule } from '@angular/forms';
 import { DrawingListActionsComponent } from './components/drawing-list-actions/drawing-list-actions.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
+import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
+import { UniqueDrawingNameValidatorDirective } from './components/drawing-list-item/unique-drawing-name.directive';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
-  
+
 @NgModule({
   imports: [
     CommonModule,
@@ -22,16 +26,17 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     DxScrollViewModule,
     DxListModule,
     DxSelectBoxModule,
-    DxButtonModule, 
+    DxButtonModule,
     DxTextBoxModule,
     DxTooltipModule,
     DxFileUploaderModule,
     DxCheckBoxModule,
     DxButtonModule,
-    NgSelectModule
+    NgSelectModule,
+    UtilsCommonModule
   ],
-  declarations: [DrawingScaleComponent,DrawingRotationComponent, FileUploadComponent,DrawingListActionsComponent],
-  exports:[DrawingScaleComponent,DrawingRotationComponent, FileUploadComponent,DrawingListActionsComponent],
+  declarations: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingListItemComponent],
+  exports: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -42,8 +47,6 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
       multi: true
     }
   ]
- 
-
 })
 export class SharedDrawingsFeatureModule {
   static overrideTranslations(translation: any) {
