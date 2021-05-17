@@ -1,10 +1,11 @@
 import ActiveCanvas from '../+state/active-canvas';
 import { ActiveKeys } from '../+state/active-keys';
+import Config from '../config/config';
 import Calculate from './calculate';
 
 export class PolarUtilties {
   static isPolarActive() {
-    const override = ActiveKeys.keys.active === 'Control';
+    const override = ActiveKeys.keys.active === Config.keybindings.polar;
     return (ActiveCanvas.polarMode && !override) || (!ActiveCanvas.polarMode && override);
   }
 

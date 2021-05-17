@@ -55,7 +55,7 @@ export default class DimensionLineTool {
       }
 
       runStarted = true;
-      const pointer = ActiveCanvas.canvas.getPointer(event.e);
+      const pointer = canvas.getPointer(event.e);
       options.groupId = Utilities.generateGuid();
 
       line = ObjectFactory.buildLine(options, [pointer.x, pointer.y, pointer.x, pointer.y]);
@@ -76,9 +76,9 @@ export default class DimensionLineTool {
 
       Connection.connect(endVertex, connectionEnd);
 
-      ActiveCanvas.canvas.add(line);
-      ActiveCanvas.canvas.add(startVertex);
-      ActiveCanvas.canvas.add(endVertex);
+      canvas.add(line);
+      canvas.add(startVertex);
+      canvas.add(endVertex);
 
       objectsToSave.push(line);
       objectsToSave.push(startVertex);
@@ -139,7 +139,7 @@ export default class DimensionLineTool {
       endVertex.angle = angle;
       line.setCoords();
       endVertex.setCoords();
-      ActiveCanvas.canvas.requestRenderAll();
+      canvas.requestRenderAll();
     }
 
     function onKeyDown(e) {
