@@ -4,13 +4,13 @@ import { DrawingListComponent } from './drawing-list.component';
 import { Input, Component, Directive, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { By } from '@angular/platform-browser';
-import { DrawingListModel } from './drawing-list.model';
 import * as dialog from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DevextremeTestDoublesModule, DxListTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { StateService } from '../../application-services/state.service';
 import { of, ReplaySubject } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { DrawingListModel } from '../../models/drawing-list.model';
 
 describe('DrawingListComponent', () => {
 
