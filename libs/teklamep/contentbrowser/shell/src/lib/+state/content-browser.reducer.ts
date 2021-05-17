@@ -17,6 +17,13 @@ export interface TreeViewState {
   selectedFilterKeys: string[];
 }
 
+/**
+ * Entity state interface
+ */
+export interface EntityState {
+  selectedEntity: any;
+}
+
 // ------------------------------------------- Initial States  -------------------------------------------
 
 /**
@@ -28,8 +35,16 @@ export const initialTreeViewState: TreeViewState = {
   selectedFilterKeys: [],
 };
 
+/**
+ * Initial Entity State
+ */
+export const initialEntityState: EntityState = {
+  selectedEntity: {},
+};
+
 // ------------------------------------------- Reducers  -------------------------------------------
 
+// --------TREE VIEW
 const treeViewReducer = createReducer(
   initialTreeViewState,
   on(
@@ -47,7 +62,7 @@ const treeViewReducer = createReducer(
       }
       const lastSelectedId = state.selectedFilterKeys[state.selectedFilterKeys.length - 1];
       updateFilterWithsubcategories(state.filterCategories, selectionElementChildren, lastSelectedId);
-      return {...state};
+      return { ...state };
     }
   ),
   on(
@@ -63,6 +78,25 @@ const treeViewReducer = createReducer(
 export function reducerTreeView(state: TreeViewState | undefined, action: Action): TreeViewState {
   return treeViewReducer(state, action);
 }
+
+// --------ENTITY
+const entityReducer = createReducer(
+  initialEntityState,
+  on(
+    ContentBrowserActions.changeSelectedEntity,
+    (state, { selectedEntity }): EntityState => ({
+      ...state,
+      selectedEntity: selectedEntity,
+    })
+  )
+);
+
+// reducers functions
+export function reducerEntity(state: EntityState | undefined, action: Action): EntityState {
+  return entityReducer(state, action);
+}
+
+// ------------------------------------------- Helpers  -------------------------------------------
 
 /**
  * Find and replace a filter in the tree with a copy that includes the loaded subcategories.

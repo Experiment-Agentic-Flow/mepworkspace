@@ -53,6 +53,7 @@ export class DrawingsStateService extends StateService {
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
+    //TODO: This kind of logics we can move into corresponding service/facade itself as we are using
     return this.takeoffService.getAllTakeoffRecordsByDrawingId(id).pipe(map(takeoff => takeoff.auditList.length < 1));
   }
 

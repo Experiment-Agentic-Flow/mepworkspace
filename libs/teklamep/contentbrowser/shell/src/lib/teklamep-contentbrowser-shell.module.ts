@@ -15,7 +15,7 @@ import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/
 import { EffectsModule } from '@ngrx/effects';
 import { ContentBrowserEffects } from './+state/content-browser.effects';
 import { StoreModule } from '@ngrx/store';
-import { reducerTreeView } from './+state/content-browser.reducer';
+import { reducerEntity, reducerTreeView } from './+state/content-browser.reducer';
 import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 
 import { TeklamepSharedEntityDetailsModule } from '@hcworkspace/teklamep/shared/entity-details';
@@ -44,6 +44,7 @@ const routes: Routes = [
     TeklamepSharedErrorModule,
     SharedContentSearchUiModule,
     StoreModule.forFeature('TreeView', reducerTreeView),
+    StoreModule.forFeature('Entity', reducerEntity),
     EffectsModule.forFeature([ContentBrowserEffects]),
     SharedUiModule,
     TeklamepSharedEntityListModule,

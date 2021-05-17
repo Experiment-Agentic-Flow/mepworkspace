@@ -26,7 +26,6 @@ import { ItemManagerModalComponent } from './components/item-manager-modal/item-
 import { ItemLibraryComponent } from './containers/item-library/item-library.component';
 import { RouterModule, Routes } from '@angular/router';
 import { TakeoffListsComponent } from './containers/takeoff-lists/takeoff-lists.component';
-import { TakeoffListComponent } from './components/takeoff-list/takeoff-list.component';
 import { ItemManagerListComponent } from './components/item-list/item-list.component';
 import { UniqueItemNameDirective } from './components/item-manager-modal/unique-item-name.directive';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
@@ -40,6 +39,7 @@ import { CreateCustomItemComponent } from './components/create-custom-item/creat
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { TakeoffListModalComponent } from './components/takeoff-list-modal/takeoff-list-modal.component';
 import { FavouritesGridConfig } from './containers/takeoff-lists/configuration/favourites-grid.config';
+import { FavoriteItemsComponent } from './components/favorite-items/favorite-items.component';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -50,7 +50,7 @@ export const itemManagerRoutes: Routes = [
       {
         path: 'takeofflists/:id',
         pathMatch: 'full',
-        component: TakeoffListComponent,
+        component: FavoriteItemsComponent,
         canActivate: [FeatureFlagGuard, MepAuthenticateGuard],
         data: { featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } }
       },
@@ -122,12 +122,12 @@ export const itemManagerRoutes: Routes = [
     ItemManagerModalComponent,
     ItemLibraryComponent,
     TakeoffListsComponent,
-    TakeoffListComponent,
     UniqueItemNameDirective,
     NoItemsComponent,
     NavigationSidebarComponent,
     FilterGroupingEditToolbarComponent,
-    TakeoffListModalComponent
+    TakeoffListModalComponent,
+    FavoriteItemsComponent
   ]
 })
 export class HcuiItemManagerFeatureModule {}

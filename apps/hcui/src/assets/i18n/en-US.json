@@ -322,8 +322,13 @@
   "drawings": {
     "title": "Upload your drawings",
     "takeOffWithDrawings": "Takeoff with drawings",
-      "searchByDrawingName": "Search by drawing name",
-      "scheduleItems": "Next: Schedule Items",
+    "dragAndDrop": "Drag and drop your files here OR",
+    "browseFiles": "Browse files",
+    "takeOffWithoutDrawings": "Takeoff without drawings",
+    "continue": "Continue",
+    "searchByDrawingName": "Search by drawing name",
+    "uploaded": "Uploaded",
+    "scheduleItems": "Next: Schedule Items",
     "selectSystems": "Next: Systems",
     "continueWithoutDrawings": "Continue without drawings",
     "deleteDrawing": "Delete drawing",
@@ -748,6 +753,10 @@
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
     "addTakeoffText": "Click the drawing to take off items\n or type a quantity in the table.",
+    "drawingScaleMessage": "You must set your drawing scale before you ",
+    "canBeginTakeoff": "can begin takeoff",
+    "annotateOnDrawingMessage": "You may annotate on the drawing anytime, without needing to set your scale.",
+    "customDrawingNotification": "Click to draw a distance on the drawing. Enter the dimension of the known length.",
     "clickYellowButton": "Click the yellow \"Start Takeoff\" button",
     "toBeginTakeoff": " to begin taking off items.",
     "clickSummaryToReview": "After you are done with takeoff, click Summary to review a full bill of material.",
@@ -764,7 +773,8 @@
       "navigate": "Navigate",
       "annotate": "Annotate",
       "nextSummary": "Next: Summary",
-           "rectangle": "Rectangle",
+      "unableToRotate": "Unable to rotate drawing because there are annotations or takeoffs",
+      "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",
       "note": "Note",
@@ -772,7 +782,9 @@
       "currentDrawing": "Current Drawing",
       "pan": "Pan",
       "zoomIn": "Zoom In",
-      "zoomOut": "Zoom Out"
+      "zoomOut": "Zoom Out",
+      "rotateLeft": "Rotate Left",
+      "rotateRight": "Rotate Right"
       
     },
     "drawingPopup": {
@@ -793,6 +805,7 @@
       "chooseAScale": "Choose a Scale",
       "setScale": "Set Scale",
       "or": "- OR -",
+      "drawScale": "Draw Scale",
        "dimension": "Dimension",
       "unitOfMeasurement": "Unit of Measurement",
       "meters": "Meter",
@@ -938,7 +951,8 @@
       "deleteItemListErrorMessage": "Error with item list deletion"
     },
     "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list.",
-    "noFavoritesMessage": "There are no lists here! Click \"Create List\" to add your first favorite list."
+    "noFavoritesMessage": "There are no lists here! Click \"Create List\" to add your first favorite list.",
+    "noFavoriteItemsMessage": "There are no items here! Click \"Add Item\" to add your first item to this list."
   },
   "itemList": {
     "description": "Item Description",
@@ -1623,7 +1637,7 @@
     },
     "procurementDialog": {
       "title": "Add To Existing Purchase Order",
-      "description": "Add {{totalItems}} item(s) to a purchase order selected below",
+      "description": "Add {{numberOfSelectedItems}} item(s) to a purchase order selected below",
       "placeholder": "Type to filter",
       "openPurchaseOrder": "Open purchase order",
       "addButton": "Add",

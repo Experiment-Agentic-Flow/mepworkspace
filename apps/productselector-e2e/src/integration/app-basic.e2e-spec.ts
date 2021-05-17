@@ -12,11 +12,8 @@ describe('Product Selector', () => {
   beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
-    accessToken = requestResponse.body.access_token;
-    await browser.driver
-      .manage()
-      .window()
-      .maximize();
+    accessToken = requestResponse.body.accessToken;
+    await browser.driver.manage().window().maximize();
   });
   describe('Product Selector - valve category', () => {
     let index = 0;
@@ -59,22 +56,22 @@ describe('Product Selector', () => {
     // });
 
     it('Test should check if "Category" label is displayed', async () => {
-      const categoryFilterLabel = page.getFiltersLabel(0);  //  TODO: change to 1 when search is added back
+      const categoryFilterLabel = page.getFiltersLabel(0); //  TODO: change to 1 when search is added back
       await browserWaitHelper.verifyElementVisibility(categoryFilterLabel);
     });
 
     it('Test should check if "Manufacturers" label is displayed', async () => {
-      const manufacturerFilterLabel = page.getFiltersLabel(1);  //  TODO: change to 2 when search is added back
+      const manufacturerFilterLabel = page.getFiltersLabel(1); //  TODO: change to 2 when search is added back
       await browserWaitHelper.verifyElementVisibility(manufacturerFilterLabel);
     });
 
     it('Test should check if "Diameter" label is displayed', async () => {
-      const diamterFilterLabel = page.getFiltersLabel(2);   //  TODO: change to 3 when search is added back
+      const diamterFilterLabel = page.getFiltersLabel(2); //  TODO: change to 3 when search is added back
       await browserWaitHelper.verifyElementVisibility(diamterFilterLabel);
     });
 
     it('Test should check if "Available valves" label is displayed', async () => {
-      const availableValvesLabel = page.getFiltersLabel(3);   //  TODO: change to 4 when search is added back
+      const availableValvesLabel = page.getFiltersLabel(3); //  TODO: change to 4 when search is added back
       await browserWaitHelper.verifyElementVisibility(availableValvesLabel);
     });
 
@@ -120,43 +117,28 @@ describe('Product Selector', () => {
     // });
 
     it('Test should check if translate for "Category" label is correct', async () => {
-      const secondFilterLabel = page.getFiltersLabel(0);  //  TODO: change to 1 when search is added back
-      await browserWaitHelper.verifyElementTextPresence(
-        secondFilterLabel,
-        'Category'
-      );
+      const secondFilterLabel = page.getFiltersLabel(0); //  TODO: change to 1 when search is added back
+      await browserWaitHelper.verifyElementTextPresence(secondFilterLabel, 'Category');
     });
 
     it('Test should check if translate for "Manufacturers" label is correct', async () => {
-      const thirdFilterLabel = page.getFiltersLabel(1);   //  TODO: change to 2 when search is added back
-      await browserWaitHelper.verifyElementTextPresence(
-        thirdFilterLabel,
-        'Manufacturers'
-      );
+      const thirdFilterLabel = page.getFiltersLabel(1); //  TODO: change to 2 when search is added back
+      await browserWaitHelper.verifyElementTextPresence(thirdFilterLabel, 'Manufacturers');
     });
 
     it('Test should check if translate for "Diameter" label is correct', async () => {
-      const fourthFilterLabel = page.getFiltersLabel(2);    //  TODO: change to 3 when search is added back
-      await browserWaitHelper.verifyElementTextPresence(
-        fourthFilterLabel,
-        'Diameter'
-      );
+      const fourthFilterLabel = page.getFiltersLabel(2); //  TODO: change to 3 when search is added back
+      await browserWaitHelper.verifyElementTextPresence(fourthFilterLabel, 'Diameter');
     });
 
     it('Test should check if translate for "Available valves" label is correct', async () => {
-      const fifthFilterLabel = page.getFiltersLabel(3);   //  TODO: change to 4 when search is added back
-      await browserWaitHelper.verifyElementTextPresence(
-        fifthFilterLabel,
-        'Available valves'
-      );
+      const fifthFilterLabel = page.getFiltersLabel(3); //  TODO: change to 4 when search is added back
+      await browserWaitHelper.verifyElementTextPresence(fifthFilterLabel, 'Available valves');
     });
 
     it('Test should check if translate for "Selected valve" label is correct', async () => {
       const selectedLabelText = page.getSelectedLabelText();
-      await browserWaitHelper.verifyElementTextPresence(
-        selectedLabelText,
-        'Selected valve'
-      );
+      await browserWaitHelper.verifyElementTextPresence(selectedLabelText, 'Selected valve');
     });
 
     // TODO: decomment when search is added back
@@ -165,16 +147,16 @@ describe('Product Selector', () => {
     // });
 
     it('Test should check if translate for "Category" placeholder is correct', async () => {
-      expect(await page.getPlaceholderText(0)).toEqual('Search/select');    // TODO: change to 1 when search is added back
+      expect(await page.getPlaceholderText(0)).toEqual('Search/select'); // TODO: change to 1 when search is added back
     });
 
     it('Test should check if translate for "Manufacturers" placeholder is correct', async () => {
-      expect(await page.getPlaceholderText(1)).toEqual('Search/select');    // TODO: change to 2 when search is added back
+      expect(await page.getPlaceholderText(1)).toEqual('Search/select'); // TODO: change to 2 when search is added back
     });
 
     it('Test should check if translate for "Diameter" placeholder is correct', async () => {
       browser.driver.sleep(sleepTime * 5);
-      expect(await page.getPlaceholderText(2)).toEqual('Search/select');    // TODO: change to 3 when search is added back
+      expect(await page.getPlaceholderText(2)).toEqual('Search/select'); // TODO: change to 3 when search is added back
     });
 
     it('Test should check if OkButton is displayed', async () => {
@@ -192,9 +174,7 @@ describe('Product Selector', () => {
     });
 
     it('Test should check if translate for Cancel is correct', async () => {
-      expect(await page.getCancelButton().getAttribute(ariaLabel)).toEqual(
-        'Cancel'
-      );
+      expect(await page.getCancelButton().getAttribute(ariaLabel)).toEqual('Cancel');
     });
 
     it('Test should check if image tab title is displayed', async () => {
@@ -209,10 +189,7 @@ describe('Product Selector', () => {
 
     it('Test should check if translate for image tab title is correct', async () => {
       const imageTabTitleText = page.getTabTitleText(0);
-      await browserWaitHelper.verifyElementTextPresence(
-        imageTabTitleText,
-        'Image'
-      );
+      await browserWaitHelper.verifyElementTextPresence(imageTabTitleText, 'Image');
     });
 
     it('Test should check if translate for 3D tab title is correct', async () => {
@@ -227,10 +204,7 @@ describe('Product Selector', () => {
 
     it('Test should check if translate for detail container is correct', async () => {
       const noSelectedText = page.getNoSelectText();
-      await browserWaitHelper.verifyElementTextPresence(
-        noSelectedText,
-        'Select a valve to preview'
-      );
+      await browserWaitHelper.verifyElementTextPresence(noSelectedText, 'Select a valve to preview');
     });
 
     it('Test should check if dropdowneditor icon appears', async () => {
@@ -254,10 +228,7 @@ describe('Product Selector', () => {
     it('Test should check if reset icon appears when type', async () => {
       index = await page.getResetButtons().count();
       for (let i = 0; i < index; i++) {
-        await page
-          .getTexteditorInputs()
-          .get(i)
-          .sendKeys(wrongString);
+        await page.getTexteditorInputs().get(i).sendKeys(wrongString);
         const resetIcon = page.getResetButtons().get(i);
         await browserWaitHelper.verifyElementVisibility(resetIcon);
       }
@@ -276,10 +247,7 @@ describe('Product Selector', () => {
         await resetButtons.click();
         await browser.driver.sleep(sleepTime);
 
-        await browserWaitHelper.verifyElementTextPresence(
-          textEditorInputs,
-          page.stringEmpty
-        );
+        await browserWaitHelper.verifyElementTextPresence(textEditorInputs, page.stringEmpty);
 
         await browserWaitHelper.waitForElementToBeClickable(textEditorInputs);
 
@@ -350,12 +318,7 @@ describe('Product Selector', () => {
         await browser.driver.sleep(sleepTime);
         await selectedBoxInput.sendKeys(wrongString);
         await browser.driver.sleep(sleepTime);
-        expect(
-          await page
-            .getSelectBoxes()
-            .get(i)
-            .getAttribute(classAttribute)
-        ).toContain(borderRedClass);
+        expect(await page.getSelectBoxes().get(i).getAttribute(classAttribute)).toContain(borderRedClass);
       }
     });
 
@@ -370,12 +333,7 @@ describe('Product Selector', () => {
       for (let i = 1; i < index; i++) {
         await page.sendKeyEvent(protractor.Key.TAB);
         await browser.driver.sleep(sleepTime);
-        expect(
-          await page
-            .getTexteditorInputs()
-            .get(i)
-            .getAttribute(ariaExpanded)
-        ).toEqual('true');
+        expect(await page.getTexteditorInputs().get(i).getAttribute(ariaExpanded)).toEqual('true');
       }
     });
   });
@@ -411,16 +369,13 @@ describe('Product Selector', () => {
     // });
 
     it('Test if "Available pumps" label is displayed', async () => {
-      const availablePumpsLabel = page.getFiltersLabel(3);  // TODO: change to 4 when search is added back
+      const availablePumpsLabel = page.getFiltersLabel(3); // TODO: change to 4 when search is added back
       await browserWaitHelper.verifyElementVisibility(availablePumpsLabel);
     });
 
     it('Test if "Available pumps" label is correctly translated', async () => {
-      const fourthFilterLabel = page.getFiltersLabel(3);  // TODO: change to 4 when search is added back
-      await browserWaitHelper.verifyElementTextPresence(
-        fourthFilterLabel,
-        availablePumps
-      );
+      const fourthFilterLabel = page.getFiltersLabel(3); // TODO: change to 4 when search is added back
+      await browserWaitHelper.verifyElementTextPresence(fourthFilterLabel, availablePumps);
     });
 
     it('Test if "Selected pump" label is displayed', async () => {
@@ -430,10 +385,7 @@ describe('Product Selector', () => {
 
     it('Test if "Selected pump" label is correctly translated', async () => {
       const selectedLabel = page.getSelectedLabel();
-      await browserWaitHelper.verifyElementTextPresence(
-        selectedLabel,
-        selectedPump
-      );
+      await browserWaitHelper.verifyElementTextPresence(selectedLabel, selectedPump);
     });
 
     // TODO: decomment THIS test only when search is added back.

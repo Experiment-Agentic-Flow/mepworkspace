@@ -30,7 +30,7 @@ export class ProcurementListsFeatureStateService extends StateService implements
     this.purchaseOrders$ = this.purchaseOrdersFacade.purchaseOrders$;
 
     this.accessToken$ = this.mepAuthenticateFacade.token$;
-    this.selectedEstimateId$ = of('75db3ee2-c57b-456f-850a-8d92f4f20d2f');
+    this.selectedEstimateId$ = of('7f107675-5ecc-400f-ade6-0628895c0939');
     this.contentViewType$ = this.contentViewTypeService.viewType$;
     this.currencySymbol$ = of(Currency.GBP).pipe(
       takeWhile(() => this.alive),
