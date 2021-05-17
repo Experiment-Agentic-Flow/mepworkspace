@@ -51,7 +51,7 @@ describe('BreakmasterComponent', () => {
       },
     };
     const closeoutStateService: CloseoutStateService = <any>{
-      get isBaseManageWbsEnabled$() {
+      get featureWbs$() {
         return of(false);
       },
     };
@@ -121,9 +121,9 @@ describe('BreakmasterComponent', () => {
       expect(component.showWbsBreakdown).toEqual(false);
     });
 
-    it('should set showWbsBreakdown to true when selectedBreakdown is Work Breakdown and isBaseManageWbsEnabled is true on closeoutFacade.breakdown$ subscribe', () => {
+    it('should set showWbsBreakdown to true when selectedBreakdown is Work Breakdown and featureWbs is true on closeoutFacade.breakdown$ subscribe', () => {
       const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-      spyOnProperty(closeoutStateService, 'isBaseManageWbsEnabled$').and.returnValue(of(true));
+      spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(true));
 
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
       closeoutFacade.breakdown$ = of(<any>{
@@ -157,7 +157,7 @@ describe('BreakmasterComponent', () => {
     it('should set correct booleans if existingSelectedBreakdown is Drawing', () => {
       // Arrange
       const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-      spyOnProperty(closeoutStateService, 'isBaseManageWbsEnabled$').and.returnValue(of(false));
+      spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(false));
       component.showSystemBreakdown = true;
       component.showDrawingBreakdown = false;
       component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.Drawing;
@@ -175,7 +175,7 @@ describe('BreakmasterComponent', () => {
     it('should set correct booleans if existingSelectedBreakdown is System', () => {
       // Arrange
       const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-      spyOnProperty(closeoutStateService, 'isBaseManageWbsEnabled$').and.returnValue(of(false));
+      spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(false));
       component.showSystemBreakdown = false;
       component.showDrawingBreakdown = true;
       component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.System;
@@ -192,7 +192,7 @@ describe('BreakmasterComponent', () => {
 
     it('should set correct booleans if existingSelectedBreakdown is Work Breakdown', () => {
       const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-      spyOnProperty(closeoutStateService, 'isBaseManageWbsEnabled$').and.returnValue(of(true));
+      spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(true));
       const fixture = TestBed.createComponent(BreakmasterComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();

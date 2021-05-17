@@ -17,6 +17,7 @@ import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { DrawingsStateService } from './module-services/drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
+import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 
 import { NavigationService } from './services/navigation.service';
 
@@ -47,6 +48,7 @@ import {
   StateService as DrawingsStateServiceInterface,
 } from '@hcworkspace/hcui/drawings/feature';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
+import { StateService as SharedDrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/feature';
 import { GainsightModule } from '@hcworkspace/gainsight';
 
 @NgModule({
@@ -97,6 +99,7 @@ import { GainsightModule } from '@hcworkspace/gainsight';
     { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
+    { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
   ],
   bootstrap: [AppComponent],
 })

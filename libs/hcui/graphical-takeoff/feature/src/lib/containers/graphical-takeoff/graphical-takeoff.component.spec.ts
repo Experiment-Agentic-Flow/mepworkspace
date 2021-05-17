@@ -28,7 +28,7 @@ import {
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/devextreme-test-doubles';
 import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingListModel } from '@hcworkspace/hcui/drawings/feature';
+import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
 import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimateTakeoffConfig, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -259,7 +259,7 @@ describe('GraphicalTakeoffComponent', () => {
           },
         }),
         selectedEstimateId$: of(),
-        selectedEstimateLineItem$: of(),
+        selectedLineItem$: of(),
         userId$: of(),
         featureWBS$: EMPTY,
         lastUsedNode$: EMPTY,
@@ -290,7 +290,7 @@ describe('GraphicalTakeoffComponent', () => {
         loadAllScales() { },
         loadAnnotationsForDrawing(drawingId: string) { },
         resetCurrentTakeoff() { },
-        clearSelectedEstimateLineItem: () => { },
+        clearSelectedLineItem: () => { },
         reloadAuditTrail() { },
         resetSelectedEstimateLineItem: () => { },
         saveCalibratedDrawingScale() { },
@@ -299,8 +299,8 @@ describe('GraphicalTakeoffComponent', () => {
         selectDrawing(drawing: any) { },
         selectDrawingScale(scaleId: string) { },
         setScale(scale, drawing) { },
-        setSelectedEstimateLineItem(){},
-        takeoffQuantityChanged(){},
+        setSelectedLineItem(){},
+        updateSelectedLineItemQuantity(){},
         toggleAddTakeoffItemSlider: () => { },
         toggleCanvasRefresh() { },
         unloadTakeoff() { },
@@ -313,7 +313,7 @@ describe('GraphicalTakeoffComponent', () => {
         updateCurrentAnnotationGroup(shapes: CanvasObject[]) { },
         updateNewRunQuantity(quantity: number, isUkLicense: boolean) { },
         updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean) { },
-        updateSelectedEstimateLineItemMeasureType() { },
+        updateSelectedLineItemMeasureType() { },
         toggleManageWbsSlider() { },
       };
       const mockEstimateTakeoffConfig = {};
@@ -484,15 +484,15 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.annotationGroups).toEqual([<any>{id:"2343"}]);
     });
 
-    it('should set measureType and call updateSelectedEstimateLineItemMeasureType on the state Service when onMeasureTypeChanged is called', () => {
+    it('should set measureType and call updateSelectedLineItemMeasureType on the state Service when onMeasureTypeChanged is called', () => {
       const stateService = TestBed.inject(StateService);
       component.measureType = null;
 
-      spyOn(stateService, 'updateSelectedEstimateLineItemMeasureType');
+      spyOn(stateService, 'updateSelectedLineItemMeasureType');
       component.onMeasureTypeChanged('test');
 
       expect(component.measureType).toBe('test');
-      expect(stateService.updateSelectedEstimateLineItemMeasureType).toHaveBeenCalled();
+      expect(stateService.updateSelectedLineItemMeasureType).toHaveBeenCalled();
     });
 
     it('should call streamActiveScale on ngoninit', () => {
@@ -717,7 +717,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('currentLineItemQuantity$ from state service should set the quantity field on the estimate line item and the customItemQuantity', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.takeoffQuantityChanged = jasmine.createSpy('takeoffQuantityChanged');
+      stateService.updateSelectedLineItemQuantity = jasmine.createSpy('updateSelectedLineItemQuantity');
 
       component.estimateLineItem = <EstimateLineItem>{ quantity: 0 };
       component.currentLineItemQuantity$ = of(3);
@@ -726,7 +726,7 @@ describe('GraphicalTakeoffComponent', () => {
       component.ngOnInit();
       fixture.detectChanges();
 
-      expect(stateService.takeoffQuantityChanged).toHaveBeenCalledWith(3);
+      expect(stateService.updateSelectedLineItemQuantity).toHaveBeenCalledWith(3);
       expect(component.customItemQuantity).toBe(3);
     });
 
@@ -2108,7 +2108,7 @@ describe('GraphicalTakeoffComponent', () => {
       const stateService = TestBed.inject(StateService);
 
       spyOn(stateService, 'toggleAddTakeoffItemSlider');
-      spyOn(stateService, 'clearSelectedEstimateLineItem');
+      spyOn(stateService, 'clearSelectedLineItem');
       spyOn(stateService, 'cancelCurrentTakeoff');
 
       component.takeoffMode = TakeoffMode.ContentSearch;
@@ -2116,7 +2116,7 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalled();
-      expect(stateService.clearSelectedEstimateLineItem).toHaveBeenCalled();
+      expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
       expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
       expect(component.isBottomPanelOpen).toEqual(true);
     });
@@ -2129,7 +2129,7 @@ describe('GraphicalTakeoffComponent', () => {
       const stateService = TestBed.inject(StateService);
 
       spyOn(stateService, 'toggleAddTakeoffItemSlider');
-      spyOn(stateService, 'clearSelectedEstimateLineItem');
+      spyOn(stateService, 'clearSelectedLineItem');
       spyOn(stateService, 'cancelCurrentTakeoff');
       spyOn(component.shouldDeselectCustomItemRow, 'next');
 
@@ -2138,7 +2138,7 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalled();
-      expect(stateService.clearSelectedEstimateLineItem).toHaveBeenCalled();
+      expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
       expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
       expect(component.shouldDeselectCustomItemRow.next).toHaveBeenCalledWith(true);
       expect(component.takeoffMode.toString()).toBe(TakeoffMode.NewCustomItem.toString());
@@ -2355,7 +2355,7 @@ describe('GraphicalTakeoffComponent', () => {
     it('should unbusy the add takeoff panel when a line item is loaded', () => {
       const stateService = TestBed.inject(StateService);
       const selectItemSubject = new Subject<EstimateLineItem>();
-      stateService.selectedEstimateLineItem$ = selectItemSubject.asObservable();
+      stateService.selectedLineItem$ = selectItemSubject.asObservable();
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
@@ -2402,7 +2402,7 @@ describe('GraphicalTakeoffComponent', () => {
         const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
         graphicalTakeoffFacade.saveAnnotationsSuccess$ = of(true);
 
-        spyOn(stateService, 'clearSelectedEstimateLineItem');
+        spyOn(stateService, 'clearSelectedLineItem');
         spyOn(stateService, 'cancelCurrentTakeoff');
         spyOn(stateService, 'toggleAddTakeoffItemSlider');
         spyOn(graphicalTakeoffFacade, 'saveAnnotations');
@@ -2417,7 +2417,7 @@ describe('GraphicalTakeoffComponent', () => {
         fixture.detectChanges();
         flush();
 
-        expect(stateService.clearSelectedEstimateLineItem).toHaveBeenCalled();
+        expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
         expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
         expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
 
@@ -2598,7 +2598,7 @@ describe('GraphicalTakeoffComponent', () => {
 
   it('should call the state service when the quantity is changed', () => {
     const stateService = TestBed.inject(StateService);
-    spyOn(stateService, 'takeoffQuantityChanged');
+    spyOn(stateService, 'updateSelectedLineItemQuantity');
 
     fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     component = fixture.componentInstance;
@@ -2606,7 +2606,7 @@ describe('GraphicalTakeoffComponent', () => {
     component.onEstimateLineItemQuantityChanged(2);
     fixture.detectChanges();
 
-    expect(stateService.takeoffQuantityChanged).toHaveBeenCalledWith(2);
+    expect(stateService.updateSelectedLineItemQuantity).toHaveBeenCalledWith(2);
   });
 
   it('getMeasureType() should return estimate item measure type or custom item measure type based on takeoff mode', () => {
@@ -2733,7 +2733,7 @@ describe('GraphicalTakeoffComponent', () => {
       const stateService = TestBed.inject(StateService);
       const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
 
-      spyOn(stateService, 'clearSelectedEstimateLineItem');
+      spyOn(stateService, 'clearSelectedLineItem');
       spyOn(stateService, 'cancelCurrentTakeoff');
       spyOn(stateService, 'toggleAddTakeoffItemSlider');
 
@@ -2753,7 +2753,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       flush();
 
-      expect(stateService.clearSelectedEstimateLineItem).toHaveBeenCalled();
+      expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
       expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
       expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
       expect(component.takeoffMode.toString()).toBe(TakeoffMode.NewCustomItem.toString());
@@ -2819,7 +2819,7 @@ describe('GraphicalTakeoffComponent', () => {
     it('should not show busy spinner after getting details of selected search result', () => {
       const stateService = TestBed.inject(StateService);
       const selectedEstimateSubject = new Subject<EstimateLineItem>();
-      stateService.selectedEstimateLineItem$ = selectedEstimateSubject.asObservable();
+      stateService.selectedLineItem$ = selectedEstimateSubject.asObservable();
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       component.isAddTakeoffBusy = true;
@@ -3058,7 +3058,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should update the estimate item in the state when the form is updated.', () => {
       const stateService = TestBed.inject(StateService);
-      const setSelectedEstimateLineItemSpy = spyOn(stateService, 'setSelectedEstimateLineItem');
+      const setSelectedEstimateLineItemSpy = spyOn(stateService, 'setSelectedLineItem');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
 
@@ -3141,13 +3141,13 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      spyOn(stateService, 'setSelectedEstimateLineItem');
+      spyOn(stateService, 'setSelectedLineItem');
 
       expect(component.takeoffMode).toEqual(TakeoffMode.ContentSearch);
 
       component.handleCustomItemSelected(<any>{id: "exists"});
 
-      expect(stateService.setSelectedEstimateLineItem).toHaveBeenCalled();
+      expect(stateService.setSelectedLineItem).toHaveBeenCalled();
       expect(component.takeoffMode).toEqual(TakeoffMode.ExistingCustomItem);
     });
 
@@ -3158,13 +3158,13 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      spyOn(stateService, 'setSelectedEstimateLineItem');
+      spyOn(stateService, 'setSelectedLineItem');
       component.newCustomItem = <any>{};
       expect(component.takeoffMode).toEqual(TakeoffMode.ContentSearch);
 
       component.handleCustomItemSelected(null);
 
-      expect(stateService.setSelectedEstimateLineItem).toHaveBeenCalled();
+      expect(stateService.setSelectedLineItem).toHaveBeenCalled();
       expect(component.takeoffMode).toEqual(TakeoffMode.NewCustomItem);
     });
 
