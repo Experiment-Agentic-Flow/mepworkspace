@@ -25,6 +25,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     dataField: 'nodeName',
     cssClass: 'read-only-cell',
     caption: 'Tag name',
+    allowEditing: true,
   });
   gridOptions: MEPGridOptions = createGridOptions({
     columns: [this.tagName],
@@ -36,6 +37,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   dataSource: DataSource;
   selectedItemKeys: string[] = [];
   nodesToBeDeleted: WbsNode[] = [];
+  nodesToBeAdded: WbsNode[] = [];
   regionIndustryReferenceTreeId: string;
   wbsNodes: WbsNode[];
 
@@ -49,11 +51,28 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   ngOnInit() {
     this.updateDataSource();
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.editing.mode = 'row';
+    this.gridOptions.editing.allowAdding = true;
+    this.gridOptions.paging.enabled = true;
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.onRowRemoved = () => this.onRowRemoved();
 
+    this.gridOptions.onEditorPreparing = (event) => this.logEvent('EditingStart');
+    this.gridOptions.onEditingStart = () => this.logEvent('EditingStart')
+    this.gridOptions.onInitNewRow =(param) =>this.logEvent('InitNewRow')
+    this.gridOptions.onRowInserting = (param) =>this.logEvent('RowInserting')
+    this.gridOptions.onRowInserted =(param) =>this.logEvent('RowInserted')
+    this.gridOptions.onRowUpdating =(param) =>this.logEvent('RowUpdating')
+    this.gridOptions.onRowRemoving =(param) =>this.logEvent('RowRemoving')
+    this.gridOptions.onRowRemoved =(param) =>this.logEvent('RowRemoved')
+    this.gridOptions.onSaving =(param) =>this.logEvent('Saving')
+    this.gridOptions.onRowUpdated =(param) =>this.logEvent('RowUpdated')
+    this.gridOptions.onSaved = (param) => this.logEvent('Saved')
+    this.gridOptions.onEditCanceling = (param) =>this.logEvent('EditCanceling')
+    this.gridOptions.onEditCanceled = (param) =>this.logEvent('EditCanceled')
+
+    this.gridOptions.onRowValidating = (param) =>this.logEvent('EditCanceled');
     this.wbsFacade.customerForestId$.pipe(take(1)).subscribe((customerForestId) => {
       this.customerForestId = customerForestId;
     });
@@ -132,12 +151,37 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     this.selectedItemKeys = [];
   }
 
+  /*onAddNode() {
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
+    const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedItemKeys[0]);
+
+    const selectedRowsData = dxGridInstance.getSelectedRowsData();
+    const selectedNode: WbsNode = selectedRowsData[0];
+    
+    this.wbsNodes.push(selectedNode);
+    dxGridInstance.addRow()
+    this.selectedItemKeys = [];
+  }*/
+
   private resetNodesList() {
     this.nodesToBeDeleted = [];
+  }  
+  
+/*  onInitNewRow(e){
+    const newNode: WbsNode =  {id:'3', nodeName: 'customNode', treeId:'2', forestId: '4'};
+    this.wbsNodes.push(newNode);
+    e.data.tagName.dataField = newNode.nodeName;
   }
 
+  onEditorPreparing(event){
+    event.data.tagName.dataField = 'bob'
+  }
+  */
   ngOnDestroy() {
     this.isAlive = false;
     this.wbsFacade.toggleManageWbsSlider(false);
+  }
+  logEvent(param){
+    console.log(param)
   }
 }
