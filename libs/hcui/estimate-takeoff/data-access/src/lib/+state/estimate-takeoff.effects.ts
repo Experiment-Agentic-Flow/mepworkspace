@@ -104,26 +104,4 @@ export class EstimateTakeoffEffects {
       })
     )
   );
-
-  graphicalQuantityChanged$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.takeoffQuantityChanged),
-      withLatestFrom(this.estimateTakeoffFacade.selectedEstimateLineItem$),
-      filter(([action, selectedEstimateLineItem]) => action.quantity && !selectedEstimateLineItem.isAssembly),
-      switchMap(([action, selectedEstimateLineItem]) => {
-        return this.priceAndLaborService
-          .calculateTotalPriceLabor(
-            selectedEstimateLineItem.unitPrice,
-            selectedEstimateLineItem.labor,
-            selectedEstimateLineItem.quantity,
-            selectedEstimateLineItem.priceLaborUnit
-          )
-          .pipe(
-            map((response) => {
-              return EstimateTakeoffActions.graphicalQuantityChanged({ priceLaborQuantity: response });
-            })
-          );
-      })
-    )
-  );
 }
