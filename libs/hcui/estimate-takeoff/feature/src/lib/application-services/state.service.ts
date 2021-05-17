@@ -1,6 +1,12 @@
 import { Observable } from 'rxjs';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { ContentProvider, DiscriminatorIndustry, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import {
+  ContentProvider,
+  DiscriminatorIndustry,
+  EstimateLineItem,
+  WbsNode,
+} from '@hcworkspace/data-models/estimate-models';
+import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 
 export abstract class StateService {
   abstract contentProviders$: Observable<ContentProvider[]>;
@@ -15,7 +21,7 @@ export abstract class StateService {
   abstract featureWBS$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
   abstract wbsLastCreatedNode$: Observable<WbsNode>;
-  abstract regionIndustryReferenceTreeId$: Observable<string>;
+  abstract regionIndustryReferenceTree$: Observable<WbsReferenceData>;
   abstract customerForest$: Observable<string>;
   abstract nodesLoaded$: Observable<boolean>;
   abstract userId$: Observable<string>;
@@ -23,7 +29,7 @@ export abstract class StateService {
   abstract isBaseManageWbsEnabled$: Observable<boolean>;
   abstract isManageWbsSliderOpened$: Observable<boolean>;
   abstract prepareWbsNodeCreation(nodeName: string);
-  abstract loadNodes(forestId: string, treeId: string);
-  abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode)
+  abstract loadNodes(treeInformation: { forestId: string; treeId: string }[]);
+  abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode);
   abstract toggleManageWbsSlider(isOpened: boolean);
 }
