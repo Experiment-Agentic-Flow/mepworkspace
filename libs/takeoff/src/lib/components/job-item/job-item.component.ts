@@ -6,7 +6,7 @@ import {
   StateService,
   CreateJobItemViewModel,
   CreateJobItemMultiSizeViewModel
-} from '@hcworkspace/hcui/takeoff/data-access';
+} from '@hcworkspace/hcui/old-takeoff/data-access';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({

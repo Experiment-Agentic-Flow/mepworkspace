@@ -19,7 +19,7 @@ import {
   TakeoffActionTypes,
   CollapseTicksheetPanel,
   TakeoffSetCustomSize,
-} from '@hcworkspace/hcui/takeoff/data-access';
+} from '@hcworkspace/hcui/old-takeoff/data-access';
 import { of } from 'rxjs';
 import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
@@ -156,7 +156,7 @@ export class OrchestrationEffects {
     map((r: RouterNavigationAction) => ({
       url: r.payload.routerState.url,
     })),
-    withLatestFrom(this.estimateTakeoffFacade.activated$),
+    withLatestFrom(this.estimateTakeoffFacade.isEstimateTakeoffActivated$),
     filter(([{ url }, activated]) => {
       return !url.startsWith('/estimate-takeoff') && activated === true;
     }),
@@ -223,7 +223,7 @@ export class OrchestrationEffects {
       return url.startsWith('/estimate-takeoff/search') || url.startsWith('/graphical-takeoff');
     }),
     mergeMap(() => [
-      EstimateTakeoffActions.clearSelectedEstimateLineItem(),
+      EstimateTakeoffActions.clearSelectedLineItem(),
       EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
       ContentSearchActions.clearSearchResultsKeys(),
     ])
@@ -231,7 +231,7 @@ export class OrchestrationEffects {
 
   @Effect()
   clearSearchResultsKeys$ = this.actions$.pipe(
-    ofType(EstimateTakeoffActions.createEstimateLineItemSuccess),
+    ofType(EstimateTakeoffActions.createLineItemSuccess),
     map(() => {
       return ContentSearchActions.clearSearchResultsKeys();
     })
