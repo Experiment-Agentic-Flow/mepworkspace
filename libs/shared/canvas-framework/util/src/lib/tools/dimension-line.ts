@@ -101,7 +101,7 @@ export default class DimensionLineTool {
         return;
       }
 
-      const pCoords = PolarUtilties.getPointerOrPolarCoords(event.e, line.x1, line.x2);
+      const pCoords = PolarUtilties.getPointerOrPolarCoords(event.e, line.x1, line.y1);
 
       line.set({
         x2: pCoords.x,
