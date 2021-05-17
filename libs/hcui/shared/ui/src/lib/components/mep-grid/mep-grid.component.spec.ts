@@ -356,11 +356,10 @@ describe('MEPGridComponent', () => {
     });
   });
 
-  it('should emit when onSelectionChanged is called and set rowSelected to true', () => {
+  it('should emit when onSelectionChanged is called', () => {
     const fixture = TestBed.createComponent(MEPGridComponent);
     const component = fixture.componentInstance;
     component.gridOptions = <any>{ columns: [{}], editing: {} };
-    component.rowSelected = false;
 
     spyOn(component.selectedRowEvent, 'emit');
 
@@ -373,17 +372,14 @@ describe('MEPGridComponent', () => {
 
     fixture.detectChanges();
     expect(component.selectedRowEvent.emit).toHaveBeenCalledWith(row.selectedRowsData);
-    expect(component.rowSelected).toBe(true);
-
   });
 
   using
     .cases([undefined], [{ selectedRowsData: [] }], [{ selectedRowKeys: '', selectedRowsData: [] }])
-    .it('should not emit and set rowSelected to false when onSelectionChanged is called and event is not defined ', (event) => {
+    .it('should not emit when onSelectionChanged is called and event is not defined ', (event) => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
       component.gridOptions = <any>{ columns: [{}], editing: {} };
-      component.rowSelected = true;
 
       spyOn(component.selectedRowEvent, 'emit');
 
@@ -391,7 +387,6 @@ describe('MEPGridComponent', () => {
 
       fixture.detectChanges();
       expect(component.selectedRowEvent.emit).not.toHaveBeenCalled();
-      expect(component.rowSelected).toBe(false);
     });
 
   describe('summary read only cell', () => {

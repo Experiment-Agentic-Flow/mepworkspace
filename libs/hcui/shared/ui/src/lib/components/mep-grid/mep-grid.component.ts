@@ -42,8 +42,6 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   _groupByColumns: string[] = [];
   private customCellTemplateComponents = [];
   isGroupingApplied = false;
-  rowSelected = false;
-
 
   constructor(private componentFactoryResolver: ComponentFactoryResolver) { }
 
@@ -129,10 +127,6 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
     if (event?.selectedRowKeys?.length) {
       this.selectedRowEvent.emit(event.selectedRowsData);
-      this.rowSelected = true
-    }
-    else{
-      this.rowSelected = false;
     }
   }
 
