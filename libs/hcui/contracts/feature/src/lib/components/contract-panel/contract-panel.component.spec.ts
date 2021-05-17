@@ -154,6 +154,17 @@ describe('ContractPanelComponent', () => {
 
         expect(contractId.placeholder).toEqual('en.contracts.contractsPanel.contractIdPlaceholder');
       });
+
+      it('should trim leading and trailing spaces from the contract Id when focussing on value', () => {
+        const fixture = TestBed.createComponent(ContractPanelComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.contractId.setValue('  abc  ');
+        component.onContractIdFocus();
+
+        expect(component.contractId.value).toEqual('abc');
+      });
     });
 
     describe('Contract Name', () => {
