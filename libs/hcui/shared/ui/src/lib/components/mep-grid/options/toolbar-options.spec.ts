@@ -6,7 +6,7 @@ describe('MEPToolbarOptions', () => {
 
     expect(options.visible).toEqual(false);
     expect(options.items).toEqual([]);
-    expect(options.toolbarHeight).toEqual('55px');   
+    expect(options.toolbarHeight).toEqual('55');   
   });
 
   it('should maintain configured toolbar options over their defaults', () => {

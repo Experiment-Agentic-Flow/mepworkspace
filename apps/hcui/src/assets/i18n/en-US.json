@@ -1687,5 +1687,9 @@
       "noData": "No data",
       "noDataText": "There are no costs here! Click \"Create Cost\" to add your first cost to this list."
     }
+  },
+  "toolbarTemplates": {
+    "editItemTooltip": "Edit Item",
+    "deleteItemTooltip": "Delete Item"
   }
 }

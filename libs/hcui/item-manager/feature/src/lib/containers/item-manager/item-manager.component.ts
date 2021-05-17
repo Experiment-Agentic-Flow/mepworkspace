@@ -112,12 +112,14 @@ export class ItemManagerComponent implements OnInit {
       {
         location: "after", 
         template: "deleteAction",        
-        disableItem: this.disableToolbarItem$
+        disableItem: this.disableToolbarItem$,
+        tooltipText: this.translocoService.translate('toolbarTemplates.deleteItemTooltip')
       },
       {
         location: "after", 
         template: "editAction",
-        disableItem: this.disableToolbarItem$
+        disableItem: this.disableToolbarItem$,
+        tooltipText: this.translocoService.translate('toolbarTemplates.editItemTooltip')
       },
       {
         location: "after", 
