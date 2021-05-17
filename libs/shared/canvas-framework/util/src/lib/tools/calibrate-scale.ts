@@ -7,6 +7,7 @@ import CallbackHandler from '../core/callback-handler';
 import Connection, { ObjectConnection } from '../core/connection';
 import ObjectFactory from '../core/object-factory';
 import Utilities from '../core/utilities';
+import { PolarUtilties } from '../core/utilities.polar';
 
 /** Scale calibration Tool
  *  captures the distance in pixels between 2 points and calculates the ratio for use by the scale setting feature
@@ -24,14 +25,12 @@ export default class CalibrateScaleTool {
     var circle: any;
     var circle2: any;
 
-    var temp = 0;
     var runStarted = false;
     var options = {
       groupId: '',
       groupType: 'calibrationLine',
       ordinal: 0,
     };
-    var lastLength = 0;
     var mouseDown: false;
 
     ActiveCanvas.canvas.on('mouse:up', function (o: any) {
@@ -41,8 +40,6 @@ export default class CalibrateScaleTool {
         ActiveCanvas.canvas.selection = false; //this prevents the selection box while dragging
         ActiveCanvas.selection = false;
         var pointer = ActiveCanvas.canvas.getPointer(o.e);
-
-        var points = [pointer.x, pointer.y, pointer.x, pointer.y];
 
         if (line === null || line === undefined) {
           runStarted = true;
@@ -55,21 +52,7 @@ export default class CalibrateScaleTool {
           ActiveCanvas.canvas.add(circle);
           ActiveCanvas.canvas.add(line);
         } else if (runStarted === true) {
-          var x2, y2;
-
-          if (
-            (ActiveCanvas.polarMode && ActiveKeys.keys.active !== 'Control') ||
-            (!ActiveCanvas.polarMode && ActiveKeys.keys.active === 'Control')
-          ) {
-            var calcPoints = Calculate.calculatePolarAngle(line.x1, line.y1, pointer.x, pointer.y);
-            x2 = calcPoints.x2;
-            y2 = calcPoints.y2;
-          } else {
-            x2 = pointer.x;
-            y2 = pointer.y;
-          }
-
-          line.set({ x2: x2, y2: y2 }).set('scaleX', 1).set('scaleY', 1);
+          line.set('scaleX', 1).set('scaleY', 1);
 
           var connections2: ObjectConnection[] = [{ attach: 'end', line: line }];
 
@@ -86,24 +69,11 @@ export default class CalibrateScaleTool {
     ActiveCanvas.canvas.on('mouse:move', function (o) {
       if (ActiveCanvas.calibratingScale) {
         if (runStarted) {
-          var pointer = ActiveCanvas.canvas.getPointer(o.e);
+          const pCoords = PolarUtilties.getPointerOrPolarCoords(o.e, line.x1, line.y1);
 
-          var x2, y2;
+          line.set({ x2: pCoords.x, y2: pCoords.y });
 
-          if (
-            (ActiveCanvas.polarMode && ActiveKeys.keys.active !== 'Control') ||
-            (!ActiveCanvas.polarMode && ActiveKeys.keys.active === 'Control')
-          ) {
-            var points = Calculate.calculatePolarAngle(line.x1, line.y1, pointer.x, pointer.y);
-            x2 = points.x2;
-            y2 = points.y2;
-          } else {
-            x2 = pointer.x;
-            y2 = pointer.y;
-          }
-          line.set({ x2: x2, y2: y2 });
-
-          var rawLength = Calculate.lineLength(line.x1, line.y1, pointer.x, pointer.y);
+          const rawLength = Calculate.lineLength(line.x1, line.y1, pCoords.x, pCoords.y);
           line.rawLength = rawLength;
           line.setCoords();
           ActiveCanvas.canvas.requestRenderAll();
@@ -111,13 +81,13 @@ export default class CalibrateScaleTool {
       }
     });
 
-    ActiveCanvas.canvas.on(Constants.EVENTS.calculateCalibration, function (o) {
+    ActiveCanvas.canvas.on(Constants.EVENTS.calculateCalibration, function () {
       if (ActiveCanvas.knownLength.value > 0 && ActiveCanvas.knownLength.uom !== null && line && line.rawLength > 0) {
         calculate();
       }
     });
 
-    ActiveCanvas.canvas.on(Constants.EVENTS.cleanupCalibration, function (o) {
+    ActiveCanvas.canvas.on(Constants.EVENTS.cleanupCalibration, function () {
       if (ActiveCanvas.calibratingScale) {
         ActiveCanvas.canvas.remove(circle);
         ActiveCanvas.canvas.remove(circle2);
@@ -136,7 +106,7 @@ export default class CalibrateScaleTool {
       }
     });
 
-    ActiveCanvas.canvas.on('object:modified', function (o) {
+    ActiveCanvas.canvas.on('object:modified', function () {
       if (ActiveCanvas.calibratingScale) {
         if (ActiveCanvas.knownLength.value > 0 && ActiveCanvas.knownLength.uom !== null && line.rawLength > 0) {
           var rawLength = Calculate.lineLength(line.x1, line.y1, line.x2, line.y2);

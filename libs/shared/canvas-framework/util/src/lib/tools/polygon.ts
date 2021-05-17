@@ -89,20 +89,12 @@ export default class PolygonTool {
 
       canvas.remove(ActiveCanvas.line1Text);
 
-      const pointer = canvas.getPointer(event.e);
-      let x2 = pointer.x;
-      let y2 = pointer.y;
+      const pCoords = PolarUtilties.getPointerOrPolarCoords(event.e, line.x1, line.y1);
 
-      if (PolarUtilties.isPolarActive()) {
-        const points = Calculate.calculatePolarAngle(line.x1, line.y1, pointer.x, pointer.y);
-        x2 = points.x2;
-        y2 = points.y2;
-      }
-
-      line.set({ x2, y2 }).set('scaleX', 1).set('scaleY', 1);
+      line.set({ x2: pCoords.x, y2: pCoords.y }).set('scaleX', 1).set('scaleY', 1);
 
       if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
-        const rawLength = Calculate.lineLength(line.x1, line.y1, pointer.x, pointer.y);
+        const rawLength = Calculate.lineLength(line.x1, line.y1, pCoords.x, pCoords.y);
         let calcLength = 0;
         if (options.detailScaleMultiplier) {
           calcLength = rawLength * options.detailScaleMultiplier;
@@ -111,7 +103,7 @@ export default class PolygonTool {
         }
 
         calcLength = Math.round(calcLength * 1e2) / 1e2;
-        const point = Calculate.lineCenterPoint(line.x1, line.y1, pointer.x, pointer.y);
+        const point = Calculate.lineCenterPoint(line.x1, line.y1, pCoords.x, pCoords.y);
 
         ActiveCanvas.line1Text.set({
           left: point.x,
