@@ -322,8 +322,13 @@
   "drawings": {
     "title": "Télécharger vos dessins",
     "takeOffWithDrawings": "Télécharger vos dessins",
+    "dragAndDrop": "Glisser et déplacer vos fichiers ici OU",
+    "browseFiles": "Parcourer les fichiers",
+    "takeOffWithoutDrawings": "Continuer sans les dessins",
+    "continue": "Continuer",
     "searchByDrawingName": "Chercher par nom de dessin",
-     "scheduleItems": "Suivant : Éléments du schéma",
+    "uploaded": "Téléchargé",
+    "scheduleItems": "Suivant : Éléments du schéma",
     "selectSystems": "Suivant : Systèmes",
     "continueWithoutDrawings": "Continuer sans dessin",
     "deleteDrawing": "Supprimer le dessin",
@@ -748,6 +753,10 @@
     "uploadNewDrawing": "Télécharger un nouveau dessin",
     "manageDrawingList": "Gérer la liste de dessins",
     "addTakeoffText": "Cliquez sur le dessin pour enlever des articles\n ou tapez une quantité dans le tableau.",
+    "drawingScaleMessage": "Vous devez définir l'échelle de votre dessin avant de",
+    "canBeginTakeoff": "pouvoir commencer le sélection",
+    "annotateOnDrawingMessage": "Vous pouvez annoter sur le dessin à tout moment, sans avoir besoin de définir l'échelle",
+    "customDrawingNotification": "Cliquez pour dessiner sur le dessin. Entrez la dimension de la longueur connue.",
       "clickYellowButton": "Cliquez sur \"le bouton jaune \"",
     "toBeginTakeoff": " pour commencer la liste d'articles.",
     "clickSummaryToReview": "Lorsque vous avez terminé la saisie, cliquez sur Aperçu pour afficher une vue complète du matériel.",
@@ -764,6 +773,7 @@
       "navigate": "Naviguer",
       "annotate": "Annoter",
       "nextSummary": "Suivant : Aperçu",
+      "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies",
        "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
@@ -772,7 +782,9 @@
       "currentDrawing": "Dessin actuel",
       "pan": "Vue panoramique",
       "zoomIn": "Zoomer",
-      "zoomOut": "Dézoomer"
+      "zoomOut": "Dézoomer",
+      "rotateLeft": "Rotation à gauche",
+      "rotateRight": "Rotation à droite"
         },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
@@ -792,6 +804,7 @@
       "chooseAScale": "Choisir une échelle",
       "setScale": "Configurer l'échelle",
       "or": "- OU -",
+      "drawScale": "Dessiner une échelle",
        "dimension": "Dimension",
       "unitOfMeasurement": "Unité de mesure",
       "meters": "Mètres",
@@ -937,7 +950,8 @@
       "deleteItemListErrorMessage": "Une erreur s'est produite lors de la suppression de la liste d'éléments"
     },
     "noItemsMessage": "Aucun dossier ou liste d'éléments. Cliquez sur « Ajouter » pour ajouter votre premier dossier ou première liste d'éléments.",
-    "noFavoritesMessage": "Il n'y a pas de listes ici! Cliquez sur «Créer une liste» pour ajouter votre première liste préférée."
+    "noFavoritesMessage": "Il n'y a pas de listes ici! Cliquez sur «Créer une liste» pour ajouter votre première liste préférée.",
+    "noFavoriteItemsMessage": "Il n'y a pas d'articles ici! Cliquez sur «Ajouter un article» pour ajouter votre premier article à cette liste."
   },
   "itemList": {
     "description": "Description de l'article",
@@ -1184,7 +1198,8 @@
       "requestListWorkBreakdownCategoriesFailed": "Erreur lors de l'affichage de la liste des catégories de répartition du travail",
       "requestAdditionalWorkBreakdownCategoriesFailed": "Erreur lors de la création de catégories supplémentaires de répartition du travail",
       "referenceDataCategory": "La catégorie de données de référence de répartition du travail n'est pas définie.",
-      "requestAuthenticateWithWorkBreakdownFailed": "Erreur lors de l'authentification du répertoire de répartition du travail"
+      "requestAuthenticateWithWorkBreakdownFailed": "Erreur lors de l'authentification du répertoire de répartition du travail",
+      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
     }
   },
   "countries": {
@@ -1619,7 +1634,7 @@
     },
     "procurementDialog": {
       "title": "Ajouter au bon de commande existant",
-      "description": "Ajouter {{totalItems}} article(s) au bon de commande sélectionné ci-dessous",
+      "description": "Ajouter {{numberOfSelectedItems}} article(s) au bon de commande sélectionné ci-dessous",
       "placeholder": "Taper pour filtrer",
       "openPurchaseOrder": "Ouvrir le bon de commande",
       "addButton": "Ajouter",
