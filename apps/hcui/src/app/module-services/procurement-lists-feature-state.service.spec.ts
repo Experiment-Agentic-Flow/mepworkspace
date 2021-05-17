@@ -77,7 +77,7 @@ describe('ProcurementListsFeatureStateService', () => {
     const result = [];
     service.selectedEstimateId$.subscribe((res) => result.push(res));
 
-    expect(result[0]).toEqual('75db3ee2-c57b-456f-850a-8d92f4f20d2f');
+    expect(result[0]).toEqual('7f107675-5ecc-400f-ade6-0628895c0939');
   });
 
   it('should set the content view type with the one returned by contentViewTypeService', () => {
