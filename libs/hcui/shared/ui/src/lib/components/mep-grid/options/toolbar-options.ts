@@ -10,6 +10,7 @@ export interface MEPToolbarOptions extends dxToolbarOptions {
 export interface MEPToolbarItem extends dxToolbarItem {
   itemClicked?: ((e: any) => any);
   disableItem?: Observable<boolean>
+  tooltipText?: string;
 }
 
 export const defaultToolbarOptions: MEPToolbarOptions = {

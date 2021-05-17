@@ -1686,5 +1686,9 @@
       "noData": "No data",
       "noDataText": "Il n'y a aucun coût ici. Cliquez sur «Créer un coût» pour ajouter votre premier coût dans cette liste."
     }
+  },
+  "toolbarTemplates": {
+    "editItemTooltip": "Edit Item",
+    "deleteItemTooltip": "Delete Item"
   }
 }

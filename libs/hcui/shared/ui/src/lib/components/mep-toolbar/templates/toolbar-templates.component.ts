@@ -1,8 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
-
-
-export type MEPCellTemplate = 'defaultCell' | 'precisionOneCell' | 'precisionTwoCell' | 'precisionThreeCell';
-
+import { ChangeDetectionStrategy, Component, EventEmitter, Output } from '@angular/core';
 @Component({
   selector: 'mep-toolbar-templates',
   templateUrl: './toolbar-templates.component.html',
@@ -16,5 +12,9 @@ export class ToolbarTemplates  {
   onItemClicked(e){   
     this.actionItemClicked.emit(e);
   }
- 
+
+  onShowing (e) {
+    //Do not remove, added so the tooltip text appears first time its hovered over
+  }
+  
 }

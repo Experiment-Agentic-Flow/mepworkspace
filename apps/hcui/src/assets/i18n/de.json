@@ -1687,5 +1687,9 @@
       "noData": "Keine Daten",
       "noDataText": "Hier gibt es keine Kosten! Tippen Sie auf „Kosten erstellen“, um Ihre ersten Kosten in diese Liste einzutragen."
     }
+  },
+  "toolbarTemplates": {
+    "editItemTooltip": "Edit Item",
+    "deleteItemTooltip": "Delete Item"
   }
 }
