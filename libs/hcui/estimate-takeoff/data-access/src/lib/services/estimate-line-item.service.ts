@@ -139,7 +139,7 @@ export class EstimateLineItemService {
   }
 
   createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {
-    this.estimateTakeoffFacade.setSelectedEstimateLineItem(undefined);
+    this.estimateTakeoffFacade.setSelectedLineItem(undefined);
 
     estimateLineItemCreationConfig.contentProvider
       .getContentDetails(estimateLineItemCreationConfig.itemId)
@@ -163,7 +163,7 @@ export class EstimateLineItemService {
         })
       )
       .subscribe((estimateLineItem) => {
-        this.estimateTakeoffFacade.setSelectedEstimateLineItem(estimateLineItem);
+        this.estimateTakeoffFacade.setSelectedLineItem(estimateLineItem);
       });
   }
 

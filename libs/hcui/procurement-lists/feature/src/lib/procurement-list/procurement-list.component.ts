@@ -20,7 +20,7 @@ export class ProcurementListComponent implements OnInit, OnDestroy {
   isPanelOpen$: Observable<boolean>;
   purchaseOrders$: Observable<PurchaseOrder[]>;
   isOpenPurchaseOrder = false;
-  totalItems = 0;
+  numberOfSelectedItems = 0;
 
   constructor(
     private stateService: StateService,
@@ -90,5 +90,9 @@ export class ProcurementListComponent implements OnInit, OnDestroy {
 
   addToExistingPurchaseOrder(event) {
     this.isOpenPurchaseOrder = event.openPurchaseOrder;
+  }
+
+  assignNumberOfSelectedItems(event: number) {
+    this.numberOfSelectedItems = event;
   }
 }

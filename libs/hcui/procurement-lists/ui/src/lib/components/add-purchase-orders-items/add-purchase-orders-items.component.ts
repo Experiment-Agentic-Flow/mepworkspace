@@ -9,7 +9,7 @@ import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 export class AddPurchaseOrdersItemsComponent implements OnInit {
   showWarningUnselectedPurchaseOrder = false;
   @Input() isOpenPurchaseOrder = false;
-  @Input() totalItems = 0;
+  @Input() numberOfSelectedItems = 0;
 
   currentPurchaseOrder: PurchaseOrder;
   @Input() dialogVisible = false;
