@@ -6,6 +6,6 @@ export abstract class CloseoutStateService {
   abstract hideSystems$: Observable<boolean>;
   abstract featureFlagData$: Observable<FeatureToggleData>;
   abstract selectedEstimate$: Observable<Estimate>;
-  abstract isBaseManageWbsEnabled$: Observable<boolean>;
+  abstract featureWbs$: Observable<boolean>;
   abstract exportEstimate(selectedEstimate: Estimate);
 }

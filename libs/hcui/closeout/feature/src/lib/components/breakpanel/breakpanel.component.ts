@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, Output, EventEmitter, Input, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { DxFormComponent } from 'devextreme-angular';
 import { takeWhile, take } from 'rxjs/operators';
@@ -30,7 +30,7 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
   enableDropdown: boolean;
   selectedBreakdownVal: string;
   hideSystems: boolean;
-  isBaseManageWbsEnabled = false;
+  featureWbs = false;
 
   constructor(
     private closeoutFacade: CloseoutFacade,
@@ -43,16 +43,16 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
     combineLatest([
       this.closeoutStateService.hideSystems$,
       this.closeoutStateService.selectedEstimate$,
-      this.closeoutStateService.isBaseManageWbsEnabled$,
+      this.closeoutStateService.featureWbs$,
     ])
       .pipe(take(1))
-      .subscribe(([hideSystems, selectedEstimate, isBaseManageWbsEnabled]) => {
+      .subscribe(([hideSystems, selectedEstimate, featureWbs]) => {
         let isV2Estimate = false;
         if (selectedEstimate?.version === 2) {
           isV2Estimate = true;
         }
 
-        this.breakdownType = this.getBreakdownTypes(hideSystems, isV2Estimate, isBaseManageWbsEnabled);
+        this.breakdownType = this.getBreakdownTypes(hideSystems, isV2Estimate, featureWbs);
       });
   }
 
@@ -60,9 +60,9 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
     let breakdownTypeSel: BreakdownType = null;
     this.initShowDefineBreakdownDDL();
 
-    combineLatest([this.closeoutFacade.breakdown$, this.closeoutStateService.isBaseManageWbsEnabled$])
+    combineLatest([this.closeoutFacade.breakdown$, this.closeoutStateService.featureWbs$])
       .pipe(takeWhile(() => this.alive))
-      .subscribe(([data, isBaseManageWbsEnabled]) => {
+      .subscribe(([data, featureWbs]) => {
         if (data) {
           if (data.selectedBreakdown !== null) {
             breakdownTypeSel = data.selectedBreakdown;
@@ -70,7 +70,7 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
               this.selectedBreakdownVal = 'System';
             } else if (breakdownTypeSel.toString() === '1') {
               this.selectedBreakdownVal = 'Drawing';
-            } else if (breakdownTypeSel.toString() === '2' && isBaseManageWbsEnabled) {
+            } else if (breakdownTypeSel.toString() === '2' && featureWbs) {
               this.selectedBreakdownVal = 'Work Breakdown';
             }
             this.enableDropdown = true;
@@ -86,7 +86,7 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
   getBreakdownTypes(
     hideSystems: boolean,
     isV2Estimate: boolean,
-    isBaseManageWbsEnabled: boolean
+    featureWbs: boolean
   ): LocalizedBreakdownType[] {
     const breakdownList: LocalizedBreakdownType[] = [];
 
@@ -102,7 +102,7 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
       text: this.translator[BreakdownType.Drawing.toLowerCase()],
     });
 
-    if (isV2Estimate && isBaseManageWbsEnabled) {
+    if (isV2Estimate && featureWbs) {
       breakdownList.push({
         value: BreakdownType.WorkBreakdown.toString(),
         text: this.translator['workBreakdown'],
