@@ -11,13 +11,14 @@
       formControlName="workBreakdown"
       [items]="items"
       bindLabel="nodeName"
-      [placeholder]="t('workBreakdownPlaceholder')"
+      [placeholder]="isEditMode ? t('workBreakdownPlaceholderEditMode') : t('workBreakdownPlaceholder')"
       [addTag]="onCreateNewWbs"
       addTagText=""
       [selectOnTab]="true"
       [clearable]="false"
-      (change)="isEditMode ? onNodeChange($event, gridCellInfo) : onNodeChange($event)"
+      (change)="onNodeChange($event)"
       [(ngModel)]="selectedItem"
+      [searchable]="!isEditMode"
     >
       <div *ngIf="selectedItem && selectedItem.nodeName; else emptyNode">
         <ng-template ng-label-tmp let-item="item" let-clear="clear">

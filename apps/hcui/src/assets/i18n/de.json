@@ -1187,7 +1187,8 @@
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
       "workBreakdownPlaceholder": "Filtern oder neue Kennzeichnung hinzufügen",
-      "manageWorkBreakdownOption": "Gliederungen verwalten"
+      "manageWorkBreakdownOption": "Gliederungen verwalten",
+      "workBreakdownPlaceholderEditMode": "Wählen..."
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Kunden-Arbeitsaufschlüsselungsarchiv konnte nicht erstellt werden",
