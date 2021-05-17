@@ -24,7 +24,7 @@ import Calculate from './calculate';
  * connecting an object creates a connectionIds array that is serialized
  * when saving the object
  *
- * self.bindConnectedObjects in canvas.manager.js uses this connectionId array to reconnect objects on load
+ * bindConnectedObjects in uses this connectionId array to reconnect objects on load
  *
  * Functions:
  * connect
@@ -113,5 +113,35 @@ export default class Connection {
         object.connections = object.connections.filter((objs: { line: { id: string } }) => objs.line.id !== id);
         object.connectionIds = object.connectionIds.filter((objs: { lineId: string }) => objs.lineId !== id);
       };
+  }
+
+  /**
+   * Binds connected object references to given objects that specify connected object ids.
+   * @param objects Array of potentially connected objects (should contain both the
+   * objects to be connected and the objects to connect to).
+   */
+  static bindConnectedObjects(objects: any[]) {
+    objects.forEach((obj) => {
+      if (!Array.isArray(obj.connectionIds)) {
+        return;
+      }
+
+      obj.connectionIds.forEach((connectionId) => {
+        const line = objects.find((o) => o.id === connectionId.lineId);
+        if (!line) {
+          return;
+        }
+
+        const mirrorObj = connectionId.mirrorObjId && objects.find((o) => o.id === connectionId.mirrorObjId);
+
+        const connection: ObjectConnection = {
+          attach: connectionId.attach,
+          line,
+          mirrorObj,
+        };
+        Connection.connect(obj, [connection]);
+        obj.updateConnections(true);
+      });
+    });
   }
 }

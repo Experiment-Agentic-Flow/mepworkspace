@@ -62,34 +62,8 @@ export class CanvasManager implements IMEPCanvas {
   }
 
   bindConnectedObjects() {
-    var objects = ActiveCanvas.canvas.getObjects() as any;
-
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        //if connectee has an entering line (line1)
-
-        if (objects[obj].connectionIds) {
-          //loop through connectionIds and locate matching object by id, connect found object to object being iterated on.
-          for (const key in objects[obj].connectionIds) {
-            if (objects[obj].connectionIds.hasOwnProperty(key)) {
-              const foundObj = objects[obj].connectionIds[key];
-              const objToConnect = objects.filter((objs: { id: any }) => objs.id === foundObj.lineId);
-              if (objToConnect && objToConnect.length === 1) {
-                var connection = [
-                  { attach: foundObj.attach, line: objToConnect[0], mirrorObj: null },
-                ];
-                if (foundObj.mirrorObjId) {
-                  const mirrorObj = objects.filter((objs: { id: any }) => objs.id === foundObj.mirrorObjId);
-                  connection[0].mirrorObj = mirrorObj[0];
-                }
-                Connection.connect(objects[obj], connection);
-                objects[obj].updateConnections(true);
-              }
-            }
-          }
-        }
-      }
-    }
+    const objects = ActiveCanvas.canvas.getObjects();
+    Connection.bindConnectedObjects(objects);
   }
 
   bindObjectDecorations() {
