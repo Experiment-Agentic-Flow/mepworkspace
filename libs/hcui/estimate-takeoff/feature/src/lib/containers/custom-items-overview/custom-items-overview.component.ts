@@ -1,5 +1,5 @@
 import { BehaviorSubject, EMPTY } from 'rxjs';
-import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import {
@@ -46,7 +46,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
     private estimateTakeoffFacade: EstimateTakeoffFacade
-  ) {}
+  ) { }
 
   ngOnInit() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
@@ -54,7 +54,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       .subscribe(([selectedEstimateId, accessToken]) => {
         const filter: FilterOptions = {
           estimateId: selectedEstimateId,
-          catalog: 'Custom',
+          catalog: Catalog.Custom,
         };
         const requestOptions: RequestOptions = {
           filterOptions: filter,
@@ -102,7 +102,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.estimateIndustry$ = this.stateService.estimateIndustry$;
     this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
-}
+  }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.estimateItemService.updateCustomItemSpinnerSource(true);
