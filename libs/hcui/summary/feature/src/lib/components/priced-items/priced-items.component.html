@@ -363,10 +363,12 @@
   </div>
 
   <mep-send-quote #sendQuote
+    id="send-quote"
     [showSendQuotePanel]="showSendQuote"
     [sendQuoteModel]="sendQuoteModel"
     [numSelected]="(selectedPricedItems$ | async)?.length"
     (closeSendQuotePanel)="closeSendQuotePanel()"
-    (sendQuotePanel)="onSendQuotePanel($event)">
+    (sendQuotePanel)="onSendQuotePanel($event)"
+    (contactsPanelFormChanged)="onContactsPanelFormChanged($event)">
   </mep-send-quote>
 </div>

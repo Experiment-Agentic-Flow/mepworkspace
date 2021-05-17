@@ -25,6 +25,9 @@ export abstract class StateService {
   abstract isCHLicense$: Observable<boolean>;
   abstract hideSystems$: Observable<boolean>;
   abstract contacts$: Observable<Contact[]>;
+  abstract isContactsPanelVisible$: Observable<boolean>;
+  abstract isContactsSpinnerVisible$: Observable<boolean>;
+  abstract afterActionContactStatus$: Observable<boolean>;
   abstract contentViewType$: Observable<ContentViewType>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimateId$: Observable<string>;
@@ -34,4 +37,7 @@ export abstract class StateService {
   abstract luckinsCheckForPriceUpdate();
   abstract luckinsCancelCheckForPriceUpdate();
   abstract applyPriceUpdateForLuckinsItems();
+  abstract openContactsPanel();
+  abstract closeContactsPanel();
+  abstract saveContact(contact);
 }

@@ -12,6 +12,7 @@ export class ContactsPanelComponent implements OnInit {
   private currentSelectedContact: Contact;
   @Input() isSpinnerVisible: boolean;
   @Input() isPanelOpen: boolean;
+  @Input() width: number;
   @Output() public closeContactsPanel = new EventEmitter<any>();
   @Output() public saveContact = new EventEmitter<Contact>();
   @Output() public deleteContact = new EventEmitter<string>();

@@ -39,8 +39,10 @@ export class SummaryFeatureStateService extends StateService {
   isCHLicense$: Observable<boolean>;
   hideSystems$: Observable<boolean>;
   isFeatureWbs$: Observable<boolean>;
-
   contacts$: Observable<Contact[]>;
+  isContactsPanelVisible$: Observable<boolean>;
+  isContactsSpinnerVisible$: Observable<boolean>;
+  afterActionContactStatus$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
   drawings$: Observable<Drawing>;
   selectedCustomer$: Observable<Customer>;
@@ -49,8 +51,8 @@ export class SummaryFeatureStateService extends StateService {
     estimatesFacade: EstimatesFacade,
     mepAuthenticateFacade: MepAuthenticateFacade,
     licenseFacade: LicenseFacade,
-    contactsFacade: ContactsFacade,
     customerFacade: CustomerFacade,
+    private contactsFacade: ContactsFacade,
     private luckinsFacade: LuckinsFacade,
     private hideSystemsService: HideSystemsService,
     contentViewTypeService: ContentViewTypeService
@@ -89,6 +91,9 @@ export class SummaryFeatureStateService extends StateService {
     );
 
     this.contacts$ = contactsFacade.contacts$;
+    this.isContactsPanelVisible$ = contactsFacade.isPanelOpen$;
+    this.isContactsSpinnerVisible$ = contactsFacade.isBusy$;
+    this.afterActionContactStatus$ = contactsFacade.alterActionContactStatus$;
 
     this.contentViewType$ = contentViewTypeService.viewType$;
 
@@ -105,5 +110,17 @@ export class SummaryFeatureStateService extends StateService {
 
   applyPriceUpdateForLuckinsItems() {
     this.luckinsFacade.applyPriceUpdate();
+  }
+
+  openContactsPanel() {
+    this.contactsFacade.openPanel();
+  }
+
+  closeContactsPanel() {
+    this.contactsFacade.closePanel();
+  }
+
+  saveContact(contact: Contact) {
+    this.contactsFacade.saveContact(contact);
   }
 }
