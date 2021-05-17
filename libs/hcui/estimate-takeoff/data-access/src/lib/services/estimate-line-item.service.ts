@@ -1,6 +1,6 @@
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
-import { EstimateLineItem, ContentProvider, ContentItem, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, ContentProvider, ContentItem, EstimateLineItemCreationConfig, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { FilterOptions } from '../models/filter-options';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
@@ -68,7 +68,7 @@ export class EstimateLineItemService {
     const formData = new FormData();
 
     formData.append('key', estimateLineItemId);
-    formData.append('values', JSON.stringify({quantity: quantityNum}));
+    formData.append('values', JSON.stringify({ quantity: quantityNum }));
 
     return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, formData, this.headers);
   }
@@ -85,10 +85,12 @@ export class EstimateLineItemService {
   }
 
   loadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions) {
+    const customItemsSuffix = requestOptions.filterOptions.catalog === Catalog.Custom ?
+      '/custom-items/' + requestOptions.filterOptions.estimateId : '';
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
-      loadUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
+      loadUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records${customItemsSuffix}`,
       deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
       updateUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
     };
