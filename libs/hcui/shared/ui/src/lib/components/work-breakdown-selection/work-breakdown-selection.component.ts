@@ -1,7 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, OnChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-work-breakdown-selection',
@@ -13,11 +12,11 @@ export class WorkBreakdownSelectionComponent implements OnInit, OnChanges {
   @Input() items: WbsNode[];
   @Input() isBaseManageWbsEnabled = false;
   @Input() isEditMode = false;
-  @Input() gridCellInfo = null;
 
   @Input() selectedItem: WbsNode;
   @Input() showHeader = true;
   @Output() onManageWbsOptionClicked = new EventEmitter();
+  @Output() onItemChanged = new EventEmitter();
 
   constructor() {}
 
@@ -39,15 +38,15 @@ export class WorkBreakdownSelectionComponent implements OnInit, OnChanges {
     return wbsNode;
   }
 
-  onNodeChange(event: WbsNode, cellInfo = null) {
+  onNodeChange(nodeEvent: WbsNode) {
     //when a new wbs is created, the items list is sorted alphabetically
-    if (event != null && !this.items.find(item => item.nodeName === event.nodeName)) {
-      this.items = [...this.items, event];
+    if (nodeEvent != null && !this.items.find(item => item.nodeName === nodeEvent.nodeName)) {
+      this.items = [...this.items, nodeEvent];
       this.items = this.sortItems(this.items);
     }
 
-    if(this.isEditMode && cellInfo?.value != event?.nodeName){
-      cellInfo.setValue(event?.nodeName);
+    if( this.isEditMode ){
+      this.onItemChanged.emit(nodeEvent);
     }
   }
 

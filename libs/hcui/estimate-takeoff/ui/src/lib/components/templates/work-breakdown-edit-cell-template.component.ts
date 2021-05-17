@@ -33,4 +33,24 @@ export class WorkBreakdownEditCellTemplateComponent extends BaseCellTemplateComp
   ngOnDestroy() {
     this.isAlive = false;
   }
+
+  onItemChanged(nodeEvent: WbsNode, cellInfo){
+    let nodeMetadata = <any>{
+      isWorkBreakdownUpdate: true
+    };
+
+    if(nodeEvent){
+      nodeMetadata.nodeId = nodeEvent.id,
+      nodeMetadata.nodeName = nodeEvent.nodeName,
+      nodeMetadata.forestId = nodeEvent.forestId,
+      nodeMetadata.treeId = nodeEvent.treeId
+    }
+
+    cellInfo.setValue(nodeMetadata);
+  }
+
+  setSelectedItem(nodeName: string) {
+    const selectedNode = this.wbsNodes.find((item) => item.nodeName === nodeName);
+    return selectedNode;
+  }
 }
