@@ -69,8 +69,8 @@ export default class DimensionLineTool {
       options.ordinal = 2;
       endVertex = ObjectFactory.buildAmorphousVertex(options, line.x1, line.y1);
 
-      const connectionStart: ObjectConnection[] = [{ attach: 'start', line: line, mirror: true, mirrorObj: endVertex }];
-      const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: line, mirror: true, mirrorObj: startVertex }];
+      const connectionStart: ObjectConnection[] = [{ attach: 'start', line: line, mirrorObj: endVertex }];
+      const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: line, mirrorObj: startVertex }];
 
       Connection.connect(startVertex, connectionStart);
 

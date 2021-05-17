@@ -10,7 +10,6 @@ import Calculate from './calculate';
  * [{
  *  attach: "start" | "end" what part of the line are we connecting too
  *  line: canvas line object,
- *  mirror: true | false, will mirror the object below in orientation
  *  mirrorObj: canvas object
  *  }
  * ]
@@ -36,14 +35,12 @@ import Calculate from './calculate';
 export interface ObjectConnection {
   attach: 'start' | 'end';
   line: any;
-  mirror?: boolean;
   mirrorObj?: any;
 }
 
 export interface ObjectConnectionIds {
   attach: 'start' | 'end';
   lineId: string;
-  mirror?: boolean;
   mirrorObjId?: string;
 }
 
@@ -65,7 +62,6 @@ export default class Connection {
         var connectionId: ObjectConnectionIds = {
           attach: element.attach,
           lineId: element.line.id,
-          mirror: element.mirror,
           mirrorObjId: element.mirrorObj ? element.mirrorObj.id : null,
         };
 
@@ -94,7 +90,7 @@ export default class Connection {
             object.connections[idx].line.rawLength = lineLengths.rawLength;
           }
 
-          if (object.connections[idx].mirror) {
+          if (object.connections[idx].mirrorObj) {
             var line = object.connections[idx].line;
             var mirrorObj = object.connections[idx].mirrorObj;
             var angle = Calculate.lineAngle(line.x1, line.y1, line.x2, line.y2);
