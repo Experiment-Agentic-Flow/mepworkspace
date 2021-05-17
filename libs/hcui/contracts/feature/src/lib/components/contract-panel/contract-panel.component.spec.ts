@@ -38,9 +38,7 @@ describe('ContractPanelComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ReactiveFormsModule, TranslocoTestingModule],
       declarations: [ContractPanelComponent, SliderPanelMockComponent, MockComponent(NgSelectComponent)],
-      providers: [
-        { provide: ContractsService, useFactory: () => contractsServiceStub },
-      ],
+      providers: [{ provide: ContractsService, useFactory: () => contractsServiceStub }],
     }).compileComponents();
   });
 
@@ -330,7 +328,8 @@ describe('ContractPanelComponent', () => {
 
         // Assert
         const contractIdInput = fixture.debugElement.query(By.css('#contractId')).nativeElement as HTMLInputElement;
-        const duplicateIdLabel = fixture.debugElement.query(By.css('#duplicateContractId')).nativeElement as HTMLLabelElement;
+        const duplicateIdLabel = fixture.debugElement.query(By.css('#duplicateContractId'))
+          .nativeElement as HTMLLabelElement;
 
         expect(contractIdInput.classList.contains('ng-invalid')).toBeTruthy();
         expect(duplicateIdLabel).toBeDefined();
@@ -358,18 +357,6 @@ describe('ContractPanelComponent', () => {
         expect(contractId.classList.contains('ng-invalid')).toBeFalsy();
         expect(duplicateIdLabel).toBeFalsy();
       }));
-
-
-      it('endEditId should trim leading and trailing spaces from the contract Id', () => {
-        const fixture = TestBed.createComponent(ContractPanelComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        component.contractId.setValue('  abc  ');
-        component.endEditId();
-    
-        expect(component.contractId.value).toEqual('abc');
-      });
     });
 
     describe('Contract Name', () => {
@@ -447,6 +434,75 @@ describe('ContractPanelComponent', () => {
 
       expect(component.createContract.emit).toHaveBeenCalledWith(contract);
       expect(component.createContract.emit).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should emit createContract event when Create button is pressed if no name or description is set', fakeAsync(() => {
+      const fixture = TestBed.createComponent(ContractPanelComponent);
+      const component = fixture.componentInstance;
+      component.opened = true;
+
+      fixture.detectChanges();
+
+      const contract: Contract = {
+        id: undefined,
+        contractId: 'testId',
+        description: '',
+        name: '',
+        createdDate: undefined,
+        status: <any>ContractStatus.Complete,
+      };
+
+      const contractIdInput = fixture.debugElement.query(By.css('#contractId')).nativeElement as HTMLInputElement;
+      contractIdInput.value = contract.contractId;
+      contractIdInput.dispatchEvent(new Event('input'));
+
+      component.selectedStatus = ContractStatus.Complete;
+      fixture.detectChanges();
+
+      contractsService = TestBed.inject(ContractsService) as jasmine.SpyObj<ContractsService>;
+      spyOn(contractsService, 'contractExists').and.returnValue(of(false));
+
+      spyOn(component.createContract, 'emit');
+      tick(501);
+      component.onSubmit();
+      fixture.detectChanges();
+
+      expect(component.createContract.emit).toHaveBeenCalledWith(contract);
+      expect(component.createContract.emit).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should not emit createContract event when Create button if validation fails', fakeAsync(() => {
+      const fixture = TestBed.createComponent(ContractPanelComponent);
+      const component = fixture.componentInstance;
+      component.opened = true;
+
+      fixture.detectChanges();
+
+      const contract: Contract = {
+        id: undefined,
+        contractId: 'testId',
+        description: '',
+        name: '',
+        createdDate: undefined,
+        status: <any>ContractStatus.Complete,
+      };
+
+      const contractIdInput = fixture.debugElement.query(By.css('#contractId')).nativeElement as HTMLInputElement;
+      contractIdInput.value = contract.contractId;
+      contractIdInput.dispatchEvent(new Event('input'));
+
+      component.selectedStatus = ContractStatus.Complete;
+      fixture.detectChanges();
+
+      contractsService = TestBed.inject(ContractsService) as jasmine.SpyObj<ContractsService>;
+      spyOn(contractsService, 'contractExists').and.returnValue(of(true));
+
+      spyOn(component.createContract, 'emit');
+      tick(501);
+      component.onSubmit();
+      fixture.detectChanges();
+
+      expect(component.createContract.emit).toHaveBeenCalledTimes(0);
     }));
 
     it('should close the slider when the form is submitted', () => {
