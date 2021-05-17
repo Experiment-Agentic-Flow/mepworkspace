@@ -1,8 +1,9 @@
 {
-  "productDetailLabel": "Selected Series",
-  "productListLabel": "Available series",
+  "entityDetailsNoSelectionText": "Please select an item for preview",
+  "productDetailLabel": "Selected item",
+  "productListLabel": "Available items",
   "breadcrumbsChoose": "Choose a category or manufacturer to start",
-  "toOverview": "Back to Overview",
+  "toOverview": "Back to overview",
   "draw": "Draw",
   "place": "Place",
   "edit": "Edit",
