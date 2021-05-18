@@ -3,6 +3,7 @@ import { createAction, props } from '@ngrx/store';
 import { ContractsActionTypes } from './contracts.actions';
 import { contractsReducer, ContractsState } from './contracts.reducer';
 import * as ContractsActions from './contracts.actions';
+import { id } from '../../../../../../teklamep/shared/data-access-msds/src/lib/services/msds.attributes';
 
 describe('Contracts Reducer', () => {
   let initialState: ContractsState;
@@ -13,6 +14,7 @@ describe('Contracts Reducer', () => {
       contractsLoaded: false,
       isBusy: false,
       isPanelOpen: false,
+      selectedId:undefined
     };
   });
 
@@ -160,5 +162,16 @@ describe('Contracts Reducer', () => {
 
       expect(result.contracts).toEqual([...contracts, newContract]);
     });
+  });
+
+  it('SelectContract - should set the selectedId in the state', () => {
+    const selectContractAction = createAction(
+      ContractsActionTypes.SelectContract,
+      props<{ payload: '01' }>()
+    );
+
+    const newState = contractsReducer(initialState, selectContractAction({ payload: '01' }));
+
+    expect(newState).toEqual({ ...initialState, selectedId: '01' });
   });
 });

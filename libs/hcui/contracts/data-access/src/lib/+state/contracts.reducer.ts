@@ -1,6 +1,7 @@
 import { Contract } from '@hcworkspace/data-models/estimate-models';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as ContractsActions from './contracts.actions';
+import { id } from '../../../../../../teklamep/shared/data-access-msds/src/lib/services/msds.attributes';
 
 export const CONTRACTS_FEATURE_KEY = 'contracts';
 
@@ -9,6 +10,7 @@ export interface ContractsState {
   contractsLoaded: boolean;
   isBusy: boolean;
   isPanelOpen: boolean;
+  selectedId?: string; // which contract record has been selected
 }
 
 export const initialContractsState: ContractsState = {
@@ -16,6 +18,7 @@ export const initialContractsState: ContractsState = {
   contractsLoaded: false,
   isBusy: false,
   isPanelOpen: false,
+  selectedId: undefined,
 };
 
 export interface ContractsPartialState {
@@ -58,6 +61,10 @@ const reducer = createReducer(
   on(ContractsActions.closePanel, (state) => ({
     ...state,
     isPanelOpen: false,
+  })),
+  on(ContractsActions.selectContract, (state, action) => ({
+    ...state,
+    selectedId: action.payload,
   }))
 );
 
