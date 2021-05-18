@@ -13,14 +13,14 @@
       (selectEntity)="selectEntity($event)"
       [propertiesVerticalView]="false"
       [label]="t('productListLabel')"
-      [noDataText]="entityDetailsNoSelectionText"
+      [noDataText]="t(entityDetailsNoSelectionText)"
     ></mep-entity-list>
   </div>
   <div class="details-area">
     <mep-entity-details
       class="details-area"
       [label]="t('productDetailLabel')"
-      [noSelectionText]="entityDetailsNoSelectionText"
+      [noSelectionText]="t(entityDetailsNoSelectionText)"
       [entity]="product"
       [propertiesToShow]="showDetailProperties"
     ></mep-entity-details>

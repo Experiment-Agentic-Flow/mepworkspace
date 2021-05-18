@@ -25,6 +25,7 @@ import { loggerConfig } from './module-configs/logger.config';
 import { summaryConfig } from './module-configs/summary-data-access.config';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { DrawingsStateService } from './module-services/drawings-state.service';
+import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { NavigationService } from './services/navigation.service';
 import { StateService as CanvasStateServiceInterface } from '@hcworkspace/canvas';
@@ -132,6 +133,7 @@ import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingsNavigationService } from '@hcworkspace/hcui/drawings/feature';
 import { StateService as DrawingsStateServiceInterface } from '@hcworkspace/hcui/drawings/feature';
+import { StateService as SharedDrawingsStateServiceInterface } from '@hcworkspace/shared/drawings/feature';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -211,6 +213,8 @@ import { contractsConfig } from './module-configs/contracts-data-access-config';
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: EstimateExportStateService, useExisting: EstimateExportStateServiceInterface },
+    { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
+
     {
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService,

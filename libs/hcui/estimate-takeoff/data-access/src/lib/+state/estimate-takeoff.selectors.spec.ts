@@ -19,38 +19,38 @@ describe('EstimateTakeoff Selectors', () => {
     expect(result).toBe(true);
   });
 
-  it("getSelectedEstimateLineItem() should return the value of 'selectedEstimateLineItem'", () => {
+  it("getSelectedLineItem() should return the value of 'selectedEstimateLineItem'", () => {
     const item = <any>{ id: 'test' };
     const storeState = { estimateTakeoff: { selectedEstimateLineItem: item } };
-    const result = estimateTakeoffQuery.getSelectedEstimateLineItem(storeState);
+    const result = estimateTakeoffQuery.getSelectedLineItem(storeState);
 
     expect(result).toEqual(item);
   });
 
-  it("getIsEstimateItemCreated() should return the value of 'isEstimateItemCreated'", () => {
+  it("getIsLineItemCreated() should return the value of 'isEstimateItemCreated'", () => {
     const storeState = { estimateTakeoff: { isEstimateItemCreated: true } };
-    const result = estimateTakeoffQuery.getIsEstimateItemCreated(storeState);
+    const result = estimateTakeoffQuery.getIsLineItemCreated(storeState);
 
     expect(result).toBe(true);
   });
 
-  it("getIsEstimateItemQuantityUpdated() should return the value of 'isEstimateUpdated'", () => {
+  it("getIsLineItemQuantityUpdated() should return the value of 'isEstimateUpdated'", () => {
     const storeState = { estimateTakeoff: { isEstimateItemQuantityUpdated: true } };
-    const result = estimateTakeoffQuery.getIsEstimateItemQuantityUpdated(storeState);
+    const result = estimateTakeoffQuery.getIsLineItemQuantityUpdated(storeState);
 
     expect(result).toBe(true);
   });
 
-  it("getIsEstimateItemDeleted() should return the value of 'isEstimateItemDeleted'", () => {
+  it("getIsLineItemDeleted() should return the value of 'isEstimateItemDeleted'", () => {
     const storeState = { estimateTakeoff: { isEstimateItemDeleted: true } };
-    const result = estimateTakeoffQuery.getIsEstimateItemDeleted(storeState);
+    const result = estimateTakeoffQuery.getIsLineItemDeleted(storeState);
 
     expect(result).toBe(true);
   });
 
-  it("getIsEstimateItemError() should return the value of 'isEstimateItemError'", () => {
+  it("getIsLineItemError() should return the value of 'isEstimateItemError'", () => {
     const storeState = { estimateTakeoff: { isEstimateItemError: true } };
-    const result = estimateTakeoffQuery.getIsEstimateItemError(storeState);
+    const result = estimateTakeoffQuery.getIsLineItemError(storeState);
 
     expect(result).toBe(true);
   });
