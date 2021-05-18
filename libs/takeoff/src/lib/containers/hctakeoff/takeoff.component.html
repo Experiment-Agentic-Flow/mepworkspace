@@ -7,8 +7,8 @@
       <!-- Pending command queue -->
       <div *ngIf="pendingCommands?.length > 1" class="card shadow fixed-top-right">
         <div class="card-body p-2">
-          <mep-toolbar [tools]="pendingCommands" [readOnly]="true" (toolSelectedEvent)="onToolSelected($event)">
-          </mep-toolbar>
+          <canvas-toolbar [tools]="pendingCommands" [readOnly]="true" (toolSelectedEvent)="onToolSelected($event)">
+          </canvas-toolbar>
         </div>
       </div>
 
@@ -143,9 +143,9 @@
       <div class="inner-container grey-border-right" style="padding-right:0;">
         <div class="control-section-title">{{ t('navigate') }}</div>
         <div class="control-section-navigate">
-          <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.views"
+          <canvas-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.views"
             (toolSelectedEvent)="onToolSelected($event)" [activeCommand]="activeCommand">
-          </mep-toolbar>
+          </canvas-toolbar>
           <mep-drawing-rotation [activeDrawing]="activeDrawing" (rotationChangedEvent)="onRotationChangedEvent($event)"
             [canRotate]="(auditTrail$ | async)?.length == 0 && (allTakeoffs$ | async)?.length == 0">
           </mep-drawing-rotation>
@@ -157,9 +157,9 @@
     <div class="control-section">
       <div class="inner-container grey-border-right">
         <div class="control-section-title">{{ t('annotate') }}</div>
-        <mep-toolbar [readOnly]="(runActive$ | async)" [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.annotations"
+        <canvas-toolbar [readOnly]="(runActive$ | async)" [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.annotations"
           (toolSelectedEvent)="onToolSelected($event)">
-        </mep-toolbar>
+        </canvas-toolbar>
       </div>
     </div>
   </div>

@@ -80,12 +80,12 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     //   {
     //     location: "after", 
     //     template: "deleteAction",        
-    //     disableItem: this.disableToolbarItem$
+    //     disableItem$: this.disableToolbarItem$
     //   },
     //   {
     //     location: "after", 
     //     template: "editAction",
-    //     disableItem: this.disableToolbarItem$
+    //     disableItem$: this.disableToolbarItem$
     //   },
     //   {
     //     location: "after", 
