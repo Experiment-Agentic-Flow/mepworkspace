@@ -55,8 +55,8 @@ describe('CustomItemsOverviewComponent', () => {
 
   const estimateTakeoffFacadeStub = <any>{
     createEstimateLineItem() {},
-    isEstimateItemCreated$: EMPTY,
-    isEstimateItemError$: EMPTY,
+    isLineItemCreated$: EMPTY,
+    isLineItemError$: EMPTY,
   };
 
   let toastServiceStub: ToastService = <any>{
@@ -261,7 +261,7 @@ describe('CustomItemsOverviewComponent', () => {
 
   it('should reload the grid, clear the form and stop the spinner only when a custom item is created', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.isEstimateItemCreated$ = of(true);
+    estimateTakeoffFacade.isLineItemCreated$ = of(true);
 
     const estimateItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     const spinnerSubmittedSourceSpy = spyOn(estimateItemService, 'updateCustomItemSubmittedSource');
@@ -285,7 +285,7 @@ describe('CustomItemsOverviewComponent', () => {
 
   it('should stop the spinner and do not clear the form only for a custom item, in case of error', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.isEstimateItemError$ = of(true);
+    estimateTakeoffFacade.isLineItemError$ = of(true);
 
     const estimateItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     const spinnerSubmittedSourceSpy = spyOn(estimateItemService, 'updateCustomItemSubmittedSource');

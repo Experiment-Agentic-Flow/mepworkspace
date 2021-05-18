@@ -87,7 +87,7 @@ export class AppPage {
   }
 
   getDropDown() {
-    return element.all(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable')).first();
+    return element.all(by.className('dx-overlay-content dx-popup-normal dx-resizable')).first();
   }
 
   getDropDownContent() {
@@ -179,10 +179,7 @@ export class AppPage {
 
   // SELECTION FLOWS
   async sendKeyEvent(key: string) {
-    await browser
-      .actions()
-      .sendKeys(key)
-      .perform();
+    await browser.actions().sendKeys(key).perform();
   }
 
   getGenericProductLine() {
@@ -198,15 +195,9 @@ export class AppPage {
 
     await this.getCopperProductLine().click();
 
-    await this.getSelectablePropertiesById(0)
-      .all(by.className(dxListItem))
-      .get(wantedItem)
-      .click();
+    await this.getSelectablePropertiesById(0).all(by.className(dxListItem)).get(wantedItem).click();
 
-    await this.getSelectablePropertiesById(1)
-      .all(by.className(dxListItem))
-      .get(wantedItem)
-      .click();
+    await this.getSelectablePropertiesById(1).all(by.className(dxListItem)).get(wantedItem).click();
   }
 
   getManufacturer(selectedNumer: number) {
@@ -218,43 +209,33 @@ export class AppPage {
   }
 
   getItemFromPropertiesTableList(dxListItem: string, selectedNumber: number, wantedItem: number) {
-    return this.getSelectablePropertiesById(selectedNumber)
-      .all(by.className(dxListItem))
-      .get(wantedItem);
+    return this.getSelectablePropertiesById(selectedNumber).all(by.className(dxListItem)).get(wantedItem);
   }
 
   async selectFirstItemOfEveryPickbox() {
     let index = 0;
     const dxListItem = 'dx-list-item';
     const numberOfSelectableProperties = await this.getSelectableProperties().count();
-    await this.getTreeViewItem()
-      .get(0)
-      .click();
-    await this.getTreeViewItem()
-      .get(1)
-      .click();
+    await this.getTreeViewItem().get(0).click();
+    await this.getTreeViewItem().get(1).click();
 
     for (index = 0; index < numberOfSelectableProperties; index++) {
-      await this.getSelectablePropertiesById(index)
-        .all(by.className(dxListItem))
-        .first()
-        .click();
+      await this.getSelectablePropertiesById(index).all(by.className(dxListItem)).first().click();
     }
   }
   async selectSearchBox(index) {
     const classAttribute = 'class';
-    return this.getSearchBox()
-      .get(index)
-      .getAttribute(classAttribute);
+    return this.getSearchBox().get(index).getAttribute(classAttribute);
   }
 
   async getAccessToken() {
+    const jsonContent = {
+      username: `${browser.params.credentials.username}`,
+      password: `${browser.params.credentials.password}`,
+    };
     return await this.request
-      .post(
-        `${browser.params.credentials.url}token?grant_type=password&username=${browser.params.credentials.username}&password=${browser.params.credentials.password}&scope=openid`
-      )
-      .send('')
-      .set('Authorization', browser.params.credentials.authorizationToken)
-      .set('Content-Type', 'application/x-www-form-urlencoded');
+      .post(`${browser.params.credentials.url}authentications/v3/Authentication/testing/`)
+      .send(jsonContent)
+      .set('Content-Type', 'application/json');
   }
 }

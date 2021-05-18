@@ -31,6 +31,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Schedule_Items: boolean;
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_TakeoffListMgmt: boolean;
+  TruEst_NewCanvasFramework: boolean;
   TruEst_NewTakeoff: boolean;
   TruEst_NewGraphicalTakeoff: boolean;
   TruEst_Dev_SetCountLength: boolean;
@@ -56,6 +57,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Schedule_Items: false,
   TruEst_Takeoff_FullPricing: false,
   TruEst_TakeoffListMgmt: false,
+  TruEst_NewCanvasFramework: false,
   TruEst_NewTakeoff: false,
   TruEst_NewGraphicalTakeoff: false,
   TruEst_Dev_SetCountLength: false,

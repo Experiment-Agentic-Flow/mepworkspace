@@ -28,11 +28,8 @@ describe('Element Selector Edit', () => {
   beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
-    accessToken = requestResponse.body.access_token;
-    await browser.driver
-      .manage()
-      .window()
-      .maximize();
+    accessToken = requestResponse.body.accessToken;
+    await browser.driver.manage().window().maximize();
   });
 
   describe('Element Selector Edit - fittings category', () => {
@@ -57,12 +54,8 @@ describe('Element Selector Edit', () => {
 
       for (let index = 0; index < inputsCount; ++index) {
         expect(
-          (await page
-            .getSearchSelectBox()
-            .get(index)
-            .all(by.className(textEditorInput))
-            .first()
-            .getAttribute('value')).length
+          (await page.getSearchSelectBox().get(index).all(by.className(textEditorInput)).first().getAttribute('value'))
+            .length
         ).toBeGreaterThan(0);
       }
     });
@@ -70,10 +63,7 @@ describe('Element Selector Edit', () => {
     it('Test that OK button should be disabled untill selection has changed', async () => {
       expect(await page.getOkButton().getAttribute(classAttribute)).toContain(stateDisabled);
 
-      const selectablePropertiesById = page
-        .getSelectablePropertiesById(0)
-        .all(by.className(dxListItem))
-        .get(1);
+      const selectablePropertiesById = page.getSelectablePropertiesById(0).all(by.className(dxListItem)).get(1);
 
       await browserWaitHelper.waitForElementToBeClickable(selectablePropertiesById);
 
@@ -107,12 +97,14 @@ describe('Element Selector Edit', () => {
         // Check searchboxes
         for (index = 0; index < inputsCount; ++index) {
           expect(
-            (await page
-              .getSearchSelectBox()
-              .get(index)
-              .all(by.className(textEditorInput))
-              .first()
-              .getAttribute('value')).length
+            (
+              await page
+                .getSearchSelectBox()
+                .get(index)
+                .all(by.className(textEditorInput))
+                .first()
+                .getAttribute('value')
+            ).length
           ).toBe(0);
         }
       }
@@ -157,12 +149,8 @@ describe('Element Selector Edit', () => {
 
       for (let index = 0; index < inputsCount; ++index) {
         expect(
-          (await page
-            .getSearchSelectBox()
-            .get(index)
-            .all(by.className(textEditorInput))
-            .first()
-            .getAttribute('value')).length
+          (await page.getSearchSelectBox().get(index).all(by.className(textEditorInput)).first().getAttribute('value'))
+            .length
         ).toBeGreaterThan(0);
       }
     });
@@ -170,10 +158,7 @@ describe('Element Selector Edit', () => {
     it('Test that OK button should be disabled untill selection has changed', async () => {
       expect(await page.getOkButton().getAttribute(classAttribute)).toContain(stateDisabled);
 
-      const selectablePropertiesById = page
-        .getSelectablePropertiesById(0)
-        .all(by.className(dxListItem))
-        .get(1);
+      const selectablePropertiesById = page.getSelectablePropertiesById(0).all(by.className(dxListItem)).get(1);
 
       await browserWaitHelper.waitForElementToBeClickable(selectablePropertiesById);
 
