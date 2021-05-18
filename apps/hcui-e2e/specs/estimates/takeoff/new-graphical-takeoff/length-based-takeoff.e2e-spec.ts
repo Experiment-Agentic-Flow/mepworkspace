@@ -9,6 +9,7 @@ import * as CompanySettingsResources from '../../../../common/resources/company-
 import * as CoordinatesResources from '../../../../common/resources/estimates/estimate-setup/drawings/coordinates.resources.json';
 import * as DrawingsResources from '../../../../common/resources/estimates/estimate-setup/drawings/drawings.resources.json';
 import * as BranchWiringResources from '../../../../common/resources/estimates/estimate-setup/systems/branch-wiring.resources.json';
+import * as GraphicalTakeoffResources from '../../../../common/resources/estimates/estimate-takeoff/graphical-takeoff.resources.json';
 import * as PagesResources from '../../../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../../../page-models/common/header.page';
 import { AuditTrailPage } from '../../../../page-models/estimates/takeoff/audit-trail.page';
@@ -98,7 +99,7 @@ describe('New graphical takeoff length based takeoff', () => {
         yArray,
         BranchWiringResources.TradeService,
         null,
-        true
+        GraphicalTakeoffResources.isRightClickMenuCommitTrue
       );
 
       await browser.takeScreenshot().then((png) => {
@@ -167,7 +168,7 @@ describe('New graphical takeoff length based takeoff', () => {
         yArray,
         BranchWiringResources.TradeService,
         null,
-        true
+        GraphicalTakeoffResources.isRightClickMenuCommitTrue
       );
 
       await browser.takeScreenshot().then((png) => {
@@ -195,11 +196,11 @@ describe('New graphical takeoff length based takeoff', () => {
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
-        '1 : 10',
-        'EPB2615',
+        GraphicalTakeoffResources.OneInTenScale,
+        GraphicalTakeoffResources.UKLengthBasedSearchItem,
         xArray,
         yArray,
-        'Luckins',
+        GraphicalTakeoffResources.Luckins,
         CompanySettingsResources.UnitedKingdomCompanyMechanical
       );
 
@@ -211,12 +212,12 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Marley EPB2615 15mmx6m Pipe Barrier');
       expect(await _auditTrailPage.ReturnSizeText(2)).toBe('15mmx6m');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('1.72');
-      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('16.33');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('18.09');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('16.33');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('18.09');
       expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('1.260');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('4.68');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('5.19');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.361');
     });
 
@@ -226,13 +227,13 @@ describe('New graphical takeoff length based takeoff', () => {
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
-        '1 : 10',
-        'EPB2615',
+        GraphicalTakeoffResources.OneInTenScale,
+        GraphicalTakeoffResources.UKLengthBasedSearchItem,
         xArray,
         yArray,
-        'Luckins',
+        GraphicalTakeoffResources.Luckins,
         CompanySettingsResources.UnitedKingdomCompanyMechanical,
-        true
+        GraphicalTakeoffResources.isRightClickMenuCommitTrue
       );
 
       await browser.takeScreenshot().then((png) => {
@@ -243,12 +244,12 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Marley EPB2615 15mmx6m Pipe Barrier');
       expect(await _auditTrailPage.ReturnSizeText(2)).toBe('15mmx6m');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('1.72');
-      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('16.33');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('18.09');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('16.33');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('18.09');
       expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('1.260');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('4.68');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('5.19');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.361');
     });
 
@@ -258,11 +259,11 @@ describe('New graphical takeoff length based takeoff', () => {
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
-        '1 : 10',
-        'EPB2615',
+        GraphicalTakeoffResources.OneInTenScale,
+        GraphicalTakeoffResources.UKLengthBasedSearchItem,
         xArray,
         yArray,
-        'Luckins',
+        GraphicalTakeoffResources.Luckins,
         CompanySettingsResources.UnitedKingdomCompanyElectrical
       );
 
@@ -274,12 +275,12 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Marley EPB2615 15mmx6m Pipe Barrier');
       expect(await _auditTrailPage.ReturnSizeText(2)).toBe('15mmx6m');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('1.72');
-      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('16.33');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('18.09');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('16.33');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('18.09');
       expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('1.260');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('4.68');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('5.19');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.361');
     });
 
@@ -289,13 +290,13 @@ describe('New graphical takeoff length based takeoff', () => {
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
-        '1 : 10',
-        'EPB2615',
+        GraphicalTakeoffResources.OneInTenScale,
+        GraphicalTakeoffResources.UKLengthBasedSearchItem,
         xArray,
         yArray,
-        'Luckins',
+        GraphicalTakeoffResources.Luckins,
         CompanySettingsResources.UnitedKingdomCompanyElectrical,
-        true
+        GraphicalTakeoffResources.isRightClickMenuCommitTrue
       );
 
       await browser.takeScreenshot().then((png) => {
@@ -306,31 +307,31 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Marley EPB2615 15mmx6m Pipe Barrier');
       expect(await _auditTrailPage.ReturnSizeText(2)).toBe('15mmx6m');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('1.72');
-      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('16.33');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('18.09');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('16.33');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('18.09');
       expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('1.260');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('4.68');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('5.19');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.361');
     });
   });
 
-  describe('New graphical takeoff to draw length based items for Switzerland companies', () => {
+  fdescribe('New graphical takeoff to draw length based items for Switzerland companies', () => {
     it('should create new graphical takeoff to draw length based items for Switzerland Mechanical company using commit button', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyMechanical);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
-        '1 : 10',
-        '10138977',
+        GraphicalTakeoffResources.OneInTenScale, 
+        GraphicalTakeoffResources.CHSearchItem, 
         xArray,
         yArray,
-        'IGH',
+        GraphicalTakeoffResources.IGH, 
         CompanySettingsResources.SwitzerlandCompanyMechanical,
-        false,
-        'Length Based'
+        GraphicalTakeoffResources.isRightClickMenuCommitFalse,
+        GraphicalTakeoffResources.MeasureTypeLengthBased 
       );
 
       await browser.takeScreenshot().then((png) => {
@@ -355,14 +356,14 @@ describe('New graphical takeoff length based takeoff', () => {
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
-        '1 : 10',
-        '10138977',
+        GraphicalTakeoffResources.OneInTenScale,
+        GraphicalTakeoffResources.CHSearchItem,
         xArray,
         yArray,
-        'IGH',
+        GraphicalTakeoffResources.IGH,
         CompanySettingsResources.SwitzerlandCompanyMechanical,
-        true,
-        'Length Based'
+        GraphicalTakeoffResources.isRightClickMenuCommitTrue,
+        GraphicalTakeoffResources.MeasureTypeLengthBased
       );
 
       await browser.takeScreenshot().then((png) => {
@@ -387,14 +388,14 @@ describe('New graphical takeoff length based takeoff', () => {
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
-        '1 : 10',
-        '10138977',
+        GraphicalTakeoffResources.OneInTenScale,
+        GraphicalTakeoffResources.CHSearchItem,
         xArray,
         yArray,
-        'IGH',
-        CompanySettingsResources.SwitzerlandCompanyElectrical,
-        false,
-        'Length Based'
+        GraphicalTakeoffResources.IGH,
+        CompanySettingsResources.SwitzerlandCompanyMechanical,
+        GraphicalTakeoffResources.isRightClickMenuCommitFalse,
+        GraphicalTakeoffResources.MeasureTypeLengthBased
       );
 
       await browser.takeScreenshot().then((png) => {
@@ -419,14 +420,14 @@ describe('New graphical takeoff length based takeoff', () => {
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
-        '1 : 10',
-        '10138977',
+        GraphicalTakeoffResources.OneInTenScale,
+        GraphicalTakeoffResources.CHSearchItem,
         xArray,
         yArray,
-        'IGH',
-        CompanySettingsResources.SwitzerlandCompanyElectrical,
-        true,
-        'Length Based'
+        GraphicalTakeoffResources.IGH,
+        CompanySettingsResources.SwitzerlandCompanyMechanical,
+        GraphicalTakeoffResources.isRightClickMenuCommitTrue,
+        GraphicalTakeoffResources.MeasureTypeLengthBased
       );
 
       await browser.takeScreenshot().then((png) => {
