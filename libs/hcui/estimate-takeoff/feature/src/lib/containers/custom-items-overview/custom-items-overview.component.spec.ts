@@ -12,7 +12,7 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent } from 'ng-mocks';
-import { TakeoffAddCustomItemComponent, TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { TakeoffAddCustomItemComponent, TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { CustomItemGridComponent } from '../../components/custom-item-grid/custom-item-grid.component';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -53,8 +53,8 @@ describe('CustomItemsOverviewComponent', () => {
 
   const estimateTakeoffFacadeStub = <any>{
     createEstimateLineItem() {},
-    isEstimateItemCreated$: EMPTY,
-    isEstimateItemError$: EMPTY,
+    isLineItemCreated$: EMPTY,
+    isLineItemError$: EMPTY,
   };
 
   let toastServiceStub: ToastService = <any>{
@@ -254,7 +254,7 @@ describe('CustomItemsOverviewComponent', () => {
 
   it('should reload the grid, clear the form and stop the spinner only when a custom item is created', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.isEstimateItemCreated$ = of(true);
+    estimateTakeoffFacade.isLineItemCreated$ = of(true);
 
     const estimateItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     const spinnerSubmittedSourceSpy = spyOn(estimateItemService, 'updateCustomItemSubmittedSource');
@@ -278,7 +278,7 @@ describe('CustomItemsOverviewComponent', () => {
 
   it('should stop the spinner and do not clear the form only for a custom item, in case of error', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.isEstimateItemError$ = of(true);
+    estimateTakeoffFacade.isLineItemError$ = of(true);
 
     const estimateItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     const spinnerSubmittedSourceSpy = spyOn(estimateItemService, 'updateCustomItemSubmittedSource');

@@ -22,7 +22,7 @@ import {
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Component({ selector: 'mep-parentnav', template: '' })
 class MepParentNavStubComponent {

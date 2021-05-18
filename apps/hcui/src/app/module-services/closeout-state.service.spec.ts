@@ -3,7 +3,7 @@ import { HideSystemsService } from '../services/hide-systems.service';
 import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { CloseoutStateApiService } from './closeout-state.service';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
 
 describe('TakeoffStateService', () => {
@@ -14,7 +14,7 @@ describe('TakeoffStateService', () => {
       },
     };
     const licenseFacadeStub: LicenseFacade = <any>{
-      get featureBaseManageWBS$() {
+      get featureWBS$() {
         return EMPTY;
       },
       featureFlagData$: EMPTY,
@@ -59,13 +59,13 @@ describe('TakeoffStateService', () => {
     expect(exportSpy).toHaveBeenCalled();
   });
 
-  it('should set isBaseManageWbsEnabled$ to value of featureBaseManageWBS$ from the LicenseFacade', () => {
+  it('should set featureWbs$ to value of featureWBS$ from the LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureBaseManageWBS$').and.returnValue(of(true));
+    spyOnProperty(licenseFacade, 'featureWBS$').and.returnValue(of(true));
 
     const emits = [];
     const subject = TestBed.inject(CloseoutStateApiService);
-    subject.isBaseManageWbsEnabled$.subscribe((e) => emits.push(e));
+    subject.featureWbs$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(true);
   });

@@ -17,6 +17,7 @@ import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { DrawingsStateService } from './module-services/drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
+import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 
 import { NavigationService } from './services/navigation.service';
 
@@ -37,7 +38,7 @@ import { CurentUserComponent } from './curent-user/curent-user.component';
 // TODO: these libraries shared with hcui are not in a shared scope
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/data-access';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimatesGuard, HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
 
@@ -47,6 +48,7 @@ import {
   StateService as DrawingsStateServiceInterface,
 } from '@hcworkspace/hcui/drawings/feature';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
+import { StateService as SharedDrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/feature';
 import { GainsightModule } from '@hcworkspace/gainsight';
 
 @NgModule({
@@ -67,7 +69,7 @@ import { GainsightModule } from '@hcworkspace/gainsight';
     EffectsModule.forRoot([DataPersistence, LoginEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule,
-    HcuiMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
+    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     GainsightModule.forRoot({} as any), // TODO: add config
@@ -97,6 +99,7 @@ import { GainsightModule } from '@hcworkspace/gainsight';
     { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
+    { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
   ],
   bootstrap: [AppComponent],
 })

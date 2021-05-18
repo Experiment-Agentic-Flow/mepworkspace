@@ -22,6 +22,8 @@
   "warningQuit": "Changes you made will not be saved",
   "quit": "Quit",
   "stay": "Stay",
+  "createdBy": "Created By",
+  "lastModified": "Last Modified",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -325,7 +327,7 @@
     "continue": "Continue",
     "searchByDrawingName": "Search by drawing name",
     "uploaded": "Uploaded",
-    "scheduleItems": "Next: Schedule Items",
+     "scheduleItems": "Next: Schedule Items",
     "selectSystems": "Next: Systems",
     "continueWithoutDrawings": "Continue without drawings",
     "deleteDrawing": "Delete drawing",
@@ -624,7 +626,10 @@
       "title": "Let's see if this item already exists",
       "cancelSearch": "Cancel"
     },
-    "auditTrail": "Audit Trail"
+    "auditTrail": "Audit Trail",
+    "quickTakeoff": "Favourites",
+    "library": "Library",
+    "customItemText": "Custom Items"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Takeoff",
@@ -752,7 +757,7 @@
     "canBeginTakeoff": "can begin takeoff",
     "annotateOnDrawingMessage": "You may annotate on the drawing anytime, without needing to set your scale.",
     "customDrawingNotification": "Click to draw a distance on the drawing. Enter the dimension of the known length.",
-    "clickYellowButton": "Click the yellow \"Start Takeoff\" button",
+     "clickYellowButton": "Click the yellow \"Start Takeoff\" button",
     "toBeginTakeoff": " to begin taking off items.",
     "clickSummaryToReview": "After you are done with takeoff, click Summary to review a full bill of material.",
     "grid": {
@@ -780,7 +785,7 @@
       "zoomOut": "Zoom Out",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right"
-    },
+         },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
       "addDrawing": "Add a Drawing",
@@ -823,11 +828,11 @@
     "select": "Select",
     "removeSystemBreakdown": "Remove System Breakdown?",
     "removeDrawingBreakdown": "Remove Drawing Breakdown?",
-    "removeWbsBreakdown": "Remove Work Breakdown Structure Breakdown?",
+    "removeWbsBreakdown": "Remove Work Breakdown?",
     "removeBreakdown": "Remove Breakdown",
     "removingYourSystem": "Removing your system breakdown will clear out any factoring changes you have made with that breakdown.",
     "removingYourDrawing": "Removing your drawing breakdown will clear out any factoring changes you have made with that breakdown.",
-    "removingYourWbs": "Removing your work breakdown structure breakdown will clear out any factoring changes you have made with that breakdown.",
+    "removingYourWbs": "Removing your Work Breakdown will clear out any factoring changes you have made with that breakdown",
     "factorGrids": {
       "initialHours": "Initial Hours",
       "globalFactor": "Global Factor",
@@ -945,7 +950,8 @@
       "deleteItemListErrorMessage": "Error with item list deletion"
     },
     "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list.",
-    "noFavoritesMessage": "There are no lists here! Click \"Create List\" to add your first favourite list."
+    "noFavoritesMessage": "There are no lists here! Click \"Create List\" to add your first favourite list.",
+    "noFavoriteItemsMessage": "There are no items here! Click \"Add Item\" to add your first item to this list."
   },
   "itemList": {
     "description": "Item Description",
@@ -1192,7 +1198,8 @@
       "requestListWorkBreakdownCategoriesFailed": "Failed to list Work Breakdown categories",
       "requestAdditionalWorkBreakdownCategoriesFailed": "Failed to create additional Work Breakdown categories",
       "referenceDataCategory": "Work Breakdown data reference category not defined",
-      "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository"
+      "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository",
+      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
     }
   },
   "countries": {
@@ -1498,7 +1505,8 @@
       "creationDate": "Creation Date",
       "status": "Status"
     },
-    "failedLoadContracts": "Failed to load contracts"
+    "failedLoadContracts": "Failed to load contracts",
+    "failedCreateContract": "Failed to save the contract"
   },
   "estimateExport": {
     "finalPricing": {
@@ -1599,6 +1607,7 @@
     "failedDeletePurchaseOrder": "Failed to delete the purchase order"
   },
   "procurementLists": {
+    "title": "[Procurement List]",
     "grid": {
       "itemType": "Item Type",
       "catalogNumber": "Catalog Number",
@@ -1618,9 +1627,20 @@
       "notes": "Notes"
     },
     "createProcurementListButton": "[Create Procurement List]",
+    "raiseOrderButton": "Raise Order",
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
       "cancelButton": "Cancel"
+    },
+    "procurementDialog": {
+      "title": "Add To Existing Purchase Order",
+      "description": "Add {{numberOfSelectedItems}} item(s) to a purchase order selected below",
+      "placeholder": "Type to filter",
+      "openPurchaseOrder": "Open purchase order",
+      "addButton": "Add",
+      "cancelButton": "Cancel",
+      "noItemError": "Please select a purchase order",
+      "noItemFound": "No purchase order found"
     }
   },
   "directCosts": {
@@ -1632,6 +1652,8 @@
       "category": "Category",
       "categoryPlaceholder": "Select category",
       "categoryRequired": "Category is required",
+      "quantityRequired": "Quantity is required",
+      "costRequired": "Cost is required",
       "description": "Description",
       "descriptionPlaceholder": "Enter description",
       "descriptionRequired": "Description is required",

@@ -5,7 +5,7 @@ import { of } from 'rxjs';
 import { ActivatedRouteSnapshot } from '@angular/router';
 
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
-import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
+import { StateService } from '@hcworkspace/hcui/old-takeoff/data-access';
 
 describe('TakeoffResolverService', () => {
 

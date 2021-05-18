@@ -2,7 +2,7 @@ import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-mod
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { Injectable } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { filter, take } from 'rxjs/operators';
 
 @Injectable({
@@ -34,12 +34,12 @@ export class EstimateItemHelper {
       if (node.id == null && node.nodeName == null) {
         //no tag has been selected
         this.wbsFacade.setLastUserWbsNode(null);
-        this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
+        this.estimateTakeoffFacade.createLineItem(estimateLineItem);
       } else if (node.id != null) {
         //the selected tag exists
         this.wbsFacade.setLastUserWbsNode(node);
         this.buildWbsMetadataForItems(estimateLineItem, node);
-        this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
+        this.estimateTakeoffFacade.createLineItem(estimateLineItem);
       } else {
         //when the selected tag doesn't exists, the tag will be created (new node creation), followed by adding the item to EstimateLineItem service
         this.wbsFacade.prepareNodeCreation(node.nodeName);
@@ -50,11 +50,11 @@ export class EstimateItemHelper {
           )
           .subscribe((createdNode) => {
             this.buildWbsMetadataForItems(estimateLineItem, createdNode);
-            this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
+            this.estimateTakeoffFacade.createLineItem(estimateLineItem);
           });
       }
     } else {
-      this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
+      this.estimateTakeoffFacade.createLineItem(estimateLineItem);
     }
   }
 

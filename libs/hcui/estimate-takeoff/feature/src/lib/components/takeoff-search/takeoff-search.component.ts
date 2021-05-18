@@ -20,7 +20,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   viewType$ = this.stateService.contentViewType$;
   currencySymbol$ = this.stateService.currencySymbol$;
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
-  selectedEstimateLineItem$ = this.estimateTakeoffFacade.selectedEstimateLineItem$;
+  selectedEstimateLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
   featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
@@ -67,10 +67,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     this.selectedEstimateLineItem$
       .pipe(
         takeWhile(() => this.alive),
-        /*HON-8259 As we show spinner removed condition in html.
-        As per this change quantity measure type by default its auto selecting count in which
-        assigning measure type in selected item eventhough not selected any item search results */
-        filter((selectedItem) => !!selectedItem?.itemId)
+        filter((selectedItem) => !!selectedItem)
       )
       .subscribe((selectedItem) => {
         if (selectedItem) {
@@ -96,7 +93,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   }
 
   onEstimateLineItemQuantityChanged(quantity: number) {
-    this.estimateTakeoffFacade.takeoffQuantityChanged(quantity);
+    this.estimateTakeoffFacade.updateSelectedLineItemQuantity(quantity);
   }
 
   onEstimateLineItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
@@ -106,7 +103,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
   onCancelForm() {
     this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(false);
-    this.estimateTakeoffFacade.clearSelectedEstimateLineItem();
+    this.estimateTakeoffFacade.clearSelectedLineItem();
   }
 
   toggleManageWbsSlider(isOpened: boolean) {
