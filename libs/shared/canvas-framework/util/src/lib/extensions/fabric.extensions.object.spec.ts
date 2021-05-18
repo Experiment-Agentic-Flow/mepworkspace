@@ -7,7 +7,7 @@ describe('FabricExtensionsObject', () => {
 
   describe('fabric.Object.prototype.resizeToScale', () => {
     describe('polygon', () => {
-      it('should be rezied to bounding box', () => {
+      it('should be resized to bounding box', () => {
         const width = 311.745,
           height = 73.2;
         const points = [new fabric.Point(0, 0), new fabric.Point(0, height), new fabric.Point(width, height)];

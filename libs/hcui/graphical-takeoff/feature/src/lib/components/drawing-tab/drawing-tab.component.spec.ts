@@ -4,12 +4,9 @@ import { FormsModule} from '@angular/forms';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingListModel} from '@hcworkspace/hcui/drawings/feature';
-import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
+import { FileUploadedEvent, FileUploadErrorEvent, DrawingListModel, DrawingListComponent } from '@hcworkspace/shared/drawings/feature';
 import { MockComponent } from 'ng-mocks';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { DrawingListComponent } from '@hcworkspace/hcui/drawings/feature';
-
 import { DrawingTabComponent } from './drawing-tab.component';
 import { StateService } from '../../application-services/state.service';
 
