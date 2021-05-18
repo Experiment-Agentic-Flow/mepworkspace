@@ -11,7 +11,7 @@ import ObjectFactory from '../core/object-factory';
 import Utilities from '../core/utilities';
 
 export default class PolygonTool {
-  static bind() {
+  static bindTool() {
     const options = resetOptions();
 
     let strokeDash;

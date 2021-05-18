@@ -23,7 +23,7 @@ describe('PolygonTool', () => {
     ActiveCanvas.canvas = new fabric.Canvas('');
     spyOn(ActiveCanvas.canvas, 'requestRenderAll');
     ActiveTool.tool.name = 'connectedPolygon';
-    PolygonTool.bind();
+    PolygonTool.bindTool();
 
     addedPolygonOnCanvas = null;
   });
