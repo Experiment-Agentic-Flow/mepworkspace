@@ -180,51 +180,55 @@
   </dx-context-menu>
 
 </div>
+<div id="takeoffBottom" [class.bottom-open]="(isBottomPanelOpen && isScaleSet) || isNoDrawing">
+  <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
+    <mep-takeoff-toolbar
+      #takeofftoolbar
+      [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isSliderOpened$ | async)"
+      [defaultActiveItem]="defaultTakeoffToolbarActiveItem"
+      [showNextButton]="true"
+      [nextButtonText]="t('nextSummary')"
+      [nextButtonRouterLink]="summaryRouterLink"
+      [showQuickTakeoff]="(showQuickTakeoff$ | async)"
+      (searchClicked)="onTakeOffToolbarSearch()"
+      (quickTakeOffClicked)="onTakeOffToolbarQuickTakeoff()"
+      (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
+      (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
+      (noToolbarButtonsActive)="handleNoToolbarButtonsActive()"
+    ></mep-takeoff-toolbar>
+  </div>
+  <takeoff-bottom-panel
+    [isPanelOpen]="isBottomPanelOpen && (isScaleSet || activeBottomPanel === 'auditTrail')  || isNoDrawing"
+    [activePanel]="activeBottomPanel"
+    [customItemsDataSource]="customItemsDataSource"
+    [customItemQuantity] = "customItemQuantity"
+    [deselectCustomItemRow]="shouldDeselectCustomItemRow"
+    [forceQuantityReadonly]="isActiveTakeoff"
+    [selectedEstimateId$]="this.stateService.selectedEstimateId$"
+    [accessToken$]="this.stateService.accessToken$"
+    [customerWbsNodes$]="this.stateService.customerWbsNodes$"
+    [featureWBS$]="this.stateService.featureWBS$"
+    [isEstimateItemCreated$]="this.stateService.isLineItemCreated$"
+    [isEstimateItemError$]="this.stateService.isLineItemError$"
+    [isCustomItemSubmitted$]="this.stateService.isCustomItemSubmitted$"
+    [isCustomItemSpinnerVisible$]="this.stateService.isCustomItemSpinnerVisible$"
+    [currencySymbol$]="this.stateService.currencySymbol$"
+    [isSwissRegion$]="this.stateService.isSwissRegion$"
+    [isEUContent$]="this.stateService.isEUContent$"
+    [estimateIndustry$]="this.stateService.estimateIndustry$"
+    [shouldDeselectRow]="shouldDeselectCustomItemRow"
+    [takeoffMode]="takeoffMode"
 
-<div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
-  <mep-takeoff-toolbar
-    #takeofftoolbar
-    [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isSliderOpened$ | async)"
-    [defaultActiveItem]="defaultTakeoffToolbarActiveItem"
-    [showNextButton]="true"
-    [nextButtonText]="t('nextSummary')"
-    [nextButtonRouterLink]="summaryRouterLink"
-    (searchClicked)="onTakeOffToolbarSearch()"
-    (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
-    (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
-    (noToolbarButtonsActive)="handleNoToolbarButtonsActive()"
-  ></mep-takeoff-toolbar>
+    (close)="closeActiveBottomPanel()"
+    (customItemChanged)="handleCustomItemChanged($event)"
+    (customItemFormUpdated)="handleCustomItemFormUpdated($event)"
+    (customItemQuantityCleared)="handleCustomItemQuantityCleared($event)"
+    (customItemFormSubmitted)="handleCustomItemFormSubmitted($event)"
+    (customItemSelected)="handleCustomItemSelected($event)"
+    (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
+  >
+  </takeoff-bottom-panel>
 </div>
-<takeoff-bottom-panel
-  [isPanelOpen]="isBottomPanelOpen && (isScaleSet || activeBottomPanel === 'auditTrail')  || isNoDrawing"
-  [activePanel]="activeBottomPanel"
-  [customItemsDataSource]="customItemsDataSource"
-  [customItemQuantity] = "customItemQuantity"
-  [deselectCustomItemRow]="shouldDeselectCustomItemRow"
-  [forceQuantityReadonly]="isActiveTakeoff"
-  [selectedEstimateId$]="this.stateService.selectedEstimateId$"
-  [accessToken$]="this.stateService.accessToken$"
-  [customerWbsNodes$]="this.stateService.customerWbsNodes$"
-  [featureWBS$]="this.stateService.featureWBS$"
-  [isEstimateItemCreated$]="this.stateService.isEstimateItemCreated$"
-  [isEstimateItemError$]="this.stateService.isEstimateItemError$"
-  [isCustomItemSubmitted$]="this.stateService.isCustomItemSubmitted$"
-  [isCustomItemSpinnerVisible$]="this.stateService.isCustomItemSpinnerVisible$"
-  [currencySymbol$]="this.stateService.currencySymbol$"
-  [isSwissRegion$]="this.stateService.isSwissRegion$"
-  [isEUContent$]="this.stateService.isEUContent$"
-  [estimateIndustry$]="this.stateService.estimateIndustry$"
-  [shouldDeselectRow]="shouldDeselectCustomItemRow"
-
-  (close)="closeActiveBottomPanel()"
-  (customItemChanged)="handleCustomItemChanged($event)"
-  (customItemFormUpdated)="handleCustomItemFormUpdated($event)"
-  (customItemQuantityCleared)="handleCustomItemQuantityCleared($event)"
-  (customItemFormSubmitted)="handleCustomItemFormSubmitted($event)"
-  (customItemSelected)="handleCustomItemSelected($event)"
-  (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
->
-</takeoff-bottom-panel>
 
 <mep-takeoff-add-item
   id="takeoffAddItem"
@@ -241,6 +245,7 @@
   [panelHeight]="'calc(100% - 48px)'"
   [wbsNodes]="wbsNodes$ | async"
   [featureWbs]="featureWbs"
+  [takeoffMode]="takeoffMode"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
   (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"

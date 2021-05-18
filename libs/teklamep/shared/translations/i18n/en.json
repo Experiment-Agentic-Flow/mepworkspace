@@ -1,4 +1,9 @@
 {
+  "entityDetailsNoSelectionText": "Please select an item for preview",
+  "productDetailLabel": "Selected item",
+  "productListLabel": "Available items",
+  "breadcrumbsChoose": "Choose a category or manufacturer to start",
+  "toOverview": "Back to overview",
   "draw": "Draw",
   "place": "Place",
   "edit": "Edit",
@@ -9,6 +14,7 @@
   "close": "Close",
   "discard": "Discard",
   "filters": {
+    "label": "Filters",
     "discipline": "Discipline",
     "fittings": "Fittings",
     "productline": "Product line",

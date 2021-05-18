@@ -36,24 +36,15 @@ describe('Product Selector Without Authorization', async () => {
         'There seems to be an authorization problem. Please reopen the window.'
       );
 
-      expect(
-        await element
-          .all(by.tagName('i'))
-          .get(0)
-          .getAttribute(classAttribute)
-      ).toContain('fa-exclamation-circle');
+      expect(await element.all(by.tagName('i')).get(0).getAttribute(classAttribute)).toContain('fa-exclamation-circle');
 
       expect(await page.getErrorBorder()).toBe(borderErrorProperties);
     });
 
     it('Test if the loading screen appears on filters', async () => {
-      page
-        .getListOfLoadingScreenOnFilters()
-        .each(async loadingFiltersElement => {
-          expect(await browser.isElementPresent(loadingFiltersElement)).toBe(
-            true
-          );
-        });
+      await page.getListOfLoadingScreenOnFilters().each(async (loadingFiltersElement) => {
+        expect(await browser.isElementPresent(loadingFiltersElement)).toBe(true);
+      });
 
       expect(await page.getListOfLoadingScreenOnFilters().count()).toBe(2);
     });
@@ -67,7 +58,7 @@ describe('Product Selector Without Authorization', async () => {
     });
 
     it('Test if the loading screen appears on available list', async () => {
-      page.getListOfLoadingScreenContainer().each(async loadingListElement => {
+      await page.getListOfLoadingScreenContainer().each(async (loadingListElement) => {
         expect(await browser.isElementPresent(loadingListElement)).toBe(true);
       });
 

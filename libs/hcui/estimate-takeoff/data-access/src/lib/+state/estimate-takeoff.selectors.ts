@@ -14,27 +14,27 @@ export const getIsAddTakeoffItemSliderOpened = createSelector(
   (state: EstimateTakeoffState) => state.isAddTakeoffSliderOpened
 );
 
-export const getSelectedEstimateLineItem = createSelector(
+export const getSelectedLineItem = createSelector(
   getEstimateTakeoffState,
   (state: EstimateTakeoffState) => state.selectedEstimateLineItem
 );
 
-export const getIsEstimateItemCreated = createSelector(
+export const getIsLineItemCreated = createSelector(
   getEstimateTakeoffState,
   (state: EstimateTakeoffState) => state.isEstimateItemCreated
 );
 
-export const getIsEstimateItemQuantityUpdated = createSelector(
+export const getIsLineItemQuantityUpdated = createSelector(
   getEstimateTakeoffState,
   (state: EstimateTakeoffState) => state.isEstimateItemQuantityUpdated
 );
 
-export const getIsEstimateItemDeleted = createSelector(
+export const getIsLineItemDeleted = createSelector(
   getEstimateTakeoffState,
   (state: EstimateTakeoffState) => state.isEstimateItemDeleted
 );
 
-export const getIsEstimateItemError = createSelector(
+export const getIsLineItemError = createSelector(
   getEstimateTakeoffState,
   (state: EstimateTakeoffState) => state.isEstimateItemError
 );
@@ -42,9 +42,9 @@ export const getIsEstimateItemError = createSelector(
 export const estimateTakeoffQuery = {
   getEstimateTakeoffActivated,
   getIsAddTakeoffItemSliderOpened,
-  getSelectedEstimateLineItem,
-  getIsEstimateItemCreated,
-  getIsEstimateItemQuantityUpdated,
-  getIsEstimateItemDeleted,
-  getIsEstimateItemError
+  getSelectedLineItem,
+  getIsLineItemCreated,
+  getIsLineItemQuantityUpdated,
+  getIsLineItemDeleted,
+  getIsLineItemError
 };

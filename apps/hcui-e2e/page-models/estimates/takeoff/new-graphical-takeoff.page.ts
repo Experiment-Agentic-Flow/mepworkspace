@@ -24,7 +24,7 @@ export class NewGraphicalTakeoffPage {
   ContentSource = element(by.id('content-sources'));
   ContentSourceToSelect = element.all(by.css('[class="ng-option-label"]'));
   CustomItemButton = element(by.id('estimateTakeoffCustomItem'));
-  EnterQuantityTextbox = element(by.id('quantityInput-takeoff-add-item'));
+  EnterQuantityTextbox = element(by.id('quantityInput-takeoff-add-item')).element(by.css('[class="dx-texteditor-input"]'));
   EnterQuantityCustomItemGraphicalTextbox = element(by.id('quantityInput-takeoff-add-custom-item-graphical'));
   EnterQuantityCustomItemFullScreenTextbox = element(by.id('quantityInput-takeoff-add-custom-item-nongraphical'));
   FirstRecordReturnedFromSearch = element(by.css('[data-test-row="0"]'));

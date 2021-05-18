@@ -7,10 +7,11 @@ import { MockComponent } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Catalog, EstimateLineItem, WbsNode, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
-import { ContentViewType, TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { using } from 'jasmine-test-cases';
+import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 
 describe('TakeoffSearchComponent', () => {
   const estimateLineItem: EstimateLineItem = {
@@ -74,10 +75,10 @@ describe('TakeoffSearchComponent', () => {
 
   const estimateTakeoffFacadeStub = <any>{
     isAddTakeoffItemSliderOpened$: of(),
-    selectedEstimateLineItem$: of(estimateLineItem),
+    selectedLineItem$: of(estimateLineItem),
     toggleAddTakeoffItemSlider() { },
-    clearSelectedEstimateLineItem() { },
-    createEstimateLineItem() { },
+    clearSelectedLineItem() { },
+    createLineItem() { },
   };
 
   const estimateLineItemServiceStub = <any>{
@@ -143,7 +144,7 @@ describe('TakeoffSearchComponent', () => {
   it('should close the slider when the form is canceled', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => { });
-    const resetSpy = spyOn(estimateTakeoffFacade, 'clearSelectedEstimateLineItem').and.callFake(() => { });
+    const resetSpy = spyOn(estimateTakeoffFacade, 'clearSelectedLineItem').and.callFake(() => { });
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
@@ -207,7 +208,7 @@ describe('TakeoffSearchComponent', () => {
     spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
 
     const facade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    facade.selectedEstimateLineItem$ = of(undefined);
+    facade.selectedLineItem$ = of(undefined);
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
@@ -334,7 +335,7 @@ describe('TakeoffSearchComponent', () => {
 
   it('should update state when the takeoff quantity is updated by the user inputting a quantity', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.takeoffQuantityChanged = jasmine.createSpy('takeoffQuantityChanged');
+    estimateTakeoffFacade.updateSelectedLineItemQuantity = jasmine.createSpy('updateSelectedLineItemQuantity');
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     fixture.detectChanges();
 
@@ -344,7 +345,7 @@ describe('TakeoffSearchComponent', () => {
 
     addTakeoffPanel.estimateLineItemQuantityChanged.emit(100);
 
-    expect(estimateTakeoffFacade.takeoffQuantityChanged).toHaveBeenCalledWith(100);
+    expect(estimateTakeoffFacade.updateSelectedLineItemQuantity).toHaveBeenCalledWith(100);
   });
 
   it('should set the top position and height of add takeoff item slider panel', () => {
@@ -423,7 +424,7 @@ describe('TakeoffSearchComponent', () => {
     it('should not show busy spinner after getting details of selected search result', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const selectedEstimateSubject = new Subject<EstimateLineItem>();
-      estimateTakeoffFacade.selectedEstimateLineItem$ = selectedEstimateSubject.asObservable();
+      estimateTakeoffFacade.selectedLineItem$ = selectedEstimateSubject.asObservable();
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       const component = fixture.componentInstance;
       component.isAddTakeoffBusy = true;

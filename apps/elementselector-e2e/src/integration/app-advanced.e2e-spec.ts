@@ -37,7 +37,7 @@ describe('Element Selector Advanced', async () => {
   beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
-    accessToken = requestResponse.body.access_token;
+    accessToken = requestResponse.body.accessToken;
   });
 
   beforeEach(async () => {
@@ -103,10 +103,7 @@ describe('Element Selector Advanced', async () => {
     await browser.driver.sleep(defaultTime);
 
     for (index = 0; index < numberOfSelectableProperties; index++) {
-      const selectablePropertiesById = page
-        .getSelectablePropertiesById(index)
-        .all(by.className(dxListItem))
-        .first();
+      const selectablePropertiesById = page.getSelectablePropertiesById(index).all(by.className(dxListItem)).first();
 
       await browserWaitHelper.waitForElementToBeClickable(selectablePropertiesById);
 
@@ -149,12 +146,7 @@ describe('Element Selector Advanced', async () => {
     const alert = page.getAllert();
     await browserWaitHelper.verifyElementPresence(alert);
 
-    expect(
-      await element
-        .all(by.tagName('i'))
-        .get(0)
-        .getAttribute(classAttribute)
-    ).toContain('fa-exclamation-triangle');
+    expect(await element.all(by.tagName('i')).get(0).getAttribute(classAttribute)).toContain('fa-exclamation-triangle');
   });
 
   it('Test error messages', async () => {
@@ -221,12 +213,7 @@ describe('Element Selector Advanced', async () => {
     await browser.driver.sleep(defaultTime);
 
     expect(await page.getFittingsFilter().getAttribute(classAttribute)).not.toContain(dxDropdownEditorActive);
-    expect(
-      await page
-        .getItems()
-        .get(2)
-        .getAttribute(classAttribute)
-    ).toContain(selectedItemClass);
+    expect(await page.getItems().get(2).getAttribute(classAttribute)).toContain(selectedItemClass);
   });
 
   it('Test if there is a red border when no item can be selected from dropdown after search', async () => {
@@ -236,10 +223,7 @@ describe('Element Selector Advanced', async () => {
     await fittingsFilter.click();
     await browser.driver.sleep(defaultTime);
 
-    await browser
-      .actions()
-      .sendKeys(wrongString)
-      .perform();
+    await browser.actions().sendKeys(wrongString).perform();
     await browser.driver.sleep(defaultTime);
 
     expect(await page.getFittingsFilter().getAttribute(classAttribute)).toContain(redMarginDropdown);
@@ -253,10 +237,7 @@ describe('Element Selector Advanced', async () => {
       await fittingsFilter.click();
       await browser.driver.sleep(defaultTime);
 
-      await browser
-        .actions()
-        .sendKeys(wrongString)
-        .perform();
+      await browser.actions().sendKeys(wrongString).perform();
       await browser.driver.sleep(defaultTime);
 
       expect(await page.getDropDown().getAttribute(classAttribute)).toContain(redMarginDropdown);
@@ -320,10 +301,7 @@ describe('Element Selector Advanced', async () => {
     await fittingsFilter.click();
     await browser.driver.sleep(defaultTime);
 
-    await browser
-      .actions()
-      .sendKeys(wrongString)
-      .perform();
+    await browser.actions().sendKeys(wrongString).perform();
     await browser.driver.sleep(defaultTime);
 
     await browser
@@ -338,12 +316,7 @@ describe('Element Selector Advanced', async () => {
     await fittingsFilter.click();
     await browser.driver.sleep(defaultTime);
 
-    expect(
-      await page
-        .getItems()
-        .get(2)
-        .getAttribute(classAttribute)
-    ).toContain(selectedItemClass);
+    expect(await page.getItems().get(2).getAttribute(classAttribute)).toContain(selectedItemClass);
   });
 
   it('Test if we are focusing on an item it has a light blue background', async () => {
@@ -356,12 +329,7 @@ describe('Element Selector Advanced', async () => {
     await page.sendKeyEvent(protractor.Key.ARROW_DOWN);
     await browser.driver.sleep(defaultTime);
 
-    expect(
-      await page
-        .getItems()
-        .get(1)
-        .getAttribute(classAttribute)
-    ).toContain(stateFocused);
+    expect(await page.getItems().get(1).getAttribute(classAttribute)).toContain(stateFocused);
   });
 
   it('Test if there are no results after search in fitting filter', async () => {
@@ -392,12 +360,7 @@ describe('Element Selector Advanced', async () => {
     await page.sendKeyEvent('c');
     await browser.driver.sleep(defaultTime);
 
-    expect(
-      await page
-        .getItems()
-        .get(0)
-        .getAttribute(classAttribute)
-    ).toContain(stateFocused);
+    expect(await page.getItems().get(0).getAttribute(classAttribute)).toContain(stateFocused);
   });
 
   it('Test if red border does not appear if you search part of an existing fitting', async () => {
@@ -416,12 +379,7 @@ describe('Element Selector Advanced', async () => {
     for (index = 0; index < numberOfSearchBox; index++) {
       expect(await page.getSearchSelectBoxByID(index).getAttribute(classAttribute)).toContain(stateDisabled);
 
-      expect(
-        await page
-          .getSearchSelectBoxByID(index)
-          .element(by.className(dxTexteditorInput))
-          .isEnabled()
-      ).toBe(false);
+      expect(await page.getSearchSelectBoxByID(index).element(by.className(dxTexteditorInput)).isEnabled()).toBe(false);
     }
   });
 
@@ -440,13 +398,9 @@ describe('Element Selector Advanced', async () => {
     await itemFromThirdPropertiesTableList.click();
     await browser.driver.sleep(defaultTime);
 
-    expect(
-      await page
-        .getSelectablePropertiesById(2)
-        .all(by.className(dxListItem))
-        .first()
-        .getCssValue(color)
-    ).not.toBe('rgba(0,0,0,1)');
+    expect(await page.getSelectablePropertiesById(2).all(by.className(dxListItem)).first().getCssValue(color)).not.toBe(
+      'rgba(0,0,0,1)'
+    );
   });
 
   it('Test that deselecting a value should lose focus from the item', async () => {
@@ -465,11 +419,7 @@ describe('Element Selector Advanced', async () => {
     await browser.driver.sleep(defaultTime);
 
     expect(
-      await page
-        .getSelectablePropertiesById(2)
-        .all(by.className(dxListItem))
-        .first()
-        .getAttribute(classAttribute)
+      await page.getSelectablePropertiesById(2).all(by.className(dxListItem)).first().getAttribute(classAttribute)
     ).not.toContain(stateFocused);
   });
 
@@ -483,13 +433,9 @@ describe('Element Selector Advanced', async () => {
     await page.sendKeyEvent(protractor.Key.TAB);
     await browser.driver.sleep(defaultTime);
 
-    expect(
-      await page
-        .getSelectablePropertiesById(2)
-        .all(by.className(dxListItem))
-        .first()
-        .getCssValue(color)
-    ).toBe('rgba(255, 255, 255, 1)');
+    expect(await page.getSelectablePropertiesById(2).all(by.className(dxListItem)).first().getCssValue(color)).toBe(
+      'rgba(255, 255, 255, 1)'
+    );
   });
 
   it('Test if softselection is working good', async () => {
@@ -511,11 +457,7 @@ describe('Element Selector Advanced', async () => {
     await browser.driver.sleep(defaultTime);
 
     expect(
-      await page
-        .getSelectablePropertiesById(2)
-        .all(by.className(dxListItem))
-        .get(0)
-        .getAttribute(classAttribute)
+      await page.getSelectablePropertiesById(2).all(by.className(dxListItem)).get(0).getAttribute(classAttribute)
     ).toContain(stateDisabled);
   });
 
@@ -539,11 +481,7 @@ describe('Element Selector Advanced', async () => {
     await browser.driver.sleep(defaultTime);
 
     expect(
-      await page
-        .getSelectablePropertiesById(2)
-        .all(by.className(dxListItem))
-        .get(1)
-        .getAttribute(classAttribute)
+      await page.getSelectablePropertiesById(2).all(by.className(dxListItem)).get(1).getAttribute(classAttribute)
     ).not.toContain(softselection);
   });
 
@@ -567,11 +505,7 @@ describe('Element Selector Advanced', async () => {
     await browser.driver.sleep(defaultTime);
 
     expect(
-      await page
-        .getSelectablePropertiesById(2)
-        .all(by.className(dxListItem))
-        .get(1)
-        .getAttribute(classAttribute)
+      await page.getSelectablePropertiesById(2).all(by.className(dxListItem)).get(1).getAttribute(classAttribute)
     ).not.toContain(softselection);
   });
 
@@ -663,11 +597,7 @@ describe('Element Selector Advanced', async () => {
 
     // can not be tested with EC because the element should not be present
     expect(
-      await element
-        .all(by.className('dx-scrollview-content'))
-        .get(0)
-        .element(by.className(dxItem))
-        .isPresent()
+      await element.all(by.className('dx-scrollview-content')).get(0).element(by.className(dxItem)).isPresent()
     ).toBe(false);
   });
 
@@ -696,11 +626,7 @@ describe('Element Selector Advanced', async () => {
     await page.sendKeyEvent(protractor.Key.ENTER);
     await browser.driver.sleep(defaultTime);
     expect(
-      await page
-        .getSelectablePropertiesById(0)
-        .all(by.className(dxListItem))
-        .get(1)
-        .getAttribute(classAttribute)
+      await page.getSelectablePropertiesById(0).all(by.className(dxListItem)).get(1).getAttribute(classAttribute)
     ).toContain(selectedItemClass);
     const inputElement = await element
       .all(by.className('property-container'))
@@ -737,11 +663,7 @@ describe('Element Selector Advanced', async () => {
     await browser.driver.sleep(defaultTime);
 
     expect(
-      await page
-        .getSelectablePropertiesById(0)
-        .all(by.className(dxListItem))
-        .get(1)
-        .getAttribute(classAttribute)
+      await page.getSelectablePropertiesById(0).all(by.className(dxListItem)).get(1).getAttribute(classAttribute)
     ).toContain(selectedItemClass);
     const clearButtons = element.all(by.className(dxIcon));
     await browserWaitHelper.waitForElementToBeClickable(clearButtons.get(3));
@@ -750,11 +672,7 @@ describe('Element Selector Advanced', async () => {
     await browser.driver.sleep(defaultTime);
 
     expect(
-      await page
-        .getSelectablePropertiesById(0)
-        .all(by.className(dxListItem))
-        .get(1)
-        .getAttribute(classAttribute)
+      await page.getSelectablePropertiesById(0).all(by.className(dxListItem)).get(1).getAttribute(classAttribute)
     ).not.toContain(selectedItemClass);
   });
 
@@ -777,18 +695,12 @@ describe('Element Selector Advanced', async () => {
     await getSearchSelectBoxByID.click();
     await browser.driver.sleep(defaultTime);
 
-    const numberOfItemsBeforeSearch = await page
-      .getSelectablePropertiesById(0)
-      .all(by.className(dxListItem))
-      .count();
+    const numberOfItemsBeforeSearch = await page.getSelectablePropertiesById(0).all(by.className(dxListItem)).count();
     expect(numberOfItemsBeforeSearch).toBeGreaterThan(1);
     await page.sendKeyEvent('Elbow, 45°');
     await browser.driver.sleep(defaultTime);
 
-    const numberOfItemsAfterSearch = await page
-      .getSelectablePropertiesById(0)
-      .all(by.className(dxListItem))
-      .count();
+    const numberOfItemsAfterSearch = await page.getSelectablePropertiesById(0).all(by.className(dxListItem)).count();
     expect(numberOfItemsAfterSearch).toBe(1);
   });
 
@@ -874,12 +786,7 @@ describe('Element Selector Advanced', async () => {
     await page.sendKeyEvent(protractor.Key.ENTER);
     await browser.driver.sleep(defaultTime);
 
-    expect(
-      await page
-        .getTreeViewItem()
-        .get(1)
-        .getAttribute(classAttribute)
-    ).toContain(selectedTreeItem);
+    expect(await page.getTreeViewItem().get(1).getAttribute(classAttribute)).toContain(selectedTreeItem);
   });
 
   it('Test if the searched element has no matches a red border to appear', async () => {
@@ -904,12 +811,7 @@ describe('Element Selector Advanced', async () => {
     await page.sendKeyEvent(wrongString);
     await browser.driver.sleep(defaultTime);
 
-    expect(
-      await page
-        .getSearchBox()
-        .get(0)
-        .getAttribute(classAttribute)
-    ).toContain(borderRedClass);
+    expect(await page.getSearchBox().get(0).getAttribute(classAttribute)).toContain(borderRedClass);
   });
 
   it('Test if we selected an item from tree it has blue-mid background color', async () => {
@@ -925,12 +827,7 @@ describe('Element Selector Advanced', async () => {
     await selectSecondManufacturer.click();
     await browser.driver.sleep(defaultTime);
 
-    expect(
-      await page
-        .getTreeViewItem()
-        .get(1)
-        .getAttribute(classAttribute)
-    ).toContain(selectedTreeItem);
+    expect(await page.getTreeViewItem().get(1).getAttribute(classAttribute)).toContain(selectedTreeItem);
   });
 
   it('Test if we select something and the we press clear button the selection will be reset', async () => {
@@ -946,12 +843,7 @@ describe('Element Selector Advanced', async () => {
     await selectSecondManufacturer.click();
     await browser.driver.sleep(defaultTime);
 
-    expect(
-      await page
-        .getTreeViewItem()
-        .get(1)
-        .getAttribute(classAttribute)
-    ).toContain(selectedTreeItem);
+    expect(await page.getTreeViewItem().get(1).getAttribute(classAttribute)).toContain(selectedTreeItem);
 
     const clearButton = element.all(by.className(dxIcon));
     await browserWaitHelper.waitForElementToBeClickable(clearButton.get(2));
@@ -959,12 +851,7 @@ describe('Element Selector Advanced', async () => {
     await clearButton.get(2).click();
     await browser.driver.sleep(defaultTime);
 
-    expect(
-      await page
-        .getTreeViewItem()
-        .get(1)
-        .getAttribute(classAttribute)
-    ).not.toContain(selectedTreeItem);
+    expect(await page.getTreeViewItem().get(1).getAttribute(classAttribute)).not.toContain(selectedTreeItem);
   });
 
   it('Test if selected item has a font weight bold', async () => {
@@ -1012,19 +899,11 @@ describe('Element Selector Advanced', async () => {
     await browser.driver.sleep(defaultTime);
 
     expect(
-      await page
-        .getSelectablePropertiesById(0)
-        .all(by.className(dxListItem))
-        .get(2)
-        .getAttribute(classAttribute)
+      await page.getSelectablePropertiesById(0).all(by.className(dxListItem)).get(2).getAttribute(classAttribute)
     ).toContain(stateDisabled);
 
     expect(
-      await page
-        .getSelectablePropertiesById(1)
-        .all(by.className(itemContent))
-        .get(13)
-        .getAttribute(classAttribute)
+      await page.getSelectablePropertiesById(1).all(by.className(itemContent)).get(13).getAttribute(classAttribute)
     ).toContain(softselection);
   });
 
@@ -1062,11 +941,7 @@ describe('Element Selector Advanced', async () => {
     await browser.driver.sleep(defaultTime);
 
     expect(
-      await page
-        .getSelectablePropertiesById(2)
-        .all(by.className(dxListItem))
-        .get(0)
-        .getAttribute(classAttribute)
+      await page.getSelectablePropertiesById(2).all(by.className(dxListItem)).get(0).getAttribute(classAttribute)
     ).toContain(stateDisabled);
   });
 });

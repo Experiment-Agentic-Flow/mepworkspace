@@ -25,7 +25,7 @@ import {
 import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { CreateCustomItemService, TakeoffService, TakeoffFacade, StateService } from '@hcworkspace/hcui/takeoff/data-access';
+import { CreateCustomItemService, TakeoffService, TakeoffFacade, StateService } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { ContentSearchDialogComponent } from '../content-search-dialog/content-search-dialog.component';
 import { JobItemComponent } from '../job-item/job-item.component';
 import { NewSizeComponent } from '../new-size/new-size.component';
@@ -38,7 +38,8 @@ import {
   TakeoffPartView,
   CustomSizeData
 } from '@hcworkspace/hcui/picklist/data-access';
-import { DrawingScaleComponent, DrawingSelectComponent } from '@hcworkspace/hcui/drawings/feature';
+import { DrawingSelectComponent } from '@hcworkspace/hcui/drawings/feature';
+import {DrawingScaleComponent } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 describe('TakeoffTicksheetComponent', () => {
