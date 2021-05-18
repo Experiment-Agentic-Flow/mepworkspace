@@ -18,7 +18,6 @@ import { EntityState } from '../+state/content-browser.reducer';
   styleUrls: ['./details.component.scss'],
 })
 export class DetailsComponent implements OnInit {
-  entityDetailsNoSelectionText = 'Please select something';
   resetEntityListSubject = new Subject<any>();
   currentError: any;
 
