@@ -75,7 +75,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.estimateTakeoffFacade.isEstimateItemCreated$.pipe(takeWhile(() => this.isAlive)).subscribe((isItemCreated) => {
+    this.estimateTakeoffFacade.isLineItemCreated$.pipe(takeWhile(() => this.isAlive)).subscribe((isItemCreated) => {
       //only when a custom item is created reload the grid, clear the form and stop the spinner
       if (isItemCreated && this.isCustomFormSubmitted) {
         this.itemsDataSource.reload();
@@ -84,7 +84,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.estimateTakeoffFacade.isEstimateItemError$
+    this.estimateTakeoffFacade.isLineItemError$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((isEstimateItemError) => {
         // only for a custom item, in case of error stop the spinner and do not clear the form
