@@ -1,4 +1,4 @@
-@import '../../../../styles.scss';
+@import 'trimbleThemes/hcui/theme.scss';
 
 .action-icon{
     position: inherit;  
@@ -8,11 +8,6 @@
   }
 
   .btn-disabled{
-    pointer-events: none;
-    color: $col_gray_2;
-  }
-
-  ::ng-deep .dx-state-disabled.dx-item.dx-toolbar-item.dx-toolbar-button{
     pointer-events: none;
     color: $col_gray_2;
   }
@@ -33,14 +28,4 @@
     }
   }
 
-  ::ng-deep .dx-overlay-content[role="tooltip"]{  
-    background-color: $col_trimble_gray  !important;
-    color: $col_white !important;
-    padding: 0px !important;
-    font-size: 12px !important; 
-    font-weight: 600 !important;
-  }  
   
-::ng-deep .dx-tooltip-wrapper.dx-popover-wrapper .dx-popover-arrow:after {  
-    background-color: $col_trimble_gray  !important;
-  }  

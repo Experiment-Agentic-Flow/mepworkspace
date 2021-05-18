@@ -1,7 +1,5 @@
 @import '../../../styles.scss';
 
-::ng-deep .dx-toolbar .dx-toolbar-items-container{
-  height:inherit !important;
+:host ::ng-deep .mep-toolbar.dx-toolbar .dx-toolbar-items-container{
+  height:inherit;
 }
-
-

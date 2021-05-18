@@ -76,21 +76,24 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     //This commented code has been left in as an example how to implement the toolbar for a grid.
 
     // this.gridOptions.toolbarOptions.toolbarItemClicked = (e) => this.onToolbarItemClicked(e);
+    // this.gridOptions.toolbarOptions.visible = true;
     // this.gridOptions.toolbarOptions.items = [
     //   {
     //     location: "after", 
     //     template: "deleteAction",        
-    //     disableItem$: this.disableToolbarItem$
+    //     disableItem$: this.disableToolbarItem$,
+    //     tooltipText: this.translocoService.translate('toolbarTemplates.deleteItemTooltip')
     //   },
     //   {
     //     location: "after", 
     //     template: "editAction",
-    //     disableItem$: this.disableToolbarItem$
+    //     disableItem$: this.disableToolbarItem$,
+    //     tooltipText: this.translocoService.translate('toolbarTemplates.editItemTooltip')
     //   },
     //   {
     //     location: "after", 
     //     template: "createAction",
-    //     text: "Create List"        
+    //     text: this.translocoService.translate('itemManager.createList')        
     //   }
     // ];
   
