@@ -306,7 +306,7 @@ export class CanvasManager implements IMEPCanvas {
 
     //tools
     ConnectedLineTool.bindToolConnectedLine();
-    PolygonTool.bind();
+    PolygonTool.bindTool();
     CalibrateScaleTool.bindToolCalibrateScale();
     RectangleWorkspaceTool.bindToolRectangleWorkspace();
     ArrowLineTool.bindToolArrowLine();

@@ -119,8 +119,6 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  // TODO: save a reference to the previously added hotkeys in order to remove
-
   unbindKeys(tools: Array<CanvasCommand>, keybindings) {
     for (const tool of tools) {
       if (tool.hotkey) {
