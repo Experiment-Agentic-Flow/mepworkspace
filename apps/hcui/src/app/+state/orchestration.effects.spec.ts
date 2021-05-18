@@ -25,7 +25,7 @@ import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/
 import { ROUTER_NAVIGATED, ROUTER_NAVIGATION, ROUTER_REQUEST } from '@ngrx/router-store';
 import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade, PriceAndLaborService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   ApplyPricingUpdateSuccess,
   LoadContacts as SummaryLoadContactsAction,
@@ -37,8 +37,8 @@ import { using } from 'jasmine-test-cases';
 import { loadSites as PurchaseOrdersLoadSitesAction } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { loadSites as SitesLoadSitesAction } from '@hcworkspace/shared/sites/data-access';
 import { loadContacts as PurchaseOrdersLoadContactsAction } from '@hcworkspace/hcui/purchase-orders/data-access';
-import { loadPurchaseOrders as ProcurementListLoadPurchaseOrdersAction} from '@hcworkspace/hcui/procurement-lists/data-access';
-import { loadPurchaseOrders as PurchaseOrdersLoadPurchaseOrdersAction} from '@hcworkspace/hcui/purchase-orders/data-access';
+import { loadPurchaseOrders as ProcurementListLoadPurchaseOrdersAction } from '@hcworkspace/hcui/procurement-lists/data-access';
+import { loadPurchaseOrders as PurchaseOrdersLoadPurchaseOrdersAction } from '@hcworkspace/hcui/purchase-orders/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -73,6 +73,10 @@ describe('Orchestration effects', () => {
       },
     };
 
+    const priceAndLaborServiceStub = <any>{
+      calculateTotalPriceLabor(price: number, labor: number, quantity: number, priceLaborUnit: number) {},
+    };
+
     TestBed.configureTestingModule({
       providers: [
         OrchestrationEffects,
@@ -83,6 +87,7 @@ describe('Orchestration effects', () => {
         { provide: CloseoutService, useFactory: () => closeoutServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
+        { provide: PriceAndLaborService, useFactory: () => priceAndLaborServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -443,7 +448,9 @@ describe('Orchestration effects', () => {
 
     actions$ = hot('a', { a: ProcurementListLoadPurchaseOrdersAction() });
 
-    expect(subject.loadPurchaseOrdersForProcurementLists$).toBeObservable(hot('a', { a: PurchaseOrdersLoadPurchaseOrdersAction() }));
+    expect(subject.loadPurchaseOrdersForProcurementLists$).toBeObservable(
+      hot('a', { a: PurchaseOrdersLoadPurchaseOrdersAction() })
+    );
   });
 
   it('should dispatch [Contacts] loadContacts action on [PurchaseOrders] loadContacts action', () => {
@@ -552,6 +559,40 @@ describe('Orchestration effects', () => {
       expect(subject.clearSearchResultsKeys$).toBeObservable(
         hot('a', { a: ContentSearchActions.clearSearchResultsKeys() })
       );
+    });
+  });
+
+  fdescribe('graphicalQuantityChanged$', () => {
+    it('should calculate total price and labor for the selected line item when the quantity is changed and estimate has drawings', () => {
+      const priceAndLaborService = TestBed.inject(PriceAndLaborService);
+      const lineItemFacade = TestBed.inject(EstimateTakeoffFacade);
+      const drawingsFacade = <any>TestBed.inject(DrawingsFacade);
+      const response = { totalPrice: 10, totalLabor: 20 };
+      priceAndLaborService.calculateTotalPriceLabor = jasmine
+        .createSpy('calculateTotalPriceLabor')
+        .and.returnValue(of(response));
+      lineItemFacade.selectedLineItem$ = of(<EstimateLineItem>{
+        unitPrice: 10,
+        labor: 20,
+        priceLaborUnit: 5,
+        quantity: 3,
+        isAssembly: false,
+      });
+      drawingsFacade.allDrawings$ = of([
+        { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
+        { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
+        { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
+      ]);
+
+      actions$ = hot('a', { a: EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 3 }) });
+
+      const effect = TestBed.inject(OrchestrationEffects);
+
+      expect(effect.graphicalQuantityChanged$).toBeObservable(
+        hot('a', { a: EstimateTakeoffActions.graphicalQuantityChanged({ priceLaborQuantity: response }) })
+      );
+
+      expect(priceAndLaborService.calculateTotalPriceLabor).toHaveBeenCalledWith(10, 20, 3, 5);
     });
   });
 });
