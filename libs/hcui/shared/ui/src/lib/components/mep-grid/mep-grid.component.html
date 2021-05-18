@@ -26,7 +26,7 @@
     <mep-toolbar *dxTemplate="let data of 'actionToolbar'"
       id="actionToolBar"
       [toolbarItems]="gridOptions?.toolbarOptions?.items"
-      [toolbarHeight]="gridOptions?.toolbarOptions?.toolbarHeight"
+      [toolbarHeight]="gridOptions.toolbarOptions.toolbarHeight"
       (actionItemClicked)="onToolbarItemClicked($event)"
     >
     </mep-toolbar>

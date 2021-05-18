@@ -1,11 +1,12 @@
 <dx-toolbar 
+    [elementAttr]="{ class: 'mep-toolbar' }"
     [hoverStateEnabled]="true"
     [items]="toolbarItems"
     [ngStyle]="{'height': toolbarHeight + 'px'}"
    >    
 
     <mep-toolbar-templates  
-        (actionItemClicked)="onItemClicked($event)"
+        (toolbarItemClicked)="onToolbarItemClicked($event)"
     ></mep-toolbar-templates>
 
 </dx-toolbar>

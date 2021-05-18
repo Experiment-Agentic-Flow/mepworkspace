@@ -7,10 +7,10 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Output } from '@angul
 })
 export class ToolbarTemplates  {  
   
-  @Output() actionItemClicked: EventEmitter<any> = new EventEmitter();
+  @Output() toolbarItemClicked : EventEmitter<any> = new EventEmitter();
 
   onItemClicked(e){   
-    this.actionItemClicked.emit(e);
+    this.toolbarItemClicked.emit(e);
   }
 
   onShowing (e) {

@@ -9,8 +9,6 @@ import { dxToolbarItem } from 'devextreme/ui/toolbar';
 })
 export class MepToolbarComponent implements OnInit {
 
-  browserLang: string;
-  defaultVisible = false;
   @Input() toolbarHeight: string;
   @Input() toolbarItems:dxToolbarItem[];
   @Output() actionItemClicked: EventEmitter<any> = new EventEmitter();
@@ -18,10 +16,9 @@ export class MepToolbarComponent implements OnInit {
   constructor() { }
 
   ngOnInit(): void {
-    this.browserLang = getBrowserCultureLang();
   }
 
-  onItemClicked(e){   
+  onToolbarItemClicked(e){   
     this.actionItemClicked.emit(e);
   }
 
