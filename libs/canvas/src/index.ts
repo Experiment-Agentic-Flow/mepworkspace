@@ -15,3 +15,5 @@ export * from './lib/components/notification-panel/notification-panel.component'
 export * from './lib/components/selected-object-bar/selected-object-bar.component';
 export * from './lib/components/svg-objects/svg-objects.component';
 export * from './lib/components/toolbar/toolbar.component';
+
+export * from './lib/resolvers/canvas-framework.resolver';

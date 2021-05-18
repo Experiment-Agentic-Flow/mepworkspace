@@ -16,22 +16,15 @@ export class AppPage {
   }
 
   async sendKeyEvent(key: string) {
-    await browser
-      .actions()
-      .sendKeys(key)
-      .perform();
+    await browser.actions().sendKeys(key).perform();
   }
 
   async clickInput(index: number) {
-    await this.getTexteditorInputs()
-      .get(index)
-      .click();
+    await this.getTexteditorInputs().get(index).click();
   }
 
   async clickListItem(index: number) {
-    await this.getItems()
-      .get(index)
-      .click();
+    await this.getItems().get(index).click();
   }
 
   getFiltersLabel(i: number) {
@@ -51,13 +44,7 @@ export class AppPage {
   }
 
   getCurrentDropdown() {
-    return element
-      .all(
-        by.className(
-          'dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'
-        )
-      )
-      .first();
+    return element.all(by.className('dx-overlay-content dx-popup-normal dx-resizable')).first();
   }
 
   getCurrentDropdownContent() {
@@ -112,9 +99,7 @@ export class AppPage {
   }
 
   getPropertiesFromGridContainer() {
-    return this.getGridContainer()
-      .all(by.className('dx-row'))
-      .all(by.tagName('td'));
+    return this.getGridContainer().all(by.className('dx-row')).all(by.tagName('td'));
   }
 
   getElementFromGridContainer() {
@@ -122,9 +107,7 @@ export class AppPage {
   }
 
   getNoSelectionText() {
-    return this.getNoSelectionContainer()
-      .element(by.className('no-select-text'))
-      .getText();
+    return this.getNoSelectionContainer().element(by.className('no-select-text')).getText();
   }
 
   getImage3DViewerContainer() {
@@ -132,9 +115,7 @@ export class AppPage {
   }
 
   getProductDetailContainer() {
-    return element(by.className('product-details')).element(
-      by.className('prod-container')
-    );
+    return element(by.className('product-details')).element(by.className('prod-container'));
   }
 
   getLabelsFromDetailArea() {
@@ -143,16 +124,12 @@ export class AppPage {
   }
 
   getLabelGroupsFromDetailArea() {
-    return this.getProductDetailContainer().all(
-      by.className('grouped-properties')
-    );
+    return this.getProductDetailContainer().all(by.className('grouped-properties'));
   }
 
   getPropertyValuesFromDetailArea() {
     // align-to-bottom is a specific class for the label values
-    return this.getProductDetailContainer().all(
-      by.className('align-to-bottom')
-    );
+    return this.getProductDetailContainer().all(by.className('align-to-bottom'));
   }
 
   getImageTabText() {
@@ -176,10 +153,7 @@ export class AppPage {
   }
 
   get3DTableCell() {
-    return element
-      .all(by.css('[role="tabpanel"]'))
-      .get(3)
-      .element(by.tagName('div'));
+    return element.all(by.css('[role="tabpanel"]')).get(3).element(by.tagName('div'));
   }
 
   get3DDiv() {
@@ -197,9 +171,7 @@ export class AppPage {
   }
 
   getSelectBoxInput(i: number) {
-    return this.getSelectBoxes()
-      .get(i)
-      .element(by.className('dx-texteditor-input'));
+    return this.getSelectBoxes().get(i).element(by.className('dx-texteditor-input'));
   }
 
   getResetButtons() {
@@ -254,20 +226,12 @@ export class AppPage {
   }
 
   getSelectBoxSelectedValueCategories() {
-    return this.getSelectBoxes()
-      .get(0)
-      .all(by.tagName('input'))
-      .get(0)
-      .getAttribute('value');
+    return this.getSelectBoxes().get(0).all(by.tagName('input')).get(0).getAttribute('value');
   }
 
   getSelectBoxSelectedValueDiameters() {
     // select box has 2 inputs, the first contains selected value
-    return this.getSelectBoxes()
-      .get(2)
-      .all(by.tagName('input'))
-      .get(0)
-      .getAttribute('value');
+    return this.getSelectBoxes().get(2).all(by.tagName('input')).get(0).getAttribute('value');
   }
 
   getPlaceholderText(i: number) {
@@ -276,15 +240,11 @@ export class AppPage {
   }
 
   getBorderFromDetailArea() {
-    return element(by.className('product-details')).element(
-      by.className('border-b-1')
-    );
+    return element(by.className('product-details')).element(by.className('border-b-1'));
   }
 
   getScrollFromDetailArea() {
-    return this.getProductDetailContainer().element(
-      by.className('dx-scrollable-scroll-content')
-    );
+    return this.getProductDetailContainer().element(by.className('dx-scrollable-scroll-content'));
   }
 
   getCategoryFilter() {
@@ -317,21 +277,20 @@ export class AppPage {
     for (let index = 0; index < elementsLength; index++) {
       const currentElement = this.getElementFromGridContainer().get(index);
       if (await currentElement.isDisplayed()) {
-        visibleArrayInDataGrid.push(
-          this.getElementFromGridContainer().get(index)
-        );
+        visibleArrayInDataGrid.push(this.getElementFromGridContainer().get(index));
       }
     }
     return visibleArrayInDataGrid;
   }
 
   async getAccessToken() {
+    const jsonContent = {
+      username: `${browser.params.credentials.username}`,
+      password: `${browser.params.credentials.password}`,
+    };
     return await this.request
-      .post(
-        `${browser.params.credentials.url}token?grant_type=password&username=${browser.params.credentials.username}&password=${browser.params.credentials.password}&scope=openid`
-      )
-      .send('')
-      .set('Authorization', browser.params.credentials.authorizationToken)
-      .set('Content-Type', 'application/x-www-form-urlencoded');
+      .post(`${browser.params.credentials.url}authentications/v3/Authentication/testing/`)
+      .send(jsonContent)
+      .set('Content-Type', 'application/json');
   }
 }

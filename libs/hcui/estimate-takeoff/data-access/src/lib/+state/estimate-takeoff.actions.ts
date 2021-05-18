@@ -3,48 +3,6 @@ import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 
-export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
-
-export const setActivateTakeoff = createAction(
-  '[EstimateTakeoff] Set Activate Takeoff',
-  props<{ activated: boolean }>()
-);
-
-export const toggleAddTakeoffItemSlider = createAction(
-  '[EstimateTakeoff] Toggle Add to Takeoff Item Slider',
-  props<{ opened: boolean }>()
-);
-
-export const setSelectedEstimateLineItem = createAction(
-  '[EstimateTakeoff] Set Selected EstimateLineItem',
-  props<{ item: EstimateLineItem }>()
-);
-
-export const setSelectedEstimateLineItemMeasureType = createAction(
-  '[EstimateTakeoff] Set Selected EstimateLineItem Measure Type',
-  props<{ measureType: string }>()
-);
-
-export const fetchLuckinsItemPrice = createAction(
-  '[EstimateTakeoff] Fetch the Price for a Luckins Item',
-  props<{ item: EstimateLineItem }>()
-);
-
-export const createEstimateLineItem = createAction(
-  '[EstimateTakeoff] Create EstimateLineItem',
-  props<{ item: EstimateLineItem }>()
-);
-
-export const createEstimateLineItemSuccess = createAction(
-  '[EstimateTakeoff] Create EstimateLineItem Success',
-  props<{ item: EstimateLineItem }>()
-);
-
-export const takeoffQuantityChanged = createAction(
-  '[EstimateTakeoff] Takeoff Quantity Changed',
-  props<{ quantity: number }>()
-);
-
 export const assemblyQuantityChangedCalculationSuccess = createAction(
   '[EstimateTakeoff] Assembly Quantity Changed Calculation Success',
   props<{ calculated: AssemblyPriceLabor }>()
@@ -54,28 +12,70 @@ export const assemblyQuantityChangedCalculationFailed = createAction(
   '[EstimateTakeoff] Assembly Quantity Changed Calculation Failed'
 );
 
-export const clearSelectedEstimateLineItem = createAction('[EstimateTakeoff] Clear Selected EstimateLineItem');
+export const clearSelectedLineItem = createAction('[EstimateTakeoff] Clear Selected Line Item');
 
-export const updateEstimateLineItemQuantity = createAction(
-  '[EstimateTakeoff] Update EstimateLineItem',
-  props<{ itemId: string, quantity: number }>()
+export const createLineItem = createAction(
+  '[EstimateTakeoff] Create Line Item',
+  props<{ item: EstimateLineItem }>()
 );
 
-export const updateEstimateLineItemQuantitySuccess = createAction(
-  '[EstimateTakeoff] Update EstimateLineItem Quantity Success'
+export const createLineItemSuccess = createAction(
+  '[EstimateTakeoff] Create Line Item Success',
+  props<{ item: EstimateLineItem }>()
 );
 
-export const deleteEstimateLineItem = createAction(
-  '[EstimateTakeoff] Delete EstimateLineItem',
+export const deleteLineItem = createAction(
+  '[EstimateTakeoff] Delete Line Item',
   props<{ itemId: string }>()
 );
 
-export const deleteEstimateLineItemSuccess = createAction(
-  '[EstimateTakeoff] Delete EstimateLineItem Success'
+export const deleteLineItemSuccess = createAction(
+  '[EstimateTakeoff] Delete Line Item Success'
 );
 
-export const deleteEstimateLineItemReloadSuccess = createAction(
-  '[EstimateTakeoff] Delete EstimateLineItem Reload Success'
+export const deleteLineItemReloadSuccess = createAction(
+  '[EstimateTakeoff] Delete Line Item Reload Success'
+);
+
+export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
+
+export const fetchLuckinsItemPrice = createAction(
+  '[EstimateTakeoff] Fetch the Price for a Luckins Item',
+  props<{ item: EstimateLineItem }>()
+);
+
+export const setActivateTakeoff = createAction(
+  '[EstimateTakeoff] Set Activate Takeoff',
+  props<{ activated: boolean }>()
+);
+
+export const setSelectedLineItem = createAction(
+  '[EstimateTakeoff] Set Selected Line Item',
+  props<{ item: EstimateLineItem }>()
+);
+
+export const setSelectedLineItemMeasureType = createAction(
+  '[EstimateTakeoff] Set Selected Line Item Measure Type',
+  props<{ measureType: string }>()
+);
+
+export const updateSelectedLineItemQuantity = createAction(
+  '[EstimateTakeoff] Update Selected Line Item Quantity',
+  props<{ quantity: number }>()
+);
+
+export const toggleAddTakeoffItemSlider = createAction(
+  '[EstimateTakeoff] Toggle Add to Takeoff Item Slider',
+  props<{ opened: boolean }>()
+);
+
+export const updateLineItemQuantity = createAction(
+  '[EstimateTakeoff] Update Line Item Quantity',
+  props<{ itemId: string, quantity: number }>()
+);
+
+export const updateLineItemQuantitySuccess = createAction(
+  '[EstimateTakeoff] Update Line Item Quantity Success'
 );
 
 export const graphicalQuantityChanged = createAction(
@@ -84,24 +84,24 @@ export const graphicalQuantityChanged = createAction(
 );
 
 const estimateTakeoffActions = union({
-  setActivateTakeoff,
-  toggleAddTakeoffItemSlider,
-  setSelectedEstimateLineItem,
-  setSelectedEstimateLineItemMeasureType,
-  estimateTakeoffError,
-  clearSelectedEstimateLineItem,
-  fetchLuckinsItemPrice,
-  createEstimateLineItem,
-  createEstimateLineItemSuccess,
-  takeoffQuantityChanged,
   assemblyQuantityChangedCalculationSuccess,
   assemblyQuantityChangedCalculationFailed,
-  updateEstimateLineItemQuantity,
-  updateEstimateLineItemQuantitySuccess,
-  deleteEstimateLineItem,
-  deleteEstimateLineItemSuccess,
-  deleteEstimateLineItemReloadSuccess,
-  graphicalQuantityChanged
+  clearSelectedLineItem,
+  createLineItem,
+  createLineItemSuccess,
+  deleteLineItem,
+  deleteLineItemSuccess,
+  deleteLineItemReloadSuccess,
+  estimateTakeoffError,
+  fetchLuckinsItemPrice,
+  graphicalQuantityChanged,
+  setActivateTakeoff,
+  setSelectedLineItem,
+  setSelectedLineItemMeasureType,
+  toggleAddTakeoffItemSlider,
+  updateSelectedLineItemQuantity,
+  updateLineItemQuantity,
+  updateLineItemQuantitySuccess,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

@@ -15,13 +15,23 @@
         {{ t('createProcurementListButton') }}
       </button>
       <button class="theme-button-secondary" type="button" id="importItems">Import items</button>
-      <button class="theme-button-primary" type="button" id="openAddItemsDialog" (click)="openAddItemsDialog()">
+      <button
+        class="theme-button-primary"
+        type="button"
+        id="raiseOrderButton"
+        [disabled]="numberOfSelectedItems === 0"
+        (click)="openAddItemsDialog()"
+      >
         {{ t('raiseOrderButton') }}
       </button>
     </div>
   </div>
   <div class="procurement-list-container">
-    <mep-procurement-list-grid [dataSource]="procurementListItems"> </mep-procurement-list-grid>
+    <mep-procurement-list-grid
+      (numberOfSelectedItems)="assignNumberOfSelectedItems($event)"
+      [dataSource]="procurementListItems"
+    >
+    </mep-procurement-list-grid>
   </div>
   <mep-procurement-lists-panel
     [isPanelOpen]="isPanelOpen$ | async"
@@ -34,7 +44,7 @@
   [dialogVisible]="addPurchaseOrderDialogVisible"
   [isOpenPurchaseOrder]="isOpenPurchaseOrder"
   [purchaseOrders]="purchaseOrders$ | async"
-  [totalItems]="totalItems"
+  [numberOfSelectedItems]="numberOfSelectedItems"
   (closeDialog)="closeAddItemsDialog($event)"
   (addPurchaseOrder)="addToExistingPurchaseOrder($event)"
 >

@@ -158,7 +158,7 @@ export class OrchestrationEffects {
     map((r: RouterNavigationAction) => ({
       url: r.payload.routerState.url,
     })),
-    withLatestFrom(this.estimateTakeoffFacade.activated$),
+    withLatestFrom(this.estimateTakeoffFacade.isEstimateTakeoffActivated$),
     filter(([{ url }, activated]) => {
       return !url.startsWith('/estimate-takeoff') && activated === true;
     }),
@@ -225,7 +225,7 @@ export class OrchestrationEffects {
       return url.startsWith('/estimate-takeoff/search') || url.startsWith('/graphical-takeoff');
     }),
     mergeMap(() => [
-      EstimateTakeoffActions.clearSelectedEstimateLineItem(),
+      EstimateTakeoffActions.clearSelectedLineItem(),
       EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
       ContentSearchActions.clearSearchResultsKeys(),
     ])
@@ -233,7 +233,7 @@ export class OrchestrationEffects {
 
   @Effect()
   clearSearchResultsKeys$ = this.actions$.pipe(
-    ofType(EstimateTakeoffActions.createEstimateLineItemSuccess),
+    ofType(EstimateTakeoffActions.createLineItemSuccess),
     map(() => {
       return ContentSearchActions.clearSearchResultsKeys();
     })
