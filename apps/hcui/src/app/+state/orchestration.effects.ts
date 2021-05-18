@@ -246,27 +246,29 @@ export class OrchestrationEffects {
 
   @Effect()
   graphicalQuantityChanged$ = this.actions$.pipe(
-    ofType(EstimateTakeoffActions.takeoffQuantityChanged),
-    withLatestFrom(this.estimateTakeoffFacade.selectedEstimateLineItem$, this.drawingFacade.allDrawings$),
+    ofType(EstimateTakeoffActions.updateSelectedLineItemQuantity),
+    withLatestFrom(
+      this.estimateTakeoffFacade.selectedLineItem$,
+      this.drawingFacade.allDrawings$,
+      this.licenseFacade.featureServerSideCalculations$
+    ),
     filter(([action, selectedEstimateLineItem, allDrawings]) => {
       const hasDigitalDrawing = allDrawings?.some((d) => d.isDigitalDrawing);
       return action.quantity && !selectedEstimateLineItem.isAssembly && hasDigitalDrawing;
     }),
     switchMap(([action, selectedEstimateLineItem]) => {
-      if (action.quantity) {
-        return this.priceAndLaborService
-          .calculateTotalPriceLabor(
-            selectedEstimateLineItem.unitPrice,
-            selectedEstimateLineItem.labor,
-            selectedEstimateLineItem.quantity,
-            selectedEstimateLineItem.priceLaborUnit
-          )
-          .pipe(
-            map((response) => {
-              return EstimateTakeoffActions.graphicalQuantityChanged({ priceLaborQuantity: response });
-            })
-          );
-      }
+      return this.priceAndLaborService
+        .calculateTotalPriceLabor(
+          selectedEstimateLineItem.unitPrice,
+          selectedEstimateLineItem.labor,
+          selectedEstimateLineItem.quantity,
+          selectedEstimateLineItem.priceLaborUnit
+        )
+        .pipe(
+          map((response) => {
+            return EstimateTakeoffActions.graphicalQuantityChanged({ priceLaborQuantity: response });
+          })
+        );
     })
   );
 }
