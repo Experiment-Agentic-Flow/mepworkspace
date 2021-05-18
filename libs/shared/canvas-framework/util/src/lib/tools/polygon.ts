@@ -12,7 +12,7 @@ import Utilities from '../core/utilities';
 import { PolarUtilties } from '../core/utilities.polar';
 
 export default class PolygonTool {
-  static bind() {
+  static bindTool() {
     const options = resetOptions();
 
     let strokeDash;
