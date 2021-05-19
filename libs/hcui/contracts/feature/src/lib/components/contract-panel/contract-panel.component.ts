@@ -120,6 +120,9 @@ export class ContractPanelComponent implements OnInit {
   }
 
   customUniqueIdValidator(control: AbstractControl) {
+    if (control.value.trim().length === 0) {
+      return of(null);
+    }
     return of({ duplicateId: true }).pipe(
       delay(500),
       switchMap((validationFailed) => {
