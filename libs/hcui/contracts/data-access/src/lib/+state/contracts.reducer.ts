@@ -1,7 +1,6 @@
 import { Contract } from '@hcworkspace/data-models/estimate-models';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as ContractsActions from './contracts.actions';
-import { id } from '../../../../../../teklamep/shared/data-access-msds/src/lib/services/msds.attributes';
 
 export const CONTRACTS_FEATURE_KEY = 'contracts';
 
