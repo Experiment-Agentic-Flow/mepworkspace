@@ -10,6 +10,7 @@ export interface ContractsState {
   isBusy: boolean;
   isPanelOpen: boolean;
   selectedContractId?: string; 
+
 }
 
 export const initialContractsState: ContractsState = {
@@ -29,13 +30,11 @@ const reducer = createReducer(
   on(ContractsActions.loadContractsSuccess, (state, action) => ({
     ...state,
     contracts: action.payload,
-    contractsLoaded: true,
-    selectedContractId:undefined
+    contractsLoaded: true
   })),
   on(ContractsActions.loadContractsFailure, (state, action) => ({
     ...state,
-    contractsLoaded: false,
-    selectedContractId:undefined
+    contractsLoaded: false
   })),
   on(ContractsActions.createContract, (state) => ({
     ...state,
@@ -66,7 +65,12 @@ const reducer = createReducer(
   on(ContractsActions.selectContract, (state, action) => ({
     ...state,
     selectedContractId: action.payload,
-  }))
+  })),
+  on(ContractsActions.loadContracts, (state) => ({
+    ...state,
+    contractsLoaded: false,
+    selectedContractId:undefined
+  })),
 );
 
 export function contractsReducer(state: ContractsState | undefined, action: Action) {

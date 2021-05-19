@@ -46,8 +46,7 @@ describe('Contracts Reducer', () => {
     expect(newState).toEqual({
       ...initialState,
       contracts: dummyContracts,
-      contractsLoaded: true,
-      selectedContractId: undefined,
+      contractsLoaded: true
     });
   });
 
@@ -179,19 +178,12 @@ describe('Contracts Reducer', () => {
     expect(newState).toEqual({ ...initialState, selectedContractId: '01' });
   });
 
-  it('should clear selected Contract while contract loading success', () => {
-    const loadContractsSuccessAction = createAction(ContractsActionTypes.LoadContractsSuccess);
+  it('Should clear selected Contract while contracts loading', () => {
+    const loadContractsAction = createAction(ContractsActionTypes.LoadContracts);
     const state = { ...initialState, selectedContractId: '01' };
 
-    const newState = contractsReducer(state, loadContractsSuccessAction());
+    const newState = contractsReducer(state, loadContractsAction());
     expect(newState.selectedContractId).toBeUndefined();
   });
-
-  it('should clear selected Contract while contract loading fails', () => {
-    const loadContractsFailureAction = createAction(ContractsActionTypes.LoadContractsFailure);
-    const state = { ...initialState, selectedContractId: '01' };
-
-    const newState = contractsReducer(state, loadContractsFailureAction());
-    expect(newState.selectedContractId).toBeUndefined();
-  });
+ 
 });
