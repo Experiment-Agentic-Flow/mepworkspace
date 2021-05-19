@@ -1689,7 +1689,7 @@
     }
   },
   "toolbarTemplates": {
-    "editItemTooltip": "Edit Item",
-    "deleteItemTooltip": "Delete Item"
+    "editItemTooltip": "Modifier l'article ",
+    "deleteItemTooltip": "Supprimer l'article"
   }
 }

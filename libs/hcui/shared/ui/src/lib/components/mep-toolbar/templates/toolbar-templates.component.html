@@ -1,61 +1,46 @@
-<!-- 
+<!--
   THIS VIEW CONTAINS A SET OF COMMON GENERIC DXTOOLBAR TEMPLATES THAT WILL ALWAYS BE AVAILABLE TO THE MEP-TOOLBAR.
   THE PURPOSE HERE IS TO PROVIDE FORMATTING FOR COMMON ACTION DATA TYPES i.e DELETE, EDIT, CREATE.
   IT SHOULD NOT CONTAIN TEMPLATES SPECIFIC TO A PARTICULAR LIBRARY.
 -->
 
-  <div *dxTemplate="let action of 'deleteAction'" >
-    <button id="deleteButton" 
-        [ngClass]="{'btn-disabled' : (action.disableItem$ | async)}" 
-        class="t-input-icon t-input-icon-new ticons ticons-trash_outline action-icon" 
-        (click)="onItemClicked('delete')">
-    </button>
-    <dx-tooltip 
-      target="#deleteButton"
-      showEvent="dxhoverstart"
-      hideEvent="dxhoverend" 
-      (onShowing)="onShowing($event)"
-       >
-      <div *dxTemplate="let data of 'content'">
-          <span>{{action.tooltipText}}</span>
-         
-      </div>
-    </dx-tooltip>
-  </div>
-
-  <div *dxTemplate="let action of 'editAction'" >
-    <button  id="editButton" 
-      [ngClass]="{'btn-disabled' : (action.disableItem$ | async)}" 
-      class="t-input-icon t-input-icon-new ticons ticons-edit edit-icon" 
-      (click)="onItemClicked('edit')">
-    </button>
-    <dx-tooltip   
-      target="#editButton"
-      showEvent="dxhoverstart"
-      hideEvent="dxhoverend"
-      (onShowing)="onShowing($event)"
-      >
-      <div *dxTemplate="let data of 'content'" >
-        <span>{{action.tooltipText}}</span>
-      </div>
+<div *dxTemplate="let action of 'deleteAction'" id="deleteContainer">
+  <button
+    id="deleteButton"
+    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
+    class="t-input-icon t-input-icon-new ticons ticons-trash_outline action-icon"
+    (click)="onItemClicked('delete')"
+  ></button>
+  <dx-tooltip target="#deleteContainer" showEvent="dxhoverstart" hideEvent="dxhoverend" (onShowing)="onShowing($event)">
+    <div *dxTemplate="let data of 'content'">
+      <span>{{ action.tooltipText }}</span>
+    </div>
   </dx-tooltip>
+</div>
 
-  </div>
+<div *dxTemplate="let action of 'editAction'" id="editContainer">
+  <button
+    id="editButton"
+    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
+    class="t-input-icon t-input-icon-new ticons ticons-edit edit-icon"
+    (click)="onItemClicked('edit')"
+  ></button>
+  <dx-tooltip target="#editContainer" showEvent="dxhoverstart" hideEvent="dxhoverend" (onShowing)="onShowing($event)">
+    <div *dxTemplate="let data of 'content'">
+      <span>{{ action.tooltipText }}</span>
+    </div>
+  </dx-tooltip>
+</div>
 
-  <div *dxTemplate="let action of 'createAction'" >
-    <button id="createButton" 
-      class="btn btn-primary action-button" 
-      type="button" 
-      data-dismiss="selected" 
-      lang={{browserLang}} 
-      (click)="onItemClicked('create')">
-        {{ action.text }}
-    </button>
-  </div>
-
-
-
-
-
-
-
+<div *dxTemplate="let action of 'createAction'" id="createContainer">
+  <button
+    id="createButton"
+    class="btn btn-primary action-button"
+    type="button"
+    data-dismiss="selected"
+    lang="{{ browserLang }}"
+    (click)="onItemClicked('create')"
+  >
+    {{ action.text }}
+  </button>
+</div>
