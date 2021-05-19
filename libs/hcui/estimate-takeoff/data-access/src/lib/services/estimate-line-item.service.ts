@@ -85,8 +85,7 @@ export class EstimateLineItemService {
   }
 
   loadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions) {
-    const customItemsSuffix = requestOptions.filterOptions.catalog === Catalog.Custom ?
-      '/custom-items/' + requestOptions.filterOptions.estimateId : '';
+    const customItemsSuffix = requestOptions.filterOptions.catalog === Catalog.Custom ? '/custom-items' : '';
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
@@ -96,7 +95,10 @@ export class EstimateLineItemService {
     };
 
     if (requestOptions.distinctBy) {
-      options.loadParams = { distinctBy: requestOptions.distinctBy };
+      options.loadParams = {
+        distinctBy: requestOptions.distinctBy,
+        estimateId: requestOptions.filterOptions.estimateId,
+      };
     }
 
     const store = AspNetData.createStore(options);
