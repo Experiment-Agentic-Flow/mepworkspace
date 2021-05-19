@@ -39,6 +39,7 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
 
   it('should provide the right columns to TakeoffAuditTrail grid for UK', () => {
     const dataFields = [
+      'catalog',
       'catalogNumber',
       'itemDescription',
       'sizeString',
