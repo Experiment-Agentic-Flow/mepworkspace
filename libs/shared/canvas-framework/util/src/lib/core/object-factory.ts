@@ -14,34 +14,17 @@ declare global {
     class AmorphousVertex {
       constructor(properties: any);
     }
-    class PolyVertex {
-      constructor(properties: any);
-    }
     class RectangleWorkspace {
       constructor(properties: any);
     }
   }
 }
 
-/** Build objects for rendering on canvas
- * takes objects physical parameters (radius, points, width, height, etc...) and optional set of parameters
- * has defaults if parameters are not supplied. and adjusts some parameters to fix visibilty issues
+/**
+ * Builds objects for rendering on canvas.
  *
- * self.objects.
- *            getDefaults
- *            buildCircle
- *            buildCircleForReview
- *            buildAmorphousVertex
- *            buildPolyVertex
- *            buildRectangle
- *            buildRectangleWorkspace
- *            buildLine
- *            buildTriangle
- *            buildPolygon
- *            buildStickyNote
- *            buildPathGroup
- *            buildHighlighterPath
- *            buildPath
+ * Takes objects physical parameters (radius, points, width, height, etc.) and optional set of parameters
+ * (has defaults if parameters are not supplied) and adjusts some parameters to fix visibilty issues.
  */
 export default class ObjectFactory {
   static getDefaults() {
@@ -216,13 +199,8 @@ export default class ObjectFactory {
   }
 
   // standard polygon
-  static buildPolygon(options: any, left: number, top: number, points: any[]) {
-    const properties = this.buildProperties(options);
-
-    properties.left = left;
-    properties.top = top;
-    properties.stroke = properties.vertexStroke;
-    properties.baseStroke = properties.vertexStroke;
+  static buildPolygon(options, points) {
+    const properties = this.buildPolygonProperties(options);
 
     var polygon = new fabric.Polygon(points, properties);
     return polygon;
@@ -302,7 +280,7 @@ export default class ObjectFactory {
     return pathObj;
   }
 
-  static buildProperties(options: any) {
+  private static buildProperties(options: any) {
     // use jquery.extend to merge options object with defaults object and create our object properties
     // we want a new object or defaults would change and that wouldn't really make it full of defaults now would it?
     // defaults are stored in a function so they won't be executed at load time and cause an error if utils hasn't loaded yet
@@ -310,6 +288,22 @@ export default class ObjectFactory {
     if (properties.id === '') {
       properties.id = Utilities.generateGuid();
     }
+    return properties;
+  }
+
+  private static buildPolygonProperties(options) {
+    const properties = this.buildProperties(options);
+
+    properties.originX = 'left';
+    properties.originY = 'top';
+    // left and top are calculated on initialize based on given points
+    // https://github.com/fabricjs/fabric.js/blob/v3.6.2/src/shapes/polyline.class.js#L79
+    properties.left = undefined;
+    properties.top = undefined;
+
+    properties.stroke = properties.vertexStroke;
+    properties.baseStroke = properties.vertexStroke;
+
     return properties;
   }
 }
