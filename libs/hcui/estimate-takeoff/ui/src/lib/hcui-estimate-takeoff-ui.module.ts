@@ -12,6 +12,7 @@ import { PriceLaborUnitCellTemplateComponent } from './components/templates/pric
 import { windowProvider, WindowToken } from './window';
 import { WorkBreakdownCellTemplateComponent } from './components/templates/work-breakdown-cell-template.component';
 import { QuantityCellTemplateComponent } from './components/templates/quantity-cell-template.component';
+import { SourceCellTemplateComponent } from './components/templates/source-cell-template.component';
 
 @NgModule({
   imports: [
@@ -32,6 +33,7 @@ import { QuantityCellTemplateComponent } from './components/templates/quantity-c
     PriceLaborUnitCellTemplateComponent,
     WorkBreakdownCellTemplateComponent,
     QuantityCellTemplateComponent,
+    SourceCellTemplateComponent
   ],
   exports: [
     TakeoffToolbarComponent,
@@ -39,6 +41,7 @@ import { QuantityCellTemplateComponent } from './components/templates/quantity-c
     PriceLaborUnitCellTemplateComponent,
     WorkBreakdownCellTemplateComponent,
     QuantityCellTemplateComponent,
+    SourceCellTemplateComponent
   ],
 })
 export class HcuiEstimateTakeoffUiModule {

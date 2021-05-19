@@ -770,6 +770,9 @@ export default class Utilities {
 
   //TODO refactor these to use decorations class moved to global for now
   static clearCanvasTextObjects() {
+    ActiveCanvas.canvas.remove(ActiveCanvas.line1Text);
+    ActiveCanvas.canvas.remove(ActiveCanvas.polygonLengthText);
+    ActiveCanvas.canvas.remove(ActiveCanvas.polygonAreaText);
     ActiveCanvas.canvas.remove(ActiveCanvas.circleLengthText);
     ActiveCanvas.canvas.remove(ActiveCanvas.circleAreaText);
     ActiveCanvas.canvas.remove(ActiveCanvas.rectangleLengthText);

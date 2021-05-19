@@ -9,6 +9,7 @@ import * as CompanySettingsResources from '../../../../common/resources/company-
 import * as CoordinatesResources from '../../../../common/resources/estimates/estimate-setup/drawings/coordinates.resources.json';
 import * as DrawingsResources from '../../../../common/resources/estimates/estimate-setup/drawings/drawings.resources.json';
 import * as BranchWiringResources from '../../../../common/resources/estimates/estimate-setup/systems/branch-wiring.resources.json';
+import * as GraphicalTakeoffResources from '../../../../common/resources/estimates/estimate-takeoff/graphical-takeoff.resources.json';
 import * as PagesResources from '../../../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../../../page-models/common/header.page';
 import { AuditTrailPage } from '../../../../page-models/estimates/takeoff/audit-trail.page';
@@ -55,7 +56,7 @@ describe('New graphical takeoff length based takeoff', () => {
     // xit('should create new graphical takeoff to draw length based items for United States Mechanical company', async () => {
     // });
 
-    it('should create new graphical takeoff to draw length based items for United States Electrical copmany', async () => {
+    it('should create new graphical takeoff to draw length based items for United States Electrical copmany using commit button', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
@@ -85,6 +86,38 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('0.00');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('8.560');
     });
+
+    it('should create new graphical takeoff to draw length based items for United States Electrical copmany using right click commit', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await _itemManagerHelper.Cleanup();
+      await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
+        _estimate,
+        DrawingsResources.WCO,
+        BranchWiringResources.OneEighthScale,
+        BranchWiringResources.LTA20050,
+        xArray,
+        yArray,
+        BranchWiringResources.TradeService,
+        null,
+        GraphicalTakeoffResources.isRightClickMenuCommitTrue
+      );
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('LTA200-50');
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Conduit - LFMC Aluminum Gray');
+      expect(await _auditTrailPage.ReturnSizeText(2)).toBe('2"');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('54.18');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('0.00');
+      expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('0.00');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('15.800');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('0.00');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('8.560');
+    });
   });
 
   describe('New graphical takeoff to draw length based items for Canada companies', () => {
@@ -92,7 +125,7 @@ describe('New graphical takeoff length based takeoff', () => {
     // xit('should create new graphical takeoff to draw length based items for Canada Mechanical company', async () => {
     // });
 
-    it('should create new graphical takeoff to draw length based items for Canada Electrical copmany', async () => {
+    it('should create new graphical takeoff to draw length based items for Canada Electrical copmany using commit button', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyElectrical);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
@@ -109,7 +142,39 @@ describe('New graphical takeoff length based takeoff', () => {
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
-      
+
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('LTA200-50');
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Conduit - LFMC Aluminum Gray');
+      expect(await _auditTrailPage.ReturnSizeText(2)).toBe('2"');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('54.18');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('0.00');
+      expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('0.00');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('15.800');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('0.00');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('8.560');
+    });
+
+    it('should create new graphical takeoff to draw length based items for Canada Electrical copmany using right click commit', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyElectrical);
+      await _itemManagerHelper.Cleanup();
+      await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
+        _estimate,
+        DrawingsResources.WCO,
+        BranchWiringResources.OneEighthScale,
+        BranchWiringResources.LTA20050,
+        xArray,
+        yArray,
+        BranchWiringResources.TradeService,
+        null,
+        GraphicalTakeoffResources.isRightClickMenuCommitTrue
+      );
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
       expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('LTA200-50');
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Conduit - LFMC Aluminum Gray');
       expect(await _auditTrailPage.ReturnSizeText(2)).toBe('2"');
@@ -125,17 +190,17 @@ describe('New graphical takeoff length based takeoff', () => {
   });
 
   describe('New graphical takeoff to draw length based items for United Kingdom companies', () => {
-    it('should create new graphical takeoff to draw length based items for United Kingdom Mechanical company', async () => {
+    it('should create new graphical takeoff to draw length based items for United Kingdom Mechanical company using commit button', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyMechanical);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
-        '1cm : 10cm',
-        'EPB2615',
+        GraphicalTakeoffResources.OneInTenScale,
+        GraphicalTakeoffResources.UKLengthBasedSearchItem,
         xArray,
         yArray,
-        'Luckins',
+        GraphicalTakeoffResources.Luckins,
         CompanySettingsResources.UnitedKingdomCompanyMechanical
       );
 
@@ -147,26 +212,58 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Marley EPB2615 15mmx6m Pipe Barrier');
       expect(await _auditTrailPage.ReturnSizeText(2)).toBe('15mmx6m');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('1.72');
-      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('16.33');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('18.09');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('16.33');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('18.09');
       expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('1.260');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('4.68');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('5.19');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.361');
     });
 
-    it('should create new graphical takeoff to draw length based items for United Kingdom Electrical copmany', async () => {
+    it('should create new graphical takeoff to draw length based items for United Kingdom Mechanical company using right click commit', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyMechanical);
+      await _itemManagerHelper.Cleanup();
+      await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
+        _estimate,
+        DrawingsResources.WCO,
+        GraphicalTakeoffResources.OneInTenScale,
+        GraphicalTakeoffResources.UKLengthBasedSearchItem,
+        xArray,
+        yArray,
+        GraphicalTakeoffResources.Luckins,
+        CompanySettingsResources.UnitedKingdomCompanyMechanical,
+        GraphicalTakeoffResources.isRightClickMenuCommitTrue
+      );
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('EPB2615');
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Marley EPB2615 15mmx6m Pipe Barrier');
+      expect(await _auditTrailPage.ReturnSizeText(2)).toBe('15mmx6m');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('1.72');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('18.09');
+      expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('18.09');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('1.260');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('5.19');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.361');
+    });
+
+    it('should create new graphical takeoff to draw length based items for United Kingdom Electrical copmany using commit button', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyElectrical);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
-        '1cm : 10cm',
-        'EPB2615',
+        GraphicalTakeoffResources.OneInTenScale,
+        GraphicalTakeoffResources.UKLengthBasedSearchItem,
         xArray,
         yArray,
-        'Luckins',
+        GraphicalTakeoffResources.Luckins,
         CompanySettingsResources.UnitedKingdomCompanyElectrical
       );
 
@@ -178,75 +275,175 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Marley EPB2615 15mmx6m Pipe Barrier');
       expect(await _auditTrailPage.ReturnSizeText(2)).toBe('15mmx6m');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('1.72');
-      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('16.33');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('18.09');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('16.33');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('18.09');
       expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('1.260');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('4.68');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('5.19');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.361');
+    });
+
+    it('should create new graphical takeoff to draw length based items for United Kingdom Electrical copmany using right click commit', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyElectrical);
+      await _itemManagerHelper.Cleanup();
+      await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
+        _estimate,
+        DrawingsResources.WCO,
+        GraphicalTakeoffResources.OneInTenScale,
+        GraphicalTakeoffResources.UKLengthBasedSearchItem,
+        xArray,
+        yArray,
+        GraphicalTakeoffResources.Luckins,
+        CompanySettingsResources.UnitedKingdomCompanyElectrical,
+        GraphicalTakeoffResources.isRightClickMenuCommitTrue
+      );
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('EPB2615');
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Marley EPB2615 15mmx6m Pipe Barrier');
+      expect(await _auditTrailPage.ReturnSizeText(2)).toBe('15mmx6m');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('1.72');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('18.09');
+      expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('18.09');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('1.260');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('5.19');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.361');
     });
   });
 
-  describe('New graphical takeoff to draw length based items for Switzerland companies', () => {
-    it('should create new graphical takeoff to draw length based items for Switzerland Mechanical company', async () => {
+  fdescribe('New graphical takeoff to draw length based items for Switzerland companies', () => {
+    it('should create new graphical takeoff to draw length based items for Switzerland Mechanical company using commit button', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyMechanical);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
-        '1cm : 10cm',
-        'EPB2615',
+        GraphicalTakeoffResources.OneInTenScale, 
+        GraphicalTakeoffResources.CHSearchItem, 
         xArray,
         yArray,
-        'IGH',
-        CompanySettingsResources.SwitzerlandCompanyMechanical
+        GraphicalTakeoffResources.IGH, 
+        CompanySettingsResources.SwitzerlandCompanyMechanical,
+        GraphicalTakeoffResources.isRightClickMenuCommitFalse,
+        GraphicalTakeoffResources.MeasureTypeLengthBased 
       );
 
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('EPB2615');
-      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Marley EPB2615 15mmx6m Pipe Barrier');
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('10138977');
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Pfeifenkopfschlüssel mit Bohrung 9 mm');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('1.72');
-      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('16.33');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('8.10');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('16.33');
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('1.260');
-      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('4.68');
-      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.361');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('8.10');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.000');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('13.93');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');
     });
 
-    it('should create new graphical takeoff to draw length based items for Switzerland Electrical copmany', async () => {
+    it('should create new graphical takeoff to draw length based items for Switzerland Mechanical company using right click commit', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyMechanical);
+      await _itemManagerHelper.Cleanup();
+      await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
+        _estimate,
+        DrawingsResources.WCO,
+        GraphicalTakeoffResources.OneInTenScale,
+        GraphicalTakeoffResources.CHSearchItem,
+        xArray,
+        yArray,
+        GraphicalTakeoffResources.IGH,
+        CompanySettingsResources.SwitzerlandCompanyMechanical,
+        GraphicalTakeoffResources.isRightClickMenuCommitTrue,
+        GraphicalTakeoffResources.MeasureTypeLengthBased
+      );
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('10138977');
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Pfeifenkopfschlüssel mit Bohrung 9 mm');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('1.72');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('8.10');
+      expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('8.10');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.000');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('13.93');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');
+    });
+
+    it('should create new graphical takeoff to draw length based items for Switzerland Electrical copmany using commit button', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyElectrical);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
-        '1cm : 10cm',
-        'EPB2615',
+        GraphicalTakeoffResources.OneInTenScale,
+        GraphicalTakeoffResources.CHSearchItem,
         xArray,
         yArray,
-        'IGH',
-        CompanySettingsResources.SwitzerlandCompanyElectrical
+        GraphicalTakeoffResources.IGH,
+        CompanySettingsResources.SwitzerlandCompanyMechanical,
+        GraphicalTakeoffResources.isRightClickMenuCommitFalse,
+        GraphicalTakeoffResources.MeasureTypeLengthBased
       );
 
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('EPB2615');
-      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Marley EPB2615 15mmx6m Pipe Barrier');
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('10138977');
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Pfeifenkopfschlüssel mit Bohrung 9 mm');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('1.72');
-      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('16.33');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('8.10');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('16.33');
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('1.260');
-      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('4.68');
-      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.361');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('8.10');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.000');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('13.93');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');
+    });
+
+    it('should create new graphical takeoff to draw length based items for Switzerland Electrical copmany using right click commit', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyElectrical);
+      await _itemManagerHelper.Cleanup();
+      await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
+        _estimate,
+        DrawingsResources.WCO,
+        GraphicalTakeoffResources.OneInTenScale,
+        GraphicalTakeoffResources.CHSearchItem,
+        xArray,
+        yArray,
+        GraphicalTakeoffResources.IGH,
+        CompanySettingsResources.SwitzerlandCompanyMechanical,
+        GraphicalTakeoffResources.isRightClickMenuCommitTrue,
+        GraphicalTakeoffResources.MeasureTypeLengthBased
+      );
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('10138977');
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Pfeifenkopfschlüssel mit Bohrung 9 mm');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('1.72');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('8.10');
+      expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('8.10');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.000');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('13.93');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');
     });
   });
 });
