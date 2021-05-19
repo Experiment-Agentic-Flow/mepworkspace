@@ -34,16 +34,23 @@
               id="contractId"
               class="theme-input"
               formControlName="contractId"
-              [class.invalid]="hasContractIdFailedRequiredValidation"
+              [class.invalid]="hasContractIdErrors"
               placeholder="{{ t('contractIdPlaceholder') }}"
+              (focusout)="endEditId()"
               clearButton
             />
-            <label
-              id="contractIdRequired"
-              class="theme-input-error-message"
-              *ngIf="hasContractIdFailedRequiredValidation"
-              >Contract ID is required</label
-            >
+            <div class="theme-input-error-message">
+              <div
+                id="contractIdRequired"
+                *ngIf="hasContractIdFailedRequiredValidation">
+                {{ t('idIsRequired') }}
+              </div>
+              <div
+                id="duplicateContractId"
+                *ngIf="hasDuplicateContractId">
+                {{ t('pleaseEnterUniqueId') }}
+              </div>
+            </div>
           </div>
 
           <!-- Name -->

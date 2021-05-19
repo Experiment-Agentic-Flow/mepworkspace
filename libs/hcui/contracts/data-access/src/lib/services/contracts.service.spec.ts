@@ -71,4 +71,28 @@ describe('ContactsService', () => {
       httpTestingController.verify();
     });
   });
+
+  describe('contractExists', () => {
+    it('should check contract Id exists', () => {
+      const config: ContractsDataAccessConfig = TestBed.inject(ContractsDataAccessConfig);
+      config.contractsURI = 'http://estimate-line-item/contract.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(ContractsService);
+      const contractId = 'contract-id';
+
+      let data = null;
+      subject.contractExists(contractId).subscribe((contractExists) => (data = contractExists));
+
+      const expectedUrl = config.contractsURI + '/contracts/contractExists?contractId=' + contractId;
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+
+      testRequest.flush('true');
+      expect(data).toBeTruthy();
+    });
+  });
 });
