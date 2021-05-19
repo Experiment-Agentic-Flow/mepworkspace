@@ -1,10 +1,8 @@
 import { browser, by } from 'protractor';
-import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
-import { LogInPasswordFormPage } from './login-password-form.page';
 
 export class LogInEmailFormPage {
-    email = browser.driver.findElement(by.id('tsl-email-form')).findElement(by.id('email'));
-    nextButton = browser.driver.findElement(by.id('next'));
+    email = browser.driver.findElement(by.css('[name="username"]'));
+    nextButton = browser.driver.findElement(by.css('[name="username-submit"]'));
 
     async enterEmail(name: string) {
         await this.email.click();
