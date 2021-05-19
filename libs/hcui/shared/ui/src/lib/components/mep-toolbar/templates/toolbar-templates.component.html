@@ -7,7 +7,7 @@
   <div *dxTemplate="let action of 'deleteAction'" >
     <button id="deleteButton" 
         [ngClass]="{'btn-disabled' : (action.disableItem$ | async)}" 
-        class="t-input-icon t-input-icon-new ticons ticons-delete action-icon" 
+        class="t-input-icon t-input-icon-new ticons ticons-trash_outline action-icon" 
         (click)="onItemClicked('delete')">
     </button>
     <dx-tooltip 
@@ -26,7 +26,7 @@
   <div *dxTemplate="let action of 'editAction'" >
     <button  id="editButton" 
       [ngClass]="{'btn-disabled' : (action.disableItem$ | async)}" 
-      class="t-input-icon t-input-icon-new ticons ticons-edit action-icon" 
+      class="t-input-icon t-input-icon-new ticons ticons-edit edit-icon" 
       (click)="onItemClicked('edit')">
     </button>
     <dx-tooltip   
