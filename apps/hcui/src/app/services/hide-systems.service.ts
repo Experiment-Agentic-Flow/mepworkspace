@@ -1,30 +1,26 @@
 import { Injectable } from '@angular/core';
-import { Observable, combineLatest } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { Observable } from 'rxjs';
+import { filter, map } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
 })
 export class HideSystemsService {
-  constructor(private licenseFacade: LicenseFacade, private estimatesFacade: EstimatesFacade) {}
+  constructor(private estimatesFacade: EstimatesFacade) {}
 
   checkHideSystems(): Observable<boolean> {
-    return combineLatest([
-      this.licenseFacade.featureFlagData$,
-      this.estimatesFacade.selectedEstimateRegion$,
-      this.estimatesFacade.selectedEstimateIndustry$
-    ]).pipe(
-      map(([featureData, region, industry]) => {
-        if (featureData.TruEst_Hide_Systems) {
-          if (region === 'UK' || region === 'CH') {
-            return true;
-          } else if ((region === 'CA' || region === 'US') && industry === 'Electrical') {
-            return true;
-          }
+    return this.estimatesFacade.selectedEstimate$.pipe(
+      filter(selectedEstimate => !!selectedEstimate),
+      map((selectedEstimate) => {
+        // Show systems only if estimate is north american mechanical and not a V2 estimate
+        const isMechanicalNA = ['US','CA'].includes(selectedEstimate.region) && selectedEstimate.industry === DiscriminatorIndustry.Mechanical;
+        const isOldVersion = !selectedEstimate.version || selectedEstimate.version === 1;
+        if ( isMechanicalNA && isOldVersion ) {
+          return false;
         }
-        return false;
+        return true;
       })
     );
   }
