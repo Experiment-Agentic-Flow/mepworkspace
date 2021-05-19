@@ -12,8 +12,8 @@ export class EventHandler {
 
   public async Click(element: any, index?: number, timeout?: number) {
     timeout == null
-      ? await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element)
-      : await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element, timeout);
+      ? await this.BrowserWaitHelper.BrowserWaitUntilVisibilityOf(element)
+      : await this.BrowserWaitHelper.BrowserWaitUntilVisibilityOf(element, timeout);
     index == null ? await element.click() : await element.get(index).click();
   }
 

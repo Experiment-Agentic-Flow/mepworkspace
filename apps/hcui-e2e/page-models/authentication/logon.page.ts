@@ -9,10 +9,11 @@ export class LogonPage {
   EventHandler: EventHandler;
 
   FailedLogonMessage = element.all(by.css('[class="alert alert-danger"]')).first();
-  NextButton = element(by.css('[class="btn btn-block btn-trimble-yellow"]'));
-  Password = element(by.id('password'));
-  SignIn = element(by.css('[class="btn btn-block btn-trimble-yellow"]'));
-  UserName = element(by.id('email'));
+  NextButton = element(by.css('[name="username-submit"]'));
+  Password = element(by.css('[name=password]'));
+  SignIn = element(by.css('[name="password-submit"]'));
+  UserName = element(by.css('[name="username"]'));
+  AcceptCookies = element(by.id("onetrust-accept-btn-handler"));
 
   // Used for load testing - do not remove
   // 101 seconds - 2000 users at 20 per second is 100 seconds so use 101 to avoid collisions
@@ -58,5 +59,8 @@ export class LogonPage {
 
   public async ClickNextButton() {
     await this.EventHandler.Click(this.NextButton);
+  }
+  public async ClickAcceptCookies() {
+    await this.EventHandler.Click(this.AcceptCookies, null, 5000);
   }
 } // end LogonPage
