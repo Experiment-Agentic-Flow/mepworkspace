@@ -673,6 +673,7 @@
     "quantityMessage": "La quantité doit être un nombre compris entre -9999999999,999 et 9999999999,999",
     "assemblyQuantityMessage": "Quantité ne peut pas être égale à 0",
     "grid": {
+      "source": "Source",
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
       "material": "Matériel",
@@ -746,6 +747,14 @@
     },
     "linkedAnnotation": "Cette valeur est associée à une annotation et peut être uniquement modifiée sur le dessin."
   },
+  "source": {
+    "ItemLibrary": "Bibliothèque d'articles",
+    "Assemblies": "Assemblages",
+    "Custom": "Personnaliser",
+    "Luckins": "Luckins",
+    "LuckinsIGH": "IGH",
+    "TopazNaElectrical": "Trade Service"
+  },
   "takeoff": {
     "countBased": "Coût",
     "lengthBased": "Longueur",
@@ -774,6 +783,7 @@
       "annotate": "Annoter",
       "nextSummary": "Suivant : Aperçu",
       "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies",
+      "polygon": "[Polygon]",
        "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",

@@ -3,17 +3,30 @@ import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
   QuantityCellTemplateComponent,
+  SourceCellTemplateComponent,
   WorkBreakdownCellTemplateComponent,
   WorkBreakdownEditCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { createColumnOptions, createCustomRule, createRangeRule } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
-import { data } from 'jquery';
+
 @Injectable({
   providedIn: 'root',
 })
 export class TakeoffAuditTrailGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
+
+  source = createColumnOptions({
+    dataField: 'catalog',
+    caption: this.translocoService.translate('estimateTakeoff.grid.source'),
+    customCellTemplate: {
+      templateName: 'sourceTemplate',
+      component: SourceCellTemplateComponent,
+    },
+    cssClass: 'read-only-cell',
+    allowSorting: false,
+    allowFiltering: false
+  });
 
   catalogNumber = createColumnOptions({
     dataField: 'catalogNumber',
