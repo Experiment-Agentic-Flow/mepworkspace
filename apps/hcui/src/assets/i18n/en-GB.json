@@ -672,6 +672,7 @@
     "quantityMessage": "Quantity must be a number between -9999999999.999 and 9999999999.999",
     "assemblyQuantityMessage": "Quantity cannot be 0",
     "grid": {
+      "source": "Source",
       "catalogueNumber": "Catalogue Number",
       "itemDescription": "Item Description",
       "material": "Material",
@@ -744,6 +745,14 @@
       "nextSummary": "Next: Summary"
     },
     "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing."
+  },
+  "source": {
+    "ItemLibrary": "Item Library",
+    "Assemblies": "Assemblies",
+    "Custom": "Custom",
+    "Luckins": "Luckins",
+    "LuckinsIGH": "IGH",
+    "TopazNaElectrical": "Trade Service"
   },
   "takeoff": {
     "countBased": "Count Based",
