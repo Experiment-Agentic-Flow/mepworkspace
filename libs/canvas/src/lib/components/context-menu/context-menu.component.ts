@@ -38,7 +38,7 @@ export class ContextMenuComponent implements OnInit, OnChanges {
   linkPending = false;
   elevation = 0;
 
-  constructor(    private toolsService: ToolsService) {}
+  constructor() {}
 
   innerCtx = {};
 
