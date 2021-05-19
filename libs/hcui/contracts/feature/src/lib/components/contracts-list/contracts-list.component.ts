@@ -20,7 +20,7 @@ export class ContractsListComponent implements OnInit, OnDestroy {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.noDataText = 'No data found.';
     this.gridOptions.onSelectionChanged = (event) => {
-      this.selectContract(event.selectedRowsData[0].id);
+      this.contractSelected(event.selectedRowsData[0].id);
     };
   }
 
@@ -34,7 +34,7 @@ export class ContractsListComponent implements OnInit, OnDestroy {
     this.isAlive = false;
   }
 
-  selectContract(id: string) {
+  contractSelected(id: string) {
     this.contractsFacade.selectContract(id);
   }
 }
