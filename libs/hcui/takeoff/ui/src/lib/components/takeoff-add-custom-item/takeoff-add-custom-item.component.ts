@@ -58,8 +58,8 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
       this.priceLaborQuantity.quantity = this._quantity || 0;
     }
   }
-  @Input()  set priceLabor(value: PriceLaborQuantity) {
-    this.priceLaborQuantity =  {...value};
+  @Input() set priceLabor(value: PriceLaborQuantity) {
+    this.priceLaborQuantity = { ...value };
   }
   @Input() isServerSideCalculationsEnabled: boolean;
 
@@ -253,7 +253,9 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     const { price, labor, priceLaborUnit, priceLaborUnitDisplayValue } = this.priceLaborQuantity;
     this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit, priceLaborUnitDisplayValue };
     this.formUpdated.emit(this.mapToEstimateItem());
-    this.priceLaborEvent.emit( this.priceLaborQuantity);
+    if (this.isServerSideCalculationsEnabled) {
+      this.priceLaborEvent.emit(this.priceLaborQuantity);
+    }
   }
 
   public onFormChange() {
@@ -264,7 +266,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.manageWbsOptionClicked.emit();
   }
 
-  calculatePriceLabor(event: PriceLaborQuantity){
+  calculatePriceLabor(event: PriceLaborQuantity) {
     this.priceLaborEvent.emit(event);
   }
 }

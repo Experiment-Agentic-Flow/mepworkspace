@@ -562,11 +562,12 @@ describe('Orchestration effects', () => {
     });
   });
 
-  fdescribe('graphicalQuantityChanged$', () => {
+  describe('graphicalQuantityChanged$', () => {
     it('should calculate total price and labor for the selected line item when the quantity is changed and estimate has drawings', () => {
       const priceAndLaborService = TestBed.inject(PriceAndLaborService);
       const lineItemFacade = TestBed.inject(EstimateTakeoffFacade);
       const drawingsFacade = <any>TestBed.inject(DrawingsFacade);
+      const licenseFacade = TestBed.inject(LicenseFacade);
       const response = { totalPrice: 10, totalLabor: 20 };
       priceAndLaborService.calculateTotalPriceLabor = jasmine
         .createSpy('calculateTotalPriceLabor')
@@ -583,6 +584,7 @@ describe('Orchestration effects', () => {
         { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
         { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
       ]);
+      licenseFacade.featureServerSideCalculations$ = of(true);
 
       actions$ = hot('a', { a: EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 3 }) });
 
@@ -593,6 +595,39 @@ describe('Orchestration effects', () => {
       );
 
       expect(priceAndLaborService.calculateTotalPriceLabor).toHaveBeenCalledWith(10, 20, 3, 5);
+    });
+
+    it('should not calculate total price and labor if ServerSideCalculationsFeatureFlag is off', () => {
+      const priceAndLaborService = TestBed.inject(PriceAndLaborService);
+      const lineItemFacade = TestBed.inject(EstimateTakeoffFacade);
+      const drawingsFacade = <any>TestBed.inject(DrawingsFacade);
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      const response = { totalPrice: 10, totalLabor: 20 };
+      priceAndLaborService.calculateTotalPriceLabor = jasmine
+        .createSpy('calculateTotalPriceLabor')
+        .and.returnValue(of(response));
+      lineItemFacade.selectedLineItem$ = of(<EstimateLineItem>{
+        unitPrice: 10,
+        labor: 20,
+        priceLaborUnit: 5,
+        quantity: 3,
+        isAssembly: false,
+      });
+      drawingsFacade.allDrawings$ = of([
+        { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
+        { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
+        { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
+      ]);
+      licenseFacade.featureServerSideCalculations$ = of(false);
+
+      actions$ = hot('a', { a: EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 3 }) });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      subject.graphicalQuantityChanged$.subscribe();
+      getTestScheduler().flush();
+
+      expect(priceAndLaborService.calculateTotalPriceLabor).not.toHaveBeenCalled();
     });
   });
 });

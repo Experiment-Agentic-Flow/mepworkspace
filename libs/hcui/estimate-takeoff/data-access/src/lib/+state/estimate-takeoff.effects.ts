@@ -1,4 +1,3 @@
-import { PriceAndLaborService } from './../services/price-and-labor.service';
 import { concatMap, filter, withLatestFrom, switchMap } from 'rxjs/operators';
 import { catchError, map } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
@@ -17,8 +16,7 @@ export class EstimateTakeoffEffects {
     private estimateItemService: EstimateLineItemService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private toastService: ToastService,
-    private translocoService: TranslocoService,
-    private priceAndLaborService: PriceAndLaborService
+    private translocoService: TranslocoService
   ) {}
 
   createEstimateLineItem$ = createEffect(() =>

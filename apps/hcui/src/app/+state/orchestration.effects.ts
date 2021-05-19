@@ -1,4 +1,4 @@
-import { PriceAndLaborService } from './../../../../../libs/hcui/estimate-takeoff/data-access/src/lib/services/price-and-labor.service';
+import { PriceAndLaborService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Injectable } from '@angular/core';
@@ -252,9 +252,9 @@ export class OrchestrationEffects {
       this.drawingFacade.allDrawings$,
       this.licenseFacade.featureServerSideCalculations$
     ),
-    filter(([action, selectedEstimateLineItem, allDrawings]) => {
+    filter(([action, selectedEstimateLineItem, allDrawings, isServerSideCalculationsFeatureFlagEnabled]) => {
       const hasDigitalDrawing = allDrawings?.some((d) => d.isDigitalDrawing);
-      return action.quantity && !selectedEstimateLineItem.isAssembly && hasDigitalDrawing;
+      return action.quantity && !selectedEstimateLineItem.isAssembly && hasDigitalDrawing && isServerSideCalculationsFeatureFlagEnabled;
     }),
     switchMap(([action, selectedEstimateLineItem]) => {
       return this.priceAndLaborService
