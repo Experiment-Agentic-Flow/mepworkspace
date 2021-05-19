@@ -2,9 +2,10 @@ import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angu
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { delay, map, switchMap } from 'rxjs/operators';
+import { concatMap, delay, map } from 'rxjs/operators';
 import { ContractsService } from '@hcworkspace/hcui/contracts/data-access';
 import { Contract, ContractStatus } from '@hcworkspace/data-models/estimate-models';
+
 @Component({
   selector: 'mep-contract-panel',
   templateUrl: './contract-panel.component.html',
@@ -47,7 +48,7 @@ export class ContractPanelComponent implements OnInit {
     private formBuilder: FormBuilder,
     private translocoService: TranslocoService,
     private contractsService: ContractsService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     const translatedStatuses = this.translocoService.translateObject('contracts.contractStatuses');
@@ -79,9 +80,7 @@ export class ContractPanelComponent implements OnInit {
   endEditId() {
     const trimmedId = this.contractId.value.trim();
     if (this.contractId.value !== trimmedId) {
-      this.contractId.disable();  // Prevent re-validation
       this.contractId.setValue(trimmedId);
-      this.contractId.enable();
     }
   }
 
@@ -123,12 +122,12 @@ export class ContractPanelComponent implements OnInit {
     if (control.value.trim().length === 0) {
       return of(null);
     }
-    return of({ duplicateId: true }).pipe(
+    return of(control.value.trim()).pipe(
       delay(500),
-      switchMap((validationFailed) => {
+      concatMap((contractId) => {
         return this.contractsService
-          .contractExists(control.value.trim())
-          .pipe(map((contractExists) => (contractExists ? validationFailed : null)));
+          .contractExists(contractId)
+          .pipe(map((contractExists) => (contractExists ? { duplicateId: true } : null)));
       })
     );
   }
