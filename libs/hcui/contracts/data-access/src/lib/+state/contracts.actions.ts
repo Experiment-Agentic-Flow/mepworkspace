@@ -22,7 +22,10 @@ export const loadContractsSuccess = createAction(
 
 export const loadContractsFailure = createAction(ContractsActionTypes.LoadContractsFailure);
 
-export const createContract = createAction(ContractsActionTypes.CreateContract, props<{ payload: Contract }>());
+export const createContract = createAction(
+  ContractsActionTypes.CreateContract, 
+  props<{ payload: Contract }>()
+  );
 
 export const createContractSuccess = createAction(
   ContractsActionTypes.CreateContractSuccess,

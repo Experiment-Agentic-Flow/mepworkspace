@@ -3,7 +3,6 @@ import { createAction, props } from '@ngrx/store';
 import { ContractsActionTypes } from './contracts.actions';
 import { contractsReducer, ContractsState } from './contracts.reducer';
 import * as ContractsActions from './contracts.actions';
-import { id } from '../../../../../../teklamep/shared/data-access-msds/src/lib/services/msds.attributes';
 
 describe('Contracts Reducer', () => {
   let initialState: ContractsState;
