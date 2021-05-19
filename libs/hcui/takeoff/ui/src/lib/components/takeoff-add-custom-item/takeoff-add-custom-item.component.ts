@@ -72,6 +72,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.initPriceLaborQuantity();
     this.itemForm = this.createFormObject();
+    this.onMeasureTypeChanged('count');
 
     if (this.featureWbs) {
       this.itemForm.addControl('workBreakdown', new FormControl(''));
