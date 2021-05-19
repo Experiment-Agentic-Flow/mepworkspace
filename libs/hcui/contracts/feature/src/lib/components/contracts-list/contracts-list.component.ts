@@ -25,7 +25,6 @@ export class ContractsListComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.selectContract(undefined);
     this.contractsFacade.contracts$.pipe(takeWhile(() => this.isAlive)).subscribe((contracts) => {
       this.gridOptions.dataSource = contracts;
     });

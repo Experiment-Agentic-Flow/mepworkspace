@@ -9,7 +9,7 @@ export interface ContractsState {
   contractsLoaded: boolean;
   isBusy: boolean;
   isPanelOpen: boolean;
-  selectedId?: string; // which contract record has been selected
+  selectedContractId?: string; 
 }
 
 export const initialContractsState: ContractsState = {
@@ -17,7 +17,7 @@ export const initialContractsState: ContractsState = {
   contractsLoaded: false,
   isBusy: false,
   isPanelOpen: false,
-  selectedId: undefined,
+  selectedContractId: undefined,
 };
 
 export interface ContractsPartialState {
@@ -30,10 +30,12 @@ const reducer = createReducer(
     ...state,
     contracts: action.payload,
     contractsLoaded: true,
+    selectedContractId:undefined
   })),
   on(ContractsActions.loadContractsFailure, (state, action) => ({
     ...state,
     contractsLoaded: false,
+    selectedContractId:undefined
   })),
   on(ContractsActions.createContract, (state) => ({
     ...state,
@@ -63,7 +65,7 @@ const reducer = createReducer(
   })),
   on(ContractsActions.selectContract, (state, action) => ({
     ...state,
-    selectedId: action.payload,
+    selectedContractId: action.payload,
   }))
 );
 
