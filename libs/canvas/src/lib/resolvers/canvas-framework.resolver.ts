@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
 import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '@hcworkspace/utils-common';
+import { StateService } from '../application-services/state.service';
 import { Observable } from 'rxjs';
 import { first, switchMap } from 'rxjs/operators';
 
@@ -15,9 +15,9 @@ export class CanvasFrameworkResolver implements Resolve<any> {
   constructor(private stateService: StateService) {}
 
   resolve(): Observable<IMEPCanvas | null> {
-    return this.stateService.featureFlagData$.pipe(
-      switchMap((data) => {
-        if (!data.TruEst_NewCanvasFramework) {
+    return this.stateService.newCanvasFramework$.pipe(
+      switchMap((newCanvasFramework) => {
+        if (!newCanvasFramework) {
           return Promise.resolve(null);
         }
 
