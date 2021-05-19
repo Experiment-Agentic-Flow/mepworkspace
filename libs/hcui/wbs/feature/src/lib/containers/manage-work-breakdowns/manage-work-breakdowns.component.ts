@@ -8,6 +8,7 @@ import { BehaviorSubject } from 'rxjs';
 import { createColumnOptions, createGridOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { map, switchMap, take, takeWhile } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-manage-work-breakdowns',
@@ -20,7 +21,6 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   @Input('panelTopPosition') public panelTopPosition: string = null;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-
   tagName = createColumnOptions({
     dataField: 'nodeName',
     cssClass: 'read-only-cell',
@@ -44,35 +44,44 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   private isEnableDeleteButtonSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isEnableDeleteButton$ = this.isEnableDeleteButtonSource.asObservable();
 
-  constructor(private wbsFacade: WbsFacade, private wbsStateService: WbsStateService) {
+  constructor(
+    private wbsFacade: WbsFacade, 
+    private wbsStateService: WbsStateService,
+    private translocoService: TranslocoService
+    ) {
     this.isWbsUpdateInProgress$ = this.wbsFacade.isWbsUpdateInProgress$;
+    
   }
 
   ngOnInit() {
     this.updateDataSource();
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.editing.mode = 'row';
-    this.gridOptions.editing.allowAdding = true;
+    //this.gridOptions.editing.allowAdding = true;
+    this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.paging.enabled = true;
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
-    this.gridOptions.onRowRemoved = () => this.onRowRemoved();
+    this.gridOptions.onRowRemoved = () => this.onRowRemoved(); 
 
-    this.gridOptions.onEditorPreparing = (event) => this.logEvent('EditingStart');
-    this.gridOptions.onEditingStart = () => this.logEvent('EditingStart')
-    this.gridOptions.onInitNewRow =(param) =>this.logEvent('InitNewRow')
-    this.gridOptions.onRowInserting = (param) =>this.logEvent('RowInserting')
-    this.gridOptions.onRowInserted =(param) =>this.logEvent('RowInserted')
-    this.gridOptions.onRowUpdating =(param) =>this.logEvent('RowUpdating')
-    this.gridOptions.onRowRemoving =(param) =>this.logEvent('RowRemoving')
-    this.gridOptions.onRowRemoved =(param) =>this.logEvent('RowRemoved')
-    this.gridOptions.onSaving =(param) =>this.logEvent('Saving')
-    this.gridOptions.onRowUpdated =(param) =>this.logEvent('RowUpdated')
-    this.gridOptions.onSaved = (param) => this.logEvent('Saved')
-    this.gridOptions.onEditCanceling = (param) =>this.logEvent('EditCanceling')
-    this.gridOptions.onEditCanceled = (param) =>this.logEvent('EditCanceled')
+    this.gridOptions.onRowValidating =(param) => this.logEvent('RowValidating',param);
+    this.gridOptions.onRowValidating = (param) =>this.onRowValidating(param);
 
-    this.gridOptions.onRowValidating = (param) =>this.logEvent('EditCanceled');
+    this.gridOptions.onEditorPreparing = (param) => this.logEvent('EditingStart',param);
+    this.gridOptions.onEditingStart = (param) => this.logEvent('EditingStart',param)
+    this.gridOptions.onInitNewRow =(param) =>this.logEvent('InitNewRow',param)
+    this.gridOptions.onRowInserting = (param) =>this.logEvent('RowInserting',param)
+    this.gridOptions.onRowInserted =(param) =>this.logEvent('RowInserted',param)
+    this.gridOptions.onRowUpdating =(param) =>this.logEvent('RowUpdating',param)
+    this.gridOptions.onRowRemoving =(param) =>this.logEvent('RowRemoving',param)
+    this.gridOptions.onRowRemoved =(param) =>this.logEvent('RowRemoved',param)
+    this.gridOptions.onSaving =(param) =>this.logEvent('Saving',param)
+    this.gridOptions.onRowUpdated =(param) =>this.logEvent('RowUpdated',param)
+    this.gridOptions.onSaved = (param) => this.logEvent('Saved',param)
+    this.gridOptions.onEditCanceling = (param) =>this.logEvent('EditCanceling',param)
+    this.gridOptions.onEditCanceled = (param) =>this.logEvent('EditCanceled',param)
+
+   
     this.wbsFacade.customerForestId$.pipe(take(1)).subscribe((customerForestId) => {
       this.customerForestId = customerForestId;
     });
@@ -151,37 +160,56 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     this.selectedItemKeys = [];
   }
 
-  /*onAddNode() {
+  onAddNode() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
-    const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedItemKeys[0]);
-
-    const selectedRowsData = dxGridInstance.getSelectedRowsData();
-    const selectedNode: WbsNode = selectedRowsData[0];
-    
-    this.wbsNodes.push(selectedNode);
-    dxGridInstance.addRow()
-    this.selectedItemKeys = [];
-  }*/
+    dxGridInstance.addRow();
+  }
 
   private resetNodesList() {
     this.nodesToBeDeleted = [];
   }  
   
-/*  onInitNewRow(e){
-    const newNode: WbsNode =  {id:'3', nodeName: 'customNode', treeId:'2', forestId: '4'};
-    this.wbsNodes.push(newNode);
-    e.data.tagName.dataField = newNode.nodeName;
-  }
-
   onEditorPreparing(event){
     event.data.tagName.dataField = 'bob'
   }
-  */
+  
+  onRowInserting(e) {
+
+  }
+  onRowValidating(e) {
+    if(e.newData.nodeName == null || e.newData.nodeName === "") {
+      e.errorText = this.translocoService.translate('workBreakdownStructure.WorkBreakdownValidations.emptyTagName');
+      e.isValid = false;
+      return;
+    }
+    if(this.findNodeByTagName(this.wbsNodes, e.newData.nodeName) ||this.findNodeByTagName(this.nodesToBeAdded, e.newData.nodeName)) {
+      e.errorText = this.translocoService.translate('workBreakdownStructure.WorkBreakdownValidations.alreadyExist');
+      e.isValid = false;
+      return;
+    }/*
+    if(this.findNodeByTagName(this.nodesToBeDeleted, e.newData.nodeName)) {
+      this.nodesToBeDeleted.splice()
+      return;
+    }*/
+    //Create the new node with tagName from e.newData.nodeName TODO find the real id and properties
+     const newNode: WbsNode =  {id:'3', nodeName: e.newData.nodeName, treeId:'2', forestId: '4'};
+     this.nodesToBeAdded.push(newNode);
+     
+}
+findNodeByTagName(array, value) {
+  for (var i = 0; i < array.length; i++) {
+      if (array[i]["nodeName"] === value) {
+          return true;
+      }
+  }
+  return false;
+} 
   ngOnDestroy() {
     this.isAlive = false;
     this.wbsFacade.toggleManageWbsSlider(false);
   }
-  logEvent(param){
-    console.log(param)
+  logEvent(msg:String, param){
+    console.log(msg, param)
   }
 }
+

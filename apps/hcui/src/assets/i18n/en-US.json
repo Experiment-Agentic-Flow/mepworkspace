@@ -1200,6 +1200,10 @@
       "referenceDataCategory": "Work Breakdown data reference category not defined",
       "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
+    },
+    "WorkBreakdownValidations": {
+      "emptyTagName": "Tag name is required",
+      "alreadyExist": "This tag is already available"
     }
   },
   "countries": {
