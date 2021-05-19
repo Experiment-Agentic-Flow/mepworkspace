@@ -1,3 +1,4 @@
+import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 
 export default class Calculate {
@@ -155,14 +156,23 @@ export default class Calculate {
     area = Math.round(area * 10000) / 10000;
     area = Math.abs(area);
     polygon.area = area;
+
+    if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
+      ActiveCanvas.polygonAreaText.set({
+        left: polygonCenter.x + 25,
+        top: polygonCenter.y + 25,
+        text: `${Config.area}: ${area.toFixed(2)}${Config.DRAWINGSCALE.drawingUoM.abbreviation}`,
+      });
+
+      if (ActiveCanvas.polygonAreaText.canvas === ActiveCanvas.canvas) {
+        ActiveCanvas.canvas.remove(ActiveCanvas.polygonAreaText);
+      }
+      ActiveCanvas.canvas.add(ActiveCanvas.polygonAreaText);
+    }
   }
 
   static polygonPerimeter(polygon: any) {
-    if (polygon === null) {
-      return;
-    }
-
-    if (polygon.points === undefined) {
+    if (!polygon?.points) {
       return;
     }
 
@@ -193,13 +203,20 @@ export default class Calculate {
     polygon.rawLength = rawLength;
     polygon.length = calcLength;
 
-    // render the area text on the object
+    // render the perimeter text on the object
     // TODO move to decoration
-    // if (self.DRAWINGSCALE.scaleType !== 'NoScale') {
-    //     self.polygonLengthText.set({ left: polygonCenter.x, top: polygonCenter.y, text: 'Perimeter: ' + calcLength + self.DRAWINGSCALE.drawingUoM.abbreviation });
-    //    // self.polygonLengthText.setText('Perimeter: ' + calcLength + self.DRAWINGSCALE.drawingUoM.abbreviation);
-    //     self.canvas.add(self.polygonLengthText);
-    // }
+    if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
+      ActiveCanvas.polygonLengthText.set({
+        left: polygonCenter.x,
+        top: polygonCenter.y,
+        text: `${Config.perimeter}: ${calcLength.toFixed(2)}${Config.DRAWINGSCALE.drawingUoM.abbreviation}`,
+      });
+
+      if (ActiveCanvas.polygonLengthText.canvas === ActiveCanvas.canvas) {
+        ActiveCanvas.canvas.remove(ActiveCanvas.polygonLengthText);
+      }
+      ActiveCanvas.canvas.add(ActiveCanvas.polygonLengthText);
+    }
   }
 
   //this is a bad function, it sets properties when it should just return area and length(perimeter)
