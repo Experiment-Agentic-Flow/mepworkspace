@@ -1,13 +1,13 @@
 import { SignalRHubState } from 'ngrx-signalr';
-import { AppState } from '../app.reducer';
+import { NotificationState } from '../notifications/notifications.reducer';
 import { notificationsQuery } from './notifications.selectors';
 
 describe('Notifications Selectors', () => {
   it('should select the feature state', () => {
     const expectedState: SignalRHubState = 'connected';
 
-    const storeState: AppState = {
-      notificationReducerKey: {
+    const storeState: NotificationState = {
+      notification: {
         hubStatuses: [
           {
             hubName: 'NotificationHub',

@@ -27,7 +27,8 @@ import { HttpinterceptService } from './services/httpintercept.service';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SignalREffects } from 'ngrx-signalr';
 
-import { reducers, metaReducers } from './+state/app.reducer';
+import { metaReducers} from './+state/app.reducer';
+import { notificationReducer} from './+state/notifications/notifications.reducer';
 import * as env from '../environments/environment';
 
 import { AppComponent } from './app.component';
@@ -60,7 +61,7 @@ import { NotificationsFacade } from './+state/notifications/notifications.facade
     CommonModule,
     NgSelectModule,
     HttpClientModule,
-    StoreModule.forRoot(reducers, {
+    StoreModule.forRoot(notificationReducer, {
       metaReducers,
       runtimeChecks: {
         strictStateImmutability: false,
