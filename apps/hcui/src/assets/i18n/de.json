@@ -1501,7 +1501,9 @@
       "contractNamePlaceholder":"Name eingeben",
       "contractDescriptionPlaceholder":"Beschreibung eingeben",
       "create":"Erstellen",
-      "cancel":"Abbrechen"
+      "cancel":"Abbrechen",
+      "idIsRequired": "ID ist erforderlich",
+      "pleaseEnterUniqueId": "Geben Sie bitte eine eindeutige ID ein"
     },
     "contractStatuses": {
       "inProgress": "In Bearbeitung",

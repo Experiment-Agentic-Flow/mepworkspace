@@ -1501,7 +1501,9 @@
       "contractNamePlaceholder":"Enter name",
       "contractDescriptionPlaceholder":"Enter description",
       "create":"Create",
-      "cancel":"Cancel"
+      "cancel":"Cancel",
+      "idIsRequired": "ID is required",
+      "pleaseEnterUniqueId": "Please enter a unique ID"
     },
     "contractStatuses": {
       "inProgress": "In Progress",
