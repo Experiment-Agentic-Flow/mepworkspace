@@ -3,6 +3,7 @@ import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
   QuantityCellTemplateComponent,
+  SourceCellTemplateComponent,
   WorkBreakdownCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoService } from '@ngneat/transloco';
@@ -21,6 +22,20 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
   describe('configure Takeoff Audit Trail columns', () => {
     const cases = [
+      {
+        propertyName: 'source',
+        expected: {
+          dataField: 'catalog',
+          alignment: 'left',
+          customCellTemplate: {
+            templateName: 'sourceTemplate',
+            component: SourceCellTemplateComponent,
+          },
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: false,
+          allowEditing: false,
+        },
+      },
       {
         propertyName: 'catalogNumber',
         expected: {
