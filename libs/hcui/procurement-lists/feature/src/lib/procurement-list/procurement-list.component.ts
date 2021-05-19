@@ -3,8 +3,9 @@ import { EstimateLineItemService, RequestOptions } from '@hcworkspace/hcui/estim
 import { ProcurementListsFacade } from '@hcworkspace/hcui/procurement-lists/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { combineLatest, Observable } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, map } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
+import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-procurement-list',
@@ -14,8 +15,12 @@ import { StateService } from '../application-services/state.service';
 export class ProcurementListComponent implements OnInit, OnDestroy {
   isAlive = true;
   procurementListItems: DataSource;
+  addPurchaseOrderDialogVisible = false;
 
   isPanelOpen$: Observable<boolean>;
+  purchaseOrders$: Observable<PurchaseOrder[]>;
+  isOpenPurchaseOrder = false;
+  numberOfSelectedItems = 0;
 
   constructor(
     private stateService: StateService,
@@ -41,6 +46,24 @@ export class ProcurementListComponent implements OnInit, OnDestroy {
           requestOptions
         );
       });
+
+    this.preparePurchaseOrders();
+  }
+
+  private preparePurchaseOrders() {
+    this.procurementListsFacade.loadPurchaseOrders();
+    this.purchaseOrders$ = this.stateService.purchaseOrders$.pipe(
+      // Filter only draft purchase orders
+      map((purchaseOrders) => purchaseOrders.filter((purchaseOrder) => purchaseOrder.status === 'draft')),
+      // Sort purchase orders
+      map((purchaseOrders) =>
+        purchaseOrders.sort((a: PurchaseOrder, b: PurchaseOrder) => {
+          if (a.poNumber < b.poNumber) return -1;
+          if (a.poNumber > b.poNumber) return 1;
+          return 0;
+        })
+      )
+    );
   }
 
   openProcurementListsPanel() {
@@ -53,5 +76,23 @@ export class ProcurementListComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.isAlive = false;
+  }
+
+  openAddItemsDialog() {
+    this.isOpenPurchaseOrder = false;
+    this.addPurchaseOrderDialogVisible = true;
+  }
+
+  closeAddItemsDialog(event) {
+    this.addPurchaseOrderDialogVisible = event.dialogVisible;
+    this.isOpenPurchaseOrder = event.openPurchaseOrder;
+  }
+
+  addToExistingPurchaseOrder(event) {
+    this.isOpenPurchaseOrder = event.openPurchaseOrder;
+  }
+
+  assignNumberOfSelectedItems(event: number) {
+    this.numberOfSelectedItems = event;
   }
 }

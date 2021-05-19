@@ -1,17 +1,16 @@
-@import 'trimbleThemes/hcui/theme.scss';
 
 .wbs-breakdown {
-  border: 1px solid $col_gray_1;
+  border: 1px solid #E2E2E7;
   border-left: none;
   margin-left: 12px;
   padding: 0;
-  background-color: $col_white;
+  background-color: #FFFFFF;
   display: inline-flex;
 }
 
 .blue-left-border {
   width: 5px;
-  background-color: $col_blue_dark;
+  background-color: #07599B;
 }
 
 .gridHeaderBorder {

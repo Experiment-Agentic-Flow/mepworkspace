@@ -1,7 +1,7 @@
 import { MockComponent } from 'ng-mocks';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ContentViewType, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
+import { ContentViewType, createSelectionOptions, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import DataSource from 'devextreme/data/data_source';
 import { of } from 'rxjs';
 
@@ -93,8 +93,32 @@ describe('ProcurementListGridComponent', () => {
     fixture.detectChanges();
 
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
     expect(mepGrid).toBeTruthy();
-    expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
     expect(mepGrid.gridOptions.remoteOperations).toEqual(true);
+    expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+    expect(mepGrid.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
+    expect(mepGrid.gridOptions.scrolling.mode).toEqual('virtual');
+    expect(mepGrid.gridOptions.paging.pageSize).toEqual(100);
+    expect(mepGrid.gridOptions.selection).toEqual(
+      createSelectionOptions({
+        mode: 'multiple',
+        showCheckBoxesMode: 'always',
+        allowSelectAll: true,
+      })
+    );
+  });
+
+  it('should emit the currently selected items when the selection changes', () => {
+    const onSelectionChangedEventArgs = {
+      selectedRowsData: [],
+    };
+
+    spyOn(component.numberOfSelectedItems, 'emit');
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    mepGrid.gridOptions.onSelectionChanged(onSelectionChangedEventArgs);
+
+    expect(component.numberOfSelectedItems.emit).toHaveBeenCalled();
   });
 });

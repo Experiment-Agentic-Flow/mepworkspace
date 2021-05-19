@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { LogoutSuccess, MepAuthenticateActionTypes, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Actions, Effect, ofType } from '@ngrx/effects';
 import { map, mergeMap, tap } from 'rxjs/operators';
+import { ToastService } from '@hcworkspace/utils-common';
 
 // TODO: these libraries shared with hcui are not in a shared scope
 import {
@@ -23,6 +24,7 @@ export class LoginEffects {
     private window$: Window,
     private router: Router,
     private mepCredentialService: MepCredentialService,
+    private toastService: ToastService
   ) { }
 
   @Effect({ dispatch: false })
@@ -75,5 +77,6 @@ export class LoginEffects {
 
   private navigateToEstimates() {
     this.router.navigate([ROUTE_PATHS.ESTIMATES]);
+    this.toastService.info('Welcome to LiveCount!');
   }
 }

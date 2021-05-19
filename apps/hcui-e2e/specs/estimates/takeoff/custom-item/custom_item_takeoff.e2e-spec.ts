@@ -75,7 +75,7 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _createAndAddTakeoffItemPage.catalogNumberInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.CatalogNumber
       );
-      expect(await _createAndAddTakeoffItemPage.quantityInputBox.getAttribute('placeholder')).toEqual(
+      expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
         placeHolderTexts.Quantity
       );
       expect(await _createAndAddTakeoffItemPage.manufacturerInputBox.getAttribute('placeholder')).toEqual(
@@ -143,8 +143,10 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _auditTrailPage.gridSwiss.getNumberOfAllDataRows()).toEqual(2);
       const cellValuesForAuditTrailRow = await _auditTrailPage.gridSwiss.getAllCellValuesForRow(1);
       expect(cellValuesForAuditTrailRow).toEqual([
+        SwissCustomItem1.Catalog,
         SwissCustomItem1.CatalogNumber,
         SwissCustomItem1.ItemDescription,
+        SwissCustomItem1.WorkBreakdown,
         SwissCustomItem1.Quantity,
         SwissCustomItem1.Price,
         SwissCustomItem1.DiscountMultiplier,
@@ -167,7 +169,7 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _createAndAddTakeoffItemPage.catalogNumberInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.CatalogNumber
       );
-      expect(await _createAndAddTakeoffItemPage.quantityInputBox.getAttribute('placeholder')).toEqual(
+      expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
         placeHolderTexts.Quantity
       );
     });
@@ -183,7 +185,7 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _createAndAddTakeoffItemPage.catalogNumberInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.CatalogNumber
       );
-      expect(await _createAndAddTakeoffItemPage.quantityInputBox.getAttribute('placeholder')).toEqual(
+      expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
         placeHolderTexts.Quantity
       );
     });
@@ -211,8 +213,10 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _auditTrailPage.gridSwiss.getNumberOfAllDataRows()).toEqual(3);
       const cellValuesForAuditTrailRow = await _auditTrailPage.gridSwiss.getAllCellValuesForRow(1);
       expect(cellValuesForAuditTrailRow).toEqual([
+        SwissCustomItem1.Catalog,
         SwissCustomItem1.CatalogNumber,
         SwissCustomItem1.ItemDescription,
+        SwissCustomItem1.WorkBreakdown,
         SwissCustomItemTakeoff1.Quantity,
         SwissCustomItem1.Price,
         SwissCustomItem1.DiscountMultiplier,
@@ -281,7 +285,7 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _createAndAddTakeoffItemPage.catalogNumberInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.CatalogNumber
       );
-      expect(await _createAndAddTakeoffItemPage.quantityInputBox.getAttribute('placeholder')).toEqual(
+      expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
         placeHolderTexts.Quantity
       );
       expect(await _createAndAddTakeoffItemPage.sizeOneInputBox.getAttribute('placeholder')).toEqual(
@@ -365,9 +369,11 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _auditTrailPage.gridUK.getNumberOfAllDataRows()).toEqual(2);
       const cellValuesForAuditTrailRow = await _auditTrailPage.gridUK.getAllCellValuesForRow(1);
       expect(cellValuesForAuditTrailRow).toEqual([
+        UKCustomItem1.Catalog,
         UKCustomItem1.CatalogNumber,
         UKCustomItem1.ItemDescription,
         UKCustomItem1.SizeOne + 'x' + UKCustomItem1.SizeTwo + 'x' + UKCustomItem1.SizeThree,
+        UKCustomItem1.WorkBreakdown,
         UKCustomItem1.Quantity,
         UKCustomItem1.Price,
         UKCustomItem1.DiscountMultiplier,
@@ -390,7 +396,7 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _createAndAddTakeoffItemPage.catalogNumberInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.CatalogNumber
       );
-      expect(await _createAndAddTakeoffItemPage.quantityInputBox.getAttribute('placeholder')).toEqual(
+      expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
         placeHolderTexts.Quantity
       );
     });
@@ -406,7 +412,7 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _createAndAddTakeoffItemPage.catalogNumberInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.CatalogNumber
       );
-      expect(await _createAndAddTakeoffItemPage.quantityInputBox.getAttribute('placeholder')).toEqual(
+      expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
         placeHolderTexts.Quantity
       );
     });
@@ -436,9 +442,11 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _auditTrailPage.gridUK.getNumberOfAllDataRows()).toEqual(3);
       const cellValuesForAuditTrailRow = await _auditTrailPage.gridUK.getAllCellValuesForRow(1);
       expect(cellValuesForAuditTrailRow).toEqual([
+        UKCustomItem1.Catalog,
         UKCustomItem1.CatalogNumber,
         UKCustomItem1.ItemDescription,
         UKCustomItem1.SizeOne + 'x' + UKCustomItem1.SizeTwo + 'x' + UKCustomItem1.SizeThree,
+        UKCustomItem1.WorkBreakdown,
         UKCustomItemTakeoff1.Quantity,
         UKCustomItem1.Price,
         UKCustomItem1.DiscountMultiplier,
@@ -508,7 +516,7 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _createAndAddTakeoffItemPage.catalogNumberInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.CatalogNumber
       );
-      expect(await _createAndAddTakeoffItemPage.quantityInputBox.getAttribute('placeholder')).toEqual(
+      expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
         placeHolderTexts.Quantity
       );
       expect(await _createAndAddTakeoffItemPage.sizeOneInputBox.getAttribute('placeholder')).toEqual(
@@ -592,9 +600,11 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _auditTrailPage.gridUSElectrical.getNumberOfAllDataRows()).toEqual(2);
       const cellValuesForAuditTrailRow = await _auditTrailPage.gridUSElectrical.getAllCellValuesForRow(1);
       expect(cellValuesForAuditTrailRow).toEqual([
+        USCustomItem1.Catalog,
         USCustomItem1.CatalogNumber,
         USCustomItem1.ItemDescription,
         USCustomItem1.SizeOne + 'x' + USCustomItem1.SizeTwo + 'x' + USCustomItem1.SizeThree,
+        USCustomItem1.WorkBreakdown,
         USCustomItem1.Quantity,
         USCustomItem1.Price,
         USCustomItem1.DiscountMultiplier,
@@ -617,7 +627,7 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _createAndAddTakeoffItemPage.catalogNumberInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.CatalogNumber
       );
-      expect(await _createAndAddTakeoffItemPage.quantityInputBox.getAttribute('placeholder')).toEqual(
+      expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
         placeHolderTexts.Quantity
       );
     });
@@ -633,7 +643,7 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _createAndAddTakeoffItemPage.catalogNumberInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.CatalogNumber
       );
-      expect(await _createAndAddTakeoffItemPage.quantityInputBox.getAttribute('placeholder')).toEqual(
+      expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
         placeHolderTexts.Quantity
       );
     });
@@ -663,9 +673,11 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _auditTrailPage.gridUSElectrical.getNumberOfAllDataRows()).toEqual(3);
       const cellValuesForAuditTrailRow = await _auditTrailPage.gridUSElectrical.getAllCellValuesForRow(1);
       expect(cellValuesForAuditTrailRow).toEqual([
+        USCustomItem1.Catalog,
         USCustomItem1.CatalogNumber,
         USCustomItem1.ItemDescription,
         USCustomItem1.SizeOne + 'x' + USCustomItem1.SizeTwo + 'x' + USCustomItem1.SizeThree,
+        USCustomItem1.WorkBreakdown,
         USCustomItemTakeoff1.Quantity,
         USCustomItem1.Price,
         USCustomItem1.DiscountMultiplier,

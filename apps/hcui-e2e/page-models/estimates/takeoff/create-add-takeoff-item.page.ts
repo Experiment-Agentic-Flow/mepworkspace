@@ -50,9 +50,12 @@ export class CreateAndAddTakeoffItemPage {
     catalogNumberInputBox = element(by.id('txtCatalogNumber'));
     quantity = element(by.id('quantityInput-takeoff-add-custom-item-nongraphical'));
     quantityInputBox = this.quantity.element(by.css('input[class="dx-texteditor-input"]'));
-    takeoffItemQuantityInputBox = element(by.id('quantityInput-takeoff-add-item'));
-    quantityClearButton = element(by.id('customItemSidePanel')).element(by.id('quantityInputClearBtn'));
-    takeoffitemquantityClearButton = element(by.id('addTakeoffItemSlider')).element(by.id('quantityInputClearBtn'));
+    quantityInputBoxPlaceholder = this.quantity.element(by.css('div[class="dx-placeholder"]'));
+    takeoffItemQuantity = element(by.id('quantityInput-takeoff-add-item'));
+    takeoffItemQuantityInputBox = this.takeoffItemQuantity.element(by.css('input[class="dx-texteditor-input"]'));
+    takeoffItemQuantityInputBoxPlaceholder = this.takeoffItemQuantity.element(by.css('div[class="dx-placeholder"]'));
+    quantityClearButton = element(by.id('customItemSidePanel')).element(by.id('quantityInput-takeoff-add-custom-item-nongraphicalClearBtn'));
+    takeoffitemquantityClearButton = element(by.id('addTakeoffItemSlider')).element(by.id('quantityInput-takeoff-add-itemClearBtn'));
     itemIsDropDown = element(by.id('customItemSidePanel')).element(by.id('measureTypeSelect'));
     createAndCommitButton = element(by.id('submitQuantityForm-takeoff-add-custom-item-nongraphical'));
     takeoffItemCommitButton = element(by.id('submitQuantityForm-takeoff-add-item'));
