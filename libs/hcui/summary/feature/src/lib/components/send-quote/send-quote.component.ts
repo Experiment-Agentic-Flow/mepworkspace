@@ -51,7 +51,7 @@ export class SendQuoteComponent implements OnInit, OnDestroy {
     this.summaryFacade.loadContacts();
     this.isContactsSpinnerVisible$ = this.stateService.isContactsSpinnerVisible$;
     this.isContactsPanelVisible$ = this.stateService.isContactsPanelVisible$;
-    this.stateService.afterActionContactStatus$.pipe(takeWhile(() => this.alive)).subscribe((submitContactStatus) => {
+    this.stateService.alterActionContactStatus$.pipe(takeWhile(() => this.alive)).subscribe((submitContactStatus) => {
       if (submitContactStatus) {
         this.contactsPanel.reset();
       }

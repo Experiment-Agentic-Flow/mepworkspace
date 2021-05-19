@@ -27,7 +27,7 @@ export abstract class StateService {
   abstract contacts$: Observable<Contact[]>;
   abstract isContactsPanelVisible$: Observable<boolean>;
   abstract isContactsSpinnerVisible$: Observable<boolean>;
-  abstract afterActionContactStatus$: Observable<boolean>;
+  abstract alterActionContactStatus$: Observable<boolean>;
   abstract contentViewType$: Observable<ContentViewType>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimateId$: Observable<string>;
