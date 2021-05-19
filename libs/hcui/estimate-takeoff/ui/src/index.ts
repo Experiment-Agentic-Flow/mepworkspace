@@ -4,3 +4,4 @@ export * from './lib/components/templates/discount-multiplier-cell-template.comp
 export * from './lib/components/templates/price-labor-unit-cell-template.component';
 export * from './lib/components/templates/work-breakdown-cell-template.component';
 export * from './lib/components/templates/quantity-cell-template.component';
+export * from './lib/components/templates/source-cell-template.component';
