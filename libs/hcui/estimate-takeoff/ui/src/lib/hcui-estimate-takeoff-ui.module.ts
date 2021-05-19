@@ -16,6 +16,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { WorkBreakdownEditCellTemplateComponent } from './components/templates/work-breakdown-edit-cell-template.component';
+import { SourceCellTemplateComponent } from './components/templates/source-cell-template.component';
 
 @NgModule({
   imports: [
@@ -39,6 +40,7 @@ import { WorkBreakdownEditCellTemplateComponent } from './components/templates/w
     PriceLaborUnitCellTemplateComponent,
     WorkBreakdownCellTemplateComponent,
     QuantityCellTemplateComponent,
+    SourceCellTemplateComponent,
     WorkBreakdownEditCellTemplateComponent
   ],
   exports: [
@@ -47,6 +49,7 @@ import { WorkBreakdownEditCellTemplateComponent } from './components/templates/w
     PriceLaborUnitCellTemplateComponent,
     WorkBreakdownCellTemplateComponent,
     QuantityCellTemplateComponent,
+    SourceCellTemplateComponent,
     WorkBreakdownEditCellTemplateComponent
   ],
 })

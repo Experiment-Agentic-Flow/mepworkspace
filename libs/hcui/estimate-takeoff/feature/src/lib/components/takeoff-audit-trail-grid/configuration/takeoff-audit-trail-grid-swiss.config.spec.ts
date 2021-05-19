@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
-import { of, ReplaySubject } from 'rxjs';
+import { ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridSwissConfig } from './takeoff-audit-trail-grid-swiss.config';
@@ -38,6 +38,7 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
 
   it('should provide the right columns to TakeoffAuditTrail grid for Swiss', () => {
     const dataFields = [
+      'catalog',
       'catalogNumber',
       'itemDescription',
       'wbsNode',

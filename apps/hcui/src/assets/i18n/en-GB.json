@@ -672,6 +672,7 @@
     "quantityMessage": "Quantity must be a number between -9999999999.999 and 9999999999.999",
     "assemblyQuantityMessage": "Quantity cannot be 0",
     "grid": {
+      "source": "Source",
       "catalogueNumber": "Catalogue Number",
       "itemDescription": "Item Description",
       "material": "Material",
@@ -745,6 +746,14 @@
     },
     "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing."
   },
+  "source": {
+    "ItemLibrary": "Item Library",
+    "Assemblies": "Assemblies",
+    "Custom": "Custom",
+    "Luckins": "Luckins",
+    "LuckinsIGH": "IGH",
+    "TopazNaElectrical": "Trade Service"
+  },
   "takeoff": {
     "countBased": "Count Based",
     "lengthBased": "Length Based",
@@ -774,6 +783,7 @@
       "annotate": "Annotate",
       "nextSummary": "Next: Summary",
       "unableToRotate": "Unable to rotate drawing because there are annotations or takeoffs",
+      "polygon": "Polygon",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",

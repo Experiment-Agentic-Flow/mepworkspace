@@ -38,6 +38,7 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
 
   it('should provide the right columns to TakeoffAuditTrail grid for NA Mechanical', () => {
     const dataFields = [
+      'catalog',
       'catalogNumber',
       'itemDescription',
       'sizeString',
