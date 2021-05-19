@@ -3,8 +3,7 @@ import { BaseSignalRStoreState } from 'ngrx-signalr';
 
 import { environment } from '../../../environments/environment';
 
-const notificationReducerKey: string = 'notificationReducerKey';
-
+const notificationReducerKey = 'notification';
 const getNotificationsStore = createFeatureSelector(notificationReducerKey);
 
 const notificationsConnectionStatus = createSelector(getNotificationsStore, (state: BaseSignalRStoreState) => {

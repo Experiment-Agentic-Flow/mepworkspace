@@ -26,6 +26,7 @@ interface EstimatingAction {
 export class NotificationEffects {
   constructor(private actions$: Actions<HubAction>, private mepAuthenticationFacade: MepAuthenticateFacade) {}
 
+  // when hub is created, SIGNALR_HUB_UNSTARTED is dispatched
   @Effect()
   initRealtime$ = this.actions$.pipe(
     ofType(SIGNALR_HUB_UNSTARTED),
