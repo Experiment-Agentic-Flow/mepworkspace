@@ -47,7 +47,7 @@ export class ContractPanelComponent implements OnInit {
     private formBuilder: FormBuilder,
     private translocoService: TranslocoService,
     private contractsService: ContractsService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     const translatedStatuses = this.translocoService.translateObject('contracts.contractStatuses');
@@ -76,12 +76,15 @@ export class ContractPanelComponent implements OnInit {
     this.contractIdInput.nativeElement.focus();
   }
 
-  onContractIdFocus() {
-    if (this.contractId.value !== this.contractId.value.trim()) {
-      this.contractId.setValue(this.contractId.value.trim());
+  endEditId() {
+    const trimmedId = this.contractId.value.trim();
+    if (this.contractId.value !== trimmedId) {
+      this.contractId.disable();  // Prevent re-validation
+      this.contractId.setValue(trimmedId);
+      this.contractId.enable();
     }
   }
-  
+
   onSubmit() {
     this.hasSubmit = true;
 

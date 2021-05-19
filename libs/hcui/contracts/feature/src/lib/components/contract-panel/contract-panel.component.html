@@ -36,7 +36,7 @@
               formControlName="contractId"
               [class.invalid]="hasContractIdErrors"
               placeholder="{{ t('contractIdPlaceholder') }}"
-              (focusin)="onContractIdFocus()"
+              (focusout)="endEditId()"
               clearButton
             />
             <div class="theme-input-error-message">
