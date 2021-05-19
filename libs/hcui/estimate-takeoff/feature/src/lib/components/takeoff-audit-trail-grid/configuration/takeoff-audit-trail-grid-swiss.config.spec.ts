@@ -40,7 +40,7 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
     const dataFields = [
       'catalogNumber',
       'itemDescription',
-      'workBreakdown1',
+      'wbsNode',
       'quantity',
       'unitPrice',
       'discountMultiplier',
