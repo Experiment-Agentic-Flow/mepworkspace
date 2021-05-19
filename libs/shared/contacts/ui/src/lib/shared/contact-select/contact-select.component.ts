@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, Input, OnDestroy } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
@@ -10,8 +10,7 @@ import { map } from 'rxjs/operators';
   templateUrl: './contact-select.component.html',
   styleUrls: ['./contact-select.component.scss'],
 })
-export class ContactSelectComponent implements OnInit, OnDestroy {
-  alive = true;
+export class ContactSelectComponent implements OnInit {
   sortedContacts$: Observable<Contact[]>;
   @Input() contacts$: Observable<Contact[]>;
   @Input() allowMultipleSelection = false;
@@ -39,10 +38,6 @@ export class ContactSelectComponent implements OnInit, OnDestroy {
         this.customRequiredValidator.bind(this),
       ]),
     });
-  }
-
-  ngOnDestroy(): void {
-    this.alive = false;
   }
 
   onContactSelectorFooterOut() {

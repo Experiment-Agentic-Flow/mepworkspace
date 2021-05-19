@@ -42,7 +42,7 @@ export class SummaryFeatureStateService extends StateService {
   contacts$: Observable<Contact[]>;
   isContactsPanelVisible$: Observable<boolean>;
   isContactsSpinnerVisible$: Observable<boolean>;
-  afterActionContactStatus$: Observable<boolean>;
+  alterActionContactStatus$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
   drawings$: Observable<Drawing>;
   selectedCustomer$: Observable<Customer>;
@@ -93,7 +93,7 @@ export class SummaryFeatureStateService extends StateService {
     this.contacts$ = contactsFacade.contacts$;
     this.isContactsPanelVisible$ = contactsFacade.isPanelOpen$;
     this.isContactsSpinnerVisible$ = contactsFacade.isBusy$;
-    this.afterActionContactStatus$ = contactsFacade.alterActionContactStatus$;
+    this.alterActionContactStatus$ = contactsFacade.alterActionContactStatus$;
 
     this.contentViewType$ = contentViewTypeService.viewType$;
 

@@ -46,9 +46,7 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   }
 
   onActivate(componentRef) {
-    if(componentRef instanceof PricedItemsComponent){
-      this.pricedItemsComponent = componentRef;
-    }
+    this.pricedItemsComponent = componentRef;
   }
 
   onContactsPanelFormChanged(event) {
