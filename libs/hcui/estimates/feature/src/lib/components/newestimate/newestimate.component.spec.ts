@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { NewestimateComponent } from './newestimate.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of, EMPTY } from 'rxjs';
@@ -12,7 +12,7 @@ import { hot, cold } from 'jasmine-marbles';
 import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
-import { DiscriminatorIndustry, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, LocalesRecord, Region } from '@hcworkspace/data-models/estimate-models';
 import {
   Estimate,
   draft,
@@ -29,7 +29,7 @@ import { using } from 'jasmine-test-cases';
 describe('NewestimateComponent', () => {
   let component: NewestimateComponent;
   let fixture: ComponentFixture<NewestimateComponent>;
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const estimateFacadeStub = {
       allEstimates$: of([]),
       loaded$: of(),
@@ -1383,126 +1383,80 @@ describe('NewestimateComponent', () => {
         expect(component.estimateViewModel.mcaaLaborChosen).toEqual(true);
       });
 
-      describe('Estimate Versioning For New Takeoff Features', ()=>{
-        using.cases('US','CA','UK','CH')
-        .it("should create an estimate with version 2 if it's not North American Mechanical and user HAS featureNewTakeoff feature flag", (regionValue)=>{
-          const stateServiceStub: StateService = TestBed.inject(StateService);
-          stateServiceStub.featureFlagData$ = of(<any>{ TruEst_NewTakeoff: true, TruEst_Schedule_Items: false });
-          stateServiceStub.companySettings$ = of(<any>{ region: regionValue, industry: 'Electrical' });
-  
-          const estimateFacadeStub = TestBed.inject(EstimatesFacade);
-          const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
-  
-          const fixture = TestBed.createComponent(NewestimateComponent);
-          const component = fixture.componentInstance;
-          fixture.detectChanges();
-  
-          component.estimateForm = <any>{
-            instance: {
-              resetValues() { },
-              validate() {
-                return { isValid: true };
-              },
-              itemOption() { }
+      describe('Estimate Versioning For New Features', ()=>{
+      
+        using.cases(
+          ['UK', 'Electrical', true, true, 2],
+          ['UK', 'Electrical', true, false, 2],
+          ['UK', 'Electrical', false, true, undefined],
+          ['UK', 'Electrical', false, false, undefined],
+          ['UK', 'Mechanical', true, true, 2],
+          ['UK', 'Mechanical', true, false, 2],
+          ['UK', 'Mechanical', false, true, undefined],
+          ['UK', 'Mechanical', false, false, undefined],
+          ['CH', 'Electrical', true, true, 2],
+          ['CH', 'Electrical', true, false, 2],
+          ['CH', 'Electrical', false, true, undefined],
+          ['CH', 'Electrical', false, false, undefined],
+          ['CH', 'Mechanical', true, true, 2],
+          ['CH', 'Mechanical', true, false, 2],
+          ['CH', 'Mechanical', false, true, undefined],
+          ['CH', 'Mechanical', false, false, undefined],
+          ['US', 'Electrical', true, true, 2],
+          ['US', 'Electrical', true, false, 2],
+          ['US', 'Electrical', false, true, undefined],
+          ['US', 'Electrical', false, false, undefined],
+          ['US', 'Mechanical', true, true, 2],
+          ['US', 'Mechanical', true, false, undefined],
+          ['US', 'Mechanical', false, true, 2],
+          ['US', 'Mechanical', false, false, undefined],
+          ['CA', 'Electrical', true, true, 2],
+          ['CA', 'Electrical', true, false, 2],
+          ['CA', 'Electrical', false, true, undefined],
+          ['CA', 'Electrical', false, false, undefined],
+          ['CA', 'Mechanical', true, true, 2],
+          ['CA', 'Mechanical', true, false, undefined],
+          ['CA', 'Mechanical', false, true, 2],
+          ['CA', 'Mechanical', false, false, undefined]
+        )
+        .it('should create a V2 estimate if user is NA Mechanical with TruEst_Dev_NewTakeoffNAMech flag, or user is not NA Mechanical with TruEst_NewTakeoff flag', 
+          (region: Region, industry: string, featureNewTakeoff: boolean, featureNewTakeoffNAMech: boolean, result: number)=>{
+
+            const stateServiceStub: StateService = TestBed.inject(StateService);
+            stateServiceStub.featureFlagData$ = of(<any>{ 
+              TruEst_NewTakeoff: featureNewTakeoff, 
+              TruEst_Dev_NewTakeoffNAMech: featureNewTakeoffNAMech, 
+              TruEst_Schedule_Items: false 
+            });
+            stateServiceStub.companySettings$ = of(<any>{ region: region, industry: industry });
+    
+            const estimateFacadeStub = TestBed.inject(EstimatesFacade);
+            const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
+    
+            const fixture = TestBed.createComponent(NewestimateComponent);
+            const component = fixture.componentInstance;
+            fixture.detectChanges();
+    
+            component.estimateForm = <any>{
+              instance: {
+                resetValues() { },
+                validate() {
+                  return { isValid: true };
+                },
+                itemOption() { }
+              }
+            };
+    
+            component.estimateViewModel = new EstimateViewModel('TK-421');
+            component.onFormSubmit({ preventDefault: function () { } });
+
+            if (component.estimateViewModel.version !== result) {
+              const err = `Estimate version '${component.estimateViewModel.version}' does not match expected value '${result}' when region is '${region}' industry is '${industry}' featureNewTakeoffNAMech is '${featureNewTakeoffNAMech}' and featureNewTakeoff is '${featureNewTakeoff}'`;
+              fail(err);
             }
-          };
-  
-          component.estimateViewModel = new EstimateViewModel('smokey');
-          component.onFormSubmit({ preventDefault: function () { } });
-  
-          expect(component.estimateViewModel.version).toEqual(2);
-          expect(newEstimateSpy).toHaveBeenCalled();
+            expect(newEstimateSpy).toHaveBeenCalled();
         });
 
-        using.cases('US','CA','UK','CH')
-        .it("should create an estimate with version NOT SET if it's not North American Mechanical but user DOES NOT have featureNewTakeoff feature flag", (regionValue)=>{
-          const stateServiceStub: StateService = TestBed.inject(StateService);
-          stateServiceStub.featureFlagData$ = of(<any>{ TruEst_NewTakeoff: false, TruEst_Schedule_Items: false });
-          stateServiceStub.companySettings$ = of(<any>{ region: regionValue, industry: 'Electrical' });
-
-          const estimateFacadeStub = TestBed.inject(EstimatesFacade);
-          const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
-  
-          const fixture = TestBed.createComponent(NewestimateComponent);
-          const component = fixture.componentInstance;
-          fixture.detectChanges();
-  
-          component.estimateForm = <any>{
-            instance: {
-              resetValues() { },
-              validate() {
-                return { isValid: true };
-              },
-              itemOption() { }
-            }
-          };
-  
-          component.estimateViewModel = new EstimateViewModel('smokey');
-          component.onFormSubmit({ preventDefault: function () { } });
-  
-          expect(component.estimateViewModel.version).toBeFalsy();
-          expect(newEstimateSpy).toHaveBeenCalled();
-        });
-
-        using.cases('US','CA')
-        .it("should create an estimate with version NOT SET if it IS North American Mechanical and user HAS featureNewTakeoff feature flag", (regionValue)=>{
-          const stateServiceStub: StateService = TestBed.inject(StateService);
-          stateServiceStub.featureFlagData$ = of(<any>{ TruEst_NewTakeoff: true, TruEst_Schedule_Items: false });
-          stateServiceStub.companySettings$ = of(<any>{ region: regionValue, industry: 'Mechanical' });
-  
-          const estimateFacadeStub = TestBed.inject(EstimatesFacade);
-          const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
-  
-          const fixture = TestBed.createComponent(NewestimateComponent);
-          const component = fixture.componentInstance;
-          fixture.detectChanges();
-  
-          component.estimateForm = <any>{
-            instance: {
-              resetValues() { },
-              validate() {
-                return { isValid: true };
-              },
-              itemOption() { }
-            }
-          };
-  
-          component.estimateViewModel = new EstimateViewModel('smokey');
-          component.onFormSubmit({ preventDefault: function () { } });
-  
-          expect(component.estimateViewModel.version).toBeFalsy();
-          expect(newEstimateSpy).toHaveBeenCalled();
-        });
-
-        using.cases('US','CA')
-        .it("should create an estimate with version NOT SET if it IS North American Mechanical and user DOES NOT have featureNewTakeoff feature flag", (regionValue)=>{
-          const stateServiceStub: StateService = TestBed.inject(StateService);
-          stateServiceStub.featureFlagData$ = of(<any>{ TruEst_NewTakeoff: false, TruEst_Schedule_Items: false });
-          stateServiceStub.companySettings$ = of(<any>{ region: regionValue, industry: 'Mechanical' });
-  
-          const estimateFacadeStub = TestBed.inject(EstimatesFacade);
-          const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
-  
-          const fixture = TestBed.createComponent(NewestimateComponent);
-          const component = fixture.componentInstance;
-          fixture.detectChanges();
-  
-          component.estimateForm = <any>{
-            instance: {
-              resetValues() { },
-              validate() {
-                return { isValid: true };
-              },
-              itemOption() { }
-            }
-          };
-  
-          component.estimateViewModel = new EstimateViewModel('smokey');
-          component.onFormSubmit({ preventDefault: function () { } });
-  
-          expect(component.estimateViewModel.version).toBeFalsy();
-          expect(newEstimateSpy).toHaveBeenCalled();
-        });
       });
     });
   });
