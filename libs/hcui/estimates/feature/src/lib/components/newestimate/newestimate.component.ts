@@ -68,6 +68,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   featureScheduleItems = false;
   featureNewTakeoff = false;
+  featureNewTakeoffNAMech = false;
   dateFns: dateFnsType = {isValid, parse, toDate};
 
   @Input() estimateViewModel: EstimateViewModel;
@@ -175,6 +176,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     ).subscribe(data => {
       this.featureScheduleItems = data.TruEst_Schedule_Items;
       this.featureNewTakeoff = data.TruEst_NewTakeoff;
+      this.featureNewTakeoffNAMech = data.TruEst_Dev_NewTakeoffNAMech;
     });
 
     if (this.estimateViewModel && !this.isExistingEstimate) {
@@ -305,7 +307,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
         // Flag new estimates as "Version 2" to allow access to new graphical-takeoff and new estimate-takeoff features
         const isMechanicalNA = ['US','CA'].includes(this.estimateViewModel.region) && this.estimateViewModel.industry === DiscriminatorIndustry.Mechanical;
-        if ( !isMechanicalNA && this.featureNewTakeoff ) {
+        if ( (isMechanicalNA && this.featureNewTakeoffNAMech) || (!isMechanicalNA && this.featureNewTakeoff) ) {
           this.estimateViewModel.version = 2;
         }
 
