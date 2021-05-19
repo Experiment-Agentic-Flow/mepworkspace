@@ -13,7 +13,7 @@ describe('Contracts Reducer', () => {
       contractsLoaded: false,
       isBusy: false,
       isPanelOpen: false,
-      selectedId:undefined
+      selectedContractId: undefined,
     };
   });
 
@@ -43,7 +43,12 @@ describe('Contracts Reducer', () => {
 
     const newState = contractsReducer(initialState, loadContractsSuccessAction({ payload: dummyContracts }));
 
-    expect(newState).toEqual({ ...initialState, contracts: dummyContracts, contractsLoaded: true });
+    expect(newState).toEqual({
+      ...initialState,
+      contracts: dummyContracts,
+      contractsLoaded: true,
+      selectedContractId: undefined,
+    });
   });
 
   it('LoadContractsFailure - should fail the load of contracts', () => {
@@ -165,12 +170,28 @@ describe('Contracts Reducer', () => {
 
   it('SelectContract - should set the selectedId in the state', () => {
     const selectContractAction = createAction(
-      ContractsActionTypes.SelectContract,
+      ContractsActionTypes.SelectContract, 
       props<{ payload: '01' }>()
     );
 
     const newState = contractsReducer(initialState, selectContractAction({ payload: '01' }));
 
-    expect(newState).toEqual({ ...initialState, selectedId: '01' });
+    expect(newState).toEqual({ ...initialState, selectedContractId: '01' });
+  });
+
+  it('should clear selected Contract while contract loading success', () => {
+    const loadContractsSuccessAction = createAction(ContractsActionTypes.LoadContractsSuccess);
+    const state = { ...initialState, selectedContractId: '01' };
+
+    const newState = contractsReducer(state, loadContractsSuccessAction());
+    expect(newState.selectedContractId).toBeUndefined();
+  });
+
+  it('should clear selected Contract while contract loading fails', () => {
+    const loadContractsFailureAction = createAction(ContractsActionTypes.LoadContractsFailure);
+    const state = { ...initialState, selectedContractId: '01' };
+
+    const newState = contractsReducer(state, loadContractsFailureAction());
+    expect(newState.selectedContractId).toBeUndefined();
   });
 });

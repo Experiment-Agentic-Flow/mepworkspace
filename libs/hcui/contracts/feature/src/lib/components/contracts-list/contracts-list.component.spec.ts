@@ -137,18 +137,6 @@ describe('ContractsListComponent', () => {
   });
 
   describe('Select Contract', () => {
-    it('should clear the selected contract when component initialize', () => {
-      //Arrange
-      const contractFacade = TestBed.inject(ContractsFacade);
-      spyOn(contractFacade, 'selectContract');
-
-      //Act
-      const fixture = TestBed.createComponent(ContractsListComponent);
-      fixture.detectChanges();
-
-      //Assert
-      expect(contractFacade.selectContract).toHaveBeenCalledWith(undefined);
-    });
 
     it('should set the selected contract when grid row selection change', () => {
       //Arrange

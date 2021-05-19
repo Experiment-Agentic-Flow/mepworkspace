@@ -6,11 +6,11 @@ const getContracts = createSelector(getContractsState, (state) => state.contract
 const getLoadedContractsStatus = createSelector(getContractsState, (state) => state.contractsLoaded);
 const getStatus = createSelector(getContractsState, (state) => state.isBusy);
 const getStatusPanel = createSelector(getContractsState, (state) => state.isPanelOpen);
-const getSelectedId = createSelector(getContractsState, (state) => state.selectedId);
+const getSelectedContractId = createSelector(getContractsState, (state) => state.selectedContractId);
 export const contractsQuery = {
   getContracts,
   getLoadedContractsStatus,
   getStatusPanel,
   getStatus,
-  getSelectedId
+  getSelectedContractId,
 };

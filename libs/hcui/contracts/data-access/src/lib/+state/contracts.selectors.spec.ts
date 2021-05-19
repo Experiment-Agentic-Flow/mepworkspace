@@ -57,8 +57,8 @@ describe('Contracts Selectors', () => {
     expect(result).toEqual(true);
   });
   it('getSelectedId() should return the current selected contract', () => {
-    storeState.contracts.selectedId = '01';
-    const result = contractsQuery.getSelectedId(storeState);
+    storeState.contracts.selectedContractId = '01';
+    const result = contractsQuery.getSelectedContractId(storeState);
     expect(result).toEqual('01');
   });
 });
