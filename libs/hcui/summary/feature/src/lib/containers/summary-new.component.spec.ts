@@ -107,6 +107,17 @@ describe('SummaryNewComponent', () => {
     expect(header).toBeTruthy();
   });
 
+  it('should emit contactsPanelFormChanged event when call onContactsPanelFormChanged', () => {
+    const fixture = TestBed.createComponent(SummaryNewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const contactsPanelFormChangedSpy = spyOn(component.contactsPanelFormChanged, 'emit');
+
+    component.onContactsPanelFormChanged(true);
+
+    expect(contactsPanelFormChangedSpy).toHaveBeenCalledWith(true);
+  });
+
   describe('notifications', () => {
     it('should load summary notifications on load', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);

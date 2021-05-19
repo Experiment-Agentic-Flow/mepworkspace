@@ -319,6 +319,14 @@ describe('Priced items component', () => {
     expect(summaryFacadeSpy).toHaveBeenCalledWith([1, 2], 5.0);
   });
 
+  it('onContactsPanelFormChanged() should set isContactsPanelFormChanged when emitted', () => {
+    const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
+
+    subject.onContactsPanelFormChanged(true);
+
+    expect(subject.isContactsPanelFormChanged).toEqual(true);
+  });
+
   describe('dataSourceUpdated', () => {
     describe('missingInformationFilterApplied is set to true', () => {
       it('should call clear filters if there are no items with netprice set to 0 and no labor hours set to 0 and the missingInformationFilterApplied is applied', () => {
