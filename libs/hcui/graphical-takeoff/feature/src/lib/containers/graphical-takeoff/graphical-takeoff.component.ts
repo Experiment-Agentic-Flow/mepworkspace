@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { ToolsService } from '@hcworkspace/canvas';
+import { AnnotationObjectInfo, ToolsService } from '@hcworkspace/canvas';
 import {
   CANVAS_CALLBACK,
   CanvasCommand,
@@ -192,13 +192,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   constructor(
+    private annotationObjectInfo: AnnotationObjectInfo,
     private toolsService: ToolsService,
     public stateService: StateService,
     private translocoService: TranslocoService,
     private contentSearchService: ContentSearchService,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade) {
     this.scales$ = stateService.allScales$;
-    this.tools = this.toolsService.getCanvasTools('pro', false);
+    this.tools = this.toolsService.getCanvasTools();
     this.activeDrawing$ = this.stateService.selectedDrawing$.pipe(
       takeWhile(() => this.alive),
       distinctUntilChanged());
@@ -1072,7 +1073,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           // SAVE AND EDIT NON-TAKEOFF ANNOTATIONS
           // Note highlighter is not implemented. For one thing it probably needs an event fired in mouseup, eg:
           // self.canvas.fire(self.EVENTS.newObjectAdded, circle);
-          const isNonTakeoffAnnotation = ( ["rectangle","circle","arrow","stickyNote"].includes(objects[0].groupType) );
+
+          const isNonTakeoffAnnotation = !this.annotationObjectInfo.isTakeoffType(objects[0]);
           if ( isNonTakeoffAnnotation ) {
             const annotations: Annotation[] = this.extractRawShapes(objects, false);
             const annotationGroup: AnnotationGroup = {
