@@ -1,6 +1,7 @@
 import {Component, OnInit, Input, OnChanges, Output, EventEmitter} from '@angular/core';
 import { ToolsService } from '../../services/tools.service';
 import { StyleProperties, TakeoffProperties, TextProperties, CanvasObject, COMMAND } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationObjectInfo } from '../../services/annotation.object.info';
 
 
 @Component({
@@ -27,7 +28,7 @@ export class EditObjectComponent implements OnInit, OnChanges {
   editTakeoff = false;
   editText = false;
 
-  constructor(private toolsService: ToolsService) {}
+  constructor(private annotationObjectInfo: AnnotationObjectInfo, private toolsService: ToolsService) {}
 
   ngOnInit() {
     if (this.selection && this.selection.targetObject) {
@@ -57,7 +58,7 @@ export class EditObjectComponent implements OnInit, OnChanges {
       this.editStyle = true;
     }
 
-    if (this.toolsService.getTakeoffObjectTypes().includes(object.groupType)) {
+    if (this.annotationObjectInfo.isTakeoffType(object)) {
       this.takeoffProperties = this.readTakeoffProperties(object);
       this.showTakeoffEditor = true;
       this.editStyle ? this.editTakeoff = false : this.editTakeoff = true;

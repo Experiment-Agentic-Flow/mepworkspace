@@ -121,7 +121,7 @@ export function licenseReducer(
       state = {
         ...state,
         flagsLoaded: true,
-        featureData: action.payload
+        featureData: { ...action.payload },
       };
       break;
     }
@@ -130,7 +130,7 @@ export function licenseReducer(
       state = {
         ...state,
         flagsByGroupLoaded: true,
-        featureData: action.payload
+        featureData: { ...action.payload },
       };
       break;
     }
