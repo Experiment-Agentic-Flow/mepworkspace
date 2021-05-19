@@ -205,4 +205,34 @@ describe('WorkBreakdownSelectionComponent', () => {
 
     expect(component.onManageWbsOptionClicked.emit).toHaveBeenCalled();
   });
+
+  it('onNodeChange should emit the node if isEditMode is true', () => {
+    fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
+    component = fixture.componentInstance;
+    component.items = wbsMockData;
+    component.isEditMode = true;
+    spyOn(component.onItemChanged, 'emit');
+    fixture.detectChanges();
+
+
+    const wbsNode: WbsNode = wbsMockData[0];
+    component.onNodeChange(wbsNode);
+
+    expect(component.onItemChanged.emit).toHaveBeenCalledWith(wbsNode);
+  });
+
+  it('onNodeChange should not emit the node if isEditMode is false', () => {
+    fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
+    component = fixture.componentInstance;
+    component.items = wbsMockData;
+    component.isEditMode = false;
+    spyOn(component.onItemChanged, 'emit');
+    fixture.detectChanges();
+
+
+    const wbsNode: WbsNode = wbsMockData[0];
+    component.onNodeChange(wbsNode);
+
+    expect(component.onItemChanged.emit).not.toHaveBeenCalled();
+  });
 });
