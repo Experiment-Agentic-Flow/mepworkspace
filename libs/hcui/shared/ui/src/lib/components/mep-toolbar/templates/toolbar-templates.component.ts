@@ -1,20 +1,23 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Output } from '@angular/core';
+import { getBrowserCultureLang } from '@ngneat/transloco';
 @Component({
   selector: 'mep-toolbar-templates',
   templateUrl: './toolbar-templates.component.html',
   styleUrls: ['./toolbar-templates.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ToolbarTemplates  {  
-  
+export class ToolbarTemplates  {
+
   @Output() toolbarItemClicked : EventEmitter<any> = new EventEmitter();
 
-  onItemClicked(e){   
+  browserLang = getBrowserCultureLang();
+
+  onItemClicked(e){
     this.toolbarItemClicked.emit(e);
   }
 
   onShowing (e) {
     //Do not remove, added so the tooltip text appears first time its hovered over
   }
-  
+
 }

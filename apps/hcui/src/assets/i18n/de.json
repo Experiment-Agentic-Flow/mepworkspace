@@ -785,7 +785,7 @@
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen"
-      
+
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",
@@ -1690,7 +1690,7 @@
     }
   },
   "toolbarTemplates": {
-    "editItemTooltip": "Edit Item",
-    "deleteItemTooltip": "Delete Item"
+    "editItemTooltip": "Artikel bearbeiten",
+    "deleteItemTooltip": "Artikel löschen"
   }
 }

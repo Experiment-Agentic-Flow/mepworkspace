@@ -1,38 +1,40 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-.action-icon{
-    position: inherit;  
-    min-width: 20px;
-    font-size: 18px;
-    margin-right: 8px;
-  }
+.action-icon {
+  position: inherit;
+  min-width: 20px;
+  font-size: 18px;
+  margin-right: 8px;
+}
 
-  .edit-icon{
-    position: inherit;  
-    min-width: 20px;
-    font-size: 22px;
-    margin-right: 8px;
-  }
+#deleteContainer {
+  padding: 2px 0;
+}
 
-  .btn-disabled{
-    pointer-events: none;
-    color: $col_gray_2;
-  }
+.edit-icon {
+  position: inherit;
+  min-width: 20px;
+  font-size: 22px;
+  margin-right: 8px;
+}
 
-  .action-button {
-    min-width: 105px; // using min width to force width when breadcrumbs set to 100% width
-    height: 32px;
-    font-family: $primary-font;
-    line-height: 17px;
-    text-align: center;
-    align-self: center;
-    
-  }
+.btn-disabled {
+  pointer-events: none;
+  color: $col_gray_2;
+}
 
-  #createButton {
-    &:lang(de), &:lang(fr) {
-      min-width: 132px;
-    }
-  }
+.action-button {
+  min-width: 105px; // using min width to force width when breadcrumbs set to 100% width
+  height: 32px;
+  font-family: $primary-font;
+  line-height: 17px;
+  text-align: center;
+  align-self: center;
+}
 
-  
+#createButton {
+  &:lang(de),
+  &:lang(fr) {
+    min-width: 132px;
+  }
+}
