@@ -236,4 +236,60 @@ describe('Wbs Reducer', () => {
     expect(newState.customerTrees).toEqual(expectedCustomerTrees);
     expect(newState.additionalTreesToCreate).toEqual(expectedAdditionalTreesToCreate);
   });
+
+  it('bulkUpdateNodes action should set isManageWbsSliderOpened to true in state ', () => {
+    const nodes: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Level 1',
+      }
+    ];
+    const action = WbsActions.bulkUpdateNodes({nodes: nodes, forestId: 'testForestId', treeId: 'testTreeId'});
+    const newState = wbsReducer(initialState, action);
+
+    expect(newState.isWbsUpdateInProgress).toEqual(true);
+  });
+
+  it('bulkUpdateNodesSuccess action should set nodes, isManageWbsSliderOpened to false and isManageWbsSliderOpened to false in state ', () => {
+    const nodes: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Level 1',
+        deleted: true
+      },
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 2',
+        deleted: false
+      },
+    ];
+
+    const oldNodes = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Level 1'
+      },
+    ];
+
+    const expectedNodes: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 2',
+        deleted: false
+      },
+    ];
+
+    const initialState: WbsState = <any>{ nodes: oldNodes };
+    const action = WbsActions.bulkUpdateNodesSuccess({nodes: nodes});
+    const newState = wbsReducer(initialState, action);
+
+    expect(newState.nodes).toEqual(expectedNodes);
+    expect(newState.isManageWbsSliderOpened).toEqual(false);
+    expect(newState.isWbsUpdateInProgress).toEqual(false);
+  });
 });

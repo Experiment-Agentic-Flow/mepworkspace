@@ -1,11 +1,37 @@
-<div class="container-fluid p-0" *transloco="let t; read: 'procurementLists'">
-  <div class="row procurement-list-header-space">
-    <button class="theme-button-primary" id="createNewProcurementList" (click)="openProcurementListsPanel()">
-      {{ t('createProcurementListButton') }}
-    </button>
+<div id="procurement-lists" class="container-fluid p-0" *transloco="let t; read: 'procurementLists'">
+  <div class="row procurement-lists-toolbar procurement-list-header-space">
+    <div class="left">
+      <h3 class="">
+        {{ t('createProcurementListButton') }}
+      </h3>
+    </div>
+    <div class="right">
+      <button
+        class="theme-button-outline"
+        type="button"
+        id="createNewProcurementList"
+        (click)="openProcurementListsPanel()"
+      >
+        {{ t('createProcurementListButton') }}
+      </button>
+      <button class="theme-button-secondary" type="button" id="importItems">Import items</button>
+      <button
+        class="theme-button-primary"
+        type="button"
+        id="raiseOrderButton"
+        [disabled]="numberOfSelectedItems === 0"
+        (click)="openAddItemsDialog()"
+      >
+        {{ t('raiseOrderButton') }}
+      </button>
+    </div>
   </div>
   <div class="procurement-list-container">
-    <mep-procurement-list-grid [dataSource]="procurementListItems"> </mep-procurement-list-grid>
+    <mep-procurement-list-grid
+      (numberOfSelectedItems)="assignNumberOfSelectedItems($event)"
+      [dataSource]="procurementListItems"
+    >
+    </mep-procurement-list-grid>
   </div>
   <mep-procurement-lists-panel
     [isPanelOpen]="isPanelOpen$ | async"
@@ -13,3 +39,13 @@
   >
   </mep-procurement-lists-panel>
 </div>
+
+<mep-add-purchase-orders-items
+  [dialogVisible]="addPurchaseOrderDialogVisible"
+  [isOpenPurchaseOrder]="isOpenPurchaseOrder"
+  [purchaseOrders]="purchaseOrders$ | async"
+  [numberOfSelectedItems]="numberOfSelectedItems"
+  (closeDialog)="closeAddItemsDialog($event)"
+  (addPurchaseOrder)="addToExistingPurchaseOrder($event)"
+>
+</mep-add-purchase-orders-items>

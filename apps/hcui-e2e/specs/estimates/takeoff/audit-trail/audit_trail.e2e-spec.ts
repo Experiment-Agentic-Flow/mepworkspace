@@ -52,6 +52,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
         beforeAll(async () => {
             await _navigationHelper.DirectlyTo(PagesResources.Customers);
             await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwissCompany);
+            await browser.sleep(2500);
             await _estimatesHelper.createNewEstimate(testEstimate);
             await _drawingsPage.ClickNextBeginTakeoffButton();
             await _searchItemHelper.SearchAndAddTakeoffItem(SearchItemCH.CatalogNumber, 1, SearchItemCH.Quantity);
@@ -136,6 +137,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
         beforeAll(async () => {
             await _navigationHelper.DirectlyTo(PagesResources.Customers);
             await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKCompany);
+            await browser.sleep(2500);
             await _estimatesHelper.createNewEstimate(testEstimate);
             await _drawingsPage.ClickNextBeginTakeoffButton();
             await _searchItemHelper.SearchAndAddTakeoffItem(SearchItemUK.CatalogNumber, 1, SearchItemUK.Quantity);
@@ -221,6 +223,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             await _navigationHelper.DirectlyTo(PagesResources.Customers);
             await _customerHelper.ChooseYourCompany(CompanySettingsResources.USCompany);
             await _companySettingsHelper.selectIndustry(CompanySettingsResources.Electrical);
+            await browser.sleep(2500);
             await _estimatesHelper.createNewEstimate(testEstimate);
             await _drawingsPage.ClickNextBeginTakeoffButton();
             await _searchItemHelper.SearchAndAddTakeoffItem(SearchItemUSElectrical.CatalogNumber, 1, SearchItemUSElectrical.Quantity);

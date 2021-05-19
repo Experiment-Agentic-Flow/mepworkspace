@@ -19,7 +19,7 @@ import {
   TakeoffActionTypes,
   CollapseTicksheetPanel,
   TakeoffSetCustomSize,
-} from '@hcworkspace/hcui/takeoff/data-access';
+} from '@hcworkspace/hcui/old-takeoff/data-access';
 import { of } from 'rxjs';
 import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
@@ -29,7 +29,8 @@ import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { PurchaseOrdersActionTypes } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { loadPurchaseOrders, PurchaseOrdersActionTypes } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { ProcurementListsActionTypes } from '@hcworkspace/hcui/procurement-lists/data-access';
 import { loadSites } from '@hcworkspace/shared/sites/data-access';
 
 @Injectable()
@@ -155,7 +156,7 @@ export class OrchestrationEffects {
     map((r: RouterNavigationAction) => ({
       url: r.payload.routerState.url,
     })),
-    withLatestFrom(this.estimateTakeoffFacade.activated$),
+    withLatestFrom(this.estimateTakeoffFacade.isEstimateTakeoffActivated$),
     filter(([{ url }, activated]) => {
       return !url.startsWith('/estimate-takeoff') && activated === true;
     }),
@@ -170,7 +171,7 @@ export class OrchestrationEffects {
       map(() => ContactsLoadContactsAction())
     )
   );
-  
+
   loadSites$ = createEffect(() =>
     this.actions$.pipe(
       ofType(PurchaseOrdersActionTypes.LoadSites),
@@ -182,9 +183,15 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(PurchaseOrdersActionTypes.LoadContacts),
       map(() => ContactsLoadContactsAction())
-      )
+    )
   );
 
+  loadPurchaseOrdersForProcurementLists$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProcurementListsActionTypes.LoadPurchaseOrders),
+      map(() => loadPurchaseOrders())
+    )
+  );
 
   @Effect()
   loadEstimateFinalPricing$ = this.actions$.pipe(
@@ -216,15 +223,15 @@ export class OrchestrationEffects {
       return url.startsWith('/estimate-takeoff/search') || url.startsWith('/graphical-takeoff');
     }),
     mergeMap(() => [
-      EstimateTakeoffActions.clearSelectedEstimateLineItem(),
+      EstimateTakeoffActions.clearSelectedLineItem(),
       EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
-      ContentSearchActions.clearSearchResultsKeys()
+      ContentSearchActions.clearSearchResultsKeys(),
     ])
   );
 
   @Effect()
   clearSearchResultsKeys$ = this.actions$.pipe(
-    ofType(EstimateTakeoffActions.createEstimateLineItemSuccess),
+    ofType(EstimateTakeoffActions.createLineItemSuccess),
     map(() => {
       return ContentSearchActions.clearSearchResultsKeys();
     })
