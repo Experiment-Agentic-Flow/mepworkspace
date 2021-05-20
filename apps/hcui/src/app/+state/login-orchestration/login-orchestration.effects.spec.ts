@@ -383,7 +383,7 @@ describe('LoginOrchestrationEffects', () => {
 
   describe('featureFlagsByGroupSuccess$', () => {
     it('should dispatch doWorkBehindFeatureFlag action', () => {
-      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_NewGraphicalTakeoff: true }) });
+      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_NewTakeoff: true }) });
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       expect(subject.featureFlagsByGroupSuccess$).toBeObservable(

@@ -140,4 +140,14 @@ describe('ContractsFacade', () => {
 
     expect(action).toEqual(ContractsActions.closePanel());
   });
+
+  it('selectContract should dispatch a SelectContract action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    const facade = new ContractsFacade(store);
+    facade.selectContract('001');
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(ContractsActions.selectContract({ payload: '001' }));
+  });
 });
