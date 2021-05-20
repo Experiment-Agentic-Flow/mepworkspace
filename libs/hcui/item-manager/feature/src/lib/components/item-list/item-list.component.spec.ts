@@ -35,6 +35,7 @@ import { Component, Directive, Input } from '@angular/core';
 import { FilterGroupingEditToolbarComponent } from '../filter-grouping-edit-toolbar/filter-grouping-edit-toolbar.component';
 import { getTestScheduler } from '@nrwl/angular/testing';
 import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
+import { MEPToolbarItem } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/toolbar-options';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -47,8 +48,8 @@ describe('ItemManagerListComponent', () => {
     @Input() mepBusySize;
     @Input() mepBusyPosition;
   }
-  
-  
+
+
   const activatedRouteMock = <any>{
     snapshot:{
       paramMap: {
@@ -124,6 +125,7 @@ describe('ItemManagerListComponent', () => {
       loadItemListParts() {},
       setHeader(header: string) {},
       setBreadcrumbs(breadcrumbs: string) { },
+      setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
       onOpen() {},
       closeCreateCustomItemModal() {},
       setClearForm(clearForm: boolean) {},
@@ -134,9 +136,9 @@ describe('ItemManagerListComponent', () => {
       loadMaterialsList(){},
       resetFolderState() { },
       editCustomItem() {},
-      openCreateCustomItemModal() {}    
+      openCreateCustomItemModal() {}
     };
-    
+
     TestBed.configureTestingModule({
       imports: [UiCommonTestDoublesModule,
         FormsModule,
@@ -282,7 +284,7 @@ describe('ItemManagerListComponent', () => {
       itemManagerFacadeStub.createCustomItemModalState$ = of(true);
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-    
+
       expect(component.sidePanelOpen).toEqual(true);
     });
 
@@ -291,7 +293,7 @@ describe('ItemManagerListComponent', () => {
       itemManagerFacadeStub.createCustomItemModalState$ = of(false);
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-    
+
       expect(component.sidePanelOpen).toEqual(false);
     });
 
@@ -301,7 +303,7 @@ describe('ItemManagerListComponent', () => {
       itemManagerFacadeStub.partList$ = of(<any>["part1", "part2", "part3"]);
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-    
+
       component.itemListParts$.subscribe((emit) => {
         expect(emit).toEqual(<any>["part1", "part2", "part3"]);
       });
@@ -618,7 +620,7 @@ describe('ItemManagerListComponent', () => {
       const selectedRowSpy = spyOn(component.itemListGrid.instance,"selectRows");
       spyOn(component.itemListGrid.instance,"isRowSelected").and.returnValue(false);
       component.selectedItemId = ""
-      
+
       component.onGridReady({});
 
       expect(selectedRowSpy).not.toHaveBeenCalled();
@@ -637,7 +639,7 @@ describe('ItemManagerListComponent', () => {
       const selectedRowSpy = spyOn(component.itemListGrid.instance,"selectRows");
       spyOn(component.itemListGrid.instance,"isRowSelected").and.returnValue(true);
       component.selectedItemId = "411544514"
-      
+
       component.onGridReady({});
 
       expect(selectedRowSpy).not.toHaveBeenCalled();
@@ -958,7 +960,7 @@ describe('ItemManagerListComponent', () => {
       const closeCreateCustomItemModalSpy = spyOn(itemManagerFacadeStub, 'closeCreateCustomItemModal');
 
       component.sidePanelOpen = false
-          
+
       component.onEditItemClicked();
       expect(openCreateCustomItemModalSpy).toHaveBeenCalled();
       expect(closeCreateCustomItemModalSpy).not.toHaveBeenCalled();
@@ -972,7 +974,7 @@ describe('ItemManagerListComponent', () => {
       const closeCreateCustomItemModalSpy = spyOn(itemManagerFacadeStub, 'closeCreateCustomItemModal');
 
       component.sidePanelOpen = true
-          
+
       component.onEditItemClicked();
       expect(openCreateCustomItemModalSpy).not.toHaveBeenCalled();
       expect(closeCreateCustomItemModalSpy).toHaveBeenCalled();
@@ -1029,7 +1031,7 @@ describe('ItemManagerListComponent', () => {
       expect(closePanelspy).not.toHaveBeenCalledWith();
     });
   });
-  
+
   describe('ngOnDestroy', () => {
 
     it('should reset the current folder state', () => {

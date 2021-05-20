@@ -6,6 +6,7 @@ import * as ItemManagerActions from './item-manager.actions';
 import { ActiveArea, ItemManagerObject, BreadCrumb, initFolderInfo } from '../models';
 import { CustomItemFormModel } from '../models/custom-item-form.model';
 import { FavoriteViewModel } from '../models/favorite.model';
+import { MEPToolbarItem } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/toolbar-options';
 
 @Injectable()
 export class ItemManagerFacade {
@@ -19,6 +20,7 @@ export class ItemManagerFacade {
   selectedItem$ = this.store.pipe(select(itemManagerQuery.getSelectedItem));
   selectedId$ = this.store.pipe(select(itemManagerQuery.getId));
   breadCrumbs$ = this.store.pipe(select(itemManagerQuery.getBreadcrumbs));
+  toolbarItems$ = this.store.pipe(select(itemManagerQuery.getToolbarItems));
   header$ = this.store.pipe(select(itemManagerQuery.getHeader));
   takeoffListsLoaded$ = this.store.pipe(select(itemManagerQuery.getTakeoffListsLoaded));
   selectedItemName$ = this.store.pipe(select(itemManagerQuery.getSelectedItemName));
@@ -73,6 +75,10 @@ export class ItemManagerFacade {
 
   setBreadcrumbs(breadCrumbs: BreadCrumb[]) {
     this.store.dispatch(ItemManagerActions.setBreadCrumbs(breadCrumbs));
+  }
+
+  setToolbarItems(toolbarItems: MEPToolbarItem[]) {
+    this.store.dispatch(ItemManagerActions.setToolbarItems(toolbarItems));
   }
 
   setHeader(header: string) {

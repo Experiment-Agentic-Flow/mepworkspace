@@ -8,6 +8,7 @@ import { ItemManagerObject, Origin, Discriminator, initFolderInfo } from '../mod
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ReplaySubject } from 'rxjs';
 import { FavoriteViewModel } from '../models/favorite.model';
+import { MEPToolbarItem } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/toolbar-options';
 
 let actions$: ReplaySubject<any>;
 describe('ItemManagerFacade', () => {
@@ -94,6 +95,21 @@ describe('ItemManagerFacade', () => {
       ];
       subject.setBreadcrumbs(breadCrumbData);
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setBreadCrumbs(breadCrumbData));
+    });
+  });
+
+  describe('setToolbarItems', () => {
+    it('should dispatch an action to set toolbar items', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(ItemManagerFacade);
+      const toolbarItems = [
+        {
+          text: "test"
+        }
+      ] as MEPToolbarItem[];
+      subject.setToolbarItems(toolbarItems);
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setToolbarItems(toolbarItems));
     });
   });
 

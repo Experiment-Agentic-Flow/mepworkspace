@@ -2,11 +2,12 @@ import { Router } from '@angular/router';
 import { ItemManagerObject, BreadCrumb, AreaType, NavigationElement } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Component, OnInit, HostListener } from '@angular/core';
-import { takeWhile, map, delay,  filter } from 'rxjs/operators';
+import { takeWhile, map, delay, filter } from 'rxjs/operators';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { MEPToolbarItem } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/toolbar-options';
 
 @Component({
   selector: 'mep-item-manager',
@@ -28,14 +29,13 @@ export class ItemManagerComponent implements OnInit {
   activeArea: AreaType;
   activeComponent: ItemManagerChildComponent;
   selectedItemId$: Observable<string>;
-  disableToolbarItem$: Observable<boolean>;
   header$: Observable<string>;
   breadCrumbs$: Observable<BreadCrumb[]>;
   itemFilters: string[] = [];
   header : string;
   sidePanelOpen = false;
   browserLang: string;
-  toolbarItems: any[]; 
+  toolbarItems: any[];
   private activeArea$: Observable<{ id: string, isItemList: boolean, type: AreaType }>;
 
 
@@ -67,15 +67,8 @@ export class ItemManagerComponent implements OnInit {
       delay(5)
     );
 
-    this.disableToolbarItem$ = this.selectedItemId$.pipe(
-      takeWhile(() => this.alive),
-      map((selectedItem) => {
-        return !selectedItem;
-    }));
-    
     this.header$ = itemManagerFacade.header$;
     this.itemManagerFacade.createCustomItemModalState$.pipe(takeWhile(() => this.alive)).subscribe(state =>this.sidePanelOpen = state);
-
   }
 
   isItemListUrl = () => this.router.url.includes('/mycontent/lists/') || false;
@@ -99,34 +92,15 @@ export class ItemManagerComponent implements OnInit {
       }
     });
 
+    this.itemManagerFacade.toolbarItems$.pipe(takeWhile(()=>this.alive)).subscribe(items => {
+      this.toolbarItems = items;
+    })
+
     this.header$.pipe(takeWhile(() => this.alive)).subscribe(header => this.header = header);
     this.browserLang = getBrowserCultureLang();
-    this.configureToolbarItems();
   }
 
   ngAfterViewInit(): void {
-  }
-
-  configureToolbarItems(){
-    this.toolbarItems = [
-      {
-        location: "after", 
-        template: "deleteAction",        
-        disableItem$: this.disableToolbarItem$,
-        tooltipText: this.translocoService.translate('toolbarTemplates.deleteItemTooltip')
-      },
-      {
-        location: "after", 
-        template: "editAction",
-        disableItem$: this.disableToolbarItem$,
-        tooltipText: this.translocoService.translate('toolbarTemplates.editItemTooltip')
-      },
-      {
-        location: "after", 
-        template: "createAction",
-        text: this.translocoService.translate('itemManager.createList')        
-      }
-    ];
   }
 
   onActionItemClicked(action: string){
@@ -143,9 +117,9 @@ export class ItemManagerComponent implements OnInit {
         //add delete method
         break;
       }
-      default: { 
-        break; 
-      } 
+      default: {
+        break;
+      }
     }
   }
 

@@ -13,19 +13,21 @@ import { FavoriteViewModel } from 'libs/hcui/item-manager/data-access/src/lib/mo
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { Router } from '@angular/router';
+import { MEPToolbarItem } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/toolbar-options';
 
 @Component({
   selector: 'mep-takeoff-lists',
   templateUrl: './takeoff-lists.component.html',
-  styleUrls: ['./takeoff-lists.component.scss']
+  styleUrls: ['./takeoff-lists.component.scss'],
 })
 export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit, OnDestroy {
   @ViewChild('ItemManagerModal') modal: DxPopupComponent;
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  
-  companyIndustry = "";
+
+  disableToolbarItem$: Observable<boolean>;
+  companyIndustry = '';
   favouriteLists$: Observable<FavoriteViewModel[]>;
-  companyId = "";  
+  companyId = '';
   itemSelected: EventEmitter<any> = new EventEmitter();
   selectedItemId$: Observable<string>;
   modalParameters: any;
@@ -34,25 +36,23 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   isAlive = true;
   hasFavourites = false;
   isDataLoaded = false;
- 
+
   constructor(
     private translocoService: TranslocoService,
     private itemManagerFacade: ItemManagerFacade,
     private favouritesGridConfig: FavouritesGridConfig,
     private stateService: StateService,
     private appSettingsStateService: AppSettingsStateService,
-    private router: Router,
-    ) {
+    private router: Router
+  ) {
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffLists });
     this.itemManagerFacade.loadTakeoffLists();
     this.favouriteLists$ = this.itemManagerFacade.takeoffLists$.pipe(takeWhile(() => this.isAlive));
-   
-    
-    
+
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
-    this.stateService.companyIndustry$.pipe(
-      takeWhile(() => this.isAlive))
-      .subscribe((industry) => this.companyIndustry = industry);
+    this.stateService.companyIndustry$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((industry) => (this.companyIndustry = industry));
 
     this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
       if (customer && customer.accountId) {
@@ -60,11 +60,18 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       }
     });
 
+    this.disableToolbarItem$ = this.selectedItemId$.pipe(
+      takeWhile(() => this.isAlive),
+      map((selectedItem) => {
+        return !selectedItem;
+    }));
+
     this.populateNavItems();
     this.configureGridOptions();
+    this.setToolbarItems();
   }
 
-  private configureGridOptions(){
+  private configureGridOptions() {
     this.gridOptions = this.favouritesGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
@@ -79,25 +86,48 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     // this.gridOptions.toolbarOptions.visible = true;
     // this.gridOptions.toolbarOptions.items = [
     //   {
-    //     location: "after", 
-    //     template: "deleteAction",        
+    //     location: "after",
+    //     template: "deleteAction",
     //     disableItem$: this.disableToolbarItem$,
     //     tooltipText: this.translocoService.translate('toolbarTemplates.deleteItemTooltip')
     //   },
     //   {
-    //     location: "after", 
+    //     location: "after",
     //     template: "editAction",
     //     disableItem$: this.disableToolbarItem$,
     //     tooltipText: this.translocoService.translate('toolbarTemplates.editItemTooltip')
     //   },
     //   {
-    //     location: "after", 
+    //     location: "after",
     //     template: "createAction",
-    //     text: this.translocoService.translate('itemManager.createList')        
+    //     text: this.translocoService.translate('itemManager.createList')
     //   }
     // ];
-  
+
     this.gridOptions.onRowDblClick = this.onRowDblClick;
+  }
+
+  setToolbarItems() {
+    const toolbarItems = [
+      {
+        location: 'after',
+        template: 'deleteAction',
+        disableItem$: this.disableToolbarItem$,
+        tooltipText: this.translocoService.translate('toolbarTemplates.deleteItemTooltip'),
+      },
+      {
+        location: 'after',
+        template: 'editAction',
+        disableItem$: this.disableToolbarItem$,
+        tooltipText: this.translocoService.translate('toolbarTemplates.editItemTooltip'),
+      },
+      {
+        location: 'after',
+        template: 'createAction',
+        text: this.translocoService.translate('itemManager.createList'),
+      },
+    ] as MEPToolbarItem[];
+    this.itemManagerFacade.setToolbarItems(toolbarItems);
   }
 
   ngOnInit() {
@@ -106,13 +136,12 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
     }
 
-    this.favouriteLists$.pipe(
-      takeWhile(() => this.isAlive)).subscribe((list) => {
-      this.hasFavourites =  list?.length > 0;
+    this.favouriteLists$.pipe(takeWhile(() => this.isAlive)).subscribe((list) => {
+      this.hasFavourites = list?.length > 0;
 
       //set the industry based on the localised value
       list?.forEach((item) => {
-        item.industry = this.translocoService.translate(`region.${item.industry.toLowerCase()}`);        
+        item.industry = this.translocoService.translate(`region.${item.industry.toLowerCase()}`);
       });
 
       this.gridOptions.dataSource = list;
@@ -121,8 +150,8 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   }
 
   onRowDblClick = (e) => {
-    this.router.navigateByUrl(`/mycontent/takeofflists/${e.data.id}`)
-  }
+    this.router.navigateByUrl(`/mycontent/takeofflists/${e.data.id}`);
+  };
 
   submitButtonIsEnabled(input: string) {
     if (!input) {
@@ -138,14 +167,17 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       action: 'create',
       type: itemType,
       title: this.translocoService.translate('itemManager.createList'),
-      name:{
+      name: {
         label: this.translocoService.translate('name'),
         placeholder: this.translocoService.translate('itemManager.namePlaceholder'),
         value: '',
       },
-      industry:{
+      industry: {
         label: this.translocoService.translate('itemManager.industry'),
-        value: { industry: this.companyIndustry, localisedIndustry: this.translocoService.translate('region.' + this.companyIndustry.toLowerCase()) }
+        value: {
+          industry: this.companyIndustry,
+          localisedIndustry: this.translocoService.translate('region.' + this.companyIndustry.toLowerCase()),
+        },
       },
       cancel: this.translocoService.translate('cancel'),
       submit: this.translocoService.translate('create'),
@@ -154,7 +186,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       secondaryCallback: this.modalHide.bind(this),
       sender: this,
       list$: this.favouriteLists$,
-      duplicateNameErrorMessage: this.translocoService.translate('itemManager.takeoffListsDuplicateNameMessage')
+      duplicateNameErrorMessage: this.translocoService.translate('itemManager.takeoffListsDuplicateNameMessage'),
     };
   }
 
@@ -185,7 +217,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.itemManagerFacade.setHeader('');
     crumbs.push({
       name: this.translocoService.translate('itemManager.takeoffLists'),
-      path: '/mycontent/takeofflists'
+      path: '/mycontent/takeofflists',
     });
     this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
@@ -205,11 +237,10 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   }
 
   onFavouriteListSelected(takeOffList: FavoriteViewModel[]) {
-    if(takeOffList?.length > 0){
-      this.itemManagerFacade.setSelectedItem(takeOffList[0].id);      
-    }
-    else {
-      this.clearSelectedItem()
+    if (takeOffList?.length > 0) {
+      this.itemManagerFacade.setSelectedItem(takeOffList[0].id);
+    } else {
+      this.clearSelectedItem();
     }
   }
 
