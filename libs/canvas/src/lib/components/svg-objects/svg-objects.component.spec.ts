@@ -20,14 +20,18 @@ describe('SvgObjectsComponent', () => {
       saveLog(op, msg) {}
     }
 
+    const toolsService: Partial<ToolsService> =  {
+      buildSimpleCommand: () => undefined,
+    };
+
     TestBed.configureTestingModule({
       declarations: [ SvgObjectsComponent ],
       imports:[HttpClientTestingModule, TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        { provide: LogsFacade, useFactory: () => logsFacade}
-
+        { provide: LogsFacade, useFactory: () => logsFacade},
+        { provide: ToolsService, useFactory: () => toolsService },
       ]
     })
     .compileComponents();
