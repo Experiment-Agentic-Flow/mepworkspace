@@ -21,14 +21,14 @@ export abstract class AnnotationTool {
    */
   createHandler(methodName: keyof AnnotationTool) {
     const conditionedHandler = (eventArg) => {
-      if (this.shouldHandleEvents()) {
+      if (this.isActive()) {
         (this[methodName] as (...args: any) => any)(eventArg);
       }
     };
     return conditionedHandler.bind(this);
   }
 
-  protected abstract shouldHandleEvents(): boolean;
+  protected abstract isActive(): boolean;
 
   protected resetOptions(options = {}) {
     return Object.assign(options, this.getDefaultOptions());

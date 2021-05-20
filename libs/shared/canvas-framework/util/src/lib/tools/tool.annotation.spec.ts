@@ -3,7 +3,7 @@ import { AnnotationTool } from './tool.annotation';
 
 describe('AnnotationTool', () => {
   class BaseTestTool extends AnnotationTool {
-    protected shouldHandleEvents(): boolean {
+    protected isActive(): boolean {
       return false;
     }
     protected getDefaultOptions() {
@@ -77,12 +77,12 @@ describe('AnnotationTool', () => {
   });
 
   describe('createHandler()', () => {
-    it('should create handler for given method that is only called if tool should handle events', () => {
+    it('should create handler for given method that is only called if tool is active', () => {
       let shouldHandle: boolean;
 
       class TestTool extends BaseTestTool {
         onMouseUp = jasmine.createSpy('TestTool.onMouseUp');
-        shouldHandleEvents() {
+        isActive() {
           return shouldHandle;
         }
       }
