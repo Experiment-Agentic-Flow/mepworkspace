@@ -51,7 +51,7 @@
                 (change)="onPriceUnitChanged($event)"
                 (keyup.enter)="onPriceUnitChanged($event)"
                 [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
-                (focusout)="onEndPriceLaborUnitEditing()"
+                (focusout)="onEndPriceUnitEditing()"
                 formControlName="priceUnit"
                 dlNumericInput
                 [attr.data-test-field]="'priceLaborUnit'"
@@ -113,6 +113,7 @@
                 (keyup.enter)="onLaborChanged($event)"
                 (focusout)="onEndLaborEditing()"
                 (focusin)="onStartEditing('labor')"
+                (keypress)="onKeyPress($event)"
                 formControlName="labor"
                 dlNumericInput
                 [attr.data-test-field]="'labor'"

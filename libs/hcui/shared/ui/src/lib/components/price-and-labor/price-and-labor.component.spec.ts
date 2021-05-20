@@ -7,6 +7,7 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { NumberFormatPipe } from '../../pipes/number-format/number-format.pipe';
 import { Pipe, PipeTransform } from '@angular/core';
 import { By } from '@angular/platform-browser';
+import { using } from 'jasmine-test-cases';
 
 @Pipe({ name: 'numberFormat' })
 class NumberFormatPipeStub implements PipeTransform {
@@ -214,6 +215,25 @@ describe('PriceAndLaborComponent', () => {
     expect(priceLaborQuantityEventSpy).not.toHaveBeenCalled();
   });
 
+  it('should set priceUnit cell to 0 if the user deletes the content of the cell', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 12, totalPrice: 11111 },
+      labor: { labor: 45, totalLabor: 200 },
+      quantity: 1,
+      priceLaborUnit: 1,
+    };
+    component.isEditable = true;
+    fixture.detectChanges();
+
+    const event = { target: { value: '' } };
+
+    component.onPriceUnitChanged(event);
+
+    expect(component.priceAndLaborForm.get('priceUnit').value).toBe(0);
+  });
+
   it('should emit a price labor quantity event when the price labor unit value changed is valid', () => {
     const fixture = TestBed.createComponent(PriceAndLaborComponent);
     const component = fixture.componentInstance;
@@ -320,6 +340,25 @@ describe('PriceAndLaborComponent', () => {
     expect(cell.nativeElement.blur).toHaveBeenCalled();
   });
 
+  it('should set laborUnit cell to 0 if the user deletes the content of the cell', () => {
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 12, totalPrice: 11111 },
+      labor: { labor: 45, totalLabor: 200 },
+      quantity: 1,
+      priceLaborUnit: 1,
+    };
+    component.isEditable = true;
+    fixture.detectChanges();
+
+    const event = { target: { value: '' } };
+
+    component.onLaborUnitChanged(event);
+
+    expect(component.priceAndLaborForm.get('laborUnit').value).toBe(0);
+  });
+
   it('should not formated the price when the priceAndLaborForm is not valid', () => {
     const fixture = TestBed.createComponent(PriceAndLaborComponent);
     const component = fixture.componentInstance;
@@ -392,7 +431,7 @@ describe('PriceAndLaborComponent', () => {
     expect(component.priceAndLaborForm.get('labor').value).toBe('1,000.00');
   });
 
-  it('should be focused the priceUnit cell when onEndPriceLaborUnitEditing is triggered and priceAndLaborForm is not valid', () => {
+  it('should be focused the priceUnit cell when onEndPriceUnitEditing is triggered and priceAndLaborForm is not valid', () => {
     const fixture = TestBed.createComponent(PriceAndLaborComponent);
     const component = fixture.componentInstance;
     component.priceLaborQuantity = {
@@ -408,12 +447,12 @@ describe('PriceAndLaborComponent', () => {
     const priceUnitId = fixture.debugElement.query(By.css('#priceUnitId'));
     priceUnitId.nativeElement.focus = jasmine.createSpy('focus');
 
-    fixture.componentInstance.onEndPriceLaborUnitEditing();
+    fixture.componentInstance.onEndPriceUnitEditing();
 
     expect(priceUnitId.nativeElement.focus).toHaveBeenCalled();
   });
 
-  it('should be not focused the priceUnit cell when onEndPriceLaborUnitEditing is triggered and priceAndLaborForm is valid', () => {
+  it('should be not focused the priceUnit cell when onEndPriceUnitEditing is triggered and priceAndLaborForm is valid', () => {
     const fixture = TestBed.createComponent(PriceAndLaborComponent);
     const component = fixture.componentInstance;
     component.priceLaborQuantity = {
@@ -429,7 +468,7 @@ describe('PriceAndLaborComponent', () => {
     const priceUnitId = fixture.debugElement.query(By.css('#priceUnitId'));
     priceUnitId.nativeElement.focus = jasmine.createSpy('focus');
 
-    fixture.componentInstance.onEndPriceLaborUnitEditing();
+    fixture.componentInstance.onEndPriceUnitEditing();
 
     expect(priceUnitId.nativeElement.focus).not.toHaveBeenCalled();
   });
@@ -592,7 +631,33 @@ describe('PriceAndLaborComponent', () => {
     component.isEditable = false;
     fixture.detectChanges();
 
-    component.onStartEditing("price");
+    component.onStartEditing('price');
     expect(component.priceAndLaborForm.get('price').value).toBe('1,200.00');
   });
+
+  using
+    .cases(
+      [{ labor: 123.55, key: '5', maxlength: '13' }],
+      [{ labor: 123, key: '.', maxlength: '13' }],
+      [{ labor: 123, key: '5', maxlength: '10' }]
+    )
+    .it('should set maxlength attribute for Labor cell to different values', (configuration) => {
+      const fixture = TestBed.createComponent(PriceAndLaborComponent);
+      const component = fixture.componentInstance;
+      const event = { key: configuration.key };
+      component.priceLaborQuantity = {
+        price: { price: 1200, totalPrice: 11111 },
+        labor: { labor: 4500, totalLabor: 200 },
+        quantity: 1,
+        priceLaborUnit: 1,
+      };
+      fixture.detectChanges();
+
+      component.priceAndLaborForm.get('labor').setValue(configuration.labor);
+
+      component.onKeyPress(event);
+
+      const laborCellAttribute = fixture.debugElement.query(By.css('#laborId')).nativeElement.getAttribute('maxlength');
+      expect(laborCellAttribute).toEqual(configuration.maxlength);
+    });
 });
