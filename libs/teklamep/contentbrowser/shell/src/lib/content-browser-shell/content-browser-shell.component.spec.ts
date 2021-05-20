@@ -4,11 +4,14 @@
 
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { ErrorState, UserInfoState } from '@hcworkspace/teklamep/shared/state';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
+import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { EntityState, TreeViewState } from '../+state/content-browser.reducer';
 import { ContentBrowserShellComponent } from './content-browser-shell.component';
 
@@ -22,6 +25,91 @@ describe('ContentBrowserShellComponent', () => {
     UserInfo: UserInfoState;
     Entity: EntityState;
   }>;
+  let contentBrowserFacade: ContentBrowserFacade;
+
+  const filtersMock = [
+    {
+      filterKey: 'manufacturers',
+      filterHeading: 'Manufacturer',
+      filterValue: 'manufacturers',
+      hasChildren: true,
+      id: 'manufacturer_id',
+      children: [
+        {
+          filterHeading: 'Trimble Generic - Trimble Generic',
+          filterKey: 'Trimble Generic - Trimble Generic',
+          hasChildren: true,
+          filterValue: 'Trimble Generic - Trimble Generic',
+          id: 'c2b07b47-1e6a-f00a-81de-7ba6c0a8070f',
+        },
+        {
+          filterHeading: 'Eaton Corporation - Crouse-Hinds',
+          filterKey: 'Eaton Corporation - Crouse-Hinds',
+          hasChildren: true,
+          filterValue: 'Eaton Corporation - Crouse-Hinds',
+          id: 'f2dd7512-2ca0-0a9d-2548-8f6899c95259',
+        },
+        {
+          filterHeading: 'General Electric Company - GE',
+          filterKey: 'General Electric Company - GE',
+          hasChildren: true,
+          filterValue: 'General Electric Company - GE',
+          id: '43cd45eb-7e83-7789-6251-5c232b62bfb1',
+        },
+      ],
+    },
+    {
+      filterKey: 'categories',
+      filterHeading: 'Category',
+      filterValue: 'categories',
+      hasChildren: true,
+      id: 'category_id',
+      children: [
+        {
+          filterHeading: undefined,
+          filterKey: undefined,
+          hasChildren: undefined,
+          filterValue: undefined,
+          id: undefined,
+        },
+        {
+          filterHeading: 'Lighting',
+          filterKey: 'Lighting',
+          hasChildren: false,
+          filterValue: 'Lighting',
+          id: 'a2b816b6-8c33-2190-b67a-f7cf81e38c48',
+        },
+        {
+          filterHeading: 'Grounding & Bonding',
+          filterKey: 'Grounding & Bonding',
+          hasChildren: true,
+          filterValue: 'Grounding & Bonding',
+          id: 'ad4c1a04-a8c7-8abd-e2ea-238d52166770',
+        },
+        {
+          filterHeading: 'Electrical Equipment',
+          filterKey: 'Electrical Equipment',
+          hasChildren: true,
+          filterValue: 'Electrical Equipment',
+          id: '85938bf7-e13f-2dbc-06c8-da1b76e78424',
+        },
+        {
+          filterHeading: 'Conduit Systems',
+          filterKey: 'Conduit Systems',
+          hasChildren: true,
+          filterValue: 'Conduit Systems',
+          id: '2f404023-26bb-dd32-dc9b-e7876f2f8176',
+        },
+        {
+          filterHeading: 'Pipe Fittings',
+          filterKey: 'Pipe Fittings',
+          hasChildren: true,
+          filterValue: 'Pipe Fittings',
+          id: '696b969b-9fd7-67c6-57ab-02821e5265b3',
+        },
+      ],
+    },
+  ];
 
   const mockedState = {
     Error: {
@@ -30,7 +118,7 @@ describe('ContentBrowserShellComponent', () => {
     },
     TreeView: {
       isLoadingFilters: false,
-      filterCategories: [],
+      filterCategories: filtersMock,
       selectedFilterKeys: [],
     },
     UserInfo: {
@@ -43,6 +131,7 @@ describe('ContentBrowserShellComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [RouterTestingModule],
       declarations: [ContentBrowserShellComponent],
       providers: [ErrorHandlerService, provideMockStore({ initialState: mockedState })],
     }).compileComponents();
@@ -55,6 +144,7 @@ describe('ContentBrowserShellComponent', () => {
       Entity: EntityState;
     }>;
     errorService = TestBed.inject(ErrorHandlerService);
+    contentBrowserFacade = TestBed.inject(ContentBrowserFacade) as ContentBrowserFacade;
   });
 
   beforeEach(() => {
@@ -65,6 +155,21 @@ describe('ContentBrowserShellComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('initialize with selection', () => {
+    store.setState({
+      ...mockedState,
+      TreeView: {
+        isLoadingFilters: false,
+        filterCategories: filtersMock,
+        selectedFilterKeys: [filtersMock[1].id, filtersMock[1].children[0].id],
+      },
+    });
+
+    component.ngOnInit();
+
+    expect(component.selectedFilterIds).toEqual([filtersMock[1].id, filtersMock[1].children[0].id]);
   });
 
   it('ngOnInit', () => {
@@ -169,6 +274,16 @@ describe('ContentBrowserShellComponent', () => {
 
     expect(component.isPrimaryButtonEnabled).toBeFalsy();
     expect((component as any).selectedItem).toEqual(testObject);
+  });
+
+  it('change senection index', () => {
+    component.selectedFilterIds = ['testEvent1', 'testEvent2', 'testEvent3'];
+    const expectedResult = ['testEvent1'];
+
+    spyOn(contentBrowserFacade, 'updateSelectedFilters');
+    component.selectionIndexChanged(1);
+
+    expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledWith(expectedResult);
   });
 
   it('close window', () => {

@@ -27,6 +27,7 @@ export class AppComponent {
       url: environment.notificationsSettings.notificationsURI,
     } as ISignalRHub;
 
+    // this dispatches SIGNALR_HUB_UNSTARTED, which is listened for in notifications.effects
     this.store.dispatch(createSignalRHub(hub));
   }
 

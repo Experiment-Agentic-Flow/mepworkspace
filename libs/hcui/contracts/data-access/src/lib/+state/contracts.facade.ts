@@ -29,4 +29,8 @@ export class ContractsFacade {
   closePanel() {
     this.store.dispatch(ContractsActions.closePanel());
   }
+  
+  selectContract(id: string) {
+    this.store.dispatch(ContractsActions.selectContract({ payload: id }));
+  }
 }
