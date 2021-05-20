@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { NoItemsComponent } from './no-items.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
@@ -6,7 +6,7 @@ describe('NoItemsComponent', () => {
   let component: NoItemsComponent;
   let fixture: ComponentFixture<NoItemsComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [ TranslocoTestingModule ],
       declarations: [ NoItemsComponent ],

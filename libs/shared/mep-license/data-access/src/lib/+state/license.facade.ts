@@ -40,7 +40,7 @@ export class LicenseFacade {
   featureBaseManageWBS$ = this.featureFlagData$.pipe(map(data => data.TruEst_Dev_BaseManageWBS));
   featureNewApplicationNavigation$ = this.featureFlagData$.pipe(map(data => data.TruEst_NewApplicationNavigation));
   featureContractManagement$ = this.featureFlagData$.pipe(map(data => data.TruEst_ContractManagement));
-
+  
   constructor(private store: Store<{ license: LicenseState }>) { }
 
   checkout(sku: string) {

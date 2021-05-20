@@ -22,7 +22,7 @@ import {
   SettingsService,
   StateService,
   TakeoffFacade
-} from '@hcworkspace/hcui/takeoff/data-access';
+} from '@hcworkspace/hcui/old-takeoff/data-access';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';

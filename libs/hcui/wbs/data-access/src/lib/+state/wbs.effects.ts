@@ -410,6 +410,45 @@ export class WbsEffects {
     )
   );
 
+  bulkUpdateNodes$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.bulkUpdateNodes),
+      exhaustMap((action) => {
+        return this.organizerService.bulkUpdateNodes(action.nodes, action.forestId, action.treeId).pipe(
+          map((result) => {
+            if (result.response.ok) {
+              const resultNodes: WbsNode[] = result.data.nodes.map((node) => {
+                const nodeResult = <WbsNode>{
+                  id: node.id,
+                  forestId: node.forestId,
+                  treeId: node.treeId,
+                  nodeName: node.name,
+                  deleted: node.deleted,
+                };
+                return nodeResult;
+              });
+              return WbsActions.bulkUpdateNodesSuccess({ nodes: resultNodes });
+            } else {
+              const resultStatus = result.response.status;
+              const resultStatusText = result.response.statusText;
+
+              throw new Error(
+                this.translocoService.translate('workBreakdownStructure.workBreakdownData.bulkUpdateNodesFailed', {
+                  resultStatus: resultStatus,
+                  resultStatusText: resultStatusText
+                })
+              );
+            }
+          }),
+          catchError((error) => {
+            this.logsFacade.saveLog(`${error.message}`, 'error');
+            return of(WbsActions.wbsError());
+          })
+        );
+      })
+    )
+  );
+
   wbsSetupError$ = createEffect(
     () =>
       this.actions$.pipe(

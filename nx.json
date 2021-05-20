@@ -1,10 +1,8 @@
 {
   "npmScope": "hcworkspace",
   "implicitDependencies": {
-    "angular.json": "*",
     "package.json": "*",
     "tslint.json": "*",
-    "nx.json": "*",
     "tsconfig.base.json": "*"
   },
   "tasksRunnerOptions": {
@@ -12,6 +10,12 @@
       "options": {
         "cacheableOperations": ["build", "lint", "test"],
         "cacheDirectory": "tmp/nx"
+      }
+    },
+    "cicd": {
+      "options": {
+        "cacheableOperations": ["build", "lint", "test"],
+        "cacheDirectory": "/tmp/nx"
       }
     }
   },
@@ -223,9 +227,6 @@
     "hcui-picklist-feature": {
       "tags": ["scope:hcui", "type:feature"]
     },
-    "hcui-takeoff-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
-    },
     "hcui-item-manager-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
     },
@@ -408,6 +409,9 @@
     },
     "shared-mep-license-feature": {
       "tags": ["scope:shared", "type:feature"]
+    },
+    "hcui-old-takeoff-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
     }
   }
 }
