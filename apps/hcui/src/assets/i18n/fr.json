@@ -1502,7 +1502,9 @@
       "contractNamePlaceholder":"Entrer un nom",
       "contractDescriptionPlaceholder":"Entrer une description",
       "create":"Créer",
-      "cancel":"Annuler"
+      "cancel":"Annuler",
+      "idIsRequired": "L'ID est requis",
+      "pleaseEnterUniqueId": "Veuillez entrer un ID unique"
     },
     "contractStatuses": {
       "inProgress": "En cours",
@@ -1698,5 +1700,9 @@
       "noData": "No data",
       "noDataText": "Il n'y a aucun coût ici. Cliquez sur «Créer un coût» pour ajouter votre premier coût dans cette liste."
     }
+  },
+  "toolbarTemplates": {
+    "editItemTooltip": "Modifier l'article ",
+    "deleteItemTooltip": "Supprimer l'article"
   }
 }

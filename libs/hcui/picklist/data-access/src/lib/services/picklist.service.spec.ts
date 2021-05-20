@@ -7,7 +7,6 @@ import { of } from 'rxjs';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { PicklistDataAccessConfig } from '../config/picklist.config';
 import { PicklistService } from './picklist.service';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { SystemSetupViewModel } from '../models/system-setup-view.model';
 import { PickListSetupViewModel } from '../models/picklist-setup-view.model';
 import { SeedSystemPayload } from '../models/seed-system-payload.model';
@@ -19,6 +18,7 @@ import { PickList } from '../models/picklist.model';
 import { CustomSizeData } from '../models/custom-size-data.model';
 import { CreateJobItemModel } from '../models/create-job-item.model';
 import { CreateCustomBDItemModel } from '../models/customer-building-data-item.model';
+import { StateService } from '../application-services/state.service';
 
 describe('PicklistService', () => {
   const config: PicklistDataAccessConfig = <any>{};
@@ -27,7 +27,7 @@ describe('PicklistService', () => {
     const logsFacade: LogsFacade = <any>{
       saveLog() {}
     };
-    const licenseFacadeStub: LicenseFacade = <any>{
+    const stateServiceStub: StateService = <any>{
       isCHLicenseFlag$: of(),
       isUkLicenseFlag$: of()
     };
@@ -38,7 +38,7 @@ describe('PicklistService', () => {
         PicklistService,
         { provide: PicklistDataAccessConfig, useFactory: () => config },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: LicenseFacade, useValue: licenseFacadeStub }
+        { provide: StateService, useValue: stateServiceStub }
       ]
     });
   });
@@ -47,10 +47,10 @@ describe('PicklistService', () => {
     it('should call getEstimateSystemSetup() and httpClient get with correct URL and UK discriminator.', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const stateService: StateService = TestBed.inject(StateService);
 
-      licenseFacade.isUkLicenseFlag$ = of(true);
-      licenseFacade.isCHLicenseFlag$ = of(false);
+      stateService.isUkLicenseFlag$ = of(true);
+      stateService.isCHLicenseFlag$ = of(false);
 
       const discriminator = Discriminator.UK;
       const industry = 'Mechanical';
@@ -79,11 +79,11 @@ describe('PicklistService', () => {
     it('should call getEstimateSystemSetup() and httpClient get with correct URL and US discriminator.', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const stateService: StateService = TestBed.inject(StateService);
       const industry = 'Mechanical';
 
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(false);
+      stateService.isUkLicenseFlag$ = of(false);
+      stateService.isCHLicenseFlag$ = of(false);
 
       const discriminator = Discriminator.US;
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
@@ -111,10 +111,10 @@ describe('PicklistService', () => {
     it('should call getEstimateSystemSetup() and httpClient get with correct industry URL and US discriminator.', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const stateService: StateService = TestBed.inject(StateService);
 
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(false);
+      stateService.isUkLicenseFlag$ = of(false);
+      stateService.isCHLicenseFlag$ = of(false);
 
       const discriminator = Discriminator.US;
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
@@ -146,10 +146,10 @@ describe('PicklistService', () => {
     it('should call getEstimateSystemSetup() and httpClient get with correct URL and CH discriminator.', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const stateService: StateService = TestBed.inject(StateService);
 
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(true);
+      stateService.isUkLicenseFlag$ = of(false);
+      stateService.isCHLicenseFlag$ = of(true);
 
       const discriminator = Discriminator.CH;
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
@@ -178,11 +178,11 @@ describe('PicklistService', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const stateService: StateService = TestBed.inject(StateService);
 
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(false);
+      stateService.isUkLicenseFlag$ = of(false);
+      stateService.isCHLicenseFlag$ = of(false);
 
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
@@ -211,14 +211,14 @@ describe('PicklistService', () => {
     it('should call getEstimateSystemSetupForEstimate(id) and httpClient get with correct URL and UK discriminator.', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const stateService: StateService = TestBed.inject(StateService);
 
       const id = '1234UK';
       const discriminator = Discriminator.UK;
       const industry = 'Mechanical';
 
-      licenseFacade.isUkLicenseFlag$ = of(true);
-      licenseFacade.isCHLicenseFlag$ = of(false);
+      stateService.isUkLicenseFlag$ = of(true);
+      stateService.isCHLicenseFlag$ = of(false);
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       let data: SystemSetupViewModel[];
@@ -246,13 +246,13 @@ describe('PicklistService', () => {
     it('should call getEstimateSystemSetupForEstimate(id) and httpClient get with correct URL and US discriminator.', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const stateService: StateService = TestBed.inject(StateService);
 
       const id = '1234US';
       const discriminator = Discriminator.US;
       const industry = 'Mechanical';
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(false);
+      stateService.isUkLicenseFlag$ = of(false);
+      stateService.isCHLicenseFlag$ = of(false);
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       let data: SystemSetupViewModel[];
@@ -280,13 +280,13 @@ describe('PicklistService', () => {
     it('should call getEstimateSystemSetupForEstimate(id) and httpClient get with correct URL and CH discriminator and industry.', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const stateService: StateService = TestBed.inject(StateService);
 
       const id = '1234CH';
       const discriminator = Discriminator.CH;
       const industry = 'Mechanical'
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(true);
+      stateService.isUkLicenseFlag$ = of(false);
+      stateService.isCHLicenseFlag$ = of(true);
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       let data: SystemSetupViewModel[];
@@ -314,12 +314,12 @@ describe('PicklistService', () => {
     it('should check the request details while get estimate system setup for estimate industry flag on', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const stateService: StateService = TestBed.inject(StateService);
 
       const id = '1234US';
       const discriminator = Discriminator.US;
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(false);
+      stateService.isUkLicenseFlag$ = of(false);
+      stateService.isCHLicenseFlag$ = of(false);
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       picklistService.getEstimateSystemSetupForEstimate(id, DiscriminatorIndustry.Electrical).subscribe();
@@ -338,11 +338,11 @@ describe('PicklistService', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const stateService: StateService = TestBed.inject(StateService);
 
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(false);
+      stateService.isUkLicenseFlag$ = of(false);
+      stateService.isCHLicenseFlag$ = of(false);
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       const id = '1234';
@@ -371,12 +371,12 @@ describe('PicklistService', () => {
     it('should call getEstimateTenantSetup(id) and httpClient get with correct URL and UK discriminator.', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const stateService: StateService = TestBed.inject(StateService);
 
       const id = '1234UK';
       const discriminator = Discriminator.UK;
-      licenseFacade.isUkLicenseFlag$ = of(true);
-      licenseFacade.isCHLicenseFlag$ = of(false);
+      stateService.isUkLicenseFlag$ = of(true);
+      stateService.isCHLicenseFlag$ = of(false);
       config.picklistURI = 'https://dev-estimateserviceTest/picklist/v2';
       const industry = DiscriminatorIndustry.Mechanical;
       let data: PickListSetupViewModel[];
@@ -404,13 +404,13 @@ describe('PicklistService', () => {
     it('should call getEstimateTenantSetup(id) and httpClient get with correct URL and US discriminator.', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const stateService: StateService = TestBed.inject(StateService);
       const industry = DiscriminatorIndustry.Mechanical;
 
       const id = '1234US';
       const discriminator = Discriminator.US;
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(false);
+      stateService.isUkLicenseFlag$ = of(false);
+      stateService.isCHLicenseFlag$ = of(false);
       config.picklistURI = 'https://dev-estimateserviceTest/picklist/v2';
 
       let data: PickListSetupViewModel[];
@@ -438,13 +438,13 @@ describe('PicklistService', () => {
     it('should call getEstimateTenantSetup(id) and httpClient get with correct URL and CH discriminator.', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const stateService: StateService = TestBed.inject(StateService);
 
       const id = '1234CH';
       const discriminator = Discriminator.CH;
       const industry = DiscriminatorIndustry.Mechanical;
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(true);
+      stateService.isUkLicenseFlag$ = of(false);
+      stateService.isCHLicenseFlag$ = of(true);
       config.picklistURI = 'https://dev-estimateserviceTest/picklist/v2';
 
       let data: PickListSetupViewModel[];
@@ -472,13 +472,13 @@ describe('PicklistService', () => {
     it('should call getEstimateTenantSetup(id, industry) and httpClient get with correct URL and US discriminator.', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const stateService: StateService = TestBed.inject(StateService);
 
       const id = '1234US';
       const discriminator = Discriminator.US;
       const industry = DiscriminatorIndustry.Electrical;
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(false);
+      stateService.isUkLicenseFlag$ = of(false);
+      stateService.isCHLicenseFlag$ = of(false);
       config.picklistURI = 'https://dev-estimateserviceTest/picklist/v2';
 
       let data: PickListSetupViewModel[];
@@ -509,11 +509,11 @@ describe('PicklistService', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const stateService: StateService = TestBed.inject(StateService);
 
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(false);
+      stateService.isUkLicenseFlag$ = of(false);
+      stateService.isCHLicenseFlag$ = of(false);
       config.picklistURI = 'https://dev-estimateserviceTest/picklist/v2';
 
       const id = '1234';
@@ -542,10 +542,10 @@ describe('PicklistService', () => {
     it('should call saveEstimateSystemSetup() and httpClient post with correct URL and set the UK discriminator for system object.', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const stateService: StateService = TestBed.inject(StateService);
 
-      licenseFacade.isUkLicenseFlag$ = of(true);
-      licenseFacade.isCHLicenseFlag$ = of(false);
+      stateService.isUkLicenseFlag$ = of(true);
+      stateService.isCHLicenseFlag$ = of(false);
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       let data: SystemSetupViewModel[];
@@ -574,10 +574,10 @@ describe('PicklistService', () => {
     it('should call saveEstimateSystemSetup() and httpClient post with correct URL and set the US discriminator for system object.', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const stateService: StateService = TestBed.inject(StateService);
 
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(false);
+      stateService.isUkLicenseFlag$ = of(false);
+      stateService.isCHLicenseFlag$ = of(false);
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       let data: SystemSetupViewModel[];
@@ -606,10 +606,10 @@ describe('PicklistService', () => {
     it('should call saveEstimateSystemSetup() and httpClient post with correct URL and set the CH discriminator for system object.', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const stateService: StateService = TestBed.inject(StateService);
 
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(true);
+      stateService.isUkLicenseFlag$ = of(false);
+      stateService.isCHLicenseFlag$ = of(true);
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       let data: SystemSetupViewModel[];
@@ -639,11 +639,11 @@ describe('PicklistService', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const stateService: StateService = TestBed.inject(StateService);
 
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(false);
+      stateService.isUkLicenseFlag$ = of(false);
+      stateService.isCHLicenseFlag$ = of(false);
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       const estimateRequestUri = config.systemURI + '/systemsetup';
@@ -874,9 +874,9 @@ describe('PicklistService', () => {
 
   describe('getFlatSystems()', () => {
     it('should call getFlatSystems() and httpClient get with correct URL and UK discriminator.', () => {
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(true);
-      licenseFacade.isCHLicenseFlag$ = of(false);
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isUkLicenseFlag$ = of(true);
+      stateService.isCHLicenseFlag$ = of(false);
 
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -900,9 +900,9 @@ describe('PicklistService', () => {
     });
 
     it('should call getFlatSystems() and httpClient get with correct URL and US discriminator.', () => {
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(false);
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isUkLicenseFlag$ = of(false);
+      stateService.isCHLicenseFlag$ = of(false);
 
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -926,9 +926,9 @@ describe('PicklistService', () => {
     });
 
     it('should call getFlatSystems() and httpClient get with correct URL and CH discriminator.', () => {
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(true);
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isUkLicenseFlag$ = of(false);
+      stateService.isCHLicenseFlag$ = of(true);
 
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -952,9 +952,9 @@ describe('PicklistService', () => {
     });
 
     it('should return an observable that emits the result for UK discriminator.', () => {
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(true);
-      licenseFacade.isCHLicenseFlag$ = of(false);
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isUkLicenseFlag$ = of(true);
+      stateService.isCHLicenseFlag$ = of(false);
 
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -978,9 +978,9 @@ describe('PicklistService', () => {
     });
 
     it('should return an observable that emits the result for US discriminator.', () => {
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(false);
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isUkLicenseFlag$ = of(false);
+      stateService.isCHLicenseFlag$ = of(false);
 
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -1004,9 +1004,9 @@ describe('PicklistService', () => {
     });
 
     it('should return an observable that emits the result for CH discriminator.', () => {
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(true);
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isUkLicenseFlag$ = of(false);
+      stateService.isCHLicenseFlag$ = of(true);
 
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
