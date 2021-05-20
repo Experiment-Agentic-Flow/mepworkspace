@@ -26,7 +26,7 @@ describe('OrchestrationFacade', () => {
   it('actionsWithFeatureFlag$ should return the actionsWithFeatureFlag provided by selector from store', () => {
     const expectedActionsWithFeatureFlag: ActionWithFeatureFlag[] = [
       {
-        flag: 'TruEst_NewGraphicalTakeoff',
+        flag: 'TruEst_NewTakeoff',
         action: OrchestrationActions.navigateToEstimates(),
         isExecuted: false,
       },

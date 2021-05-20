@@ -1,4 +1,5 @@
 export interface AuditTrailGridColumns {
+    Catalog,
     CatalogNumber?,
     ItemDescription,
     WorkBreakdown,
@@ -14,6 +15,7 @@ export interface AuditTrailGridColumns {
 }
 
 export const AuditTrailGridCommonColumns: AuditTrailGridColumns = {
+    Catalog: 'catalog',
     CatalogNumber: 'catalogNumber',
     ItemDescription: 'itemDescription',
     WorkBreakdown: 'workBreakdown1',
@@ -29,6 +31,7 @@ export const AuditTrailGridCommonColumns: AuditTrailGridColumns = {
 }
 
 export const AuditTrailGridSwissColumns: AuditTrailGridColumns = {
+    Catalog: 'catalog',
     CatalogNumber: 'catalogNumber',
     ItemDescription: 'itemDescription',
     WorkBreakdown: 'workBreakdown1',
@@ -43,6 +46,7 @@ export const AuditTrailGridSwissColumns: AuditTrailGridColumns = {
 }
 
 export const AuditTrailGridUKColumns: AuditTrailGridColumns = {
+    Catalog: 'catalog',
     CatalogNumber: 'catalogNumber',
     ItemDescription: 'itemDescription',
     Size: 'sizeString',
@@ -58,6 +62,7 @@ export const AuditTrailGridUKColumns: AuditTrailGridColumns = {
 }
 
 export const AuditTrailGridUSElectricalColumns: AuditTrailGridColumns = {
+    Catalog: 'catalog',
     CatalogNumber: 'catalogNumber',
     ItemDescription: 'itemDescription',
     Size: 'sizeString',

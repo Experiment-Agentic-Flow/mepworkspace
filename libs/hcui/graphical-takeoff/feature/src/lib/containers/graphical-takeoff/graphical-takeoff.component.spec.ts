@@ -4,7 +4,7 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from 
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
+import { AnnotationObjectInfo, CanvasModule, ToolsService } from '@hcworkspace/canvas';
 import {
   AuditTrailRecord,
   CANVAS_CALLBACK,
@@ -45,7 +45,7 @@ import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
 import DataSource from 'devextreme/data/data_source';
 import { using } from 'jasmine-test-cases';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Observable, of, Subject, throwError } from 'rxjs';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -134,13 +134,19 @@ describe('GraphicalTakeoffComponent', () => {
     }
   }
 
+  let annotationObjectInfo: AnnotationObjectInfo;
+
+  let stateServiceStub: StateService;
+
   beforeEach(
     waitForAsync(() => {
+      annotationObjectInfo = MockService(AnnotationObjectInfo);
+
       const toolsServiceStub = <any>{
         buildSimpleCommand: () => { },
         buildAddTakeoffCommand: () => { },
         buildDeleteTakeoffCommand: () => { },
-        getCanvasTools: (licenseType, detached) => {
+        getCanvasTools: () => {
           const tools: Array<CanvasCommand> = [
             // View Tools
             {
@@ -182,7 +188,7 @@ describe('GraphicalTakeoffComponent', () => {
         },
       };
 
-      const stateServiceStub = <any>{
+      stateServiceStub = <any>{
         accessToken$: of(),
         activeCommand$: of(),
         activeDrawingScale$: of(),
@@ -296,7 +302,7 @@ describe('GraphicalTakeoffComponent', () => {
         reloadAuditTrail() { },
         resetSelectedEstimateLineItem: () => { },
         saveCalibratedDrawingScale() { },
-        saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup) {},
+        saveNonTakeoffAnnotations: jasmine.createSpy('saveNonTakeoffAnnotations'),
         saveTakeoff(takeoffModel: TakeoffViewModel, counts: any) { },
         selectDrawing(drawing: any) { },
         selectDrawingScale(scaleId: string) { },
@@ -455,6 +461,7 @@ describe('GraphicalTakeoffComponent', () => {
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
           { provide: ToolsService, useFactory: () => toolsServiceStub },
           { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
           { provide: StateService, useFactory: () => stateServiceStub },
@@ -2846,78 +2853,94 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('onDataChanged()', () => {
     it('should do nothing if invalid event action', () => {
-      const stateService = TestBed.inject(StateService);
-      const saveSpy = spyOn(stateService, 'saveNonTakeoffAnnotations');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       const fakeEvent = { action: null };
 
       component.onDataChanged(fakeEvent);
 
-      expect(saveSpy).not.toHaveBeenCalled();
+      expect(stateServiceStub.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
     });
 
-    using.cases('rectangle','circle','arrow','stickyNote')
-    .it('should save a non-takeoff annotation by checking the group type, building an annotation group, and calling saveNonTakeoffAnnotations', (shapeName) => {
-      const stateService = TestBed.inject(StateService);
-      const saveSpy = spyOn(stateService, 'saveNonTakeoffAnnotations');
-      const mockObject = <any>{ groupType: shapeName, groupId: "a1", id: "foo42" };
-      const mockCanvasObjects = [mockObject, { ...mockObject, id: "foo43" }];
-      const fakeEvent = { action: "save", data: { objects: mockCanvasObjects , options: {runEnded: false, isNew: false}} };
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      const extractSpy = spyOn(component, "extractRawShapes").and.returnValue(mockCanvasObjects);
+    describe('on "save" action', () => {
+      describe('if annotation is non-takeoff', () => {
+        beforeEach(() => {
+          annotationObjectInfo.isTakeoffType = () => false;
+        });
 
-      component.selectedEstimateId = "b2";
-      component.activeDrawing = <any>{ id: "c3" };
-      component.activeCommandId = null;
+        it(`should save the annotation's group as non-takeoff annotations`, () => {
+          const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42' };
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+          const fakeEvent = {
+            action: 'save',
+            data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: false } },
+          };
+          fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          component = fixture.componentInstance;
+          const extractSpy = spyOn(component, 'extractRawShapes').and.returnValue(mockCanvasObjects);
 
-      const expectedAnnotationGroup = <any>{
-        id: "a1",
-        drawingId: "c3",
-        estimateId: "b2",
-        measureType: null,
-        estimateLineItemId: null,
-        annotations: mockCanvasObjects
-      }
+          component.selectedEstimateId = 'b2';
+          component.activeDrawing = <any>{ id: 'c3' };
+          component.activeCommandId = null;
 
-      component.onDataChanged(fakeEvent);
+          const expectedAnnotationGroup = <any>{
+            id: 'a1',
+            drawingId: 'c3',
+            estimateId: 'b2',
+            measureType: null,
+            estimateLineItemId: null,
+            annotations: mockCanvasObjects,
+          };
 
-      expect(saveSpy).toHaveBeenCalledWith(expectedAnnotationGroup);
-      expect(extractSpy).toHaveBeenCalledWith(mockCanvasObjects, false);
+          component.onDataChanged(fakeEvent);
+
+          expect(stateServiceStub.saveNonTakeoffAnnotations).toHaveBeenCalledWith(expectedAnnotationGroup);
+          expect(extractSpy).toHaveBeenCalledWith(mockCanvasObjects, false);
+        });
+      });
+
+      describe('if annotation is takeoff', () => {
+        beforeEach(() => {
+          annotationObjectInfo.isTakeoffType = () => true;
+        });
+
+        it('should NOT save as non-takeoff', () => {
+          const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42' };
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+          const fakeEvent = {
+            action: 'save',
+            data: { objects: mockCanvasObjects, options: { runEnded: true, isNew: false } },
+          };
+          fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          component = fixture.componentInstance;
+          const extractSpy = spyOn(component, 'extractRawShapes').and.returnValue(mockCanvasObjects);
+
+          component.onDataChanged(fakeEvent);
+
+          expect(stateServiceStub.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
+          expect(extractSpy).not.toHaveBeenCalled();
+        });
+
+        it('should call updateAnnotationGroup if runEnded is false and isNew is false', () => {
+          const mockObject = <any>{ groupType: 'connected-line', groupId: 'a1', id: 'foo42' };
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+          const fakeEvent = {
+            action: 'save',
+            data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: false } },
+          };
+          fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          component = fixture.componentInstance;
+          spyOn(component, 'updateAnnotationGroup');
+
+          component.onDataChanged(fakeEvent);
+
+          expect(component.updateAnnotationGroup).toHaveBeenCalledWith({
+            objects: mockCanvasObjects,
+            options: { runEnded: false, isNew: false },
+          });
+        });
+      });
     });
-
-    using.cases(['asdf'], null)
-    .it('should NOT save a non-takeoff annotation by if the group type does not match a proper shape or tool name', (shapeName) => {
-      const stateService = TestBed.inject(StateService);
-      const saveSpy = spyOn(stateService, 'saveNonTakeoffAnnotations');
-      const mockObject = <any>{ groupType: shapeName, groupId: "a1", id: "foo42" };
-      const mockCanvasObjects = [mockObject, { ...mockObject, id: "foo43" }];
-      const fakeEvent = { action: "save", data: { objects: mockCanvasObjects , options: {runEnded: true, isNew: false}} };
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      const extractSpy = spyOn(component, "extractRawShapes").and.returnValue(mockCanvasObjects);
-
-      component.onDataChanged(fakeEvent);
-
-      expect(saveSpy).not.toHaveBeenCalled();
-      expect(extractSpy).not.toHaveBeenCalled();
-    });
-
-    it('should call updateAnnotationGroup if runEnded is false and isNew is false', () => {
-      const mockObject = <any>{ groupType: "connected-line", groupId: "a1", id: "foo42" };
-      const mockCanvasObjects = [mockObject, { ...mockObject, id: "foo43" }];
-      const fakeEvent = { action: "save", data: { objects: mockCanvasObjects , options: {runEnded: false, isNew: false}} };
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      spyOn(component, "updateAnnotationGroup");
-
-      component.onDataChanged(fakeEvent);
-
-      expect(component.updateAnnotationGroup).toHaveBeenCalledWith({ objects: mockCanvasObjects , options: {runEnded: false, isNew: false}});
-
-    });
-
   });
 
   describe('extractRawShapes()', () => {
