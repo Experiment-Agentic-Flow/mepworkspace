@@ -6,4 +6,5 @@ export abstract class StateService {
   abstract isEUContent$: Observable<boolean>;
   abstract companyIndustry$: Observable<DiscriminatorIndustry>;
   abstract isSwissRegion$: Observable<boolean>;
+  abstract featureTakeoffListMgmt$: Observable<boolean>;
 }
