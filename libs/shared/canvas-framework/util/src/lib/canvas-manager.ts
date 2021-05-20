@@ -39,6 +39,7 @@ import PointGroupTool from './tools/point-group';
 import PolygonTool from './tools/polygon';
 
 import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
+import { AnnotaionToolsHandler } from './tools/tools.handler';
 
 /** Core Annotation Manager functions including "public" API
  *  DOES WAY TOO MUCH!!!
@@ -290,10 +291,11 @@ export class CanvasManager implements IMEPCanvas {
     StickyNoteTool.bindToolStickyNote();
     HighlighterTool.bindToolHighlighter();
     SearchResultsTool.bindToolSearchResult();
-    DimensionLineTool.bindToolDimensionLine();
     LinkedViewTool.bindToolLinkedView();
-    // self.bindToolAutoCount(); autocount is now a mode see bindmodepatternsearch
     PaintBrushTool.bindToolBrush();
+
+    const toolsHandler = new AnnotaionToolsHandler();
+    toolsHandler.bindTools(ActiveCanvas.canvas, [new DimensionLineTool()]);
 
     //modes
     PatternSearchMode.bindModePatternSearch();
