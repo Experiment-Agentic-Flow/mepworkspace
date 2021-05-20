@@ -2,12 +2,31 @@ import { Injectable } from '@angular/core';
 import { PriceLaborUnitCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { createColumnOptions } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
+import { take } from 'rxjs/operators';
+import { StateService } from '../../../application-services/state.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CustomItemGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) { }
+  constructor(
+    private translocoService: TranslocoService,
+    stateService: StateService
+  ) {
+    stateService.featureEditCustomItems$.pipe(take(1))
+      .subscribe(allowEditing => {
+        this.catalogNumber.allowEditing = allowEditing;
+        this.itemDescription.allowEditing = allowEditing;
+        this.material.allowEditing = allowEditing;
+        this.itemType.allowEditing = allowEditing;
+        // Note: size editing will be handled later
+        this.manufacturer.allowEditing = allowEditing;
+        this.price.allowEditing = allowEditing;
+        this.labor.allowEditing = allowEditing;
+        this.priceLaborUnit.allowEditing = allowEditing;
+      });
+  }
+
   catalogNumber = createColumnOptions({
     dataField: 'catalogNumber',
     caption: this.translocoService.translate('estimateTakeoff.grid.catalogueNumber'),
@@ -39,6 +58,7 @@ export class CustomItemGridColumnDefinition {
   size = createColumnOptions({
     dataField: 'sizeString',
     caption: this.translocoService.translate('estimateTakeoff.grid.size'),
+    allowEditing: false,
     cssClass: 'read-only-cell',
   });
 

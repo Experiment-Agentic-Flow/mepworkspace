@@ -18,9 +18,7 @@ describe('CustomItemGridComponent', () => {
           scrolling: {},
           dataSource: <any>{},
           stateStoring: { storageKey: '' },
-          keyboardNavigation: {
-            editOnKeyPress: true,
-          },
+          keyboardNavigation: {},
         };
       },
     };
@@ -39,7 +37,7 @@ describe('CustomItemGridComponent', () => {
   it('should create', () => {
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
-    component.gridOptions = <any>{};
+    component.gridOptions = <any>{ keyboardNavigation: {} };
     component.dataSource = <any>{};
     component.deselectRow = of(false);
 
@@ -58,9 +56,7 @@ describe('CustomItemGridComponent', () => {
       scrolling: {},
       dataSource: <any>{},
       paging: {},
-      keyboardNavigation: {
-        editOnKeyPress: true,
-      },
+      keyboardNavigation: { editOnKeyPress: true },
     };
 
     const customItemGridConfigFactorySpy = spyOn(customItemGridConfigFactory, 'getGridOptions').and.returnValue(
@@ -88,9 +84,7 @@ describe('CustomItemGridComponent', () => {
       paging: {
         pageSize: 100,
       },
-      keyboardNavigation: {
-        editOnKeyPress: true,
-      },
+      keyboardNavigation: { editOnKeyPress: true },
       remoteOperations: true,
       dataSource: <any>{},
     };
@@ -101,7 +95,7 @@ describe('CustomItemGridComponent', () => {
   it('should deselect the row when deselectRow is true', () => {
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
-    component.gridOptions = <any>{};
+    component.gridOptions = <any>{ keyboardNavigation: {} };
     component.dataSource = <any>{};
     component.deselectRow = of(true);
     component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() { } } } };
@@ -116,7 +110,7 @@ describe('CustomItemGridComponent', () => {
   it('should emit when onCustomItemSelected is called', () => {
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
-    component.gridOptions = <any>{};
+    component.gridOptions = <any>{ keyboardNavigation: {} };
     component.dataSource = <any>{};
     component.deselectRow = of(false);
 
@@ -142,7 +136,8 @@ describe('CustomItemGridComponent', () => {
       editing: {},
       scrolling: {},
       dataSource: <any>{},
-      paging: {}
+      paging: {},
+      keyboardNavigation: {},
     };
 
     spyOn(customItemGridConfigFactory, 'getGridOptions').and.returnValue(
@@ -151,7 +146,7 @@ describe('CustomItemGridComponent', () => {
 
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
-    component.gridOptions = <any>{};
+    component.gridOptions = <any>{ keyboardNavigation: {} };
     component.dataSource = <any>{};
     component.deselectRow = of(false);
 
@@ -176,9 +171,7 @@ describe('CustomItemGridComponent', () => {
       dataSource: <any>{},
       paging: {},
       stateStoring: {},
-      keyboardNavigation: {
-        editOnKeyPress: true,
-      },
+      keyboardNavigation: {},
     };
 
     spyOn(customItemGridConfigFactory, 'getGridOptions').and.returnValue(gridOptions);

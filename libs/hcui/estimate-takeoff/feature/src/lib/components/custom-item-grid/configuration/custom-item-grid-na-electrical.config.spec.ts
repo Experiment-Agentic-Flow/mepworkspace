@@ -13,6 +13,7 @@ describe('CustomItemGridNaElectricalConfig', () => {
 
     const stateServiceStub = <any>{
       currencySymbol$: of(),
+      featureEditCustomItems$: of(true),
     };
 
     TestBed.configureTestingModule({
