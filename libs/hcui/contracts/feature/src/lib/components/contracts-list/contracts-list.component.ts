@@ -1,8 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ContractsFacade, ContractsService } from '@hcworkspace/hcui/contracts/data-access';
+import { ContractsFacade } from '@hcworkspace/hcui/contracts/data-access';
 import { MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-import { TranslocoService } from '@ngneat/transloco';
-import DataSource from 'devextreme/data/data_source';
 import { takeWhile } from 'rxjs/operators';
 import { ContractsListConfig } from './configuration/contracts-list.config';
 
@@ -15,9 +13,15 @@ export class ContractsListComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   isAlive = true;
 
-  constructor(private gridConfig: ContractsListConfig, private contractsFacade: ContractsFacade, private translocoService: TranslocoService) {
+  constructor(
+    private gridConfig: ContractsListConfig,
+    private contractsFacade: ContractsFacade,
+  ) {
     this.gridOptions = this.gridConfig.options;
-    this.gridOptions.noDataText = "No data found.";
+    this.gridOptions.noDataText = 'No data found.';
+    this.gridOptions.onSelectionChanged = (event) => {
+      this.contractSelected(event.selectedRowsData[0].id);
+    };
   }
 
   ngOnInit() {
@@ -28,5 +32,9 @@ export class ContractsListComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.isAlive = false;
+  }
+
+  contractSelected(id: string) {
+    this.contractsFacade.selectContract(id);
   }
 }

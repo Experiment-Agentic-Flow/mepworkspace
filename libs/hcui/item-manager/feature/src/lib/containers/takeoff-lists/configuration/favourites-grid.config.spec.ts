@@ -44,5 +44,11 @@ describe('FavouritesGridConfig', () => {
       expect(config.options.columns[index].dataField).toEqual(dataField);
     });
   });
+
+  it('should set the toolbarOptions to the default settings', () => {
+    const config = TestBed.inject(FavouritesGridConfig);
+
+    expect(config.options.toolbarOptions.visible).toEqual(false);   
+  });
   
 });
