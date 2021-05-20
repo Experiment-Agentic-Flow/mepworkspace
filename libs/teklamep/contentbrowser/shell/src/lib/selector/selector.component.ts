@@ -19,7 +19,6 @@ import { select, Store } from '@ngrx/store';
 export class SelectorComponent implements OnInit {
   filterCategories: FilterCategory[] = [];
   selectedFilterIds: string[] = [];
-  breadCrumbs: Breadcrumb[] = [{ name: 'test' }, { name: 'test' }];
   hasPreviousSelection = false;
 
   constructor(
@@ -33,7 +32,6 @@ export class SelectorComponent implements OnInit {
     ]).subscribe(([filterCategories, selectedFilterCategories]) => {
       this.selectedFilterIds = selectedFilterCategories.map((filter) => filter.id);
       this.filterCategories = filterCategories;
-      this.breadCrumbs = selectedFilterCategories.map((filter) => ({ name: filter.filterHeading }));
       this.hasPreviousSelection = !this.hasPreviousSelection && selectedFilterCategories.length > 0;
     });
   }
@@ -64,13 +62,9 @@ export class SelectorComponent implements OnInit {
     if(!isLastPage){
       this.contentBrowserFacade.updateSelectedFilters(event);
     }else{
+      this.contentBrowserFacade.updateSelectedFilters(event);
       this.router.navigate(['/details']);
     }
-  }
-
-  selectionIndexChanged(index: number) {
-    const selectedIds = this.selectedFilterIds.slice(0, index);
-    this.contentBrowserFacade.updateSelectedFilters(selectedIds);
   }
 
   /**
