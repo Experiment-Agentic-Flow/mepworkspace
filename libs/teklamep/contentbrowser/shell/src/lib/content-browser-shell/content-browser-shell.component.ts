@@ -10,6 +10,10 @@ import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { FORBIDDEN, UNAUTHORIZED } from 'http-status-codes';
 import { EntityState } from '../+state/content-browser.reducer';
 import { contentBrowserSelectors } from '../+state/content-browser.selectors';
+import { ContentBrowserFacade } from '../+state/content-browser.facade';
+import { combineLatest } from 'rxjs';
+import { Breadcrumb } from '@hcworkspace/shared/ui';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-content-browser-shell',
@@ -23,15 +27,27 @@ export class ContentBrowserShellComponent implements OnInit {
   boundMethodNamePrimaryButton = 'getSelectionResult';
   boundMethodNameSecondaryButton = 'closeWindow';
   isPrimaryButtonEnabled = false;
+  selectedFilterIds: string[] = [];
+  breadCrumbs: Breadcrumb[] = [{ name: 'test' }, { name: 'test' }];
 
   private selectedItem: any;
 
   constructor(
+    private contentBrowserFacade: ContentBrowserFacade,
     private readonly userInfoStore: Store<fromSharedState.UserInfoState>,
     private readonly errorStore: Store<fromSharedState.ErrorState>,
     private readonly entityStore: Store<EntityState>,
-    private readonly handlerService: ErrorHandlerService
-  ) {}
+    private readonly handlerService: ErrorHandlerService,
+    private router: Router
+  ) {
+    combineLatest([
+      this.contentBrowserFacade.filterCategories$,
+      this.contentBrowserFacade.selectedFilterCategories$,
+    ]).subscribe(([_, selectedFilterCategories]) => {
+      this.selectedFilterIds = selectedFilterCategories.map((filter) => filter.id);
+      this.breadCrumbs = selectedFilterCategories.map((filter) => ({ name: filter.filterHeading }));
+    });
+  }
 
   ngOnInit(): void {
     const url = new URL(window.location.href);
@@ -77,6 +93,12 @@ export class ContentBrowserShellComponent implements OnInit {
         this.handlerService.toggleWarning(warning);
       }
     });
+  }
+
+  selectionIndexChanged(index: number) {
+    const selectedIds = this.selectedFilterIds.slice(0, index);
+    this.contentBrowserFacade.updateSelectedFilters(selectedIds);
+    this.router.navigate(['/selector']);
   }
 
   private setSelectedItem() {

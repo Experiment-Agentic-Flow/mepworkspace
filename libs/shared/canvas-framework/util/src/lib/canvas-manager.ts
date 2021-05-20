@@ -36,6 +36,7 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import PointGroupTool from './tools/point-group';
+import PolygonTool from './tools/polygon';
 
 import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
 
@@ -305,7 +306,7 @@ export class CanvasManager implements IMEPCanvas {
 
     //tools
     ConnectedLineTool.bindToolConnectedLine();
-    //self.bindToolConnectedPolygon(); NUKED OLD IMPLEMENTATION IT WAS VERY VERY BAD
+    PolygonTool.bindTool();
     CalibrateScaleTool.bindToolCalibrateScale();
     RectangleWorkspaceTool.bindToolRectangleWorkspace();
     ArrowLineTool.bindToolArrowLine();

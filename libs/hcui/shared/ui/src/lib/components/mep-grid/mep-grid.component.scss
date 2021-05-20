@@ -30,3 +30,12 @@
 :host ::ng-deep #mepGrid .dx-datagrid-total-footer .dx-datagrid-table.dx-datagrid-table-fixed {
   height: 38px;
 }
+
+:host ::ng-deep #mepGrid .dx-datagrid-header-panel {
+  height: 55px !important;
+}
+
+#actionToolBar{
+  float: right;  
+  margin-right: 8px;
+}
