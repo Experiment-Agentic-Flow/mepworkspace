@@ -782,6 +782,7 @@
       "navigate": "Navigieren",
       "annotate": "Kommentieren",
       "nextSummary": "Weiter: Zusammenfassung",
+      "polygon": "[Polygon]",
       "rectangle": "Rechteck",
       "circle": "Zirkel",
       "arrow": "Pfeil",
@@ -1500,7 +1501,9 @@
       "contractNamePlaceholder":"Name eingeben",
       "contractDescriptionPlaceholder":"Beschreibung eingeben",
       "create":"Erstellen",
-      "cancel":"Abbrechen"
+      "cancel":"Abbrechen",
+      "idIsRequired": "ID ist erforderlich",
+      "pleaseEnterUniqueId": "Geben Sie bitte eine eindeutige ID ein"
     },
     "contractStatuses": {
       "inProgress": "In Bearbeitung",
@@ -1696,5 +1699,9 @@
       "noData": "Keine Daten",
       "noDataText": "Hier gibt es keine Kosten! Tippen Sie auf „Kosten erstellen“, um Ihre ersten Kosten in diese Liste einzutragen."
     }
+  },
+  "toolbarTemplates": {
+    "editItemTooltip": "Artikel bearbeiten",
+    "deleteItemTooltip": "Artikel löschen"
   }
 }

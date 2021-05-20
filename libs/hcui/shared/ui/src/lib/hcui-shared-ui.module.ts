@@ -13,7 +13,7 @@ import { CommonCellTemplatesComponent } from './components/mep-grid/templates/co
 import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
 import { MEPTemplateDirective } from './components/mep-grid/templates/mep-template.directive';
 import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
-import { DxAccordionModule, DxDataGridModule, DxNumberBoxModule, DxPopupModule } from 'devextreme-angular';
+import { DxAccordionModule, DxDataGridModule, DxNumberBoxModule, DxPopupModule, DxToolbarModule, DxTooltipModule } from 'devextreme-angular';
 import { ItemQuantityComponent } from './components/item-quantity/item-quantity.component';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
 import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep-estimate-footer.component';
@@ -31,9 +31,11 @@ import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-in
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
 import { AccordionComponent } from './components/accordion/accordion.component';
 import { PriceAndLaborComponent } from './components/price-and-labor/price-and-labor.component';
-import { NumberFormatPipe } from './pipes/number-format/number-format.pipe';
-import { NumericInputModule, NUMERIC_INPUT_LOCALE } from '@ng-dl/numeric-input';
+import { NumericInputModule } from '@ng-dl/numeric-input';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
+import { MepToolbarComponent } from './components/mep-toolbar/mep-toolbar.component';
+import { ToolbarTemplates } from './components/mep-toolbar/templates/toolbar-templates.component';
+import { NumberFormatPipe } from './pipes/number-format/number-format.pipe';
 
 @NgModule({
   imports: [
@@ -54,6 +56,8 @@ import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.
     FormsModule,
     SharedUiModule,
     NumericInputModule,
+    DxToolbarModule,
+    DxTooltipModule
   ],
   declarations: [
     ItemCatalogDescriptionComponent,
@@ -78,6 +82,8 @@ import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.
     PriceAndLaborComponent,
     PricingLaborComponent,
     NumberFormatPipe,
+    MepToolbarComponent,
+    ToolbarTemplates
   ],
 
   exports: [
@@ -95,6 +101,7 @@ import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.
     ScrollIntoViewDirective,
     AutoFocusDirective,
     NumberFormatPipe,
+    MepToolbarComponent,
     PriceAndLaborComponent,
     PricingLaborComponent,
     AccordionComponent

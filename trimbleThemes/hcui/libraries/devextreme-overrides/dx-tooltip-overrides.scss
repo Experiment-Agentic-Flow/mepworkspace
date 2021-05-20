@@ -1,0 +1,11 @@
+::ng-deep .dx-overlay-content[role="tooltip"]{  
+    background-color: $col_trimble_gray;
+    color: $col_white;
+    padding: 0px;
+    font-size: 12px; 
+    font-weight: 600;
+  }  
+  
+::ng-deep .dx-tooltip-wrapper.dx-popover-wrapper .dx-popover-arrow:after {  
+    background-color: $col_trimble_gray;
+  }  

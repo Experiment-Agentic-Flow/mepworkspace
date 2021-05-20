@@ -783,6 +783,7 @@
       "annotate": "Annotate",
       "nextSummary": "Next: Summary",
       "unableToRotate": "Unable to rotate drawing because there are annotations or takeoffs",
+      "polygon": "Polygon",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",
@@ -1500,7 +1501,9 @@
       "contractNamePlaceholder":"Enter name",
       "contractDescriptionPlaceholder":"Enter description",
       "create":"Create",
-      "cancel":"Cancel"
+      "cancel":"Cancel",
+      "idIsRequired": "ID is required",
+      "pleaseEnterUniqueId": "Please enter a unique ID"
     },
     "contractStatuses": {
       "inProgress": "In Progress",
@@ -1696,5 +1699,9 @@
       "noData": "No data",
       "noDataText": "There are no costs here! Click \"Create Cost\" to add your first cost to this list."
     }
+  },
+  "toolbarTemplates": {
+    "editItemTooltip": "Edit Item",
+    "deleteItemTooltip": "Delete Item"
   }
 }
