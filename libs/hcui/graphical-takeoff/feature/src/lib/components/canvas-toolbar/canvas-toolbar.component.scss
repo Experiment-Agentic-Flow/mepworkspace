@@ -57,7 +57,7 @@
 }
 
 :host ::ng-deep {
-  //override the styles of all *buttons* within the mep-toolbar
+  //override the styles of all *buttons* within the canvas-toolbar
   button.btn.btn-light {
     height: 31px !important;
     width: 31px !important;

@@ -5,9 +5,9 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable, of } from 'rxjs';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { StateService } from '../../application-services/state.service';
-import { take, takeWhile } from 'rxjs/operators';
+import { map, take, takeWhile } from 'rxjs/operators';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { FavoriteViewModel } from 'libs/hcui/item-manager/data-access/src/lib/models/favorite.model';
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
@@ -21,6 +21,7 @@ import { Router } from '@angular/router';
 })
 export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit, OnDestroy {
   @ViewChild('ItemManagerModal') modal: DxPopupComponent;
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   
   companyIndustry = "";
   favouriteLists$: Observable<FavoriteViewModel[]>;
@@ -33,7 +34,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   isAlive = true;
   hasFavourites = false;
   isDataLoaded = false;
-
+ 
   constructor(
     private translocoService: TranslocoService,
     private itemManagerFacade: ItemManagerFacade,
@@ -71,6 +72,31 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.hoverStateEnabled = true;
+
+    //This commented code has been left in as an example how to implement the toolbar for a grid.
+
+    // this.gridOptions.toolbarOptions.toolbarItemClicked = (e) => this.onToolbarItemClicked(e);
+    // this.gridOptions.toolbarOptions.visible = true;
+    // this.gridOptions.toolbarOptions.items = [
+    //   {
+    //     location: "after", 
+    //     template: "deleteAction",        
+    //     disableItem$: this.disableToolbarItem$,
+    //     tooltipText: this.translocoService.translate('toolbarTemplates.deleteItemTooltip')
+    //   },
+    //   {
+    //     location: "after", 
+    //     template: "editAction",
+    //     disableItem$: this.disableToolbarItem$,
+    //     tooltipText: this.translocoService.translate('toolbarTemplates.editItemTooltip')
+    //   },
+    //   {
+    //     location: "after", 
+    //     template: "createAction",
+    //     text: this.translocoService.translate('itemManager.createList')        
+    //   }
+    // ];
+  
     this.gridOptions.onRowDblClick = this.onRowDblClick;
   }
 
@@ -178,12 +204,18 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     return favorite;
   }
 
-  selectTakeOffList(takeOffList: FavoriteViewModel) {
-    this.itemManagerFacade.setSelectedItem(takeOffList ? takeOffList.id : undefined);
+  onFavouriteListSelected(takeOffList: FavoriteViewModel[]) {
+    if(takeOffList?.length > 0){
+      this.itemManagerFacade.setSelectedItem(takeOffList[0].id);      
+    }
+    else {
+      this.clearSelectedItem()
+    }
   }
 
   clearSelectedItem(): void {
     this.itemManagerFacade.setSelectedItem(undefined);
+    this.mepGrid.dxGrid.instance.deselectAll();
   }
 
   ngOnDestroy(): void {
