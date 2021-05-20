@@ -53,6 +53,10 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('measure type should default to count', () => {
+    expect(component.itemForm.get('measureType').value).toEqual('count');
+  });
+
   it('should emit measureTypeChanged when onMeasureTypeChanged is called', () => {
     const measureSpy = spyOn(component.measureTypeChanged, 'emit');
 
