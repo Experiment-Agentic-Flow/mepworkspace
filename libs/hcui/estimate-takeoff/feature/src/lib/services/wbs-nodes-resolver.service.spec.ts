@@ -62,7 +62,7 @@ describe('WbsNodesResolverService', () => {
     )
     .it(
       'should load nodes when featureWBS$ is true and regionIndustryReferenceTree$ and customerForest$ are defined',
-      (regionIndustryReferenceTree, expectedTreeInformation, customerForest) => {
+      (regionIndustryReferenceTree, expectedTreesInformation, customerForest) => {
         const stateService: StateService = TestBed.inject(StateService);
         spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
         spyOnProperty(stateService, 'customerForest$').and.returnValue(of(customerForest));
@@ -73,7 +73,7 @@ describe('WbsNodesResolverService', () => {
 
         subject.resolve(<any>{}, <any>{});
 
-        expect(spyOnLoadNodes).toHaveBeenCalledWith(expectedTreeInformation);
+        expect(spyOnLoadNodes).toHaveBeenCalledWith(expectedTreesInformation);
       }
     );
 
