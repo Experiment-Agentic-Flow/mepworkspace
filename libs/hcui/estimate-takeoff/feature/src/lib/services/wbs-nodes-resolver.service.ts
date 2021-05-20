@@ -21,20 +21,20 @@ export class WbsNodesResolverService implements Resolve<boolean> {
         take(1)
       )
       .subscribe(([_, regionIndustryReferenceTree, customerForest]) => {
-        const treeInformation: { forestId: string; treeId: string }[] = [];
+        const treeInformationList: { forestId: string; treeId: string }[] = [];
         if (regionIndustryReferenceTree != null && customerForest != null) {
-          treeInformation.push({ forestId: customerForest, treeId: regionIndustryReferenceTree.treeId });
+          treeInformationList.push({ forestId: customerForest, treeId: regionIndustryReferenceTree.treeId });
         }
         if (
           (regionIndustryReferenceTree.region === 'US' || 'CA') &&
           regionIndustryReferenceTree.industry === DiscriminatorIndustry.Mechanical
         ) {
-          treeInformation.push({
+          treeInformationList.push({
             forestId: regionIndustryReferenceTree.forestId,
             treeId: regionIndustryReferenceTree.treeId,
           });
         }
-        return this.stateService.loadNodes(treeInformation);
+        return this.stateService.loadNodes(treeInformationList);
       });
 
     const wbsFeatureFlagNotRequired$ = this.stateService.featureWBS$.pipe(
