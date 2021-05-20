@@ -17,6 +17,7 @@ import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router, ActivatedRoute } from '@angular/router';
+import { MEPToolbarItem } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/toolbar-options';
 
 
 describe('TakeoffListsComponent', () => {
@@ -50,15 +51,16 @@ describe('TakeoffListsComponent', () => {
 
     const itemManagerFacadeStub = {
       addTakeoffList: undefined,
-      loadTakeoffLists() {}, 
+      loadTakeoffLists() {},
       setSelectedArea() {},
       takeoffLists$: of(<any>[]),
       setHeader(header: string) {},
       setBreadcrumbs(breadcrumbs: string) {},
+      setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
       selectedItemId$: of(null)
-    
+
     }
-   
+
     const itemManagerStateService = {
       companyIndustry$: of("Electrical")
     }
@@ -195,7 +197,7 @@ describe('TakeoffListsComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('Should create an array of industries', () => {    
+    it('Should create an array of industries', () => {
       component.ngOnInit();
 
       expect(component.industryList).toEqual([
@@ -206,7 +208,7 @@ describe('TakeoffListsComponent', () => {
 
     it('Should set hasFavourites to true if the favourites list is greater or equal to one', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.takeoffLists$ = of(<any>[{id: "12346", industry: "Electrical"}]);   
+      itemManagerFacade.takeoffLists$ = of(<any>[{id: "12346", industry: "Electrical"}]);
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
       component.hasFavourites = false;
@@ -218,35 +220,35 @@ describe('TakeoffListsComponent', () => {
 
     it('Should set hasFavourites to false if the favourites list is empty', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.takeoffLists$ = of(<any>[]);  
+      itemManagerFacade.takeoffLists$ = of(<any>[]);
 
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
       component.hasFavourites = true;
 
-     
+
       fixture.detectChanges();
       expect(component.hasFavourites).toBe(false);
-     
+
     });
 
     it('Should set hasFavourites to false if the favourites list is null', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.takeoffLists$ = of(null);  
-       
+      itemManagerFacade.takeoffLists$ = of(null);
+
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
       component.hasFavourites = true;
 
-     
+
       fixture.detectChanges();
       expect(component.hasFavourites).toBe(false);
-     
+
     });
 
     it('Should set gridOptions datasource to the takeoffLists and isDataLoaded to true', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.takeoffLists$ = of(<any>[{id: "12346", industry: "Electrical"}]);   
+      itemManagerFacade.takeoffLists$ = of(<any>[{id: "12346", industry: "Electrical"}]);
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
       component.hasFavourites = false;
@@ -255,6 +257,28 @@ describe('TakeoffListsComponent', () => {
 
       expect(component.isDataLoaded).toBe(true);
       expect(component.gridOptions.dataSource).toEqual(<any>[{id: "12346", industry: "region.electrical"}]);
+    });
+
+    it('disableToolbarItem$ should emit true if no item is selected', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.selectedItemId$ = of();
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+
+      component.disableToolbarItem$.subscribe((disableToolbar) => {
+        expect(disableToolbar).toBe(true);
+      });
+    });
+
+    it('disableToolbarItem$ should emit false if an item is selected', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.selectedItemId$ = of("123456");
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+
+      component.disableToolbarItem$.subscribe((disableToolbar) => {
+        expect(disableToolbar).toBe(false);
+      });
     });
   });
 
@@ -400,7 +424,7 @@ describe('TakeoffListsComponent', () => {
       component.onModalHidden({});
       expect(component.modalParameters.input).toBeNull();
     });
-  }); 
+  });
 
   describe('editItem', () => {
     it('should throw not implemented error', () => {
@@ -473,7 +497,7 @@ describe('TakeoffListsComponent', () => {
     it('should call clearSelectedItem if the takeoff list is empty', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
-      
+
 
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
@@ -492,11 +516,11 @@ describe('TakeoffListsComponent', () => {
 
       expect(component.clearSelectedItem).toHaveBeenCalled();
     });
-   
+
     it('should call clearSelectedItem if the takeoff list is null', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
-      
+
 
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;

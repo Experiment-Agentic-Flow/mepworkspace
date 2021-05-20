@@ -11,6 +11,7 @@ import {
   setSelectedItem,
   loadItemListSuccess,
   setBreadCrumbs,
+  setToolbarItems,
   setHeader,
   openCreateCustomItemModal,
   closeCreateCustomItemModal,
@@ -27,6 +28,7 @@ import {
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 import { FavoriteViewModel } from '../models/favorite.model';
+import { MEPToolbarItem } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/toolbar-options';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
 
@@ -45,6 +47,7 @@ export interface ItemManagerState  //get response object
   activeArea: ActiveArea | null;
   selectedItemId: string;
   breadCrumbs: BreadCrumb[];
+  toolbarItems: MEPToolbarItem[];
   header: string;
   takeoffListsLoaded: boolean;
   createCustomItemModalOpen: boolean
@@ -76,6 +79,7 @@ export const initialState: ItemManagerState = {
   activeArea: null,
   selectedItemId: null,
   breadCrumbs: null,
+  toolbarItems: null,
   header: null,
   takeoffListsLoaded: false,
   createCustomItemModalOpen: false,
@@ -170,6 +174,14 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
         ...state,
         breadCrumbs: action.payload
+      };
+      break;
+    }
+
+    case setToolbarItems.type: {
+      state = {
+        ...state,
+        toolbarItems: action.payload
       };
       break;
     }

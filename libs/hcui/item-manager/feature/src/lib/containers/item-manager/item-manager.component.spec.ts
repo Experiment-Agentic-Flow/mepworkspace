@@ -28,14 +28,37 @@ import { ItemManagerListComponent } from '../../components/item-list/item-list.c
 import { MockComponent } from 'ng-mocks';
 import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
 import { StateService } from '../../application-services/state.service';
+import { MEPToolbarItem } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/toolbar-options';
 
 describe('ItemManagerComponent', () => {
   beforeEach(async(() => {
+
+    const toolbarItems = [
+      {
+        location: "after",
+        template: "deleteAction",
+        disableItem$: true,
+        tooltipText: "testDelete"
+      },
+      {
+        location: "after",
+        template: "editAction",
+        disableItem$: false,
+        tooltipText: "testEdit"
+      },
+      {
+        location: "after",
+        template: "createAction",
+        text: "testCreate"
+      }
+    ] as MEPToolbarItem[];
+
     const itemManagerFacadeStub = <any>{
       childFolders$: of([]),
       currentFolderInfo$: of({}),
       activeArea$: of({}),
       breadCrumbs$: of(""),
+      toolbarItems$: of(toolbarItems),
       loadFolder() { },
       saveFolder() { },
       editFolder() { },
@@ -97,31 +120,6 @@ describe('ItemManagerComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('disableToolbarItem$ should emit true if no item is selected', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.selectedItemId$ = of();
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-
-      component.disableToolbarItem$.subscribe((disableToolbar) => {
-        expect(disableToolbar).toBe(true);
-      });
-    });
-
-    it('disableToolbarItem$ should emit false if an item is selected', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.selectedItemId$ = of("123456");
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-
-      component.disableToolbarItem$.subscribe((disableToolbar) => {
-        expect(disableToolbar).toBe(false);
-      });
-    });
-  
-  });
-
-  describe('ngOnInit', () => {
     it('should include the "Favorites" nav data item for users with the feature flag', () => {
       const stateServiceStub = <StateService>TestBed.inject(StateService);
       stateServiceStub.featureTakeoffListMgmt$ = of(true);
@@ -153,9 +151,9 @@ describe('ItemManagerComponent', () => {
     it('should configure the toolbar items', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      
+
       fixture.detectChanges();
-      
+
       expect(component.toolbarItems.length).toEqual(3);
     });
   });
@@ -231,7 +229,7 @@ describe('ItemManagerComponent', () => {
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-     
+
 
       component.header$ = of('');
       component.activeComponent = <any>{
