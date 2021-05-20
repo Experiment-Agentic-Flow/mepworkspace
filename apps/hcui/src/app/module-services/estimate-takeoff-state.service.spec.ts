@@ -9,9 +9,11 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
 import { EstimateItemHelper } from '../services/estimate-item-helper.service';
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{};
+  const drawingFacadeStub=<any>{};
   const licenseFacadeStub = <any>{
     get featureWBS$() {
       return EMPTY;
@@ -69,6 +71,10 @@ describe('EstimateTakeoffStateService', () => {
         {
           provide: LicenseFacade,
           useFactory: () => licenseFacadeStub,
+        },
+        {
+          provide: DrawingsFacade,
+          useFactory: () => drawingFacadeStub,
         },
         {
           provide: EstimatesFacade,

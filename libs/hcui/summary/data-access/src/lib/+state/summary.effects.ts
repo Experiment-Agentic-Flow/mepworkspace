@@ -29,11 +29,11 @@ import { TakeoffSummaryModel } from '../models/takeoff-summary.model';
 import { TranslocoService } from '@ngneat/transloco';
 import { LogsFacade } from '@hcworkspace/logger';
 import { ToastService } from '@hcworkspace/utils-common';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';
 import { SummaryFacade } from './summary.facade';
+import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class SummaryEffects {
@@ -43,7 +43,7 @@ export class SummaryEffects {
     private logsFacade: LogsFacade,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private drawingsFacade: DrawingsFacade,
+    private stateService: StateService,
     private estimatesFacade: EstimatesFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private lineItemSummaryService: EstimateLineItemSummaryService,
@@ -53,7 +53,7 @@ export class SummaryEffects {
   @Effect()
   loadSummary$ = this.dataPersistence.fetch(SummaryActionTypes.LoadSummary, {
     run: (action: LoadSummary, state: any) => {
-      return combineLatest([this.estimatesFacade.selectedEstimate$, this.drawingsFacade.allDrawings$]).pipe(
+      return combineLatest([this.estimatesFacade.selectedEstimate$, this.stateService.allDrawings$]).pipe(
         take(1),
         switchMap(([estimate, drawings]) => {
           return this.summaryService.getSummaryWithDrawings(drawings, estimate);
@@ -105,7 +105,7 @@ export class SummaryEffects {
   @Effect()
   vendorQuoteRequest$ = this.dataPersistence.optimisticUpdate(SummaryActionTypes.RequestVendorQuote, {
     run: (action: RequestVendorQuote, state: any) => {
-      return combineLatest([this.estimatesFacade.selectedEstimate$, this.drawingsFacade.allDrawings$]).pipe(
+      return combineLatest([this.estimatesFacade.selectedEstimate$, this.stateService.allDrawings$]).pipe(
         take(1),
         concatMap(([selectedEstimate, drawings]) => {
           const drawingsList = drawings.filter((item) => item.estimateId.indexOf(state.estimates.selectedId) !== -1);
@@ -185,7 +185,7 @@ export class SummaryEffects {
   saveSummary(state: any) {
     return combineLatest([
       this.estimatesFacade.selectedEstimate$,
-      this.drawingsFacade.allDrawings$,
+      this.stateService.allDrawings$,
       this.mepAuthenticateFacade.isAuthenticated$,
     ]).pipe(
       take(1),
