@@ -8,7 +8,6 @@ import {
   ItemLibrarySearchAdapter,
   ItemLibrarySearchService,
 } from '@hcworkspace/hcui/content-providers/item-library/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { StateService } from '../../application-services/state.service';
 import { scopeName } from '../../transloco.scope';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
@@ -22,7 +21,6 @@ export class ItemLibraryContentProvider implements ContentProvider {
     searchAdapter: ItemLibrarySearchAdapter,
     private translocoService: TranslocoService,
     private stateService: StateService,
-    private licenseFacade: LicenseFacade,
     private itemLibrarySearchService: ItemLibrarySearchService
   ) {
     const translationsLoaded$ = this.translocoService.events$.pipe(
@@ -31,8 +29,8 @@ export class ItemLibraryContentProvider implements ContentProvider {
     );
 
     combineLatest([
-      this.licenseFacade.loaded$,
-      this.licenseFacade.featureFlagData$,
+      this.stateService.isLicenseLoaded$,
+      this.stateService.featureFlagData$,
       this.stateService.selectedEstimate$,
       translationsLoaded$,
     ]).subscribe(([licenseLoaded, featureFlags, selectedEstimate, _]) => {

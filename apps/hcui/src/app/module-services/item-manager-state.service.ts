@@ -8,6 +8,7 @@ import { StateService } from '@hcworkspace/hcui/item-manager/feature';
   providedIn: 'root'
 })
 export class ItemManagerStateService extends StateService {
+  featureTakeoffListMgmt$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
   isSwissRegion$: Observable<boolean>;
@@ -20,5 +21,6 @@ export class ItemManagerStateService extends StateService {
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
+    this.featureTakeoffListMgmt$ = this.licenseFacade.featureTakeoffListMgmt$;
   }
 }

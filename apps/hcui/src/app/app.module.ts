@@ -176,7 +176,8 @@ import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/fea
 import { HcuiGraphicalTakeoffDataAccessModule } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/hcui/direct-costs/feature';
 import { contractsConfig } from './module-configs/contracts-data-access-config';
-
+import { StateService as PicklistStateServiceInterface } from '@hcworkspace/hcui/picklist/data-access';
+import { PickListStateService } from './module-services/picklist-state.service';
 @NgModule({
   declarations: [
     AppComponent,
@@ -212,7 +213,7 @@ import { contractsConfig } from './module-configs/contracts-data-access-config';
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: EstimateExportStateService, useExisting: EstimateExportStateServiceInterface },
     { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
-
+    { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
     {
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService,
