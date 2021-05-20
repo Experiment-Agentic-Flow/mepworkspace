@@ -12,7 +12,6 @@ import { PriceLaborUnitCellTemplateComponent } from './components/templates/pric
 import { windowProvider, WindowToken } from './window';
 import { WorkBreakdownCellTemplateComponent } from './components/templates/work-breakdown-cell-template.component';
 import { QuantityCellTemplateComponent } from './components/templates/quantity-cell-template.component';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { WorkBreakdownEditCellTemplateComponent } from './components/templates/work-breakdown-edit-cell-template.component';
@@ -30,7 +29,6 @@ import { SourceCellTemplateComponent } from './components/templates/source-cell-
     TranslocoLocaleModule.init(),
     AngularSvgIconModule,
     NgbTooltipModule,
-    NgSelectModule,
     FormsModule,
     HcuiSharedUiModule
   ],
@@ -39,18 +37,18 @@ import { SourceCellTemplateComponent } from './components/templates/source-cell-
     DiscountMultiplierCellTemplateComponent,
     PriceLaborUnitCellTemplateComponent,
     WorkBreakdownCellTemplateComponent,
+    WorkBreakdownEditCellTemplateComponent,
     QuantityCellTemplateComponent,
-    SourceCellTemplateComponent,
-    WorkBreakdownEditCellTemplateComponent
+    SourceCellTemplateComponent
   ],
   exports: [
     TakeoffToolbarComponent,
     DiscountMultiplierCellTemplateComponent,
     PriceLaborUnitCellTemplateComponent,
     WorkBreakdownCellTemplateComponent,
+    WorkBreakdownEditCellTemplateComponent,
     QuantityCellTemplateComponent,
-    SourceCellTemplateComponent,
-    WorkBreakdownEditCellTemplateComponent
+    SourceCellTemplateComponent
   ],
 })
 export class HcuiEstimateTakeoffUiModule {

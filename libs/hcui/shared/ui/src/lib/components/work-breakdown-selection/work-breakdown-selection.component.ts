@@ -16,7 +16,7 @@ export class WorkBreakdownSelectionComponent implements OnInit, OnChanges {
   @Input() selectedItem: WbsNode;
   @Input() showHeader = true;
   @Output() onManageWbsOptionClicked = new EventEmitter();
-  @Output() onItemChanged = new EventEmitter();
+  @Output() itemChanged = new EventEmitter();
 
   constructor() {}
 
@@ -34,19 +34,19 @@ export class WorkBreakdownSelectionComponent implements OnInit, OnChanges {
       nodeName: name,
       treeId: null,
       forestId: null
-    }
+    };
     return wbsNode;
   }
 
   onNodeChange(nodeEvent: WbsNode) {
     //when a new wbs is created, the items list is sorted alphabetically
-    if (nodeEvent != null && !this.items.find(item => item.nodeName === nodeEvent.nodeName)) {
+    if (nodeEvent != null && !this.items.find((item) => item.nodeName === nodeEvent.nodeName)) {
       this.items = [...this.items, nodeEvent];
       this.items = this.sortItems(this.items);
     }
 
-    if( this.isEditMode ){
-      this.onItemChanged.emit(nodeEvent);
+    if (this.isEditMode) {
+      this.itemChanged.emit(nodeEvent);
     }
   }
 

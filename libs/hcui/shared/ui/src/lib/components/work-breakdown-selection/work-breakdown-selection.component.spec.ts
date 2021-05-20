@@ -211,14 +211,13 @@ describe('WorkBreakdownSelectionComponent', () => {
     component = fixture.componentInstance;
     component.items = wbsMockData;
     component.isEditMode = true;
-    spyOn(component.onItemChanged, 'emit');
+    spyOn(component.itemChanged, 'emit');
     fixture.detectChanges();
-
 
     const wbsNode: WbsNode = wbsMockData[0];
     component.onNodeChange(wbsNode);
 
-    expect(component.onItemChanged.emit).toHaveBeenCalledWith(wbsNode);
+    expect(component.itemChanged.emit).toHaveBeenCalledWith(wbsNode);
   });
 
   it('onNodeChange should not emit the node if isEditMode is false', () => {
@@ -226,13 +225,12 @@ describe('WorkBreakdownSelectionComponent', () => {
     component = fixture.componentInstance;
     component.items = wbsMockData;
     component.isEditMode = false;
-    spyOn(component.onItemChanged, 'emit');
+    spyOn(component.itemChanged, 'emit');
     fixture.detectChanges();
-
 
     const wbsNode: WbsNode = wbsMockData[0];
     component.onNodeChange(wbsNode);
 
-    expect(component.onItemChanged.emit).not.toHaveBeenCalled();
+    expect(component.itemChanged.emit).not.toHaveBeenCalled();
   });
 });

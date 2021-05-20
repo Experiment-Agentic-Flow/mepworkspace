@@ -78,7 +78,7 @@ describe('WorkBreakdownEditCellTemplateComponent', () => {
           nodeName: 'Area 2',
         };
     const cellInfo: any = { value: undefined, setValue: () => { } };
-    const setSpy = spyOn(cellInfo, 'setValue');
+    const setValueSpy = spyOn(cellInfo, 'setValue');
 
     component.onItemChanged(node, cellInfo);
 
@@ -90,7 +90,7 @@ describe('WorkBreakdownEditCellTemplateComponent', () => {
         nodeName: 'Area 2',
       };
 
-    expect(setSpy).toHaveBeenCalledWith(nodeMetadata);
+    expect(setValueSpy).toHaveBeenCalledWith(nodeMetadata);
   });
 
   it('onItemChanged() should call setValue() method when a node is removed', () => {
