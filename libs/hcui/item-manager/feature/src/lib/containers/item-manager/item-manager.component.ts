@@ -6,7 +6,7 @@ import { takeWhile, map, delay,  filter } from 'rxjs/operators';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable } from 'rxjs';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-item-manager',
@@ -38,7 +38,7 @@ export class ItemManagerComponent implements OnInit {
 
 
   constructor(private itemManagerFacade: ItemManagerFacade,
-              private licenseFacade: LicenseFacade,
+              private stateService: StateService,
               private translocoService: TranslocoService,
               private router: Router) {
     // The use of the the transloco structural directive results in the change detection cycle starting before any of it's child components are constructed.
@@ -72,7 +72,7 @@ export class ItemManagerComponent implements OnInit {
   isItemListUrl = () => this.router.url.includes('/mycontent/lists/') || false;
 
   ngOnInit() {
-    this.licenseFacade.featureTakeoffListMgmt$.pipe(takeWhile(()=>this.alive)).subscribe(flag => {
+    this.stateService.featureTakeoffListMgmt$.pipe(takeWhile(()=>this.alive)).subscribe(flag => {
       this.navDataItems = [{
         path: '/mycontent',
         name: this.translocoService.translate('sidebar.itemLibrary'),
