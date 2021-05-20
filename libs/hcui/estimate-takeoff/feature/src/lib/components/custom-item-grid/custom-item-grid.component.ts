@@ -30,9 +30,8 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
       this.gridOptions.scrolling.rowRenderingMode = 'virtual';
       this.gridOptions.scrolling.mode = 'virtual';
       this.gridOptions.paging.pageSize = 100;
-      //!!!this.gridOptions.editing.selectTextOnEditStart = false;
+      this.gridOptions.editing.selectTextOnEditStart = true;
       this.gridOptions.keyboardNavigation.editOnKeyPress = true;
-      //!!!this.gridOptions.editSelectHybrid = true;
     });
     this.stateService.userId$
       .pipe(

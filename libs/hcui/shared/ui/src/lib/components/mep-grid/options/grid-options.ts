@@ -18,7 +18,6 @@ export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns' | 'sum
   columns: MEPColumnOptions[];
   summary?: MEPSummaryOptions;
   columnAutoWidth?: boolean;
-  editSelectHybrid: boolean;  // Single-clicking an editable cell selects the row initially
 }
 
 export const defaultMEPGridOptions: MEPGridOptions = {
@@ -46,7 +45,6 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   wordWrapEnabled: true,
   columnResizingMode: 'widget',
   keyboardNavigation: createKeyboardNavigationOptions(),
-  editSelectHybrid: false,
 };
 
 /**

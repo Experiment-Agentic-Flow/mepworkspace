@@ -13,7 +13,15 @@ describe('CustomItemGridComponent', () => {
   beforeEach(() => {
     const customItemGridConfigFactoryStub = <any>{
       getGridOptions() {
-        return <any>{ editing: {}, scrolling: {}, dataSource: <any>{}, stateStoring: { storageKey: '' } };
+        return <any>{
+          editing: {},
+          scrolling: {},
+          dataSource: <any>{},
+          stateStoring: { storageKey: '' },
+          keyboardNavigation: {
+            editOnKeyPress: true,
+          },
+        };
       },
     };
     const stateService = { contentViewType$: EMPTY, userId$: EMPTY };
@@ -49,7 +57,10 @@ describe('CustomItemGridComponent', () => {
       editing: {},
       scrolling: {},
       dataSource: <any>{},
-      paging: {}
+      paging: {},
+      keyboardNavigation: {
+        editOnKeyPress: true,
+      },
     };
 
     const customItemGridConfigFactorySpy = spyOn(customItemGridConfigFactory, 'getGridOptions').and.returnValue(
@@ -67,6 +78,7 @@ describe('CustomItemGridComponent', () => {
     const expectedGridOptions = <any>{
       editing: {
         mode: 'cell',
+        selectTextOnEditStart: true,
       },
       scrolling: {
         showScrollbar: 'onHover',
@@ -75,6 +87,9 @@ describe('CustomItemGridComponent', () => {
       },
       paging: {
         pageSize: 100,
+      },
+      keyboardNavigation: {
+        editOnKeyPress: true,
       },
       remoteOperations: true,
       dataSource: <any>{},
@@ -89,7 +104,7 @@ describe('CustomItemGridComponent', () => {
     component.gridOptions = <any>{};
     component.dataSource = <any>{};
     component.deselectRow = of(true);
-    component.mepGrid = <any>{ dxGrid: <any> { instance: <any> { deselectAll() {} } }};
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() { } } } };
 
     const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
@@ -160,7 +175,10 @@ describe('CustomItemGridComponent', () => {
       scrolling: {},
       dataSource: <any>{},
       paging: {},
-      stateStoring: {}
+      stateStoring: {},
+      keyboardNavigation: {
+        editOnKeyPress: true,
+      },
     };
 
     spyOn(customItemGridConfigFactory, 'getGridOptions').and.returnValue(gridOptions);
