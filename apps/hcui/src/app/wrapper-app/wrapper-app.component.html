@@ -1,12 +1,11 @@
 <div class="h-100">
-  <div *ngIf="isNewLayout; else oldLayout" class="new-layout-container">
+  <ng-container *ngIf="isNewLayout; else oldLayout" class="new-layout-container">
     <mep-new-layout></mep-new-layout>
-  </div>
+  </ng-container>
 
   <ng-template #oldLayout>
     <div class="app-container">
       <mep-root></mep-root>
     </div>
   </ng-template>
-
 </div>

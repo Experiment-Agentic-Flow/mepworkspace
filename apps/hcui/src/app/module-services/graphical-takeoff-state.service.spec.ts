@@ -8,7 +8,7 @@ import { hot } from 'jasmine-marbles/es6';
 import { Annotation } from '@hcworkspace/shared/annotations/data-access';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
+import { TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -34,13 +34,13 @@ describe('GraphicalTakeoffStateService', () => {
     }
 
     const estimateTakeoffFacadeStub = {
-      createEstimateLineItem(item){},
-      deleteEstimateLineItem(itemId: string) {},
-      selectedEstimateLineItem$: of(),
-      isEstimateItemCreated$: of(),
-      isEstimateItemError$: of(),
-      updateEstimateLineItemQuantity(itemId: string, quantity: number) {},
-      isEstimateItemQuantityUpdated$: of(false),
+      createLineItem(item){},
+      deleteLineItem(itemId: string) {},
+      selectedLineItem$: of(),
+      isLineItemCreated$: of(),
+      isLineItemError$: of(),
+      updateLineItemQuantity(itemId: string, quantity: number) {},
+      isLineItemQuantityUpdated$: of(false),
     };
 
     const annotationsFacade = {
@@ -379,13 +379,13 @@ describe('GraphicalTakeoffStateService', () => {
     expect(emit[0]).toEqual(<WbsNode[]>{});
   });
 
-  it('should call takeoffQuantityChanged', () => {
+  it('should call updateSelectedLineItemQuantity', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.takeoffQuantityChanged = jasmine.createSpy('takeoffQuantityChanged');
+    estimateTakeoffFacade.updateSelectedLineItemQuantity = jasmine.createSpy('updateSelectedLineItemQuantity');
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-    service.takeoffQuantityChanged(100);
+    service.updateSelectedLineItemQuantity(100);
 
-    expect(estimateTakeoffFacade.takeoffQuantityChanged).toHaveBeenCalledWith(100);
+    expect(estimateTakeoffFacade.updateSelectedLineItemQuantity).toHaveBeenCalledWith(100);
   });
 
   it('should call AnnotationsFacade.saveNonTakeoffAnnotations if called on the state service', () => {

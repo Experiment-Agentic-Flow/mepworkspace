@@ -11,6 +11,8 @@ import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE, CanvasObject } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { ToolsService } from '../../services/tools.service';
+import { AnnotationObjectInfo } from '../../services/annotation.object.info';
 
 describe('EditObjectComponent', () => {
   let component: EditObjectComponent;
@@ -66,14 +68,17 @@ describe('EditObjectComponent', () => {
     strokeWidth: 7
   };
 
+  const annotationObjectInfo: Partial<AnnotationObjectInfo> = {
+    isTakeoffType: () => false,
+  };
+
+  const toolsService: Partial<ToolsService> =  {
+    buildSimpleCommand: () => undefined,
+    getStyleEditableObjectTypes: () => [],
+    getTextEditableObjectTypes: () => [],
+  };
+
   beforeEach(async(() => {
-
-    const logsFacade: LogsFacade = <any> {
-      get allLogs$() {return;},
-      loadUserLogs() {},
-      saveLog(op, msg) {}
-    }
-
     TestBed.configureTestingModule({
       declarations: [
         EditObjectComponent,
@@ -83,9 +88,8 @@ describe('EditObjectComponent', () => {
       ],
       imports: [DxColorBoxModule, FormsModule, DxTextBoxModule, DxSelectBoxModule, HttpClientModule, TranslocoTestingModule],
       providers:[
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        { provide: LogsFacade, useFactory: () => logsFacade}
+        { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
+        { provide: ToolsService, useFactory: () => toolsService },
       ]
     }).compileComponents();
   }));
@@ -109,9 +113,12 @@ describe('EditObjectComponent', () => {
 
   describe('parseObject()', ()=>{
     it('should parse a style editable object and show the style editor', () => {
-      // gonna be lazy and skip testing via the onChanges, it requires creating a test host component
-      // todo stop being lazy
+      // TODO: test via the onChanges?
+
+      spyOn(toolsService, 'getStyleEditableObjectTypes').and.callFake(() => [mockCircle.groupType]);
+
       component.parseObject(mockCircle);
+
       expect(component.showStyleEditor).toBeTruthy();
       expect(component.styleProperties.styleId).toBe('mockStyle1');
       expect(component.styleProperties.baseStroke).toBe('#000001');
@@ -122,7 +129,10 @@ describe('EditObjectComponent', () => {
     });
   
     it('should parse a takeoff editable object and show the takeoff editor', () => {
+      spyOn(annotationObjectInfo, 'isTakeoffType').and.callFake(() => true);
+
       component.parseObject(mockConnectedLine);
+
       expect(component.showTakeoffEditor).toBeTruthy();
       expect(component.takeoffProperties.takeoffId).toBe('mocktakeoffId1');
       expect(component.takeoffProperties.takeoffItem).toBe('mockTakeoffItem');
@@ -134,7 +144,10 @@ describe('EditObjectComponent', () => {
     });
 
     it('should parse a text editable object and show the text editor', () => {
+      spyOn(toolsService, 'getTextEditableObjectTypes').and.callFake(() => [mockStickyNote.groupType]);
+
       component.parseObject(mockStickyNote);
+
       expect(component.showTextEditor).toBeTruthy();
       expect(component.textProperties.text).toBe('mocktext1');
       expect(component.textProperties.fontSize).toBe('12px');

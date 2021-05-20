@@ -43,6 +43,17 @@
   .panel-content {
     height: calc(100% - 95px);
   }
+
+  .toolbar-button {
+    padding: 0;
+    position: relative;
+    left: 0;
+    font-size: 19px;
+    text-align: center;
+    height: 100%;
+    width: 32px;
+    border: none;
+  }
 }
 
 .manage-wbs-grid-container {
@@ -77,14 +88,4 @@
   ::ng-deep.dx-button-normal {
     background-color: $col_white;
   }
-}
-
-.toolbar-button {
-  position: relative;
-  left: 0;
-  font-size: 19px;
-  text-align: center;
-  height: 100%;
-  width: 32px;
-  border: none;
 }

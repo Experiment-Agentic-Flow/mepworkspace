@@ -7,8 +7,10 @@ import { select, Store } from '@ngrx/store';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { ScrollBarResult, EntityListMocks } from '@hcworkspace/teklamep/shared/entity-list';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
+import * as fromStateActions from '../+state/content-browser.actions';
 import * as mapper from './entity-mapper';
 import { Subject } from 'rxjs';
+import { EntityState } from '../+state/content-browser.reducer';
 
 @Component({
   selector: 'mep-details',
@@ -16,7 +18,6 @@ import { Subject } from 'rxjs';
   styleUrls: ['./details.component.scss'],
 })
 export class DetailsComponent implements OnInit {
-  entityDetailsNoSelectionText = 'Please select something';
   resetEntityListSubject = new Subject<any>();
   currentError: any;
 
@@ -25,7 +26,10 @@ export class DetailsComponent implements OnInit {
   showDetailProperties: DetailProperty[] = [];
   showListProperties: DetailProperty[] = [];
 
-  constructor(private readonly errorStore: Store<fromSharedState.ErrorState>) {}
+  constructor(
+    private readonly errorStore: Store<fromSharedState.ErrorState>,
+    private readonly entityState: Store<EntityState>
+  ) {}
 
   ngOnInit(): void {
     this.showListProperties = mapper.valvesListMap;
@@ -71,11 +75,11 @@ export class DetailsComponent implements OnInit {
   };
 
   selectEntity(entity: any) {
-    if (entity === null || entity === undefined) {
-      return;
+    this.product = entity ? entity : {};
+    this.entityState.dispatch(fromStateActions.changeSelectedEntity({ selectedEntity: this.product }));
+    if (entity) {
+      this.mapEntity(entity.category);
     }
-    this.product = entity;
-    this.mapEntity(entity.category);
   }
 
   disableUiInteractions() {

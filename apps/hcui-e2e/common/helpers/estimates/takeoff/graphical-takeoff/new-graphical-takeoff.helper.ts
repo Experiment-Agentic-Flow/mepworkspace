@@ -6,21 +6,35 @@ import { SystemsPage } from '../../../../../page-models/estimates/estimate-setup
 import { AuditTrailPage } from '../../../../../page-models/estimates/takeoff/audit-trail.page';
 import { NewGraphicalTakeoffPage } from '../../../../../page-models/estimates/takeoff/new-graphical-takeoff.page';
 import { AnnotationHelper } from '../../../common/annotations.helper';
+import { AnnotationHelper as AnnotationHelperUtils } from '../../../../../../../common_e2e_files/utils/annotationHelper.util';
 import { CustomItemPage } from '../../../../../page-models/item-manager/item-library/custom-item.page';
 import * as CompanySettingsResources from '../../../../../common/resources/company-settings/company-settings.resources.json';
 
 export class NewGraphicalTakeoffHelper {
   constructor() {
     this.AnnotationHelper = new AnnotationHelper();
+    this.AnnotationHelperUtils = new AnnotationHelperUtils();
     this.CustomItemPage = new CustomItemPage();
     this.NewGraphicalTakeoffPage = new NewGraphicalTakeoffPage();
   }
 
   AnnotationHelper: AnnotationHelper;
+  AnnotationHelperUtils: AnnotationHelperUtils;
   CustomItemPage: CustomItemPage;
   NewGraphicalTakeoffPage: NewGraphicalTakeoffPage;
 
-  public async AddAnyNewGraphicalTakeoffWithSearch(estimate, drawing, scale, item, xArray, yArray, source, region) {
+  public async AddAnyNewGraphicalTakeoffWithSearch(
+    estimate,
+    drawing,
+    scale,
+    item,
+    xArray,
+    yArray,
+    source,
+    region,
+    isRightClickMenuCommit?,
+    measureType?
+  ) {
     await new EstimatesHelper().CreateFirstEstimate(estimate, region);
     await browser.sleep(3000);
     await new DrawingsHelper().UploadAnyDrawingFile(drawing);
@@ -45,10 +59,26 @@ export class NewGraphicalTakeoffHelper {
     await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickTakeoffButton();
     await browser.sleep(3000);
+  
+    if (measureType === 'Length Based') {
+      await this.NewGraphicalTakeoffPage.ClickMeasureType();
+      await this.NewGraphicalTakeoffPage.ClickItemIsToSelect(measureType);
+    }
+    await browser.sleep(3000);
+
     await this.AnnotationHelper.MoveMouseToXYCoordsArrayClick(xArray, yArray);
     await browser.sleep(3000);
-    await this.NewGraphicalTakeoffPage.ClickCommitButton();
-    await browser.sleep(3000);
+
+    if (isRightClickMenuCommit === true) {
+      await this.AnnotationHelperUtils.rightClick();
+      await browser.sleep(3000);
+      await this.NewGraphicalTakeoffPage.ClickRighClickCommitItem();
+      await browser.sleep(3000);
+    } else {
+      await this.NewGraphicalTakeoffPage.ClickCommitButton();
+      await browser.sleep(3000);
+    }
+
     await new AuditTrailPage().WaitForBusySpinnerInSearchToDisappear(10000);
     await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickAuditTrailButton();
