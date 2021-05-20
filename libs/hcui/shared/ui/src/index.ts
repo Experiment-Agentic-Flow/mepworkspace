@@ -29,4 +29,5 @@ export * from './lib/components/mep-grid/options/mep-cell-notification-options';
 export * from './lib/directives/auto-focus/auto-focus.directive';
 export * from './lib/directives/scroll-into-view/scroll-into-view.directive';
 export * from './lib/components/accordion/accordion.component';
+export * from './lib/components/mep-toolbar/mep-toolbar.component';
 export * from './lib/models/takeoff-identifier';

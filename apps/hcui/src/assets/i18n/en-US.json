@@ -673,6 +673,7 @@
     "quantityMessage": "Quantity must be a number between -9999999999.999 and 9999999999.999",
     "assemblyQuantityMessage": "Quantity cannot be 0",
     "grid": {
+      "source": "Source",
       "catalogueNumber": "Catalog Number",
       "itemDescription": "Item Description",
       "material": "Material",
@@ -746,6 +747,14 @@
     },
     "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing."
   },
+  "source": {
+    "ItemLibrary": "Item Library",
+    "Assemblies": "Assemblies",
+    "Custom": "Custom",
+    "Luckins": "Luckins",
+    "LuckinsIGH": "IGH",
+    "TopazNaElectrical": "Trade Service"
+  },
   "takeoff": {
     "countBased": "Count Based",
     "lengthBased": "Length Based",
@@ -787,7 +796,6 @@
       "zoomOut": "Zoom Out",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right"
-      
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
@@ -1494,7 +1502,9 @@
       "contractNamePlaceholder":"Enter name",
       "contractDescriptionPlaceholder":"Enter description",
       "create":"Create",
-      "cancel":"Cancel"
+      "cancel":"Cancel",
+      "idIsRequired": "ID is required",
+      "pleaseEnterUniqueId": "Please enter a unique ID"
     },
     "contractStatuses": {
       "inProgress": "In Progress",
@@ -1690,5 +1700,9 @@
       "noData": "No data",
       "noDataText": "There are no costs here! Click \"Create Cost\" to add your first cost to this list."
     }
+  },
+  "toolbarTemplates": {
+    "editItemTooltip": "Edit Item",
+    "deleteItemTooltip": "Delete Item"
   }
 }
