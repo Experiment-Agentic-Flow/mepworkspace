@@ -39,8 +39,8 @@ describe('ItemManager Selectors', () => {
 
     const results = itemManagerQuery.getToolbarItems(storeState);
     expect(results.length).toBe(2);
-    expect(results[0]).toEqual(<any> {name: "test1"});
-    expect(results[1]).toEqual(<any> {name: "test2"});
+    expect(results[0]).toEqual(<any> {text: "test1"});
+    expect(results[1]).toEqual(<any> {text: "test2"});
   });
 
   it('should return the header', () => {
