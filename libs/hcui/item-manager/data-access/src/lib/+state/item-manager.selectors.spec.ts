@@ -33,7 +33,7 @@ describe('ItemManager Selectors', () => {
   it('should return the toolbarItems', () => {
     const storeState = {
       itemManager: {
-       toolbarItems: [{text: "test1"},{text: "test22"} ]
+       toolbarItems: [{text: "test1"},{text: "test2"} ]
       }
     };
 
