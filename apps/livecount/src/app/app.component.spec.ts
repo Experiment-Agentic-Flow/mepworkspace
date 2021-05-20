@@ -6,13 +6,22 @@ import { TestBed } from '@angular/core/testing';
 
 import { AppComponent } from './app.component';
 import { NavHeaderComponent } from './nav-header/nav-header.component';
+import { NotificationsFacade } from './+state/notifications/notifications.facade';
+import { of } from 'rxjs';
+
+const notificationsFacadeStub: NotificationsFacade = <any>{
+  notificationsStatus$: of(),
+};
 
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       declarations: [AppComponent, MockComponent(NavHeaderComponent)],
-      providers: [{ provide: Store, useFactory: () => storeStub }],
+      providers: [
+        { provide: Store, useFactory: () => storeStub },
+        { provide: NotificationsFacade, useFactory: () => notificationsFacadeStub },
+      ],
     }).compileComponents();
   });
 
