@@ -361,15 +361,6 @@ describe('TakeoffAddItemComponent', () => {
     expect(component.manageWbsOptionClicked.emit).toHaveBeenCalled();
   });
 
-  it('should emit priceLaborEvent on calculatePriceLabor()', () => {
-    spyOn(component.priceLaborEvent, 'emit');
-    const event: PriceLaborQuantity = { price: { price: 20 }, labor: { labor: 23 }, quantity: 3, priceLaborUnit: 2 };
-
-    component.calculatePriceLabor(event);
-
-    expect(component.priceLaborEvent.emit).toHaveBeenCalledWith(event);
-  });
-
   it('should set value for priceLaborQuantity', () => {
     const priceLabor: PriceLaborQuantity = {
       price: { price: 100 },
@@ -381,5 +372,25 @@ describe('TakeoffAddItemComponent', () => {
     component.priceLabor = priceLabor;
 
     expect(component.priceLaborQuantity).toEqual(priceLabor);
+  });
+
+  it('should emit priceLaborEvent when quantity is changed, estimate line item is not assembly and server side calculations are enabled', () => {
+    spyOn(component.priceLaborEvent, 'emit');
+    component.isServerSideCalculationsEnabled = true;
+    component.estimateLineItem = estimateLineItem;
+    component.priceLaborQuantity = { price: { price: 20 }, labor: { labor: 23 }, quantity: 3, priceLaborUnit: 2 };
+
+    component.onQuantityEdited(3);
+
+    expect(component.priceLaborEvent.emit).toHaveBeenCalled();
+  });
+
+  it('should emit priceLaborEvent on calculatePriceLabor()', () => {
+    spyOn(component.priceLaborEvent, 'emit');
+    const event: PriceLaborQuantity = { price: { price: 20 }, labor: { labor: 23 }, quantity: 3, priceLaborUnit: 2 };
+
+    component.calculatePriceLabor(event);
+
+    expect(component.priceLaborEvent.emit).toHaveBeenCalledWith(event);
   });
 });

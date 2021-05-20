@@ -113,6 +113,9 @@ export class PriceAndLaborComponent implements OnInit {
   }
 
   onPriceUnitChanged(event: any) {
+    if (event.target.value === '') {
+      this.priceAndLaborForm.get('priceUnit').setValue(0);
+    }
     if (!this.priceAndLaborForm.valid) {
       this.priceUnitCell.nativeElement.focus();
     } else {
@@ -129,6 +132,9 @@ export class PriceAndLaborComponent implements OnInit {
   }
 
   onLaborUnitChanged(event: any) {
+    if (event.target.value === '') {
+      this.priceAndLaborForm.get('laborUnit').setValue(0);
+    }
     if (!this.priceAndLaborForm.valid) {
       this.laborUnitCell.nativeElement.focus();
     } else {
@@ -144,9 +150,9 @@ export class PriceAndLaborComponent implements OnInit {
     }
   }
 
-  private emitTotalPriceLaborEvent(price: number, labor: number, quantity: number, priceLaborUnit: number) {
-    this.priceLabor.price.price = price;
-    this.priceLabor.labor.labor = labor;
+  private emitTotalPriceLaborEvent(price: any, labor: any, quantity: number, priceLaborUnit: number) {
+    this.priceLabor.price.price = this.convertFormattedRepresentationToNumber(price);
+    this.priceLabor.labor.labor = this.convertFormattedRepresentationToNumber(labor);
     this.priceLabor.quantity = quantity;
     this.priceLabor.priceLaborUnit = priceLaborUnit;
     if (this.isTotalsCalculationsEnabled) {
@@ -180,7 +186,7 @@ export class PriceAndLaborComponent implements OnInit {
     }
   }
 
-  onEndPriceLaborUnitEditing() {
+  onEndPriceUnitEditing() {
     if (!this.priceAndLaborForm.valid) {
       this.priceUnitCell.nativeElement.focus();
     }
@@ -200,6 +206,16 @@ export class PriceAndLaborComponent implements OnInit {
     if (this.isEditable) {
       let numberValue = this.convertFormattedRepresentationToNumber(this.priceAndLaborForm.get(cellName).value);
       this.priceAndLaborForm.get(cellName).setValue(numberValue);
+    }
+  }
+
+  // The Labor field doesn't have an upper limit to trigger the validation message and
+  // this function was created to allow users to enter a maximum of 10 characters in the Labor input.
+  onKeyPress(event: any) {
+    if (this.priceAndLaborForm.get('labor').value.toString().includes('.') || event.key === '.') {
+      document.getElementById('laborId').setAttribute('maxlength', '13');
+    } else {
+      document.getElementById('laborId').setAttribute('maxlength', '10');
     }
   }
 
