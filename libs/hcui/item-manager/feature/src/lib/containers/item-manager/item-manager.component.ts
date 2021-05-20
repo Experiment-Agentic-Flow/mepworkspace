@@ -28,12 +28,14 @@ export class ItemManagerComponent implements OnInit {
   activeArea: AreaType;
   activeComponent: ItemManagerChildComponent;
   selectedItemId$: Observable<string>;
+  disableToolbarItem$: Observable<boolean>;
   header$: Observable<string>;
   breadCrumbs$: Observable<BreadCrumb[]>;
   itemFilters: string[] = [];
   header : string;
   sidePanelOpen = false;
   browserLang: string;
+  toolbarItems: any[]; 
   private activeArea$: Observable<{ id: string, isItemList: boolean, type: AreaType }>;
 
 
@@ -65,8 +67,15 @@ export class ItemManagerComponent implements OnInit {
       delay(5)
     );
 
+    this.disableToolbarItem$ = this.selectedItemId$.pipe(
+      takeWhile(() => this.alive),
+      map((selectedItem) => {
+        return !selectedItem;
+    }));
+    
     this.header$ = itemManagerFacade.header$;
     this.itemManagerFacade.createCustomItemModalState$.pipe(takeWhile(() => this.alive)).subscribe(state =>this.sidePanelOpen = state);
+
   }
 
   isItemListUrl = () => this.router.url.includes('/mycontent/lists/') || false;
@@ -92,9 +101,52 @@ export class ItemManagerComponent implements OnInit {
 
     this.header$.pipe(takeWhile(() => this.alive)).subscribe(header => this.header = header);
     this.browserLang = getBrowserCultureLang();
+    this.configureToolbarItems();
   }
 
   ngAfterViewInit(): void {
+  }
+
+  configureToolbarItems(){
+    this.toolbarItems = [
+      {
+        location: "after", 
+        template: "deleteAction",        
+        disableItem$: this.disableToolbarItem$,
+        tooltipText: this.translocoService.translate('toolbarTemplates.deleteItemTooltip')
+      },
+      {
+        location: "after", 
+        template: "editAction",
+        disableItem$: this.disableToolbarItem$,
+        tooltipText: this.translocoService.translate('toolbarTemplates.editItemTooltip')
+      },
+      {
+        location: "after", 
+        template: "createAction",
+        text: this.translocoService.translate('itemManager.createList')        
+      }
+    ];
+  }
+
+  onActionItemClicked(action: string){
+    switch(action){
+      case "create":{
+        this.addNewClicked();
+        break;
+      }
+      case "edit":{
+        //add edit method
+        break;
+      }
+      case "delete":{
+        //add delete method
+        break;
+      }
+      default: { 
+        break; 
+      } 
+    }
   }
 
   onActivate(componentReference) {
