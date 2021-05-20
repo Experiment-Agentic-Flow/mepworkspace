@@ -22,7 +22,6 @@ import { AnnotationTool } from './tool.annotation';
  */
 export default class DimensionLineTool extends AnnotationTool {
   private runStarted = false;
-  private checkedDetailScale = false;
   private line = null;
   private endVertex = null;
   private startVertex = null;
@@ -42,6 +41,7 @@ export default class DimensionLineTool extends AnnotationTool {
     }
 
     this.runStarted = true;
+
     const pointer = this.canvas.getPointer(event.e);
     this.options.groupId = Utilities.generateGuid();
 
@@ -71,16 +71,11 @@ export default class DimensionLineTool extends AnnotationTool {
     this.objectsToSave.push(this.startVertex);
     this.objectsToSave.push(this.endVertex);
 
-    if (!this.checkedDetailScale) {
-      const detailScale = Utilities.getDetailScale(this.startVertex);
-
-      [this.options, this.line, this.startVertex, this.endVertex, ...this.objectsToSave].forEach((o) => {
-        o.detailScaleMultiplier = detailScale.detailScaleMultiplier;
-        o.workspaceId = detailScale.workspaceId;
-      });
-
-      this.checkedDetailScale = true;
-    }
+    const detailScale = Utilities.getDetailScale(this.startVertex);
+    [this.options, this.line, this.startVertex, this.endVertex, ...this.objectsToSave].forEach((o) => {
+      o.detailScaleMultiplier = detailScale.detailScaleMultiplier;
+      o.workspaceId = detailScale.workspaceId;
+    });
   }
 
   onMouseMove(event) {
@@ -160,7 +155,6 @@ export default class DimensionLineTool extends AnnotationTool {
   protected resetToolState() {
     this.runStarted = false;
     this.objectsToSave.length = 0;
-    this.checkedDetailScale = false;
     super.resetToolState();
   }
 
