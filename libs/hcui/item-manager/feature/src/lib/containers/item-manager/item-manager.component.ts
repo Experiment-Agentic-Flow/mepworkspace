@@ -6,7 +6,7 @@ import { takeWhile, map, delay,  filter } from 'rxjs/operators';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable } from 'rxjs';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-item-manager',
@@ -28,17 +28,19 @@ export class ItemManagerComponent implements OnInit {
   activeArea: AreaType;
   activeComponent: ItemManagerChildComponent;
   selectedItemId$: Observable<string>;
+  disableToolbarItem$: Observable<boolean>;
   header$: Observable<string>;
   breadCrumbs$: Observable<BreadCrumb[]>;
   itemFilters: string[] = [];
   header : string;
   sidePanelOpen = false;
   browserLang: string;
+  toolbarItems: any[]; 
   private activeArea$: Observable<{ id: string, isItemList: boolean, type: AreaType }>;
 
 
   constructor(private itemManagerFacade: ItemManagerFacade,
-              private licenseFacade: LicenseFacade,
+              private stateService: StateService,
               private translocoService: TranslocoService,
               private router: Router) {
     // The use of the the transloco structural directive results in the change detection cycle starting before any of it's child components are constructed.
@@ -65,14 +67,21 @@ export class ItemManagerComponent implements OnInit {
       delay(5)
     );
 
+    this.disableToolbarItem$ = this.selectedItemId$.pipe(
+      takeWhile(() => this.alive),
+      map((selectedItem) => {
+        return !selectedItem;
+    }));
+    
     this.header$ = itemManagerFacade.header$;
     this.itemManagerFacade.createCustomItemModalState$.pipe(takeWhile(() => this.alive)).subscribe(state =>this.sidePanelOpen = state);
+
   }
 
   isItemListUrl = () => this.router.url.includes('/mycontent/lists/') || false;
 
   ngOnInit() {
-    this.licenseFacade.featureTakeoffListMgmt$.pipe(takeWhile(()=>this.alive)).subscribe(flag => {
+    this.stateService.featureTakeoffListMgmt$.pipe(takeWhile(()=>this.alive)).subscribe(flag => {
       this.navDataItems = [{
         path: '/mycontent',
         name: this.translocoService.translate('sidebar.itemLibrary'),
@@ -92,9 +101,52 @@ export class ItemManagerComponent implements OnInit {
 
     this.header$.pipe(takeWhile(() => this.alive)).subscribe(header => this.header = header);
     this.browserLang = getBrowserCultureLang();
+    this.configureToolbarItems();
   }
 
   ngAfterViewInit(): void {
+  }
+
+  configureToolbarItems(){
+    this.toolbarItems = [
+      {
+        location: "after", 
+        template: "deleteAction",        
+        disableItem$: this.disableToolbarItem$,
+        tooltipText: this.translocoService.translate('toolbarTemplates.deleteItemTooltip')
+      },
+      {
+        location: "after", 
+        template: "editAction",
+        disableItem$: this.disableToolbarItem$,
+        tooltipText: this.translocoService.translate('toolbarTemplates.editItemTooltip')
+      },
+      {
+        location: "after", 
+        template: "createAction",
+        text: this.translocoService.translate('itemManager.createList')        
+      }
+    ];
+  }
+
+  onActionItemClicked(action: string){
+    switch(action){
+      case "create":{
+        this.addNewClicked();
+        break;
+      }
+      case "edit":{
+        //add edit method
+        break;
+      }
+      case "delete":{
+        //add delete method
+        break;
+      }
+      default: { 
+        break; 
+      } 
+    }
   }
 
   onActivate(componentReference) {

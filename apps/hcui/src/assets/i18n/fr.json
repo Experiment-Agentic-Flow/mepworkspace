@@ -673,6 +673,7 @@
     "quantityMessage": "La quantité doit être un nombre compris entre -9999999999,999 et 9999999999,999",
     "assemblyQuantityMessage": "Quantité ne peut pas être égale à 0",
     "grid": {
+      "source": "Source",
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
       "material": "Matériel",
@@ -745,6 +746,14 @@
       "nextSummary": "Suivant: Aperçu"
     },
     "linkedAnnotation": "Cette valeur est associée à une annotation et peut être uniquement modifiée sur le dessin."
+  },
+  "source": {
+    "ItemLibrary": "Bibliothèque d'articles",
+    "Assemblies": "Assemblages",
+    "Custom": "Personnaliser",
+    "Luckins": "Luckins",
+    "LuckinsIGH": "IGH",
+    "TopazNaElectrical": "Trade Service"
   },
   "takeoff": {
     "countBased": "Coût",
@@ -1493,7 +1502,9 @@
       "contractNamePlaceholder":"Entrer un nom",
       "contractDescriptionPlaceholder":"Entrer une description",
       "create":"Créer",
-      "cancel":"Annuler"
+      "cancel":"Annuler",
+      "idIsRequired": "L'ID est requis",
+      "pleaseEnterUniqueId": "Veuillez entrer un ID unique"
     },
     "contractStatuses": {
       "inProgress": "En cours",
@@ -1689,5 +1700,9 @@
       "noData": "No data",
       "noDataText": "Il n'y a aucun coût ici. Cliquez sur «Créer un coût» pour ajouter votre premier coût dans cette liste."
     }
+  },
+  "toolbarTemplates": {
+    "editItemTooltip": "Modifier l'article ",
+    "deleteItemTooltip": "Supprimer l'article"
   }
 }

@@ -1,4 +1,5 @@
 export const SearchItemUK = {
+  Catalog: 'Luckins',
   CatalogNumber: '06630201000',
   ItemDescription: 'SES 06630201000 Parallel Connector Blue',
   Size: '4.5x25.5mm',
@@ -16,6 +17,7 @@ export const SearchItemUK = {
 };
 
 export const SearchItemCH = {
+  Catalog: 'IGH',
   CatalogNumber: '10277886',
   ItemDescription: 'Joint à lèvres en EPDM, pour tuyaux et pièces de formes PP-HM 500 mm',
   WorkBreakdown: '',
@@ -32,6 +34,7 @@ export const SearchItemCH = {
 };
 
 export const SearchItemUSElectrical = {
+  Catalog: 'Trade Service',
   Keyword: 'elbow',
   CatalogNumber: '54C3',
   ItemDescription: '4" Octagon Plaster Ring w/ Round Opening - Steel',
