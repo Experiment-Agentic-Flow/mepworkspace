@@ -1,6 +1,5 @@
-import ActiveCanvas from '../+state/active-canvas';
-import ActiveTool from '../+state/active-tool';
-import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
+import { Canvas } from 'fabric/fabric-impl';
+import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import ObjectFactory from '../core/object-factory';
@@ -9,21 +8,13 @@ import { PolarUtilties } from '../core/utilities.polar';
 import DimensionLineTool from './dimension-line';
 
 describe('DimensionLineTool', () => {
-  beforeEach(() => {
-    ActiveCanvas.canvas = new fabric.Canvas('');
-    spyOn(ActiveCanvas.canvas, 'requestRenderAll');
-    ActiveTool.tool.name = 'dimensionLine';
-
-    DimensionLineTool.bindToolDimensionLine();
-  });
-
+  let subject: DimensionLineTool;
+  let canvas: Canvas;
   let spyResults;
   beforeEach(() => {
     spyResults = {
-      ActiveCanvas: {
-        canvas: {
-          getPointer: { x: 37, y: 240 },
-        },
+      canvas: {
+        getPointer: { x: 37, y: 240 },
       },
       ObjectFactory: {
         buildAmorphousVertex: {
@@ -46,6 +37,13 @@ describe('DimensionLineTool', () => {
       },
     };
 
+    canvas = {
+      add: jasmine.createSpy('canvas.add'),
+      remove: jasmine.createSpy('canvas.remove'),
+      getPointer: jasmine.createSpy('canvas.getPointer').and.callFake(() => spyResults.canvas.getPointer),
+      requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
+    } as any;
+
     spyOnAllFunctions(CallbackHandler);
 
     spyOn(PolarUtilties, 'getPointerOrPolarCoords').and.callFake(
@@ -54,41 +52,25 @@ describe('DimensionLineTool', () => {
 
     spyOn(Calculate, 'lineAngle');
 
-    spyOn(ActiveCanvas.canvas, 'add');
-    spyOn(ActiveCanvas.canvas, 'remove');
-    spyOn(ActiveCanvas.canvas, 'getPointer').and.callFake(() => spyResults.ActiveCanvas.canvas.getPointer);
-
     spyOn(ObjectFactory, 'buildAmorphousVertex').and.callFake(() =>
       Object.assign({}, spyResults.ObjectFactory.buildAmorphousVertex)
     );
     spyOn(ObjectFactory, 'buildLine').and.callFake(() => Object.assign({}, spyResults.ObjectFactory.buildLine));
 
+    spyOn(Utilities, 'getDetailScale').and.callFake(() => ({} as any));
     spyOn(Utilities, 'resetActiveTool');
+
+    subject = new DimensionLineTool();
+    subject.initialize(canvas);
   });
-
-  function fireMouseUp() {
-    CanvasMocks.fireMouseUp(ActiveCanvas.canvas, spyResults.ActiveCanvas.canvas.getPointer);
-  }
-
-  function fireMouseMove() {
-    CanvasMocks.fireMouseMove(ActiveCanvas.canvas, spyResults.ActiveCanvas.canvas.getPointer);
-  }
-
-  function fireKeyDownEscape() {
-    CanvasMocks.fireKeyDownEscape(ActiveCanvas.canvas);
-  }
-
-  function fireCustomCancelRun(isExternal) {
-    CanvasMocks.fireCancelRun(ActiveCanvas.canvas, isExternal);
-  }
 
   describe('start run (mouse:up)', () => {
     it('should build line at pointer', () => {
-      fireMouseUp();
+      subject.onMouseUp({ e: new MouseEvent('test') });
 
       expect(ObjectFactory.buildLine).toHaveBeenCalled();
 
-      const pCoords = spyResults.ActiveCanvas.canvas.getPointer;
+      const pCoords = spyResults.canvas.getPointer;
       const buildLineCoords = (ObjectFactory.buildLine as jasmine.Spy).calls.mostRecent().args[1];
       expect(buildLineCoords).toEqual([pCoords.x, pCoords.y, pCoords.x, pCoords.y]);
     });
@@ -97,11 +79,11 @@ describe('DimensionLineTool', () => {
   describe('mouse:move', () => {
     describe('if run started', () => {
       it('should set line x2 and y2 at pointer/polar coords', () => {
-        fireMouseUp();
-        const line = (ActiveCanvas.canvas.add as jasmine.Spy).calls.first().args[0];
+        subject.onMouseUp({ e: new MouseEvent('') });
+        const line = (canvas.add as jasmine.Spy).calls.first().args[0];
         spyOn(line, 'set');
 
-        fireMouseMove();
+        subject.onMouseMove({ e: new MouseEvent('test') });
 
         expect(PolarUtilties.getPointerOrPolarCoords).toHaveBeenCalled();
         const pCoords = spyResults.PolarUtilties.getPointerOrPolarCoords;
@@ -110,35 +92,45 @@ describe('DimensionLineTool', () => {
     });
   });
 
-  ['key:down-Escape', 'custom:cancelRun'].forEach((eventName) => {
-    let isKeyDownEscape = eventName === 'key:down-Escape';
+  describe('onKeyDown', () => {
+    beforeEach(() => {
+      spyOn(subject, 'cancelRun');
+    });
 
-    describe(eventName, () => {
-      [true, false].forEach((isExternal) => {
-        it(`should cancel run with isExternal = ${isExternal}`, () => {
-          fireMouseUp();
-          fireMouseMove();
+    it('should cancel run if key is escape', () => {
+      subject.onKeyDown({ which: Constants.KEY_CODES.Escape });
+      expect(subject.cancelRun).toHaveBeenCalledWith();
+    });
 
-          let line = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[0].args[0];
-          let startVertex = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[1].args[0];
-          let endVertex = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[2].args[0];
+    it('should do nothing for other keys', () => {
+      subject.onKeyDown({ which: 'unknown' });
+      expect(subject.cancelRun).not.toHaveBeenCalled();
+    });
+  });
 
-          isKeyDownEscape ? fireKeyDownEscape() : fireCustomCancelRun(isExternal);
+  describe('cancelRun', () => {
+    [true, false].forEach((isExternal) => {
+      it(`happy (isExternal = ${isExternal})`, () => {
+        subject.onMouseUp({ e: new MouseEvent('test') });
+        subject.onMouseMove({ e: new MouseEvent('test') });
 
-          expect((ActiveCanvas.canvas.remove as jasmine.Spy).calls.all()[0].args[0]).toBe(line);
-          expect((ActiveCanvas.canvas.remove as jasmine.Spy).calls.all()[1].args[0]).toBe(startVertex);
-          expect((ActiveCanvas.canvas.remove as jasmine.Spy).calls.all()[2].args[0]).toBe(endVertex);
+        const canvasAddCalls = (canvas.add as jasmine.Spy).calls.all();
+        const line = canvasAddCalls[0].args[0];
+        const startVertex = canvasAddCalls[1].args[0];
+        const endVertex = canvasAddCalls[2].args[0];
 
-          expect(Utilities.resetActiveTool).toHaveBeenCalled();
+        subject.cancelRun(isExternal);
 
-          expect(CallbackHandler.invoke).toHaveBeenCalled();
-          const external = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0].data.external;
-          if (isKeyDownEscape) {
-            expect(external).toEqual(false);
-          } else {
-            expect(external).toEqual(isExternal);
-          }
-        });
+        const canvasRemoveCalls = (canvas.remove as jasmine.Spy).calls.all();
+        expect(canvasRemoveCalls[0].args[0]).toBe(line);
+        expect(canvasRemoveCalls[1].args[0]).toBe(startVertex);
+        expect(canvasRemoveCalls[2].args[0]).toBe(endVertex);
+
+        expect(Utilities.resetActiveTool).toHaveBeenCalled();
+
+        expect(CallbackHandler.invoke).toHaveBeenCalled();
+        const external = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0].data.external;
+        expect(external).toEqual(isExternal);
       });
     });
   });
