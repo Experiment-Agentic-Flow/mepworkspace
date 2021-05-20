@@ -12,24 +12,28 @@ export class CustomItemGridColumnDefinition {
     dataField: 'catalogNumber',
     caption: this.translocoService.translate('estimateTakeoff.grid.catalogueNumber'),
     allowEditing: true,
+    cssClass: 'editing-class',
   });
 
   itemDescription = createColumnOptions({
     dataField: 'itemDescription',
     caption: this.translocoService.translate('estimateTakeoff.grid.itemDescription'),
     allowEditing: true,
+    cssClass: 'editing-class',
   });
 
   material = createColumnOptions({
     dataField: 'material',
     caption: this.translocoService.translate('estimateTakeoff.grid.material'),
     allowEditing: true,
+    cssClass: 'editing-class',
   });
 
   itemType = createColumnOptions({
     dataField: 'itemType',
     caption: this.translocoService.translate('estimateTakeoff.grid.itemType'),
     allowEditing: true,
+    cssClass: 'editing-class',
   });
 
   size = createColumnOptions({
@@ -42,6 +46,7 @@ export class CustomItemGridColumnDefinition {
     dataField: 'manufacturer',
     caption: this.translocoService.translate('estimateTakeoff.grid.manufacturer'),
     allowEditing: true,
+    cssClass: 'editing-class',
   });
 
   price = createColumnOptions({
@@ -51,6 +56,7 @@ export class CustomItemGridColumnDefinition {
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     allowEditing: true,
+    cssClass: 'editing-class',
   });
 
   labor = createColumnOptions({
@@ -61,6 +67,7 @@ export class CustomItemGridColumnDefinition {
     )})`,
     cellTemplate: 'precisionThreeCell',
     allowEditing: true,
+    cssClass: 'editing-class',
   });
 
   priceLaborUnit = createColumnOptions({
@@ -69,5 +76,6 @@ export class CustomItemGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit'),
     customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
     allowEditing: true,
+    cssClass: 'editing-class',
   });
 }

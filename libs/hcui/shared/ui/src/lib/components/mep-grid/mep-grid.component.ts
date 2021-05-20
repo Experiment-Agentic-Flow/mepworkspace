@@ -130,21 +130,6 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     }
   }
 
-  onCellClick(event: { key: string, column: any }) {
-    if (this.gridOptions.editSelectHybrid && event?.column?.allowEditing) {
-      // Clicked on an editable cell; select its row
-      const cancelCellEdit = !this.dxGrid.instance.isRowSelected(event.key);
-
-      this.dxGrid.instance.selectRows([event.key], false);
-
-      if (cancelCellEdit) {  // Cancel cell edit if row was freshly selected
-        setTimeout(() => {
-          this.dxGrid.instance.closeEditCell();
-        });
-      }
-    }
-  }
-
   private applyReadOnlyColumnStyles() {
     this.gridOptions.columns.forEach((column: dxDataGridColumn) => {
       column.cssClass = addOrRemoveReadOnlyCSS(
