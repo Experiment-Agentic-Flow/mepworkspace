@@ -1,10 +1,10 @@
 import { combineLatest } from 'rxjs';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Injectable } from '@angular/core';
 import { CanActivate, ActivatedRouteSnapshot, UrlTree, Router } from '@angular/router';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -12,7 +12,7 @@ import { switchMap } from 'rxjs/operators';
 export class EstimateV1Guard implements CanActivate {
   constructor(
     private estimatesFacade: EstimatesFacade,
-    private drawingsFacade: DrawingsFacade,
+    private stateService: StateService,
     private router: Router
   ) {}
 
@@ -24,7 +24,7 @@ export class EstimateV1Guard implements CanActivate {
   canActivate(
     next: ActivatedRouteSnapshot
   ): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
-    return combineLatest([this.estimatesFacade.selectedEstimate$, this.drawingsFacade.allDrawings$]).pipe(
+    return combineLatest([this.estimatesFacade.selectedEstimate$, this.stateService.allDrawings$]).pipe(
       switchMap(([selectedEstimate, allDrawings]) => {
         // If estimate version is not set or not V2, proceed with this route to old takeoff/ticksheet
         if (selectedEstimate?.version !== 2) {
