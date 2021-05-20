@@ -22,4 +22,8 @@ export const environment: IEnvironment = {
   drawingsURI: '', //TODO
   drawingConvertURI: '',
   drawingScalesURI: '',
+  notificationsSettings: {
+    notificationsURI: 'https://stg-portal.mepdevelopment.com/notifications',
+    notificationsHubName: 'NotificationHub',
+  },
 };

@@ -42,4 +42,22 @@ describe('Utilities', () => {
       expect(result).toBe(givenCanvas);
     });
   });
+
+  describe('clearCanvasTextObjects()', () => {
+    [
+      'line1Text',
+      'polygonLengthText',
+      'polygonAreaText',
+      'circleLengthText',
+      'circleAreaText',
+      'rectangleLengthText',
+      'rectangleAreaText',
+    ].forEach((textObjectName) => {
+      it(`should remove ActiveCanvas.${textObjectName} from canvas`, () => {
+        ActiveCanvas.canvas = { remove: jasmine.createSpy() } as any;
+        Utilities.clearCanvasTextObjects();
+        expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(ActiveCanvas[textObjectName]);
+      });
+    });
+  });
 });
