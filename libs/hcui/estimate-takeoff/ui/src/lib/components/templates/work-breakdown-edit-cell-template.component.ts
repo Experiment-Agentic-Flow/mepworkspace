@@ -13,9 +13,8 @@ export class WorkBreakdownEditCellTemplateComponent extends BaseCellTemplateComp
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
   wbsNodes: WbsNode[];
-  featureWbs: boolean;
   isAlive = true;
-  itemForm: FormGroup;
+  workBreakDownForm: FormGroup;
 
   constructor(private wbsFacade: WbsFacade) {
     super();
@@ -25,7 +24,7 @@ export class WorkBreakdownEditCellTemplateComponent extends BaseCellTemplateComp
     this.wbsFacade.customerWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((customerWbsNodes) => {
       this.wbsNodes = customerWbsNodes;
     });
-    this.itemForm = new FormGroup({
+    this.workBreakDownForm = new FormGroup({
       workBreakdown: new FormControl(''),
     });
   }
@@ -34,12 +33,12 @@ export class WorkBreakdownEditCellTemplateComponent extends BaseCellTemplateComp
     this.isAlive = false;
   }
 
-  onItemChanged(nodeEvent: WbsNode, cellInfo){
+  onItemChanged(nodeEvent: WbsNode, cellInfo) {
     let nodeMetadata = <any>{
       isUpdated: true
     };
 
-    if(nodeEvent){
+    if (nodeEvent) {
       nodeMetadata.nodeId = nodeEvent.id,
       nodeMetadata.nodeName = nodeEvent.nodeName,
       nodeMetadata.forestId = nodeEvent.forestId,

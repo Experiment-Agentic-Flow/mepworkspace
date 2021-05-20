@@ -1,16 +1,16 @@
 <div
-  id="workbreakdown-edit-template"
+  id="workbreakdownEditTemplate"
   *dxTemplate="let cell of 'workBreakdownEditTemplate'"
   [attr.data-test-row]="cell.rowIndex"
   [attr.data-test-field]="cell.column.dataField"
 >
   <mep-work-breakdown-selection
-    [form]="itemForm"
+    [form]="workBreakDownForm"
     [items]="wbsNodes"
     [selectedItem]="setSelectedItem(cell.data.workBreakdown1)"
     [showHeader]="false"
     [isEditMode]="true"
-    (onItemChanged)="onItemChanged($event, cell)"
+    (itemChanged)="onItemChanged($event, cell)"
   >
   </mep-work-breakdown-selection>
 </div>
