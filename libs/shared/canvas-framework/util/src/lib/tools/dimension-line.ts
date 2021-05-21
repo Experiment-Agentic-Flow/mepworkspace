@@ -10,7 +10,7 @@ import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import ObjectFactory from '../core/object-factory';
 import Utilities from '../core/utilities';
-import { PolarUtilties } from '../core/utilities.polar';
+import { PolarUtils } from '../core/utilities.polar';
 import { AnnotationTool } from './tool.annotation';
 
 /** DimensionLine Tool
@@ -83,7 +83,7 @@ export default class DimensionLineTool extends AnnotationTool {
       return;
     }
 
-    const pCoords = PolarUtilties.getPointerOrPolarCoords(event.e, this.line.x1, this.line.y1);
+    const pCoords = PolarUtils.getPointerOrPolarCoords(event.e, this.line.x1, this.line.y1);
 
     this.line.set({
       x2: pCoords.x,

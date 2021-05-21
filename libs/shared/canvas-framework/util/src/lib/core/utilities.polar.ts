@@ -3,7 +3,7 @@ import { ActiveKeys } from '../+state/active-keys';
 import Config from '../config/config';
 import Calculate from './calculate';
 
-export class PolarUtilties {
+export class PolarUtils {
   static isPolarActive() {
     const override = ActiveKeys.keys.active === Config.keybindings.polar;
     return (ActiveCanvas.polarMode && !override) || (!ActiveCanvas.polarMode && override);

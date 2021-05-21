@@ -9,7 +9,7 @@ import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
 import ObjectFactory from '../core/object-factory';
 import Utilities from '../core/utilities';
-import { PolarUtilties } from '../core/utilities.polar';
+import { PolarUtils } from '../core/utilities.polar';
 
 export default class PolygonTool {
   static bindTool() {
@@ -48,7 +48,7 @@ export default class PolygonTool {
       const pointer = canvas.getPointer(event.e);
       const startPoint = pointer;
 
-      if (PolarUtilties.isPolarActive() && line) {
+      if (PolarUtils.isPolarActive() && line) {
         startPoint.x = line.x2;
         startPoint.y = line.y2;
       }
@@ -89,7 +89,7 @@ export default class PolygonTool {
 
       canvas.remove(ActiveCanvas.line1Text);
 
-      const pCoords = PolarUtilties.getPointerOrPolarCoords(event.e, line.x1, line.y1);
+      const pCoords = PolarUtils.getPointerOrPolarCoords(event.e, line.x1, line.y1);
 
       line.set({ x2: pCoords.x, y2: pCoords.y }).set('scaleX', 1).set('scaleY', 1);
 

@@ -1,14 +1,14 @@
 import { Canvas } from 'fabric/fabric-impl';
 import Constants from '../config/constants';
 import { AnnotationTool } from './tool.annotation';
-import { AnnotaionToolsHandler } from './tools.handler';
+import { AnnotationToolsHandler } from './tools.handler';
 
-describe('AnnotaionToolsHandler', () => {
-  let subject: AnnotaionToolsHandler;
+describe('AnnotationToolsHandler', () => {
+  let subject: AnnotationToolsHandler;
   let canvas: Canvas;
   let tool: AnnotationTool;
   beforeEach(() => {
-    subject = new AnnotaionToolsHandler();
+    subject = new AnnotationToolsHandler();
 
     canvas = {
       on: jasmine.createSpy('canvas.on'),
