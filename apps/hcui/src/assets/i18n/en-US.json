@@ -1703,5 +1703,22 @@
   "toolbarTemplates": {
     "editItemTooltip": "Edit Item",
     "deleteItemTooltip": "Delete Item"
+  },
+  "leftNavigation":{
+    "estimates": "Estimates",
+    "contracts": "Contracts",
+    "drawings": "Drawings",
+    "systems": "Systems",
+    "takeoff": "Takeoff",
+    "summary": "Summary",
+    "closeout": "Closeout",
+    "labor": "Labor",
+    "rentalEquipment": "Rental Equipment",
+    "generalExpenses": "General Expenses",
+    "subContractors": "Sub-contractors",
+    "finalPricing":"Final Pricing",
+    "myContent":"My Content",
+    "contacts":"Contacts",
+    "sites":"Sites"
   }
 }
