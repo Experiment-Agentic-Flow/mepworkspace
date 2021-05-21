@@ -1,7 +1,8 @@
 <div class="takeoff-lists-view-container" data-dismiss="selected" [mepBusy]="!isDataLoaded" mepBusySize="large" mepBusyPosition="centre">
   <mep-grid *ngIf="hasFavourites; else showNoItems"
-    id="takeoffGrid"
-    [gridOptions]="gridOptions"    
+    id="favoriteListsGrid"
+    [gridOptions]="gridOptions"
+    (selectedRowEvent)="onFavouriteListSelected($event)"
   ></mep-grid>
 
   <ng-template #showNoItems >

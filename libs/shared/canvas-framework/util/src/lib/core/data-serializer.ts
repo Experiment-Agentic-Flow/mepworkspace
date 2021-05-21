@@ -81,7 +81,7 @@ export default class DataSerializer {
    * returns new object with rawShape in json format
    */
   //options: isNew, unCount, notify, context, recalcOrdinal, runEnded
-  static saveObject(objectToSave: any, options: any) {
+  static saveObject(objectToSave: any, options: SaveOptions) {
     var objectsToSave = [];
     objectsToSave.push(objectToSave);
     DataSerializer.saveObjects(objectsToSave, options);
@@ -89,12 +89,21 @@ export default class DataSerializer {
 
   /**
    * Saves objects to the database
-   * @param {objectToSave} the object to serialize.
-   * @param {options} isNew, unCount, notify, context, recalcOrdinal, runEnded.
+   * @param objectToSave the object to serialize.
+   * @param options isNew, unCount, notify, context, recalcOrdinal, runEnded.
    * returns new object with rawShape in json format
    */
+  static saveObjects(objectsToSave: any[], options: SaveOptions) {
+    const defaultOptions: SaveOptions = {
+      isNew: false,
+      unCount: false,
+      notify: false,
+      context: null,
+      recalcOrdinal: false,
+      runEnded: false,
+    };
+    options = Object.assign(defaultOptions, options);
 
-  static saveObjects(objectsToSave: any, options: any) {
     var objects = [];
     var groupCount = Utilities.getObjectGroupCounts(objectsToSave);
     for (var obj in objectsToSave) {
@@ -144,13 +153,14 @@ export default class DataSerializer {
       }
     }
     // prevent null saves
-    if (objects.length > 0)
+    if (objects.length > 0) {
       CallbackHandler.invoke({
         name: Constants.CALLBACK.saveAnnotationsCallBack,
         type: 'data',
         action: 'save',
         data: { objects: objects, options: options, groupCount: groupCount },
       });
+    }
   }
 
   /**
@@ -318,4 +328,13 @@ export default class DataSerializer {
 
     return true;
   }
+}
+
+interface SaveOptions {
+  isNew?: boolean;
+  unCount?: boolean;
+  notify?: boolean;
+  context?: any;
+  recalcOrdinal?: boolean;
+  runEnded?: boolean;
 }

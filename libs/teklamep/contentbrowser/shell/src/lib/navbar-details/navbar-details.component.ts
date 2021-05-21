@@ -4,7 +4,10 @@
 
 import { Component, Input, OnInit } from '@angular/core';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
+import * as fromStateActions from '../+state/content-browser.actions';
 import { select, Store } from '@ngrx/store';
+import { EntityState } from '../+state/content-browser.reducer';
+import { Router } from '@angular/router';
 @Component({
   selector: 'mep-navbar-details',
   templateUrl: './navbar-details.component.html',
@@ -15,7 +18,11 @@ export class NavbarDetailsComponent implements OnInit {
 
   backButtonDisabled = false;
 
-  constructor(private readonly errorStore: Store<fromSharedState.ErrorState>) {}
+  constructor(
+    private readonly errorStore: Store<fromSharedState.ErrorState>,
+    private readonly entityStore: Store<EntityState>,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.setError();
@@ -30,5 +37,10 @@ export class NavbarDetailsComponent implements OnInit {
         this.backButtonDisabled = true;
       }
     });
+  }
+
+  backButtonClick() {
+    this.router.navigate(['/selector']);
+    this.entityStore.dispatch(fromStateActions.changeSelectedEntity({ selectedEntity: {} }));
   }
 }

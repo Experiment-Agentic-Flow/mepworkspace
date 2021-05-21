@@ -43,7 +43,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   private customCellTemplateComponents = [];
   isGroupingApplied = false;
 
-  constructor(private componentFactoryResolver: ComponentFactoryResolver) {}
+  constructor(private componentFactoryResolver: ComponentFactoryResolver) { }
 
   ngOnInit() {
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
@@ -138,4 +138,18 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
       );
     });
   }
+
+  onToolbarPreparing(e) {
+    if(this.gridOptions.toolbarOptions?.visible){
+      e.toolbarOptions.items.unshift({
+          location: 'after',
+          template: 'actionToolbar'         
+      })
+    }
+  }
+
+  onToolbarItemClicked(e){
+    this.gridOptions.toolbarOptions?.toolbarItemClicked(e);
+  }
+
 }

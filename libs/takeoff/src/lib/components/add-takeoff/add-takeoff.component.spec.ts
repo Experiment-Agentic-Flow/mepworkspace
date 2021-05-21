@@ -8,7 +8,7 @@ import { FormsModule } from '@angular/forms';
 import { TakeoffViewModel, AuditTrailRecord } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
 import { of, EMPTY } from 'rxjs';
-import { TakeoffFacade, StateService } from '@hcworkspace/hcui/takeoff/data-access';
+import { TakeoffFacade, StateService } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access'
 import { SimpleChange, SimpleChanges } from '@angular/core';
