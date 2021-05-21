@@ -4,21 +4,13 @@ import { TestBed } from '@angular/core/testing';
 
 import { HideSystemsService } from './hide-systems.service';
 import { EMPTY, of } from 'rxjs';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('HideSystemsService', () => {
   let service: HideSystemsService;
-  const licenseFacadeStub = <any>{
-    get featureFlagData$() {
-      return EMPTY;
-    }
-  };
+
   const estimatesFacadeStub = <any>{
-    get selectedEstimateRegion$() {
-      return EMPTY;
-    },
-    get selectedEstimateIndustry$() {
+    get selectedEstimate$() {
       return EMPTY;
     }
   }
@@ -26,10 +18,6 @@ describe('HideSystemsService', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
       providers: [
-        {
-          provide: LicenseFacade,
-          useFactory: () => licenseFacadeStub
-        },
         {
           provide: EstimatesFacade,
           useFactory: () => estimatesFacadeStub
@@ -42,26 +30,40 @@ describe('HideSystemsService', () => {
     service = TestBed.inject(HideSystemsService);
   });
 
-  using
-    .cases(
-      ['UK', 'Mechanical', true, true],
-      ['CH', 'Mechanical', true, true],
-      ['CA', 'Electrical', true, true],
-      ['US', 'Electrical', true, true],
-      ['UK', 'Electrical', false, false],
-      ['CH', 'Electrical', false, false],
-      ['US', 'Mechanical', true, false],
-      ['CA', 'Mechanical', true, false]
+  describe('checkHideSystems()', () => {
+
+    using.cases(
+      ['UK', null, 'Electrical', true],
+      ['UK', 1, 'Electrical', true],
+      ['UK', 2, 'Electrical', true],
+      ['UK', null, 'Mechanical', true],
+      ['UK', 1, 'Mechanical', true],
+      ['UK', 2, 'Mechanical', true],
+      ['CH', null, 'Electrical', true],
+      ['CH', 1, 'Electrical', true],
+      ['CH', 2, 'Electrical', true],
+      ['CH', null, 'Mechanical', true],
+      ['CH', 1, 'Mechanical', true],
+      ['CH', 2, 'Mechanical', true],
+      ['US', null, 'Electrical', true],
+      ['US', 1, 'Electrical', true],
+      ['US', 2, 'Electrical', true],
+      ['US', null, 'Mechanical', false],
+      ['US', 1, 'Mechanical', false],
+      ['US', 2, 'Mechanical', true],
+      ['CA', null, 'Electrical', true],
+      ['CA', 1, 'Electrical', true],
+      ['CA', 2, 'Electrical', true],
+      ['CA', null, 'Mechanical', false],
+      ['CA', 1, 'Mechanical', false],
+      ['CA', 2, 'Mechanical', true]
     )
     .it(
-      'checkHideSystems() should return the result based on provided region, industry and TruEst_Hide_Systems flag',
-      (region: Region, industry: DiscriminatorIndustry, hideSystems: boolean, result: boolean) => {
-        const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-        spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_Hide_Systems: hideSystems }));
-
+      "should not hide systems (return false) if estimate is north american mechanical and not V2, otherwise should hide systems",
+      (region: Region, version: number, industry: string, result: boolean) => {
+        const mockEstimate = <any>{ region: region, industry: industry, version: version };
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-        spyOnProperty(estimatesFacade, 'selectedEstimateRegion$').and.returnValue(of(region));
-        spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(industry));
+        spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(of(mockEstimate));
 
         const emits = [];
         service.checkHideSystems().subscribe((res: boolean) => emits.push(res));
@@ -69,4 +71,16 @@ describe('HideSystemsService', () => {
         expect(emits[0]).toEqual(result);
       }
     );
+
+    it("should do nothing if selected estimate is falsy", () => {
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(of(null));
+
+      const emits = [];
+      service.checkHideSystems().subscribe((res: boolean) => emits.push(res));
+
+      expect(emits.length).toEqual(0);
+    });
+  });
+
 });

@@ -10,6 +10,7 @@ describe('Contracts Selectors', () => {
         contractsLoaded: false,
         isBusy: false,
         isPanelOpen: false,
+        selectedId: undefined
       },
     };
   });
@@ -18,6 +19,7 @@ describe('Contracts Selectors', () => {
     const dummyContracts: Contract[] = [
       {
         id: '1',
+        contractId: 'contract 1',
         name: 'test 1',
         description: 'description 1',
         createdDate: new Date('02/01/2021'),
@@ -25,6 +27,7 @@ describe('Contracts Selectors', () => {
       },
       {
         id: '2',
+        contractId: 'contract 2',
         name: 'test 2',
         description: 'description 2',
         createdDate: new Date('02/03/2021'),
@@ -52,5 +55,10 @@ describe('Contracts Selectors', () => {
     storeState.contracts.isPanelOpen = true;
     const result = contractsQuery.getStatusPanel(storeState);
     expect(result).toEqual(true);
+  });
+  it('getSelectedId() should return the current selected contract', () => {
+    storeState.contracts.selectedContractId = '01';
+    const result = contractsQuery.getSelectedContractId(storeState);
+    expect(result).toEqual('01');
   });
 });

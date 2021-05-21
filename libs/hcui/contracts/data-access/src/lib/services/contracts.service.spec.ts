@@ -21,6 +21,7 @@ describe('ContactsService', () => {
       const contracts: Contract[] = [
         {
           id: '111',
+          contractId: 'contract 1',
           description: 'test description 1',
           name: 'test name 1',
           createdDate: null,
@@ -28,6 +29,7 @@ describe('ContactsService', () => {
         },
         {
           id: '222',
+          contractId: 'contract 2',
           description: 'test description 2',
           name: 'test name 2',
           createdDate: null,
@@ -51,6 +53,7 @@ describe('ContactsService', () => {
     it('should create contract', () => {
       const contract: Contract = {
         id: '111',
+        contractId: 'contract 1',
         description: 'test description',
         name: 'test name',
         createdDate: null,
@@ -66,6 +69,30 @@ describe('ContactsService', () => {
       createContract.flush(contract);
       expect(returnedContract).toEqual(contract);
       httpTestingController.verify();
+    });
+  });
+
+  describe('contractExists', () => {
+    it('should check contract Id exists', () => {
+      const config: ContractsDataAccessConfig = TestBed.inject(ContractsDataAccessConfig);
+      config.contractsURI = 'http://estimate-line-item/contract.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(ContractsService);
+      const contractId = 'contract-id';
+
+      let data = null;
+      subject.contractExists(contractId).subscribe((contractExists) => (data = contractExists));
+
+      const expectedUrl = config.contractsURI + '/contracts/contractExists?contractId=' + contractId;
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+
+      testRequest.flush('true');
+      expect(data).toBeTruthy();
     });
   });
 });

@@ -3,7 +3,7 @@ import { HotkeysService, Hotkey, ExtendedKeyboardEvent } from 'angular2-hotkeys'
 import { CanvasCommand, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
-  selector: 'mep-toolbar',
+  selector: 'canvas-toolbar',
   templateUrl: './toolbar.component.html',
   styleUrls: ['./toolbar.component.css']
 })

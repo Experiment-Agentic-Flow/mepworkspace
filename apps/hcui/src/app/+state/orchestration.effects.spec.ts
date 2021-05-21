@@ -19,7 +19,7 @@ import {
 } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout, CloseoutService, LoadTotalLabor } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
-import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/takeoff/data-access';
+import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
 import { ROUTER_NAVIGATED, ROUTER_NAVIGATION, ROUTER_REQUEST } from '@ngrx/router-store';
@@ -49,7 +49,7 @@ describe('Orchestration effects', () => {
     };
 
     const estimateTakeoffFacadeStub = <any>{
-      get activated$() {
+      get isEstimateTakeoffActivated$() {
         return EMPTY;
       },
     };
@@ -407,7 +407,7 @@ describe('Orchestration effects', () => {
 
   it('should  not be starts with /estimate-takeoff to dispatch  ContentSearchActions.cancelSearch  on ROUTER_NAVIGATED action', () => {
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    spyOnProperty(estimateTakeoffFacade, 'activated$').and.returnValue(of(true));
+    spyOnProperty(estimateTakeoffFacade, 'isEstimateTakeoffActivated$').and.returnValue(of(true));
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
     const routerNavigatedAction = {
@@ -519,7 +519,7 @@ describe('Orchestration effects', () => {
     using
       .cases('/estimate-takeoff/search', '/graphical-takeoff')
       .it(
-        'should dispatch clearSelectedEstimateLineItem, toggleAddTakeoffItemSlider and clearSearchResultsKeys when navigating to',
+        'should dispatch clearSelectedLineItem, toggleAddTakeoffItemSlider and clearSearchResultsKeys when navigating to',
         (urlValue) => {
           const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
           const routerNavigatedAction = {
@@ -533,7 +533,7 @@ describe('Orchestration effects', () => {
           actions$ = hot('-a', { a: routerNavigatedAction });
           expect(subject.hideTakeoffItemSliderAndTakeoffButton$).toBeObservable(
             hot('-(abc)', {
-              a: EstimateTakeoffActions.clearSelectedEstimateLineItem(),
+              a: EstimateTakeoffActions.clearSelectedLineItem(),
               b: EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
               c: ContentSearchActions.clearSearchResultsKeys(),
             })
@@ -543,11 +543,11 @@ describe('Orchestration effects', () => {
   });
 
   describe('clearSearchResultsKeys$', () => {
-    it('should dispatch clearSearchResultsKeys on createEstimateLineItemSuccess action', () => {
+    it('should dispatch clearSearchResultsKeys on createLineItemSuccess action', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
       const estimateLineItem: EstimateLineItem = <any>{};
 
-      actions$ = hot('a', { a: EstimateTakeoffActions.createEstimateLineItemSuccess({ item: estimateLineItem }) });
+      actions$ = hot('a', { a: EstimateTakeoffActions.createLineItemSuccess({ item: estimateLineItem }) });
 
       expect(subject.clearSearchResultsKeys$).toBeObservable(
         hot('a', { a: ContentSearchActions.clearSearchResultsKeys() })

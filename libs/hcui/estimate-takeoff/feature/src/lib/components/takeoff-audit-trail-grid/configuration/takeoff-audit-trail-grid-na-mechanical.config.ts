@@ -23,6 +23,7 @@ export class TakeoffAuditTrailGridNaMechanicalConfig {
 
   private getGridColumns() {
     return [
+      this.columnDefinitions.source,
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
