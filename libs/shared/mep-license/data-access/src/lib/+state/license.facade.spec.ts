@@ -8,7 +8,7 @@ import {
   ValidateLicense,
   RequestTrial,
   SameCustomerSelection,
-  NewCustomerSelection,
+  NewCustomerSelection
 } from './license.actions';
 import { licenseQuery } from './license.selectors';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
