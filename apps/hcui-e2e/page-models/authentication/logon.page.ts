@@ -1,7 +1,9 @@
-import { browser, by, element } from 'protractor/built';
+import { browser, by, element, protractor } from 'protractor/built';
 import { EventHandler } from '../../common/handlers/event-handler';
 
 export class LogonPage {
+  readonly EC = protractor.ExpectedConditions;
+
   constructor() {
     this.EventHandler = new EventHandler();
   }
@@ -61,6 +63,7 @@ export class LogonPage {
     await this.EventHandler.Click(this.NextButton);
   }
   public async ClickAcceptCookies() {
-    await this.EventHandler.Click(this.AcceptCookies, null, 5000);
+    await browser.wait(this.EC.visibilityOf(this.AcceptCookies), 5000);
+    await this.EventHandler.Click(this.AcceptCookies);
   }
 } // end LogonPage

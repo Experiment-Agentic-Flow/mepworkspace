@@ -12,8 +12,8 @@ export class EventHandler {
 
   public async Click(element: any, index?: number, timeout?: number) {
     timeout == null
-      ? await this.BrowserWaitHelper.BrowserWaitUntilVisibilityOf(element)
-      : await this.BrowserWaitHelper.BrowserWaitUntilVisibilityOf(element, timeout);
+      ? await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element)
+      : await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element, timeout);
     index == null ? await element.click() : await element.get(index).click();
   }
 
@@ -147,12 +147,16 @@ export class EventHandler {
   }
 
   public async SendKeys(value: string, element?: any) {
-    element == null
-      ? await browser
+    if(!element) {
+      await browser
         .actions()
         .sendKeys(value)
         .perform()
-      : await element.sendKeys(value);
+    }
+    else {
+      await this.BrowserWaitHelper.BrowserWaitUntilVisibilityOf(element, 5000);
+      await element.sendKeys(value);
+    }
   }
 
   public async SendKeysPrepend(value: string) {
@@ -165,10 +169,10 @@ export class EventHandler {
   }
 
   public async sendKeys(value: string, element?: ElementFinder): Promise<void> {
-    if (element == null) {
+    if (!element) {
       await browser.actions().sendKeys(value).perform();
     } else {
-      //await browser.actions().mouseMove(element).perform();
+      await this.BrowserWaitHelper.BrowserWaitUntilVisibilityOf(element, 5000);
       await element.click();
       await element.clear();
       await element.sendKeys(value);
