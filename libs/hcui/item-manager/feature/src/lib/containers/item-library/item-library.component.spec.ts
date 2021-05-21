@@ -21,7 +21,7 @@ import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { NoItemsComponent } from '../../components/no-items/no-items.component';
 import { Directive, Input } from '@angular/core';
-import { MEPToolbarItem } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/toolbar-options';
+import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 
 describe('ItemLibraryComponent', () => {
 

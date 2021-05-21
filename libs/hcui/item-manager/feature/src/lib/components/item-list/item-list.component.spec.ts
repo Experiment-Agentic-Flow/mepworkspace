@@ -35,7 +35,7 @@ import { Component, Directive, Input } from '@angular/core';
 import { FilterGroupingEditToolbarComponent } from '../filter-grouping-edit-toolbar/filter-grouping-edit-toolbar.component';
 import { getTestScheduler } from '@nrwl/angular/testing';
 import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
-import { MEPToolbarItem } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/toolbar-options';
+import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;

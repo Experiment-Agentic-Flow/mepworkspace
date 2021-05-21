@@ -28,7 +28,7 @@ import {
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 import { FavoriteViewModel } from '../models/favorite.model';
-import { MEPToolbarItem } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/toolbar-options';
+import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
 

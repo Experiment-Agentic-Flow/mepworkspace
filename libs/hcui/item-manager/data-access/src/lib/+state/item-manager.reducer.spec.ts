@@ -6,7 +6,7 @@ import { ActiveArea } from '../models/active-area';
 import { Breadcrumb } from '../models/breadcrumb.model';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { FavoriteViewModel } from '../models/favorite.model';
-import { MEPToolbarItem } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/toolbar-options';
+import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 
 describe('Item Manager Reducer', () => {
   let testFolder: ItemManagerObject;

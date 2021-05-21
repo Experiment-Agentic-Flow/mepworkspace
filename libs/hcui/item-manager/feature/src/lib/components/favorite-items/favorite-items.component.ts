@@ -1,10 +1,10 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { MEPToolbarItem } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/toolbar-options';
+import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   selector: 'mep-favorite-items',
@@ -64,8 +64,12 @@ export class FavoriteItemsComponent implements OnInit {
   }
 
   onSliderPanelClicked($event) {
-    if ($event.target.id == "favorite-items-search") {
+    if ($event.target.id == "favoriteItemsSearch") {
       this.closePanel();
     }
+  }
+
+  clearSelectedItem() {
+    this.itemManagerFacade.setSelectedItem(undefined);
   }
 }
