@@ -13,4 +13,10 @@
     </ul>
   </div> -->
 
+  <ul>
+    <li *ngFor="let item of menuOptions.menuTop; let i = index">
+    <a href="{{item.link}}">{{i}} {{item.text}}</a>
+    </li>
+  </ul>
+
 </div>

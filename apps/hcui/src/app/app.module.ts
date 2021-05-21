@@ -178,6 +178,7 @@ import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/fea
 import { HcuiGraphicalTakeoffDataAccessModule } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/hcui/direct-costs/feature';
 import { contractsConfig } from './module-configs/contracts-data-access-config';
+import { MenuConfigFactory } from './menu/menu-config-factory';
 
 @NgModule({
   declarations: [
@@ -258,6 +259,7 @@ import { contractsConfig } from './module-configs/contracts-data-access-config';
       useExisting: CanvasStateService,
     },
     OrchestrationFacade,
+    MenuConfigFactory
   ],
   imports: [
     FlexLayoutModule,
