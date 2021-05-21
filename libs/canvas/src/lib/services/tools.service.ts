@@ -14,11 +14,15 @@ import { StateService } from '../application-services/state.service';
 })
 export class ToolsService implements OnDestroy {
   private newCanvasFramework = false;
+  private showLiveCountFeatures = false;
   alive = true;
 
   constructor(stateService: StateService, private translocoService: TranslocoService) {
-    stateService.newCanvasFramework$.pipe(takeWhile(() => this.alive)).subscribe((x) => {
-      this.newCanvasFramework = x;
+    stateService.newCanvasFramework$.pipe(takeWhile(() => this.alive)).subscribe((newCanvas) => {
+      this.newCanvasFramework = newCanvas;
+    });
+    stateService.lcFeatures$.pipe(takeWhile(() => this.alive)).subscribe((lcFeatures) => {
+      this.showLiveCountFeatures = lcFeatures;
     });
   }
 
@@ -758,7 +762,6 @@ export class ToolsService implements OnDestroy {
 
     if (this.newCanvasFramework) {
       tools.push({
-        // Polygon Annotation Tool
         id: 'canvasToolPolygon',
         type: TOOL_TYPE.annotation,
         command: COMMAND.drawAnnotation,
@@ -773,20 +776,21 @@ export class ToolsService implements OnDestroy {
         order: 13, // TODO: order is not used
       });
 
-      tools.push({
-        // Dimension Annotation Tool
-        id: 'canvasToolDimensionLine',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        executeImmediately: true,
-        name: this.translocoService.translate('takeoff.footer.dimension'),
-        tool: { name: CANVAS_OBJECT_GROUP_TYPE.dimensionLine },
-        cssIcon: 'fas fa-ruler-combined',
-        enabled: true,
-        active: false,
-        order: 19,
-      });
+      if (this.showLiveCountFeatures) {
+        tools.push({
+          id: 'canvasToolDimensionLine',
+          type: TOOL_TYPE.annotation,
+          command: COMMAND.drawAnnotation,
+          category: TOOL_CATEGORY.annotations,
+          executeImmediately: true,
+          name: this.translocoService.translate('takeoff.footer.dimension'),
+          tool: { name: CANVAS_OBJECT_GROUP_TYPE.dimensionLine },
+          cssIcon: 'fas fa-ruler-combined',
+          enabled: true,
+          active: false,
+          order: 19,
+        });
+      }
     }
 
     return tools;
