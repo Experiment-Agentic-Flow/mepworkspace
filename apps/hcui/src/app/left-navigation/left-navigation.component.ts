@@ -1,4 +1,7 @@
+import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
+import { MenuConfigFactory } from './../menu/menu-config-factory';
 import { Component, OnInit } from '@angular/core';
+import { MenuType } from '../menu/menu-type';
 
 @Component({
   selector: 'mep-left-navigation',
@@ -6,10 +9,11 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./left-navigation.component.scss']
 })
 export class LeftNavigationComponent implements OnInit {
-
-  constructor() { }
+  menuOptions: any;
+  constructor(private menuConfigFactory: MenuConfigFactory) { }
 
   ngOnInit(): void {
+this.menuOptions = this.menuConfigFactory.getMenuOptions(MenuType.Estimates)
   }
 
 }

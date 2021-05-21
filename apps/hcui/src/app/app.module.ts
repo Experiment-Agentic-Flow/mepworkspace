@@ -2,7 +2,7 @@ import { DirectCostsStateService } from './module-services/direct-costs-state.se
 import { WbsStateApiService } from './module-services/wbs-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
-import { DxPopoverModule } from 'devextreme-angular';
+import { DxMenuModule, DxPopoverModule } from 'devextreme-angular';
 import { AppComponent } from './app.component';
 import { NxModule } from '@nrwl/angular';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
@@ -265,6 +265,7 @@ import { contractsConfig } from './module-configs/contracts-data-access-config';
     BrowserModule,
     HttpClientModule,
     DxPopoverModule,
+    DxMenuModule,
     NxModule.forRoot(),
     HotkeyModule.forRoot(),
     HcuiEstimatesFeatureModule,
