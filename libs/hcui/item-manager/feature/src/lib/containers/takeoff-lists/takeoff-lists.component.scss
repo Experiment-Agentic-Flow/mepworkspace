@@ -28,3 +28,13 @@ mep-no-items {
 :host ::ng-deep .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
   border-top: none !important;
 }
+
+:host ::ng-deep .dx-row.dx-data-row.dx-column-lines.dx-selection:hover {
+  & > td {
+    background-color: $col_blue_pale !important;
+
+    & > div {
+      background-color: $col_blue_pale !important;
+    }
+  }
+}
