@@ -8,7 +8,7 @@ import { ItemManagerObject, Origin, Discriminator, initFolderInfo } from '../mod
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ReplaySubject } from 'rxjs';
 import { FavoriteViewModel } from '../models/favorite.model';
-import { MEPToolbarItem } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/toolbar-options';
+import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 
 let actions$: ReplaySubject<any>;
 describe('ItemManagerFacade', () => {

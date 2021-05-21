@@ -28,7 +28,7 @@ import { ItemManagerListComponent } from '../../components/item-list/item-list.c
 import { MockComponent } from 'ng-mocks';
 import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
 import { StateService } from '../../application-services/state.service';
-import { MEPToolbarItem } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/toolbar-options';
+import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 
 describe('ItemManagerComponent', () => {
   beforeEach(async(() => {
@@ -148,14 +148,40 @@ describe('ItemManagerComponent', () => {
       expect(component.navDataItems.some(item=>item.path==="takeofflists")).toEqual(false);
     });
 
-    it('should configure the toolbar items', () => {
+    it('should set isToolbarDisabled to false if selectedItemId$ is not null', () => {
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.selectedItemId$ = of('test');
+      component.isToolbarDisabled = true;
+      component.alive = true;
+
+      fixture.detectChanges();
+
+      expect(component.isToolbarDisabled).toBe(false);
+    });
+
+    it('should set isToolbarDisabled to true if selectedItemId$ is null', () => {
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.selectedItemId$ = of(null);
+      component.isToolbarDisabled = false;
+      component.alive = true;
+
+      fixture.detectChanges();
+
+      expect(component.isToolbarDisabled).toBe(true);
+    });
+
+    it('should configure the toolbar items', fakeAsync(() => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
 
+      tick(6);
+
       expect(component.toolbarItems.length).toEqual(3);
-    });
+    }));
   });
 
   describe('Add New Button', () => {

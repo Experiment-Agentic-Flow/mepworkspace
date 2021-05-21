@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MEPToolbarItem } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/toolbar-options';
+import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { FavoriteItemsComponent } from './favorite-items.component';
@@ -17,6 +17,7 @@ describe('FavoriteItemsComponent', () => {
       toolbarItems$: of({}),
       setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
       setSelectedArea() {},
+      setSelectedItem(item: any) {}
     };
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -137,18 +138,27 @@ describe('FavoriteItemsComponent', () => {
   });
 
   describe('onSliderPanelClicked', () => {
-    it('should call closePanel if the target id is favorite-items-search', () => {
+    it('should call closePanel if the target id is favoriteItemsSearch', () => {
       const closeSpy = spyOn(component, 'closePanel');
-      const event = { target: { id: 'favorite-items-search' } };
+      const event = { target: { id: 'favoriteItemsSearch' } };
       component.onSliderPanelClicked(event);
       expect(closeSpy).toHaveBeenCalled();
     });
 
-    it('should NOT call closePanel if the target id is NOT favorite-items-search', () => {
+    it('should NOT call closePanel if the target id is NOT favoriteItemsSearch', () => {
       const closeSpy = spyOn(component, 'closePanel');
       const event = { target: { id: 'test' } };
       component.onSliderPanelClicked(event);
       expect(closeSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('clearSelectedItem', () => {
+    it('should call itemManagerFacade.setSelectedItem', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const facadeSpy = spyOn(facadeStub, 'setSelectedItem');
+      component.clearSelectedItem();
+      expect(facadeSpy).toHaveBeenCalled();
     });
   });
 });

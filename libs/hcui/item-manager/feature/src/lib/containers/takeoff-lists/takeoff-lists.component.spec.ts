@@ -17,7 +17,7 @@ import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router, ActivatedRoute } from '@angular/router';
-import { MEPToolbarItem } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/toolbar-options';
+import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 
 
 describe('TakeoffListsComponent', () => {
@@ -258,27 +258,14 @@ describe('TakeoffListsComponent', () => {
       expect(component.isDataLoaded).toBe(true);
       expect(component.gridOptions.dataSource).toEqual(<any>[{id: "12346", industry: "region.electrical"}]);
     });
+  });
 
-    it('disableToolbarItem$ should emit true if no item is selected', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.selectedItemId$ = of();
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
-      const component = fixture.componentInstance;
-
-      component.disableToolbarItem$.subscribe((disableToolbar) => {
-        expect(disableToolbar).toBe(true);
-      });
-    });
-
-    it('disableToolbarItem$ should emit false if an item is selected', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.selectedItemId$ = of("123456");
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
-      const component = fixture.componentInstance;
-
-      component.disableToolbarItem$.subscribe((disableToolbar) => {
-        expect(disableToolbar).toBe(false);
-      });
+  describe('setToolbarItems', () => {
+    it('should call itemManagerFacade.setToolbarItems', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const facadeSpy = spyOn(facadeStub, 'setToolbarItems');
+      component.setToolbarItems();
+      expect(facadeSpy).toHaveBeenCalled();
     });
   });
 

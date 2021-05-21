@@ -5,7 +5,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable, of } from 'rxjs';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { MEPGridComponent, MEPGridOptions, MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 import { StateService } from '../../application-services/state.service';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
@@ -13,7 +13,6 @@ import { FavoriteViewModel } from 'libs/hcui/item-manager/data-access/src/lib/mo
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { Router } from '@angular/router';
-import { MEPToolbarItem } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/toolbar-options';
 
 @Component({
   selector: 'mep-takeoff-lists',
@@ -59,12 +58,6 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
         this.companyId = customer.accountId;
       }
     });
-
-    this.disableToolbarItem$ = this.selectedItemId$.pipe(
-      takeWhile(() => this.isAlive),
-      map((selectedItem) => {
-        return !selectedItem;
-    }));
 
     this.populateNavItems();
     this.configureGridOptions();
@@ -112,13 +105,11 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       {
         location: 'after',
         template: 'deleteAction',
-        disableItem$: this.disableToolbarItem$,
         tooltipText: this.translocoService.translate('toolbarTemplates.deleteItemTooltip'),
       },
       {
         location: 'after',
         template: 'editAction',
-        disableItem$: this.disableToolbarItem$,
         tooltipText: this.translocoService.translate('toolbarTemplates.editItemTooltip'),
       },
       {
@@ -239,6 +230,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   onFavouriteListSelected(takeOffList: FavoriteViewModel[]) {
     if (takeOffList?.length > 0) {
       this.itemManagerFacade.setSelectedItem(takeOffList[0].id);
+      this.setToolbarItems();
     } else {
       this.clearSelectedItem();
     }
@@ -247,6 +239,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   clearSelectedItem(): void {
     this.itemManagerFacade.setSelectedItem(undefined);
     this.mepGrid.dxGrid.instance.deselectAll();
+    this.setToolbarItems();
   }
 
   ngOnDestroy(): void {
