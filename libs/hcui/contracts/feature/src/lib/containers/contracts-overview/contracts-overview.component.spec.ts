@@ -1,8 +1,9 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Contract, ContractStatus } from '@hcworkspace/data-models/estimate-models';
+import { Contract, ContractStatus, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ContractsFacade } from '@hcworkspace/hcui/contracts/data-access';
 import { ContractPanelComponent } from '@hcworkspace/hcui/contracts/ui';
+import { Currency, StateService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -90,6 +91,8 @@ describe('ContractsOverviewComponent', () => {
         name: 'Name 1',
         createdDate: new Date(),
         status: ContractStatus.InProgress,
+        currency: Currency.USD,
+        industry: DiscriminatorIndustry.Mechanical
       };
       const contractPanelComponent = fixture.debugElement
         .query(By.directive(ContractPanelComponent))
@@ -98,5 +101,15 @@ describe('ContractsOverviewComponent', () => {
 
       expect(contractsFacade.createContract).toHaveBeenCalledWith(contract);
     });
+    it('should set GBP currency when contract is created in UK company'), () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+    stateServiceStub.isUkLicense$ = of(true);
+
+    const fixture = TestBed.createComponent(ContractsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.contract.currency).toEqual(Currency.GBP.toString());
+    }
   });
 });
