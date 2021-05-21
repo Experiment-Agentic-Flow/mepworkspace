@@ -179,6 +179,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       list$: this.favouriteLists$,
       duplicateNameErrorMessage: this.translocoService.translate('itemManager.takeoffListsDuplicateNameMessage'),
     };
+    this.setToolbarItems();
   }
 
   editItem(): void {
@@ -197,6 +198,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
 
   modalHide(data) {
     this.modal.instance.hide();
+    this.setToolbarItems();
   }
 
   onModalHidden(event) {
@@ -239,7 +241,10 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   clearSelectedItem(): void {
     this.itemManagerFacade.setSelectedItem(undefined);
     this.mepGrid.dxGrid.instance.deselectAll();
-    this.setToolbarItems();
+    // this is so there is time for the modal to open before the click target is lost by resetting the toolbar
+    setTimeout(() => {
+        this.setToolbarItems();
+    }, 50);
   }
 
   ngOnDestroy(): void {
