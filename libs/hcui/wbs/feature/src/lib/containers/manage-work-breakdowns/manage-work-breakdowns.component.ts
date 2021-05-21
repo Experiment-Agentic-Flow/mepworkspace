@@ -9,6 +9,7 @@ import { createColumnOptions, createGridOptions, MEPGridComponent, MEPGridOption
 import { map, switchMap, take, takeWhile } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
+import { contains } from 'jquery';
 
 @Component({
   selector: 'mep-manage-work-breakdowns',
@@ -155,7 +156,10 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     const selectedNode: WbsNode = selectedRowsData[0];
     selectedNode.deleted = true;
     this.nodesToBeDeleted.push(selectedNode);
-
+    const nodeIndex = this.nodesToBeAdded.findIndex(node => node.nodeName === selectedNode.nodeName)
+    if(nodeIndex!=-1){
+      this.nodesToBeAdded.splice(nodeIndex,1);
+    }
     dxGridInstance.deleteRow(selectedRowIndex);
     this.selectedItemKeys = [];
   }
@@ -169,41 +173,45 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     this.nodesToBeDeleted = [];
   }  
   
-  onEditorPreparing(event){
-    event.data.tagName.dataField = 'bob'
-  }
-  
-  onRowInserting(e) {
-
-  }
   onRowValidating(e) {
-    if(e.newData.nodeName == null || e.newData.nodeName === "") {
+    const beginEndSpacess = /^\s*$/;
+    
+    if(e.newData.nodeName === undefined || beginEndSpacess.test(e.newData.nodeName)) {
       e.errorText = this.translocoService.translate('workBreakdownStructure.WorkBreakdownValidations.emptyTagName');
       e.isValid = false;
       return;
     }
-    if(this.findNodeByTagName(this.wbsNodes, e.newData.nodeName) ||this.findNodeByTagName(this.nodesToBeAdded, e.newData.nodeName)) {
+
+    const nodeNameTrimed = e.newData.nodeName.replace(/\s{2,}/g, ' ').trim();
+    const existInWbsNodes = this.wbsNodes.findIndex(node => node.nodeName === nodeNameTrimed);
+    const existInNodesToBeAdded = this.nodesToBeAdded.findIndex(node => node.nodeName === nodeNameTrimed);
+
+    if( existInWbsNodes != -1|| existInNodesToBeAdded !=-1) {
       e.errorText = this.translocoService.translate('workBreakdownStructure.WorkBreakdownValidations.alreadyExist');
       e.isValid = false;
       return;
-    }/*
-    if(this.findNodeByTagName(this.nodesToBeDeleted, e.newData.nodeName)) {
-      this.nodesToBeDeleted.splice()
+    }
+    let nodeIndex:number;
+
+    const existInNodesToBeDeleted = this.nodesToBeAdded.findIndex(node => node.nodeName === nodeNameTrimed);
+    if(existInNodesToBeDeleted !=-1) {
+      let deletedNode = this.nodesToBeDeleted.splice(nodeIndex);
+      deletedNode[0].deleted=false;
+      this.nodesToBeAdded.push(deletedNode[0])
       return;
-    }*/
+    }
     //Create the new node with tagName from e.newData.nodeName TODO find the real id and properties
-     const newNode: WbsNode =  {id:'3', nodeName: e.newData.nodeName, treeId:'2', forestId: '4'};
+     const newNode: WbsNode =  {id:null, nodeName: nodeNameTrimed, treeId: this.customerForestId , forestId: this.regionIndustryReferenceTreeId };
      this.nodesToBeAdded.push(newNode);
-     
 }
 findNodeByTagName(array, value) {
   for (var i = 0; i < array.length; i++) {
       if (array[i]["nodeName"] === value) {
-          return true;
+          return i;
       }
   }
-  return false;
-} 
+  return -1;
+}
   ngOnDestroy() {
     this.isAlive = false;
     this.wbsFacade.toggleManageWbsSlider(false);

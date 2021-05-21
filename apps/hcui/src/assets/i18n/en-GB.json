@@ -1201,7 +1201,8 @@
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
     },
     "WorkBreakdownValidations": {
-      "emptyTagName": "Tag name is required" 
+      "emptyTagName": "Tag name is required",
+      "alreadyExist": "This tag is already available"
     }
   },
   "countries": {
