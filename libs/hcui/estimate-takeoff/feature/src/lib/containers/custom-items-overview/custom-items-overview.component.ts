@@ -46,7 +46,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
     private estimateTakeoffFacade: EstimateTakeoffFacade
-  ) { }
+  ) {}
 
   ngOnInit() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
@@ -58,7 +58,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
         };
         const requestOptions: RequestOptions = {
           filterOptions: filter,
-          distinctBy: 'ItemId',
         };
         this.itemsDataSource = this.estimateItemService.loadItems(this.itemsDataSource, accessToken, requestOptions);
         this.selectedEstimateId = selectedEstimateId;
@@ -84,15 +83,13 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.estimateTakeoffFacade.isLineItemError$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe((isEstimateItemError) => {
-        // only for a custom item, in case of error stop the spinner and do not clear the form
-        if (isEstimateItemError && this.isCustomFormSubmitted) {
-          this.estimateItemService.updateCustomItemSubmittedSource(false);
-          this.estimateItemService.updateCustomItemSpinnerSource(false);
-        }
-      });
+    this.estimateTakeoffFacade.isLineItemError$.pipe(takeWhile(() => this.isAlive)).subscribe((isEstimateItemError) => {
+      // only for a custom item, in case of error stop the spinner and do not clear the form
+      if (isEstimateItemError && this.isCustomFormSubmitted) {
+        this.estimateItemService.updateCustomItemSubmittedSource(false);
+        this.estimateItemService.updateCustomItemSpinnerSource(false);
+      }
+    });
 
     this.isCustomItemSubmitted$ = this.estimateItemService.isCustomItemSubmitted$;
     this.isCustomItemSpinnerVisible$ = this.estimateItemService.isCustomItemSpinnerVisible$;
