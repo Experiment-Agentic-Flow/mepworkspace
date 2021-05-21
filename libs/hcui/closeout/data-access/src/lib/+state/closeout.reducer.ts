@@ -308,7 +308,7 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
         ...state,
         rentalEquipmentAdjusted: true
       }
-      state.isBusy =false;
+
       break;
     }
     case CloseoutActionTypes.UpdateMaterialPricingModel: {
@@ -333,9 +333,9 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       }
       state = {
         ...state,
-        finalMaterialUpdated: true
+        finalMaterialUpdated: true,
+        isBusy: false
       }
-      state.isBusy = false;
       break;
     }
     case CloseoutActionTypes.UpdateLaborPricingModel: {
@@ -359,9 +359,9 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       }
       state = {
         ...state,
-        finalLaborUpdated: true
+        finalLaborUpdated: true,
+        isBusy: false
       }
-      state.isBusy = false;
       break;
     }
 
@@ -390,9 +390,9 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       }
       state = {
         ...state,
-        finalTotalsUpdated: true
+        finalTotalsUpdated: true,
+        isBusy :false
       }
-      state.isBusy = false;
       break;
     }
 
@@ -410,9 +410,10 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       }
       state = {
         ...state,
-        generalExpenseAdjusted: true
+        generalExpenseAdjusted: true,
+        isBusy :false
       }
-      state.isBusy = false;
+
       break;
     }
     case  CloseoutActionTypes.UpdateGeneralExpensePricingModel:{
@@ -445,9 +446,9 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       }
       state = {
         ...state,
-        subcontractorAdjusted: true
+        subcontractorAdjusted: true,
+        isBusy: false
       }
-      state.isBusy = false;
       break;
     }
 
