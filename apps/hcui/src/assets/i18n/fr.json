@@ -1199,6 +1199,10 @@
       "referenceDataCategory": "La catégorie de données de référence de répartition du travail n'est pas définie.",
       "requestAuthenticateWithWorkBreakdownFailed": "Erreur lors de l'authentification du répertoire de répartition du travail",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
+    },
+    "WorkBreakdownValidations": {
+      "emptyTagName": "Le nom de l'étiquette est requis",
+      "alreadyExist": "Cette étiquette est déjà disponible"
     }
   },
   "countries": {
