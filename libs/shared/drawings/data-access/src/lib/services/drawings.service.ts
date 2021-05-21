@@ -114,6 +114,6 @@ export class DrawingsService {
   }
 
   queryUploadedDrawing(conversionId: string, estimateId: string) {
-    return this.httpClient.get(`${this.drawingsConfig.drawingsConvertServerlessURI}/GetConversionRecords/?conversion-id=${conversionId}`);
+    return this.httpClient.get(`${this.drawingsConfig.drawingsConvertServerlessURI}/GetConversionRecords/?estimate-id=${estimateId}&conversion-id=${conversionId}`);
   }
 }
