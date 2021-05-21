@@ -31,6 +31,7 @@ describe('LicenseFacade', () => {
         'TruEst_Assemblies',
         'TruEst_NewApplicationNavigation',
         'TruEst_ContractManagement',
+        'TruEst_Dev_EditCustomItems',
         'TruEst_LC_Settings'
       ])
     };
@@ -383,6 +384,21 @@ describe('LicenseFacade', () => {
 
     const emits = [];
     facade.featureBaseManageWBS$.subscribe(data => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
+
+  it('featureEditCustomItems$ should return whether the current user has the TruEst_Dev_EditCustomItems feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake(selector => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_Dev_EditCustomItems: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureEditCustomItems$.subscribe(data => emits.push(data));
 
     expect(emits).toEqual([true]);
   });
