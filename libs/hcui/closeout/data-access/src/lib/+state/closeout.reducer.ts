@@ -306,7 +306,8 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       }
       state = {
         ...state,
-        rentalEquipmentAdjusted: true
+        rentalEquipmentAdjusted: true,
+        isBusy: false
       }
 
       break;
