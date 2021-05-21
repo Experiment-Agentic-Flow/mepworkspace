@@ -1,7 +1,11 @@
+import { Injectable } from '@angular/core';
 import { Menu } from './menu';
 import { MenuDefinition } from './menu-definition';
 import { MenuOptions } from './menu-options';
 
+@Injectable({
+  providedIn: 'root'
+})
 export class MenuHomeConfig {
   options: MenuOptions;
   constructor(private menuDefinition: MenuDefinition) {
@@ -9,11 +13,11 @@ export class MenuHomeConfig {
   }
 
   private getMenuItems() {
-    let menuTopItems = Menu[2];
+    let menuTopItems :Menu[] =[];
     menuTopItems.push(this.menuDefinition.estimates());
     menuTopItems.push(this.menuDefinition.contracts());
 
-    let menuButtomItems = Menu[3];
+    let menuButtomItems :Menu[] =[];
     menuButtomItems.push(this.menuDefinition.myContent());
     menuButtomItems.push(this.menuDefinition.contacts());
     menuButtomItems.push(this.menuDefinition.sites());

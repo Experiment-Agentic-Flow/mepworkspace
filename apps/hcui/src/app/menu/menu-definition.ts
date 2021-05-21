@@ -1,6 +1,10 @@
+import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Menu } from './menu';
 
+@Injectable({
+  providedIn: 'root'
+})
 export class MenuDefinition {
   constructor(private translocoService: TranslocoService) {}
   estimates() {
@@ -76,8 +80,8 @@ export class MenuDefinition {
   }
   labour() {
     const menuLabour = new Menu();
-    menuLabour.text = this.translocoService.translate('leftNavigation.labour	');
-    menuLabour.link = '/labour';
+    menuLabour.text = this.translocoService.translate('leftNavigation.labor');
+    menuLabour.link = '/Llbor';
     menuLabour.icon = 'icon';
     menuLabour.items = [];
     return menuLabour;
@@ -85,7 +89,7 @@ export class MenuDefinition {
 
   prelims() {
     const menuPrelims = new Menu();
-    menuPrelims.text = this.translocoService.translate('leftNavigation.generalExpenses	');
+    menuPrelims.text = this.translocoService.translate('leftNavigation.generalExpenses');
     menuPrelims.link = '/generalExpenses';
     menuPrelims.icon = 'icon';
     menuPrelims.items = [];
