@@ -5431,9 +5431,7 @@
               "node_modules/@ng-select/ng-select/themes/default.theme.css",
               "apps/livecount/src/styles.scss"
             ],
-            "scripts": [
-              "node_modules/jquery/dist/jquery.js"
-            ],
+            "scripts": ["node_modules/jquery/dist/jquery.js"],
             "allowedCommonJsDependencies": ["devextreme", "flat"]
           },
           "configurations": {
@@ -6066,7 +6064,8 @@
             "main": "libs/teklamep/shared/filters/src/test.ts",
             "tsConfig": "libs/teklamep/shared/filters/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/filters/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/teklamep-shared-filters"]
         }
       },
       "schematics": {
