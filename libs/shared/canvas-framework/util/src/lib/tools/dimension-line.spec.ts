@@ -4,7 +4,7 @@ import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import ObjectFactory from '../core/object-factory';
 import Utilities from '../core/utilities';
-import { PolarUtilties } from '../core/utilities.polar';
+import { PolarUtils } from '../core/utilities.polar';
 import DimensionLineTool from './dimension-line';
 
 describe('DimensionLineTool', () => {
@@ -32,7 +32,7 @@ describe('DimensionLineTool', () => {
           setCoords: () => undefined,
         },
       },
-      PolarUtilties: {
+      PolarUtils: {
         getPointerOrPolarCoords: { x: 23, y: 76 },
       },
     };
@@ -46,8 +46,8 @@ describe('DimensionLineTool', () => {
 
     spyOnAllFunctions(CallbackHandler);
 
-    spyOn(PolarUtilties, 'getPointerOrPolarCoords').and.callFake(
-      () => spyResults.PolarUtilties.getPointerOrPolarCoords
+    spyOn(PolarUtils, 'getPointerOrPolarCoords').and.callFake(
+      () => spyResults.PolarUtils.getPointerOrPolarCoords
     );
 
     spyOn(Calculate, 'lineAngle');
@@ -85,8 +85,8 @@ describe('DimensionLineTool', () => {
 
         subject.onMouseMove({ e: new MouseEvent('test') });
 
-        expect(PolarUtilties.getPointerOrPolarCoords).toHaveBeenCalled();
-        const pCoords = spyResults.PolarUtilties.getPointerOrPolarCoords;
+        expect(PolarUtils.getPointerOrPolarCoords).toHaveBeenCalled();
+        const pCoords = spyResults.PolarUtils.getPointerOrPolarCoords;
         expect(line.set).toHaveBeenCalledWith({ x2: pCoords.x, y2: pCoords.y, scaleX: 1, scaleY: 1 });
       });
     });

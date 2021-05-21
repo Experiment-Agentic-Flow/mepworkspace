@@ -39,7 +39,7 @@ import PointGroupTool from './tools/point-group';
 import PolygonTool from './tools/polygon';
 
 import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
-import { AnnotaionToolsHandler } from './tools/tools.handler';
+import { AnnotationToolsHandler } from './tools/tools.handler';
 
 /** Core Annotation Manager functions including "public" API
  *  DOES WAY TOO MUCH!!!
@@ -294,7 +294,7 @@ export class CanvasManager implements IMEPCanvas {
     LinkedViewTool.bindToolLinkedView();
     PaintBrushTool.bindToolBrush();
 
-    const toolsHandler = new AnnotaionToolsHandler();
+    const toolsHandler = new AnnotationToolsHandler();
     toolsHandler.bindTools(ActiveCanvas.canvas, [new DimensionLineTool()]);
 
     //modes

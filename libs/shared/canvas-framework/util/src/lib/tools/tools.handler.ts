@@ -2,7 +2,7 @@ import { Canvas } from 'fabric/fabric-impl';
 import Constants from '../config/constants';
 import { AnnotationTool } from './tool.annotation';
 
-export class AnnotaionToolsHandler {
+export class AnnotationToolsHandler {
   bindTools(canvas: Canvas, tools: AnnotationTool[]) {
     tools.forEach((tool) => this.bindTool(canvas, tool));
   }

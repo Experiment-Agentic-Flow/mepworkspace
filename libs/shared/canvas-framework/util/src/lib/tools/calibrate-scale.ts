@@ -7,7 +7,7 @@ import CallbackHandler from '../core/callback-handler';
 import Connection, { ObjectConnection } from '../core/connection';
 import ObjectFactory from '../core/object-factory';
 import Utilities from '../core/utilities';
-import { PolarUtilties } from '../core/utilities.polar';
+import { PolarUtils } from '../core/utilities.polar';
 
 /** Scale calibration Tool
  *  captures the distance in pixels between 2 points and calculates the ratio for use by the scale setting feature
@@ -69,7 +69,7 @@ export default class CalibrateScaleTool {
     ActiveCanvas.canvas.on('mouse:move', function (o) {
       if (ActiveCanvas.calibratingScale) {
         if (runStarted) {
-          const pCoords = PolarUtilties.getPointerOrPolarCoords(o.e, line.x1, line.y1);
+          const pCoords = PolarUtils.getPointerOrPolarCoords(o.e, line.x1, line.y1);
 
           line.set({ x2: pCoords.x, y2: pCoords.y });
 
