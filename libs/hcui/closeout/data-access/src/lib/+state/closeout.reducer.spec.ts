@@ -5,7 +5,7 @@ import {
   GeneralExpenseLoadError, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, SubLoaded, SubLoadError,
   CreateSubPayloadModelSaved, CreateSubPayloadModelSaveError, FinalPricingLoaded, FinalPricingLoadError, CreateFinalPricingPayloadModelSaved,
   CreateFinalPricingPayloadModelSaveError, BreakdownLoaded, CreateBreakdownPayloadModelSaved, CreateBreakdownPayloadModelSaveError,
-  CreateEquipmentPayloadModelSaveError, UpdateRentalEquipmentPricingModel, CreateSubPayloadModel
+  CreateEquipmentPayloadModelSaveError, UpdateRentalEquipmentPricingModel, CreateSubPayloadModel, UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateTotals, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel
 } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer, LaborSection } from './closeout.reducer';
 import {
@@ -283,6 +283,7 @@ describe('Closeout Reducer', () => {
       const action = new CreateFinalPricingPayloadModelSaveError('error');
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.finalPricingLoaded).toEqual(false);
+      expect(result.isBusy).toBeFalsy();
     });
 
     // Breakdown
@@ -309,11 +310,20 @@ describe('Closeout Reducer', () => {
     });
 
     // Updates
-    it('UpdateRentalEquipmentPricingModel should set rentalEquipmentAdjusted to false', () => {
+    it('UpdateRentalEquipmentPricingModel should set rentalEquipmentAdjusted to false and isBusy true', () => {
       const action = new UpdateRentalEquipmentPricingModel(<any>{});
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.rentalEquipmentAdjusted).toEqual(false);
+      expect(result.isBusy).toBeTruthy();
     });
+
+
+    it('UpdateMaterialPricingModel should set isBusy true', () => {
+      const action = new UpdateMaterialPricingModel(null);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.isBusy).toBeTruthy();
+    });
+
 
     it('should update state after adjusting rental equipment', () => {
       const mockState = {
@@ -324,6 +334,7 @@ describe('Closeout Reducer', () => {
       const action = new RentalEquipmentUpdated(payload);
       const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing.rentalEquipmentPricing.adjustment).toEqual(1);
+      expect(result.isBusy).toBeFalsy();
     });
 
     it('should update state after adjusting general expense', () => {
@@ -335,6 +346,18 @@ describe('Closeout Reducer', () => {
       const action = new GeneralExpenseUpdated(payload);
       const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing.generalExpensePricing.adjustment).toEqual(1);
+      expect(result.isBusy).toBeFalsy();
+    });
+    it('UpdateGeneralExpensePricingModel should set isBusy true', () => {
+      const action = new UpdateGeneralExpensePricingModel(null);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.isBusy).toBeTruthy();
+    });
+
+    it('UpdateSubContractorsPricingModel should set isBusy true', () => {
+      const action = new UpdateSubContractorsPricingModel(null);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.isBusy).toBeTruthy();
     });
 
     it('should update state after adjusting subcontractor', () => {
@@ -346,6 +369,7 @@ describe('Closeout Reducer', () => {
       const action = new SubContractorUpdated(payload);
       const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing.subContractorsPricing.adjustment).toEqual(1);
+      expect(result.isBusy).toBeFalsy();
     });
 
     it('should update state after adjusting final material', () => {
@@ -357,6 +381,13 @@ describe('Closeout Reducer', () => {
       const action = new MaterialPricingUpdated(payload);
       const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing.materialPricing.total).toEqual(10);
+      expect(result.isBusy).toBeFalsy();
+    });
+
+    it('UpdateLaborPricingModel should set isBusy true', () => {
+      const action = new UpdateLaborPricingModel(null);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.isBusy).toBeTruthy();
     });
 
     it('should update state after adjusting final labor', () => {
@@ -368,6 +399,13 @@ describe('Closeout Reducer', () => {
       const action = new LaborPricingUpdated(payload);
       const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing.laborPricing.total).toEqual(10);
+      expect(result.isBusy).toBeFalsy();
+    });
+
+    it('UpdateTotals should set isBusy true', () => {
+      const action = new UpdateTotals(null);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.isBusy).toBeTruthy();
     });
 
     it('should update state after adjusting final totals', () => {
@@ -379,6 +417,7 @@ describe('Closeout Reducer', () => {
       const action = new FinalPricingTotalsUpdated(payload);
       const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing.footerProjectTotal).toEqual(100);
+      expect(result.isBusy).toBeFalsy();
     });
 
     it('should update state after performing a reset of final pricing data', () => {
