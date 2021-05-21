@@ -8,47 +8,7 @@ import { MockComponent } from 'ng-mocks';
 import { of} from 'rxjs';
 import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.component';
 
-describe('TakeoffAddCustomItemComponentOnInit', () => {
-  let component: TakeoffAddCustomItemComponent;
-  let fixture: ComponentFixture<TakeoffAddCustomItemComponent>;
 
-  const mockTxtItemDescription = {
-    nativeElement: {
-      focus: () => {},
-    },
-  };
-
-  const mockItemCatalogDescriptionComponent = {
-    txtItemDescription: '',
-  };
-
-  const mockItemDetailsComponent = {
-    setSizeFieldsDisabled() {},
-  };
-
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      declarations: [
-        TakeoffAddCustomItemComponent,
-        MockComponent(SliderPanelComponent)
-      ],
-      imports: [ReactiveFormsModule, TranslocoTestingModule],
-    }).compileComponents();
-  });
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
-    component = fixture.componentInstance;
-    component.isFormSubmitted$ = of(false);
-  });
-
-  it('measureTypeChanged should be called', () => {
-    const measureTypeChangedSpy = spyOn(component.measureTypeChanged, "emit");
-    fixture.detectChanges();
-    expect(measureTypeChangedSpy).toHaveBeenCalled();
-  });
-
-});
 
 describe('TakeoffAddCustomItemComponent', () => {
   let component: TakeoffAddCustomItemComponent;
@@ -93,6 +53,14 @@ describe('TakeoffAddCustomItemComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('OnInit', () => {
+    it('measureTypeChanged should be called and set to count', () => {
+      const measureTypeChangedSpy = spyOn(component.measureTypeChanged, "emit");
+      component.ngOnInit();
+      expect(measureTypeChangedSpy).toHaveBeenCalledWith('count');
+    });
   });
 
   it('measure type should default to count', () => {
