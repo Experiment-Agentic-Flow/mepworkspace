@@ -388,5 +388,13 @@ describe('Closeout Selectors', () => {
     });
   });
 
+  describe('getStatus()', () => {
+    it('should return isBusy from state', () => {
+      storeState.closeout.isBusy= false;
+      const result = closeoutQuery.getStatus(storeState);
+      expect(result).toEqual(false);
+    });
+  });
+
 
 });

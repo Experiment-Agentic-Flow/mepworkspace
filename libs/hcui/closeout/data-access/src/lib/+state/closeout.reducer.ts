@@ -36,6 +36,7 @@ export interface CloseoutState {
   finalLaborUpdated: boolean;
   finalTotalsUpdated: boolean;
   error?: any; // last error (if any)
+  isBusy: boolean; // used for mep spinner
 }
 
 export enum LaborSection {
@@ -71,7 +72,8 @@ export const initialCloseoutState: CloseoutState = {
   subcontractorAdjusted: false,
   finalMaterialUpdated: false,
   finalLaborUpdated: false,
-  finalTotalsUpdated: false
+  finalTotalsUpdated: false,
+  isBusy: false
 };
 
 export class PricedItemCopy {
@@ -285,7 +287,8 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
     case CloseoutActionTypes.UpdateRentalEquipmentPricingModel: {
       state = {
         ...state,
-        rentalEquipmentAdjusted: false
+        rentalEquipmentAdjusted: false,
+        isBusy: true
       }
       break;
     }
@@ -303,7 +306,16 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       }
       state = {
         ...state,
-        rentalEquipmentAdjusted: true
+        rentalEquipmentAdjusted: true,
+        isBusy: false
+      }
+
+      break;
+    }
+    case CloseoutActionTypes.UpdateMaterialPricingModel: {
+      state = {
+        ...state,
+        isBusy: true
       }
       break;
     }
@@ -322,11 +334,18 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       }
       state = {
         ...state,
-        finalMaterialUpdated: true
+        finalMaterialUpdated: true,
+        isBusy: false
       }
       break;
     }
-
+    case CloseoutActionTypes.UpdateLaborPricingModel: {
+      state = {
+            ...state,
+            isBusy: true
+          }
+          break;
+    }
     case CloseoutActionTypes.LaborPricingUpdated: {
       state.finalPricing = {
         ...state.finalPricing,
@@ -341,9 +360,9 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       }
       state = {
         ...state,
-        finalLaborUpdated: true
+        finalLaborUpdated: true,
+        isBusy: false
       }
-
       break;
     }
 
@@ -355,7 +374,13 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       }
       break;
     }
-
+    case CloseoutActionTypes.UpdateTotals: {
+      state = {
+        ...state,
+        isBusy: true
+      }
+      break;
+    }
     case CloseoutActionTypes.FinalPricingTotalsUpdated: {
       state.finalPricing = {
         ...state.finalPricing,
@@ -366,9 +391,9 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       }
       state = {
         ...state,
-        finalTotalsUpdated: true
+        finalTotalsUpdated: true,
+        isBusy :false
       }
-
       break;
     }
 
@@ -386,9 +411,25 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       }
       state = {
         ...state,
-        generalExpenseAdjusted: true
+        generalExpenseAdjusted: true,
+        isBusy :false
       }
 
+      break;
+    }
+    case  CloseoutActionTypes.UpdateGeneralExpensePricingModel:{
+      state = {
+        ...state,
+        isBusy: true
+      }
+      break;
+    }
+
+    case CloseoutActionTypes.UpdateSubContractorsPricingModel:{
+      state = {
+        ...state,
+        isBusy: true
+      }
       break;
     }
 
@@ -406,9 +447,9 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       }
       state = {
         ...state,
-        subcontractorAdjusted: true
+        subcontractorAdjusted: true,
+        isBusy: false
       }
-
       break;
     }
 
@@ -431,7 +472,8 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
     case CloseoutActionTypes.CreateFinalPricingPayloadModelSaveError: {
       state = {
         ...state,
-        finalPricingLoaded: false
+        finalPricingLoaded: false,
+        isBusy: false
       };
       break;
     }
