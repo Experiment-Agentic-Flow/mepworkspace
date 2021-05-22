@@ -108,7 +108,7 @@ export class ItemManagerComponent implements OnInit {
       )
       .subscribe((items) => {
         this.toolbarItems = items;
-        this.toolbarItems.forEach((value) => {
+        this.toolbarItems?.forEach((value) => {
           if (value.template == 'editAction' || value.template == 'deleteAction') {
             value.disableItem$ = of(this.isToolbarDisabled);
           }
