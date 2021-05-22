@@ -7,7 +7,7 @@ import { Observable, of } from 'rxjs';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MEPGridComponent, MEPGridOptions, MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 import { StateService } from '../../application-services/state.service';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { FavoriteViewModel } from 'libs/hcui/item-manager/data-access/src/lib/models/favorite.model';
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
@@ -244,7 +244,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     // this is so there is time for the modal to open before the click target is lost by resetting the toolbar
     setTimeout(() => {
         this.setToolbarItems();
-    }, 50);
+    }, 100);
   }
 
   ngOnDestroy(): void {
