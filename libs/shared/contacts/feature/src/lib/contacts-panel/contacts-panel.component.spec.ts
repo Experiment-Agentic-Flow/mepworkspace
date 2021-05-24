@@ -223,6 +223,24 @@ describe('ContactsPanelComponent', () => {
     });
   });
 
+  describe('directClosePanel', () => {
+    it('should call reset', () => {
+      spyOn(component, 'reset');
+
+      component.directClosePanel();
+
+      expect(component.reset).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit close event ', () => {
+      spyOn(component.closeContactsPanel, 'emit');
+
+      component.directClosePanel();
+
+      expect(component.closeContactsPanel.emit).toHaveBeenCalledWith('close');
+    });
+  });
+
   it('should have email validator on email form control', fakeAsync(() => {
     const contact: Contact = {
       id: '1',
@@ -293,7 +311,6 @@ describe('ContactsPanelComponent', () => {
 
         expect(component.reset).toHaveBeenCalledTimes(1);
       });
-
 
     it('should switch contact on panel when the form is changed and the dialog result is true', fakeAsync(() => {
       component.contactForm.markAsDirty();
@@ -611,7 +628,6 @@ describe('ContactsPanelComponent', () => {
 
       expect(component.saveContact.emit).toHaveBeenCalledTimes(1);
     });
-
   });
 
   it('should emit contactChanged on change form', () => {
@@ -640,8 +656,7 @@ describe('ContactsPanelComponent', () => {
           return Promise.resolve(false);
         },
       });
-    
-      spyOn<any>(component, 'closePanel');
+      spyOn<any>(component, 'directClosePanel');
 
       component.selectedContact = testContactWithId;
       fixture.detectChanges();
@@ -650,11 +665,8 @@ describe('ContactsPanelComponent', () => {
       tick(1000);
 
       expect(confirmSpy).toHaveBeenCalled();
-      expect(component['closePanel']).not.toHaveBeenCalled();
-      
+      expect(component['directClosePanel']).not.toHaveBeenCalled();
     }));
-
-
 
     it('should not emit delete action when the cancel buttom is pressed', fakeAsync(() => {
       const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
@@ -662,7 +674,7 @@ describe('ContactsPanelComponent', () => {
           return Promise.resolve(false);
         },
       });
-    
+
       spyOn(component.deleteContact, 'emit');
 
       component.selectedContact = testContactWithId;
@@ -673,7 +685,6 @@ describe('ContactsPanelComponent', () => {
 
       expect(confirmSpy).toHaveBeenCalled();
       expect(component.deleteContact.emit).not.toHaveBeenCalled();
-      
     }));
 
     it('should emit delete action when the confirmation buttom is pressed', fakeAsync(() => {
@@ -682,7 +693,7 @@ describe('ContactsPanelComponent', () => {
           return Promise.resolve(true);
         },
       });
-    
+
       spyOn(component.deleteContact, 'emit');
 
       component.selectedContact = testContactWithId;
@@ -693,8 +704,6 @@ describe('ContactsPanelComponent', () => {
 
       expect(confirmSpy).toHaveBeenCalled();
       expect(component.deleteContact.emit).toHaveBeenCalledWith(testContactWithId.id);
-      
     }));
-
   });
 });

@@ -44,10 +44,10 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   onClosePanel() {
-    this.dialogResult(this.closePanel.bind(this), this.isEdit);
+    this.dialogResult(this.directClosePanel.bind(this), this.isEdit);
   }
 
-  private closePanel() {
+  directClosePanel() {
     this.reset();
     this.closeContactsPanel.emit('close');
   }
