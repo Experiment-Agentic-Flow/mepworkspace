@@ -5,6 +5,7 @@ import { Observable, of } from 'rxjs';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { StateService } from '../application-services/state.service';
 import { WbsNodesResolverService } from './wbs-nodes-resolver.service';
+import { using } from 'jasmine-test-cases';
 
 describe('WbsNodesResolverService', () => {
   let actions$: Observable<any> = <any>{};
@@ -15,7 +16,7 @@ describe('WbsNodesResolverService', () => {
       get featureWBS$() {
         return;
       },
-      get regionIndustryReferenceTreeId$() {
+      get regionIndustryReferenceTree$() {
         return;
       },
       get customerForest$() {
@@ -41,25 +42,46 @@ describe('WbsNodesResolverService', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should load nodes when featureWBS$ is true and regionIndustryReferenceTreeId$ and customerForest$ are defined', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
-    spyOnProperty(stateService, 'customerForest$').and.returnValue(of('1244forest'));
-    spyOnProperty(stateService, 'regionIndustryReferenceTreeId$').and.returnValue(of('1244tree'));
-    const spyOnLoadNodes = spyOn(stateService, 'loadNodes');
+  using
+    .cases(
+      [
+        <any>{ treeId: 'refTree', forestId: 'refForest', region: 'UK', industry: 'Electrical' },
+        [
+          { forestId: 'customerForest', treeId: 'refTree' },
+        ],
+        'customerForest',
+      ],
+      [
+        <any>{ treeId: 'refTree', forestId: 'refForest', region: 'US', industry: 'Mechanical' },
+        [
+          { forestId: 'customerForest', treeId: 'refTree' },
+          { forestId: 'refForest', treeId: 'refTree' },
+        ],
+        'customerForest',
+      ]
+    )
+    .it(
+      'should load nodes when featureWBS$ is true and regionIndustryReferenceTree$ and customerForest$ are defined',
+      (regionIndustryReferenceTree, expectedTreesInformation, customerForest) => {
+        const stateService: StateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
+        spyOnProperty(stateService, 'customerForest$').and.returnValue(of(customerForest));
+        spyOnProperty(stateService, 'regionIndustryReferenceTree$').and.returnValue(of(regionIndustryReferenceTree));
+        const spyOnLoadNodes = spyOn(stateService, 'loadNodes');
 
-    const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
+        const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
 
-    subject.resolve(<any>{}, <any>{});
+        subject.resolve(<any>{}, <any>{});
 
-    expect(spyOnLoadNodes).toHaveBeenCalledTimes(1);
-  });
+        expect(spyOnLoadNodes).toHaveBeenCalledWith(expectedTreesInformation);
+      }
+    );
 
   it('should not load nodes when featureWBS$ is false', () => {
     const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
     spyOnProperty(stateService, 'customerForest$').and.returnValue(of('1244forest'));
-    spyOnProperty(stateService, 'regionIndustryReferenceTreeId$').and.returnValue(of('1244tree'));
+    spyOnProperty(stateService, 'regionIndustryReferenceTree$').and.returnValue(of(<any>{ treeId: '1244tree' }));
     const spyOnLoadNodes = spyOn(stateService, 'loadNodes');
 
     const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
@@ -73,7 +95,7 @@ describe('WbsNodesResolverService', () => {
     const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
     spyOnProperty(stateService, 'customerForest$').and.returnValue(of('1244forest'));
-    spyOnProperty(stateService, 'regionIndustryReferenceTreeId$').and.returnValue(of('1244tree'));
+    spyOnProperty(stateService, 'regionIndustryReferenceTree$').and.returnValue(of(<any>{ treeId: '1244tree' }));
     spyOnProperty(stateService, 'nodesLoaded$').and.returnValue(of(true));
     const spyOnLoadNodes = spyOn(stateService, 'loadNodes').and.callFake(() => {});
 
@@ -90,7 +112,7 @@ describe('WbsNodesResolverService', () => {
     const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'featureWBS$').and.returnValue(hot('-a', { a: false }));
     spyOnProperty(stateService, 'customerForest$').and.returnValue(of(undefined));
-    spyOnProperty(stateService, 'regionIndustryReferenceTreeId$').and.returnValue(of(undefined));
+    spyOnProperty(stateService, 'regionIndustryReferenceTree$').and.returnValue(of(<any>{ treeId: undefined }));
     spyOnProperty(stateService, 'nodesLoaded$').and.returnValue(of(undefined));
     const spyOnLoadNodes = spyOn(stateService, 'loadNodes');
 
@@ -107,7 +129,7 @@ describe('WbsNodesResolverService', () => {
     const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
     spyOnProperty(stateService, 'customerForest$').and.returnValue(of('1244forest'));
-    spyOnProperty(stateService, 'regionIndustryReferenceTreeId$').and.returnValue(of('1244tree'));
+    spyOnProperty(stateService, 'regionIndustryReferenceTree$').and.returnValue(of(<any>{ treeId: '1244tree' }));
     spyOnProperty(stateService, 'nodesLoaded$').and.returnValue(of(true));
     const spyOnLoadNodes = spyOn(stateService, 'loadNodes').and.callFake(() => {});
 

@@ -28,6 +28,8 @@ import { DrawingsStateService } from './module-services/drawings-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { NavigationService } from './services/navigation.service';
+import { StateService as CanvasStateServiceInterface } from '@hcworkspace/canvas';
+import { CanvasStateService } from './module-services/canvas-state.service';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/summary/feature';
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { StateService as PurchaseOrdersStateServiceInterface } from '@hcworkspace/hcui/purchase-orders/feature';
@@ -176,7 +178,8 @@ import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/fea
 import { HcuiGraphicalTakeoffDataAccessModule } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/hcui/direct-costs/feature';
 import { contractsConfig } from './module-configs/contracts-data-access-config';
-
+import { StateService as PicklistStateServiceInterface } from '@hcworkspace/hcui/picklist/data-access';
+import { PickListStateService } from './module-services/picklist-state.service';
 @NgModule({
   declarations: [
     AppComponent,
@@ -212,7 +215,7 @@ import { contractsConfig } from './module-configs/contracts-data-access-config';
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: EstimateExportStateService, useExisting: EstimateExportStateServiceInterface },
     { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
-
+    { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
     {
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService,
@@ -250,6 +253,10 @@ import { contractsConfig } from './module-configs/contracts-data-access-config';
     {
       provide: DirectCostsStateServiceInterface,
       useExisting: DirectCostsStateService,
+    },
+    {
+      provide: CanvasStateServiceInterface,
+      useExisting: CanvasStateService,
     },
     OrchestrationFacade,
   ],

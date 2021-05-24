@@ -109,42 +109,92 @@ describe('License Reducer', () => {
     });
   });
 
-  it('should populate featureData from payload and set flagsLoaded true on InitialFeatureFlagSuccess action', () => {
-    const expectedFlags: FeatureToggleData = <any>{
-      IndirectLabor: false,
-      TruestEventLog: true
-    };
+  describe('on InitialFeatureFlagSuccess action', () => {
+    it('should populate featureData from payload and set flagsLoaded true', () => {
+      const expectedFlags: FeatureToggleData = <any>{
+        IndirectLabor: false,
+        TruestEventLog: true,
+      };
 
-    const action = new InitialFeatureFlagSuccess(expectedFlags);
-    const initialState = <any>{
-      flagsLoaded: false,
-      featureData: null
-    };
+      const action = new InitialFeatureFlagSuccess(expectedFlags);
+      const initialState = <any>{
+        flagsLoaded: false,
+        featureData: null,
+      };
 
-    const result: LicenseState = licenseReducer(initialState, action);
+      const result: LicenseState = licenseReducer(initialState, action);
 
-    expect(result.flagsLoaded).toBeTruthy();
-    expect(result.featureData).toBeDefined();
-    expect(result.featureData).toEqual(expectedFlags);
+      expect(result.flagsLoaded).toBeTruthy();
+      expect(result.featureData).toBeDefined();
+      expect(result.featureData).toEqual(expectedFlags);
+    });
+
+    it('should replace nested featureData object so that state change is emitted', () => {
+      const payload = {
+        IndirectLabor: false,
+        TruestEventLog: true,
+      } as FeatureToggleData;
+      const action1 = new InitialFeatureFlagSuccess(payload);
+
+      const initialState = undefined;
+      const result1 = licenseReducer(initialState, action1);
+
+      expect(result1.featureData).toEqual(payload);
+      expect(result1.featureData).not.toBe(payload);
+
+      payload.IndirectLabor = true;
+      const action2 = new InitialFeatureFlagSuccess(payload);
+
+      const result2 = licenseReducer(result1, action2);
+
+      expect(result2.featureData).toEqual(payload);
+      expect(result2.featureData).not.toBe(payload);
+      expect(result2.featureData).not.toBe(result1.featureData);
+    });
   });
 
-  it('should populate featureData from payload and set flagsLoaded true on FeatureFlagSuccess action', () => {
-    const expectedFlags: FeatureToggleData = <any>{
-      IndirectLabor: true,
-      TruestEventLog: false
-    };
+  describe('on FeatureFlagSuccess action', () => {
+    it('should populate featureData from payload and set flagsLoaded true ', () => {
+      const expectedFlags: FeatureToggleData = <any>{
+        IndirectLabor: true,
+        TruestEventLog: false,
+      };
 
-    const action = new FeatureFlagsByGroupSuccess(expectedFlags);
-    const initialState = <any>{
-      flagsByGroupLoaded: false,
-      featureData: null
-    };
+      const action = new FeatureFlagsByGroupSuccess(expectedFlags);
+      const initialState = <any>{
+        flagsByGroupLoaded: false,
+        featureData: null,
+      };
 
-    const result: LicenseState = licenseReducer(initialState, action);
+      const result: LicenseState = licenseReducer(initialState, action);
 
-    expect(result.flagsByGroupLoaded).toEqual(true);
-    expect(result.featureData).toBeDefined();
-    expect(result.featureData).toEqual(expectedFlags);
+      expect(result.flagsByGroupLoaded).toEqual(true);
+      expect(result.featureData).toBeDefined();
+      expect(result.featureData).toEqual(expectedFlags);
+    });
+
+    it('should replace nested featureData object so that state change is emitted', () => {
+      const payload = {
+        IndirectLabor: false,
+        TruestEventLog: true,
+      } as FeatureToggleData;
+      const action1 = new FeatureFlagsByGroupSuccess(payload);
+
+      const initialState = undefined;
+      const result1 = licenseReducer(initialState, action1);
+
+      expect(result1.featureData).toEqual(payload);
+      expect(result1.featureData).not.toBe(payload);
+
+      payload.IndirectLabor = true;
+      const action2 = new FeatureFlagsByGroupSuccess(payload);
+
+      const result2 = licenseReducer(result1, action2);
+
+      expect(result2.featureData).toEqual(payload);
+      expect(result2.featureData).not.toBe(payload);
+      expect(result2.featureData).not.toBe(result1.featureData);
+    });
   });
 
   it('should reset state on NewCustomerSelection action', () => {
