@@ -8,7 +8,6 @@ import { ItemManagerObject, Origin, Discriminator, initFolderInfo } from '../mod
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ReplaySubject } from 'rxjs';
 import { FavoriteViewModel } from '../models/favorite.model';
-import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 
 let actions$: ReplaySubject<any>;
 describe('ItemManagerFacade', () => {
@@ -107,7 +106,7 @@ describe('ItemManagerFacade', () => {
         {
           text: "test"
         }
-      ] as MEPToolbarItem[];
+      ] as any[];
       subject.setToolbarItems(toolbarItems);
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setToolbarItems(toolbarItems));
     });
