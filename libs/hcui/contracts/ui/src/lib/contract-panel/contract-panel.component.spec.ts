@@ -342,7 +342,7 @@ describe('ContractPanelComponent', () => {
 
       fixture.detectChanges();
 
-      const contract: Contract = {
+      const contract = {
         id: undefined,
         contractId: 'testId',
         description: 'testDescription',

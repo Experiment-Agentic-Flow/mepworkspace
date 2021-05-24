@@ -29,7 +29,7 @@ export class ContractPanelComponent implements OnInit {
     return this.contractId.errors?.required && (this.contractId.dirty || this.hasSubmit);
   }
 
-  constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {}
+  constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) { }
 
   ngOnInit(): void {
     const translatedStatuses = this.translocoService.translateObject('contracts.contractStatuses');
@@ -65,7 +65,7 @@ export class ContractPanelComponent implements OnInit {
       return;
     }
 
-    const contract: Contract = {
+    const contract = {
       id: undefined,
       contractId: this.contractForm.get('contractId').value.trim(),
       description: this.contractForm.get('contractDescription').value
@@ -76,7 +76,7 @@ export class ContractPanelComponent implements OnInit {
       createdDate: undefined
     };
 
-    this.createContract.emit(contract);
+    this.createContract.emit(contract as any);
   }
 
   private createContractFormGroup() {

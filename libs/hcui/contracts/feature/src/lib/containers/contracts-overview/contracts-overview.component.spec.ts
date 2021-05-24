@@ -3,10 +3,11 @@ import { By } from '@angular/platform-browser';
 import { Contract, ContractStatus, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ContractsFacade } from '@hcworkspace/hcui/contracts/data-access';
 import { ContractPanelComponent } from '@hcworkspace/hcui/contracts/ui';
-import { Currency, StateService } from '@hcworkspace/utils-common';
+import { Currency } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent } from 'ng-mocks';
-import { of } from 'rxjs';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, EmptyError, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 import { ContractsListComponent } from '../../components/contracts-list/contracts-list.component';
 import { ContractsOverviewComponent } from './contracts-overview.component';
 
@@ -14,8 +15,8 @@ describe('ContractsOverviewComponent', () => {
   let contractsFacadeStub: ContractsFacade;
 
   contractsFacadeStub = <any>{
-    openPanel() {},
-    closePanel() {},
+    openPanel() { },
+    closePanel() { },
     get isBusy$() {
       return of();
     },
@@ -25,11 +26,13 @@ describe('ContractsOverviewComponent', () => {
     get alterActionContactStatus$() {
       return of();
     },
-    createContract(contract: any) {},
+    createContract(contract: any) { },
   };
 
   beforeEach(
     waitForAsync(() => {
+      const stateServiceStub = MockService(StateService)
+
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule],
         declarations: [
@@ -40,6 +43,7 @@ describe('ContractsOverviewComponent', () => {
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: ContractsFacade, useValue: contractsFacadeStub },
+          { provide: StateService, useValue: stateServiceStub }
         ],
       }).compileComponents();
     })
@@ -55,6 +59,9 @@ describe('ContractsOverviewComponent', () => {
   });
 
   it('should display the create contract panel when the create contract button is clicked', () => {
+    const stateService = TestBed.inject(StateService)
+    stateService.industry$ = EMPTY;
+    stateService.region$ = EMPTY;
     spyOnProperty(contractsFacadeStub, 'isPanelOpen$').and.returnValue(of(true));
     const fixture = TestBed.createComponent(ContractsOverviewComponent);
     fixture.detectChanges();
@@ -79,12 +86,15 @@ describe('ContractsOverviewComponent', () => {
 
   describe('onCreateContract', () => {
     it('should create new contract', () => {
+      const stateService = TestBed.inject(StateService)
+      stateService.industry$ = of(DiscriminatorIndustry.Mechanical)
+      stateService.region$ = of('US')
       const fixture = TestBed.createComponent(ContractsOverviewComponent);
       fixture.detectChanges();
       const contractsFacade = TestBed.inject(ContractsFacade);
       spyOn(contractsFacade, 'createContract');
 
-      const contract: Contract = {
+      const contract = {
         id: '1',
         contractId: 'Contract 1',
         description: 'Description 1',
@@ -101,15 +111,36 @@ describe('ContractsOverviewComponent', () => {
 
       expect(contractsFacade.createContract).toHaveBeenCalledWith(contract);
     });
-    it('should set GBP currency when contract is created in UK company'), () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-    stateServiceStub.isUkLicense$ = of(true);
 
-    const fixture = TestBed.createComponent(ContractsOverviewComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+    describe('Contract Currency', () => {
+      [
+        { region: 'UK', expectedCurrency: Currency.GBP },
+        { region: 'US', expectedCurrency: Currency.USD },
+        { region: 'CHF', expectedCurrency: Currency.CHF },
+      ].forEach(testCase => {
+        it(`should set the contract currency for the correct region`), () => {
+          const stateService = TestBed.inject(StateService)
+          stateService.industry$ = of(DiscriminatorIndustry.Mechanical)
+          stateService.region$ = of(<any>testCase.region)
+          const contractsFacade = TestBed.inject(ContractsFacade);
+          spyOn(contractsFacade, 'createContract');
 
-    expect(component.contract.currency).toEqual(Currency.GBP.toString());
-    }
-  });
+          const fixture = TestBed.createComponent(ContractsOverviewComponent);
+          fixture.detectChanges();
+
+
+          const contract = <any>{
+            currency: undefined
+          };
+          const contractPanelComponent = fixture.debugElement
+            .query(By.directive(ContractPanelComponent))
+            .injector.get(ContractPanelComponent);
+          contractPanelComponent.createContract.emit(contract);
+
+          expect(contractsFacade.createContract).toHaveBeenCalledWith(jasmine.objectContaining({ Currency: testCase.expectedCurrency }));
+
+        }
+      });
+    })
+  })
 });
