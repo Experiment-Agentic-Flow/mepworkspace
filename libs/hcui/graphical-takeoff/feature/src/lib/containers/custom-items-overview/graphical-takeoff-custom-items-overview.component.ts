@@ -55,7 +55,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   @Output() customItemMeasureTypeChanged = new EventEmitter<any>();
   @Output() customItemSelected = new EventEmitter<EstimateLineItem>();
 
-  constructor(private stateService: StateService, private priceAndLaborService: PriceAndLaborService, private licenseFacade: LicenseFacade) {}
+  constructor(private stateService: StateService, private priceAndLaborService: PriceAndLaborService) {}
 
   ngOnInit() {
     combineLatest([this.selectedEstimateId$, this.accessToken$])
@@ -103,7 +103,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
       });
 
     this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
-    this.licenseFacade.featureServerSideCalculations$.pipe(takeWhile(() => this.isAlive)).subscribe(featureFlag => this.isServerSideCalculationsFeatureFlagOn = featureFlag);
+    this.stateService.featureServerSideCalculations$.pipe(takeWhile(() => this.isAlive)).subscribe(featureFlag => this.isServerSideCalculationsFeatureFlagOn = featureFlag);
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {

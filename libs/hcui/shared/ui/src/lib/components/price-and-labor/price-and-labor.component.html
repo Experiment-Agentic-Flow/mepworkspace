@@ -28,9 +28,9 @@
                 id="priceId"
                 [readonly]="!isEditable"
                 [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
-                (change)="onPriceChanged($event)"
-                (keyup.enter)="onPriceChanged($event)"
-                (focusout)="onEndPriceEditing()"
+                (change)="onPriceOrLaborChanged('price', $event.target.value, priceLabor.labor.labor, $event)"
+                (keyup.enter)="onPriceOrLaborChanged('price', $event.target.value, priceLabor.labor.labor, $event)"
+                (focusout)="onEndPriceOrLaborEditing('price', priceLabor.price.price, 2)"
                 (focusin)="onStartEditing('price')"
                 formControlName="price"
                 dlNumericInput
@@ -41,17 +41,18 @@
               *ngIf="isPriceLaborUnitColumnVisible"
               [ngClass]="{
                 'editable-cell': isEditable,
-                'invalid-cell': isEditable && priceUnit.invalid && priceUnit.errors && (priceUnit.dirty || priceUnit.touched)
+                'invalid-cell':
+                  isEditable && priceUnit.invalid && priceUnit.errors && (priceUnit.dirty || priceUnit.touched)
               }"
             >
               <input
                 #priceUnitCell
                 id="priceUnitId"
                 [readonly]="!isEditable"
-                (change)="onPriceUnitChanged($event)"
-                (keyup.enter)="onPriceUnitChanged($event)"
+                (change)="onPriceUnitOrLaborUnitChanged('priceUnit', $event)"
+                (keyup.enter)="onPriceUnitOrLaborUnitChanged('priceUnit', $event)"
                 [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
-                (focusout)="onEndPriceUnitEditing()"
+                (focusout)="onEndPriceUnitOrLaborUnitEditing('priceUnit')"
                 formControlName="priceUnit"
                 dlNumericInput
                 [attr.data-test-field]="'priceLaborUnit'"
@@ -109,9 +110,9 @@
                 id="laborId"
                 [readonly]="!isEditable"
                 [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
-                (change)="onLaborChanged($event)"
-                (keyup.enter)="onLaborChanged($event)"
-                (focusout)="onEndLaborEditing()"
+                (change)="onPriceOrLaborChanged('labor', priceLabor.price.price, $event.target.value, $event)"
+                (keyup.enter)="onPriceOrLaborChanged('labor', priceLabor.price.price, $event.target.value, $event)"
+                (focusout)="onEndPriceOrLaborEditing('labor', priceLabor.labor.labor, 3)"
                 (focusin)="onStartEditing('labor')"
                 (keypress)="onKeyPress($event)"
                 formControlName="labor"
@@ -123,17 +124,18 @@
               *ngIf="isPriceLaborUnitColumnVisible"
               [ngClass]="{
                 'editable-cell': isEditable,
-                'invalid-cell': isEditable && laborUnit.invalid && laborUnit.errors && (laborUnit.dirty || laborUnit.touched)
+                'invalid-cell':
+                  isEditable && laborUnit.invalid && laborUnit.errors && (laborUnit.dirty || laborUnit.touched)
               }"
             >
               <input
                 #laborUnitCell
                 id="laborUnitId"
                 [readonly]="!isEditable"
-                (change)="onLaborUnitChanged($event)"
-                (keyup.enter)="onLaborUnitChanged($event)"
+                (change)="onPriceUnitOrLaborUnitChanged('laborUnit', $event)"
+                (keyup.enter)="onPriceUnitOrLaborUnitChanged('laborUnit', $event)"
                 [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
-                (focusout)="onEndLaborUnitEditing()"
+                (focusout)="onEndPriceUnitOrLaborUnitEditing('laborUnit')"
                 formControlName="laborUnit"
                 dlNumericInput
                 [attr.data-test-field]="'priceLaborUnit'"

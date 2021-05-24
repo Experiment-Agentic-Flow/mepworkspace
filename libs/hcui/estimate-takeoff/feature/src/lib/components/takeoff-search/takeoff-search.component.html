@@ -11,6 +11,7 @@
     [featureWbs]="featureWbs"
     [panelHeight]="'calc(100% - 95px)'"
     [panelTopPosition]="'95px'"
+    [isServerSideCalculationsEnabled] = "true"
     (estimateLineItemSubmitted)="onEstimateLineItemSubmitted($event)"
     (formCanceled)="onCancelForm()"
     [showBusy]="isAddTakeoffBusy"
@@ -19,7 +20,6 @@
     (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
     [userId]="userId"
     (priceLaborEvent)="calculatePriceLaborTotal($event)"
-    [isServerSideCalculationsEnabled] = "true"
   ></mep-takeoff-add-item>
   <mep-manage-work-breakdowns
     class="manage-work-breakdowns"

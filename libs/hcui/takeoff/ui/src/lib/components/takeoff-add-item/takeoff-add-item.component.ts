@@ -65,9 +65,7 @@ export class TakeoffAddItemComponent implements OnChanges {
   }
 
   onQuantityEdited(quantity: number) {
-    const { price, labor, priceLaborUnit, priceLaborUnitDisplayValue } = this.priceLaborQuantity;
-    this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit, priceLaborUnitDisplayValue };
-
+    this.priceLaborQuantity.quantity = quantity;
     this.estimateLineItemQuantityChanged.emit(quantity);
     if (!this.estimateLineItem?.isAssembly && this.isServerSideCalculationsEnabled) {
       this.priceLaborEvent.emit(this.priceLaborQuantity);

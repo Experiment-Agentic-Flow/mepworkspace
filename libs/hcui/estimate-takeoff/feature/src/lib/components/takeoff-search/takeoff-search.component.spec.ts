@@ -474,8 +474,9 @@ describe('TakeoffSearchComponent', () => {
       priceLaborUnit: 2,
     };
     const priceAndLaborService: PriceAndLaborService = TestBed.inject(PriceAndLaborService);
+    const totals = { totalPrice: 25, totalLabor: 50 };
     const calculateTotalPriceLaborSpy = spyOn(priceAndLaborService, 'calculateTotalPriceLabor').and.returnValue(
-      of({ totalPrice: 25, totalLabor: 50 })
+      of(totals)
     );
     component.estimateLineItem = estimateLineItem;
 
@@ -487,7 +488,7 @@ describe('TakeoffSearchComponent', () => {
       priceLaborQuantity.quantity,
       priceLaborQuantity.priceLaborUnit
     );
-    expect(component.estimateLineItem.priceTotal).toEqual(25);
-    expect(component.estimateLineItem.laborTotal).toEqual(50);
+    expect(component.estimateLineItem.priceTotal).toEqual(totals.totalPrice);
+    expect(component.estimateLineItem.laborTotal).toEqual(totals.totalLabor);
   });
 });

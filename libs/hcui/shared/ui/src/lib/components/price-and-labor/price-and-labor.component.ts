@@ -76,48 +76,28 @@ export class PriceAndLaborComponent implements OnInit {
     return this.priceAndLaborForm?.get('labor') || undefined;
   }
 
-  onPriceChanged(event: any) {
+  onPriceOrLaborChanged(formField: string, price: string | number, labor: string | number, event: any) {
     if (!this.priceAndLaborForm.valid) {
-      this.priceCell.nativeElement.focus();
+      formField === 'price' ? this.priceCell.nativeElement.focus() : this.laborCell.nativeElement.focus();
     } else {
-      this.emitTotalPriceLaborEvent(
-        event.target.value,
-        this.priceLabor.labor.labor,
-        this.priceLabor.quantity,
-        this.priceLabor.priceLaborUnit
-      );
+      this.emitTotalPriceLaborEvent(price, labor, this.priceLabor.quantity, this.priceLabor.priceLaborUnit);
       if (event.type === 'keyup' && event.key === 'Enter') {
-        let formatedValue = this.numberFormatPipe.transform(this.priceLabor.price.price, 2, 2);
-        this.priceAndLaborForm.get('price').setValue(formatedValue);
-        this.priceCell.nativeElement.blur();
+        const formatedValue =
+          formField === 'price'
+            ? this.numberFormatPipe.transform(this.priceLabor.price.price, 2, 2)
+            : this.numberFormatPipe.transform(this.priceLabor.labor.labor, 3, 3);
+        this.priceAndLaborForm.get(formField).setValue(formatedValue);
+        formField === 'price' ? this.priceCell.nativeElement.blur() : this.laborCell.nativeElement.blur();
       }
     }
   }
 
-  onLaborChanged(event: any) {
-    if (!this.priceAndLaborForm.valid) {
-      this.laborCell.nativeElement.focus();
-    } else {
-      this.emitTotalPriceLaborEvent(
-        this.priceLabor.price.price,
-        event.target.value,
-        this.priceLabor.quantity,
-        this.priceLabor.priceLaborUnit
-      );
-      if (event.type === 'keyup' && event.key === 'Enter') {
-        let formatedValue = this.numberFormatPipe.transform(this.priceLabor.labor.labor, 3, 3);
-        this.priceAndLaborForm.get('labor').setValue(formatedValue);
-        this.laborCell.nativeElement.blur();
-      }
-    }
-  }
-
-  onPriceUnitChanged(event: any) {
+  onPriceUnitOrLaborUnitChanged(formField: string, event: any) {
     if (event.target.value === '') {
-      this.priceAndLaborForm.get('priceUnit').setValue(0);
+      this.priceAndLaborForm.get(formField).setValue(0);
     }
     if (!this.priceAndLaborForm.valid) {
-      this.priceUnitCell.nativeElement.focus();
+      formField === 'priceUnit' ? this.priceUnitCell.nativeElement.focus() : this.laborUnitCell.nativeElement.focus();
     } else {
       this.emitTotalPriceLaborEvent(
         this.priceLabor.price.price,
@@ -126,86 +106,23 @@ export class PriceAndLaborComponent implements OnInit {
         event.target.value
       );
       if (event.type === 'keyup' && event.key === 'Enter') {
-        this.priceUnitCell.nativeElement.blur();
+        formField === 'priceUnit' ? this.priceUnitCell.nativeElement.blur() : this.laborUnitCell.nativeElement.blur();
       }
     }
   }
 
-  onLaborUnitChanged(event: any) {
-    if (event.target.value === '') {
-      this.priceAndLaborForm.get('laborUnit').setValue(0);
-    }
+  onEndPriceOrLaborEditing(formField: string, cellValue: number, fractionDigits: number) {
     if (!this.priceAndLaborForm.valid) {
-      this.laborUnitCell.nativeElement.focus();
+      formField === 'price' ? this.priceCell.nativeElement.focus() : this.laborCell.nativeElement.focus();
     } else {
-      this.emitTotalPriceLaborEvent(
-        this.priceLabor.price.price,
-        this.priceLabor.labor.labor,
-        this.priceLabor.quantity,
-        event.target.value
-      );
-      if (event.type === 'keyup' && event.key === 'Enter') {
-        this.laborUnitCell.nativeElement.blur();
-      }
+      const formatedValue = this.numberFormatPipe.transform(cellValue, fractionDigits, fractionDigits);
+      this.priceAndLaborForm.get(formField).setValue(formatedValue);
     }
   }
 
-  private emitTotalPriceLaborEvent(price: any, labor: any, quantity: number, priceLaborUnit: number) {
-    this.priceLabor.price.price = this.convertFormattedRepresentationToNumber(price);
-    this.priceLabor.labor.labor = this.convertFormattedRepresentationToNumber(labor);
-    this.priceLabor.quantity = quantity;
-    this.priceLabor.priceLaborUnit = priceLaborUnit;
-    if (this.isTotalsCalculationsEnabled) {
-      this.priceLaborQuantityEvent.emit(this.priceLabor);
-    }
-  }
-
-  private updatePriceLaborQuantity() {
-    this.priceLabor.price.price = this.priceLabor.price.price || 0;
-    this.priceLabor.price.totalPrice = this.priceLabor.price.totalPrice || 0;
-    this.priceLabor.labor.labor = this.priceLabor.labor.labor || 0;
-    this.priceLabor.labor.totalLabor = this.priceLabor.labor.totalLabor || 0;
-    this.priceLabor.priceLaborUnit = this.priceLabor.priceLaborUnit || 0;
-  }
-
-  onEndPriceEditing() {
+  onEndPriceUnitOrLaborUnitEditing(formField: string) {
     if (!this.priceAndLaborForm.valid) {
-      this.priceCell.nativeElement.focus();
-    } else {
-      let formatedValue = this.numberFormatPipe.transform(this.priceLabor.price.price, 2, 2);
-      this.priceAndLaborForm.get('price').setValue(formatedValue);
-    }
-  }
-
-  onEndLaborEditing() {
-    if (!this.priceAndLaborForm.valid) {
-      this.laborCell.nativeElement.focus();
-    } else {
-      let formatedValue = this.numberFormatPipe.transform(this.priceLabor.labor.labor, 3, 3);
-      this.priceAndLaborForm.get('labor').setValue(formatedValue);
-    }
-  }
-
-  onEndPriceUnitEditing() {
-    if (!this.priceAndLaborForm.valid) {
-      this.priceUnitCell.nativeElement.focus();
-    }
-  }
-  onEndLaborUnitEditing() {
-    if (!this.priceAndLaborForm.valid) {
-      this.laborUnitCell.nativeElement.focus();
-    }
-  }
-  private convertFormattedRepresentationToNumber(formattedValue: string): number {
-    const valueString = formattedValue.toString().replace(/,|’/g, '');
-    const valueNumber = parseFloat(valueString);
-    return valueNumber;
-  }
-
-  onStartEditing(cellName: string) {
-    if (this.isEditable) {
-      let numberValue = this.convertFormattedRepresentationToNumber(this.priceAndLaborForm.get(cellName).value);
-      this.priceAndLaborForm.get(cellName).setValue(numberValue);
+      formField === 'priceUnit' ? this.priceUnitCell.nativeElement.focus() : this.laborUnitCell.nativeElement.focus();
     }
   }
 
@@ -219,12 +136,43 @@ export class PriceAndLaborComponent implements OnInit {
     }
   }
 
+  onStartEditing(cellName: string) {
+    if (this.isEditable) {
+      const numberValue = this.convertFormattedRepresentationToNumber(this.priceAndLaborForm.get(cellName).value);
+      this.priceAndLaborForm.get(cellName).setValue(numberValue);
+    }
+  }
+
+  private convertFormattedRepresentationToNumber(formattedValue: string): number {
+    const valueString = formattedValue.toString().replace(/,|’/g, '');
+    const valueNumber = parseFloat(valueString);
+    return valueNumber;
+  }
+
+  private emitTotalPriceLaborEvent(price: any, labor: any, quantity: number, priceLaborUnit: number) {
+    this.priceLabor.price.price = this.convertFormattedRepresentationToNumber(price);
+    this.priceLabor.labor.labor = this.convertFormattedRepresentationToNumber(labor);
+    this.priceLabor.quantity = quantity;
+    this.priceLabor.priceLaborUnit = Number(priceLaborUnit);
+    if (this.isTotalsCalculationsEnabled) {
+      this.priceLaborQuantityEvent.emit(this.priceLabor);
+    }
+  }
+
+  private updatePriceLaborQuantity() {
+    this.priceLabor.price.price = this.priceLabor.price.price || 0;
+    this.priceLabor.price.totalPrice = this.priceLabor.price.totalPrice || 0;
+    this.priceLabor.labor.labor = this.priceLabor.labor.labor || 0;
+    this.priceLabor.labor.totalLabor = this.priceLabor.labor.totalLabor || 0;
+    this.priceLabor.priceLaborUnit = this.priceLabor.priceLaborUnit || 0;
+  }
+
   updateForm() {
     if (this.priceAndLaborForm) {
-      let formatedPriceValue = this.numberFormatPipe.transform(this.priceLabor.price.price, 2, 2);
+      const formatedPriceValue = this.numberFormatPipe.transform(this.priceLabor.price.price, 2, 2);
       this.priceAndLaborForm.get('price').setValue(formatedPriceValue);
 
-      let formatedLaborValue = this.numberFormatPipe.transform(this.priceLabor.labor.labor, 3, 3);
+      const formatedLaborValue = this.numberFormatPipe.transform(this.priceLabor.labor.labor, 3, 3);
       this.priceAndLaborForm.get('labor').setValue(formatedLaborValue);
 
       this.priceAndLaborForm.get('priceUnit').setValue(this.priceLabor.priceLaborUnit);
