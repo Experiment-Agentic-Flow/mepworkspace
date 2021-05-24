@@ -17,6 +17,7 @@ export default class Constants {
     connectedPolygon: 'connectedPolygon',
     dimensionLine: 'dimensionLine',
     highlighter: 'highlighter',
+    highlighterLine: 'highlighterLine',
     linkedView: 'linkedView',
     pointGroup: 'pointGroup',
     rectangle: 'rectangle',
