@@ -56,6 +56,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   key: string;
   value: number;
   index: number;
+  isBusy$: Observable<boolean>;
 
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
@@ -147,6 +148,8 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       .subscribe(([estimates, finalPricing]) => {
         this.selectedEstimate = estimates.find(estimate => estimate.id === finalPricing.estimateId);
       });
+
+      this.isBusy$ = this.closeoutFacade.isBusy$;
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {

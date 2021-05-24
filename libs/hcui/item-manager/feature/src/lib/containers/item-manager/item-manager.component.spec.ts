@@ -27,7 +27,7 @@ import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 import { MockComponent } from 'ng-mocks';
 import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { StateService } from '../../application-services/state.service';
 
 describe('ItemManagerComponent', () => {
   beforeEach(async(() => {
@@ -47,7 +47,7 @@ describe('ItemManagerComponent', () => {
       header$: of()
     };
 
-    const licenseFacadeStub = <any>{
+    const stateServiceStub = <any>{
       featureTakeoffListMgmt$: of()
     }
 
@@ -82,7 +82,7 @@ describe('ItemManagerComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: MepFeatureApi, useFactory: () => regionServiceStub }
       ]
     })
@@ -123,8 +123,8 @@ describe('ItemManagerComponent', () => {
 
   describe('ngOnInit', () => {
     it('should include the "Favorites" nav data item for users with the feature flag', () => {
-      const licenseFacadeStub = <LicenseFacade>TestBed.inject(LicenseFacade);
-      licenseFacadeStub.featureTakeoffListMgmt$ = of(true);
+      const stateServiceStub = <StateService>TestBed.inject(StateService);
+      stateServiceStub.featureTakeoffListMgmt$ = of(true);
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
@@ -137,8 +137,8 @@ describe('ItemManagerComponent', () => {
     });
 
     it('should NOT include the "Favorites" nav data item for users without the feature flag', () => {
-      const licenseFacadeStub = <LicenseFacade>TestBed.inject(LicenseFacade);
-      licenseFacadeStub.featureTakeoffListMgmt$ = of(false);
+      const stateServiceStub = <StateService>TestBed.inject(StateService);
+      stateServiceStub.featureTakeoffListMgmt$ = of(false);
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;

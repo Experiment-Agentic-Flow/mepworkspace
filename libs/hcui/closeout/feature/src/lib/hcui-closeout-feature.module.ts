@@ -45,6 +45,7 @@ import { DirectlaborComponent } from './components/directlabor/directlabor.compo
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { BreakWorkBreakdownStructureComponent } from './components/break-work-breakdown-structure/break-work-breakdown-structure.component';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 export const closeoutRoutes: Route[] = [
   { path: '', component: CloseoutComponent, canActivate: [MepAuthenticateGuard] }
@@ -71,7 +72,8 @@ export const closeoutRoutes: Route[] = [
     TranslocoModule,
     TranslocoLocaleModule.init(),
     EstimateModelsModule,
-    HcuiSharedUiModule
+    HcuiSharedUiModule,
+    SharedUiModule
   ],
   declarations: [
     CloseoutComponent,
