@@ -180,6 +180,8 @@ import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/h
 import { contractsConfig } from './module-configs/contracts-data-access-config';
 import { StateService as PicklistStateServiceInterface } from '@hcworkspace/hcui/picklist/data-access';
 import { PickListStateService } from './module-services/picklist-state.service';
+import { StateService as ContractsStateServiceInterface } from '@hcworkspace/hcui/contracts/feature';
+import { ContractsStateService } from './module-services/contracts-state.service';
 @NgModule({
   declarations: [
     AppComponent,
@@ -257,6 +259,10 @@ import { PickListStateService } from './module-services/picklist-state.service';
     {
       provide: CanvasStateServiceInterface,
       useExisting: CanvasStateService,
+    },
+    {
+      provide: ContractsStateServiceInterface,
+      useExisting: ContractsStateService,
     },
     OrchestrationFacade,
   ],
