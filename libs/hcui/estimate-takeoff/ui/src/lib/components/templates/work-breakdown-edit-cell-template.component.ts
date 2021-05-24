@@ -40,7 +40,7 @@ export class WorkBreakdownEditCellTemplateComponent extends BaseCellTemplateComp
 
     if (nodeEvent) {
       nodeMetadata.nodeId = nodeEvent.id,
-      nodeMetadata.nodeName = nodeEvent.nodeName,
+      nodeMetadata.value = nodeEvent.nodeName,
       nodeMetadata.forestId = nodeEvent.forestId,
       nodeMetadata.treeId = nodeEvent.treeId
     }

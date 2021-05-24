@@ -60,7 +60,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       {
         propertyName: 'workBreakdown',
         expected: {
-          dataField: 'wbsNode',
+          dataField: 'workBreakdown1',
           alignment: 'left',
           customCellTemplate: {
             templateName: 'workBreakdownTemplate',

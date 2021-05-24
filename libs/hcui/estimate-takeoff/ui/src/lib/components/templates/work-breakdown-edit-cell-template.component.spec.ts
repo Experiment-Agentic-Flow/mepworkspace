@@ -87,7 +87,7 @@ describe('WorkBreakdownEditCellTemplateComponent', () => {
         nodeId: 'nodeId',
         forestId: 'testForestId',
         treeId: 'testTreeId',
-        nodeName: 'Area 2',
+        value: 'Area 2',
       };
 
     expect(setValueSpy).toHaveBeenCalledWith(nodeMetadata);

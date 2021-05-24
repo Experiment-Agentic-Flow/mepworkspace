@@ -41,7 +41,7 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
       'catalog',
       'catalogNumber',
       'itemDescription',
-      'wbsNode',
+      'workBreakdown1',
       'quantity',
       'unitPrice',
       'discountMultiplier',
