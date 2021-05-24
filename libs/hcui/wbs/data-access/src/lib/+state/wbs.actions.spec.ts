@@ -44,7 +44,7 @@ describe('Wbs Actions', () => {
   });
 
   it('should return loadNodes action', () => {
-    expect(fromWbs.loadNodes({ forestId: 'id', treeId: '123' }).type).toBe('[Wbs] Load Nodes');
+    expect(fromWbs.loadNodes({ payload: [{ forestId: 'id', treeId: '123' }] }).type).toBe('[Wbs] Load Nodes');
   });
 
   it('should return loadNodesSuccess action', () => {
