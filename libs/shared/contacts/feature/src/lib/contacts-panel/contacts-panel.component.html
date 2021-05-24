@@ -12,7 +12,7 @@
   [showMepBusy]="isSpinnerVisible"
   [mepBusySize]="'medium'"
   (open)="onOpenPanel()"
-  (close)="onClosePanel()"
+  (close)="directClosePanel()"
 >
   <ng-template #headerTitleTemplate *transloco="let t; read: 'contacts.contactsPanel'">
     <h2 class="title">{{ isEdit ? t('titleForEdit') : t('titleForCreate') }}</h2>
@@ -103,7 +103,7 @@
         </button>
       </div>
       <div class="panel-footer-right">
-        <button class="theme-button-secondary" id="cancelCreateNewContact" (click)="onClosePanel()">
+        <button class="theme-button-secondary" id="cancelCreateNewContact" (click)="directClosePanel()">
           {{ t('cancelButton') }}
         </button>
         <button class="theme-button-primary" id="createNewContact" form="contactForm" type="submit">
