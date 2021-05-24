@@ -60,7 +60,9 @@ describe('Wbs Reducer', () => {
       },
     ];
     const initialState: WbsState = <any>{ nodes: nodes };
-    const action = WbsActions.loadNodes({ forestId: '', treeId: '' });
+    const expectedPayload = [{ forestId: 'ForestTest', treeId: 'TreeTest' }];
+
+    const action = WbsActions.loadNodes({ payload: expectedPayload });
 
     const newState = wbsReducer(initialState, action);
 
@@ -243,9 +245,9 @@ describe('Wbs Reducer', () => {
         forestId: 'testForestId',
         treeId: 'testTreeId',
         nodeName: 'Level 1',
-      }
+      },
     ];
-    const action = WbsActions.bulkUpdateNodes({nodes: nodes, forestId: 'testForestId', treeId: 'testTreeId'});
+    const action = WbsActions.bulkUpdateNodes({ nodes: nodes, forestId: 'testForestId', treeId: 'testTreeId' });
     const newState = wbsReducer(initialState, action);
 
     expect(newState.isWbsUpdateInProgress).toEqual(true);
@@ -257,13 +259,13 @@ describe('Wbs Reducer', () => {
         forestId: 'testForestId',
         treeId: 'testTreeId',
         nodeName: 'Level 1',
-        deleted: true
+        deleted: true,
       },
       <any>{
         forestId: 'testForestId',
         treeId: 'testTreeId',
         nodeName: 'Area 2',
-        deleted: false
+        deleted: false,
       },
     ];
 
@@ -271,7 +273,7 @@ describe('Wbs Reducer', () => {
       <any>{
         forestId: 'testForestId',
         treeId: 'testTreeId',
-        nodeName: 'Level 1'
+        nodeName: 'Level 1',
       },
     ];
 
@@ -280,12 +282,12 @@ describe('Wbs Reducer', () => {
         forestId: 'testForestId',
         treeId: 'testTreeId',
         nodeName: 'Area 2',
-        deleted: false
+        deleted: false,
       },
     ];
 
     const initialState: WbsState = <any>{ nodes: oldNodes };
-    const action = WbsActions.bulkUpdateNodesSuccess({nodes: nodes});
+    const action = WbsActions.bulkUpdateNodesSuccess({ nodes: nodes });
     const newState = wbsReducer(initialState, action);
 
     expect(newState.nodes).toEqual(expectedNodes);
