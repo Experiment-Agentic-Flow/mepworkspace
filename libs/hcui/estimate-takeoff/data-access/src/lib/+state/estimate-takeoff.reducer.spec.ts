@@ -265,8 +265,8 @@ describe('EstimateTakeoff Reducer', () => {
       const action = EstimateTakeoffActions.graphicalQuantityChanged({ priceLaborQuantity: payload });
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
 
-      expect(updatedState.selectedEstimateLineItem.priceTotal).toEqual(10);
-      expect(updatedState.selectedEstimateLineItem.laborTotal).toEqual(20);
+      expect(updatedState.selectedEstimateLineItem.priceTotal).toEqual(payload.totalPrice);
+      expect(updatedState.selectedEstimateLineItem.laborTotal).toEqual(payload.totalLabor);
     });
   });
 });

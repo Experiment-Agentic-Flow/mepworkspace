@@ -68,6 +68,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   isBaseManageWbsEnabled$: Observable<boolean>;
   lastUsedNode$: Observable<WbsNode>;
   isManageWbsSliderOpened$: Observable<boolean>;
+  featureServerSideCalculations$: Observable<boolean>;
 
   isCustomItemSpinnerVisible$: Observable<any> = this.estimateLineItemService.isCustomItemSpinnerVisible$;
   isCustomItemSubmitted$: Observable<any> = this.estimateLineItemService.isCustomItemSubmitted$;
@@ -153,6 +154,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.isBaseManageWbsEnabled$ = this.licenseFacade.featureBaseManageWBS$;
     this.isManageWbsSliderOpened$ = this.wbsFacade.isManageWbsSliderOpened$;
+    this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
   }
 
   public setScale(scale, activeDrawing): void {

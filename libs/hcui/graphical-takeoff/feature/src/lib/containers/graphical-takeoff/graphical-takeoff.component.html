@@ -246,6 +246,7 @@
   [wbsNodes]="wbsNodes$ | async"
   [featureWbs]="featureWbs"
   [takeoffMode]="takeoffMode"
+  [isServerSideCalculationsEnabled] = "isServerSideCalculationsFeatureFlagOn"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
   (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
@@ -254,7 +255,6 @@
   (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
   [userId]="userId"
   (priceLaborEvent)="calculatePriceLaborTotal($event)"
-  [isServerSideCalculationsEnabled] = "isServerSideCalculationsFeatureFlagOn"
 ></mep-takeoff-add-item>
 
 <mep-manage-work-breakdowns
