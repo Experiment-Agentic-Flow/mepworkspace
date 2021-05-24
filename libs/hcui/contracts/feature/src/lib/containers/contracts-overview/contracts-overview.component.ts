@@ -35,11 +35,13 @@ export class ContractsOverviewComponent implements OnInit {
         switch (region) {
           case 'UK':
             newContract.currency = Currency.GBP;
+            break;
           case 'CH':
             newContract.currency = Currency.CHF;
+            break;
           default:
             newContract.currency = Currency.USD
-
+            break;
         }
         return newContract;
       })

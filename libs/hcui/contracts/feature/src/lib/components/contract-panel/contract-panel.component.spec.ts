@@ -9,7 +9,7 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ContractsService } from '@hcworkspace/hcui/contracts/data-access';
 import { EMPTY, of } from 'rxjs';
-import { Contract, ContractStatus } from '@hcworkspace/data-models/estimate-models';
+import { ContractStatus } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -454,7 +454,7 @@ describe('ContractPanelComponent', () => {
 
       fixture.detectChanges();
 
-      const contract: Contract = {
+      const contract = {
         id: undefined,
         contractId: 'testId',
         description: '',
@@ -489,7 +489,7 @@ describe('ContractPanelComponent', () => {
 
       fixture.detectChanges();
 
-      const contract: Contract = {
+      const contract = {
         id: undefined,
         contractId: 'testId',
         description: '',
