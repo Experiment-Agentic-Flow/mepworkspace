@@ -28,7 +28,6 @@ import {
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 import { FavoriteViewModel } from '../models/favorite.model';
-import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
 
@@ -47,7 +46,7 @@ export interface ItemManagerState  //get response object
   activeArea: ActiveArea | null;
   selectedItemId: string;
   breadCrumbs: BreadCrumb[];
-  toolbarItems: MEPToolbarItem[];
+  toolbarItems: any[];
   header: string;
   takeoffListsLoaded: boolean;
   createCustomItemModalOpen: boolean

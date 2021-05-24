@@ -6,7 +6,6 @@ import { ActiveArea } from '../models/active-area';
 import { Breadcrumb } from '../models/breadcrumb.model';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { FavoriteViewModel } from '../models/favorite.model';
-import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 
 describe('Item Manager Reducer', () => {
   let testFolder: ItemManagerObject;
@@ -338,7 +337,7 @@ describe('Item Manager Reducer', () => {
 
   describe('setToolbarItems', () => {
     it('should set the toolbar items into store', () => {
-        const toolbarItems: MEPToolbarItem[] = [
+        const toolbarItems: any[] = [
           { text: "item1" }
         ];
         const initialState: ItemManagerState = <any>{

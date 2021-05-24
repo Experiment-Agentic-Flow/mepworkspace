@@ -6,7 +6,6 @@ import * as ItemManagerActions from './item-manager.actions';
 import { ActiveArea, ItemManagerObject, BreadCrumb, initFolderInfo } from '../models';
 import { CustomItemFormModel } from '../models/custom-item-form.model';
 import { FavoriteViewModel } from '../models/favorite.model';
-import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 
 @Injectable()
 export class ItemManagerFacade {
@@ -77,7 +76,7 @@ export class ItemManagerFacade {
     this.store.dispatch(ItemManagerActions.setBreadCrumbs(breadCrumbs));
   }
 
-  setToolbarItems(toolbarItems: MEPToolbarItem[]) {
+  setToolbarItems(toolbarItems: any[]) {
     this.store.dispatch(ItemManagerActions.setToolbarItems(toolbarItems));
   }
 
