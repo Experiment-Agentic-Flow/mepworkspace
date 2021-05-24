@@ -5,11 +5,16 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { map, switchMap, takeWhile, withLatestFrom, filter } from 'rxjs/operators';
-import { ContentProvider, DiscriminatorIndustry, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import {
+  ContentProvider,
+  DiscriminatorIndustry,
+  EstimateLineItem,
+  WbsNode,
+} from '@hcworkspace/data-models/estimate-models';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { ContentViewTypeService } from '../services/content-view-type.service';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -31,7 +36,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isItemAdded$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
   wbsLastCreatedNode$: Observable<WbsNode>;
-  regionIndustryReferenceTreeId$: Observable<string>;
+  regionIndustryReferenceTree$: Observable<WbsReferenceData>;
   customerForest$: Observable<string>;
   nodesLoaded$: Observable<boolean>;
   userId$: Observable<string>;
@@ -57,7 +62,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.allDrawings$ = this.drawingFacade.allDrawings$
     this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
       takeWhile(() => this.alive),
-      filter(data => !!data),
+      filter((data) => !!data),
       map((data) => {
         return getCurrencySymbol(data.toString(), 'narrow');
       })
@@ -71,14 +76,12 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureWBS$ = this.licenseFacade.featureWBS$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
-    this.regionIndustryReferenceTreeId$ = this.licenseFacade.featureWBS$.pipe(
+    this.regionIndustryReferenceTree$ = this.licenseFacade.featureWBS$.pipe(
       filter((isWbsFeatureFlag) => isWbsFeatureFlag),
       withLatestFrom(this.estimatesFacade.selectedEstimateRegion$, this.estimatesFacade.selectedEstimateIndustry$),
       takeWhile(() => this.alive),
       switchMap(([_, region, industry]) => {
-        return this.wbsFacade
-          .getWbsReferenceData(region, industry, 'Work Breakdown')
-          .pipe(map((referenceTree) => referenceTree.treeId));
+        return this.wbsFacade.getWbsReferenceData(region, industry, 'Work Breakdown');
       })
     );
     this.customerForest$ = this.wbsFacade.customerForestId$;
@@ -94,8 +97,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.wbsFacade.prepareNodeCreation(nodeName);
   }
 
-  loadNodes(forestId: string, treeId: string) {
-    this.wbsFacade.loadNodes(forestId, treeId);
+  loadNodes(treesInformation: { forestId: string; treeId: string }[]) {
+    this.wbsFacade.loadNodes(treesInformation);
   }
 
   addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode) {
