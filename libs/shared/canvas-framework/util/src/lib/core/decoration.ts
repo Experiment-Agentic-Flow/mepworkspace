@@ -46,7 +46,7 @@ export default class Decoration {
     return textDecoration;
   }
 
-  static drawLengthText(text: string, options: any) {
+  static drawLengthText(text: string, options?: any) {
     var properties = $.extend({}, Decoration.getDefaultOptions(), options);
 
     properties.specialType = 'lengthDecoration';
