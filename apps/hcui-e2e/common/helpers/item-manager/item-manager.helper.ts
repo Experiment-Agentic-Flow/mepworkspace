@@ -119,11 +119,11 @@ export class ItemManagerHelper {
 
   public async Cleanup() {
     await this.DeleteAllFoldersDisplayed();
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await this.DeleteAllItemListsDisplayed();
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await this.EstimatesHelper.DeleteAllEstimates();
-    await browser.sleep(1000);
+    await browser.sleep(3000);
   }
 
   public async CreateAnyEstimate(company, _estimate, graphical?) {
@@ -226,7 +226,7 @@ export class ItemManagerHelper {
     ItemListName?,
     CatalogNumber?
   ) {
-    await browser.sleep(2000);
+    await browser.sleep(3000);
 
     ItemListName == null
       ? await this.ItemManagerPage.DoubleClickFirstItemListDisplayed()
@@ -234,7 +234,7 @@ export class ItemManagerHelper {
 
     await browser.sleep(8000);
     await this.CustomItemPage.ClickCreateItemButton();
-    await browser.sleep(2000);
+    await browser.sleep(3000);
 
     await this.EnterDataInCreateEditCustomItem(
       Region,
@@ -254,8 +254,9 @@ export class ItemManagerHelper {
     );
 
     await this.CustomItemPage.ClickCreateButtonOnSlidout();
-    await browser.sleep(2000);
+    await browser.sleep(3000);
     await this.CustomItemPage.ClickCreateItemButton();
+    await browser.sleep(3000);
   }
 
   public async CreateFolder(folderName) {
@@ -275,40 +276,38 @@ export class ItemManagerHelper {
   public async DeleteFirstFolderDisplayed() {
     await this.ItemManagerPage.ClickFirstFolderDisplayed();
     await this.ItemManagerPage.ClickDeleteButton();
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await this.ItemManagerPage.ClickDeleteButtonPopup();
-    await browser.sleep(1000);
+    await browser.sleep(3000);
   }
 
   public async DeleteAllFoldersDisplayed() {
-    await browser.sleep(1000);
     await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     let countOfFolders = await this.ItemManagerPage.ReturnCountOfAllFoldersDisplayed().then(function (x1) {
       return x1;
     });
-    await browser.sleep(1000);
+    await browser.sleep(3000);
 
     for (let i = 0; i < (await countOfFolders); i++) {
       await this.ItemManagerPage.ClickFirstFolderDisplayed();
-      await browser.sleep(1000);
+      await browser.sleep(3000);
       await this.ItemManagerPage.ClickDeleteButton();
-      await browser.sleep(1000);
+      await browser.sleep(3000);
       await this.ItemManagerPage.ClickDeleteButtonPopup();
-      await browser.sleep(1000);
+      await browser.sleep(3000);
     }
   }
 
   public async DeleteFirstItemListDisplayed() {
-    await browser.sleep(1000);
     await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await this.ItemManagerPage.ClickFirstItemListDisplayed();
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await this.ItemManagerPage.ClickDeleteButton();
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await this.ItemManagerPage.ClickDeleteButtonPopup();
-    await browser.sleep(1000);
+    await browser.sleep(3000);
   }
 
   public async DeleteItemListDisplayed(itemListName) {
@@ -324,26 +323,26 @@ export class ItemManagerHelper {
   }
 
   public async DeleteAllItemListsDisplayed() {
-    await browser.sleep(1000);
     await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     let countOfItemLists = await this.ItemManagerPage.ReturnCountOfAllItemListDisplayed().then(function (x) {
       return x;
     });
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     for (let i = 0; i < (await countOfItemLists); i++) {
       await this.ItemManagerPage.ClickFirstItemListDisplayed();
-      await browser.sleep(1000);
+      await browser.sleep(3000);
       await this.ItemManagerPage.ClickDeleteButton();
-      await browser.sleep(1000);
+      await browser.sleep(3000);
       await this.ItemManagerPage.ClickDeleteButtonPopup();
-      await browser.sleep(1000);
+      await browser.sleep(3000);
     }
+    await browser.sleep(3000);
   }
 
   public async DisplayAddNewFolderModal() {
     await this.ItemManagerPage.ClickAddNewButton();
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await this.ItemManagerPage.ClickAddNewFolderButton();
   }
 
@@ -660,9 +659,9 @@ export class ItemManagerHelper {
 
   public async CreateDuplicateFolder(name) {
     await this.NavigateToMyContent();
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await this.CreateFolder(name);
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await this.DisplayAddNewFolderModal();
     await browser.sleep(3000);
     await this.ModalPage.EnterValueInTextbox(name);
@@ -670,9 +669,9 @@ export class ItemManagerHelper {
 
   public async CreateDuplicateItemList(name) {
     await this.NavigateToMyContent();
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await this.CreateItemList(name);
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await this.DisplayAddNewItemListModal();
     await browser.sleep(3000);
     await this.ModalPage.EnterValueInTextbox(name);
@@ -681,7 +680,7 @@ export class ItemManagerHelper {
   public async EditItem(region, initialData, editedData) {
     await this.HeaderPage.ClickUserSettings();
     await this.HeaderPage.ClickItemManagerLink();
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await this.DisplayAddNewItemListModal();
     await this.ModalHelper.AddNewItemList(CustomItemListsResources.CustomItemList1);
     // add initial data
@@ -747,12 +746,17 @@ export class ItemManagerHelper {
     CatalogNumber?
   ) {
     await this.CustomItemPage.EnterValueInItemDescriptionTextbox(ItemDescription);
+    await browser.sleep(3000);
     if (CatalogNumber != null) {
       await this.CustomItemPage.EnterValueInCatalogNumber(CatalogNumber);
     }
+    await browser.sleep(3000);
     await this.CustomItemPage.EnterValueInPriceTextbox(Price);
+    await browser.sleep(3000);
     await this.CustomItemPage.EnterValueInLaborTextbox(Labor);
+    await browser.sleep(3000);
     await this.CustomItemPage.EnterValueInPriceLaborUnitTextbox(PriceLaborUnit);
+    await browser.sleep(3000);
 
     switch (Region) {
       case CompanySettingsResources.UnitedStatesCompanyMechanical:
@@ -762,12 +766,15 @@ export class ItemManagerHelper {
       case CompanySettingsResources.UnitedKingdomCompanyMechanical:
       case CompanySettingsResources.UnitedKingdomCompanyElectrical:
         await this.CustomItemPage.EnterValueInSizeOneTextbox(SizeOne);
+        await browser.sleep(3000);
         await this.CustomItemPage.EnterValueInSizeTwoTextbox(SizeTwo);
-        await this.CustomItemPage.EnterValueInSizeThreeTextbox(SizeThree);
+        await browser.sleep(3000);
+        await this.CustomItemPage.EnterValueInSizeThreeTextbox(SizeThree);        
         break;
       default:
         break;
     }
+    await browser.sleep(3000);
 
     switch (Region) {
       case CompanySettingsResources.UnitedStatesCompanyMechanical:
@@ -777,6 +784,7 @@ export class ItemManagerHelper {
       default:
         break;
     }
+    await browser.sleep(3000);
 
     switch (Region) {
       case CompanySettingsResources.UnitedStatesCompanyMechanical:
@@ -790,16 +798,19 @@ export class ItemManagerHelper {
       default:
         break;
     }
+    await browser.sleep(3000);
 
     await this.CustomItemPage.EnterValueInManufacturerTextbox(Manufacturer);
+    await browser.sleep(3000);
     await this.CustomItemPage.ClickQuantityIsSelectorDropdown();
-    await browser.sleep(1000);
+    await browser.sleep(3000);
 
     if (QuantityIs === CustomItemListsResources.LengthBased) {
       await this.CustomItemPage.SelectLengthBased();
     } else {
       await this.CustomItemPage.SelectCountBased();
     }
+    await browser.sleep(3000);
   }
 
   public async FullScreenTakeoffWithCustomItems(company, _estimate, graphical?) {
@@ -879,9 +890,9 @@ export class ItemManagerHelper {
     await this.TicksheetPage.ClickSearchAndCreateItemLink();
     await browser.sleep(5000);
     await this.SearchPage.ClickContentSourcesDropdownArrow();
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await this.SearchPage.ClickItemLibraryContent();
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await this.SearchPage.EnterValueInTypeHereToSearchTextbox(CustomItemListsResources.CustomItemDescription1);
     await browser.sleep(5000);
     await this.SearchPage.ClickSearchButton();
@@ -938,7 +949,7 @@ export class ItemManagerHelper {
     await this.TicksheetPage.ClickSearchAndCreateItemLink();
     await browser.sleep(5000);
     await this.SearchPage.ClickContentSourcesDropdownArrow();
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await this.SearchPage.ClickItemLibraryContent();
     await browser.sleep(3000);
   }
