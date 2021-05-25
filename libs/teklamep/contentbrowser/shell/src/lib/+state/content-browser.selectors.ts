@@ -40,8 +40,13 @@ const getSelectedEntity = createSelector(getEntityState, (state: EntityState) =>
   return state.selectedEntity;
 });
 
+const getFilters = createSelector(getEntityState, (state: EntityState) => {
+  return state.filters;
+});
+
 export const contentBrowserSelectors = {
   getFilterCategories,
   getSelectedFilterCategories,
   getSelectedEntity,
+  getFilters,
 };
