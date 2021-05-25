@@ -27,10 +27,10 @@ export default class HighlighterLineTool extends AnnotationTool {
       this.options.groupId = Utilities.generateGuid();
     }
 
-    const pointer = this.canvas.getPointer(event.e);
+    const coords = this.getNextPointCoords(event);
 
-    const circle = this.buildCircle(pointer);
-    const line = this.buildLine(pointer);
+    const circle = this.buildCircle(coords);
+    const line = this.buildLine(coords);
 
     const connections: ObjectConnection[] = [{ attach: 'start', line }];
     const previousLine = this.lines[this.lines.length - 2];
@@ -113,58 +113,46 @@ export default class HighlighterLineTool extends AnnotationTool {
     });
   }
 
-  private buildLine(pointer: { x: number; y: number }) {
-    const disconnect = DisconnectUtils.isDisconnectActive();
-
-    let points: [number, number, number, number];
-    if (!disconnect && this.lines.length > 0 && PolarUtils.isPolarActive()) {
-      // TODO:  ^why not disconnected?           ^ why polar?
-      const line = this.lines[this.lines.length - 1];
-      points = [line.x2, line.y2, pointer.x, pointer.y];
-    } else {
-      points = [pointer.x, pointer.y, pointer.x, pointer.y];
-    }
-
+  private buildLine({ x, y }) {
     const color = ActiveTool.properties.highlighterStroke || ActiveTool.properties.stroke;
 
     this.options.ordinal++;
     this.options.stroke = color;
     this.options.opacity = Config.STYLE_OPTIONS.highlighterOpacity;
 
-    const line = ObjectFactory.buildLine(this.options, points) as any;
+    const line = ObjectFactory.buildLine(this.options, [x, y, x, y]) as any;
 
     line.baseStroke = color;
     line.strokeWidth = ActiveTool.properties.highlighterWidth || ActiveTool.properties.strokeWidth;
-
-    if (disconnect) {
-      line.counted = false;
-      line.opacity = 0;
-      line.length = 0;
-    }
 
     this.lines.push(line);
     return line;
   }
 
-  private buildCircle(pointer: { x: number; y: number }) {
+  private buildCircle({ x, y }) {
     this.options.ordinal++;
 
-    let left: number, top: number;
-    if (this.lines.length < 1) {
-      left = pointer.x;
-      top = pointer.y;
-    } else {
-      const line = this.lines[this.lines.length - 1];
-      left = line.x2;
-      top = line.y2;
-    }
-    const circle = ObjectFactory.buildCircle(this.options, left, top) as any;
+    const circle = ObjectFactory.buildCircle(this.options, x, y) as any;
 
     // almost invisble, but with just enough opacity to be selectable
     circle.counted = false;
     circle.opacity = 0.01;
 
     return circle;
+  }
+
+  private getNextPointCoords(mouseEvent) {
+    let x: number, y: number;
+    if (this.lines.length < 1) {
+      const pointer = this.canvas.getPointer(mouseEvent.e);
+      x = pointer.x;
+      y = pointer.y;
+    } else {
+      const line = this.lines[this.lines.length - 1];
+      x = line.x2;
+      y = line.y2;
+    }
+    return { x, y };
   }
 
   protected resetToolState() {
@@ -182,13 +170,13 @@ export default class HighlighterLineTool extends AnnotationTool {
       lockScalingX: false,
       lockScalingY: false,
       ordinal: 0,
-      circleStyle: 'circle',
+      circleStyle: Constants.CIRCLE_STYLES.circle,
       strokeDashArray: null,
       detailScaleMultiplier: null,
     };
   }
 
   isActive(): boolean {
-    return ActiveTool.tool?.name === Constants.GROUP_TYPE.highlighterLine;
+    return ActiveTool.tool.name === Constants.GROUP_TYPE.highlighterLine;
   }
 }
