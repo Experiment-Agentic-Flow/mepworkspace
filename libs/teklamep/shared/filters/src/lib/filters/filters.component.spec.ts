@@ -1,0 +1,77 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { FiltersComponent } from './filters.component';
+import { DropdownFilter } from './models/filter-dropdown';
+import { using } from 'jasmine-test-cases';
+import { FilterType } from './models/filter-type';
+
+describe('FiltersComponent', () => {
+  let component: FiltersComponent;
+  let fixture: ComponentFixture<FiltersComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [FiltersComponent],
+    }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(FiltersComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('filterType', () => {
+    const result = component.filterType;
+
+    expect(result).toEqual(FilterType);
+  });
+
+  it('ngOnInit', () => {
+    expect(component.filterValues.length).toEqual(0);
+
+    component.filters = [{ filter: 'test' }, { filter: 'test' }];
+    component.ngOnInit();
+
+    expect(component.filterValues.length).toEqual(2);
+  });
+
+  using
+    .cases([['test'], false, false], [['test'], true, true], [undefined, false, true], [[], false, true])
+    .it('disableResetButton', (value, disabledFilters, expectedResult) => {
+      component.disabledFilters = disabledFilters;
+      component.filterValues.push({ filter: new DropdownFilter(), value });
+
+      const result = component.disableResetButton();
+
+      expect(result).toBe(expectedResult);
+    });
+
+  it('resetFilters', () => {
+    spyOn(component.resetFiltersSubject, 'next');
+
+    component.resetFilters();
+
+    expect(component.resetFiltersSubject.next).toHaveBeenCalledTimes(1);
+  });
+
+  it('selectionChangedFilter', () => {
+    spyOn(component.selectionChanged, 'emit');
+    const filter = new DropdownFilter();
+    const value = 'test';
+    component.filterValues.push({ filter: filter, value: 'something' });
+
+    component.selectionChangeFilter(value, filter);
+
+    expect(component.filterValues.find((f) => f.filter === filter).value).toEqual(value);
+    expect(component.selectionChanged.emit).toHaveBeenCalledWith({ selection: value, filter: filter });
+  });
+});
