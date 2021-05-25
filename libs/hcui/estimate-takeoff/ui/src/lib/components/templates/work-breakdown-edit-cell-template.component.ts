@@ -34,7 +34,7 @@ export class WorkBreakdownEditCellTemplateComponent extends BaseCellTemplateComp
   }
 
   onItemChanged(nodeEvent: WbsNode, cellInfo) {
-    let nodeMetadata = <any>{
+    const nodeMetadata = <any>{
       isUpdated: true
     };
 
