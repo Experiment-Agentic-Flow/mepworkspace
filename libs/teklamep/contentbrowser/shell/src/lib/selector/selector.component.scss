@@ -7,32 +7,10 @@
   box-sizing: border-box;
   background: $col_gray_light;
   grid-template-columns: 250px 1fr;
-  grid-template-rows: 18px 1fr;
+  grid-template-rows: minmax(0, 1fr);
   grid-column-gap: 17px;
   grid-row-gap: 17px;
-  grid-template-areas:
-    'navbar navbar'
-    'categories grid-selection';
-
-  .navbar-area {
-    background: $col_gray_light;
-    grid-area: navbar;
-    font-size: 12px;
-    position: relative;
-
-    .navbar-selector {
-      position: absolute;
-      bottom: 0;
-      height: 16px;
-
-      ::ng-deep.breadcrumb-separator .ticons-chevron_right {
-        &::before {
-          font-size: 20px;
-          color: $col_gray_8;
-        }
-      }
-    }
-  }
+  grid-template-areas: 'categories grid-selection';
 
   .categories-area {
     grid-area: categories;
@@ -43,7 +21,7 @@
       background-color: $col_white;
       flex: auto;
 
-      ::ng-deep.category-filter{
+      ::ng-deep.category-filter {
         background-color: $col_gray_half;
         height: 32px;
         padding-top: 7px;
@@ -53,18 +31,18 @@
         &:not(.expanded-filter) {
           background-color: $col_white;
 
-          #category-search-view .category-header .category-text{
+          #category-search-view .category-header .category-text {
             font-size: 12px !important;
             font-weight: 400;
           }
         }
 
-        #category-search-view .category-header .category-text{
+        #category-search-view .category-header .category-text {
           font-size: 12px !important;
           font-weight: 700;
         }
 
-        ::ng-deep.category-divider{
+        ::ng-deep.category-divider {
           border-top: none !important;
         }
 

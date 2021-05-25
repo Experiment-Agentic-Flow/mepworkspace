@@ -1,0 +1,68 @@
+<div class="dx-field" *transloco="let t">
+  <div class="filter-label">{{ label }}</div>
+  <div *ngIf="isCheckboxDropdown">
+    <dx-tag-box
+      *ngIf="!showLoadingScreen"
+      #checkBoxDropdown
+      id="checkBoxDropdown"
+      [dataSource]="dataSource"
+      displayExpr="name"
+      placeholder="{{ t('search/select') }}"
+      (onInput)="isGrouped ? inputValueChange($event, filterData.data) : inputValueChange($event, dataSource)"
+      noDataText="{{ t('noResults') }}"
+      showClearButton="true"
+      (onFocusOut)="resetSearchTextOnCloseDropdown(checkBoxDropdown)"
+      (onClosed)="resetSearchTextOnCloseDropdown(checkBoxDropdown)"
+      (onKeyUp)="openList($event)"
+      [searchEnabled]="true"
+      [searchMode]="searchModeOption"
+      [searchExpr]="searchExprOption"
+      [searchTimeout]="searchTimeoutOption"
+      [minSearchLength]="minSearchLengthOption"
+      [multiline]="true"
+      [showSelectionControls]="true"
+      [showDropDownButton]="true"
+      [value]="currentValue"
+      [grouped]="isGrouped"
+      (onValueChanged)="selectItem($event)"
+      [ngClass]="{ 'red-margins': displayRedBorder(checkBoxDropdown) }"
+      [disabled]="disabledFilters"
+    ></dx-tag-box>
+    <div *ngIf="showLoadingScreen" class="filter-loading-screen-container">
+      <hcworkspace-dropdown-loading-screen loadingPhrase="Loading" class="filter-loading-screen">
+      </hcworkspace-dropdown-loading-screen>
+    </div>
+  </div>
+  <div *ngIf="!isCheckboxDropdown">
+    <dx-select-box
+      *ngIf="!showLoadingScreen"
+      #searchDropDown
+      id="searchDropDown"
+      class="input"
+      [dataSource]="dataSource"
+      displayExpr="name"
+      placeholder="{{ t('search/select') }}"
+      (onInput)="isGrouped ? inputValueChange($event, filterData.data) : inputValueChange($event, dataSource)"
+      noDataText="{{ t('noResults') }}"
+      showClearButton="true"
+      (onFocusOut)="resetSearchTextOnCloseDropdown(searchDropDown)"
+      (onClosed)="resetSearchTextOnCloseDropdown(searchDropDown)"
+      (onKeyUp)="openList($event)"
+      [searchEnabled]="true"
+      [searchMode]="searchModeOption"
+      [searchExpr]="searchExprOption"
+      [searchTimeout]="searchTimeoutOption"
+      [minSearchLength]="minSearchLengthOption"
+      [value]="currentValue"
+      [grouped]="isGrouped"
+      (onValueChanged)="selectItem($event)"
+      [ngClass]="{ 'red-margins': displayRedBorder(searchDropDown) }"
+      [disabled]="disabledFilters"
+    >
+    </dx-select-box>
+    <div *ngIf="showLoadingScreen" class="filter-loading-screen-container">
+      <hcworkspace-dropdown-loading-screen loadingPhrase="Loading" class="filter-loading-screen">
+      </hcworkspace-dropdown-loading-screen>
+    </div>
+  </div>
+</div>
