@@ -18,8 +18,8 @@ export const defaultGroupingOptions: dxGroupingOptions = {
 };
 
 /**
- * Create default scrolling options for the MEP Grid.
- * @praram options: Grid scroll Options. Overlapping options will override their defaults.
+ * Create default grouping options for the MEP Grid.
+ * @param options: Grid group Options. Overlapping options will override their defaults.
  **/
 export const createGroupingOptions = (options?: Partial<dxGroupingOptions>): dxGroupingOptions => {
   return { ...defaultGroupingOptions, ...options };
