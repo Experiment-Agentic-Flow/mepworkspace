@@ -66,7 +66,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(false);
   });
 
-  fit('onCancel() should cancel dxGridInstance', () =>{
+  it('onCancel() should cancel dxGridInstance', () =>{
     
     const wbsNode: WbsNode = <any>{
       nodeName: 'Custom',
@@ -83,7 +83,6 @@ describe('ManageWorkBreakdownsComponent', () => {
     };
     
     component.onCancel();
-    //fixture.detectChanges();
     expect(component.mepGrid.dxGrid.instance.hasEditData).toBeDefined();
     expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
     
@@ -94,9 +93,13 @@ describe('ManageWorkBreakdownsComponent', () => {
     component.gridOptions = <any>{
       editing: {
         mode: '',
+        allowUpdating: null,
       },
       scrolling: {
         showScrollbar: ''
+      },
+      paging: {
+        enabled: null
       }
     };
     component.dataSource = <any>{};
@@ -113,6 +116,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(component.gridOptions.editing.allowUpdating).toEqual(false);
     expect(component.gridOptions.onRowValidating).toBeDefined();
     expect(component.gridOptions.onSaved).toBeDefined();
+    expect(component.gridOptions.paging.enabled).toEqual(true);
   });
 
   it('ngOnChanges() should call updateDataSource', () => {
@@ -129,7 +133,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(emit[0]).toEqual(false);
   });
 
-  it('deleteSelectedNode() should add selectedNode to nodesToBeDeleted and delete the selectedNode', () => {
+  fit('deleteSelectedNode() should add selectedNode to nodesToBeDeleted and delete the selectedNode', () => {
     const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
     const component = fixture.componentInstance;
     const wbsNode: WbsNode = <any>{
@@ -149,11 +153,18 @@ describe('ManageWorkBreakdownsComponent', () => {
 
     component.selectedItemKeys = ['1'];
 
+
+    component.nodesToBeAdded.push(wbsNode);
+
     component.deleteSelectedNode();
-    
+
+
     expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
     expect(component.selectedItemKeys.length).toEqual(0);
     expect(component.nodesToBeDeleted).toEqual([wbsNode]);
+
+    const newNodeIndex = component.nodesToBeAdded.findIndex ((node) => node.nodeName === 'Area 5');
+    expect(component.nodesToBeAdded).toEqual([]);
   });
 
   it('should add the delete button to the beginning of the toolbar', () => {
