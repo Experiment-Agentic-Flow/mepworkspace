@@ -797,7 +797,7 @@ export class ToolsService implements OnDestroy {
           command: COMMAND.drawAnnotation,
           category: TOOL_CATEGORY.annotations,
           executeImmediately: true,
-          name: this.translocoService.translate('takeoff.footer.highlighterLine'),
+          name: this.translocoService.translate('takeoff.footer.highlighter'),
           tool: { name: 'highlighterLine' },
           cssIcon: 'fas fa-highlighter',
           enabled: true,
