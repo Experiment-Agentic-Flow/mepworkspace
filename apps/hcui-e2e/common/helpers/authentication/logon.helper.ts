@@ -11,6 +11,7 @@ export class LogonHelper {
   LogonPage: LogonPage;
 
   public async Logon(email: string, password: string) {
+    await this.LogonPage.ClickAcceptCookies();
     await this.LogonPage.EnterEmail(email);
     await this.LogonPage.ClickNextButton();
     await browser.sleep(1000);
