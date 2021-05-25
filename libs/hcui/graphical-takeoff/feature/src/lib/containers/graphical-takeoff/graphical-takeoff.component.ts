@@ -29,7 +29,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import {ToolbarOptions} from 'libs/hcui/estimate-takeoff/ui/src/lib/components/models/toolbar-options'
+import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 
 @Component({
   selector: 'mep-graphical-takeoff',
