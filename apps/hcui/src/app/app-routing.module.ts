@@ -162,7 +162,7 @@ const appRoutes: Routes = [
     ],
     resolve: { TakeoffResolverService, canvasFramework: CanvasFrameworkResolver },
     data: {
-      estimateV1Guard: { routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' },
+      estimateV1Guard: { routeEstimateTakeoff: 'estimate-takeoff/audit-trail', routeGraphicalTakeoff: 'graphical-takeoff' },
       estimatesGuard: { redirectTo: 'estimates' },
       takeoffGuard: { redirectTo: 'ticksheet' }
     },
@@ -181,7 +181,7 @@ const appRoutes: Routes = [
     resolve: { TakeoffResolverService },
     data: {
        estimatesGuard: { redirectTo: 'estimates' },
-       estimateV1Guard: { routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' },
+       estimateV1Guard: { routeEstimateTakeoff: 'estimate-takeoff/audit-trail', routeGraphicalTakeoff: 'graphical-takeoff' },
    },
   },
   {
@@ -191,7 +191,7 @@ const appRoutes: Routes = [
     data: {
       featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
       estimatesGuard: { redirectTo: 'estimates' },
-      estimateV2Guard: { routeOldTicksheet: 'ticksheet', routeOldTakeoff: 'takeoff', routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' }
+      estimateV2Guard: { routeOldTicksheet: 'ticksheet', routeOldTakeoff: 'takeoff', routeEstimateTakeoff: 'estimate-takeoff/audit-trail', routeGraphicalTakeoff: 'graphical-takeoff' }
     },
     resolve: { WbsNodesResolverService }
   },
@@ -202,7 +202,7 @@ const appRoutes: Routes = [
     data: {
       featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
       estimatesGuard: { redirectTo: 'estimates' },
-      estimateV2Guard: { routeOldTicksheet: 'ticksheet', routeOldTakeoff: 'takeoff', routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' }
+      estimateV2Guard: { routeOldTicksheet: 'ticksheet', routeOldTakeoff: 'takeoff', routeEstimateTakeoff: 'estimate-takeoff/audit-trail', routeGraphicalTakeoff: 'graphical-takeoff' }
     },
     resolve: { WbsNodesResolverService, canvasFramework: CanvasFrameworkResolver }
   },
