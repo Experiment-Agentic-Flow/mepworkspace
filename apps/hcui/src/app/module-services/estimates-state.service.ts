@@ -17,9 +17,11 @@ import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access'
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService {
+  allDrawings$: Observable<Drawing[]>;
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   featureScheduleItems$: Observable<boolean>;
@@ -42,6 +44,7 @@ export class EstimatesStateService extends StateService {
     mepAuthenticateFacade: MepAuthenticateFacade,
     private scheduleItemsFacade: ScheduleItemsFacade,
     private wbsFacade: WbsFacade,
+    private drawingFacade:DrawingsFacade,
     @Inject(ApplicationSettingsConfigService) appSettingsConfig: ApplicationSettingsConfig
   ) {
     super();
@@ -58,6 +61,8 @@ export class EstimatesStateService extends StateService {
     this.userName$ = mepAuthenticateFacade.userName$;
     this.regionLocales = appSettingsConfig.regionLocales;
     this.featureWBS$ = licenseFacade.featureWBS$;
+    this.featureWBS$ = licenseFacade.featureWBS$;
+    this.allDrawings$ = this.drawingFacade.allDrawings$
   }
 
   resetUnassignedScheduleItems() {
