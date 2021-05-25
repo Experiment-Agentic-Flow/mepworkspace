@@ -145,7 +145,8 @@
       "@hcworkspace/shared/drawings/data-access": ["libs/shared/drawings/data-access/src/index.ts"],
       "@hcworkspace/shared/mep-license/data-access": ["libs/shared/mep-license/data-access/src/index.ts"],
       "@hcworkspace/shared/mep-license/feature": ["libs/shared/mep-license/feature/src/index.ts"],
-      "@hcworkspace/hcui/old-takeoff/data-access": ["libs/hcui/old-takeoff/data-access/src/index.ts"]
+      "@hcworkspace/hcui/old-takeoff/data-access": ["libs/hcui/old-takeoff/data-access/src/index.ts"],
+      "@hcworkspace/hcui/shared/feature": ["libs/hcui/shared/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

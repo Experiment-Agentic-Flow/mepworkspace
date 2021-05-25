@@ -30,7 +30,6 @@ import { MEPCellNotificationDirective } from './components/mep-grid/templates/me
 import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
 import { AccordionComponent } from './components/accordion/accordion.component';
-import { PriceAndLaborComponent } from './components/price-and-labor/price-and-labor.component';
 import { NumericInputModule } from '@ng-dl/numeric-input';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { MepToolbarComponent } from './components/mep-toolbar/mep-toolbar.component';
@@ -79,7 +78,6 @@ import { NumberFormatPipe } from './pipes/number-format/number-format.pipe';
     ScrollIntoViewDirective,
     AutoFocusDirective,
     AccordionComponent,
-    PriceAndLaborComponent,
     PricingLaborComponent,
     NumberFormatPipe,
     MepToolbarComponent,
@@ -102,7 +100,6 @@ import { NumberFormatPipe } from './pipes/number-format/number-format.pipe';
     AutoFocusDirective,
     NumberFormatPipe,
     MepToolbarComponent,
-    PriceAndLaborComponent,
     PricingLaborComponent,
     AccordionComponent
   ],

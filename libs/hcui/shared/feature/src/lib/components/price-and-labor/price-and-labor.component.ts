@@ -1,3 +1,4 @@
+
 import {
   Component,
   EventEmitter,
@@ -9,8 +10,8 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { NumberFormatPipe } from '../../pipes/number-format/number-format.pipe';
-import { PriceLaborQuantity } from './../../models/price-labor-quantity';
+import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
+import { NumberFormatPipe } from 'libs/hcui/shared/ui/src/lib/pipes/number-format/number-format.pipe';
 
 @Component({
   selector: 'mep-price-and-labor',
