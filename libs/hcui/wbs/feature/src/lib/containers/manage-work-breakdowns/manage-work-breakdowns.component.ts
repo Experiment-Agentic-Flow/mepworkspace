@@ -63,7 +63,8 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   nodesToBeAdded: WbsNode[] = [];
   regionIndustryReferenceTreeId: string;
   wbsNodes: WbsNode[];
-  isNewRowValid = false;
+  deletedWbsNodes: WbsNode[];
+  isNewRowValid = true;
 
   private isEnableDeleteButtonSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isEnableDeleteButton$ = this.isEnableDeleteButtonSource.asObservable();
@@ -88,7 +89,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     this.gridOptions.onRowValidating = (event: { isValid: boolean }) => this.onRowValidating(event);
     this.gridOptions.onSaved = (event: { component?: DataGrid; element?: HTMLElement; model?: any; changes?: any[] }) =>
       this.onSaveWbs(event);
-
+    this.gridOptions.onEditCanceled = () => this.onEditCanceled();
     this.wbsFacade.customerForestId$.pipe(take(1)).subscribe((customerForestId) => {
       this.customerForestId = customerForestId;
     });
@@ -105,6 +106,10 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
       .subscribe((treeId) => {
         this.regionIndustryReferenceTreeId = treeId;
       });
+
+    this.wbsFacade.deletedWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((deletedWbsNodes) => {
+      this.deletedWbsNodes = cloneDeep(deletedWbsNodes);
+    });
   }
 
   ngOnChanges() {
@@ -159,6 +164,11 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     if (event?.selectedRowKeys?.length > 0) {
       this.selectedItemKeys = event.selectedRowKeys;
       this.isEnableDeleteButtonSource.next(true);
+
+      const dxGridInstance = this.mepGrid.dxGrid.instance;
+      if (dxGridInstance.hasEditData()) {
+        dxGridInstance.cancelEditData();
+      }
     }
   }
 
@@ -191,6 +201,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   }
 
   onSaveWbs(event: { changes?: any[]; component?: DataGrid; element?: HTMLElement }) {
+    //the insert case handles both creation of a new node and reactivation of an existing deleted node
     if (event.changes[0].type === 'insert') {
       const nodeName = event.changes[0].data.nodeName;
       const nodeMarkedForDelete = this.nodesToBeDeleted.findIndex((node) => node.nodeName === nodeName);
@@ -198,12 +209,19 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
       if (nodeMarkedForDelete !== -1) {
         this.nodesToBeDeleted.splice(nodeMarkedForDelete, 1);
       } else {
-        const newNode: WbsNode = {
-          id: event.changes[0].data.id,
-          nodeName: nodeName,
-          treeId: this.customerForestId,
-          forestId: this.regionIndustryReferenceTreeId,
-        };
+        let newNode: WbsNode;
+        const nodeForReactivation = this.deletedWbsNodes.find((node) => node.nodeName === nodeName);
+        if (nodeForReactivation != null) {
+          newNode = nodeForReactivation;
+          newNode.deleted = false;
+        } else {
+          newNode = {
+            id: event.changes[0].data.id,
+            nodeName: nodeName,
+            treeId: this.customerForestId,
+            forestId: this.regionIndustryReferenceTreeId,
+          };
+        }
         this.nodesToBeAdded.push(newNode);
       }
     }
@@ -217,14 +235,19 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     }
   }
 
+  onEditCanceled() {
+    this.isNewRowValid = true;
+  }
+
   validateExistingWbs(options: { data?: any; value: string }) {
     const nodeNameTrimed = options.value.replace(/\s{2,}/g, ' ').trim();
-    const nonDeletedNodes = this.wbsNodes.filter((node) => !this.nodesToBeDeleted.includes(node));
-    const availableNode = [...nonDeletedNodes, ...this.nodesToBeAdded].findIndex(
+    //filter nodes which were deleted in the same session
+    const activeNodes = this.wbsNodes.filter((node) => !this.nodesToBeDeleted.includes(node));
+    const availableNodeIndex = [...activeNodes, ...this.nodesToBeAdded].findIndex(
       (node) => node.nodeName === nodeNameTrimed
     );
 
-    if (availableNode !== -1) {
+    if (availableNodeIndex !== -1) {
       return false;
     }
     return true;

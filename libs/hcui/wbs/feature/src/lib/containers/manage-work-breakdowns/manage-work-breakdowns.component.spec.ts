@@ -8,6 +8,7 @@ import { take } from 'rxjs/operators';
 import { using } from 'jasmine-test-cases';
 import { MEPGridComponent, SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { MockComponent } from 'ng-mocks';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('ManageWorkBreakdownsComponent', () => {
   let component: ManageWorkBreakdownsComponent;
@@ -19,9 +20,10 @@ describe('ManageWorkBreakdownsComponent', () => {
     },
     customerWbsNodes$: of([]),
     isWbsUpdateInProgress$: of(false),
+    deletedWbsNodes$: of([]),
     getWbsReferenceData() {},
     toggleManageWbsSlider() {},
-    bulkUpdateNodes() {}
+    bulkUpdateNodes() {},
   };
 
   const wbsStateService = <any>{
@@ -30,21 +32,23 @@ describe('ManageWorkBreakdownsComponent', () => {
     },
     get estimateIndustry$() {
       return EMPTY;
-    }
-  }
-
+    },
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [ ManageWorkBreakdownsComponent, MockComponent(SliderPanelComponent), MockComponent(MEPGridComponent)],
+      imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
+      declarations: [
+        ManageWorkBreakdownsComponent,
+        MockComponent(SliderPanelComponent),
+        MockComponent(MEPGridComponent),
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
-        { provide: WbsStateService, useFactory: () => wbsStateService}
+        { provide: WbsStateService, useFactory: () => wbsStateService },
       ],
-    })
-    .compileComponents();
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -61,13 +65,23 @@ describe('ManageWorkBreakdownsComponent', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const toggleManageWbsSliderSpy = spyOn(wbsFacade, 'toggleManageWbsSlider');
 
+    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.mepGrid = <any>{
+      dxGrid: <any>{
+        instance: <any>{
+          hasEditData: () => false,
+        },
+      },
+    };
+
     component.onCancel();
 
     expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(false);
   });
 
-  it('onCancel() should cancel dxGridInstance', () =>{
-    
+  it('onCancel() should cancel dxGridInstance', () => {
     const wbsNode: WbsNode = <any>{
       nodeName: 'Custom',
       treeId: '',
@@ -81,12 +95,11 @@ describe('ManageWorkBreakdownsComponent', () => {
         },
       },
     };
-    
+
     component.onCancel();
     expect(component.mepGrid.dxGrid.instance.hasEditData).toBeDefined();
     expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
-    
-  })
+  });
 
   it('should set the grid options', () => {
     const updateDataSourceSpy = spyOn(component, 'updateDataSource');
@@ -96,11 +109,11 @@ describe('ManageWorkBreakdownsComponent', () => {
         allowUpdating: null,
       },
       scrolling: {
-        showScrollbar: ''
+        showScrollbar: '',
       },
       paging: {
-        enabled: null
-      }
+        enabled: null,
+      },
     };
     component.dataSource = <any>{};
 
@@ -133,7 +146,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(emit[0]).toEqual(false);
   });
 
-  fit('deleteSelectedNode() should add selectedNode to nodesToBeDeleted and delete the selectedNode', () => {
+  it('deleteSelectedNode() should add selectedNode to nodesToBeDeleted and delete the row when the node is an existing one', () => {
     const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
     const component = fixture.componentInstance;
     const wbsNode: WbsNode = <any>{
@@ -150,21 +163,13 @@ describe('ManageWorkBreakdownsComponent', () => {
         },
       },
     };
-
     component.selectedItemKeys = ['1'];
 
-
-    component.nodesToBeAdded.push(wbsNode);
-
     component.deleteSelectedNode();
-
 
     expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
     expect(component.selectedItemKeys.length).toEqual(0);
     expect(component.nodesToBeDeleted).toEqual([wbsNode]);
-
-    const newNodeIndex = component.nodesToBeAdded.findIndex ((node) => node.nodeName === 'Area 5');
-    expect(component.nodesToBeAdded).toEqual([]);
   });
 
   it('should add the delete button to the beginning of the toolbar', () => {
@@ -197,10 +202,15 @@ describe('ManageWorkBreakdownsComponent', () => {
 
     const selectedItemKeys: any[] = [];
     selectedItemKeys.push({ key: '1' });
-
     const options: any = { selectedRowKeys: selectedItemKeys };
     fixture.detectChanges();
-
+    component.mepGrid = <any>{
+      dxGrid: <any>{
+        instance: <any>{
+          hasEditData: () => false,
+        },
+      },
+    };
     component.gridOptions.onSelectionChanged(options);
 
     let isEnableDeleteButtonResult = false;
@@ -231,15 +241,15 @@ describe('ManageWorkBreakdownsComponent', () => {
 
   it('onSave() should call bulkUpdateNodes() method', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const bulkUpdateNodesSpy = spyOn(wbsFacade, 'bulkUpdateNodes'); 
+    const bulkUpdateNodesSpy = spyOn(wbsFacade, 'bulkUpdateNodes');
     spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerId'));
-    
+
     const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
     spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of('UK'));
     spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
-    const wbsReferenceData: WbsReferenceData = <any> {
-      treeId: 'regionIndustryReferenceTreeId'
-    }
+    const wbsReferenceData: WbsReferenceData = <any>{
+      treeId: 'regionIndustryReferenceTreeId',
+    };
     spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
 
     const nodes: WbsNode[] = [
@@ -248,12 +258,19 @@ describe('ManageWorkBreakdownsComponent', () => {
         treeId: 'treeId',
         id: 'nodeId',
         nodeName: 'nodeName',
-      }
+      },
     ];
 
     const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
+    component.mepGrid = <any>{
+      dxGrid: <any>{
+        instance: <any>{
+          hasEditData: () => false,
+        },
+      },
+    };
 
     component.nodesToBeDeleted = nodes;
     component.onSave();
@@ -278,5 +295,3 @@ describe('ManageWorkBreakdownsComponent', () => {
       expect(component.regionIndustryReferenceTreeId).toEqual(expectedResult);
     });
 });
-
-
