@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimateLineItem, EstimateLineItemCreationConfig, WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemService, EstimateTakeoffFacade, PriceAndLaborService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { PriceLaborService } from '@hcworkspace/hcui/shared/feature';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
@@ -35,7 +36,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private estimateLineItemService: EstimateLineItemService,
     private translocoService: TranslocoService,
-    private priceAndLaborService: PriceAndLaborService
+    private priceLaborService: PriceLaborService
   ) {
     this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
@@ -113,7 +114,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   }
 
   calculatePriceLaborTotal(event: PriceLaborQuantity) {
-    this.priceAndLaborService
+    this.priceLaborService
       .calculateTotalPriceLabor(event.price.price, event.labor.labor, event.quantity, event.priceLaborUnit)
       .subscribe((item) => {
         this.estimateLineItem.priceTotal =item.totalPrice;

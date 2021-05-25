@@ -1,34 +1,33 @@
+import { SharedFeatureConfig } from '@hcworkspace/hcui/shared/feature';
+import { PriceLaborService } from './price-labor.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { async, TestBed } from '@angular/core/testing';
-import { EstimateTakeoffConfig } from '../..';
+import { TestBed } from '@angular/core/testing';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 
-import { PriceAndLaborService } from './price-and-labor.service';
-
-fdescribe('PriceAndLaborService', () => {
-  let service: PriceAndLaborService;
-  const config: EstimateTakeoffConfig = <any>{};
+describe('PriceLaborService', () => {
+  let service: PriceLaborService;
+  const config: SharedFeatureConfig = <any>{};
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [PriceAndLaborService, { provide: EstimateTakeoffConfig, useFactory: () => config }],
+      providers: [PriceLaborService, { provide: SharedFeatureConfig, useFactory: () => config }],
     });
-    service = TestBed.inject(PriceAndLaborService);
+    service = TestBed.inject(PriceLaborService);
   });
 
   it('should be created', () => {
-    const service: PriceAndLaborService = TestBed.inject(PriceAndLaborService);
+    const service: PriceLaborService = TestBed.inject(PriceLaborService);
     expect(service).toBeTruthy();
   });
 
   describe('calculateTotalPriceLabor', () => {
     it('should make an API request to calculate total price labor', () => {
-      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+      const config: SharedFeatureConfig = TestBed.inject(SharedFeatureConfig);
       config.estimateLineItemURI = 'http://estimatelineitem.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: PriceAndLaborService = TestBed.inject(PriceAndLaborService);
+      const subject: PriceLaborService = TestBed.inject(PriceLaborService);
       const totalResponse: PriceLaborTotalResponse = { totalPrice: 25, totalLabor: 50 };
 
       let totals = [];
@@ -45,12 +44,11 @@ fdescribe('PriceAndLaborService', () => {
     });
 
     it('should make an API request with params set to 0 for price, labor, quantity and priceLaborUnit when these values are null', () => {
-      // https://angular.io/guide/http#testing-http-requests
-      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+      const config: SharedFeatureConfig = TestBed.inject(SharedFeatureConfig);
       config.estimateLineItemURI = 'http://estimatelineitem.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: PriceAndLaborService = TestBed.inject(PriceAndLaborService);
+      const subject: PriceLaborService = TestBed.inject(PriceLaborService);
       const mockErrorResponse = { status: 400 };
 
       let errors = [];

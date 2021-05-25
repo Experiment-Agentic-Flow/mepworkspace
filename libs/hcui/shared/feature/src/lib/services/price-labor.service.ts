@@ -1,16 +1,16 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
+import { SharedFeatureConfig } from '@hcworkspace/hcui/shared/feature';
 
 @Injectable({
   providedIn: 'root',
 })
-export class PriceAndLaborService {
+export class PriceLaborService {
   headers = { 'No-Toast-On-Error': 'true' };
   constructor(
-    @Inject(EstimateTakeoffConfig) private takeoffConfig: EstimateTakeoffConfig,
+    @Inject(SharedFeatureConfig) private sharedFeatureConfig: SharedFeatureConfig,
     private httpClient: HttpClient
   ) {}
 
@@ -34,7 +34,7 @@ export class PriceAndLaborService {
 
     const options = { params: params, headers: this.headers };
 
-    const url = `${this.takeoffConfig.estimateLineItemURI}/calculation/totalpricelabor`;
+    const url = `${this.sharedFeatureConfig.estimateLineItemURI}/calculation/totalpricelabor`;
     return this.httpClient.get<PriceLaborTotalResponse>(url, options);
   }
 }
