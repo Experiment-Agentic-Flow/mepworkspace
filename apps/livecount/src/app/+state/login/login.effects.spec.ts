@@ -4,7 +4,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 import {
-  MepAuthenticateActionTypes,
+  LogoutSuccess,
   MepCredentialService,
   SetToken,
 } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -46,20 +46,21 @@ describe('LoginEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  it('should redirect to the log out url on the "MepAuthenticateActionTypes.LOG_OUT_SUCCESS" action', (done) => {
-    actions$ = of({ type: MepAuthenticateActionTypes.LOG_OUT_SUCCESS });
-
+  it('should redirect to the log out url on the "MepAuthenticateActionTypes.LOG_OUT_SUCCESS" action', () => {
     windowStub.location.href = 'current_location';
 
+    actions$ = hot('a', { a: new LogoutSuccess(<any>{}) });
+    const credentialsServiceStub = TestBed.inject(MepCredentialService);
+    spyOnProperty(credentialsServiceStub, 'redirectUrl').and.returnValue('redirect_uri');
+
     effects.loggedOut$.subscribe(() => {
-      expect(windowStub.location.href).toBe(mepCredentialServiceStub.logoutUrl);
-      done();
+      expect(windowStub.location.href).toBe(mepCredentialServiceStub.logoutUrl + '?id_token_hint=undefined&post_logout_redirect_uri=redirect_uri');
     });
   });
 
   it(`should dispatch a ${CustomerActionTypes.ClearCustomerState} and ${LicenseActionTypes.ClearLicenseState} actions after the token has been set`, () => {
     actions$ = hot('a', { a: new SetToken(<any>{}) });
-    
+
     expect(effects.setToken$).toBeObservable(hot('(ab)', { a: new ClearCustomerState(), b: new ClearLicenseState() }));
   });
 

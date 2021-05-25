@@ -41,9 +41,7 @@ export class MepCredentialService {
   }
 
   public isSessionValid(): Observable<SessionToken> {
-    const targetUrl = this.env.authenticationURI.replace('authentications', 'authorizations');
-
-    return this.http.get<SessionToken>(targetUrl + '/session').pipe(
+    return this.http.get<SessionToken>(this.env.authorizationURI + '/session').pipe(
       catchError((err) => {
         return of(null);
       })
