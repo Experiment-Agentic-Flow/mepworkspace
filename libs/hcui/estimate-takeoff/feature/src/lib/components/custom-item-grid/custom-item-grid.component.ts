@@ -30,6 +30,8 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
       this.gridOptions.scrolling.rowRenderingMode = 'virtual';
       this.gridOptions.scrolling.mode = 'virtual';
       this.gridOptions.paging.pageSize = 100;
+      this.gridOptions.editing.selectTextOnEditStart = true;
+      this.gridOptions.keyboardNavigation.editOnKeyPress = true;
     });
     this.stateService.userId$
       .pipe(
@@ -42,14 +44,14 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.gridOptions.dataSource = this.dataSource;
     this.deselectRow.pipe(takeWhile(() => this.isAlive)).subscribe(deselectRow => {
-      if(deselectRow){
+      if (deselectRow) {
         this.mepGrid.dxGrid.instance.deselectAll();
       }
     });
   }
 
   onCustomItemSelected(eventObject: EstimateLineItem[]) {
-    if(eventObject && eventObject[0]){
+    if (eventObject && eventObject[0]) {
       const customItem: EstimateLineItem = eventObject[0];
       this.customItemSelectedEvent.emit(customItem);
     }

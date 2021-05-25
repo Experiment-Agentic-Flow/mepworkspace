@@ -23,6 +23,7 @@ export abstract class StateService {
   abstract lastUsedNode$: Observable<WbsNode>;
   abstract isBaseManageWbsEnabled$: Observable<boolean>;
   abstract isManageWbsSliderOpened$: Observable<boolean>;
+  abstract isEditCustomItemsEnabled$: Observable<boolean>;
   abstract allDrawings$: Observable<Drawing[]>;
   abstract prepareWbsNodeCreation(nodeName: string);
   abstract loadNodes(treesInformation: { forestId: string; treeId: string }[]);
