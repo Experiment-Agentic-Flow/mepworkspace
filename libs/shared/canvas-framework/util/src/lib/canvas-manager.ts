@@ -39,6 +39,7 @@ import PointGroupTool from './tools/point-group';
 import PolygonTool from './tools/polygon';
 
 import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationToolsHandler } from './tools/tools.handler';
 
 /** Core Annotation Manager functions including "public" API
  *  DOES WAY TOO MUCH!!!
@@ -62,34 +63,8 @@ export class CanvasManager implements IMEPCanvas {
   }
 
   bindConnectedObjects() {
-    var objects = ActiveCanvas.canvas.getObjects() as any;
-
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        //if connectee has an entering line (line1)
-
-        if (objects[obj].connectionIds) {
-          //loop through connectionIds and locate matching object by id, connect found object to object being iterated on.
-          for (const key in objects[obj].connectionIds) {
-            if (objects[obj].connectionIds.hasOwnProperty(key)) {
-              const foundObj = objects[obj].connectionIds[key];
-              const objToConnect = objects.filter((objs: { id: any }) => objs.id === foundObj.lineId);
-              if (objToConnect && objToConnect.length === 1) {
-                var connection = [
-                  { attach: foundObj.attach, line: objToConnect[0], mirror: foundObj.mirror, mirrorObj: null },
-                ];
-                if (foundObj.mirror && foundObj.mirrorObjId) {
-                  const mirrorObj = objects.filter((objs: { id: any }) => objs.id === foundObj.mirrorObjId);
-                  connection[0].mirrorObj = mirrorObj[0];
-                }
-                Connection.connect(objects[obj], connection);
-                objects[obj].updateConnections(true);
-              }
-            }
-          }
-        }
-      }
-    }
+    const objects = ActiveCanvas.canvas.getObjects();
+    Connection.bindConnectedObjects(objects);
   }
 
   bindObjectDecorations() {
@@ -316,10 +291,11 @@ export class CanvasManager implements IMEPCanvas {
     StickyNoteTool.bindToolStickyNote();
     HighlighterTool.bindToolHighlighter();
     SearchResultsTool.bindToolSearchResult();
-    DimensionLineTool.bindToolDimensionLine();
     LinkedViewTool.bindToolLinkedView();
-    // self.bindToolAutoCount(); autocount is now a mode see bindmodepatternsearch
     PaintBrushTool.bindToolBrush();
+
+    const toolsHandler = new AnnotationToolsHandler();
+    toolsHandler.bindTools(ActiveCanvas.canvas, [new DimensionLineTool()]);
 
     //modes
     PatternSearchMode.bindModePatternSearch();
