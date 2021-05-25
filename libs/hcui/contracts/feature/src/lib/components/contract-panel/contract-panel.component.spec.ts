@@ -9,7 +9,7 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ContractsService } from '@hcworkspace/hcui/contracts/data-access';
 import { EMPTY, of } from 'rxjs';
-import { ContractStatus } from '@hcworkspace/data-models/estimate-models';
+import { Contract, ContractStatus } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -410,13 +410,15 @@ describe('ContractPanelComponent', () => {
 
       fixture.detectChanges();
 
-      const contract = {
+      const contract: Contract = {
         id: undefined,
         contractId: 'testId',
         description: 'testDescription',
         name: 'testName',
         createdDate: undefined,
-        status: <any>ContractStatus.Complete,
+        status: ContractStatus.Complete,
+        currency: undefined,
+        industry: undefined,
       };
 
       const contractIdInput = fixture.debugElement.query(By.css('#contractId')).nativeElement as HTMLInputElement;
@@ -454,13 +456,15 @@ describe('ContractPanelComponent', () => {
 
       fixture.detectChanges();
 
-      const contract = {
+      const contract: Contract = {
         id: undefined,
         contractId: 'testId',
         description: '',
         name: '',
         createdDate: undefined,
-        status: <any>ContractStatus.Complete,
+        status: ContractStatus.Complete,
+        industry: undefined,
+        currency: undefined,
       };
 
       const contractIdInput = fixture.debugElement.query(By.css('#contractId')).nativeElement as HTMLInputElement;
@@ -489,13 +493,15 @@ describe('ContractPanelComponent', () => {
 
       fixture.detectChanges();
 
-      const contract = {
+      const contract: Contract = {
         id: undefined,
         contractId: 'testId',
         description: '',
         name: '',
         createdDate: undefined,
-        status: <any>ContractStatus.Complete,
+        status: ContractStatus.Complete,
+        industry: undefined,
+        currency: undefined,
       };
 
       const contractIdInput = fixture.debugElement.query(By.css('#contractId')).nativeElement as HTMLInputElement;
