@@ -6,6 +6,8 @@ import { DiscriminatorIndustry, WbsNode } from '@hcworkspace/data-models/estimat
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { using } from 'jasmine-test-cases';
+import { MEPGridComponent, SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
+import { MockComponent } from 'ng-mocks';
 
 describe('ManageWorkBreakdownsComponent', () => {
   let component: ManageWorkBreakdownsComponent;
@@ -31,10 +33,11 @@ describe('ManageWorkBreakdownsComponent', () => {
     }
   }
 
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [ ManageWorkBreakdownsComponent ],
+      declarations: [ ManageWorkBreakdownsComponent, MockComponent(SliderPanelComponent), MockComponent(MEPGridComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
@@ -63,6 +66,29 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(false);
   });
 
+  fit('onCancel() should cancel dxGridInstance', () =>{
+    
+    const wbsNode: WbsNode = <any>{
+      nodeName: 'Custom',
+      treeId: '',
+      treeName: '',
+    };
+    component.mepGrid = <any>{
+      dxGrid: <any>{
+        instance: <any>{
+          hasEditData: jasmine.createSpy('hasEditData').and.returnValue([wbsNode]),
+          cancelEditData: jasmine.createSpy('cancelEditData'),
+        },
+      },
+    };
+    
+    component.onCancel();
+    //fixture.detectChanges();
+    expect(component.mepGrid.dxGrid.instance.hasEditData).toBeDefined();
+    expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
+    
+  })
+
   it('should set the grid options', () => {
     const updateDataSourceSpy = spyOn(component, 'updateDataSource');
     component.gridOptions = <any>{
@@ -79,10 +105,14 @@ describe('ManageWorkBreakdownsComponent', () => {
 
     expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
     expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
-    expect(component.gridOptions.editing.mode).toEqual('cell');
+    expect(component.gridOptions.editing.mode).toEqual('row');
     expect(component.gridOptions.onToolbarPreparing).toBeDefined();
     expect(component.gridOptions.onRowRemoved).toBeDefined();
     expect(component.gridOptions.onSelectionChanged).toBeDefined();
+    expect(component.gridOptions.editing.allowUpdating).toBeDefined();
+    expect(component.gridOptions.editing.allowUpdating).toEqual(false);
+    expect(component.gridOptions.onRowValidating).toBeDefined();
+    expect(component.gridOptions.onSaved).toBeDefined();
   });
 
   it('ngOnChanges() should call updateDataSource', () => {
@@ -120,7 +150,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     component.selectedItemKeys = ['1'];
 
     component.deleteSelectedNode();
-
+    
     expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
     expect(component.selectedItemKeys.length).toEqual(0);
     expect(component.nodesToBeDeleted).toEqual([wbsNode]);
@@ -237,3 +267,5 @@ describe('ManageWorkBreakdownsComponent', () => {
       expect(component.regionIndustryReferenceTreeId).toEqual(expectedResult);
     });
 });
+
+
