@@ -40,6 +40,8 @@ import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-
 import { TakeoffListModalComponent } from './components/takeoff-list-modal/takeoff-list-modal.component';
 import { FavouritesGridConfig } from './containers/takeoff-lists/configuration/favourites-grid.config';
 import { FavoriteItemsComponent } from './components/favorite-items/favorite-items.component';
+import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -105,6 +107,8 @@ export const itemManagerRoutes: Routes = [
     DxTextBoxModule,
     SharedUiModule,
     ReactiveFormsModule,
+    SharedContentSearchFeatureModule,
+    SharedContentSearchUiModule,
     UtilsCommonModule,
     UiCommonModule,
     NgSelectModule,

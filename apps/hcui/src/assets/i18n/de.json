@@ -2,6 +2,7 @@
   "save": "Speichern",
   "create": "Erstellen",
   "cancel": "Abbrechen",
+  "close": "Schliessen",
   "name": "Name",
   "edit": "Bearbeiten",
   "remove": "Entfernen",
@@ -946,6 +947,11 @@
     "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
     "createFolder": "Ordner erstellen",
     "createItemList": "Artikelliste erstellen",
+    "favorites": {
+      "addItemsToList": "Artikel zur Liste hinzufügen",
+      "addItemsButton": "Artikel hinzufügen",
+      "addToListButton": "Zur Liste hinzufügen"
+    },
     "deleteFolderDialog": {
       "title": "Verzeichnis löschen?",
       "message": "Wollen Sie {{folderName}} wirklich löschen? Alle Unterverzeichnisse und Artikellisten innerhalb dieses Verzeichnisses werden aus „Meine Kataloge“ gelöscht und alle eigenen Artikel darin können bei künftigen Offerten nicht verwendet werden.",
