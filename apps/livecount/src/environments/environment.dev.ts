@@ -9,7 +9,7 @@ export const environment: IEnvironment = {
   consumerKey: 'b5d3af03-1a3b-45db-a2fa-24d8051bd727',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
-
+  authorizationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
   productSKUs: [
     // TODO: these are HCUI specific skus
     { sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
