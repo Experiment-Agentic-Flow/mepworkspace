@@ -11,7 +11,7 @@ export const defaultPagingOptions: dxPagingOptions = {
 
 /**
  * Create default paging options for the MEP Grid.
- * @praram options: Grid Paging Options. Overlapping options will override their defaults.
+ * @param options: Grid Paging Options. Overlapping options will override their defaults.
  **/
 export const createPagingOptions = (options?: Partial<dxPagingOptions>): dxPagingOptions => {
   return { ...defaultPagingOptions, ...options };

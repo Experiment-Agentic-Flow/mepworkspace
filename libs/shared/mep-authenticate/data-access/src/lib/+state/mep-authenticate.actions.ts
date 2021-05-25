@@ -16,7 +16,7 @@ export enum MepAuthenticateActionTypes {
 
 export class SetToken implements Action {
   readonly type = MepAuthenticateActionTypes.SetToken;
-  constructor(public payload: SessionToken) {}
+  constructor(public payload: SessionToken) { }
 }
 
 export class ClearToken implements Action {
@@ -25,12 +25,12 @@ export class ClearToken implements Action {
 
 export class Logout implements Action {
   readonly type = MepAuthenticateActionTypes.LOG_OUT;
-  constructor(public payload: string) {}
+  constructor(public payload: string) { }
 }
 
 export class LogoutSuccess implements Action {
   readonly type = MepAuthenticateActionTypes.LOG_OUT_SUCCESS;
-  constructor() {}
+  constructor(public payload: SessionToken) { }
 }
 
 export class GetSession implements Action {
@@ -47,18 +47,17 @@ export class SessionAcquired implements Action {
 
 export class GetSessionError implements Action {
   readonly type = MepAuthenticateActionTypes.GetSessionError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
 export class Login implements Action {
   readonly type = MepAuthenticateActionTypes.Login;
-  constructor(public code: string, public productId: string) {}
+  constructor(public code: string, public productId: string) { }
 }
 
 export class LoginIsValid implements Action {
   readonly type = MepAuthenticateActionTypes.LoginIsValid;
 }
-
 
 export type MepAuthenticateActionsUnion =
   | Logout

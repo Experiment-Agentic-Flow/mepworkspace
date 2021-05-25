@@ -1,4 +1,4 @@
-import { environment as devEnvironment} from "./environment.dev";
+import { environment as devEnvironment } from "./environment.dev";
 import { Product } from "@hcworkspace/data-models/estimate-models";
 import { IEnvironment } from "./ienvironment";
 
@@ -6,10 +6,11 @@ export const environment: IEnvironment = {
   ...devEnvironment,
   ...{
     type: "dev",
-    productId : "9726f25b-067f-43f2-9fd9-920c1522783d",
-    redirectUrl : "https://qawillow-hcui.trimbleplatform.ninja/login",
-    consumerKey : "llLvb5kGA9WwV6K2wV8hl0mBAdga",
-    logoutUrl : "https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&commonAuthCallerPath=https%3A%2F%2Fqawillow-hcui.trimbleplatform.ninja%3A%2Flogin",
+    tpassUrl: "https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_willow_qa&response_type=code&redirect_uri=",
+    productId: "e871042d-cfcc-42d4-80f5-72693bd5f7e5",
+    redirectUrl: "https://qawillow-hcui.trimbleplatform.ninja/login",
+    consumerKey: "6d514d57-87e1-4562-b0b2-2c97c412610f",
+    logoutUrl: "https://stage.id.trimblecloud.com/oauth/logout",
     trialproductSKUs: [
       <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
     ],

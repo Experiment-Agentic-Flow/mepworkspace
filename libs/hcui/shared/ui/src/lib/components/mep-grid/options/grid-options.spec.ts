@@ -1,7 +1,7 @@
-import { defaultMEPExtensionMethods } from '../extensions/extension-methods';
 import { defaultEditingOptions } from './editing-options';
 import { createGridOptions } from './grid-options';
 import { defaultGroupingOptions } from './grouping-options';
+import { defaultKeyboardNavigationOptions } from './keyboard-navigation-options';
 import { defaultPagingOptions } from './paging-options';
 import { defaultScrollOptions } from './scroll-options';
 import { defaultSelectionOptions } from './selection-options';
@@ -44,6 +44,7 @@ describe('createGridOptions', () => {
     expect(options.wordWrapEnabled).toEqual(true);
     expect(options.columnResizingMode).toEqual('widget');
     expect(options.toolbarOptions).toEqual(defaultToolbarOptions);
+    expect(options.keyboardNavigation).toEqual(defaultKeyboardNavigationOptions);
   });
 
   it('should maintain configured column options over their defaults', () => {
@@ -68,7 +69,7 @@ describe('createGridOptions', () => {
       onContentReady: onContentReady,
       onEditorPreparing: onEditorPreparing,
       wordWrapEnabled: true,
-      columnResizingMode : 'widget',
+      columnResizingMode: 'widget',
       summary: {
         totalItems: [],
         groupItems: []
