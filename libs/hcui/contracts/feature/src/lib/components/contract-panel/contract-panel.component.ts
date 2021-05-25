@@ -91,7 +91,7 @@ export class ContractPanelComponent implements OnInit {
       return;
     }
 
-    const contract = {
+    const contract: Contract = {
       id: undefined,
       contractId: this.contractForm.get('contractId').value.trim(),
       description: this.contractForm.get('contractDescription').value
@@ -100,9 +100,11 @@ export class ContractPanelComponent implements OnInit {
       name: this.contractForm.get('contractName').value ? this.contractForm.get('contractName').value.trim() : '',
       status: this.contractForm.get('contractStatus').value,
       createdDate: undefined,
+      currency: undefined,
+      industry: undefined,
     };
 
-    this.createContract.emit(contract as any);
+    this.createContract.emit(contract);
   }
 
   private createContractFormGroup() {

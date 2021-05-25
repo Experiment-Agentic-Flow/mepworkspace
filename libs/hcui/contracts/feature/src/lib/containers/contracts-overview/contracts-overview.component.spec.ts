@@ -1,6 +1,6 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ContractStatus, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { Contract, ContractStatus, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { ContractsFacade } from '@hcworkspace/hcui/contracts/data-access';
 import { Currency } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -26,7 +26,7 @@ describe('ContractsOverviewComponent', () => {
     get alterActionContactStatus$() {
       return of();
     },
-    createContract(contract: any) {},
+    createContract(contract: Contract) {},
   };
 
   beforeEach(
