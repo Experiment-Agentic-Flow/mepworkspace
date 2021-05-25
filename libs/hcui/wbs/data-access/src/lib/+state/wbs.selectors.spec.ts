@@ -36,7 +36,8 @@ describe('Wbs Selectors', () => {
     storeState = {
       workBreakdownStructures: {
         wbsReferenceDataList: wbsReferenceDataStub,
-        nodes: [<any>{ nodeName: 'testNode' }],
+        activeNodes: [<any>{ nodeName: 'testNode' }],
+        deletedNodes: [],
         lastCreatedNode: wbsNode,
         customerForest: 'customer_forest',
         customerTrees: [],
@@ -83,7 +84,7 @@ describe('Wbs Selectors', () => {
   });
 
   it('getNodes should return the nodes from state', () => {
-    const result = wbsQuery.getNodes(storeState);
+    const result = wbsQuery.getActiveNodes(storeState);
     expect(result).toEqual([<any>{ nodeName: 'testNode' }]);
   });
 

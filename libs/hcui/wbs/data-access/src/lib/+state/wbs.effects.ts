@@ -199,9 +199,13 @@ export class WbsEffects {
       ofType(WbsActions.loadNodes),
       switchMap((action) => {
         const loadNodesRequests: Observable<ServiceResponse<ListNodesResponse>>[] = [];
-        action.payload.forEach((treeInformation) => {
+        action.treesInformation.forEach((treeInformation) => {
           loadNodesRequests.push(
-            this.organizerService.listNodesWithRetry(treeInformation.forestId, treeInformation.treeId)
+            this.organizerService.listNodesWithRetry(
+              treeInformation.forestId,
+              treeInformation.treeId,
+              treeInformation.deletedNodes
+            )
           );
         });
 
@@ -211,7 +215,7 @@ export class WbsEffects {
             result.forEach((nodeList) => {
               nodes = nodes.concat(
                 nodeList.data.items.map(
-                  (item) => <WbsNode>{ forestId: item.forestId, id: item.id, nodeName: item.name, treeId: item.treeId }
+                  (item) => <WbsNode>{ forestId: item.forestId, id: item.id, nodeName: item.name, treeId: item.treeId, deleted: item.deleted }
                 )
               );
             });
@@ -219,7 +223,7 @@ export class WbsEffects {
           }),
           catchError((error) => {
             if (error.retry === true) {
-              return of(WbsActions.loadNodes({ payload: action.payload }));
+              return of(WbsActions.loadNodes({ treesInformation: action.treesInformation }));
             }
             this.logsFacade.saveLog(`${error.message}`, 'error');
             return of(WbsActions.loadNodesError());
