@@ -90,9 +90,8 @@ export class EstimatesHelper {
   public async DeleteAllEstimates() {
     await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
     await browser.sleep(1000);
-    let countOfEstimates = await this.EstimatesPage.CountOfElipsisIcon().then(function (x) {
-      return x;
-    });
+    const countOfEstimates = await this.EstimatesPage.CountOfElipsisIcon();
+    
     for (let i = 0; i < (await countOfEstimates); i++) {
       await this.EstimatesPage.ClickElipsisIcon();
       await browser.sleep(1000);

@@ -412,6 +412,9 @@
     },
     "hcui-old-takeoff-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
+    },
+    "teklamep-shared-filters": {
+      "tags": []
     }
   }
 }

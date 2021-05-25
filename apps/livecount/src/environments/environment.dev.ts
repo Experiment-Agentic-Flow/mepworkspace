@@ -3,12 +3,11 @@ import { IEnvironment } from './ienvironment';
 export const environment: IEnvironment = {
   production: false,
   productId: '35b3b9a7-1b4a-4b6c-95db-5169312f339c',
-  tpassUrl: 'https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
+  tpassUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-dev&response_type=code&redirect_uri=',
   redirectUrl: 'https://dev-livecountapp.mepdevelopment.com/login',
   clientIdQ: '&client_id=',
-  consumerKey: 'bIlKT0T8UPnzj5zYxroDNrmrcUMa',
-  logoutUrl:
-    'https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fdev-livecountapp.mepdevelopment.com%2Flogin',
+  consumerKey: 'b5d3af03-1a3b-45db-a2fa-24d8051bd727',
+  logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
 
   productSKUs: [
