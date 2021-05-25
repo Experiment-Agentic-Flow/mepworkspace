@@ -137,6 +137,11 @@ export const setBreadCrumbs = createAction(
   (payload: any) => ({payload})
 );
 
+export const setToolbarItems = createAction(
+  '[Item Manager] Set Toolbar Items',
+  (payload: any) => ({payload})
+);
+
 export const setHeader = createAction(
   '[Item Manager] Set Header',
   (payload: any) => ({payload})
@@ -284,6 +289,7 @@ const allItemManagerActions = union({
   setActiveArea,
   setSelectedItem,
   setBreadCrumbs,
+  setToolbarItems,
   setHeader,
   addTakeoffList,
   addTakeoffListSuccess,

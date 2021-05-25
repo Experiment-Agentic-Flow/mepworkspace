@@ -6,8 +6,10 @@ import { CompanySettings, FeatureToggleData, Region } from '@hcworkspace/data-mo
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService {
+  allDrawings$: Observable<Drawing[]>;
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   featureScheduleItems$: Observable<boolean>;
@@ -22,7 +24,7 @@ export class EstimatesStateService extends StateService {
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   featureWBS$: Observable<boolean>;
 
-  constructor(licenseFacade: LicenseFacade, mepAuthenticateFacade: MepAuthenticateFacade, appSettingsFacade: ApplicationSettingsFacade) {
+  constructor(licenseFacade: LicenseFacade, mepAuthenticateFacade: MepAuthenticateFacade, appSettingsFacade: ApplicationSettingsFacade,private drawingFacade: DrawingsFacade) {
     super();
     this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
@@ -34,6 +36,7 @@ export class EstimatesStateService extends StateService {
     this.userName$ = mepAuthenticateFacade.userName$;
     this.featureWBS$ = licenseFacade.featureWBS$;
     this.companySettings$ = appSettingsFacade.companySettings$;
+    this.allDrawings$ = this.drawingFacade.allDrawings$
   }
 
   resetUnassignedScheduleItems() { }
