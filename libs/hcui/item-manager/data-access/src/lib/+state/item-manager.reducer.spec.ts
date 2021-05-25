@@ -335,6 +335,21 @@ describe('Item Manager Reducer', () => {
     });
   });
 
+  describe('setToolbarItems', () => {
+    it('should set the toolbar items into store', () => {
+        const toolbarItems: any[] = [
+          { text: "item1" }
+        ];
+        const initialState: ItemManagerState = <any>{
+          activeArea: null
+        };
+
+        const action = ItemManagerActions.setToolbarItems(toolbarItems);
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+        expect(newState.toolbarItems).toBe(toolbarItems);
+    });
+  });
+
   describe('setHeader', () => {
     it('should set the header into store', () => {
       const header = "mock header"

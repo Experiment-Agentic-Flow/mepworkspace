@@ -11,6 +11,7 @@ import {
   setSelectedItem,
   loadItemListSuccess,
   setBreadCrumbs,
+  setToolbarItems,
   setHeader,
   openCreateCustomItemModal,
   closeCreateCustomItemModal,
@@ -45,6 +46,7 @@ export interface ItemManagerState  //get response object
   activeArea: ActiveArea | null;
   selectedItemId: string;
   breadCrumbs: BreadCrumb[];
+  toolbarItems: any[];
   header: string;
   takeoffListsLoaded: boolean;
   createCustomItemModalOpen: boolean
@@ -76,6 +78,7 @@ export const initialState: ItemManagerState = {
   activeArea: null,
   selectedItemId: null,
   breadCrumbs: null,
+  toolbarItems: null,
   header: null,
   takeoffListsLoaded: false,
   createCustomItemModalOpen: false,
@@ -170,6 +173,14 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
         ...state,
         breadCrumbs: action.payload
+      };
+      break;
+    }
+
+    case setToolbarItems.type: {
+      state = {
+        ...state,
+        toolbarItems: action.payload
       };
       break;
     }
