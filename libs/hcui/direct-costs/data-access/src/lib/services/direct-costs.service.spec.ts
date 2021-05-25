@@ -62,4 +62,19 @@ describe('DirectCostsService', () => {
       expect(req.request.method).toEqual('POST');
     });
   });
+
+  describe('Get Total Cost', () => {
+    it('should emit the total cost when successfully fetched from API endpoint', () => {
+      const config: DirectCostsConfig = TestBed.inject(DirectCostsConfig);
+      config.directCostURI = 'http://directCostURI.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: DirectCostsService = TestBed.inject(DirectCostsService);
+
+      subject.getTotalCost(5, 2).subscribe();
+
+      const req = httpTestingController.expectOne('http://directCostURI.service/calculation/totalCost?quantity=5&cost=2');
+      expect(req.request.method).toEqual('GET');
+    });
+  });
 });

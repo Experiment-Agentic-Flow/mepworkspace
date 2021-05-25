@@ -1,5 +1,6 @@
 import { createAction, props, union } from '@ngrx/store';
 import { DirectCost } from '../models/direct-cost';
+import { TotalCost } from '../models/total-cost';
 
 export const togglePanel = createAction('[Direct Costs] Toggle Panel', props<{ opened: boolean }>());
 export const loadDirectCosts = createAction('[Direct Costs] Load DirectCosts', props<{ contractId: string }>());
@@ -16,6 +17,16 @@ export const saveDirectCostSuccess = createAction(
 );
 export const saveDirectCostFailure = createAction('[Direct Costs] Save DirectCost Failure');
 
+export const calculateTotalCost = createAction(
+  '[Direct Costs] Calculate Total Cost',
+  props<{ quantity: number; cost: number }>()
+);
+export const calculateTotalCostSuccess = createAction(
+  '[Direct Costs] Calculate Total Cost Success',
+  props<{ payload: TotalCost }>()
+);
+export const resetTotalCost = createAction('[Direct Costs] Reset Total Cost');
+
 const directCostsActions = union({
   togglePanel,
   loadDirectCosts,
@@ -24,6 +35,9 @@ const directCostsActions = union({
   saveDirectCost,
   saveDirectCostSuccess,
   saveDirectCostFailure,
+  calculateTotalCost,
+  calculateTotalCostSuccess,
+  resetTotalCost,
 });
 
 export type DirectCostsActionsUnion = typeof directCostsActions;

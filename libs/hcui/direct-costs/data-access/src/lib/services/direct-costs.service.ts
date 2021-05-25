@@ -5,6 +5,7 @@ import { DirectCostsConfig } from '../config/direct-costs.config';
 import { Observable, of } from 'rxjs';
 import { DirectCost } from '../models/direct-cost';
 import { catchError } from 'rxjs/operators';
+import { TotalCost } from '../models/total-cost';
 
 @Injectable({
   providedIn: 'root',
@@ -26,6 +27,13 @@ export class DirectCostsService {
     return this.httpClient.post<DirectCost>(
       `${this.directCostConfig.directCostURI}/directcosts/`,
       directCost,
+    );
+  }
+
+  getTotalCost(quantity: number, cost: number) : Observable<TotalCost> {
+    return this.httpClient.get<TotalCost>(
+      `${this.directCostConfig.directCostURI}/calculation/totalCost?quantity=${quantity}&cost=${cost}`,
+      this.headers,
     );
   }
 }

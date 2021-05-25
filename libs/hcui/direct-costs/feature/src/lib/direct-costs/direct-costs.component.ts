@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
-import { DirectCost, DirectCostsFacade, Status } from '@hcworkspace/hcui/direct-costs/data-access';
-
+import { DirectCost, TotalCost, DirectCostsFacade, Status } from '@hcworkspace/hcui/direct-costs/data-access';
 @Component({
   selector: 'mep-direct-costs',
   templateUrl: './direct-costs.component.html',
@@ -10,11 +9,13 @@ import { DirectCost, DirectCostsFacade, Status } from '@hcworkspace/hcui/direct-
 export class DirectCostsComponent implements OnInit {
   isPanelOpened$: Observable<boolean>;
   selectedDirectCost: DirectCost;
+  totalCost$: Observable<TotalCost>;
 
   constructor(private directCostsFacade: DirectCostsFacade) {}
 
   ngOnInit(): void {
     this.isPanelOpened$ = this.directCostsFacade.isPanelOpened$;
+    this.totalCost$ = this.directCostsFacade.totalCost$;
   }
 
   onToggleDirectCostsPanel(isPanelOpened: boolean) {
@@ -32,9 +33,16 @@ export class DirectCostsComponent implements OnInit {
         contractId: '',
       };
     }
+    else {
+      this.directCostsFacade.resetTotalCost();
+    }
   }
 
   onSaveDirectCost(directCost: DirectCost) {
     this.directCostsFacade.saveDirectCost(directCost);
+  }
+
+  onCalculateTotalCost(totalCost: { quantity: number; cost: number }) {
+    this.directCostsFacade.calculateTotalCost(totalCost.quantity, totalCost.cost);
   }
 }

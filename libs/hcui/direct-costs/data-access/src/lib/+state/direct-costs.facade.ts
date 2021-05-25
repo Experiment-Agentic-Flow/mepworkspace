@@ -10,6 +10,7 @@ export class DirectCostsFacade {
   isPanelOpened$ = this.store.select(directCostsQuery.getIsPanelOpened);
   directCostsLoaded$ = this.store.select(directCostsQuery.getDirectCostsLoaded);
   directCostsLoadedStatus$ = this.store.select(directCostsQuery.getDirectCostsLoadedStatus);
+  totalCost$ = this.store.select(directCostsQuery.getTotalCost);
 
   constructor(private store: Store<DirectCostsPartialState>) {}
 
@@ -23,5 +24,13 @@ export class DirectCostsFacade {
 
   saveDirectCost(directCost: DirectCost) {
     this.store.dispatch(DirectCostsActions.saveDirectCost({ directCost: directCost }));
+  }
+
+  calculateTotalCost(quantity: number, cost: number) {
+    this.store.dispatch(DirectCostsActions.calculateTotalCost({ quantity: quantity, cost: cost }));
+  }
+
+  resetTotalCost() {
+    this.store.dispatch(DirectCostsActions.resetTotalCost());
   }
 }

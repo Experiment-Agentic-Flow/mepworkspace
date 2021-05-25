@@ -1,4 +1,5 @@
 import { DirectCost } from '../models/direct-cost';
+import { TotalCost } from '../models/total-cost';
 import * as DirectCostsActions from './direct-costs.actions';
 
 describe('DirectCosts Actions', () => {
@@ -38,5 +39,21 @@ describe('DirectCosts Actions', () => {
     expect(DirectCostsActions.saveDirectCostFailure().type).toBe(
       '[Direct Costs] Save DirectCost Failure'
     );
+  });
+
+  it('should return calculateTotalCost action', () => {
+    expect(DirectCostsActions.calculateTotalCost({ quantity: 0, cost: 0 }).type).toBe(
+      '[Direct Costs] Calculate Total Cost'
+    );
+  });
+
+  it('should return calculateTotalCostSuccess action', () => {
+    expect(DirectCostsActions.calculateTotalCostSuccess({ payload: <TotalCost>{} }).type).toBe(
+      '[Direct Costs] Calculate Total Cost Success'
+    );
+  });
+
+  it('should return resetTotalCost action', () => {
+    expect(DirectCostsActions.resetTotalCost().type).toBe('[Direct Costs] Reset Total Cost');
   });
 });
