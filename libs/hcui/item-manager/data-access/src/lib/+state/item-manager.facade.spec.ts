@@ -97,6 +97,21 @@ describe('ItemManagerFacade', () => {
     });
   });
 
+  describe('setToolbarItems', () => {
+    it('should dispatch an action to set toolbar items', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(ItemManagerFacade);
+      const toolbarItems = [
+        {
+          text: "test"
+        }
+      ] as any[];
+      subject.setToolbarItems(toolbarItems);
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setToolbarItems(toolbarItems));
+    });
+  });
+
   describe('setHeader', () => {
     it('should dispatch an action to set the header', () => {
       const storeStub = TestBed.inject(Store);
