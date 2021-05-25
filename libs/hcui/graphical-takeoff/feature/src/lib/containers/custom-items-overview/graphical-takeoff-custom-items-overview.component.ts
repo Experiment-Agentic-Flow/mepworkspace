@@ -1,6 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, Input, ViewChild } from '@angular/core';
 import { EstimateLineItem, WbsNode, TakeoffMode } from '@hcworkspace/data-models/estimate-models';
-import { FilterOptions, PriceAndLaborService, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
@@ -9,7 +9,6 @@ import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/takeoff/ui';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff-custom-items-overview',
@@ -55,7 +54,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   @Output() customItemMeasureTypeChanged = new EventEmitter<any>();
   @Output() customItemSelected = new EventEmitter<EstimateLineItem>();
 
-  constructor(private stateService: StateService, private priceAndLaborService: PriceAndLaborService) {}
+  constructor(private stateService: StateService) {}
 
   ngOnInit() {
     combineLatest([this.selectedEstimateId$, this.accessToken$])
@@ -144,15 +143,5 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
 
   toggleManageWbsSlider(isOpened: boolean) {
     this.stateService.toggleManageWbsSlider(isOpened);
-  }
-
-  calculateTotalPriceLabor(event: PriceLaborQuantity) {
-    this.priceAndLaborService
-      .calculateTotalPriceLabor(event.price.price, event.labor.labor, event.quantity, event.priceLaborUnit)
-      .subscribe((item) => {
-        this.priceLaborTotal = event;
-        this.priceLaborTotal.price.totalPrice = item.totalPrice;
-        this.priceLaborTotal.labor.totalLabor = item.totalLabor;
-      });
   }
 }

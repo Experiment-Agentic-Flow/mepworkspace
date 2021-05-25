@@ -2,18 +2,21 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } 
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
+
 import {
   ItemQuantityComponent,
   PriceLaborQuantity,
   sizeValidator,
   TakeoffIdentifier,
 } from '@hcworkspace/hcui/shared/ui';
+
 import {
   Catalog,
   DiscriminatorIndustry,
   EstimateLineItem,
   WbsNode,
   TakeoffMode,
+  ItemMeasureType
 } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
@@ -25,6 +28,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
   @ViewChild('itemDetails') itemDetails;
   @ViewChild('itemQuantity') itemQuantity: ItemQuantityComponent;
+
   @Output() customItemQuantityCleared = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
   @Output() formUpdated = new EventEmitter<any>();
@@ -58,13 +62,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
       this.priceLaborQuantity.quantity = this._quantity || 0;
     }
   }
-  @Input() set priceLabor(value: PriceLaborQuantity) {
-    this.priceLaborQuantity = { ...value };
-  }
   @Input() isServerSideCalculationsEnabled: boolean;
-
-  @Output() priceLaborEvent = new EventEmitter<PriceLaborQuantity>();
-
   _quantity;
   itemForm: FormGroup;
   isFormSubmitted: boolean;
@@ -77,6 +75,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.initPriceLaborQuantity();
     this.itemForm = this.createFormObject();
+    this.onMeasureTypeChanged(ItemMeasureType.Count);
 
     if (this.featureWbs) {
       this.itemForm.addControl('workBreakdown', new FormControl(''));
@@ -137,7 +136,6 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
     if (this.itemForm.valid) {
       const estimateItem = this.mapToEstimateItem();
-      this.initPriceLaborQuantity();
       const selectedNode: WbsNode = this.itemForm.value.workBreakdown
         ? this.itemForm.value.workBreakdown
         : { id: null, treeId: null, nodeName: null, forestId: null };
@@ -250,11 +248,10 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   }
 
   onQuantityEdited(quantity: number) {
+    const { price, labor, priceLaborUnit, priceLaborUnitDisplayValue } = this.priceLaborQuantity;
+    this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit, priceLaborUnitDisplayValue };
     this.priceLaborQuantity.quantity = quantity;
     this.formUpdated.emit(this.mapToEstimateItem());
-    if (this.isServerSideCalculationsEnabled) {
-      this.priceLaborEvent.emit(this.priceLaborQuantity);
-    }
   }
 
   public onFormChange() {
@@ -263,9 +260,5 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
   onManageWbsClicked() {
     this.manageWbsOptionClicked.emit();
-  }
-
-  calculatePriceLabor(event: PriceLaborQuantity) {
-    this.priceLaborEvent.emit(event);
   }
 }

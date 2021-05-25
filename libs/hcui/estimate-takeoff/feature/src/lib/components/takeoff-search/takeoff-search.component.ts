@@ -113,15 +113,6 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     this.stateService.toggleManageWbsSlider(isOpened);
   }
 
-  calculatePriceLaborTotal(event: PriceLaborQuantity) {
-    this.priceLaborService
-      .calculateTotalPriceLabor(event.price.price, event.labor.labor, event.quantity, event.priceLaborUnit)
-      .subscribe((item) => {
-        this.estimateLineItem.priceTotal =item.totalPrice;
-        this.estimateLineItem.laborTotal =item.totalLabor;
-        this.estimateLineItem ={...this.estimateLineItem};
-      });
-  }
   ngOnDestroy(): void {
     this.alive = false;
   }
