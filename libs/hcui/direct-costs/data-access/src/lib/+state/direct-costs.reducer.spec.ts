@@ -2,6 +2,7 @@ import { using } from 'jasmine-test-cases';
 import { Category } from '../models/category';
 import { DirectCost } from '../models/direct-cost';
 import { Status } from '../models/status';
+import { TotalCost } from '../models/total-cost';
 import * as DirectCostsActions from './direct-costs.actions';
 import { DirectCostsState, initialState, reducer } from './direct-costs.reducer';
 
@@ -80,6 +81,28 @@ describe('DirectCosts Reducer', () => {
     expect(result.directCostsList).toEqual([directCost, ...initialState.directCostsList]);
   });
 
+  it('should update the totalCost with new total when calculateTotalCostSuccess action is called', () => {
+    const totalCost: TotalCost = {
+      total: 10,
+    };
+    const action = DirectCostsActions.calculateTotalCostSuccess({payload: totalCost});
+    const result: DirectCostsState = reducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.totalCost).toEqual(totalCost);
+  });
+
+  it('should reset the totalCost when resetTotalCost action is called', () => {
+    const totalCost: TotalCost = {
+      total: null,
+    };
+    const action = DirectCostsActions.resetTotalCost();
+    const result: DirectCostsState = reducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.totalCost).toEqual(totalCost);
+  });
+  
   it('should return the previous state', () => {
     const action = {} as any;
     const result = reducer(undefined, action);

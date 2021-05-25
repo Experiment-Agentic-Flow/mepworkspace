@@ -4,9 +4,11 @@
   </button>
   <mep-direct-costs-panel
     [isPanelOpened]="isPanelOpened$ | async"
+    [totalCost]="totalCost$ | async"
     [selectedDirectCost]="selectedDirectCost"
     (closeDirectCostsPanel)="onToggleDirectCostsPanel(false)"
     (saveDirectCost)="onSaveDirectCost($event)"
+    (calculateTotalCost)="onCalculateTotalCost($event)"
   >
   </mep-direct-costs-panel>
 

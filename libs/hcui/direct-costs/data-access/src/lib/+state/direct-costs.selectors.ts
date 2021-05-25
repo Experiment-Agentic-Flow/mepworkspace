@@ -9,8 +9,11 @@ const getDirectCostsLoaded = createSelector(getDirectCostsState, (state: DirectC
 
 const getDirectCostsLoadedStatus = createSelector(getDirectCostsState, (state) => state.hasLoadedDirectCosts);
 
+const getTotalCost = createSelector(getDirectCostsState, (state: DirectCostsState) => state.totalCost);
+
 export const directCostsQuery = {
   getIsPanelOpened,
   getDirectCostsLoaded,
   getDirectCostsLoadedStatus,
+  getTotalCost,
 };

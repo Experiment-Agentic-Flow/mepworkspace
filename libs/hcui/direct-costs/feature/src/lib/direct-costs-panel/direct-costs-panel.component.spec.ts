@@ -142,6 +142,20 @@ describe('DirectCostsPanelComponent', () => {
       expect(result).toEqual('test');
     });
 
+    it('getFormValue should return 0 when form control has 0 value', () => {
+      fixture = TestBed.createComponent(DirectCostsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const directCost = {
+        id: '',
+        quantity: 0,
+      };
+      component.directCostsForm.patchValue(directCost);
+      const result = component.getFormValue('quantity');
+
+      expect(result).toEqual(0);
+    });
+
     using
       .cases([null], [undefined])
       .it('getFormValue should return empty string when the value is invalid', (value) => {
@@ -331,23 +345,30 @@ describe('DirectCostsPanelComponent', () => {
   });
 
   describe('Total value calculations', () => {
-    using
-      .cases(
-        [{ quantity: 10, cost: 5, total: 50 }],
-        [{ quantity: null, cost: null, total: null }],
-        [{ quantity: 10, cost: null, total: null }],
-        [{ quantity: null, cost: 5, total: null }]
-      )
-      .it('should set total to different values depending on the values of quantity and cost', (configuration) => {
-        fixture = TestBed.createComponent(DirectCostsPanelComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-        component.quantity = configuration.quantity;
-        component.cost = configuration.cost;
+    it('should emit calculateTotal event when quantity or cost changes and is not null', () => {
+      fixture = TestBed.createComponent(DirectCostsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.quantity = 5;
+      component.cost = 2;
+      spyOn(component.calculateTotalCost, 'emit');
 
-        component.calculateTotal();
+      component.calculateTotal();
 
-        expect(component.total).toEqual(configuration.total);
-      });
+      expect(component.calculateTotalCost.emit).toHaveBeenCalledWith({ quantity: 5, cost: 2 });
+    });
+  });
+
+  it('should not emit calculateTotal event when quantity or cost changes and one of them is null', () => {
+    fixture = TestBed.createComponent(DirectCostsPanelComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.quantity = null;
+    component.cost = 2;
+    spyOn(component.calculateTotalCost, 'emit');
+
+    component.calculateTotal();
+
+    expect(component.calculateTotalCost.emit).not.toHaveBeenCalled();
   });
 });

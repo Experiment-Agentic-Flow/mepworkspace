@@ -10,6 +10,7 @@ import * as DirectCostsActions from './direct-costs.actions';
 import { Status } from '../models/status';
 import { Category } from '../models/category';
 import { ToastService } from '@hcworkspace/utils-common';
+import { TotalCost } from '../models/total-cost';
 
 describe('DirectCostsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -21,6 +22,9 @@ describe('DirectCostsEffects', () => {
     saveDirectCost() {
       return of();
     },
+    getTotalCost() {
+      return of({});
+    }
   };
 
   beforeEach(() => {
@@ -207,6 +211,40 @@ describe('DirectCostsEffects', () => {
       });
       expect(toastSpy).toHaveBeenCalledTimes(1);
       expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('calculateTotalCost$', () => {
+    it('should call calculateTotalCost() method and dispatch calculateTotalCostSuccess() action when service result is valid', () => {
+      const totalCost: TotalCost = {
+        total: 10,
+      };
+
+      const directCostsService = TestBed.inject(DirectCostsService);
+      const serviceSpy = spyOn(directCostsService, 'getTotalCost').and.returnValue(of(totalCost));
+
+      actions$.next(DirectCostsActions.calculateTotalCost({ quantity: 2, cost: 5 }));
+      const effect = TestBed.inject(DirectCostsEffects);
+
+      const emits = [];
+      effect.calculateTotalCost$.subscribe((action) => emits.push(action));
+      expect(emits[0]).toEqual(DirectCostsActions.calculateTotalCostSuccess({ payload: totalCost }));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch resetTotalCost action when there is an error thrown by directCostsService.getTotalCost()', () => {
+      actions$.next(DirectCostsActions.calculateTotalCost({ quantity: 2, cost: 5 }));
+      const directCostsService = TestBed.inject(DirectCostsService);
+
+      const errorMessage = { message: 'Server error' };
+      spyOn(directCostsService, 'getTotalCost').and.returnValue(throwError(errorMessage));
+
+      const effect = TestBed.inject(DirectCostsEffects);
+
+      effect.calculateTotalCost$.subscribe((result) => {
+        expect(result).toEqual(DirectCostsActions.resetTotalCost());
+      });
     });
   });
 });

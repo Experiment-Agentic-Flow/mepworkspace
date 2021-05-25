@@ -50,4 +50,20 @@ export class DirectCostsEffects {
       })
     )
   );
+
+  calculateTotalCost$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DirectCostsActions.calculateTotalCost.type),
+      concatMap((action) => {
+        return this.directCostsService.getTotalCost(action.quantity, action.cost).pipe(
+          map((totalCost) => {
+            return DirectCostsActions.calculateTotalCostSuccess({ payload: totalCost });
+          }),
+          catchError((_) => {
+            return of(DirectCostsActions.resetTotalCost());
+          })
+        );
+      })
+    )
+  );
 }
