@@ -30,6 +30,19 @@ describe('ItemManager Selectors', () => {
     expect(results[1]).toEqual(<any> {name: "bread2", path: "mockpath2"});
   });
 
+  it('should return the toolbarItems', () => {
+    const storeState = {
+      itemManager: {
+       toolbarItems: [{text: "test1"},{text: "test2"} ]
+      }
+    };
+
+    const results = itemManagerQuery.getToolbarItems(storeState);
+    expect(results.length).toBe(2);
+    expect(results[0]).toEqual(<any> {text: "test1"});
+    expect(results[1]).toEqual(<any> {text: "test2"});
+  });
+
   it('should return the header', () => {
     const storeState = {
       itemManager: {
@@ -433,7 +446,7 @@ describe('ItemManager Selectors', () => {
     const result = itemManagerQuery.getCachedCreateCustomItemData(storeState);
     expect(result).toEqual(null);
   });
- 
+
   describe('getMaterialsList', () => {
     it('should return the material lists', () => {
       const storeState = {
@@ -475,7 +488,7 @@ describe('ItemManager Selectors', () => {
       expect(result).toEqual( ["Wickes", "BandQ", "Bosch","Trimble"]);
     });
   });
-  
+
   describe('getItemListPartsLoaded', () => {
     it('should return the value of itemListPartsLoaded', () => {
       const storeState = {
@@ -485,7 +498,7 @@ describe('ItemManager Selectors', () => {
       };
 
       const result = itemManagerQuery.getItemListPartsLoaded(storeState);
-      
+
       expect(result).toEqual(true);
     });
   });
@@ -499,7 +512,7 @@ describe('ItemManager Selectors', () => {
       };
 
       const result = itemManagerQuery.getItemListLoaded(storeState);
-      
+
       expect(result).toEqual(true);
     });
   });

@@ -2,6 +2,7 @@
   "save": "Save",
   "create": "Create",
   "cancel": "Cancel",
+  "close": "Close",
   "name": "Name",
   "edit": "Edit",
   "remove": "Remove",
@@ -945,6 +946,11 @@
     "folderDuplicateNameMessage": "Please enter a unique folder name.",
     "createFolder": "Create Folder",
     "createItemList": "Create Item List",
+    "favorites": {
+      "addItemsToList": "Add Items To List",
+      "addItemsButton": "Add Items",
+      "addToListButton": "Add To List"
+    },
     "deleteFolderDialog": {
       "title": "Delete Folder?",
       "message": "Are you sure you want to delete {{folderName}}? All sub-folders and item lists within this folder will be removed from \"My Content\", and any custom items within them will not be able to be taken off in future estimates.",
