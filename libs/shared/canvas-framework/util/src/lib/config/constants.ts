@@ -82,4 +82,17 @@ export default class Constants {
     crosshair: 'crosshair',
     pattern: 'pattern',
   };
+
+  static CIRCLE_STYLES = {
+    default: 'circle',
+    circle: 'circle',
+    circleOutline: 'circleOutline',
+    cross: 'cross',
+    crossDiagonal: 'crossDiagonal',
+    square: 'square',
+    squareOutline: 'squareOutline',
+    triangle: 'triangle',
+    triangleOutline: 'triangleOutline',
+    symbolPoint: 'symbolPoint',
+  };
 }
