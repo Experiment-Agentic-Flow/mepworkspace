@@ -18,21 +18,21 @@ describe('EstimateTakeoff Actions', () => {
     );
   });
 
-  it('should return createEstimateLineItem action', () => {
-    expect(EstimateTakeoffActions.createEstimateLineItem({ item: <EstimateLineItem>{} }).type).toBe(
-      '[EstimateTakeoff] Create EstimateLineItem'
+  it('should return createLineItem action', () => {
+    expect(EstimateTakeoffActions.createLineItem({ item: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff] Create Line Item'
     );
   });
 
-  it('should return createEstimateLineItemSuccess action', () => {
-    expect(EstimateTakeoffActions.createEstimateLineItemSuccess({ item: <EstimateLineItem>{} }).type).toBe(
-      '[EstimateTakeoff] Create EstimateLineItem Success'
+  it('should return createLineItemSuccess action', () => {
+    expect(EstimateTakeoffActions.createLineItemSuccess({ item: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff] Create Line Item Success'
     );
   });
 
-  it('should return clearSelectedEstimateLineItem action', () => {
-    expect(EstimateTakeoffActions.clearSelectedEstimateLineItem().type).toBe(
-      '[EstimateTakeoff] Clear Selected EstimateLineItem'
+  it('should return clearSelectedLineItem action', () => {
+    expect(EstimateTakeoffActions.clearSelectedLineItem().type).toBe(
+      '[EstimateTakeoff] Clear Selected Line Item'
     );
   });
 });

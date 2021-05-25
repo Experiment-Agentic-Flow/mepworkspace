@@ -8,6 +8,8 @@ import { MockComponent } from 'ng-mocks';
 import { of} from 'rxjs';
 import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.component';
 
+
+
 describe('TakeoffAddCustomItemComponent', () => {
   let component: TakeoffAddCustomItemComponent;
   let fixture: ComponentFixture<TakeoffAddCustomItemComponent>;
@@ -51,6 +53,18 @@ describe('TakeoffAddCustomItemComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('OnInit', () => {
+    it('measureTypeChanged should be called and set to count', () => {
+      const measureTypeChangedSpy = spyOn(component.measureTypeChanged, "emit");
+      component.ngOnInit();
+      expect(measureTypeChangedSpy).toHaveBeenCalledWith('count');
+    });
+  });
+
+  it('measure type should default to count', () => {
+    expect(component.itemForm.get('measureType').value).toEqual('count');
   });
 
   it('should emit measureTypeChanged when onMeasureTypeChanged is called', () => {

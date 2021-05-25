@@ -1,11 +1,11 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Contract, ContractStatus } from '@hcworkspace/data-models/estimate-models';
-import { ContractsFacade } from '@hcworkspace/hcui/contracts/data-access';
-import { ContractPanelComponent } from '@hcworkspace/hcui/contracts/ui';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
+import { Contract, ContractStatus } from '@hcworkspace/data-models/estimate-models';
+import { ContractsFacade } from '@hcworkspace/hcui/contracts/data-access';
+import { ContractPanelComponent } from '../../components/contract-panel/contract-panel.component';
 import { ContractsListComponent } from '../../components/contracts-list/contracts-list.component';
 import { ContractsOverviewComponent } from './contracts-overview.component';
 

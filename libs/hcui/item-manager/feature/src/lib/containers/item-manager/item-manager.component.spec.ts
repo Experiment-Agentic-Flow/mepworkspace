@@ -27,25 +27,50 @@ import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 import { MockComponent } from 'ng-mocks';
 import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { StateService } from '../../application-services/state.service';
+import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 
 describe('ItemManagerComponent', () => {
   beforeEach(async(() => {
+
+    const toolbarItems = [
+      {
+        location: "after",
+        template: "deleteAction",
+        disableItem$: true,
+        tooltipText: "testDelete"
+      },
+      {
+        location: "after",
+        template: "editAction",
+        disableItem$: false,
+        tooltipText: "testEdit"
+      },
+      {
+        location: "after",
+        template: "createAction",
+        text: "testCreate"
+      }
+    ] as MEPToolbarItem[];
+
     const itemManagerFacadeStub = <any>{
       childFolders$: of([]),
       currentFolderInfo$: of({}),
       activeArea$: of({}),
       breadCrumbs$: of(""),
+      toolbarItems$: of(toolbarItems),
       loadFolder() { },
       saveFolder() { },
       editFolder() { },
       setSelectedArea() { },
       createCustomItemModalState$: of(),
       openCreateCustomItemModal: () => {},
-      closeCreateCustomItemModal: () => {}
+      closeCreateCustomItemModal: () => {},
+      selectedItemId$: of(),
+      header$: of()
     };
 
-    const licenseFacadeStub = <any>{
+    const stateServiceStub = <any>{
       featureTakeoffListMgmt$: of()
     }
 
@@ -80,7 +105,7 @@ describe('ItemManagerComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: MepFeatureApi, useFactory: () => regionServiceStub }
       ]
     })
@@ -96,8 +121,8 @@ describe('ItemManagerComponent', () => {
 
   describe('ngOnInit', () => {
     it('should include the "Favorites" nav data item for users with the feature flag', () => {
-      const licenseFacadeStub = <LicenseFacade>TestBed.inject(LicenseFacade);
-      licenseFacadeStub.featureTakeoffListMgmt$ = of(true);
+      const stateServiceStub = <StateService>TestBed.inject(StateService);
+      stateServiceStub.featureTakeoffListMgmt$ = of(true);
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
@@ -110,8 +135,8 @@ describe('ItemManagerComponent', () => {
     });
 
     it('should NOT include the "Favorites" nav data item for users without the feature flag', () => {
-      const licenseFacadeStub = <LicenseFacade>TestBed.inject(LicenseFacade);
-      licenseFacadeStub.featureTakeoffListMgmt$ = of(false);
+      const stateServiceStub = <StateService>TestBed.inject(StateService);
+      stateServiceStub.featureTakeoffListMgmt$ = of(false);
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
@@ -122,6 +147,41 @@ describe('ItemManagerComponent', () => {
       expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
       expect(component.navDataItems.some(item=>item.path==="takeofflists")).toEqual(false);
     });
+
+    it('should set isToolbarDisabled to false if selectedItemId$ is not null', () => {
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.selectedItemId$ = of('test');
+      component.isToolbarDisabled = true;
+      component.alive = true;
+
+      fixture.detectChanges();
+
+      expect(component.isToolbarDisabled).toBe(false);
+    });
+
+    it('should set isToolbarDisabled to true if selectedItemId$ is null', () => {
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.selectedItemId$ = of(null);
+      component.isToolbarDisabled = false;
+      component.alive = true;
+
+      fixture.detectChanges();
+
+      expect(component.isToolbarDisabled).toBe(true);
+    });
+
+    it('should configure the toolbar items', fakeAsync(() => {
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      tick(6);
+
+      expect(component.toolbarItems.length).toEqual(3);
+    }));
   });
 
   describe('Add New Button', () => {
@@ -195,6 +255,8 @@ describe('ItemManagerComponent', () => {
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
+
+
       component.header$ = of('');
       component.activeComponent = <any>{
         clearSelectedItem() { },
@@ -204,10 +266,10 @@ describe('ItemManagerComponent', () => {
       fixture.detectChanges();
       tick(50);
       fixture.detectChanges();
+      const actionToolBar = fixture.debugElement.query(By.css('#actionToolBar'));
+      actionToolBar.triggerEventHandler('actionItemClicked','create');
 
-      const addNewButton = fixture.debugElement.nativeElement.querySelector('#createListButton');
-      addNewButton.click();
-      fixture.detectChanges();
+     fixture.detectChanges();
 
       expect(component.activeComponent.addItem).toHaveBeenCalled();
     }));

@@ -25,45 +25,36 @@ describe('Product Selector Edit', () => {
   beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
-    accessToken = requestResponse.body.access_token;
-    await browser.driver
-      .manage()
-      .window()
-      .maximize();
+    accessToken = requestResponse.body.accessToken;
+    await browser.driver.manage().window().maximize();
   });
 
   using
     .cases(['pump', pumpTrimbleId], [undefined, valveTrimbleId])
-    .it(
-      'Should check that the selected item is visible',
-      async (category, editTrimbleId) => {
-        await page.navigateTo(accessToken, category, editTrimbleId);
-        await browser.waitForAngular();
-        await browser.driver.sleep(sleepTime);
+    .it('Should check that the selected item is visible', async (category, editTrimbleId) => {
+      await page.navigateTo(accessToken, category, editTrimbleId);
+      await browser.waitForAngular();
+      await browser.driver.sleep(sleepTime);
 
-        const selectedRowItem = page.getSelectedProductRow().get(0);
-        await browserWaitHelper.verifyElementVisibility(selectedRowItem);
-      }
-    );
+      const selectedRowItem = page.getSelectedProductRow().get(0);
+      await browserWaitHelper.verifyElementVisibility(selectedRowItem);
+    });
 
   using
     .cases(['pump', pumpTrimbleId], [undefined, valveTrimbleId])
-    .it(
-      'Should check that the diameters value is preselected',
-      async (category, editTrimbleId) => {
-        await page.navigateTo(accessToken, category, editTrimbleId);
-        await browser.waitForAngular();
-        await browser.driver.sleep(sleepTime);
+    .it('Should check that the diameters value is preselected', async (category, editTrimbleId) => {
+      await page.navigateTo(accessToken, category, editTrimbleId);
+      await browser.waitForAngular();
+      await browser.driver.sleep(sleepTime);
 
-        await browserWaitHelper.waitForElementToBeClickable(
-          page.getTexteditorInputs().get(2) // TODO: change to 3 when search is added back 
-        );
-        await page.clickInput(2);   //  TODO: change to 3 when search is added back
-        const selectedDiameter = page.getSelectedItems().first();
+      await browserWaitHelper.waitForElementToBeClickable(
+        page.getTexteditorInputs().get(2) // TODO: change to 3 when search is added back
+      );
+      await page.clickInput(2); //  TODO: change to 3 when search is added back
+      const selectedDiameter = page.getSelectedItems().first();
 
-        await browserWaitHelper.verifyElementPresence(selectedDiameter);
-      }
-    );
+      await browserWaitHelper.verifyElementPresence(selectedDiameter);
+    });
 
   using.cases(['pump', pumpTrimbleId], [undefined, valveTrimbleId]).it(
     'Should check that the edit button is disabled untill selection has changed',
@@ -78,29 +69,18 @@ describe('Product Selector Edit', () => {
 
       await browserWaitHelper.verifyElementPresence(page.getOkButton());
 
-      expect(
-        (await page.getOkButton().getAttribute(classAttribute)).includes(
-          stateDisabled
-        )
-      ).toBe(true);
+      expect((await page.getOkButton().getAttribute(classAttribute)).includes(stateDisabled)).toBe(true);
 
       await browserWaitHelper.waitForElementToBeClickable(productRow);
       await productRow.click();
       await browserWaitHelper.waitForElementToBeClickable(page.getOkButton());
 
-      expect(
-        (await page.getOkButton().getAttribute(classAttribute)).includes(
-          stateDisabled
-        )
-      ).toBe(false);
+      expect((await page.getOkButton().getAttribute(classAttribute)).includes(stateDisabled)).toBe(false);
     }
   );
 
   it('Test if element is shown in the midlle of list if is not in last 3 or in first 3 ', async () => {
-    await browser.driver
-      .manage()
-      .window()
-      .setSize(982, 780);
+    await browser.driver.manage().window().setSize(982, 780);
     await page.navigateTo(accessToken, undefined, middleValveTrimbleId);
     await browser.waitForAngular();
 
@@ -108,23 +88,15 @@ describe('Product Selector Edit', () => {
     const selectedItemCss = 'selected-item';
     const visibleElementsInDataGrid = await page.getVisiblesElementFromDataGrid();
 
-    await browserWaitHelper.verifyElementVisibility(
-      visibleElementsInDataGrid[middleOfAvailablelist]
+    await browserWaitHelper.verifyElementVisibility(visibleElementsInDataGrid[middleOfAvailablelist]);
+    expect(await visibleElementsInDataGrid[middleOfAvailablelist].getAttribute(classAttribute)).toContain(
+      selectedItemCss
     );
-    expect(
-      await visibleElementsInDataGrid[middleOfAvailablelist].getAttribute(
-        classAttribute
-      )
-    ).toContain(selectedItemCss);
 
     // this verify that the selected element is in the middle
     for (let index = 0; index < middleOfAvailablelist; index++) {
-      await browserWaitHelper.verifyElementVisibility(
-        visibleElementsInDataGrid[middleOfAvailablelist - index - 1]
-      );
-      await browserWaitHelper.verifyElementVisibility(
-        visibleElementsInDataGrid[middleOfAvailablelist + index + 1]
-      );
+      await browserWaitHelper.verifyElementVisibility(visibleElementsInDataGrid[middleOfAvailablelist - index - 1]);
+      await browserWaitHelper.verifyElementVisibility(visibleElementsInDataGrid[middleOfAvailablelist + index + 1]);
     }
   });
 });
@@ -132,10 +104,7 @@ describe('Product Selector Edit', () => {
 describe('Product Selector Edit - error handling', () => {
   beforeAll(async () => {
     page = new AppPage();
-    await browser.driver
-      .manage()
-      .window()
-      .maximize();
+    await browser.driver.manage().window().maximize();
   });
   using
     .cases(

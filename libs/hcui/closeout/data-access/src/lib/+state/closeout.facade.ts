@@ -66,6 +66,7 @@ export class CloseoutFacade {
   drawingBreakdownList$ = this.store.pipe(select(closeoutQuery.getDrawingBreakdownList));
 
   closeoutState$ = this.store.pipe(select(closeoutQuery.getCloseoutState));
+  isBusy$ = this.store.select(closeoutQuery.getStatus);
 
   constructor(private store: Store<CloseoutPartialState>) {}
 

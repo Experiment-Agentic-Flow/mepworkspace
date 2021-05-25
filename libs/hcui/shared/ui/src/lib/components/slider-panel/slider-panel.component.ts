@@ -54,6 +54,7 @@ export class SliderPanelComponent implements OnInit {
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
   @Input('showCloseBtn') public showCloseBtn = true;
+  @Input('closePanelTitle') public closePanelTitle: string = null;
 
   @Input() public showMepBusy = false;
   @Input() public mepBusySize = 'small';

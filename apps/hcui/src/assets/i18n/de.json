@@ -2,6 +2,7 @@
   "save": "Speichern",
   "create": "Erstellen",
   "cancel": "Abbrechen",
+  "close": "Schliessen",
   "name": "Name",
   "edit": "Bearbeiten",
   "remove": "Entfernen",
@@ -674,6 +675,7 @@
     "linkedAnnotation": "Dieser Wert ist mit einer Anmerkung verknüpft und kann nur in der Zeichnung bearbeitet werden.",
     "assemblyQuantityMessage": "Die Menge kan niet 0 zijn",
     "grid": {
+      "source": "Quelle",
       "catalogueNumber": "Katalognummer",
       "itemDescription": "Artikel Bezeichnung",
       "material": "Material",
@@ -746,6 +748,14 @@
       "nextSummary": "Weiter: Zusammenfassung"
     }
   },
+  "source": {
+    "ItemLibrary": "Artikelbibliothek",
+    "Assemblies": "Baugruppe",
+    "Custom": "Benutzerdefiniert",
+    "Luckins": "Luckins",
+    "LuckinsIGH": "IGH",
+    "TopazNaElectrical": "Trade Service"
+  },
   "takeoff": {
     "countBased": "Anzahl",
     "lengthBased": "Länge",
@@ -773,6 +783,7 @@
       "navigate": "Navigieren",
       "annotate": "Kommentieren",
       "nextSummary": "Weiter: Zusammenfassung",
+      "polygon": "[Polygon]",
       "rectangle": "Rechteck",
       "circle": "Zirkel",
       "arrow": "Pfeil",
@@ -785,7 +796,6 @@
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen"
-      
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",
@@ -936,6 +946,11 @@
     "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
     "createFolder": "Ordner erstellen",
     "createItemList": "Artikelliste erstellen",
+    "favorites": {
+      "addItemsToList": "Artikel zur Liste hinzufügen",
+      "addItemsButton": "Artikel hinzufügen",
+      "addToListButton": "Zur Liste hinzufügen"
+    },
     "deleteFolderDialog": {
       "title": "Verzeichnis löschen?",
       "message": "Wollen Sie {{folderName}} wirklich löschen? Alle Unterverzeichnisse und Artikellisten innerhalb dieses Verzeichnisses werden aus „Meine Kataloge“ gelöscht und alle eigenen Artikel darin können bei künftigen Offerten nicht verwendet werden.",
@@ -951,7 +966,8 @@
       "deleteItemListErrorMessage": "Fehler beim Löschen der Artikelliste"
     },
     "noItemsMessage": "Hier gibt es keine Verzeichnisse oder Artikellisten! Klicken Sie auf „Neue hinzufügen“, um Ihr erstes Verzeichnis oder Ihre erste Artikelliste hinzuzufügen.",
-    "noFavoritesMessage": "Hier gibt es keine Listen! Tippen Sie auf „Liste erstellen“, um Ihre erste Favoritenliste hinzuzufügen."
+    "noFavoritesMessage": "Hier gibt es keine Listen! Tippen Sie auf „Liste erstellen“, um Ihre erste Favoritenliste hinzuzufügen.",
+    "noFavoriteItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel hinzufügen“, um Ihr erstes Artikel in diese Liste einzutragen."
   },
   "itemList": {
     "description": "Artikel Bezeichnung",
@@ -1495,7 +1511,9 @@
       "contractNamePlaceholder":"Name eingeben",
       "contractDescriptionPlaceholder":"Beschreibung eingeben",
       "create":"Erstellen",
-      "cancel":"Abbrechen"
+      "cancel":"Abbrechen",
+      "idIsRequired": "ID ist erforderlich",
+      "pleaseEnterUniqueId": "Geben Sie bitte eine eindeutige ID ein"
     },
     "contractStatuses": {
       "inProgress": "In Bearbeitung",
@@ -1638,7 +1656,7 @@
     },
     "procurementDialog": {
       "title": "Zu vorhandener Bestellung hinzufügen",
-      "description": "{{totalItems}} Artikel zu einer unten ausgewählten Bestellung hinzufügen",
+      "description": "{{numberOfSelectedItems}} Artikel zu einer unten ausgewählten Bestellung hinzufügen",
       "placeholder": "Filterbegriff eingeben",
       "openPurchaseOrder": "Bestellung öffnen",
       "addButton": "Hinzufügen",
@@ -1691,5 +1709,9 @@
       "noData": "Keine Daten",
       "noDataText": "Hier gibt es keine Kosten! Tippen Sie auf „Kosten erstellen“, um Ihre ersten Kosten in diese Liste einzutragen."
     }
+  },
+  "toolbarTemplates": {
+    "editItemTooltip": "Artikel bearbeiten",
+    "deleteItemTooltip": "Artikel löschen"
   }
 }
