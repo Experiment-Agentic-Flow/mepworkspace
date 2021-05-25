@@ -43,6 +43,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   lastUsedNode$: Observable<WbsNode>;
   isBaseManageWbsEnabled$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
+  isEditCustomItemsEnabled$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -91,6 +92,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isBaseManageWbsEnabled$ = this.licenseFacade.featureBaseManageWBS$;
     this.isManageWbsSliderOpened$ = this.wbsFacade.isManageWbsSliderOpened$;
     this.featureTakeoffListMgmt$ = this.licenseFacade.featureTakeoffListMgmt$;
+    this.isEditCustomItemsEnabled$ = this.licenseFacade.featureEditCustomItems$;
   }
 
   prepareWbsNodeCreation(nodeName: string) {
