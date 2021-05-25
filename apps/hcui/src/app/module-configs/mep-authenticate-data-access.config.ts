@@ -7,6 +7,7 @@ export const mepAuthenticateDataAccessConfig: MepAuthenticateDataAccessConfig = 
   clientIdQ: environment.clientIdQ,
   consumerKey: environment.consumerKey,
   authenticationURI: environment.authenticationURI,
+  authorizationURI: environment.authorizationURI,
   productId: environment.productId,
   logoutUrl: environment.logoutUrl,
 };

@@ -1,13 +1,11 @@
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
 import { of } from 'rxjs';
-import { switchMap, mergeMap, filter, map, tap, withLatestFrom } from 'rxjs/operators';
+import { switchMap, mergeMap, filter, map, withLatestFrom } from 'rxjs/operators';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { MepAuthenticateFacade } from './mep-authenticate.facade';
 import { MepAuthenticateState } from './mep-authenticate.reducer';
 import { MepCredentialService } from '../services/mep-credential.service';
-
 import {
   MepAuthenticateActionTypes,
   Logout,
@@ -29,16 +27,16 @@ export class MepAuthenticateEffects {
     private actions$: Actions,
     private dataPersistence: DataPersistence<MepAuthenticateState>,
     private mepCredentialService: MepCredentialService,
-    private router: Router,
     private mepAuthenticateFacade: MepAuthenticateFacade
-  ) {}
+  ) { }
 
   @Effect()
   authLogout$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.LOG_OUT),
     switchMap((action: Logout) => this.mepCredentialService.logout(action.payload)),
     filter((success) => success === true),
-    mergeMap(() => [new ClearToken(), new LogoutSuccess()])
+    withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
+    mergeMap(([_, sessionToken]) => [new ClearToken(), new LogoutSuccess(sessionToken)])
   );
 
   @Effect()

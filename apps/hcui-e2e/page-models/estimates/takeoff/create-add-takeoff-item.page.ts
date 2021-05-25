@@ -83,14 +83,15 @@ export class CreateAndAddTakeoffItemPage {
     priceLaborUnitLaborTabInputBox = element(by.id('tbPriceLaborUnit')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.tagName('input'));
     priceLaborPanel = element(by.id('priceLaborPanel')).element(by.css('div[class="panel-body"]'));
 
-    async clickPricePanel(): Promise<void> {
-        await this.priceLaborPanel.click();
-    }
-
     quantityWarningMessage = element(by.id('customItemSidePanel')).element(by.id('quantityForm-takeoff-add-custom-item-nongraphical')).element(by.css('div[class="t-input-error-message"]'));
     takeoffQuantityWarningMessage = element(by.id('addTakeoffItemSlider')).element(by.id('quantityForm-takeoff-add-item')).element(by.css('div[class="t-input-error-message"]'));
     itemDescriptionWarningMessage = element(by.id('item-catalog-description')).element(by.css('div[class="t-input-error-message"]'));
 
+
+    async clickPricePanel(): Promise<void> {
+        await this.priceLaborPanel.click();
+    }
+    
     async enterItemDescription(description: string): Promise<void> {
         await this.eventHandler.sendKeys(description, this.itemDescriptionInputBox);
     }

@@ -5,7 +5,6 @@ export interface MepLicenseConfig {
   trialproductSKUs: Product[];
   licenseURI: string;
   licenseURIv2: string;
-  authenticationURIv2: string;
   estimateURI: string;
   trimbleEcom: string;
 }
