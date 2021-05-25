@@ -10,12 +10,9 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { DxLoadIndicatorModule, DxTemplateModule, DxPopupModule, DxScrollViewModule, 
   DxFileUploaderModule, DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, DxDataGridModule } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { UniqueDrawingNameValidatorDirective } from './components/drawing-list-item/unique-drawing-name.directive';
 import { ManageDrawingsComponent } from './components/manage-drawings/manage-drawings.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { DrawingSelectComponent } from './components/drawing-select/drawing-select.component';
-import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
-import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
 
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -51,17 +48,12 @@ export const drawingRoutes: Route[] = [
   ],
   declarations: [
     DrawingSelectComponent,
-    DrawingListComponent,
     DrawingComponent,
-    DrawingListComponent,
     DrawingSelectComponent,
-    DrawingListItemComponent,
-   UniqueDrawingNameValidatorDirective,
     ManageDrawingsComponent
   ],
   exports: [
     DrawingSelectComponent,
-    DrawingListComponent,
     DrawingSelectComponent
   ]
   

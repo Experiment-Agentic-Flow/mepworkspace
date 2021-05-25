@@ -1,7 +1,4 @@
 <div class="details-container" *transloco="let t">
-  <div class="navbar-area">
-    <mep-navbar-details [label]="'Valve'"></mep-navbar-details>
-  </div>
   <div class="filters-area">
     <span>{{ t('filters.label') }}</span>
   </div>
@@ -13,14 +10,14 @@
       (selectEntity)="selectEntity($event)"
       [propertiesVerticalView]="false"
       [label]="t('productListLabel')"
-      [noDataText]="entityDetailsNoSelectionText"
+      [noDataText]="t(entityDetailsNoSelectionText)"
     ></mep-entity-list>
   </div>
   <div class="details-area">
     <mep-entity-details
       class="details-area"
       [label]="t('productDetailLabel')"
-      [noSelectionText]="entityDetailsNoSelectionText"
+      [noSelectionText]="t(entityDetailsNoSelectionText)"
       [entity]="product"
       [propertiesToShow]="showDetailProperties"
     ></mep-entity-details>

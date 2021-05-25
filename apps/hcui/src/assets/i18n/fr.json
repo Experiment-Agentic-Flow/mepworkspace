@@ -2,6 +2,7 @@
   "save": "Enregistrer",
   "create": "Créer",
   "cancel": "Annuler",
+  "close": "Fermer",
   "name": "Nom",
   "edit": "Modifier",
   "remove": "Supprimer",
@@ -673,6 +674,7 @@
     "quantityMessage": "La quantité doit être un nombre compris entre -9999999999,999 et 9999999999,999",
     "assemblyQuantityMessage": "Quantité ne peut pas être égale à 0",
     "grid": {
+      "source": "Source",
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
       "material": "Matériel",
@@ -746,6 +748,14 @@
     },
     "linkedAnnotation": "Cette valeur est associée à une annotation et peut être uniquement modifiée sur le dessin."
   },
+  "source": {
+    "ItemLibrary": "Bibliothèque d'articles",
+    "Assemblies": "Assemblages",
+    "Custom": "Personnaliser",
+    "Luckins": "Luckins",
+    "LuckinsIGH": "IGH",
+    "TopazNaElectrical": "Trade Service"
+  },
   "takeoff": {
     "countBased": "Coût",
     "lengthBased": "Longueur",
@@ -774,6 +784,7 @@
       "annotate": "Annoter",
       "nextSummary": "Suivant : Aperçu",
       "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies",
+      "polygon": "[Polygon]",
        "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
@@ -935,6 +946,11 @@
     "folderDuplicateNameMessage": "Veuillez entrer un nom de dossier unique.",
     "createFolder": "Créer un dossier",
     "createItemList": "Créer une liste d'articles",
+    "favorites": {
+      "addItemsToList": "Ajouter des articles à la liste",
+      "addItemsButton": "Ajouter des articles",
+      "addToListButton": "Ajouter dans la liste"
+    },
     "deleteFolderDialog": {
       "title": "Supprimer le dossier?",
       "message": "Voulez-vous vraiment supprimer {{folderName}}? Tous les sous-dossiers et les listes d'articles de ce dossier seront supprimés de «Mes catalogues». Les articles personnalisés intégrés ne pourront pas être retirés lors de futures offres.",
@@ -950,7 +966,8 @@
       "deleteItemListErrorMessage": "Une erreur s'est produite lors de la suppression de la liste d'éléments"
     },
     "noItemsMessage": "Aucun dossier ou liste d'éléments. Cliquez sur « Ajouter » pour ajouter votre premier dossier ou première liste d'éléments.",
-    "noFavoritesMessage": "Il n'y a pas de listes ici! Cliquez sur «Créer une liste» pour ajouter votre première liste préférée."
+    "noFavoritesMessage": "Il n'y a pas de listes ici! Cliquez sur «Créer une liste» pour ajouter votre première liste préférée.",
+    "noFavoriteItemsMessage": "Il n'y a pas d'articles ici! Cliquez sur «Ajouter un article» pour ajouter votre premier article à cette liste."
   },
   "itemList": {
     "description": "Description de l'article",
@@ -1494,7 +1511,9 @@
       "contractNamePlaceholder":"Entrer un nom",
       "contractDescriptionPlaceholder":"Entrer une description",
       "create":"Créer",
-      "cancel":"Annuler"
+      "cancel":"Annuler",
+      "idIsRequired": "L'ID est requis",
+      "pleaseEnterUniqueId": "Veuillez entrer un ID unique"
     },
     "contractStatuses": {
       "inProgress": "En cours",
@@ -1637,7 +1656,7 @@
     },
     "procurementDialog": {
       "title": "Ajouter au bon de commande existant",
-      "description": "Ajouter {{totalItems}} article(s) au bon de commande sélectionné ci-dessous",
+      "description": "Ajouter {{numberOfSelectedItems}} article(s) au bon de commande sélectionné ci-dessous",
       "placeholder": "Taper pour filtrer",
       "openPurchaseOrder": "Ouvrir le bon de commande",
       "addButton": "Ajouter",
@@ -1690,5 +1709,9 @@
       "noData": "No data",
       "noDataText": "Il n'y a aucun coût ici. Cliquez sur «Créer un coût» pour ajouter votre premier coût dans cette liste."
     }
+  },
+  "toolbarTemplates": {
+    "editItemTooltip": "Modifier l'article ",
+    "deleteItemTooltip": "Supprimer l'article"
   }
 }
