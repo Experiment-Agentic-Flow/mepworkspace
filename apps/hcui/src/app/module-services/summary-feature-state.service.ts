@@ -6,18 +6,20 @@ import { filter, map, take } from 'rxjs/operators';
 import { Customer, CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/summary/feature';
+import { StateService as SummaryStateServiceDataAccess} from '@hcworkspace/hcui/summary/data-access';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { Currency } from '@hcworkspace/utils-common';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing,DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Injectable({ providedIn: 'root' })
-export class SummaryFeatureStateService extends StateService {
+export class SummaryFeatureStateService extends StateService implements SummaryStateServiceDataAccess{
+  allDrawings$: Observable<Drawing[]>;
   sessionToken$: Observable<SessionToken>;
   contentViewType$: Observable<ContentViewType>;
   datePriceUpdateAvailable$: Observable<Date>;
@@ -53,6 +55,7 @@ export class SummaryFeatureStateService extends StateService {
     customerFacade: CustomerFacade,
     private luckinsFacade: LuckinsFacade,
     private hideSystemsService: HideSystemsService,
+    private drawingFacade: DrawingsFacade,
     contentViewTypeService: ContentViewTypeService
   ) {
     super();
@@ -78,7 +81,7 @@ export class SummaryFeatureStateService extends StateService {
     this.isLuckinsPriceUpdateFailed$ = luckinsFacade.isPriceUpdateFailed$;
     this.isLuckinsPriceUpdateUndefined$ = luckinsFacade.isPriceUpdateUndefined$;
     this.isLuckinsPriceUpdatePending$ = luckinsFacade.isPriceUpdatePending$;
-
+    this.allDrawings$ = this.drawingFacade.allDrawings$
     this.datePriceUpdateAvailable$ = estimatesFacade.selectedEstimate$.pipe(
       take(1),
       map((e) => e.datePriceUpdateAvailable)
@@ -94,6 +97,7 @@ export class SummaryFeatureStateService extends StateService {
 
     this.selectedCustomer$ = customerFacade.selectedCustomer$;
   }
+  
 
   luckinsCheckForPriceUpdate() {
     this.luckinsFacade.checkForPriceUpdate();

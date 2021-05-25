@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
+import { tap, filter, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import {
   AppSettingsActionTypes,
@@ -22,6 +22,7 @@ import {
   MepCredentialService,
   MepAuthenticateActionTypes,
   GetSession,
+  LogoutSuccess,
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { AptrinsicService, GainsightAccount, GainsightUser } from '@hcworkspace/gainsight';
@@ -84,16 +85,20 @@ export class LoginOrchestrationEffects {
     private appSettingsFacade: ApplicationSettingsFacade,
     private aptrinsicService: AptrinsicService,
     private orchestrationFacade: OrchestrationFacade
-  ) {}
+  ) { }
 
   @Effect({ dispatch: false })
   loggedOut$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.LOG_OUT_SUCCESS),
-    switchMapTo(this.mepAuthenticateFacade.isAuthenticated$),
-    filter((authenticated) => !authenticated),
-    tap(() => {
+    withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
+    filter(([_, authenticated]) => !authenticated),
+    tap(([action, _]) => {
       this.mcaaFacade.clearMcaaToken();
-      this.router.navigate(['externalRedirect', { externalUrl: this.mepCredentialService.logoutUrl }]);
+      this.router.navigate(['externalRedirect', {
+        externalUrl: this.mepCredentialService.logoutUrl +
+          '?id_token_hint=' + (action as LogoutSuccess).payload.idToken +
+          '&post_logout_redirect_uri=' + this.mepCredentialService.redirectUrl
+      }]);
     })
   );
 
