@@ -180,6 +180,8 @@ import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/h
 import { contractsConfig } from './module-configs/contracts-data-access-config';
 import { StateService as PicklistStateServiceInterface } from '@hcworkspace/hcui/picklist/data-access';
 import { PickListStateService } from './module-services/picklist-state.service';
+import { sharedFeatureConfig } from './module-configs/shared-feature.config';
+import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 @NgModule({
   declarations: [
     AppComponent,
@@ -337,6 +339,7 @@ import { PickListStateService } from './module-services/picklist-state.service';
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
+    HcuiSharedFeatureModule.forRoot(sharedFeatureConfig),
   ],
   bootstrap: [WrapperAppComponent],
 })

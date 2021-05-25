@@ -33,9 +33,6 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Input() selectedWbsNode: WbsNode;
   @Input() isBaseManageWbsEnabled$: Observable<boolean>;
   @Input() userId: string = undefined;
-  @Input() set priceLabor(value: PriceLaborQuantity) {
-    this.priceLaborQuantity = { ...value };
-  }
   @Input() isServerSideCalculationsEnabled: boolean;
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
@@ -44,7 +41,6 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Output() estimateLineItemQuantityChanged = new EventEmitter<number>();
   @Output() measureTypeChanged = new EventEmitter();
   @Output() manageWbsOptionClicked = new EventEmitter();
-  @Output() priceLaborEvent = new EventEmitter<PriceLaborQuantity>();
 
   priceLaborQuantity: PriceLaborQuantity;
   itemForm: FormGroup;
@@ -65,11 +61,7 @@ export class TakeoffAddItemComponent implements OnChanges {
   }
 
   onQuantityEdited(quantity: number) {
-    this.priceLaborQuantity.quantity = quantity;
     this.estimateLineItemQuantityChanged.emit(quantity);
-    if (!this.estimateLineItem?.isAssembly && this.isServerSideCalculationsEnabled) {
-      this.priceLaborEvent.emit(this.priceLaborQuantity);
-    }
   }
 
   onTakeoffItemSubmitted(quantity: number) {
@@ -106,10 +98,6 @@ export class TakeoffAddItemComponent implements OnChanges {
     return ContentViewType;
   }
 
-  calculatePriceLabor(event: PriceLaborQuantity) {
-    this.priceLaborEvent.emit(event);
-  }
-
   private updateLaborAndPriceModel() {
     this.priceLaborQuantity = this.estimateLineItem
       ? {
@@ -129,8 +117,8 @@ export class TakeoffAddItemComponent implements OnChanges {
           price: { price: 0, totalPrice: 0 },
           labor: { labor: 0, totalLabor: 0 },
           quantity: 0,
-          priceLaborUnit: 0,
-          priceLaborUnitDisplayValue: '',
+          priceLaborUnit: 1,
+          priceLaborUnitDisplayValue: '1',
         };
   }
 

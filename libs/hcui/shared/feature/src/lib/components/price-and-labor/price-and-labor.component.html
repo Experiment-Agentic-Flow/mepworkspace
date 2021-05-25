@@ -29,9 +29,9 @@
                 id="priceId"
                 [readonly]="!isEditable"
                 [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
-                (change)="onPriceOrLaborChanged('price', $event.target.value, priceLabor.labor.labor, $event)"
-                (keyup.enter)="onPriceOrLaborChanged('price', $event.target.value, priceLabor.labor.labor, $event)"
-                (focusout)="onEndPriceOrLaborEditing('price', priceLabor.price.price, 2)"
+                (change)="onPriceOrLaborChanged('price', $event.target.value, priceLaborQuantity.labor.labor, $event)"
+                (keyup.enter)="onPriceOrLaborChanged('price', $event.target.value, priceLaborQuantity.labor.labor, $event)"
+                (focusout)="onEndPriceOrLaborEditing('price', priceLaborQuantity.price.price, 2)"
                 (focusin)="onStartEditing('price')"
                 formControlName="price"
                 dlNumericInput
@@ -62,7 +62,7 @@
             <td>
               <input
                 value="{{
-                  priceLabor.price.totalPrice | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                  this.priceLaborQuantity.price.totalPrice | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
                 }}"
                 readonly
                 class="read-only-input"
@@ -111,9 +111,9 @@
                 id="laborId"
                 [readonly]="!isEditable"
                 [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
-                (change)="onPriceOrLaborChanged('labor', priceLabor.price.price, $event.target.value, $event)"
-                (keyup.enter)="onPriceOrLaborChanged('labor', priceLabor.price.price, $event.target.value, $event)"
-                (focusout)="onEndPriceOrLaborEditing('labor', priceLabor.labor.labor, 3)"
+                (change)="onPriceOrLaborChanged('labor', priceLaborQuantity.price.price, $event.target.value, $event)"
+                (keyup.enter)="onPriceOrLaborChanged('labor', priceLaborQuantity.price.price, $event.target.value, $event)"
+                (focusout)="onEndPriceOrLaborEditing('labor', priceLaborQuantity.labor.labor, 3)"
                 (focusin)="onStartEditing('labor')"
                 (keypress)="onKeyPress($event)"
                 formControlName="labor"
@@ -145,7 +145,7 @@
             <td>
               <input
                 value="{{
-                  priceLabor.labor.totalLabor | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }
+                  this.priceLaborQuantity.labor.totalLabor | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }
                 }}"
                 readonly
                 class="read-only-input"

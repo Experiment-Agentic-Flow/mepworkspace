@@ -80,11 +80,10 @@
 
       <div *ngIf="isServerSideCalculationsEnabled">
         <mep-price-and-labor
-          [priceLaborQuantity]="priceLaborQuantity"
+          [(priceLaborQuantity)]="priceLaborQuantity"
           [isPriceLaborUnitColumnVisible]="!estimateLineItem?.isAssembly"
           [currencySymbol]="currencySymbol"
           [isTotalsCalculationsEnabled]="!estimateLineItem?.isAssembly"
-          (priceLaborQuantityEvent)="calculatePriceLabor($event)"
           [isEditable]="false"
         ></mep-price-and-labor>
       </div>

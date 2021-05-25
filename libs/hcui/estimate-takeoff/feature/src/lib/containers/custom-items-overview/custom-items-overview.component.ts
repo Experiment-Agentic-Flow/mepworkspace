@@ -7,7 +7,6 @@ import {
   EstimateLineItemService,
   FilterOptions,
   EstimateTakeoffFacade,
-  PriceAndLaborService,
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { combineLatest } from 'rxjs';
@@ -48,8 +47,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   constructor(
     private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
-    private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private priceAndLaborService: PriceAndLaborService
+    private estimateTakeoffFacade: EstimateTakeoffFacade
   ) {}
 
   ngOnInit() {
@@ -172,26 +170,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   toggleManageWbsSlider(isOpened: boolean) {
     this.stateService.toggleManageWbsSlider(isOpened);
-  }
-
-  calculateTotalPriceLabor(event: PriceLaborQuantity) {
-    this.priceAndLaborService
-      .calculateTotalPriceLabor(event.price.price, event.labor.labor, event.quantity, event.priceLaborUnit)
-      .subscribe((item) => {
-        this.priceLaborTotal = event;
-        this.priceLaborTotal.price.totalPrice = item.totalPrice;
-        this.priceLaborTotal.labor.totalLabor = item.totalLabor;
-      });
-  }
-
-  calculateTotalPriceLaborForSelectItem(event: PriceLaborQuantity) {
-    this.priceAndLaborService
-      .calculateTotalPriceLabor(event.price.price, event.labor.labor, event.quantity, event.priceLaborUnit)
-      .subscribe((item) => {
-        this.selectedCustomItem.priceTotal = item.totalPrice;
-        this.selectedCustomItem.laborTotal = item.totalLabor;
-        this.selectedCustomItem = { ...this.selectedCustomItem };
-      });
   }
 
   ngOnDestroy(): void {
