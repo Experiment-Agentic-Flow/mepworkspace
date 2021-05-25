@@ -8,7 +8,7 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   consumerKey: 'b5d3af03-1a3b-45db-a2fa-24d8051bd727',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
+  authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
   productSKUs: [
     // TODO: these are HCUI specific skus
