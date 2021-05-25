@@ -861,9 +861,9 @@
       "systemHours": "Angepasste Std",
       "totalSystemHours": "Gesamtstunden",
       "wbsBreakdown": "Gliederung",
-      "wbsFactor": "Arbeitsaufschlüsselungsfaktor",
-      "wbsHours": "Arbeitsaufschlüsselung Stundenanpassung",
-      "totalWbsHours": "Gesamtstunden Arbeitsaufschlüsselung"
+      "wbsFactor": "Gruppenfaktor",
+      "wbsHours": "Angepasste Std",
+      "totalWbsHours": "Gesamtstunden"
     },
     "footer": {
       "unfactoredLaborHours": "Nicht verrechnete Arbeitsstunden",
