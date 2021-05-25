@@ -1,15 +1,16 @@
-import { Component, EventEmitter, HostListener, Input, OnInit, Output, ViewChild} from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
 import { DrawingListModel} from '@hcworkspace/shared/drawings/feature';
 import { FileUploadedEvent, FileUploadErrorEvent} from '@hcworkspace/shared/drawings/feature';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { dxEvent, event } from 'devextreme/events';
+import { take } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-drawing-tab',
   templateUrl: './drawing-tab.component.html',
   styleUrls: ['./drawing-tab.component.scss']
 })
-export class DrawingTabComponent {
+export class DrawingTabComponent implements OnInit {
   @ViewChild(NgSelectComponent) drawingsSelect: NgSelectComponent;
   @Input() drawings: any[];
   @Input() drawingsAndConversions: any[];
@@ -26,8 +27,15 @@ export class DrawingTabComponent {
 
   drawingSearchText;
   isUploadDrawingModalVisible = false;
+  showLiveCountFeatures = false;
 
-  constructor() {}
+  constructor(private stateService: StateService) {}
+
+  ngOnInit() {
+    this.stateService.lcFeatures$.pipe(take(1)).subscribe((lcFeatures) => {
+      this.showLiveCountFeatures = lcFeatures;
+    });
+  }
 
   getScaleStringById(scaleId) {
     let foundScale = this.allScales.find(x => x.id == scaleId);
