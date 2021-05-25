@@ -53,6 +53,12 @@
               <div class="drawing-option-selected">
                   <i class="ticons ticons-check"></i>
               </div>
+              <div class="drawing-option-newTab" *ngIf="item.isDigitalDrawing && showLiveCountFeatures">
+                <a href="/graphical-takeoff" target="_blank">
+                  <i class="ticons ticons-launch_new">
+                  </i>
+                </a>
+              </div>
               <div class="drawing-option-delete" *ngIf="item.isDigitalDrawing">
                   <i class="ticons ticons-solid_trash" (click)="onDeleteClicked(item, $event)">
                   </i>
