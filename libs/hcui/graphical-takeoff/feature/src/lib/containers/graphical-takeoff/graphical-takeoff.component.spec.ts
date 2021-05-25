@@ -509,13 +509,19 @@ describe('GraphicalTakeoffComponent', () => {
       expect(streamActiveScaleSpy).toHaveBeenCalled();
     });
 
-    it('should call onTakeOffToolbarAuditTrail on ngoninit', () => {
+    it('should call onTakeOffToolbarAuditTrail on ngOnInit IF scale is set', () => {
       const onTakeOffToolbarAuditTrailSpy = spyOn(component, 'onTakeOffToolbarAuditTrail');
+      component.isScaleSet = true;
       component.ngOnInit();
 
-      if(component.isScaleSet)
-        expect(onTakeOffToolbarAuditTrailSpy).toHaveBeenCalled();
-      else
+      expect(onTakeOffToolbarAuditTrailSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT call onTakeOffToolbarAuditTrail on ngOnInit IF scale is NOT set', () => {
+      const onTakeOffToolbarAuditTrailSpy = spyOn(component, 'onTakeOffToolbarAuditTrail');
+      component.isScaleSet = false;
+      component.ngOnInit();
+
       expect(onTakeOffToolbarAuditTrailSpy).not.toHaveBeenCalled();
     });
 
