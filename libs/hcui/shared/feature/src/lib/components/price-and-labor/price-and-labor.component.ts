@@ -1,3 +1,6 @@
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { takeWhile } from 'rxjs/operators';
+import { PriceLaborService } from '@hcworkspace/hcui/shared/feature';
 
 import {
   Component,
@@ -7,28 +10,23 @@ import {
   Output,
   ViewChild,
   ElementRef,
-  ChangeDetectionStrategy,
+  OnDestroy,
 } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
-import { NumberFormatPipe } from 'libs/hcui/shared/ui/src/lib/pipes/number-format/number-format.pipe';
 
 @Component({
   selector: 'mep-price-and-labor',
   templateUrl: './price-and-labor.component.html',
   styleUrls: ['./price-and-labor.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PriceAndLaborComponent implements OnInit {
+export class PriceAndLaborComponent implements OnInit, OnDestroy {
   @ViewChild('priceCell') priceCell: ElementRef;
   @ViewChild('laborCell') laborCell: ElementRef;
   @ViewChild('priceUnitCell') priceUnitCell: ElementRef;
   @ViewChild('laborUnitCell') laborUnitCell: ElementRef;
 
-  @Input() set priceLaborQuantity(value: PriceLaborQuantity) {
-    this.priceLabor = { ...value };
-    this.updateForm();
-  }
+  @Input() priceLaborQuantity: PriceLaborQuantity;
 
   @Input() isPriceLaborUnitColumnVisible = true;
   @Input() currencySymbol: string;
@@ -36,20 +34,29 @@ export class PriceAndLaborComponent implements OnInit {
   @Input() isEditable = false;
   @Output() priceLaborQuantityEvent = new EventEmitter<PriceLaborQuantity>();
 
-  priceLabor: PriceLaborQuantity;
   priceAndLaborForm: FormGroup;
+  isAlive = true;
 
-  constructor(private formBuilder: FormBuilder, private numberFormatPipe: NumberFormatPipe) {}
-
+  constructor(
+    private formBuilder: FormBuilder,
+    private priceLaborService: PriceLaborService,
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
+  // this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
+  //   minimumFractionDigits: 3,
+  //   maximumFractionDigits: 3
+  // })
   ngOnInit() {
     this.priceAndLaborForm = this.formBuilder.group({
-      price: new FormControl(this.numberFormatPipe.transform(this.priceLabor.price.price, 2, 2), [
+      price: new FormControl(this.getLocalizedValue(Number(this.priceLaborQuantity.price.price), 2), [
         Validators.min(0),
         Validators.max(99999.0),
       ]),
-      labor: new FormControl(this.numberFormatPipe.transform(this.priceLabor.labor.labor, 3, 3), [Validators.min(0)]),
-      priceUnit: new FormControl(this.priceLabor.priceLaborUnit, [Validators.min(0.0000000000001)]),
-      laborUnit: new FormControl(this.priceLabor.priceLaborUnit, [Validators.min(0.0000000000001)]),
+      labor: new FormControl(this.getLocalizedValue(Number(this.priceLaborQuantity.labor.labor), 3), [
+        Validators.min(0),
+      ]),
+      priceUnit: new FormControl(this.priceLaborQuantity.priceLaborUnit, [Validators.min(0.0000000000001)]),
+      laborUnit: new FormControl(this.priceLaborQuantity.priceLaborUnit, [Validators.min(0.0000000000001)]),
     });
 
     if (!this.isEditable) {
@@ -60,6 +67,18 @@ export class PriceAndLaborComponent implements OnInit {
     }
 
     this.updatePriceLaborQuantity();
+  }
+
+  ngOnChanges() {
+    this.updateForm();
+    this.updatePriceLaborQuantity();
+    // this.priceLaborQuantity.priceLaborUnit = 1;
+    this.calculateTotals(
+      this.priceLaborQuantity.price.price,
+      this.priceLaborQuantity.labor.labor,
+      this.priceLaborQuantity.quantity,
+      this.priceLaborQuantity.priceLaborUnit
+    );
   }
 
   public get priceUnit() {
@@ -81,12 +100,12 @@ export class PriceAndLaborComponent implements OnInit {
     if (!this.priceAndLaborForm.valid) {
       formField === 'price' ? this.priceCell.nativeElement.focus() : this.laborCell.nativeElement.focus();
     } else {
-      this.emitTotalPriceLaborEvent(price, labor, this.priceLabor.quantity, this.priceLabor.priceLaborUnit);
+      this.calculateTotals(price, labor, this.priceLaborQuantity.quantity, this.priceLaborQuantity.priceLaborUnit);
       if (event.type === 'keyup' && event.key === 'Enter') {
         const formatedValue =
           formField === 'price'
-            ? this.numberFormatPipe.transform(this.priceLabor.price.price, 2, 2)
-            : this.numberFormatPipe.transform(this.priceLabor.labor.labor, 3, 3);
+            ? this.getLocalizedValue(Number(this.priceLaborQuantity.price.price), 2)
+            : this.getLocalizedValue(Number(this.priceLaborQuantity.labor.labor), 3);
         this.priceAndLaborForm.get(formField).setValue(formatedValue);
         formField === 'price' ? this.priceCell.nativeElement.blur() : this.laborCell.nativeElement.blur();
       }
@@ -100,12 +119,14 @@ export class PriceAndLaborComponent implements OnInit {
     if (!this.priceAndLaborForm.valid) {
       formField === 'priceUnit' ? this.priceUnitCell.nativeElement.focus() : this.laborUnitCell.nativeElement.focus();
     } else {
-      this.emitTotalPriceLaborEvent(
-        this.priceLabor.price.price,
-        this.priceLabor.labor.labor,
-        this.priceLabor.quantity,
+      this.calculateTotals(
+        this.priceLaborQuantity.price.price,
+        this.priceLaborQuantity.labor.labor,
+        this.priceLaborQuantity.quantity,
         event.target.value
       );
+      this.priceAndLaborForm.get('priceUnit').setValue(this.priceLaborQuantity.priceLaborUnit);
+      this.priceAndLaborForm.get('laborUnit').setValue(this.priceLaborQuantity.priceLaborUnit);
       if (event.type === 'keyup' && event.key === 'Enter') {
         formField === 'priceUnit' ? this.priceUnitCell.nativeElement.blur() : this.laborUnitCell.nativeElement.blur();
       }
@@ -116,7 +137,7 @@ export class PriceAndLaborComponent implements OnInit {
     if (!this.priceAndLaborForm.valid) {
       formField === 'price' ? this.priceCell.nativeElement.focus() : this.laborCell.nativeElement.focus();
     } else {
-      const formatedValue = this.numberFormatPipe.transform(cellValue, fractionDigits, fractionDigits);
+      const formatedValue = this.getLocalizedValue(Number(cellValue), fractionDigits);
       this.priceAndLaborForm.get(formField).setValue(formatedValue);
     }
   }
@@ -150,34 +171,57 @@ export class PriceAndLaborComponent implements OnInit {
     return valueNumber;
   }
 
-  private emitTotalPriceLaborEvent(price: any, labor: any, quantity: number, priceLaborUnit: number) {
-    this.priceLabor.price.price = this.convertFormattedRepresentationToNumber(price);
-    this.priceLabor.labor.labor = this.convertFormattedRepresentationToNumber(labor);
-    this.priceLabor.quantity = quantity;
-    this.priceLabor.priceLaborUnit = Number(priceLaborUnit);
+  private calculateTotals(price: any, labor: any, quantity: number, priceLaborUnit: number) {
+    this.priceLaborQuantity.price.price = this.convertFormattedRepresentationToNumber(price);
+    this.priceLaborQuantity.labor.labor = this.convertFormattedRepresentationToNumber(labor);
+    this.priceLaborQuantity.quantity = quantity;
+    this.priceLaborQuantity.priceLaborUnit = Number(priceLaborUnit);
     if (this.isTotalsCalculationsEnabled) {
-      this.priceLaborQuantityEvent.emit(this.priceLabor);
+      this.priceLaborService
+        .calculateTotalPriceLabor(
+          this.priceLaborQuantity.price.price,
+          this.priceLaborQuantity.labor.labor,
+          this.priceLaborQuantity.quantity,
+          this.priceLaborQuantity.priceLaborUnit
+        )
+        .pipe(takeWhile(() => this.isAlive))
+        .subscribe((totals) => {
+          this.priceLaborQuantity.price.totalPrice = totals.totalPrice;
+          this.priceLaborQuantity.labor.totalLabor = totals.totalLabor;
+          this.priceLaborQuantityEvent.emit(this.priceLaborQuantity);
+        });
     }
   }
 
   private updatePriceLaborQuantity() {
-    this.priceLabor.price.price = this.priceLabor.price.price || 0;
-    this.priceLabor.price.totalPrice = this.priceLabor.price.totalPrice || 0;
-    this.priceLabor.labor.labor = this.priceLabor.labor.labor || 0;
-    this.priceLabor.labor.totalLabor = this.priceLabor.labor.totalLabor || 0;
-    this.priceLabor.priceLaborUnit = this.priceLabor.priceLaborUnit || 0;
+    this.priceLaborQuantity.price.price = this.priceLaborQuantity.price.price || 0;
+    this.priceLaborQuantity.price.totalPrice = this.priceLaborQuantity.price.totalPrice || 0;
+    this.priceLaborQuantity.labor.labor = this.priceLaborQuantity.labor.labor || 0;
+    this.priceLaborQuantity.labor.totalLabor = this.priceLaborQuantity.labor.totalLabor || 0;
+    this.priceLaborQuantity.priceLaborUnit = this.priceLaborQuantity.priceLaborUnit || 1;
   }
 
   updateForm() {
     if (this.priceAndLaborForm) {
-      const formatedPriceValue = this.numberFormatPipe.transform(this.priceLabor.price.price, 2, 2);
+      const formatedPriceValue = this.getLocalizedValue(Number(this.priceLaborQuantity.price.price), 2);
       this.priceAndLaborForm.get('price').setValue(formatedPriceValue);
 
-      const formatedLaborValue = this.numberFormatPipe.transform(this.priceLabor.labor.labor, 3, 3);
+      const formatedLaborValue = this.getLocalizedValue(Number(this.priceLaborQuantity.labor.labor), 3);
       this.priceAndLaborForm.get('labor').setValue(formatedLaborValue);
 
-      this.priceAndLaborForm.get('priceUnit').setValue(this.priceLabor.priceLaborUnit);
-      this.priceAndLaborForm.get('laborUnit').setValue(this.priceLabor.priceLaborUnit);
+      this.priceAndLaborForm.get('priceUnit').setValue(this.priceLaborQuantity.priceLaborUnit);
+      this.priceAndLaborForm.get('laborUnit').setValue(this.priceLaborQuantity.priceLaborUnit);
     }
+  }
+
+  private getLocalizedValue(value: number, fractionDigits: number) {
+    return this.translocoLocaleService.localizeNumber(value, 'decimal', this.translocoLocaleService.getLocale(), {
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.isAlive = false;
   }
 }

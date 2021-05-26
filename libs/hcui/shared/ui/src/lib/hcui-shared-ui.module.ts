@@ -13,7 +13,14 @@ import { CommonCellTemplatesComponent } from './components/mep-grid/templates/co
 import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
 import { MEPTemplateDirective } from './components/mep-grid/templates/mep-template.directive';
 import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
-import { DxAccordionModule, DxDataGridModule, DxNumberBoxModule, DxPopupModule, DxToolbarModule, DxTooltipModule } from 'devextreme-angular';
+import {
+  DxAccordionModule,
+  DxDataGridModule,
+  DxNumberBoxModule,
+  DxPopupModule,
+  DxToolbarModule,
+  DxTooltipModule,
+} from 'devextreme-angular';
 import { ItemQuantityComponent } from './components/item-quantity/item-quantity.component';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
 import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep-estimate-footer.component';
@@ -34,7 +41,6 @@ import { NumericInputModule } from '@ng-dl/numeric-input';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { MepToolbarComponent } from './components/mep-toolbar/mep-toolbar.component';
 import { ToolbarTemplates } from './components/mep-toolbar/templates/toolbar-templates.component';
-import { NumberFormatPipe } from './pipes/number-format/number-format.pipe';
 
 @NgModule({
   imports: [
@@ -56,7 +62,7 @@ import { NumberFormatPipe } from './pipes/number-format/number-format.pipe';
     SharedUiModule,
     NumericInputModule,
     DxToolbarModule,
-    DxTooltipModule
+    DxTooltipModule,
   ],
   declarations: [
     ItemCatalogDescriptionComponent,
@@ -79,9 +85,8 @@ import { NumberFormatPipe } from './pipes/number-format/number-format.pipe';
     AutoFocusDirective,
     AccordionComponent,
     PricingLaborComponent,
-    NumberFormatPipe,
     MepToolbarComponent,
-    ToolbarTemplates
+    ToolbarTemplates,
   ],
 
   exports: [
@@ -98,11 +103,9 @@ import { NumberFormatPipe } from './pipes/number-format/number-format.pipe';
     MEPCellNotificationDirective,
     ScrollIntoViewDirective,
     AutoFocusDirective,
-    NumberFormatPipe,
     MepToolbarComponent,
     PricingLaborComponent,
-    AccordionComponent
+    AccordionComponent,
   ],
-  providers: [NumberFormatPipe],
 })
 export class HcuiSharedUiModule {}
