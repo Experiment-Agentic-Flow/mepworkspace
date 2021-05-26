@@ -63,7 +63,7 @@ export class DetailsComponent implements OnInit {
     }
     this.filterData.dataSource = [];
     if (this.filterProperties.manufacturers && this.filterProperties.manufacturers.length === 0) {
-      let manufacturersDropdownFilter = new DropdownFilter();
+      const manufacturersDropdownFilter = new DropdownFilter();
       manufacturersDropdownFilter.filterType = FilterType.CheckboxDropdown;
       manufacturersDropdownFilter.label = 'Manufacturers';
 
@@ -79,11 +79,11 @@ export class DetailsComponent implements OnInit {
 
       this.filterData.dataSource.push(manufacturersDropdownFilter);
     }
-    let productSeriesDropdownFilter = new DropdownFilter();
+    const productSeriesDropdownFilter = new DropdownFilter();
     productSeriesDropdownFilter.filterType = FilterType.SearchDropdown;
     productSeriesDropdownFilter.label = 'Product Series';
 
-    let diametersDropdownFilter = new DropdownFilter();
+    const diametersDropdownFilter = new DropdownFilter();
     diametersDropdownFilter.filterType = FilterType.SearchDropdown;
     diametersDropdownFilter.label = 'Diameters';
 
