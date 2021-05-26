@@ -1,17 +1,8 @@
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { takeWhile } from 'rxjs/operators';
-import { PriceLaborService } from '@hcworkspace/hcui/shared/feature';
+import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
 
-import {
-  Component,
-  EventEmitter,
-  Input,
-  OnInit,
-  Output,
-  ViewChild,
-  ElementRef,
-  OnDestroy,
-} from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 
@@ -42,10 +33,6 @@ export class PriceAndLaborComponent implements OnInit, OnDestroy {
     private priceLaborService: PriceLaborService,
     private translocoLocaleService: TranslocoLocaleService
   ) {}
-  // this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
-  //   minimumFractionDigits: 3,
-  //   maximumFractionDigits: 3
-  // })
   ngOnInit() {
     this.priceAndLaborForm = this.formBuilder.group({
       price: new FormControl(this.getLocalizedValue(Number(this.priceLaborQuantity.price.price), 2), [
@@ -179,10 +166,12 @@ export class PriceAndLaborComponent implements OnInit, OnDestroy {
     if (this.isTotalsCalculationsEnabled) {
       this.priceLaborService
         .calculateTotalPriceLabor(
-          this.priceLaborQuantity.price.price,
-          this.priceLaborQuantity.labor.labor,
-          this.priceLaborQuantity.quantity,
-          this.priceLaborQuantity.priceLaborUnit
+          new PriceLaborPayload(
+            this.priceLaborQuantity.price.price,
+            this.priceLaborQuantity.labor.labor,
+            this.priceLaborQuantity.quantity,
+            this.priceLaborQuantity.priceLaborUnit
+          )
         )
         .pipe(takeWhile(() => this.isAlive))
         .subscribe((totals) => {

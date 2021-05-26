@@ -1,4 +1,3 @@
-import { PriceAndLaborService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Injectable } from '@angular/core';
@@ -33,6 +32,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { loadPurchaseOrders, PurchaseOrdersActionTypes } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { ProcurementListsActionTypes } from '@hcworkspace/hcui/procurement-lists/data-access';
 import { loadSites } from '@hcworkspace/shared/sites/data-access';
+import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -45,7 +45,7 @@ export class OrchestrationEffects {
     private closeoutService: CloseoutService,
     private estimatesFacade: EstimatesFacade,
     private drawingFacade: DrawingsFacade,
-    private priceAndLaborService: PriceAndLaborService
+    private priceLaborService: PriceLaborService
   ) {}
 
   @Effect()
@@ -239,11 +239,6 @@ export class OrchestrationEffects {
     })
   );
 
-  navigateApiError(errorString: any) {
-    const errorStringText = JSON.stringify(errorString);
-    this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
-  }
-
   @Effect()
   graphicalQuantityChanged$ = this.actions$.pipe(
     ofType(EstimateTakeoffActions.updateSelectedLineItemQuantity),
@@ -254,15 +249,22 @@ export class OrchestrationEffects {
     ),
     filter(([action, selectedEstimateLineItem, allDrawings, isServerSideCalculationsFeatureFlagEnabled]) => {
       const hasDigitalDrawing = allDrawings?.some((d) => d.isDigitalDrawing);
-      return action.quantity && !selectedEstimateLineItem.isAssembly && hasDigitalDrawing && isServerSideCalculationsFeatureFlagEnabled;
+      return (
+        action.quantity &&
+        !selectedEstimateLineItem.isAssembly &&
+        hasDigitalDrawing &&
+        isServerSideCalculationsFeatureFlagEnabled
+      );
     }),
     switchMap(([action, selectedEstimateLineItem]) => {
-      return this.priceAndLaborService
+      return this.priceLaborService
         .calculateTotalPriceLabor(
-          selectedEstimateLineItem.unitPrice,
-          selectedEstimateLineItem.labor,
-          selectedEstimateLineItem.quantity,
-          selectedEstimateLineItem.priceLaborUnit
+          new PriceLaborPayload(
+            selectedEstimateLineItem.unitPrice,
+            selectedEstimateLineItem.labor,
+            selectedEstimateLineItem.quantity,
+            selectedEstimateLineItem.priceLaborUnit
+          )
         )
         .pipe(
           map((response) => {
@@ -271,4 +273,9 @@ export class OrchestrationEffects {
         );
     })
   );
+
+  navigateApiError(errorString: any) {
+    const errorStringText = JSON.stringify(errorString);
+    this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
+  }
 }

@@ -23,7 +23,7 @@
   (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
   [panelTopPosition]="'95px'"
   [panelHeight]="'calc(100% - 95px)'"
-  [isServerSideCalculationsEnabled]="true"
+  [isServerSideCalculationsEnabled]="isServerSideCalculationsFeatureFlagOn"
 ></mep-takeoff-add-custom-item>
 <mep-takeoff-add-item
   id="takeoffItemSlider"
@@ -40,7 +40,7 @@
   (formCanceled)="onCancelForm()"
   [isBaseManageWbsEnabled$]="isBaseManageWbsEnabled$"
   (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
-  [isServerSideCalculationsEnabled] = "true"
+  [isServerSideCalculationsEnabled] = "isServerSideCalculationsFeatureFlagOn"
 ></mep-takeoff-add-item>
 <mep-manage-work-breakdowns
   class="manage-work-breakdowns"
