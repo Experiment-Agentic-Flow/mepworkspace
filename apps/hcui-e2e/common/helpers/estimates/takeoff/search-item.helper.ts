@@ -38,4 +38,13 @@ export class SearchItemHelper {
         await browser.sleep(5000);
         await new AddTakeoffItemSliderPage().enterQuantity(quantity);
     }
+
+    async SearchAndAddTakeoffItemWithWBS(searchKey: string, selectRowNumber: number, quantity: string, workBreakdown: string): Promise<void> {
+        await this.SearchText(searchKey, true);
+        await new SearchPage().grid.selectRow(selectRowNumber);
+        await this.ClickTakeoffItemButton();
+        await browser.sleep(5000);
+        await new AddTakeoffItemSliderPage().enterQuantity(quantity);
+        await new AddTakeoffItemSliderPage().enterWorkBreakdown(workBreakdown);
+    }
 }
