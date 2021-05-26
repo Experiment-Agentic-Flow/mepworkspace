@@ -52,6 +52,14 @@
           padding-left: 0px;
         }
       }
+
+      .show-loading-tree {
+        position: absolute !important;
+        z-index: 1;
+        width: 246px;
+        padding: 0%;
+        top: 84px;
+      }
     }
   }
 
