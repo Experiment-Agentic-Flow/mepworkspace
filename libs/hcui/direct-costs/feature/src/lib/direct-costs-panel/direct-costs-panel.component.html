@@ -88,7 +88,9 @@
             </div>
 
             <div class="form-item">
-              <label class="theme-input-label" [class.theme-input-required-asterisk]="currentStatus.key === status.Approved"
+              <label
+                class="theme-input-label"
+                [class.theme-input-required-asterisk]="currentStatus.key === status.Approved"
                 >{{ t('cost') }} ({{ currencySymbol }})</label
               >
               <dx-number-box
@@ -110,11 +112,14 @@
 
             <div class="form-item">
               <label class="theme-input-label">{{ t('total') }} ({{ currencySymbol }})</label>
-              <div *ngIf="total != null; else totalPlaceholder"></div>
+              <div *ngIf="totalCost.total != null; else totalPlaceholder"></div>
               <input
                 id="totalValue"
                 formControlName="total"
-                value="{{ total | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}"
+                value="{{
+                  totalCost.total
+                    | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                }}"
                 readonly
               />
               <ng-template #totalPlaceholder><p id="totalPlaceholder">-</p></ng-template>

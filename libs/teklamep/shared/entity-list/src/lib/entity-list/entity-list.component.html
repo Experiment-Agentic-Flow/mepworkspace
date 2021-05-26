@@ -51,11 +51,7 @@
                 grayColor: product.data.type === 'unknown'
               }"
             >
-              {{
-                product.data[property.objectPropertyName] === 'unknown'
-                  ? t(product.data[property.objectPropertyName])
-                  : product.data[property.objectPropertyName]
-              }}
+              {{ product.data | propertyPath: property.objectPropertyName }}
             </td>
           </tr>
         </ng-container>
@@ -76,9 +72,7 @@
                   }"
                 >
                   {{
-                    product.data[property.objectPropertyName] === 'unknown'
-                      ? t(product.data[property.objectPropertyName])
-                      : product.data[property.objectPropertyName]
+                    product.data | propertyPath: property.objectPropertyName
                   }}
                 </tr>
               </td>

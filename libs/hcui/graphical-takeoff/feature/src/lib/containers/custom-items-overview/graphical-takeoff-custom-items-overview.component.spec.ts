@@ -139,7 +139,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     expect(component.customItemFormSubmitted.emit).toHaveBeenCalled();
   });
 
-  it('estimateItemServiceLoadItems() should be called with catalog="Custom" and distinctBy "ItemId"', () => {
+  it('estimateItemServiceLoadItems() should be called with catalog="Custom"', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const estimateId = '88877434532432';
     const accessToken = '979659659-23131-2313';
@@ -167,8 +167,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       filterOptions: <FilterOptions>{
         estimateId: estimateId,
         catalog: 'Custom',
-      },
-      distinctBy: 'ItemId',
+      }
     };
 
     expect(loadItemsSpy).toHaveBeenCalledTimes(1);

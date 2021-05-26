@@ -108,7 +108,7 @@ describe('Custom item in graphical takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe(CustomItemListsResources.DiscountMultiplier);
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe(CustomItemListsResources.Price);
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe(CustomItemListsResources.Labor);
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe(CustomItemListsResources.Labor);
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('30.07');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('45.145');
@@ -173,7 +173,7 @@ describe('Custom item in graphical takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe(CustomItemListsResources.DiscountMultiplier);
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe(CustomItemListsResources.Price);
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe(CustomItemListsResources.Labor);
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe(CustomItemListsResources.Labor);
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('30.07');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('45.145');
@@ -212,7 +212,7 @@ describe('Custom item in graphical takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe(CustomItemListsResources.DiscountMultiplier);
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe(CustomItemListsResources.Price);
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe(CustomItemListsResources.Labor);
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe(CustomItemListsResources.Labor);
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('0.95');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('1.433');
@@ -249,7 +249,7 @@ describe('Custom item in graphical takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe(CustomItemListsResources.DiscountMultiplier);
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe(CustomItemListsResources.Price);
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe(CustomItemListsResources.Labor);
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe(CustomItemListsResources.Labor);
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('0.95');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('1.433');
@@ -287,7 +287,7 @@ describe('Custom item in graphical takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe(CustomItemListsResources.DiscountMultiplier);
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe(CustomItemListsResources.Price);
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe(CustomItemListsResources.Labor);
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe(CustomItemListsResources.Labor);
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('0.95');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('1.433');
@@ -323,7 +323,7 @@ describe('Custom item in graphical takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe(CustomItemListsResources.DiscountMultiplier);
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe(CustomItemListsResources.Price);
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe(CustomItemListsResources.Labor);
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe(CustomItemListsResources.Labor);
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('0.95');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('1.433');

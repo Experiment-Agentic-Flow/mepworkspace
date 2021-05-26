@@ -512,6 +512,22 @@ describe('GraphicalTakeoffComponent', () => {
       expect(streamActiveScaleSpy).toHaveBeenCalled();
     });
 
+    it('should call onTakeOffToolbarAuditTrail on ngOnInit IF scale is set', () => {
+      const onTakeOffToolbarAuditTrailSpy = spyOn(component, 'onTakeOffToolbarAuditTrail');
+      component.isScaleSet = true;
+      component.ngOnInit();
+
+      expect(onTakeOffToolbarAuditTrailSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT call onTakeOffToolbarAuditTrail on ngOnInit IF scale is NOT set', () => {
+      const onTakeOffToolbarAuditTrailSpy = spyOn(component, 'onTakeOffToolbarAuditTrail');
+      component.isScaleSet = false;
+      component.ngOnInit();
+
+      expect(onTakeOffToolbarAuditTrailSpy).not.toHaveBeenCalled();
+    });
+
     it('should set activeBottomPanel to search on onTakeOffToolbarSearch call and set addCustomItemSliderOpen to false', () => {
       component.activeBottomPanel = null;
       component.addCustomItemSliderOpen = true;

@@ -1,0 +1,15 @@
+<div class="filters-container" *transloco="let t">
+  <div *ngFor="let filter of filters.dataSource">
+    <div *ngIf="filter.filterType === filterType.CheckboxDropdown || filter.filterType === filterType.SearchDropdown">
+      <mep-dropdown
+        [data]="filter.data"
+        [filterData]="filter"
+        [resetFiltersSubject]="resetFiltersSubject"
+        [disabledFilters]="disabledFilters"
+        (selected)="selectionChangeFilter($event, filter)"
+      ></mep-dropdown>
+    </div>
+    <div *ngIf="filter.filterType === filterType.Slider">Slider</div>
+  </div>
+  <button class="reset-filters-button" (click)="resetFilters()" [disabled]="disableResetButton()">Reset filters</button>
+</div>

@@ -11,18 +11,19 @@ describe('Default Value', () => {
 
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
-      await new NavigationHelper().LogonToSite(
-        browser.params.regionLogin.email,
-        browser.params.regionLogin.password
-      );
+      await new NavigationHelper().LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
+      await browser.sleep(3000);
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
+      await browser.sleep(3000);
     } else {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
+      await browser.sleep(3000);
     }
   });
 
   it('Create Estimate - Measurement Units (Region: Canada)', async () => {
     await new EstimatesPage().ClickCreateYourFirstEstimateButton();
+    await browser.sleep(3000);
     expect(await new CreateEstimatePage().GetMeasurementUnitsValue()).toBe(null);
   });
 });

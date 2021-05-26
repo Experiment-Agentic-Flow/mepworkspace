@@ -45,8 +45,8 @@ export class WbsFacade {
     this.store.dispatch(WbsActions.prepareNodeCreation({ nodeName: nodeName }));
   }
 
-  loadNodes(forestId: string, treeId: string) {
-    this.store.dispatch(WbsActions.loadNodes({ forestId: forestId, treeId: treeId }));
+  loadNodes(treesInformation: { forestId: string; treeId: string }[]) {
+    this.store.dispatch(WbsActions.loadNodes({ payload: treesInformation }));
   }
 
   setLastUserWbsNode(lastUsedNode: WbsNode) {

@@ -21,6 +21,7 @@ import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { NoItemsComponent } from '../../components/no-items/no-items.component';
 import { Directive, Input } from '@angular/core';
+import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 
 describe('ItemLibraryComponent', () => {
 
@@ -139,6 +140,7 @@ describe('ItemLibraryComponent', () => {
       setSelectedItem() { },
       setHeader(header: string) { },
       setBreadcrumbs(breadcrumbs: string) { },
+      setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
       resetFolderState() { }
     };
 

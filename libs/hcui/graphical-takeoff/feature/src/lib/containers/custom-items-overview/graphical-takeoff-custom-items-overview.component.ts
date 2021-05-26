@@ -66,7 +66,6 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
         };
         const requestOptions: RequestOptions = {
           filterOptions: filter,
-          distinctBy: 'ItemId',
         };
         this.itemsDataSource = this.stateService.estimateItemServiceLoadItems(this.itemsDataSource, accessToken, requestOptions);
         this.selectedEstimateId = selectedEstimateId;

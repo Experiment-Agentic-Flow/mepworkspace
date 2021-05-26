@@ -5,13 +5,35 @@
   mepBusySize="large"
   mepBusyPosition="centre"
 >
-
   <ng-template *ngIf="hasFavouriteItems; else showNoItems">
     <!-- TODO: replace ngtemplate with mep-grid -->
   </ng-template>
 
   <ng-template #showNoItems>
-    <mep-no-items *ngIf="!hasFavouriteItems" [message]="'itemManager.noFavoriteItemsMessage' | transloco"></mep-no-items>
+    <mep-no-items
+      *ngIf="!hasFavouriteItems"
+      [message]="'itemManager.noFavoriteItemsMessage' | transloco"
+    ></mep-no-items>
   </ng-template>
 
+  <mep-slider-panel
+    id="favoriteItemsSearch"
+    direction="bottom"
+    [canTrapFocus]="true"
+    [isOpen]="isAddItemPanelVisible"
+    [isHeaderHidden]="false"
+    [closePanelTitle]="'close' | transloco"
+    (close)="this.closePanel()"
+    (click)="this.onSliderPanelClicked($event)"
+    [ngClass]="{'add-item-panel-open': isAddItemPanelVisible}"
+  >
+    <ng-template #headerTitleTemplate>
+      <h2 class="title">{{'itemManager.favorites.addItemsToList' | transloco}}</h2>
+    </ng-template>
+    <ng-template #panelContent>
+      <div id="contentSearchContainer">
+        <mep-content-search data-test="new-content-search"></mep-content-search>
+      </div>
+    </ng-template>
+  </mep-slider-panel>
 </div>
