@@ -178,7 +178,7 @@ export class ContentDataService {
       data
         .filter(
           (item) =>
-            (filters.manufacturers.length != 0
+            (filters.manufacturers.length !== 0
               ? filters.manufacturers.includes(item.manufacturerName)
               : filters.category === item.componentGroup) &&
             filters.componentGroup === item.componentGroup &&
@@ -195,7 +195,7 @@ export class ContentDataService {
       data
         .filter(
           (item) =>
-            (filters.manufacturers.length != 0
+            (filters.manufacturers.length !== 0
               ? filters.manufacturers.includes(item.manufacturerName)
               : filters.category === item.componentGroup) &&
             filters.componentGroup === item.componentGroup &&
@@ -212,7 +212,7 @@ export class ContentDataService {
       data
         .filter(
           (item) =>
-            (filters.manufacturers.length != 0
+            (filters.manufacturers.length !== 0
               ? filters.manufacturers.includes(item.manufacturerName)
               : filters.category === item.componentGroup) &&
             filters.componentGroup === item.componentGroup &&
