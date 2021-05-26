@@ -50,7 +50,6 @@ import { EMPTY, NEVER, Observable, of, Subject, throwError } from 'rxjs';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 
@@ -234,6 +233,7 @@ describe('GraphicalTakeoffComponent', () => {
           },
         ]),
         annotationGroups$: of([<any>{id:"2343"}]),
+        featureServerSideCalculations$: EMPTY,
         currentAnnotation$: of(),
         currencySymbol$: of(),
         currentLineItemQuantity$: of(),
