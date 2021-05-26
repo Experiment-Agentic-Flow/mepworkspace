@@ -1696,6 +1696,7 @@
       "approved": "Approuvé",
       "nonApproved": "Non approuvé"
     },
+    "failedSaveDirectCost": "Erreur lors de l'enregistrement des coûts directs",
     "failedLoadDirectCosts": "Erreur lors du chargement de la liste des coûts directs",
     "grid": {
       "category": "Catégorie",
