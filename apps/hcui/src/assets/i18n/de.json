@@ -861,9 +861,9 @@
       "systemHours": "Angepasste Std",
       "totalSystemHours": "Gesamtstunden",
       "wbsBreakdown": "Gliederung",
-      "wbsFactor": "Arbeitsaufschlüsselungsfaktor",
-      "wbsHours": "Arbeitsaufschlüsselung Stundenanpassung",
-      "totalWbsHours": "Gesamtstunden Arbeitsaufschlüsselung"
+      "wbsFactor": "Gruppenfaktor",
+      "wbsHours": "Angepasste Std",
+      "totalWbsHours": "Gesamtstunden"
     },
     "footer": {
       "unfactoredLaborHours": "Nicht verrechnete Arbeitsstunden",
@@ -1203,7 +1203,8 @@
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
       "workBreakdownPlaceholder": "Filtern oder neue Kennzeichnung hinzufügen",
-      "manageWorkBreakdownOption": "Gliederungen verwalten"
+      "manageWorkBreakdownOption": "Gliederungen verwalten",
+      "workBreakdownPlaceholderEditMode": "Wählen..."
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Kunden-Arbeitsaufschlüsselungsarchiv konnte nicht erstellt werden",
@@ -1695,6 +1696,7 @@
       "approved": "Angenommen",
       "nonApproved": "Nicht angenommen"
     },
+    "failedSaveDirectCost": "Einzelkosten konnten nicht gespeichert werden",
     "failedLoadDirectCosts": "Fehler beim Laden der Liste der Einzelkosten",
     "grid": {
       "category": "Kategorie",

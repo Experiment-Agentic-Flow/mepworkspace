@@ -126,6 +126,7 @@ describe('ContentBrowserShellComponent', () => {
     },
     Entity: {
       selectedEntity: undefined,
+      filters: undefined,
     },
   };
 
@@ -253,6 +254,7 @@ describe('ContentBrowserShellComponent', () => {
       ...mockedState,
       Entity: {
         selectedEntity: testObject,
+        filters: undefined,
       },
     });
 
@@ -269,6 +271,7 @@ describe('ContentBrowserShellComponent', () => {
       ...mockedState,
       Entity: {
         selectedEntity: testObject,
+        filters: undefined,
       },
     });
 
