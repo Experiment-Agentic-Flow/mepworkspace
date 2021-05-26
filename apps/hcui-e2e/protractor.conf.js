@@ -42,6 +42,7 @@ exports.config = {
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   // PLEASE DO NOT DELETE
   suites: {
+    //V1 estimates
     Common: './src/**/common/specs/*.e2e-spec.ts',
     ContentSearch: './src/**/takeoff-ticksheet/content-search/specs/*.e2e-spec.ts',
     CloseoutFinalPricingMaterial: './src/**/material-specs/*.e2e-spec.ts',
@@ -60,12 +61,16 @@ exports.config = {
     MCAA: './src/**/authenticate/specs/*.e2e-spec.ts',
     PhysicalDrawings: './src/**/physical-drawings-tests/*.e2e-spec.ts',
     Systems: './src/**/systems/specs/*.e2e-spec.ts',
-    UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts'
+    UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
     //Contacts: './src/**/contacts/specs/*.e2e-spec.ts',
     //ItemManager: './specs/item-manager/**/*.e2e-spec.ts',
     //Schedule Items behind FF for all the regions
     //EstimateSetup: './src/**/estimate-setup/specs/*.e2e-spec.ts',
     //ScheduleItems: './src/**/estimate-setup/schedule-items/specs/*.e2e-spec.ts',
+
+    //V2 estimates
+    Summary: './specs/**/summary/*.e2e-spec.ts',
+    Assemblies: './specs/**/assemblies/*.e2e-spec.ts'
   },
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
@@ -78,13 +83,13 @@ exports.config = {
         "--disable-gpu",
         '--start-maximized',
         'lang=' + process.env.E2E_BROWSER_LOCALE,
-      ]
+      ],
+      excludeSwitches: ['enable-logging'],
     },
   },
   directConnect: true,
   baseUrl: baseTestUrl,
   framework: 'jasmine',
-  chromeDriver: '../../node_modules/webdriver-manager/selenium/chromedriver_89.0.4389.23.exe',
 
   SELENIUM_PROMISE_MANAGER: false,
 

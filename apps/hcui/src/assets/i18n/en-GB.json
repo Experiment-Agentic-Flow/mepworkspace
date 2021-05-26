@@ -2,6 +2,7 @@
   "save": "Save",
   "create": "Create",
   "cancel": "Cancel",
+  "close": "Close",
   "name": "Name",
   "edit": "Edit",
   "remove": "Remove",
@@ -672,6 +673,7 @@
     "quantityMessage": "Quantity must be a number between -9999999999.999 and 9999999999.999",
     "assemblyQuantityMessage": "Quantity cannot be 0",
     "grid": {
+      "source": "Source",
       "catalogueNumber": "Catalogue Number",
       "itemDescription": "Item Description",
       "material": "Material",
@@ -745,6 +747,14 @@
     },
     "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing."
   },
+  "source": {
+    "ItemLibrary": "Item Library",
+    "Assemblies": "Assemblies",
+    "Custom": "Custom",
+    "Luckins": "Luckins",
+    "LuckinsIGH": "IGH",
+    "TopazNaElectrical": "Trade Service"
+  },
   "takeoff": {
     "countBased": "Count Based",
     "lengthBased": "Length Based",
@@ -774,6 +784,8 @@
       "annotate": "Annotate",
       "nextSummary": "Next: Summary",
       "unableToRotate": "Unable to rotate drawing because there are annotations or takeoffs",
+      "polygon": "Polygon",
+      "dimension": "Dimension",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",
@@ -935,6 +947,11 @@
     "folderDuplicateNameMessage": "Please enter a unique folder name.",
     "createFolder": "Create Folder",
     "createItemList": "Create Item List",
+    "favorites": {
+      "addItemsToList": "Add Items To List",
+      "addItemsButton": "Add Items",
+      "addToListButton": "Add To List"
+    },
     "deleteFolderDialog": {
       "title": "Delete Folder?",
       "message": "Are you sure you want to delete {{folderName}}? All sub-folders and item lists within this folder will be removed from \"My Content\", and any custom items within them will not be able to be taken off in future estimates.",
@@ -950,7 +967,8 @@
       "deleteItemListErrorMessage": "Error with item list deletion"
     },
     "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list.",
-    "noFavoritesMessage": "There are no lists here! Click \"Create List\" to add your first favourite list."
+    "noFavoritesMessage": "There are no lists here! Click \"Create List\" to add your first favourite list.",
+    "noFavoriteItemsMessage": "There are no items here! Click \"Add Item\" to add your first item to this list."
   },
   "itemList": {
     "description": "Item Description",
@@ -1185,7 +1203,8 @@
     "workBreakdownSelection": {
       "workBreakdownSection": "Work Breakdown",
       "workBreakdownPlaceholder": "Filter or add new tag",
-      "manageWorkBreakdownOption": "Manage Work Breakdowns"
+      "manageWorkBreakdownOption": "Manage Work Breakdowns",
+      "workBreakdownPlaceholderEditMode": "Select..."
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Failed to create customer Work Breakdown repository",
@@ -1490,7 +1509,9 @@
       "contractNamePlaceholder":"Enter name",
       "contractDescriptionPlaceholder":"Enter description",
       "create":"Create",
-      "cancel":"Cancel"
+      "cancel":"Cancel",
+      "idIsRequired": "ID is required",
+      "pleaseEnterUniqueId": "Please enter a unique ID"
     },
     "contractStatuses": {
       "inProgress": "In Progress",
@@ -1633,7 +1654,7 @@
     },
     "procurementDialog": {
       "title": "Add To Existing Purchase Order",
-      "description": "Add {{totalItems}} item(s) to a purchase order selected below",
+      "description": "Add {{numberOfSelectedItems}} item(s) to a purchase order selected below",
       "placeholder": "Type to filter",
       "openPurchaseOrder": "Open purchase order",
       "addButton": "Add",
@@ -1675,6 +1696,7 @@
       "approved": "Approved",
       "nonApproved": "Non approved"
     },
+    "failedSaveDirectCost": "Failed to save direct cost",
     "failedLoadDirectCosts": "Failed to load direct costs",
     "grid": {
       "category": "Category",
@@ -1686,5 +1708,9 @@
       "noData": "No data",
       "noDataText": "There are no costs here! Click \"Create Cost\" to add your first cost to this list."
     }
+  },
+  "toolbarTemplates": {
+    "editItemTooltip": "Edit Item",
+    "deleteItemTooltip": "Delete Item"
   }
 }

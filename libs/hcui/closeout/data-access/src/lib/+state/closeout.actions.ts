@@ -458,7 +458,9 @@ export type CloseoutAction =
   UpdateWbsBreakdownsModel |
 
   ResetFinalPricing |
-  FinalPricingTotalsUpdated ;
+  FinalPricingTotalsUpdated|
+  UpdateLaborPricingModel|
+  UpdateTotals ;
 
 
 export const fromCloseoutActions = {

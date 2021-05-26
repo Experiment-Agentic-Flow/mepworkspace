@@ -1,6 +1,7 @@
 import { fabric } from 'fabric';
 import ActiveCanvas from './+state/active-canvas';
 import { CanvasManager } from './canvas-manager';
+import Connection from './core/connection';
 import Selector from './core/selector';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 
@@ -26,6 +27,8 @@ describe('Canvas Manager', () => {
       },
     };
 
+    spyOn(Connection, 'bindConnectedObjects');
+
     spyOn(Selector, 'getGroupByObject').and.callFake(() => spyResults.Selector.getGroupByObject);
     spyOn(Selector, 'getObjectGroup');
   });
@@ -35,6 +38,17 @@ describe('Canvas Manager', () => {
       (FabricExtensionsService.initialize as jasmine.Spy).calls.reset();
       canvasManager = new CanvasManager();
       expect(FabricExtensionsService.initialize).toHaveBeenCalledWith();
+    });
+  });
+  
+  describe('bindConnectedObjects', () => {
+    it('should bind all canvas connected objects', () => {
+      const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
+      spyOn(ActiveCanvas.canvas, 'getObjects').and.returnValue([...objects] as any);
+
+      canvasManager.bindConnectedObjects();
+
+      expect(Connection.bindConnectedObjects).toHaveBeenCalledWith(objects);
     });
   });
 

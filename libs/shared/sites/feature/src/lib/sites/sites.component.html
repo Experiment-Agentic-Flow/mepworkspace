@@ -1,12 +1,11 @@
 <div class="container-fluid p-0" *transloco="let t; read: 'sites'">
-  <div class="row sites-header-space">
-    <h1 id="sites-title">{{ t('title') }}</h1>
-  </div>
 
-  <div class="row sites-header-space">
-    <button class="theme-button-primary" id="createNewSite" (click)="onOpenSitesPanel()">{{
-      t('createNew')
-    }}</button>
+  <div class="row no-gutters p-2" id="sitesActionBar">
+    <div class="col text-right">
+      <button class="theme-button-primary" id="createNewSite" (click)="onOpenSitesPanel()">{{
+        t('createNew')
+      }}</button>
+    </div>
   </div>
 
   <div>

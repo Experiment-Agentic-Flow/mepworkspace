@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { ContractsDataAccessConfig } from '../config/contracts.config';
 import { ContractsService } from './contracts.service';
-import { Contract, ContractStatus } from '@hcworkspace/data-models/estimate-models';
+import { Contract, ContractStatus, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Currency } from '@hcworkspace/utils-common';
 
 describe('ContactsService', () => {
   const uri = 'http://contractsUri';
@@ -26,6 +27,8 @@ describe('ContactsService', () => {
           name: 'test name 1',
           createdDate: null,
           status: ContractStatus.InProgress,
+          currency: Currency.USD,
+          industry: DiscriminatorIndustry.Electrical,
         },
         {
           id: '222',
@@ -34,6 +37,8 @@ describe('ContactsService', () => {
           name: 'test name 2',
           createdDate: null,
           status: ContractStatus.Complete,
+          currency: Currency.GBP,
+          industry: DiscriminatorIndustry.Mechanical,
         },
       ];
       const contractsService: ContractsService = TestBed.inject(ContractsService);
@@ -58,6 +63,8 @@ describe('ContactsService', () => {
         name: 'test name',
         createdDate: null,
         status: null,
+        currency: Currency.USD,
+        industry: DiscriminatorIndustry.Electrical,
       };
       const contractsService: ContractsService = TestBed.inject(ContractsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -69,6 +76,30 @@ describe('ContactsService', () => {
       createContract.flush(contract);
       expect(returnedContract).toEqual(contract);
       httpTestingController.verify();
+    });
+  });
+
+  describe('contractExists', () => {
+    it('should check contract Id exists', () => {
+      const config: ContractsDataAccessConfig = TestBed.inject(ContractsDataAccessConfig);
+      config.contractsURI = 'http://estimate-line-item/contract.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(ContractsService);
+      const contractId = 'contract-id';
+
+      let data = null;
+      subject.contractExists(contractId).subscribe((contractExists) => (data = contractExists));
+
+      const expectedUrl = config.contractsURI + '/contracts/contractExists?contractId=' + contractId;
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+
+      testRequest.flush('true');
+      expect(data).toBeTruthy();
     });
   });
 });

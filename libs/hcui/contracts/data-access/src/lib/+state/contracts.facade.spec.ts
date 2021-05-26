@@ -6,7 +6,8 @@ import { ContractsPartialState, ContractsState } from './contracts.reducer';
 import { contractsQuery } from './contracts.selectors';
 import { EMPTY, of } from 'rxjs';
 import * as ContractsActions from './contracts.actions';
-import { Contract, ContractStatus } from '@hcworkspace/data-models/estimate-models';
+import { Contract, ContractStatus, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Currency } from '@hcworkspace/utils-common';
 
 describe('ContractsFacade', () => {
   const initialState: ContractsState = {
@@ -40,6 +41,8 @@ describe('ContractsFacade', () => {
         description: 'description 1',
         createdDate: new Date('02/01/2021'),
         status: ContractStatus.InProgress,
+        currency: Currency.USD,
+        industry: DiscriminatorIndustry.Electrical,
       },
       {
         id: '2',
@@ -48,6 +51,8 @@ describe('ContractsFacade', () => {
         description: 'description 2',
         createdDate: new Date('02/03/2021'),
         status: ContractStatus.Complete,
+        currency: Currency.GBP,
+        industry: DiscriminatorIndustry.Mechanical,
       },
     ];
     spyOn(store, 'select').and.callFake((selector) => {
@@ -113,6 +118,8 @@ describe('ContractsFacade', () => {
       name: 'test name',
       createdDate: null,
       status: null,
+      currency: Currency.USD,
+      industry: DiscriminatorIndustry.Electrical,
     };
 
     facade.createContract(contract);
@@ -139,5 +146,15 @@ describe('ContractsFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(ContractsActions.closePanel());
+  });
+
+  it('selectContract should dispatch a SelectContract action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    const facade = new ContractsFacade(store);
+    facade.selectContract('001');
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(ContractsActions.selectContract({ payload: '001' }));
   });
 });

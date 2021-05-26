@@ -3,7 +3,7 @@ import { CanActivate, ActivatedRouteSnapshot, UrlTree, Router } from '@angular/r
 import { combineLatest, Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -11,7 +11,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 export class EstimateV2Guard implements CanActivate {
   constructor(
     private estimatesFacade: EstimatesFacade,
-    private drawingsFacade: DrawingsFacade,
+    private stateService: StateService,
     private router: Router
   ) {}
 
@@ -23,7 +23,7 @@ export class EstimateV2Guard implements CanActivate {
   canActivate(
     next: ActivatedRouteSnapshot
   ): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
-    return combineLatest([this.estimatesFacade.selectedEstimate$, this.drawingsFacade.allDrawings$]).pipe(
+    return combineLatest([this.estimatesFacade.selectedEstimate$, this.stateService.allDrawings$]).pipe(
       switchMap(([selectedEstimate, allDrawings]) => {
         const hasDigitalDrawing = allDrawings?.some(d => d.isDigitalDrawing);
 

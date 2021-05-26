@@ -1,5 +1,11 @@
 <ng-container *transloco="let t">
   <div class="shell-container">
+    <div class="navbar-area">
+      <mep-navbar-selector class="navbar-selector"
+        [breadcrumbs]="breadCrumbs"
+        (selectedItem)="selectionIndexChanged($event)"
+      ></mep-navbar-selector>
+    </div>
     <div class="router-area">
       <router-outlet></router-outlet>
     </div>
