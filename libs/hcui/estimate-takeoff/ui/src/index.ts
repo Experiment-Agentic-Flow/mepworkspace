@@ -6,3 +6,4 @@ export * from './lib/components/templates/price-labor-unit-cell-template.compone
 export * from './lib/components/templates/work-breakdown-cell-template.component';
 export * from './lib/components/templates/quantity-cell-template.component';
 export * from './lib/components/templates/source-cell-template.component';
+export * from './lib/components/templates/work-breakdown-edit-cell-template.component';
