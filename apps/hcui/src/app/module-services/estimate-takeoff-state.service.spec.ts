@@ -229,4 +229,16 @@ describe('EstimateTakeoffStateService', () => {
 
     expect(wbsFacade.toggleManageWbsSlider).toHaveBeenCalledWith(true);
   });
+
+  it('should return featureServerSideCalculations$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureServerSideCalculations$ = of(true);
+
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.featureServerSideCalculations$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
 });

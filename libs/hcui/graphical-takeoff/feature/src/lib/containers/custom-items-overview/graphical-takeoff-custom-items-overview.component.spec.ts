@@ -1,10 +1,8 @@
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import {
   EstimateTakeoffConfig,
   FilterOptions,
-  PriceAndLaborService,
   RequestOptions,
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { CustomItemGridComponent} from '@hcworkspace/hcui/estimate-takeoff/feature';
@@ -60,21 +58,13 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     error(message: string) {},
   };
 
-  const priceAndLaborServiceStub = <any>{
-    calculateTotalPriceLabor(price: number, labor: number, quantity: number, priceLaborUnit: number) { },
-  };
-
-  const mockLicenseFacade = <any> {
-    featureServerSideCalculations$: of(true)
-  };
-
   let component;
   let fixture;
 
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, HcuiSharedUiModule],
+      imports: [TranslocoTestingModule, HcuiSharedUiModule, HcuiTakeoffUiModule],
       declarations: [
         GraphicalTakeoffCustomItemsOverviewComponent,
         MockComponent(CustomItemGridComponent),
@@ -85,8 +75,6 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
         { provide: EstimateTakeoffConfig, useFactory: () => config },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ToastService, useFactory: () => toastServiceStub },
-        { provide: PriceAndLaborService, useFactory: () => priceAndLaborServiceStub },
-        { provide: LicenseFacade, useFactory: () => mockLicenseFacade },
       ],
     }).compileComponents();
 
@@ -344,32 +332,5 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     expect(takeoffAddCustomItemComponent.panelHeight).toEqual('calc(100% - 48px)');
     expect(takeoffAddCustomItemComponent.panelTopPosition).toEqual('48px');
     done();
-  });
-
-  it('should call calculateTotalPriceLabor from PriceAndLaborService and set totalPrice and totalLabor for priceLaborTotal', () => {
-    const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
-    const component = fixture.componentInstance;
-    const priceLaborQuantity: PriceLaborQuantity = {
-      price: { price: 10 },
-      labor: { labor: 20 },
-      quantity: 5,
-      priceLaborUnit: 2,
-    };
-    const priceAndLaborService: PriceAndLaborService = TestBed.inject(PriceAndLaborService);
-    const calculateTotalPriceLaborSpy = spyOn(priceAndLaborService, 'calculateTotalPriceLabor').and.returnValue(
-      of({ totalPrice: 25, totalLabor: 50 })
-    );
-    component.priceLaborTotal = priceLaborQuantity;
-
-    component.calculateTotalPriceLabor(priceLaborQuantity);
-
-    expect(calculateTotalPriceLaborSpy).toHaveBeenCalledWith(
-      priceLaborQuantity.price.price,
-      priceLaborQuantity.labor.labor,
-      priceLaborQuantity.quantity,
-      priceLaborQuantity.priceLaborUnit
-    );
-    expect(component.priceLaborTotal.price.totalPrice).toEqual(25);
-    expect(component.priceLaborTotal.labor.totalLabor).toEqual(50);
   });
 });

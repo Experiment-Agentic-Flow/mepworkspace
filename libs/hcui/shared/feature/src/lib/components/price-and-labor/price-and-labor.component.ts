@@ -1,10 +1,11 @@
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { takeWhile } from 'rxjs/operators';
-import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
 
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
+import { PriceLaborService } from '../../services/price-labor.service';
+import { PriceLaborPayload } from '../../models/price-labor-payload';
 
 @Component({
   selector: 'mep-price-and-labor',
@@ -59,7 +60,6 @@ export class PriceAndLaborComponent implements OnInit, OnDestroy {
   ngOnChanges() {
     this.updateForm();
     this.updatePriceLaborQuantity();
-    // this.priceLaborQuantity.priceLaborUnit = 1;
     this.calculateTotals(
       this.priceLaborQuantity.price.price,
       this.priceLaborQuantity.labor.labor,
@@ -158,7 +158,7 @@ export class PriceAndLaborComponent implements OnInit, OnDestroy {
     return valueNumber;
   }
 
-  private calculateTotals(price: any, labor: any, quantity: number, priceLaborUnit: number) {
+  calculateTotals(price: any, labor: any, quantity: number, priceLaborUnit: number) {
     this.priceLaborQuantity.price.price = this.convertFormattedRepresentationToNumber(price);
     this.priceLaborQuantity.labor.labor = this.convertFormattedRepresentationToNumber(labor);
     this.priceLaborQuantity.quantity = quantity;
@@ -203,7 +203,7 @@ export class PriceAndLaborComponent implements OnInit, OnDestroy {
     }
   }
 
-  private getLocalizedValue(value: number, fractionDigits: number) {
+  getLocalizedValue(value: number, fractionDigits: number) {
     return this.translocoLocaleService.localizeNumber(value, 'decimal', this.translocoLocaleService.getLocale(), {
       minimumFractionDigits: fractionDigits,
       maximumFractionDigits: fractionDigits,
