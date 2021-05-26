@@ -14,12 +14,15 @@ import {
   SetToken,
   LoginIsValid,
   GetSessionError,
+  Authorize,
 } from './mep-authenticate.actions';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { hot } from 'jasmine-marbles';
+import { cold, hot } from 'jasmine-marbles';
 import { MepAuthenticateFacade } from './mep-authenticate.facade';
 import { MepCredentialService } from '../services/mep-credential.service';
 import { SessionToken } from '../models/session-token.model';
+import { SessionResponse } from '../models/session-response.model';
+import { TokenParserService } from '../services/token-parser.service';
 
 describe('MepAuthenticateEffects', () => {
   let actions$: Observable<any>;
@@ -56,11 +59,18 @@ describe('MepAuthenticateEffects', () => {
     aptrinsicIdentify() { },
   };
 
+  let tokenParserService: Partial<TokenParserService>;
+
   beforeEach(() => {
+    tokenParserService = {
+      buildSessionToken: jasmine.createSpy('TokenParserService.buildSessionToken'),
+    };
+
     const mepCredentialServiceStub = <any>{
-      logout() { },
-      isSessionValid() { },
-      loginAuthViaTpass() { },
+      logout() {},
+      getSession() {},
+      isSessionValid() {},
+      loginAuthViaTpass() {},
     };
 
     const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
@@ -76,6 +86,7 @@ describe('MepAuthenticateEffects', () => {
         DataPersistence,
         provideMockStore({ initialState }),
         { provide: MepCredentialService, useFactory: () => mepCredentialServiceStub },
+        { provide: TokenParserService, useFactory: () => tokenParserService },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         provideMockActions(() => actions$),
       ],
@@ -121,6 +132,42 @@ describe('MepAuthenticateEffects', () => {
       actions$ = hot('a', { a: new GetSession() });
 
       expect(mepAuthenticateEffects.getSession$).toBeObservable(hot('a', { a: new GetSessionError(<any>{}) }));
+    });
+  });
+
+  describe('authorize$ (Authorize action)', () => {
+    it('should dispatch SetToken if session response is truthy', () => {
+      const accessToken = 'test-access-token';
+      const sessionResponse = { accessToken } as SessionResponse;
+
+      const credServiceStub = TestBed.inject(MepCredentialService);
+      spyOn(credServiceStub, 'getSession').and.returnValue(of(sessionResponse));
+
+      const sessionToken = { accessToken, name: 'Jane Doe' } as SessionToken;
+      (tokenParserService.buildSessionToken as jasmine.Spy).and.callFake(() => sessionToken);
+
+      actions$ = hot('a', { a: new Authorize(accessToken) });
+
+      const subject = TestBed.inject(MepAuthenticateEffects);
+
+      expect(subject.authorize$).toBeObservable(hot('a', { a: new SetToken(sessionToken) }));
+      expect(credServiceStub.getSession).toHaveBeenCalledWith(accessToken);
+      expect(tokenParserService.buildSessionToken).toHaveBeenCalledWith(sessionResponse);
+    });
+
+    it('should NOT dispatch anything if session response is falsy', () => {
+      const accessToken = 'test-access-token';
+
+      const credServiceStub = TestBed.inject(MepCredentialService);
+      spyOn(credServiceStub, 'getSession').and.returnValue(of(null));
+
+      actions$ = hot('a', { a: new Authorize(accessToken) });
+
+      const subject = TestBed.inject(MepAuthenticateEffects);
+
+      expect(subject.authorize$).toBeObservable(cold('-'));
+      expect(credServiceStub.getSession).toHaveBeenCalledWith(accessToken);
+      expect(tokenParserService.buildSessionToken).not.toHaveBeenCalled();
     });
   });
 

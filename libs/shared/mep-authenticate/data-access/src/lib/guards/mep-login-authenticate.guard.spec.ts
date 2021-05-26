@@ -1,4 +1,3 @@
-import { APP_BASE_HREF } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
@@ -9,19 +8,34 @@ import { MepLoginAuthenticateGuard } from './mep-login-authenticate.guard';
 describe('MepLoginAuthenticateGuard', () => {
   let guard: MepLoginAuthenticateGuard;
 
+  let mepAuthenticateFacade: Partial<MepAuthenticateFacade>;
+
   beforeEach(() => {
-    const mepAuthenticateFacadeStub = <any>{
-      login() {},
+    mepAuthenticateFacade = {
+      authorize: jasmine.createSpy('MepAuthenticateFacade.authorize'),
+      login: jasmine.createSpy('MepAuthenticateFacade.login'),
     };
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       providers: [
         MepLoginAuthenticateGuard,
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
         { provide: MepCredentialService, useValue: {} },
       ],
     });
     guard = TestBed.inject(MepLoginAuthenticateGuard);
+    guard.window = <any>{
+      location: {
+        _href: '',
+        get href() {
+          return this._href;
+        },
+        set href(value: string) {
+          this._href = value;
+        },
+      },
+    };
   });
 
   it('should be created', () => {
@@ -36,20 +50,11 @@ describe('MepLoginAuthenticateGuard', () => {
       mepCredentialService.clientIdQ = 'clientIdQ/';
       mepCredentialService.consumerKey = 'consumerKey';
       mepCredentialService.productId = 'productId';
-      guard.window = <any>{
-        location: {
-          _href: '',
-          get href() {
-            return this._href;
-          },
-          set href(value: string) {
-            this._href = value;
-          },
-        },
-      };
       guard.canActivate(<any>{ queryParams: {} });
 
       expect(guard.window.location.href).toEqual('tpassUrl/redirectUrl/clientIdQ/consumerKey');
+      expect(mepAuthenticateFacade.authorize).not.toHaveBeenCalled();
+      expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();
     });
 
     it('should verify the code and productId are valid if code is from query params', () => {
@@ -59,12 +64,22 @@ describe('MepLoginAuthenticateGuard', () => {
       mepCredentialService.clientIdQ = 'clientIdQ/';
       mepCredentialService.consumerKey = 'consumerKey';
       mepCredentialService.productId = 'productId';
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      spyOn(mepAuthenticateFacade, 'login');
 
       guard.canActivate(<any>{ queryParams: { code: 'code' } });
 
       expect(mepAuthenticateFacade.login).toHaveBeenCalledWith('code', 'productId');
+      expect(mepAuthenticateFacade.authorize).not.toHaveBeenCalled();
+      expect(guard.window.location.href).toEqual('');
+    });
+
+    it('should authorize with accessToken from query params if it exists', () => {
+      const accesstoken = 'test-access-token';
+
+      guard.canActivate({ queryParams: { accesstoken } } as any);
+
+      expect(mepAuthenticateFacade.authorize).toHaveBeenCalledWith(accesstoken);
+      expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();
+      expect(guard.window.location.href).toEqual('');
     });
   });
 });
