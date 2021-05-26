@@ -87,7 +87,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.onRowRemoved = () => this.onRowRemoved();
     this.gridOptions.onRowValidating = (event: { isValid: boolean }) => this.onRowValidating(event);
-    this.gridOptions.onSaved = (event: { component?: DataGrid; element?: HTMLElement; model?: any; changes?: any[] }) =>
+    this.gridOptions.onSaved = (event: {changes?: any[] }) =>
       this.onSaveWbs(event);
     this.gridOptions.onEditCanceled = () => this.onEditCanceled();
     this.wbsFacade.customerForestId$.pipe(take(1)).subscribe((customerForestId) => {
@@ -200,7 +200,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     dxGridInstance.addRow();
   }
 
-  onSaveWbs(event: { changes?: any[]; component?: DataGrid; element?: HTMLElement }) {
+  onSaveWbs(event: { changes?: any[] }) {
     //the insert case handles both creation of a new node and reactivation of an existing deleted node
     if (event.changes[0].type === 'insert') {
       const nodeName = event.changes[0].data.nodeName;
