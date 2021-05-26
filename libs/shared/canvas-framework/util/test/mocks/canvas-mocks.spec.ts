@@ -19,7 +19,56 @@ export default class CanvasMocks {
     button: 0,
     buttons: 1,
     relatedTarget: null,
+    isClick: undefined,
   };
+
+  /**
+   * Draws multiple lines based on pointers.
+   */
+  static drawCanvasLines(canvas, pointers, skipValidation = false) {
+    this.currentCanvas = canvas;
+
+    if (!skipValidation && (!pointers || pointers.length <= 1)) {
+      throw 'Pointers should be at least 3.';
+    }
+
+    if (pointers.length < 1) {
+      return;
+    }
+
+    for (var i = 1; i < pointers.length; i++) {
+      this.drawPartLine(this.currentCanvas, pointers[i - 1], pointers[i]);
+    }
+
+    this.fireMouseUp(this.currentCanvas, pointers[pointers.length - 1], this.eventOptions);
+  }
+
+  /**
+   * Click and move for making lines.
+   */
+  static drawPartLine(canvas, pointerStart, pointerEnd) {
+    this.fireMouseUp(canvas, pointerStart, this.eventOptions);
+    this.eventOptions.isClick = false;
+
+    this.fireMouseMove(canvas, pointerEnd, this.eventOptions);
+    this.eventOptions.isClick = false;
+  }
+
+  static fireKeyDownEscape(canvas) {
+    const event = {
+      which: Constants.KEY_CODES.Escape,
+    };
+
+    canvas.fire('key:down', event);
+  }
+
+  static fireKeyDownEnter(canvas) {
+    const event = {
+      which: Constants.KEY_CODES.Enter,
+    };
+
+    canvas.fire('key:down', event);
+  }
 
   /**
    * Triggers a mouse up event at the specified pointer
@@ -93,11 +142,51 @@ export default class CanvasMocks {
     canvas.fire(Constants.EVENTS.endRun, args);
   }
 
-  static fireKeyDownDelete(canvas: fabric.Canvas) {
+  /**
+   * Trigger custom event cancelRun on canvas
+   */
+  static fireCancelRun(canvas, isExternal) {
+    canvas.fire(Constants.EVENTS.cancelRun, isExternal);
+  }
+
+  static fireObjectModified(canvas, object) {
+    const event = {
+      target: object,
+    };
+
+    canvas.fire('object:modified', event);
+  }
+
+  static fireObjectMoving(canvas, object) {
+    const event = {
+      target: object,
+    };
+
+    canvas.fire('object:moving', event);
+  }
+
+  static fireKeyUpDelete(canvas: fabric.Canvas, options = undefined) {
     const event = {
       which: Constants.KEY_CODES.Delete,
     };
+    Object.assign(event, options);
 
-    canvas.fire('key:down', event);
+    canvas.fire('key:up', event);
+  }
+
+  static fireSelectionCreated(canvas, object) {
+    const event = {
+      target: object,
+      e: {
+        offsetX: object.left,
+        offsetY: object.top,
+      },
+    };
+
+    canvas.fire('selection:created', event);
+  }
+
+  static fireSelectionCleared(canvas) {
+    canvas.fire('selection:cleared', {});
   }
 }

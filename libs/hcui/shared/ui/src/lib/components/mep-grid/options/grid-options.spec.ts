@@ -1,11 +1,12 @@
-import { defaultMEPExtensionMethods } from '../extensions/extension-methods';
 import { defaultEditingOptions } from './editing-options';
 import { createGridOptions } from './grid-options';
 import { defaultGroupingOptions } from './grouping-options';
+import { defaultKeyboardNavigationOptions } from './keyboard-navigation-options';
 import { defaultPagingOptions } from './paging-options';
 import { defaultScrollOptions } from './scroll-options';
 import { defaultSelectionOptions } from './selection-options';
 import { defaultStateStoreOptions } from './state-store-options';
+import { defaultToolbarOptions } from './toolbar-options';
 
 describe('createGridOptions', () => {
   it('should validate that column options have been specified', () => {
@@ -21,7 +22,8 @@ describe('createGridOptions', () => {
     expect(options.allowColumnResizing).toEqual(true);
     expect(options.columnAutoWidth).toEqual(true);
     expect(options.columns).toEqual(<any>[{}]);
-    expect(options.editing).toEqual(defaultEditingOptions), expect(options.height).toEqual('100%');
+    expect(options.editing).toEqual(defaultEditingOptions), 
+    expect(options.height).toEqual('100%');
     expect(options.filterRow).toBeUndefined();
     expect(options.hoverStateEnabled).toEqual(true);
     expect(options.noDataText).toEqual(undefined);
@@ -41,6 +43,8 @@ describe('createGridOptions', () => {
     expect(options.grouping).toEqual(defaultGroupingOptions);
     expect(options.wordWrapEnabled).toEqual(true);
     expect(options.columnResizingMode).toEqual('widget');
+    expect(options.toolbarOptions).toEqual(defaultToolbarOptions);
+    expect(options.keyboardNavigation).toEqual(defaultKeyboardNavigationOptions);
   });
 
   it('should maintain configured column options over their defaults', () => {
@@ -65,7 +69,7 @@ describe('createGridOptions', () => {
       onContentReady: onContentReady,
       onEditorPreparing: onEditorPreparing,
       wordWrapEnabled: true,
-      columnResizingMode : 'widget',
+      columnResizingMode: 'widget',
       summary: {
         totalItems: [],
         groupItems: []

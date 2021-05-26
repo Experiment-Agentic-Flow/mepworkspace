@@ -23,7 +23,7 @@ describe('Element Selector Basic', async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
 
-    accessToken = requestResponse.body.access_token;
+    accessToken = requestResponse.body.accessToken;
   });
   beforeEach(async () => {
     await page.navigateTo(accessToken);
@@ -138,12 +138,7 @@ describe('Element Selector Basic', async () => {
     await selectCopperProductLine.click();
     await browser.driver.sleep(sleepTime);
 
-    expect(
-      await page
-        .getTreeViewItem()
-        .get(1)
-        .getAttribute(classAttribute)
-    ).toContain(selectedTreeItem);
+    expect(await page.getTreeViewItem().get(1).getAttribute(classAttribute)).toContain(selectedTreeItem);
   });
 
   it('Test if the value selected appears in the text box', async () => {
@@ -159,10 +154,7 @@ describe('Element Selector Basic', async () => {
     await selectThirdManufacturer.click();
     await browser.driver.sleep(sleepTime);
 
-    const selectionText = await page
-      .getTreeViewItem()
-      .get(2)
-      .getText();
+    const selectionText = await page.getTreeViewItem().get(2).getText();
 
     expect(await page.getProductLineSearchValue()).toEqual(selectionText);
   });
@@ -208,10 +200,7 @@ describe('Element Selector Basic', async () => {
 
   // TOOLTIP
   it('Test if the tooltip is visible on hover', async () => {
-    await browser
-      .actions()
-      .mouseMove(page.getDiameterSign().first())
-      .perform();
+    await browser.actions().mouseMove(page.getDiameterSign().first()).perform();
     await browser.driver.sleep(sleepTime);
 
     const tooltipVisibility = page.getTooltip().first();

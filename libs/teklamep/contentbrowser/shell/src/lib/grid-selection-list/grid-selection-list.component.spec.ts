@@ -122,7 +122,7 @@ describe('GridSelectionListComponent', () => {
   using.cases(
     [ filtersMock, filtersMock[0].id, 1, 0],
     [ filtersMock[0].children, filtersMock[0].children[0].id, 1, 0],
-    [ filtersMock[0].children, filtersMock[0].children[1].id, 0, 1]
+    [ filtersMock[0].children, filtersMock[0].children[1].id, 1, 1]
   ).it('select item', (currentFilters, selectedId, facadeUpdateCalls, routerCalls) => {
     spyOn(contentBrowserFacade, 'updateSelectedFilters');
     spyOn((component as any).router, 'navigate');

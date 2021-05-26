@@ -16,9 +16,7 @@ import {
   GetSessionError,
   Authorize,
 } from './mep-authenticate.actions';
-import { CookieService } from 'ngx-cookie-service';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { Router } from '@angular/router';
 import { cold, hot } from 'jasmine-marbles';
 import { MepAuthenticateFacade } from './mep-authenticate.facade';
 import { MepCredentialService } from '../services/mep-credential.service';
@@ -58,7 +56,7 @@ describe('MepAuthenticateEffects', () => {
   };
 
   const aptrinsicStub = <any>{
-    aptrinsicIdentify() {},
+    aptrinsicIdentify() { },
   };
 
   let tokenParserService: Partial<TokenParserService>;
@@ -75,13 +73,10 @@ describe('MepAuthenticateEffects', () => {
       loginAuthViaTpass() {},
     };
 
-    const router: Router = <any>{
-      navigate() {},
-    };
-
     const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
       validAuthentication$: of(),
-      setToken() {},
+      setToken() { },
+      sessionToken$: of({}),
     };
 
     TestBed.configureTestingModule({
@@ -90,10 +85,8 @@ describe('MepAuthenticateEffects', () => {
         MepAuthenticateEffects,
         DataPersistence,
         provideMockStore({ initialState }),
-        { provide: Router, useFactory: () => router },
         { provide: MepCredentialService, useFactory: () => mepCredentialServiceStub },
         { provide: TokenParserService, useFactory: () => tokenParserService },
-        { provide: CookieService, useValue: {} },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         provideMockActions(() => actions$),
       ],

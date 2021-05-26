@@ -25,7 +25,7 @@ export class MepAuthenticateFacade {
   expiration$ = this.store.select(mepAuthenticateQuery.expiration);
   validAuthentication$ = this.store.select(mepAuthenticateQuery.validAuthentication);
 
-  constructor(private store: Store<{ auth: MepAuthenticateState }>) {}
+  constructor(private store: Store<{ auth: MepAuthenticateState }>) { }
 
   logout() {
     this.store
@@ -48,6 +48,7 @@ export class MepAuthenticateFacade {
   clearSession() {
     this.store.dispatch(new ClearSession());
   }
+
   setToken(sessionToken: SessionToken) {
     this.store.dispatch(new SetToken(sessionToken));
   }

@@ -65,90 +65,90 @@ describe('EstimateTakeoffFacade', () => {
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
     const emits = [];
-    subject.activated$.subscribe((result) => emits.push(result));
+    subject.isEstimateTakeoffActivated$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toBeTruthy();
   });
 
-  it('setSelectedEstimateLineItem() should dispatch a setSelectedEstimateLineItem() action to set a new estimateLineItem in state so that it can be displayed in the slider', () => {
+  it('setSelectedLineItem() should dispatch a setSelectedLineItem() action to set a new estimateLineItem in state so that it can be displayed in the slider', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
     const estimateItem: EstimateLineItem = <any>{};
-    subject.setSelectedEstimateLineItem(estimateItem);
+    subject.setSelectedLineItem(estimateItem);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.setSelectedEstimateLineItem({ item: estimateItem })
+      EstimateTakeoffActions.setSelectedLineItem({ item: estimateItem })
     );
   });
 
-  it('setSelectedEstimateLineItemMeasureType() should dispatch a setSelectedEstimateLineItemMeasureType() action to set the measureType in state so that it can be displayed in the slider', () => {
+  it('setSelectedLineItemMeasureType() should dispatch a setSelectedLineItemMeasureType() action to set the measureType in state so that it can be displayed in the slider', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
     const mockMeasureType = 'length';
-    subject.setSelectedEstimateLineItemMeasureType(mockMeasureType);
+    subject.setSelectedLineItemMeasureType(mockMeasureType);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.setSelectedEstimateLineItemMeasureType({ measureType: mockMeasureType })
+      EstimateTakeoffActions.setSelectedLineItemMeasureType({ measureType: mockMeasureType })
     );
   });
 
-  it('clearSelectedEstimateLineItem() should dispatch a clearSelectedEstimateLineItem() action to clear the currently displayed item in the slider', () => {
+  it('clearSelectedLineItem() should dispatch a clearSelectedLineItem() action to clear the currently displayed item in the slider', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
-    subject.clearSelectedEstimateLineItem();
+    subject.clearSelectedLineItem();
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.clearSelectedEstimateLineItem());
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.clearSelectedLineItem());
   });
 
-  it('createEstimateLineItem() should dispatch a createEstimateLineItem() action to create the EstimateLineItem', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(EstimateTakeoffFacade);
-
-    const estimateItem: EstimateLineItem = <any>{};
-    subject.createEstimateLineItem(estimateItem);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.createEstimateLineItem({ item: estimateItem })
-    );
-  });
-
-  it('updateEstimateLineItemQuantity() should dispatch a updateEstimateLineItemQuantity() action to update the EstimateLineItem', () => {
+  it('createLineItem() should dispatch a createLineItem() action to create the EstimateLineItem', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
     const estimateItem: EstimateLineItem = <any>{};
-    subject.updateEstimateLineItemQuantity("123456", 194.34);
+    subject.createLineItem(estimateItem);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.updateEstimateLineItemQuantity({ itemId: "123456", quantity: 194.34 })
+      EstimateTakeoffActions.createLineItem({ item: estimateItem })
     );
   });
 
-  it('deleteEstimateLineItem() should dispatch a deleteEstimateLineItem() action to update the EstimateLineItem', () => {
+  it('updateLineItemQuantity() should dispatch a updateLineItemQuantity() action to update the EstimateLineItem', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
     const estimateItem: EstimateLineItem = <any>{};
-    subject.deleteEstimateLineItem("123456");
+    subject.updateLineItemQuantity("123456", 194.34);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.deleteEstimateLineItem({ itemId: "123456" })
+      EstimateTakeoffActions.updateLineItemQuantity({ itemId: "123456", quantity: 194.34 })
     );
   });
 
-  it('isEstimateItemCreated$ should return true if estimateLineItem has been created', () => {
+  it('deleteLineItem() should dispatch a deleteLineItem() action to update the EstimateLineItem', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const estimateItem: EstimateLineItem = <any>{};
+    subject.deleteLineItem("123456");
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.deleteLineItem({ itemId: "123456" })
+    );
+  });
+
+  it('isLineItemCreated$ should return true if estimateLineItem has been created', () => {
     const storeMock = TestBed.inject(Store);
     spyOn(storeMock, 'select').and.callFake((selector) => {
-      if (selector === EstimateTakeoffSelectors.getIsEstimateItemCreated) {
+      if (selector === EstimateTakeoffSelectors.getIsLineItemCreated) {
         return of(true);
       }
       return EMPTY;
@@ -157,15 +157,15 @@ describe('EstimateTakeoffFacade', () => {
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
     const emits = [];
-    subject.isEstimateItemCreated$.subscribe((result) => emits.push(result));
+    subject.isLineItemCreated$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toBeTruthy();
   });
 
-  it('isEstimateItemQuantityUpdated$ should return true if estimateLineItem has been updated', () => {
+  it('isLineItemQuantityUpdated$ should return true if estimateLineItem has been updated', () => {
     const storeMock = TestBed.inject(Store);
     spyOn(storeMock, 'select').and.callFake((selector) => {
-      if (selector === EstimateTakeoffSelectors.getIsEstimateItemQuantityUpdated) {
+      if (selector === EstimateTakeoffSelectors.getIsLineItemQuantityUpdated) {
         return of(true);
       }
       return EMPTY;
@@ -174,15 +174,15 @@ describe('EstimateTakeoffFacade', () => {
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
     const emits = [];
-    subject.isEstimateItemQuantityUpdated$.subscribe((result) => emits.push(result));
+    subject.isLineItemQuantityUpdated$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toBeTruthy();
   });
 
-  it('isEstimateItemError$ should return true if an error occurs', () => {
+  it('isLineItemError$ should return true if an error occurs', () => {
     const storeMock = TestBed.inject(Store);
     spyOn(storeMock, 'select').and.callFake((selector) => {
-      if (selector === EstimateTakeoffSelectors.getIsEstimateItemError) {
+      if (selector === EstimateTakeoffSelectors.getIsLineItemError) {
         return of(true);
       }
       return EMPTY;
@@ -191,20 +191,20 @@ describe('EstimateTakeoffFacade', () => {
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
     const emits = [];
-    subject.isEstimateItemError$.subscribe((result) => emits.push(result));
+    subject.isLineItemError$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toBeTruthy();
   });
 
-  it('takeoffQuantityChanged should dispatch an action with the quantity that was updated', () => {
+  it('updateSelectedLineItemQuantity should dispatch an action with the quantity that was updated', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
-    subject.takeoffQuantityChanged(3);
+    subject.updateSelectedLineItemQuantity(3);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.takeoffQuantityChanged({ quantity: 3 })
+      EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 3 })
     );
   });
 });

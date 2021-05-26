@@ -50,11 +50,7 @@ export class MepCredentialService {
   }
 
   public isSessionValid(): Observable<SessionToken> {
-    // TODO: configure and use authorization URI
-    const targetUrl = this.env.authenticationURI.replace('authentications', 'authorizations');
-
-    // TODO: use getSession without accessToken (assuming accessToken is set by http interceptors)
-    return this.http.get<SessionToken>(targetUrl + '/session').pipe(
+    return this.http.get<SessionToken>(this.env.authorizationURI + '/session').pipe(
       catchError((err) => {
         return of(null);
       })

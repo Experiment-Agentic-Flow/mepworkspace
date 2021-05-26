@@ -16,17 +16,19 @@ async function loginHoneyComb() {
         await honeycombIndexPage.userSettings.isDisplayed();
     }
     catch {
+        await browser.waitForAngularEnabled(false);
         await browser.driver.manage().window().maximize().catch(() => { });
         await browser.driver.get(browser.baseUrl);
         await browser.driver.sleep(1200);
         const logInEmailFormPage = new LogInEmailFormPage();
-        
+        await logInEmailFormPage.acceptAllCookies();
         await logInEmailFormPage.enterEmail(browser.params.login.username);
 
         const logInPasswordFormPage = new LogInPasswordFormPage();
 
         await logInPasswordFormPage.enterPassword(browser.params.login.password);
         await logInPasswordFormPage.login();
+        await browser.waitForAngularEnabled(true);
     }
 }
 
