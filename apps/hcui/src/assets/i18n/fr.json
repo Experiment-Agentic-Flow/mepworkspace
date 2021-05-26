@@ -1203,7 +1203,8 @@
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",
       "workBreakdownPlaceholder": "Filtrer ou ajouter un nouvelle étiquette",
-      "manageWorkBreakdownOption": "Gérer les groupes de subdivision"
+      "manageWorkBreakdownOption": "Gérer les groupes de subdivision",
+      "workBreakdownPlaceholderEditMode": "Sélectionner..."
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Erreur lors de la création du répertoire de répartition du travail du client",
