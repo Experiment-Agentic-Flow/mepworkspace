@@ -408,9 +408,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       treeId: customerForestId,
       forestId: regionIndustryReferenceTreeId,
     };
-    const nodes: WbsNode[] = [];
 
-    component.nodesToBeDeleted = nodes;
     component.customerForestId = customerForestId;
     component.regionIndustryReferenceTreeId = regionIndustryReferenceTreeId;
 
@@ -428,10 +426,22 @@ describe('ManageWorkBreakdownsComponent', () => {
 
     component.onSaveWbs(event);
 
-    const result = component.nodesToBeAdded.findIndex((node) => node.nodeName === nodeName);
-
-    expect(result).toEqual(0);
     expect(component.nodesToBeAdded).toEqual([wbsNode]);
+  });
+
+  it('onSaveWbs() should not modify nodesToBeAdded and nodesToBeDeleted if the change type is not insert', () => {
+    const event = {
+      changes: [
+        {
+          type: 'notInsert',
+        },
+      ],
+    };
+
+    component.onSaveWbs(event);
+
+    expect(component.nodesToBeAdded).toEqual([]);
+    expect(component.nodesToBeDeleted).toEqual([]);
   });
 
   it('onAddNode() should call addRow()', () => {
