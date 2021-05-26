@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
-import { SharedFeatureConfig } from '@hcworkspace/hcui/shared/feature';
+import { PriceLaborPayload, SharedFeatureConfig } from '@hcworkspace/hcui/shared/feature';
 
 @Injectable({
   providedIn: 'root',
@@ -15,21 +15,18 @@ export class PriceLaborService {
   ) {}
 
   calculateTotalPriceLabor(
-    price: number,
-    labor: number,
-    quantity: number,
-    priceLaborUnit: number
+    payload: PriceLaborPayload
   ): Observable<PriceLaborTotalResponse> {
     let params = new HttpParams();
-    price = price ? price : 0;
-    labor = labor ? labor : 0;
-    priceLaborUnit = priceLaborUnit ? priceLaborUnit : 0;
-    quantity = quantity ? quantity : 0;
+    payload.price = payload.price ? payload.price : 0;
+    payload.labor = payload.labor ? payload.labor : 0;
+    payload.priceLaborUnit = payload.priceLaborUnit ? payload.priceLaborUnit : 0;
+    payload.quantity = payload.quantity ? payload.quantity : 0;
 
-    params = params.append('price', price.toString());
-    params = params.append('labor', labor.toString());
-    params = params.append('quantity', quantity.toString());
-    params = params.append('priceLaborUnit', priceLaborUnit.toString());
+    params = params.append('price', payload.price.toString());
+    params = params.append('labor', payload.labor.toString());
+    params = params.append('quantity', payload.quantity.toString());
+    params = params.append('priceLaborUnit', payload.priceLaborUnit.toString());
     params = params.append('discountMultiplier', '1');
 
     const options = { params: params, headers: this.headers };

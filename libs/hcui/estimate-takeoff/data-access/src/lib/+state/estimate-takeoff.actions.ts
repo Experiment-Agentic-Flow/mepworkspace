@@ -14,34 +14,29 @@ export const assemblyQuantityChangedCalculationFailed = createAction(
 
 export const clearSelectedLineItem = createAction('[EstimateTakeoff] Clear Selected Line Item');
 
-export const createLineItem = createAction(
-  '[EstimateTakeoff] Create Line Item',
-  props<{ item: EstimateLineItem }>()
-);
+export const createLineItem = createAction('[EstimateTakeoff] Create Line Item', props<{ item: EstimateLineItem }>());
 
 export const createLineItemSuccess = createAction(
   '[EstimateTakeoff] Create Line Item Success',
   props<{ item: EstimateLineItem }>()
 );
 
-export const deleteLineItem = createAction(
-  '[EstimateTakeoff] Delete Line Item',
-  props<{ itemId: string }>()
-);
+export const deleteLineItem = createAction('[EstimateTakeoff] Delete Line Item', props<{ itemId: string }>());
 
-export const deleteLineItemSuccess = createAction(
-  '[EstimateTakeoff] Delete Line Item Success'
-);
+export const deleteLineItemSuccess = createAction('[EstimateTakeoff] Delete Line Item Success');
 
-export const deleteLineItemReloadSuccess = createAction(
-  '[EstimateTakeoff] Delete Line Item Reload Success'
-);
+export const deleteLineItemReloadSuccess = createAction('[EstimateTakeoff] Delete Line Item Reload Success');
 
 export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
 
 export const fetchLuckinsItemPrice = createAction(
   '[EstimateTakeoff] Fetch the Price for a Luckins Item',
   props<{ item: EstimateLineItem }>()
+);
+
+export const graphicalQuantityChanged = createAction(
+  '[EstimateTakeoff] Graphical Quantity Changed',
+  props<{ priceLaborQuantity: PriceLaborTotalResponse }>()
 );
 
 export const setActivateTakeoff = createAction(
@@ -71,17 +66,10 @@ export const toggleAddTakeoffItemSlider = createAction(
 
 export const updateLineItemQuantity = createAction(
   '[EstimateTakeoff] Update Line Item Quantity',
-  props<{ itemId: string, quantity: number }>()
+  props<{ itemId: string; quantity: number }>()
 );
 
-export const updateLineItemQuantitySuccess = createAction(
-  '[EstimateTakeoff] Update Line Item Quantity Success'
-);
-
-export const graphicalQuantityChanged = createAction(
-  '[EstimateTakeoff] Graphical Quantity Changed',
-  props<{ priceLaborQuantity: PriceLaborTotalResponse }>()
-);
+export const updateLineItemQuantitySuccess = createAction('[EstimateTakeoff] Update Line Item Quantity Success');
 
 const estimateTakeoffActions = union({
   assemblyQuantityChangedCalculationSuccess,

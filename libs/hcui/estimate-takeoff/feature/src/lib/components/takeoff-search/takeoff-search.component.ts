@@ -2,7 +2,6 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimateLineItem, EstimateLineItemCreationConfig, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { PriceLaborService } from '@hcworkspace/hcui/shared/feature';
-import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, EMPTY, Observable } from 'rxjs';
@@ -29,18 +28,18 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   isBaseManageWbsEnabled$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
   userId: string = undefined;
+  isServerSideCalculationsFeatureFlagOn: boolean;
 
   constructor(
     private contentSearchService: ContentSearchService,
     private stateService: StateService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private estimateLineItemService: EstimateLineItemService,
-    private translocoService: TranslocoService,
-    private priceLaborService: PriceLaborService
+    private translocoService: TranslocoService
   ) {
     this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
-}
+  }
 
   ngOnInit() {
     const options = this.contentSearchService.options;
@@ -62,8 +61,8 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
         const creationConfig: EstimateLineItemCreationConfig = {
           itemId: addedItem.data.id,
           estimateId: selectedEstimateId,
-          contentProvider: contentProviders.find(provider => provider.providerKey === addedItem.providerKey)
-        }
+          contentProvider: contentProviders.find((provider) => provider.providerKey === addedItem.providerKey),
+        };
         this.estimateLineItemService.createEstimateLineItemFromCatalog(creationConfig);
       });
 
@@ -90,9 +89,8 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.stateService.userId$.pipe(
-      take(1),
-    ).subscribe(userId => this.userId = userId);
+    this.stateService.userId$.pipe(take(1)).subscribe((userId) => (this.userId = userId));
+    this.stateService.featureServerSideCalculations$.pipe(takeWhile(() => this.alive)).subscribe(featureFlag => this.isServerSideCalculationsFeatureFlagOn = featureFlag);
   }
 
   onEstimateLineItemQuantityChanged(quantity: number) {
