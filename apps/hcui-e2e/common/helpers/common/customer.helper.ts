@@ -9,6 +9,7 @@ export class CustomerHelper {
   CustomersPage = new CustomersPage();
   public async ChooseYourCompany(company) {
     await this.CustomersPage.SelectCompany(company);
+    await browser.sleep(3000);
     await this.CustomersPage.ClickContinueButton();
     await browser.sleep(5000);
   }

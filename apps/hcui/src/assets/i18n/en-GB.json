@@ -1203,7 +1203,8 @@
     "workBreakdownSelection": {
       "workBreakdownSection": "Work Breakdown",
       "workBreakdownPlaceholder": "Filter or add new tag",
-      "manageWorkBreakdownOption": "Manage Work Breakdowns"
+      "manageWorkBreakdownOption": "Manage Work Breakdowns",
+      "workBreakdownPlaceholderEditMode": "Select..."
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Failed to create customer Work Breakdown repository",
@@ -1695,6 +1696,7 @@
       "approved": "Approved",
       "nonApproved": "Non approved"
     },
+    "failedSaveDirectCost": "Failed to save direct cost",
     "failedLoadDirectCosts": "Failed to load direct costs",
     "grid": {
       "category": "Category",

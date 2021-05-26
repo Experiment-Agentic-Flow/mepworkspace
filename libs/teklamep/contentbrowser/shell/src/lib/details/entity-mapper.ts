@@ -173,3 +173,68 @@ export const pumpsListMap: DetailProperty[] = [
     objectPropertyName: 'diameter2',
   },
 ];
+
+export const flangeDetailsMap: DetailProperty[] = [
+  {
+    labelName: 'category',
+    objectPropertyName: 'componentGroup',
+  },
+  {
+    labelName: 'type',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.type',
+  },
+  {
+    labelName: 'manufacturer',
+    objectPropertyName: 'manufacturerName',
+  },
+  {
+    labelName: 'Diameter 1 Type',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter1Description',
+  },
+  {
+    labelName: 'Diameter 1',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter1',
+  },
+  {
+    labelName: 'Diameter 2 Type',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter2Description',
+  },
+  {
+    labelName: 'Diameter 2',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter2',
+  },
+  {
+    labelName: 'Product Series',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.productSeries',
+  },
+];
+export const flangeListMap: DetailProperty[] = [
+  {
+    labelName: 'category',
+    objectPropertyName: 'componentGroup',
+  },
+  {
+    labelName: 'type',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.type',
+  },
+  {
+    labelName: 'manufacturer',
+    objectPropertyName: 'manufacturerName',
+  },
+  {
+    labelName: 'Diameter 1 Type',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter1Description',
+  },
+  {
+    labelName: 'Diameter 1',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter1',
+  },
+  {
+    labelName: 'Diameter 2 Type',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter2Description',
+  },
+  {
+    labelName: 'Diameter 2',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter2',
+  },
+];
