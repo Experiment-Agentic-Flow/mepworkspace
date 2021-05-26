@@ -1,4 +1,3 @@
-<div>This is the new component!</div>
 <form id="priceAndLaborForm" [formGroup]="priceAndLaborForm" autocomplete="off">
   <div id="priceAndLaborPanel" *transloco="let t; read: 'pricingLabor'">
     <div class="price-and-labor-panel-heading">{{ t('pricingAndLabor') }}</div>
@@ -30,7 +29,9 @@
                 [readonly]="!isEditable"
                 [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
                 (change)="onPriceOrLaborChanged('price', $event.target.value, priceLaborQuantity.labor.labor, $event)"
-                (keyup.enter)="onPriceOrLaborChanged('price', $event.target.value, priceLaborQuantity.labor.labor, $event)"
+                (keyup.enter)="
+                  onPriceOrLaborChanged('price', $event.target.value, priceLaborQuantity.labor.labor, $event)
+                "
                 (focusout)="onEndPriceOrLaborEditing('price', priceLaborQuantity.price.price, 2)"
                 (focusin)="onStartEditing('price')"
                 formControlName="price"
@@ -62,7 +63,8 @@
             <td>
               <input
                 value="{{
-                  this.priceLaborQuantity.price.totalPrice | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                  this.priceLaborQuantity.price.totalPrice
+                    | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
                 }}"
                 readonly
                 class="read-only-input"
@@ -112,7 +114,9 @@
                 [readonly]="!isEditable"
                 [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
                 (change)="onPriceOrLaborChanged('labor', priceLaborQuantity.price.price, $event.target.value, $event)"
-                (keyup.enter)="onPriceOrLaborChanged('labor', priceLaborQuantity.price.price, $event.target.value, $event)"
+                (keyup.enter)="
+                  onPriceOrLaborChanged('labor', priceLaborQuantity.price.price, $event.target.value, $event)
+                "
                 (focusout)="onEndPriceOrLaborEditing('labor', priceLaborQuantity.labor.labor, 3)"
                 (focusin)="onStartEditing('labor')"
                 (keypress)="onKeyPress($event)"
@@ -145,7 +149,8 @@
             <td>
               <input
                 value="{{
-                  this.priceLaborQuantity.labor.totalLabor | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }
+                  this.priceLaborQuantity.labor.totalLabor
+                    | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }
                 }}"
                 readonly
                 class="read-only-input"
