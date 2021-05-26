@@ -8,6 +8,8 @@ import { FiltersComponent } from './filters.component';
 import { DropdownFilter } from './models/filter-dropdown';
 import { using } from 'jasmine-test-cases';
 import { FilterType } from './models/filter-type';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { FilterData } from './models/filter-data';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
@@ -16,6 +18,16 @@ describe('FiltersComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [FiltersComponent],
+      providers: [
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false },
+          },
+        },
+      ],
+      imports: [TranslocoTestingModule],
     }).compileComponents();
   });
 
@@ -38,7 +50,8 @@ describe('FiltersComponent', () => {
   it('ngOnInit', () => {
     expect(component.filterValues.length).toEqual(0);
 
-    component.filters = [{ filter: 'test' }, { filter: 'test' }];
+    component.filters = new FilterData();
+    (component.filters.dataSource as any) = [{ filter: 'test' }, { filter: 'test' }];
     component.ngOnInit();
 
     expect(component.filterValues.length).toEqual(2);
