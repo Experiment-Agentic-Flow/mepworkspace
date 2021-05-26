@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Catalog, EstimateLineItem, ItemMeasureType, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -223,11 +223,32 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(clearSpy).toHaveBeenCalled();
   });
 
+  it('onQuantityEdited should be set to 0 and measureType should be defaulted to count when isFormSubmitted$ is true', () => {
+    fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
+    component = fixture.componentInstance;
+
+    const quantityEditedSpy = spyOn(component, 'onQuantityEdited');
+    const measureTypeSpy = spyOn(component, 'onMeasureTypeChanged');
+    component.isFormSubmitted$ = of(true);
+
+    component.alive = true;
+    component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
+    component.itemDetails = mockItemDetailsComponent;
+    component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
+
+    fixture.detectChanges();
+
+    expect(quantityEditedSpy).toHaveBeenCalledWith(0);
+    expect(measureTypeSpy).toHaveBeenCalledWith(ItemMeasureType.Count);
+  });
+
   it('clearForm() should set isFormSubmitted to false', () => {
     component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
     component.itemDetails = mockItemDetailsComponent;
     component.isFormSubmitted = true;
-    component.itemForm = new FormBuilder().group({});
+    component.itemForm = new FormBuilder().group({
+      measureType: 'count'
+    });
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
 
     const formSpy = spyOn(component.itemForm, 'reset');
@@ -243,7 +264,9 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
     component.itemDetails = mockItemDetailsComponent;
     component.isFormSubmitted = true;
-    component.itemForm = new FormBuilder().group({});
+    component.itemForm = new FormBuilder().group({
+      measureType: 'count'
+    });
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
     component.featureWbs = false;
     const expectedPriceLaborQuantity = {
@@ -273,7 +296,8 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.itemDetails = mockItemDetailsComponent;
     component.isFormSubmitted = true;
     component.itemForm = new FormBuilder().group({
-      workBreakdown: null
+      workBreakdown: null,
+      measureType: 'count'
     });
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
     component.featureWbs = true;
