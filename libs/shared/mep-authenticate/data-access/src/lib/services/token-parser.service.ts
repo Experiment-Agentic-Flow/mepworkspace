@@ -17,13 +17,12 @@ export class TokenParserService {
   buildSessionToken(session: SessionResponse): SessionToken {
     const jwt = session.token;
     const claims = this.decodeJwtClaims(jwt);
-    const uuid = claims.sub || claims['http://wso2.org/claims/uuid'];
-    const name =
-      (claims.given_name || claims['http://wso2.org/claims/firstname']) +
-      ' ' +
-      (claims.family_name || claims['http://wso2.org/claims/lastname']);
-    const email = claims.email || claims['http://wso2.org/claims/emailaddress'];
+
+    const uuid = claims.sub;
+    const name = `${claims.given_name} ${claims.family_name}`;
+    const email = claims.email;
     const roles = Array.isArray(claims.role) ? claims.role : [];
+
     return {
       expires: session.expires,
       accessToken: session.accessToken,

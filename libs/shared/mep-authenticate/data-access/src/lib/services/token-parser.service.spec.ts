@@ -39,17 +39,18 @@ describe('TokenParserService', () => {
       expectedSessionToken: SessionToken;
     }[] = [
       {
-        scenario: 'claims use TID v2 format',
+        scenario: 'missing role claims',
         session: {
           accessToken: 'fakeAccessToken',
           token: 'fakejwt',
           expires: '2021-04-27T20:38:07Z',
         },
         claims: {
-          'http://wso2.org/claims/uuid': 'fakeUuid',
-          'http://wso2.org/claims/firstname': 'Mona',
-          'http://wso2.org/claims/lastname': 'Lisa',
-          'http://wso2.org/claims/emailaddress': 'mona@louvre',
+          sub: 'fakeUuid',
+          given_name: 'Mona',
+          family_name: 'Lisa',
+          email: 'mona@louvre',
+          role: undefined,
         },
         expectedSessionToken: {
           expires: '2021-04-27T20:38:07Z',
@@ -85,7 +86,6 @@ describe('TokenParserService', () => {
           jwt: 'fakejwt',
         },
       },
-      // TODO: test non-array roles in different it
     ];
     testCases.forEach((testCase) =>
       it(`if ${testCase.scenario}, should decode session claims into session token`, () => {
