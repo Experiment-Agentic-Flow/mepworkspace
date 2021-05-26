@@ -429,7 +429,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(component.nodesToBeAdded).toEqual([wbsNode]);
   });
 
-  it('onSaveWbs() should not modify nodesToBeAdded and nodesToBeDeleted if the change type is not insert', () => {
+  it('onSaved() should not modify nodesToBeAdded and nodesToBeDeleted if the change type is not insert', () => {
     const event = {
       changes: [
         {
@@ -438,7 +438,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       ],
     };
 
-    component.onSaveWbs(event);
+    component.gridOptions.onSaved(event);
 
     expect(component.nodesToBeAdded).toEqual([]);
     expect(component.nodesToBeDeleted).toEqual([]);
