@@ -8,8 +8,8 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   consumerKey: 'c8e1a1d9-5869-43cc-8091-6b5efa678af6',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
-  authenticationURI: 'https://services.trimbleplatform.com/authentications',
-
+  authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
+  authorizationURI: 'https://services.trimbleplatform.com/authentications',
   productSKUs: [
     //TODO:
   ],

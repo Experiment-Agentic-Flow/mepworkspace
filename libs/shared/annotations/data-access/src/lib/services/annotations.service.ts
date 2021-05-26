@@ -88,7 +88,6 @@ export class AnnotationsService {
           {
              "attach":"end",
              "lineId":"a65be8c6-4d7b-46b7-8651-58e07f8dbdc2",
-             "mirror":true,
              "mirrorObjId":"db21332e-2d64-40aa-97ea-805fc74a0ed5"
           }
        ]

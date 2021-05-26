@@ -785,6 +785,7 @@
       "nextSummary": "Suivant : Aperçu",
       "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies",
       "polygon": "[Polygon]",
+      "dimension": "Dimension",
        "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
@@ -860,9 +861,9 @@
       "systemHours": "Heures ajustées",
       "totalSystemHours": "Total des heures",
       "wbsBreakdown": "Subdivision",
-      "wbsFactor": "Facteur de répartition du travail",
-      "wbsHours": "Heures ajustées de répartition du travail",
-      "totalWbsHours": "Heures totales de répartition du travail"
+      "wbsFactor": "Facteur de groupe",
+      "wbsHours": "Heures ajustées",
+      "totalWbsHours": "Total des heures"
     },
     "footer": {
       "unfactoredLaborHours": "Heures non calculés",

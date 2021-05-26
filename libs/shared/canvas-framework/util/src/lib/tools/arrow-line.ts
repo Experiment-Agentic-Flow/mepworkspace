@@ -43,8 +43,8 @@ export default class ArrowLineTool {
           arrow = ObjectFactory.buildTriangle(options, -45, 20, 20);
           circle = ObjectFactory.buildCircle(options, line.x2, line.y2);
 
-          var connectionStart: ObjectConnection[] = [{ attach: 'start', line: line, mirror: true, mirrorObj: arrow }];
-          var connectionEnd: ObjectConnection[] = [{ attach: 'end', line: line, mirror: true, mirrorObj: circle }];
+          const connectionStart: ObjectConnection[] = [{ attach: 'start', line: line, mirrorObj: arrow }];
+          const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: line, mirrorObj: circle }];
 
           Connection.connect(circle, connectionStart);
 

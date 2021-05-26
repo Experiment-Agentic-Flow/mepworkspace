@@ -8,7 +8,7 @@ import { CanvasFrameworkResolver } from './canvas-framework.resolver';
 describe('Canvas Framework Resolver', () => {
   let subject: CanvasFrameworkResolver;
 
-  const stateService: StateService = {
+  const stateService: Partial<StateService> = {
     newCanvasFramework$: EMPTY,
   };
 
