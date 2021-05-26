@@ -146,6 +146,18 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(emit[0]).toEqual(false);
   });
 
+  it('<any>{} should set isNewRowValid with true', () => {
+    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+    const component = fixture.componentInstance;
+    component.isNewRowValid = false;
+    fixture.detectChanges();
+
+    component.gridOptions.onEditCanceled(<any>{});
+    fixture.detectChanges();
+
+    expect(component.isNewRowValid).toEqual(true);
+  });
+
   it('deleteSelectedNode() should add selectedNode to nodesToBeDeleted and delete the row when the node is an existing one', () => {
     const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
     const component = fixture.componentInstance;
@@ -184,6 +196,20 @@ describe('ManageWorkBreakdownsComponent', () => {
     fixture.detectChanges();
 
     expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'editButtonsTemplate' });
+  });
+
+  it('should call onRowValidating', () => {
+    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    const args = { isValid: true };
+
+    component.gridOptions.onRowValidating(args);
+    fixture.detectChanges();
+
+    expect(args.isValid).toEqual(true);
   });
 
   it('should set wbsNodes on updateDataSource', () => {
