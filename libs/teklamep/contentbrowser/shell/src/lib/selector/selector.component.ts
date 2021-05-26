@@ -37,7 +37,7 @@ export class SelectorComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    if(!this.hasPreviousSelection){
+    if (!this.hasPreviousSelection && this.filterCategories.length === 0) {
       this.contentBrowserFacade.loadManufacturersAndCategories();
     }
     this.setError();
@@ -56,12 +56,15 @@ export class SelectorComponent implements OnInit {
   selectionChanged(event: any) {
     let isLastPage = false;
     this.contentBrowserFacade.selectedFilterCategories$.subscribe(
-      (selectedFilters) => isLastPage = selectedFilters.length > 0 && !selectedFilters[selectedFilters.length - 1].children
-      .find((child)=> child.id === event[event.length - 1]).hasChildren
-    )
-    if(!isLastPage){
+      (selectedFilters) =>
+        (isLastPage =
+          selectedFilters.length > 0 &&
+          !selectedFilters[selectedFilters.length - 1].children.find((child) => child.id === event[event.length - 1])
+            .hasChildren)
+    );
+    if (!isLastPage) {
       this.contentBrowserFacade.updateSelectedFilters(event);
-    }else{
+    } else {
       this.contentBrowserFacade.updateSelectedFilters(event);
       this.router.navigate(['/details']);
     }
