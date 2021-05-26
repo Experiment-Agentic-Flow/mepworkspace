@@ -1,8 +1,7 @@
-import { SharedFeatureConfig } from '@hcworkspace/hcui/shared/feature';
+import { PriceLaborPayload, PriceLaborTotalResponse, SharedFeatureConfig } from '@hcworkspace/hcui/shared/feature';
 import { PriceLaborService } from './price-labor.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 
 describe('PriceLaborService', () => {
   let service: PriceLaborService;
@@ -31,7 +30,9 @@ describe('PriceLaborService', () => {
       const totalResponse: PriceLaborTotalResponse = { totalPrice: 25, totalLabor: 50 };
 
       let totals = [];
-      subject.calculateTotalPriceLabor(10, 20, 5, 2).subscribe((response) => totals.push(response));
+      subject
+        .calculateTotalPriceLabor(new PriceLaborPayload(10, 20, 5, 2))
+        .subscribe((response) => totals.push(response));
 
       const request = httpTestingController.expectOne(
         'http://estimatelineitem.service/calculation/totalpricelabor?price=10&labor=20&quantity=5&priceLaborUnit=2&discountMultiplier=1'
@@ -52,7 +53,9 @@ describe('PriceLaborService', () => {
       const mockErrorResponse = { status: 400 };
 
       let errors = [];
-      subject.calculateTotalPriceLabor(null, null, null, null).subscribe((response) => errors.push(response));
+      subject
+        .calculateTotalPriceLabor(new PriceLaborPayload(null, null, null, null))
+        .subscribe((response) => errors.push(response));
 
       const request = httpTestingController.expectOne(
         'http://estimatelineitem.service/calculation/totalpricelabor?price=0&labor=0&quantity=0&priceLaborUnit=0&discountMultiplier=1'

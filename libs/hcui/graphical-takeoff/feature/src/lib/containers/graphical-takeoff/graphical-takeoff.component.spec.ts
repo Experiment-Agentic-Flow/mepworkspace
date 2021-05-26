@@ -30,7 +30,7 @@ import {
 import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
 import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
-import { EstimateTakeoffConfig, PriceAndLaborService, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffConfig, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
@@ -409,10 +409,6 @@ describe('GraphicalTakeoffComponent', () => {
         },
       };
 
-      const priceAndLaborServiceStub = <any>{
-        calculateTotalPriceLabor(price: number, labor: number, quantity: number, priceLaborUnit: number) { },
-      };
-
       const mockGraphicalTakeoffFacade = <any>{
         saveAnnotationsSuccess$: of(false),
         saveAnnotationsFailure$: of(false),
@@ -476,7 +472,6 @@ describe('GraphicalTakeoffComponent', () => {
           { provide: LoggerService, useValue: {} },
           { provide: LoggerConfig, useValue: {} },
           { provide: LogsFacade, useValue: {} },
-          { provide: PriceAndLaborService, useFactory: () => priceAndLaborServiceStub },
           { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         ],
       }).compileComponents();
@@ -3408,32 +3403,5 @@ describe('GraphicalTakeoffComponent', () => {
         expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
         }
     );
-  });
-
-  it('should call calculateTotalPriceLabor from PriceAndLaborService and set priceTotal and laborTotal for estimateLineItem', () => {
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const component = fixture.componentInstance;
-    const priceLaborQuantity: PriceLaborQuantity = {
-      price: { price: 10 },
-      labor: { labor: 20 },
-      quantity: 5,
-      priceLaborUnit: 2,
-    };
-    const priceAndLaborService: PriceAndLaborService = TestBed.inject(PriceAndLaborService);
-    const calculateTotalPriceLaborSpy = spyOn(priceAndLaborService, 'calculateTotalPriceLabor').and.returnValue(
-      of({ totalPrice: 25, totalLabor: 50 })
-    );
-    component.estimateLineItem = <EstimateLineItem>{ priceTotal: 0, laborTotal: 0 };
-
-    component.calculatePriceLaborTotal(priceLaborQuantity);
-
-    expect(calculateTotalPriceLaborSpy).toHaveBeenCalledWith(
-      priceLaborQuantity.price.price,
-      priceLaborQuantity.labor.labor,
-      priceLaborQuantity.quantity,
-      priceLaborQuantity.priceLaborUnit
-    );
-    expect(component.estimateLineItem.priceTotal).toEqual(25);
-    expect(component.estimateLineItem.laborTotal).toEqual(50);
   });
 });

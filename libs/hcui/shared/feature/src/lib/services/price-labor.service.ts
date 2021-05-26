@@ -1,8 +1,9 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { SharedFeatureConfig } from '../config/shared-feature.config';
+import { PriceLaborPayload } from '../models/price-labor-payload';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
-import { PriceLaborPayload, SharedFeatureConfig } from '@hcworkspace/hcui/shared/feature';
 
 @Injectable({
   providedIn: 'root',

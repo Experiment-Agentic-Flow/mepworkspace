@@ -8,7 +8,6 @@ import {
   EstimateTakeoffConfig,
   EstimateTakeoffFacade,
   FilterOptions,
-  PriceAndLaborService,
   RequestOptions,
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
@@ -19,7 +18,6 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
-import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 
 describe('CustomItemsOverviewComponent', () => {
   const stateService: StateService = <any>{
@@ -64,10 +62,6 @@ describe('CustomItemsOverviewComponent', () => {
     error(message: string) {},
   };
 
-  const priceAndLaborServiceStub = <any>{
-    calculateTotalPriceLabor(price: number, labor: number, quantity: number, priceLaborUnit: number) { },
-  };
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -84,7 +78,6 @@ describe('CustomItemsOverviewComponent', () => {
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ToastService, useFactory: () => toastServiceStub },
-        { provide: PriceAndLaborService, useFactory: ()=> priceAndLaborServiceStub }
       ],
     }).compileComponents();
   });
@@ -387,85 +380,5 @@ describe('CustomItemsOverviewComponent', () => {
     component.ngOnDestroy();
 
     expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(false);
-  });
-
-  describe('Total Price and Labor calculations', () => {
-    it('should call calculateTotalPriceLabor from PriceAndLaborService and set totalPrice and totalLabor for priceLaborTotal', () => {
-      const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-      const component = fixture.componentInstance;
-      const priceLaborQuantity: PriceLaborQuantity = {
-        price: { price: 10 },
-        labor: { labor: 20 },
-        quantity: 5,
-        priceLaborUnit: 2,
-      };
-      const priceAndLaborService: PriceAndLaborService = TestBed.inject(PriceAndLaborService);
-      const calculateTotalPriceLaborSpy = spyOn(priceAndLaborService, 'calculateTotalPriceLabor').and.returnValue(
-        of({ totalPrice: 25, totalLabor: 50 })
-      );
-      component.priceLaborTotal = priceLaborQuantity;
-
-      component.calculateTotalPriceLabor(priceLaborQuantity);
-
-      expect(calculateTotalPriceLaborSpy).toHaveBeenCalledWith(
-        priceLaborQuantity.price.price,
-        priceLaborQuantity.labor.labor,
-        priceLaborQuantity.quantity,
-        priceLaborQuantity.priceLaborUnit
-      );
-      expect(component.priceLaborTotal.price.totalPrice).toEqual(25);
-      expect(component.priceLaborTotal.labor.totalLabor).toEqual(50);
-    });
-
-    it('should call calculateTotalPriceLabor from PriceAndLaborService and set priceTotal and laborTotal for selectedCustomItem', () => {
-      const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-      const component = fixture.componentInstance;
-      const priceLaborQuantity: PriceLaborQuantity = {
-        price: { price: 10 },
-        labor: { labor: 20 },
-        quantity: 5,
-        priceLaborUnit: 2,
-      };
-      const priceAndLaborService: PriceAndLaborService = TestBed.inject(PriceAndLaborService);
-      const calculateTotalPriceLaborSpy = spyOn(priceAndLaborService, 'calculateTotalPriceLabor').and.returnValue(
-        of({ totalPrice: 25, totalLabor: 50 })
-      );
-      component.selectedCustomItem = <EstimateLineItem>{
-        catalog: Catalog.Luckins,
-        discountMultiplier: 1,
-        estimateId: '',
-        id: null,
-        isAssembly: false,
-        itemDescription: 'Test Description',
-        itemId: '',
-        itemType: 'Test type',
-        labor: 1,
-        laborTotal: 1,
-        manufacturer: 'Test manufacturer',
-        material: 'Material',
-        netPrice: 0,
-        priceLaborUnit: 0,
-        priceLaborUnitDisplayValue: '0',
-        priceTotal: 0,
-        quantity: 1,
-        sizeString: 'Nosize',
-        sizes: [],
-        unitPrice: 0,
-        wbsMetadata: {},
-        catalogNumber: '',
-        measureType: null,
-      };
-
-      component.calculateTotalPriceLaborForSelectItem(priceLaborQuantity);
-
-      expect(calculateTotalPriceLaborSpy).toHaveBeenCalledWith(
-        priceLaborQuantity.price.price,
-        priceLaborQuantity.labor.labor,
-        priceLaborQuantity.quantity,
-        priceLaborQuantity.priceLaborUnit
-      );
-      expect(component.selectedCustomItem.priceTotal).toEqual(25);
-      expect(component.selectedCustomItem.laborTotal).toEqual(50);
-    });
   });
 });

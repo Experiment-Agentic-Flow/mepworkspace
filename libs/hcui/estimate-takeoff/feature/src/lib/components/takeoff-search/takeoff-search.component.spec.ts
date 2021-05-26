@@ -5,9 +5,9 @@ import { ContentSearchComponent, ContentSearchService } from '@hcworkspace/share
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { EstimateLineItemService, EstimateTakeoffFacade, PriceAndLaborService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Catalog, EstimateLineItem, WbsNode, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
-import { ContentViewType, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { using } from 'jasmine-test-cases';
@@ -85,10 +85,6 @@ describe('TakeoffSearchComponent', () => {
     createEstimateLineItemFromCatalog() { },
   };
 
-  const priceAndLaborServiceStub = <any>{
-    calculateTotalPriceLabor(price: number, labor: number, quantity: number, priceLaborUnit: number) { },
-  };
-
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [HcuiEstimateTakeoffUiModule.forRoot(), TranslocoTestingModule],
@@ -102,8 +98,7 @@ describe('TakeoffSearchComponent', () => {
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
         { provide: StateService, useFactory: () => estimateTakeoffStateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: PriceAndLaborService, useFactory: ()=> priceAndLaborServiceStub }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
     }).compileComponents();
   }));
@@ -463,32 +458,4 @@ describe('TakeoffSearchComponent', () => {
       expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
       }
   );
-
-  it('should call calculateTotalPriceLabor from PriceAndLaborService and set priceTotal and laborTotal for estimateLineItem', () => {
-    const fixture = TestBed.createComponent(TakeoffSearchComponent);
-    const component = fixture.componentInstance;
-    const priceLaborQuantity: PriceLaborQuantity = {
-      price: { price: 10 },
-      labor: { labor: 20 },
-      quantity: 5,
-      priceLaborUnit: 2,
-    };
-    const priceAndLaborService: PriceAndLaborService = TestBed.inject(PriceAndLaborService);
-    const totals = { totalPrice: 25, totalLabor: 50 };
-    const calculateTotalPriceLaborSpy = spyOn(priceAndLaborService, 'calculateTotalPriceLabor').and.returnValue(
-      of(totals)
-    );
-    component.estimateLineItem = estimateLineItem;
-
-    component.calculatePriceLaborTotal(priceLaborQuantity);
-
-    expect(calculateTotalPriceLaborSpy).toHaveBeenCalledWith(
-      priceLaborQuantity.price.price,
-      priceLaborQuantity.labor.labor,
-      priceLaborQuantity.quantity,
-      priceLaborQuantity.priceLaborUnit
-    );
-    expect(component.estimateLineItem.priceTotal).toEqual(totals.totalPrice);
-    expect(component.estimateLineItem.laborTotal).toEqual(totals.totalLabor);
-  });
 });

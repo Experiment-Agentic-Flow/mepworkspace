@@ -25,7 +25,7 @@ import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/
 import { ROUTER_NAVIGATED, ROUTER_NAVIGATION, ROUTER_REQUEST } from '@ngrx/router-store';
 import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { EstimateTakeoffFacade, PriceAndLaborService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   ApplyPricingUpdateSuccess,
   LoadContacts as SummaryLoadContactsAction,
@@ -39,6 +39,7 @@ import { loadSites as SitesLoadSitesAction } from '@hcworkspace/shared/sites/dat
 import { loadContacts as PurchaseOrdersLoadContactsAction } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { loadPurchaseOrders as ProcurementListLoadPurchaseOrdersAction } from '@hcworkspace/hcui/procurement-lists/data-access';
 import { loadPurchaseOrders as PurchaseOrdersLoadPurchaseOrdersAction } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -73,8 +74,8 @@ describe('Orchestration effects', () => {
       },
     };
 
-    const priceAndLaborServiceStub = <any>{
-      calculateTotalPriceLabor(price: number, labor: number, quantity: number, priceLaborUnit: number) {},
+    const priceLaborServiceStub = <any>{
+      calculateTotalPriceLabor(payload: PriceLaborPayload) {},
     };
 
     TestBed.configureTestingModule({
@@ -87,7 +88,7 @@ describe('Orchestration effects', () => {
         { provide: CloseoutService, useFactory: () => closeoutServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-        { provide: PriceAndLaborService, useFactory: () => priceAndLaborServiceStub },
+        { provide: PriceLaborService, useFactory: () => priceLaborServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -564,12 +565,12 @@ describe('Orchestration effects', () => {
 
   describe('graphicalQuantityChanged$', () => {
     it('should calculate total price and labor for the selected line item when the quantity is changed and estimate has drawings', () => {
-      const priceAndLaborService = TestBed.inject(PriceAndLaborService);
+      const priceLaborService = TestBed.inject(PriceLaborService);
       const lineItemFacade = TestBed.inject(EstimateTakeoffFacade);
       const drawingsFacade = <any>TestBed.inject(DrawingsFacade);
       const licenseFacade = TestBed.inject(LicenseFacade);
       const response = { totalPrice: 10, totalLabor: 20 };
-      priceAndLaborService.calculateTotalPriceLabor = jasmine
+      priceLaborService.calculateTotalPriceLabor = jasmine
         .createSpy('calculateTotalPriceLabor')
         .and.returnValue(of(response));
       lineItemFacade.selectedLineItem$ = of(<EstimateLineItem>{
@@ -594,16 +595,16 @@ describe('Orchestration effects', () => {
         hot('a', { a: EstimateTakeoffActions.graphicalQuantityChanged({ priceLaborQuantity: response }) })
       );
 
-      expect(priceAndLaborService.calculateTotalPriceLabor).toHaveBeenCalledWith(10, 20, 3, 5);
+      expect(priceLaborService.calculateTotalPriceLabor).toHaveBeenCalled();
     });
 
     it('should not calculate total price and labor if ServerSideCalculationsFeatureFlag is off', () => {
-      const priceAndLaborService = TestBed.inject(PriceAndLaborService);
+      const priceLaborService = TestBed.inject(PriceLaborService);
       const lineItemFacade = TestBed.inject(EstimateTakeoffFacade);
       const drawingsFacade = <any>TestBed.inject(DrawingsFacade);
       const licenseFacade = TestBed.inject(LicenseFacade);
       const response = { totalPrice: 10, totalLabor: 20 };
-      priceAndLaborService.calculateTotalPriceLabor = jasmine
+      priceLaborService.calculateTotalPriceLabor = jasmine
         .createSpy('calculateTotalPriceLabor')
         .and.returnValue(of(response));
       lineItemFacade.selectedLineItem$ = of(<EstimateLineItem>{
@@ -627,7 +628,7 @@ describe('Orchestration effects', () => {
       subject.graphicalQuantityChanged$.subscribe();
       getTestScheduler().flush();
 
-      expect(priceAndLaborService.calculateTotalPriceLabor).not.toHaveBeenCalled();
+      expect(priceLaborService.calculateTotalPriceLabor).not.toHaveBeenCalled();
     });
   });
 });
