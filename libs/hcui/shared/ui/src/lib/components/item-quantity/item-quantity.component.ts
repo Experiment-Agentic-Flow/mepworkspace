@@ -57,6 +57,7 @@ export class ItemQuantityComponent implements OnInit {
       this.quantitySubmitted.emit(this.quantityForm.value.quantity);
       this.quantityForm.reset();
       this.quantityNumericRepresentation = undefined;
+      this.quantity.setValue(this.quantityNumericRepresentation);
     }
   }
 
