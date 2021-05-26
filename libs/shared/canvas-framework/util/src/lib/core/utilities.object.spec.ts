@@ -1,6 +1,37 @@
 import { ObjectUtils } from './utilities.object';
 
 describe('ObjectUtils', () => {
+  describe('destroy()', () => {
+    beforeEach(() => {
+      spyOn(ObjectUtils, 'remove');
+    });
+
+    it('should remove decorations if it has decorations', () => {
+      const obj = {
+        decorations: [{}],
+        removeDecorations: jasmine.createSpy('obj.removeDecorations'),
+      };
+      ObjectUtils.destroy(obj);
+      expect(obj.removeDecorations).toHaveBeenCalled();
+    });
+
+    it('should not attempt remove decorations if it does not have decorations', () => {
+      const obj = {
+        removeDecorations: jasmine.createSpy('obj.removeDecorations'),
+      };
+      ObjectUtils.destroy(obj);
+      expect(obj.removeDecorations).not.toHaveBeenCalled();
+    });
+
+    it('should remove given object', () => {
+      const obj = {
+        id: 'testObjectId',
+      };
+      ObjectUtils.destroy(obj);
+      expect(ObjectUtils.remove).toHaveBeenCalledWith(obj);
+    });
+  });
+
   describe('remove()', () => {
     let objToRemove;
     beforeEach(function () {

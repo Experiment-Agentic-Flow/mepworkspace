@@ -728,11 +728,6 @@ export default class Utilities {
     return true;
   }
 
-  static destroyObject(object: any) {
-    if (object.decorations) object.removeDecorations();
-    ActiveCanvas.canvas.remove(object);
-  }
-
   //TODO refactor these to use decorations class moved to global for now
   static clearCanvasTextObjects() {
     ActiveCanvas.canvas.remove(ActiveCanvas.line1Text);
