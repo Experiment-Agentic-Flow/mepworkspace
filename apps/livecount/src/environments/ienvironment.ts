@@ -10,6 +10,7 @@ export interface IEnvironment {
   productId: string;
   logoutUrl: string;
   authenticationURI: string;
+  authorizationURI: string;
 
   readonly productSKUs: Product[];
   readonly trialproductSKUs: Product[];
@@ -35,6 +36,7 @@ export class IEnvironmentTest implements IEnvironment {
   productId = null;
   logoutUrl = null;
   authenticationURI = null;
+  authorizationURI = null;
 
   productSKUs = null;
   trialproductSKUs = null;
