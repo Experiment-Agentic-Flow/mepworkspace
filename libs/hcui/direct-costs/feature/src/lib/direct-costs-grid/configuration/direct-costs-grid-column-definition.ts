@@ -89,5 +89,6 @@ export class DirectCostsGridColumnDefinition {
     cssClass: 'read-only-cell',
     allowSorting: false,
     allowFiltering: false,
+    cellTemplate: 'precisionTwoCell'
   });
 }

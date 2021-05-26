@@ -2,6 +2,7 @@
   "save": "Save",
   "create": "Create",
   "cancel": "Cancel",
+  "close": "Close",
   "name": "Name",
   "edit": "Edit",
   "remove": "Remove",
@@ -784,6 +785,7 @@
       "nextSummary": "Next: Summary",
       "unableToRotate": "Unable to rotate drawing because there are annotations or takeoffs",
       "polygon": "Polygon",
+      "dimension": "Dimension",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",
@@ -945,6 +947,11 @@
     "folderDuplicateNameMessage": "Please enter a unique folder name.",
     "createFolder": "Create Folder",
     "createItemList": "Create Item List",
+    "favorites": {
+      "addItemsToList": "Add Items To List",
+      "addItemsButton": "Add Items",
+      "addToListButton": "Add To List"
+    },
     "deleteFolderDialog": {
       "title": "Delete Folder?",
       "message": "Are you sure you want to delete {{folderName}}? All sub-folders and item lists within this folder will be removed from \"My Content\", and any custom items within them will not be able to be taken off in future estimates.",
@@ -1196,7 +1203,8 @@
     "workBreakdownSelection": {
       "workBreakdownSection": "Work Breakdown",
       "workBreakdownPlaceholder": "Filter or add new tag",
-      "manageWorkBreakdownOption": "Manage Work Breakdowns"
+      "manageWorkBreakdownOption": "Manage Work Breakdowns",
+      "workBreakdownPlaceholderEditMode": "Select..."
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Failed to create customer Work Breakdown repository",
@@ -1688,6 +1696,7 @@
       "approved": "Approved",
       "nonApproved": "Non approved"
     },
+    "failedSaveDirectCost": "Failed to save direct cost",
     "failedLoadDirectCosts": "Failed to load direct costs",
     "grid": {
       "category": "Category",

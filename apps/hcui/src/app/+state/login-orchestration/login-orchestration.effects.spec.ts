@@ -1,6 +1,5 @@
 import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
-import { using } from 'jasmine-test-cases';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of } from 'rxjs';
 import { hot, getTestScheduler } from 'jasmine-marbles';
@@ -67,14 +66,13 @@ describe('LoginOrchestrationEffects', () => {
 
   beforeEach(() => {
     const router: Router = <any>{
-      navigate() {},
+      navigate() { },
     };
 
     const mepCredentialService = {
-      get logoutUrl() {
-        return '';
-      },
-      loginAuthViaTpass() {},
+      get logoutUrl() { return ''; },
+      get redirectUrl() { return ''; },
+      loginAuthViaTpass() { },
     };
 
     const customerFacadeStub = <any>{
@@ -84,8 +82,8 @@ describe('LoginOrchestrationEffects', () => {
     };
 
     const mcaaFacadeStub = {
-      authenticateMcaaTokenWithExistingDetails() {},
-      clearMcaaToken() {},
+      authenticateMcaaTokenWithExistingDetails() { },
+      clearMcaaToken() { },
     };
 
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
@@ -93,7 +91,7 @@ describe('LoginOrchestrationEffects', () => {
     };
 
     const aptrinsicServiceStub = {
-      aptrinsicIdentify() {},
+      aptrinsicIdentify() { },
     };
 
     const orchestrationFacadeStub: OrchestrationFacade = <any>{
@@ -141,16 +139,17 @@ describe('LoginOrchestrationEffects', () => {
 
       const credentialsServiceStub = TestBed.inject(MepCredentialService);
       spyOnProperty(credentialsServiceStub, 'logoutUrl').and.returnValue('logout-url');
+      spyOnProperty(credentialsServiceStub, 'redirectUrl').and.returnValue('redirect_uri');
 
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
       const subject = TestBed.inject(LoginOrchestrationEffects);
 
-      actions$ = hot('a', { a: new LogoutSuccess() });
+      actions$ = hot('a', { a: new LogoutSuccess(<any>{}) });
 
       subject.loggedOut$.subscribe(() => {
         expect(mcaaFacade.clearMcaaToken).toHaveBeenCalled();
-        expect(routerSpy).toHaveBeenCalledWith(['externalRedirect', { externalUrl: 'logout-url' }]);
+        expect(routerSpy).toHaveBeenCalledWith(['externalRedirect', { externalUrl: 'logout-url?id_token_hint=undefined&post_logout_redirect_uri=redirect_uri' }]);
         done();
       });
       getTestScheduler().flush();
@@ -574,6 +573,7 @@ describe('LoginOrchestrationEffects', () => {
         getTestScheduler().flush();
       });
     });
+
     it('should setup the gain sight with customer details and set the first name and last name with values from the token claims', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });

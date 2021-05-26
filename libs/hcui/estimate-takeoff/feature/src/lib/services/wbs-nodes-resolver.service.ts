@@ -5,6 +5,7 @@ import { filter, switchMap, take, withLatestFrom, switchMapTo } from 'rxjs/opera
 import { Observable, merge, throwError, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
@@ -16,19 +17,30 @@ export class WbsNodesResolverService implements Resolve<boolean> {
     this.stateService.featureWBS$
       .pipe(
         filter((isWbsFeature) => isWbsFeature),
-        withLatestFrom(this.stateService.regionIndustryReferenceTreeId$, this.stateService.customerForest$),
+        withLatestFrom(this.stateService.regionIndustryReferenceTree$, this.stateService.customerForest$),
         take(1)
       )
-      .subscribe(([_, treeId, customerForest]) => {
-        if (treeId != null && customerForest != null) {
-          return this.stateService.loadNodes(customerForest, treeId);
+      .subscribe(([_, regionIndustryReferenceTree, customerForest]) => {
+        const treeInformationList: { forestId: string; treeId: string }[] = [];
+        if (regionIndustryReferenceTree != null && customerForest != null) {
+          treeInformationList.push({ forestId: customerForest, treeId: regionIndustryReferenceTree.treeId });
         }
+        if (
+          (regionIndustryReferenceTree.region === 'US' || 'CA') &&
+          regionIndustryReferenceTree.industry === DiscriminatorIndustry.Mechanical
+        ) {
+          treeInformationList.push({
+            forestId: regionIndustryReferenceTree.forestId,
+            treeId: regionIndustryReferenceTree.treeId,
+          });
+        }
+        return this.stateService.loadNodes(treeInformationList);
       });
 
     const wbsFeatureFlagNotRequired$ = this.stateService.featureWBS$.pipe(
       filter((isWbsFeature) => !isWbsFeature),
       take(1),
-      switchMap(isWbsFeature => of(!isWbsFeature))
+      switchMap((isWbsFeature) => of(!isWbsFeature))
     );
 
     const success$ = this.actions$.pipe(

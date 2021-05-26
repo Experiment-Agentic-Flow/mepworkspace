@@ -1,3 +1,5 @@
+import { DirectCost } from '../models/direct-cost';
+import { TotalCost } from '../models/total-cost';
 import * as DirectCostsActions from './direct-costs.actions';
 
 describe('DirectCosts Actions', () => {
@@ -19,5 +21,39 @@ describe('DirectCosts Actions', () => {
 
   it('should return loadDirectCostsFailure action', () => {
     expect(DirectCostsActions.loadDirectCostsFailure().type).toBe('[Direct Costs] Load DirectCosts Failure');
+  });
+
+  it('should return saveDirectCost action', () => {
+    expect(DirectCostsActions.saveDirectCost({directCost : <DirectCost>{} }).type).toBe(
+      '[Direct Costs] Save DirectCost'
+    );
+  });
+
+  it('should return saveDirectCostSuccess action', () => {
+    expect(DirectCostsActions.saveDirectCostSuccess({payload : <DirectCost>{} }).type).toBe(
+      '[Direct Costs] Save DirectCost Success'
+    );
+  });
+
+  it('should return saveDirectCostFailure action', () => {
+    expect(DirectCostsActions.saveDirectCostFailure().type).toBe(
+      '[Direct Costs] Save DirectCost Failure'
+    );
+  });
+
+  it('should return calculateTotalCost action', () => {
+    expect(DirectCostsActions.calculateTotalCost({ quantity: 0, cost: 0 }).type).toBe(
+      '[Direct Costs] Calculate Total Cost'
+    );
+  });
+
+  it('should return calculateTotalCostSuccess action', () => {
+    expect(DirectCostsActions.calculateTotalCostSuccess({ payload: <TotalCost>{} }).type).toBe(
+      '[Direct Costs] Calculate Total Cost Success'
+    );
+  });
+
+  it('should return resetTotalCost action', () => {
+    expect(DirectCostsActions.resetTotalCost().type).toBe('[Direct Costs] Reset Total Cost');
   });
 });

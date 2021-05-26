@@ -83,7 +83,8 @@ exports.config = {
         "--disable-gpu",
         '--start-maximized',
         'lang=' + process.env.E2E_BROWSER_LOCALE,
-      ]
+      ],
+      excludeSwitches: ['enable-logging'],
     },
   },
   directConnect: true,

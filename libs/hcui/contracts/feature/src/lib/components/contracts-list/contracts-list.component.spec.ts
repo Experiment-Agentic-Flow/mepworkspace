@@ -75,7 +75,7 @@ describe('ContractsListComponent', () => {
 
     it('should load datasource', () => {
       const contractsFacade = TestBed.inject(ContractsFacade);
-      const contracts: Contract[] = [
+      const contracts: any[] = [
         {
           id: '1',
           contractId: 'Contract 1',
@@ -102,7 +102,7 @@ describe('ContractsListComponent', () => {
     });
 
     it('should stop load datasource stream on component destroy', () => {
-      const contracts: Contract[] = [
+      const contracts: any[] = [
         {
           id: '1',
           contractId: 'Contract 1',

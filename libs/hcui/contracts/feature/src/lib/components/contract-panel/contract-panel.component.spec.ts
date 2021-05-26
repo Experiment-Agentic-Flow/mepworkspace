@@ -416,7 +416,9 @@ describe('ContractPanelComponent', () => {
         description: 'testDescription',
         name: 'testName',
         createdDate: undefined,
-        status: <any>ContractStatus.Complete,
+        status: ContractStatus.Complete,
+        currency: undefined,
+        industry: undefined,
       };
 
       const contractIdInput = fixture.debugElement.query(By.css('#contractId')).nativeElement as HTMLInputElement;
@@ -460,7 +462,9 @@ describe('ContractPanelComponent', () => {
         description: '',
         name: '',
         createdDate: undefined,
-        status: <any>ContractStatus.Complete,
+        status: ContractStatus.Complete,
+        industry: undefined,
+        currency: undefined,
       };
 
       const contractIdInput = fixture.debugElement.query(By.css('#contractId')).nativeElement as HTMLInputElement;
@@ -495,7 +499,9 @@ describe('ContractPanelComponent', () => {
         description: '',
         name: '',
         createdDate: undefined,
-        status: <any>ContractStatus.Complete,
+        status: ContractStatus.Complete,
+        industry: undefined,
+        currency: undefined,
       };
 
       const contractIdInput = fixture.debugElement.query(By.css('#contractId')).nativeElement as HTMLInputElement;
