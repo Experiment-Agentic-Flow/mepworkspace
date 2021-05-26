@@ -20,7 +20,6 @@
       "@hcworkspace/takeoff": ["libs/takeoff/src/index.ts"],
       "@hcworkspace/devextreme-test-doubles": ["libs/devextreme-test-doubles/src/index.ts"],
       "@hcworkspace/adminpicklist": ["libs/adminpicklist/src/index.ts"],
-      "@hcworkspace/share": ["libs/share/src/index.ts"],
       "@hcworkspace/ui-common": ["libs/ui-common/src/index.ts"],
       "@hcworkspace/utils-common": ["libs/utils-common/src/index.ts"],
       "@hcworkspace/logger": ["libs/logger/src/index.ts"],
