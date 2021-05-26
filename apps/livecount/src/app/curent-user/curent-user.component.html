@@ -17,7 +17,7 @@
           </div>
         </div>
       </div>
-      <div id="current-user-logout" class="current-user-logout" (click)="logout()">
+      <div *ngIf="canLogout$ | async" id="current-user-logout" class="current-user-logout" (click)="logout()">
         <i class="ticons ticons-power"></i>{{t('signOut')}}
       </div>
     </div>
