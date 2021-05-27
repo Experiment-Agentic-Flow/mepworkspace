@@ -1,31 +1,31 @@
 import { Injectable } from '@angular/core';
+import { Observable, of } from 'rxjs';
 import { Menu } from './menu';
 import { MenuDefinition } from './menu-definition';
 import { MenuOptions } from './menu-options';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class MenuHomeConfig {
-  options: MenuOptions;
+  menuOptions$: Observable<MenuOptions>;
   constructor(private menuDefinition: MenuDefinition) {
-    this.options = this.getMenuItems();
+    this.menuOptions$ = this.getMenuItems();
   }
 
   private getMenuItems() {
-    let menuTopItems :Menu[] =[];
+    let menuTopItems: Menu[] = [];
     menuTopItems.push(this.menuDefinition.estimates());
-    menuTopItems.push(this.menuDefinition.contracts());
 
-    let menuButtomItems :Menu[] =[];
+    let menuButtomItems: Menu[] = [];
     menuButtomItems.push(this.menuDefinition.myContent());
     menuButtomItems.push(this.menuDefinition.contacts());
     menuButtomItems.push(this.menuDefinition.sites());
 
     const menuOptions = new MenuOptions();
     menuOptions.menuTop = menuTopItems;
-    menuOptions.menuButtom = menuButtomItems;
+    menuOptions.menuBottom = menuButtomItems;
 
-    return menuOptions;
+    return of(menuOptions);
   }
 }
