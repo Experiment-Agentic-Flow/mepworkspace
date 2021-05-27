@@ -369,7 +369,7 @@ describe('PricingLaborComponent', () => {
     it('should format the total price to 2dp', () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-      component.istotalsCalculationsEnabled = false;
+      component.isTotalsCalculationsEnabled = false;
 
       component.priceLaborQuantity = <any>{
         quantity: 10,
@@ -499,7 +499,7 @@ describe('PricingLaborComponent', () => {
     it('should NOT calculate total labor when totals calculations have been disabled', () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-      component.istotalsCalculationsEnabled = false;
+      component.isTotalsCalculationsEnabled = false;
 
       const rowData = <any>{ labor: 40, priceLaborUnit: 5 };
       component.priceLaborQuantity = <any>{
