@@ -196,8 +196,8 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
           newNode = {
             id: event.changes[0].data.id,
             nodeName: nodeName,
-            treeId: this.customerForestId,
-            forestId: this.regionIndustryReferenceTreeId,
+            forestId: this.customerForestId,
+            treeId: this.regionIndustryReferenceTreeId,
           };
         }
         this.nodesToBeAdded.push(newNode);
