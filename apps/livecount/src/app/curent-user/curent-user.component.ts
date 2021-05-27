@@ -14,6 +14,7 @@ export class CurentUserComponent implements OnInit {
   isAuthenticated$ = this.mepAuthenticateFacade.isAuthenticated$;
   userName$ = this.mepAuthenticateFacade.userName$;
   selectedCustomer$ = this.customerService.selectedCustomer$;
+  canLogout$ = this.mepAuthenticateFacade.canLogout$;
 
   constructor(private mepAuthenticateFacade: MepAuthenticateFacade, private customerService: CustomerFacade) {}
 
