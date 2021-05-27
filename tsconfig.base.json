@@ -146,7 +146,8 @@
       "@hcworkspace/shared/mep-license/data-access": ["libs/shared/mep-license/data-access/src/index.ts"],
       "@hcworkspace/shared/mep-license/feature": ["libs/shared/mep-license/feature/src/index.ts"],
       "@hcworkspace/hcui/old-takeoff/data-access": ["libs/hcui/old-takeoff/data-access/src/index.ts"],
-      "@hcworkspace/teklamep/shared/filters": ["libs/teklamep/shared/filters/src/index.ts"]
+      "@hcworkspace/teklamep/shared/filters": ["libs/teklamep/shared/filters/src/index.ts"],
+      "@hcworkspace/shared/annotations/feature": ["libs/shared/annotations/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
