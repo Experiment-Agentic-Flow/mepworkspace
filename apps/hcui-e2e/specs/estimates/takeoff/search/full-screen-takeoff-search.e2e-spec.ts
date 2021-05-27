@@ -36,6 +36,7 @@ describe('Full screen takeoff, Search', () => {
             await browser.sleep(2500);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsPage().ClickNextBeginTakeoffButton();
+            await new EstimateTakeoffPage().clickSearchButton();
         });
 
         it('should page be loaded', async () => {
@@ -190,6 +191,7 @@ describe('Full screen takeoff, Search', () => {
             await browser.sleep(2500);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsPage().ClickNextBeginTakeoffButton();
+            await new EstimateTakeoffPage().clickSearchButton();
         });
 
         it('should page be loaded', async () => {
@@ -343,6 +345,7 @@ describe('Full screen takeoff, Search', () => {
             await browser.sleep(2500);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsPage().ClickNextBeginTakeoffButton();
+            await new EstimateTakeoffPage().clickSearchButton();
         });
 
         it('should page be loaded', async () => {

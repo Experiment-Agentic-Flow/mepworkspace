@@ -14,36 +14,6 @@ import ActiveRun from '../+state/active-run';
 
 export default class Utilities {
   /**
-   * lock objects movement
-   * @param {objects} Object[] of fabric Object objects to lock.
-   */
-  static lockObjectsMovement(objects: Object[]) {
-    this.toggleObjectsMovement(objects, true);
-  }
-
-  /**
-   * Unlock objects movement
-   * @param {objects} Object[] of fabric Object objects to unlock.
-   */
-  static unlockObjectsMovement(objects: Object[]) {
-    this.toggleObjectsMovement(objects, false);
-  }
-
-  /**
-   * Toggle object movement
-   * @param {objects} Object[] objects to lock.
-   * @param {lock} boolean lock state true = locked, false=unlocked
-   */
-  static toggleObjectsMovement(objects: Object[], lock: boolean) {
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        objects[obj].lockMovementX = lock;
-        objects[obj].lockMovementY = lock;
-      }
-    }
-  }
-
-  /**
    * Helper function to set a group of objects selection behavior
    * @param {objects} the objects to define selection behavior of.
    */
@@ -314,11 +284,6 @@ export default class Utilities {
       object.workspaceId = '';
       object.detailScaleMultiplier = null;
     }
-  }
-
-  static remove(obj: fabric.Object, canvas = obj.canvas) {
-    canvas?.remove(obj);
-    return canvas;
   }
 
   static resetActiveTool() {
@@ -772,11 +737,6 @@ export default class Utilities {
     }
 
     return true;
-  }
-
-  static destroyObject(object: any) {
-    if (object.decorations) object.removeDecorations();
-    ActiveCanvas.canvas.remove(object);
   }
 
   //TODO refactor these to use decorations class moved to global for now

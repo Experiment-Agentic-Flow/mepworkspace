@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
 import { MepAuthenticateDataAccessConfig } from '../config/mep-authenticate-data-access.config';
+import { SessionResponse } from '../models/session-response.model';
 import { SessionToken } from '../models/session-token.model';
 
 @Injectable({
@@ -38,6 +39,14 @@ export class MepCredentialService {
           return of(null);
         })
       );
+  }
+
+  public getSession(accessToken: string): Observable<SessionResponse> {
+    return this.http
+      .get<SessionResponse>(`${this.env.authorizationURI}/session`, {
+        headers: new HttpHeaders().set('Authorization', `Bearer ${accessToken}`),
+      })
+      .pipe(catchError(() => of(null)));
   }
 
   public isSessionValid(): Observable<SessionToken> {
