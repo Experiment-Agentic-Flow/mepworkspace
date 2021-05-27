@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { tap, take } from 'rxjs/operators';
 import { SessionToken } from '../models/session-token.model';
-import { Logout, GetSession, ClearSession, SetToken, ClearToken, Login } from './mep-authenticate.actions';
+import { Logout, GetSession, ClearSession, SetToken, ClearToken, Login, Authorize } from './mep-authenticate.actions';
 import { MepAuthenticateState } from './mep-authenticate.reducer';
 import { mepAuthenticateQuery } from './mep-authenticate.selectors';
 
@@ -11,6 +11,7 @@ import { mepAuthenticateQuery } from './mep-authenticate.selectors';
 })
 export class MepAuthenticateFacade {
   isAuthenticated$ = this.store.select(mepAuthenticateQuery.getAuthenticated);
+  canLogout$ = this.store.select(mepAuthenticateQuery.getCanLogout);
   userName$ = this.store.select(mepAuthenticateQuery.getUserName);
   userEmail$ = this.store.select(mepAuthenticateQuery.getUserEmail);
   userId$ = this.store.select(mepAuthenticateQuery.getUserId);
@@ -51,6 +52,10 @@ export class MepAuthenticateFacade {
 
   setToken(sessionToken: SessionToken) {
     this.store.dispatch(new SetToken(sessionToken));
+  }
+
+  authorize(accessToken: string) {
+    this.store.dispatch(new Authorize(accessToken));
   }
 
   login(code: string, productId: string) {
