@@ -17,11 +17,12 @@ import { ContentViewTypeService } from '../services/content-view-type.service';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
-  alive = true;
-
+   alive = true;
+  allDrawings$: Observable<Drawing[]>;
   accessToken$: Observable<string>;
   contentProviders$: Observable<ContentProvider[]>;
   currencySymbol$: Observable<string>;
@@ -42,11 +43,13 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   lastUsedNode$: Observable<WbsNode>;
   isBaseManageWbsEnabled$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
+  isEditCustomItemsEnabled$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private licenseFacade: LicenseFacade,
     private estimatesFacade: EstimatesFacade,
+    private drawingFacade:DrawingsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private contentViewTypeService: ContentViewTypeService,
     private wbsFacade: WbsFacade,
@@ -57,7 +60,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
-
+    this.allDrawings$ = this.drawingFacade.allDrawings$
     this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
       takeWhile(() => this.alive),
       filter((data) => !!data),
@@ -89,6 +92,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isBaseManageWbsEnabled$ = this.licenseFacade.featureBaseManageWBS$;
     this.isManageWbsSliderOpened$ = this.wbsFacade.isManageWbsSliderOpened$;
     this.featureTakeoffListMgmt$ = this.licenseFacade.featureTakeoffListMgmt$;
+    this.isEditCustomItemsEnabled$ = this.licenseFacade.featureEditCustomItems$;
   }
 
   prepareWbsNodeCreation(nodeName: string) {

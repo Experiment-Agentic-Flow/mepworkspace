@@ -18,7 +18,7 @@ export const defaultStateStoreOptions: dxStateStoringOptions = {
 
 /**
  * Create default storage options for the MEP Grid.
- * @praram options: Grid storage Options. Overlapping options will override their defaults.
+ * @param options: Grid storage Options. Overlapping options will override their defaults.
  **/
 export const createStateStoreOptions = (options?: Partial<dxStateStoringOptions>): dxStateStoringOptions => {
   return { ...defaultStateStoreOptions, ...options };

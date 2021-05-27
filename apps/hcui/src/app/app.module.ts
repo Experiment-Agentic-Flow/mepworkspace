@@ -31,6 +31,7 @@ import { NavigationService } from './services/navigation.service';
 import { StateService as CanvasStateServiceInterface } from '@hcworkspace/canvas';
 import { CanvasStateService } from './module-services/canvas-state.service';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/summary/feature';
+import { StateService as SummaryStateServiceDataAccessInterface } from '@hcworkspace/hcui/summary/data-access';
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { StateService as PurchaseOrdersStateServiceInterface } from '@hcworkspace/hcui/purchase-orders/feature';
 import { PurchaseOrdersFeatureStateService } from './module-services/purchase-orders-feature-state.service';
@@ -180,6 +181,8 @@ import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/h
 import { contractsConfig } from './module-configs/contracts-data-access-config';
 import { StateService as PicklistStateServiceInterface } from '@hcworkspace/hcui/picklist/data-access';
 import { PickListStateService } from './module-services/picklist-state.service';
+import { StateService as ContractsStateServiceInterface } from '@hcworkspace/hcui/contracts/feature';
+import { ContractsStateService } from './module-services/contracts-state.service';
 @NgModule({
   declarations: [
     AppComponent,
@@ -194,6 +197,7 @@ import { PickListStateService } from './module-services/picklist-state.service';
   ],
   providers: [
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
+    { provide: SummaryStateServiceDataAccessInterface, useExisting: SummaryFeatureStateService },
     { provide: PurchaseOrdersStateServiceInterface, useExisting: PurchaseOrdersFeatureStateService },
     { provide: ProcurementListsStateServiceInterface, useExisting: ProcurementListsFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
@@ -257,6 +261,10 @@ import { PickListStateService } from './module-services/picklist-state.service';
     {
       provide: CanvasStateServiceInterface,
       useExisting: CanvasStateService,
+    },
+    {
+      provide: ContractsStateServiceInterface,
+      useExisting: ContractsStateService,
     },
     OrchestrationFacade,
   ],

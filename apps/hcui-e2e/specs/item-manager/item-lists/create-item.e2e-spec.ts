@@ -33,22 +33,21 @@ describe('Create new item', () => {
   });
 
   afterEach(async () => {
-    await _customItemPage.ClickItemLibraryBreadcrumb();
-    await _itemManagerPage.ClickFirstItemListDisplayed();
-    await _itemManagerPage.ClickDeleteButton();
-    await browser.sleep(1000);
-    await _itemManagerPage.ClickDeleteButtonPopup();
+    await _itemManagerHelper.Cleanup();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
   describe('Create new item for United States companies', () => {
     it('should create new item under item list for US Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _itemManagerHelper.Cleanup();
       await _headerPage.ClickUserSettings();
       await _headerPage.ClickItemManagerLink();
-      await browser.sleep(1000);
+      await browser.sleep(3000);
       await _itemManagerHelper.DisplayAddNewItemListModal();
+      await browser.sleep(3000);
       await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
+      await browser.sleep(3000);
       await _itemManagerHelper.CreateCustomItem(
         CompanySettingsResources.UnitedStatesCompanyMechanical,
         CustomItemListsResources.ItemDescription,
@@ -63,7 +62,7 @@ describe('Create new item', () => {
         CustomItemListsResources.Manufacturer,
         CustomItemListsResources.LengthBased
       );
-      await browser.sleep(5000);
+      await browser.sleep(3000);
 
       await browser.takeScreenshot().then(png => {
         _screenshotHandler.writeScreenShot(png);
@@ -82,10 +81,14 @@ describe('Create new item', () => {
 
     it('should create new item under item list for US Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await _itemManagerHelper.Cleanup();
       await _headerPage.ClickUserSettings();
       await _headerPage.ClickItemManagerLink();
+      await browser.sleep(3000);
       await _itemManagerHelper.DisplayAddNewItemListModal();
+      await browser.sleep(3000);
       await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
+      await browser.sleep(3000);
       await _itemManagerHelper.CreateCustomItem(
         CompanySettingsResources.UnitedStatesCompanyElectrical,
         CustomItemListsResources.ItemDescription,
@@ -100,6 +103,7 @@ describe('Create new item', () => {
         CustomItemListsResources.Manufacturer,
         CustomItemListsResources.LengthBased
       );
+      await browser.sleep(3000);
 
       await browser.takeScreenshot().then(png => {
         _screenshotHandler.writeScreenShot(png);
@@ -119,11 +123,14 @@ describe('Create new item', () => {
   describe('Create new item for Canada companies', () => {
     it('should create new item under item list for Canada Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
+      await _itemManagerHelper.Cleanup();
       await _headerPage.ClickUserSettings();
       await _headerPage.ClickItemManagerLink();
-      await browser.sleep(1000);
+      await browser.sleep(3000);
       await _itemManagerHelper.DisplayAddNewItemListModal();
+      await browser.sleep(3000);
       await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
+      await browser.sleep(3000);
       await _itemManagerHelper.CreateCustomItem(
         CompanySettingsResources.CanadaCompanyMechanical,
         CustomItemListsResources.ItemDescription,
@@ -138,6 +145,7 @@ describe('Create new item', () => {
         CustomItemListsResources.Manufacturer,
         CustomItemListsResources.LengthBased
       );
+      await browser.sleep(3000);
 
       await browser.takeScreenshot().then(png => {
         _screenshotHandler.writeScreenShot(png);
@@ -156,11 +164,14 @@ describe('Create new item', () => {
 
     it('should create new item under item list for Canada Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyElectrical);
+      await _itemManagerHelper.Cleanup();
       await _headerPage.ClickUserSettings();
       await _headerPage.ClickItemManagerLink();
-      await browser.sleep(1000);
+      await browser.sleep(3000);
       await _itemManagerHelper.DisplayAddNewItemListModal();
+      await browser.sleep(3000);
       await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
+      await browser.sleep(3000);
       await _itemManagerHelper.CreateCustomItem(
         CompanySettingsResources.CanadaCompanyElectrical,
         CustomItemListsResources.ItemDescription,
@@ -175,6 +186,7 @@ describe('Create new item', () => {
         CustomItemListsResources.Manufacturer,
         CustomItemListsResources.LengthBased
       );
+      await browser.sleep(3000);
 
       await browser.takeScreenshot().then(png => {
         _screenshotHandler.writeScreenShot(png);
@@ -194,11 +206,14 @@ describe('Create new item', () => {
   describe('Create new item for United Kingdom companies', () => {
     it('should create new item under item list for UK Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyMechanical);
+      await _itemManagerHelper.Cleanup();
       await _headerPage.ClickUserSettings();
       await _headerPage.ClickItemManagerLink();
-      await browser.sleep(1000);
+      await browser.sleep(3000);
       await _itemManagerHelper.DisplayAddNewItemListModal();
+      await browser.sleep(3000);
       await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
+      await browser.sleep(3000);
       await _itemManagerHelper.CreateCustomItem(
         CompanySettingsResources.UnitedKingdomCompanyMechanical,
         CustomItemListsResources.ItemDescription,
@@ -213,6 +228,7 @@ describe('Create new item', () => {
         CustomItemListsResources.Manufacturer,
         CustomItemListsResources.LengthBased
       );
+      await browser.sleep(3000);
 
       await browser.takeScreenshot().then(png => {
         _screenshotHandler.writeScreenShot(png);
@@ -233,11 +249,14 @@ describe('Create new item', () => {
 
     it('should create new item under item list for UK Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyElectrical);
+      await _itemManagerHelper.Cleanup();
       await _headerPage.ClickUserSettings();
       await _headerPage.ClickItemManagerLink();
-      await browser.sleep(1000);
+      await browser.sleep(3000);
       await _itemManagerHelper.DisplayAddNewItemListModal();
+      await browser.sleep(3000);
       await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
+      await browser.sleep(3000);
       await _itemManagerHelper.CreateCustomItem(
         CompanySettingsResources.UnitedKingdomCompanyElectrical,
         CustomItemListsResources.ItemDescription,
@@ -252,6 +271,7 @@ describe('Create new item', () => {
         CustomItemListsResources.Manufacturer,
         CustomItemListsResources.LengthBased
       );
+      await browser.sleep(3000);
 
       await browser.takeScreenshot().then(png => {
         _screenshotHandler.writeScreenShot(png);
@@ -275,11 +295,14 @@ describe('Create new item', () => {
   describe('Create new item for Switzerland companies', () => {
     it('should create new item under item list for Switzerland Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyMechanical);
+      await _itemManagerHelper.Cleanup();
       await _headerPage.ClickUserSettings();
       await _headerPage.ClickItemManagerLink();
-      await browser.sleep(1000);
+      await browser.sleep(3000);
       await _itemManagerHelper.DisplayAddNewItemListModal();
+      await browser.sleep(3000);
       await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
+      await browser.sleep(3000);
       await _itemManagerHelper.CreateCustomItem(
         CompanySettingsResources.SwitzerlandCompanyMechanical,
         CustomItemListsResources.ItemDescription,
@@ -294,6 +317,7 @@ describe('Create new item', () => {
         CustomItemListsResources.Manufacturer,
         CustomItemListsResources.LengthBased
       );
+      await browser.sleep(3000);
 
       await browser.takeScreenshot().then(png => {
         _screenshotHandler.writeScreenShot(png);
@@ -310,11 +334,14 @@ describe('Create new item', () => {
 
     it('should create new item under item list for Switzerland Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyElectrical);
+      await _itemManagerHelper.Cleanup();
       await _headerPage.ClickUserSettings();
       await _headerPage.ClickItemManagerLink();
-      await browser.sleep(1000);
+      await browser.sleep(3000);
       await _itemManagerHelper.DisplayAddNewItemListModal();
+      await browser.sleep(3000);
       await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
+      await browser.sleep(3000);
       await _itemManagerHelper.CreateCustomItem(
         CompanySettingsResources.SwitzerlandCompanyElectrical,
         CustomItemListsResources.ItemDescription,
@@ -329,6 +356,7 @@ describe('Create new item', () => {
         CustomItemListsResources.Manufacturer,
         CustomItemListsResources.LengthBased
       );
+      await browser.sleep(3000);
 
       await browser.takeScreenshot().then(png => {
         _screenshotHandler.writeScreenShot(png);
