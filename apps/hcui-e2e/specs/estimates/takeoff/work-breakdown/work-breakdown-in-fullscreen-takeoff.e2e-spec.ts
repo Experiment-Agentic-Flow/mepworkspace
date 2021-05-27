@@ -38,7 +38,7 @@ import { DrawingsPage } from '../../../../page-models/estimates/estimate-setup/d
 import { CompanySettingsHelper } from '../../../../common/helpers/company-settings/company-settings.helper';
 import { CreateAndAddTakeoffItemPage } from '../../../../page-models/estimates/takeoff/create-add-takeoff-item.page';
 
-describe('Custom item with WBS in full screen takeoff', () => {
+describe('Full Screen Takeoff - WBS test cases', () => {
   const _customerHelper = new CustomerHelper();
   const _estimatesHelper = new EstimatesHelper();
   const _headerPage = new HeaderPage();
@@ -116,7 +116,7 @@ describe('Custom item with WBS in full screen takeoff', () => {
 
     it('verify able to add an IGH item with WBS and add it to audit trail', async () => {
       await _estimateTakeoffPage.clickSearchButton();
-      await _searchItemHelper.SearchAndAddTakeoffItemWithWBS(
+      await _searchItemHelper.SearchAndAddTakeoffItem(
         SearchItemCH_WithWBS.CatalogNumber,
         1,
         SearchItemCH_WithWBS.Quantity,
@@ -174,7 +174,7 @@ describe('Custom item with WBS in full screen takeoff', () => {
       await browser.sleep(1000);
       await _searchPage.ClickItemLibraryContent();
       await browser.sleep(1000);
-      await _searchItemHelper.SearchAndAddTakeoffItemWithWBS(
+      await _searchItemHelper.SearchAndAddTakeoffItem(
         CustomItemListsResources.CustomItemDescription1,
         1,
         SearchItemCH_WithWBS.Quantity,
@@ -257,7 +257,7 @@ describe('Custom item with WBS in full screen takeoff', () => {
 
     it('verify able to add a Luckins item with WBS and add it to audit trail', async () => {
       await _estimateTakeoffPage.clickSearchButton();
-      await _searchItemHelper.SearchAndAddTakeoffItemWithWBS(
+      await _searchItemHelper.SearchAndAddTakeoffItem(
         SearchItemUK_WithWBS.CatalogNumber,
         1,
         SearchItemUK_WithWBS.Quantity,
@@ -317,7 +317,7 @@ describe('Custom item with WBS in full screen takeoff', () => {
       await browser.sleep(1000);
       await _searchPage.ClickItemLibraryContent();
       await browser.sleep(1000);
-      await _searchItemHelper.SearchAndAddTakeoffItemWithWBS(
+      await _searchItemHelper.SearchAndAddTakeoffItem(
         CustomItemListsResources.CustomItemDescription1,
         1,
         SearchItemUK_WithWBS.Quantity,
@@ -406,7 +406,7 @@ describe('Custom item with WBS in full screen takeoff', () => {
 
     it('verify able to add a Trade Service item with WBS and add it to audit trail', async () => {
       await _estimateTakeoffPage.clickSearchButton();
-      await _searchItemHelper.SearchAndAddTakeoffItemWithWBS(
+      await _searchItemHelper.SearchAndAddTakeoffItem(
         SearchItemUSElectrical_WithWBS.CatalogNumber,
         1,
         SearchItemUSElectrical_WithWBS.Quantity,
@@ -465,7 +465,7 @@ describe('Custom item with WBS in full screen takeoff', () => {
       await browser.sleep(1000);
       await _searchPage.ClickItemLibraryContentThrid();
       await browser.sleep(1000);
-      await _searchItemHelper.SearchAndAddTakeoffItemWithWBS(
+      await _searchItemHelper.SearchAndAddTakeoffItem(
         CustomItemListsResources.CustomItemDescription1,
         1,
         SearchItemUSElectrical_WithWBS.Quantity,
@@ -494,7 +494,7 @@ describe('Custom item with WBS in full screen takeoff', () => {
 
     it('verify able to add an Assembly with WBS and add it to audit trail', async () => {
       await _estimateTakeoffPage.clickSearchButton();
-      await _takeoffHelper.takeoffSearchedItemWithWBS(
+      await _takeoffHelper.takeoffSearchedItem(
         ContentSourceResources.Assemblies,
         'Steel Strut 4 x Beam Clamp + Bolt + Washer',
         '10.00',
