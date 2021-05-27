@@ -6,7 +6,7 @@ import { browser } from "protractor";
 import { SearchHelper } from "./search.helper";
 
 export class TakeoffHelper {
-    async takeoffSearchedItem(contentSource: string, searchText: string, quantity: string, rowNumber: number = 1): Promise<void> {
+    async takeoffSearchedItem(contentSource: string, searchText: string, quantity: string, workBreakdown?: string, rowNumber: number = 1): Promise<void> {
         await new SearchHelper().selectContentSource(contentSource);
         await new SearchPage().enterSearchText(searchText);
         await browser.sleep(1500);
@@ -14,19 +14,7 @@ export class TakeoffHelper {
         await new EstimateTakeoffPage().clickTakeoffButton();
         await browser.sleep(1500);
         await new AddTakeoffItemSliderPage().enterQuantity(quantity);
-        await new AddTakeoffItemSliderPage().clickCommitButton();
-        await browser.sleep(2500);
-    }
-
-    async takeoffSearchedItemWithWBS(contentSource: string, searchText: string, quantity: string, workBreakdown: string, rowNumber: number = 1): Promise<void> {
-        await new SearchHelper().selectContentSource(contentSource);
-        await new SearchPage().enterSearchText(searchText);
-        await browser.sleep(1500);
-        await new SearchPage().grid.selectRow(rowNumber);
-        await new EstimateTakeoffPage().clickTakeoffButton();
-        await browser.sleep(1500);
-        await new AddTakeoffItemSliderPage().enterQuantity(quantity);
-        await new AddTakeoffItemSliderPage().enterWorkBreakdown(workBreakdown);
+        if(workBreakdown) { await new AddTakeoffItemSliderPage().enterWorkBreakdown(workBreakdown); }
         await new AddTakeoffItemSliderPage().clickCommitButton();
         await browser.sleep(2500);
     }
