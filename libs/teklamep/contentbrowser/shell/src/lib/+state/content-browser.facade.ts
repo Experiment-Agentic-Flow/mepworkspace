@@ -14,6 +14,7 @@ export class ContentBrowserFacade {
   filterProperties$ = this.entityStore.select(contentBrowserSelectors.getFilters);
   filterCategories$ = this.treeViewStore.select(contentBrowserSelectors.getFilterCategories);
   selectedFilterCategories$ = this.treeViewStore.select(contentBrowserSelectors.getSelectedFilterCategories);
+  loadingState$ = this.treeViewStore.select(contentBrowserSelectors.getLoadingState);
 
   constructor(private treeViewStore: Store<TreeViewState>, private entityStore: Store<EntityState>) {}
 

@@ -1,3 +1,5 @@
 <div class="grid-selection-container">
-  <button *ngFor="let filter of filterCategories" class="selection-button" (click)="selectItem(filter.id)">{{filter.filterHeading}}</button>
+  <button *ngFor="let filter of filterCategories" class="selection-button" (click)="selectItem(filter.id)">
+    {{ filter.filterHeading }}
+  </button>
 </div>
