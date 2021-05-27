@@ -31,6 +31,7 @@ const routes: Routes = [
   },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
+  { path: 'home/login2', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
 ];
 
 @NgModule({

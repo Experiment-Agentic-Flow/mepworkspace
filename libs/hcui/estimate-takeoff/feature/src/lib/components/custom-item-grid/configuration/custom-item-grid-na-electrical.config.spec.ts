@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { CustomItemGridColumnDefinition } from './custom-item-grid-column-definition';
 import { CustomItemGridNaElectricalConfig } from './custom-item-grid-na-electrical.config';
@@ -11,9 +12,10 @@ describe('CustomItemGridNaElectricalConfig', () => {
       translate() {},
     };
 
-    const stateServiceStub = <any>{
-      currencySymbol$: of(),
-    };
+    const stateServiceStub = MockService(StateService, {
+      currencySymbol$: EMPTY,
+      isEditCustomItemsEnabled$: EMPTY,
+    });
 
     TestBed.configureTestingModule({
       providers: [

@@ -100,6 +100,8 @@ export class ContractPanelComponent implements OnInit {
       name: this.contractForm.get('contractName').value ? this.contractForm.get('contractName').value.trim() : '',
       status: this.contractForm.get('contractStatus').value,
       createdDate: undefined,
+      currency: undefined,
+      industry: undefined,
     };
 
     this.createContract.emit(contract);

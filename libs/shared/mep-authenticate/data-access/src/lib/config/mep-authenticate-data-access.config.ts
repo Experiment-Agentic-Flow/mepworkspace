@@ -6,4 +6,5 @@ export abstract class MepAuthenticateDataAccessConfig {
   productId: string;
   logoutUrl: string;
   authenticationURI: string;
+  authorizationURI: string;
 }

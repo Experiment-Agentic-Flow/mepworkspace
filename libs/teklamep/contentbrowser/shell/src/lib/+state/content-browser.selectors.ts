@@ -13,6 +13,10 @@ const getFilterCategories = createSelector(getTreeViewState, (state: TreeViewSta
   return state.filterCategories;
 });
 
+const getLoadingState = createSelector(getTreeViewState, (state: TreeViewState) => {
+  return state.isLoadingFilters;
+});
+
 const findFilter = (filterId: string, filters: SearchFilterCategory[]) => {
   const stack: Array<SearchFilterCategory> = [...filters];
   while (stack.length > 0) {
@@ -40,8 +44,14 @@ const getSelectedEntity = createSelector(getEntityState, (state: EntityState) =>
   return state.selectedEntity;
 });
 
+const getFilters = createSelector(getEntityState, (state: EntityState) => {
+  return state.filters;
+});
+
 export const contentBrowserSelectors = {
   getFilterCategories,
   getSelectedFilterCategories,
   getSelectedEntity,
+  getFilters,
+  getLoadingState,
 };

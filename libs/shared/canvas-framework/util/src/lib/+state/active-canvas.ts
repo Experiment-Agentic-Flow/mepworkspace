@@ -1,6 +1,5 @@
 import { fabric } from 'fabric';
 import { Canvas } from 'fabric/fabric-impl';
-import { ActiveKeys } from './active-keys';
 
 export default class ActiveCanvas {
   static canvas: Canvas;
@@ -20,10 +19,6 @@ export default class ActiveCanvas {
   static selection = true;
   static isIsoMode = false;
   static polarMode = false;
-  static isPolarActive() {
-    const override = ActiveKeys.keys.active === 'Control';
-    return (this.polarMode && !override) || (!this.polarMode && override);
-  }
   static contextOpen = false;
   static detached = false;
 

@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Category, DirectCost, Status } from '@hcworkspace/hcui/direct-costs/data-access';
+import { Category, DirectCost, TotalCost, Status } from '@hcworkspace/hcui/direct-costs/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 
@@ -11,6 +11,7 @@ import { StateService } from '../application-services/state.service';
 })
 export class DirectCostsPanelComponent implements OnInit {
   @Input() isPanelOpened: boolean;
+  @Input() totalCost: TotalCost;
   @Input() currencySymbol = '$';
   @Input('selectedDirectCost') set selectedDirectCost(value: DirectCost) {
     this.currentSelectedDirectCost = value;
@@ -20,6 +21,8 @@ export class DirectCostsPanelComponent implements OnInit {
     }
   }
   @Output() closeDirectCostsPanel = new EventEmitter<any>();
+  @Output() saveDirectCost = new EventEmitter<DirectCost>();
+  @Output() calculateTotalCost = new EventEmitter<{ quantity: number; cost: number }>();
 
   directCostsForm: FormGroup;
   categories: { key: string; name: string }[];
@@ -27,7 +30,6 @@ export class DirectCostsPanelComponent implements OnInit {
   currentStatus: { key: string; name: string };
   quantity: number;
   cost: number;
-  total: number;
   isFormSubmitted: boolean;
   private currentSelectedDirectCost: DirectCost;
 
@@ -46,7 +48,6 @@ export class DirectCostsPanelComponent implements OnInit {
     this.statuses = new Array();
     this.quantity = null;
     this.cost = null;
-    this.total = null;
     this.initForm();
   }
 
@@ -54,7 +55,7 @@ export class DirectCostsPanelComponent implements OnInit {
     this.directCostsForm = this.formBuilder.group({
       category: [null, Validators.required],
       description: ['', Validators.required],
-      status: '',
+      status: Status.NonApproved,
       quantity: [null, this.conditionallyRequiredValidator],
       cost: [null, this.conditionallyRequiredValidator],
       total: null,
@@ -120,6 +121,17 @@ export class DirectCostsPanelComponent implements OnInit {
       return;
     }
 
+    const directCost: DirectCost = {
+      id: '',
+      category: this.getFormValue('category').key,
+      contractId: '8c25fade-1d66-4409-900d-8ce07de33537',
+      description: this.getFormValue('description').trim(),
+      status: this.getFormValue('status'),
+      cost: this.getFormValue('cost'),
+      quantity: this.getFormValue('quantity'),
+    };
+
+    this.saveDirectCost.emit(directCost);
     this.initForm();
     this.isFormSubmitted = false;
   }
@@ -132,9 +144,8 @@ export class DirectCostsPanelComponent implements OnInit {
   }
 
   calculateTotal() {
-    this.total = null;
     if (this.quantity != null && this.cost != null) {
-      this.total = this.quantity * this.cost;
+      this.calculateTotalCost.emit({ quantity: this.quantity, cost: this.cost });
     }
   }
 
@@ -146,6 +157,11 @@ export class DirectCostsPanelComponent implements OnInit {
   onCostChanged(event) {
     this.cost = event.value;
     this.calculateTotal();
+  }
+
+  getFormValue(formControl: string) {
+    const value = this.directCostsForm.get(formControl).value;
+    return value === 0 || value ? this.directCostsForm.get(formControl).value : '';
   }
 
   public get status(): typeof Status {

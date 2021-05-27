@@ -71,7 +71,8 @@ describe('GraphicalTakeoffStateService', () => {
 
     const licenseFacadeStub = <any> {
       featureWBS$: of(false),
-      featureBaseManageWBS$: of(false)
+      featureBaseManageWBS$: of(false),
+      featureFlagData$: of()
     }
 
     const wbsFacadeStub = <any> {
@@ -433,5 +434,16 @@ describe('GraphicalTakeoffStateService', () => {
     service.toggleManageWbsSlider(true);
 
     expect(wbsFacade.toggleManageWbsSlider).toHaveBeenCalledWith(true);
+  });
+
+  describe('lcFeatures$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Features: value } });
+        const subject = TestBed.inject(GraphicalTakeoffStateService);
+        expect(subject.lcFeatures$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 });
