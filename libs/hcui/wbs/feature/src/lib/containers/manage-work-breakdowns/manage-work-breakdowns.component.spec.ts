@@ -75,17 +75,6 @@ describe('ManageWorkBreakdownsComponent', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const toggleManageWbsSliderSpy = spyOn(wbsFacade, 'toggleManageWbsSlider');
 
-    // const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
-    // const component = fixture.componentInstance;
-    // fixture.detectChanges();
-    // component.mepGrid = <any>{
-    //   dxGrid: <any>{
-    //     instance: <any>{
-    //       hasEditData: () => false,
-    //     },
-    //   },
-    // };
-
     component.onCancel();
 
     expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(false);

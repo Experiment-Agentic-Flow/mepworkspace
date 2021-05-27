@@ -38,11 +38,11 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
       createRequiredRule({
         type: 'required',
         trim: true,
-        message: this.translocoService.translate('workBreakdownStructure.WorkBreakdownValidations.emptyTagName'),
+        message: this.translocoService.translate('workBreakdownStructure.workBreakdownValidations.emptyTagName'),
       }),
       createCustomRule({
         type: 'custom',
-        message: this.translocoService.translate('workBreakdownStructure.WorkBreakdownValidations.alreadyExist'),
+        message: this.translocoService.translate('workBreakdownStructure.workBreakdownValidations.alreadyExists'),
         ignoreEmptyValue: true,
         reevaluate: true,
         validationCallback: (options: { data?: any; value: string }) => this.validateExistingWbs(options),
@@ -116,66 +116,6 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     this.updateDataSource();
   }
 
-  onCancel() {
-    const dxGridInstance = this.mepGrid.dxGrid.instance;
-    if (dxGridInstance.hasEditData()) {
-      dxGridInstance.cancelEditData();
-    }
-
-    this.resetNodesList();
-    this.wbsFacade.toggleManageWbsSlider(false);
-  }
-
-  updateDataSource() {
-    this.wbsFacade.customerWbsNodes$.pipe(take(1)).subscribe((customerWbsNodes) => {
-      this.wbsNodes = cloneDeep(customerWbsNodes);
-    });
-
-    this.dataSource = new DataSource({
-      store: new ArrayStore({
-        key: 'id',
-        data: [...this.wbsNodes],
-      }),
-    });
-    this.gridOptions.dataSource = this.dataSource;
-  }
-
-  onToolbarPreparing(event) {
-    const items: [{ location: string; template: string; name?: string; click?: any }] = event.toolbarOptions.items;
-    items.unshift({
-      location: 'before',
-      template: 'editButtonsTemplate',
-    });
-  }
-
-  onSave() {
-    const dxGridInstance = this.mepGrid.dxGrid.instance;
-    if (dxGridInstance.hasEditData()) {
-      dxGridInstance.saveEditData();
-    }
-
-    if (this.isNewRowValid) {
-      this.wbsFacade.bulkUpdateNodes(this.nodesToBeDeleted, this.customerForestId, this.regionIndustryReferenceTreeId);
-      this.resetNodesList();
-    }
-  }
-
-  onSelectionChanged(event) {
-    if (event?.selectedRowKeys?.length > 0) {
-      this.selectedItemKeys = event.selectedRowKeys;
-      this.isEnableDeleteButtonSource.next(true);
-
-      const dxGridInstance = this.mepGrid.dxGrid.instance;
-      if (dxGridInstance.hasEditData()) {
-        dxGridInstance.cancelEditData();
-      }
-    }
-  }
-
-  onRowRemoved() {
-    this.isEnableDeleteButtonSource.next(false);
-  }
-
   deleteSelectedNode() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedItemKeys[0]);
@@ -198,6 +138,44 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   onAddNode() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     dxGridInstance.addRow();
+  }
+
+  onCancel() {
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
+    if (dxGridInstance.hasEditData()) {
+      dxGridInstance.cancelEditData();
+    }
+
+    this.resetNodesList();
+    this.wbsFacade.toggleManageWbsSlider(false);
+  }
+
+  onEditCanceled() {
+    this.isNewRowValid = true;
+  }
+
+  onRowRemoved() {
+    this.isEnableDeleteButtonSource.next(false);
+  }
+
+  onRowValidating(event: { isValid: boolean }) {
+    if (event.isValid) {
+      this.isNewRowValid = true;
+    } else {
+      this.isNewRowValid = false;
+    }
+  }
+
+  onSave() {
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
+    if (dxGridInstance.hasEditData()) {
+      dxGridInstance.saveEditData();
+    }
+
+    if (this.isNewRowValid) {
+      this.wbsFacade.bulkUpdateNodes(this.nodesToBeDeleted, this.customerForestId, this.regionIndustryReferenceTreeId);
+      this.resetNodesList();
+    }
   }
 
   onSaveWbs(event: { changes?: any[] }) {
@@ -227,16 +205,38 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     }
   }
 
-  onRowValidating(event: { isValid: boolean }) {
-    if (event.isValid) {
-      this.isNewRowValid = true;
-    } else {
-      this.isNewRowValid = false;
+  onSelectionChanged(event) {
+    if (event?.selectedRowKeys?.length > 0) {
+      this.selectedItemKeys = event.selectedRowKeys;
+      this.isEnableDeleteButtonSource.next(true);
+
+      const dxGridInstance = this.mepGrid.dxGrid.instance;
+      if (dxGridInstance.hasEditData()) {
+        dxGridInstance.cancelEditData();
+      }
     }
   }
 
-  onEditCanceled() {
-    this.isNewRowValid = true;
+  onToolbarPreparing(event) {
+    const items: [{ location: string; template: string; name?: string; click?: any }] = event.toolbarOptions.items;
+    items.unshift({
+      location: 'before',
+      template: 'editButtonsTemplate',
+    });
+  }
+
+  updateDataSource() {
+    this.wbsFacade.customerWbsNodes$.pipe(take(1)).subscribe((customerWbsNodes) => {
+      this.wbsNodes = cloneDeep(customerWbsNodes);
+    });
+
+    this.dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [...this.wbsNodes],
+      }),
+    });
+    this.gridOptions.dataSource = this.dataSource;
   }
 
   validateExistingWbs(options: { data?: any; value: string }) {

@@ -11,15 +11,15 @@ import { WbsNode } from '@hcworkspace/data-models/estimate-models';
   providedIn: 'root',
 })
 export class WbsFacade {
-  customerWbsNodes$ = this.store.select(wbsQuery.getActiveNodes);
-  lastCreatedNode$ = this.store.select(wbsQuery.getLastCreatedNode);
-  customerForestId$ = this.store.select(wbsQuery.getForestId);
-  nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
   additionalTreesToCreate$ = this.store.select(wbsQuery.getAdditionalTreesToCreate);
-  lastUsedNode$ = this.store.select(wbsQuery.getLastUsedNode);
+  customerForestId$ = this.store.select(wbsQuery.getForestId);
+  customerWbsNodes$ = this.store.select(wbsQuery.getActiveNodes);
+  deletedWbsNodes$ = this.store.select(wbsQuery.getDeletedNodes);
   isManageWbsSliderOpened$ = this.store.select(wbsQuery.getIsManageWbsSliderOpened);
   isWbsUpdateInProgress$ = this.store.select(wbsQuery.getIsWbsUpdateInProgress);
-  deletedWbsNodes$ = this.store.select(wbsQuery.getDeletedNodes);
+  lastCreatedNode$ = this.store.select(wbsQuery.getLastCreatedNode);
+  lastUsedNode$ = this.store.select(wbsQuery.getLastUsedNode);
+  nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
 
   constructor(private store: Store<WbsPartialState>) {}
 

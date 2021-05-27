@@ -1217,9 +1217,9 @@
       "requestAuthenticateWithWorkBreakdownFailed": "Gliederungsarchiv konnte nicht authentifiziert werden",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
     },
-    "WorkBreakdownValidations": {
+    "workBreakdownValidations": {
       "emptyTagName": "Kennzeichnung-Name ist erforderlich",
-      "alreadyExist": "Diese Kennzeichnung ist bereits verfügbar"
+      "alreadyExists": "Diese Kennzeichnung ist bereits verfügbar"
     }
   },
   "countries": {

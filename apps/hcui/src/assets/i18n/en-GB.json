@@ -1217,9 +1217,9 @@
       "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
     },
-    "WorkBreakdownValidations": {
+    "workBreakdownValidations": {
       "emptyTagName": "Tag name is required",
-      "alreadyExist": "This tag is already available"
+      "alreadyExists": "This tag is already available"
     }
   },
   "countries": {
