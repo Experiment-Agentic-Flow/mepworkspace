@@ -12,11 +12,11 @@ import { PricedItemsComponent } from '../components/priced-items/priced-items.co
 export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   isNewSummary$: Observable<boolean>;
   isAlive = true;
-  isContactsPanelFormChanged = false;
+  deactivateFlag = false;
   pricedItemsComponent: PricedItemsComponent;
 
   constructor(
-    private stateService: StateService,
+    stateService: StateService,
     private confirmationDialog: ConfirmationDialog) {
     //Checking new summary feature flag removed. Estimate version only need
     //Summary is aggregation of takeoff items. Estimate version 2 represents new takeoff and new estimate line item api
@@ -31,26 +31,26 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   }
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
-    if(!this.isContactsPanelFormChanged && !this.pricedItemsComponent?.isContactsPanelFormChanged) {
-      this.stateService.closeContactsPanel();
+    if(!this.deactivateFlag && !this.pricedItemsComponent?.deactivateFlag) {
       return true;
     }
     const navigateAway$: Subject<boolean> = new Subject<boolean>();
     this.confirmationDialog.quitCreateConfirmation().then((dialogResult: any) => {
-      if (dialogResult) {
-        this.stateService.closeContactsPanel();
-      }
       navigateAway$.next(dialogResult);
     });
     return navigateAway$;
   }
 
+  /**
+   * Gets active component which currently is only PricedItemsComponent in order to check deactivation flag
+   * @param componentRef 
+   */
   onActivate(componentRef) {
     this.pricedItemsComponent = componentRef;
   }
 
-  onContactsPanelFormChanged(event) {
-    this.isContactsPanelFormChanged = event;
+  onCanDeactivateChanged(event) {
+    this.deactivateFlag = event;
   }
 
   ngOnDestroy() {
