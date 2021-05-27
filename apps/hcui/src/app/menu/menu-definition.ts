@@ -3,7 +3,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Menu } from './menu';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class MenuDefinition {
   constructor(private translocoService: TranslocoService) {}
@@ -11,7 +11,17 @@ export class MenuDefinition {
     const menuEstimates = new Menu();
     menuEstimates.text = this.translocoService.translate('leftNavigation.estimates');
     menuEstimates.link = '/estimates';
-    menuEstimates.icon = 'icon';
+    menuEstimates.icon = 'icon-estimates.svg';
+    menuEstimates.items = [];
+    menuEstimates.id = 'menuEstimates';
+    return menuEstimates;
+  }
+  estimatesHome() {
+    const menuEstimates = new Menu();
+    menuEstimates.text = this.translocoService.translate('leftNavigation.estimates');
+    menuEstimates.link = '/estimates';
+    menuEstimates.id = 'menuEstimates';
+    menuEstimates.icon = 'icon-estimates-home.svg';
     menuEstimates.items = [];
     return menuEstimates;
   }
@@ -20,7 +30,8 @@ export class MenuDefinition {
     const menuContracts = new Menu();
     menuContracts.text = this.translocoService.translate('leftNavigation.contracts');
     menuContracts.link = '/contracts';
-    menuContracts.icon = 'icon';
+    menuContracts.id = 'menuContracts';
+    menuContracts.icon = 'icon-contracts.svg';
     menuContracts.items = [];
     return menuContracts;
   }
@@ -28,16 +39,57 @@ export class MenuDefinition {
     const menuDrawing = new Menu();
     menuDrawing.text = this.translocoService.translate('leftNavigation.drawings');
     menuDrawing.link = '/drawings';
-    menuDrawing.icon = 'icon';
+    menuDrawing.id = 'menuDrawings';
+    menuDrawing.icon = 'icon-drawings.svg';
     menuDrawing.items = [];
     return menuDrawing;
+  }
+
+  systems() {
+    const menuSystems = new Menu();
+    menuSystems.text = this.translocoService.translate('leftNavigation.systems');
+    menuSystems.link = '/systems';
+    menuSystems.id = 'menuSystems';
+    menuSystems.icon = 'icon-takeoff.svg';
+    menuSystems.items = [];
+    return menuSystems;
   }
 
   takeoff() {
     const menuTakeoff = new Menu();
     menuTakeoff.text = this.translocoService.translate('leftNavigation.takeoff');
     menuTakeoff.link = '/takeoff';
-    menuTakeoff.icon = 'icon';
+    menuTakeoff.id = 'menuTakeoff';
+    menuTakeoff.icon = 'icon-takeoff.svg';
+    menuTakeoff.items = [];
+    return menuTakeoff;
+  }
+
+  ticksheet() {
+    const menuTakeoff = new Menu();
+    menuTakeoff.text = this.translocoService.translate('leftNavigation.takeoff');
+    menuTakeoff.link = '/ticksheet';
+    menuTakeoff.id = 'menuTicksheet';
+    menuTakeoff.icon = 'icon-takeoff.svg';
+    menuTakeoff.items = [];
+    return menuTakeoff;
+  }
+
+  graphicalTakeoff() {
+    const menuTakeoff = new Menu();
+    menuTakeoff.text = this.translocoService.translate('leftNavigation.takeoff');
+    menuTakeoff.link = '/graphical-takeoff';
+    menuTakeoff.id = 'menuGraphicalTakeoff';
+    menuTakeoff.icon = 'icon-takeoff.svg';
+    menuTakeoff.items = [];
+    return menuTakeoff;
+  }
+  estimateTakeoff() {
+    const menuTakeoff = new Menu();
+    menuTakeoff.text = this.translocoService.translate('leftNavigation.takeoff');
+    menuTakeoff.link = '/estimate-takeoff/search';
+    menuTakeoff.id = 'menuEstimateTakeoff';
+    menuTakeoff.icon = 'icon-takeoff.svg';
     menuTakeoff.items = [];
     return menuTakeoff;
   }
@@ -46,18 +98,18 @@ export class MenuDefinition {
     const menuSummary = new Menu();
     menuSummary.text = this.translocoService.translate('leftNavigation.summary');
     menuSummary.link = '/summary';
-    menuSummary.icon = 'icon';
+    menuSummary.id = 'menuSummary';
+    menuSummary.icon = 'icon-summary.svg';
     menuSummary.items = [];
     return menuSummary;
   }
-
-
 
   myContent() {
     const menuMyContent = new Menu();
     menuMyContent.text = this.translocoService.translate('leftNavigation.myContent');
     menuMyContent.link = '/mycontent';
-    menuMyContent.icon = 'icon';
+    menuMyContent.id = 'menuMycontent';
+    menuMyContent.icon = 'icon-mycontent.svg';
     menuMyContent.items = [];
     return menuMyContent;
   }
@@ -66,7 +118,8 @@ export class MenuDefinition {
     const menuSites = new Menu();
     menuSites.text = this.translocoService.translate('leftNavigation.sites');
     menuSites.link = '/sites';
-    menuSites.icon = 'icon';
+    menuSites.id = 'menuSites';
+    menuSites.icon = 'icon-sites.svg';
     menuSites.items = [];
     return menuSites;
   }
@@ -74,15 +127,17 @@ export class MenuDefinition {
     const menuContacts = new Menu();
     menuContacts.text = this.translocoService.translate('leftNavigation.contacts');
     menuContacts.link = '/contacts';
-    menuContacts.icon = 'icon';
+    menuContacts.icon = 'icon-contacts.svg';
+    menuContacts.id = 'menuContacts';
     menuContacts.items = [];
     return menuContacts;
   }
   labour() {
     const menuLabour = new Menu();
     menuLabour.text = this.translocoService.translate('leftNavigation.labor');
-    menuLabour.link = '/Llbor';
-    menuLabour.icon = 'icon';
+    menuLabour.link = '/labor';
+    menuLabour.id = 'menuLabor';
+    menuLabour.icon = 'icon-submenu.svg';
     menuLabour.items = [];
     return menuLabour;
   }
@@ -91,33 +146,37 @@ export class MenuDefinition {
     const menuPrelims = new Menu();
     menuPrelims.text = this.translocoService.translate('leftNavigation.generalExpenses');
     menuPrelims.link = '/generalExpenses';
-    menuPrelims.icon = 'icon';
+    menuPrelims.id = 'menuGeneralExpenses';
+    menuPrelims.icon = 'icon-submenu.svg';
     menuPrelims.items = [];
     return menuPrelims;
   }
-  rentalEquipment	() {
+  rentalEquipment() {
     const menuRentalEquipment = new Menu();
     menuRentalEquipment.text = this.translocoService.translate('leftNavigation.rentalEquipment');
     menuRentalEquipment.link = '/rentalEquipment';
-    menuRentalEquipment.icon = 'icon';
+    menuRentalEquipment.id = 'menuRentalEquipment';
+    menuRentalEquipment.icon = 'icon-submenu.svg';
     menuRentalEquipment.items = [];
     return menuRentalEquipment;
   }
 
-  subContractors	() {
+  subContractors() {
     const menuSubContractors = new Menu();
     menuSubContractors.text = this.translocoService.translate('leftNavigation.subContractors');
     menuSubContractors.link = '/subContractors';
-    menuSubContractors.icon = 'icon';
+    menuSubContractors.id = 'menuSubContractors';
+    menuSubContractors.icon = 'icon-submenu.svg';
     menuSubContractors.items = [];
     return menuSubContractors;
   }
 
-  finalPricing	() {
+  finalPricing() {
     const menuSubContractors = new Menu();
     menuSubContractors.text = this.translocoService.translate('leftNavigation.finalPricing');
     menuSubContractors.link = '/finalPricing';
-    menuSubContractors.icon = 'icon';
+    menuSubContractors.id = 'menuFinalPricing';
+    menuSubContractors.icon = 'icon-submenu.svg';
     menuSubContractors.items = [];
     return menuSubContractors;
   }
@@ -125,8 +184,9 @@ export class MenuDefinition {
   closeout() {
     const menuCloseOut = new Menu();
     menuCloseOut.text = this.translocoService.translate('leftNavigation.closeout');
-    menuCloseOut.link = '/closeOut';
-    menuCloseOut.icon = 'icon';
+    menuCloseOut.link = '/closeout';
+    menuCloseOut.id = 'menuCloseout';
+    menuCloseOut.icon = 'icon-closeout.svg';
     menuCloseOut.items = [];
     menuCloseOut.items.push(this.labour());
     menuCloseOut.items.push(this.prelims());
