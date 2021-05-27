@@ -25,8 +25,6 @@ export const updateSelectedFilters = createAction(
   props<{ selection: any }>()
 );
 
-export const cancelLoadFilterSubCategories = createAction('[TreeView] CANCEL_LOAD_FILTER_SUB_CATEGORIES');
-
 export const updateFilterLoading = createAction(
   '[TreeView] UPDATE_FILTER_CATEGORIES_LOADING',
   props<{ loadingState: boolean }>()
