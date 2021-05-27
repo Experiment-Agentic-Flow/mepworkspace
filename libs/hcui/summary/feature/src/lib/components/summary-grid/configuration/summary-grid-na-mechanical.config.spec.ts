@@ -57,6 +57,7 @@ describe('SummaryGridNaMechanicalConfig', () => {
       'priceLaborUnitDisplayValue',
       'priceTotal',
       'laborTotal',
+      'workBreakdown1'
     ];
     const config = TestBed.inject(SummaryGridNaMechanicalConfig);
 
