@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Catalog, ContentItem, ContentProvider, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { filter, map, take } from 'rxjs/operators';
+import { filter, map, take, tap } from 'rxjs/operators';
 import { combineLatest } from 'rxjs';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import {
   ItemLibrarySearchAdapter,
   ItemLibrarySearchService,
-} from '@hcworkspace/hcui/content-providers/item-library/data-access';
+} from '@hcworkspace/hcui/content-providers/my-content/data-access';
 import { StateService } from '../../application-services/state.service';
 import { scopeName } from '../../transloco.scope';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
