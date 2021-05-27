@@ -1,4 +1,4 @@
-export abstract class ItemLibraryDataAccessConfig {
+export abstract class MyContentDataAccessConfig {
     itemLibraryURI: string;
     itemManagerFolderURI: string;
     favoriteURI: string;

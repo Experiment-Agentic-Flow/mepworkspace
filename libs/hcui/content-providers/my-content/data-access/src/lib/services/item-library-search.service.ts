@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { Observable} from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { ItemLibraryDataAccessConfig } from '../config/item-library-access.config';
+import { MyContentDataAccessConfig } from '../config/my-content-access.config';
 import { ItemLibrarySearchResultsViewModel } from '../models/item-library-search-results-view.model';
 import { FolderViewModel } from '../models/folder-view.model';
 
@@ -12,7 +12,7 @@ import { FolderViewModel } from '../models/folder-view.model';
 export class ItemLibrarySearchService {
   
   constructor(
-    @Inject(ItemLibraryDataAccessConfig) private config: ItemLibraryDataAccessConfig,
+    @Inject(MyContentDataAccessConfig) private config: MyContentDataAccessConfig,
     private httpClient: HttpClient
   ) { }
 

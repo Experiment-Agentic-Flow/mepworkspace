@@ -40,6 +40,7 @@ import { ProcurementListsFeatureStateService } from './module-services/procureme
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
+import { ContentProvidersMyContentDataAccessStateService } from './module-services/content-providers-my-content-data-access-state.service';
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { translocoLoader, defaultsTranslocoConfig } from './transloco.loader';
@@ -100,7 +101,7 @@ import {
 import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
-import { itemLibraryDataAccessConfig } from './module-configs/item-library-data-access.config';
+import { myContentDataAccessConfig } from './module-configs/my-content-data-access.config';
 import { SharedContactsDataAccessModule } from '@hcworkspace/shared/contacts/data-access';
 import { SharedSitesDataAccessModule } from '@hcworkspace/shared/sites/data-access';
 import { SharedSitesFeatureModule } from '@hcworkspace/shared/sites/feature';
@@ -141,7 +142,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
 import { directCostsConfig } from './module-configs/direct-costs.config';
 import { ItemManagerStateService } from './module-services/item-manager-state.service';
-import { HcuiContentProvidersItemLibraryDataAccessModule } from '@hcworkspace/hcui/content-providers/item-library/data-access';
+import { HcuiContentProvidersMyContentDataAccessModule } from '@hcworkspace/hcui/content-providers/my-content/data-access';
 import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotations/data-access';
 import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-access';
 import { HttpinterceptService } from './services/httpintercept.service';
@@ -166,6 +167,7 @@ import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-a
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
 import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
+import { StateService as ContentProvidersMyContentDataAccessStateServiceInterface } from '@hcworkspace/hcui/content-providers/my-content/data-access';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
@@ -205,6 +207,7 @@ import { ContractsStateService } from './module-services/contracts-state.service
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
+    { provide: ContentProvidersMyContentDataAccessStateServiceInterface, useExisting: ContentProvidersMyContentDataAccessStateService },
     { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
@@ -287,7 +290,7 @@ import { ContractsStateService } from './module-services/contracts-state.service
     LuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
-    HcuiContentProvidersItemLibraryDataAccessModule.forRoot(itemLibraryDataAccessConfig),
+    HcuiContentProvidersMyContentDataAccessModule.forRoot(myContentDataAccessConfig),
     SharedContentProvidersBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
     HcuiSummaryDataAccessModule.forRoot(summaryConfig),
     HcuiCloseoutDataAccessModule,

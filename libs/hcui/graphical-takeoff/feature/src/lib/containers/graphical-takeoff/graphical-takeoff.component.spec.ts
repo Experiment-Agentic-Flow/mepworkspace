@@ -40,7 +40,7 @@ import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/dat
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
 import DataSource from 'devextreme/data/data_source';
@@ -393,8 +393,10 @@ describe('GraphicalTakeoffComponent', () => {
       const contentSearchServiceStub = {
         options: {
           persistSearchState: false,
+          actions: {
+            addSearchItem: {},
+          }
         },
-        addSearchProvider() { },
         events: {
           get searchItemAdded$() {
             return of({
@@ -405,6 +407,8 @@ describe('GraphicalTakeoffComponent', () => {
             });
           },
         },
+        addSearchProvider() {},
+        addSearchProviders() {}
       };
 
       const mockGraphicalTakeoffFacade = <any>{
@@ -528,23 +532,27 @@ describe('GraphicalTakeoffComponent', () => {
     it('should set activeBottomPanel to search on onTakeOffToolbarSearch call and set addCustomItemSliderOpen to false', () => {
       component.activeBottomPanel = null;
       component.addCustomItemSliderOpen = true;
+      spyOn(component, 'initializeContentSearch');
 
       component.onTakeOffToolbarSearch();
 
       expect(component.activeBottomPanel).toBe('search');
       expect(component.addCustomItemSliderOpen).toBe(false);
+      expect(component.initializeContentSearch).toHaveBeenCalled();
     });
 
     it('should set activeBottomPanel to quickTakeoff on onTakeOffToolbarQuickTakeoff call, set addCustomItemSliderOpen to false, and close wbs slider', () => {
       component.activeBottomPanel = null;
       component.addCustomItemSliderOpen = true;
       spyOn(component, 'toggleManageWbsSlider');
+      spyOn(component, 'initializeContentSearch');
 
       component.onTakeOffToolbarQuickTakeoff();
 
       expect(component.activeBottomPanel).toBe('quickTakeoff');
       expect(component.addCustomItemSliderOpen).toBe(false);
       expect(component.toggleManageWbsSlider).toHaveBeenCalledWith(false);
+      expect(component.initializeContentSearch).toHaveBeenCalled();
     });
 
     it(`onTakeOffToolbarAddCustomItem should do the following:
@@ -3416,5 +3424,54 @@ describe('GraphicalTakeoffComponent', () => {
         expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
         }
     );
+  });
+
+  describe('initializeContentSearch()', () => {
+
+    it('should set text for takeoff button', () => {
+      const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
+      contentSearchService.options.actions.addSearchItem = { text: '' };
+  
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.takeoffMode = undefined;
+
+      component.initializeContentSearch();
+  
+      expect(contentSearchService.options.actions.addSearchItem.text).toBeTruthy();
+    });
+
+    it('should add the favorites content provider if takeoff mode is Favorites', () => {
+      const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
+      const addSpy = spyOn(contentSearchService, 'addSearchProviders');
+      const stateService: StateService = TestBed.inject(StateService);
+      const mockProvider = <any>{ id: 'abc123', contentSearchConfig: { providerKey: 'favorites' } };
+      stateService.favoritesContentProviders$ = of([mockProvider]);
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.takeoffMode = TakeoffMode.Favorites;
+      
+      component.initializeContentSearch();
+  
+      expect(addSpy).toHaveBeenCalledWith([mockProvider.contentSearchConfig]);
+    });
+
+    it('should add the "default" content providers if takeoff mode is ContentSearch', () => {
+      const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
+      const addSpy = spyOn(contentSearchService, 'addSearchProviders');
+      const stateService: StateService = TestBed.inject(StateService);
+      const mockProvider = <any>{ id: 'abc123', contentSearchConfig: { providerKey: 'tradeService' } };
+      stateService.contentProviders$ = of([mockProvider]);
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.takeoffMode = TakeoffMode.ContentSearch;
+      
+      component.initializeContentSearch();
+  
+      expect(addSpy).toHaveBeenCalledWith([mockProvider.contentSearchConfig]);
+    });
+
   });
 });

@@ -4515,30 +4515,30 @@
         }
       }
     },
-    "hcui-content-providers-item-library-data-access": {
+    "hcui-content-providers-my-content-data-access": {
       "projectType": "library",
-      "root": "libs/hcui/content-providers/item-library/data-access",
-      "sourceRoot": "libs/hcui/content-providers/item-library/data-access/src",
+      "root": "libs/hcui/content-providers/my-content/data-access",
+      "sourceRoot": "libs/hcui/content-providers/my-content/data-access/src",
       "prefix": "hcworkspace",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": [
-              "libs/hcui/content-providers/item-library/data-access/tsconfig.lib.json",
-              "libs/hcui/content-providers/item-library/data-access/tsconfig.spec.json"
+              "libs/hcui/content-providers/my-content/data-access/tsconfig.lib.json",
+              "libs/hcui/content-providers/my-content/data-access/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/content-providers/item-library/data-access/**/*"]
+            "exclude": ["**/node_modules/**", "!libs/hcui/content-providers/my-content/data-access/**/*"]
           }
         },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "main": "libs/hcui/content-providers/item-library/data-access/src/test.ts",
-            "tsConfig": "libs/hcui/content-providers/item-library/data-access/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/content-providers/item-library/data-access/karma.conf.js"
+            "main": "libs/hcui/content-providers/my-content/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/content-providers/my-content/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/content-providers/my-content/data-access/karma.conf.js"
           },
-          "outputs": ["testreports/hcui-content-providers-item-library-data-access"]
+          "outputs": ["testreports/hcui-content-providers-my-content-data-access"]
         }
       },
       "schematics": {

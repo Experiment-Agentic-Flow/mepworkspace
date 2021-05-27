@@ -27,7 +27,7 @@ import {
   editCustomItemSuccess
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
-import { FavoriteViewModel } from '../models/favorite.model';
+import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
 

@@ -1,11 +1,12 @@
 import { TestBed } from "@angular/core/testing";
 import { ItemLibrarySearchAdapter } from "./item-library-search.adapter";
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ItemLibraryDataAccessConfig, ItemLibrarySearchService } from "@hcworkspace/hcui/content-providers/item-library/data-access";
+import { ItemLibrarySearchService } from '../services/item-library-search.service';
+import { MyContentDataAccessConfig } from '../config/my-content-access.config';
 import { of } from "rxjs";
 
 describe('ItemLibrarySearchAdapter', () => {
-  const config: ItemLibraryDataAccessConfig = {
+  const config: MyContentDataAccessConfig = {
     itemLibraryURI: "http://Test-ItemLibrary",
     itemManagerFolderURI:  "http://Test-ItemLibrary/folders",
     favoriteURI: "http://Test-Favorite"
@@ -20,7 +21,7 @@ describe('ItemLibrarySearchAdapter', () => {
       imports: [HttpClientTestingModule],
       providers: [
         ItemLibrarySearchAdapter,
-        { provide: ItemLibraryDataAccessConfig, useFactory: () => config },
+        { provide: MyContentDataAccessConfig, useFactory: () => config },
         { provide: ItemLibrarySearchService, useFactory: () => itemLibrarySearchServiceStub }]
     });
   });

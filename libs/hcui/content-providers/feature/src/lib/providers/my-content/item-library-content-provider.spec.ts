@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ContentItem, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { ItemLibrarySearchAdapter, ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
+import { ItemLibrarySearchAdapter, ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/my-content/data-access';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
