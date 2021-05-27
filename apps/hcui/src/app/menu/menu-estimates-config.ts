@@ -1,13 +1,13 @@
-import { MenuOptions } from './menu-options';
-import { Menu } from './menu';
-import { MenuDefinition } from './menu-definition';
 import { Injectable } from '@angular/core';
-import { HideSystemsService } from '../services/hide-systems.service';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { HideSystemsService } from '../services/hide-systems.service';
+import { Menu } from './menu';
+import { MenuDefinition } from './menu-definition';
+import { MenuOptions } from './menu-options';
 
 @Injectable({
   providedIn: 'root',
