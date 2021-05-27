@@ -13,7 +13,6 @@ import { combineLatest } from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   selector: 'mep-custom-items-overview',
@@ -43,7 +42,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   selectedWbsNode$: Observable<WbsNode>;
   isBaseManageWbsEnabled$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
-  priceLaborTotal: PriceLaborQuantity;
 
   constructor(
     private stateService: StateService,

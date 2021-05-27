@@ -37,7 +37,6 @@ import { MEPCellNotificationDirective } from './components/mep-grid/templates/me
 import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
 import { AccordionComponent } from './components/accordion/accordion.component';
-import { NumericInputModule } from '@ng-dl/numeric-input';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { MepToolbarComponent } from './components/mep-toolbar/mep-toolbar.component';
 import { ToolbarTemplates } from './components/mep-toolbar/templates/toolbar-templates.component';
@@ -60,7 +59,6 @@ import { ToolbarTemplates } from './components/mep-toolbar/templates/toolbar-tem
     UtilsCommonModule,
     FormsModule,
     SharedUiModule,
-    NumericInputModule,
     DxToolbarModule,
     DxTooltipModule,
   ],

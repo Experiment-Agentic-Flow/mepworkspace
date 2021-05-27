@@ -7,7 +7,6 @@ import { BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
-import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 
 @Component({
@@ -28,7 +27,6 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   isTakeoffItemSliderOpened = false;
   isCustomFormSubmitted = false;
   isCustomFormCleared = false;
-  priceLaborTotal: PriceLaborQuantity;
   isServerSideCalculationsFeatureFlagOn: boolean;
 
   @Input() takeoffMode: TakeoffMode;

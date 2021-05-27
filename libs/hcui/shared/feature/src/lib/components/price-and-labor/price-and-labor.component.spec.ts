@@ -151,7 +151,7 @@ describe('PriceAndLaborComponent', () => {
     });
 
     using
-      .cases([{ formField: 'priceUnit' }], [{ formField: 'laborUnit' }])
+      .cases({ formField: 'priceUnit' }, { formField: 'laborUnit' })
       .it(
         'should set priceUnit or laborUnit cell to 0 if the user deletes the content of the cell',
         (configuration) => {
