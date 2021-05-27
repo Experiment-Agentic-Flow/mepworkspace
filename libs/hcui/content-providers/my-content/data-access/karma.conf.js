@@ -10,12 +10,12 @@ module.exports = function(config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../../testreports/hcui-content-providers-item-library-data-access',
+      outputDir: '../../../../../testreports/hcui-content-providers-my-content-data-access',
       outputFile: 'hcui-content-providers-item-library-data-access.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../../testreports/hcui-content-providers-item-library-data-access/coverage')
+      dir: join(__dirname, '../../../../../testreports/hcui-content-providers-my-content-data-access/coverage')
     }
   });
 };

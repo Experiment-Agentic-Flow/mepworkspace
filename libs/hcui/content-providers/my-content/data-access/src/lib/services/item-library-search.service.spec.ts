@@ -4,10 +4,10 @@ import { of, BehaviorSubject } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { ItemLibrarySearchService } from './item-library-search.service';
-import { ItemLibraryDataAccessConfig } from '../config/item-library-access.config';
+import { MyContentDataAccessConfig } from '../config/my-content-access.config';
 import { ItemLibrarySearchResultsViewModel } from '../models/item-library-search-results-view.model';
 
-const config: ItemLibraryDataAccessConfig = <any>{};
+const config: MyContentDataAccessConfig = <any>{};
 
 
 describe('ItemLibrarySearchService', () => {
@@ -17,7 +17,7 @@ describe('ItemLibrarySearchService', () => {
       imports: [HttpClientTestingModule],
       providers: [
         ItemLibrarySearchService,
-        { provide: ItemLibraryDataAccessConfig, useFactory: () => config },
+        { provide: MyContentDataAccessConfig, useFactory: () => config },
 
       ]
     })
@@ -30,7 +30,7 @@ describe('ItemLibrarySearchService', () => {
 
   describe('search', () => {
     it('should return items from the item library API matching the provided search term and folderId', () => {
-      const config = TestBed.inject(ItemLibraryDataAccessConfig);
+      const config = TestBed.inject(MyContentDataAccessConfig);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject: any = TestBed.inject(ItemLibrarySearchService);
 
@@ -67,7 +67,7 @@ describe('ItemLibrarySearchService', () => {
     });
 
     it('should encode the url string to allow for forward and backslashes in the search term', () => {
-      const config = TestBed.inject(ItemLibraryDataAccessConfig);
+      const config = TestBed.inject(MyContentDataAccessConfig);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject: any = TestBed.inject(ItemLibrarySearchService);
 
@@ -104,7 +104,7 @@ describe('ItemLibrarySearchService', () => {
     });
 
     it('should set the search term to %20%20 if searchterm is falsy', () => {
-      const config = TestBed.inject(ItemLibraryDataAccessConfig);
+      const config = TestBed.inject(MyContentDataAccessConfig);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject: any = TestBed.inject(ItemLibrarySearchService);
 
@@ -140,7 +140,7 @@ describe('ItemLibrarySearchService', () => {
     });
 
     it('should set the currentfolderId to %20%20  if currentFolderId is falsy', () => {
-      const config = TestBed.inject(ItemLibraryDataAccessConfig);
+      const config = TestBed.inject(MyContentDataAccessConfig);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject: any = TestBed.inject(ItemLibrarySearchService);
 
@@ -179,7 +179,7 @@ describe('ItemLibrarySearchService', () => {
 
   describe('getItemDetails', () => {
     it('should return an item from the item library API matching the provided id', () => {
-      const config = TestBed.inject(ItemLibraryDataAccessConfig);
+      const config = TestBed.inject(MyContentDataAccessConfig);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject: any = TestBed.inject(ItemLibrarySearchService);
 
@@ -214,7 +214,7 @@ describe('ItemLibrarySearchService', () => {
 
   describe('getChildFolders', () => {
     it('should return a list of folders from the item library API matching the provided parentid', () => {
-      const config = TestBed.inject(ItemLibraryDataAccessConfig);
+      const config = TestBed.inject(MyContentDataAccessConfig);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject: any = TestBed.inject(ItemLibrarySearchService);
 
@@ -247,7 +247,7 @@ describe('ItemLibrarySearchService', () => {
     });
 
     it('should set the parentId to an empty string if parentId is falsy', () => {
-      const config = TestBed.inject(ItemLibraryDataAccessConfig);
+      const config = TestBed.inject(MyContentDataAccessConfig);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject: any = TestBed.inject(ItemLibrarySearchService);
 

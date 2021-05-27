@@ -114,8 +114,8 @@
       "@hcworkspace/hcui/contracts/data-access": ["libs/hcui/contracts/data-access/src/index.ts"],
       "@hcworkspace/hcui/contracts/ui": ["libs/hcui/contracts/ui/src/index.ts"],
       "@hcworkspace/hcui/contracts/feature": ["libs/hcui/contracts/feature/src/index.ts"],
-      "@hcworkspace/hcui/content-providers/item-library/data-access": [
-        "libs/hcui/content-providers/item-library/data-access/src/index.ts"
+      "@hcworkspace/hcui/content-providers/my-content/data-access": [
+        "libs/hcui/content-providers/my-content/data-access/src/index.ts"
       ],
       "@hcworkspace/hcui/content-providers/assemblies/data-access": [
         "libs/hcui/content-providers/assemblies/data-access/src/index.ts"
