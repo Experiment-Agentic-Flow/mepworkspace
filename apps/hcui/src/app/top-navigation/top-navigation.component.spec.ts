@@ -24,6 +24,7 @@ import { ProductSetupService } from '../services/product-setup.service';
 
 import { TopNavigationComponent } from './top-navigation.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 @Component({ selector: 'mep-parentnav', template: '' })
 class MepParentNavStubComponent {
   @Input() menuData$;
@@ -81,6 +82,13 @@ describe('TopNavigationComponent', () => {
         return of(null);
       },
     };
+
+    const estimatesFacadeStub: EstimatesFacade = <any>{
+      get selectedEstimate$() {
+        return of(<any>{ name: 'test' });
+      },
+    };
+
     const appSettingsFacadeStub = {
       region$: EMPTY,
       get companySettings$() {
@@ -115,6 +123,7 @@ describe('TopNavigationComponent', () => {
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: LoggerConfigService, useValue: {} },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: ProductSetupService, useFactory: () => productSetupStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
@@ -136,6 +145,21 @@ describe('TopNavigationComponent', () => {
     fixture = TestBed.createComponent(TopNavigationComponent);
     subject = fixture.componentInstance;
     expect(subject).toBeTruthy();
+  });
+
+  it('should set header icon based on sku', () => {
+    const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
+    const productSetupServiceSpy = spyOn(productSetupService, 'getHeaderIcon');
+    const product = 'TRIMMET';
+    spyOn(productSetupService, 'getProduct').and.returnValue(product);
+
+    fixture = TestBed.createComponent(TopNavigationComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    subject.headerIcon$.subscribe(() => {
+      expect(productSetupServiceSpy).toHaveBeenCalledWith(product, subject.isLogoHidden);
+    });
   });
 
   ['/drawings', '/picklist', '/summary', '/closeout', '/estimate-setup', '/systems', '/scheduleitems'].forEach(
