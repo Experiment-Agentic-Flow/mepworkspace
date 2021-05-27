@@ -440,7 +440,7 @@ describe('ManageWorkBreakdownsComponent', () => {
 
   using
     .cases(['Level  1', false], ['Level 2', true])
-    .it('validateExistingWbs() should return if the the exists', (value, expectedResult) => {
+    .it('validateExistingWbs() should return if the node exists', (value, expectedResult) => {
       const options = { value: value };
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       const wbsNode: WbsNode = { nodeName: 'Level 1', id: '12', treeId: '5665', forestId: '99834' };
