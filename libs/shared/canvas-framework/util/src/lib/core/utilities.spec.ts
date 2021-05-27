@@ -1,4 +1,5 @@
 import ActiveCanvas from '../+state/active-canvas';
+import AnnotationsHelper from '../../../test/helpers/annotation/annotations-helper.spec';
 import Config from '../config/config';
 import Decoration from './decoration';
 import Selector from './selector';
@@ -42,25 +43,9 @@ describe('Utilities', () => {
   });
 
   describe('selectObjectsByGroup', function () {
-    const annotations: any[] = [
-      {
-        id: 'id:1',
-        type: 'line',
-        groupType: 'arrow',
-        counted: true,
-        length: 25.73,
-        set: function () {},
-        setShadow: function () {},
-      },
-      {
-        id: 'id:2',
-        type: 'line',
-        groupType: 'highlighterLine',
-        counted: true,
-        length: 35.96,
-        set: function () {},
-        setShadow: function () {},
-      },
+    const annotations = [
+      AnnotationsHelper.generateAnnotationObjects.arrow()[2],
+      AnnotationsHelper.generateAnnotationObjects.lines(1)[0],
     ];
 
     describe('if annotationManager.showSegmentLength is true', function () {
@@ -84,15 +69,7 @@ describe('Utilities', () => {
       });
 
       it(`should display decoration(s) for annotation with type="line", groupType="connectedLine"`, function () {
-        const connectedLine: any = {
-          id: 'id:1',
-          type: 'line',
-          groupType: 'connectedLine',
-          counted: true,
-          length: 25.73,
-          set: function () {},
-          setShadow: function () {},
-        };
+        const connectedLine = AnnotationsHelper.generateAnnotationObjects.connectedLine(2)[1];
         spyOn(Selector, 'getObjectGroup').and.callFake(() => [connectedLine]);
 
         const annotationsByGroup = Utilities.selectObjectsByGroup('groupId');
@@ -110,15 +87,7 @@ describe('Utilities', () => {
       });
 
       it(`should NOT display decoration(s) for annotation with type="line", groupType="connectedLine"`, function () {
-        const connectedLine: any = {
-          id: 'id:1',
-          type: 'line',
-          groupType: 'connectedLine',
-          counted: true,
-          length: 25.73,
-          set: function () {},
-          setShadow: function () {},
-        };
+        const connectedLine = AnnotationsHelper.generateAnnotationObjects.connectedLine(2)[1];
         spyOn(Selector, 'getObjectGroup').and.callFake(() => [connectedLine]);
 
         Decoration.attach(connectedLine, [{}, {}]);
