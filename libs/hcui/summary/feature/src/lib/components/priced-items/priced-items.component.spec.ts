@@ -319,12 +319,12 @@ describe('Priced items component', () => {
     expect(summaryFacadeSpy).toHaveBeenCalledWith([1, 2], 5.0);
   });
 
-  it('onContactsPanelFormChanged() should set isContactsPanelFormChanged when emitted', () => {
+  it('should set deactivate flag when call onCanDeactivateChanged()', () => {
     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
-    subject.onContactsPanelFormChanged(true);
+    subject.onCanDeactivateChanged(true);
 
-    expect(subject.isContactsPanelFormChanged).toEqual(true);
+    expect(subject.deactivateFlag).toEqual(true);
   });
 
   describe('dataSourceUpdated', () => {

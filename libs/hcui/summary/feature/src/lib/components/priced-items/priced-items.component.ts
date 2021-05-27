@@ -230,7 +230,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   isCHLicense$: Observable<boolean> = this.stateService.isCHLicense$;
   isEUContent$: Observable<boolean> = this.stateService.isEUContent$;
-  isContactsPanelFormChanged = false;
+  deactivateFlag = false;
 
 
   @ViewChild('pricedItemsGrid') dataGrid: DxDataGridComponent;
@@ -713,8 +713,8 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     return Number.isNaN(converted) ? cellInfo.value : this.translocoLocaleService.localizeNumber(converted, 'decimal');
   }
 
-  onContactsPanelFormChanged(event) {
-    this.isContactsPanelFormChanged = event;
+  onCanDeactivateChanged(event) {
+    this.deactivateFlag = event;
   }
 
   ngOnDestroy() {

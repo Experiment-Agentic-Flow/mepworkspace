@@ -18,7 +18,7 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./summary-new.component.scss'],
 })
 export class SummaryNewComponent implements OnInit, OnDestroy {
-  @Output() contactsPanelFormChanged = new EventEmitter<any>();
+  @Output() canDeactivateChanged = new EventEmitter<any>();
   @ViewChild(SummaryGridComponent, { static: true }) summaryGrid: SummaryGridComponent;
   @ViewChild(SummaryHeaderComponent, { static: true }) header: SummaryHeaderComponent;
 
@@ -148,8 +148,8 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
       });
   }
 
-  onContactsPanelFormChanged(event) {
-    this.contactsPanelFormChanged.emit(event);
+  onCanDeactivateChanged(event) {
+    this.canDeactivateChanged.emit(event);
   }
 
   ngOnDestroy() {

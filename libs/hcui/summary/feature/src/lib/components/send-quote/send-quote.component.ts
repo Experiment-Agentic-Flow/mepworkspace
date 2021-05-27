@@ -66,6 +66,7 @@ export class SendQuoteComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
+    this.onCloseContactsPanel();
   }
 
   cancelSendQuote() {

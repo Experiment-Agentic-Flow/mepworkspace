@@ -107,15 +107,15 @@ describe('SummaryNewComponent', () => {
     expect(header).toBeTruthy();
   });
 
-  it('should emit contactsPanelFormChanged event when call onContactsPanelFormChanged', () => {
+  it('should set deactivate flag when call onCanDeactivateChanged()', () => {
     const fixture = TestBed.createComponent(SummaryNewComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    const contactsPanelFormChangedSpy = spyOn(component.contactsPanelFormChanged, 'emit');
+    const canDeactivateChangedSpy = spyOn(component.canDeactivateChanged, 'emit');
 
-    component.onContactsPanelFormChanged(true);
+    component.onCanDeactivateChanged(true);
 
-    expect(contactsPanelFormChangedSpy).toHaveBeenCalledWith(true);
+    expect(canDeactivateChangedSpy).toHaveBeenCalledWith(true);
   });
 
   describe('notifications', () => {

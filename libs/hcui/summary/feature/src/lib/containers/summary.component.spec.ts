@@ -89,14 +89,14 @@ describe('SummaryComponent', () => {
     expect(emits.length).toEqual(1);
   });
 
-  it('should set isContactsPanelFormChanged flag when call onContactsPanelFormChanged()', () => {
+  it('should set deactivate flag when call onCanDeactivateChanged()', () => {
     const fixture = TestBed.createComponent(SummaryComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.onContactsPanelFormChanged(true);
+    component.onCanDeactivateChanged(true);
 
-    expect(component.isContactsPanelFormChanged).toEqual(true);
+    expect(component.deactivateFlag).toEqual(true);
   })
 
   it('should set the pricedItemsComponent when call onActivate', () => {
@@ -112,8 +112,8 @@ describe('SummaryComponent', () => {
 
   describe('canDeactivate', () => {
     using.cases(
-      [{ isContactsPanelFormChanged: false}], [null]
-    ).it('should return true if there are no contacts panel changes coming from PricedItemsComponent', (pricedItemsComponent) => {
+      [{ deactivateFlag: false}], [null]
+    ).it('should return true if deactivate flag from PricedItemsComponent indicates no changes', (pricedItemsComponent) => {
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
       component.pricedItemsComponent = <any>pricedItemsComponent;
@@ -124,11 +124,11 @@ describe('SummaryComponent', () => {
       expect(canDeactivate).toBeTruthy();
     });
 
-    it('should return true if there are changes on the form and discard changes is accepted', fakeAsync(() => {
+    it('should return true if deactivateFlag indicates changes and discarding them is accepted', fakeAsync(() => {
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
-      const formChanged = { isChangedForm: true };
-      component.onContactsPanelFormChanged(formChanged);
+      const deactivateFlag = true;
+      component.onCanDeactivateChanged(deactivateFlag);
       fixture.detectChanges();
       
       const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
@@ -148,11 +148,11 @@ describe('SummaryComponent', () => {
       })
     );
 
-    it('should return false if there are changes on the form and cancel discard changes', fakeAsync(() => {
+    it('should return false if deactivateFlag indicates changes and cancelling them is accepted', fakeAsync(() => {
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
-      const formChanged = { isChangedForm: true };
-      component.onContactsPanelFormChanged(formChanged);
+      const deactivateFlag = true;
+      component.onCanDeactivateChanged(deactivateFlag);
       fixture.detectChanges();
         const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
           show() {
