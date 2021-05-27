@@ -4,6 +4,7 @@ import Config from '../config/config';
 import Calculate from './calculate';
 import ActiveCanvas from '../+state/active-canvas';
 import Utilities from './utilities';
+import { ObjectUtils } from './utilities.object';
 
 /** object decorations
  * build object with Decorations.draw<OBJECT>
@@ -205,13 +206,13 @@ export default class Decoration {
         }
 
         decoration.isVisible = decoration.visible = false;
-        Utilities.remove(decoration);
+        ObjectUtils.remove(decoration);
       }
     };
 
     object.removeDecorations ||= () => {
       object.decorations.forEach((decoration) => {
-        Utilities.remove(decoration);
+        ObjectUtils.remove(decoration);
       });
       object.decorations.length = 0;
     };

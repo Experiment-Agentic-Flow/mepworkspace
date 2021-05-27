@@ -12,6 +12,7 @@ export interface CustomItemPageDataModel {
     SizeOne?: string;
     SizeTwo?: string;
     SizeThree?: string;
+    WorkBreakdown?: string;
     Material?: string;
     ItemType?: string;
     Manufacturer?: string;
@@ -48,6 +49,10 @@ export class CreateAndAddTakeoffItemPage {
     itemDescriptionInputBox = element(by.id('txtItemDescription'));
     descriptionClearButton = element(by.id('txtItemDescriptionClearBtn'));
     catalogNumberInputBox = element(by.id('txtCatalogNumber'));
+    workBreakdown = element(by.id('workBreakdownSelection'));
+    workBreakdownInputBox = this.workBreakdown.element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
+    workBreakdownInputBoxPlaceholder = this.workBreakdown.element(by.css('div[class="ng-placeholder"]'));
+    workBreakdownOption = this.workBreakdown.element(by.css('div[class="ng-option ng-option-marked"]'));
     quantity = element(by.id('quantityInput-takeoff-add-custom-item-nongraphical'));
     quantityInputBox = this.quantity.element(by.css('input[class="dx-texteditor-input"]'));
     quantityInputBoxPlaceholder = this.quantity.element(by.css('div[class="dx-placeholder"]'));
@@ -145,6 +150,12 @@ export class CreateAndAddTakeoffItemPage {
 
     async enterManuafacturer(manufacturer: string): Promise<void> {
         await this.eventHandler.sendKeys(manufacturer, this.manufacturerInputBox);
+    }
+
+    async enterWorkBreakdown(workBreakdown: string): Promise<void> {
+        await this.eventHandler.Click(this.workBreakdownInputBox);
+        await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(this.workBreakdownInputBox, 10000);
+        await this.eventHandler.sendKeys(workBreakdown+protractor.Key.ENTER,this.workBreakdownInputBox);
     }
 
     async enterPrice(price: string): Promise<void> {
