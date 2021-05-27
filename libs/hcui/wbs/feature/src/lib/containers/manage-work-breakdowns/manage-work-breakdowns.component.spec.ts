@@ -540,8 +540,8 @@ describe('ManageWorkBreakdownsComponent', () => {
     const wbsNode: WbsNode = {
       id: id,
       nodeName: nodeName,
-      treeId: customerForestId,
-      forestId: regionIndustryReferenceTreeId,
+      treeId: regionIndustryReferenceTreeId,
+      forestId: customerForestId,
     };
 
     component.customerForestId = customerForestId;
