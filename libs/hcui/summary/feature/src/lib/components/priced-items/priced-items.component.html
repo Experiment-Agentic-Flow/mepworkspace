@@ -369,6 +369,6 @@
     [numSelected]="(selectedPricedItems$ | async)?.length"
     (closeSendQuotePanel)="closeSendQuotePanel()"
     (sendQuotePanel)="onSendQuotePanel($event)"
-    (contactsPanelFormChanged)="onContactsPanelFormChanged($event)">
+    (contactsPanelFormChanged)="onCanDeactivateChanged($event)">
   </mep-send-quote>
 </div>

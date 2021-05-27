@@ -48,7 +48,7 @@ describe('Custom item in full screen takeoff', () => {
 
     it('verify navigation to new fullscreen takeoff page for without drawings', async () => {
       await _drawingsPage.ClickNextBeginTakeoffButton();
-      expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimate-takeoff/search');
+      expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimate-takeoff/audit-trail');
     });
 
     it('verify clicking on the pencil icon should get redirected to custom item page', async () => {
@@ -143,6 +143,7 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _auditTrailPage.gridSwiss.getNumberOfAllDataRows()).toEqual(2);
       const cellValuesForAuditTrailRow = await _auditTrailPage.gridSwiss.getAllCellValuesForRow(1);
       expect(cellValuesForAuditTrailRow).toEqual([
+        SwissCustomItem1.Catalog,
         SwissCustomItem1.CatalogNumber,
         SwissCustomItem1.ItemDescription,
         SwissCustomItem1.WorkBreakdown,
@@ -212,6 +213,7 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _auditTrailPage.gridSwiss.getNumberOfAllDataRows()).toEqual(3);
       const cellValuesForAuditTrailRow = await _auditTrailPage.gridSwiss.getAllCellValuesForRow(1);
       expect(cellValuesForAuditTrailRow).toEqual([
+        SwissCustomItem1.Catalog,
         SwissCustomItem1.CatalogNumber,
         SwissCustomItem1.ItemDescription,
         SwissCustomItem1.WorkBreakdown,
@@ -252,7 +254,7 @@ describe('Custom item in full screen takeoff', () => {
 
     it('verify navigation to new fullscreen takeoff page for without drawings', async () => {
       await _drawingsPage.ClickNextBeginTakeoffButton();
-      expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimate-takeoff/search');
+      expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimate-takeoff/audit-trail');
     });
 
     it('verify clicking on the pencil icon should get redirected to custom item page', async () => {
@@ -367,6 +369,7 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _auditTrailPage.gridUK.getNumberOfAllDataRows()).toEqual(2);
       const cellValuesForAuditTrailRow = await _auditTrailPage.gridUK.getAllCellValuesForRow(1);
       expect(cellValuesForAuditTrailRow).toEqual([
+        UKCustomItem1.Catalog,
         UKCustomItem1.CatalogNumber,
         UKCustomItem1.ItemDescription,
         UKCustomItem1.SizeOne + 'x' + UKCustomItem1.SizeTwo + 'x' + UKCustomItem1.SizeThree,
@@ -439,6 +442,7 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _auditTrailPage.gridUK.getNumberOfAllDataRows()).toEqual(3);
       const cellValuesForAuditTrailRow = await _auditTrailPage.gridUK.getAllCellValuesForRow(1);
       expect(cellValuesForAuditTrailRow).toEqual([
+        UKCustomItem1.Catalog,
         UKCustomItem1.CatalogNumber,
         UKCustomItem1.ItemDescription,
         UKCustomItem1.SizeOne + 'x' + UKCustomItem1.SizeTwo + 'x' + UKCustomItem1.SizeThree,
@@ -481,7 +485,7 @@ describe('Custom item in full screen takeoff', () => {
 
     it('verify navigation to new fullscreen takeoff page for without drawings', async () => {
       await _drawingsPage.ClickNextBeginTakeoffButton();
-      expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimate-takeoff/search');
+      expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimate-takeoff/audit-trail');
     });
 
     it('verify clicking on the pencil icon should get redirected to custom item page', async () => {
@@ -596,6 +600,7 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _auditTrailPage.gridUSElectrical.getNumberOfAllDataRows()).toEqual(2);
       const cellValuesForAuditTrailRow = await _auditTrailPage.gridUSElectrical.getAllCellValuesForRow(1);
       expect(cellValuesForAuditTrailRow).toEqual([
+        USCustomItem1.Catalog,
         USCustomItem1.CatalogNumber,
         USCustomItem1.ItemDescription,
         USCustomItem1.SizeOne + 'x' + USCustomItem1.SizeTwo + 'x' + USCustomItem1.SizeThree,
@@ -668,6 +673,7 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _auditTrailPage.gridUSElectrical.getNumberOfAllDataRows()).toEqual(3);
       const cellValuesForAuditTrailRow = await _auditTrailPage.gridUSElectrical.getAllCellValuesForRow(1);
       expect(cellValuesForAuditTrailRow).toEqual([
+        USCustomItem1.Catalog,
         USCustomItem1.CatalogNumber,
         USCustomItem1.ItemDescription,
         USCustomItem1.SizeOne + 'x' + USCustomItem1.SizeTwo + 'x' + USCustomItem1.SizeThree,

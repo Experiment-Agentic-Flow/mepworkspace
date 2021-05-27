@@ -71,11 +71,7 @@
                       }"
                       placement="left"
                     >
-                      {{
-                        entity[property.objectPropertyName] === unknown || property.labelName === 'category'
-                          ? t(entity[property.objectPropertyName])
-                          : entity[property.objectPropertyName]
-                      }}
+                      {{ entity | propertyPath: property.objectPropertyName }}
                     </div>
                   </div>
                 </ng-container>

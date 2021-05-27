@@ -1,6 +1,6 @@
 <mep-summary-new 
   *ngIf="isNewSummary$ | async"
-  (contactsPanelFormChanged)="onCanDeactivateChanged($event)">
+  (canDeactivateChanged)="onCanDeactivateChanged($event)">
 </mep-summary-new>
 
 <div *ngIf="!(isNewSummary$ | async)">

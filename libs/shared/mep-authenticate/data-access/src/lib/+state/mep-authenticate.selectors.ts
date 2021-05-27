@@ -12,6 +12,8 @@ const getSessionToken = createSelector(getMepAuthenticateState, (state: MepAuthe
   state ? state.token : null
 );
 
+const getCanLogout = createSelector(getSessionToken, (token: SessionToken) => Boolean(token?.idToken));
+
 const getUserId = createSelector(getSessionToken, (token: SessionToken) => (token ? token.uuid : undefined));
 
 const sessionAcquired = createSelector(getMepAuthenticateState, (state: MepAuthenticateState) => state.sessionAcquired);
@@ -51,6 +53,7 @@ const getUserEmail = createSelector(getSessionToken, (token: SessionToken) => (t
 
 export const mepAuthenticateQuery = {
   getAuthenticated,
+  getCanLogout,
   getSessionToken,
   getUserId,
   getAccessToken,

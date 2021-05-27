@@ -1,9 +1,8 @@
 import { browser, by, ExpectedConditions } from 'protractor';
-import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 
 export class LogInPasswordFormPage {
-    password = browser.driver.findElement(by.id('password'));
-    signInButton = browser.driver.findElement(by.id('submit'));
+    password = browser.driver.findElement(by.css('[name=password]'));
+    signInButton = browser.driver.findElement(by.css('[name="password-submit"]'));
 
     async enterPassword(password: string): Promise<void> {  
         await this.password.clear();

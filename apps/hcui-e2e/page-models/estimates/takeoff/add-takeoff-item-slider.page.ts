@@ -1,5 +1,6 @@
-import { browser, by, element } from "protractor";
+import { browser, by, element, protractor } from "protractor";
 import { EventHandler } from "../../../common/handlers/event-handler";
+import { BrowserWaitHelper } from "../../../common/helpers/common/browser-wait.helper";
 import { CommonGridsPage } from "../../common/common-grids.page";
 import { AssemblyDetailsGridColumns } from "./assembly-details-grid.columns";
 import { TakeoffLaborGridColumns, TakeoffPricingGridColumns } from "./takeoff-pricing-labor-grid.columns";
@@ -32,6 +33,8 @@ export class AddTakeoffItemSliderPage {
     assemblyDescription = element(by.id('itemDescription'));
     quantity = element(by.id('quantityInput-takeoff-add-item'));
     quantityInputBox = this.quantity.element(by.css('input[class="dx-texteditor-input"]'));
+    workBreakdown = element(by.id('workBreakdownSelection'));
+    workBreakdownInputBox = this.workBreakdown.element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
     commitButton = element(by.id('submitQuantityForm-takeoff-add-item'));
     cancelButton = element(by.id('cancelQuantityForm-takeoff-add-item'));
 
@@ -48,6 +51,12 @@ export class AddTakeoffItemSliderPage {
         await this.quantity.click();
         await this.quantityInputBox.clear();
         await this.quantityInputBox.sendKeys(quantity);
+    }
+
+    async enterWorkBreakdown(workBreakdown: string): Promise<void> {
+        await new EventHandler().Click(this.workBreakdownInputBox);
+        await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(this.workBreakdownInputBox, 10000);
+        await new EventHandler().sendKeys(workBreakdown+protractor.Key.ENTER,this.workBreakdownInputBox);
     }
 
     async clickCommitButton(): Promise<void> {

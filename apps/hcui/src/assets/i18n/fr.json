@@ -2,6 +2,7 @@
   "save": "Enregistrer",
   "create": "Créer",
   "cancel": "Annuler",
+  "close": "Fermer",
   "name": "Nom",
   "edit": "Modifier",
   "remove": "Supprimer",
@@ -673,6 +674,7 @@
     "quantityMessage": "La quantité doit être un nombre compris entre -9999999999,999 et 9999999999,999",
     "assemblyQuantityMessage": "Quantité ne peut pas être égale à 0",
     "grid": {
+      "source": "Source",
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
       "material": "Matériel",
@@ -746,6 +748,14 @@
     },
     "linkedAnnotation": "Cette valeur est associée à une annotation et peut être uniquement modifiée sur le dessin."
   },
+  "source": {
+    "ItemLibrary": "Bibliothèque d'articles",
+    "Assemblies": "Assemblages",
+    "Custom": "Personnaliser",
+    "Luckins": "Luckins",
+    "LuckinsIGH": "IGH",
+    "TopazNaElectrical": "Trade Service"
+  },
   "takeoff": {
     "countBased": "Coût",
     "lengthBased": "Longueur",
@@ -774,6 +784,8 @@
       "annotate": "Annoter",
       "nextSummary": "Suivant : Aperçu",
       "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies",
+      "polygon": "[Polygon]",
+      "dimension": "Dimension",
        "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
@@ -849,9 +861,9 @@
       "systemHours": "Heures ajustées",
       "totalSystemHours": "Total des heures",
       "wbsBreakdown": "Subdivision",
-      "wbsFactor": "Facteur de répartition du travail",
-      "wbsHours": "Heures ajustées de répartition du travail",
-      "totalWbsHours": "Heures totales de répartition du travail"
+      "wbsFactor": "Facteur de groupe",
+      "wbsHours": "Heures ajustées",
+      "totalWbsHours": "Total des heures"
     },
     "footer": {
       "unfactoredLaborHours": "Heures non calculés",
@@ -935,6 +947,11 @@
     "folderDuplicateNameMessage": "Veuillez entrer un nom de dossier unique.",
     "createFolder": "Créer un dossier",
     "createItemList": "Créer une liste d'articles",
+    "favorites": {
+      "addItemsToList": "Ajouter des articles à la liste",
+      "addItemsButton": "Ajouter des articles",
+      "addToListButton": "Ajouter dans la liste"
+    },
     "deleteFolderDialog": {
       "title": "Supprimer le dossier?",
       "message": "Voulez-vous vraiment supprimer {{folderName}}? Tous les sous-dossiers et les listes d'articles de ce dossier seront supprimés de «Mes catalogues». Les articles personnalisés intégrés ne pourront pas être retirés lors de futures offres.",
@@ -1186,7 +1203,8 @@
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",
       "workBreakdownPlaceholder": "Filtrer ou ajouter un nouvelle étiquette",
-      "manageWorkBreakdownOption": "Gérer les groupes de subdivision"
+      "manageWorkBreakdownOption": "Gérer les groupes de subdivision",
+      "workBreakdownPlaceholderEditMode": "Sélectionner..."
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Erreur lors de la création du répertoire de répartition du travail du client",
@@ -1491,7 +1509,9 @@
       "contractNamePlaceholder":"Entrer un nom",
       "contractDescriptionPlaceholder":"Entrer une description",
       "create":"Créer",
-      "cancel":"Annuler"
+      "cancel":"Annuler",
+      "idIsRequired": "L'ID est requis",
+      "pleaseEnterUniqueId": "Veuillez entrer un ID unique"
     },
     "contractStatuses": {
       "inProgress": "En cours",
@@ -1676,6 +1696,7 @@
       "approved": "Approuvé",
       "nonApproved": "Non approuvé"
     },
+    "failedSaveDirectCost": "Erreur lors de l'enregistrement des coûts directs",
     "failedLoadDirectCosts": "Erreur lors du chargement de la liste des coûts directs",
     "grid": {
       "category": "Catégorie",
@@ -1687,5 +1708,9 @@
       "noData": "No data",
       "noDataText": "Il n'y a aucun coût ici. Cliquez sur «Créer un coût» pour ajouter votre premier coût dans cette liste."
     }
+  },
+  "toolbarTemplates": {
+    "editItemTooltip": "Modifier l'article ",
+    "deleteItemTooltip": "Supprimer l'article"
   }
 }

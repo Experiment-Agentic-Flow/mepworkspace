@@ -36,6 +36,7 @@ describe('Full screen takeoff, Search', () => {
             await browser.sleep(2500);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsPage().ClickNextBeginTakeoffButton();
+            await new EstimateTakeoffPage().clickSearchButton();
         });
 
         it('should page be loaded', async () => {
@@ -107,6 +108,7 @@ describe('Full screen takeoff, Search', () => {
             await browser.sleep(5000);
             const cellValuesForRow = await new AuditTrailPage().gridUK.getAllCellValuesForRow(1);
             expect(cellValuesForRow).toEqual([
+                SearchItemUK.Catalog,
                 SearchItemUK.CatalogNumber,
                 SearchItemUK.ItemDescription,
                 SearchItemUK.Size,
@@ -159,6 +161,7 @@ describe('Full screen takeoff, Search', () => {
             await new EstimateTakeoffPage().clickAuditTrailButton();
             const cellValuesForRow = await new AuditTrailPage().gridUK.getAllCellValuesForRow(1);
             expect(cellValuesForRow).toEqual([
+                CustomItemListsResources.Catalog,
                 CustomItemListsResources.CustomItemCatalogNumberInitial,
                 CustomItemListsResources.CustomItemDescription1,
                 CustomItemListsResources.CustomItemEmptySize,
@@ -188,6 +191,7 @@ describe('Full screen takeoff, Search', () => {
             await browser.sleep(2500);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsPage().ClickNextBeginTakeoffButton();
+            await new EstimateTakeoffPage().clickSearchButton();
         });
 
         it('should page be loaded', async () => {
@@ -260,6 +264,7 @@ describe('Full screen takeoff, Search', () => {
             await browser.sleep(5000);
             const cellValuesForRow = await new AuditTrailPage().gridSwiss.getAllCellValuesForRow(1);
             expect(cellValuesForRow).toEqual([
+                SearchItemCH.Catalog,
                 SearchItemCH.CatalogNumber,
                 SearchItemCH.ItemDescription,
                 SearchItemCH.WorkBreakdown,
@@ -310,6 +315,7 @@ describe('Full screen takeoff, Search', () => {
             await new EstimateTakeoffPage().clickAuditTrailButton();
             const cellValuesForRow = await new AuditTrailPage().gridSwiss.getAllCellValuesForRow(1);
             expect(cellValuesForRow).toEqual([
+                CustomItemListsResources.Catalog,
                 CustomItemListsResources.CustomItemCatalogNumberInitial,
                 CustomItemListsResources.CustomItemDescription1,
                 CustomItemListsResources.CustomItemEmptyWorkBreakdown,
@@ -339,6 +345,7 @@ describe('Full screen takeoff, Search', () => {
             await browser.sleep(2500);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsPage().ClickNextBeginTakeoffButton();
+            await new EstimateTakeoffPage().clickSearchButton();
         });
 
         it('should page be loaded', async () => {
@@ -411,6 +418,7 @@ describe('Full screen takeoff, Search', () => {
             await browser.sleep(5000);
             const cellValuesForRow = await new AuditTrailPage().gridUSElectrical.getAllCellValuesForRow(1);
             expect(cellValuesForRow).toEqual([
+                SearchItemUSElectrical.Catalog,
                 SearchItemUSElectrical.CatalogNumber,
                 SearchItemUSElectrical.ItemDescription,
                 SearchItemUSElectrical.Size,
@@ -462,6 +470,7 @@ describe('Full screen takeoff, Search', () => {
             await new EstimateTakeoffPage().clickAuditTrailButton();
             const cellValuesForRow = await new AuditTrailPage().gridUSElectrical.getAllCellValuesForRow(1);
             expect(cellValuesForRow).toEqual([
+                CustomItemListsResources.Catalog,
                 CustomItemListsResources.CustomItemCatalogNumberInitial,
                 CustomItemListsResources.CustomItemDescription1,
                 CustomItemListsResources.CustomItemEmptySize,

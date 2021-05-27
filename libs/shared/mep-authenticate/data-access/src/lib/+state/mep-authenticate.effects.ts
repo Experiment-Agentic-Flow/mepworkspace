@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
 import { of } from 'rxjs';
-import { switchMap, mergeMap, filter, map, tap, withLatestFrom } from 'rxjs/operators';
+import { switchMap, mergeMap, filter, map, withLatestFrom } from 'rxjs/operators';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { MepAuthenticateFacade } from './mep-authenticate.facade';
 import { MepAuthenticateState } from './mep-authenticate.reducer';
 import { MepCredentialService } from '../services/mep-credential.service';
+import { TokenParserService } from '../services/token-parser.service';
 
 import {
   MepAuthenticateActionTypes,
@@ -17,6 +17,7 @@ import {
   GetSessionError,
   SessionAcquired,
   Login,
+  Authorize,
   LoginIsValid,
   SetToken,
 } from './mep-authenticate.actions';
@@ -29,16 +30,17 @@ export class MepAuthenticateEffects {
     private actions$: Actions,
     private dataPersistence: DataPersistence<MepAuthenticateState>,
     private mepCredentialService: MepCredentialService,
-    private router: Router,
+    private tokenParser: TokenParserService,
     private mepAuthenticateFacade: MepAuthenticateFacade
-  ) {}
+  ) { }
 
   @Effect()
   authLogout$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.LOG_OUT),
     switchMap((action: Logout) => this.mepCredentialService.logout(action.payload)),
     filter((success) => success === true),
-    mergeMap(() => [new ClearToken(), new LogoutSuccess()])
+    withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
+    mergeMap(([_, sessionToken]) => [new ClearToken(), new LogoutSuccess(sessionToken)])
   );
 
   @Effect()
@@ -55,6 +57,21 @@ export class MepAuthenticateEffects {
       return new GetSessionError(error);
     },
   });
+
+  @Effect()
+  authorize$ = this.actions$.pipe(
+    ofType(MepAuthenticateActionTypes.Authorize),
+    map((action: Authorize) => action.accessToken),
+    switchMap((accessToken) => {
+      return this.mepCredentialService.getSession(accessToken).pipe(
+        filter(sessionResponse => Boolean(sessionResponse)),
+        map((sessionResponse) => {
+          const sessionToken = this.tokenParser.buildSessionToken(sessionResponse);
+          return new SetToken(sessionToken);
+        })
+      );
+    })
+  );
 
   @Effect()
   login$ = this.actions$.pipe(

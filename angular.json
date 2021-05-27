@@ -5431,7 +5431,7 @@
               "node_modules/@ng-select/ng-select/themes/default.theme.css",
               "apps/livecount/src/styles.scss"
             ],
-            "scripts": [],
+            "scripts": ["node_modules/jquery/dist/jquery.js"],
             "allowedCommonJsDependencies": ["devextreme", "flat"]
           },
           "configurations": {
@@ -5557,7 +5557,7 @@
             "tsConfig": "apps/livecount/tsconfig.spec.json",
             "karmaConfig": "apps/livecount/karma.conf.js",
             "styles": [],
-            "scripts": [],
+            "scripts": ["node_modules/jquery/dist/jquery.js"],
             "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"]
           },
           "outputs": ["testreports/livecount"]
@@ -6039,6 +6039,70 @@
       "schematics": {
         "@nrwl/angular:component": {
           "styleext": "scss"
+        }
+      }
+    },
+    "teklamep-shared-filters": {
+      "projectType": "library",
+      "root": "libs/teklamep/shared/filters",
+      "sourceRoot": "libs/teklamep/shared/filters/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/teklamep/shared/filters/tsconfig.lib.json",
+              "libs/teklamep/shared/filters/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/filters/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/shared/filters/src/test.ts",
+            "tsConfig": "libs/teklamep/shared/filters/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/shared/filters/karma.conf.js"
+          },
+          "outputs": ["testreports/teklamep-shared-filters"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-annotations-feature": {
+      "projectType": "library",
+      "root": "libs/shared/annotations/feature",
+      "sourceRoot": "libs/shared/annotations/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/annotations/feature/tsconfig.lib.json",
+              "libs/shared/annotations/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/annotations/feature/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/annotations/feature/src/test.ts",
+            "tsConfig": "libs/shared/annotations/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/annotations/feature/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-annotations-feature"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
         }
       }
     }

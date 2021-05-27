@@ -1,10 +1,8 @@
 {
   "npmScope": "hcworkspace",
   "implicitDependencies": {
-    "angular.json": "*",
     "package.json": "*",
     "tslint.json": "*",
-    "nx.json": "*",
     "tsconfig.base.json": "*"
   },
   "tasksRunnerOptions": {
@@ -344,6 +342,9 @@
     "shared-annotations-data-access": {
       "tags": ["scope:shared", "type:data-access"]
     },
+    "shared-annotations-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
     "teklamep-quickconnector-shell": {
       "tags": []
     },
@@ -414,6 +415,9 @@
     },
     "hcui-old-takeoff-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
+    },
+    "teklamep-shared-filters": {
+      "tags": []
     }
   }
 }

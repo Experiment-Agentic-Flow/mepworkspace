@@ -175,6 +175,8 @@ const getDrawingBreakdownList = createSelector(
   });
 //end breakdown
 
+const getStatus = createSelector(getCloseoutState, (state) => state.isBusy);
+
 export const closeoutQuery = {
   getLoadedLabor,
   getCrewRateList,
@@ -202,5 +204,6 @@ export const closeoutQuery = {
   getSystemBreakdownList,
   getDrawingBreakdownList,
   getError,
-  getCloseoutState
+  getCloseoutState,
+  getStatus
 };

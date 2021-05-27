@@ -2,32 +2,30 @@ import { TestBed, inject } from '@angular/core/testing';
 import { ToolsService } from './tools.service';
 
 import { of } from 'rxjs';
-import { Store } from '@ngrx/store';
+import { State, Store } from '@ngrx/store';
 
 import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { COMMAND, CanvasCommand, CANVAS_OBJECT_GROUP_TYPE, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '../application-services/state.service';
 
 describe('ToolsService', () => {
-  const logsFacade: LogsFacade = <any> {
-    get allLogs$() {return;},
-    loadUserLogs() {},
-    saveLog(op, msg) {}
-  }
-
   const translocoServiceStub: TranslocoService = <any>{
     translate() {}
   }
+
+  const stateService: StateService = {
+    newCanvasFramework$: of(true),
+    lcFeatures$: of(true),
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports:[TranslocoTestingModule],
       providers: [
         ToolsService,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: StateService, useFactory: () => stateService },
       ]
     });
   });
@@ -35,6 +33,14 @@ describe('ToolsService', () => {
   it('should be created', inject([ToolsService], (service: ToolsService) => {
     expect(service).toBeTruthy();
   }));
+
+  it('ngOnDestroy() should set alive to false', () => {
+    const subject = TestBed.inject(ToolsService);
+    expect(subject.alive).toBe(true);
+
+    subject.ngOnDestroy();
+    expect(subject.alive).toBe(false);
+  });
 
   describe('buildCommand', ()=>{
     it('should build a start takeoff command', inject([ToolsService], (service: ToolsService) =>{
@@ -195,25 +201,35 @@ describe('ToolsService', () => {
     expect(result).toEqual(expected);
   });
 
-  describe('getCanvasTools()', ()=>{
-    it('should return an unfiltered list of tools if detached is false', ()=>{
+  describe('getCanvasTools()', () => {
+    it('should return a filtered list of tools if using old canvas framework', () => {
+      stateService.newCanvasFramework$ = of(false);
       const toolsService: ToolsService = TestBed.inject(ToolsService);
-      const detached = false;
 
-      const result = toolsService.getCanvasTools(null, detached);
+      const result = toolsService.getCanvasTools();
 
       expect(result.length).toEqual(9);
     });
 
-    it('should return an filtered list of tools if detached is true', ()=>{
+    it('should return an filtered list of tools if using new canvas framework but not lc features', () => {
+      stateService.newCanvasFramework$ = of(true);
+      stateService.lcFeatures$ = of(false);
       const toolsService: ToolsService = TestBed.inject(ToolsService);
-      const detached = true;
 
-      const result = toolsService.getCanvasTools(null, detached);
+      const result = toolsService.getCanvasTools();
 
-      expect(result.length).toEqual(9);
+      expect(result.length).toEqual(10);
     });
 
+    it('should return an unfiltered list of tools if using new canvas framework and lc features', () => {
+      stateService.newCanvasFramework$ = of(true);
+      stateService.lcFeatures$ = of(true);
+      const toolsService: ToolsService = TestBed.inject(ToolsService);
+
+      const result = toolsService.getCanvasTools();
+
+      expect(result.length).toEqual(11);
+    });
   });
 
 });
