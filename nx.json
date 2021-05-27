@@ -342,6 +342,9 @@
     "shared-annotations-data-access": {
       "tags": ["scope:shared", "type:data-access"]
     },
+    "shared-annotations-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
     "teklamep-quickconnector-shell": {
       "tags": []
     },
