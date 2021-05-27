@@ -1217,9 +1217,9 @@
       "requestAuthenticateWithWorkBreakdownFailed": "Erreur lors de l'authentification du répertoire de répartition du travail",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
     },
-    "WorkBreakdownValidations": {
+    "workBreakdownValidations": {
       "emptyTagName": "Le nom de l'étiquette est requis",
-      "alreadyExist": "Cette étiquette est déjà disponible"
+      "alreadyExists": "Cette étiquette est déjà disponible"
     }
   },
   "countries": {
