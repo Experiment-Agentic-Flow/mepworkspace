@@ -1,7 +1,7 @@
 import { environment } from "../../environments/environment";
-import { ItemLibraryDataAccessConfig } from "@hcworkspace/hcui/content-providers/item-library/data-access";
+import { MyContentDataAccessConfig } from "@hcworkspace/hcui/content-providers/my-content/data-access";
 
-export const itemLibraryDataAccessConfig: ItemLibraryDataAccessConfig = {
+export const myContentDataAccessConfig: MyContentDataAccessConfig = {
   itemLibraryURI: environment.itemManagerPartURI,
   itemManagerFolderURI: environment.itemManagerFolderURI,
   favoriteURI: environment.favoriteURI

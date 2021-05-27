@@ -1,5 +1,5 @@
 <div id="search-bar-view" *transloco="let t; read: 'contentSearch.defaultComponents.searchBar'">
-  <ng-container [ngTemplateOutlet]="searchProviders?.length > 1 ? newSearchBar : oldSearchBar"></ng-container>
+  <ng-container [ngTemplateOutlet]="searchProviders?.length > 0 ? newSearchBar : oldSearchBar"></ng-container>
   <ng-template #newSearchBar>
     <div class="search-provider-container">
       <ng-select

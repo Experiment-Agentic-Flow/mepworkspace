@@ -1,5 +1,4 @@
 import { DiscriminatorIndustry } from "@hcworkspace/data-models/estimate-models";
-import { FavoriteSource } from ".";
 
 export class FavoriteViewModel {
   id: string;
@@ -21,3 +20,11 @@ export class FavoriteItemViewModel {
   itemType: string;
   size: string;
 }
+
+export enum FavoriteSource {
+  Assemblies = 'Assemblies',
+  Topaz = 'Topaz',
+  Luckins = 'Luckins',
+  MyContent = 'MyContent'
+}
+
