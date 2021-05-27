@@ -5,7 +5,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable, of } from 'rxjs';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { MEPGridComponent, MEPGridOptions, MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 import { StateService } from '../../application-services/state.service';
 import { take, takeWhile } from 'rxjs/operators';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
@@ -17,14 +17,16 @@ import { Router } from '@angular/router';
 @Component({
   selector: 'mep-takeoff-lists',
   templateUrl: './takeoff-lists.component.html',
-  styleUrls: ['./takeoff-lists.component.scss']
+  styleUrls: ['./takeoff-lists.component.scss'],
 })
 export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit, OnDestroy {
   @ViewChild('ItemManagerModal') modal: DxPopupComponent;
-  
-  companyIndustry = "";
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+
+  disableToolbarItem$: Observable<boolean>;
+  companyIndustry = '';
   favouriteLists$: Observable<FavoriteViewModel[]>;
-  companyId = "";  
+  companyId = '';
   itemSelected: EventEmitter<any> = new EventEmitter();
   selectedItemId$: Observable<string>;
   modalParameters: any;
@@ -40,18 +42,16 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     private favouritesGridConfig: FavouritesGridConfig,
     private stateService: StateService,
     private appSettingsStateService: AppSettingsStateService,
-    private router: Router,
-    ) {
+    private router: Router
+  ) {
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffLists });
     this.itemManagerFacade.loadTakeoffLists();
     this.favouriteLists$ = this.itemManagerFacade.takeoffLists$.pipe(takeWhile(() => this.isAlive));
-   
-    
-    
+
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
-    this.stateService.companyIndustry$.pipe(
-      takeWhile(() => this.isAlive))
-      .subscribe((industry) => this.companyIndustry = industry);
+    this.stateService.companyIndustry$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((industry) => (this.companyIndustry = industry));
 
     this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
       if (customer && customer.accountId) {
@@ -61,9 +61,10 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
 
     this.populateNavItems();
     this.configureGridOptions();
+    this.setToolbarItems();
   }
 
-  private configureGridOptions(){
+  private configureGridOptions() {
     this.gridOptions = this.favouritesGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
@@ -71,7 +72,53 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.hoverStateEnabled = true;
+
+    //This commented code has been left in as an example how to implement the toolbar for a grid.
+
+    // this.gridOptions.toolbarOptions.toolbarItemClicked = (e) => this.onToolbarItemClicked(e);
+    // this.gridOptions.toolbarOptions.visible = true;
+    // this.gridOptions.toolbarOptions.items = [
+    //   {
+    //     location: "after",
+    //     template: "deleteAction",
+    //     disableItem$: this.disableToolbarItem$,
+    //     tooltipText: this.translocoService.translate('toolbarTemplates.deleteItemTooltip')
+    //   },
+    //   {
+    //     location: "after",
+    //     template: "editAction",
+    //     disableItem$: this.disableToolbarItem$,
+    //     tooltipText: this.translocoService.translate('toolbarTemplates.editItemTooltip')
+    //   },
+    //   {
+    //     location: "after",
+    //     template: "createAction",
+    //     text: this.translocoService.translate('itemManager.createList')
+    //   }
+    // ];
+
     this.gridOptions.onRowDblClick = this.onRowDblClick;
+  }
+
+  setToolbarItems() {
+    const toolbarItems = [
+      {
+        location: 'after',
+        template: 'deleteAction',
+        tooltipText: this.translocoService.translate('toolbarTemplates.deleteItemTooltip'),
+      },
+      {
+        location: 'after',
+        template: 'editAction',
+        tooltipText: this.translocoService.translate('toolbarTemplates.editItemTooltip'),
+      },
+      {
+        location: 'after',
+        template: 'createAction',
+        text: this.translocoService.translate('itemManager.createList'),
+      },
+    ] as MEPToolbarItem[];
+    this.itemManagerFacade.setToolbarItems(toolbarItems);
   }
 
   ngOnInit() {
@@ -80,13 +127,12 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
     }
 
-    this.favouriteLists$.pipe(
-      takeWhile(() => this.isAlive)).subscribe((list) => {
-      this.hasFavourites =  list?.length > 0;
+    this.favouriteLists$.pipe(takeWhile(() => this.isAlive)).subscribe((list) => {
+      this.hasFavourites = list?.length > 0;
 
       //set the industry based on the localised value
       list?.forEach((item) => {
-        item.industry = this.translocoService.translate(`region.${item.industry.toLowerCase()}`);        
+        item.industry = this.translocoService.translate(`region.${item.industry.toLowerCase()}`);
       });
 
       this.gridOptions.dataSource = list;
@@ -95,8 +141,8 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   }
 
   onRowDblClick = (e) => {
-    this.router.navigateByUrl(`/mycontent/takeofflists/${e.data.id}`)
-  }
+    this.router.navigateByUrl(`/mycontent/takeofflists/${e.data.id}`);
+  };
 
   submitButtonIsEnabled(input: string) {
     if (!input) {
@@ -112,14 +158,17 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       action: 'create',
       type: itemType,
       title: this.translocoService.translate('itemManager.createList'),
-      name:{
+      name: {
         label: this.translocoService.translate('name'),
         placeholder: this.translocoService.translate('itemManager.namePlaceholder'),
         value: '',
       },
-      industry:{
+      industry: {
         label: this.translocoService.translate('itemManager.industry'),
-        value: { industry: this.companyIndustry, localisedIndustry: this.translocoService.translate('region.' + this.companyIndustry.toLowerCase()) }
+        value: {
+          industry: this.companyIndustry,
+          localisedIndustry: this.translocoService.translate('region.' + this.companyIndustry.toLowerCase()),
+        },
       },
       cancel: this.translocoService.translate('cancel'),
       submit: this.translocoService.translate('create'),
@@ -128,8 +177,9 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       secondaryCallback: this.modalHide.bind(this),
       sender: this,
       list$: this.favouriteLists$,
-      duplicateNameErrorMessage: this.translocoService.translate('itemManager.takeoffListsDuplicateNameMessage')
+      duplicateNameErrorMessage: this.translocoService.translate('itemManager.takeoffListsDuplicateNameMessage'),
     };
+    this.setToolbarItems();
   }
 
   editItem(): void {
@@ -148,6 +198,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
 
   modalHide(data) {
     this.modal.instance.hide();
+    this.setToolbarItems();
   }
 
   onModalHidden(event) {
@@ -159,7 +210,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.itemManagerFacade.setHeader('');
     crumbs.push({
       name: this.translocoService.translate('itemManager.takeoffLists'),
-      path: '/mycontent/takeofflists'
+      path: '/mycontent/takeofflists',
     });
     this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
@@ -178,12 +229,22 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     return favorite;
   }
 
-  selectTakeOffList(takeOffList: FavoriteViewModel) {
-    this.itemManagerFacade.setSelectedItem(takeOffList ? takeOffList.id : undefined);
+  onFavouriteListSelected(takeOffList: FavoriteViewModel[]) {
+    if (takeOffList?.length > 0) {
+      this.itemManagerFacade.setSelectedItem(takeOffList[0].id);
+      this.setToolbarItems();
+    } else {
+      this.clearSelectedItem();
+    }
   }
 
   clearSelectedItem(): void {
     this.itemManagerFacade.setSelectedItem(undefined);
+    this.mepGrid.dxGrid.instance.deselectAll();
+    // this is so there is time for the modal to open before the click target is lost by resetting the toolbar
+    setTimeout(() => {
+        this.setToolbarItems();
+    }, 100);
   }
 
   ngOnDestroy(): void {

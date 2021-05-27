@@ -1,4 +1,5 @@
 export const UKCustomItem1 = {
+  Catalog: 'Custom',
   ItemType: 'Elbow',
   CatalogNumber: 'ABC123',
   ItemDescription: 'CustomItem1',
@@ -20,6 +21,7 @@ export const UKCustomItem1 = {
   SizeThree: '3',
 };
 export const UKCustomItem2 = {
+  Catalog: 'Custom',
   ItemType: 'Pipe',
   CatalogNumber: 'ABC123',
   ItemDescription: 'CustomItem2',
@@ -39,7 +41,30 @@ export const UKCustomItem2 = {
   SizeTwo: '2',
   SizeThree: '3',
 };
+export const UKWBSCustomItem = {
+  Catalog: 'Custom',
+  ItemType: 'Pipe',
+  CatalogNumber: 'ABC123',
+  ItemDescription: 'UKWBSCustomItem',
+  Size: '1x2x3',
+  Manufacturer: 'Siemens',
+  Supplier: '',
+  QuoteRequest: '',
+  WorkBreakdown: 'Ground Floor',
+  Quantity: '5.00',
+  Price: '10.00',
+  DiscountMultiplier: '1.000',
+  NetPrice: '10.00', //price *
+  Labor: '2.000',
+  PriceLaborUnit: '1',
+  TotalPrice: '50.00', //price * quantity
+  TotalLabor: '10.000',
+  SizeOne: '1',
+  SizeTwo: '2',
+  SizeThree: '3',
+};
 export const UKGroupedByItemTypeCustomItem1 = {
+  Catalog: 'Custom',
   CatalogNumber: 'ABC123',
   ItemDescription: 'CustomItem1',
   Size: '1x2x3',
@@ -57,6 +82,7 @@ export const UKGroupedByItemTypeCustomItem1 = {
   ItemType: 'Elbow',
 };
 export const UKGroupedByItemTypeCustomItem2 = {
+  Catalog: 'Custom',
   CatalogNumber: 'ABC123',
   ItemDescription: 'CustomItem2',
   Size: '1x2x3',
@@ -82,12 +108,30 @@ export const UKCustomItemTakeoff1 = {
   TotalLabor: '20.000',
 };
 export const SwissCustomItem1 = {
+  Catalog: 'Custom',
   CatalogNumber: 'ABC123',
   ItemDescription: 'SwissCustomItem1',
   Manufacturer: 'Siemens',
   Supplier: '',
   QuoteRequest: '',
   WorkBreakdown: '',
+  Quantity: '5.00',
+  Price: '10.00',
+  DiscountMultiplier: '1.000',
+  NetPrice: '10.00', //price *
+  Labor: '2.000',
+  PriceLaborUnit: '1',
+  TotalPrice: '50.00', //price * quantity
+  TotalLabor: '10.000',
+};
+export const SwissWBSCustomItem = {
+  Catalog: 'Custom',
+  CatalogNumber: 'ABC123',
+  ItemDescription: 'SwissWBSCustomItem',
+  Manufacturer: 'Siemens',
+  Supplier: '',
+  QuoteRequest: '',
+  WorkBreakdown: 'Ground Floor',
   Quantity: '5.00',
   Price: '10.00',
   DiscountMultiplier: '1.000',
@@ -106,6 +150,7 @@ export const SwissCustomItemTakeoff1 = {
   TotalLabor: '20.000',
 };
 export const USCustomItem1 = {
+  Catalog: 'Custom',
   ItemType: 'Elbow',
   CatalogNumber: 'ABC123',
   ItemDescription: 'CustomItem1',
@@ -114,6 +159,29 @@ export const USCustomItem1 = {
   Supplier: '',
   QuoteReqest: '',
   WorkBreakdown: '',
+  Quantity: '5.00',
+  Price: '10.00',
+  DiscountMultiplier: '1.000',
+  NetPrice: '10.00', //price *
+  Labor: '2.000',
+  PriceLaborUnit: '1',
+  TotalPrice: '50.00', //price * quantity
+  TotalLabor: '10.000',
+  Material: 'Copper',
+  SizeOne: '1',
+  SizeTwo: '2',
+  SizeThree: '3',
+};
+export const USWBSCustomItem = {
+  Catalog: 'Custom',
+  ItemType: 'Elbow',
+  CatalogNumber: 'ABC123',
+  ItemDescription: 'USWBSCustomItem',
+  Size: '1x2x3',
+  Manufacturer: 'Siemens',
+  Supplier: '',
+  QuoteReqest: '',
+  WorkBreakdown: 'Ground Floor',
   Quantity: '5.00',
   Price: '10.00',
   DiscountMultiplier: '1.000',
@@ -171,6 +239,7 @@ export const validationTexts = {
   TotalLabor: '50.000',
 };
 export const UKAlphaNumericTexts = {
+  Catalog: 'Custom',
   CatalogNumber: 'Text!23',
   ItemDescription: 'Text!23',
   ItemType: 'Text!23',
@@ -188,6 +257,7 @@ export const UKAlphaNumericTexts = {
   TotalLabor: '50.000',
 };
 export const SwissAlphaNumericTexts = {
+  Catalog: 'Custom',
   CatalogNumber: 'Text!23',
   ItemDescription: 'Text!23',
   Manufacturer: 'Text!23',
@@ -200,6 +270,7 @@ export const SwissAlphaNumericTexts = {
   TotalLabor: '50.000',
 };
 export const USAlphaNumericTexts = {
+  Catalog: 'Custom',
   CatalogNumber: 'Text!23',
   ItemDescription: 'Text!23',
   ItemType: 'Text!23',
@@ -218,6 +289,7 @@ export const USAlphaNumericTexts = {
 };
 
 export const UKCustomItemWith0Price = {
+  Catalog: 'Custom',
   ItemType: 'Elbow',
   CatalogNumber: 'ABC123',
   ItemDescription: 'UKCustomItemMissingPrice',
@@ -238,6 +310,7 @@ export const UKCustomItemWith0Price = {
   SizeThree: '3',
 };
 export const SwissCustomItemWith0Price = {
+  Catalog: 'Custom',
   CatalogNumber: 'ABC123',
   ItemDescription: 'SwissCustomItemMissingPrice',
   Manufacturer: 'Siemens',
@@ -253,6 +326,7 @@ export const SwissCustomItemWith0Price = {
   TotalLabor: '10.000',
 };
 export const USCustomItemWith0Price = {
+  Catalog: 'Custom',
   ItemType: 'Elbow',
   CatalogNumber: 'ABC123',
   ItemDescription: 'USCustomItemMissingPrice',
@@ -274,6 +348,7 @@ export const USCustomItemWith0Price = {
 };
 
 export const UKCustomItemWith0Labor = {
+  Catalog: 'Custom',
   ItemType: 'Elbow',
   CatalogNumber: 'ABC123',
   ItemDescription: 'UKCustomItemMissingLabor',
@@ -294,6 +369,7 @@ export const UKCustomItemWith0Labor = {
   SizeThree: '3',
 };
 export const SwissCustomItemWith0Labor = {
+  Catalog: 'Custom',
   CatalogNumber: 'ABC123',
   ItemDescription: 'SwissCustomItemMissingLabor',
   Manufacturer: 'Siemens',
@@ -309,6 +385,7 @@ export const SwissCustomItemWith0Labor = {
   TotalLabor: '0.000',
 };
 export const SwissGroupedByManufacturerCustomItem1 = {
+  Catalog: 'Custom',
   CatalogNumber: 'ABC123',
   ItemDescription: 'SwissCustomItemMissingLabor',
   Supplier: '',
@@ -324,6 +401,7 @@ export const SwissGroupedByManufacturerCustomItem1 = {
   Manufacturer: 'Siemens',
 };
 export const SwissGroupedByManufacturerCustomItem2 = {
+  Catalog: 'Custom',
   CatalogNumber: 'ABC123',
   ItemDescription: 'SwissCustomItemMissingPrice',
   Supplier: '',
@@ -339,6 +417,7 @@ export const SwissGroupedByManufacturerCustomItem2 = {
   Manufacturer: 'Siemens',
 };
 export const USCustomItemWith0Labor = {
+  Catalog: 'Custom',
   ItemType: 'Elbow',
   CatalogNumber: 'ABC123',
   ItemDescription: 'USCustomItemMissingLabor',
@@ -359,6 +438,7 @@ export const USCustomItemWith0Labor = {
   SizeThree: '3',
 };
 export const UKCustomItemWith0Price0Labor = {
+  Catalog: 'Custom',
   ItemType: 'Elbow',
   CatalogNumber: 'ABC123',
   ItemDescription: 'UKCustomItemMissingPriceAndLabor',

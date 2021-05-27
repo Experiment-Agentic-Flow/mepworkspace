@@ -33,6 +33,7 @@ describe('ContractsListComponent', () => {
 
       const contractsFacadeStub = MockService(ContractsFacade, {
         contracts$: EMPTY,
+        selectContract(id: string) {},
       });
 
       TestBed.configureTestingModule({
@@ -65,7 +66,7 @@ describe('ContractsListComponent', () => {
   });
 
   describe('Grid DataSource', () => {
-    it('should show no data text if there is empty datasource', () => { 
+    it('should show no data text if there is empty datasource', () => {
       const fixture = TestBed.createComponent(ContractsListComponent);
       fixture.detectChanges();
 
@@ -74,7 +75,7 @@ describe('ContractsListComponent', () => {
 
     it('should load datasource', () => {
       const contractsFacade = TestBed.inject(ContractsFacade);
-      const contracts: Contract[] = [
+      const contracts: any[] = [
         {
           id: '1',
           contractId: 'Contract 1',
@@ -101,7 +102,7 @@ describe('ContractsListComponent', () => {
     });
 
     it('should stop load datasource stream on component destroy', () => {
-      const contracts: Contract[] = [
+      const contracts: any[] = [
         {
           id: '1',
           contractId: 'Contract 1',
@@ -132,6 +133,23 @@ describe('ContractsListComponent', () => {
       contractsSubject.next(contracts);
 
       expect((fixture.componentInstance.gridOptions.dataSource as any[]).length).toEqual(1);
+    });
+  });
+
+  describe('Select Contract', () => {
+
+    it('should set the selected contract when grid row selection change', () => {
+      //Arrange
+      const contractFacade = TestBed.inject(ContractsFacade);
+      spyOn(contractFacade, 'selectContract');
+
+      //Act
+      const fixture = TestBed.createComponent(ContractsListComponent);
+      fixture.detectChanges();
+      fixture.componentInstance.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+
+      //Assert
+      expect(contractFacade.selectContract).toHaveBeenCalledWith('1');
     });
   });
 });

@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { StateService } from '@hcworkspace/utils-common';
 import { EMPTY, of } from 'rxjs';
 import { last } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
 import { CanvasFrameworkResolver } from './canvas-framework.resolver';
 
 describe('Canvas Framework Resolver', () => {
   let subject: CanvasFrameworkResolver;
 
-  const stateService: StateService = <any>{
-    featureFlagData$: EMPTY,
+  const stateService: Partial<StateService> = {
+    newCanvasFramework$: EMPTY,
   };
 
   beforeEach(() => {
@@ -24,9 +24,7 @@ describe('Canvas Framework Resolver', () => {
   });
 
   it('should resolve with null if feature flag TruEst_NewCanvasFramework is false', (done) => {
-    stateService.featureFlagData$ = of(<any>{
-      TruEst_NewCanvasFramework: false,
-    });
+    stateService.newCanvasFramework$ = of(false);
     subject = TestBed.inject(CanvasFrameworkResolver);
 
     subject
@@ -39,9 +37,7 @@ describe('Canvas Framework Resolver', () => {
   });
 
   it('should resolve with IMEPCanvas if feature flag TruEst_NewCanvasFramework is true', (done) => {
-    stateService.featureFlagData$ = of(<any>{
-      TruEst_NewCanvasFramework: true,
-    });
+    stateService.newCanvasFramework$ = of(true);
     subject = TestBed.inject(CanvasFrameworkResolver);
 
     subject

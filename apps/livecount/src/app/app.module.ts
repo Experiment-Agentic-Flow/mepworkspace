@@ -23,15 +23,18 @@ import { NavigationService } from './services/navigation.service';
 
 import { MepfeatureModule } from '@hcworkspace/mepfeature';
 import { LoggerModule } from '@hcworkspace/logger';
-import { HttpinterceptService } from './services/httpintercept.service';
+import { HttpInterceptService } from './services/httpintercept.service';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { SignalREffects } from 'ngrx-signalr';
 
-import { reducers, metaReducers } from './+state/app.reducer';
+import { metaReducers} from './+state/app.reducer';
+import { notificationReducer} from './+state/notifications/notifications.reducer';
 import * as env from '../environments/environment';
 
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
 import { LoginEffects } from './+state/login/login.effects';
+import { NotificationEffects } from './+state/notifications/notifications.effects';
 import { NavHeaderComponent } from './nav-header/nav-header.component';
 import { CurentUserComponent } from './curent-user/curent-user.component';
 
@@ -50,6 +53,7 @@ import {
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
 import { StateService as SharedDrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/feature';
 import { GainsightModule } from '@hcworkspace/gainsight';
+import { NotificationsFacade } from './+state/notifications/notifications.facade';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -57,7 +61,7 @@ import { GainsightModule } from '@hcworkspace/gainsight';
     CommonModule,
     NgSelectModule,
     HttpClientModule,
-    StoreModule.forRoot(reducers, {
+    StoreModule.forRoot(notificationReducer, {
       metaReducers,
       runtimeChecks: {
         strictStateImmutability: false,
@@ -66,7 +70,7 @@ import { GainsightModule } from '@hcworkspace/gainsight';
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([DataPersistence, LoginEffects]),
+    EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
@@ -92,7 +96,7 @@ import { GainsightModule } from '@hcworkspace/gainsight';
     },
     {
       provide: HTTP_INTERCEPTORS,
-      useClass: HttpinterceptService,
+      useClass: HttpInterceptService,
       multi: true,
     },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
@@ -100,6 +104,7 @@ import { GainsightModule } from '@hcworkspace/gainsight';
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
+    NotificationsFacade,
   ],
   bootstrap: [AppComponent],
 })

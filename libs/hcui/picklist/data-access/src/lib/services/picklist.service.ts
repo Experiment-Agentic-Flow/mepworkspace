@@ -4,7 +4,6 @@ import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/e
 import { PicklistDataAccessConfig } from '../config/picklist.config';
 import { HttpClient } from '@angular/common/http';
 import { LogsFacade } from '@hcworkspace/logger';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { catchError, delay, take, map, switchMap } from 'rxjs/operators';
 import { SystemSetupViewModel } from '../models/system-setup-view.model';
 import { PickListSetupViewModel } from '../models/picklist-setup-view.model';
@@ -21,6 +20,7 @@ import { CreateCustomBDItemModel } from '../models/customer-building-data-item.m
 import { PickList } from '../models/picklist.model';
 import { ContextSetting } from '../models/context-setting.model';
 import { FittingDetail } from '../models/fitting-detail.model';
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root'
@@ -30,7 +30,7 @@ export class PicklistService {
     @Inject(PicklistDataAccessConfig) public config: PicklistDataAccessConfig,
     private httpClient: HttpClient,
     private logsFacade: LogsFacade,
-    private licenseFacade: LicenseFacade
+    private stateService: StateService
   ) {}
 
   publishPicklists(discriminator: Discriminator): Observable<SeedSystemPayload> {
@@ -79,8 +79,8 @@ export class PicklistService {
   getEstimateSystemSetup(industry?: DiscriminatorIndustry): Observable<SystemSetupViewModel[]> {
     industry = industry || DiscriminatorIndustry.Mechanical;
     return combineLatest([
-      this.licenseFacade.isUkLicenseFlag$,
-      this.licenseFacade.isCHLicenseFlag$
+      this.stateService.isUkLicenseFlag$,
+      this.stateService.isCHLicenseFlag$
     ]).pipe(
       take(1),
       map(([isUkLicense, isChLicense]) => {
@@ -99,8 +99,8 @@ export class PicklistService {
   getEstimateSystemSetupForEstimate(id: string, industry?: DiscriminatorIndustry): Observable<SystemSetupViewModel[]> {
     industry = industry || DiscriminatorIndustry.Mechanical;
     return combineLatest([
-      this.licenseFacade.isUkLicenseFlag$,
-      this.licenseFacade.isCHLicenseFlag$,
+      this.stateService.isUkLicenseFlag$,
+      this.stateService.isCHLicenseFlag$,
     ]).pipe(
       take(1),
       map(([isUkLicense, isChLicense]) => {
@@ -117,7 +117,7 @@ export class PicklistService {
   }
 
   getEstimateTenantSetup(id: string, industry?: DiscriminatorIndustry): Observable<PickListSetupViewModel[]> {
-    return combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.isCHLicenseFlag$]).pipe(
+    return combineLatest([this.stateService.isUkLicenseFlag$, this.stateService.isCHLicenseFlag$]).pipe(
       take(1),
       map(([isUkLicense, isChLicense]) => {
         return isUkLicense ? Discriminator.UK : isChLicense ? Discriminator.CH : Discriminator.US;
@@ -133,7 +133,7 @@ export class PicklistService {
   }
 
   saveEstimateSystemSetup(systems: SystemSetupPayload): Observable<SystemSetupViewModel[]> {
-    return combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.isCHLicenseFlag$]).pipe(
+    return combineLatest([this.stateService.isUkLicenseFlag$, this.stateService.isCHLicenseFlag$]).pipe(
       take(1),
       map(([isUkLicense, isChLicense]) => {
         systems.discriminator = isUkLicense ? Discriminator.UK : isChLicense ? Discriminator.CH : Discriminator.US;
@@ -177,7 +177,7 @@ export class PicklistService {
   }
 
   getFlatSystems(selectedId: string): Observable<FlatSystemsView[]> {
-    return combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.isCHLicenseFlag$]).pipe(
+    return combineLatest([this.stateService.isUkLicenseFlag$, this.stateService.isCHLicenseFlag$]).pipe(
       take(1),
       map(([isUkLicense, isChLicense]) => {
         return isUkLicense ? Discriminator.UK : isChLicense ? Discriminator.CH : Discriminator.US;

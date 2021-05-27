@@ -44,11 +44,7 @@ export class ContactsPanelComponent implements OnInit {
     this.updateChangedObject(true);
   }
 
-  onClosePanel() {
-    this.dialogResult(this.closePanel.bind(this), this.isEdit);
-  }
-
-  private closePanel() {
+  closePanel() {
     this.reset();
     this.closeContactsPanel.emit('close');
   }

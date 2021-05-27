@@ -2,6 +2,7 @@ import { using } from 'jasmine-test-cases';
 import { Category } from '../models/category';
 import { DirectCost } from '../models/direct-cost';
 import { Status } from '../models/status';
+import { TotalCost } from '../models/total-cost';
 import * as DirectCostsActions from './direct-costs.actions';
 import { DirectCostsState, initialState, reducer } from './direct-costs.reducer';
 
@@ -60,6 +61,48 @@ describe('DirectCosts Reducer', () => {
     expect(result.hasLoadedDirectCosts).toBe(false);
   });
 
+  it('should update the directCostsList with new directCost when saveDirectCostSuccess action is called', () => {
+    const directCost: DirectCost = {
+      id: '111',
+      status: Status.Approved,
+      category: Category.GeneralExpenses,
+      description: 'Description of the Direct Cost  1',
+      creationDate: new Date('2021-01-25T06:28:18.000Z'),
+      approvedDate: new Date('2021-01-25T08:28:18.000Z'),
+      quantity: 1,
+      cost: 2,
+      total: 2,
+      contractId: 'contractId1',
+    };
+    const action = DirectCostsActions.saveDirectCostSuccess({ payload: directCost });
+    const result: DirectCostsState = reducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.directCostsList).toEqual([directCost, ...initialState.directCostsList]);
+  });
+
+  it('should update the totalCost with new total when calculateTotalCostSuccess action is called', () => {
+    const totalCost: TotalCost = {
+      total: 10,
+    };
+    const action = DirectCostsActions.calculateTotalCostSuccess({payload: totalCost});
+    const result: DirectCostsState = reducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.totalCost).toEqual(totalCost);
+  });
+
+  it('should reset the totalCost when resetTotalCost action is called', () => {
+    const totalCost: TotalCost = {
+      total: null,
+    };
+    const action = DirectCostsActions.resetTotalCost();
+    const result: DirectCostsState = reducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.totalCost).toEqual(totalCost);
+  });
+  
   it('should return the previous state', () => {
     const action = {} as any;
     const result = reducer(undefined, action);

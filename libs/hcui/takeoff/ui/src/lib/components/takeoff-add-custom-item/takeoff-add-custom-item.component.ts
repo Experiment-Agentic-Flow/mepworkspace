@@ -9,12 +9,14 @@ import {
   sizeValidator,
   TakeoffIdentifier,
 } from '@hcworkspace/hcui/shared/ui';
+
 import {
   Catalog,
   DiscriminatorIndustry,
   EstimateLineItem,
   WbsNode,
   TakeoffMode,
+  ItemMeasureType
 } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
@@ -72,6 +74,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.initPriceLaborQuantity();
     this.itemForm = this.createFormObject();
+    this.onMeasureTypeChanged(ItemMeasureType.Count);
 
     if (this.featureWbs) {
       this.itemForm.addControl('workBreakdown', new FormControl(''));

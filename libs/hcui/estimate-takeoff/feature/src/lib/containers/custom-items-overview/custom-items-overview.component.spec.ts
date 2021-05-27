@@ -193,7 +193,7 @@ describe('CustomItemsOverviewComponent', () => {
     expect(component.isTakeoffItemSliderOpened).toBe(false);
   });
 
-  it('loadItems() should be called with catalog="Custom" and distinctBy "ItemId"', () => {
+  it('loadItems() should be called with catalog="Custom"', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const estimateId = '88877434532432';
     const accessToken = '979659659-23131-2313';
@@ -216,8 +216,7 @@ describe('CustomItemsOverviewComponent', () => {
       filterOptions: <FilterOptions>{
         estimateId: estimateId,
         catalog: 'Custom',
-      },
-      distinctBy: 'ItemId',
+      }
     };
 
     expect(loadItemsSpy).toHaveBeenCalledTimes(1);
