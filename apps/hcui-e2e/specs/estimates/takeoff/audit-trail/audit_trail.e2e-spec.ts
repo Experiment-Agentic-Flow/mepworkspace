@@ -55,6 +55,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             await browser.sleep(2500);
             await _estimatesHelper.createNewEstimate(testEstimate);
             await _drawingsPage.ClickNextBeginTakeoffButton();
+            await _estimateTakeoffPage.clickSearchButton();
             await _searchItemHelper.SearchAndAddTakeoffItem(SearchItemCH.CatalogNumber, 1, SearchItemCH.Quantity);
             await _takeoffItemSliderPage.ClickCommitButton();
             await browser.sleep(5000);
@@ -140,6 +141,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             await browser.sleep(2500);
             await _estimatesHelper.createNewEstimate(testEstimate);
             await _drawingsPage.ClickNextBeginTakeoffButton();
+            await _estimateTakeoffPage.clickSearchButton();
             await _searchItemHelper.SearchAndAddTakeoffItem(SearchItemUK.CatalogNumber, 1, SearchItemUK.Quantity);
             await _takeoffItemSliderPage.ClickCommitButton();
             await browser.sleep(5000);
@@ -226,6 +228,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             await browser.sleep(2500);
             await _estimatesHelper.createNewEstimate(testEstimate);
             await _drawingsPage.ClickNextBeginTakeoffButton();
+            await _estimateTakeoffPage.clickSearchButton();
             await _searchItemHelper.SearchAndAddTakeoffItem(SearchItemUSElectrical.CatalogNumber, 1, SearchItemUSElectrical.Quantity);
             await _takeoffItemSliderPage.ClickCommitButton();
             await browser.sleep(5000);

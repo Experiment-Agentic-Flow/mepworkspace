@@ -27,6 +27,7 @@ import { DxButtonModule } from 'devextreme-angular/ui/button';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { TeklamepSharedStateModule } from '@hcworkspace/teklamep/shared/state';
 import { TeklamepSharedFiltersModule } from '@hcworkspace/teklamep/shared/filters';
+import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 const routes: Routes = [
   { path: '', redirectTo: '/selector', pathMatch: 'full' },
   { path: 'selector', component: SelectorComponent },
@@ -36,6 +37,7 @@ const routes: Routes = [
 
 @NgModule({
   imports: [
+    TeklamepSharedLoadingScreenModule,
     DxButtonModule,
     CommonModule,
     RouterModule.forRoot(routes),
