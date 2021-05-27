@@ -5,5 +5,6 @@ import { DrawingsCanvasBaseComponent } from './containers/drawings-canvas-base/d
 @NgModule({
   imports: [CommonModule],
   declarations: [DrawingsCanvasBaseComponent],
+  exports: [ DrawingsCanvasBaseComponent ]
 })
 export class SharedAnnotationsFeatureModule {}
