@@ -805,4 +805,22 @@ describe('SendQuoteComponent', () => {
     const emailOnlyContact: Contact = component.addCustomEmailOnlyContactTag('mike.ralph@trimble.com');
     expect(emailOnlyContact).toEqual(expectedContact);
   });
+
+  describe('ngOnDestroy', () => {
+    it('should set alive flag to false', () => {
+      component.alive = true;
+
+      component.ngOnDestroy();
+
+      expect(component.alive).toEqual(false);
+    });
+
+    it('should close contacts panel', () => {
+      const closeContactsPanelSpy = spyOn(stateServiceStub, 'closeContactsPanel');
+
+      component.ngOnDestroy();
+
+      expect(closeContactsPanelSpy).toHaveBeenCalledTimes(1);
+    });
+  });
 });
