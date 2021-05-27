@@ -31,7 +31,7 @@ export interface EntityState {
  * Initial TreeView State
  */
 export const initialTreeViewState: TreeViewState = {
-  isLoadingFilters: false,
+  isLoadingFilters: true,
   filterCategories: [],
   selectedFilterKeys: [],
 };

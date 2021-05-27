@@ -37,7 +37,7 @@ describe('Full screen takeoff, Roll up assembly and non-assembly item tests', ()
             await new EstimatesHelper().createNewEstimate(testEstimate);
 
             await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
-
+            await new EstimateTakeoffPage().clickSearchButton();
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, 'BH-502', '10.00');
         })
