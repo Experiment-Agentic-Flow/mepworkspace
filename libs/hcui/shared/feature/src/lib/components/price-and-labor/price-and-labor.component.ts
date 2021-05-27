@@ -1,6 +1,5 @@
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { takeWhile } from 'rxjs/operators';
-
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
@@ -58,8 +57,8 @@ export class PriceAndLaborComponent implements OnInit, OnDestroy {
   }
 
   ngOnChanges() {
-    this.updateForm();
     this.updatePriceLaborQuantity();
+    this.updateForm();
     this.calculateTotals(
       this.priceLaborQuantity.price.price,
       this.priceLaborQuantity.labor.labor,

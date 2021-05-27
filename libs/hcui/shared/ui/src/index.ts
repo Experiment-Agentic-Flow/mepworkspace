@@ -7,6 +7,7 @@ export * from './lib/components/mep-grid/options/toolbar-options';
 export * from './lib/models/content-view-type';
 export * from './lib/components/item-catalog-description/item-catalog-description.component';
 export * from './lib/components/item-quantity/item-quantity.component';
+export * from './lib/components/pricing-labor/pricing-labor.component';
 export * from './lib/models/price-labor-quantity';
 export * from './lib/validators/size-validator';
 export * from './lib/models/size-type';

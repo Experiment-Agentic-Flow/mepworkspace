@@ -29,7 +29,7 @@ describe('PriceLaborService', () => {
       const subject: PriceLaborService = TestBed.inject(PriceLaborService);
       const totalResponse: PriceLaborTotalResponse = { totalPrice: 25, totalLabor: 50 };
 
-      let totals = [];
+      const totals = [];
       subject
         .calculateTotalPriceLabor(new PriceLaborPayload(10, 20, 5, 2))
         .subscribe((response) => totals.push(response));
