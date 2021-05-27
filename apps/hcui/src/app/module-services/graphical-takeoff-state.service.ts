@@ -7,15 +7,14 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
-import { catchError, filter, tap } from 'node_modules/rxjs/operators';
-import { combineLatest, concat, EMPTY, forkJoin, merge, Observable, race, throwError } from 'rxjs';
+import { filter } from 'node_modules/rxjs/operators';
+import { Observable } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
   CanvasCommand, ContentProvider, EstimateLineItem, KEY_BINDING_ACTION, WbsNode, EstimateLineItemCreationConfig
 } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroup, AnnotationsFacade, AnnotationsService, Annotation } from '@hcworkspace/shared/annotations/data-access';
-import { of } from 'rxjs';
+import { AnnotationGroup, AnnotationsFacade, Annotation } from '@hcworkspace/shared/annotations/data-access';
 import { EstimateItemHelper} from '../services/estimate-item-helper.service';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
@@ -23,16 +22,10 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
   map,
-  mapTo,
-  retry,
-  switchMap,
-  take,
   takeWhile,
 } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
-import { ToastService } from '@hcworkspace/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
@@ -69,6 +62,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   lastUsedNode$: Observable<WbsNode>;
   isManageWbsSliderOpened$: Observable<boolean>;
   featureServerSideCalculations$: Observable<boolean>;
+  lcFeatures$: Observable<boolean>;
 
   isCustomItemSpinnerVisible$: Observable<any> = this.estimateLineItemService.isCustomItemSpinnerVisible$;
   isCustomItemSubmitted$: Observable<any> = this.estimateLineItemService.isCustomItemSubmitted$;
@@ -155,6 +149,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.isBaseManageWbsEnabled$ = this.licenseFacade.featureBaseManageWBS$;
     this.isManageWbsSliderOpened$ = this.wbsFacade.isManageWbsSliderOpened$;
     this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
+    this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
   }
 
   public setScale(scale, activeDrawing): void {

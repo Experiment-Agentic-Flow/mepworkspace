@@ -13,4 +13,6 @@ export * from './lib/guards/mep-login-authenticate.guard';
 
 export * from './lib/services/mep-credential.service';
 
+export * from './lib/models/authorization-claims.model';
+export * from './lib/models/session-response.model';
 export * from './lib/models/session-token.model';

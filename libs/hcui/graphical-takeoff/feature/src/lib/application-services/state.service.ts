@@ -42,6 +42,7 @@ export abstract class StateService {
   abstract customerWbsNodes$: Observable<WbsNode[]>;
   abstract lastUsedNode$: Observable<WbsNode>;
   abstract featureServerSideCalculations$: Observable<boolean>;
+  abstract lcFeatures$: Observable<boolean>;
 
   abstract addCanvasCommand(command: CanvasCommand);
   abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode);
