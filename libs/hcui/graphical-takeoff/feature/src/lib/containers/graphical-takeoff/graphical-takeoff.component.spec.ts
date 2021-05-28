@@ -47,7 +47,7 @@ import DataSource from 'devextreme/data/data_source';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Observable, of, Subject, throwError } from 'rxjs';
-import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
+import { CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
