@@ -102,6 +102,18 @@ describe('CanvasToolbarComponent', () => {
     expect(component._selectedScaleId).toEqual('test-scale');
   });
 
+  it('should set _selectedScale for the input selectedScale is empty', () => {
+    component._selectedScaleId = null;
+    component.previousScaleId = null;
+    component.previousScale = null;
+    component.availableScales = [];
+    component.selectedScale = { };
+
+    fixture.detectChanges();
+
+    expect(component._selectedScaleId).toEqual('');
+  });
+
   it('should set _selectedScale and previous scale when the input selectedScale is changed', () => {
     component._selectedScaleId = 'test-scale-1';
     component.previousScaleId = null;
@@ -179,11 +191,11 @@ describe('CanvasToolbarComponent', () => {
   });
 
   it('should not call scaleSelector.open when openScaleSelector() is called if isScaleSelectorDisabled is true', () => {
-    const scaleSpy = spyOn(component.scaleSelector, 'open');
+    component.isScaleSelectorDisabled = true;
     component.openScaleSelector();
     fixture.detectChanges();
 
-    expect(scaleSpy).toHaveBeenCalled();
+    expect(component.isScaleSelectorDisabled).toBe(true);
   });
 
 });
