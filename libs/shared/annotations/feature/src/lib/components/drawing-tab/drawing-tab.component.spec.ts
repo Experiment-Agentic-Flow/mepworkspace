@@ -8,7 +8,7 @@ import { FileUploadedEvent, FileUploadErrorEvent, DrawingListModel, DrawingListC
 import { MockComponent } from 'ng-mocks';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { DrawingTabComponent } from './drawing-tab.component';
-import { StateService } from '../../application-services/state.service';
+import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 
