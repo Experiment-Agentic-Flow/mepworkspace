@@ -82,11 +82,11 @@ describe('EstimateTakeoffComponent', () => {
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/audit-trail');
     });
-    it('should navigate to /estimate-takeoff/quick on onTakeoffToolbarQuickTakeoff call', () => {
+    it('should navigate to /estimate-takeoff/quick on onTakeoffToolbarfavoritesTakeoff call', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
 
-      component.onTakeOffToolbarQuickTakeoff();
+      component.onTakeOffToolbarfavoritesTakeoff();
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/quick');
     });

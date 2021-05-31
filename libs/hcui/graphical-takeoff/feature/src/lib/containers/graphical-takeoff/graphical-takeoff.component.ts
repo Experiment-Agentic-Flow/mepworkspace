@@ -137,7 +137,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     overflow: 'visible'
   };
   shouldDeselectCustomItemRow = new BehaviorSubject(false);
-  showQuickTakeoff$ = this.stateService.featureTakeoffListMgmt$.pipe( 
+  showfavoritesTakeoff$ = this.stateService.featureTakeoffListMgmt$.pipe( 
     takeWhile(_ => this.alive) 
   );
   styles = null;
@@ -772,8 +772,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.initializeContentSearch();
   }
 
-  onTakeOffToolbarQuickTakeoff() {
-    this.setActiveBottomPanel('quickTakeoff');
+  //vaqqas
+  onTakeOffToolbarfavoritesTakeoff() {
+    this.setActiveBottomPanel('favoritesTakeoff');
+    this.addCustomItemSliderOpen = false;
+    this.toggleManageWbsSlider(false);
+    this.takeoffMode = TakeoffMode.Favorites;
+    this.initializeContentSearch();
+  }
+  onTakeOffToolbarFavoritesTakeoff() {
+    this.setActiveBottomPanel('favoritesTakeoff');
     this.addCustomItemSliderOpen = false;
     this.toggleManageWbsSlider(false);
     this.takeoffMode = TakeoffMode.Favorites;

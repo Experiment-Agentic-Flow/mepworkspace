@@ -2,14 +2,14 @@
   <div class="col-12">
     <mep-takeoff-toolbar
       (searchClicked)="onTakeoffToolbarSearch()"
-      (quickTakeOffClicked)="onTakeOffToolbarQuickTakeoff()"
+      (favoritesTakeoffClicked)="onTakeOffToolbarfavoritesTakeoff()"
       (addCustomItemClicked)="onTakeoffToolbarCustomItem()"
       (auditTrailClicked)="onTakeoffToolbarAuditTrail()"
       [showNextButton]="true"
       [nextButtonText]="'estimateTakeoff.footer.nextSummary' | transloco"
       [nextButtonRouterLink]="'/summary'"
       [isAddTakeoffDisabled]="(isSliderOpened$ | async)"
-      [showQuickTakeoff]="(showQuickTakeoff$ | async)"
+      [showfavoritesTakeoff]="(showfavoritesTakeoff$ | async)"
     ></mep-takeoff-toolbar>
   </div>
   <div class="col-12">
