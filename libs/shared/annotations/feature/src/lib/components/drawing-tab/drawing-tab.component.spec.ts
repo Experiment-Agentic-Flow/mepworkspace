@@ -165,7 +165,7 @@ describe('DrawingTabComponent', () => {
   it('fileUploadError should emit the error event when called', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const uploadSpy = spyOn(component.fileUploadError, 'emit');
-    const stateSpy = spyOn(stateService, "clearSession");
+   // const stateSpy = spyOn(stateService, "clearSession");
     const event = { httpStatus: 401 } as FileUploadErrorEvent;
     component.handleFileUploadError(event);
    

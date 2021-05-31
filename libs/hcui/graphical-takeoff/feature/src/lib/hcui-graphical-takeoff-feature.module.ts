@@ -12,7 +12,6 @@ import { DxPopupModule, DxScrollViewModule, DxContextMenuModule } from 'devextre
 import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
 import { TakeoffBottomPanelComponent } from './components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
-import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
@@ -24,7 +23,6 @@ import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { HcuiTakeoffUiModule } from '@hcworkspace/hcui/takeoff/ui';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/annotations/feature';
-
 export const graphicalTakeoffRoutes: Route[] = [
   {
     path: '',
@@ -59,11 +57,6 @@ export const graphicalTakeoffRoutes: Route[] = [
     SharedDrawingsFeatureModule,
     SharedAnnotationsFeatureModule,
   ],
-  declarations: [
-    GraphicalTakeoffComponent, 
-    TakeoffBottomPanelComponent, 
-    DrawingTabComponent, 
-    GraphicalTakeoffCustomItemsOverviewComponent
-  ]
+  declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent, GraphicalTakeoffCustomItemsOverviewComponent]
 })
 export class HcuiGraphicalTakeoffFeatureModule { }
