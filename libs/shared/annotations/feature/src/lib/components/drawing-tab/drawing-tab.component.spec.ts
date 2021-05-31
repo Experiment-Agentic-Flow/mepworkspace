@@ -8,7 +8,7 @@ import { FileUploadedEvent, FileUploadErrorEvent, DrawingListModel, DrawingListC
 import { MockComponent } from 'ng-mocks';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { DrawingTabComponent } from './drawing-tab.component';
-import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
+import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 
@@ -165,7 +165,7 @@ describe('DrawingTabComponent', () => {
   it('fileUploadError should emit the error event when called', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const uploadSpy = spyOn(component.fileUploadError, 'emit');
-    const stateSpy = spyOn(stateService, "clearSession");
+   // const stateSpy = spyOn(stateService, "clearSession");
     const event = { httpStatus: 401 } as FileUploadErrorEvent;
     component.handleFileUploadError(event);
    

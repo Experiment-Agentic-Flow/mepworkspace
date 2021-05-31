@@ -18,7 +18,7 @@ import { EstimatesStateService } from './module-services/estimates-state.service
 import { DrawingsStateService } from './module-services/drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
-
+import { SharedAnnotationStateService  } from './module-services/shared-annotations-state.service';
 import { NavigationService } from './services/navigation.service';
 
 import { MepfeatureModule } from '@hcworkspace/mepfeature';
@@ -54,7 +54,7 @@ import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcwork
 import { StateService as SharedDrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/feature';
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
-
+import { StateService as SharedAnnonationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
   imports: [
@@ -104,6 +104,7 @@ import { NotificationsFacade } from './+state/notifications/notifications.facade
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
+    { provide: SharedAnnonationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     NotificationsFacade,
   ],
   bootstrap: [AppComponent],

@@ -3,7 +3,7 @@ import { DrawingListModel} from '@hcworkspace/shared/drawings/feature';
 import { FileUploadedEvent, FileUploadErrorEvent} from '@hcworkspace/shared/drawings/feature';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { take } from 'rxjs/operators';
-import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-drawing-tab',
