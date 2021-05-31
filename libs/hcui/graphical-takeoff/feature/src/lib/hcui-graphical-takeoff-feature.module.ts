@@ -8,7 +8,7 @@ import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule } from '@ngneat/transloco';
-import { DxPopupModule, DxScrollViewModule, DxContextMenuModule  } from 'devextreme-angular';
+import { DxPopupModule, DxScrollViewModule, DxContextMenuModule } from 'devextreme-angular';
 import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
 import { TakeoffBottomPanelComponent } from './components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
@@ -16,7 +16,6 @@ import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.compon
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
-import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { HcuiEstimateTakeoffFeatureModule } from '@hcworkspace/hcui/estimate-takeoff/feature';
@@ -24,7 +23,7 @@ import { GraphicalTakeoffCustomItemsOverviewComponent } from './containers/custo
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { HcuiTakeoffUiModule } from '@hcworkspace/hcui/takeoff/ui';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
-import { SharedAnnotationsFeatureModule } from  '@hcworkspace/shared/annotations/feature';
+import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/annotations/feature';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -32,7 +31,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     component: GraphicalTakeoffComponent,
     canActivate: [FeatureFlagGuard],
     canActivateChild: [FeatureFlagGuard],
-    data: { featureFlagGuard: { name: 'TruEst_NewTakeoff' }}
+    data: { featureFlagGuard: { name: 'TruEst_NewTakeoff' } }
   }
 ];
 
@@ -58,8 +57,13 @@ export const graphicalTakeoffRoutes: Route[] = [
     HcuiWbsFeatureModule,
     HcuiTakeoffUiModule,
     SharedDrawingsFeatureModule,
-    SharedAnnotationsFeatureModule
+    SharedAnnotationsFeatureModule,
   ],
-  declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent, DrawingTabComponent, CalibrateDrawingPaneComponent, GraphicalTakeoffCustomItemsOverviewComponent]
+  declarations: [
+    GraphicalTakeoffComponent, 
+    TakeoffBottomPanelComponent, 
+    DrawingTabComponent, 
+    GraphicalTakeoffCustomItemsOverviewComponent
+  ]
 })
-export class HcuiGraphicalTakeoffFeatureModule {}
+export class HcuiGraphicalTakeoffFeatureModule { }
