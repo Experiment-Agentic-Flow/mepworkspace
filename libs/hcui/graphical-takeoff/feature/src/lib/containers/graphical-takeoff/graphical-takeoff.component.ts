@@ -23,7 +23,7 @@ import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
-import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
+import { CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
 import * as _ from 'lodash';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';

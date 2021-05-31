@@ -1,27 +1,36 @@
 import { NgModule } from '@angular/core';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
 import { TranslocoModule } from '@ngneat/transloco';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxPopupModule, DxScrollViewModule, DxContextMenuModule  } from 'devextreme-angular';
-import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
-import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
-import { DrawingsCanvasBaseComponent } from './containers/drawings-canvas-base/drawings-canvas-base.component';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { CommonModule } from '@angular/common';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { CanvasModule } from '@hcworkspace/canvas';
+import { DrawingsCanvasBaseComponent } from './containers/drawings-canvas-base/drawings-canvas-base.component';
+import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
+import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
+import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
 
 @NgModule({
-  imports: [ CommonModule,
-             FormsModule,
-             ReactiveFormsModule,
-             TranslocoModule, 
-             SharedDrawingsFeatureModule, 
-             NgSelectModule, 
-             DxPopupModule,
-             DxScrollViewModule,
-             DxContextMenuModule,
-             NgbTooltipModule
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    NgSelectModule, 
+    CanvasModule,
+    SharedDrawingsFeatureModule,
+    TranslocoModule, 
+    SharedDrawingsFeatureModule, 
+    DxPopupModule,
+    DxScrollViewModule,
+    DxContextMenuModule,
+    NgbTooltipModule
   ],
-  declarations: [ DrawingsCanvasBaseComponent,DrawingTabComponent ],
-  exports: [ DrawingsCanvasBaseComponent,DrawingTabComponent ]
+  declarations: [
+    DrawingsCanvasBaseComponent,
+    CanvasToolbarComponent,
+    DrawingTabComponent
+  ],
+  exports: [DrawingsCanvasBaseComponent, CanvasToolbarComponent,DrawingTabComponent]
 })
-export class SharedAnnotationsFeatureModule {}
+export class SharedAnnotationsFeatureModule { }
