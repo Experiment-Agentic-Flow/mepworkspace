@@ -10,13 +10,10 @@ export class ContentSearchFacade {
   pageSize$ = this.store.select(contentSearchQuery.getPageSize);
   searchResults$ = this.store.select(contentSearchQuery.getSearchResults);
   isSearching$ = this.store.select(contentSearchQuery.getIsSearching);
-  isLoadingfilters$ = this.store.select(contentSearchQuery.getIsLoadingFilters);
   selectedSearchResults$ = this.store.select(contentSearchQuery.getSelectedSearchResults);
   totalResultsCount$ = this.store.select(contentSearchQuery.getTotalResultsCount);
   pageNumber$ = this.store.select(contentSearchQuery.getPageNumber);
-  filterCategories$ = this.store.select(contentSearchQuery.getFilterCategories);
-  selectedFilterCategories$ = this.store.select(contentSearchQuery.getSelectedFilterCategories);
-
+ 
   constructor(private store: Store<ContentSearchPartialState>) { }
 
   updateSearchTerm(searchTerm: string) {
@@ -27,7 +24,7 @@ export class ContentSearchFacade {
     this.store.dispatch(ContentSearchActions.updatePageSize(pageSize));
   }
 
-  gotoPage(pageNumber: number, pageSize: number) {
+  updatePageNumber(pageNumber: number, pageSize: number) {
     this.store.dispatch(ContentSearchActions.loadPagedSearchResults({ pageNumber, pageSize }));
   }
 
@@ -41,13 +38,5 @@ export class ContentSearchFacade {
 
   updateSelectedSearchResults(itemKeys: any[]) {
     this.store.dispatch(ContentSearchActions.searchResultsSelected(itemKeys));
-  }
-
-  loadFilterCategories() {
-    this.store.dispatch(ContentSearchActions.loadFilterCategories());
-  }
-
-  updateSelectedFilters(filterIds: string[]) {
-    this.store.dispatch(ContentSearchActions.updatedSelectedFilters(filterIds));
   }
 }

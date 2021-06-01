@@ -337,7 +337,7 @@ describe('ResultsPanelComponent', () => {
 
       const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.searchResults$ = of([]);
-      contentSearchFacade.gotoPage = jasmine.createSpy('gotoPage');
+      contentSearchFacade.updatePageNumber = jasmine.createSpy('gotoPage');
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
 
@@ -348,7 +348,7 @@ describe('ResultsPanelComponent', () => {
 
       resultsComponentMock.pageChanged.emit({ pageNumber: 1, pageSize: 1 });
 
-      expect(contentSearchFacade.gotoPage).toHaveBeenCalledWith(1, 1);
+      expect(contentSearchFacade.updatePageNumber).toHaveBeenCalledWith(1, 1);
     });
 
     it('should NOT load paged results when client side paging is configured', () => {
@@ -360,7 +360,7 @@ describe('ResultsPanelComponent', () => {
 
       const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.searchResults$ = of([]);
-      contentSearchFacade.gotoPage = jasmine.createSpy('gotoPage');
+      contentSearchFacade.updatePageNumber = jasmine.createSpy('gotoPage');
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
 
@@ -371,7 +371,7 @@ describe('ResultsPanelComponent', () => {
 
       resultsComponentMock.pageChanged.emit({ pageNumber: 1, pageSize: 1 });
 
-      expect(contentSearchFacade.gotoPage).not.toHaveBeenCalled();
+      expect(contentSearchFacade.updatePageNumber).not.toHaveBeenCalled();
     });
 
     it('should report which search results have been selected', () => {

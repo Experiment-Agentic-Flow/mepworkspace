@@ -153,7 +153,7 @@ describe('ContentSearchFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = <ContentSearchFacade>TestBed.inject(ContentSearchFacade);
 
-      subject.gotoPage(2, 4);
+      subject.updatePageNumber(2, 4);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         ContentSearchActions.loadPagedSearchResults({ pageNumber: 2, pageSize: 4 })

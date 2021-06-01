@@ -76,7 +76,7 @@ describe('SearchPanelComponent', () => {
         clearSearch: new EventEmitter<void>(),
         searchText: '',
         searchProviders: null,
-        contentSourceChanged: new EventEmitter<string>()
+        searchProviderChanged: new EventEmitter<string>()
       } as ISearchPanelComponent;
 
       componentCreatorService.loadComponent = () => of(mockComponent);
@@ -99,7 +99,7 @@ describe('SearchPanelComponent', () => {
         clearSearch: new EventEmitter<void>(),
         searchText: '',
         searchProviders: null,
-        contentSourceChanged: new EventEmitter<string>()
+        searchProviderChanged: new EventEmitter<string>()
       } as ISearchPanelComponent;
 
       componentCreatorService.loadComponent = () => of(mockComponent);
@@ -122,7 +122,7 @@ describe('SearchPanelComponent', () => {
         clearSearch: new EventEmitter<void>(),
         searchText: '',
         searchProviders: null,
-        contentSourceChanged: new EventEmitter<string>()
+        searchProviderChanged: new EventEmitter<string>()
       } as ISearchPanelComponent;
 
       componentCreatorService.loadComponent = () => of(mockComponent);

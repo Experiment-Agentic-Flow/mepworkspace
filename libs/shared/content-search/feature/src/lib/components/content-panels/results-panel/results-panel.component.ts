@@ -101,7 +101,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         map(([pageParams, _]) => pageParams)
       )
       .subscribe(pageParams => {
-        this.contentSearchFacade.gotoPage(pageParams.pageNumber, pageParams.pageSize);
+        this.contentSearchFacade.updatePageNumber(pageParams.pageNumber, pageParams.pageSize);
       });
 
     component.selectedItemsChanged.pipe(takeWhile(() => this.isAlive)).subscribe((selectedItemKeys) => {
