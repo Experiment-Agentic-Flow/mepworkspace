@@ -8,6 +8,7 @@ import { ItemManagerFacade } from './+state/item-manager.facade';
 import { ItemManagerService } from './services/item-manager.service';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
+import { FavouritesService } from './services/favourites.service';
 
 
 @NgModule({
@@ -16,7 +17,7 @@ import { EffectsModule } from '@ngrx/effects';
     StoreModule.forFeature(fromItemManager.ITEMMANAGER_FEATURE_KEY, fromItemManager.itemManagerReducer),
     EffectsModule.forFeature([ItemManagerEffects])
   ],
-  providers: [ItemManagerFacade, ItemManagerService]
+  providers: [ItemManagerFacade, ItemManagerService, FavouritesService]
 })
 export class HcuiItemManagerDataAccessModule {
   static forRoot(config: ItemManagerConfig): ModuleWithProviders<HcuiItemManagerDataAccessModule> {

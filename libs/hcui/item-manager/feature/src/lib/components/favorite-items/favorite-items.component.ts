@@ -1,11 +1,14 @@
-import { AfterViewInit, Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, takeWhile } from 'rxjs/operators';
-import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { FavouritesService, ItemManagerFacade, FavoriteViewModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { MEPGridOptions, MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 import { FavouriteItemsGridConfig } from './configuration/favourite-items-grid.config';
+import { ActivatedRoute } from '@angular/router';
+
+
 
 @Component({
   selector: 'mep-favorite-items',
@@ -21,6 +24,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
   isDataLoaded;
   isAddItemPanelVisible;
   gridOptions: MEPGridOptions;
+  selectedFavourite: FavoriteViewModel;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -28,11 +32,26 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService,
     private favouriteItemsGridConfig: FavouriteItemsGridConfig,
+    private route: ActivatedRoute,
+    private favouritesService: FavouritesService
   ) {
 
     this.configureGridOptions();
     this.setToolbarItems();
     
+    this.route.paramMap.subscribe(pMap => {
+      const favouriteId = pMap.get('id') || "";
+      this.itemManagerFacade.loadFavourite(favouriteId);
+    });
+
+    this.itemManagerFacade.selectedFavourite$.pipe(
+      takeWhile(() => this.isAlive),
+    ).subscribe((favourite) => {
+      this.selectedFavourite = favourite;
+      this.gridOptions.dataSource = favourite.items;
+    })
+
+
   }
 
   ngOnInit(): void {
@@ -51,23 +70,10 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
 
     this.contentSearchService.events.searchItemAdded$.pipe(
       takeWhile(() => this.isAlive)
-    ).subscribe(_ => console.log("added"));
-
-    
-    this.gridOptions.dataSource = [{
-      id: "123456",
-      sourceId: "78910",
-      favoriteSource: "Topaz",
-      sortOrder: 0,
-      description: "Test item",
-      manufacturer: "Neil elecs",
-      catalogNumber: "test1234",
-      itemType: "Pipes",
-      size: "1*3*16"
-    }]
-
-    
-
+    ).subscribe((item) => {      
+      console.log("added", item)
+      this.favouritesService.addFavouriteListItemFromContentSearch(this.selectedFavourite.id, item, this.selectedFavourite.items.length);
+    });
   }
 
   private configureGridOptions() {

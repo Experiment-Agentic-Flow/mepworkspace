@@ -5,7 +5,7 @@ import { catchError } from 'rxjs/operators';
 import { ItemManagerObject, Discriminator, Origin, PartViewModel } from '../models/item-manager.model';
 import { Observable, of } from 'rxjs';
 import { CustomItemFormModel } from '../models/custom-item-form.model';
-import { FavoriteViewModel } from '../models/favorite.model';
+import { FavoriteItemViewModel, FavoriteViewModel } from '../models/favorite.model';
 
 @Injectable( )
 export class ItemManagerService {
@@ -81,4 +81,15 @@ export class ItemManagerService {
     const url = `${this.config.itemManagerFolderURI}/checkUserPermission/${folderId}`;
     return this.httpClient.get<boolean>(url);
   }
+
+  loadFavourite(favouriteId: string): Observable<FavoriteViewModel> {
+    const url = `${this.config.favoriteURI}/${favouriteId}`;
+    return this.httpClient.get<FavoriteViewModel>(url);
+  }
+
+  saveFavouriteItems(favouriteId: string, favouriteListItem: FavoriteItemViewModel): Observable<any> {
+    const url = `${this.config.favoriteURI}/${favouriteId}/items`;
+    return this.httpClient.post<any>(url, [favouriteListItem]);
+  }
+  
 }

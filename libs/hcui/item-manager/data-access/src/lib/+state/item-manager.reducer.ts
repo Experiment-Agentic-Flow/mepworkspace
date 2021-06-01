@@ -24,10 +24,13 @@ import {
   getItemListPartsSuccess,
   deleteCustomItemSuccess,
   resetFolderState,
-  editCustomItemSuccess
+  editCustomItemSuccess,
+  addFavouriteListItemSuccess,
+  loadFavouriteSuccess
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 import { FavoriteViewModel } from '../models/favorite.model';
+import { ItemsList } from '@ng-select/ng-select/lib/items-list';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
 
@@ -43,6 +46,7 @@ export interface ItemManagerState  //get response object
   itemListLoaded: boolean;
   childFolders: ItemManagerObject[];
   takeoffLists: FavoriteViewModel[];
+  selectedFavourite: FavoriteViewModel;
   activeArea: ActiveArea | null;
   selectedItemId: string;
   breadCrumbs: BreadCrumb[];
@@ -75,6 +79,7 @@ export const initialState: ItemManagerState = {
   itemListLoaded: false,
   childFolders:[],
   takeoffLists: [],
+  selectedFavourite: null,
   activeArea: null,
   selectedItemId: null,
   breadCrumbs: null,
@@ -310,6 +315,25 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
         ...action.payload,
         itemListPartsLoaded: false,
         itemListLoaded: false
+      };
+      break;
+    }
+
+    case addFavouriteListItemSuccess.type: {
+      state = {
+        ...state,
+        selectedFavourite: {
+          ...state.selectedFavourite,
+          items: [...state.selectedFavourite.items, action.payload]
+        }
+      };
+      break;
+    }
+
+    case loadFavouriteSuccess.type: {
+      state = {
+        ...state,
+        selectedFavourite: action.payload        
       };
       break;
     }
