@@ -54,7 +54,7 @@ import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcwork
 import { StateService as SharedDrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/feature';
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
-import { StateService as SharedAnnonationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
+import { SharedAnnotationsFeatureModule, StateService as SharedAnnonationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
   imports: [
@@ -73,6 +73,7 @@ import { StateService as SharedAnnonationsStateServiceInterface } from '@hcworks
     EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule,
+    SharedAnnotationsFeatureModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
