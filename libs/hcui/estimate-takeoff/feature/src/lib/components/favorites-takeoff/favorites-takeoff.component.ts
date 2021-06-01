@@ -5,11 +5,11 @@ import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service'
 
 @Component({
-  selector: 'hcworkspace-quick-takeoff',
-  templateUrl: './quick-takeoff.component.html',
-  styleUrls: ['./quick-takeoff.component.scss']
+  selector: 'hcworkspace-favorites-takeoff',
+  templateUrl: './favorites-takeoff.component.html',
+  styleUrls: ['./favorites-takeoff.component.scss']
 })
-export class QuickTakeoffComponent implements OnInit {
+export class FavoritesTakeoffComponent implements OnInit {
   constructor(
     private stateService: StateService,
     private translocoService: TranslocoService,
