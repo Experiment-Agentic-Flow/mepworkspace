@@ -64,10 +64,10 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
       takeWhile(() => this.isAlive)
     )
       .subscribe(() => {
-        this.contentSearchFacade.cancelSearch()
+        this.contentSearchFacade.updateSearchTerm("")
       });
 
-    component.contentSourceChanged.pipe(
+    component.searchProviderChanged.pipe(
       takeWhile(_ => this.isAlive)
     )
       .subscribe(selectedSearchProviderId => {

@@ -38,7 +38,7 @@ export class SearchProviderFacade {
     this.store.dispatch(ContentSearchActions.selectSearchProvider(providerId));
   }
 
-  public removeSearchProviders(){
+  removeSearchProviders(){
     this.searchAdapterMap.clear();
     this.store.dispatch(ContentSearchActions.removeSearchProviders())
   }

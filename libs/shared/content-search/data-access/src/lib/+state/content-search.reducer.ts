@@ -65,7 +65,7 @@ export function contentSearchReducer(
       state = {
         ...state,
         searchTerm: action.payload,
-        isSearching: true,
+        isSearching: !!action.payload,
         selectedSearchResultsKeys: []
       };
       break;
