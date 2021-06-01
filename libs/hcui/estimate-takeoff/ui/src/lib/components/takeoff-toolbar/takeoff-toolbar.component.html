@@ -1,7 +1,7 @@
 <div class="takeoff-toolbar-container" *transloco="let t; read: 'ticksheet'">
   <dx-toolbar class="takeoff-dx-toolbar">
     <dxi-item [template]="'auditTrailTemplate'" location="before"></dxi-item>
-    <dxi-item [template]="'favoritesTakeoffTemplate'" location="before" *ngIf="showfavoritesTakeoff" id="favoritesTakeoffBtn"></dxi-item>
+    <dxi-item [template]="'favoritesTakeoffTemplate'" location="before" *ngIf="showFavoritesTakeoff" id="favoritesTakeoffBtn"></dxi-item>
     <dxi-item [template]="'searchTemplate'" location="before"></dxi-item>
     <dxi-item [template]="'customItemTemplate'" location="before"></dxi-item>
     <dxi-item *ngIf="showNextButton" [template]="'nextButtonTemplate'" location="after"></dxi-item>

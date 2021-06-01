@@ -547,7 +547,7 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(component, 'toggleManageWbsSlider');
       spyOn(component, 'initializeContentSearch');
 
-      component.onTakeOffToolbarfavoritesTakeoff();
+      component.onTakeOffToolbarFavoritesTakeoff();
 
       expect(component.activeBottomPanel).toBe('favoritesTakeoff');
       expect(component.addCustomItemSliderOpen).toBe(false);
