@@ -14,7 +14,7 @@ export class EstimateTakeoffComponent implements OnInit {
 
   URL_ROOT = '/estimate-takeoff';
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
-  showfavoritesTakeoff$ = this.stateService.featureTakeoffListMgmt$;
+  showFavoritesTakeoff$ = this.stateService.featureTakeoffListMgmt$;
 
   constructor(private router: Router,
     private estimateTakeoffFacade: EstimateTakeoffFacade,

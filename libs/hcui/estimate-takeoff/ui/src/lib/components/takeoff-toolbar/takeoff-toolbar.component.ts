@@ -19,7 +19,7 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
   @Input() showNextButton = false;
   @Input() nextButtonText: string;
   @Input() nextButtonRouterLink: string;
-  @Input() showfavoritesTakeoff: boolean = false;
+  @Input() showFavoritesTakeoff: boolean = false;
   
   _isAddTakeoffDisabled: boolean;
   @Input() set isAddTakeoffDisabled(value: boolean){
