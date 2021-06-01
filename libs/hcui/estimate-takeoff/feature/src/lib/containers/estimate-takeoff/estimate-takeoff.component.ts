@@ -35,11 +35,6 @@ export class EstimateTakeoffComponent implements OnInit {
     this.router.navigateByUrl(`${this.URL_ROOT}/audit-trail`);
   }
 
-  //vaqqas
-  onTakeOffToolbarfavoritesTakeoff() {
-    this.router.navigateByUrl(`${this.URL_ROOT}/quick`);
-  }
-
   onTakeOffToolbarFavoritesTakeoff() {
     this.router.navigateByUrl(`${this.URL_ROOT}/favorites`);
   }
