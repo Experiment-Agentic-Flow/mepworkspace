@@ -71,7 +71,7 @@ describe('GraphicalTakeoffComponent', () => {
 
   @Component({ selector: 'mep-takeoff-toolbar', template: '' })
   class MockTakeoffToolbarComponent {
-    @Output() quickTakeOffClicked = new EventEmitter<any>();
+    @Output() favoritesTakeoffClicked = new EventEmitter<any>();
     @Output() searchClicked = new EventEmitter<any>();
     @Output() addCustomItemClicked = new EventEmitter<any>();
     @Output() auditTrailClicked = new EventEmitter<any>();
@@ -541,15 +541,15 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.initializeContentSearch).toHaveBeenCalled();
     });
 
-    it('should set activeBottomPanel to quickTakeoff on onTakeOffToolbarQuickTakeoff call, set addCustomItemSliderOpen to false, and close wbs slider', () => {
+    it('should set activeBottomPanel to favoritesTakeoff on onTakeOffToolbarFavoritesTakeoff call, set addCustomItemSliderOpen to false, and close wbs slider', () => {
       component.activeBottomPanel = null;
       component.addCustomItemSliderOpen = true;
       spyOn(component, 'toggleManageWbsSlider');
       spyOn(component, 'initializeContentSearch');
 
-      component.onTakeOffToolbarQuickTakeoff();
+      component.onTakeOffToolbarFavoritesTakeoff();
 
-      expect(component.activeBottomPanel).toBe('quickTakeoff');
+      expect(component.activeBottomPanel).toBe('favoritesTakeoff');
       expect(component.addCustomItemSliderOpen).toBe(false);
       expect(component.toggleManageWbsSlider).toHaveBeenCalledWith(false);
       expect(component.initializeContentSearch).toHaveBeenCalled();
