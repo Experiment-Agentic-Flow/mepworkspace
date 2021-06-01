@@ -22,13 +22,13 @@ import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
-import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
+import { CalibrateDrawingPaneComponent, CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
 import * as _ from 'lodash';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -230,9 +230,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.streamActiveScale();
 
     if (this.isScaleSet) {
-      this.onTakeOffToolbarSearch();
+      this.onTakeOffToolbarAuditTrail() 
       this.isBottomPanelOpen = true;
-      this.defaultTakeoffToolbarActiveItem = 'search';
+      this.defaultTakeoffToolbarActiveItem = ToolbarOptions.AuditTrail;
     }
 
     // List of drawings for the ng select dropdown
@@ -768,12 +768,31 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.addCustomItemSliderOpen = false;
     this.toggleManageWbsSlider(false);
     this.takeoffMode = TakeoffMode.ContentSearch;
+    this.initializeContentSearch();
   }
 
   onTakeOffToolbarQuickTakeoff() {
     this.setActiveBottomPanel('quickTakeoff');
     this.addCustomItemSliderOpen = false;
     this.toggleManageWbsSlider(false);
+    this.takeoffMode = TakeoffMode.Favorites;
+    this.initializeContentSearch();
+  }
+
+  initializeContentSearch() {
+    const options = this.contentSearchService.options;
+    options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
+
+    if ( this.takeoffMode === TakeoffMode.ContentSearch ) {
+      this.stateService.contentProviders$.pipe(take(1)).subscribe(providers => {
+        this.contentSearchService.addSearchProviders(providers.map(p => p.contentSearchConfig));
+      });
+    }
+    if ( this.takeoffMode === TakeoffMode.Favorites ) {
+      this.stateService.favoritesContentProviders$.pipe(take(1)).subscribe(providers => {
+        this.contentSearchService.addSearchProviders(providers.map((p) => p.contentSearchConfig));
+      });
+    }
   }
 
   //When you click the custom item button on the takeoff toolbar.
@@ -1066,14 +1085,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
       const objects = event?.data?.objects;
 
-      // Save action is used for save and edit, check event.data.options.isNew for false or true
       switch (event.action) {
         case 'save':
 
-          // SAVE AND EDIT NON-TAKEOFF ANNOTATIONS
+          // Save and Edit non-takeoff annotations
           // Note highlighter is not implemented. For one thing it probably needs an event fired in mouseup, eg:
           // self.canvas.fire(self.EVENTS.newObjectAdded, circle);
-
           const isNonTakeoffAnnotation = !this.annotationObjectInfo.isTakeoffType(objects[0]);
           if ( isNonTakeoffAnnotation ) {
             const annotations: Annotation[] = this.extractRawShapes(objects, false);
@@ -1093,27 +1110,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
               this.updateAnnotationGroup(event.data);
             }
           }
-
-
-
           break;
-
-          /// DELETE NON-TAKEOFF ANNOTATIONS not implemented yet ///
-          /// this code came from takeoff.component.ts onDataChanged, note comments there previously: ///
-
-          // case 'delete':
-
-          //   // deleteId is the id of the first item taken off
-          //   // this is redundant -- takeoff tickshee is firing the delete -- in redux we get
-          //   // double deleteTakeoff actions
-          //   //not really redundant if delete action originates from the canvas
-          //   // added new property to delete callback to indicate a need to delete from facade.
-          //   if (event.data.hardDelete) {
-          //     const deleteId = event.data.objects[0].groupId;
-          //     this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId);
-          //   }
-          //   break;
-
       }
 
     }

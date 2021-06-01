@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
+import { SearchFilterCategory, FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { createAction, props } from '@ngrx/store';
 
 export const loadManufacturersAndCategories = createAction('[TreeView] LOAD_ALL_MANUFACTURERS_AND_CATEGORIES');
@@ -24,8 +24,6 @@ export const updateSelectedFilters = createAction(
   '[TreeView] UPDATE_SELECTED_FILTER_CATEGORIES',
   props<{ selection: any }>()
 );
-
-export const cancelLoadFilterSubCategories = createAction('[TreeView] CANCEL_LOAD_FILTER_SUB_CATEGORIES');
 
 export const updateFilterLoading = createAction(
   '[TreeView] UPDATE_FILTER_CATEGORIES_LOADING',
@@ -53,3 +51,41 @@ export const loadFilterCategoriesSuccess = createAction(
 );
 
 export const changeSelectedEntity = createAction('[Entity] CHANGE_SELECTED_ENTITY', props<{ selectedEntity: any }>());
+
+export const changeSelectedManufacturer = createAction(
+  '[Entity] CHANGE_SELECTED_MANUFACTURER',
+  props<{ selected: string[] }>()
+);
+
+export const changeSelectedCategory = createAction('[Entity] CHANGE_SELECTED_CATEGORY', props<{ selected: string }>());
+
+export const changeSelectedComponentGroup = createAction(
+  '[Entity] CHANGE_SELECTED_COMPONENT_GROUP',
+  props<{ selected: string }>()
+);
+
+export const changeSelectedProductClass = createAction(
+  '[Entity] CHANGE_SELECTED_PRODUCT_CLASS',
+  props<{ selected: string }>()
+);
+
+export const changeSelectedProductType = createAction(
+  '[Entity] CHANGE_SELECTED_PRODUCT_TYPE',
+  props<{ selected: string }>()
+);
+
+export const changeSelectedProductSeries = createAction(
+  '[Entity] CHANGE_SELECTED_PRODUCT_SERIES',
+  props<{ selected: string }>()
+);
+
+export const changeSelectedDiameter = createAction('[Entity] CHANGE_SELECTED_DIAMETER', props<{ selected: string }>());
+
+export const changeSelectedManufacturerOrCategory = createAction('[Entity] CHANGE_SELECTED_MANUFACTURER_OR_CATEGORY');
+
+export const changeFilterProperties = createAction(
+  '[Entity] CHANGE_FILTER_PROPERTIES',
+  props<{ filters: FilterProperties }>()
+);
+
+export const resetDetailsFilters = createAction('[Entity] RESET_DETAILS_FILTERS');

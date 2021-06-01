@@ -2,8 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { Subject } from 'rxjs';
+import { FilterData } from './models/filter-data';
 import { DropdownFilter } from './models/filter-dropdown';
 import { SliderFilter } from './models/filter-slider';
 import { FilterType } from './models/filter-type';
@@ -14,17 +15,17 @@ import { FilterType } from './models/filter-type';
   styleUrls: ['./filters.component.scss'],
 })
 export class FiltersComponent implements OnInit {
-  @Input() filters = [];
+  @Input() filters = new FilterData();
+  @Input() resetFiltersSubject = new Subject<any>();
+  @Input() disabledFilters = false;
   @Output() selectionChanged = new EventEmitter<{ selection: any; filter: DropdownFilter | SliderFilter }>();
 
   filterValues = new Array<{ filter: DropdownFilter | SliderFilter; value: any }>();
-  resetFiltersSubject = new Subject<any>();
-  disabledFilters = false;
 
   constructor() {}
 
   ngOnInit(): void {
-    this.filters.forEach((filter) => this.filterValues.push({ filter, value: undefined }));
+    this.filters.dataSource?.forEach((filter) => this.filterValues.push({ filter, value: undefined }));
   }
 
   public get filterType(): typeof FilterType {

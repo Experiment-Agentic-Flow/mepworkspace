@@ -83,7 +83,7 @@ describe('New graphical takeoff for count based takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('3,039.20');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('3,039.20');
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('60.000');
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('60.000');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('121.57');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('2.400');
@@ -117,7 +117,7 @@ describe('New graphical takeoff for count based takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('3,039.20');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('3,039.20');
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('60.000');
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('60.000');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('121.57');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('2.400');
@@ -156,7 +156,7 @@ describe('New graphical takeoff for count based takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('3,039.20');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('3,039.20');
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('60.000');
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('60.000');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('121.57');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('2.400');
@@ -190,7 +190,7 @@ describe('New graphical takeoff for count based takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('3,039.20');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('3,039.20');
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('60.000');
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('60.000');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('121.57');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('2.400');
@@ -223,7 +223,7 @@ describe('New graphical takeoff for count based takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('5.88');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('5.88');
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.170');
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('0.170');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('23.52');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.680');
@@ -255,7 +255,7 @@ describe('New graphical takeoff for count based takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('5.88');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('5.88');
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.170');
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('0.170');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('23.52');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.680');
@@ -286,7 +286,7 @@ describe('New graphical takeoff for count based takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('5.88');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('5.88');
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.170');
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('0.170');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('23.52');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.680');
@@ -318,7 +318,7 @@ describe('New graphical takeoff for count based takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('5.88');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('5.88');
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.170');
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('0.170');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('23.52');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.680');
@@ -350,7 +350,7 @@ describe('New graphical takeoff for count based takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('8.10');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('8.10');
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.000');
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('0.000');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('32.40');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');
@@ -381,7 +381,7 @@ describe('New graphical takeoff for count based takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('8.10');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('8.10');
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.000');
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('0.000');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('32.40');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');
@@ -411,7 +411,7 @@ describe('New graphical takeoff for count based takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('8.10');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('8.10');
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.000');
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('0.000');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('32.40');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');
@@ -442,7 +442,7 @@ describe('New graphical takeoff for count based takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('8.10');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('8.10');
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.000');
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('0.000');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('32.40');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');

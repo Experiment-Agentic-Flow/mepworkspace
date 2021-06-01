@@ -1,5 +1,5 @@
-<div class="workBreakdownSection" *transloco="let t; read: 'workBreakdownStructure.workBreakdownSelection'">
-  <div class="wbs-section">
+<div class="workBreakdown-section" *transloco="let t; read: 'workBreakdownStructure.workBreakdownSelection'">
+  <div class="wbs-section" *ngIf="showHeader">
     <h3 class="wbs-title">{{ t('workBreakdownSection') }}</h3>
   </div>
 
@@ -11,19 +11,20 @@
       formControlName="workBreakdown"
       [items]="items"
       bindLabel="nodeName"
-      [placeholder]="t('workBreakdownPlaceholder')"
+      [placeholder]="isEditMode ? t('workBreakdownPlaceholderEditMode') : t('workBreakdownPlaceholder')"
       [addTag]="onCreateNewWbs"
       addTagText=""
       [selectOnTab]="true"
       [clearable]="false"
       (change)="onNodeChange($event)"
       [(ngModel)]="selectedItem"
+      [searchable]="!isEditMode"
     >
       <div *ngIf="selectedItem && selectedItem.nodeName; else emptyNode">
         <ng-template ng-label-tmp let-item="item" let-clear="clear">
           <div class="wbs-tag">
             <div class="wbs-tag-wrapper">
-              <div class="ng-value-label text-truncate" class="wbsDisplayValue">
+              <div class="ng-value-label text-truncate" class="wbs-display-value">
                 {{ item.nodeName }}
                 <span (click)="clear(item)" aria-hidden="true"><i class="ticons ticons-clear"></i></span>
               </div>

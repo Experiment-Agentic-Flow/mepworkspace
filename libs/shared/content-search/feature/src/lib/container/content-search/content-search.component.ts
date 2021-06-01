@@ -38,10 +38,6 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    if (!this.contentSearchOptions.persistSearchState) {
-      this.contentSearchFacade.clearState();
-    }
-
     this.contentSearchFacade.searchTerm$.pipe(takeWhile(() => !this.isSearchPerformed)).subscribe(searchTerm => {
       if (searchTerm !== '') {
         this.isSearchPerformed = true;
@@ -60,10 +56,8 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    if (!this.contentSearchOptions.persistSearchState) {
-      this.contentSearchFacade.clearState();
-      this.configurationService.resetContentSearchOptions();
-    }
+    this.contentSearchFacade.clearState();
+    this.configurationService.resetContentSearchOptions();
     this.eventPublisherService.completeEventStreams();
   }
 

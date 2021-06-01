@@ -1,6 +1,6 @@
 import { map, filter } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable, combineLatest, of } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentProvider, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
@@ -12,6 +12,7 @@ import {
   TopazUsElectricalContentProvider,
   TopazCaElectricalContentProvider,
   ItemLibraryContentProvider,
+  FavoritesContentProvider
 } from '@hcworkspace/hcui/content-providers/feature';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
@@ -20,6 +21,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 })
 export class ContentProviderFactory {
   contentProviders$: Observable<ContentProvider[]>;
+  favoritesContentProviders$: Observable<ContentProvider[]>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -31,8 +33,11 @@ export class ContentProviderFactory {
     private topazUsElectricalProvider: TopazUsElectricalContentProvider,
     private topazCaElectricalProvider: TopazCaElectricalContentProvider,
     private itemLibraryProvider: ItemLibraryContentProvider,
-    private assembliesProvider: AssembliesContentProvider
+    private assembliesProvider: AssembliesContentProvider,
+    private favoritesContentProvider: FavoritesContentProvider
   ) {
+
+    this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
 
     this.contentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
