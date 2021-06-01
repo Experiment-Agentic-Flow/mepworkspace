@@ -1,9 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import {EstimateLineItem, WbsNode, TakeoffMode } from '@hcworkspace/data-models/estimate-models';
-import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
-import { TranslocoService } from '@ngneat/transloco';
-import { take } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { GraphicalTakeoffCustomItemsOverviewComponent } from '../../containers/custom-items-overview/graphical-takeoff-custom-items-overview.component';
 
 @Component({
@@ -11,16 +7,13 @@ import { GraphicalTakeoffCustomItemsOverviewComponent } from '../../containers/c
   templateUrl: './takeoff-bottom-panel.component.html',
   styleUrls: ['./takeoff-bottom-panel.component.scss']
 })
-export class TakeoffBottomPanelComponent implements OnInit {
+export class TakeoffBottomPanelComponent {
   @ViewChild(GraphicalTakeoffCustomItemsOverviewComponent) graphicalTakeoffCustomItemsOverview: GraphicalTakeoffCustomItemsOverviewComponent;
 
   alive: boolean = true;
   visible: boolean;
 
-  constructor(private contentSearchService: ContentSearchService,
-    private stateService: StateService,
-    private translocoService: TranslocoService,
-  ) { }
+  constructor() { }
 
   @Input() activePanel = "search";
   @Input() customItemsDataSource;
@@ -56,16 +49,6 @@ export class TakeoffBottomPanelComponent implements OnInit {
     itemDescription: null,
     measureType: null
   };
-
-  ngOnInit() {
-    const options = this.contentSearchService.options;
-    options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
-
-    // Load search configuration for the content providers (this is necessary to render the search bar)
-    this.stateService.contentProviders$.pipe(take(1)).subscribe(providers => {
-      this.contentSearchService.addSearchProviders(providers.map(p => p.contentSearchConfig));
-    });
-  }
 
   closePanel() {
     this.isPanelOpen = false;

@@ -8,7 +8,7 @@ export interface DirectCost {
   status: Status;
   creationDate?: Date;
   approvedDate?: Date;
-  total: number;
+  total?: number;
   quantity?: number;
   cost?: number;
   contractId: string;

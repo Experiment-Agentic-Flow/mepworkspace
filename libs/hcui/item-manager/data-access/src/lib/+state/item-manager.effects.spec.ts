@@ -12,7 +12,7 @@ import { ItemManagerService } from '../services/item-manager.service';
 import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager.model';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { FavoriteViewModel } from '../models/favorite.model';
+import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 
 describe('Item Manager Effects', () => {
 

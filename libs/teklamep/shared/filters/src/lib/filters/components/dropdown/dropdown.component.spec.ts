@@ -32,7 +32,7 @@ describe('DropdownComponent', () => {
   });
 
   using
-    .cases([[new DropdownFilterItem()], false], [[], true], [undefined, true])
+    .cases([[new DropdownFilterItem('', '')], false], [[], true], [undefined, true])
     .it('set data input', (testValue, showLoadingScreenExpectedValue) => {
       component.showLoadingScreen = true;
       spyOn(component, 'assignDataSource').and.callFake(() => {});

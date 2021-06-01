@@ -5,6 +5,7 @@ import {
   QuantityCellTemplateComponent,
   SourceCellTemplateComponent,
   WorkBreakdownCellTemplateComponent,
+  WorkBreakdownEditCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { createColumnOptions, createCustomRule, createRangeRule } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
@@ -51,7 +52,11 @@ export class TakeoffAuditTrailGridColumnDefinition {
       templateName: 'workBreakdownTemplate',
       component: WorkBreakdownCellTemplateComponent,
     },
-    allowEditing: false,
+    customEditCellTemplate: {
+      templateName: 'workBreakdownEditTemplate',
+      component: WorkBreakdownEditCellTemplateComponent,
+    },
+    allowEditing: true,
     allowSorting: false,
     allowFiltering: true
   });
