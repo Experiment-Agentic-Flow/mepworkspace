@@ -235,4 +235,37 @@ export class ItemManagerEffects {
       );
     })
   ));
+
+  loadFavourite$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.loadFavourite.type),
+    concatMap( action => {
+      return this.itemManagerService.loadFavourite(action.favouriteId).pipe(
+        map( favourite => {
+          return ItemManagerActions.loadFavouriteSuccess(favourite);
+        }),
+        catchError(_ => {
+          return of(
+            ItemManagerActions.loadFavouriteFailed(this.translocoService.translateObject('itemManager.loadItemListError'))
+          );
+        })
+      )
+    })
+  ));
+
+  saveFavouriteItems$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.addFavouriteListItem.type),
+    concatMap( action => {
+      return this.itemManagerService.saveFavouriteItems(action.payload.favouriteId,action.payload.favouriteListItem).pipe(
+        map( favourite => {
+          return ItemManagerActions.loadFavouriteSuccess(favourite);
+        }),
+        catchError(_ => {
+          return of(
+            ItemManagerActions.loadFavouriteFailed(this.translocoService.translateObject('itemManager.loadItemListError'))
+          );
+        })
+      )
+    })
+  ));
+
 }

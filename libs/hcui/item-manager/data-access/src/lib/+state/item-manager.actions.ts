@@ -2,7 +2,7 @@ import { CustomItemFormModel } from '../models/custom-item-form.model';
 import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
 import { ActiveArea } from '../models/active-area';
-import { FavoriteViewModel } from '../models/favorite.model';
+import { FavoriteItemViewModel, FavoriteViewModel } from '../models/favorite.model';
 
 export const loadFolder = createAction(
   '[Item Manager] Folders Load',
@@ -267,6 +267,38 @@ export const editCustomItemError = createAction(
   (payload: any) => ({payload})
 );
 
+export const addFavouriteListItem = createAction(
+  '[Item Manager] Add Favourite List Item',
+  (payload: {
+    favouriteId: string,
+    favouriteListItem: FavoriteItemViewModel}) => ({payload})
+);
+
+export const addFavouriteListItemSuccess = createAction (
+  '[Item Manager] Add Favourite List Item Success',
+  (payload: FavoriteItemViewModel) => ({payload})
+);
+
+export const addFavouriteListItemFailed = createAction (
+  '[Item Manager] Add Favourite List Item Error',
+  (payload: any) => ({payload})
+);
+
+export const  loadFavourite = createAction(
+  '[Item Manager] Load Favourite Items List',
+  (favouriteId: string) => ({favouriteId}),
+);
+
+export const  loadFavouriteSuccess = createAction(
+  '[Item Manager] Load Favourite Items List Success',
+  (payload: FavoriteViewModel) => ({payload}),
+);
+
+export const  loadFavouriteFailed = createAction(
+  '[Item Manager] Load Favourite Items List Failed',
+  (payload: any) => ({payload}),
+);
+
 const allItemManagerActions = union({
   loadFolder,
   loadFolderSuccess,
@@ -318,7 +350,13 @@ const allItemManagerActions = union({
   resetFolderState,
   editCustomItem,
   editCustomItemSuccess,
-  editCustomItemError
+  editCustomItemError,
+  addFavouriteListItem,
+  addFavouriteListItemSuccess,
+  addFavouriteListItemFailed,
+  loadFavourite,
+  loadFavouriteSuccess,
+  loadFavouriteFailed
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;
