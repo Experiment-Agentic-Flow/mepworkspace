@@ -104,8 +104,8 @@ describe('TakeoffToolbarComponent', () => {
   });
   
   describe('setDefaultActiveElement', () => {
-    it('should call setActiveElement if defaultActiveItem has Quick value', () => {
-      component.defaultActiveItem = ToolbarOptions.Quick;
+    it('should call setActiveElement if defaultActiveItem has Favorites value', () => {
+      component.defaultActiveItem = ToolbarOptions.Favorites;
       const setActiveSpy = spyOn(component, "setActiveElement");
 
       component.setDefaultActiveElement();

@@ -46,7 +46,7 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
 
   setDefaultActiveElement() {
     switch(this.defaultActiveItem) {
-      case ToolbarOptions.Quick:
+      case ToolbarOptions.Favorites:
         this.setActiveElement(document.getElementById("favoritesTakeoff"));
         break;
       case ToolbarOptions.Search:
