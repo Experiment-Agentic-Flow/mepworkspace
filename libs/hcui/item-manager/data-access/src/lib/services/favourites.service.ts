@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { FavoriteItemViewModel } from '../models/favorite.model';
+import { FavoriteItemViewModel, FavoriteSource } from '@hcworkspace/data-models/estimate-models';
 import { Guid } from 'guid-typescript';
 import { ItemManagerFacade } from '../+state/item-manager.facade';
-import { FavoriteSource } from '../models/item-manager.model';
+
 
 @Injectable({
   providedIn: 'root'
