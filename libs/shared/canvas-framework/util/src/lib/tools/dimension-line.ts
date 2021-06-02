@@ -169,7 +169,7 @@ export default class DimensionLineTool extends AnnotationTool {
     };
   }
 
-  protected isActive(): boolean {
+  isActive(): boolean {
     return ActiveTool.tool?.name === 'dimensionLine' && ActiveMode.mode?.name !== Constants.MODES.pan;
   }
 }

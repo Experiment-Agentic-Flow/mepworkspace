@@ -163,7 +163,6 @@ export default class ConnectedLineTool {
               { attach: 'end', line: lines[lines.length - 1] },
               { attach: 'start', line: line },
             ];
-            //  var connection2Ids = [{ attach: "end", lineId: lines[lines.length - 1].id }, { attach: "start", lineId: line.id }];
             circle = ObjectFactory.buildCircle(options, line.x1, line.y1);
             Connection.connect(circle, connections2);
           }
