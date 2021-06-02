@@ -33,7 +33,7 @@ export class ItemManagerFacade {
   manufacturersList$ = this.store.pipe(select(itemManagerQuery.getManufacturersList));
   selectedPartName$ = this.store.pipe(select(itemManagerQuery.getSelectedPartName));
   takeoffLists$ = this.store.pipe(select(itemManagerQuery.getTakeoffLists));
-  selectedFavourite$ = this.store.pipe(select(itemManagerQuery.getSelectedFavourite));
+  selectedFavorite$ = this.store.pipe(select(itemManagerQuery.getSelectedFavorite));
 
   constructor(private store: Store<ItemManagerPartialState>) {}
 
@@ -129,11 +129,11 @@ export class ItemManagerFacade {
     this.store.dispatch(ItemManagerActions.resetFolderState(initFolderInfo));
   }
 
-  addFavouriteListItem(favouriteId: string, favouriteListItem: FavoriteItemViewModel){
-    this.store.dispatch(ItemManagerActions.addFavouriteListItem({favouriteId, favouriteListItem}));
+  addFavoriteListItem(favoriteId: string, favoriteListItem: FavoriteItemViewModel){
+    this.store.dispatch(ItemManagerActions.addFavoriteListItem({favoriteId, favoriteListItem}));
   }
 
-  loadFavourite(favouriteId) {
-    this.store.dispatch(ItemManagerActions.loadFavourite(favouriteId));
+  loadFavorite(favoriteId) {
+    this.store.dispatch(ItemManagerActions.loadFavorite(favoriteId));
   }
 }

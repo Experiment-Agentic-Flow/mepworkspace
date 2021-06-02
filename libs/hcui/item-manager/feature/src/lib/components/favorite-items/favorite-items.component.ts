@@ -3,9 +3,9 @@ import { ContentSearchService } from '@hcworkspace/shared/content-search/feature
 import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, takeWhile } from 'rxjs/operators';
-import { FavouritesService, ItemManagerFacade, FavoriteViewModel } from '@hcworkspace/hcui/item-manager/data-access';
+import { FavoritesService, ItemManagerFacade, FavoriteViewModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { MEPGridOptions, MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
-import { FavouriteItemsGridConfig } from './configuration/favourite-items-grid.config';
+import { FavoriteItemsGridConfig } from './configuration/favourite-items-grid.config';
 import { ActivatedRoute } from '@angular/router';
 
 
@@ -20,36 +20,36 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter<boolean>();
 
   isAlive = true;
-  hasFavouriteItems = false;
+  hasFavoriteItems = false;
   isDataLoaded;
   isAddItemPanelVisible;
   gridOptions: MEPGridOptions;
-  selectedFavourite: FavoriteViewModel;
+  selectedFavorite: FavoriteViewModel;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
     private contentSearchService: ContentSearchService,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private favouriteItemsGridConfig: FavouriteItemsGridConfig,
+    private favoriteItemsGridConfig: FavoriteItemsGridConfig,
     private route: ActivatedRoute,
-    private favouritesService: FavouritesService
+    private favoritesService: FavoritesService
   ) {
 
     this.configureGridOptions();
     this.setToolbarItems();
     
     this.route.paramMap.subscribe(pMap => {
-      const favouriteId = pMap.get('id') || "";
-      this.itemManagerFacade.loadFavourite(favouriteId);
+      const favoriteId = pMap.get('id') || "";
+      this.itemManagerFacade.loadFavorite(favoriteId);
     });
 
-    this.itemManagerFacade.selectedFavourite$.pipe(
+    this.itemManagerFacade.selectedFavorite$.pipe(
       takeWhile(() => this.isAlive),
-    ).subscribe((favourite) => {
-      this.selectedFavourite = favourite;
-      this.gridOptions.dataSource = favourite?.items;
-      this.hasFavouriteItems = favourite?.items?.length > 0;
+    ).subscribe((favorite) => {
+      this.selectedFavorite = favorite;
+      this.gridOptions.dataSource = favorite?.items;
+      this.hasFavoriteItems = favorite?.items?.length > 0;
     })
 
 
@@ -72,12 +72,12 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
       takeWhile(() => this.isAlive)
     ).subscribe((item) => {      
       console.log("added", item)
-      this.favouritesService.addFavouriteListItemFromContentSearch(this.selectedFavourite.id, item, this.selectedFavourite.items.length);
+      this.favoritesService.addFavoriteListItemFromContentSearch(this.selectedFavorite.id, item, this.selectedFavorite.items.length);
     });
   }
 
   private configureGridOptions() {
-    this.gridOptions = this.favouriteItemsGridConfig.getGridOptions();
+    this.gridOptions = this.favoriteItemsGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = true;
@@ -126,7 +126,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
     this.isAlive = false;
   }
 
-  onFavouriteListSelected(e){
+  onFavoriteListSelected(e){
     //not implemented yet
   }
 }

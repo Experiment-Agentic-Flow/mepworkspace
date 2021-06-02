@@ -267,35 +267,35 @@ export const editCustomItemError = createAction(
   (payload: any) => ({payload})
 );
 
-export const addFavouriteListItem = createAction(
-  '[Item Manager] Add Favourite List Item',
+export const addFavoriteListItem = createAction(
+  '[Item Manager] Add Favorite List Item',
   (payload: {
-    favouriteId: string,
-    favouriteListItem: FavoriteItemViewModel}) => ({payload})
+    favoriteId: string,
+    favoriteListItem: FavoriteItemViewModel}) => ({payload})
 );
 
-export const addFavouriteListItemSuccess = createAction (
-  '[Item Manager] Add Favourite List Item Success',
+export const addFavoriteListItemSuccess = createAction (
+  '[Item Manager] Add Favorite List Item Success',
   (payload: FavoriteItemViewModel) => ({payload})
 );
 
-export const addFavouriteListItemFailed = createAction (
-  '[Item Manager] Add Favourite List Item Error',
+export const addFavoriteListItemFailed = createAction (
+  '[Item Manager] Add Favorite List Item Error',
   (payload: any) => ({payload})
 );
 
-export const  loadFavourite = createAction(
-  '[Item Manager] Load Favourite Items List',
-  (favouriteId: string) => ({favouriteId}),
+export const  loadFavorite = createAction(
+  '[Item Manager] Load Favorite Items List',
+  (favoriteId: string) => ({favoriteId}),
 );
 
-export const  loadFavouriteSuccess = createAction(
-  '[Item Manager] Load Favourite Items List Success',
+export const  loadFavoriteSuccess = createAction(
+  '[Item Manager] Load Favorite Items List Success',
   (payload: FavoriteViewModel) => ({payload}),
 );
 
-export const  loadFavouriteFailed = createAction(
-  '[Item Manager] Load Favourite Items List Failed',
+export const  loadFavoriteFailed = createAction(
+  '[Item Manager] Load Favorite Items List Failed',
   (payload: any) => ({payload}),
 );
 
@@ -351,12 +351,12 @@ const allItemManagerActions = union({
   editCustomItem,
   editCustomItemSuccess,
   editCustomItemError,
-  addFavouriteListItem,
-  addFavouriteListItemSuccess,
-  addFavouriteListItemFailed,
-  loadFavourite,
-  loadFavouriteSuccess,
-  loadFavouriteFailed
+  addFavoriteListItem,
+  addFavoriteListItemSuccess,
+  addFavoriteListItemFailed,
+  loadFavorite,
+  loadFavoriteSuccess,
+  loadFavoriteFailed
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;

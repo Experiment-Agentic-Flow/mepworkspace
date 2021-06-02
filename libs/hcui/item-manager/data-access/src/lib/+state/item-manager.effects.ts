@@ -236,32 +236,32 @@ export class ItemManagerEffects {
     })
   ));
 
-  loadFavourite$ = createEffect(() => this.actions$.pipe(
-    ofType(ItemManagerActions.loadFavourite.type),
+  loadFavorite$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.loadFavorite.type),
     concatMap( action => {
-      return this.itemManagerService.loadFavourite(action.favouriteId).pipe(
-        map( favourite => {
-          return ItemManagerActions.loadFavouriteSuccess(favourite);
+      return this.itemManagerService.loadFavorite(action.favoriteId).pipe(
+        map( favorite => {
+          return ItemManagerActions.loadFavoriteSuccess(favorite);
         }),
         catchError(_ => {
           return of(
-            ItemManagerActions.loadFavouriteFailed(this.translocoService.translateObject('itemManager.loadItemListError'))
+            ItemManagerActions.loadFavoriteFailed(this.translocoService.translateObject('itemManager.loadItemListError'))
           );
         })
       )
     })
   ));
 
-  saveFavouriteListItem$ = createEffect(() => this.actions$.pipe(
-    ofType(ItemManagerActions.addFavouriteListItem.type),
+  saveFavoriteListItem$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.addFavoriteListItem.type),
     concatMap( action => {
-      return this.itemManagerService.saveFavouriteItems(action.payload.favouriteId,action.payload.favouriteListItem).pipe(
-        map( favourite => {
-          return ItemManagerActions.loadFavouriteSuccess(favourite);
+      return this.itemManagerService.saveFavoriteItems(action.payload.favoriteId,action.payload.favoriteListItem).pipe(
+        map( favorite => {
+          return ItemManagerActions.loadFavoriteSuccess(favorite);
         }),
         catchError(_ => {
           return of(
-            ItemManagerActions.loadFavouriteFailed(this.translocoService.translateObject('itemManager.loadItemListError'))
+            ItemManagerActions.loadFavoriteFailed(this.translocoService.translateObject('itemManager.loadItemListError'))
           );
         })
       )

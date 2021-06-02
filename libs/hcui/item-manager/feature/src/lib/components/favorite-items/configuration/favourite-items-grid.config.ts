@@ -1,4 +1,4 @@
-import { FavouriteItemsGridColumnDefinition } from './favourite-items-grid-column-definition';
+import { FavoriteItemsGridColumnDefinition } from './favourite-items-grid-column-definition';
 import { Injectable } from '@angular/core';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { createToolbarOptions } from '@hcworkspace/hcui/shared/ui';
@@ -9,10 +9,10 @@ import { createToolbarOptions } from '@hcworkspace/hcui/shared/ui';
 @Injectable({
   providedIn: 'root'
 })
-export class FavouriteItemsGridConfig {
+export class FavoriteItemsGridConfig {
   options: MEPGridOptions;
 
-  constructor(private columnDefinitions: FavouriteItemsGridColumnDefinition) {
+  constructor(private columnDefinitions: FavoriteItemsGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions()

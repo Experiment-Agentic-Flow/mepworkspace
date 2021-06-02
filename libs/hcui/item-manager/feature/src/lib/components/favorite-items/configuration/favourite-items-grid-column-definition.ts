@@ -5,7 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 @Injectable({
   providedIn: 'root'
 })
-export class FavouriteItemsGridColumnDefinition {
+export class FavoriteItemsGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
   name = createColumnOptions({
     dataField: 'description',
