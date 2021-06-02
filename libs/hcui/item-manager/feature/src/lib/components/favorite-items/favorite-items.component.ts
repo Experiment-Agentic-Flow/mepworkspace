@@ -5,7 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { take, takeWhile } from 'rxjs/operators';
 import { FavoritesService, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { MEPGridOptions, MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
-import { FavoriteItemsGridConfig } from './configuration/favourite-items-grid.config';
+import { FavoriteItemsGridConfig } from './configuration/favorite-items-grid.config';
 import { ActivatedRoute } from '@angular/router';
 import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 
@@ -72,7 +72,6 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
     this.contentSearchService.events.searchItemAdded$.pipe(
       takeWhile(() => this.isAlive)
     ).subscribe((item) => {      
-      console.log("added", item)
       this.favoritesService.addFavoriteListItemFromContentSearch(this.selectedFavorite.id, item, this.selectedFavorite.items.length);
     });
   }
