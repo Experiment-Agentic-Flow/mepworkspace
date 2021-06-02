@@ -20,7 +20,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter<boolean>();
 
   isAlive = true;
-  hasFavouriteItems;
+  hasFavouriteItems = false;
   isDataLoaded;
   isAddItemPanelVisible;
   gridOptions: MEPGridOptions;
@@ -48,7 +48,8 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
       takeWhile(() => this.isAlive),
     ).subscribe((favourite) => {
       this.selectedFavourite = favourite;
-      this.gridOptions.dataSource = favourite.items;
+      this.gridOptions.dataSource = favourite?.items;
+      this.hasFavouriteItems = favourite?.items?.length > 0;
     })
 
 
@@ -56,7 +57,6 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     // TODO: set these after loading/processing favorite items
-    this.hasFavouriteItems = false;
     this.isDataLoaded = true;
     this.isAddItemPanelVisible = false;
 
@@ -124,5 +124,9 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.isAlive = false;
+  }
+
+  onFavouriteListSelected(e){
+    //not implemented yet
   }
 }

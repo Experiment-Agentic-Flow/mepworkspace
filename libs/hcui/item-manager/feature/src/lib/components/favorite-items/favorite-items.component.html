@@ -6,8 +6,7 @@
   mepBusyPosition="centre"
 >
 
-    <!-- <mep-grid *ngIf="hasFavouriteItems; else showNoItems" -->
-    <mep-grid 
+    <mep-grid *ngIf="hasFavouriteItems; else showNoItems"
       id="favoriteListsGrid"
       [gridOptions]="gridOptions"
       (selectedRowEvent)="onFavouriteListSelected($event)"

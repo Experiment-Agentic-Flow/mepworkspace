@@ -42,13 +42,13 @@ export class FavouritesService {
     const favouriteListItem: FavoriteItemViewModel = <any>{
         id: Guid.create().toString(),
         sourceId: searchItemData.fittingEntryID,
-        favoriteSource: FavoriteSource.Topaz,
+        favoriteSource: FavoriteSource.BuildingData,
         sortOrder: sortOrder,
         description: searchItemData.longDescription,
-        manufacturer: searchItemData.manufacturer,
+        manufacturer: searchItemData.manufacturerName,
         catalogNumber: searchItemData.catalogNumber,
-        itemType: searchItemData.itemType,
-        size: searchItemData.sizeString,
+        itemType: searchItemData.product,
+        size: searchItemData.size,
       }
   
       this.itemManagerFacade.addFavouriteListItem(favouriteId, favouriteListItem);
@@ -57,14 +57,14 @@ export class FavouritesService {
   private createLuckinsFavouriteItem(favouriteId: string, searchItemData: any, sortOrder: number) {
     const favouriteListItem: FavoriteItemViewModel = <any>{
         id: Guid.create().toString(),
-        sourceId: searchItemData.id,
-        favoriteSource: FavoriteSource.MyContent,
+        sourceId: searchItemData.tsiItemCode,
+        favoriteSource: FavoriteSource.Luckins,
         sortOrder: sortOrder,
         description: searchItemData.description,
         manufacturer: searchItemData.manufacturer,
-        catalogNumber: searchItemData.catalogNumber,
-        itemType: searchItemData.itemType,
-        size: searchItemData.sizeString,
+        catalogNumber: searchItemData.catalogueNumber,
+        itemType: "",
+        size: searchItemData.size,
       }
   
       this.itemManagerFacade.addFavouriteListItem(favouriteId, favouriteListItem);
