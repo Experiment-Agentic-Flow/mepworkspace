@@ -2,12 +2,156 @@ import FabricCanvasMock from '../../mocks/fabric-canvas-mock.spec';
 
 export default class AnnotationsHelper {
   static generateAnnotationObjects = {
+    connectedLine: AnnotationsHelper.generateAnnotationObjects_connectedLine,
+    lines: AnnotationsHelper.generateAnnotationObjects_lines,
     connectedPolygon: AnnotationsHelper.generateConnectedPolygon,
+    arrow: AnnotationsHelper.generateAnnotationObjects_arrow,
   };
+
+  static generateAnnotationObjects_connectedLine(
+    numberOfCircles,
+    groupId = 'gid',
+    extension?,
+    circleExtension?,
+    lineExtension?
+  ) {
+    const result = [];
+    for (let i = 0; i < numberOfCircles; i++) {
+      const circleObj = AnnotationsHelper.generateAnnotationObjects_circles(
+        1,
+        Object.assign(circleExtension || {}, extension)
+      )[0];
+      circleObj.id = `circle-id-${i}`;
+      circleObj.groupId = groupId;
+      circleObj.groupType = 'connectedLine';
+      circleObj.counted = true;
+      circleObj.ordinal = result.length + 1;
+      circleObj.left = getRandomInt();
+      circleObj.top = getRandomInt();
+
+      circleObj.connections = [];
+
+      const lastLine = result[result.length - 1];
+      if (lastLine) {
+        circleObj.connections.push({
+          attach: 'end',
+          line: lastLine,
+        });
+        lastLine.x2 = circleObj.left;
+        lastLine.y2 = circleObj.top;
+        lastLine.rawLength = Math.sqrt(Math.pow(lastLine.x2 - lastLine.x1, 2) + Math.pow(lastLine.y2 - lastLine.y1, 2));
+      }
+
+      let lineObj = null;
+      if (i !== numberOfCircles - 1) {
+        lineObj = AnnotationsHelper.generateAnnotationObjects_lines(
+          1,
+          Object.assign(lineExtension || {}, extension)
+        )[0];
+        lineObj.id = `line-id-${i}`;
+        lineObj.groupId = groupId;
+        lineObj.groupType = 'connectedLine';
+        lineObj.counted = true;
+
+        circleObj.connections.push({
+          attach: 'start',
+          line: lineObj,
+        });
+        lineObj.x1 = circleObj.left;
+        lineObj.y1 = circleObj.top;
+      }
+
+      result.push(circleObj);
+
+      if (lineObj) {
+        result.push(lineObj);
+        lineObj.ordinal = result.length;
+      }
+    }
+    return result;
+  }
+
+  static generateAnnotationObjects_arrow(
+    groupId = 'gid',
+    extension?,
+    circleExtension?,
+    lineExtension?,
+    triangleExtension?
+  ) {
+    const baseExtension = Object.assign({ groupId, groupType: 'arrow' }, extension);
+
+    const circle = AnnotationsHelper.generateAnnotationObjects_circles(
+      1,
+      Object.assign(baseExtension, circleExtension)
+    )[0];
+    const triangle = AnnotationsHelper.generateAnnotationObjects_triangles(
+      1,
+      Object.assign(baseExtension, triangleExtension)
+    )[0];
+    circle.arrow = triangle;
+    const line = AnnotationsHelper.generateAnnotationObjects_lines(1, Object.assign(baseExtension, lineExtension))[0];
+    circle.line2Id = line.id;
+    circle.line2 = line;
+
+    return [triangle, circle, line];
+  }
+
+  static generateAnnotationObjects_circles(number: number, extension?) {
+    const result = [];
+    for (let i = 0; i < number; i++) {
+      const obj = Object.assign(
+        {
+          circleStyle: 'circle',
+          radius: 7,
+          strokeWidth: 4,
+        },
+        AnnotationsHelper.generateAnnotationObject(extension)
+      );
+
+      obj.type = 'circle';
+      obj.id = 'circle-id-1';
+      obj.ordinal = i;
+
+      result.push(obj);
+    }
+    return result;
+  }
+
+  static generateAnnotationObjects_lines(number: number, extension?) {
+    const result = [];
+    for (let i = 0; i < number; i++) {
+      const obj = Object.assign(
+        {
+          length: 1,
+        },
+        AnnotationsHelper.generateAnnotationObject(extension)
+      );
+
+      obj.type = 'line';
+      obj.id = 'line-id-1';
+
+      result.push(obj);
+    }
+    return result;
+  }
+
+  static generateAnnotationObjects_triangles(number: number, extension?) {
+    const result = [];
+    for (let i = 0; i < number; i++) {
+      const obj = AnnotationsHelper.generateAnnotationObject(extension);
+
+      obj.type = 'triangle';
+      obj.id = `triangle-id-${i}`;
+
+      result.push(obj);
+    }
+    return result;
+  }
 
   static generateAnnotationObject(extension?) {
     const obj = {
       id: 'test-id',
+      type: 'object',
       ordinal: 1,
       resizeToScale: function () {},
       set: function (propertySet) {
@@ -66,4 +210,8 @@ export default class AnnotationsHelper {
       _calcDimensions: function () {},
     });
   }
+}
+
+function getRandomInt(max = 100) {
+  return Math.floor(Math.random() * Math.floor(max));
 }

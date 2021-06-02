@@ -103,7 +103,7 @@ export default class ObjectEvents {
         object.groupType === 'dimensionLine' ||
         object.groupType === 'pointGroup' ||
         object.groupType === 'searchResults' ||
-        object.groupType === 'highlighterLine' ||
+        object.groupType === Constants.GROUP_TYPE.highlighterLine ||
         object.groupType === 'arrow'
       ) {
         Selector.getObjectGroup(object.groupId).forEach((objToSave) => {
@@ -271,7 +271,10 @@ export default class ObjectEvents {
           });
         }
         let group = null;
-        if (ActiveCanvas.groupMode === true) {
+        if (
+          ActiveCanvas.groupMode === true &&
+          !(selObject.groupType === Constants.GROUP_TYPE.highlighterLine && selObject.type === 'circle')
+        ) {
           let groupId = '';
           if (selObject.groupId === undefined) {
             if (selObject._objects && selObject._objects.length > 0) {
@@ -353,7 +356,7 @@ export default class ObjectEvents {
             p.showDecorations(true);
           }
           if (p.connections) {
-            p.updateConnections();
+            p.updateConnections(p.groupType === Constants.GROUP_TYPE.highlighterLine);
           }
           if (p.arrow !== undefined && p.line2 !== undefined) {
             const angle = Calculate.lineAngle(p.line2.x1, p.line2.y1, p.line2.x2, p.line2.y2);
@@ -363,7 +366,7 @@ export default class ObjectEvents {
         }
         case 'triangle': {
           if (p.connections) {
-            p.updateConnections();
+            p.updateConnections(true);
           }
           break;
         }
