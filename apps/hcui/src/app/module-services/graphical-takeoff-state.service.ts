@@ -38,6 +38,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   allDrawings$: Observable<Drawing[]>;
   allScales$: Observable<Scale[]>
   contentProviders$: Observable<ContentProvider[]>;
+  favoritesContentProviders$: Observable<ContentProvider[]>;
   contentViewType$: Observable<ContentViewType>;
   convertingDrawings$: Observable<Drawing[]>;
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
@@ -134,6 +135,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.lastUsedNode$ = this.wbsFacade.lastUsedNode$;
 
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
+    this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
 
     this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
       takeWhile(() => this.alive),

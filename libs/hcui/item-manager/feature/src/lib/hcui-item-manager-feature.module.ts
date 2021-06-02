@@ -7,7 +7,6 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
-import { ShareModule } from '@hcworkspace/share';
 import {
   DxPopupModule,
   DxTreeListModule,
@@ -87,7 +86,6 @@ export const itemManagerRoutes: Routes = [
 @NgModule({
   imports: [
     CommonModule,
-    ShareModule,
     TranslocoModule,
     DxPopupModule,
     DxTreeListModule,
