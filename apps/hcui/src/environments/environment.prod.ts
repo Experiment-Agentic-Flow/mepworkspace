@@ -9,7 +9,7 @@ export const environment: IEnvironment = {
   redirectUrl: 'https://truest.trimble.com/login',
   clientIdQ: '&client_id=',
   consumerKey: 'c7cd95a1-05e7-4b16-9019-6c47cc6f87f6',
-  productId: '7a729481-1ca6-497b-b5da-8bcfa6b43ea7',
+  productId: '0c640df5-7eb0-4f56-9e6b-83305479b2b0',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
   productSKUs: [
     <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
