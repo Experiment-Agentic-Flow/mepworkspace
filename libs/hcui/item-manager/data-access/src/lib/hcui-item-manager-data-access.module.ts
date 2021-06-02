@@ -8,7 +8,7 @@ import { ItemManagerFacade } from './+state/item-manager.facade';
 import { ItemManagerService } from './services/item-manager.service';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { FavoritesService } from './services/favourites.service';
+import { FavoritesService } from './services/favorites.service';
 
 
 @NgModule({
