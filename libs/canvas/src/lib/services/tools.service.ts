@@ -790,6 +790,20 @@ export class ToolsService implements OnDestroy {
           active: false,
           order: 19,
         });
+
+        tools.push({
+          id: 'canvasHighlighterLine',
+          type: TOOL_TYPE.annotation,
+          command: COMMAND.drawAnnotation,
+          category: TOOL_CATEGORY.annotations,
+          executeImmediately: true,
+          name: this.translocoService.translate('takeoff.footer.highlighter'),
+          tool: { name: 'highlighterLine' },
+          cssIcon: 'fas fa-highlighter',
+          enabled: true,
+          active: false,
+          order: 181,
+        });
       }
     }
 

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { of, EMPTY } from 'rxjs';
-import { map, catchError, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
+import { map, catchError, switchMap, withLatestFrom, mergeMap, concatMap } from 'rxjs/operators';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as ContentSearchActions from './content-search.actions';
 import { SearchProviderFacade } from './search-provider.facade';
@@ -20,7 +20,7 @@ export class ContentSearchEffects {
   selectSearchProvider$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentSearchActions.selectSearchProvider),
-      mergeMap(() => [ContentSearchActions.cancelSearch(), ContentSearchActions.loadFilterCategories()]
+      concatMap(() => [ContentSearchActions.cancelSearch(), ContentSearchActions.loadFilterCategories()]
       )
   ));
 
@@ -54,21 +54,6 @@ export class ContentSearchEffects {
       })
     )
   );
-
-
-  private runSearchQuery(searchProvider: ContentSearchProvider, searchTerm: string, searchFilters: SearchFilterCategory[] = []){
-    return searchProvider.searchAdapter.runSearchQuery({ 
-      searchTerm: searchTerm,
-      filters: searchFilters
-    }).pipe(
-      map(results => {
-        return ContentSearchActions.loadSearchResultsSuccess(results.data);
-      }),
-      catchError(() => {
-        return of(ContentSearchActions.loadSearchResultsFailed());
-      })
-    );
-  }
 
   loadFilterSearchResults$ = createEffect(() =>
     this.actions$.pipe(
@@ -259,4 +244,18 @@ export class ContentSearchEffects {
       })
     )
   );
+
+  private runSearchQuery(searchProvider: ContentSearchProvider, searchTerm: string, searchFilters: SearchFilterCategory[] = []){
+    return searchProvider.searchAdapter.runSearchQuery({ 
+      searchTerm: searchTerm,
+      filters: searchFilters
+    }).pipe(
+      map(results => {
+        return ContentSearchActions.loadSearchResultsSuccess(results.data);
+      }),
+      catchError(() => {
+        return of(ContentSearchActions.loadSearchResultsFailed());
+      })
+    );
+  }
 }

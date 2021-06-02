@@ -7,8 +7,8 @@
 >
 
 <ng-template #panelContent>
-  <div id="quickTakeoffContainer" [class.hidden]="activePanel !== 'quickTakeoff'">
-    <div></div>
+  <div id="favoritesTakeoffContainer" [class.hidden]="activePanel !== 'favoritesTakeoff'">
+    <mep-content-search data-test="favorites-content-search"></mep-content-search>
   </div>
 
   <div id="contentSearchContainer" [class.hidden]="activePanel !== 'search'">

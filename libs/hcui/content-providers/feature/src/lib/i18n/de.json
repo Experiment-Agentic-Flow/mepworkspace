@@ -54,5 +54,14 @@
     "priceLaborUnit": "Preis / Arbeit pro",
     "price": "Preis",
     "laborHours": "Arbeit (Std)"
+  },
+  "favorites":{
+    "providerName": "Favoriten",
+    "catalogNumber": "Katalognummer",
+    "description": "Artikel Bezeichnung",
+    "size": "Abmessung",
+    "itemType": "Elementtyp",
+    "manufacturer": "Hersteller",
+    "source": "Quelle"
   }
 }

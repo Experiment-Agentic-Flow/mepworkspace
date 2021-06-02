@@ -9,7 +9,7 @@ import { ToolbarOptions } from '../models/toolbar-options';
   styleUrls: ['./takeoff-toolbar.component.scss']
 })
 export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
-  @Output() quickTakeOffClicked = new EventEmitter<any>();
+  @Output() favoritesTakeoffClicked = new EventEmitter<any>();
   @Output() searchClicked = new EventEmitter<any>();
   @Output() addCustomItemClicked = new EventEmitter<any>();
   @Output() auditTrailClicked = new EventEmitter<any>();
@@ -19,7 +19,7 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
   @Input() showNextButton = false;
   @Input() nextButtonText: string;
   @Input() nextButtonRouterLink: string;
-  @Input() showQuickTakeoff: boolean = false;
+  @Input() showFavoritesTakeoff: boolean = false;
   
   _isAddTakeoffDisabled: boolean;
   @Input() set isAddTakeoffDisabled(value: boolean){
@@ -46,8 +46,8 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
 
   setDefaultActiveElement() {
     switch(this.defaultActiveItem) {
-      case ToolbarOptions.Quick:
-        this.setActiveElement(document.getElementById("quickTakeoff"));
+      case ToolbarOptions.Favorites:
+        this.setActiveElement(document.getElementById("favoritesTakeoff"));
         break;
       case ToolbarOptions.Search:
         this.setActiveElement(document.getElementById("estimateTakeoffSearch"));

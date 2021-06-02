@@ -15,7 +15,7 @@ describe('AnnotationToolsHandler', () => {
     } as any;
     tool = {
       initialize: jasmine.createSpy('tool.initialize'),
-      createHandler: jasmine.createSpy('tool.createHandler'),
+      isActive: jasmine.createSpy('tool.isActive'),
     } as any;
   });
 
@@ -46,15 +46,22 @@ describe('AnnotationToolsHandler', () => {
       [Constants.EVENTS.cancelRun, 'cancelRun'],
     ] as [string, string][]).forEach(([eventName, handlerName]) => {
       it(`if tool defines the ${handlerName} method, it should register it on canvas "${eventName}"`, () => {
+        let isActive: boolean;
+        (tool.isActive as jasmine.Spy).and.callFake(() => isActive);
         tool[handlerName] = jasmine.createSpy(handlerName);
-        const handler = jasmine.createSpy('handler');
-        (tool.createHandler as jasmine.Spy).and.returnValue(handler);
 
         subject.bindTool(canvas, tool);
 
-        expect(canvas.on).toHaveBeenCalledWith(eventName, handler);
-        expect(tool.createHandler).toHaveBeenCalledWith(handlerName);
-        expect(handler).not.toHaveBeenCalled();
+        expect(canvas.on).toHaveBeenCalledWith(eventName, jasmine.anything());
+        const handler = (canvas.on as jasmine.Spy).calls.mostRecent().args[1];
+
+        const arg = { foo: 'bar' };
+        isActive = false;
+        handler(arg);
+        expect(tool[handlerName]).not.toHaveBeenCalled();
+        isActive = true;
+        handler(arg);
+        expect(tool[handlerName]).toHaveBeenCalledWith(arg);
       });
     });
   });
