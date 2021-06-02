@@ -749,10 +749,10 @@ describe('GraphicalTakeoffEffects', () => {
   describe('deleteTakeoffSuccess$', () => {
     it('should build a command and add it using the takeoff facade', () => {
       const toolsService = TestBed.inject(ToolsService);
-      const takeoffFacade = TestBed.inject(TakeoffFacade);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
 
       spyOn(toolsService, 'buildDeleteTakeoffCommand');
-      spyOn(takeoffFacade, 'addCanvasCommand');
+      spyOn(annotationsFacade, 'setActiveCanvasCommand');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.deleteTakeoffSuccess({
@@ -769,7 +769,7 @@ describe('GraphicalTakeoffEffects', () => {
       );
 
       expect(toolsService.buildDeleteTakeoffCommand).toHaveBeenCalled();
-      expect(takeoffFacade.addCanvasCommand).toHaveBeenCalled();
+      expect(annotationsFacade.setActiveCanvasCommand).toHaveBeenCalled();
     });
   });
 });
