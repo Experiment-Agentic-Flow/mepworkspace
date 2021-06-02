@@ -34,12 +34,14 @@ export class MenuEstimatesConfig {
     ]).pipe(
       map(([estimate, featureScheduleItems]) => {
         const entry = [];
+
         if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0 && !featureScheduleItems) {
           entry.push(this.menuDefinition.drawings());
         }
         return entry;
       })
     );
+
     const systemsLink$ = combineLatest([this.licenseFacade.featureScheduleItems$, this.hideSystems$]).pipe(
       map(([featureScheduleItems, hideSystems]) => {
         return featureScheduleItems || hideSystems ? [] : [this.menuDefinition.systems()];
