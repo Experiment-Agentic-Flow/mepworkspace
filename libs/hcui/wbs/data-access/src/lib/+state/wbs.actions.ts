@@ -9,10 +9,7 @@ export const bulkUpdateNodes = createAction(
   props<{ nodes: WbsNode[]; forestId: string; treeId: string }>()
 );
 
-export const bulkUpdateNodesSuccess = createAction(
-  '[Wbs] Bulk Update Nodes Success', 
-  props<{ nodes: WbsNode[] }>()
-);
+export const bulkUpdateNodesSuccess = createAction('[Wbs] Bulk Update Nodes Success', props<{ nodes: WbsNode[] }>());
 
 export const checkForCustomerWbsForest = createAction(
   '[Wbs] Check For Customer Wbs Forest',
@@ -48,7 +45,10 @@ export const setCustomerForest = createAction(
   props<{ forestId: string; referenceTreeIdList: string[] }>()
 );
 
-export const loadNodes = createAction('[Wbs] Load Nodes', props<{ forestId: string; treeId: string }>());
+export const loadNodes = createAction(
+  '[Wbs] Load Nodes',
+  props<{ treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[] }>()
+);
 
 export const loadNodesSuccess = createAction('[Wbs] Load Nodes Success', props<{ payload: WbsNode[] }>());
 export const loadNodesError = createAction('[Wbs] Load Nodes Error');

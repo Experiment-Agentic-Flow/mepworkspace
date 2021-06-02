@@ -1,3 +1,4 @@
+import { TotalCost } from '../models/total-cost';
 import { directCostsQuery } from './direct-costs.selectors';
 
 describe('DirectCosts Selectors', () => {
@@ -23,5 +24,17 @@ describe('DirectCosts Selectors', () => {
     const result = directCostsQuery.getDirectCostsLoadedStatus(storeState);
 
     expect(result).toBe(true);
+  });
+
+  it("getTotalCost() should return the current 'totalCost' object", () => {
+    const totalCost: TotalCost = {
+      total: 10,
+    };
+
+    const storeState = { directCosts: { totalCost: totalCost } };
+
+    const result = directCostsQuery.getTotalCost(storeState);
+
+    expect(result).toBe(totalCost);
   });
 });

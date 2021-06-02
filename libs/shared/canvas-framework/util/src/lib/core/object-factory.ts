@@ -11,9 +11,6 @@ import Utilities from './utilities';
 */
 declare global {
   namespace fabric {
-    class AmorphousVertex {
-      constructor(properties: any);
-    }
     class RectangleWorkspace {
       constructor(properties: any);
     }

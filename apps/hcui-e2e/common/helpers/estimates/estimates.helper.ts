@@ -46,7 +46,9 @@ export class EstimatesHelper {
 
   public async CreateFirstEstimate(estimate: Estimate, company?: string) {
     await this.EstimatesPage.ClickCreateYourFirstEstimateButton();
+    await browser.sleep(3000);
     await this.CreateEstimate(estimate, company);
+    await browser.sleep(3000);
   }
 
   public async CreateSubsequentEstimate(estimate: Estimate) {
@@ -56,18 +58,23 @@ export class EstimatesHelper {
 
   public async CreateEstimate(estimate: Estimate, company?: string) {
     await this.CreateEstimatePage.EnterValueInEstimateNameTextbox(estimate.EstimateName);
+    await browser.sleep(3000);
     await this.CreateEstimatePage.EnterValueInEstimateIdTextbox(estimate.EstimateId);
+    await browser.sleep(3000);
 
     switch (company) {
       case CompanySettingsResources.SwitzerlandCompanyMechanical:
       case CompanySettingsResources.SwitzerlandCompanyElectrical:
         await this.CreateEstimatePage.ClickContentLanguageDropdown();
+        await browser.sleep(3000);
         await this.CreateEstimatePage.ClickGermanContentLanguage();
         break;
       default:
         break;
     }
+    await browser.sleep(3000);
     await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.BidDate);
+    await browser.sleep(3000);
 
     switch (company) {
       case CompanySettingsResources.UnitedKingdomCompanyMechanical:
@@ -79,27 +86,32 @@ export class EstimatesHelper {
         // Added company as optional param so as to not break other tests
         // so US Mech, US Elec, CA Mech and CA Elec do not pass it
         await this.CreateEstimatePage.ClickDropDownArrowForLaborUnits();
+        await browser.sleep(3000);
         await this.CreateEstimatePage.SelectValueFromLaborUnitsCombobox(estimate.LaborUnits);
+        await browser.sleep(3000);
         await this.CreateEstimatePage.SelectMeasurementUnitsRadioButton(estimate.MeasurementUnits);
         break;
     }
+    await browser.sleep(3000);
 
     await this.CreateEstimatePage.ClickCreateEstimateButton();
+    await browser.sleep(3000);
   }
 
   public async DeleteAllEstimates() {
     await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
-    await browser.sleep(1000);
-    let countOfEstimates = await this.EstimatesPage.CountOfElipsisIcon().then(function (x) {
-      return x;
-    });
+    await browser.sleep(3000);
+    const countOfEstimates = await this.EstimatesPage.CountOfElipsisIcon();
+    
+    await browser.sleep(3000);
+
     for (let i = 0; i < (await countOfEstimates); i++) {
       await this.EstimatesPage.ClickElipsisIcon();
-      await browser.sleep(1000);
+      await browser.sleep(3000);
       await this.EstimatesPage.ClickDeleteButton();
-      await browser.sleep(1000);
+      await browser.sleep(3000);
       await this.EstimatesPage.ClickAreYouSureDeleteButton();
-      await browser.sleep(1000);
+      await browser.sleep(3000);
     }
   }
 
@@ -113,16 +125,24 @@ export class EstimatesHelper {
 
   public async EditEstimate(estimate: Estimate) {
     await this.CreateEstimatePage.EnterValueInEstimateNameTextbox(estimate.EstimateName, true);
+    await browser.sleep(3000);
     await this.CreateEstimatePage.EnterValueInEstimateIdTextbox(estimate.EstimateId, true);
+    await browser.sleep(3000);
     await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.BidDate, true);
+    await browser.sleep(3000);
     await this.CreateEstimatePage.ClickDropDownArrowForLaborUnits();
+    await browser.sleep(3000);
     await this.CreateEstimatePage.SelectValueFromLaborUnitsCombobox(estimate.LaborUnits);
+    await browser.sleep(3000);
     await this.CreateEstimatePage.SelectMeasurementUnitsRadioButton(estimate.MeasurementUnits);
+    await browser.sleep(3000);
     await this.CreateEstimatePage.ClickCreateEstimateButton();
+    await browser.sleep(3000);
   }
 
   public async EditEstimateTest(estimate: Estimate, resultType: ResultType, field?: string, value?: string) {
     await this.EditEstimate(estimate);
+    await browser.sleep(3000);
     await this.ValidateEstimateTest(estimate, resultType, field, value);
   }
 

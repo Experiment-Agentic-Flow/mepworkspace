@@ -2,7 +2,7 @@ import { CustomItemFormModel } from '../models/custom-item-form.model';
 import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
 import { ActiveArea } from '../models/active-area';
-import { FavoriteViewModel } from '../models/favorite.model';
+import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 
 export const loadFolder = createAction(
   '[Item Manager] Folders Load',
@@ -134,6 +134,11 @@ export const setSelectedItem = createAction(
 
 export const setBreadCrumbs = createAction(
   '[Item Manager] Set Breadcrumbs',
+  (payload: any) => ({payload})
+);
+
+export const setToolbarItems = createAction(
+  '[Item Manager] Set Toolbar Items',
   (payload: any) => ({payload})
 );
 
@@ -284,6 +289,7 @@ const allItemManagerActions = union({
   setActiveArea,
   setSelectedItem,
   setBreadCrumbs,
+  setToolbarItems,
   setHeader,
   addTakeoffList,
   addTakeoffListSuccess,

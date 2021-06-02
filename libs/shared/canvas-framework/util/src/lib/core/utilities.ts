@@ -14,36 +14,6 @@ import ActiveRun from '../+state/active-run';
 
 export default class Utilities {
   /**
-   * lock objects movement
-   * @param {objects} Object[] of fabric Object objects to lock.
-   */
-  static lockObjectsMovement(objects: Object[]) {
-    this.toggleObjectsMovement(objects, true);
-  }
-
-  /**
-   * Unlock objects movement
-   * @param {objects} Object[] of fabric Object objects to unlock.
-   */
-  static unlockObjectsMovement(objects: Object[]) {
-    this.toggleObjectsMovement(objects, false);
-  }
-
-  /**
-   * Toggle object movement
-   * @param {objects} Object[] objects to lock.
-   * @param {lock} boolean lock state true = locked, false=unlocked
-   */
-  static toggleObjectsMovement(objects: Object[], lock: boolean) {
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        objects[obj].lockMovementX = lock;
-        objects[obj].lockMovementY = lock;
-      }
-    }
-  }
-
-  /**
    * Helper function to set a group of objects selection behavior
    * @param {objects} the objects to define selection behavior of.
    */
@@ -93,7 +63,8 @@ export default class Utilities {
           object.groupType !== 'connectedLine' &&
           object.groupType !== 'dimensionLine' &&
           object.groupType !== 'pointGroup' &&
-          object.groupType !== 'searchResults'
+          object.groupType !== 'searchResults' &&
+          object.groupType !== Constants.GROUP_TYPE.highlighterLine
         ) {
           object.hasControls = object.hasBorders = true;
           object.lockScalingX = false;
@@ -167,48 +138,58 @@ export default class Utilities {
    * @param {groupId} id.
    */
   static selectObjectsByGroup(groupId: string) {
-    if (groupId) {
-      var group = Selector.getObjectGroup(groupId.toLowerCase());
-      ActiveCanvas.activeSelectionGroupId = groupId;
+    if (!groupId) {
+      return;
+    }
 
-      for (var item in group) {
-        if (group.hasOwnProperty(item)) {
-          group[item].set('active', true);
+    const group = Selector.getObjectGroup(groupId.toLowerCase());
+    ActiveCanvas.activeSelectionGroupId = groupId;
 
-          var showDecorations = false;
-          var containsAdder = group[item].type === 'circle' && group[item].adder && group[item].adder !== 0;
-          var containsElevation =
-            group[item].type === 'circle' &&
-            group[item].elevation &&
-            group[item].elevation !== 0 &&
-            group[item].decorations &&
-            group[item].decorations.length > 0;
+    group.forEach((obj) => {
+      obj.set('active', true);
 
-          if (group[item].type === 'line' || containsAdder) {
-            if (!group[item].decorations) {
-              var lengthText = Decoration.drawLengthText(
-                group[item].length + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-                { groupType: group[item].groupType }
-              );
-              var persist = group[item].groupType === 'dimensionLine' || containsAdder;
+      Utilities.updateSelectedObjectDecorations(obj);
 
-              Decoration.attach(group[item], lengthText, persist);
-            }
-            showDecorations = true;
-          } else if (containsElevation) {
-            showDecorations = true;
-          }
+      obj.set('shadow', new fabric.Shadow(Utilities.drawShadow(Config.SELECT_SHADOW)));
+    });
+    return group;
+  }
 
-          if (showDecorations) {
-            group[item].updateDecorations();
-            group[item].visibleDecorations = true;
-            group[item].showDecorations(true);
-          }
+  private static updateSelectedObjectDecorations(obj) {
+    if (obj.type === 'line' && obj.isIsometric && obj.decorations && obj.decorations.length > 0) {
+      obj.showDecorations(false);
+      obj.decorations = null;
+    }
 
-          group[item].set('shadow', new fabric.Shadow(Utilities.drawShadow(Config.SELECT_SHADOW)));
+    if ([Constants.GROUP_TYPE.highlighterLine, 'arrow'].includes(obj.groupType)) {
+      return;
+    }
+
+    let showDecorations = false;
+    if (obj.type === 'line') {
+      const isDimensionLine = obj.groupType === 'dimensionLine';
+      if ((isDimensionLine || Config.showSegmentLength) && obj.counted && obj.length > 0) {
+        if (!obj.decorations) {
+          const lengthText = !obj.isIsometric ? obj.length + Config.DRAWINGSCALE.drawingUoM.abbreviation : obj.isoText;
+          const lengthTextObj = Decoration.drawLengthText(lengthText, { groupType: obj.groupType });
+          Decoration.attach(obj, lengthTextObj, isDimensionLine);
+        }
+
+        showDecorations = true;
+      }
+    } else if (obj.type === 'circle') {
+      if (obj.decorations && obj.decorations.length > 0) {
+        const containsAdderOrElevation = obj.adder || obj.elevation;
+        if (containsAdderOrElevation) {
+          showDecorations = true;
         }
       }
-      return group;
+    }
+
+    if (showDecorations) {
+      obj.updateDecorations();
+      obj.visibleDecorations = true;
+      obj.showDecorations(true);
     }
   }
 
@@ -303,11 +284,6 @@ export default class Utilities {
       object.workspaceId = '';
       object.detailScaleMultiplier = null;
     }
-  }
-
-  static remove(obj: fabric.Object, canvas = obj.canvas) {
-    canvas?.remove(obj);
-    return canvas;
   }
 
   static resetActiveTool() {
@@ -761,11 +737,6 @@ export default class Utilities {
     }
 
     return true;
-  }
-
-  static destroyObject(object: any) {
-    if (object.decorations) object.removeDecorations();
-    ActiveCanvas.canvas.remove(object);
   }
 
   //TODO refactor these to use decorations class moved to global for now
