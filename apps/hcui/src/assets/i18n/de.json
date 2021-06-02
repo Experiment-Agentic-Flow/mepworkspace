@@ -1166,9 +1166,11 @@
     "noSitesFound": "Keine Standorte gefunden",
     "typeToFilterOrEnter": "Filterbegriff eingeben",
     "sitesPanel": {
-      "panelTitle": "Standorte erstellen",
+      "panelTitleForCreate": "Standorte erstellen",
+      "panelTitleForEdit": "Baustelle bearbeiten",
       "cancelButton": "Abbrechen",
-      "createButton": "Erstellen"
+      "createButton": "Erstellen",
+      "saveButton": "Speichern"
     }
   },
   "country-select": {
