@@ -21,12 +21,6 @@ export class EstimatesPage {
     estimateStatusPending = browser.element.all(by.css(".statusdropdown .dropdown-item")).get(1);
     estimateStatusLost = browser.element.all(by.css(".statusdropdown .dropdown-item")).get(2);
     estimateStatusWon = browser.element.all(by.css(".statusdropdown .dropdown-item")).get(3);
-    estimateTransferButton = browser.element(by.css(".transfer-button"));
-    estimateDontTransferButton = browser.element(by.css(".no-transfer-button"));
-    estimateTransferPopUpMessage = browser.element(by.css(".transfer-message"));
-    estimateTransferPopUpTitle = browser.element(by.css(".title-popup"));
-    finalPricingNotification = browser.element(by.id('final-pricing-notification'));
-    linkFinalPricing = browser.element(by.id('closeout-link'));
     mcaaTokenExpired = browser.element(by.id('mcaaTokenExpired'));
     mcaaErrorMessageLink = browser.element(by.id('mcaa-link'));
 
@@ -68,24 +62,6 @@ export class EstimatesPage {
         }, () => {
             return false;
         })
-    }
-
-    async isEstimateTransferPopUpDisplayed(): Promise<boolean> {
-        return this.estimateTransferPopUpMessage.isDisplayed().then(() => {
-            return true;
-        }, () => {
-            return false;
-        })
-    }
-
-    async clickEstimateTransferButton(): Promise<void> {
-        await browserWaitUntilVisibilityOf(this.estimateTransferPopUpTitle, 1000);
-        await this.estimateTransferButton.click();
-    }
-
-    async clickEstimateDontTransferButton(): Promise<void> {
-        await browserWaitUntilVisibilityOf(this.estimateTransferPopUpTitle, 1000);
-        await this.estimateDontTransferButton.click();
     }
 
     async clickEstimateStatusOptions(estimateName): Promise<void> {
@@ -226,18 +202,6 @@ export class EstimatesPage {
             estimates.push(estName);
         }
         return estimates.includes(estimateName) === true ? true : false;
-    }
-
-    async getEstimateTransferPopupText(): Promise<string> {
-        return await this.estimateTransferPopUpMessage.getText();
-    }
-
-    async getFinalPricingNotificationText(): Promise<string> {
-        return await this.finalPricingNotification.getText();
-    }
-
-    async clickFinalPricingLink(): Promise<void> {
-        await this.linkFinalPricing.click();
     }
 
     async openDuplicateEstimatePopUp(estimateName) {
