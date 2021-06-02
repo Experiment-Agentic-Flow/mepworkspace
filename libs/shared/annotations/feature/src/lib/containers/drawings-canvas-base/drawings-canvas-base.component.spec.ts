@@ -1,6 +1,8 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { DxPopupTestDoubleComponent} from '@hcworkspace/devextreme-test-doubles';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
@@ -12,6 +14,11 @@ describe('DrawingsCanvasBaseComponent', () => {
   let fixture: ComponentFixture<DrawingsCanvasBaseComponent>;
   let stateServiceStub: StateService;
   let annotationsFacadeStub: AnnotationsFacade;
+
+  @Directive({ selector: '[dxTemplate]'})
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
 
   @Component({ selector: 'mep-drawing-tab', template: '' })
   class MockDrawingTabComponent {
@@ -107,8 +114,10 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     };
     await TestBed.configureTestingModule({
-      declarations: [DrawingsCanvasBaseComponent, MockDrawingTabComponent],
+      declarations: [DrawingsCanvasBaseComponent, MockDrawingTabComponent, DxPopupTestDoubleComponent, DxTemplateStubDirective],
+      imports:[TranslocoTestingModule],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
       ]
