@@ -21,7 +21,7 @@ export class PriceLaborService {
     let params = new HttpParams();
     payload.price = payload.price ? payload.price : 0;
     payload.labor = payload.labor ? payload.labor : 0;
-    payload.priceLaborUnit = payload.priceLaborUnit ? payload.priceLaborUnit : 0;
+    payload.priceLaborUnit = payload.priceLaborUnit ? payload.priceLaborUnit : 1;
     payload.quantity = payload.quantity ? payload.quantity : 0;
 
     params = params.append('price', payload.price.toString());
