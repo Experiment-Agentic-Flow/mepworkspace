@@ -40,7 +40,7 @@ describe('Full screen takeoff, Delete assemblies tests', () => {
             await new EstimatesHelper().createNewEstimate(testEstimate);
 
             await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
-
+            await new EstimateTakeoffPage().clickSearchButton();
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '5.00');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel 4 x Beam Clamp + Bolt + Washer', '2.00');

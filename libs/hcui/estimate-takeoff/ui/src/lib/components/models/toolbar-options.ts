@@ -1,5 +1,5 @@
 export enum ToolbarOptions {
-  Quick = 'quick',
+  Favorites = 'favorites',
   Search = 'search',
   CustomItem = 'custom-item',
   AuditTrail = 'audit-trail',

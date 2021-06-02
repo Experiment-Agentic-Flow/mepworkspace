@@ -14,6 +14,7 @@ export abstract class StateService {
   abstract allScales$: Observable<Scale[]>;
   abstract annotationGroups$: Observable<AnnotationGroup[]>
   abstract contentProviders$: Observable<ContentProvider[]>;
+  abstract favoritesContentProviders$: Observable<ContentProvider[]>;
   abstract contentViewType$: Observable<ContentViewType>;
   abstract convertingDrawings$: Observable<Drawing[]>;
   abstract drawingAnnotations$: Observable<any>
@@ -41,6 +42,7 @@ export abstract class StateService {
   abstract featureWBS$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
   abstract lastUsedNode$: Observable<WbsNode>;
+  abstract lcFeatures$: Observable<boolean>;
 
   abstract addCanvasCommand(command: CanvasCommand);
   abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode);

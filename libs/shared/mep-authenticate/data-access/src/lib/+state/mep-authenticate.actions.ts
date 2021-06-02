@@ -10,6 +10,7 @@ export enum MepAuthenticateActionTypes {
   SessionAcquired = '[MepAuthenticate] SessionAcquired',
   GetSessionError = '[MepAuthenticate] GetSessionError',
   ClearSession = '[MepAuthenticate] ClearSession',
+  Authorize = '[MepAuthenticate] Authorize',
   Login = '[MepAuthenticate] Login',
   LoginIsValid = '[MepAuthenticate] Login Is Valid'
 }
@@ -48,6 +49,11 @@ export class SessionAcquired implements Action {
 export class GetSessionError implements Action {
   readonly type = MepAuthenticateActionTypes.GetSessionError;
   constructor(public payload: any) { }
+}
+
+export class Authorize implements Action {
+  readonly type = MepAuthenticateActionTypes.Authorize;
+  constructor(public accessToken: string) {}
 }
 
 export class Login implements Action {

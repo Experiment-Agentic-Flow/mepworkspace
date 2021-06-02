@@ -24,6 +24,7 @@ export class EntityListComponent implements OnInit {
   @Input() noDataText: string;
   @Input() label: string;
   @Input() showLoadingScreen = false;
+  @Input() entitiesUniqueIdentifierPropertyName = 'id';
   @Input() loadEntitiesCallback: () => ScrollBarResult;
   @Input() set editEntity(value: any) {
     this.editProduct = value;
@@ -172,6 +173,7 @@ export class EntityListComponent implements OnInit {
       this.validationLoadData,
       this.middleAditionalIndex,
       this.loadingScreenSubject,
+      this.entitiesUniqueIdentifierPropertyName,
       true
     );
   }
@@ -185,10 +187,11 @@ export class EntityListComponent implements OnInit {
     validationLoadData: any,
     midlleIndex: number,
     loadingScreenSubject: Subject<boolean>,
+    entitiesUniqueIdentifier: string,
     resetPage = false
   ) {
     this.customStore = new CustomStore({
-      key: 'id',
+      key: entitiesUniqueIdentifier,
       async load() {
         let entities = new Array<any>();
         let shouldLoadPage = true;

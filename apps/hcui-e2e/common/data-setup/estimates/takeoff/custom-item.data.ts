@@ -41,6 +41,28 @@ export const UKCustomItem2 = {
   SizeTwo: '2',
   SizeThree: '3',
 };
+export const UKWBSCustomItem = {
+  Catalog: 'Custom',
+  ItemType: 'Pipe',
+  CatalogNumber: 'ABC123',
+  ItemDescription: 'UKWBSCustomItem',
+  Size: '1x2x3',
+  Manufacturer: 'Siemens',
+  Supplier: '',
+  QuoteRequest: '',
+  WorkBreakdown: 'Ground Floor',
+  Quantity: '5.00',
+  Price: '10.00',
+  DiscountMultiplier: '1.000',
+  NetPrice: '10.00', //price *
+  Labor: '2.000',
+  PriceLaborUnit: '1',
+  TotalPrice: '50.00', //price * quantity
+  TotalLabor: '10.000',
+  SizeOne: '1',
+  SizeTwo: '2',
+  SizeThree: '3',
+};
 export const UKGroupedByItemTypeCustomItem1 = {
   Catalog: 'Custom',
   CatalogNumber: 'ABC123',
@@ -102,6 +124,23 @@ export const SwissCustomItem1 = {
   TotalPrice: '50.00', //price * quantity
   TotalLabor: '10.000',
 };
+export const SwissWBSCustomItem = {
+  Catalog: 'Custom',
+  CatalogNumber: 'ABC123',
+  ItemDescription: 'SwissWBSCustomItem',
+  Manufacturer: 'Siemens',
+  Supplier: '',
+  QuoteRequest: '',
+  WorkBreakdown: 'Ground Floor',
+  Quantity: '5.00',
+  Price: '10.00',
+  DiscountMultiplier: '1.000',
+  NetPrice: '10.00', //price *
+  Labor: '2.000',
+  PriceLaborUnit: '1',
+  TotalPrice: '50.00', //price * quantity
+  TotalLabor: '10.000',
+};
 export const SwissCustomItemTakeoff1 = {
   Price: '10.00',
   Quantity: '10.00',
@@ -120,6 +159,29 @@ export const USCustomItem1 = {
   Supplier: '',
   QuoteReqest: '',
   WorkBreakdown: '',
+  Quantity: '5.00',
+  Price: '10.00',
+  DiscountMultiplier: '1.000',
+  NetPrice: '10.00', //price *
+  Labor: '2.000',
+  PriceLaborUnit: '1',
+  TotalPrice: '50.00', //price * quantity
+  TotalLabor: '10.000',
+  Material: 'Copper',
+  SizeOne: '1',
+  SizeTwo: '2',
+  SizeThree: '3',
+};
+export const USWBSCustomItem = {
+  Catalog: 'Custom',
+  ItemType: 'Elbow',
+  CatalogNumber: 'ABC123',
+  ItemDescription: 'USWBSCustomItem',
+  Size: '1x2x3',
+  Manufacturer: 'Siemens',
+  Supplier: '',
+  QuoteReqest: '',
+  WorkBreakdown: 'Ground Floor',
   Quantity: '5.00',
   Price: '10.00',
   DiscountMultiplier: '1.000',
