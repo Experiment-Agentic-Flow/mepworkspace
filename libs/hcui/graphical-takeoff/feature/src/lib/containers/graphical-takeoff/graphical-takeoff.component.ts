@@ -112,7 +112,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isRemoveDialogVisible = false;
   isScaleSet = false;
   isAddTakeoffBusy = false;
-  isServerSideCalculationsFeatureFlagOn: boolean;
+  isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
   measureType = 'count';
   keybindings;
   knownLength = {
@@ -215,7 +215,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
 
     this.stateService.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe(groups => this.annotationGroups = groups);
-    this.stateService.featureServerSideCalculations$.pipe(takeWhile(() => this.alive)).subscribe(featureFlag => this.isServerSideCalculationsFeatureFlagOn = featureFlag);
+    this.isServerSideCalculationsFeatureFlagEnabled$ =  this.stateService.featureServerSideCalculations$;
   }
 
   ngOnInit() {
@@ -234,7 +234,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.streamActiveScale();
 
     if (this.isScaleSet) {
-      this.onTakeOffToolbarAuditTrail() 
+      this.onTakeOffToolbarAuditTrail()
       this.isBottomPanelOpen = true;
       this.defaultTakeoffToolbarActiveItem = ToolbarOptions.AuditTrail;
     }

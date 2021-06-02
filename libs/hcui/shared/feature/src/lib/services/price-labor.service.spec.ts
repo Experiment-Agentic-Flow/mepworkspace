@@ -44,7 +44,7 @@ describe('PriceLaborService', () => {
       expect(request.request.method).toEqual('GET');
     });
 
-    it('should make an API request with params set to 0 for price, labor, quantity and priceLaborUnit when these values are null', () => {
+    it('should make an API request with params set to 0 for price, labor, quantity and  1 for priceLaborUnit when these values are null', () => {
       const config: SharedFeatureConfig = TestBed.inject(SharedFeatureConfig);
       config.estimateLineItemURI = 'http://estimatelineitem.service';
 
@@ -58,7 +58,7 @@ describe('PriceLaborService', () => {
         .subscribe((response) => errors.push(response));
 
       const request = httpTestingController.expectOne(
-        'http://estimatelineitem.service/calculation/totalpricelabor?price=0&labor=0&quantity=0&priceLaborUnit=0&discountMultiplier=1'
+        'http://estimatelineitem.service/calculation/totalpricelabor?price=0&labor=0&quantity=0&priceLaborUnit=1&discountMultiplier=1'
       );
       request.flush(mockErrorResponse);
 
