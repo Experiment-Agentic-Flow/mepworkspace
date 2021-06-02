@@ -25,8 +25,8 @@ import {
   deleteCustomItemSuccess,
   resetFolderState,
   editCustomItemSuccess,
-  addFavouriteListItemSuccess,
-  loadFavouriteSuccess
+  addFavoriteListItemSuccess,
+  loadFavoriteSuccess
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 import { FavoriteViewModel } from '../models/favorite.model';
@@ -46,7 +46,7 @@ export interface ItemManagerState  //get response object
   itemListLoaded: boolean;
   childFolders: ItemManagerObject[];
   takeoffLists: FavoriteViewModel[];
-  selectedFavourite: FavoriteViewModel;
+  selectedFavorite: FavoriteViewModel;
   activeArea: ActiveArea | null;
   selectedItemId: string;
   breadCrumbs: BreadCrumb[];
@@ -79,7 +79,7 @@ export const initialState: ItemManagerState = {
   itemListLoaded: false,
   childFolders:[],
   takeoffLists: [],
-  selectedFavourite: null,
+  selectedFavorite: null,
   activeArea: null,
   selectedItemId: null,
   breadCrumbs: null,
@@ -319,21 +319,21 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       break;
     }
 
-    case addFavouriteListItemSuccess.type: {
+    case addFavoriteListItemSuccess.type: {
       state = {
         ...state,
-        selectedFavourite: {
-          ...state.selectedFavourite,
-          items: [...state.selectedFavourite.items, action.payload]
+        selectedFavorite: {
+          ...state.selectedFavorite,
+          items: [...state.selectedFavorite.items, action.payload]
         }
       };
       break;
     }
 
-    case loadFavouriteSuccess.type: {
+    case loadFavoriteSuccess.type: {
       state = {
         ...state,
-        selectedFavourite: action.payload        
+        selectedFavorite: action.payload        
       };
       break;
     }

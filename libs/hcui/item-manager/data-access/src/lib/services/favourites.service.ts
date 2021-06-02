@@ -7,39 +7,39 @@ import { FavoriteSource } from '../models/item-manager.model';
 @Injectable({
   providedIn: 'root'
 })
-export class FavouritesService {
+export class FavoritesService {
   constructor(
     private itemManagerFacade: ItemManagerFacade,
   ) {
   }
 
-  addFavouriteListItemFromContentSearch(favouriteId: string,  searchItem: any, sortOrder: number ) {
-    const favouriteListItem = this.createFavouriteListItemFromSearchItem(favouriteId, searchItem, sortOrder)
+  addFavoriteListItemFromContentSearch(favoriteId: string,  searchItem: any, sortOrder: number ) {
+    const favoriteListItem = this.createFavoriteListItemFromSearchItem(favoriteId, searchItem, sortOrder)
   }
 
-  createFavouriteListItemFromSearchItem(favouriteId: string, searchItem: any, sortOrder: number ) {
+  createFavoriteListItemFromSearchItem(favoriteId: string, searchItem: any, sortOrder: number ) {
     switch (searchItem.providerKey) {
       case 'building-data':
-        this.createBuildingDataFavouriteItem(favouriteId, searchItem.data, sortOrder);
+        this.createBuildingDataFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
       case 'item-library':
-        this.createItemLibraryFavouriteItem(favouriteId, searchItem.data, sortOrder);
+        this.createItemLibraryFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
       case 'luckins-uk':
       case 'luckins-igh':
-        this.createLuckinsFavouriteItem(favouriteId, searchItem.data, sortOrder);
+        this.createLuckinsFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
       case 'topaz-electrical-us':
-        this.createTopazUsFavouriteItem(favouriteId, searchItem.data, sortOrder);
+        this.createTopazUsFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
       case 'topaz-electrical-ca':
-        this.createTopazCaFavouriteItem(favouriteId, searchItem.data, sortOrder);
+        this.createTopazCaFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
     }
   }
 
-  private createBuildingDataFavouriteItem(favouriteId: string, searchItemData: any, sortOrder: number ) {
-    const favouriteListItem: FavoriteItemViewModel = <any>{
+  private createBuildingDataFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number ) {
+    const favoriteListItem: FavoriteItemViewModel = <any>{
         id: Guid.create().toString(),
         sourceId: searchItemData.fittingEntryID,
         favoriteSource: FavoriteSource.BuildingData,
@@ -51,11 +51,11 @@ export class FavouritesService {
         size: searchItemData.size,
       }
   
-      this.itemManagerFacade.addFavouriteListItem(favouriteId, favouriteListItem);
+      this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
   }
 
-  private createLuckinsFavouriteItem(favouriteId: string, searchItemData: any, sortOrder: number) {
-    const favouriteListItem: FavoriteItemViewModel = <any>{
+  private createLuckinsFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
+    const favoriteListItem: FavoriteItemViewModel = <any>{
         id: Guid.create().toString(),
         sourceId: searchItemData.tsiItemCode,
         favoriteSource: FavoriteSource.Luckins,
@@ -67,11 +67,11 @@ export class FavouritesService {
         size: searchItemData.size,
       }
   
-      this.itemManagerFacade.addFavouriteListItem(favouriteId, favouriteListItem);
+      this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
   }
 
-  private createTopazUsFavouriteItem(favouriteId: string, searchItemData: any,sortOrder: number ) {
-    const favouriteListItem: FavoriteItemViewModel = <any>{
+  private createTopazUsFavoriteItem(favoriteId: string, searchItemData: any,sortOrder: number ) {
+    const favoriteListItem: FavoriteItemViewModel = <any>{
         id: Guid.create().toString(),
         sourceId: searchItemData.fittingEntryID,
         favoriteSource: FavoriteSource.Topaz,
@@ -83,11 +83,11 @@ export class FavouritesService {
         size: searchItemData.size,
       }
   
-      this.itemManagerFacade.addFavouriteListItem(favouriteId, favouriteListItem);
+      this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
   }
 
-  private createTopazCaFavouriteItem(favouriteId: string, searchItemData: any,sortOrder: number ) {
-    const favouriteListItem: FavoriteItemViewModel = <any>{
+  private createTopazCaFavoriteItem(favoriteId: string, searchItemData: any,sortOrder: number ) {
+    const favoriteListItem: FavoriteItemViewModel = <any>{
         id: Guid.create().toString(),
         sourceId: searchItemData.fittingEntryID,
         favoriteSource: FavoriteSource.Topaz,
@@ -99,12 +99,12 @@ export class FavouritesService {
         size: searchItemData.size,
       }
   
-      this.itemManagerFacade.addFavouriteListItem(favouriteId, favouriteListItem);
+      this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
    
   }
 
-  private createItemLibraryFavouriteItem(favouriteId: string, searchItemData: any, sortOrder: number ) {
-    const favouriteListItem: FavoriteItemViewModel = <any>{
+  private createItemLibraryFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number ) {
+    const favoriteListItem: FavoriteItemViewModel = <any>{
       id: Guid.create().toString(),
       sourceId: searchItemData.id,
       favoriteSource: FavoriteSource.MyContent,
@@ -116,6 +116,6 @@ export class FavouritesService {
       size: searchItemData.sizeString,
     }
 
-    this.itemManagerFacade.addFavouriteListItem(favouriteId, favouriteListItem);
+    this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
   }
 }

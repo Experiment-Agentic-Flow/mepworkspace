@@ -6,16 +6,16 @@
   mepBusyPosition="centre"
 >
 
-    <mep-grid *ngIf="hasFavouriteItems; else showNoItems"
+    <mep-grid *ngIf="hasFavoriteItems; else showNoItems"
       id="favoriteListsGrid"
       [gridOptions]="gridOptions"
-      (selectedRowEvent)="onFavouriteListSelected($event)"
+      (selectedRowEvent)="onFavoriteListSelected($event)"
   ></mep-grid>
 
 
   <ng-template #showNoItems>
     <mep-no-items
-      *ngIf="!hasFavouriteItems"
+      *ngIf="!hasFavoriteItems"
       [message]="'itemManager.noFavoriteItemsMessage' | transloco"
     ></mep-no-items>
   </ng-template>

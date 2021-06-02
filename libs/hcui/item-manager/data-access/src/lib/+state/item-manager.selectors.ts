@@ -97,7 +97,7 @@ export const getItemListPartsLoaded = createSelector(getItemManagerState, (state
 
 export const getItemListLoaded = createSelector(getItemManagerState, (state) => state.itemListLoaded);
 
-export const getSelectedFavourite = createSelector(getItemManagerState, (state) => state.selectedFavourite);
+export const getSelectedFavorite = createSelector(getItemManagerState, (state) => state.selectedFavorite);
 
 export const itemManagerQuery = {
   getFolders,
@@ -124,5 +124,5 @@ export const itemManagerQuery = {
   getManufacturersList,
   getItemListPartsLoaded,
   getItemListLoaded,
-  getSelectedFavourite
+  getSelectedFavorite
 };

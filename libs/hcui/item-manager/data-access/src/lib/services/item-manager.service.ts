@@ -82,14 +82,14 @@ export class ItemManagerService {
     return this.httpClient.get<boolean>(url);
   }
 
-  loadFavourite(favouriteId: string): Observable<FavoriteViewModel> {
-    const url = `${this.config.favoriteURI}/${favouriteId}`;
+  loadFavorite(favoriteId: string): Observable<FavoriteViewModel> {
+    const url = `${this.config.favoriteURI}/${favoriteId}`;
     return this.httpClient.get<FavoriteViewModel>(url);
   }
 
-  saveFavouriteItems(favouriteId: string, favouriteListItem: FavoriteItemViewModel): Observable<any> {
-    const url = `${this.config.favoriteURI}/${favouriteId}/items`;
-    return this.httpClient.post<any>(url, [favouriteListItem]);
+  saveFavoriteItems(favoriteId: string, favoriteListItem: FavoriteItemViewModel): Observable<any> {
+    const url = `${this.config.favoriteURI}/${favoriteId}/items`;
+    return this.httpClient.post<any>(url, [favoriteListItem]);
   }
   
 }
