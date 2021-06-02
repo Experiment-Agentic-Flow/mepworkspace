@@ -10,6 +10,7 @@ import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { Router } from '@angular/router';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { select, Store } from '@ngrx/store';
+import { TreeViewState } from '../+state/content-browser.reducer';
 
 @Component({
   selector: 'mep-selector',
@@ -20,8 +21,10 @@ export class SelectorComponent implements OnInit {
   filterCategories: FilterCategory[] = [];
   selectedFilterIds: string[] = [];
   hasPreviousSelection = false;
+  showLoadingScreenOnTreeView = true;
 
   constructor(
+    private readonly treeViewStore: Store<TreeViewState>,
     private contentBrowserFacade: ContentBrowserFacade,
     private readonly errorStore: Store<fromSharedState.ErrorState>,
     private router: Router
@@ -29,15 +32,17 @@ export class SelectorComponent implements OnInit {
     combineLatest([
       this.contentBrowserFacade.filterCategories$,
       this.contentBrowserFacade.selectedFilterCategories$,
-    ]).subscribe(([filterCategories, selectedFilterCategories]) => {
+      this.contentBrowserFacade.loadingState$,
+    ]).subscribe(([filterCategories, selectedFilterCategories, loadingState]) => {
       this.selectedFilterIds = selectedFilterCategories.map((filter) => filter.id);
       this.filterCategories = filterCategories;
+      this.showLoadingScreenOnTreeView = loadingState;
       this.hasPreviousSelection = !this.hasPreviousSelection && selectedFilterCategories.length > 0;
     });
   }
 
   ngOnInit(): void {
-    if(!this.hasPreviousSelection){
+    if (!this.hasPreviousSelection && this.filterCategories.length === 0) {
       this.contentBrowserFacade.loadManufacturersAndCategories();
     }
     this.setError();
@@ -56,12 +61,15 @@ export class SelectorComponent implements OnInit {
   selectionChanged(event: any) {
     let isLastPage = false;
     this.contentBrowserFacade.selectedFilterCategories$.subscribe(
-      (selectedFilters) => isLastPage = selectedFilters.length > 0 && !selectedFilters[selectedFilters.length - 1].children
-      .find((child)=> child.id === event[event.length - 1]).hasChildren
-    )
-    if(!isLastPage){
+      (selectedFilters) =>
+        (isLastPage =
+          selectedFilters.length > 0 &&
+          !selectedFilters[selectedFilters.length - 1].children.find((child) => child.id === event[event.length - 1])
+            .hasChildren)
+    );
+    if (!isLastPage) {
       this.contentBrowserFacade.updateSelectedFilters(event);
-    }else{
+    } else {
       this.contentBrowserFacade.updateSelectedFilters(event);
       this.router.navigate(['/details']);
     }

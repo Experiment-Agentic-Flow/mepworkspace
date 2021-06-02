@@ -28,9 +28,11 @@ export default class ActiveTool {
   static properties = {
     id: null,
     stroke: '#084a91',
+    highlighterStroke: '#ffff00',
     baseStroke: '#084a91',
     strokeStyle: '#000',
     strokeWidth: 3,
+    highlighterWidth: 20,
     vertexStroke: '#084a91',
     baseVertexStroke: '#084a91',
     radius: 3,

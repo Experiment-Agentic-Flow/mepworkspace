@@ -83,143 +83,21 @@ describe('ContactsPanelComponent', () => {
     expect(component.contactForm).not.toBeNull();
   });
 
-  describe('onClosePanel', () => {
-    it('should call reset when are no changes in the form', () => {
+  describe('closePanel', () => {
+    it('should call reset', () => {
       spyOn(component, 'reset');
 
-      component.onClosePanel();
+      component.closePanel();
 
       expect(component.reset).toHaveBeenCalledTimes(1);
     });
 
-    it('should emit close event when there are no changes in the form', () => {
+    it('should emit close event ', () => {
       spyOn(component.closeContactsPanel, 'emit');
 
-      component.onClosePanel();
+      component.closePanel();
 
       expect(component.closeContactsPanel.emit).toHaveBeenCalledWith('close');
-    });
-
-    using
-      .cases([true], [false])
-      .it('should not close panel when the form is changed and not have answer from confirmation dialog', (isEdit) => {
-        component.isEdit = isEdit;
-        component.contactForm.markAsDirty();
-        component.contactForm.markAsTouched();
-        spyOn(component.closeContactsPanel, 'emit');
-
-        component.onClosePanel();
-
-        expect(component.closeContactsPanel.emit).not.toHaveBeenCalled();
-      });
-
-    using.cases([true], [false]).it(
-      'should close panel when the form is changed and the dialog result is true',
-      fakeAsync((isEdit) => {
-        component.isEdit = isEdit;
-        component.contactForm.markAsDirty();
-        component.contactForm.markAsTouched();
-
-        spyOn(component.closeContactsPanel, 'emit');
-
-        const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-          show() {
-            return Promise.resolve(true);
-          },
-        });
-
-        component.onClosePanel();
-        tick(1000);
-
-        expect(confirmSpy).toHaveBeenCalled();
-
-        expect(component.closeContactsPanel.emit).toHaveBeenCalledWith('close');
-      })
-    );
-
-    using.cases([true], [false]).it(
-      'should reset when the form is changed and the dialog result is true',
-      fakeAsync((isEdit) => {
-        component.isEdit = isEdit;
-        component.contactForm.markAsDirty();
-        component.contactForm.markAsTouched();
-
-        spyOn(component, 'reset');
-
-        const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-          show() {
-            return Promise.resolve(true);
-          },
-        });
-
-        component.onClosePanel();
-        tick(1000);
-
-        expect(confirmSpy).toHaveBeenCalled();
-        expect(component.reset).toHaveBeenCalledTimes(1);
-      })
-    );
-
-    using.cases([true], [false]).it(
-      'should not close panel when the form is changed and the dialog result is false',
-      fakeAsync((isEdit) => {
-        component.isEdit = isEdit;
-        component.contactForm.markAsDirty();
-        component.contactForm.markAsTouched();
-
-        spyOn(component.closeContactsPanel, 'emit');
-
-        const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-          show() {
-            return Promise.resolve(false);
-          },
-        });
-
-        component.onClosePanel();
-        tick(1000);
-
-        expect(confirmSpy).toHaveBeenCalled();
-
-        expect(component.closeContactsPanel.emit).not.toHaveBeenCalled();
-      })
-    );
-
-    it('should call quitEditConfirmation when editing and the form is changed', () => {
-      component.isEdit = true;
-      component.contactForm.markAsDirty();
-      component.contactForm.markAsTouched();
-
-      const dialogService = TestBed.inject(ConfirmationDialog);
-      const spyQuitEditConfirmation = spyOn(dialogService, 'quitEditConfirmation').and.returnValue(
-        <any>Promise.resolve()
-      );
-      const spyQuitCreateConfirmation = spyOn(dialogService, 'quitCreateConfirmation').and.returnValue(
-        <any>Promise.resolve()
-      );
-
-      component.onClosePanel();
-
-      expect(spyQuitEditConfirmation).toHaveBeenCalledTimes(1);
-      expect(spyQuitCreateConfirmation).not.toHaveBeenCalled();
-    });
-
-    it('should call quitCreateConfirmation when creating and the form is changed', () => {
-      component.isEdit = false;
-      component.contactForm.markAsDirty();
-      component.contactForm.markAsTouched();
-
-      const dialogService = TestBed.inject(ConfirmationDialog);
-      const spyQuitCreateConfirmation = spyOn(dialogService, 'quitCreateConfirmation').and.returnValue(
-        <any>Promise.resolve()
-      );
-      const spyQuitEditConfirmation = spyOn(dialogService, 'quitEditConfirmation').and.returnValue(
-        <any>Promise.resolve()
-      );
-
-      component.onClosePanel();
-
-      expect(spyQuitCreateConfirmation).toHaveBeenCalledTimes(1);
-      expect(spyQuitEditConfirmation).not.toHaveBeenCalled();
     });
   });
 
@@ -293,7 +171,6 @@ describe('ContactsPanelComponent', () => {
 
         expect(component.reset).toHaveBeenCalledTimes(1);
       });
-
 
     it('should switch contact on panel when the form is changed and the dialog result is true', fakeAsync(() => {
       component.contactForm.markAsDirty();
@@ -611,7 +488,6 @@ describe('ContactsPanelComponent', () => {
 
       expect(component.saveContact.emit).toHaveBeenCalledTimes(1);
     });
-
   });
 
   it('should emit contactChanged on change form', () => {
@@ -640,7 +516,6 @@ describe('ContactsPanelComponent', () => {
           return Promise.resolve(false);
         },
       });
-    
       spyOn<any>(component, 'closePanel');
 
       component.selectedContact = testContactWithId;
@@ -651,10 +526,7 @@ describe('ContactsPanelComponent', () => {
 
       expect(confirmSpy).toHaveBeenCalled();
       expect(component['closePanel']).not.toHaveBeenCalled();
-      
     }));
-
-
 
     it('should not emit delete action when the cancel buttom is pressed', fakeAsync(() => {
       const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
@@ -662,7 +534,7 @@ describe('ContactsPanelComponent', () => {
           return Promise.resolve(false);
         },
       });
-    
+
       spyOn(component.deleteContact, 'emit');
 
       component.selectedContact = testContactWithId;
@@ -673,7 +545,6 @@ describe('ContactsPanelComponent', () => {
 
       expect(confirmSpy).toHaveBeenCalled();
       expect(component.deleteContact.emit).not.toHaveBeenCalled();
-      
     }));
 
     it('should emit delete action when the confirmation buttom is pressed', fakeAsync(() => {
@@ -682,7 +553,7 @@ describe('ContactsPanelComponent', () => {
           return Promise.resolve(true);
         },
       });
-    
+
       spyOn(component.deleteContact, 'emit');
 
       component.selectedContact = testContactWithId;
@@ -693,8 +564,6 @@ describe('ContactsPanelComponent', () => {
 
       expect(confirmSpy).toHaveBeenCalled();
       expect(component.deleteContact.emit).toHaveBeenCalledWith(testContactWithId.id);
-      
     }));
-
   });
 });

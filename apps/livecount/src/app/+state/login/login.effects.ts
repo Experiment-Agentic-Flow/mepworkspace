@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { MepAuthenticateActionTypes, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LogoutSuccess, MepAuthenticateActionTypes, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Actions, Effect, ofType } from '@ngrx/effects';
 import { map, mergeMap, tap } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -24,14 +24,16 @@ export class LoginEffects {
     private window$: Window,
     private router: Router,
     private mepCredentialService: MepCredentialService,
-    private toastService: ToastService,
-  ) {}
+    private toastService: ToastService
+  ) { }
 
   @Effect({ dispatch: false })
   loggedOut$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.LOG_OUT_SUCCESS),
-    tap(() => {
-      this.window$.location.href = this.mepCredentialService.logoutUrl;
+    tap((action: LogoutSuccess) => {
+      this.window$.location.href = this.mepCredentialService.logoutUrl +
+        '?id_token_hint=' + action.payload.idToken +
+        '&post_logout_redirect_uri=' + this.mepCredentialService.redirectUrl
     })
   );
 

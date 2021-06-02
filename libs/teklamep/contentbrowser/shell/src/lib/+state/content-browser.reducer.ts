@@ -2,12 +2,12 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
+import { FilterProperties, SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as ContentBrowserActions from './content-browser.actions';
 
 // ------------------------------------------- Interfaces  -------------------------------------------
-
+const emptyString = '';
 /**
  * Tree view state interface
  */
@@ -22,6 +22,7 @@ export interface TreeViewState {
  */
 export interface EntityState {
   selectedEntity: any;
+  filters: FilterProperties;
 }
 
 // ------------------------------------------- Initial States  -------------------------------------------
@@ -30,7 +31,7 @@ export interface EntityState {
  * Initial TreeView State
  */
 export const initialTreeViewState: TreeViewState = {
-  isLoadingFilters: false,
+  isLoadingFilters: true,
   filterCategories: [],
   selectedFilterKeys: [],
 };
@@ -40,6 +41,15 @@ export const initialTreeViewState: TreeViewState = {
  */
 export const initialEntityState: EntityState = {
   selectedEntity: {},
+  filters: {
+    manufacturers: [],
+    category: emptyString,
+    componentGroup: emptyString,
+    productClass: emptyString,
+    productType: emptyString,
+    productSeries: emptyString,
+    diameter: emptyString,
+  },
 };
 
 // ------------------------------------------- Reducers  -------------------------------------------
@@ -87,6 +97,76 @@ const entityReducer = createReducer(
     (state, { selectedEntity }): EntityState => ({
       ...state,
       selectedEntity: selectedEntity,
+    })
+  ),
+  on(
+    ContentBrowserActions.changeSelectedManufacturerOrCategory,
+    (state): EntityState => ({
+      ...state,
+      filters: { ...initialEntityState.filters },
+    })
+  ),
+  on(
+    ContentBrowserActions.changeSelectedManufacturer,
+    (state, { selected }): EntityState => ({
+      ...state,
+      filters: { ...state.filters, manufacturers: selected },
+    })
+  ),
+  on(
+    ContentBrowserActions.changeSelectedCategory,
+    (state, { selected }): EntityState => ({
+      ...state,
+      filters: { ...state.filters, category: selected },
+    })
+  ),
+  on(
+    ContentBrowserActions.changeSelectedComponentGroup,
+    (state, { selected }): EntityState => ({
+      ...state,
+      filters: { ...state.filters, componentGroup: selected },
+    })
+  ),
+  on(
+    ContentBrowserActions.changeSelectedProductClass,
+    (state, { selected }): EntityState => ({
+      ...state,
+      filters: { ...state.filters, productClass: selected },
+    })
+  ),
+  on(
+    ContentBrowserActions.changeSelectedProductType,
+    (state, { selected }): EntityState => ({
+      ...state,
+      filters: { ...state.filters, productType: selected },
+    })
+  ),
+  on(
+    ContentBrowserActions.changeSelectedProductSeries,
+    (state, { selected }): EntityState => ({
+      ...state,
+      filters: { ...state.filters, productSeries: selected },
+    })
+  ),
+  on(
+    ContentBrowserActions.changeSelectedDiameter,
+    (state, { selected }): EntityState => ({
+      ...state,
+      filters: { ...state.filters, diameter: selected },
+    })
+  ),
+  on(
+    ContentBrowserActions.resetDetailsFilters,
+    (state): EntityState => ({
+      ...state,
+      filters: {
+        ...initialEntityState.filters,
+        manufacturers: state.filters.category ? [] : state.filters.manufacturers,
+        category: state.filters.category,
+        componentGroup: state.filters.componentGroup,
+        productClass: state.filters.productClass,
+        productType: state.filters.productType,
+      },
     })
   )
 );

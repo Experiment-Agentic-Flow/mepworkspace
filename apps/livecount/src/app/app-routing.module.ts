@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { RouterModule, Routes } from '@angular/router';
+import { Route, RouterModule, Routes } from '@angular/router';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 // TODO: these libraries shared with hcui are not in a shared scope
@@ -10,6 +10,18 @@ import { drawingRoutes, DrawingsResolver } from '@hcworkspace/hcui/drawings/feat
 
 import { CustomerGuard } from './services/guards/customer.guard';
 import { ROUTE_PATHS } from './app.constants';
+import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/annotations/feature';
+
+const graphicalTakeofRoutes: Route[] = [
+  {
+    path: '',
+    component: DrawingsCanvasBaseComponent,
+    canActivate: [MepAuthenticateGuard, EstimatesGuard],
+    data: {
+      estimatesGuard: { redirectTo: ROUTE_PATHS.ESTIMATES }
+    }
+  }
+];
 
 const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.ESTIMATES, pathMatch: 'full' },
@@ -29,8 +41,18 @@ const routes: Routes = [
       estimatesGuard: { redirectTo: ROUTE_PATHS.ESTIMATES },
     },
   },
+  {
+    path: ROUTE_PATHS.GRAPHICAL_TAKEOFF,
+    children: [...graphicalTakeofRoutes],
+    canActivate: [MepAuthenticateGuard, CustomerGuard, EstimatesGuard],
+    data: {
+      estimatesGuard: { redirectTo: ROUTE_PATHS.ESTIMATES },
+    },
+  },
+  { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
+  { path: 'home/login2', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
 ];
 
 @NgModule({
@@ -38,4 +60,4 @@ const routes: Routes = [
   imports: [BrowserModule, RouterModule.forRoot(routes)],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }

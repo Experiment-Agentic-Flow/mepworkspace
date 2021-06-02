@@ -5,7 +5,7 @@ import { ItemManagerObject, Origin, Discriminator, PartViewModel, initFolderInfo
 import { ActiveArea } from '../models/active-area';
 import { Breadcrumb } from '../models/breadcrumb.model';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
-import { FavoriteViewModel } from '../models/favorite.model';
+import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 
 describe('Item Manager Reducer', () => {
   let testFolder: ItemManagerObject;
@@ -332,6 +332,21 @@ describe('Item Manager Reducer', () => {
       const action = ItemManagerActions.setBreadCrumbs(breadcrumbs);
       const newState: ItemManagerState = itemManagerReducer(initialState, action);
       expect(newState.breadCrumbs).toBe(breadcrumbs);
+    });
+  });
+
+  describe('setToolbarItems', () => {
+    it('should set the toolbar items into store', () => {
+        const toolbarItems: any[] = [
+          { text: "item1" }
+        ];
+        const initialState: ItemManagerState = <any>{
+          activeArea: null
+        };
+
+        const action = ItemManagerActions.setToolbarItems(toolbarItems);
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+        expect(newState.toolbarItems).toBe(toolbarItems);
     });
   });
 

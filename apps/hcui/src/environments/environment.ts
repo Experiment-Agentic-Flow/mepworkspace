@@ -5,11 +5,11 @@ export const environment: IEnvironment = {
   production: false,
   type: "dev",
   showToasts: true,
-  tpassUrl: "https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=",
+  tpassUrl: "https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_local&response_type=code&redirect_uri=",
   redirectUrl: "http://localhost:4200/login",
   clientIdQ: "&client_id=",
-  consumerKey: "YVVr5F41kDheOVVQ1g4wjwhUjbAa",
-  productId: "93f253ca-db35-432e-829b-1f3edb86c2cd",
+  consumerKey: "29a1e17f-dd66-40f4-84fe-0cd4b9aed1ab",
+  productId: "3a7124ae-532e-4403-b9be-4943c90ffce5",
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
   productSKUs: [
     <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
@@ -23,6 +23,9 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-ESTMEP-PRO-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-ABEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-ACEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-VDCPROPLUS-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-VDCPROPLUS-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-CADPROPLUS-NFR', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -42,15 +45,15 @@ export const environment: IEnvironment = {
     //return "http://localhost:50009/applicationsettings";
   },
   get authenticationURI() {
-    return "https://dev-services.trimbleplatform.ninja/authentications";
+    return "https://dev-services.trimbleplatform.ninja/authentications/v3";
     //return "http://localhost:5000/authentications";
   },
-  get authenticationURIv2() {
-    return "https://dev-services.trimbleplatform.ninja/authentications/v2";
+  get authorizationURI() {
+    return "https://dev-services.trimbleplatform.ninja/authorizations";
   },
   get closeoutURI() {
     return "https://dev-services.trimbleplatform.ninja/closeouts";
-   //return "http://localhost:50011/closeouts";
+    //return "http://localhost:50011/closeouts";
   },
   get connectEcomURI() {
     return "https://ecom.stage.connect.trimble.com/v1/";
@@ -129,7 +132,7 @@ export const environment: IEnvironment = {
     return "";
   },
   get logoutUrl() {
-    return "https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=http%3A%2F%2Flocalhost%3A4200%2Flogin";
+    return "https://stage.id.trimblecloud.com/oauth/logout";
   },
   get luckinsURI() {
     return "https://dev-services.trimbleplatform.ninja/luckinsservice";
@@ -201,5 +204,4 @@ export const environment: IEnvironment = {
     return "https://dev-services.trimbleplatform.ninja/wbsreferencedata"
     //return "http://localhost:50291/wbsreferencedata";
   },
-
 };

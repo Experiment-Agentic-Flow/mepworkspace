@@ -5,11 +5,11 @@ export const environment: IEnvironment = {
   production: true,
   type: 'prod',
   showToasts: true,
-  tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
+  tpassUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_hcui_prod&response_type=code&redirect_uri=',
   redirectUrl: 'https://truest.trimble.com/login',
   clientIdQ: '&client_id=',
-  consumerKey: 'GyGa0ALlYBdCQcORFi14S3hJ_LYa',
-  productId: '5C5DA0D7-70CD-4CBE-9E5A-D754B46D2549',
+  consumerKey: 'c7cd95a1-05e7-4b16-9019-6c47cc6f87f6',
+  productId: '7a729481-1ca6-497b-b5da-8bcfa6b43ea7',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
   productSKUs: [
     <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
@@ -23,18 +23,21 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-ESTMEP-PRO-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-ABEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-ACEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-VDCPROPLUS-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-VDCPROPLUS-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-CADPROPLUS-NFR', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] },
+    <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
   ],
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
   annotationsURI: 'https://services.trimbleplatform.com/annotations',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
-  authenticationURI: 'https://services.trimbleplatform.com/authentications',
-  authenticationURIv2: 'https://services.trimbleplatform.com/authentications/v2',
+  authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
+  authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   closeoutURI: 'https://services.trimbleplatform.com/closeouts',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://services.trimbleplatform.com/estimates/consumer',
@@ -57,8 +60,7 @@ export const environment: IEnvironment = {
   licenseURIv2: 'https://services.trimbleplatform.com/licenses/v2',
   lmpURI: 'https://meplicensing.trimble.com',
   loggerURI: '',
-  logoutUrl:
-    'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Ftruest.trimble.com%3A%2Flogin',
+  logoutUrl: 'https://id.trimble.com/oauth/logout',
   luckinsURI: 'https://services.trimbleplatform.com/luckinsservice',
   luckinsURIv2: 'https://services.trimbleplatform.com/luckinsservice/v2',
   mcaaWebLemURI: 'https://services.trimbleplatform.com/mcaaweblems',
@@ -76,7 +78,6 @@ export const environment: IEnvironment = {
   toolsURI: '',
   topazAssemblyURI: 'https://prod-topaz.trimbleplatform.net',
   topazURI: 'https://prod-topaz.trimbleplatform.net/consumer/v3',
-  trimbleEcom:
-    'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com',
+  trimbleEcom: 'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com',
   wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata',
 };

@@ -54,5 +54,14 @@
     "priceLaborUnit": "Price / Labor Unit",
     "price": "Price",
     "laborHours": "Labor (Hours)"
+  },
+  "favorites":{
+    "providerName": "Favorites",
+    "catalogNumber": "Catalog Number",
+    "description": "Item Description",
+    "size": "Size",
+    "itemType": "Item Type",
+    "manufacturer": "Manufacturer",
+    "source": "Source"
   }
 }

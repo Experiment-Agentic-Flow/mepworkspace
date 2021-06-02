@@ -167,18 +167,18 @@ describe('SearchBarComponent', () => {
   });
 
   describe('content search dropdown', () => {
-    it('should not show the content search dropdown if single provider in the list', () => {
+    it('should not show the content search dropdown if zero providers in the list', () => {
 
       fixture = TestBed.createComponent(SearchBarComponent);
       component = fixture.componentInstance;
-      component.searchProviders = [{ id: '1', name: 'Provider 1' }];
+      component.searchProviders = [];
       fixture.detectChanges();
 
       const contentSourcesDropdown: HTMLInputElement = fixture.debugElement.query(By.css('#content-sources'))?.nativeElement;
       expect(contentSourcesDropdown).toBeUndefined();
     });
 
-    it('should show the content search dropdown if the multiple providers exist', () => {
+    it('should show the content search dropdown if multiple providers exist', () => {
       fixture = TestBed.createComponent(SearchBarComponent);
       component = fixture.componentInstance;
 

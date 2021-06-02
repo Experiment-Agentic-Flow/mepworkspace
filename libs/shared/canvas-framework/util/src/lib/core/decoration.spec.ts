@@ -1,10 +1,10 @@
 import Config from '../config/config';
 import Decoration from './decoration';
-import Utilities from './utilities';
+import { ObjectUtils } from './utilities.object';
 
 describe('Decoration', () => {
   beforeEach(() => {
-    spyOn(Utilities, 'remove');
+    spyOn(ObjectUtils, 'remove');
   });
 
   describe('attach()', () => {
@@ -35,8 +35,8 @@ describe('Decoration', () => {
 
         objWithDecorations.showDecorations(true);
 
-        expect(Utilities.remove).toHaveBeenCalledWith(decorations[0]);
-        expect(Utilities.remove).toHaveBeenCalledWith(decorations[1]);
+        expect(ObjectUtils.remove).toHaveBeenCalledWith(decorations[0]);
+        expect(ObjectUtils.remove).toHaveBeenCalledWith(decorations[1]);
       });
 
       describe('if object is visible (object.visible truthy)', function () {
@@ -49,7 +49,7 @@ describe('Decoration', () => {
 
           objWithDecorations.showDecorations(true);
 
-          expect(Utilities.remove).not.toHaveBeenCalled();
+          expect(ObjectUtils.remove).not.toHaveBeenCalled();
           expect(objWithDecorations.canvas.add).not.toHaveBeenCalled();
         });
 
@@ -67,7 +67,7 @@ describe('Decoration', () => {
 
             objWithDecorations.showDecorations(true);
 
-            expect(Utilities.remove).not.toHaveBeenCalled();
+            expect(ObjectUtils.remove).not.toHaveBeenCalled();
             expect(objWithDecorations.canvas.add).not.toHaveBeenCalled();
           });
 
@@ -80,7 +80,7 @@ describe('Decoration', () => {
 
             objWithDecorations.showDecorations(true);
 
-            expect(Utilities.remove).not.toHaveBeenCalled();
+            expect(ObjectUtils.remove).not.toHaveBeenCalled();
             expect(objWithDecorations.canvas.add).toHaveBeenCalledWith(decorations[0]);
 
             expect(decorations[0].visible).toBe(true);
@@ -97,7 +97,7 @@ describe('Decoration', () => {
 
             objWithDecorations.showDecorations(true);
 
-            expect(Utilities.remove).not.toHaveBeenCalled();
+            expect(ObjectUtils.remove).not.toHaveBeenCalled();
             expect(objWithDecorations.canvas.add).not.toHaveBeenCalled();
 
             expect(decorations[0].visible).toBe(false);
@@ -114,7 +114,7 @@ describe('Decoration', () => {
 
             objWithDecorations.showDecorations(true);
 
-            expect(Utilities.remove).not.toHaveBeenCalled();
+            expect(ObjectUtils.remove).not.toHaveBeenCalled();
             expect(objWithDecorations.canvas.add).toHaveBeenCalledWith(decorations[0]);
 
             expect(decorations[0].visible).toBe(true);
@@ -131,7 +131,7 @@ describe('Decoration', () => {
 
             objWithDecorations.showDecorations(true);
 
-            expect(Utilities.remove).not.toHaveBeenCalled();
+            expect(ObjectUtils.remove).not.toHaveBeenCalled();
             expect(objWithDecorations.canvas.add).not.toHaveBeenCalled();
 
             expect(decorations[0].visible).toBe(false);
@@ -148,7 +148,7 @@ describe('Decoration', () => {
 
             objWithDecorations.showDecorations(true);
 
-            expect(Utilities.remove).not.toHaveBeenCalled();
+            expect(ObjectUtils.remove).not.toHaveBeenCalled();
             expect(objWithDecorations.canvas.add).toHaveBeenCalledWith(decorations[0]);
 
             expect(decorations[0].visible).toBe(true);
@@ -167,7 +167,7 @@ describe('Decoration', () => {
 
             objWithDecorations.showDecorations(true, true);
 
-            expect(Utilities.remove).not.toHaveBeenCalled();
+            expect(ObjectUtils.remove).not.toHaveBeenCalled();
             expect(objWithDecorations.canvas.add).toHaveBeenCalledWith(decorations[0]);
 
             expect(decorations[0].visible).toBe(true);
@@ -186,8 +186,8 @@ describe('Decoration', () => {
 
         objWithDecorations.showDecorations(false);
 
-        expect(Utilities.remove).toHaveBeenCalledWith(decorations[0]);
-        expect(Utilities.remove).toHaveBeenCalledWith(decorations[1]);
+        expect(ObjectUtils.remove).toHaveBeenCalledWith(decorations[0]);
+        expect(ObjectUtils.remove).toHaveBeenCalledWith(decorations[1]);
       });
 
       describe('if object is visible (object.visible truthy)', function () {
@@ -202,7 +202,7 @@ describe('Decoration', () => {
 
           objWithDecorations.showDecorations(false);
 
-          expect(Utilities.remove).not.toHaveBeenCalled();
+          expect(ObjectUtils.remove).not.toHaveBeenCalled();
           expect(objWithDecorations.canvas.add).not.toHaveBeenCalled();
         });
 
@@ -222,7 +222,7 @@ describe('Decoration', () => {
               objWithDecorations.showDecorations(false);
 
               expect(objWithDecorations.canvas.add).toHaveBeenCalledWith(decorations[0]);
-              expect(Utilities.remove).not.toHaveBeenCalled();
+              expect(ObjectUtils.remove).not.toHaveBeenCalled();
 
               expect(decorations[0].visible).toBe(true);
               expect(decorations[0].isVisible).toBe(true);
@@ -233,7 +233,7 @@ describe('Decoration', () => {
 
               objWithDecorations.showDecorations(false);
 
-              expect(Utilities.remove).not.toHaveBeenCalled();
+              expect(ObjectUtils.remove).not.toHaveBeenCalled();
               expect(objWithDecorations.canvas.add).not.toHaveBeenCalled();
             });
           });
@@ -243,7 +243,7 @@ describe('Decoration', () => {
 
             objWithDecorations.showDecorations(false);
 
-            expect(Utilities.remove).toHaveBeenCalledWith(decorations[0]);
+            expect(ObjectUtils.remove).toHaveBeenCalledWith(decorations[0]);
             expect(objWithDecorations.canvas.add).not.toHaveBeenCalled();
 
             expect(decorations[0].visible).toBe(false);
@@ -256,7 +256,7 @@ describe('Decoration', () => {
 
           objWithDecorations.showDecorations(false);
 
-          expect(Utilities.remove).toHaveBeenCalledWith(decorations[0]);
+          expect(ObjectUtils.remove).toHaveBeenCalledWith(decorations[0]);
           expect(objWithDecorations.canvas.add).not.toHaveBeenCalled();
 
           expect(decorations[0].visible).toBe(false);
@@ -269,8 +269,8 @@ describe('Decoration', () => {
       it('should remove each decoration', function () {
         objWithDecorations.removeDecorations();
 
-        expect(Utilities.remove).toHaveBeenCalledWith(decorations[0]);
-        expect(Utilities.remove).toHaveBeenCalledWith(decorations[1]);
+        expect(ObjectUtils.remove).toHaveBeenCalledWith(decorations[0]);
+        expect(ObjectUtils.remove).toHaveBeenCalledWith(decorations[1]);
       });
 
       it('should clear obj.decorations', function () {

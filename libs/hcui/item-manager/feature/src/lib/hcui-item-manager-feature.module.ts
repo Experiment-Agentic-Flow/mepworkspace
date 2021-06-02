@@ -7,7 +7,6 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
-import { ShareModule } from '@hcworkspace/share';
 import {
   DxPopupModule,
   DxTreeListModule,
@@ -40,6 +39,8 @@ import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-
 import { TakeoffListModalComponent } from './components/takeoff-list-modal/takeoff-list-modal.component';
 import { FavouritesGridConfig } from './containers/takeoff-lists/configuration/favourites-grid.config';
 import { FavoriteItemsComponent } from './components/favorite-items/favorite-items.component';
+import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -85,7 +86,6 @@ export const itemManagerRoutes: Routes = [
 @NgModule({
   imports: [
     CommonModule,
-    ShareModule,
     TranslocoModule,
     DxPopupModule,
     DxTreeListModule,
@@ -105,6 +105,8 @@ export const itemManagerRoutes: Routes = [
     DxTextBoxModule,
     SharedUiModule,
     ReactiveFormsModule,
+    SharedContentSearchFeatureModule,
+    SharedContentSearchUiModule,
     UtilsCommonModule,
     UiCommonModule,
     NgSelectModule,
