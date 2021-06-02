@@ -17,32 +17,22 @@ export class SharedAnnotationStateService extends StateService {
   lcFeatures$: Observable<boolean>;
   convertingDrawings$: Observable<Drawing[]>;
   accessToken$: Observable<string>;
-  // drawingAnnotations$: Observable<any>;
-  // currentAnnotation$: Observable<AnnotationGroup>;
   selectedEstimateId$: Observable<string>;
   userId$: Observable<string>;
 
   drawingsConvertURI =  this.config.drawingsConvertURI;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
-
   convertDrawing  = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
-
-  //toggleCanvasRefresh = (isCanvasRefreshEnabled: boolean) => this.annotationsFacade.toggleCanvasRefresh(isCanvasRefreshEnabled);
-
   canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
-
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
-  
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   
-
   constructor(
     private licenseFacade: LicenseFacade,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
-    //private annotationsFacade: AnnotationsFacade,
     private config: DrawingsDataAccessConfig,
     private drawingsStateService: DrawingsStateService,
 
@@ -56,8 +46,5 @@ export class SharedAnnotationStateService extends StateService {
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticationFacade.token$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
-    // this.drawingAnnotations$ = this.annotationsFacade.flattenedAnnotations$;
-    // this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
-
   }
 }

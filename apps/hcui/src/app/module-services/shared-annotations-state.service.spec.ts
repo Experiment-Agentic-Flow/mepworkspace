@@ -4,15 +4,29 @@ import { SharedAnnotationStateService } from './shared-annotations-state.service
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { DrawingsStateService } from './drawings-state.service';
 
 
 describe('SharedAnnotationStateService', () => {
+
+  const mockDrawingConfig = <any>{
+    drawingsConvertURI: 'test-url',
+  };
+
   beforeEach(() => {
     const licenseFacadeStub = <any>{
       featureWBS$: of(false),
       featureBaseManageWBS$: of(false),
       featureFlagData$: of()
     }
+
+    const estimatesFacadeStub = {
+      selectedEstimateId$: of('id')
+    }
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule
@@ -20,7 +34,11 @@ describe('SharedAnnotationStateService', () => {
       providers: [
         SharedAnnotationStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-
+        { provide: DrawingsFacade, useValue: {} },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: MepAuthenticateFacade, useValue: {} },
+        { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
+        { provide: DrawingsStateService, useValue: {} },
       ],
     });
   });
