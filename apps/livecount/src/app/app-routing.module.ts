@@ -44,6 +44,7 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.GRAPHICAL_TAKEOFF,
     children: [...graphicalTakeofRoutes],
+    resolve: [DrawingsResolver],
     canActivate: [MepAuthenticateGuard, CustomerGuard, EstimatesGuard],
     data: {
       estimatesGuard: { redirectTo: ROUTE_PATHS.ESTIMATES },
