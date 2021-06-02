@@ -13,8 +13,10 @@
     <mep-sites-panel
       [isPanelOpen]="isPanelOpen$ | async"
       [isSpinnerVisible]="isSpinnerVisible$ | async"
+      [selectedSite]="selectedSite"
       (saveSite)="onSaveSite($event)"
       (closeSitesPanel)="onCloseSitesPanel()"
+      (deleteSite)="onDeleteSite($event)"
     >
     </mep-sites-panel>
   </div>
@@ -29,7 +31,7 @@
       [showRowLines]="true"
       [showBorders]="true"
       [hoverStateEnabled]="true"
-      (onRowClick)="editSelectedSite($event)"
+      (onRowClick)="openSitePanelForEdit($event)"
     >
       <dxi-column id="sorter" [visible]="false" dataField="name" sortOrder="asc" name="sorter"> </dxi-column>
       <dxi-column dataField="name" caption="{{ t('siteNameColumn') }}" [allowSorting]="false" cssClass="header-column">

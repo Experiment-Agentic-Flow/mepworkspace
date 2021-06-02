@@ -14,6 +14,7 @@ export class SitesComponent implements OnInit {
   sites$: Observable<Site[]>;
   isPanelOpen$: Observable<boolean>;
   isSpinnerVisible$: Observable<boolean>;
+  selectedSite: Site;
 
   constructor(private sitesFacade: SitesFacade, private router: Router, private transloco:TranslocoService) {}
 
@@ -43,6 +44,16 @@ export class SitesComponent implements OnInit {
   }
 
   onOpenSitesPanel() {
+    this.selectedSite = {
+      id: '',
+      name: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    }
     this.sitesFacade.openPanel();
   }
 
@@ -52,5 +63,15 @@ export class SitesComponent implements OnInit {
 
   onSaveSite(site: Site) {
     this.sitesFacade.saveSite(site);
+  }
+
+  openSitePanelForEdit(event) {
+    this.selectedSite = { ...event.data }; //needed for change detection when selecting the same row
+    this.sitesFacade.openPanel();
+  }
+
+  onDeleteSite(siteId: string)
+  {
+    this.sitesFacade.deleteSite(siteId);
   }
 }

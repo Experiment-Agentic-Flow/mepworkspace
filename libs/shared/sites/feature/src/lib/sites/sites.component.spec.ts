@@ -32,6 +32,7 @@ describe('SitesComponent', () => {
     openPanel() { },
     closePanel() { },
     saveSite(site) { },
+    deleteSite(site) {},
     get sites$() {
       return of(sites);
     },
@@ -234,6 +235,23 @@ describe('SitesComponent', () => {
     expect(sitesFacadeStub.openPanel).toHaveBeenCalledTimes(1);
   });
 
+  it('onOpenSitesPanel should reset the selected site', () => {
+    const expectedSite: Site = {
+      id: '',
+      name: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    }
+
+    component.onOpenSitesPanel();
+
+    expect(component.selectedSite).toEqual(expectedSite)
+  });
+
   it('onCloseSitesPanel should close the sites panel', () => {
     spyOn(sitesFacadeStub, 'closePanel');
 
@@ -242,7 +260,7 @@ describe('SitesComponent', () => {
     expect(sitesFacadeStub.closePanel).toHaveBeenCalledTimes(1);
   });
 
-  it('should save the site', () => {
+  it('onSaveSite should save the site', () => {
     const site: Site = {
       id: '123',
       name: 'test',
@@ -256,8 +274,51 @@ describe('SitesComponent', () => {
     spyOn(sitesFacadeStub, 'saveSite');
 
     component.onSaveSite(site);
-    
+
     expect(sitesFacadeStub.saveSite).toHaveBeenCalledTimes(1);
     expect(sitesFacadeStub.saveSite).toHaveBeenCalledWith(site);
+  });
+
+  it('openSitePanelForEdit should open the sites panel', () => {
+    spyOn(sitesFacadeStub, 'openPanel');
+    const receivedData = {
+      data: null,
+    };
+
+    component.openSitePanelForEdit(receivedData);
+    fixture.detectChanges();
+
+    expect(sitesFacadeStub.openPanel).toHaveBeenCalledTimes(1);
+  });
+
+  it('openSitePanelForEdit should set the selectedSite to the given value', () => {
+    const expectedSite: Site = {
+      id: '123',
+      name: 'test',
+      addressLine1: 'testAddress1',
+      addressLine2: 'testAddress2',
+      city: 'testCity',
+      stateProvince: 'testStateprovince',
+      postalCode: 'testPostalCode',
+      country: 'testCountry',
+    };
+    const receivedData = {
+      data: expectedSite,
+    };
+
+    component.openSitePanelForEdit(receivedData);
+    fixture.detectChanges();
+
+    expect(component.selectedSite).toEqual(expectedSite)
+  });
+
+  it('onDeleteSite should delete the site', () => {
+    const expectedSiteId = "deleteId"
+    spyOn(sitesFacadeStub, 'deleteSite');
+
+    component.onDeleteSite(expectedSiteId);
+
+    expect(sitesFacadeStub.deleteSite).toHaveBeenCalledTimes(1);
+    expect(sitesFacadeStub.deleteSite).toHaveBeenCalledWith(expectedSiteId);
   });
 });

@@ -223,12 +223,14 @@ describe('Sites Reducer', () => {
     const sitesAfterDelete = [siteToPersist];
     initialState.isBusy = true;
     initialState.sites = initialSites;
+    initialState.isPanelOpen = true;
 
     const newState = sitesReducer(initialState, deleteSiteSuccess({ payload: siteToBeDeleted.id }));
-    expect(newState).toEqual({ ...initialState, sites: sitesAfterDelete, isBusy: false });
+    expect(newState).toEqual({ ...initialState, sites: sitesAfterDelete, isBusy: false, isPanelOpen: false });
   });
 
-  it('DeleteSite - should update status to busy', ()=>{
+  it('DeleteSite - should update status to busy', () => {
+    initialState.isPanelOpen = true;
     const deleteSiteAction = createAction(SitesActionTypes.DeleteSite);
 
     const newState = sitesReducer(initialState, deleteSiteAction);
@@ -236,13 +238,33 @@ describe('Sites Reducer', () => {
     expect(newState).toEqual({ ...initialState, isBusy: true });
   });
 
+  it('DeleteSite - should set the isPanelOpen to true', () => {
+    initialState.isBusy = true;
+    const deleteSiteAction = createAction(SitesActionTypes.DeleteSite);
+
+    const newState = sitesReducer(initialState, deleteSiteAction);
+
+    expect(newState).toEqual({ ...initialState, isPanelOpen: true });
+  });
+
   it('DeleteSiteFail - should put the busy status on false', () => {
     initialState.isBusy = true;
+    initialState.isPanelOpen = true;
     const deleteSiteAction = createAction(SitesActionTypes.DeleteSiteFailure);
 
     const newState = sitesReducer(initialState, deleteSiteAction);
 
     expect(newState).toEqual({ ...initialState, isBusy: false });
+  });
+
+  it('DeleteSiteFail - should set the isPanelOpen to true', () => {
+    initialState.isBusy = false;
+    initialState.isPanelOpen = true;
+    const deleteSiteAction = createAction(SitesActionTypes.DeleteSiteFailure);
+
+    const newState = sitesReducer(initialState, deleteSiteAction);
+
+    expect(newState).toEqual({ ...initialState, isPanelOpen: true });
   });
 
   it('OpenPanel - should set the panel status to true', () => {

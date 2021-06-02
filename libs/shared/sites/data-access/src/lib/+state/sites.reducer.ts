@@ -66,16 +66,19 @@ export const reducer = createReducer(
   })),
   on(deleteSite, state => ({
     ...state,
-    isBusy: true
+    isBusy: true,
+    isPanelOpen: true
   })),
   on(deleteSiteSuccess, (state, action) => ({
     ...state,
     sites: state.sites.filter(s => s.id !== action.payload),
-    isBusy: false
+    isBusy: false,
+    isPanelOpen: false
   })),
   on(deleteSiteFailure, state => ({
     ...state,
-    isBusy: false
+    isBusy: false,
+    isPanelOpen: true
   })),
   on(openPanel, (state) => ({
     ...state,
