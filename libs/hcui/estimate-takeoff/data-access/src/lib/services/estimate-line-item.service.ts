@@ -187,6 +187,27 @@ export class EstimateLineItemService {
       });
   }
 
+  loadTotalLaborFromEstimateLineItem(estimateId: string): Observable<number> {
+    return this.httpClient.get<number>(
+      `${this.takeoffConfig.estimateLineItemURI}/labor/total/${estimateId}`,
+      this.headers
+    );
+  }
+
+  loadLaborDetailFromEstimateLineItem(estimateId: string): Observable<any> {
+    return this.httpClient.get<any>(
+      `${this.takeoffConfig.estimateLineItemURI}/labor/detail/${estimateId}`,
+      this.headers
+    );
+  }
+
+  loadTotalPriceFromEstimateLineItem(estimateId: string): Observable<number> {
+    return this.httpClient.get<number>(
+      `${this.takeoffConfig.estimateLineItemURI}/price/total/${estimateId}`,
+      this.headers
+    );
+  }
+
   private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null, drawingName = null) {
     const priceLaborUnit = contentItem.priceLaborUnit === undefined ? '' : contentItem.priceLaborUnit.toString() + ' ';
     const estimateLineItem: EstimateLineItem = {

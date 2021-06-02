@@ -6,7 +6,7 @@ import {
   GeneralExpensePricingModel, SubContractorsPricingModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, AllLaborPayloadModel,
   Breakdown, BreakdownPayloadModel, GlobalFactors
 } from '../models';
-
+import { EstimateLineItemPayload } from '@hcworkspace/data-models/estimate-models';
 export enum CloseoutActionTypes {
   ApiErrorCloseout = 'API Error Closeout',
   LoadLabor = '[Closeout] Load Labor',
@@ -68,7 +68,8 @@ export enum CloseoutActionTypes {
   UpdateTotals = "[Closeout] UpdateTotals",
   FinalPricingTotalsUpdated = "[Closeout] FinalPricingTotalsUpdated",
   LoadTotalLabor = "[Closeout] LoadTotalLabor",
-  TotalLaborLoaded = "[Closeout] TotalLaborLoaded"
+  TotalLaborLoaded = "[Closeout] TotalLaborLoaded",
+  LoadTotalLaborUsingEstimateLineItemData = "[Closeout] LoadTotalLaborUsingEstimateLineItemData",
 }
 
 
@@ -100,6 +101,11 @@ export class LoadLabor implements Action {
 
 export class LoadTotalLabor implements Action {
   readonly type = CloseoutActionTypes.LoadTotalLabor;
+}
+
+export class LoadTotalLaborUsingEstimateLineItemData implements Action {
+  readonly type = CloseoutActionTypes.LoadTotalLaborUsingEstimateLineItemData;
+  constructor(public payload: EstimateLineItemPayload) {}
 }
 
 export class LaborLoaded implements Action {
@@ -395,6 +401,7 @@ export type CloseoutAction =
   TotalLaborLoaded |
   LaborLoadError |
   LoadTotalLabor |
+  LoadTotalLaborUsingEstimateLineItemData |
 
   CreateLaborPayloadModel |
   CreateLaborPayloadModelSaved |
@@ -473,6 +480,7 @@ export const fromCloseoutActions = {
   LaborLoaded,
   TotalLaborLoaded,
   LaborLoadError,
+  LoadTotalLaborUsingEstimateLineItemData,
 
   CreateLaborPayloadModel,
   CreateLaborPayloadModelSaved,

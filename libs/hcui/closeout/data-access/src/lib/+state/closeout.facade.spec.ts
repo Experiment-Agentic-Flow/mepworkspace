@@ -14,7 +14,7 @@ import { LaborLoaded, ResetFinalPricing, LoadTotalLabor, LoadLabor, StartLabor, 
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LoadFinalPricing, CreateFinalPricingPayloadModel, UpdateTotals,
   UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel,
   UpdateSubContractorsPricingModel, LoadBreakdown, CreateBreakdownPayloadModel, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel,
-  UpdateDrawingsBreakdownsModel, ApiErrorCloseout, UpdateWbsBreakdownsModel } from './closeout.actions';
+  UpdateDrawingsBreakdownsModel, ApiErrorCloseout, UpdateWbsBreakdownsModel, LoadTotalLaborUsingEstimateLineItemData } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
 import { CloseoutService } from '../services/closeout.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -89,6 +89,13 @@ describe('CloseoutFacade', () => {
     const spy = spyOn(store, 'dispatch');
     facade.loadTotalLabor();
     expect(spy).toHaveBeenCalledWith(new LoadTotalLabor());
+  });
+
+  it('loadTotalLaborUsingEstimateLineItemData() should dispatch LoadTotalLaborUsingEstimateLineItemData', () => {
+    const mock = <any>{};
+    const spy = spyOn(store, 'dispatch');
+    facade.loadTotalLaborUsingEstimateLineItemData(mock);
+    expect(spy).toHaveBeenCalledWith(new LoadTotalLaborUsingEstimateLineItemData(mock));
   });
 
   it('saveLabor() should dispatch CreateLaborPayloadModel', () => {

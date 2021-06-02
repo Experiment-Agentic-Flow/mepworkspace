@@ -1,18 +1,67 @@
-import { switchMap } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY, LaborSection } from './closeout.reducer';
 import {
-  LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError,
-  LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSub, SubLoaded, SubLoadError,
-  LoadFinalPricing, FinalPricingLoaded, FinalPricingLoadError, CreateEquipmentPayloadModel, CreateEquipmentPayloadModelSaveError,
-  CreateEquipmentPayloadModelSaved, CreateGeneralExpensePayloadModel, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError,
-  CreateLaborPayloadModel, CreateLaborPayloadModelSaved, CreateSubPayloadModel, CreateSubPayloadModelSaveError, CreateSubPayloadModelSaved,
-  UpdateSubPayloadModel, UpdateQuoteSubPayloadModel as UpdateQuoteSubPayloadModel, UpdateMaterialPricingModel, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError,
-  UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, UpdateSystemsBreakdownsModel, CreateBreakdownPayloadModelSaveError,
-  CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel, StartLabor, LaborStarted, LaborStartedError, CreateBreakdownPayloadModel,
-  CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, UpdateTotals, FinalPricingTotalsUpdated, TotalLaborLoaded, LoadTotalLabor, UpdateWbsBreakdownsModel
+  LoadLabor,
+  LaborLoaded,
+  LaborLoadError,
+  CloseoutActionTypes,
+  LoadEquipment,
+  EquipmentLoaded,
+  EquipmentLoadError,
+  LoadGeneralExpense,
+  GeneralExpenseLoaded,
+  GeneralExpenseLoadError,
+  LoadSub,
+  SubLoaded,
+  SubLoadError,
+  LoadFinalPricing,
+  FinalPricingLoaded,
+  FinalPricingLoadError,
+  CreateEquipmentPayloadModel,
+  CreateEquipmentPayloadModelSaveError,
+  CreateEquipmentPayloadModelSaved,
+  CreateGeneralExpensePayloadModel,
+  CreateGeneralExpensePayloadModelSaved,
+  CreateGeneralExpensePayloadModelSaveError,
+  CreateLaborPayloadModel,
+  CreateLaborPayloadModelSaved,
+  CreateSubPayloadModel,
+  CreateSubPayloadModelSaveError,
+  CreateSubPayloadModelSaved,
+  UpdateSubPayloadModel,
+  UpdateQuoteSubPayloadModel,
+  UpdateMaterialPricingModel,
+  CreateFinalPricingPayloadModelSaved,
+  CreateFinalPricingPayloadModelSaveError,
+  UpdateLaborPricingModel,
+  UpdateRentalEquipmentPricingModel,
+  UpdateGeneralExpensePricingModel,
+  UpdateSubContractorsPricingModel,
+  UpdateSystemsBreakdownsModel,
+  CreateBreakdownPayloadModelSaveError,
+  CreateBreakdownPayloadModelSaved,
+  LoadBreakdown,
+  BreakdownLoaded,
+  UpdateDrawingsBreakdownsModel,
+  UpdateGlobalFactorsModel,
+  StartLabor,
+  LaborStarted,
+  LaborStartedError,
+  CreateBreakdownPayloadModel,
+  CreateFinalPricingPayloadModel,
+  RentalEquipmentUpdated,
+  GeneralExpenseUpdated,
+  SubContractorUpdated,
+  MaterialPricingUpdated,
+  LaborPricingUpdated,
+  UpdateTotals,
+  FinalPricingTotalsUpdated,
+  TotalLaborLoaded,
+  LoadTotalLabor,
+  UpdateWbsBreakdownsModel,
+  LoadTotalLaborUsingEstimateLineItemData,
 } from './closeout.actions';
 import { CloseoutService } from '../services/closeout.service';
 import { map, concatMap } from 'rxjs/operators';
@@ -60,6 +109,24 @@ export class CloseoutEffects {
       return new LaborLoadError(error);
     }
   });
+
+  @Effect()
+  loadTotalLaborUsingEstimateLineItemData$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadTotalLaborUsingEstimateLineItemData, {
+    run: (action: LoadTotalLaborUsingEstimateLineItemData, state: any) => {
+      const stateEstimate = { ...state[ESTIMATE_FEATURE_KEY] };
+      return this.closeoutService.getTotalLaborUsingEstimateLineItemData(stateEstimate.selectedId, action.payload).pipe(
+        map(data => {
+          return new TotalLaborLoaded(data);
+        })
+      )
+    },
+    onError: (action: LoadTotalLaborUsingEstimateLineItemData, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'LoadLabor');
+      return new LaborLoadError(error);
+    }
+  });
+
 
   @Effect()
   saveLabor$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateLaborPayloadModel, {

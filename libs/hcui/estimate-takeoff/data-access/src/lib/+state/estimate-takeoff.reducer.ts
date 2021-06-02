@@ -1,4 +1,4 @@
-import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, EstimateLineItemBreakdown, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
@@ -11,6 +11,11 @@ export interface EstimateTakeoffState {
   isEstimateItemQuantityUpdated: boolean;
   isEstimateItemDeleted: boolean;
   isEstimateItemError: boolean;
+  drawingBreakdowns: EstimateLineItemBreakdown[];
+  systemBreakdowns: EstimateLineItemBreakdown[];
+  totalLabor: number;
+  totalPrice: number;
+  wbsBreakdowns: EstimateLineItemBreakdown[];
 }
 
 export interface EstimateTakeoffPartialState {
@@ -25,7 +30,12 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemCreated: false,
   isEstimateItemQuantityUpdated: false,
   isEstimateItemDeleted: false,
-  isEstimateItemError: false
+  isEstimateItemError: false,
+  drawingBreakdowns: [],
+  systemBreakdowns: [],
+  totalLabor: 0,
+  totalPrice: 0,
+  wbsBreakdowns: []
 };
 
 export function estimatesTakeoffReducer(
@@ -64,7 +74,10 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.setSelectedLineItemMeasureType.type: {
       state = {
         ...state,
-        selectedEstimateLineItem: { ...state.selectedEstimateLineItem, measureType: action.measureType as ItemMeasureType }
+        selectedEstimateLineItem: {
+          ...state.selectedEstimateLineItem,
+          measureType: action.measureType as ItemMeasureType,
+        },
       };
       break;
     }
@@ -72,7 +85,7 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         isEstimateItemCreated: false,
-        isEstimateItemError: false
+        isEstimateItemError: false,
       };
       break;
     }
@@ -81,7 +94,7 @@ export function estimatesTakeoffReducer(
         ...state,
         selectedEstimateLineItem: undefined,
         isAddTakeoffSliderOpened: false,
-        isEstimateItemCreated: true
+        isEstimateItemCreated: true,
       };
       break;
     }
@@ -89,14 +102,14 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         isEstimateItemQuantityUpdated: false,
-        isEstimateItemError: false
+        isEstimateItemError: false,
       };
       break;
     }
     case EstimateTakeoffActions.updateLineItemQuantitySuccess.type: {
       state = {
         ...state,
-        isEstimateItemQuantityUpdated: true
+        isEstimateItemQuantityUpdated: true,
       };
       break;
     }
@@ -104,14 +117,14 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         isEstimateItemDeleted: false,
-        isEstimateItemError: false
+        isEstimateItemError: false,
       };
       break;
     }
     case EstimateTakeoffActions.deleteLineItemSuccess.type: {
       state = {
         ...state,
-        isEstimateItemDeleted: true
+        isEstimateItemDeleted: true,
       };
       break;
     }
@@ -119,7 +132,7 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         selectedEstimateLineItem: { ...state.selectedEstimateLineItem, quantity: undefined },
-        isEstimateItemError: true
+        isEstimateItemError: true,
       };
       break;
     }
@@ -128,7 +141,7 @@ export function estimatesTakeoffReducer(
         ...state,
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
-          quantity: action.quantity
+          quantity: action.quantity,
         },
       };
       if (action.quantity === 0) {
@@ -147,6 +160,28 @@ export function estimatesTakeoffReducer(
           priceTotal: action.calculated.totalPrice,
           laborTotal: action.calculated.totalLabor,
         },
+      };
+      break;
+    }
+    case EstimateTakeoffActions.loadTotalLaborFromEstimateLineItemSuccess.type: {
+      state = {
+        ...state,
+        totalLabor: action.labor
+      };
+      break;
+    }
+    case EstimateTakeoffActions.loadTotalPriceFromEstimateLineItemSuccess.type: {
+      state = {
+        ...state,
+         totalPrice: action.price
+      };
+      break;
+    }
+    case EstimateTakeoffActions.loadLaborDetailFromEstimateLineItemSuccess.type: {
+      state = {
+        ...state,
+        drawingBreakdowns: action.breakdowns.item1,
+        wbsBreakdowns: action.breakdowns.item2
       };
       break;
     }

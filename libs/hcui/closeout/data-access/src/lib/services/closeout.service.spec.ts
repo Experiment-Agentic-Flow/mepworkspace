@@ -74,6 +74,28 @@ describe('CloseoutService', () => {
     });
   });
 
+  describe('getTotalLaborUsingEstimateLineItemData()', () => {
+    it('should get total labor using estimate line item data', () => {
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.getTotalLaborUsingEstimateLineItemData('est1', {}).subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/v2/labor/completelabor/est1");
+      expect(req.request.method).toEqual('POST');
+    });
+
+    it('should error on total labor', () => {
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.getTotalLabor('est1').subscribe((success) => { }, (error) => { });
+
+      const req = httpTestingController.expectOne("http://service/closeouts/labor/completelabor/est1").error(new ErrorEvent('network error'))
+      expect(req).toBeFalsy();
+    });
+  });
+
   describe('saveLabor()', () => {
     it('should save labor', () => {
       const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);

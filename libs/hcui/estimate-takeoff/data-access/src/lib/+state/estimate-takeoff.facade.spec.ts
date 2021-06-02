@@ -207,4 +207,40 @@ describe('EstimateTakeoffFacade', () => {
       EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 3 })
     );
   });
+
+  it('loadTotalLaborFromEstimateLineItem should dispatch an action with the selected id to load the data', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.loadTotalLaborFromEstimateLineItem('test');
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.loadTotalLaborFromEstimateLineItem({ selectedEstimateId: 'test' })
+    );
+  });
+
+  it('loadLaborDetailFromEstimateLineItem should dispatch an action with the selected id to load the data', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.loadLaborDetailFromEstimateLineItem('test');
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.loadLaborDetailFromEstimateLineItem({ selectedEstimateId: 'test' })
+    );
+  });
+
+  it('loadTotalPriceFromEstimateLineItem should dispatch an action with the selected id to load the data', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.loadTotalPriceFromEstimateLineItem('test');
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.loadTotalPriceFromEstimateLineItem({ selectedEstimateId: 'test' })
+    );
+  });
 });

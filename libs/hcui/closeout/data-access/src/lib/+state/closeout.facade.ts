@@ -20,13 +20,15 @@ import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGener
   UpdateTotals,
   LoadTotalLabor,
   ResetFinalPricing,
-  UpdateWbsBreakdownsModel
+  UpdateWbsBreakdownsModel,
+  LoadTotalLaborUsingEstimateLineItemData
   } from './closeout.actions';
 import { BehaviorSubject } from 'rxjs';
 import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel,
   SubContractorGroup, SubContractor, FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel,
   RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, Breakdown,
   BreakdownPayloadModel, GlobalFactors } from  '../models';
+import { EstimateLineItemPayload } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -106,6 +108,10 @@ export class CloseoutFacade {
 
   loadTotalLabor() {
     this.store.dispatch(new LoadTotalLabor());
+  }
+
+  loadTotalLaborUsingEstimateLineItemData(eliPayload: EstimateLineItemPayload) {
+    this.store.dispatch( new LoadTotalLaborUsingEstimateLineItemData(eliPayload));
   }
 
   saveLabor(laborPayloadModel: LaborPayloadModel) {
