@@ -140,7 +140,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.activeAnnotations = null;
     //this.stateService.selectDrawing(selectedDrawing.id);
     this.selectedDrawingChanged.emit(selectedDrawing);
-
   };
 
   deleteDrawing(drawing: DrawingListModel) {
