@@ -5,7 +5,6 @@ import {
   EstimateTakeoffFacade,
   RequestOptions
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-// import { TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access'
 import DataSource from 'devextreme/data/data_source';
 import { filter } from 'node_modules/rxjs/operators';
 import { Observable } from 'rxjs';
@@ -77,7 +76,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   addEstimateItem = (estimateLineItem: EstimateLineItem, node: WbsNode) => this.estimateItemHelper.addEstimateItem(estimateLineItem, node);
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
-  clearCanvasCommand = (id: any) => this.annotationsFacade.clearActiveCanvasCommand(id)
+  clearCanvasCommand = () => this.annotationsFacade.clearActiveCanvasCommand();
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
@@ -117,7 +116,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     private estimateLineItemService: EstimateLineItemService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
-    // private takeoffFacade: TakeoffFacade,
     private licenseFacade: LicenseFacade,
     private wbsFacade: WbsFacade
   ) {

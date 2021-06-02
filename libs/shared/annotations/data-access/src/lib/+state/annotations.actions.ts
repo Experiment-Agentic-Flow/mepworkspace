@@ -1,6 +1,7 @@
 import { createAction, union } from '@ngrx/store';
 import { AnnotationGroup } from '../models/annotation-group.model';
 import { Annotation } from '../models/annotation.model';
+import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 
 export const createAnnotationGroup = createAction(
   '[Annotations] Create AnnotationGroup',
@@ -118,19 +119,14 @@ export const toggleCanvasRefresh = createAction(
   (payload: boolean) => ({payload})
 )
 
-// export const newUnloadTakeOff = createAction(
-//   '[Annotations] Set New Unload  Canvas',
-//   (payload: any) => ({payload})
-// )
-
 export const setActiveCanvasCommand = createAction(
   '[Annotations] Set Active Canvas Command',
-  (payload: any) => ({payload})
-)
+  (payload: CanvasCommand) => ({payload})
+);
 
 export const clearActiveCanvasCommand = createAction(
   '[Annotations] Clear Active Canvas Command'
-)
+);
 
 const allAnnotationActions = union({
   createAnnotationGroup,
@@ -158,7 +154,6 @@ const allAnnotationActions = union({
   saveNonTakeoffAnnotationsSuccess,
   saveNonTakeoffAnnotationsError,
   toggleCanvasRefresh,
-  // newUnloadTakeOff,
   setActiveCanvasCommand,
   clearActiveCanvasCommand
 });

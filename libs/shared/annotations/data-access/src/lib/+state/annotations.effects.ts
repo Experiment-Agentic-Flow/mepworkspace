@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ToolsService } from '@hcworkspace/canvas';
 import { CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
-import { AddTakeoffCanvasCommand } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as AnnotationActions from './annotations.actions';
 import { map, catchError, concatMap, mergeMap } from 'rxjs/operators';
@@ -34,7 +33,7 @@ export class AnnotationsEffects {
          message: ''
        };
        return this.toolsService.buildCommand(commandRequest).pipe(
-         map((data:any) => {
+         map((data: any) => {
            return AnnotationActions.setActiveCanvasCommand(data);
          })
        );
@@ -50,9 +49,10 @@ export class AnnotationsEffects {
         message: null
       };
       return this.toolsService.buildCommand(commandRequest).pipe(
-        map((data:any) => {
+        map((data: any) => {
           return AnnotationActions.setActiveCanvasCommand(data);
-        }));
+        })
+      );
     })
   ));
 
@@ -65,9 +65,10 @@ export class AnnotationsEffects {
         message: null
       };
       return this.toolsService.buildCommand(cancelCommandRequest).pipe(
-        mergeMap((data:any) => {
+        mergeMap((data: any) => {
           return [AnnotationActions.setActiveCanvasCommand(data)];
-        }));
+        })
+      );
     })
   ));
 
@@ -83,7 +84,7 @@ export class AnnotationsEffects {
             AnnotationActions.loadAnnotationsTemplateError("")
           );
         })
-      )
+      );
     })
   ));
 
@@ -96,9 +97,10 @@ export class AnnotationsEffects {
         message: null
       };
       return this.toolsService.buildCommand(commandRequest).pipe(
-        map((data:any) => {
+        map((data: any) => {
           return AnnotationActions.setActiveCanvasCommand(data);
-        }));
+        })
+      );
     })
   ));
 
@@ -114,7 +116,7 @@ export class AnnotationsEffects {
             AnnotationActions.loadDrawingAnnotationsError()
           );
         })
-      )
+      );
     })
   ));
 
