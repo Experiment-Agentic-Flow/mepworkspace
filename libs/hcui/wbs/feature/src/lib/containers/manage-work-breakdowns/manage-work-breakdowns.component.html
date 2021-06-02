@@ -22,7 +22,10 @@
     <div class="manage-wbs-grid-container mep-grid mep-grid-compact">
       <mep-grid id="manageWbsGrid" [gridOptions]="gridOptions">
         <div *mepTemplate="let data of 'editButtonsTemplate'">
-          <dx-button id="btnAdd" class="toolbar-button ticons ticons-add">
+          <dx-button 
+          id="btnAdd" 
+          class="toolbar-button ticons ticons-add"
+          (click)="onAddNode()">
           </dx-button>
           <dx-button
             id="btnDelete"
