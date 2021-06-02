@@ -252,7 +252,7 @@ export class ItemManagerEffects {
     })
   ));
 
-  saveFavouriteItems$ = createEffect(() => this.actions$.pipe(
+  saveFavouriteListItem$ = createEffect(() => this.actions$.pipe(
     ofType(ItemManagerActions.addFavouriteListItem.type),
     concatMap( action => {
       return this.itemManagerService.saveFavouriteItems(action.payload.favouriteId,action.payload.favouriteListItem).pipe(

@@ -25,7 +25,8 @@ export enum FavoriteSource {
   Assemblies = 'Assemblies',
   Topaz = 'Topaz',
   Luckins = 'Luckins',
-  MyContent = 'MyContent'
+  MyContent = 'MyContent',
+  BuildingData = 'BuildingData'
 }
 
 
