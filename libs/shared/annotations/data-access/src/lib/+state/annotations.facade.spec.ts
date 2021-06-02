@@ -6,8 +6,7 @@ import { Store } from '@ngrx/store';
 import { EMPTY, of } from 'rxjs';
 import { annotationsQuery } from './annotations.selectors';
 import * as annotationsActions from './annotations.actions';
-import { DateutilsService } from '@hcworkspace/utils-common';
-import {CanvasCommand} from '@hcworkspace/data-models/estimate-models'; 
+import { CanvasCommand } from '@hcworkspace/data-models/estimate-models'; 
 
 describe('AnnotationsFacade', () => {
 
@@ -188,11 +187,9 @@ describe('AnnotationsFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const facade = TestBed.inject(AnnotationsFacade);
-      const command: CanvasCommand = <any>{id: '1',name: 'test Command'};
+      const command: CanvasCommand = <any>{id: '1', name: 'test Command'};
       facade.setActiveCanvasCommand(command);
-      const action = dispatchSpy.calls.argsFor(0)[0];
-      const resp = annotationsActions.setActiveCanvasCommand(command);
-      expect(action).toEqual(resp);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setActiveCanvasCommand(command));
     });
   })
 
@@ -202,7 +199,6 @@ describe('AnnotationsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const facade = TestBed.inject(AnnotationsFacade);
       facade.clearActiveCanvasCommand();
-      // const action = dispatchSpy.calls.first().args[0];  
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearActiveCanvasCommand());
     })
   })

@@ -22,6 +22,7 @@ import { ToolsService } from '@hcworkspace/canvas';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
 import { MockService } from 'ng-mocks';
+import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 
 describe('GraphicalTakeoffEffects', () => {
   let actions$: Observable<any>;
@@ -53,6 +54,7 @@ describe('GraphicalTakeoffEffects', () => {
       isAnnotationGroupError$: of(false),
       deleteAnnotationGroupById() {},
       loadAnnotationsForDrawing(drawingId) {},
+      setActiveCanvasCommand(command: CanvasCommand){}
     };
 
     const annotationsServiceStub = {
@@ -747,7 +749,7 @@ describe('GraphicalTakeoffEffects', () => {
   //end describe deleteTakeoff
 
   describe('deleteTakeoffSuccess$', () => {
-    it('should build a command and add it using the takeoff facade', () => {
+    it('should build a command and add it using the annotations facade', () => {
       const toolsService = TestBed.inject(ToolsService);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
 

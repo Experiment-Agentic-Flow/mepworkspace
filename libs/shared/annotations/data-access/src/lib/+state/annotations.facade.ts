@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { CanvasObject,CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import { Store } from "@ngrx/store";
 import { AnnotationsPartialState } from "./annotations.reducer";
 import * as AnnotationActions from './annotations.actions';
@@ -72,10 +72,10 @@ export class AnnotationsFacade {
   }
 
   setActiveCanvasCommand(command: CanvasCommand) {
-    this.store.dispatch(AnnotationActions.setActiveCanvasCommand(command))
+    this.store.dispatch(AnnotationActions.setActiveCanvasCommand(command));
   }
 
-  clearActiveCanvasCommand(command?: any){
-    this.store.dispatch(AnnotationActions.clearActiveCanvasCommand())
+  clearActiveCanvasCommand(){
+    this.store.dispatch(AnnotationActions.clearActiveCanvasCommand());
   }
 }

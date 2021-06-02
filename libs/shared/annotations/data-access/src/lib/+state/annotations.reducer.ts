@@ -192,8 +192,6 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = { ...state, isCanvasRefreshEnabled: action.payload };
       break;
     }
-
-    //set active canvas commmand
     case setActiveCanvasCommand.type: {
       state = {
         ...state,

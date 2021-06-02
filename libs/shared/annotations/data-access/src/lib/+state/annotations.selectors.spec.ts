@@ -12,7 +12,7 @@ describe('Annotations Selectors', () => {
       isAnnotationGroupUpdated: true,
       isAnnotationGroupDeleted: true,
       isCanvasRefreshEnabled: true,
-      activeCommand: true
+      activeCommand: <any>{}
      } };
   });
 
@@ -155,23 +155,12 @@ describe('Annotations Selectors', () => {
     expect(result).toBe(true);
   });
 
-  it('getActiveCanvasCommand() should return null if loaded is false', () => {
+  it('getActiveCanvasCommand() should return activeCommand', () => {
     const updatedState = storeState;
-    updatedState.annotations.loaded = false;
-    updatedState.annotations.activeCommand = null;
-    const results = annotationsQuery.getActiveCanvasCommand(updatedState);
-    expect(results).toBeNull();
-  });
-
-  it('getActiveCanvasCommand() should return activeCommand if loaded is true', () => {
-    const updatedState = storeState;
-    updatedState.annotations.loaded = true;
-
     const activeCommand = <CanvasCommand>{
       command: COMMAND.cancelRun
     };
     updatedState.annotations.activeCommand = activeCommand;
-
     const results = annotationsQuery.getActiveCanvasCommand(updatedState);
     expect(results).toBe(activeCommand);
   });

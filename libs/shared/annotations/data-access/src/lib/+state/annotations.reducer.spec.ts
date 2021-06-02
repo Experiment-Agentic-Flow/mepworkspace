@@ -2,7 +2,7 @@ import { annotationsReducer, AnnotationsState, initialState } from './annotation
 import * as annotationsActions from './annotations.actions';
 import { Annotation } from '../models/annotation.model';
 import { AnnotationGroup } from '../models/annotation-group.model';
-import {CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY, initialTakeoffState } from '@hcworkspace/data-models/estimate-models'; 
+import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models'; 
 
 describe('Annotations Reducer', () => {
   beforeEach(() => {});
@@ -422,8 +422,8 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('valid annotations actions ', () => {
-    it('should add a new active command if setActiveCanvasCommand action is executed.', () => {
+  describe('canvas active command actions', () => {
+    it('should set activeCommand when setActiveCanvasCommand action is executed.', () => {
       const newCommand: CanvasCommand = {
         id: '1',
         command: COMMAND.changeTool,
