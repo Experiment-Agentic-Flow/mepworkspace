@@ -7,7 +7,7 @@ import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
+import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/my-content/data-access';
 
 describe('CreateCustomItemService', () => {
   beforeEach(() => {

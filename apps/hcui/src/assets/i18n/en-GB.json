@@ -628,7 +628,7 @@
       "cancelSearch": "Cancel"
     },
     "auditTrail": "Audit Trail",
-    "quickTakeoff": "Favourites",
+    "favoritesTakeoff": "Favourites",
     "library": "Library",
     "customItemText": "Custom Items"
   },

@@ -11,19 +11,31 @@ export class AnnotationToolsHandler {
     tool.initialize(canvas);
 
     if (tool.onMouseUp) {
-      canvas.on('mouse:up', tool.createHandler('onMouseUp'));
+      canvas.on('mouse:up', this.createHandler(tool, 'onMouseUp'));
     }
     if (tool.onMouseMove) {
-      canvas.on('mouse:move', tool.createHandler('onMouseMove'));
+      canvas.on('mouse:move', this.createHandler(tool, 'onMouseMove'));
     }
     if (tool.onKeyDown) {
-      canvas.on('key:down', tool.createHandler('onKeyDown'));
+      canvas.on('key:down', this.createHandler(tool, 'onKeyDown'));
     }
     if (tool.endRun) {
-      canvas.on(Constants.EVENTS.endRun, tool.createHandler('endRun'));
+      canvas.on(Constants.EVENTS.endRun, this.createHandler(tool, 'endRun'));
     }
     if (tool.cancelRun) {
-      canvas.on(Constants.EVENTS.cancelRun, tool.createHandler('cancelRun'));
+      canvas.on(Constants.EVENTS.cancelRun, this.createHandler(tool, 'cancelRun'));
     }
+  }
+
+  /**
+   * Creates event handler (function) for this tool.
+   */
+  private createHandler(tool: AnnotationTool, methodName: keyof AnnotationTool): (arg) => void {
+    const conditionedHandler = (eventArg) => {
+      if (tool.isActive()) {
+        (tool[methodName] as (...args: any) => any)(eventArg);
+      }
+    };
+    return conditionedHandler.bind(tool);
   }
 }

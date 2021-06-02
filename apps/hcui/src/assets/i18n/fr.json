@@ -629,7 +629,7 @@
       "cancelSearch": "Annuler"
     },
     "auditTrail": "Liste d'articles",
-    "quickTakeoff": "Favoris",
+    "favoritesTakeoff": "Favoris",
     "library": "Bibliothèque",
     "customItemText": "Articles personnalisés"
   },
