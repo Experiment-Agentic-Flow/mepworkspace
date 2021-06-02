@@ -12,6 +12,7 @@ import { CompanySettingsHelper } from "../../../../common/helpers/company-settin
 import { SearchHelper } from "../../../../common/helpers/estimates/takeoff/search.helper";
 import { AssembliesTest1Data } from "../../../../common/data-setup/estimates/takeoff/assemblies.data";
 import { SearchPage } from "../../../../page-models/estimates/takeoff/search.page";
+import { EstimateTakeoffPage } from "../../../../page-models/estimates/takeoff/estimate-takeoff.page";
 import { AddTakeoffItemSliderPage } from "../../../../page-models/estimates/takeoff/add-takeoff-item-slider.page";
 import { protractor } from "protractor/built/ptor";
 
@@ -34,6 +35,7 @@ describe('Full screen takeoff, Assembly takeoff slider - pricing and labor secti
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
+            await new EstimateTakeoffPage().clickSearchButton();
             await new SearchHelper().selectSourceAndSearch('Steel Strut 4 x Beam Clamp + Bolt + Washer', ContentSourceResources.Assemblies);
             await new SearchPage().selectassmbly(1);
             await new SearchPage().ClickTakeoffItemButton();

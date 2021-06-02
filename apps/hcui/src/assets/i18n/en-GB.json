@@ -628,7 +628,7 @@
       "cancelSearch": "Cancel"
     },
     "auditTrail": "Audit Trail",
-    "quickTakeoff": "Favourites",
+    "favoritesTakeoff": "Favourites",
     "library": "Library",
     "customItemText": "Custom Items"
   },
@@ -785,6 +785,7 @@
       "nextSummary": "Next: Summary",
       "unableToRotate": "Unable to rotate drawing because there are annotations or takeoffs",
       "polygon": "Polygon",
+      "dimension": "Dimension",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",
@@ -1204,7 +1205,8 @@
     "workBreakdownSelection": {
       "workBreakdownSection": "Work Breakdown",
       "workBreakdownPlaceholder": "Filter or add new tag",
-      "manageWorkBreakdownOption": "Manage Work Breakdowns"
+      "manageWorkBreakdownOption": "Manage Work Breakdowns",
+      "workBreakdownPlaceholderEditMode": "Select..."
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Failed to create customer Work Breakdown repository",
@@ -1218,6 +1220,10 @@
       "referenceDataCategory": "Work Breakdown data reference category not defined",
       "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
+    },
+    "workBreakdownValidations": {
+      "emptyTagName": "Tag name is required",
+      "alreadyExists": "This tag is already available"
     }
   },
   "countries": {
@@ -1696,6 +1702,7 @@
       "approved": "Approved",
       "nonApproved": "Non approved"
     },
+    "failedSaveDirectCost": "Failed to save direct cost",
     "failedLoadDirectCosts": "Failed to load direct costs",
     "grid": {
       "category": "Category",

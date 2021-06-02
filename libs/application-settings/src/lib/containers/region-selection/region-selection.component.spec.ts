@@ -392,5 +392,8 @@ describe('RegionSelectionComponent', () => {
     expect(component.skuRegionMappings["SUB-ESTMEP-PRO-EDU"]).toEqual(['US', 'CA']);
     expect(component.skuRegionMappings["SUB-ABEST-EDU"]).toEqual(['US', 'CA']);
     expect(component.skuRegionMappings["SUB-ACEST-EDU"]).toEqual(['US', 'CA']);
+    expect(component.skuRegionMappings["SUB-VDCPROPLUS-D"]).toEqual(['US', 'CA']);
+    expect(component.skuRegionMappings["SUB-VDCPROPLUS-EDU"]).toEqual(['US', 'CA']);
+    expect(component.skuRegionMappings["SUB-CADPROPLUS-NFR"]).toEqual(['US', 'CA']);
   });
 });

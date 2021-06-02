@@ -2,21 +2,6 @@ import ActiveCanvas from './active-canvas';
 import { ActiveKeys } from './active-keys';
 
 describe('Active Canvas', () => {
-  describe('isPolarActive()', function () {
-    [
-      { toggle: true, override: true, expected: false },
-      { toggle: true, override: false, expected: true },
-      { toggle: false, override: true, expected: true },
-      { toggle: false, override: false, expected: false },
-    ].forEach((testCase) =>
-      it(`should return true if toggle is ${testCase.toggle} and override is ${testCase.override}`, function () {
-        ActiveCanvas.polarMode = testCase.toggle;
-        ActiveKeys.keys.active = testCase.override ? 'Control' : '';
-
-        expect(ActiveCanvas.isPolarActive()).toBe(testCase.expected);
-      })
-    );
-  });
 
   describe(`text objects' styles`, () => {
     Object.entries({

@@ -1,8 +1,34 @@
 import { fabric } from 'fabric';
 import ActiveCanvas from './+state/active-canvas';
 import { CanvasManager } from './canvas-manager';
+import Config from './config/config';
+import CallbackHandler from './core/callback-handler';
+import Connection from './core/connection';
 import Selector from './core/selector';
+import Utilities from './core/utilities';
+import CursorEvents from './events/cursor';
+import KeyboardEvents from './events/keyboard';
+import ObjectEvents from './events/object';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
+import CrosshairMode from './modes/crosshair';
+import PanMode from './modes/pan';
+import PatternSearchMode from './modes/pattern-search';
+import ArrowLineTool from './tools/arrow-line';
+import CalibrateScaleTool from './tools/calibrate-scale';
+import CircleTool from './tools/circle';
+import ConnectedLineTool from './tools/connected-line';
+import DimensionLineTool from './tools/dimension-line';
+import HighlighterTool from './tools/highlighter';
+import HighlighterLineTool from './tools/highlighter-line';
+import LinkedViewTool from './tools/linked-view';
+import PaintBrushTool from './tools/paint-brush';
+import PointGroupTool from './tools/point-group';
+import PolygonTool from './tools/polygon';
+import RectangleTool from './tools/rectangle';
+import RectangleWorkspaceTool from './tools/rectangle-workspace';
+import SearchResultsTool from './tools/search-result';
+import StickyNoteTool from './tools/sticky-note';
+import { AnnotationToolsHandler } from './tools/tools.handler';
 
 describe('Canvas Manager', () => {
   let canvasManager: CanvasManager;
@@ -15,7 +41,34 @@ describe('Canvas Manager', () => {
     spyOn(ActiveCanvas.canvas, 'sendBackwards');
     spyOn(ActiveCanvas.canvas, 'sendToBack');
 
+    spyOn(AnnotationToolsHandler.prototype, 'bindTools');
+    spyOn(ArrowLineTool, 'bindToolArrowLine');
+    spyOn(CalibrateScaleTool, 'bindToolCalibrateScale');
+
+    spyOn(CallbackHandler, 'setCallbackHandler');
+
+    spyOn(CircleTool, 'bindToolCircle');
+    spyOn(ConnectedLineTool, 'bindToolConnectedLine');
+    spyOn(CrosshairMode, 'bindCrosshairMode');
+    spyOn(CursorEvents, 'bindCursorEvents');
+
     spyOn(FabricExtensionsService, 'initialize');
+
+    spyOn(HighlighterTool, 'bindToolHighlighter');
+    spyOn(KeyboardEvents, 'bindKeyboardEvents');
+    spyOn(LinkedViewTool, 'bindToolLinkedView');
+    spyOn(ObjectEvents, 'bindObjectEvents');
+    spyOn(PaintBrushTool, 'bindToolBrush');
+    spyOn(PanMode, 'bindPanMode');
+    spyOn(PatternSearchMode, 'bindModePatternSearch');
+    spyOn(PointGroupTool, 'bindToolPointGroup');
+    spyOn(PolygonTool, 'bindTool');
+    spyOn(RectangleTool, 'bindToolRectangle');
+    spyOn(RectangleWorkspaceTool, 'bindToolRectangleWorkspace');
+    spyOn(SearchResultsTool, 'bindToolSearchResult');
+    spyOn(StickyNoteTool, 'bindToolStickyNote');
+
+    spyOn(Utilities, 'setCursors');
   });
 
   let spyResults;
@@ -26,6 +79,8 @@ describe('Canvas Manager', () => {
       },
     };
 
+    spyOn(Connection, 'bindConnectedObjects');
+
     spyOn(Selector, 'getGroupByObject').and.callFake(() => spyResults.Selector.getGroupByObject);
     spyOn(Selector, 'getObjectGroup');
   });
@@ -35,6 +90,32 @@ describe('Canvas Manager', () => {
       (FabricExtensionsService.initialize as jasmine.Spy).calls.reset();
       canvasManager = new CanvasManager();
       expect(FabricExtensionsService.initialize).toHaveBeenCalledWith();
+    });
+  });
+
+  describe('init', () => {
+    it('should bind tools', () => {
+      canvasManager.init({
+        keybindings: Config.keybindings,
+        snapAngles: Config.snapAngles,
+        callback: CallbackHandler.invoke,
+      });
+
+      expect(AnnotationToolsHandler.prototype.bindTools).toHaveBeenCalledWith(ActiveCanvas.canvas, [
+        jasmine.any(DimensionLineTool),
+        jasmine.any(HighlighterLineTool),
+      ]);
+    });
+  });
+
+  describe('bindConnectedObjects', () => {
+    it('should bind all canvas connected objects', () => {
+      const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
+      spyOn(ActiveCanvas.canvas, 'getObjects').and.returnValue([...objects] as any);
+
+      canvasManager.bindConnectedObjects();
+
+      expect(Connection.bindConnectedObjects).toHaveBeenCalledWith(objects);
     });
   });
 

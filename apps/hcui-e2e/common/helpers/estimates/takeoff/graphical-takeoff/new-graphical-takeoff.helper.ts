@@ -53,7 +53,7 @@ export class NewGraphicalTakeoffHelper {
     await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickSearchButton();
     await browser.sleep(3000);
-    await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(50000);
+    await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(70000);
     await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickFirstRecordReturnedFromSearch();
     await browser.sleep(3000);
