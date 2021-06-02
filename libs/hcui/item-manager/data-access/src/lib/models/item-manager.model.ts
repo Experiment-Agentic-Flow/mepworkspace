@@ -21,14 +21,6 @@ export enum Discriminator {
   UK = 'UK'
 }
 
-export enum FavoriteSource {
-  Assemblies = 'Assemblies',
-  Topaz = 'Topaz',
-  Luckins = 'Luckins',
-  MyContent = 'MyContent'
-}
-
-
 export class ItemManagerObject implements IItemManagerObject {
   id: string;
   name: string;

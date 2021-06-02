@@ -1,30 +1,55 @@
 import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 
 import { NavigationService } from './navigation.service';
 
 describe('NavigationService', () => {
-  let navigationService: NavigationService;
+  describe('Main Vertical Menu', () => {
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-    navigationService = TestBed.inject(NavigationService);
-  });
+    it('should NEVER display when an estimate is not selected', () => {
+      const setupTranslationsMenu = <any>{ };
+      const subject = new NavigationService(
+        <any>{ selectedEstimate$: of(), estimateSetupUrlForEstimate$: of(undefined) },
+        <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+        <any>{ allDrawings$: of([]) },
+      );
 
-  it('should be created', () => {
-    expect(navigationService).toBeTruthy();
-  });
-
-  it('should have menuItems = empty array', (done) => {
-    navigationService.menuItems$.subscribe((items) => {
-      expect(items).toEqual([]);
-      done();
+      const emissions = [];
+      subject.menuItems$.subscribe(v => emissions.push(v));
+      expect(emissions).toEqual([]);
     });
-  });
 
-  it('should have hideSystems$ = true', (done) => {
-    navigationService.hideSystems$.subscribe((hideSystem) => {
-      expect(hideSystem).toEqual(true);
-      done();
-    });
+    describe('Takeoff', () => {
+      it('should navigate to /ticksheet when there are no digital drawings.', () => {
+        const setupTranslationsMenu = <any>{ takeoff: 'Takeoff' };
+        const subject = new NavigationService(
+          <any>{ selectedEstimate$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
+          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+          <any>{ allDrawings$: of([]) }
+        );
+        const emissions = [];
+        subject.menuItems$.subscribe(v => emissions.push(v));
+
+        const staticItems = emissions[0].filter(emission => emission.text === setupTranslationsMenu.takeoff);
+        expect(staticItems).toEqual([ ]);
+      });
+
+      it('should navigate to /takeoff when there are digital drawings.', () => {
+        const setupTranslationsMenu = <any>{ takeoff: 'Takeoff' };
+        const subject = new NavigationService(
+          <any>{ selectedEstimate$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
+          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+          <any>{ allDrawings$: of([{ isDigitalDrawing: true }]) }
+        );
+
+        const emissions = [];
+        subject.menuItems$.subscribe(v => emissions.push(v));
+
+        const staticItems = emissions[0].filter(emission => emission.text === setupTranslationsMenu.takeoff);
+        expect(staticItems).toEqual([
+          { text: setupTranslationsMenu.takeoff, link: '/takeoff', dataTest: 'takeoff-link' }
+        ]);
+      });
+    });   
   });
 });

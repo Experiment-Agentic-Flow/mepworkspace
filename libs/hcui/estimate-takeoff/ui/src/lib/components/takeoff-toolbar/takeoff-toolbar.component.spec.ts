@@ -80,9 +80,9 @@ describe('TakeoffToolbarComponent', () => {
     expect(clickSpy).toHaveBeenCalled();
   }));
 
-  it('Quick takeoff (favourites) button should be hidden', fakeAsync(() => {
-    const quickTakeoffButton = fixture.debugElement.nativeElement.querySelector('#quickTakeoffBtn');
-    expect(quickTakeoffButton).toBeNull();
+  it('favourites takeoff button should be hidden', fakeAsync(() => {
+    const favoritesTakeoffButton = fixture.debugElement.nativeElement.querySelector('#favoritesTakeoffBtn');
+    expect(favoritesTakeoffButton).toBeNull();
   }));
 
   describe('ngOnInit', () => {
@@ -104,8 +104,8 @@ describe('TakeoffToolbarComponent', () => {
   });
   
   describe('setDefaultActiveElement', () => {
-    it('should call setActiveElement if defaultActiveItem has Quick value', () => {
-      component.defaultActiveItem = ToolbarOptions.Quick;
+    it('should call setActiveElement if defaultActiveItem has Favorites value', () => {
+      component.defaultActiveItem = ToolbarOptions.Favorites;
       const setActiveSpy = spyOn(component, "setActiveElement");
 
       component.setDefaultActiveElement();

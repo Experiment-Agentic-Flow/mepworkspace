@@ -40,6 +40,9 @@
     "saveEstimateButton": "Save estimate",
     "createEstimateButton": "Create estimate"
   },
+  "menu": {
+    "takeoff": "Takeoff"
+  },
   "drawings": {
     "title": "Upload your drawings",
     "takeOffWithDrawings": "Takeoff with drawings",
