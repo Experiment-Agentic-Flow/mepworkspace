@@ -1,6 +1,7 @@
 import { AnnotationGroup } from '../models/annotation-group.model';
 import {Annotation} from '../models/annotation.model';
 import { annotationsQuery, getFlattenedAnnotations } from './annotations.selectors';
+import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 
 describe('Annotations Selectors', () => {
   let storeState;
@@ -10,7 +11,8 @@ describe('Annotations Selectors', () => {
       isAnnotationGroupError: true,
       isAnnotationGroupUpdated: true,
       isAnnotationGroupDeleted: true,
-      isCanvasRefreshEnabled: true
+      isCanvasRefreshEnabled: true,
+      activeCommand: true
      } };
   });
 
@@ -153,4 +155,24 @@ describe('Annotations Selectors', () => {
     expect(result).toBe(true);
   });
 
+  it('getActiveCanvasCommand() should return null if loaded is false', () => {
+    const updatedState = storeState;
+    updatedState.annotations.loaded = false;
+    updatedState.annotations.activeCommand = null;
+    const results = annotationsQuery.getActiveCanvasCommand(updatedState);
+    expect(results).toBeNull();
+  });
+
+  it('getActiveCanvasCommand() should return activeCommand if loaded is true', () => {
+    const updatedState = storeState;
+    updatedState.annotations.loaded = true;
+
+    const activeCommand = <CanvasCommand>{
+      command: COMMAND.cancelRun
+    };
+    updatedState.annotations.activeCommand = activeCommand;
+
+    const results = annotationsQuery.getActiveCanvasCommand(updatedState);
+    expect(results).toBe(activeCommand);
+  });
 });

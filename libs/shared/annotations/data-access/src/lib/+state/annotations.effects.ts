@@ -34,8 +34,8 @@ export class AnnotationsEffects {
          message: ''
        };
        return this.toolsService.buildCommand(commandRequest).pipe(
-         map(data => {
-           return new AddTakeoffCanvasCommand(data);
+         map((data:any) => {
+           return AnnotationActions.setActiveCanvasCommand(data);
          })
        );
      })
@@ -50,10 +50,10 @@ export class AnnotationsEffects {
         message: null
       };
       return this.toolsService.buildCommand(commandRequest).pipe(
-        map(data => {
-          return new AddTakeoffCanvasCommand(data);
+        map((data:any) => {
+          return AnnotationActions.setActiveCanvasCommand(data);
         }));
-   })
+    })
   ));
 
   resetCurrentTakeoff$ = createEffect(() => this.actions$.pipe(
@@ -65,8 +65,8 @@ export class AnnotationsEffects {
         message: null
       };
       return this.toolsService.buildCommand(cancelCommandRequest).pipe(
-        mergeMap(data => {
-          return [new AddTakeoffCanvasCommand(data)];
+        mergeMap((data:any) => {
+          return [AnnotationActions.setActiveCanvasCommand(data)];
         }));
     })
   ));
@@ -96,8 +96,8 @@ export class AnnotationsEffects {
         message: null
       };
       return this.toolsService.buildCommand(commandRequest).pipe(
-        map(data => {
-          return new AddTakeoffCanvasCommand(data);
+        map((data:any) => {
+          return AnnotationActions.setActiveCanvasCommand(data);
         }));
     })
   ));
