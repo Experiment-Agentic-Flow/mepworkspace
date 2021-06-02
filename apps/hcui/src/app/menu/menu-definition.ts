@@ -50,7 +50,7 @@ export class MenuDefinition {
     menuSystems.text = this.translocoService.translate('leftNavigation.systems');
     menuSystems.link = '/systems';
     menuSystems.id = 'menuSystems';
-    menuSystems.icon = 'icon-takeoff.svg';
+    menuSystems.icon = 'icon-systems.svg';
     menuSystems.items = [];
     return menuSystems;
   }
@@ -132,7 +132,7 @@ export class MenuDefinition {
     menuContacts.items = [];
     return menuContacts;
   }
-  labour() {
+  labor() {
     const menuLabour = new Menu();
     menuLabour.text = this.translocoService.translate('leftNavigation.labor');
     menuLabour.link = '/labor';
@@ -188,7 +188,7 @@ export class MenuDefinition {
     menuCloseOut.id = 'menuCloseout';
     menuCloseOut.icon = 'icon-closeout.svg';
     menuCloseOut.items = [];
-    menuCloseOut.items.push(this.labour());
+    menuCloseOut.items.push(this.labor());
     menuCloseOut.items.push(this.prelims());
     menuCloseOut.items.push(this.rentalEquipment());
     menuCloseOut.items.push(this.subContractors());

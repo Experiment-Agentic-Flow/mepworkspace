@@ -17,10 +17,6 @@ export class MenuConfigFactory {
         return this.menuHomeConfig.menuOptions$;
       case MenuType.Estimates:
         return this.menuEstimatesConfig.menuOptions$;
-      default: {
-        const menuOptions = new MenuOptions();
-        return of(menuOptions);
-      }
     }
   }
 }

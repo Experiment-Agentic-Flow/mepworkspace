@@ -18,14 +18,12 @@ export class LeftNavigationComponent implements OnInit {
   ngOnInit(): void {
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
-        this.setMenuOptions();
+        const routeUrl = this.router.url.split('/').pop();
+        this.setMenuOptions(routeUrl);
       }
     });
-
-    this.setMenuOptions();
   }
-  setMenuOptions() {
-    const routeUrl = this.router.url.split('/').pop();
+  setMenuOptions(routeUrl :string) {
     switch (routeUrl) {
       case 'estimates':
       case 'contracts':
