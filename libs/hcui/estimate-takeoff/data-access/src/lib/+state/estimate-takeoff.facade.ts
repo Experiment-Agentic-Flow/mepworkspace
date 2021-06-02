@@ -15,7 +15,11 @@ export class EstimateTakeoffFacade {
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
   isLineItemQuantityUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemQuantityUpdated);
-  selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);  
+  selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
+  totalLabor$ = this.store.select(estimateTakeoffQuery.getTotalLabor);
+  totalPrice$ = this.store.select(estimateTakeoffQuery.getTotalPrice);
+  drawingBreakdowns$ = this.store.select(estimateTakeoffQuery.getDrawingBreakdowns);
+  wbsBreakdowns$ = this.store.select(estimateTakeoffQuery.getWbsBreakdowns);
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) { }
 
@@ -49,5 +53,17 @@ export class EstimateTakeoffFacade {
 
   updateSelectedLineItemQuantity(quantity: number) {
     this.store.dispatch(EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: quantity }));
+  }
+
+  loadTotalLaborFromEstimateLineItem(selectedEstimateId: string) {
+    this.store.dispatch(EstimateTakeoffActions.loadTotalLaborFromEstimateLineItem({ selectedEstimateId: selectedEstimateId }));
+  }
+
+  loadLaborDetailFromEstimateLineItem(selectedEstimateId: string) {
+    this.store.dispatch(EstimateTakeoffActions.loadLaborDetailFromEstimateLineItem({ selectedEstimateId: selectedEstimateId }));
+  }
+
+  loadTotalPriceFromEstimateLineItem(selectedEstimateId: string) {
+    this.store.dispatch(EstimateTakeoffActions.loadTotalPriceFromEstimateLineItem({ selectedEstimateId: selectedEstimateId }));
   }
 }

@@ -35,4 +35,40 @@ describe('EstimateTakeoff Actions', () => {
       '[EstimateTakeoff] Clear Selected Line Item'
     );
   });
+
+  it('should return loadTotalLaborFromEstimateLineItem action', () => {
+    expect(EstimateTakeoffActions.loadTotalLaborFromEstimateLineItem({selectedEstimateId: 'test'}).type).toBe(
+      '[EstimateTakeoff] Load Total Labor From Estimate Line Item'
+    );
+  });
+
+  it('should return loadTotalLaborFromEstimateLineItemSuccess action', () => {
+    expect(EstimateTakeoffActions.loadTotalLaborFromEstimateLineItemSuccess({labor: 0}).type).toBe(
+      '[EstimateTakeoff] Load Total Labor From Estimate Line Item Success'
+    );
+  });
+
+  it('should return loadLaborDetailFromEstimateLineItem action', () => {
+    expect(EstimateTakeoffActions.loadLaborDetailFromEstimateLineItem({selectedEstimateId: 'test'}).type).toBe(
+      '[EstimateTakeoff] Load Labor Detail From Estimate Line Item'
+    );
+  });
+
+  it('should return loadLaborDetailFromEstimateLineItemSuccess action', () => {
+    expect(EstimateTakeoffActions.loadLaborDetailFromEstimateLineItemSuccess({breakdowns: {}}).type).toBe(
+      '[EstimateTakeoff] Load Labor Detail From Estimate Line Item Success'
+    );
+  });
+
+  it('should return loadTotalPriceFromEstimateLineItem action', () => {
+    expect(EstimateTakeoffActions.loadTotalPriceFromEstimateLineItem({selectedEstimateId: 'test'}).type).toBe(
+      '[EstimateTakeoff] Load Total Price From Estimate Line Item'
+    );
+  });
+
+  it('should return loadTotalPriceFromEstimateLineItemSuccess action', () => {
+    expect(EstimateTakeoffActions.loadTotalPriceFromEstimateLineItemSuccess({price: 0}).type).toBe(
+      '[EstimateTakeoff] Load Total Price From Estimate Line Item Success'
+    );
+  });
 });

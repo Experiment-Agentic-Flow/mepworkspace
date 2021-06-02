@@ -253,4 +253,32 @@ describe('EstimateTakeoff Reducer', () => {
       expect(updatedState.selectedEstimateLineItem.laborTotal).toEqual(4);
     });
   });
+
+  describe('loadTotalLaborFromEstimateLineItemSuccess', () => {
+    it('should update the labor information with the specified values', () => {
+      const action = EstimateTakeoffActions.loadTotalLaborFromEstimateLineItemSuccess({ labor: 1 });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.totalLabor).toEqual(1);
+    });
+  });
+
+  describe('loadTotalPriceFromEstimateLineItemSuccess', () => {
+    it('should update the price information with the specified values', () => {
+      const action = EstimateTakeoffActions.loadTotalPriceFromEstimateLineItemSuccess({ price: 1 });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.totalPrice).toEqual(1);
+    });
+  });
+
+  describe('loadLaborDetailFromEstimateLineItemSuccess', () => {
+    it('should update the breakdowns information with the specified values', () => {
+      const action = EstimateTakeoffActions.loadLaborDetailFromEstimateLineItemSuccess({ breakdowns: {item1: [], item2: []} });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.drawingBreakdowns).toEqual([]);
+      expect(updatedState.wbsBreakdowns).toEqual([]);
+    });
+  });
 });

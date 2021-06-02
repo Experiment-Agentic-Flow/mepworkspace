@@ -7,6 +7,7 @@ import {
   BreakdownPayloadModel
 } from '../models/index';
 import { CloseoutConfig } from '../config/closeoutConfig';
+import { EstimateLineItemPayload } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -27,6 +28,14 @@ export class CloseoutService {
 
   getTotalLabor(estimateId): Observable<AllLaborPayloadModel> {
     return this.httpClient.get<AllLaborPayloadModel>(this.config.closeoutURI + '/labor/completelabor/' + estimateId);
+  }
+
+  getTotalLaborUsingEstimateLineItemData(estimateId: string, payload: EstimateLineItemPayload): Observable<AllLaborPayloadModel> {
+    return this.httpClient.post<AllLaborPayloadModel>(
+      this.config.closeoutURI +
+        '/v2/labor/completelabor/' +
+        estimateId, payload
+    );
   }
 
   saveLabor(labor: LaborPayloadModel): Observable<LaborPayloadModel> {

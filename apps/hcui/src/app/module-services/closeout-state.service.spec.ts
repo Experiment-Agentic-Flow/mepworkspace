@@ -5,8 +5,9 @@ import { TestBed } from '@angular/core/testing';
 import { CloseoutStateApiService } from './closeout-state.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
-describe('TakeoffStateService', () => {
+describe('CloseoutStateService', () => {
   beforeEach(() => {
     const hideSystemsServiceStub = <any>{
       checkHideSystems() {
@@ -19,12 +20,30 @@ describe('TakeoffStateService', () => {
       },
       featureFlagData$: EMPTY,
     };
+    const estimateTakeoffFacadeStub: EstimateTakeoffFacade = <any>{
+      get totalLabor$() {
+        return EMPTY;
+      },
+      get totalPrice$() {
+        return EMPTY;
+      },
+      get drawingBreakdowns$() {
+        return EMPTY;
+      },
+      get wbsBreakdowns$() {
+        return EMPTY;
+      },
+      loadTotalLaborFromEstimateLineItem() {},
+      loadTotalPriceFromEstimateLineItem() {},
+      loadLaborDetailFromEstimateLineItem() {},
+    };
 
     TestBed.configureTestingModule({
       providers: [
         CloseoutStateApiService,
         { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub},
         EstimateExportFacade,
         provideMockStore(),
       ],
@@ -57,6 +76,42 @@ describe('TakeoffStateService', () => {
     subject.exportEstimate(estimate);
 
     expect(exportSpy).toHaveBeenCalled();
+  });
+
+  it('should load total labor from estimate line item', () => {
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const loadSpy = spyOn(estimateTakeoffFacade, 'loadTotalLaborFromEstimateLineItem');
+
+    const subject: CloseoutStateApiService = TestBed.inject(CloseoutStateApiService);
+    const estimateId = 'test';
+
+    subject.loadTotalLaborFromEstimateLineItem(estimateId);
+
+    expect(loadSpy).toHaveBeenCalledWith(estimateId);
+  });
+
+  it('should load total price from estimate line item', () => {
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const loadSpy = spyOn(estimateTakeoffFacade, 'loadTotalPriceFromEstimateLineItem');
+
+    const subject: CloseoutStateApiService = TestBed.inject(CloseoutStateApiService);
+    const estimateId = 'test';
+
+    subject.loadTotalPriceFromEstimateLineItem(estimateId);
+
+    expect(loadSpy).toHaveBeenCalledWith(estimateId);
+  });
+
+  it('should load labor detail from estimate line item', () => {
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const loadSpy = spyOn(estimateTakeoffFacade, 'loadLaborDetailFromEstimateLineItem');
+
+    const subject: CloseoutStateApiService = TestBed.inject(CloseoutStateApiService);
+    const estimateId = 'test';
+
+    subject.loadLaborDetailFromEstimateLineItem(estimateId);
+
+    expect(loadSpy).toHaveBeenCalledWith(estimateId);
   });
 
   it('should set featureWbs$ to value of featureWBS$ from the LicenseFacade', () => {

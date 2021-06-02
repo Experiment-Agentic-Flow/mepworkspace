@@ -54,4 +54,32 @@ describe('EstimateTakeoff Selectors', () => {
 
     expect(result).toBe(true);
   });
+
+  it("getTotalLabor() should return the value of 'totalLabor'", () => {
+    const storeState = { estimateTakeoff: { totalLabor: 0 } };
+    const result = estimateTakeoffQuery.getTotalLabor(storeState);
+
+    expect(result).toBe(0);
+  });
+
+  it("getTotalPrice() should return the value of 'totalPrice'", () => {
+    const storeState = { estimateTakeoff: { totalPrice: 0 } };
+    const result = estimateTakeoffQuery.getTotalPrice(storeState);
+
+    expect(result).toBe(0);
+  });
+
+  it("getDrawingBreakdowns() should return the value of 'drawingBreakdowns'", () => {
+    const storeState = { estimateTakeoff: { drawingBreakdowns: [] } };
+    const result = estimateTakeoffQuery.getDrawingBreakdowns(storeState);
+
+    expect(result).toEqual([]);
+  });
+
+  it("getWbsBreakdowns() should return the value of 'wbsBreakdowns'", () => {
+    const storeState = { estimateTakeoff: { wbsBreakdowns: [] } };
+    const result = estimateTakeoffQuery.getWbsBreakdowns(storeState);
+
+    expect(result).toEqual([]);
+  });
 });

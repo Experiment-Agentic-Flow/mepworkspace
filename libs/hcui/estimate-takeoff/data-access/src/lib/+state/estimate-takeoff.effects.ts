@@ -44,7 +44,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.updateLineItemQuantity),
       concatMap((action) =>
-        this.estimateItemService.updateEstimateLineItemQuantity(action.itemId,action.quantity).pipe(
+        this.estimateItemService.updateEstimateLineItemQuantity(action.itemId, action.quantity).pipe(
           map((item) => {
             return EstimateTakeoffActions.updateLineItemQuantitySuccess();
           }),
@@ -99,6 +99,54 @@ export class EstimateTakeoffEffects {
             return of(EstimateTakeoffActions.assemblyQuantityChangedCalculationFailed());
           })
         );
+      })
+    )
+  );
+
+  loadTotalLaborFromEstimateLineItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.loadTotalLaborFromEstimateLineItem),
+      switchMap((action) => {
+        return this.estimateItemService.loadTotalLaborFromEstimateLineItem(action.selectedEstimateId).pipe(
+          map(response => {
+            return EstimateTakeoffActions.loadTotalLaborFromEstimateLineItemSuccess({labor:  response})
+          }),
+          catchError((e) => {
+            return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        )
+      })
+    )
+  );
+
+  loadTotalPriceFromEstimateLineItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.loadTotalPriceFromEstimateLineItem),
+      switchMap((action) => {
+        return this.estimateItemService.loadTotalPriceFromEstimateLineItem(action.selectedEstimateId).pipe(
+          map(response => {
+            return EstimateTakeoffActions.loadTotalPriceFromEstimateLineItemSuccess({price:  response})
+          }),
+          catchError((e) => {
+            return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        )
+      })
+    )
+  );
+
+  loadLaborDetailFromEstimateLineItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.loadLaborDetailFromEstimateLineItem),
+      switchMap((action) => {
+        return this.estimateItemService.loadLaborDetailFromEstimateLineItem(action.selectedEstimateId).pipe(
+          map(response => {
+            return EstimateTakeoffActions.loadLaborDetailFromEstimateLineItemSuccess({breakdowns:  response})
+          }),
+          catchError((e) => {
+            return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        )
       })
     )
   );
