@@ -118,6 +118,20 @@ export const toggleCanvasRefresh = createAction(
   (payload: boolean) => ({payload})
 )
 
+// export const newUnloadTakeOff = createAction(
+//   '[Annotations] Set New Unload  Canvas',
+//   (payload: any) => ({payload})
+// )
+
+export const setActiveCanvasCommand = createAction(
+  '[Annotations] Set Active Canvas Command',
+  (payload: any) => ({payload})
+)
+
+export const clearActiveCanvasCommand = createAction(
+  '[Annotations] Clear Active Canvas Command'
+)
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -144,6 +158,9 @@ const allAnnotationActions = union({
   saveNonTakeoffAnnotationsSuccess,
   saveNonTakeoffAnnotationsError,
   toggleCanvasRefresh,
+  // newUnloadTakeOff,
+  setActiveCanvasCommand,
+  clearActiveCanvasCommand
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

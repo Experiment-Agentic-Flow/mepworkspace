@@ -18,9 +18,12 @@ import {
   deleteAnnotationGroupById,
   deleteAnnotationGroupByIdError,
   deleteAnnotationGroupByIdSuccess,
-  toggleCanvasRefresh
+  toggleCanvasRefresh,
+  setActiveCanvasCommand,
+  clearActiveCanvasCommand
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
+import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 
 export interface AnnotationsState {
@@ -32,6 +35,7 @@ export interface AnnotationsState {
   isAnnotationGroupDeleted: boolean;
   isAnnotationGroupError: boolean;
   isCanvasRefreshEnabled: boolean;
+  activeCommand?: CanvasCommand;
 }
 
 export const initialState: AnnotationsState = {
@@ -42,7 +46,8 @@ export const initialState: AnnotationsState = {
   isAnnotationGroupUpdated: false,
   isAnnotationGroupDeleted: false,
   isAnnotationGroupError: false,
-  isCanvasRefreshEnabled: true
+  isCanvasRefreshEnabled: true,
+  activeCommand: null 
 };
 
 export interface AnnotationsPartialState {
@@ -187,6 +192,23 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = { ...state, isCanvasRefreshEnabled: action.payload };
       break;
     }
+
+    //set active canvas commmand
+    case setActiveCanvasCommand.type: {
+      state = {
+        ...state,
+        activeCommand: action.payload
+      };
+      break;
+    }
+    case clearActiveCanvasCommand.type: {
+      state = {
+        ...state,
+        activeCommand: null
+      };
+      break;
+    }
+
   }
   return state;
 }
