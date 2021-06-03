@@ -50,27 +50,7 @@ export class ContentProviderFactory {
       this.licenseFacade.featureAssemblies$,
     ]).pipe(
       map(([isUKLicense, isCHLicense, selectedFavorite, region, isAssembliesEnabled]) => {
-        const contentProviders: ContentProvider[] = [];
-        if (isUKLicense) {
-          contentProviders.push(this.luckinsProvider);
-        } else if (isCHLicense) {
-          contentProviders.push(this.luckinsIghProvider);
-        } else if (selectedFavorite.industry === DiscriminatorIndustry.Electrical) {
-          if (region === Discriminator.CA) {
-            contentProviders.push(this.topazCaElectricalProvider);
-          } else if (region === Discriminator.US) {
-            contentProviders.push(this.topazUsElectricalProvider);
-          }
-
-          if (isAssembliesEnabled) {
-            contentProviders.push(this.assembliesProvider);
-          }
-        } else {
-          contentProviders.push(this.buildingDataProvider);
-        }
-  
-        contentProviders.push(this.itemLibraryProvider);
-        return contentProviders;
+        return this.getContentProviders(isUKLicense, isCHLicense, selectedFavorite.industry,-1, region, isAssembliesEnabled);
       })
     );
 
@@ -82,28 +62,32 @@ export class ContentProviderFactory {
       this.licenseFacade.featureAssemblies$,
     ]).pipe(
       map(([isUKLicense, isCHLicense, selectedEstimate, region, isAssembliesEnabled]) => {
-        const contentProviders: ContentProvider[] = [];
-        if (isUKLicense) {
-          contentProviders.push(this.luckinsProvider);
-        } else if (isCHLicense) {
-          contentProviders.push(this.luckinsIghProvider);
-        } else if (selectedEstimate.industry === DiscriminatorIndustry.Electrical) {
-          if (region === Discriminator.CA) {
-            contentProviders.push(this.topazCaElectricalProvider);
-          } else if (region === Discriminator.US) {
-            contentProviders.push(this.topazUsElectricalProvider);
-          }
-
-          if (isAssembliesEnabled && selectedEstimate.version === 2) {
-            contentProviders.push(this.assembliesProvider);
-          }
-        } else {
-          contentProviders.push(this.buildingDataProvider);
-        }
-  
-        contentProviders.push(this.itemLibraryProvider);
-        return contentProviders;
+        return this.getContentProviders(isUKLicense, isCHLicense, selectedEstimate.industry,selectedEstimate.version, region, isAssembliesEnabled);
       })
     );
+  }
+
+  private getContentProviders(isUKLicense: boolean, isCHLicense: boolean, industry, estimateVersion, region, isAssembliesEnabled){
+    const contentProviders: ContentProvider[] = [];
+    if (isUKLicense) {
+      contentProviders.push(this.luckinsProvider);
+    } else if (isCHLicense) {
+      contentProviders.push(this.luckinsIghProvider);
+    } else if (industry === DiscriminatorIndustry.Electrical) {
+      if (region === Discriminator.CA) {
+        contentProviders.push(this.topazCaElectricalProvider);
+      } else if (region === Discriminator.US) {
+        contentProviders.push(this.topazUsElectricalProvider);
+      }
+
+      if (isAssembliesEnabled && (estimateVersion === 2 || estimateVersion === -1)) {
+        contentProviders.push(this.assembliesProvider);
+      }
+    } else {
+      contentProviders.push(this.buildingDataProvider);
+    }
+
+    contentProviders.push(this.itemLibraryProvider);
+    return contentProviders;
   }
 }
