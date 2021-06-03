@@ -73,7 +73,7 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
     this.headerIcon$ = this.customerFacade.sku$.pipe(
       map(sku => {
         const product = this.productSetup.getProduct(sku);
-        return this.productSetup.getHeaderIcon(product, this.isLogoHidden);
+        return this.productSetup.getHeaderIcon(product, false);
       })
     );
   }
