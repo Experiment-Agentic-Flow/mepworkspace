@@ -229,7 +229,7 @@ describe('EntityListComponent', () => {
         spyOn(component, 'loadEntitiesCallback').and.returnValue(parsedProducts);
         spyOn(component, 'setInfiniteScrollDataSource');
         spyOn(component.loadingScreenSubject, 'next');
-        if (resetPage != undefined) {
+        if (resetPage !== undefined) {
           (component as any).setCustomStore(
             component.loadEntitiesCallback,
             editProduct,
