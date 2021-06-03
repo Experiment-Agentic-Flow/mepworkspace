@@ -1218,6 +1218,10 @@
       "referenceDataCategory": "Referenzkategorie für Gliederungsdaten nicht definiert",
       "requestAuthenticateWithWorkBreakdownFailed": "Gliederungsarchiv konnte nicht authentifiziert werden",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
+    },
+    "workBreakdownValidations": {
+      "emptyTagName": "Kennzeichnung-Name ist erforderlich",
+      "alreadyExists": "Diese Kennzeichnung ist bereits verfügbar"
     }
   },
   "countries": {

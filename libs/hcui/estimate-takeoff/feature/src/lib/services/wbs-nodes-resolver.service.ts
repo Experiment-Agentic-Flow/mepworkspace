@@ -21,9 +21,13 @@ export class WbsNodesResolverService implements Resolve<boolean> {
         take(1)
       )
       .subscribe(([_, regionIndustryReferenceTree, customerForest]) => {
-        const treeInformationList: { forestId: string; treeId: string }[] = [];
+        const treeInformationList: { forestId: string; treeId: string; deletedNodes: boolean }[] = [];
         if (regionIndustryReferenceTree != null && customerForest != null) {
-          treeInformationList.push({ forestId: customerForest, treeId: regionIndustryReferenceTree.treeId });
+          treeInformationList.push({
+            forestId: customerForest,
+            treeId: regionIndustryReferenceTree.treeId,
+            deletedNodes: true,
+          });
         }
         if (
           (regionIndustryReferenceTree.region === 'US' || 'CA') &&
@@ -32,6 +36,7 @@ export class WbsNodesResolverService implements Resolve<boolean> {
           treeInformationList.push({
             forestId: regionIndustryReferenceTree.forestId,
             treeId: regionIndustryReferenceTree.treeId,
+            deletedNodes: false,
           });
         }
         return this.stateService.loadNodes(treeInformationList);
