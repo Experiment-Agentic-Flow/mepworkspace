@@ -231,7 +231,6 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     favorite.companyId = this.companyId;
     favorite.region = this.companyRegion;
     favorite.isSeed = false;
-    console.log("create fave returning: ", favorite)
     return favorite;
   }
 
