@@ -16,17 +16,17 @@ describe('SharedAnnotationStateService', () => {
     drawingsConvertURI: 'test-url',
   };
 
+  const licenseFacadeStub = <any>{
+    featureWBS$: of(false),
+    featureBaseManageWBS$: of(false),
+    featureFlagData$: of()
+  }
+
+  const estimatesFacadeStub = {
+    selectedEstimateId$: of('id')
+  }
+
   beforeEach(() => {
-    const licenseFacadeStub = <any>{
-      featureWBS$: of(false),
-      featureBaseManageWBS$: of(false),
-      featureFlagData$: of()
-    }
-
-    const estimatesFacadeStub = {
-      selectedEstimateId$: of('id')
-    }
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule
@@ -58,4 +58,65 @@ describe('SharedAnnotationStateService', () => {
       })
     );
   });
+
+  it('should call clearSession on the authFacade when clearSession is called', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.clearSession = () => {};
+
+    const facadeSpy = spyOn(mepAuthenticateFacade, 'clearSession');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.clearSession();
+
+    expect(facadeSpy).toHaveBeenCalled();
+  });
+
+  it('should call convertDrawing on the drawingsFacade when convertDrawing is called', () => {
+    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+    drawingFacadeStub.convertDrawing = () => {};
+
+    const facadeSpy = spyOn(drawingFacadeStub, 'convertDrawing');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.convertDrawing('test', 'test', 'test', 'test');
+
+    expect(facadeSpy).toHaveBeenCalled();
+  });
+
+  it('should call deleteDrawing on the drawingsFacade when deleteDrawing is called', () => {
+    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+    drawingFacadeStub.deleteDrawing = () => {};
+
+    const facadeSpy = spyOn(drawingFacadeStub, 'deleteDrawing');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.deleteDrawing('test');
+
+    expect(facadeSpy).toHaveBeenCalled();
+  });
+
+  it('should call canDeleteDrawing on the DrawingsStateService when canDeleteDrawing is called', () => {
+    const drawingsStateServiceStub = TestBed.inject(DrawingsStateService) as DrawingsStateService;
+    drawingsStateServiceStub.canDeleteDrawing = () => of();
+
+    const serviceSpy = spyOn(drawingsStateServiceStub, 'canDeleteDrawing');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.canDeleteDrawing('test');
+
+    expect(serviceSpy).toHaveBeenCalled();
+  });
+
+  it('should call selectDrawing on the drawingsFacade when selectDrawing is called', () => {
+    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+    drawingFacadeStub.selectDrawing = () => {};
+
+    const facadeSpy = spyOn(drawingFacadeStub, 'selectDrawing');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.selectDrawing('test');
+
+    expect(facadeSpy).toHaveBeenCalled();
+  });
+
 });
