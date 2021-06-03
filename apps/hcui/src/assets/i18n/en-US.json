@@ -941,6 +941,8 @@
     "createTakeoffList": "Create Takeoff List",
     "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
+    "loadFavoriteError": "loadFavoriteError",
+    "saveFavoriteListItemError": "saveFavoriteListItemError",
     "takeoffLists": "Favorites Lists",
     "takeoffListsDuplicateNameMessage": "Please enter a unique favorite list name.",
     "itemListDuplicateNameMessage": "Please enter a unique item list name.",

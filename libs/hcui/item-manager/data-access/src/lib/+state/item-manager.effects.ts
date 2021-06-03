@@ -245,7 +245,7 @@ export class ItemManagerEffects {
         }),
         catchError(_ => {
           return of(
-            ItemManagerActions.loadFavoriteFailed(this.translocoService.translateObject('itemManager.loadItemListError'))
+            ItemManagerActions.loadFavoriteFailed(this.translocoService.translateObject('itemManager.loadFavoriteError'))
           );
         })
       )
@@ -256,12 +256,12 @@ export class ItemManagerEffects {
     ofType(ItemManagerActions.addFavoriteListItem.type),
     concatMap( action => {
       return this.itemManagerService.saveFavoriteItems(action.payload.favoriteId,action.payload.favoriteListItem).pipe(
-        map( favorite => {
-          return ItemManagerActions.loadFavoriteSuccess(favorite);
+        map(_ => {
+          return ItemManagerActions.addFavoriteListItemSuccess(action.payload.favoriteListItem);
         }),
         catchError(_ => {
           return of(
-            ItemManagerActions.loadFavoriteFailed(this.translocoService.translateObject('itemManager.loadItemListError'))
+            ItemManagerActions.addFavoriteListItemFailed(this.translocoService.translateObject('itemManager.saveFavoriteListItemError'))
           );
         })
       )
