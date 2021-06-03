@@ -131,10 +131,10 @@ export class ItemManagerHelper {
     const estimate = new Estimate(_estimate);
     await browser.sleep(3000);
     switch (company) {
-      case CompanySettingsResources.SwitzerlandCompanyMechanical:
-      case CompanySettingsResources.SwitzerlandCompanyElectrical:
-      case CompanySettingsResources.UnitedKingdomCompanyMechanical:
-      case CompanySettingsResources.UnitedKingdomCompanyElectrical:
+      case CompanySettingsResources.CHMech:
+      case CompanySettingsResources.CHElec:
+      case CompanySettingsResources.UKMech:
+      case CompanySettingsResources.UKElec:
         await this.EstimatesHelper.CreateFirstEstimate(estimate, company);
         break;
       default:
@@ -147,8 +147,8 @@ export class ItemManagerHelper {
     }
 
     switch (company) {
-      case CompanySettingsResources.UnitedStatesCompanyMechanical:
-      case CompanySettingsResources.CanadaCompanyMechanical:
+      case CompanySettingsResources.USMech:
+      case CompanySettingsResources.CAMech:
         await this.SystemsPage.ClickNextSystemsButton();
         await browser.sleep(5000);
         await this.SystemsPage.ClickAddNewSystemButton();
@@ -168,19 +168,19 @@ export class ItemManagerHelper {
     await browser.sleep(5000);
     if (graphical === CustomItemListsResources.Graphical) {
       switch (company) {
-        case CompanySettingsResources.UnitedStatesCompanyMechanical:
-        case CompanySettingsResources.CanadaCompanyMechanical:
+        case CompanySettingsResources.USMech:
+        case CompanySettingsResources.CAMech:
           await this.GraphicalTakeoffHelper.SelectScaleAndClickStartTakeoff(PotableWaterColdResources.Scale);
           break;
-        case CompanySettingsResources.UnitedKingdomCompanyMechanical:
-        case CompanySettingsResources.UnitedKingdomCompanyElectrical:
-        case CompanySettingsResources.SwitzerlandCompanyMechanical:
-        case CompanySettingsResources.SwitzerlandCompanyElectrical:
+        case CompanySettingsResources.UKMech:
+        case CompanySettingsResources.UKElec:
+        case CompanySettingsResources.CHMech:
+        case CompanySettingsResources.CHElec:
           await browser.sleep(3000);
           await this.NewGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(PotableWaterColdResources.MetricScale);
           break;
-        case CompanySettingsResources.UnitedStatesCompanyElectrical:
-        case CompanySettingsResources.CanadaCompanyElectrical:
+        case CompanySettingsResources.USElec:
+        case CompanySettingsResources.CAElec:
           await browser.sleep(3000);
           await this.NewGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(PotableWaterColdResources.Scale);
         default:
@@ -189,8 +189,8 @@ export class ItemManagerHelper {
       await browser.sleep(3000);
     } else {
       switch (company) {
-        case CompanySettingsResources.UnitedStatesCompanyMechanical:
-        case CompanySettingsResources.CanadaCompanyMechanical:
+        case CompanySettingsResources.USMech:
+        case CompanySettingsResources.CAMech:
           await this.TicksheetPage.ClickStartTakeoffButton();
           await browser.sleep(3000);
           break;
@@ -200,8 +200,8 @@ export class ItemManagerHelper {
     }
 
     switch (company) {
-      case CompanySettingsResources.UnitedStatesCompanyMechanical:
-      case CompanySettingsResources.CanadaCompanyMechanical:
+      case CompanySettingsResources.USMech:
+      case CompanySettingsResources.CAMech:
         await this.TicksheetPage.SelectCopperTakeoffList();
         await browser.sleep(5000);
         break;
@@ -366,8 +366,8 @@ export class ItemManagerHelper {
       : await this.CreateAnyEstimate(company, _estimate, graphical);
 
     switch (company) {
-      case CompanySettingsResources.UnitedStatesCompanyMechanical:
-      case CompanySettingsResources.CanadaCompanyMechanical:
+      case CompanySettingsResources.USMech:
+      case CompanySettingsResources.CAMech:
         await this.OpenContentSearch();
         break;
       default:
@@ -637,8 +637,8 @@ export class ItemManagerHelper {
       : await this.CreateAnyEstimate(company, _estimate, graphical);
 
     switch (company) {
-      case CompanySettingsResources.UnitedStatesCompanyMechanical:
-      case CompanySettingsResources.CanadaCompanyMechanical:
+      case CompanySettingsResources.USMech:
+      case CompanySettingsResources.CAMech:
         await this.OpenContentSearch();
         break;
       default:
@@ -759,12 +759,12 @@ export class ItemManagerHelper {
     await browser.sleep(3000);
 
     switch (Region) {
-      case CompanySettingsResources.UnitedStatesCompanyMechanical:
-      case CompanySettingsResources.UnitedStatesCompanyElectrical:
-      case CompanySettingsResources.CanadaCompanyMechanical:
-      case CompanySettingsResources.CanadaCompanyElectrical:
-      case CompanySettingsResources.UnitedKingdomCompanyMechanical:
-      case CompanySettingsResources.UnitedKingdomCompanyElectrical:
+      case CompanySettingsResources.USMech:
+      case CompanySettingsResources.USElec:
+      case CompanySettingsResources.CAMech:
+      case CompanySettingsResources.CAElec:
+      case CompanySettingsResources.UKMech:
+      case CompanySettingsResources.UKElec:
         await this.CustomItemPage.EnterValueInSizeOneTextbox(SizeOne);
         await browser.sleep(3000);
         await this.CustomItemPage.EnterValueInSizeTwoTextbox(SizeTwo);
@@ -777,8 +777,8 @@ export class ItemManagerHelper {
     await browser.sleep(3000);
 
     switch (Region) {
-      case CompanySettingsResources.UnitedStatesCompanyMechanical:
-      case CompanySettingsResources.CanadaCompanyMechanical:
+      case CompanySettingsResources.USMech:
+      case CompanySettingsResources.CAMech:
         await this.CustomItemPage.EnterValueInMaterialTextbox(Material);
         break;
       default:
@@ -787,12 +787,12 @@ export class ItemManagerHelper {
     await browser.sleep(3000);
 
     switch (Region) {
-      case CompanySettingsResources.UnitedStatesCompanyMechanical:
-      case CompanySettingsResources.UnitedStatesCompanyElectrical:
-      case CompanySettingsResources.CanadaCompanyMechanical:
-      case CompanySettingsResources.CanadaCompanyElectrical:
-      case CompanySettingsResources.UnitedKingdomCompanyMechanical:
-      case CompanySettingsResources.UnitedKingdomCompanyElectrical:
+      case CompanySettingsResources.USMech:
+      case CompanySettingsResources.USElec:
+      case CompanySettingsResources.CAMech:
+      case CompanySettingsResources.CAElec:
+      case CompanySettingsResources.UKMech:
+      case CompanySettingsResources.UKElec:
         await this.CustomItemPage.EnterValueInItemTypeTextbox(ItemType);
         break;
       default:
@@ -819,10 +819,10 @@ export class ItemManagerHelper {
     const estimate = new Estimate(_estimate);
     await browser.sleep(3000);
     switch (company) {
-      case CompanySettingsResources.SwitzerlandCompanyMechanical:
-      case CompanySettingsResources.SwitzerlandCompanyElectrical:
-      case CompanySettingsResources.UnitedKingdomCompanyMechanical:
-      case CompanySettingsResources.UnitedKingdomCompanyElectrical:
+      case CompanySettingsResources.CHMech:
+      case CompanySettingsResources.CHElec:
+      case CompanySettingsResources.UKMech:
+      case CompanySettingsResources.UKElec:
         await this.EstimatesHelper.CreateFirstEstimate(estimate, company);
         break;
       default:
@@ -835,8 +835,8 @@ export class ItemManagerHelper {
     }
 
     switch (company) {
-      case CompanySettingsResources.UnitedStatesCompanyMechanical:
-      case CompanySettingsResources.CanadaCompanyMechanical:
+      case CompanySettingsResources.USMech:
+      case CompanySettingsResources.CAMech:
         await this.SystemsPage.ClickNextSystemsButton();
         await browser.sleep(5000);
         await this.SystemsPage.ClickAddNewSystemButton();
@@ -856,16 +856,16 @@ export class ItemManagerHelper {
     await browser.sleep(5000);
     if (graphical === CustomItemListsResources.Graphical) {
       switch (company) {
-        case CompanySettingsResources.UnitedStatesCompanyMechanical:
-        case CompanySettingsResources.UnitedStatesCompanyElectrical:
-        case CompanySettingsResources.CanadaCompanyMechanical:
-        case CompanySettingsResources.CanadaCompanyElectrical:
+        case CompanySettingsResources.USMech:
+        case CompanySettingsResources.USElec:
+        case CompanySettingsResources.CAMech:
+        case CompanySettingsResources.CAElec:
           await this.GraphicalTakeoffHelper.SelectScaleAndClickStartTakeoff(PotableWaterColdResources.Scale);
           break;
-        case CompanySettingsResources.UnitedKingdomCompanyMechanical:
-        case CompanySettingsResources.UnitedKingdomCompanyElectrical:
-        case CompanySettingsResources.SwitzerlandCompanyMechanical:
-        case CompanySettingsResources.SwitzerlandCompanyElectrical:
+        case CompanySettingsResources.UKMech:
+        case CompanySettingsResources.UKElec:
+        case CompanySettingsResources.CHMech:
+        case CompanySettingsResources.CHElec:
           await this.GraphicalTakeoffHelper.SelectScaleAndClickStartTakeoff(PotableWaterColdResources.MetricScale);
           break;
         default:
@@ -878,8 +878,8 @@ export class ItemManagerHelper {
     }
 
     switch (company) {
-      case CompanySettingsResources.UnitedStatesCompanyMechanical:
-      case CompanySettingsResources.CanadaCompanyMechanical:
+      case CompanySettingsResources.USMech:
+      case CompanySettingsResources.CAMech:
         await this.TicksheetPage.SelectCopperTakeoffList();
         await browser.sleep(5000);
         break;
