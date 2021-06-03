@@ -5,7 +5,7 @@ import { ItemManagerObject, Origin, Discriminator, PartViewModel, initFolderInfo
 import { ActiveArea } from '../models/active-area';
 import { Breadcrumb } from '../models/breadcrumb.model';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
-import { FavoriteViewModel } from '../models/favorite.model';
+import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 
 describe('Item Manager Reducer', () => {
   let testFolder: ItemManagerObject;
