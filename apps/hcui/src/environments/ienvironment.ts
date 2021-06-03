@@ -23,7 +23,6 @@ export interface IEnvironment {
     readonly connectEcomURI: string;
     readonly consumerURI: string;
     readonly contactsURI: string;
-    readonly contractManagementAppURI: string;
     readonly contractManagementURI: string;
     readonly contractsURI: string;
     readonly directCostURI: string;
@@ -89,7 +88,6 @@ export class IEnvironmentTest implements IEnvironment {
     connectEcomURI = null;
     consumerURI = null;
     contactsURI = null;
-    contractManagementAppURI = null;
     contractManagementURI = null;
     contractsURI = null;
     directCostURI = null;
