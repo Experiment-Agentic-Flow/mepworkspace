@@ -158,7 +158,7 @@ describe('TopNavigationComponent', () => {
     fixture.detectChanges();
 
     subject.headerIcon$.subscribe(() => {
-      expect(productSetupServiceSpy).toHaveBeenCalledWith(product, subject.isLogoHidden);
+      expect(productSetupServiceSpy).toHaveBeenCalledWith(product, false);
     });
   });
 
