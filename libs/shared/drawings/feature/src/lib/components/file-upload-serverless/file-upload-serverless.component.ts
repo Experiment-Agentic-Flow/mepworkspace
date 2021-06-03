@@ -93,10 +93,11 @@ export class FileUploadServerlessComponent implements OnInit {
       this.hubConnection.on(uploadResponse.conversionId, (data) => {
         let page: Page = _.mapKeys(data, (v, k) => _.camelCase(k));
 
-
+        page.pageNumber = parseInt(data.PageNumber);
+        page.expectedPages = parseInt(data.ExpectedPages);
         let conversionResult = this.conversionResults.find(x => x.conversionId === page.conversionId);
 
-        if (!conversionResult && !conversionResult.pages){
+        if (!conversionResult && !conversionResult.pages) {
           return;
         }
 
@@ -113,7 +114,9 @@ export class FileUploadServerlessComponent implements OnInit {
 
         conversionResult.pageCount++;
         conversionResult.started = new Date(page.uploaded);
-        conversionResult.expectedPageCount = page.expectedPages;
+        if (page.expectedPages !== -1) {
+          conversionResult.expectedPageCount = page.expectedPages;
+        }
 
         if (conversionResult.pages.length === conversionResult.expectedPageCount) {
           this._pendingConversions.find(x => x.conversionId == conversionResult.conversionId).converted = true;
