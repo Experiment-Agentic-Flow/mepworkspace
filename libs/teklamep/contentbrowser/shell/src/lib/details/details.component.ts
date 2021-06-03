@@ -7,18 +7,13 @@ import { select, Store } from '@ngrx/store';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { ScrollBarResult, EntityListMocks } from '@hcworkspace/teklamep/shared/entity-list';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
-import * as fromStateActions from '../+state/content-browser.actions';
 import * as mapper from './entity-mapper';
 import { Subject } from 'rxjs';
-import { EntityState } from '../+state/content-browser.reducer';
 import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 import { DropdownFilter, DropdownFilterItem, FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
-import { contentBrowserSelectors } from '../+state/content-browser.selectors';
 import { FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { Guid } from 'guid-typescript';
-import { filter } from 'rxjs/operators';
-
 @Component({
   selector: 'mep-details',
   templateUrl: './details.component.html',
@@ -45,7 +40,6 @@ export class DetailsComponent implements OnInit {
 
   constructor(
     private readonly errorStore: Store<fromSharedState.ErrorState>,
-    private readonly entityStore: Store<EntityState>,
     private contentBrowserFacade: ContentBrowserFacade,
     private readonly dataService: ContentDataService
   ) {}
@@ -154,41 +148,33 @@ export class DetailsComponent implements OnInit {
     if (this.currentError) {
       return;
     }
-    const entities = await this.dataService.getPaginatedDataByFilters(
+    const result = await this.dataService.getPaginatedDataByFilters(
       this.filterProperties,
       this.currentIndex * this.pageSize,
       this.pageSize
     );
     this.currentIndex++;
+    const entities = JSON.stringify(result.usedFilters) === JSON.stringify(this.filterProperties) ? result.data : null;
 
     return { entitiesResulted: entities, isNextPage: true };
   };
 
   selectEntity(entity: any) {
+    this.product = entity;
     if (entity) {
       this.dataService.getComponentFiles(entity.componentId).subscribe((componentFiles: any) => {
-        this.representationFiles = {
-          trimbimUrl: componentFiles.files[0].downloadUrl,
-          image: componentFiles.files[1].downloadUrl,
-        };
+        if (this.product.componentId === componentFiles.componentId) {
+          this.representationFiles = {
+            trimbimUrl: componentFiles.files[0].downloadUrl,
+            image: componentFiles.files[1] ? componentFiles.files[1].downloadUrl : undefined,
+          };
+        }
       });
-      if (entity.contributors.stabi.files.length === 1) {
-        this.product = { ...entity, trimbimUrl: entity.contributors.stabi.files[0] };
-      } else if (entity.contributors.stabi.files.length === 2) {
-        this.product = {
-          ...entity,
-          trimbimUrl: entity.contributors.stabi.files[0],
-          image: entity.contributors.stabi.files[1],
-        };
-      } else {
-        this.product = entity;
-      }
+
+      this.mapEntity(entity.productType);
     }
 
     this.contentBrowserFacade.changeSelectedEntity(this.product);
-    if (entity) {
-      this.mapEntity(entity.productType);
-    }
   }
 
   disableUiInteractions() {
