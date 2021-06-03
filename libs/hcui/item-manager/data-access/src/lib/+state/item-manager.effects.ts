@@ -257,15 +257,14 @@ export class ItemManagerEffects {
     concatMap( action => {
       return this.itemManagerService.saveFavoriteItems(action.payload.favoriteId,action.payload.favoriteListItem).pipe(
         map(_ => {
+          this.toastService.success(this.translocoService.translate('itemManager.saveFavoriteListItemSuccess'));
           return ItemManagerActions.addFavoriteListItemSuccess(action.payload.favoriteListItem);
         }),
-        catchError(_ => {
-          return of(
-            ItemManagerActions.addFavoriteListItemFailed(this.translocoService.translateObject('itemManager.saveFavoriteListItemError'))
-          );
+        catchError((err) => {
+          this.toastService.error(this.translocoService.translateObject('itemManager.saveFavoriteListItemError'));
+          return of(ItemManagerActions.addFavoriteListItemFailed({message: err}));
         })
       )
     })
   ));
-
 }

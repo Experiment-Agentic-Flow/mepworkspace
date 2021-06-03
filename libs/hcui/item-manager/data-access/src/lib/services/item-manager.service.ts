@@ -89,7 +89,7 @@ export class ItemManagerService {
 
   saveFavoriteItems(favoriteId: string, favoriteListItem: FavoriteItemViewModel): Observable<any> {
     const url = `${this.config.favoriteURI}/${favoriteId}/items`;
-    return this.httpClient.post<any>(url, [favoriteListItem]);
+    return this.httpClient.post<any>(url, [favoriteListItem],{ headers: { "No-Toast-On-Error" : "true" }});
   }
   
 }

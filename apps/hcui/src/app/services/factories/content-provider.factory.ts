@@ -49,13 +49,13 @@ export class ContentProviderFactory {
       this.appSettingsFacade.companySettings$.pipe(map((x) => x.region)),
       this.licenseFacade.featureAssemblies$,
     ]).pipe(
-      map(([isUKLicense, isCHLicense, selectedEstimate, region, isAssembliesEnabled]) => {
+      map(([isUKLicense, isCHLicense, selectedFavorite, region, isAssembliesEnabled]) => {
         const contentProviders: ContentProvider[] = [];
         if (isUKLicense) {
           contentProviders.push(this.luckinsProvider);
         } else if (isCHLicense) {
           contentProviders.push(this.luckinsIghProvider);
-        } else if (selectedEstimate.industry === DiscriminatorIndustry.Electrical) {
+        } else if (selectedFavorite.industry === DiscriminatorIndustry.Electrical) {
           if (region === Discriminator.CA) {
             contentProviders.push(this.topazCaElectricalProvider);
           } else if (region === Discriminator.US) {
