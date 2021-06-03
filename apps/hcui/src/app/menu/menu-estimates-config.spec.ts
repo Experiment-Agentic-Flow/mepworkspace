@@ -1,5 +1,3 @@
-import { length1 } from './../../../../../libs/teklamep/shared/data-access-msds/src/lib/services/msds.attributes';
-/* tslint:disable:no-unused-variable */
 
 import { TestBed, async, inject } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';

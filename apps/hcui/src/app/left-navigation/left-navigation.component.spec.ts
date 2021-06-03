@@ -14,7 +14,6 @@ import { of } from 'rxjs';
 describe('LeftNavigationComponent', () => {
   let component: LeftNavigationComponent;
   let fixture: ComponentFixture<LeftNavigationComponent>;
-  let routes: Routes;
   const menuConfigFactoryStub = {
     getMenuOptions(type: MenuType) {},
   };
@@ -50,7 +49,7 @@ describe('LeftNavigationComponent', () => {
     .cases(['estimates', 'contracts', 'mycontent', 'sites', 'contacts'])
     .it('should get the home menu when you call setMenuOptions  method  with the route ', (route: string) => {
       const menuConfigFactoryStub = TestBed.inject(MenuConfigFactory);
-      let menuTopItems: Menu[] = [];
+      const menuTopItems: Menu[] = [];
       const menuEstimates = new Menu();
       menuEstimates.text = 'leftNavigation.estimates';
       menuEstimates.link = '/estimates';
@@ -93,7 +92,7 @@ describe('LeftNavigationComponent', () => {
     ])
     .it('should get the estimates menu when you call setMenuOptions  method  with the route ', (route: string) => {
       const menuConfigFactoryStub = TestBed.inject(MenuConfigFactory);
-      let menuTopItems: Menu[] = [];
+      const menuTopItems: Menu[] = [];
       const menuEstimates = new Menu();
       menuEstimates.text = 'leftNavigation.estimates';
       menuEstimates.link = '/estimates';

@@ -73,7 +73,7 @@ export class MenuEstimatesConfig {
           this.menuDefinition.closeout()
         );
 
-        let menuButtomItems: Menu[] = [];
+        const menuButtomItems: Menu[] = [];
         menuButtomItems.push(this.menuDefinition.myContent());
         menuButtomItems.push(this.menuDefinition.contacts());
         menuButtomItems.push(this.menuDefinition.sites());

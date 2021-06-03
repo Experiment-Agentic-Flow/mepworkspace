@@ -1,12 +1,11 @@
 @import '../../../../../trimbleStyles/colors.scss';
 .menu {
-  padding-left: 0px;
+  padding-left: 0;
 
   ul {
     list-style-type: none;
     margin-top: 10px;
     width: 100%;
-    display: table;
   }
   li {
     font-size: 16px;
@@ -14,7 +13,6 @@
     height: 40px;
     width: 100%;
     display: inline;
-    vertical-align: middle;
   }
 
   a {
@@ -23,15 +21,15 @@
     height: 40px;
     width: 100%;
   }
-  a :hover {
+  a:hover {
     background: $col_trimble_blue;
   }
-  a :active {
+  a:active {
     background: $col_trimble_blue_mid;
   }
   .active {
     background: $col_trimble_blue_mid;
-    border-bottom: 0px;
+    border-bottom: 0;
   }
 
   .menu-item-content {
@@ -59,7 +57,7 @@
   }
 
   ul.menu-children {
-    padding-left: 0px;
+    padding-left: 0;
   }
   .expanded {
     cursor: pointer;

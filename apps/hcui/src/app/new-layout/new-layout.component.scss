@@ -1,16 +1,16 @@
 #mainContainer {
   max-height: calc(100% - 40px);
 
-  .sidebar-expanded ::ng-deep .menu-text {
+  .sidebar-no-expanded ::ng-deep .menu-text {
       display: none;
   }
-  .sidebar-expanded ::ng-deep .menu-icon{
+  .sidebar-no-expanded ::ng-deep .menu-icon{
     padding-right: 0;
   }
-  .sidebar-expanded ::ng-deep .menu-item-content{
-    padding-left: 10px !important;
+  .sidebar-no-expanded ::ng-deep .menu-item-content{
+    padding-left: 10px;
   }
-  .sidebar-expanded ::ng-deep #left-sidebar{
+  .sidebar-no-expanded ::ng-deep #left-sidebar{
     ::ng-deep .menu-toggle-arrow{
       margin: 10px 0 0 0;
     }
