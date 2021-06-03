@@ -1,7 +1,7 @@
 import { HttpClientModule } from '@angular/common/http';
 import { Component, Input, Directive } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Routes} from '@angular/router';
+import { Router, Routes} from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { ApplicationSettingsConfig, ApplicationSettingsFacade, ApplicationSettingsConfigService } from '@hcworkspace/application-settings';
@@ -164,6 +164,32 @@ describe('NewLayoutComponent', () => {
       fixture.detectChanges();
 
       expect(localeSpy).toHaveBeenCalledWith('en-US');
+    });
+  });
+
+  ['/customers'].forEach((route) => {
+    it(`should set showSidebar to false when route is ${route}`, async (done) => {
+      const router: Router = TestBed.inject(Router);
+      fixture = TestBed.createComponent(NewLayoutComponent);
+      subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      router.navigate([route]).then(() => {
+        expect(subject.showSidebar).toEqual(false);
+        done();
+      });
+    });
+  });
+
+  it(`should set showSidebar to true if the sidebar should be shown on current route`, async (done) => {
+    const router: Router = TestBed.inject(Router);
+    fixture = TestBed.createComponent(NewLayoutComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    router.navigate(['/takeoff']).then(() => {
+      expect(subject.showSidebar).toEqual(true);
+      done();
     });
   });
 
