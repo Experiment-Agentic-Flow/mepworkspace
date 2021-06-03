@@ -25,7 +25,6 @@ import { DxLoadMessages } from '../dx-load-message.model';
 export class NewLayoutComponent implements OnInit, OnDestroy {
   sidebarWidth = "229px";
   isSidebarExpanded = true;
-  sidebarClass = "";
   showBusy$: Observable<boolean>
   alive = true;
   userName: string;
@@ -127,11 +126,9 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
 
   hamburgerClickEventHandler() {
     if (this.isSidebarExpanded) {
-      this.sidebarWidth = "60px";
-      this.sidebarClass = "sidebar-expanded"
+      this.sidebarWidth = "56px";
     } else {
       this.sidebarWidth = "229px";
-      this.sidebarClass = "";
     }
     this.isSidebarExpanded = !this.isSidebarExpanded;
   }

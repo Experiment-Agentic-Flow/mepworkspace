@@ -232,13 +232,11 @@ describe('NewLayoutComponent', () => {
     // clicked on the button to collapse
     subject.hamburgerClickEventHandler();
 
-    expect(subject.sidebarWidth).toEqual("60px");
+    expect(subject.sidebarWidth).toEqual("56px");
     expect(subject.isSidebarExpanded).toEqual(false);
-    expect(subject.sidebarClass).toEqual("sidebar-expanded");
     // clicked on the button to expand
     subject.hamburgerClickEventHandler();
     expect(subject.sidebarWidth).toEqual("229px");
     expect(subject.isSidebarExpanded).toEqual(true);
-    expect(subject.sidebarClass).toEqual("");
   });
 });
