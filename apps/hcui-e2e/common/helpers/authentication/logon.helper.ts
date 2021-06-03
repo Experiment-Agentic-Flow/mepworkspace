@@ -25,7 +25,7 @@ export class LogonHelper {
 
   public async LogonTest(email: string, password: string) {
     await this.Logon(email, password);
-    await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+    await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
   }
 
   public async VerifyInvalidLogon() {

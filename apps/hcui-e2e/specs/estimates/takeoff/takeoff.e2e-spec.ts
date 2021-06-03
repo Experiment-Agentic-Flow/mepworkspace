@@ -45,7 +45,7 @@ describe('Graphical Takeoff', () => {
 
   describe('Mechanical Graphical Takeoff', () => {
     it('should create length based graphical takeoff for 1/4 inch to 1 foot scale that has a length of 48.66', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
@@ -77,7 +77,7 @@ describe('Graphical Takeoff', () => {
 
   describe('Electrical Graphical Takeoff', () => {
     it('should create a count based electrical graphical takeoff for 1/8 inch to 1 foot scale that has a count of 4.0', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
       await _itemManagerHelper.Cleanup();
       const xArray = [
         CoordinatesResources.XCoord687,
@@ -121,7 +121,7 @@ describe('Graphical Takeoff', () => {
     });
 
     it('should create a length based electrical graphical takeoff for 1/8 inch to 1 foot scale that has a length of 60.55', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
       await _itemManagerHelper.Cleanup();
       const xArray = [
         CoordinatesResources.XCoord687,
