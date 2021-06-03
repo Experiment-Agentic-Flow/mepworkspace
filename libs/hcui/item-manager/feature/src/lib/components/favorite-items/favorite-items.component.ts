@@ -65,7 +65,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
     options.actions.addSearchItem.text = this.translocoService.translateObject('itemManager.favorites.addToListButton');
 
     // Load search configuration for the content providers (this is necessary to render the search bar)
-    this.stateService.contentProviders$.pipe(take(1)).subscribe((providers) => {
+    this.stateService.favoriteItemsContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchService.addSearchProviders(providers.map((p) => p.contentSearchConfig));
     });
 
