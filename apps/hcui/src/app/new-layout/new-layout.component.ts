@@ -25,7 +25,7 @@ import { DxLoadMessages } from '../dx-load-message.model';
 export class NewLayoutComponent implements OnInit, OnDestroy {
   sidebarWidth = "229px";
   isSidebarExpanded = true;
-
+  showSidebar = false;
   showBusy$: Observable<boolean>
   alive = true;
   userName: string;
@@ -103,6 +103,19 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
         );
       }
     });
+
+    this.router.events
+      .pipe(
+        takeWhile(() => this.alive),
+        filter((event) => event instanceof NavigationEnd)
+      )
+      .subscribe((navEvent: NavigationEnd) => {
+        if (navEvent.url === '/customers') {
+          this.showSidebar = false;
+        } else {
+          this.showSidebar = true;
+        }
+      });
 
     const routeStarted$ = this.router.events.pipe(
       filter(event => event instanceof NavigationStart)
