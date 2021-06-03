@@ -156,10 +156,6 @@ export const environment: IEnvironment = {
     return "https://dev-services.trimbleplatform.ninja/priceupdates";
     //return "http://localhost:49769/priceupdates";
   },
-  get procurementListsURI() {
-    return "https://dev-services.trimbleplatform.ninja/procurementlistservice/procurementlist";
-    //return "http://localhost:47000/procurementlistservice/procurementlist";
-  },
   get purchaseOrderURI() {
     return "https://dev-services.trimbleplatform.ninja/purchaseorderservice/purchaseorder";
     //return "http://localhost:47791/purchaseorderservice/purchaseorder";
