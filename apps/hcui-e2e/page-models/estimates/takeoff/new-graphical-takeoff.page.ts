@@ -21,13 +21,13 @@ export class NewGraphicalTakeoffPage {
   CommitButton = element(by.id('submitQuantityForm-takeoff-add-item'));
   CreateAndCommitGraphicalButton = element(by.id('submitQuantityForm-takeoff-add-custom-item-graphical'));
   CreateAndCommitFullScreenButton = element(by.id('submitQuantityForm-takeoff-add-custom-item-nongraphical'));
-  ContentSource = element(by.id('content-sources'));
+  ContentSource = element(by.id('contentSearchContainer')).element(by.id('content-sources'));
   ContentSourceToSelect = element.all(by.css('[class="ng-option-label"]'));
   CustomItemButton = element(by.id('estimateTakeoffCustomItem'));
   EnterQuantityTextbox = element(by.id('quantityInput-takeoff-add-item')).element(by.css('[class="dx-texteditor-input"]'));
   EnterQuantityCustomItemGraphicalTextbox = element(by.id('quantityInput-takeoff-add-custom-item-graphical'));
   EnterQuantityCustomItemFullScreenTextbox = element(by.id('quantityInput-takeoff-add-custom-item-nongraphical'));
-  FirstRecordReturnedFromSearch = element(by.css('[data-test-row="0"]'));
+  FirstRecordReturnedFromSearch = element(by.id('contentSearchContainer')).element(by.css('[data-test-row="0"]'));
 
   MeasureType = element(by.id('measureTypeSelect'));
   MeasureTypeToSelect = element.all(by.css('[class="ng-option-label"]'));
@@ -38,10 +38,10 @@ export class NewGraphicalTakeoffPage {
   ManufacturerReturned = element.all(by.css('[aria-colindex="5"]'));
   NextSummaryButton = element(by.id('nextButton'));
   RectangleShape = element(by.id('canvasToolRectangle'));
-  SearchButton = element(by.id('btnSearch'));
+  SearchButton = element(by.id('contentSearchContainer')).element(by.id('btnSearch'));
   SearchIcon = element(by.id('estimateTakeoffSearch'));
-  TakeoffButton = element(by.id('add-search-item'));
-  TypeHereToSearchTextbox = element(by.id('contentSearchInput'));
+  TakeoffButton = element(by.id('contentSearchContainer')).element(by.id('add-search-item'));
+  TypeHereToSearchTextbox = element(by.id('contentSearchContainer')).element(by.id('contentSearchInput'));
 
   RightMenuCommitItem = element(by.id('commitRunMenuItem'));
 
