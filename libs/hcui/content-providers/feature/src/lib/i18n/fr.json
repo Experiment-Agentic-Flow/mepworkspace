@@ -54,5 +54,14 @@
     "priceLaborUnit": "Prix / Main d'œuvre par",
     "price": "Prix",
     "laborHours": "Main d'oeuvre (Heures)"
+  },
+  "favorites":{
+    "providerName": "Favoris",
+    "catalogNumber": "Référence catalogue",
+    "description": "Description de l'article",
+    "size": "Taille",
+    "itemType": "Type d'article",
+    "manufacturer": "Fabricant",
+    "source": "Source"
   }
 }

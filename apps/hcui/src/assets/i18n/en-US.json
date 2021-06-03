@@ -629,7 +629,7 @@
       "cancelSearch": "Cancel"
     },
     "auditTrail": "Audit Trail",
-    "quickTakeoff": "Favorites",
+    "favoritesTakeoff": "Favorites",
     "library": "Library",
     "customItemText": "Custom Items"
   },
@@ -1218,6 +1218,10 @@
       "referenceDataCategory": "Work Breakdown data reference category not defined",
       "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
+    },
+    "workBreakdownValidations": {
+      "emptyTagName": "Tag name is required",
+      "alreadyExists": "This tag is already available"
     }
   },
   "countries": {

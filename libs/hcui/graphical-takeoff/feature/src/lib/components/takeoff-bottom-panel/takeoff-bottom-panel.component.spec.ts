@@ -92,39 +92,6 @@ describe('GraphicalPanelBottomComponent', () => {
     expect(component.isPanelOpen).toBe(false);
   });
 
-  it('should add content search configuration for all content providers', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.contentProviders$ = of(<any>[
-      { id: '1', contentSearchConfig: { providerKey: 'first' } },
-      { id: '2', contentSearchConfig: { providerKey: 'second' } }
-    ]);
-    const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
-    const addSearchProvidersSpy = spyOn(contentSearchService, 'addSearchProviders');
-
-    fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(addSearchProvidersSpy).toHaveBeenCalledWith([{ providerKey: 'first' }, { providerKey: 'second' }]);
-  });
-
-  it('should add selected button text for takeoff in content search', () => {
-    const translocoService = TestBed.inject(TranslocoService) as TranslocoService;
-    translocoService.translateObject = () => <any>'add-takeoff-button';
-
-    const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
-    contentSearchService.options.actions.addSearchItem = { text: '' };
-
-    const fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
-    const component = fixture.componentInstance;
-    component.visible = true;
-    fixture.detectChanges();
-
-
-
-    expect(contentSearchService.options.actions.addSearchItem.text).toEqual('add-takeoff-button');
-  });
-
   describe('onRemoveRow', () => {
     it('should emit removeRowFromAuditTrail event with the estimateLineitem', () => {
       const eventMock = <any>{

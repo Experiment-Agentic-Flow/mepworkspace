@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import { SharedContentProvidersLuckinsDataAccessModule } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
-import { HcuiContentProvidersItemLibraryDataAccessModule } from '@hcworkspace/hcui/content-providers/item-library/data-access';
+import { HcuiContentProvidersMyContentDataAccessModule } from '@hcworkspace/hcui/content-providers/my-content/data-access';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -12,7 +12,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     CommonModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    HcuiContentProvidersItemLibraryDataAccessModule,
+    HcuiContentProvidersMyContentDataAccessModule,
     SharedContentProvidersBuildingDataDataAccessModule,
     SharedContentProvidersLuckinsDataAccessModule,
     SharedContentProvidersTopazDataAccessModule
