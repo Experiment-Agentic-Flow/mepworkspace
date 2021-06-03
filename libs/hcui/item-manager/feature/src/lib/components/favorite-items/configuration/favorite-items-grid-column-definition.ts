@@ -7,12 +7,12 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class FavoriteItemsGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
-  name = createColumnOptions({
+  itemDescription = createColumnOptions({
     dataField: 'description',
-    caption: this.translocoService.translate('name'),
+    caption: this.translocoService.translate('itemList.description'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width:"50%"    
+    width:"20%"    
   });
 
   manufacturer = createColumnOptions({
@@ -20,7 +20,7 @@ export class FavoriteItemsGridColumnDefinition {
     caption: this.translocoService.translate('itemManager.manufacturer'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width:"50%"
+    width:"20%"
   });
   
   catalogNumber = createColumnOptions({
@@ -28,7 +28,7 @@ export class FavoriteItemsGridColumnDefinition {
     caption: this.translocoService.translate('itemList.catalogNumber'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width:"25%"
+    width:"20%"
   });
 
   size = createColumnOptions({
@@ -36,7 +36,7 @@ export class FavoriteItemsGridColumnDefinition {
     caption: this.translocoService.translate('itemList.sizeString'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width:"25%"
+    width:"20%"
   });
 
   itemType = createColumnOptions({
@@ -44,7 +44,7 @@ export class FavoriteItemsGridColumnDefinition {
     caption: this.translocoService.translate('itemManager.itemType'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width:"25%"
+    width:"20%"
   });
 
 
