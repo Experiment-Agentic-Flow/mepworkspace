@@ -941,6 +941,8 @@
     "createTakeoffList": "Artikelliste erstellen",
     "takeoffListName": "Name der Artikelliste",
     "loadItemListError": "Fehler beim Laden der Artikelliste",
+    "loadFavoriteError": "loadFavoriteError",
+    "saveFavoriteListItemError": "saveFavoriteListItemError",
     "takeoffLists": "Favoritenlisten",
     "takeoffListsDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein.",
     "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
