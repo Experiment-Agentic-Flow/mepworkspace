@@ -1,6 +1,6 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { DataPersistence } from '@nrwl/angular';
-import { Observable, of, Subject, throwError } from 'rxjs';
+import { Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { MepAuthenticateEffects } from './mep-authenticate.effects';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -28,7 +28,7 @@ import { TokenParserService } from '../services/token-parser.service';
 import { catchError } from 'rxjs/operators';
 
 describe('MepAuthenticateEffects', () => {
-  let actions$: Observable<any>;
+  let actions$: Observable<any> | ReplaySubject<any>;
 
   const initialState = {
     auth: {
@@ -203,20 +203,16 @@ describe('MepAuthenticateEffects', () => {
 
   describe('automaticTokenRefresh$', () => {
     it('should ONLY refresh the access token when the time to expiry falls below the threshold of 5 minutes', fakeAsync(() => {
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      const tokenSubject = new Subject<SessionToken>();
-      mepAuthenticateFacade.sessionToken$ = tokenSubject.asObservable();
-      
       const credentialsService = TestBed.inject(MepCredentialService);
       credentialsService.refreshToken = jasmine.createSpy('refreshToken').and.returnValue(of({ idToken: 'refreshed-token' }));
 
+      const expiryAboveThreshold = new Date();
+      expiryAboveThreshold.setMinutes(expiryAboveThreshold.getMinutes() + 15);
+      actions$ = of(new SetToken(<any>{ idToken: 'token', expires: expiryAboveThreshold.toISOString() }));
+      
       const subject = TestBed.inject(MepAuthenticateEffects);
       const results = [];
       subject.automaticTokenRefresh$.subscribe(action => results.push(action));
-
-      const expiryAboveThreshold = new Date();
-      expiryAboveThreshold.setMinutes(expiryAboveThreshold.getMinutes() + 15);
-      tokenSubject.next(<any>{ idToken: 'token', expires: expiryAboveThreshold.toISOString() });
       tick(5 * 60 * 1000);
 
       expect(results.length).toEqual(0);
@@ -228,30 +224,28 @@ describe('MepAuthenticateEffects', () => {
     }));
 
     it('should continue to monitor tokens for expiry after a token refresh has occured', fakeAsync(() => {
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      const tokenSubject = new Subject<SessionToken>();
-      mepAuthenticateFacade.sessionToken$ = tokenSubject.asObservable();
+      const actionsSubject = new ReplaySubject<any>(1);
+      actions$ = actionsSubject.asObservable();
 
       const credentialsService = TestBed.inject(MepCredentialService);
       credentialsService.refreshToken = jasmine.createSpy('refreshToken').and.returnValue(of({ expires: 'expiry-date' }));
-
+      
       const subject = TestBed.inject(MepAuthenticateEffects);
       subject.automaticTokenRefresh$.subscribe();
 
       const expiryBelowThreshold = new Date();
       expiryBelowThreshold.setMinutes(expiryBelowThreshold.getMinutes() + 4);
-      tokenSubject.next(<any>{ idToken: 'token-a', expires: expiryBelowThreshold.toISOString() });
+      actionsSubject.next(new SetToken(<any>{ idToken: 'token-a', expires: expiryBelowThreshold.toISOString() }));
       tick(1);
-      tokenSubject.next(<any>{ idToken: 'token-b', expires: expiryBelowThreshold.toISOString() });
+      actionsSubject.next(new SetToken(<any>{ idToken: 'token-b', expires: expiryBelowThreshold.toISOString() }));
       tick(1);
 
       expect(credentialsService.refreshToken).toHaveBeenCalledTimes(2);
     }));
 
     it('should retry the token refresh on failure for up to 5 times with a delay between attempts', fakeAsync(() => {
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      const tokenSubject = new Subject<SessionToken>();
-      mepAuthenticateFacade.sessionToken$ = tokenSubject.asObservable();
+      const actionsSubject = new ReplaySubject<any>(1);
+      actions$ = actionsSubject.asObservable();
 
       let refreshAttempts = 0;
       const credentialsService = TestBed.inject(MepCredentialService);
@@ -269,7 +263,7 @@ describe('MepAuthenticateEffects', () => {
 
       const expiryBelowThreshold = new Date();
       expiryBelowThreshold.setMinutes(expiryBelowThreshold.getMinutes() + 4);
-      tokenSubject.next(<any>{ idToken: 'token-a', expires: expiryBelowThreshold.toISOString() });
+      actionsSubject.next(new SetToken(<any>{ idToken: 'token-a', expires: expiryBelowThreshold.toISOString() }));
       const oneMin = 1 * 60 * 1000;
       tick(oneMin);
       expect(refreshAttempts).toEqual(2);
@@ -284,9 +278,8 @@ describe('MepAuthenticateEffects', () => {
     }));
 
     it('should dispatch a token refresh failure action', fakeAsync(() => {
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      const tokenSubject = new Subject<SessionToken>();
-      mepAuthenticateFacade.sessionToken$ = tokenSubject.asObservable();
+      const actionsSubject = new ReplaySubject<any>(1);
+      actions$ = actionsSubject.asObservable();
 
       const credentialsService = TestBed.inject(MepCredentialService);
       credentialsService.refreshToken = jasmine.createSpy('refreshToken').and.callFake(() => {
@@ -299,32 +292,15 @@ describe('MepAuthenticateEffects', () => {
 
       const expiryBelowThreshold = new Date();
       expiryBelowThreshold.setMinutes(expiryBelowThreshold.getMinutes() + 4);
-      tokenSubject.next(<any>{ idToken: 'token-a', expires: expiryBelowThreshold.toISOString() });
+      actionsSubject.next(new SetToken(<any>{ idToken: 'token-a', expires: expiryBelowThreshold.toISOString() }));
       tick(6 * 60 * 1000);
 
-      expect(results[0]).toEqual(new TokenRefreshFailed());
-    }));
-
-    it('should NOT attempt to refresh the access token when there is no valid token to be refreshed', fakeAsync(() => {
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      const tokenSubject = new Subject<SessionToken>();
-      mepAuthenticateFacade.sessionToken$ = tokenSubject.asObservable();
-      
-      const credentialsService = TestBed.inject(MepCredentialService);
-      credentialsService.refreshToken = jasmine.createSpy('refreshToken').and.returnValue(of({}));
-
-      const subject = TestBed.inject(MepAuthenticateEffects);
-      subject.automaticTokenRefresh$.subscribe();
-      tokenSubject.next(undefined);
-      tick(1)
-
-      expect(credentialsService.refreshToken).not.toHaveBeenCalled();
+      expect(results[0]).toEqual(new TokenRefreshFailed(<any>{ idToken: 'token-a', expires: expiryBelowThreshold.toISOString() }));
     }));
 
     it('should NOT refresh the access token when it has been generated externally', fakeAsync(() => {
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      const tokenSubject = new Subject<SessionToken>();
-      mepAuthenticateFacade.sessionToken$ = tokenSubject.asObservable();
+      const actionsSubject = new ReplaySubject<any>(1);
+      actions$ = actionsSubject.asObservable();
       
       const credentialsService = TestBed.inject(MepCredentialService);
       credentialsService.refreshToken = jasmine.createSpy('refreshToken').and.returnValue(of({}));
@@ -335,7 +311,7 @@ describe('MepAuthenticateEffects', () => {
       const expiryBelowThreshold = new Date();
       expiryBelowThreshold.setMinutes(expiryBelowThreshold.getMinutes() + 4);
       const externalToken = <any>{ expires: expiryBelowThreshold.toISOString() }; // token without idToken property indicates external.
-      tokenSubject.next(externalToken);
+      actionsSubject.next(new SetToken(externalToken));
       tick(1)
 
       expect(credentialsService.refreshToken).not.toHaveBeenCalled();
