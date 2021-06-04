@@ -2,7 +2,11 @@
   <div id="topNavigation" class="row nav fixed-top p-2">
     <div class="col-2">
       <img *ngIf="!isLogoHidden" id="topNavigationHamburger" src="./assets/images/hamburger.svg" (click)="toggleSidebar()" />
-      <a routerLink="/"><img id="logo" src="../assets/images/blueMidBkg_logoOnly.svg" /></a>
+      <a routerLink="/"><img id="logo" class="appIcon" [src]="headerIcon$ | async" /></a>
+      <ng-container *ngIf="selectedEstimate$ | async as selectedEstimate">
+        <div id="verticalLine"></div>
+        <span id="estimateName">{{ selectedEstimate.name }}</span>
+      </ng-container>
     </div>
     <div class="col-8">
       <!-- TODO: Breadcrumbs -->

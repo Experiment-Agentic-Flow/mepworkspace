@@ -29,5 +29,13 @@
   "SwissCompany" : "Swiss Company",
   "US_Company" : "Beethoven UK",
   "UK_Company" : "BeethovenUKReal",
-  "Swiss_Company" : "BeethovenSwiss"
+  "Swiss_Company" : "BeethovenSwiss",
+  "USMech": "US Mech",
+  "USElec": "US Elec",
+  "CAMech": "CA Mech",
+  "CAElec": "CA Elec",
+  "UKMech": "UK Mech",
+  "UKElec": "UK Elec",
+  "CHMech": "CH Mech",
+  "CHElec": "CH Elec"
 }

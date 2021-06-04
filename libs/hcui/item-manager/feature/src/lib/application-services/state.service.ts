@@ -1,6 +1,5 @@
 import { Observable } from 'rxjs';
-import { ContentProvider, DiscriminatorIndustry, FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
-import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { CompanySettings, ContentProvider, DiscriminatorIndustry, FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 
 export abstract class StateService {
   abstract isEUContent$: Observable<boolean>;
@@ -8,4 +7,5 @@ export abstract class StateService {
   abstract isSwissRegion$: Observable<boolean>;
   abstract contentProviders$: Observable<ContentProvider[]>;
   abstract featureTakeoffListMgmt$: Observable<boolean>;
+  abstract companySettings$: Observable<CompanySettings>;
 }

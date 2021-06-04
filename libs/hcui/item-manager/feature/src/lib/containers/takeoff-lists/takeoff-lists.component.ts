@@ -4,7 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable, of } from 'rxjs';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { MEPGridComponent, MEPGridOptions, MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 import { StateService } from '../../application-services/state.service';
 import { take, takeWhile } from 'rxjs/operators';
@@ -35,6 +35,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   isAlive = true;
   hasFavourites = false;
   isDataLoaded = false;
+  companyRegion: Region;
 
   constructor(
     private translocoService: TranslocoService,
@@ -49,14 +50,16 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.favouriteLists$ = this.itemManagerFacade.takeoffLists$.pipe(takeWhile(() => this.isAlive));
 
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
-    this.stateService.companyIndustry$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe((industry) => (this.companyIndustry = industry));
 
     this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
       if (customer && customer.accountId) {
         this.companyId = customer.accountId;
       }
+    });
+
+    this.stateService.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
+      this.companyRegion = companySettings.region;
+      this.companyIndustry = companySettings.industry;
     });
 
     this.populateNavItems();
@@ -221,11 +224,13 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     return this.translocoService.translate('itemManager.takeoffLists');
   }
 
-  createFavorite(description, industry) {
+  createFavorite(description, industry): FavoriteViewModel {
     const favorite = new FavoriteViewModel();
     favorite.name = description;
     favorite.industry = DiscriminatorIndustry[industry];
     favorite.companyId = this.companyId;
+    favorite.region = this.companyRegion;
+    favorite.isSeed = false;
     return favorite;
   }
 
