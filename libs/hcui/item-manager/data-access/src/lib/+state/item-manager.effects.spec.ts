@@ -13,6 +13,8 @@ import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { MockService } from 'ng-mocks';
+
 
 describe('Item Manager Effects', () => {
 
@@ -63,7 +65,8 @@ describe('Item Manager Effects', () => {
       region$: of('region')
     };
     const mockToastService = {
-      error: () => {}
+      error: () => {},
+
     };
 
     TestBed.configureTestingModule({
@@ -75,7 +78,7 @@ describe('Item Manager Effects', () => {
         { provide: ItemManagerService, useFactory: () => itemManagerService },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacade },
         { provide: MepFeatureApi, useFactory: () => featureApiService },
-        { provide: ToastService, useFactory: () => mockToastService },
+        { provide: ToastService, useFacotry: () => MockService(ToastService) },
         provideMockActions(() => actions$),
         provideMockStore({ initialState })
       ],
@@ -699,9 +702,12 @@ describe('Item Manager Effects', () => {
   });
 
   describe('saveFavoriteListItem$', () => {
-    it('should make an API request to save the favourite list item', () => {
+    it('should make an API request to save the favourite list item and show a success toast', () => {
       const service: ItemManagerService = TestBed.inject(ItemManagerService);
+      const toastService = TestBed.inject(ToastService);
 
+      spyOn(toastService, 'success');
+      spyOn(toastService, 'error');
       service.saveFavoriteItems = jasmine.createSpy('saveFavoriteItems').and.returnValue(of("7898236"));
 
       let result;
@@ -714,10 +720,16 @@ describe('Item Manager Effects', () => {
       // Assert
       expect(service.saveFavoriteItems).toHaveBeenCalled();
       expect(result).toEqual(ItemManagerActions.addFavoriteListItemSuccess(<any>{sourceId: "test"}));
+      expect(toastService.success).toHaveBeenCalled();
+      expect(toastService.error).not.toHaveBeenCalled();
     });
 
-    it('should dispatch the action saveFavoriteFailed when getting a favorite fails', () => {
+    it('should dispatch the action saveFavoriteFailed when getting a favorite fails and show a failure toast', () => {
       const service: ItemManagerService = TestBed.inject(ItemManagerService);
+      const toastService = TestBed.inject(ToastService);
+
+      spyOn(toastService, 'error');
+      spyOn(toastService, 'success');
 
       service.saveFavoriteItems = jasmine.createSpy('saveFavoriteItems').and.returnValue(throwError('save item failed'));
 
@@ -728,11 +740,15 @@ describe('Item Manager Effects', () => {
         favoriteListItem: <any>{sourceId: "test"}
       }));
 
-      const expectedResult = ItemManagerActions.addFavoriteListItemFailed("translation");
+      const expectedResult = ItemManagerActions.addFavoriteListItemFailed({message: "save item failed"});
 
       expect(service.saveFavoriteItems).toHaveBeenCalled();
       expect(result).toEqual(expectedResult);
+      expect(toastService.error).toHaveBeenCalled();
+      expect(toastService.success).not.toHaveBeenCalled();
     });
   });
 
 });
+
+

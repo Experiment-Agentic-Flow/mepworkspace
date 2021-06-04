@@ -1,43 +1,56 @@
 import { TestBed } from '@angular/core/testing';
-import {FavouritesGridColumnDefinition } from './favourites-grid-column-definition';
-import { FavouriteItemsGridConfig } from './favourite-items-grid.config';
+import {FavoriteItemsGridColumnDefinition } from './favorite-items-grid-column-definition';
+import { FavoriteItemsGridConfig } from './favorite-items-grid.config';
 
-describe('FavouritesGridConfig', () => {
 
-    const favouritesGridColumnDefinitionMock = {
-        name:{
-            dataField: 'name',
+describe('FavoriteItemsGridConfig', () => {
+
+    const favouriteItemsGridColumnDefinitionMock = {
+      itemDescription:{
+            dataField: 'description',
         }, 
-        industry: {
-            dataField: 'industry',
+        manufacturer: {
+            dataField: 'manufacturer',
         }, 
-        sortOrder:{
-            dataField: 'sortOrder',
+        catalogNumber: {
+          dataField: 'catalogNumber',
+        }, 
+        size: {
+          dataField: 'size',
+        }, 
+        itemType: {
+          dataField: 'itemType',
+        }, 
+          sortOrder:{
+              dataField: 'sortOrder',
         }
-      };
+    };
 
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        FavouritesGridConfig,
-        { provide: FavouritesGridColumnDefinition, useValue: favouritesGridColumnDefinitionMock },
+        FavoriteItemsGridConfig,
+        { provide: FavoriteItemsGridColumnDefinition, useValue: favouriteItemsGridColumnDefinitionMock },
       ],
     });
   });
 
   it('Should Create', () => {
-    const config = TestBed.inject(FavouritesGridConfig);
+    const config = TestBed.inject(FavoriteItemsGridConfig);
     expect(config).toBeTruthy();
   });
 
   it('should provide the right columns to CustomItem grid for Uk', () => {
     const dataFields = [
-      'name',
-      'industry',
+      'description',
+      'manufacturer',
+      'catalogNumber',
+      'size',
+      'itemType',
       'sortOrder'
     ];
-    const config = TestBed.inject(FavouritesGridConfig);
+    const config = TestBed.inject(FavoriteItemsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
@@ -46,7 +59,7 @@ describe('FavouritesGridConfig', () => {
   });
 
   it('should set the toolbarOptions to the default settings', () => {
-    const config = TestBed.inject(FavouritesGridConfig);
+    const config = TestBed.inject(FavoriteItemsGridConfig);
 
     expect(config.options.toolbarOptions.visible).toEqual(false);   
   });
