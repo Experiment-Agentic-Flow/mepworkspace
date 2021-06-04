@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Catalog, EstimateLineItem, ItemMeasureType, WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
+import { ItemCatalogDescriptionComponent, SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { MockComponent } from 'ng-mocks';
@@ -32,13 +32,12 @@ describe('TakeoffAddCustomItemComponent', () => {
     TestBed.configureTestingModule({
       declarations: [
         TakeoffAddCustomItemComponent,
-        MockComponent(SliderPanelComponent)
+        MockComponent(SliderPanelComponent),
+        MockComponent(ItemCatalogDescriptionComponent)
       ],
       imports: [ReactiveFormsModule, TranslocoTestingModule],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
 
