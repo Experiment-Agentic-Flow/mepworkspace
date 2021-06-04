@@ -27,7 +27,7 @@ export class EntityDetailsComponent implements OnInit {
   @Input() noSelectionText: string;
   @Input() label: string;
   @Input() set trimbimAndImage(value: { trimbimUrl: string; image: string }) {
-    this._entity = { ...this._entity, trimbimUrl: value.trimbimUrl, image: value.image };
+    this.entity = { ...this._entity, trimbimUrl: value.trimbimUrl, image: value.image };
   }
   @Input() set propertiesToShow(value: DetailProperty[]) {
     this.properties = [value];
