@@ -1,5 +1,6 @@
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
+import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import ObjectFactory from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -88,13 +89,13 @@ export default class RectangleWorkspaceTool extends WorkspaceTool {
   protected getDefaultOptions() {
     return {
       groupId: '',
-      groupType: 'rectangleWorkspace',
+      groupType: Constants.GROUP_TYPE.rectangleWorkspace,
       label: 'Workspace',
       fontSize: '20',
     };
   }
 
   isActive(): boolean {
-    return ActiveTool.tool.name === 'rectangleWorkspace';
+    return ActiveTool.tool.name === Constants.GROUP_TYPE.rectangleWorkspace;
   }
 }

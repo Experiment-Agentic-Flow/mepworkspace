@@ -1,6 +1,7 @@
 import ActiveTool from '../+state/active-tool';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
+import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import ObjectFactory from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -164,13 +165,13 @@ describe('RectangleWorkspaceTool', () => {
 
   describe('isActive', () => {
     it('should return true if active tool is rectangle workspace', () => {
-      ActiveTool.tool.name = 'rectangleWorkspace';
+      ActiveTool.tool.name = Constants.GROUP_TYPE.rectangleWorkspace;
       const result = subject.isActive();
       expect(result).toBe(true);
     });
 
     it('should return false if active tool is NOT rectangle workspace', () => {
-      ActiveTool.tool.name = 'not_rectangleWorkspace';
+      ActiveTool.tool.name = 'not' + Constants.GROUP_TYPE.rectangleWorkspace;
       const result = subject.isActive();
       expect(result).toBe(false);
     });
