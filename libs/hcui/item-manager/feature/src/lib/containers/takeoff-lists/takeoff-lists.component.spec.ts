@@ -10,7 +10,7 @@ import { of } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { StateService } from '../../application-services/state.service';
-import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import { Router } from '@angular/router';
@@ -57,8 +57,8 @@ describe('TakeoffListsComponent', () => {
 
     }
 
-    const itemManagerStateService = {
-      companyIndustry$: of("Electrical")
+    const itemManagerStateServiceStub = {
+      companySettings$: of( <any>{ region: 'CA', industry: 'Electrical' } )
     }
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -99,7 +99,7 @@ describe('TakeoffListsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ItemManagerFacade, useValue: itemManagerFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: StateService, useFactory: () => itemManagerStateService },
+        { provide: StateService, useFactory: () => itemManagerStateServiceStub },
         { provide: Router, useFactory: () => router },
         { provide: FavouritesGridConfig, useFactory: () => favouritesGridConfigStub },
         { provide: AppSettingsStateService, useFactory: () => appSettingsStateServiceStub },
@@ -128,7 +128,11 @@ describe('TakeoffListsComponent', () => {
 
   describe('Constructor', () => {
     it('should set the companyIndustry', () => {
-      expect(component.companyIndustry).toBe("Electrical");
+      expect(component.companyIndustry).toBe('Electrical');
+    });
+
+    it('should set the companyRegion', () => {
+      expect(component.companyRegion).toBe('CA');
     });
 
     it('should set the currently active area to be Takeoff Lists', () => {
@@ -560,6 +564,23 @@ describe('TakeoffListsComponent', () => {
       component.onRowDblClick(fakeEvent);
 
       expect(routeSpy).toHaveBeenCalledWith(`/mycontent/takeofflists/${expected}`);
+    });
+  });
+
+  describe('createFavorite()', () => {
+    it('should create and return a favorite view model', () => {
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+      component.companyRegion = 'UK';
+      component.companyId = 'abc123';
+
+      const result = component.createFavorite('Fave 42', 'Mechanical');
+
+      expect(result.name).toEqual('Fave 42');
+      expect(result.industry).toEqual(DiscriminatorIndustry.Mechanical);
+      expect(result.companyId).toEqual('abc123');
+      expect(result.region).toEqual('UK');
+      expect(result.isSeed).toEqual(false);
     });
   });
 });

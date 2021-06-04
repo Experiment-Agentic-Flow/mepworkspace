@@ -241,7 +241,8 @@ export class GraphicalTakeoffEffects {
       ofType(GraphicalTakeoffActions.deleteTakeoffSuccess),
       switchMap((action) => {
         const command = this.toolsService.buildDeleteTakeoffCommand(action.estimateLineItemId);
-        this.takeoffFacade.addCanvasCommand(command);
+        this.annotationsFacade.setActiveCanvasCommand(command);
+        // this.takeoffFacade.addCanvasCommand(command);
         return of(GraphicalTakeoffActions.deleteTakeoffCommandSent())
       })
     )
