@@ -64,7 +64,6 @@ describe('Canvas Manager', () => {
     spyOn(PointGroupTool, 'bindToolPointGroup');
     spyOn(PolygonTool, 'bindTool');
     spyOn(RectangleTool, 'bindToolRectangle');
-    spyOn(RectangleWorkspaceTool, 'bindToolRectangleWorkspace');
     spyOn(SearchResultsTool, 'bindToolSearchResult');
     spyOn(StickyNoteTool, 'bindToolStickyNote');
 
@@ -104,6 +103,7 @@ describe('Canvas Manager', () => {
       expect(AnnotationToolsHandler.prototype.bindTools).toHaveBeenCalledWith(ActiveCanvas.canvas, [
         jasmine.any(DimensionLineTool),
         jasmine.any(HighlighterLineTool),
+        jasmine.any(RectangleWorkspaceTool),
       ]);
     });
   });
