@@ -57,7 +57,7 @@ export class NavigationHelper {
     await browser.sleep(3000);
     await this.DirectlyTo(PagesResources.Customers);
     await browser.sleep(3000);
-    await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+    await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
     await browser.sleep(3000);
   }
 

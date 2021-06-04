@@ -47,15 +47,15 @@ describe('WbsNodesResolverService', () => {
       [
         <any>{ treeId: 'refTree', forestId: 'refForest', region: 'UK', industry: 'Electrical' },
         [
-          { forestId: 'customerForest', treeId: 'refTree' },
+          { forestId: 'customerForest', treeId: 'refTree', deletedNodes: true },
         ],
         'customerForest',
       ],
       [
         <any>{ treeId: 'refTree', forestId: 'refForest', region: 'US', industry: 'Mechanical' },
         [
-          { forestId: 'customerForest', treeId: 'refTree' },
-          { forestId: 'refForest', treeId: 'refTree' },
+          { forestId: 'customerForest', treeId: 'refTree', deletedNodes: true },
+          { forestId: 'refForest', treeId: 'refTree', deletedNodes: false },
         ],
         'customerForest',
       ]
