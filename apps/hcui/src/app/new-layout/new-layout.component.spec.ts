@@ -47,7 +47,7 @@ describe('NewLayoutComponent', () => {
   let subject: NewLayoutComponent;
   let fixture: ComponentFixture<NewLayoutComponent>;
   let routes: Routes;
-
+  let routesWithoutSidebar = ['/customers'];
   const appSettingsConfig: ApplicationSettingsConfig = {
     applicationSettingsURI: 'https://applicationsettingsTest',
     regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
@@ -167,7 +167,7 @@ describe('NewLayoutComponent', () => {
     });
   });
 
-  ['/customers'].forEach((route) => {
+  routesWithoutSidebar.forEach((route) => {
     it(`should set showSidebar to false when route is ${route}`, async (done) => {
       const router: Router = TestBed.inject(Router);
       fixture = TestBed.createComponent(NewLayoutComponent);
@@ -175,7 +175,7 @@ describe('NewLayoutComponent', () => {
       fixture.detectChanges();
 
       router.navigate([route]).then(() => {
-        expect(subject.showSidebar).toEqual(false);
+        expect(subject.isSidebarShown).toEqual(false);
         done();
       });
     });
@@ -188,7 +188,7 @@ describe('NewLayoutComponent', () => {
     fixture.detectChanges();
 
     router.navigate(['/takeoff']).then(() => {
-      expect(subject.showSidebar).toEqual(true);
+      expect(subject.isSidebarShown).toEqual(true);
       done();
     });
   });

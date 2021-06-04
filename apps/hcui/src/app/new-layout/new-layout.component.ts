@@ -25,13 +25,14 @@ import { DxLoadMessages } from '../dx-load-message.model';
 export class NewLayoutComponent implements OnInit, OnDestroy {
   sidebarWidth = "229px";
   isSidebarExpanded = true;
-  showSidebar = false;
+  isSidebarShown = false;
   showBusy$: Observable<boolean>
   alive = true;
   userName: string;
   userEmail: string;
-
   isCollapseMenu = false;
+  routesWithoutSidebar = ['/customers'];
+
   constructor(
     private ipAddressFacade: IpAddressFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -110,10 +111,10 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
         filter((event) => event instanceof NavigationEnd)
       )
       .subscribe((navEvent: NavigationEnd) => {
-        if (navEvent.url === '/customers') {
-          this.showSidebar = false;
+        if (this.routesWithoutSidebar.includes(navEvent.url)) {
+          this.isSidebarShown = false;
         } else {
-          this.showSidebar = true;
+          this.isSidebarShown = true;
         }
       });
 
