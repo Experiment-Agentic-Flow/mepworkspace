@@ -1,0 +1,178 @@
+import ActiveTool from '../+state/active-tool';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import Config from '../config/config';
+import Calculate from '../core/calculate';
+import ObjectFactory from '../core/object-factory';
+import Utilities from '../core/utilities';
+import RectangleWorkspaceTool from './rectangle-workspace';
+
+describe('RectangleWorkspaceTool', () => {
+  let subject: RectangleWorkspaceTool;
+  let canvas: fabric.Canvas;
+  beforeEach(() => {
+    spyOn(Calculate, 'setRectangleDimensions');
+
+    spyOn(ObjectFactory, 'buildRectangleWorkspace').and.callFake((options, top, left) =>
+      Object.assign(
+        {
+          type: 'rectangleWorkspace',
+          top,
+          left,
+          set: function (props) {
+            return Object.assign(this, props);
+          },
+          setCoords: jasmine.createSpy('obj.setCoords'),
+        },
+        options
+      )
+    );
+
+    spyOn(Utilities, 'generateGuid');
+    spyOn(Utilities, 'convertHexToRGBA').and.callFake((hex, o) => `(${hex},${o})`);
+
+    canvas = FabricCanvasMock.getCanvas();
+    (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({ x: e.clientX + 1000, y: e.clientY + 4000 }));
+
+    subject = new RectangleWorkspaceTool();
+    const proto = Object.getPrototypeOf(subject);
+    spyOn(proto, 'endWorkspaceRun');
+    subject.initialize(canvas);
+  });
+
+  describe('onMouseDown', () => {
+    it('should add a rectangle workspace object', () => {
+      (Utilities.generateGuid as jasmine.Spy).and.returnValue('newTestId');
+      ActiveTool.properties.fill = '#abc';
+      Config.STYLE_OPTIONS.fillOpacity = 0.1;
+
+      subject.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 400 }) });
+
+      expect(canvas.add).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          type: 'rectangleWorkspace',
+          left: 1100,
+          top: 4400,
+          groupId: 'newTestId',
+          groupType: 'rectangleWorkspace',
+          label: 'Workspace',
+          fontSize: '20',
+          fill: '(#abc,0.1)',
+        })
+      );
+    });
+  });
+
+  describe('onMouseUp', () => {
+    it('if mouse down was not handled before, it should do nothing', () => {
+      subject.onMouseUp({ e: new MouseEvent('test') });
+
+      expect(canvas.getPointer).not.toHaveBeenCalled();
+      expect(canvas.requestRenderAll).not.toHaveBeenCalled();
+      expect(Object.getPrototypeOf(subject).endWorkspaceRun).not.toHaveBeenCalled();
+    });
+
+    describe('if mouse down was handled before', () => {
+      it('if the pointer did NOT move, it should remove the rectangle', () => {
+        subject.onMouseDown({ e: new MouseEvent('test', { clientX: 10, clientY: 40 }) });
+
+        subject.onMouseUp({ e: new MouseEvent('test', { clientX: 10, clientY: 40 }) });
+
+        const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+        expect(canvas.remove).toHaveBeenCalledWith(rectangle);
+        expect(canvas.requestRenderAll).toHaveBeenCalled();
+        expect(Object.getPrototypeOf(subject).endWorkspaceRun).not.toHaveBeenCalled();
+      });
+
+      it('if the pointer did move, should end workspace run with the rectangle scaled', () => {
+        Config.DRAWINGSCALE = {
+          scaleType: 'NoScale',
+          screenLength: 1,
+          screenUoM: {
+            name: 'Inches',
+            abbreviation: 'In',
+            IsMetric: false,
+          },
+          drawingLength: 10,
+          drawingUoM: {
+            name: 'Feet',
+            abbreviation: 'ft',
+            IsMetric: false,
+          },
+        };
+        subject.onMouseDown({ e: new MouseEvent('test', { clientX: 10, clientY: 40 }) });
+
+        subject.onMouseUp({ e: new MouseEvent('test', { clientX: 20, clientY: 60 }) });
+
+        expect(canvas.remove).not.toHaveBeenCalled();
+        const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+        expect(rectangle.detailScale).toEqual(Config.DRAWINGSCALE);
+        expect(rectangle.setCoords).toHaveBeenCalled();
+        expect(Object.getPrototypeOf(subject).endWorkspaceRun).toHaveBeenCalledWith(rectangle);
+      });
+    });
+  });
+
+  describe('onMouseMove', () => {
+    it('if mouse down was not handled before, it should do nothing', () => {
+      subject.onMouseMove({ e: new MouseEvent('test') });
+
+      expect(canvas.getPointer).not.toHaveBeenCalled();
+      expect(Calculate.setRectangleDimensions).not.toHaveBeenCalled();
+      expect(canvas.requestRenderAll).not.toHaveBeenCalled();
+    });
+
+    it('if mouse up was handled, it should do nothing', () => {
+      subject.onMouseDown({ e: new MouseEvent('test') });
+      subject.onMouseUp({ e: new MouseEvent('test') });
+      (canvas.getPointer as jasmine.Spy).calls.reset();
+      (Calculate.setRectangleDimensions as jasmine.Spy).calls.reset();
+      (canvas.requestRenderAll as jasmine.Spy).calls.reset();
+
+      subject.onMouseMove({ e: new MouseEvent('test') });
+
+      expect(canvas.getPointer).not.toHaveBeenCalled();
+      expect(Calculate.setRectangleDimensions).not.toHaveBeenCalled();
+      expect(canvas.requestRenderAll).not.toHaveBeenCalled();
+    });
+
+    describe('if handling between mouse down and mouse up', () => {
+      it('if alt key is NOT held, it should resize rectangle to mouse coord', () => {
+        subject.onMouseDown({ e: new MouseEvent('test', { clientX: 10, clientY: 40 }) });
+
+        subject.onMouseMove({ e: new MouseEvent('test', { clientX: 20, clientY: 90, altKey: false }) });
+
+        const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+        expect(Calculate.setRectangleDimensions).toHaveBeenCalledWith(rectangle, 10, 50);
+        expect(rectangle.left).toBe(1015);
+        expect(rectangle.top).toBe(4065);
+        expect(canvas.requestRenderAll).toHaveBeenCalled();
+      });
+
+      it('if alt key is held, it should resize rectangle from mouse coord', () => {
+        subject.onMouseDown({ e: new MouseEvent('test', { clientX: 10, clientY: 40 }) });
+
+        subject.onMouseMove({ e: new MouseEvent('test', { clientX: 20, clientY: 90, altKey: true }) });
+
+        const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+        expect(Calculate.setRectangleDimensions).toHaveBeenCalledWith(rectangle, 20, 100);
+        expect(rectangle.left).toBe(1010);
+        expect(rectangle.top).toBe(4040);
+        expect(canvas.requestRenderAll).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('isActive', () => {
+    it('should return true if active tool is rectangle workspace', () => {
+      ActiveTool.tool.name = 'rectangleWorkspace';
+      const result = subject.isActive();
+      expect(result).toBe(true);
+    });
+
+    it('should return false if active tool is NOT rectangle workspace', () => {
+      ActiveTool.tool.name = 'not_rectangleWorkspace';
+      const result = subject.isActive();
+      expect(result).toBe(false);
+    });
+  });
+});

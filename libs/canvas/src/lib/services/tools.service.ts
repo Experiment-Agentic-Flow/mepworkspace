@@ -275,22 +275,6 @@ export class ToolsService implements OnDestroy {
         order: 5
       },
       // {
-      //   // Workspace Annotation Tool
-      //   id: '7',
-      //   type: TOOL_TYPE.annotation,
-      //   command: COMMAND.drawAnnotation,
-      //   category: TOOL_CATEGORY.annotations,
-      //   name: 'Workspace',
-      //   tool: { name: 'rectangleWorkspace' },
-      //   cssIcon: 'fa fa-object-group',
-      //   svgIcon: null,
-      //   enabled: true,
-      //   active: false,
-      //   hotkey: null,
-      //   order: 8,
-      //   takeoff: true
-      // },
-      // {
       //   // SVG Count Annotation Tool
       //   id: '8',
       //   type: TOOL_TYPE.annotationList,
@@ -803,6 +787,20 @@ export class ToolsService implements OnDestroy {
           enabled: true,
           active: false,
           order: 181,
+        });
+        
+        tools.push({
+          id: 'canvasRectangleWorkspace',
+          type: TOOL_TYPE.annotation,
+          command: COMMAND.drawAnnotation,
+          category: TOOL_CATEGORY.annotations,
+          executeImmediately: true,
+          name: this.translocoService.translate('takeoff.footer.rectangleWorkspace'),
+          tool: { name: 'rectangleWorkspace' },
+          cssIcon: 'fa fa-object-group',
+          enabled: true,
+          active: false,
+          order: 80,
         });
       }
     }
