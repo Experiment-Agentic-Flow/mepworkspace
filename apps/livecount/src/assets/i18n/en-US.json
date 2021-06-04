@@ -330,11 +330,28 @@
     },
     "footer": {
       "scale": "Scale"
+
     },
     "drawingScale": {
       "noScaleSet": "No Scale Set"
     },
     "filterList": "Filter list",
     "uploadYourDrawingsModalTitle": "Upload your drawings"
+  },
+  "takeoff":{
+    "footer":{
+      "rectangle": "Rectangle",
+      "circle": "Circle",
+      "note": "Note",
+      "pan": "Pan",
+      "zoomIn": "Zoom In",
+      "zoomOut": "Zoom Out"
+    },
+    "drawingScale": {
+      "noScale": "No Scale",
+      "noScaleSet": "No Scale Set",
+      "calibrateDrawing": "Calibrate Drawing"
+    }
   }
+
 }
