@@ -149,7 +149,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         }
         return sortedFiltered;
       }));
- 
+
 
     // List of drawings for upload drawings dialog, needs to include "conversions" list to show converting progress
     this.drawingsAndConversions$ = combineLatest([
@@ -238,18 +238,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onToolSelected(command: CanvasCommand) {
-    
     this.setActiveCommand(command);
     this.toolSelected.emit(command);
   }
+
   closeActiveBottomPanel() {
     this.isBottomPanelOpen = false;
     this.toolbar?.resetActiveElement();
     this.toggleManageWbsSlider(false);
   }
- 
-
- 
 
   private streamSelectedDrawing() {
     this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe((selectedDrawing) => {
@@ -258,7 +255,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
         this.isNoDrawing = this.activeDrawing.isDigitalDrawing === false;
         this.stateService.loadAllScales();
-
         // Manage bottom panel for uploaded drawings
         if (!this.isNoDrawing && selectedDrawing.scaleId && selectedDrawing.scaleId == "Not Set") {
           this.closeActiveBottomPanel();
@@ -325,17 +321,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.scaleChanged.emit(scaleData)
     this.isScaleSet = true;
   };
-
-  calculateScaleMultiplierRatio = (newScale: Scale, oldScale: Scale) => this.getScaleMultiplier(newScale) / this.getScaleMultiplier(oldScale);
-  getScaleMultiplier(scale: Scale) {
-    if (!scale) {
-      return null;
-    }
-    const scaleMultiplier = scale.drawingLength / scale.screenLength / 96;
-    return scale.drawingUoM?.isMetric ? scaleMultiplier * 2.54 : scaleMultiplier;
-  }
-
-  
  
   streamActiveCanvasCommand() {
     this.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe(command => {
