@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { of, throwError } from 'rxjs';
-import { switchMap, mergeMap, filter, map, withLatestFrom, catchError, delay, retryWhen } from 'rxjs/operators';
+import { switchMap, mergeMap, filter, map, withLatestFrom, catchError, delay, retryWhen, tap } from 'rxjs/operators';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { MepAuthenticateFacade } from './mep-authenticate.facade';
@@ -23,6 +23,7 @@ import {
   TokenRefresh,
   TokenRefreshFailed,
 } from './mep-authenticate.actions';
+import { SessionToken } from '../models/session-token.model';
 
 @Injectable({
   providedIn: 'root',
@@ -92,31 +93,32 @@ export class MepAuthenticateEffects {
     })
   );
 
-  automaticTokenRefresh$ = createEffect(() =>
-    this.mepAuthenticateFacade.sessionToken$.pipe(
-      filter((sessionToken) => !!sessionToken?.idToken),
-      switchMap((sessionToken) => {
-        // Queue a token refresh for when the token has 5 minutes expiry time remaining
-        // or refresh immediately if there are less than 5 minutes to go.
-        const expiryThresholdMins = 5;
-        const expiryThresholdMs = expiryThresholdMins * 60 * 1000;
-        const tokenExpiryTimeMs = new Date(sessionToken.expires).getTime() - new Date().getTime();
-        const refreshTokenDelayMs = Math.max(0, tokenExpiryTimeMs - expiryThresholdMs);
-        return of(sessionToken).pipe(delay(refreshTokenDelayMs));
-      }),
-      switchMap((expiringToken) => {
-        return this.mepCredentialService.refreshToken(expiringToken.accessToken).pipe(
-          map((newSessionToken) => new TokenRefresh(newSessionToken)),
-          retryWhen((errors) => {
-            // Retry for a maximum of 5 times with a minute delay between each attempt.
-            return errors.pipe(
-              mergeMap((error, index) => (index < 4 ? of(error) : throwError(error))),
-              delay(60 * 1000)
-            );
-          }),
-          catchError(() => of(new TokenRefreshFailed()))
-        );
-      })
-    )
+  @Effect()
+  automaticTokenRefresh$ = this.actions$.pipe(
+    ofType(MepAuthenticateActionTypes.SetToken),
+    map((action: SetToken) => action.payload),
+    filter((sessionToken) => !!sessionToken.idToken),
+    switchMap((sessionToken) => {
+      // Queue a token refresh for when the token has 5 minutes expiry time remaining
+      // or refresh immediately if there are less than 5 minutes to go.
+      const expiryThresholdMins = 5;
+      const expiryThresholdMs = expiryThresholdMins * 60 * 1000;
+      const tokenExpiryTimeMs = new Date(sessionToken.expires).getTime() - new Date().getTime();
+      const refreshTokenDelayMs = Math.max(0, tokenExpiryTimeMs - expiryThresholdMs);
+      return of(sessionToken).pipe(delay(refreshTokenDelayMs));
+    }),
+    switchMap((expiringToken) => {
+      return this.mepCredentialService.refreshToken(expiringToken.accessToken).pipe(
+        map((newSessionToken) => new TokenRefresh(newSessionToken)),
+        retryWhen((errors) => {
+          // Retry for a maximum of 5 times with a minute delay between each attempt.
+          return errors.pipe(
+            mergeMap((error, index) => (index < 4 ? of(error) : throwError(error))),
+            delay(60 * 1000)
+          );
+        }),
+        catchError(() => of(new TokenRefreshFailed(expiringToken)))
+      );
+    })
   );
 }

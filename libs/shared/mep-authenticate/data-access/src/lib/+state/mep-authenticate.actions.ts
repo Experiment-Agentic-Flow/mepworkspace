@@ -29,7 +29,7 @@ export class TokenRefresh implements Action {
 
 export class TokenRefreshFailed implements Action {
   readonly type = MepAuthenticateActionTypes.TokenRefreshFailed;
-  constructor() { }
+  constructor(public payload: SessionToken) { }
 }
 export class ClearToken implements Action {
   readonly type = MepAuthenticateActionTypes.CLEAR_TOKEN;
