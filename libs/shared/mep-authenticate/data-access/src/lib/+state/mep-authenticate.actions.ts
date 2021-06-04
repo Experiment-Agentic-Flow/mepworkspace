@@ -5,6 +5,8 @@ export enum MepAuthenticateActionTypes {
   LOG_OUT = '[MepAuthenticate] Logout',
   LOG_OUT_SUCCESS = '[MepAuthenticate] Logout Success',
   SetToken = '[MepAuthenticate] SetToken',
+  TokenRefresh = '[MepAuthenticate] TokenRefresh',
+  TokenRefreshFailed = '[MepAuthenticate] TokenRefreshFailed',
   CLEAR_TOKEN = '[MepAuthenticate] ClearToken',
   GetSession = '[MepAuthenticate] GetSession',
   SessionAcquired = '[MepAuthenticate] SessionAcquired',
@@ -20,6 +22,15 @@ export class SetToken implements Action {
   constructor(public payload: SessionToken) { }
 }
 
+export class TokenRefresh implements Action {
+  readonly type = MepAuthenticateActionTypes.TokenRefresh;
+  constructor(public payload: SessionToken) { }
+}
+
+export class TokenRefreshFailed implements Action {
+  readonly type = MepAuthenticateActionTypes.TokenRefreshFailed;
+  constructor() { }
+}
 export class ClearToken implements Action {
   readonly type = MepAuthenticateActionTypes.CLEAR_TOKEN;
 }
@@ -75,3 +86,5 @@ export type MepAuthenticateActionsUnion =
   | ClearSession
   | Login
   | LoginIsValid
+  | TokenRefresh
+  | TokenRefreshFailed
