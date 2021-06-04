@@ -111,11 +111,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
         filter((event) => event instanceof NavigationEnd)
       )
       .subscribe((navEvent: NavigationEnd) => {
-        if (this.routesWithoutSidebar.includes(navEvent.url)) {
-          this.isSidebarShown = false;
-        } else {
-          this.isSidebarShown = true;
-        }
+        this.isSidebarShown = !this.routesWithoutSidebar.includes(navEvent.url);
       });
 
     const routeStarted$ = this.router.events.pipe(

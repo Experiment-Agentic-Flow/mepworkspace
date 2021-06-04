@@ -168,7 +168,7 @@ describe('NewLayoutComponent', () => {
   });
 
   routesWithoutSidebar.forEach((route) => {
-    it(`should set showSidebar to false when route is ${route}`, async (done) => {
+    it(`should set isSidebarShown to false when route is ${route}`, async (done) => {
       const router: Router = TestBed.inject(Router);
       fixture = TestBed.createComponent(NewLayoutComponent);
       subject = fixture.componentInstance;
@@ -181,7 +181,7 @@ describe('NewLayoutComponent', () => {
     });
   });
 
-  it(`should set showSidebar to true if the sidebar should be shown on current route`, async (done) => {
+  it(`should set isSidebarShown to true if the sidebar should be shown on current route`, async (done) => {
     const router: Router = TestBed.inject(Router);
     fixture = TestBed.createComponent(NewLayoutComponent);
     subject = fixture.componentInstance;
