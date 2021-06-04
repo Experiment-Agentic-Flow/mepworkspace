@@ -69,7 +69,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   activeCommand: CanvasCommand = null;
   activeCommand$: Observable<CanvasCommand>;
   activeCommandId: string = null;
-  activeDrawing = null;
+  //activeDrawing = null;
+  activeDrawing: any = { };;
   activeDrawing$: Observable<any>;
   activeRun: any;
   activeScale = null;
@@ -206,7 +207,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.keybindings = this.activeUserSettings.keybindings;
 
     this.stateService.toggleCanvasRefresh(true);
-    this.streamSelectedDrawing();
+   // this.streamSelectedDrawing();
     this.streamActiveCanvasCommand();
 
     this.scales$.pipe(take(1)).subscribe((data) => {
@@ -517,14 +518,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.updateSelectedLineItemMeasureType(this.measureType);
   }
 
-  //canvas toolbar related
-  onScaleChanged = (scaleData) => {
-    this.stateService.setScale(scaleData.newScale, this.activeDrawing);
-    this.updateAnnotationsAndEstimateItemsForScaleChange(scaleData.previousScale, scaleData.newScale, this.activeDrawing?.id);
-
-    this.isScaleSet = true;
-  };
-
+  onScaleChanged = (scaleData) => this.updateAnnotationsAndEstimateItemsForScaleChange(scaleData.previousScale, scaleData.newScale, this.activeDrawing?.id);
   updateAnnotationsAndEstimateItemsForScaleChange(oldScale, newScale, drawingId) {
     if (this.activeAnnotations?.objects.length > 0) {
       const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
@@ -570,7 +564,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onRotationChangedEvent(event) {
-    this.currentRotation = this.activeDrawing.rotation;
+    this.currentRotation = event;
   }
 
   //Calibration related
@@ -1034,4 +1028,18 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   toggleManageWbsSlider(isOpened: boolean) {
     this.stateService.toggleManageWbsSlider(isOpened);
   }
+  public handleOnCanvasDrawingChanged( { drawingId, isScaleSet, isDigitalDrawing }){
+    this.stateService.toggleAddTakeoffItemSlider(false);
+    this.activeDrawing.id= drawingId
+       this.isScaleSet = isScaleSet;
+  
+      if (isScaleSet) {
+        if(!isDigitalDrawing) {
+          this.closeActiveBottomPanel();
+          this.activeBottomPanel = null;
+          return;
+        }
+  
+      }
+    }
 }

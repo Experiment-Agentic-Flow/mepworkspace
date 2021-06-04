@@ -1,28 +1,16 @@
 <div>
   <mep-drawings-canvas-base 
     (selectedDrawingChanged)="onselectedDrawingChanged($event)"
+    [disabledCanvasToolbar]="isNoDrawing"
+    (scaleChanged)="onScaleChanged($event)"
+    (rotationChangedEvent)="onRotationChangedEvent($event)"
+    (toolSelected)="onToolSelected($event)"
+    (onCanvasDrawingChanged)="handleOnCanvasDrawingChanged($event)"
+    (calibrateClickedEvent)="onCalibrateClicked($event)"
     >
   </mep-drawings-canvas-base>
 </div>
-<div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
-  <mep-canvas-toolbar
-    #canvasToolbar
-    [tools]="tools"
-    [activeDrawing]="activeDrawing"
-    [availableScales]="scales$ | async"
-    [selectedScale]="stateService.activeDrawingScale$ | async"
-    [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
-    [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
-    [isScaleSelectorDisabled]="isCalibratePaneVisible"
-    [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
-    [disabled]="isNoDrawing"
-    (rotationChangedEvent)="onRotationChangedEvent($event)"
-    (toolSelected)="onToolSelected($event)"
-    (scaleChanged)="onScaleChanged($event)"
-    (calibrateClickedEvent)="onCalibrateClicked($event)"
-  >
-  </mep-canvas-toolbar>
-</div>
+
 <div id="calibrationContainer" *transloco="let d; read: 'drawings.calibrate'">
   <mep-calibrate-drawing-pane
   #calibratePane
