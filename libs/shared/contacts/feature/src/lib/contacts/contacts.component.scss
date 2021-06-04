@@ -19,6 +19,8 @@
 
 :host ::ng-deep #gridContacts {
   margin-top: 16px;
+  max-height: calc(100vh - 163px);
+  width: 100%;
 }
 
 :host ::ng-deep #gridContacts .dx-datagrid .dx-row > td {
