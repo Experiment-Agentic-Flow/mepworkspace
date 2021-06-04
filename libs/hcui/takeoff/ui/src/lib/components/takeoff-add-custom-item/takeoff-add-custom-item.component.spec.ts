@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Catalog, EstimateLineItem, ItemMeasureType, WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { ItemCatalogDescriptionComponent, SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
+import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { MockComponent } from 'ng-mocks';
@@ -21,7 +21,7 @@ describe('TakeoffAddCustomItemComponent', () => {
   };
 
   const mockItemCatalogDescriptionComponent = {
-    txtItemDescription: mockTxtItemDescription,
+    txtItemDescription: '',
   };
 
   const mockItemDetailsComponent = {
@@ -32,19 +32,21 @@ describe('TakeoffAddCustomItemComponent', () => {
     TestBed.configureTestingModule({
       declarations: [
         TakeoffAddCustomItemComponent,
-        MockComponent(SliderPanelComponent),
-        MockComponent(ItemCatalogDescriptionComponent)
+        MockComponent(SliderPanelComponent)
       ],
       imports: [ReactiveFormsModule, TranslocoTestingModule],
     }).compileComponents();
+  });
 
+  beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
 
     component.isFormSubmitted$ = of(false);
     component.featureWbs = false;
-    //component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
+    component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
     component.itemDetails = mockItemDetailsComponent;
+    component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
 
     fixture.detectChanges();
   });
@@ -77,7 +79,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
     component.isFormSubmitted$ = of(false);
-    //component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
+    component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
 
     fixture.detectChanges();
 
@@ -203,51 +205,36 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(onFormSubmitEventSpy).not.toHaveBeenCalled();
   });
 
-  it('clearForm() should be called only when isFormSubmitted$ is true', () => {
+  it('clearForm(), onQuantityEdited() and onMeasureTypeChanged() should be called only when isFormSubmitted$ is true', () => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
 
     const clearSpy = spyOn(component, 'clearForm').and.callFake(() => {});
+    const quantityEditedSpy = spyOn(component, 'onQuantityEdited');
+    const measureTypeSpy = spyOn(component, 'onMeasureTypeChanged');
     component.isFormSubmitted$ = of(true);
 
     component.alive = true;
-    //component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
+    component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
     component.itemDetails = mockItemDetailsComponent;
-    //component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
+    component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
 
     fixture.detectChanges();
 
     expect(component.isFormSubmitted).toBeTruthy();
     expect(clearSpy).toHaveBeenCalled();
+    expect(quantityEditedSpy).toHaveBeenCalledWith(0);
+    expect(measureTypeSpy).toHaveBeenCalledWith(ItemMeasureType.Count);
   });
 
-  // it('onQuantityEdited should be set to 0 and measureType should be defaulted to count when isFormSubmitted$ is true', () => {
-  //   fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
-  //   component = fixture.componentInstance;
-
-  //   const quantityEditedSpy = spyOn(component, 'onQuantityEdited');
-  //   const measureTypeSpy = spyOn(component, 'onMeasureTypeChanged');
-  //   component.isFormSubmitted$ = of(true);
-
-  //   component.alive = true;
-  //   //component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
-  //   component.itemDetails = mockItemDetailsComponent;
-  //   //component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
-
-  //   fixture.detectChanges();
-
-  //   expect(quantityEditedSpy).toHaveBeenCalledWith(0);
-  //   expect(measureTypeSpy).toHaveBeenCalledWith(ItemMeasureType.Count);
-  // });
-
   it('clearForm() should set isFormSubmitted to false', () => {
-    //component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
+    component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
     component.itemDetails = mockItemDetailsComponent;
     component.isFormSubmitted = true;
     component.itemForm = new FormBuilder().group({
       measureType: 'count'
     });
-    //component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
+    component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
 
     const formSpy = spyOn(component.itemForm, 'reset');
     component.clearForm();
@@ -259,13 +246,13 @@ describe('TakeoffAddCustomItemComponent', () => {
   });
 
   it('clearForm() should reset priceLaborQuantity', () => {
-    //component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
+    component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
     component.itemDetails = mockItemDetailsComponent;
     component.isFormSubmitted = true;
     component.itemForm = new FormBuilder().group({
       measureType: 'count'
     });
-    //component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
+    component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
     component.featureWbs = false;
     const expectedPriceLaborQuantity = {
       price: {
@@ -290,14 +277,14 @@ describe('TakeoffAddCustomItemComponent', () => {
   });
 
   it('clearForm() should reset form and set the default value for workBreakdown with selectedWbsNode when featureWbs is true', () => {
-    //component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
+    component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
     component.itemDetails = mockItemDetailsComponent;
     component.isFormSubmitted = true;
     component.itemForm = new FormBuilder().group({
       workBreakdown: null,
       measureType: 'count'
     });
-    //component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
+    component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
     component.featureWbs = true;
 
     const expectedNode: WbsNode = { id: null, treeId: null, nodeName: null, forestId: null };
