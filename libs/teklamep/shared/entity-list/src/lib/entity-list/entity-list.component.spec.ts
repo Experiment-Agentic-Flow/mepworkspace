@@ -155,95 +155,106 @@ describe('EntityListComponent', () => {
     expect(component.setInfiniteScrollDataSource).toHaveBeenCalledTimes(1);
   });
 
-  // using
-  //   .cases(
-  //     [{ entitiesResulted: [], isNextPage: false }, undefined, true, 1, true, 2],
-  //     [{ entitiesResulted: [], isNextPage: false }, EntityListMocks.parsedProduct, false, 1, true, 2],
-  //     [{ entitiesResulted: [], isNextPage: false }, EntityListMocks.parsedProduct, true, 1, true, 2],
-  //     [
-  //       {
-  //         entitiesResulted: [EntityListMocks.componentResults],
-  //         isNextPage: false,
-  //       },
-  //       EntityListMocks.parsedProduct,
-  //       true,
-  //       1,
-  //       true,
-  //       2,
-  //     ],
-  //     [
-  //       {
-  //         entitiesResulted: [EntityListMocks.componentResults],
-  //         isNextPage: false,
-  //       },
-  //       EntityListMocks.parsedProduct,
-  //       false,
-  //       1,
-  //       true,
-  //       2,
-  //     ],
-  //     [
-  //       {
-  //         entitiesResulted: [EntityListMocks.componentResults],
-  //         isNextPage: false,
-  //       },
-  //       EntityListMocks.parsedProduct,
-  //       false,
-  //       1,
-  //       false,
-  //       1,
-  //     ],
-  //     [
-  //       {
-  //         entitiesResulted: [EntityListMocks.componentResults],
-  //         isNextPage: false,
-  //       },
-  //       EntityListMocks.parsedProduct,
-  //       false,
-  //       1,
-  //       undefined,
-  //       1,
-  //     ]
-  //   )
-  //   .it(
-  //     'setCustomStore',
-  //     async (
-  //       parsedProducts,
-  //       editProduct,
-  //       firstTimeEdit: boolean,
-  //       callsLoadEntitiesCallback,
-  //       resetPage: boolean,
-  //       loadingScreenSubjectCallTimes: number
-  //     ) => {
-  //       const validationLoadData = { firstTimeEdit, isNextPage: true };
-  //       component.loadEntitiesCallback = () => new ScrollBarResult();
-  //       spyOn(component, 'loadEntitiesCallback').and.returnValue(parsedProducts);
-  //       spyOn(component, 'setInfiniteScrollDataSource');
-  //       spyOn(component.loadingScreenSubject, 'next');
-  //       if (resetPage != undefined) {
-  //         (component as any).setCustomStore(
-  //           component.loadEntitiesCallback,
-  //           editProduct,
-  //           validationLoadData,
-  //           1,
-  //           component.loadingScreenSubject,
-  //           resetPage
-  //         );
-  //       } else {
-  //         (component as any).setCustomStore(
-  //           component.loadEntitiesCallback,
-  //           editProduct,
-  //           validationLoadData,
-  //           1,
-  //           component.loadingScreenSubject
-  //         );
-  //       }
-  //       const result = await component.customStore.load();
-  //       expect(component.loadEntitiesCallback).toHaveBeenCalledTimes(callsLoadEntitiesCallback);
-  //       expect(component.loadingScreenSubject.next).toHaveBeenCalledTimes(loadingScreenSubjectCallTimes);
-  //       expect(result).toEqual(parsedProducts.entitiesResulted);
-  //     }
-  //   );
+  using
+    .cases(
+      [{ entitiesResulted: [], isNextPage: false }, undefined, true, 1, true, 1, []],
+      [{ entitiesResulted: null, isNextPage: false }, undefined, true, 1, true, 1, []],
+      [{ entitiesResulted: undefined, isNextPage: false }, EntityListMocks.parsedProduct, true, 1, true, 1, []],
+      [{ entitiesResulted: [], isNextPage: false }, EntityListMocks.parsedProduct, false, 1, true, 1, []],
+      [{ entitiesResulted: [], isNextPage: false }, EntityListMocks.parsedProduct, true, 1, true, 1, []],
+      [
+        {
+          entitiesResulted: [EntityListMocks.componentResults],
+          isNextPage: false,
+        },
+        EntityListMocks.parsedProduct,
+        true,
+        1,
+        true,
+        2,
+        [EntityListMocks.componentResults],
+      ],
+      [
+        {
+          entitiesResulted: [EntityListMocks.componentResults],
+          isNextPage: false,
+        },
+        EntityListMocks.parsedProduct,
+        false,
+        1,
+        true,
+        2,
+        [EntityListMocks.componentResults],
+      ],
+      [
+        {
+          entitiesResulted: [EntityListMocks.componentResults],
+          isNextPage: false,
+        },
+        EntityListMocks.parsedProduct,
+        false,
+        1,
+        false,
+        1,
+        [EntityListMocks.componentResults],
+      ],
+      [
+        {
+          entitiesResulted: [EntityListMocks.componentResults],
+          isNextPage: false,
+        },
+        EntityListMocks.parsedProduct,
+        false,
+        1,
+        undefined,
+        1,
+        [EntityListMocks.componentResults],
+      ]
+    )
+    .it(
+      'setCustomStore',
+      async (
+        parsedProducts,
+        editProduct,
+        firstTimeEdit: boolean,
+        callsLoadEntitiesCallback,
+        resetPage: boolean,
+        loadingScreenSubjectCallTimes: number,
+        expectedResult
+      ) => {
+        (component.dataGrid as any) = { instance: undefined };
+        (component.dataGrid.instance as any) = { getScrollable: () => undefined };
+        const validationLoadData = { firstTimeEdit, isNextPage: true };
+        component.loadEntitiesCallback = () => new ScrollBarResult();
+        spyOn(component, 'loadEntitiesCallback').and.returnValue(parsedProducts);
+        spyOn(component, 'setInfiniteScrollDataSource');
+        spyOn(component.loadingScreenSubject, 'next');
+        if (resetPage !== undefined) {
+          (component as any).setCustomStore(
+            component.loadEntitiesCallback,
+            editProduct,
+            validationLoadData,
+            1,
+            component.loadingScreenSubject,
+            'id',
+            resetPage
+          );
+        } else {
+          (component as any).setCustomStore(
+            component.loadEntitiesCallback,
+            editProduct,
+            validationLoadData,
+            1,
+            component.loadingScreenSubject,
+            'id'
+          );
+        }
+        const result = await component.customStore.load();
+        expect(component.loadEntitiesCallback).toHaveBeenCalledTimes(callsLoadEntitiesCallback);
+        expect(component.loadingScreenSubject.next).toHaveBeenCalledTimes(loadingScreenSubjectCallTimes);
+        expect(result).toEqual(expectedResult);
+      }
+    );
 
   it('selectItem when rowElement equals selectedRowItem', () => {
     const list = document.getElementById('gridContainer').classList;

@@ -30,6 +30,14 @@ interface CompanySettings {
   US_Company: string;
   UK_Company: string;
   Swiss_Company: string;
+  USMech: string;
+  USElec: string;
+  CAMech: string;
+  CAElec: string;
+  UKMech: string;
+  UKElec: string;
+  CHMech: string;
+  CHElec: string;
 }
 declare const value: CompanySettings;
 export = value;

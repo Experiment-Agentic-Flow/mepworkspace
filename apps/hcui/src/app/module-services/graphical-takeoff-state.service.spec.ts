@@ -81,7 +81,7 @@ describe('GraphicalTakeoffStateService', () => {
       updateEstimateLineItemQuantity(itemId: string, quantity: number) {},
     };
 
-    const licenseFacadeStub = <any>{
+    const licenseFacadeStub = <any> {
       featureWBS$: of(false),
       featureBaseManageWBS$: of(false),
       featureFlagData$: of(),
@@ -161,11 +161,11 @@ describe('GraphicalTakeoffStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  it('should call addCanvasCommand on the takeoffFacade when addCanvasCommand is called', () => {
-    const takeoffFacadeStub = TestBed.inject(TakeoffFacade) as TakeoffFacade;
-    takeoffFacadeStub.addCanvasCommand = () => {};
+  it('should call addCanvasCommand on the annotationsFacade when addCanvasCommand is called', () => {
+    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
+    annotationsFacadeStub.setActiveCanvasCommand = () => {};
 
-    const facadeSpy = spyOn(takeoffFacadeStub, 'addCanvasCommand');
+    const facadeSpy = spyOn(annotationsFacadeStub, 'setActiveCanvasCommand');
     const subject = TestBed.inject(GraphicalTakeoffStateService);
 
     subject.addCanvasCommand({} as CanvasCommand);

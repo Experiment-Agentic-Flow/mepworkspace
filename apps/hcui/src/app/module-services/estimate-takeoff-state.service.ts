@@ -103,7 +103,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.wbsFacade.prepareNodeCreation(nodeName);
   }
 
-  loadNodes(treesInformation: { forestId: string; treeId: string }[]) {
+  loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
     this.wbsFacade.loadNodes(treesInformation);
   }
 
