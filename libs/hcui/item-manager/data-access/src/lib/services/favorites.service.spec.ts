@@ -64,31 +64,161 @@ describe('FavoritesService', () => {
       expect(itemManagerFacade.addFavoriteListItem).toHaveBeenCalledWith("123456",  jasmine.objectContaining(mappedFavoriteItem));
     });
 
-    it('should create a Favorite item mapping the fields from a luckins search item when the providerkey is building data and call the facade', () => {
+    it('should create a Favorite item mapping the fields from a luckins search item when the providerkey is luckins-uk and call the facade', () => {
       const service: FavoritesService = TestBed.inject(FavoritesService);
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');
 
       const searchItem = {
-        providerKey: "building-data",
+        providerKey: "luckins-uk",
         data: {
-          fittingEntryID: "fit_45684",      
-          longDescription: "Test long description",
-          manufacturerName: "test manufacturer name",
-          catalogNumber: "cat_78932",
-          product: "test product",
+          tsiItemCode: "fit_45684",
+          description: "Test long description",
+          manufacturer: "test manufacturer name",
+          catalogueNumber: "cat_78932",
           size: "test size"
         }
       }
 
       const mappedFavoriteItem = {
         sourceId: "fit_45684",   
-        favoriteSource: FavoriteSource.BuildingData,
+        favoriteSource: FavoriteSource.Luckins,
         sortOrder: 1,
         description: "Test long description",
         manufacturer: "test manufacturer name",
         catalogNumber:"cat_78932",
-        itemType: "test product",
+        itemType: "",
+        size: "test size"
+      }
+
+      service.addFavoriteListItemFromContentSearch("123456",searchItem, 1);
+
+      expect(itemManagerFacade.addFavoriteListItem).toHaveBeenCalledWith("123456",  jasmine.objectContaining(mappedFavoriteItem));
+    });
+
+    it('should create a Favorite item mapping the fields from a luckins search item when the providerkey is luckins-igh and call the facade', () => {
+      const service: FavoritesService = TestBed.inject(FavoritesService);
+      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');
+
+      const searchItem = {
+        providerKey: "luckins-igh",
+        data: {
+          tsiItemCode: "fit_45684",
+          description: "Test long description",
+          manufacturer: "test manufacturer name",
+          catalogueNumber: "cat_78932",
+          size: "test size"
+        }
+      }
+
+      const mappedFavoriteItem = {
+        sourceId: "fit_45684",   
+        favoriteSource: FavoriteSource.Luckins,
+        sortOrder: 1,
+        description: "Test long description",
+        manufacturer: "test manufacturer name",
+        catalogNumber:"cat_78932",
+        itemType: "",
+        size: "test size"
+      }
+
+      service.addFavoriteListItemFromContentSearch("123456",searchItem, 1);
+
+      expect(itemManagerFacade.addFavoriteListItem).toHaveBeenCalledWith("123456",  jasmine.objectContaining(mappedFavoriteItem));
+    });
+
+    it('should create a Favorite item mapping the fields from a topaz search item when the providerkey is topaz-electrical-us and call the facade', () => {
+      const service: FavoritesService = TestBed.inject(FavoritesService);
+      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');
+
+      const searchItem = {
+        providerKey: "topaz-electrical-us",
+        data: {
+          fittingEntryID: "fit_45684",
+          longDescription: "Test long description",
+          manufacturerName: "test manufacturer name",
+          usCatalogueNumber: "cat_78932",
+          size: "test size",
+          itemType: "test itemType",
+        }
+      }
+
+      const mappedFavoriteItem = {
+        sourceId: "fit_45684",   
+        favoriteSource: FavoriteSource.Topaz,
+        sortOrder: 1,
+        description: "Test long description",
+        manufacturer: "test manufacturer name",
+        catalogNumber:"cat_78932",
+        itemType: "test itemType",
+        size: "test size"
+      }
+
+      service.addFavoriteListItemFromContentSearch("123456",searchItem, 1);
+
+      expect(itemManagerFacade.addFavoriteListItem).toHaveBeenCalledWith("123456",  jasmine.objectContaining(mappedFavoriteItem));
+    });
+
+    it('should create a Favorite item mapping the fields from a topaz search item when the providerkey is topaz-electrical-ca and call the facade', () => {
+      const service: FavoritesService = TestBed.inject(FavoritesService);
+      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');
+
+      const searchItem = {
+        providerKey: "topaz-electrical-ca",
+        data: {
+          fittingEntryID: "fit_45684",
+          longDescription: "Test long description",
+          manufacturerName: "test manufacturer name",
+          canCatalogueNumber: "cat_78932",
+          size: "test size",
+          itemType: "test itemType",
+        }
+      }
+
+      const mappedFavoriteItem = {
+        sourceId: "fit_45684",   
+        favoriteSource: FavoriteSource.Topaz,
+        sortOrder: 1,
+        description: "Test long description",
+        manufacturer: "test manufacturer name",
+        catalogNumber:"cat_78932",
+        itemType: "test itemType",
+        size: "test size"
+      }
+
+      service.addFavoriteListItemFromContentSearch("123456",searchItem, 1);
+
+      expect(itemManagerFacade.addFavoriteListItem).toHaveBeenCalledWith("123456",  jasmine.objectContaining(mappedFavoriteItem));
+    });
+
+    it('should create a Favorite item mapping the fields from an item-library search item when the providerkey is item-library and call the facade', () => {
+      const service: FavoritesService = TestBed.inject(FavoritesService);
+      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');
+
+      const searchItem = {
+        providerKey: "item-library",
+        data: {
+          id: "fit_45684",
+          description: "Test long description",
+          manufacturer: "test manufacturer name",
+          catalogNumber: "cat_78932",
+          sizeString: "test size",
+          itemType: "test itemType",
+        }
+      }
+
+      const mappedFavoriteItem = {
+        sourceId: "fit_45684",   
+        favoriteSource: FavoriteSource.MyContent,
+        sortOrder: 1,
+        description: "Test long description",
+        manufacturer: "test manufacturer name",
+        catalogNumber:"cat_78932",
+        itemType: "test itemType",
         size: "test size"
       }
 

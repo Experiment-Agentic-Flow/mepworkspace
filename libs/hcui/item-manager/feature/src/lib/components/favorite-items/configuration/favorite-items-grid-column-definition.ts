@@ -47,13 +47,11 @@ export class FavoriteItemsGridColumnDefinition {
     width:"20%"
   });
 
-
-  // //Havent decided if column should be in the grid yet
-  // sortOrder = createColumnOptions({
-  //   dataField: 'sortOrder',
-  //   dataType: 'number',  
-  //   visible: false,
-  //   cssClass: 'read-only-cell',
-  //   sortOrder: "asc"
-  // });
+  sortOrder = createColumnOptions({
+    dataField: 'sortOrder',
+    dataType: 'number',  
+    visible: false,
+    cssClass: 'read-only-cell',
+    sortOrder: "asc"
+  });
 }
