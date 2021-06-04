@@ -42,7 +42,6 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://stg-services.trimbleplatform.ninja/estimates/consumer',
   contactsURI: 'https://stg-services.trimbleplatform.ninja/contacts/contact',
-  contractManagementAppURI: 'https://test.mep-jasper.com',
   contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
   contractsURI: 'https://stg-services.trimbleplatform.ninja/contracts',
   directCostURI: 'https://stg-services.trimbleplatform.ninja/directcosts',

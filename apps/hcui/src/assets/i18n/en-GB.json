@@ -360,7 +360,6 @@
     "signOutConfirm": "Are you sure you want to sign out?",
     "signOutCancel": "Cancel",
     "amp": "Account Management",
-    "contractManagement": "Contract Management",
     "myContent": "My Content",
     "companySettings": "Company Settings",
     "contacts": "Contacts",
@@ -1218,6 +1217,10 @@
       "referenceDataCategory": "Work Breakdown data reference category not defined",
       "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
+    },
+    "workBreakdownValidations": {
+      "emptyTagName": "Tag name is required",
+      "alreadyExists": "This tag is already available"
     }
   },
   "countries": {
