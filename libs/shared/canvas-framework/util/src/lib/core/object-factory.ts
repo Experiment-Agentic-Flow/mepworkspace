@@ -5,6 +5,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import ActiveUser from '../+state/active-user';
 import Config from '../config/config';
+import Constants from '../config/constants';
 import Utilities from './utilities';
 
 /**
@@ -150,7 +151,7 @@ export default class ObjectFactory {
     properties.left = left;
     properties.stroke = properties.vertexStroke;
     properties.baseStroke = properties.vertexStroke;
-    properties.label = this.getWorkspaceIndexedLabel(properties.label, 'rectangleWorkspace');
+    properties.label = this.getWorkspaceIndexedLabel(properties.label, Constants.GROUP_TYPE.rectangleWorkspace);
 
     const rectangle = new fabric.RectangleWorkspace(properties);
     return rectangle;
