@@ -37,7 +37,7 @@ describe('Rename an existing folder', () => {
 
   describe('Rename an existing folder for United States companies', () => {
     it('should rename an existing folder for US Mechanical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await _itemManagerHelper.RenameFolder(ItemManagerResources.Folder, ItemManagerResources.FolderEdited);
 
       await browser.takeScreenshot().then((png) => {
@@ -48,7 +48,7 @@ describe('Rename an existing folder', () => {
     });
 
     it('should rename an existing folder for US Electrical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
 
       await _itemManagerHelper.RenameFolder(ItemManagerResources.Folder, ItemManagerResources.FolderEdited);
 
@@ -62,7 +62,7 @@ describe('Rename an existing folder', () => {
 
   describe('Rename an existing folder for Canada companies', () => {
     it('should rename an existing folder for Canada Mechanical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
       await _itemManagerHelper.RenameFolder(ItemManagerResources.Folder, ItemManagerResources.FolderEdited);
 
       await browser.takeScreenshot().then((png) => {
@@ -73,7 +73,7 @@ describe('Rename an existing folder', () => {
     });
 
     it('should rename an existing folder for Canada Electrical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAElec);
       await _itemManagerHelper.RenameFolder(ItemManagerResources.Folder, ItemManagerResources.FolderEdited);
 
       await browser.takeScreenshot().then((png) => {
@@ -86,7 +86,7 @@ describe('Rename an existing folder', () => {
 
   describe('Rename an existing folder for United Kingdom companies', () => {
     it('should rename an existing folder for UK Mechanical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);
       await _itemManagerHelper.RenameFolder(ItemManagerResources.Folder, ItemManagerResources.FolderEdited);
 
       await browser.takeScreenshot().then((png) => {
@@ -97,7 +97,7 @@ describe('Rename an existing folder', () => {
     });
 
     it('should rename an existing folder for UK Electrical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);
       await _itemManagerHelper.RenameFolder(ItemManagerResources.Folder, ItemManagerResources.FolderEdited);
 
       await browser.takeScreenshot().then((png) => {
@@ -110,7 +110,7 @@ describe('Rename an existing folder', () => {
 
   describe('Rename an existing folder for Switzerland companies', () => {
     it('should rename an existing folder for Switzerland Mechanical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
       await _itemManagerHelper.RenameFolder(ItemManagerResources.Folder, ItemManagerResources.FolderEdited);
 
       await browser.takeScreenshot().then((png) => {
@@ -121,7 +121,7 @@ describe('Rename an existing folder', () => {
     });
 
     it('should rename an existing folder for Switzerland Electrical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
 
       await _itemManagerHelper.RenameFolder(ItemManagerResources.Folder, ItemManagerResources.FolderEdited);
 

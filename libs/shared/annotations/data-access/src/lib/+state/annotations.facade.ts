@@ -1,12 +1,11 @@
 import { Injectable } from "@angular/core";
-import { CanvasObject } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import { Store } from "@ngrx/store";
 import { AnnotationsPartialState } from "./annotations.reducer";
 import * as AnnotationActions from './annotations.actions';
 import { annotationsQuery } from "./annotations.selectors";
 import { AnnotationGroup } from "../models/annotation-group.model";
 import { Annotation } from "../models/annotation.model";
-
 
 @Injectable()
 export class AnnotationsFacade {
@@ -20,7 +19,7 @@ export class AnnotationsFacade {
   isAnnotationGroupDeleted$ = this.store.select(annotationsQuery.getIsAnnotationGroupDeleted);
   isAnnotationGroupError$ = this.store.select(annotationsQuery.getIsAnnotationGroupError);
   isCanvasRefreshEnabled$ = this.store.select(annotationsQuery.getIsCanvasRefreshEnabled);
-
+  activeCanvasCommand$ = this.store.select(annotationsQuery.getActiveCanvasCommand);
   constructor(private store: Store<AnnotationsPartialState>) { }
 
   loadAnnotationsTemplate() {
@@ -70,5 +69,13 @@ export class AnnotationsFacade {
 
   toggleCanvasRefresh(isCanvasRefreshEnabled: boolean) {
     this.store.dispatch(AnnotationActions.toggleCanvasRefresh(isCanvasRefreshEnabled));
+  }
+
+  setActiveCanvasCommand(command: CanvasCommand) {
+    this.store.dispatch(AnnotationActions.setActiveCanvasCommand(command));
+  }
+
+  clearActiveCanvasCommand(){
+    this.store.dispatch(AnnotationActions.clearActiveCanvasCommand());
   }
 }

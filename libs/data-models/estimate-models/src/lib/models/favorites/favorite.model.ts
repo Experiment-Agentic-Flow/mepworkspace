@@ -1,9 +1,13 @@
 import { DiscriminatorIndustry } from "../discriminator.model";
+import { Region } from "../settings-models/company-settings.model";
+
 
 export class FavoriteViewModel {
   id: string;
   name: string;
   industry: DiscriminatorIndustry;
+  region?: Region;
+  isSeed?: boolean;
   companyId?: string;
   sortOrder?: number;
   items?: FavoriteItemViewModel[];

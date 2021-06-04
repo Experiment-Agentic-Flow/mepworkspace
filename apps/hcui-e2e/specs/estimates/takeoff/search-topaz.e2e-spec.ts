@@ -32,7 +32,7 @@ describe('Search Topaz', () => {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     }
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+    await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
   });
 
   afterEach(async () => {
