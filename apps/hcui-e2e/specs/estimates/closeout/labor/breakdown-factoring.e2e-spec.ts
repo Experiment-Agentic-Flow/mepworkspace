@@ -37,7 +37,7 @@ describe('Breakdown Factoring', () => {
 
   describe('Drawing Breakdown', () => {
     it('Initial Values', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
@@ -52,7 +52,7 @@ describe('Breakdown Factoring', () => {
     });
 
     it('Switch Drawing to System', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
@@ -67,7 +67,7 @@ describe('Breakdown Factoring', () => {
     });
 
     it('Updated Drawing Values', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
@@ -82,7 +82,7 @@ describe('Breakdown Factoring', () => {
     });
 
     it('Updated Drawing and Global Values', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
@@ -99,7 +99,7 @@ describe('Breakdown Factoring', () => {
 
   describe('Global Factor', () => {
     it('Initial Values', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
@@ -114,7 +114,7 @@ describe('Breakdown Factoring', () => {
     });
 
     it('Updated Values', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
@@ -131,7 +131,7 @@ describe('Breakdown Factoring', () => {
 
   describe('Main Breakdown Factoring section on Labor page', () => {
     it('Should display Factored hours and Total Cost', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
@@ -148,7 +148,7 @@ describe('Breakdown Factoring', () => {
 
   describe('System Breakdown', () => {
     it('Initial Values', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
@@ -163,7 +163,7 @@ describe('Breakdown Factoring', () => {
     });
 
     it('Switch System to Drawing', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
@@ -178,7 +178,7 @@ describe('Breakdown Factoring', () => {
     });
 
     it('Updated System Values', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
@@ -193,7 +193,7 @@ describe('Breakdown Factoring', () => {
     });
 
     it('Updated System and Global Values', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
@@ -210,7 +210,7 @@ describe('Breakdown Factoring', () => {
 
   describe('Drawing Breakdown for US Electrical using Topaz', () => {
     it('should calculate correct values for US Electrical Drawing Breakdown for a Topaz item', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
@@ -274,7 +274,7 @@ describe('Breakdown Factoring', () => {
     });
 
     it('should calculate correct values for updated Global Factor for US Electrical Drawing Breakdown for a Topaz item', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
@@ -340,7 +340,7 @@ describe('Breakdown Factoring', () => {
     });
 
     it('should calculate correct values for updated Drawing Factor for US Electrical Drawing Breakdown for a Topaz item', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
@@ -406,7 +406,7 @@ describe('Breakdown Factoring', () => {
     });
 
     it('should calculate correct values for updated Global and Drawing Factor for US Electrical Drawing Breakdown for a Topaz item', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);

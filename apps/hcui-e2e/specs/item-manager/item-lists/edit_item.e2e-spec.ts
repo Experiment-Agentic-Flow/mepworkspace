@@ -68,9 +68,9 @@ describe('Edit an existing custom item', () => {
 
   describe('Edit an existing custom item for United States companies', () => {
     it('should edit an existing custom item for US Mechanical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await _itemManagerHelper.EditItem(
-        CompanySettingsResources.UnitedStatesCompanyMechanical,
+        CompanySettingsResources.USMech,
         initialData,
         editedData
       );
@@ -101,9 +101,9 @@ describe('Edit an existing custom item', () => {
     });
 
     it('should edit an existing custom item for US Electrical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
       await _itemManagerHelper.EditItem(
-        CompanySettingsResources.UnitedStatesCompanyElectrical,
+        CompanySettingsResources.USElec,
         initialData,
         editedData
       );
@@ -135,8 +135,8 @@ describe('Edit an existing custom item', () => {
 
   describe('Edit an existing custom item for Canada companies', () => {
     it('should edit an existing custom item for Canada Mechanical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
-      await _itemManagerHelper.EditItem(CompanySettingsResources.CanadaCompanyMechanical, initialData, editedData);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
+      await _itemManagerHelper.EditItem(CompanySettingsResources.CAMech, initialData, editedData);
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
@@ -164,8 +164,8 @@ describe('Edit an existing custom item', () => {
     });
 
     it('should edit an existing custom item for Canada Electrical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyElectrical);
-      await _itemManagerHelper.EditItem(CompanySettingsResources.CanadaCompanyElectrical, initialData, editedData);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAElec);
+      await _itemManagerHelper.EditItem(CompanySettingsResources.CAElec, initialData, editedData);
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
@@ -194,9 +194,9 @@ describe('Edit an existing custom item', () => {
 
   describe('Edit an existing custom item for United Kingdom companies', () => {
     it('should edit an existing custom item for UK Mechanical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);
       await _itemManagerHelper.EditItem(
-        CompanySettingsResources.UnitedKingdomCompanyMechanical,
+        CompanySettingsResources.UKMech,
         initialData,
         editedData
       );
@@ -227,9 +227,9 @@ describe('Edit an existing custom item', () => {
     });
 
     it('should edit an existing custom item for UK Electrical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);
       await _itemManagerHelper.EditItem(
-        CompanySettingsResources.UnitedKingdomCompanyElectrical,
+        CompanySettingsResources.UKElec,
         initialData,
         editedData
       );
@@ -262,8 +262,8 @@ describe('Edit an existing custom item', () => {
 
   describe('Edit an existing custom item for Switzerland companies', () => {
     it('should edit an existing custom item for Switzerland Mechanical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyMechanical);
-      await _itemManagerHelper.EditItem(CompanySettingsResources.SwitzerlandCompanyMechanical, initialData, editedData);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
+      await _itemManagerHelper.EditItem(CompanySettingsResources.CHMech, initialData, editedData);
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
@@ -288,8 +288,8 @@ describe('Edit an existing custom item', () => {
     });
 
     it('should edit an existing custom item for Switzerland Electrical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyElectrical);
-      await _itemManagerHelper.EditItem(CompanySettingsResources.SwitzerlandCompanyElectrical, initialData, editedData);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
+      await _itemManagerHelper.EditItem(CompanySettingsResources.CHElec, initialData, editedData);
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
