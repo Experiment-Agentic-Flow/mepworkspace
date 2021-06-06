@@ -3,7 +3,7 @@ import { AreaType, ItemManagerChildComponent } from '@hcworkspace/hcui/item-mana
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { MEPGridComponent, MEPGridOptions, MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 import { StateService } from '../../application-services/state.service';
@@ -26,6 +26,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   disableToolbarItem$: Observable<boolean>;
   companyIndustry = '';
   favouriteLists$: Observable<FavoriteViewModel[]>;
+  favouriteListsLoaded$: Observable<boolean>;
   companyId = '';
   itemSelected: EventEmitter<any> = new EventEmitter();
   selectedItemId$: Observable<string>;
@@ -49,6 +50,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffLists });
     this.itemManagerFacade.loadTakeoffLists();
     this.favouriteLists$ = this.itemManagerFacade.takeoffLists$.pipe(takeWhile(() => this.isAlive));
+    this.favouriteListsLoaded$ = this.itemManagerFacade.takeoffListsLoaded$;
 
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
 
@@ -134,12 +136,13 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.favouriteLists$.pipe(takeWhile(() => this.isAlive)).subscribe((list) => {
       this.hasFavourites = list?.length > 0;
 
-      //set the industry based on the localised value
-      list?.forEach((item) => {
-        item.industry = this.translocoService.translate(`region.${item.industry.toLowerCase()}`);
+      // set translated values for display in grid but do not modify original objects
+      const i18nList = list?.map((item) => {
+        const i18nIndustry = this.translocoService.translate(`region.${item.industry.toLowerCase()}`);
+        return { ...item, industry: i18nIndustry };
       });
 
-      this.gridOptions.dataSource = list;
+      this.gridOptions.dataSource = i18nList;
       this.isDataLoaded = true;
     });
   }
@@ -189,6 +192,9 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   editItem() {
     this.modalParameters = null;
 
+    // Map the currently selected favorite industry (localized) back to the original industry 
+    const industryLookup = this.industryList.find(i=>i.localisedIndustry === this.selectedFavoriteList.industry);
+
     this.modalParameters = {
       action: 'edit',
       type: '',
@@ -201,8 +207,8 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       industry: {
         label: this.translocoService.translate('itemManager.industry'),
         value: {
-          industry: this.selectedFavoriteList.industry,
-          localisedIndustry: this.translocoService.translate('region.' + this.selectedFavoriteList.industry.toLowerCase()),
+          localisedIndustry: this.selectedFavoriteList.industry, // localized when the grid datasource was set
+          industry: industryLookup.industry
         },
       },
       cancel: this.translocoService.translate('cancel'),
@@ -224,7 +230,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   modalCallback(data) {
     let favorite: FavoriteViewModel;
     if ( data.action === 'edit' ) {
-      favorite = this.editFavorite(data.name.value);
+      favorite = this.editFavorite(data.name.value, data.industry.value.industry);
     }
     else {
       favorite = this.createFavorite(data.name.value, data.industry.value.industry);
@@ -259,8 +265,8 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     return this.translocoService.translate('itemManager.takeoffLists');
   }
 
-  editFavorite(name: string): FavoriteViewModel {
-    return { ...this.selectedFavoriteList, name: name};
+  editFavorite(name, industry): FavoriteViewModel {
+    return { ...this.selectedFavoriteList, name: name, industry: industry };
   }
 
  createFavorite(description, industry): FavoriteViewModel {

@@ -334,8 +334,9 @@ describe('TakeoffListsComponent', () => {
     it('should set the modal parameters', () => {
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
-      component.selectedFavoriteList = <any>{ industry: 'Mechanical', name: 'Favorito' };
+      component.selectedFavoriteList = <any>{ industry: 'Électricité', name: 'Favorito' };
       const setSpy = spyOn(component, 'setToolbarItems');
+      component.industryList = [{ industry: 'Electrical', localisedIndustry: 'Électricité' }];
 
       component.editItem();
 
@@ -346,7 +347,7 @@ describe('TakeoffListsComponent', () => {
       expect(component.modalParameters.name.placeholder).toEqual('itemManager.namePlaceholder');
       expect(component.modalParameters.name.value).toEqual('Favorito');
       expect(component.modalParameters.industry.label).toEqual('itemManager.industry');
-      expect(component.modalParameters.industry.value).toEqual({ industry: 'Mechanical', localisedIndustry: 'region.mechanical' });
+      expect(component.modalParameters.industry.value).toEqual({ industry: 'Electrical', localisedIndustry: 'Électricité' });
       expect(component.modalParameters.cancel).toEqual('cancel');
       expect(component.modalParameters.submit).toEqual('save');
       expect(component.modalParameters.sender).toEqual(component);
@@ -395,12 +396,13 @@ describe('TakeoffListsComponent', () => {
       const clearSpy = spyOn(component, 'clearSelectedItem');
       const mockData = { 
         action: 'edit',
-        name: { value: 'qwerty'}
+        name: { value: 'qwerty'},
+        industry: { value: { industry: 'Electrical' } }
       };
 
       component.modalCallback(mockData);
 
-      expect(editSpy).toHaveBeenCalledWith('qwerty');
+      expect(editSpy).toHaveBeenCalledWith('qwerty', 'Electrical');
       expect(addTakeoffSpy).toHaveBeenCalledWith(mockFavorite);
       expect(hideSpy).toHaveBeenCalled();
       expect(clearSpy).toHaveBeenCalled();
@@ -604,11 +606,12 @@ describe('TakeoffListsComponent', () => {
     it('should return the selected favorite list with updated data from the modal', () => {
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
-      component.selectedFavoriteList = <any>{ name: 'asdf', companyId: 'abc42' };
+      component.selectedFavoriteList = <any>{ name: 'asdf', industry: 'Électricité', companyId: 'abc42' };
 
-      const result = component.editFavorite('qwerty');
+      const result = component.editFavorite('qwerty', 'Electrical');
 
       expect(result.name).toEqual('qwerty');
+      expect(result.industry).toEqual('Electrical');
       expect(result.companyId).toEqual('abc42');
     });
   });
