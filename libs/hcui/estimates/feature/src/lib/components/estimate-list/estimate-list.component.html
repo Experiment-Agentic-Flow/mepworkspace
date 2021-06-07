@@ -43,8 +43,7 @@
               <div id="edit-status">
                 <div class="status-label">{{ t('statusLabel') }}:</div>
                 <div class="statusdropdown">
-                  <a *ngIf="estimate.isEstimateTransferred" class="status-value-transferred">{{ t('WonTransferred') }}</a>
-                  <a *ngIf="!estimate.isEstimateTransferred" class="status-value" role="button" id="statusDropDownButton" data-toggle="dropdown"
+                  <a class="status-value" role="button" id="statusDropDownButton" data-toggle="dropdown"
                   aria-haspopup="true" aria-expanded="false" (click)="openStatusDropDown(estimate)">{{ getCurrentStatus(estimate.id) | async }}<i class="fas fa-caret-down statusbutton"></i></a>
                   <div *ngIf="estimate.isCardClicked" class="dropdown-menu" aria-labelledby="statusDropDownButton" role="listbox">
                       <a *ngFor="let status of statusList" class="dropdown-item clickable" role="option" (click)="onStatusChanged(status.statusKey, estimate.id)">
@@ -80,43 +79,3 @@
   </div>
 </dx-popup>
 
-<dx-popup
-  *ngIf="isPopupTransferVisible"
-  [width]="394"
-  [height]="'auto'"
-  [visible]="isPopupTransferVisible"
-  [showTitle]="false"
-  [dragEnabled]="false"
-  [closeOnOutsideClick]="false"
-  (onContentReady)="onContentReady($event)"
-  [mepBusy] = "(estimatesFacade.isFinalPricingLoaded$ | async) (editedEstimateId) === undefined" mepBusySize="medium" mepBusyPosition="centre"
->
-  <div class="title-popup">{{ 'estimates.contractManagementTransfer' | transloco }}</div>
-  <div class="transfer-message">
-    {{ 'estimates.contractManagementTransferMessage' | transloco }}
-  </div>
-  <div  id="final-pricing-notification" *ngIf="!(estimatesFacade.finalPricingCheckInProgress$ | async) && !(estimatesFacade.isFinalPricingLoaded$ | async) (editedEstimateId)" class="transfer-message">
-    {{ 'estimates.finalPricingNotification1' | transloco }} <a id="closeout-link" href="javascript:void(0)" (click)="onFinalPricingClick(editedEstimateId)">{{ 'estimates.finalPricingNotification2' | transloco }}</a>
-  </div>
-  <div class="transfer-buttons">
-    <div class="no-transfer-button">
-      <dx-button
-        itemtype="button"
-        text="{{ 'estimates.noTransferButton' | transloco }}"
-        type="normal"
-        stylingMode="contained"
-        (onClick)="doNotTransfer()"
-      ></dx-button>
-    </div>
-    <div class="transfer-button">
-      <dx-button
-        itemtype="button"
-        text="{{ 'estimates.transferButton' | transloco }}"
-        type="default"
-        stylingMode="contained"
-        (onClick)="transferWonEstimate()"
-        [disabled] ="!(estimatesFacade.isFinalPricingLoaded$ | async) (editedEstimateId)"
-      ></dx-button>
-    </div>
-  </div>
-</dx-popup>
