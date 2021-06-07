@@ -29,8 +29,7 @@ import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { loadPurchaseOrders, PurchaseOrdersActionTypes } from '@hcworkspace/hcui/purchase-orders/data-access';
-import { ProcurementListsActionTypes } from '@hcworkspace/hcui/procurement-lists/data-access';
+import { PurchaseOrdersActionTypes } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { loadSites } from '@hcworkspace/shared/sites/data-access';
 
 @Injectable()
@@ -183,13 +182,6 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(PurchaseOrdersActionTypes.LoadContacts),
       map(() => ContactsLoadContactsAction())
-    )
-  );
-
-  loadPurchaseOrdersForProcurementLists$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ProcurementListsActionTypes.LoadPurchaseOrders),
-      map(() => loadPurchaseOrders())
     )
   );
 
