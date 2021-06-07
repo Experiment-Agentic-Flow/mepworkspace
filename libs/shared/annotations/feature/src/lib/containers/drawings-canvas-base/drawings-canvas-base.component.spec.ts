@@ -220,6 +220,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     annotationsFacadeStub = <any>{
       flattenedAnnotations$: of([]),
       currentAnnotation$: of(),
+      toggleCanvasRefresh() { },
       loadAnnotationsForDrawing(drawingId: string) { },
       setActiveCanvasCommand(command: any) {}
     };
@@ -436,14 +437,16 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  describe('onselectedDrawingChanged', () => {
-    it('should call selectDrawing from the drawingsFacade passing the id of the selectedDrawing', () => {
+   describe('onselectedDrawingChanged', () => {
+    it('should ensure canvas refresh is enabled', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationFacade, 'toggleCanvasRefresh');
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
 
-      const selectedDrawingChangedSpy = spyOn(component.selectedDrawingChanged, 'emit');
-      const expected = { id: "id2", name: "abc" };
-      component.onselectedDrawingChanged(expected);
+      component.onselectedDrawingChanged({ id: 'selectedDrawingId_1234' });
 
-      expect(selectedDrawingChangedSpy).toHaveBeenCalledWith(expected);
+      expect(annotationFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
     });
   });
 
