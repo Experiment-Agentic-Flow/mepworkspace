@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './takeoff-audit-trail-grid-na-mechanical.config';
@@ -26,6 +27,20 @@ export class TakeoffAuditTrailGridConfigFactory {
         return this.gridConfigUK.options;
       case ContentViewType.Swiss:
         return this.gridConfigSwiss.options;
+    }
+  };
+
+
+  getSourceFilterValues = (viewType: ContentViewType): CatalogTranslated[] => {
+    switch (viewType) {
+      case ContentViewType.NAMechanical:
+        return this.gridConfigNAMechancial.getSourceFilterValues();
+      case ContentViewType.NAElectrical:
+        return this.gridConfigNAElectrical.getSourceFilterValues();
+      case ContentViewType.UK:
+        return this.gridConfigUK.getSourceFilterValues();
+      case ContentViewType.Swiss:
+        return this.gridConfigSwiss.getSourceFilterValues();
     }
   };
 }
