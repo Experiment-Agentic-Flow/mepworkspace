@@ -221,6 +221,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       flattenedAnnotations$: of([]),
       currentAnnotation$: of(),
       loadAnnotationsForDrawing(drawingId: string) { },
+      setActiveCanvasCommand(command: any) {}
     };
     await TestBed.configureTestingModule({
       declarations: [DrawingsCanvasBaseComponent, MockDrawingTabComponent, MockCanvasToolbarComponent, DxPopupTestDoubleComponent, DxTemplateStubDirective],
@@ -661,20 +662,13 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('setActiveCommand should set the activeCommand if executeImmediately', () => {
-      const stateService = TestBed.inject(StateService);
-      const addCanvasCommandSpy = spyOn(stateService, 'addCanvasCommand');
-      const command = <any>{ executeImmediately: true };
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
+      const command = <any>{ id: '1234', executeImmediately: true };
 
       component.setActiveCommand(command);
-      expect(addCanvasCommandSpy).not.toHaveBeenCalled();
+      expect(addCanvasCommandSpy).toHaveBeenCalled();
       expect(component.activeCommand).toEqual(command);
-    });
-
-    it('setActiveCommand should set the activeCommand if not executeImmediately', () => {
-      const command = <any>{ executeImmediately: false };
-
-      component.setActiveCommand(command);
-      expect(component.activeCommand).toEqual(null);
     });
 
     it('setActiveCommand should do anything if command is null', () => {
