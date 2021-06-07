@@ -74,17 +74,8 @@
     "txtDefine": "Zuerst laden wir Ihre Zeichnungen hoch und dann starten wir mit der Stückliste.",
     "loggingOut": "Ausloggen...",
     "estimateIdRequired": "Offerten-ID ist erforderlich",
-    "noTransferButton": "Nicht übertragen",
-    "transferButton": "Übertragen",
-    "contractManagementTransfer": "Projekt Übertragung",
-    "contractManagementTransferMessage": "Sie haben den Status auf ‚Gewonnen‘ gesetzt und können daher die Offerte jetzt in das Vertragsmanagement übertragen",
     "statusLabel": "Status",
-    "WonTransferred": "Gewonnen (übertragen)",
-    "finalPricingNotification1": "Füllen Sie bitte zuerst die ",
-    "finalPricingNotification2": "endgültige Preisgestaltung aus.",
     "editEstimateStatus": "Die Offerte wurde erfolgreich aktualisiert",
-    "transferWonEstimate": "Die Offerte wurde erfolgreich übertragen",
-    "estimateTransferError": "Die Offerte wurde nicht übertragen",
     "estimateUpdated": "Offerte aktualisiert",
     "estimateCreated": "Offerte erstellt",
     "languageGermanSwitzerland": "Deutsch (Schweiz)",
@@ -361,7 +352,6 @@
     "signOutConfirm": "Wollen Sie sich wirklich abmelden?",
     "signOutCancel": "Abbrechen",
     "amp": "Kontoverwaltung",
-    "contractManagement": "Vertragsmanagement",
     "myContent": "Meine Kataloge",
     "companySettings": "Unternehmenseinstellungen",
     "contacts": "Kontakte",
@@ -913,10 +903,8 @@
     "addNewItemList": "Neue Artikelliste hinzufügen",
     "addNewTakeoffList": "Neue Artikelliste hinzufügen",
     "createItem": "Artikel erstellen",
-    "createList": "Liste erstellen",
     "editFolder": "Ordner bearbeiten",
     "editItemList": "Artikelliste bearbeiten",
-    "editTakeoffList": "Artikelliste bearbeiten",
     "editFolderName": "Ordnername bearbeiten",
     "editItemListName": "Name der Artikelliste bearbeiten",
     "editTakeoffListName": "Name der Artikelliste bearbeiten",
@@ -942,7 +930,6 @@
     "takeoffListName": "Name der Artikelliste",
     "loadItemListError": "Fehler beim Laden der Artikelliste",
     "takeoffLists": "Favoritenlisten",
-    "takeoffListsDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein.",
     "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
     "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
     "createFolder": "Ordner erstellen",
@@ -950,7 +937,10 @@
     "favorites": {
       "addItemsToList": "Artikel zur Liste hinzufügen",
       "addItemsButton": "Artikel hinzufügen",
-      "addToListButton": "Zur Liste hinzufügen"
+      "addToListButton": "Zur Liste hinzufügen",
+      "createList": "Liste erstellen",
+      "editList": "Liste bearbeiten",
+      "duplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein."
     },
     "deleteFolderDialog": {
       "title": "Verzeichnis löschen?",
@@ -1629,43 +1619,6 @@
     "failedSavePurchaseOrder": "Bestellung konnte nicht gespeichert werden",
     "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden",
     "failedDeletePurchaseOrder": "Bestellung konnte nicht gelöscht werden"
-  },
-  "procurementLists": {
-    "title": "[Procurement List]",
-    "grid": {
-      "itemType": "Artikeltyp",
-      "catalogNumber": "Katalognummer",
-      "itemDescription": "Artikelbeschreibung",
-      "size": "Abmessung",
-      "remainingQuantity": "Restliche Menge",
-      "priceUnit": "Preiseinheit",
-      "estimatedPrice": "Voraussichtlicher Preis",
-      "estimatedQuantity": "Voraussichtliche Menge",
-      "price": "Preis",
-      "discount%": "Rabatt %",
-      "netPrice": "Nettopreis",
-      "procureQuantity": "Beschaffungsmenge",
-      "orderedQuantity": "Bestellte Menge",
-      "supplier": "Lieferant",
-      "manufacturer": "Hersteller",
-      "notes": "Anmerkungen"
-    },
-    "createProcurementListButton": "[Create Procurement List]",
-    "raiseOrderButton": "Bestellung auslösen",
-    "procurementListsPanel": {
-      "panelTitleCreate": "[Create Procurement List]",
-      "cancelButton": "Abbrechen"
-    },
-    "procurementDialog": {
-      "title": "Zu vorhandener Bestellung hinzufügen",
-      "description": "{{numberOfSelectedItems}} Artikel zu einer unten ausgewählten Bestellung hinzufügen",
-      "placeholder": "Filterbegriff eingeben",
-      "openPurchaseOrder": "Bestellung öffnen",
-      "addButton": "Hinzufügen",
-      "cancelButton": "Abbrechen",
-      "noItemError": "Bitte wählen Sie eine Bestellung aus",
-      "noItemFound": "Keine Bestellungen gefunden"
-    }
   },
   "directCosts": {
     "createCost": "Kosten erstellen",

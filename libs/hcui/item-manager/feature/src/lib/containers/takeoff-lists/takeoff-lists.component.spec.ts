@@ -10,7 +10,7 @@ import { of } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { StateService } from '../../application-services/state.service';
-import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import { Router } from '@angular/router';
@@ -46,7 +46,7 @@ describe('TakeoffListsComponent', () => {
     };
 
     const itemManagerFacadeStub = {
-      addTakeoffList: undefined,
+      addTakeoffList() {},
       loadTakeoffLists() {},
       setSelectedArea() {},
       takeoffLists$: of(<any>[]),
@@ -57,8 +57,8 @@ describe('TakeoffListsComponent', () => {
 
     }
 
-    const itemManagerStateService = {
-      companyIndustry$: of("Electrical")
+    const itemManagerStateServiceStub = {
+      companySettings$: of( <any>{ region: 'CA', industry: 'Electrical' } )
     }
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -99,7 +99,7 @@ describe('TakeoffListsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ItemManagerFacade, useValue: itemManagerFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: StateService, useFactory: () => itemManagerStateService },
+        { provide: StateService, useFactory: () => itemManagerStateServiceStub },
         { provide: Router, useFactory: () => router },
         { provide: FavouritesGridConfig, useFactory: () => favouritesGridConfigStub },
         { provide: AppSettingsStateService, useFactory: () => appSettingsStateServiceStub },
@@ -128,7 +128,11 @@ describe('TakeoffListsComponent', () => {
 
   describe('Constructor', () => {
     it('should set the companyIndustry', () => {
-      expect(component.companyIndustry).toBe("Electrical");
+      expect(component.companyIndustry).toBe('Electrical');
+    });
+
+    it('should set the companyRegion', () => {
+      expect(component.companyRegion).toBe('CA');
     });
 
     it('should set the currently active area to be Takeoff Lists', () => {
@@ -305,12 +309,13 @@ describe('TakeoffListsComponent', () => {
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
       component.companyIndustry = "Electrical";
+      const setSpy = spyOn(component, 'setToolbarItems');
 
       component.addItem('');
 
       expect(component.modalParameters.action).toEqual('create');
       expect(component.modalParameters.type).toEqual('');
-      expect(component.modalParameters.title).toEqual('itemManager.createList');
+      expect(component.modalParameters.title).toEqual('itemManager.favorites.createList');
       expect(component.modalParameters.name.label).toEqual('name');
       expect(component.modalParameters.name.placeholder).toEqual('itemManager.namePlaceholder');
       expect(component.modalParameters.name.value).toEqual('');
@@ -319,66 +324,92 @@ describe('TakeoffListsComponent', () => {
       expect(component.modalParameters.cancel).toEqual('cancel');
       expect(component.modalParameters.submit).toEqual('create');
       expect(component.modalParameters.sender).toEqual(component);
-      expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManager.takeoffListsDuplicateNameMessage');
+      expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManager.favorites.duplicateNameMessage');
       expect(component.modalParameters.list$).toEqual(component.favouriteLists$); //Needs to be changed when takeoffLists$ is reimplemented
+      expect(setSpy).toHaveBeenCalled();
     });
   });
 
-  describe('Create New Takeoff List Popup Submit', () => {
-    it('should hide the create new takeoff list popup', () => {
-      const itemManagerService = TestBed.inject(ItemManagerFacade);
-      itemManagerService.addTakeoffList = () => {};
+  describe('editItem', () => {
+    it('should set the modal parameters', () => {
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
-      const inputData = { name: {value: "test"}, industry: {value: {industry: "Electrical"}} };
-      component.modal = <any>{
-        instance: {
-          hide() {}
-        }
-      };
+      component.selectedFavoriteList = <any>{ industry: 'Électricité', name: 'Favorito' };
+      const setSpy = spyOn(component, 'setToolbarItems');
+      component.industryList = [{ industry: 'Electrical', localisedIndustry: 'Électricité' }];
 
-      component.modal.instance.hide = jasmine.createSpy('hide');
-      component.modalCallback(inputData);
-      expect(component.modal.instance.hide).toHaveBeenCalled();
-    });
+      component.editItem();
 
-    it('should create a FavoriteViewModel with the data returned from the modal', () => {
-      const itemManagerService = TestBed.inject(ItemManagerFacade);
-      itemManagerService.addTakeoffList = jasmine.createSpy('addTakeoffList');
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
-      const component = fixture.componentInstance;
-      const createSpy = spyOn(component, "createFavorite");
-      const inputData = { name: {value: "test"}, industry: {value: {industry: "Electrical"}} };
-      component.modal = <any>{
-        instance: {
-          hide() {}
-        }
-      };
-
-      component.modalCallback(inputData);
-      expect(createSpy).toHaveBeenCalledWith("test", "Electrical");
-    });
-
-    it('should call addTakeoffList with the data returned from the modal', () => {
-      const itemManagerService = TestBed.inject(ItemManagerFacade);
-      itemManagerService.addTakeoffList = jasmine.createSpy('addTakeoffList');
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
-      const component = fixture.componentInstance;
-      const inputData = { name: {value: "test"}, industry: {value: {industry: "Electrical"}} };
-      const favoriteViewModel = new FavoriteViewModel();
-      spyOn(component, "createFavorite").and.returnValue(favoriteViewModel);
-      component.modal = <any>{
-        instance: {
-          hide() {}
-        }
-      };
-
-      component.modalCallback(inputData);
-      expect(itemManagerService.addTakeoffList).toHaveBeenCalledWith(favoriteViewModel);
+      expect(component.modalParameters.action).toEqual('edit');
+      expect(component.modalParameters.type).toEqual('');
+      expect(component.modalParameters.title).toEqual('itemManager.favorites.editList');
+      expect(component.modalParameters.name.label).toEqual('name');
+      expect(component.modalParameters.name.placeholder).toEqual('itemManager.namePlaceholder');
+      expect(component.modalParameters.name.value).toEqual('Favorito');
+      expect(component.modalParameters.industry.label).toEqual('itemManager.industry');
+      expect(component.modalParameters.industry.value).toEqual({ industry: 'Electrical', localisedIndustry: 'Électricité' });
+      expect(component.modalParameters.cancel).toEqual('cancel');
+      expect(component.modalParameters.submit).toEqual('save');
+      expect(component.modalParameters.sender).toEqual(component);
+      expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManager.favorites.duplicateNameMessage');
+      expect(component.modalParameters.list$).toEqual(component.favouriteLists$);
+      expect(setSpy).toHaveBeenCalled();
     });
   });
 
-  describe('Create New Takeoff List Popup Cancel', () => {
+  describe('Create Favorite List Popup Submit', () => {
+    it('modalCallback() should save the new favorite list and hide modal', () => {
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+      component.modal = <any>{ instance: { hide() {} } };
+      const itemManagerFacadeStub = TestBed.inject(ItemManagerFacade);
+      const mockFavorite = <any>{ name: 'asdf', industry: 'Electrical' };
+      const createSpy = spyOn(component, 'createFavorite').and.returnValue(mockFavorite);
+      const addTakeoffSpy = spyOn(itemManagerFacadeStub, 'addTakeoffList');
+      const hideSpy = spyOn(component.modal.instance, 'hide');
+      const clearSpy = spyOn(component, 'clearSelectedItem');
+      const mockData = { 
+        action: 'create',
+        name: { value: 'asdf'},
+        industry: { value: { industry: 'Electrical' } }
+      };
+
+      component.modalCallback(mockData);
+
+      expect(createSpy).toHaveBeenCalledWith('asdf', 'Electrical');
+      expect(addTakeoffSpy).toHaveBeenCalledWith(mockFavorite);
+      expect(hideSpy).toHaveBeenCalled();
+      expect(clearSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('Edit Favorite List Popup Submit', () => {
+    it('modalCallback() should save the updated favorite list and hide modal', () => {
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+      component.modal = <any>{ instance: { hide() {} } };
+      const itemManagerFacadeStub = TestBed.inject(ItemManagerFacade);
+      const mockFavorite = <any>{ name: 'qwerty' };
+      const editSpy = spyOn(component, 'editFavorite').and.returnValue(mockFavorite);
+      const addTakeoffSpy = spyOn(itemManagerFacadeStub, 'addTakeoffList');
+      const hideSpy = spyOn(component.modal.instance, 'hide');
+      const clearSpy = spyOn(component, 'clearSelectedItem');
+      const mockData = { 
+        action: 'edit',
+        name: { value: 'qwerty'},
+        industry: { value: { industry: 'Electrical' } }
+      };
+
+      component.modalCallback(mockData);
+
+      expect(editSpy).toHaveBeenCalledWith('qwerty', 'Electrical');
+      expect(addTakeoffSpy).toHaveBeenCalledWith(mockFavorite);
+      expect(hideSpy).toHaveBeenCalled();
+      expect(clearSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('Create/Edit Favorite List Popup Cancel', () => {
     it('should hide the modal popup', () => {
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
@@ -402,19 +433,10 @@ describe('TakeoffListsComponent', () => {
       component.modalParameters = {
         input: 'NOT NULL'
       };
-
+    
       expect(component.modalParameters.input).not.toBeNull();
       component.onModalHidden({});
       expect(component.modalParameters.input).toBeNull();
-    });
-  });
-
-  describe('editItem', () => {
-    it('should throw not implemented error', () => {
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
-      const component = fixture.componentInstance;
-
-      expect(component.editItem).toThrowError('Method not implemented.');
     });
   });
 
@@ -562,4 +584,36 @@ describe('TakeoffListsComponent', () => {
       expect(routeSpy).toHaveBeenCalledWith(`/mycontent/takeofflists/${expected}`);
     });
   });
+
+  describe('createFavorite()', () => {
+    it('should create and return a favorite view model', () => {
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+      component.companyRegion = 'UK';
+      component.companyId = 'abc123';
+
+      const result = component.createFavorite('Fave 42', 'Mechanical');
+
+      expect(result.name).toEqual('Fave 42');
+      expect(result.industry).toEqual(DiscriminatorIndustry.Mechanical);
+      expect(result.companyId).toEqual('abc123');
+      expect(result.region).toEqual('UK');
+      expect(result.isSeed).toEqual(false);
+    });
+  });
+
+  describe('editFavorite()', () => {
+    it('should return the selected favorite list with updated data from the modal', () => {
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+      component.selectedFavoriteList = <any>{ name: 'asdf', industry: 'Électricité', companyId: 'abc42' };
+
+      const result = component.editFavorite('qwerty', 'Electrical');
+
+      expect(result.name).toEqual('qwerty');
+      expect(result.industry).toEqual('Electrical');
+      expect(result.companyId).toEqual('abc42');
+    });
+  });
+
 });

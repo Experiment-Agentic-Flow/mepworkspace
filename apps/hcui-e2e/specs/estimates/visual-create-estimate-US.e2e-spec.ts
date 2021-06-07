@@ -13,7 +13,7 @@ describe('Default Value', () => {
       await new NavigationHelper().Estimates();
       await browser.sleep(3000);
     } else {
-      await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
       await browser.sleep(3000);
     }
   });
