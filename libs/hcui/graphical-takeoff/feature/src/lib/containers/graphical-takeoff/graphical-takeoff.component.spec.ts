@@ -1637,17 +1637,6 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('onselectedDrawingChanged', () => {
-    it('should call selectDrawing from the drawingsFacade passing the id of the selectedDrawing', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'selectDrawing');
-
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      component.onselectedDrawingChanged({ id: 'selectedDrawingId_1234' });
-
-      expect(stateService.selectDrawing).toHaveBeenCalledWith('selectedDrawingId_1234');
-    });
-
     it('should hide the takeoff item slider', () => {
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'toggleAddTakeoffItemSlider');
@@ -1659,17 +1648,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
     });
 
-    it('should ensure canvas refresh is enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'toggleCanvasRefresh');
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-
-      component.onselectedDrawingChanged({ id: 'selectedDrawingId_1234' });
-
-      expect(stateService.toggleCanvasRefresh).toHaveBeenCalledWith(true);
-    });
-  });
+   });
 
   describe('isActiveTakeoff$', () => {
     it('should set isActiveTakeoff to true if currentAnnotation group has annotations', fakeAsync(() => {
