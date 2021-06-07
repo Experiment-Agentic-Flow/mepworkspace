@@ -10,8 +10,6 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { DrawingsStateService } from './drawings-state.service';
 import { AnnotationsFacade} from '@hcworkspace/shared/annotations/data-access';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 describe('SharedAnnotationStateService', () => {
  const mockDrawingConfig = <any>{
@@ -28,15 +26,6 @@ describe('SharedAnnotationStateService', () => {
     selectedEstimateId$: of('id')
   }
   
- const estimateTakeoffFacadeStub = {
-    selectedLineItem$: of(),
-   
-  };
-
-  const wbsFacadeStub = <any> {
-   toggleManageWbsSlider() {}
-  }
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -50,9 +39,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
-        { provide: DrawingsStateService, useValue: {} },
-        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: WbsFacade, useFactory: () => wbsFacadeStub }
+        { provide: DrawingsStateService, useValue: {} }
       ],
     });
   });
@@ -97,16 +84,6 @@ describe('SharedAnnotationStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
   
-  it('should call toggleManageWbsSlider on the WbsFacade',  () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    spyOn(wbsFacade, 'toggleManageWbsSlider');
-
-    const service: SharedAnnotationStateService = TestBed.inject(SharedAnnotationStateService);
-    service.toggleManageWbsSlider(true);
-
-    expect(wbsFacade.toggleManageWbsSlider).toHaveBeenCalledWith(true);
-  });
-
   describe('SetScale', () => {
     it('Should call drawingsFacade.editDrawingScale if scale and active drawing are truthy', () => {
       const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;

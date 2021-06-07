@@ -649,12 +649,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.currentRotation).toEqual(component.activeDrawing.rotation);
     });
 
-    it('should call toggleManageWbsSlider with false', () => {
-      component.closeActiveBottomPanel();
-      component.toggleManageWbsSlider(false);
-      expect(component.toggleManageWbsSlider).toBeTruthy();
-    });
-
     it('onToolSelected calls setActiveCommand', () => {
       const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
       component.onToolSelected(<any>{ id: 'test-command' });
