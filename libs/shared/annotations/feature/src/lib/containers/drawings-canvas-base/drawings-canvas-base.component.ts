@@ -8,6 +8,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { defaultKnownLength } from '../../utils/constants/default-known-length.model';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -45,15 +46,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isMetric = false;
   isAddTakeoffBusy = false;
   activeCommandId:string;
-  knownLength = {
-    value: 0,
-    uom: {
-      id: '57868145abcf3357ba547073',
-      name: 'Feet',
-      abbreviation: 'ft',
-      isMetric: false,
-    },
-  };
+  knownLength : any = defaultKnownLength;
   activeDrawing=null;
   formCancelled = false;
   formSubmitted = false;
