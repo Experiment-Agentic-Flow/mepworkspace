@@ -247,4 +247,31 @@ describe('ItemManagerFacade', () => {
     })
   });
 
+  describe('addFavoriteListItem', () => {
+    it('should dispatch an action to add the favourite List item', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(ItemManagerFacade);
+      
+      subject.addFavoriteListItem("123456", <any>{sourceId: "test"});
+      
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.addFavoriteListItem({
+        favoriteId: "123456",
+        favoriteListItem: <any>{sourceId: "test"}
+      }));
+    })
+  });
+
+  describe('loadFavorite', () => {
+    it('should dispatch an action to load a favourite', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(ItemManagerFacade);
+      
+      subject.loadFavorite("123456");
+      
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadFavorite("123456"));
+    });
+  });
+
 });
