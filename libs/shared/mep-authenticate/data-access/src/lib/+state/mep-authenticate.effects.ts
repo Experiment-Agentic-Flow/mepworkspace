@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { of, throwError } from 'rxjs';
-import { switchMap, mergeMap, filter, map, withLatestFrom, catchError, delay, retryWhen, tap } from 'rxjs/operators';
-import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
+import { switchMap, mergeMap, filter, map, withLatestFrom, catchError, delay, retryWhen } from 'rxjs/operators';
+import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { MepAuthenticateFacade } from './mep-authenticate.facade';
 import { MepAuthenticateState } from './mep-authenticate.reducer';
@@ -95,12 +95,15 @@ export class MepAuthenticateEffects {
 
   @Effect()
   automaticTokenRefresh$ = this.actions$.pipe(
-    ofType(MepAuthenticateActionTypes.SetToken),
-    map((action: SetToken) => action.payload),
-    filter((sessionToken) => !!sessionToken.idToken),
+    ofType(
+      MepAuthenticateActionTypes.SetToken,
+      MepAuthenticateActionTypes.AuthenticatedLogin
+    ),
+    map((action: any) => action.payload),
+    filter((sessionToken) => sessionToken && !!sessionToken.idToken),
     switchMap((sessionToken) => {
-      // Queue a token refresh for when the token has 5 minutes expiry time remaining
-      // or refresh immediately if there are less than 5 minutes to go.
+      // Queue a token refresh for when the token has 5 minutes expiry time remaining,
+      // or refresh immediately if there are fewer than 5 minutes remaining.
       const expiryThresholdMins = 5;
       const expiryThresholdMs = expiryThresholdMins * 60 * 1000;
       const tokenExpiryTimeMs = new Date(sessionToken.expires).getTime() - new Date().getTime();
