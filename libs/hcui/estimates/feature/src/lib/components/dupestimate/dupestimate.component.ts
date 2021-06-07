@@ -166,12 +166,13 @@ export class DupestimateComponent implements OnInit, OnDestroy {
         }
       });
   }
-  // ability to duplicate systems is based on the original estimate that is being duplicated 
+
+  // Ability to duplicate systems is based on the original estimate that is being duplicated
   checkHideSystems(): boolean {
     if (
-      (!this.originalEstimate.version || this.originalEstimate.version === 1) &&
-      ['US', 'CA'].includes(this.originalEstimate.region) &&
-      this.originalEstimate.industry === DiscriminatorIndustry.Mechanical
+      (!this.originalEstimate?.version || this.originalEstimate.version === 1) &&
+      ['US', 'CA'].includes(this.originalEstimate?.region) &&
+      this.originalEstimate?.industry === DiscriminatorIndustry.Mechanical
     ) {
       return false;
     }
