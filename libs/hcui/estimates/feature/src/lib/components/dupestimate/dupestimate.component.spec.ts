@@ -19,6 +19,7 @@ import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service'
+import { version } from 'punycode';
 
 describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
@@ -614,29 +615,74 @@ describe('DupestimateComponent', () => {
   describe('checkHideSystems()', () => {
     using
       .cases(
-        ['UK', 'Mechanical', true, true],
-        ['CH', 'Mechanical', true, true],
-        ['CA', 'Electrical', true, true],
-        ['US', 'Electrical', true, true],
-        ['UK', 'Electrical', false, false],
-        ['CH', 'Electrical', false, false],
-        ['US', 'Mechanical', true, false],
-        ['CA', 'Mechanical', true, false]
+        ['UK', 1,'Mechanical', true],
+        ['UK', 2,'Mechanical', true],
+        ['CH', 1,'Mechanical', true],
+        ['CH', 2,'Mechanical', true],
+        ['CA', 1,'Electrical', true],
+        ['CA', 2,'Electrical', true],
+        ['US', 1,'Electrical', true],
+        ['US', 2,'Electrical', true],
+        ['UK', 1,'Electrical', true],
+        ['UK', 2,'Electrical', true],
+        ['CH', 1,'Electrical', true],
+        ['US', 1,'Mechanical', false],
+        ['US', 2,'Mechanical', true],
+        ['CA', 1,'Mechanical', false],
+        ['CA', 2,'Mechanical', true],
       )
-      .it(
-        'checkHideSystems() should return the result based on provided region, industry and TruEst_Hide_Systems flag',
-        (region: Region, industry: DiscriminatorIndustry, hideSystems: boolean, result: boolean) => {
-          const stateService: StateService = TestBed.inject(StateService);
+     .fit('checkHideSystem should return false if original estimate is NA mechanical and not a V2, otherwise system is hidden',
+     (region: Region, version: number, industry: DiscriminatorIndustry, result: boolean) => {
+       const estimate = TestBed.inject(DupestimateComponent)
 
-          stateService.featureFlagData$ = of(<any>{ TruEst_Hide_Systems: hideSystems });
-          stateService.region$ = of(region);  
-          component.originalEstimate = <any>{industry: industry};      
+       const mockEstimate = 
+      component.originalEstimate = <any> {version: version};
+      component.originalEstimate = <any>{region: region};
+      component.originalEstimate = <any>{industry: industry};
 
-          const emits = [];
-          component.checkHideSystems().subscribe((res: boolean) => emits.push(res));
+      spyOnProperty(estimate,'originalEstimate').and.returnValue(of(mockEstimate));
 
-          expect(emits[0]).toEqual(result);
-        }
-      );
+      const emits = [];
+      component.checkHideSystems()
+      expect(emits[0]).toEqual(result);
+     });
+      
+
+      // .it(
+      //   'checkHideSystems() should return the result based on provided region, industry and TruEst_Hide_Systems flag',
+      //   (region: Region, industry: DiscriminatorIndustry, hideSystems: boolean, result: boolean,) => {
+      //     const stateService: StateService = TestBed.inject(StateService);
+      //     const estimateFacade = TestBed.inject(EstimatesFacade);
+      //     estimateFacade.selectedEstimate$ = of(<any> {version:1});
+
+      //     stateService.featureFlagData$ = of(<any>{ TruEst_Hide_Systems: hideSystems });
+      //     stateService.region$ = of(region);  
+      //     component.originalEstimate = <any>{industry: industry}; 
+           
+      //     const emits = [];
+      //     component.checkHideSystems().subscribe((res: boolean) => emits.push(res));
+
+      //     expect(emits[0]).toEqual(result);
+      //   }
+      // );
+
+      // fit('checkHideSystems should check if estimate is a V2 NA mechanical',() => {
+      //   (region: Region, result:boolean) =>{
+
+      //   const stateService:StateService = TestBed.inject(StateService);
+
+      //   stateService.region$ = of(region,'US','CA');
+      //   component.originalEstimate =<any> {industry:DiscriminatorIndustry.Mechanical}
+       
+      //   const estimateFacade:EstimatesFacade = TestBed.inject(EstimatesFacade);
+      //   estimateFacade.selectedEstimate$ = of(<any> {version:2});
+
+      //   const emits = [];
+      //     component.checkHideSystems(),((res: boolean) => emits.push(res));
+
+      //     expect(emits[0]).toEqual(result);
+      //   }
+      // });
+      
   });
 });
