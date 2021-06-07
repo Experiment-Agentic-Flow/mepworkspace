@@ -256,7 +256,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     wbsFacade.customerWbsNodes$ = of(<WbsNode[]>[wbsNode]);
     component.updateDataSource();
 
-    expect(component.wbsNodes).toEqual(<WbsNode[]>[wbsNode]);
+    expect(component.activatedWbsNodes).toEqual(<WbsNode[]>[wbsNode]);
   });
 
   it('onSelectionChanged() should enable the delete icon', () => {
@@ -410,7 +410,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       dxGrid: <any>{
         instance: <any>{
           hasEditData: jasmine.createSpy('hasEditData').and.returnValue([wbsNode]),
-          saveEditData: jasmine.createSpy('saveEditData'),
+          saveEditData: jasmine.createSpy('saveEditData').and.returnValue(of({})),
         },
       },
     };
