@@ -30,9 +30,6 @@ import {
   EstimateLaborUpdated,
   FetchThumbNails,
   ThumbNailsLoaded,
-  TransferWonEstimate,
-  ReloadEstimate,
-  EstimateTransferError,
   EditEstimateStatus,
   LoadFinalPricingError
 } from './estimates.actions';
@@ -187,42 +184,6 @@ export class EstimatesEffects {
       console.error('Error', error);
       this.apiErrorRaise(error, 'DuplicateEstimate');
       return new DuplicateEstimateError(error);
-    }
-  });
-
-
-  @Effect()
-  transferWonEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.TransferWonEstimate, {
-    run: (action: TransferWonEstimate) => {
-      return this.restestimateService.transferEstimateToContractManagement(action.estimate.id).pipe(
-        map(result => {
-          if (result === true) {
-            this.toastService.success(this.translocoService.translate('estimates.transferWonEstimate'));
-            return new EditEstimateStatus(action.estimate, action.featureScheduleItems);
-          } else {
-            this.toastService.error(this.translocoService.translate('estimates.estimateTransferError'));
-            const estimate = action.estimate;
-            estimate.status = action.previousStatus;
-            return new ReloadEstimate(estimate);
-          }
-        })
-      );
-    },
-    onError: (action: TransferWonEstimate, error: any) => {
-      console.error('Error', error);
-      const estimate = action.estimate;
-      estimate.status = action.previousStatus;
-      estimate.isFinalPricingLoaded = undefined;
-      return new EstimateTransferError(error, estimate);
-    }
-  });
-
-
-  @Effect()
-  errorOnTransferWonEstimate$ = this.dataPersistence.fetch(EstimatesActionTypes.EstimateTransferError, {
-    run: (action: EstimateTransferError) => {
-      this.toastService.error(this.translocoService.translate('estimates.estimateTransferError'));
-      return new ReloadEstimate(action.estimate);
     }
   });
 

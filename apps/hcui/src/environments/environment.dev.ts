@@ -66,7 +66,6 @@ export const environment: IEnvironment = {
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   picklistURI: 'https://dev-services.trimbleplatform.ninja/estimates/picklist',
   pricingUpdateURI: 'https://dev-services.trimbleplatform.ninja/priceupdates',
-  procurementListsURI: 'https://dev-services.trimbleplatform.ninja/procurementlistservice/procurementlist',
   purchaseOrderURI: 'https://dev-services.trimbleplatform.ninja/purchaseorderservice/purchaseorder',
   scheduleItemsURI: 'https://dev-services.trimbleplatform.ninja/estimates/scheduleitem',
   sitesURI: 'https://dev-services.trimbleplatform.ninja/sites/site',
