@@ -1,5 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
+import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { filter, map, takeWhile, withLatestFrom } from 'rxjs/operators';
@@ -16,8 +17,11 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
   isSettingsCogHidden = true;
   showTopNav = false;
   isLogoHidden = true;
-  menuItems$: Observable<{ text: string; link: string; dataTest: string }[]>;
   alive = true;
+  menuItems$: Observable<{ text: string; link: string; dataTest: string }[]>;
+  selectedEstimate$ : Observable<Estimate>;
+  userName$ : Observable<string>;
+  headerIcon$: Observable<string>;
 
   @Output()
   hamburgerButtonIsClicked: EventEmitter<any> = new EventEmitter();
@@ -25,8 +29,9 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
   constructor(
     private router: Router,
     private customerFacade: CustomerFacade,
+    private estimatesFacade: EstimatesFacade,
     private productSetup: ProductSetupService,
-    public navigationService: NavigationService
+    public navigationService: NavigationService,
   ) {
     this.router.events
       .pipe(
@@ -61,9 +66,17 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
         }
       });
     this.menuItems$ = navigationService.menuItems$;
+    this.selectedEstimate$ = estimatesFacade.selectedEstimate$;
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.headerIcon$ = this.customerFacade.sku$.pipe(
+      map(sku => {
+        const product = this.productSetup.getProduct(sku);
+        return this.productSetup.getHeaderIcon(product, false);
+      })
+    );
+  }
 
   toggleSidebar() {
     this.hamburgerButtonIsClicked.emit();

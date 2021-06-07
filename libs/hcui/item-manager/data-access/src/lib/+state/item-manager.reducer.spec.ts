@@ -305,6 +305,26 @@ describe('Item Manager Reducer', () => {
       expect(newState.takeoffLists.length).toBe(1);
     });
 
+    it('should update an existing takeoff list', () => {
+      let initialState: ItemManagerState = <any>{
+        takeoffLists: [ 
+          { id: 'abc123', name: 'fave1', industry: DiscriminatorIndustry.Electrical }, 
+          { id: 'def456', name: 'fave2', industry: DiscriminatorIndustry.Mechanical } 
+        ]
+      };
+
+      let mockTakeoffList: FavoriteViewModel = {
+        id: 'abc123',
+        name: 'fave42',
+        industry: DiscriminatorIndustry.Electrical
+      };
+
+      const initialAction = ItemManagerActions.addTakeoffListSuccess(<any>mockTakeoffList);
+      const newState = itemManagerReducer(initialState, initialAction);
+      expect(newState.takeoffLists.length).toBe(2);
+      expect(newState.takeoffLists.some(list => list.name === 'fave42' && list.id === 'abc123')).toBe(true);
+    });
+
   });
 
   describe('Set Selected Area', () => {
