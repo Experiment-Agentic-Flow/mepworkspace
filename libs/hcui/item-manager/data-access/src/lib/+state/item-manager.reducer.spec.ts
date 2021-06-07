@@ -1176,5 +1176,40 @@ describe('Item Manager Reducer', () => {
     });
   });
 
+  describe('addFavoriteListItemSuccess', () => {
+    it('should add to the selected Favorite items in state', () =>{
+      const initialState: ItemManagerState = <any> {
+        selectedFavorite: {
+          items: [{id: "56123"}]
+        }
+      };
+      
+      const action = ItemManagerActions.addFavoriteListItemSuccess(<any>{sourceId: "12346"});
+
+      const newState = itemManagerReducer(initialState, action);
+      expect(newState.selectedFavorite).toEqual(<any>{
+        items: [{id: "56123"},{sourceId: "12346"}]
+      });
+    })
+  });
+
+  describe('loadFavoriteSuccess', () => {
+    it('should add to the selected Favorite items in state', () =>{
+      const initialState: ItemManagerState = <any> { };
+      
+      const action = ItemManagerActions.loadFavoriteSuccess(<any>{
+        id: "894121",
+        items: [{id: "56123"}]
+      });
+
+      const newState = itemManagerReducer(initialState, action);
+      expect(newState.selectedFavorite).toEqual(<any>{
+        id: "894121",
+        items: [{id: "56123"}]
+      });
+    })
+  });
+
+
 });
 
