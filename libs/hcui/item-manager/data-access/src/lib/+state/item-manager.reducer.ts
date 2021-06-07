@@ -196,7 +196,7 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     case addTakeoffListSuccess.type: {
       state = {
         ...state,
-        takeoffLists: [...state.takeoffLists, action.payload],
+        takeoffLists: [...state.takeoffLists.filter(t => t.id !== action.payload.id), action.payload]
       };
       break;
     }

@@ -912,10 +912,9 @@
     "addNewItemList": "Ajouter une nouvelle liste d'articles",
     "addNewTakeoffList": "Ajouter une nouvelle liste de saisie",
     "createItem": "Créer un article",
-    "createList": "Créer une liste",
+
     "editFolder": "Modifier le dossier",
     "editItemList": "Modifier la liste d'articles",
-    "editTakeoffList": "Modifier la liste de saisie",
     "editFolderName": "Modifier le nom du dossier",
     "editItemListName": "Modifier le nom de la liste d'articles",
     "editTakeoffListName": "Modifier le nom de la liste de saisie",
@@ -941,7 +940,6 @@
     "takeoffListName": "Nom de la liste de saisie",
     "loadItemListError": "Erreur lors du chargement de la liste des articles",
     "takeoffLists": "Listes préférées",
-    "takeoffListsDuplicateNameMessage": "Veuillez entrer un nom de répertoire préféré unique.",
     "itemListDuplicateNameMessage": "Veuillez entrer un nom de liste d'éléments unique.",
     "folderDuplicateNameMessage": "Veuillez entrer un nom de dossier unique.",
     "createFolder": "Créer un dossier",
@@ -949,7 +947,10 @@
     "favorites": {
       "addItemsToList": "Ajouter des articles à la liste",
       "addItemsButton": "Ajouter des articles",
-      "addToListButton": "Ajouter dans la liste"
+      "addToListButton": "Ajouter dans la liste",
+      "createList": "Créer une liste",
+      "editList": "Modifier la liste",
+      "duplicateNameMessage": "Veuillez entrer un nom de répertoire préféré unique."
     },
     "deleteFolderDialog": {
       "title": "Supprimer le dossier?",
