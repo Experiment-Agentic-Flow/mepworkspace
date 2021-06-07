@@ -12,7 +12,7 @@ import { PricedItemsComponent } from '../components/priced-items/priced-items.co
 export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   isNewSummary$: Observable<boolean>;
   isAlive = true;
-  isDeactivateDisabled = false;
+  cannotDeactivate = false;
   pricedItemsComponent: PricedItemsComponent;
 
   constructor(
@@ -31,7 +31,7 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   }
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
-    if(!this.isDeactivateDisabled && !this.pricedItemsComponent?.isDeactivateDisabled) {
+    if(!this.cannotDeactivate && !this.pricedItemsComponent?.cannotDeactivate) {
       return true;
     }
     const navigateAway$: Subject<boolean> = new Subject<boolean>();
@@ -50,7 +50,7 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   }
 
   onCanDeactivateChanged(event) {
-    this.isDeactivateDisabled = event;
+    this.cannotDeactivate = event;
   }
 
   ngOnDestroy() {
