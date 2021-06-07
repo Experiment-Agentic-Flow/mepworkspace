@@ -37,8 +37,8 @@ import { using } from 'jasmine-test-cases';
 import { loadSites as PurchaseOrdersLoadSitesAction } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { loadSites as SitesLoadSitesAction } from '@hcworkspace/shared/sites/data-access';
 import { loadContacts as PurchaseOrdersLoadContactsAction } from '@hcworkspace/hcui/purchase-orders/data-access';
-import { loadPurchaseOrders as ProcurementListLoadPurchaseOrdersAction} from '@hcworkspace/hcui/procurement-lists/data-access';
-import { loadPurchaseOrders as PurchaseOrdersLoadPurchaseOrdersAction} from '@hcworkspace/hcui/purchase-orders/data-access';
+import { loadPurchaseOrders as ProcurementListLoadPurchaseOrdersAction } from '@hcworkspace/hcui/procurement-lists/data-access';
+import { loadPurchaseOrders as PurchaseOrdersLoadPurchaseOrdersAction } from '@hcworkspace/hcui/purchase-orders/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -443,7 +443,9 @@ describe('Orchestration effects', () => {
 
     actions$ = hot('a', { a: ProcurementListLoadPurchaseOrdersAction() });
 
-    expect(subject.loadPurchaseOrdersForProcurementLists$).toBeObservable(hot('a', { a: PurchaseOrdersLoadPurchaseOrdersAction() }));
+    expect(subject.loadPurchaseOrdersForProcurementLists$).toBeObservable(
+      hot('a', { a: PurchaseOrdersLoadPurchaseOrdersAction() })
+    );
   });
 
   it('should dispatch [Contacts] loadContacts action on [PurchaseOrders] loadContacts action', () => {
@@ -517,7 +519,12 @@ describe('Orchestration effects', () => {
 
   describe('hideTakeoffItemSliderAndTakeoffButton$', () => {
     using
-      .cases('/estimate-takeoff/search', '/graphical-takeoff')
+      .cases(
+        '/estimate-takeoff/audit-trail',
+        '/estimate-takeoff/custom-item',
+        '/estimate-takeoff/search',
+        '/graphical-takeoff'
+      )
       .it(
         'should dispatch clearSelectedLineItem, toggleAddTakeoffItemSlider and clearSearchResultsKeys when navigating to',
         (urlValue) => {
