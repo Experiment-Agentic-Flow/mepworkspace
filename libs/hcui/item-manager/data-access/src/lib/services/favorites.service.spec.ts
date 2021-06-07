@@ -50,7 +50,7 @@ describe('FavoritesService', () => {
 
       const mappedFavoriteItem = {
         sourceId: "fit_45684",   
-        favoriteSource: FavoriteSource.BuildingData,
+        source: FavoriteSource.BuildingData,
         sortOrder: 1,
         description: "Test long description",
         manufacturer: "test manufacturer name",
@@ -82,7 +82,7 @@ describe('FavoritesService', () => {
 
       const mappedFavoriteItem = {
         sourceId: "fit_45684",   
-        favoriteSource: FavoriteSource.Luckins,
+        source: FavoriteSource.Luckins,
         sortOrder: 1,
         description: "Test long description",
         manufacturer: "test manufacturer name",
@@ -114,7 +114,7 @@ describe('FavoritesService', () => {
 
       const mappedFavoriteItem = {
         sourceId: "fit_45684",   
-        favoriteSource: FavoriteSource.Luckins,
+        source: FavoriteSource.Luckins,
         sortOrder: 1,
         description: "Test long description",
         manufacturer: "test manufacturer name",
@@ -147,7 +147,7 @@ describe('FavoritesService', () => {
 
       const mappedFavoriteItem = {
         sourceId: "fit_45684",   
-        favoriteSource: FavoriteSource.Topaz,
+        source: FavoriteSource.Topaz,
         sortOrder: 1,
         description: "Test long description",
         manufacturer: "test manufacturer name",
@@ -180,7 +180,7 @@ describe('FavoritesService', () => {
 
       const mappedFavoriteItem = {
         sourceId: "fit_45684",   
-        favoriteSource: FavoriteSource.Topaz,
+        source: FavoriteSource.Topaz,
         sortOrder: 1,
         description: "Test long description",
         manufacturer: "test manufacturer name",
@@ -213,7 +213,7 @@ describe('FavoritesService', () => {
 
       const mappedFavoriteItem = {
         sourceId: "fit_45684",   
-        favoriteSource: FavoriteSource.MyContent,
+        source: FavoriteSource.MyContent,
         sortOrder: 1,
         description: "Test long description",
         manufacturer: "test manufacturer name",
