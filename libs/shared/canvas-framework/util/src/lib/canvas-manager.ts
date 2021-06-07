@@ -668,9 +668,7 @@ export class CanvasManager implements IMEPCanvas {
   }
 
   changeToolProperties(properties: any) {
-    ActiveTool.properties.baseFill = ActiveTool.properties.fill = properties.fill;
-    ActiveTool.properties.baseStroke = ActiveTool.properties.stroke = properties.stroke;
-    ActiveTool.properties.baseVertexStroke = ActiveTool.properties.vertexStroke = properties.vertexStroke;
+    ActiveTool.changeProperties(properties);
   }
 
   updateAnnotationReview(object: any, properties: any) {

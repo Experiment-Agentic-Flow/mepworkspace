@@ -796,7 +796,12 @@ export class ToolsService implements OnDestroy {
           category: TOOL_CATEGORY.annotations,
           executeImmediately: true,
           name: this.translocoService.translate('takeoff.footer.rectangleWorkspace'),
-          tool: { name: 'rectangleWorkspace' },
+          tool: {
+            name: 'rectangleWorkspace',
+            style: {
+              label: this.translocoService.translate('canvas.rectangleWorkspaceLabel'),
+            },
+          },
           cssIcon: 'fa fa-object-group',
           enabled: true,
           active: false,
