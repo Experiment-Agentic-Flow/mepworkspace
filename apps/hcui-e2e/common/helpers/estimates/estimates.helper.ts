@@ -63,8 +63,8 @@ export class EstimatesHelper {
     await browser.sleep(3000);
 
     switch (company) {
-      case CompanySettingsResources.SwitzerlandCompanyMechanical:
-      case CompanySettingsResources.SwitzerlandCompanyElectrical:
+      case CompanySettingsResources.CHMech:
+      case CompanySettingsResources.CHElec:
         await this.CreateEstimatePage.ClickContentLanguageDropdown();
         await browser.sleep(3000);
         await this.CreateEstimatePage.ClickGermanContentLanguage();
@@ -77,10 +77,10 @@ export class EstimatesHelper {
     await browser.sleep(3000);
 
     switch (company) {
-      case CompanySettingsResources.UnitedKingdomCompanyMechanical:
-      case CompanySettingsResources.UnitedKingdomCompanyElectrical:
-      case CompanySettingsResources.SwitzerlandCompanyMechanical:
-      case CompanySettingsResources.SwitzerlandCompanyElectrical:
+      case CompanySettingsResources.UKMech:
+      case CompanySettingsResources.UKElec:
+      case CompanySettingsResources.CHMech:
+      case CompanySettingsResources.CHElec:
         break;
       default:
         // Added company as optional param so as to not break other tests

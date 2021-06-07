@@ -11,14 +11,15 @@ import { WbsNode } from '@hcworkspace/data-models/estimate-models';
   providedIn: 'root',
 })
 export class WbsFacade {
-  customerWbsNodes$ = this.store.select(wbsQuery.getNodes);
-  lastCreatedNode$ = this.store.select(wbsQuery.getLastCreatedNode);
-  customerForestId$ = this.store.select(wbsQuery.getForestId);
-  nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
   additionalTreesToCreate$ = this.store.select(wbsQuery.getAdditionalTreesToCreate);
-  lastUsedNode$ = this.store.select(wbsQuery.getLastUsedNode);
+  customerForestId$ = this.store.select(wbsQuery.getForestId);
+  customerWbsNodes$ = this.store.select(wbsQuery.getActiveNodes);
+  deletedWbsNodes$ = this.store.select(wbsQuery.getDeletedNodes);
   isManageWbsSliderOpened$ = this.store.select(wbsQuery.getIsManageWbsSliderOpened);
   isWbsUpdateInProgress$ = this.store.select(wbsQuery.getIsWbsUpdateInProgress);
+  lastCreatedNode$ = this.store.select(wbsQuery.getLastCreatedNode);
+  lastUsedNode$ = this.store.select(wbsQuery.getLastUsedNode);
+  nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
 
   constructor(private store: Store<WbsPartialState>) {}
 
@@ -45,8 +46,8 @@ export class WbsFacade {
     this.store.dispatch(WbsActions.prepareNodeCreation({ nodeName: nodeName }));
   }
 
-  loadNodes(treesInformation: { forestId: string; treeId: string }[]) {
-    this.store.dispatch(WbsActions.loadNodes({ payload: treesInformation }));
+  loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
+    this.store.dispatch(WbsActions.loadNodes({ treesInformation: treesInformation }));
   }
 
   setLastUserWbsNode(lastUsedNode: WbsNode) {

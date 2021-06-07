@@ -361,7 +361,6 @@
     "signOutConfirm": "Wollen Sie sich wirklich abmelden?",
     "signOutCancel": "Abbrechen",
     "amp": "Kontoverwaltung",
-    "contractManagement": "Vertragsmanagement",
     "myContent": "Meine Kataloge",
     "companySettings": "Unternehmenseinstellungen",
     "contacts": "Kontakte",
@@ -629,7 +628,7 @@
       "cancelSearch": "Abbrechen"
     },
     "auditTrail": "Stückliste",
-    "quickTakeoff": "Favoriten",
+    "favoritesTakeoff": "Favoriten",
     "library": "Bibliothek",
     "customItemText": "Benutzerdefinierte Artikel"
   },
@@ -1218,6 +1217,10 @@
       "referenceDataCategory": "Referenzkategorie für Gliederungsdaten nicht definiert",
       "requestAuthenticateWithWorkBreakdownFailed": "Gliederungsarchiv konnte nicht authentifiziert werden",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
+    },
+    "workBreakdownValidations": {
+      "emptyTagName": "Kennzeichnung-Name ist erforderlich",
+      "alreadyExists": "Diese Kennzeichnung ist bereits verfügbar"
     }
   },
   "countries": {

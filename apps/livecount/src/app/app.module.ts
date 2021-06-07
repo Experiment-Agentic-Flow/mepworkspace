@@ -18,7 +18,7 @@ import { EstimatesStateService } from './module-services/estimates-state.service
 import { DrawingsStateService } from './module-services/drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
-import { SharedAnnotationStateService  } from './module-services/shared-annotations-state.service';
+import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { NavigationService } from './services/navigation.service';
 
 import { MepfeatureModule } from '@hcworkspace/mepfeature';
@@ -27,8 +27,8 @@ import { HttpInterceptService } from './services/httpintercept.service';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SignalREffects } from 'ngrx-signalr';
 
-import { metaReducers} from './+state/app.reducer';
-import { notificationReducer} from './+state/notifications/notifications.reducer';
+import { metaReducers } from './+state/app.reducer';
+import { notificationReducer } from './+state/notifications/notifications.reducer';
 import * as env from '../environments/environment';
 
 import { AppComponent } from './app.component';
@@ -55,6 +55,11 @@ import { StateService as SharedDrawingsDataAccessStateServiceInterface } from '@
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
 import { SharedAnnotationsFeatureModule, StateService as SharedAnnonationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
+import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotations/data-access';
+import { annotationsConfig } from './module-configs/annotations.config';
+import { StateService as CanvasStateServiceInterface } from '@hcworkspace/canvas';
+import { CanvasStateService } from './module-services/canvas-state.service';
+
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
   imports: [
@@ -73,10 +78,11 @@ import { SharedAnnotationsFeatureModule, StateService as SharedAnnonationsStateS
     EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule,
-    SharedAnnotationsFeatureModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
+    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
+    SharedAnnotationsFeatureModule,
     GainsightModule.forRoot({} as any), // TODO: add config
     MepfeatureModule.forRoot({} as any), //TODO: add config
     LoggerModule.forRoot({} as any), //TODO: add config
@@ -106,8 +112,9 @@ import { SharedAnnotationsFeatureModule, StateService as SharedAnnonationsStateS
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnonationsStateServiceInterface, useExisting: SharedAnnotationStateService },
+    { provide: CanvasStateServiceInterface, useExisting: CanvasStateService },
     NotificationsFacade,
   ],
   bootstrap: [AppComponent],
 })
-export class AppModule {}
+export class AppModule { }

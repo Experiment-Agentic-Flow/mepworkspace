@@ -2,14 +2,14 @@ import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 
-import { QuickTakeoffComponent } from './quick-takeoff.component';
+import { FavoritesTakeoffComponent } from './favorites-takeoff.component';
 import { ContentSearchComponent, ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
-describe('QuickTakeoffComponent', () => {
-  let component: QuickTakeoffComponent;
-  let fixture: ComponentFixture<QuickTakeoffComponent>;
+describe('favoritesTakeoffComponent', () => {
+  let component: FavoritesTakeoffComponent;
+  let fixture: ComponentFixture<FavoritesTakeoffComponent>;
 
   beforeEach(waitForAsync(() => {
 
@@ -40,7 +40,7 @@ describe('QuickTakeoffComponent', () => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
-        QuickTakeoffComponent, 
+        FavoritesTakeoffComponent, 
         MockComponent(ContentSearchComponent)
       ],
       providers: [
@@ -53,7 +53,7 @@ describe('QuickTakeoffComponent', () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(QuickTakeoffComponent);
+    fixture = TestBed.createComponent(FavoritesTakeoffComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
