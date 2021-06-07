@@ -230,7 +230,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   isCHLicense$: Observable<boolean> = this.stateService.isCHLicense$;
   isEUContent$: Observable<boolean> = this.stateService.isEUContent$;
-  deactivateFlag = false;
+  isDeactivateDisabled = false;
 
 
   @ViewChild('pricedItemsGrid') dataGrid: DxDataGridComponent;
@@ -714,7 +714,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   }
 
   onCanDeactivateChanged(event) {
-    this.deactivateFlag = event;
+    this.isDeactivateDisabled = event;
   }
 
   ngOnDestroy() {

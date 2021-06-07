@@ -89,14 +89,14 @@ describe('SummaryComponent', () => {
     expect(emits.length).toEqual(1);
   });
 
-  it('should set deactivate flag when call onCanDeactivateChanged()', () => {
+  it('should set isDeactivateDisabled flag when call onCanDeactivateChanged()', () => {
     const fixture = TestBed.createComponent(SummaryComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
     component.onCanDeactivateChanged(true);
 
-    expect(component.deactivateFlag).toEqual(true);
+    expect(component.isDeactivateDisabled).toEqual(true);
   })
 
   it('should set the pricedItemsComponent when call onActivate', () => {
@@ -112,8 +112,8 @@ describe('SummaryComponent', () => {
 
   describe('canDeactivate', () => {
     using.cases(
-      [{ deactivateFlag: false}], [null]
-    ).it('should return true if deactivate flag from PricedItemsComponent indicates no changes', (pricedItemsComponent) => {
+      [{ isDeactivateDisabled: false}], [null]
+    ).it('should return true if isDeactivateDisabled flag from PricedItemsComponent indicates no changes', (pricedItemsComponent) => {
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
       component.pricedItemsComponent = <any>pricedItemsComponent;
@@ -124,11 +124,11 @@ describe('SummaryComponent', () => {
       expect(canDeactivate).toBeTruthy();
     });
 
-    it('should return true if deactivateFlag indicates changes and discarding them is accepted', fakeAsync(() => {
+    it('should return true if isDeactivateDisabled indicates changes and discarding them is accepted', fakeAsync(() => {
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
-      const deactivateFlag = true;
-      component.onCanDeactivateChanged(deactivateFlag);
+      const isDeactivateDisabled = true;
+      component.onCanDeactivateChanged(isDeactivateDisabled);
       fixture.detectChanges();
       
       const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
@@ -148,11 +148,11 @@ describe('SummaryComponent', () => {
       })
     );
 
-    it('should return false if deactivateFlag indicates changes and cancelling them is accepted', fakeAsync(() => {
+    it('should return false if isDeactivateDisabled indicates changes and cancelling them is accepted', fakeAsync(() => {
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
-      const deactivateFlag = true;
-      component.onCanDeactivateChanged(deactivateFlag);
+      const isDeactivateDisabled = true;
+      component.onCanDeactivateChanged(isDeactivateDisabled);
       fixture.detectChanges();
         const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
           show() {

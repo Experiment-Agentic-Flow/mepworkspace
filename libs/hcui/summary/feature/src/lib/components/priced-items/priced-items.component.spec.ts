@@ -319,12 +319,12 @@ describe('Priced items component', () => {
     expect(summaryFacadeSpy).toHaveBeenCalledWith([1, 2], 5.0);
   });
 
-  it('should set deactivate flag when call onCanDeactivateChanged()', () => {
+  it('should set isDeactivateDisabled flag when call onCanDeactivateChanged()', () => {
     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
     subject.onCanDeactivateChanged(true);
 
-    expect(subject.deactivateFlag).toEqual(true);
+    expect(subject.isDeactivateDisabled).toEqual(true);
   });
 
   describe('dataSourceUpdated', () => {
