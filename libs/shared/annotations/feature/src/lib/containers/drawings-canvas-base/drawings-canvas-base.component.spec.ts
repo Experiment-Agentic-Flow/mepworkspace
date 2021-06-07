@@ -658,7 +658,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(setActiveCommandSpy).toHaveBeenCalled();
     });
 
-    it('setActiveCommand should set the activeCommand if executeImmediately', () => {
+    it('setActiveCommand should set the activeCommand', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
       const command = <any>{ id: '1234', executeImmediately: true };
