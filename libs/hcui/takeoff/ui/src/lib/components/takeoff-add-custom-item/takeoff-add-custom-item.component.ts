@@ -84,6 +84,8 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.isFormSubmitted$.pipe(takeWhile(() => this.alive)).subscribe((value) => {
       this.isFormSubmitted = value;
       if (this.isFormSubmitted) {
+        this.onQuantityEdited(0);
+        this.onMeasureTypeChanged(ItemMeasureType.Count); // Reset to count instead of null
         this.clearForm();
       }
     });
@@ -122,6 +124,9 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
   onMeasureTypeChanged(measureType: string) {
     this.itemForm.get('measureType').setValue(measureType);
+    if(this.itemQuantity) {
+      this.itemQuantity.measureType = measureType;
+    }
     this.formUpdated.emit(this.mapToEstimateItem());
     this.measureTypeChanged.emit(measureType);
   }
@@ -227,9 +232,12 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     if (this.featureWbs) {
       this.itemForm.reset({
         workBreakdown: this.selectedWbsNode,
+        measureType: this.itemForm.get('measureType').value
       });
     } else {
-      this.itemForm.reset();
+      this.itemForm.reset({
+        measureType: this.itemForm.get('measureType').value
+      });
     }
     this.initPriceLaborQuantity();
     this.isFormSubmitted = false;
