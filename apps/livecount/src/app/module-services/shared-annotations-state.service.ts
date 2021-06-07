@@ -10,8 +10,6 @@ import { DrawingsStateService } from './drawings-state.service';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
-
-import { TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 
@@ -26,7 +24,7 @@ export class SharedAnnotationStateService extends StateService {
   accessToken$: Observable<string>;
   selectedEstimateId$: Observable<string>;
   userId$: Observable<string>;
-  activeCommand$ = this.takeoffFacade.activeCommandNewGraphical$;
+  activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   drawingsConvertURI =  this.config.drawingsConvertURI;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
@@ -34,7 +32,7 @@ export class SharedAnnotationStateService extends StateService {
   canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
-  addCanvasCommand = (command: CanvasCommand) => this.takeoffFacade.addCanvasCommand(command);
+  addCanvasCommand = (command: CanvasCommand) => this.annotationsFacade.setActiveCanvasCommand(command);
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
    loadAllScales = () => this.drawingsFacade.loadAllScales();
   loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
@@ -50,7 +48,6 @@ export class SharedAnnotationStateService extends StateService {
     private drawingsStateService: DrawingsStateService,
     private annotationsFacade: AnnotationsFacade,
     private estimatesFacade: EstimatesFacade,
-    private takeoffFacade: TakeoffFacade,
     private wbsFacade: WbsFacade
   ) {
     super();

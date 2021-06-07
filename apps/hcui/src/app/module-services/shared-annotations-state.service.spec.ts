@@ -8,11 +8,13 @@ import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/dr
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { DrawingsStateService } from './drawings-state.service';
-
+import { AnnotationsFacade} from '@hcworkspace/shared/annotations/data-access';
+import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 describe('SharedAnnotationStateService', () => {
-
-  const mockDrawingConfig = <any>{
+ const mockDrawingConfig = <any>{
     drawingsConvertURI: 'test-url',
   };
 
@@ -25,6 +27,15 @@ describe('SharedAnnotationStateService', () => {
   const estimatesFacadeStub = {
     selectedEstimateId$: of('id')
   }
+  
+ const estimateTakeoffFacadeStub = {
+    selectedLineItem$: of(),
+   
+  };
+
+  const wbsFacadeStub = <any> {
+   toggleManageWbsSlider() {}
+  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -34,11 +45,14 @@ describe('SharedAnnotationStateService', () => {
       providers: [
         SharedAnnotationStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: AnnotationsFacade, useValue: {} },
         { provide: DrawingsFacade, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: DrawingsStateService, useValue: {} },
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: WbsFacade, useFactory: () => wbsFacadeStub }
       ],
     });
   });
@@ -57,6 +71,39 @@ describe('SharedAnnotationStateService', () => {
         expect(subject.lcFeatures$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+
+  it('should call addCanvasCommand on the annotationsFacade when addCanvasCommand is called', () => {
+    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
+    annotationsFacadeStub.setActiveCanvasCommand = () => {};
+
+    const facadeSpy = spyOn(annotationsFacadeStub, 'setActiveCanvasCommand');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.addCanvasCommand({} as CanvasCommand);
+
+    expect(facadeSpy).toHaveBeenCalled();
+  });
+  
+  it('should call loadAnnotationsForDrawing on the annotationsFacade when loadAnnotationsForDrawing is called', () => {
+    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
+    annotationsFacadeStub.loadAnnotationsForDrawing = () => {};
+
+    const facadeSpy = spyOn(annotationsFacadeStub, 'loadAnnotationsForDrawing');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.loadAnnotationsForDrawing('drawingId');
+
+    expect(facadeSpy).toHaveBeenCalled();
+  });
+  it('should call toggleManageWbsSlider on the WbsFacade',  () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    spyOn(wbsFacade, 'toggleManageWbsSlider');
+
+    const service: SharedAnnotationStateService = TestBed.inject(SharedAnnotationStateService);
+    service.toggleManageWbsSlider(true);
+
+    expect(wbsFacade.toggleManageWbsSlider).toHaveBeenCalledWith(true);
   });
 
   it('should call clearSession on the authFacade when clearSession is called', () => {

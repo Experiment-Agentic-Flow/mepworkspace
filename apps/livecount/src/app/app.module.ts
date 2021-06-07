@@ -62,7 +62,7 @@ import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotatio
 import { annotationsConfig } from './module-configs/annotations.config';
 import { StateService as CanvasStateServiceInterface } from '@hcworkspace/canvas';
 import { CanvasStateService } from './module-services/canvas-state.service';
-import { TakeoffStateService } from './module-services/takeoff-state.service';
+
 import { HotkeyModule } from 'angular2-hotkeys';
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -118,7 +118,6 @@ import { HotkeyModule } from 'angular2-hotkeys';
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnonationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: CanvasStateServiceInterface, useExisting: CanvasStateService },
-    { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     NotificationsFacade,
   ],
   bootstrap: [AppComponent],
