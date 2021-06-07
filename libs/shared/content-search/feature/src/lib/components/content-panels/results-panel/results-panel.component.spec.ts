@@ -2,7 +2,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { EMPTY, of, BehaviorSubject } from 'rxjs';
 import { ResultsPanelComponent } from './results-panel.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
-import { SearchProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
+import { SearchProviderFacade, SearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ContentHostDirective } from '../../../directives/content-host.directive';
 import { EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
@@ -47,7 +47,7 @@ describe('ResultsPanelComponent', () => {
       selectedSearchProvider$: EMPTY
     };
 
-    const contentSearchFacadeStub = <any>{
+    const searchFacadeStub = <any>{
       updateSearchTerm() { },
       isSearching$: EMPTY,
       pageSize$: EMPTY,
@@ -64,7 +64,7 @@ describe('ResultsPanelComponent', () => {
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
         { provide: ContentSearchConfigurationService, useFactory: () => configurationServiceStub },
-        { provide: ContentSearchFacade, useFactory: () => contentSearchFacadeStub }
+        { provide: SearchFacade, useFactory: () => searchFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -101,8 +101,8 @@ describe('ResultsPanelComponent', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: {} });
 
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
-      contentSearchFacade.isSearching$ = of(true);
+      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+      searchFacade.isSearching$ = of(true);
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
@@ -119,8 +119,8 @@ describe('ResultsPanelComponent', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: {} });
 
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
-      contentSearchFacade.isSearching$ = of(false);
+      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+      searchFacade.isSearching$ = of(false);
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
@@ -142,10 +142,10 @@ describe('ResultsPanelComponent', () => {
         searchAdapter: { paginationMode: 'client' }
       });
 
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
-      contentSearchFacade.searchResults$ = of([]);
-      contentSearchFacade.pageNumber$ = of(1);
-      contentSearchFacade.totalResultsCount$ = of(1);
+      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+      searchFacade.searchResults$ = of([]);
+      searchFacade.pageNumber$ = of(1);
+      searchFacade.totalResultsCount$ = of(1);
 
       resultsComponentMock.setSearchResults = jasmine.createSpy('setSearchResults');
 
@@ -165,10 +165,10 @@ describe('ResultsPanelComponent', () => {
         searchAdapter: { paginationMode: 'server' }
       });
 
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
-      contentSearchFacade.searchResults$ = of([]);
-      contentSearchFacade.totalResultsCount$ = of(9);
-      contentSearchFacade.pageNumber$ = of(1);
+      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+      searchFacade.searchResults$ = of([]);
+      searchFacade.totalResultsCount$ = of(9);
+      searchFacade.pageNumber$ = of(1);
 
       resultsComponentMock.setPagedSearchResults = jasmine.createSpy('setPagedSearchResults');
 
@@ -206,11 +206,11 @@ describe('ResultsPanelComponent', () => {
       });
 
       const resultsSource = new BehaviorSubject([]);
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
-      contentSearchFacade.searchResults$ = of([]);
-      contentSearchFacade.totalResultsCount$ = of(0);
-      contentSearchFacade.pageNumber$ = of(1);
-      contentSearchFacade.searchResults$ = resultsSource.asObservable();
+      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+      searchFacade.searchResults$ = of([]);
+      searchFacade.totalResultsCount$ = of(0);
+      searchFacade.pageNumber$ = of(1);
+      searchFacade.searchResults$ = resultsSource.asObservable();
 
       resultsComponentMock.setSearchResults = jasmine.createSpy('setSearchResults');
 
@@ -264,9 +264,9 @@ describe('ResultsPanelComponent', () => {
         searchAdapter: { paginationMode: 'client' }
       });
 
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
-      contentSearchFacade.pageSize$ = of(0);
-      spyOn(contentSearchFacade, 'updatePageSize');
+      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+      searchFacade.pageSize$ = of(0);
+      spyOn(searchFacade, 'updatePageSize');
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
@@ -274,7 +274,7 @@ describe('ResultsPanelComponent', () => {
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      expect(contentSearchFacade.updatePageSize).toHaveBeenCalledWith(2);
+      expect(searchFacade.updatePageSize).toHaveBeenCalledWith(2);
       expect(resultsComponentMock.pageSize).toEqual(2);
     });
 
@@ -295,8 +295,8 @@ describe('ResultsPanelComponent', () => {
         searchAdapter: { paginationMode: 'client' }
       });
 
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
-      contentSearchFacade.pageSize$ = of(10);
+      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+      searchFacade.pageSize$ = of(10);
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
@@ -314,8 +314,8 @@ describe('ResultsPanelComponent', () => {
         searchAdapter: { paginationMode: 'client' },
       });
 
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade);
-      contentSearchFacade.selectedSearchResults$ = of([{ id: '1' }]);
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.selectedSearchResults$ = of([{ id: '1' }]);
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
@@ -335,9 +335,9 @@ describe('ResultsPanelComponent', () => {
         searchAdapter: { paginationMode: 'server' }
       });
 
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
-      contentSearchFacade.searchResults$ = of([]);
-      contentSearchFacade.updatePageNumber = jasmine.createSpy('gotoPage');
+      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+      searchFacade.searchResults$ = of([]);
+      searchFacade.updatePageNumber = jasmine.createSpy('gotoPage');
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
 
@@ -348,7 +348,7 @@ describe('ResultsPanelComponent', () => {
 
       resultsComponentMock.pageChanged.emit({ pageNumber: 1, pageSize: 1 });
 
-      expect(contentSearchFacade.updatePageNumber).toHaveBeenCalledWith(1, 1);
+      expect(searchFacade.updatePageNumber).toHaveBeenCalledWith(1, 1);
     });
 
     it('should NOT load paged results when client side paging is configured', () => {
@@ -358,9 +358,9 @@ describe('ResultsPanelComponent', () => {
         searchAdapter: { paginationMode: 'client' }
       });
 
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
-      contentSearchFacade.searchResults$ = of([]);
-      contentSearchFacade.updatePageNumber = jasmine.createSpy('gotoPage');
+      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+      searchFacade.searchResults$ = of([]);
+      searchFacade.updatePageNumber = jasmine.createSpy('gotoPage');
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
 
@@ -371,16 +371,16 @@ describe('ResultsPanelComponent', () => {
 
       resultsComponentMock.pageChanged.emit({ pageNumber: 1, pageSize: 1 });
 
-      expect(contentSearchFacade.updatePageNumber).not.toHaveBeenCalled();
+      expect(searchFacade.updatePageNumber).not.toHaveBeenCalled();
     });
 
     it('should report which search results have been selected', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
-      contentSearchFacade.searchResults$ = of([]);
-      contentSearchFacade.updateSelectedSearchResults = jasmine.createSpy('updateSelectedSearchResults');
+      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+      searchFacade.searchResults$ = of([]);
+      searchFacade.updateSelectedSearchResults = jasmine.createSpy('updateSelectedSearchResults');
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
 
@@ -391,15 +391,15 @@ describe('ResultsPanelComponent', () => {
 
       resultsComponentMock.selectedItemsChanged.emit(['key-1', 'key-2']);
 
-      expect(contentSearchFacade.updateSelectedSearchResults).toHaveBeenCalledWith(['key-1', 'key-2']);
+      expect(searchFacade.updateSelectedSearchResults).toHaveBeenCalledWith(['key-1', 'key-2']);
     });
 
     it('should display a busy spinner if component is busy', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: {} });
 
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
-      contentSearchFacade.isSearching$ = of(false);
+      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+      searchFacade.isSearching$ = of(false);
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       resultsComponentMock.componentBusy = new EventEmitter();
@@ -423,8 +423,8 @@ describe('ResultsPanelComponent', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: {} });
 
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
-      contentSearchFacade.isSearching$ = of(false);
+      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+      searchFacade.isSearching$ = of(false);
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       resultsComponentMock.componentBusy = new EventEmitter();

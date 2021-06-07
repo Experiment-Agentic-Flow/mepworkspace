@@ -1,45 +1,44 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { of, EMPTY } from 'rxjs';
 import { ContentHostDirective } from '../../../directives/content-host.directive';
-import { SearchProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
+import { SearchProviderFacade, SearchFacade, SearchFilterFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { BreadcrumbPanelComponent } from './breadcrumb-panel.component';
 import { IBreadcrumbPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { EventEmitter } from '@angular/core';
-import { MockDirective } from 'ng-mocks';
+import { MockDirective, MockService } from 'ng-mocks';
 import { BusyDirective } from '@hcworkspace/utils-common';
 
 describe('BreadcrumbPanelComponent', () => {
   let breadcrumbComponentMock: IBreadcrumbPanelComponent;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     breadcrumbComponentMock = {
       breadcrumbList: [],
-      itemSelected: new EventEmitter<number>()
+      itemSelected: new EventEmitter<number>(),
     };
 
-    const componentCreatorServiceStub = <any>{
-      loadComponent() { return EMPTY; }
-    };
+    const componentCreatorServiceStub = MockService(ComponentCreatorService, {
+      loadComponent() {
+        return EMPTY;
+      },
+    });
 
-    const searchproviderFacadeStub = <any>{
-      selectedSearchProvider$: EMPTY
-    };
+    const searchproviderFacadeStub = MockService(SearchProviderFacade, {
+      selectedSearchProvider$: EMPTY,
+    });
 
-    const contentSearchFacadeStub = <any>{
-      loadFilterCategories() { },
-      filterCategories$: EMPTY,
-      selectedFilterCategories$: EMPTY,
-      breadcrumbList$: EMPTY
-    };
+    const searchFilterFacadeStub = MockService(SearchFilterFacade, {
+      selectedFilterCategories$: of([]),
+    });
 
     TestBed.configureTestingModule({
       declarations: [BreadcrumbPanelComponent, ContentHostDirective, MockDirective(BusyDirective)],
       providers: [
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: SearchProviderFacade, useFactory: () => searchproviderFacadeStub },
-        { provide: ContentSearchFacade, useFactory: () => contentSearchFacadeStub }
-      ]
+        { provide: SearchFilterFacade, useFactory: () => searchFilterFacadeStub },
+      ],
     }).compileComponents();
   }));
 
@@ -54,7 +53,9 @@ describe('BreadcrumbPanelComponent', () => {
     searchProviderService.selectedSearchProvider$ = of(<any>{ id: '1' });
 
     const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-    componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(breadcrumbComponentMock));
+    componentCreatorService.loadComponent = jasmine
+      .createSpy('loadComponent')
+      .and.returnValue(of(breadcrumbComponentMock));
 
     // Act
     const fixture = TestBed.createComponent(BreadcrumbPanelComponent);
@@ -76,8 +77,8 @@ describe('BreadcrumbPanelComponent', () => {
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(breadcrumbComponentMock);
 
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
-      contentSearchFacade.selectedFilterCategories$ = of(<any>[{ filterHeading: 'filter-heading' }]);
+      const searchFacade = TestBed.inject(SearchFilterFacade);
+      searchFacade.selectedFilterCategories$ = of(<any>[{ filterHeading: 'filter-heading' }]);
 
       // Act
       const fixture = TestBed.createComponent(BreadcrumbPanelComponent);
@@ -96,8 +97,8 @@ describe('BreadcrumbPanelComponent', () => {
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(breadcrumbComponentMock);
 
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
-      contentSearchFacade.filterCategories$ = of(<any>[]);
+      const searchFacade = TestBed.inject(SearchFilterFacade);
+      searchFacade.filterCategories$ = of(<any>[]);
 
       const fixture = TestBed.createComponent(BreadcrumbPanelComponent);
       fixture.detectChanges();
@@ -116,13 +117,13 @@ describe('BreadcrumbPanelComponent', () => {
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(breadcrumbComponentMock);
 
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
-      contentSearchFacade.selectedFilterCategories$ = of(<any>[
+      const searchFacade = TestBed.inject(SearchFilterFacade);
+      searchFacade.selectedFilterCategories$ = of(<any>[
         { id: '1', filterHeading: 'one' },
         { id: '2', filterHeading: 'two' },
-        { id: '3', filterHeading: 'three' }
+        { id: '3', filterHeading: 'three' },
       ]);
-      contentSearchFacade.updateSelectedFilters = jasmine.createSpy('updateSelectedFilters');
+      searchFacade.updateSelectedFilterCategories = jasmine.createSpy('updateSelectedFilterCategories');
 
       const fixture = TestBed.createComponent(BreadcrumbPanelComponent);
       fixture.detectChanges();
@@ -131,7 +132,7 @@ describe('BreadcrumbPanelComponent', () => {
       breadcrumbComponentMock.itemSelected.emit(1);
 
       // Assert
-      expect(contentSearchFacade.updateSelectedFilters).toHaveBeenCalledWith(['1', '2']);
+      expect(searchFacade.updateSelectedFilterCategories).toHaveBeenCalledWith(['1', '2']);
     });
   });
 });

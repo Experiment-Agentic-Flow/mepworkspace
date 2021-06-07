@@ -1,7 +1,6 @@
 import { async, TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
-import { ShareModule } from '@hcworkspace/share';
 import { ItemManagerFacade, initFolderInfo, AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { of } from 'rxjs';
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
@@ -146,7 +145,6 @@ describe('ItemLibraryComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule,
-        ShareModule,
         RouterTestingModule,
         DevextremeTestDoublesModule,
         FormsModule,
