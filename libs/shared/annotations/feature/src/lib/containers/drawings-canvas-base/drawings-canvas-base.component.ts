@@ -228,6 +228,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (!command) {
       return;
     }
+    this.activeCommand = command;
     this.annotationsFacade.setActiveCanvasCommand(command);
   }
 
