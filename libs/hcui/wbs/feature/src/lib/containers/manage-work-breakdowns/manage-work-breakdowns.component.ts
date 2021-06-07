@@ -62,7 +62,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   nodesToBeAdded: WbsNode[] = [];
   nodesToBeUpdated: WbsNode[] = [];
   regionIndustryReferenceTreeId: string;
-  activatedWbsNodes: WbsNode[];
+  activeWbsNodes: WbsNode[];
   deletedWbsNodes: WbsNode[];
   isNewRowValid = true;
   lastUsedNode: WbsNode;
@@ -173,11 +173,9 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   onSave() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     if (dxGridInstance.hasEditData()) {
-      from(dxGridInstance.saveEditData())
-        .pipe(take(1))
-        .subscribe(() => {
-          this.sendBulkUpdates();
-        });
+      dxGridInstance.saveEditData().then((result) => {
+        this.sendBulkUpdates();
+      });
     } else {
       this.sendBulkUpdates();
     }
@@ -232,13 +230,13 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
 
   updateDataSource() {
     this.wbsFacade.customerWbsNodes$.pipe(take(1)).subscribe((customerWbsNodes) => {
-      this.activatedWbsNodes = cloneDeep(customerWbsNodes);
+      this.activeWbsNodes = cloneDeep(customerWbsNodes);
     });
 
     this.dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
-        data: [...this.activatedWbsNodes],
+        data: [...this.activeWbsNodes],
       }),
     });
     this.gridOptions.dataSource = this.dataSource;
@@ -247,7 +245,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   validateExistingWbs(options: { data?: any; value: string }) {
     const nodeNameTrimed = options.value.replace(/\s{2,}/g, ' ').trim();
     //filter nodes which were deleted in the same session
-    const activeNodes = this.activatedWbsNodes.filter((node) => !this.nodesToBeDeleted.includes(node));
+    const activeNodes = this.activeWbsNodes.filter((node) => !this.nodesToBeDeleted.includes(node));
     const availableNodeIndex = [...activeNodes, ...this.nodesToBeAdded].findIndex(
       (node) => node.nodeName === nodeNameTrimed
     );
