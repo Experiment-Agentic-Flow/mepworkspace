@@ -75,7 +75,7 @@ export class Login implements Action {
 
 export class AuthenticatedLogin implements Action {
   readonly type = MepAuthenticateActionTypes.AuthenticatedLogin;
-  constructor(public sessionToken: SessionToken) { }
+  constructor(public payload: SessionToken) { }
 }
 
 export class LoginIsValid implements Action {
