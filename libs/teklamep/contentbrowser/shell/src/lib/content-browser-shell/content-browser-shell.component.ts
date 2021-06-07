@@ -21,7 +21,6 @@ import { Router } from '@angular/router';
   styleUrls: ['./content-browser-shell.component.scss'],
 })
 export class ContentBrowserShellComponent implements OnInit {
-  foundTrimbleId = '';
   boundObjectName: string;
   parsedValue: string;
   boundMethodNamePrimaryButton = 'getSelectionResult';
@@ -107,6 +106,16 @@ export class ContentBrowserShellComponent implements OnInit {
         this.isPrimaryButtonEnabled = Object.keys(selectedEntity).length !== 0 ? true : false;
       }
       this.selectedItem = selectedEntity;
+      if (window.parent !== window.self && this.selectedItem !== null && window[this.boundObjectName] === undefined) {
+        this.parsedValue = JSON.stringify({
+          trimble_id: this.selectedItem.componentId,
+          trimbim_url: this.selectedItem.trimbimUrl,
+        });
+      } else {
+        this.parsedValue = JSON.stringify({
+          trimble_id: this.selectedItem ? this.selectedItem.componentId : '',
+        });
+      }
     });
   }
 
