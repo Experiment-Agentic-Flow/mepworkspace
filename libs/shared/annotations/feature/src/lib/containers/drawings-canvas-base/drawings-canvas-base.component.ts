@@ -8,8 +8,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { EstimateLineItem,TakeoffMode} from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -17,7 +15,6 @@ import { EstimateLineItem,TakeoffMode} from '@hcworkspace/data-models/estimate-m
   styleUrls: ['./drawings-canvas-base.component.scss']
 })
 export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
-  @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
   alive = true;
   drawings$: Observable<any>;
   activeDrawing$: Observable<any>;
@@ -58,7 +55,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     },
   };
   activeDrawing=null;
-  estimateLineItem: EstimateLineItem;
   formCancelled = false;
   formSubmitted = false;
   activeBottomPanel: string;
@@ -82,7 +78,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     return `${this.stateService.drawingsConvertURI}/convert`;
   }
   tools: Array<CanvasCommand>;
-  takeoffMode: TakeoffMode = TakeoffMode.ContentSearch;
   constructor(
     public stateService: StateService,
     private annotationsFacade: AnnotationsFacade,
@@ -106,7 +101,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.isMetric = data[0]?.drawingUoM.isMetric;
       this.knownLength.uom = data[0]?.drawingUoM;
     });
-    this.streamSelectedDrawing();
     this.streamActiveCanvasCommand();
     this.streamActiveScale();
     this.drawingsFacade.selectedDrawing$.pipe(takeWhile(_ => this.alive)).subscribe(selectedDrawing => {
@@ -190,9 +184,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onselectedDrawingChanged = (selectedDrawing) => {
     // ensure we do a full refresh in case anything else incorrectly set refresh to false
-    //this.annotationsFacade.toggleCanvasRefresh(true);
     this.activeAnnotations = null;
-    //this.stateService.selectDrawing(selectedDrawing.id);
+    this.annotationsFacade.toggleCanvasRefresh(true);
+    this.activeAnnotations = null;
+    this.stateService.selectDrawing(selectedDrawing.id);
     this.selectedDrawingChanged.emit(selectedDrawing);
   };
 
@@ -236,29 +231,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(command);
   }
 
-  closeActiveBottomPanel() {
-    this.isBottomPanelOpen = false;
-    this.toolbar?.resetActiveElement();
-    this.toggleManageWbsSlider(false);
-  }
-
-  private streamSelectedDrawing() {
-    this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe((selectedDrawing) => {
-      if (selectedDrawing) {
-        this.stateService.loadAnnotationsForDrawing(selectedDrawing.id);
-        this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
-        this.isNoDrawing = this.activeDrawing.isDigitalDrawing === false;
-        this.stateService.loadAllScales();
-        // Manage bottom panel for uploaded drawings
-        if (!this.isNoDrawing && selectedDrawing.scaleId && selectedDrawing.scaleId == "Not Set") {
-          this.closeActiveBottomPanel();
-          this.activeBottomPanel = null;
-        }
-      }
-    });
-  }
- 
-  onRotationChangedEvent(event) {
+   onRotationChangedEvent(event) {
     this.currentRotation = this.activeDrawing.rotation;
     this.rotationChangedEvent.emit(this.currentRotation)
   }
@@ -325,7 +298,4 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     });
   }
 
-  toggleManageWbsSlider(isOpened: boolean) {
-    this.stateService.toggleManageWbsSlider(isOpened);
-  }
 }

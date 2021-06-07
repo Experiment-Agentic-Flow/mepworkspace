@@ -69,7 +69,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   activeCommand: CanvasCommand = null;
   activeCommand$: Observable<CanvasCommand>;
   activeCommandId: string = null;
-  activeDrawing: any = { };;
+  activeDrawing: any = { };
   activeDrawing$: Observable<any>;
   activeRun: any;
   activeScale = null;
@@ -212,8 +212,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isMetric = data[0]?.drawingUoM.isMetric;
       this.knownLength.uom = data[0]?.drawingUoM;
     });
-
-    this.streamActiveScale();
 
     if (this.isScaleSet) {
       this.onTakeOffToolbarAuditTrail()
@@ -432,42 +430,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.activeCommand = null;
   }
 
-  //drawing select related
-  // NOTE: This will need some more logic, take a look at old takeoff.component.ts function of the same name.
-  streamActiveScale() {
-    this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((activeScale) => {
-      if (!activeScale) {
-        const defaultScale = {
-          id: 'defaultscale',
-          identifier: {},
-          name: this.translocoService.translate('graphicalTakeoff.drawingScale.noScaleSet'),
-          scaleType: 'NoScale',
-          screenLength: 1,
-          order: 0,
-          screenUoM: {
-            id: 'defaultuom1',
-            name: 'Inches',
-            abbreviation: 'In',
-            isMetric: false
-          },
-          drawingLength: 10,
-          drawingUoM: {
-            id: 'defaultuom2',
-            name: 'Feet',
-            abbreviation: 'ft',
-            isMetric: false
-          }
-        };
-        this.isScaleSet = false;
-        this.setScale(defaultScale);
-      }
-      else {
-        this.isScaleSet = true;
-        this.setScale(activeScale);
-      }
-    });
-  }
-
   streamActiveCanvasCommand() {
     this.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe(command => {
       if (command?.executeImmediately) {
@@ -522,10 +484,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   //NOTE: This can be moved to base component once canvas moved
   onselectedDrawingChanged = (selectedDrawing) => {
     // ensure we do a full refresh in case anything else incorrectly set refresh to false
-    this.stateService.toggleCanvasRefresh(true);
+
     this.activeAnnotations = null;
     this.stateService.toggleAddTakeoffItemSlider(false);
-    this.stateService.selectDrawing(selectedDrawing.id);
+   
   };
 
   setActiveCommand(command: CanvasCommand) {
@@ -1007,8 +969,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
   onHandleOnCanvasDrawingChanged( { drawingId, isScaleSet, isDigitalDrawing }){
     this.stateService.toggleAddTakeoffItemSlider(false);
-    this.activeDrawing.id= drawingId
-       this.isScaleSet = isScaleSet;
+    this.activeDrawing.id = drawingId;
+    this.isScaleSet = isScaleSet;
   
       if (isScaleSet) {
         if(!isDigitalDrawing) {
