@@ -3,8 +3,6 @@ import { EstimatesFacade } from './estimates.facade';
 import {
   LoadEstimate,
   SelectPhysicalDrawing,
-  TransferWonEstimate,
-  ReloadEstimate,
   EditEstimateStatus,
   LoadEstimateFinalPricing,
   FetchThumbNails,
@@ -247,27 +245,6 @@ describe('EstimatesFacade', () => {
       });
 
       expect(emits).toEqual([Currency.USD]);
-    });
-
-    it('transferWonEstimate should dispatch a TransferWonEstimate action', () => {
-      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
-      const featureScheduleItems = false;
-      facade.transferWonEstimate(<any>{ id: 'estimateId', status: 'Won' }, 'Pending', featureScheduleItems);
-
-      const action = dispatchSpy.calls.first().args[0];
-
-      expect(action).toEqual(jasmine.any(TransferWonEstimate));
-    });
-
-    it('reloadEstimate should dispatch a ReloadEstimate action', () => {
-      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
-      facade.reloadEstimate(<any>{ id: 'estimateId' });
-
-      const action = dispatchSpy.calls.first().args[0];
-
-      expect(action).toEqual(jasmine.any(ReloadEstimate));
     });
 
     it('currentStatus$ should return the status for the specified estimate id', () => {
