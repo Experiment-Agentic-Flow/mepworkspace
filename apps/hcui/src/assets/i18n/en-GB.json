@@ -717,7 +717,10 @@
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
       "commit": "Create and Commit",
-      "itemIs": "Item Is"
+      "cancel": "Cancel",
+      "itemIs": "Item Is",
+      "takeoff": "Takeoff",
+      "createItem": "Create Item"
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} was successfully deleted from your estimate",

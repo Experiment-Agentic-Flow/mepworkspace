@@ -1,0 +1,57 @@
+import {
+  createToolbarItem,
+  defaultCommonButtonToolbarItem,
+  defaultCreateToolbarItem,
+  defaultDeleteToolbarItem,
+  defaultEditToolbarItem,
+  defaultPrimaryButtonToolbarItem,
+  defaultSecondaryButtonToolbarItem,
+} from './toolbar-item';
+
+describe('MEPToolbarItem', () => {
+  it('should provide default configuration for toolbar item', () => {
+    const item = createToolbarItem();
+    let disabled: boolean;
+
+    item.disableItem$.subscribe((_disabled) => (disabled = _disabled));
+
+    expect(item.location).toEqual('after');
+    expect(disabled).toBeFalsy();
+  });
+
+  it('should provide default configuration for edit toolbar item', () => {
+    const item = defaultEditToolbarItem;
+
+    expect(item.template).toEqual('editAction');
+  });
+
+  it('should provide default configuration for delete toolbar item', () => {
+    const item = defaultDeleteToolbarItem;
+
+    expect(item.template).toEqual('deleteAction');
+  });
+
+  it('should provide default configuration for create toolbar item', () => {
+    const item = defaultCreateToolbarItem;
+
+    expect(item.template).toEqual('createAction');
+  });
+
+  it('should provide default configuration for common button toolbar item', () => {
+    const item = defaultCommonButtonToolbarItem;
+
+    expect(item.template).toEqual('commonButtonAction');
+  });
+
+  it('should provide default configuration for primary button toolbar item', () => {
+    const item = defaultPrimaryButtonToolbarItem;
+
+    expect(item.templateCssClass).toEqual('btn btn-primary');
+  });
+
+  it('should provide default configuration for secondary button toolbar item', () => {
+    const item = defaultSecondaryButtonToolbarItem;
+
+    expect(item.templateCssClass).toEqual('btn btn-secondary');
+  });
+});

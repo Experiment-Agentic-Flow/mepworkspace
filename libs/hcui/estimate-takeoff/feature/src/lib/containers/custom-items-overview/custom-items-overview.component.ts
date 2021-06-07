@@ -36,6 +36,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   selectedCustomItem: EstimateLineItem;
   viewType$ = this.stateService.contentViewType$;
   isTakeoffItemSliderOpened = false;
+  isCreateCustomItemSliderOpened = false;
   shouldDeselectRow = new BehaviorSubject(false);
   isCustomFormSubmitted = false;
   selectedWbsNode$: Observable<WbsNode>;
@@ -76,16 +77,22 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
     this.estimateTakeoffFacade.isLineItemCreated$.pipe(takeWhile(() => this.isAlive)).subscribe((isItemCreated) => {
       //only when a custom item is created reload the grid, clear the form and stop the spinner
-      if (isItemCreated && this.isCustomFormSubmitted) {
-        this.itemsDataSource.reload();
+      if (isItemCreated) {
+        if (this.isCustomFormSubmitted) {
+          this.itemsDataSource.reload();
+        }
+
         this.estimateItemService.updateCustomItemSubmittedSource(true);
         this.estimateItemService.updateCustomItemSpinnerSource(false);
+        this.isCreateCustomItemSliderOpened = false;
+        this.isTakeoffItemSliderOpened = false;
+        this.shouldDeselectRow.next(true);
       }
     });
 
     this.estimateTakeoffFacade.isLineItemError$.pipe(takeWhile(() => this.isAlive)).subscribe((isEstimateItemError) => {
       // only for a custom item, in case of error stop the spinner and do not clear the form
-      if (isEstimateItemError && this.isCustomFormSubmitted) {
+      if (isEstimateItemError) {
         this.estimateItemService.updateCustomItemSubmittedSource(false);
         this.estimateItemService.updateCustomItemSpinnerSource(false);
       }
@@ -108,6 +115,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   }
 
   onAddTakeoffItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
+    this.estimateItemService.updateCustomItemSpinnerSource(true);
     this.isCustomFormSubmitted = false;
     const estimateTakeoffItem: EstimateLineItem = {
       id: null,
@@ -143,9 +151,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     estimateTakeoffItem.id = null;
 
     this.stateService.addEstimateItem(estimateTakeoffItem, node);
-
-    this.isTakeoffItemSliderOpened = false;
-    this.shouldDeselectRow.next(true);
   }
 
   onCustomItemSelected(rowEventObject) {
@@ -157,12 +162,17 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   }
 
   onCancelForm() {
+    this.isCreateCustomItemSliderOpened = false;
     this.isTakeoffItemSliderOpened = false;
     this.shouldDeselectRow.next(true);
   }
 
   toggleManageWbsSlider(isOpened: boolean) {
     this.stateService.toggleManageWbsSlider(isOpened);
+  }
+
+  onCreateCustomItem() {
+    this.isCreateCustomItemSliderOpened = true;
   }
 
   ngOnDestroy(): void {
