@@ -38,7 +38,6 @@ export class SettingsMenuComponent {
   mcaaAuthDetailsSub: Subscription;
   isTrimbleAdmin$ = this.mepAuthenticateFacade.isTrimbleAdmin$;
   ampURI = environment.ampURI;
-  contractManagementAppURI = environment.contractManagementAppURI;
   private isAlive = true;
   lmpURI = environment.lmpURI;
 
