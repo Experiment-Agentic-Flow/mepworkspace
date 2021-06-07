@@ -1621,43 +1621,6 @@
     "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande",
     "failedDeletePurchaseOrder": "Erreur lors de la suppression du bon de commande"
   },
-  "procurementLists": {
-    "title": "[Procurement List]",
-    "grid": {
-      "itemType": "Type d'élément",
-      "catalogNumber": "Référence catalogue",
-      "itemDescription": "Description de l'élément",
-      "size": "Taille",
-      "remainingQuantity": "Quantité disponible",
-      "priceUnit": "Prix à l'unité",
-      "estimatedPrice": "Prix estimé",
-      "estimatedQuantity": "Quantité estimée",
-      "price": "Prix",
-      "discount%": "% de réduction",
-      "netPrice": "Prix net",
-      "procureQuantity": "Indiquer une quantité",
-      "orderedQuantity": "Quantité commandée",
-      "supplier": "Fournisseur",
-      "manufacturer": "Fabricant",
-      "notes": "Notes"
-    },
-    "createProcurementListButton": "[Create Procurement List]",
-    "raiseOrderButton": "Passer la commande",
-    "procurementListsPanel": {
-      "panelTitleCreate": "[Create Procurement List]",
-      "cancelButton": "Annuler"
-    },
-    "procurementDialog": {
-      "title": "Ajouter au bon de commande existant",
-      "description": "Ajouter {{numberOfSelectedItems}} article(s) au bon de commande sélectionné ci-dessous",
-      "placeholder": "Taper pour filtrer",
-      "openPurchaseOrder": "Ouvrir le bon de commande",
-      "addButton": "Ajouter",
-      "cancelButton": "Annuler",
-      "noItemError": "Veuillez sélectionner un bon de commande",
-      "noItemFound": "Aucun bon de commande trouvé"
-    }
-  },
   "directCosts": {
     "createCost": "Créer un coût",
     "directCostsPanel": {
