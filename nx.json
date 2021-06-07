@@ -415,6 +415,9 @@
     },
     "teklamep-shared-filters": {
       "tags": []
+    },
+    "shared-annotations-util": {
+      "tags": ["scope:shared", "type:util"]
     }
   }
 }
