@@ -912,10 +912,8 @@
     "addNewItemList": "Neue Artikelliste hinzufügen",
     "addNewTakeoffList": "Neue Artikelliste hinzufügen",
     "createItem": "Artikel erstellen",
-    "createList": "Liste erstellen",
     "editFolder": "Ordner bearbeiten",
     "editItemList": "Artikelliste bearbeiten",
-    "editTakeoffList": "Artikelliste bearbeiten",
     "editFolderName": "Ordnername bearbeiten",
     "editItemListName": "Name der Artikelliste bearbeiten",
     "editTakeoffListName": "Name der Artikelliste bearbeiten",
@@ -941,7 +939,6 @@
     "takeoffListName": "Name der Artikelliste",
     "loadItemListError": "Fehler beim Laden der Artikelliste",
     "takeoffLists": "Favoritenlisten",
-    "takeoffListsDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein.",
     "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
     "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
     "createFolder": "Ordner erstellen",
@@ -949,7 +946,10 @@
     "favorites": {
       "addItemsToList": "Artikel zur Liste hinzufügen",
       "addItemsButton": "Artikel hinzufügen",
-      "addToListButton": "Zur Liste hinzufügen"
+      "addToListButton": "Zur Liste hinzufügen",
+      "createList": "Liste erstellen",
+      "editList": "Liste bearbeiten",
+      "duplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein."
     },
     "deleteFolderDialog": {
       "title": "Verzeichnis löschen?",
