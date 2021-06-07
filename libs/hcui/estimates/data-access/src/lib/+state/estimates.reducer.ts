@@ -206,20 +206,6 @@ export function estimatesReducer(
       break;
     };
 
-
-    case EstimatesActionTypes.ReloadEstimate: {
-      const index = state.estimateList.map(item => item.id).indexOf(action.estimate.id);
-      state = {
-        ...state,
-        estimateList: [
-          ...state.estimateList.slice(0, index),
-          Object.assign({}, action.estimate),
-          ...state.estimateList.slice(index + 1)
-        ]
-      };
-      break;
-    }
-
     case EstimatesActionTypes.EstimateFinalPricingLoaded: {
       state = {
         ...state,
