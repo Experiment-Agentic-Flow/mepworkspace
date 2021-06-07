@@ -719,7 +719,10 @@
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
       "commit": "Erstellen und festlegen",
-      "itemIs": "Artikel ist"
+      "cancel": "Abbrechen",
+      "itemIs": "Artikel ist",
+      "takeoff": "Hinzufügen",
+      "createItem": "Artikel erstellen"
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht",

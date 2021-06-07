@@ -37,7 +37,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   ) {
     this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
-}
+  }
 
   ngOnInit() {
     const options = this.contentSearchService.options;
@@ -59,8 +59,8 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
         const creationConfig: EstimateLineItemCreationConfig = {
           itemId: addedItem.data.id,
           estimateId: selectedEstimateId,
-          contentProvider: contentProviders.find(provider => provider.providerKey === addedItem.providerKey)
-        }
+          contentProvider: contentProviders.find((provider) => provider.providerKey === addedItem.providerKey),
+        };
         this.estimateLineItemService.createEstimateLineItemFromCatalog(creationConfig);
       });
 
@@ -70,10 +70,8 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
         filter((selectedItem) => !!selectedItem)
       )
       .subscribe((selectedItem) => {
-        if (selectedItem) {
-          this.isAddTakeoffBusy = false;
-          this.estimateLineItem = selectedItem;
-        }
+        this.isAddTakeoffBusy = false;
+        this.estimateLineItem = selectedItem;
       });
 
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
@@ -87,9 +85,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.stateService.userId$.pipe(
-      take(1),
-    ).subscribe(userId => this.userId = userId);
+    this.stateService.userId$.pipe(take(1)).subscribe((userId) => (this.userId = userId));
   }
 
   onEstimateLineItemQuantityChanged(quantity: number) {
