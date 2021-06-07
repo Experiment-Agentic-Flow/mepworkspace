@@ -96,6 +96,7 @@ describe('SharedAnnotationStateService', () => {
 
     expect(facadeSpy).toHaveBeenCalled();
   });
+  
   it('should call toggleManageWbsSlider on the WbsFacade',  () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     spyOn(wbsFacade, 'toggleManageWbsSlider');
@@ -104,6 +105,57 @@ describe('SharedAnnotationStateService', () => {
     service.toggleManageWbsSlider(true);
 
     expect(wbsFacade.toggleManageWbsSlider).toHaveBeenCalledWith(true);
+  });
+
+  describe('SetScale', () => {
+    it('Should call drawingsFacade.editDrawingScale if scale and active drawing are truthy', () => {
+      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+      drawingFacadeStub.editDrawingScale = () => {};
+
+      const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.setScale({ id: 'ScaleId' }, { id: 'activeDrawId', scaleId: 'activeDrawScaleId' });
+
+      expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' }, 'activeDrawScaleId');
+    });
+
+    it('Should not call drawingsFacade.editDrawingScale if scale is falsy and activedrawing is Truthy', () => {
+      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+      drawingFacadeStub.editDrawingScale = () => {};
+
+      const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.setScale('', { id: 'activeDrawId' });
+
+      expect(editDrawingScaleSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should call AnnotationsFacade.createAnnotationGroup if called on the state service', () => {
+    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+    annotationsFacadeStub.createAnnotationGroup = (arg:any)=>{};
+
+    const facadeSpy = spyOn(annotationsFacadeStub, 'createAnnotationGroup');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+    const annotationGroup = <any>{ id: "test" };
+
+    subject.createAnnotationGroup(annotationGroup);
+
+    expect(facadeSpy).toHaveBeenCalledWith(annotationGroup);
+  });
+
+  it('should call loadAllScales on the drawingsFacade', () => {
+    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+    drawingFacadeStub.loadAllScales = () => {};
+
+    const facadeSpy = spyOn(drawingFacadeStub, 'loadAllScales');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.loadAllScales();
+
+    expect(facadeSpy).toHaveBeenCalled();
   });
 
   it('should call clearSession on the authFacade when clearSession is called', () => {

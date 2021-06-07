@@ -1009,7 +1009,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   toggleManageWbsSlider(isOpened: boolean) {
     this.stateService.toggleManageWbsSlider(isOpened);
   }
-  public handleOnCanvasDrawingChanged( { drawingId, isScaleSet, isDigitalDrawing }){
+  onHandleOnCanvasDrawingChanged( { drawingId, isScaleSet, isDigitalDrawing }){
     this.stateService.toggleAddTakeoffItemSlider(false);
     this.activeDrawing.id= drawingId
        this.isScaleSet = isScaleSet;

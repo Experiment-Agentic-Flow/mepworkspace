@@ -9,7 +9,7 @@ import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { EstimateLineItem, EstimateLineItemCreationConfig,TakeoffMode} from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem,TakeoffMode} from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
