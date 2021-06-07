@@ -23,7 +23,7 @@ import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/old-tak
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
 import { ROUTER_NAVIGATED, ROUTER_NAVIGATION, ROUTER_REQUEST } from '@ngrx/router-store';
-import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
+import * as SearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
@@ -419,7 +419,7 @@ describe('Orchestration effects', () => {
       },
     };
     actions$ = hot('a', { a: routerNavigatedAction });
-    expect(subject.clearSearchContent$).toBeObservable(hot('a', { a: ContentSearchActions.cancelSearch() }));
+    expect(subject.clearSearchContent$).toBeObservable(hot('a', { a: SearchActions.cancelSearch() }));
   });
 
   it('should dispatch [Contacts] loadContacts action on [Summary] loadContacts action', () => {
@@ -535,7 +535,7 @@ describe('Orchestration effects', () => {
             hot('-(abc)', {
               a: EstimateTakeoffActions.clearSelectedLineItem(),
               b: EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
-              c: ContentSearchActions.clearSearchResultsKeys(),
+              c: SearchActions.clearSearchResultsKeys(),
             })
           );
         }
@@ -550,7 +550,7 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: EstimateTakeoffActions.createLineItemSuccess({ item: estimateLineItem }) });
 
       expect(subject.clearSearchResultsKeys$).toBeObservable(
-        hot('a', { a: ContentSearchActions.clearSearchResultsKeys() })
+        hot('a', { a: SearchActions.clearSearchResultsKeys() })
       );
     });
   });
