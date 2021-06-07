@@ -1,4 +1,4 @@
-import { combineLatest, Observable } from 'rxjs';
+import { combineLatest, from, Observable } from 'rxjs';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { Component, Input, OnInit, OnChanges, ViewChild, OnDestroy } from '@angular/core';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
@@ -16,7 +16,6 @@ import {
 import { map, switchMap, take, takeWhile } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
-import DataGrid from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-manage-work-breakdowns',
@@ -61,8 +60,9 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   selectedItemKeys: string[] = [];
   nodesToBeDeleted: WbsNode[] = [];
   nodesToBeAdded: WbsNode[] = [];
+  nodesToBeUpdated: WbsNode[] = [];
   regionIndustryReferenceTreeId: string;
-  wbsNodes: WbsNode[];
+  activatedWbsNodes: WbsNode[];
   deletedWbsNodes: WbsNode[];
   isNewRowValid = true;
 
@@ -87,8 +87,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.onRowRemoved = () => this.onRowRemoved();
     this.gridOptions.onRowValidating = (event: { isValid: boolean }) => this.onRowValidating(event);
-    this.gridOptions.onSaved = (event: {changes?: any[] }) =>
-      this.onSaveWbs(event);
+    this.gridOptions.onSaved = (event: { changes?: any[] }) => this.onSaveWbs(event);
     this.gridOptions.onEditCanceled = () => this.onEditCanceled();
     this.wbsFacade.customerForestId$.pipe(take(1)).subscribe((customerForestId) => {
       this.customerForestId = customerForestId;
@@ -169,12 +168,13 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   onSave() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     if (dxGridInstance.hasEditData()) {
-      dxGridInstance.saveEditData();
-    }
-
-    if (this.isNewRowValid) {
-      this.wbsFacade.bulkUpdateNodes(this.nodesToBeDeleted, this.customerForestId, this.regionIndustryReferenceTreeId);
-      this.resetNodesList();
+      from(dxGridInstance.saveEditData())
+        .pipe(take(1))
+        .subscribe(() => {
+          this.sendBulkUpdates();
+        });
+    } else {
+      this.sendBulkUpdates();
     }
   }
 
@@ -227,13 +227,13 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
 
   updateDataSource() {
     this.wbsFacade.customerWbsNodes$.pipe(take(1)).subscribe((customerWbsNodes) => {
-      this.wbsNodes = cloneDeep(customerWbsNodes);
+      this.activatedWbsNodes = cloneDeep(customerWbsNodes);
     });
 
     this.dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
-        data: [...this.wbsNodes],
+        data: [...this.activatedWbsNodes],
       }),
     });
     this.gridOptions.dataSource = this.dataSource;
@@ -242,7 +242,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   validateExistingWbs(options: { data?: any; value: string }) {
     const nodeNameTrimed = options.value.replace(/\s{2,}/g, ' ').trim();
     //filter nodes which were deleted in the same session
-    const activeNodes = this.wbsNodes.filter((node) => !this.nodesToBeDeleted.includes(node));
+    const activeNodes = this.activatedWbsNodes.filter((node) => !this.nodesToBeDeleted.includes(node));
     const availableNodeIndex = [...activeNodes, ...this.nodesToBeAdded].findIndex(
       (node) => node.nodeName === nodeNameTrimed
     );
@@ -256,6 +256,15 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   private resetNodesList() {
     this.nodesToBeDeleted = [];
     this.nodesToBeAdded = [];
+    this.nodesToBeUpdated = [];
+  }
+
+  private sendBulkUpdates() {
+    if (this.isNewRowValid) {
+      this.nodesToBeUpdated = [...this.nodesToBeAdded, ...this.nodesToBeDeleted];
+      this.wbsFacade.bulkUpdateNodes(this.nodesToBeUpdated, this.customerForestId, this.regionIndustryReferenceTreeId);
+      this.resetNodesList();
+    }
   }
 
   ngOnDestroy() {
