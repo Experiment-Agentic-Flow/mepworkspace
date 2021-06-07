@@ -1,9 +1,11 @@
-import { DiscriminatorIndustry } from "@hcworkspace/data-models/estimate-models";
+import { DiscriminatorIndustry, Region } from "@hcworkspace/data-models/estimate-models";
 
 export class FavoriteViewModel {
   id: string;
   name: string;
   industry: DiscriminatorIndustry;
+  region?: Region;
+  isSeed?: boolean;
   companyId?: string;
   sortOrder?: number;
   items?: FavoriteItemViewModel[];

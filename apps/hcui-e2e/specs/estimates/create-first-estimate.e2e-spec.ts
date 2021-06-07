@@ -29,7 +29,7 @@ describe('Create First Estimate', () => {
       await _navigationHelper.Estimates();
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
-      await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
     }
     await new ItemManagerHelper().Cleanup();
     _estimate = await _estimatesHelper.InitializeEstimate();

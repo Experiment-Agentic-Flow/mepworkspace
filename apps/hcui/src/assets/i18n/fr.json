@@ -361,7 +361,6 @@
     "signOutConfirm": "Voulez-vous vraiment vous déconnecter?",
     "signOutCancel": "Annuler",
     "amp": "Gestion des comptes",
-    "contractManagement": "Gestion du contrat",
     "myContent": "Mes catalogues",
     "companySettings": "Paramètres de l'enterprise",
     "contacts": "Contacts",
@@ -629,7 +628,7 @@
       "cancelSearch": "Annuler"
     },
     "auditTrail": "Liste d'articles",
-    "quickTakeoff": "Favoris",
+    "favoritesTakeoff": "Favoris",
     "library": "Bibliothèque",
     "customItemText": "Articles personnalisés"
   },
@@ -1218,6 +1217,10 @@
       "referenceDataCategory": "La catégorie de données de référence de répartition du travail n'est pas définie.",
       "requestAuthenticateWithWorkBreakdownFailed": "Erreur lors de l'authentification du répertoire de répartition du travail",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
+    },
+    "workBreakdownValidations": {
+      "emptyTagName": "Le nom de l'étiquette est requis",
+      "alreadyExists": "Cette étiquette est déjà disponible"
     }
   },
   "countries": {

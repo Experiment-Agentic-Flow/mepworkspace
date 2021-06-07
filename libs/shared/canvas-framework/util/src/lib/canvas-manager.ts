@@ -37,6 +37,7 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import PointGroupTool from './tools/point-group';
 import PolygonTool from './tools/polygon';
+import HighlighterLineTool from './tools/highlighter-line';
 
 import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationToolsHandler } from './tools/tools.handler';
@@ -247,6 +248,7 @@ export class CanvasManager implements IMEPCanvas {
     Config.showAdderAndElevation = options.showAdderAndElevation;
 
     //text
+    Config.showSegmentLength = options.showSegmentLength !== false;
     Config.perimeter = options.perimeter;
     Config.area = options.area;
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
@@ -295,7 +297,7 @@ export class CanvasManager implements IMEPCanvas {
     PaintBrushTool.bindToolBrush();
 
     const toolsHandler = new AnnotationToolsHandler();
-    toolsHandler.bindTools(ActiveCanvas.canvas, [new DimensionLineTool()]);
+    toolsHandler.bindTools(ActiveCanvas.canvas, [new DimensionLineTool(), new HighlighterLineTool()]);
 
     //modes
     PatternSearchMode.bindModePatternSearch();

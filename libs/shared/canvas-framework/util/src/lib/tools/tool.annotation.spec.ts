@@ -3,7 +3,7 @@ import { AnnotationTool } from './tool.annotation';
 
 describe('AnnotationTool', () => {
   class BaseTestTool extends AnnotationTool {
-    protected isActive(): boolean {
+    isActive(): boolean {
       return false;
     }
     protected getDefaultOptions() {
@@ -73,31 +73,6 @@ describe('AnnotationTool', () => {
       tool.initialize(canvas);
 
       expect(tool.getCanvas()).toBe(canvas);
-    });
-  });
-
-  describe('createHandler()', () => {
-    it('should create handler for given method that is only called if tool is active', () => {
-      let shouldHandle: boolean;
-
-      class TestTool extends BaseTestTool {
-        onMouseUp = jasmine.createSpy('TestTool.onMouseUp');
-        isActive() {
-          return shouldHandle;
-        }
-      }
-
-      const tool = new TestTool();
-      const handler = tool.createHandler('onMouseUp');
-      const arg = { foo: 'bar' };
-
-      shouldHandle = false;
-      handler(arg);
-      expect(tool.onMouseUp).not.toHaveBeenCalled();
-
-      shouldHandle = true;
-      handler(arg);
-      expect(tool.onMouseUp).toHaveBeenCalledWith(arg);
     });
   });
 });

@@ -56,22 +56,14 @@ describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
 
-  @Component({ selector: 'mep-drawing-tab', template: '' })
-  class MockDrawingTabComponent {
-    @Input() drawings: any[];
-    @Input() allScales: any[] = [];
-    @Input() selectedDrawing: any;
-    @Input() uploadHeaders: any;
-    @Input() uploadUrl: any;
-    @Input() drawingsAndConversions: [];
-    @Input() isDisabled;
-    @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
-    @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
+  @Component({ selector: 'mep-drawings-canvas-base', template: '' })
+  class MockDrawingsCanvasBaseComponent {
+    @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
   }
 
   @Component({ selector: 'mep-takeoff-toolbar', template: '' })
   class MockTakeoffToolbarComponent {
-    @Output() quickTakeOffClicked = new EventEmitter<any>();
+    @Output() favoritesTakeoffClicked = new EventEmitter<any>();
     @Output() searchClicked = new EventEmitter<any>();
     @Output() addCustomItemClicked = new EventEmitter<any>();
     @Output() auditTrailClicked = new EventEmitter<any>();
@@ -446,7 +438,7 @@ describe('GraphicalTakeoffComponent', () => {
           GraphicalTakeoffComponent,
           CanvasToolbarComponent,
           DrawingRotationComponent,
-          MockDrawingTabComponent,
+          MockDrawingsCanvasBaseComponent,
           MockComponent(TakeoffToolbarComponent),
           MockComponent(TakeoffAddItemComponent),
           MockComponent(TakeoffBottomPanelComponent),
@@ -541,15 +533,15 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.initializeContentSearch).toHaveBeenCalled();
     });
 
-    it('should set activeBottomPanel to quickTakeoff on onTakeOffToolbarQuickTakeoff call, set addCustomItemSliderOpen to false, and close wbs slider', () => {
+    it('should set activeBottomPanel to favoritesTakeoff on onTakeOffToolbarFavoritesTakeoff call, set addCustomItemSliderOpen to false, and close wbs slider', () => {
       component.activeBottomPanel = null;
       component.addCustomItemSliderOpen = true;
       spyOn(component, 'toggleManageWbsSlider');
       spyOn(component, 'initializeContentSearch');
 
-      component.onTakeOffToolbarQuickTakeoff();
+      component.onTakeOffToolbarFavoritesTakeoff();
 
-      expect(component.activeBottomPanel).toBe('quickTakeoff');
+      expect(component.activeBottomPanel).toBe('favoritesTakeoff');
       expect(component.addCustomItemSliderOpen).toBe(false);
       expect(component.toggleManageWbsSlider).toHaveBeenCalledWith(false);
       expect(component.initializeContentSearch).toHaveBeenCalled();
@@ -647,14 +639,6 @@ describe('GraphicalTakeoffComponent', () => {
       component.closeActiveBottomPanel();
 
       expect(toolbarSpy).toHaveBeenCalled();
-    });
-
-    it('should set the list of drawings including "conversion" drawings in ngOnInit', () => {
-      fixture.componentInstance.drawingsAndConversions$.subscribe((combined) => {
-        const found = combined.find((d) => d.isConverting === true);
-        expect(combined.length).toEqual(5);
-        expect(found.id).toEqual('conversionDrawingAbc123');
-      });
     });
 
     it('should set the selected estimate id on ngOnInit', () => {
@@ -771,52 +755,6 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(component.newCustomItem.quantity).toEqual(3);
-    });
-
-    it('should call convertDrawing on drawingUploadComplete', () => {
-      const stateService = TestBed.inject(StateService);
-      const convertDrawingSpy = spyOn(stateService, 'convertDrawing').and.callThrough();
-      component.onDrawingUploadComplete(<any>{ response: { convertId: '123' }, file: { name: 'test-file' } });
-      fixture.detectChanges();
-      expect(convertDrawingSpy).toHaveBeenCalled();
-    });
-
-    it('should call clearSession on drawingUploadFailed when http status is 401', () => {
-      const stateService = TestBed.inject(StateService);
-      const clearSessionSpy = spyOn(stateService, 'clearSession').and.callThrough();
-      component.onDrawingUploadFailed(<any>{ httpStatus: 401 });
-      fixture.detectChanges();
-      expect(clearSessionSpy).toHaveBeenCalled();
-    });
-
-    it('should NOT call clearSession on drawingUploadFailed when http status is NOT 401', () => {
-      const stateService = TestBed.inject(StateService);
-      const clearSessionSpy = spyOn(stateService, 'clearSession').and.callThrough();
-      component.onDrawingUploadFailed(<any>{ httpStatus: 200 });
-      fixture.detectChanges();
-      expect(clearSessionSpy).not.toHaveBeenCalled();
-    });
-
-    it('get headers$ should return the auth token', () => {
-      const mockAuthObj = of({ Authorization: 'test-token' });
-      const getHeaderSpy = spyOnProperty(component, 'headers$', 'get').and.returnValue(mockAuthObj);
-      const headers = component.headers$;
-      expect(headers).toEqual(mockAuthObj);
-    });
-
-    it('get uploadUrl() should return the upload url', () => {
-      const uploadUrlSpy = spyOnProperty(component, 'uploadUrl', 'get').and.returnValue('mock-upload-url');
-      const uploadUrl = component.uploadUrl;
-      fixture.detectChanges();
-      expect(uploadUrl).toEqual('mock-upload-url');
-    });
-
-    it('onDrawingSearchChanged() should update the observable containing the search text', () => {
-      const expected = 'search123';
-      component.onDrawingSearchChanged(expected);
-      component.drawingSearchText$.subscribe((searchText) => {
-        expect(searchText).toEqual(expected);
-      });
     });
 
     it('should set the top position and height of add takeoff item slider panel', () => {
@@ -942,88 +880,6 @@ describe('GraphicalTakeoffComponent', () => {
       });
     });
 
-    describe('deleteDrawing', () => {
-      it('should set isDeleteDialogVisible to false on calling onDeleteDialogHidden', () => {
-        component.isDeleteDialogVisible = true;
-        component.onDeleteDialogHidden(null);
-        expect(component.isDeleteDialogVisible).toBe(false);
-      });
-
-      it('should set isDeleteDialogVisible to false on calling deleteDrawing', () => {
-        const drawingsFacade = TestBed.inject(DrawingsFacade);
-        component.isDeleteDialogVisible = true;
-        spyOn(drawingsFacade, 'deleteDrawing');
-        component.deleteDrawing({ id: 'id' } as DrawingListModel);
-        expect(component.isDeleteDialogVisible).toBe(false);
-      });
-
-      it('should set isRemoveDialogVisible to false on calling onRemoveDialogHidden', () => {
-        component.isRemoveDialogVisible = true;
-        component.onRemoveDialogHidden(null);
-        expect(component.isRemoveDialogVisible).toBe(false);
-      });
-
-      it('should set drawingToDelete to null and activeAnnotations to null on calling deleteDrawing', () => {
-        const drawingsFacade = TestBed.inject(DrawingsFacade);
-        const drawing = new DrawingListModel({ name: 'test' } as Drawing);
-        spyOn(drawingsFacade, 'deleteDrawing');
-
-        component.drawingToDelete = drawing;
-        component.activeAnnotations = { id: "123456" };
-
-        component.deleteDrawing({ id: 'id' } as DrawingListModel);
-
-        expect(component.drawingToDelete).toBe(null);
-        expect(component.activeAnnotations).toBe(null);
-      });
-
-      it('should set isDeleteDialogVisible to true if canDeleteDrawing is true', async () => {
-        const stateService = TestBed.inject(StateService);
-        spyOn(stateService, 'canDeleteDrawing').and.returnValue(of(true));
-        component.isDeleteDialogVisible = false;
-        await component.onDeleteDrawing({ id: 'id' } as DrawingListModel);
-        fixture.detectChanges();
-        expect(component.isDeleteDialogVisible).toBe(true);
-      });
-
-      it('should set isDeleteDialogVisible to false if canDeleteDrawing is false', async () => {
-        const stateService = TestBed.inject(StateService);
-        spyOn(stateService, 'canDeleteDrawing').and.returnValue(of(false));
-        component.isDeleteDialogVisible = false;
-        await component.onDeleteDrawing({ id: 'id' } as DrawingListModel);
-        fixture.detectChanges();
-        expect(component.isDeleteDialogVisible).toBe(false);
-      });
-
-      it('should set drawingToDelete if canDeleteDrawing is true', async () => {
-        const stateService = TestBed.inject(StateService);
-        spyOn(stateService, 'canDeleteDrawing').and.returnValue(of(true));
-        component.drawingToDelete = null;
-        await component.onDeleteDrawing({ id: 'id' } as DrawingListModel);
-        fixture.detectChanges();
-        expect(component.drawingToDelete).toEqual({ id: 'id' } as DrawingListModel);
-      });
-
-      it('should set isRemoveDialogVisible to true if canRemoveDrawing is false', async () => {
-        const stateService = TestBed.inject(StateService);
-        spyOn(stateService, 'canDeleteDrawing').and.returnValue(of(false));
-        fixture.detectChanges();
-        component.isRemoveDialogVisible = false;
-        await component.onDeleteDrawing({ id: 'id' } as DrawingListModel);
-        fixture.detectChanges();
-        expect(component.isRemoveDialogVisible).toBe(true);
-      });
-
-      it('should set isRemoveDialogVisible to false if canDeleteDrawing is true', async () => {
-        const stateService = TestBed.inject(StateService);
-        spyOn(stateService, 'canDeleteDrawing').and.returnValue(of(true));
-        component.isRemoveDialogVisible = false;
-        await component.onDeleteDrawing({ id: 'id' } as DrawingListModel);
-        fixture.detectChanges();
-        expect(component.isRemoveDialogVisible).toBe(false);
-      });
-    });
-
     describe('onDeleteTakeoffDialogHidden', () => {
       it('should set isDeleteTakeoffDialogVisible to false', () => {
         component.isDeleteTakeoffDialogVisible = true;
@@ -1064,7 +920,7 @@ describe('GraphicalTakeoffComponent', () => {
       it('should call deleteTakeoff with the estimateLIneItemId when delete is clicked', () => {
         component.takeoffIdToDelete = '123456';
         const buttonElement = fixture.debugElement.query(By.css('#deleteTakeoffItemDialog'));
-
+        
         spyOn(component, 'deleteTakeoff').and.returnValue();
 
         buttonElement.triggerEventHandler('click', null);
@@ -1909,126 +1765,6 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.activeBottomPanel).toEqual('auditTrail');
     });
 
-    it('should call stateService selectDrawing with first drawing if no drawing selected', () => {
-      const stateService = TestBed.inject(StateService);
-
-      spyOn(stateService, 'selectDrawing');
-
-      stateService.selectedDrawing$ = of(null);
-
-      // Now create component
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(stateService.selectDrawing).toHaveBeenCalledWith('mockDrawingId1');
-    });
-
-    it('should not break if allDrawings$ emits null', () => {
-      const stateService = TestBed.inject(StateService);
-
-      stateService.allDrawings$ = of(null);
-
-      // Now create component
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component).toBeTruthy();
-    });
-
-    describe('list of drawings in dropdown', () => {
-      it('should contain all drawings if search text is empty string', () => {
-        const stateService = <any>TestBed.inject(StateService);
-        stateService.allDrawings$ = of([
-          { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-          { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
-          { id: 'id3', name: 'def', order: 3, isDigitalDrawing: true },
-        ]);
-
-        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        component = fixture.componentInstance;
-        component.drawingSearchText.next('');
-        fixture.detectChanges();
-
-        component.drawings$.subscribe((drawings) => {
-          expect(drawings.length).toEqual(3);
-        });
-      });
-
-      it('should contain only the drawings that match the search text', () => {
-        const stateService = <any>TestBed.inject(StateService);
-        stateService.allDrawings$ = of([
-          { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-          { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
-          { id: 'id3', name: 'def', order: 3, isDigitalDrawing: true },
-        ]);
-
-        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        component = fixture.componentInstance;
-        component.drawingSearchText.next('aBc');
-        fixture.detectChanges();
-
-        component.drawings$.subscribe((drawings) => {
-          expect(drawings.length).toEqual(2);
-          expect(drawings.some((d) => d.name === 'abc')).toEqual(true);
-          expect(drawings.some((d) => d.name === 'def')).toEqual(false);
-        });
-      });
-
-      it('should place the "No drawing" drawing at the head of the list', () => {
-        const stateService = <any>TestBed.inject(StateService);
-        stateService.allDrawings$ = of([
-          { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-          { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
-          { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
-        ]);
-
-        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        component = fixture.componentInstance;
-        component.drawingSearchText.next('');
-        fixture.detectChanges();
-
-        component.drawings$.subscribe((drawings) => {
-          expect(drawings[0].name).toEqual('No drawing');
-          expect(drawings[0].id).toEqual('noDrawingId');
-        });
-      });
-
-      it('should select the first real drawing in the list if no selected drawing', () => {
-        const stateService = <any>TestBed.inject(StateService);
-        stateService.allDrawings$ = of([
-          { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
-          { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-          { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
-        ]);
-        stateService.selectedDrawing$ = of(null);
-        spyOn(stateService, 'selectDrawing');
-
-        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        component = fixture.componentInstance;
-        component.drawingSearchText.next('');
-        fixture.detectChanges();
-
-        expect(stateService.selectDrawing).toHaveBeenCalledWith('id1');
-      });
-
-      it('should select the "no drawing" item in the list if no selected drawing and no other options', () => {
-        const stateService = <any>TestBed.inject(StateService);
-        stateService.allDrawings$ = of([
-          { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
-        ]);
-        stateService.selectedDrawing$ = of(null);
-        spyOn(stateService, 'selectDrawing');
-
-        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        component = fixture.componentInstance;
-        component.drawingSearchText.next('');
-        fixture.detectChanges();
-
-        expect(stateService.selectDrawing).toHaveBeenCalledWith('noDrawingId');
-      });
-    });
   });
 
   describe('onselectedDrawingChanged', () => {
