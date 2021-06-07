@@ -70,7 +70,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
   @Input() disabledCanvasToolbar: boolean;
-  @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() onCanvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
@@ -92,7 +91,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
      private drawingsFacade:DrawingsFacade
 
   ) {
-   
+
     this.scales$ = stateService.allScales$;
     this.activeDrawing$ = this.stateService.selectedDrawing$.pipe(
       takeWhile(() => this.alive),
@@ -100,7 +99,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.tools = this.toolsService.getCanvasTools();
       this.activeCommand$ = this.stateService.activeCommand$;
   }
- 
+
 
   ngOnInit(): void {
     this.scales$.pipe(take(1)).subscribe((data) => {
@@ -184,7 +183,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.stateService.clearSession();
     }
   }
-  
+
   onDrawingSearchChanged(searchText: string) {
     this.drawingSearchText.next(searchText);
   }
@@ -198,7 +197,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   };
 
   deleteDrawing(drawing: DrawingListModel) {
-    this.activeAnnotations = null;  
+    this.activeAnnotations = null;
     this.stateService.deleteDrawing(drawing.id);
     this.isDeleteDialogVisible = false;
     this.drawingToDelete = null;
@@ -224,22 +223,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onRemoveDialogHidden($event) {
     this.isRemoveDialogVisible = false;
   }
-  //canvastoolbar code
+  //canvas toolbar code
   setActiveCommand(command: CanvasCommand) {
     if (!command) {
       return;
     }
-
-    if (command.executeImmediately) { 
-      this.activeCommand = command;
-    } else {
-      this.stateService.addCanvasCommand(command);
-    }
+    this.annotationsFacade.setActiveCanvasCommand(command);
   }
 
   onToolSelected(command: CanvasCommand) {
     this.setActiveCommand(command);
-    this.toolSelected.emit(command);
   }
 
   closeActiveBottomPanel() {

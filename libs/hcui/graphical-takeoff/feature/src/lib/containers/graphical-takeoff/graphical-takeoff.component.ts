@@ -533,15 +533,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (command.executeImmediately) { 
+    if (command.executeImmediately) {
       this.activeCommand = command;
     } else {
       this.stateService.addCanvasCommand(command);
     }
-  }
-
-  onToolSelected(command: CanvasCommand) {
-    this.setActiveCommand(command);
   }
 
   onRotationChangedEvent(event) {

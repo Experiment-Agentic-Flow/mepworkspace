@@ -1,10 +1,9 @@
 <div>
-  <mep-drawings-canvas-base 
+  <mep-drawings-canvas-base
     (selectedDrawingChanged)="onselectedDrawingChanged($event)"
     [disabledCanvasToolbar]="isNoDrawing"
     (scaleChanged)="onScaleChanged($event)"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
-    (toolSelected)="onToolSelected($event)"
     (onCanvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
     (calibrateClickedEvent)="onCalibrateClicked($event)"
     >
