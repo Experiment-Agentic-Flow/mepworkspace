@@ -14,7 +14,8 @@ export enum MepAuthenticateActionTypes {
   ClearSession = '[MepAuthenticate] ClearSession',
   Authorize = '[MepAuthenticate] Authorize',
   Login = '[MepAuthenticate] Login',
-  LoginIsValid = '[MepAuthenticate] Login Is Valid'
+  AuthenticatedLogin = '[MepAuthenticate] Authenticating Login',
+  LoginIsValid = '[MepAuthenticate] Login Is Valid',
 }
 
 export class SetToken implements Action {
@@ -64,12 +65,17 @@ export class GetSessionError implements Action {
 
 export class Authorize implements Action {
   readonly type = MepAuthenticateActionTypes.Authorize;
-  constructor(public accessToken: string) {}
+  constructor(public accessToken: string) { }
 }
 
 export class Login implements Action {
   readonly type = MepAuthenticateActionTypes.Login;
   constructor(public code: string, public productId: string) { }
+}
+
+export class AuthenticatedLogin implements Action {
+  readonly type = MepAuthenticateActionTypes.AuthenticatedLogin;
+  constructor(public sessionToken: SessionToken) { }
 }
 
 export class LoginIsValid implements Action {
@@ -85,6 +91,7 @@ export type MepAuthenticateActionsUnion =
   | GetSessionError
   | ClearSession
   | Login
+  | AuthenticatedLogin
   | LoginIsValid
   | TokenRefresh
   | TokenRefreshFailed
