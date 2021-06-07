@@ -10,7 +10,6 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { DrawingsStateService } from './drawings-state.service';
 import { AnnotationsFacade} from '@hcworkspace/shared/annotations/data-access';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('SharedAnnotationStateService', () => {
  const mockDrawingConfig = <any>{
