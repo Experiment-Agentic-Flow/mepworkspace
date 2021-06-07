@@ -19,7 +19,6 @@ import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service'
-import { version } from 'punycode';
 
 describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
@@ -75,6 +74,7 @@ describe('DupestimateComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(DupestimateComponent);
     component = fixture.componentInstance;
+    component.originalEstimate = <any>{};
     fixture.detectChanges();
   });
 
@@ -84,7 +84,7 @@ describe('DupestimateComponent', () => {
 
   it('should set originalEstimate to the estimate with the id in the model', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    
+
     const facadeStub = TestBed.inject(EstimatesFacade);
     facadeStub.allEstimates$ = of(<any>[
       { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
@@ -99,7 +99,7 @@ describe('DupestimateComponent', () => {
     component.ngOnInit();
     const emits = [];
     component.disableLabor$.subscribe(v => emits.push(v));
-   expect(component.originalEstimate).toEqual(<any>{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor });
+    expect(component.originalEstimate).toEqual(<any>{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor });
   });
 
 
@@ -570,8 +570,6 @@ describe('DupestimateComponent', () => {
   describe('Systems option on duplicate estimate', () => {
     it('should display Systems option when hideSystems is false', () => {
       component.hideSystems = false;
-
-      const fixture = TestBed.createComponent(DupestimateComponent);
       fixture.detectChanges();
 
       const fieldSystemsColumn = fixture.debugElement
@@ -615,74 +613,34 @@ describe('DupestimateComponent', () => {
   describe('checkHideSystems()', () => {
     using
       .cases(
-        ['UK', 1,'Mechanical', true],
-        ['UK', 2,'Mechanical', true],
-        ['CH', 1,'Mechanical', true],
-        ['CH', 2,'Mechanical', true],
-        ['CA', 1,'Electrical', true],
-        ['CA', 2,'Electrical', true],
-        ['US', 1,'Electrical', true],
-        ['US', 2,'Electrical', true],
-        ['UK', 1,'Electrical', true],
-        ['UK', 2,'Electrical', true],
-        ['CH', 1,'Electrical', true],
-        ['US', 1,'Mechanical', false],
-        ['US', 2,'Mechanical', true],
-        ['CA', 1,'Mechanical', false],
-        ['CA', 2,'Mechanical', true],
+        ['UK', 1, 'Mechanical', true],
+        ['UK', 2, 'Mechanical', true],
+        ['CH', 1, 'Mechanical', true],
+        ['CH', 2, 'Mechanical', true],
+        ['CA', 1, 'Electrical', true],
+        ['CA', 2, 'Electrical', true],
+        ['US', 1, 'Electrical', true],
+        ['US', 2, 'Electrical', true],
+        ['UK', 1, 'Electrical', true],
+        ['UK', 2, 'Electrical', true],
+        ['CH', 1, 'Electrical', true],
+        ['US', 1, 'Mechanical', false],
+        ['US', 2, 'Mechanical', true],
+        ['CA', 1, 'Mechanical', false],
+        ['CA', 2, 'Mechanical', true],
       )
-     .fit('checkHideSystem should return false if original estimate is NA mechanical and not a V2, otherwise system is hidden',
-     (region: Region, version: number, industry: DiscriminatorIndustry, result: boolean) => {
-       const estimate = TestBed.inject(DupestimateComponent)
+      .it('checkHideSystem should return false if original estimate is NA mechanical and not a V2, otherwise system is hidden',
+        (region: Region, version: number, industry: DiscriminatorIndustry, result: boolean) => {
+          const fixture = TestBed.createComponent(DupestimateComponent);
+          const component = fixture.componentInstance;
+          const mockEstimate: Estimate = <any>{
+            version: version,
+            region: region,
+            industry: industry
+          };
+          component.originalEstimate = mockEstimate;
 
-       const mockEstimate = 
-      component.originalEstimate = <any> {version: version};
-      component.originalEstimate = <any>{region: region};
-      component.originalEstimate = <any>{industry: industry};
-
-      spyOnProperty(estimate,'originalEstimate').and.returnValue(of(mockEstimate));
-
-      const emits = [];
-      component.checkHideSystems()
-      expect(emits[0]).toEqual(result);
-     });
-      
-
-      // .it(
-      //   'checkHideSystems() should return the result based on provided region, industry and TruEst_Hide_Systems flag',
-      //   (region: Region, industry: DiscriminatorIndustry, hideSystems: boolean, result: boolean,) => {
-      //     const stateService: StateService = TestBed.inject(StateService);
-      //     const estimateFacade = TestBed.inject(EstimatesFacade);
-      //     estimateFacade.selectedEstimate$ = of(<any> {version:1});
-
-      //     stateService.featureFlagData$ = of(<any>{ TruEst_Hide_Systems: hideSystems });
-      //     stateService.region$ = of(region);  
-      //     component.originalEstimate = <any>{industry: industry}; 
-           
-      //     const emits = [];
-      //     component.checkHideSystems().subscribe((res: boolean) => emits.push(res));
-
-      //     expect(emits[0]).toEqual(result);
-      //   }
-      // );
-
-      // fit('checkHideSystems should check if estimate is a V2 NA mechanical',() => {
-      //   (region: Region, result:boolean) =>{
-
-      //   const stateService:StateService = TestBed.inject(StateService);
-
-      //   stateService.region$ = of(region,'US','CA');
-      //   component.originalEstimate =<any> {industry:DiscriminatorIndustry.Mechanical}
-       
-      //   const estimateFacade:EstimatesFacade = TestBed.inject(EstimatesFacade);
-      //   estimateFacade.selectedEstimate$ = of(<any> {version:2});
-
-      //   const emits = [];
-      //     component.checkHideSystems(),((res: boolean) => emits.push(res));
-
-      //     expect(emits[0]).toEqual(result);
-      //   }
-      // });
-      
+          expect(component.checkHideSystems()).toEqual(result);
+        });
   });
 });
