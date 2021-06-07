@@ -69,7 +69,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   activeCommand: CanvasCommand = null;
   activeCommand$: Observable<CanvasCommand>;
   activeCommandId: string = null;
-  //activeDrawing = null;
   activeDrawing: any = { };;
   activeDrawing$: Observable<any>;
   activeRun: any;
@@ -207,7 +206,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.keybindings = this.activeUserSettings.keybindings;
 
     this.stateService.toggleCanvasRefresh(true);
-   // this.streamSelectedDrawing();
     this.streamActiveCanvasCommand();
 
     this.scales$.pipe(take(1)).subscribe((data) => {
@@ -475,23 +473,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       if (command?.executeImmediately) {
         this.activeCommandId = command?.id;
         this.activeCommand = command;
-      }
-    });
-  }
-
-  private streamSelectedDrawing() {
-    this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe((selectedDrawing) => {
-      if (selectedDrawing) {
-        this.stateService.loadAnnotationsForDrawing(selectedDrawing.id);
-        this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
-        this.isNoDrawing = this.activeDrawing.isDigitalDrawing === false;
-        this.stateService.loadAllScales();
-
-        // Manage bottom panel for uploaded drawings
-        if (!this.isNoDrawing && selectedDrawing.scaleId && selectedDrawing.scaleId == "Not Set") {
-          this.closeActiveBottomPanel();
-          this.activeBottomPanel = null;
-        }
       }
     });
   }
