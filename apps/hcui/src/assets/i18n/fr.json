@@ -1017,6 +1017,7 @@
     "cancelRun": "Annuler l'exécution",
     "perimeter": "Périmètre",
     "area": "Zone",
+    "rectangleWorkspaceLabel": "[Workspace]",
     "stickyNoteText": "Entrer votre note"
   },
   "contacts": {

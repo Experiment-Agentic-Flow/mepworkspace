@@ -1,17 +1,13 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { ToolsService } from './tools.service';
-
 import { of } from 'rxjs';
-import { State, Store } from '@ngrx/store';
-
-import { LogsFacade } from '@hcworkspace/logger';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { COMMAND, CanvasCommand, CANVAS_OBJECT_GROUP_TYPE, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 
 describe('ToolsService', () => {
   const translocoServiceStub: TranslocoService = <any>{
-    translate() {}
+    translate: (key) => `[${key}]`,
   }
 
   const stateService: StateService = {
@@ -229,6 +225,19 @@ describe('ToolsService', () => {
       const result = toolsService.getCanvasTools();
 
       expect(result.length).toEqual(13);
+    });
+
+    describe('rectangular workspace', () => {
+      it('should define a style label', () => {
+      stateService.newCanvasFramework$ = of(true);
+      stateService.lcFeatures$ = of(true);
+      const toolsService: ToolsService = TestBed.inject(ToolsService);
+
+      const tools = toolsService.getCanvasTools();
+      const tool = tools.find(x => x.tool?.name === 'rectangleWorkspace');
+
+      expect(tool.tool.style.label).toBeTruthy();
+      });
     });
   });
 

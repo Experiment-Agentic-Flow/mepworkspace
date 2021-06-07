@@ -1,5 +1,6 @@
 import { fabric } from 'fabric';
 import ActiveCanvas from './+state/active-canvas';
+import ActiveTool from './+state/active-tool';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
 import CallbackHandler from './core/callback-handler';
@@ -40,6 +41,8 @@ describe('Canvas Manager', () => {
     spyOn(ActiveCanvas.canvas, 'bringToFront');
     spyOn(ActiveCanvas.canvas, 'sendBackwards');
     spyOn(ActiveCanvas.canvas, 'sendToBack');
+
+    spyOn(ActiveTool, 'changeProperties');
 
     spyOn(AnnotationToolsHandler.prototype, 'bindTools');
     spyOn(ArrowLineTool, 'bindToolArrowLine');
@@ -116,6 +119,31 @@ describe('Canvas Manager', () => {
       canvasManager.bindConnectedObjects();
 
       expect(Connection.bindConnectedObjects).toHaveBeenCalledWith(objects);
+    });
+  });
+
+  describe('changeTool', () => {
+    beforeEach(() => {
+      spyOn(canvasManager, 'changeToolProperties');
+    });
+
+    it('should change tool properties if given a style', () => {
+      const style = { prop: 'value' };
+      canvasManager.changeTool({ style });
+      expect(canvasManager.changeToolProperties).toHaveBeenCalledWith(style);
+    });
+
+    it('should NOT change tool properties if NOT given a style', () => {
+      canvasManager.changeTool({});
+      expect(canvasManager.changeToolProperties).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('changeToolProperties', () => {
+    it('it should change active tool properties', () => {
+      const properties = { prop: 'value' };
+      canvasManager.changeToolProperties(properties);
+      expect(ActiveTool.changeProperties).toHaveBeenCalledWith(properties);
     });
   });
 

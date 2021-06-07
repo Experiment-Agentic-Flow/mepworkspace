@@ -1017,6 +1017,7 @@
     "cancelRun": "Cancel Run",
     "perimeter": "Perimeter",
     "area": "Area",
+    "rectangleWorkspaceLabel": "Workspace",
     "stickyNoteText": "Enter your note"
   },
   "contacts": {

@@ -1017,6 +1017,7 @@
     "cancelRun": "Lauf abbrechen",
     "perimeter": "Umfang",
     "area": "Bereich",
+    "rectangleWorkspaceLabel": "[Workspace]",
     "stickyNoteText": "Ihr Hinweis eingeben"
   },
   "contacts": {
