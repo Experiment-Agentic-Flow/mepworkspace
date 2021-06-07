@@ -47,7 +47,6 @@ export interface IEnvironment {
     readonly organizerURI: string;
     readonly picklistURI: string;
     readonly pricingUpdateURI: string;
-    readonly procurementListsURI: string;
     readonly purchaseOrderURI: string;
     readonly scheduleItemsURI: string;
     readonly sitesURI: string;
@@ -112,7 +111,6 @@ export class IEnvironmentTest implements IEnvironment {
     organizerURI = null;
     picklistURI = null;
     pricingUpdateURI = null;
-    procurementListsURI = null;
     purchaseOrderURI = null;
     scheduleItemsURI = null;
     sitesURI = null;

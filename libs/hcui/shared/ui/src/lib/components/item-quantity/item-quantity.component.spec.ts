@@ -115,6 +115,15 @@ describe('ItemQuantityComponent', () => {
     expect(quantitySubmittedSpy).not.toHaveBeenCalled();
   });
 
+  it('should set quantity value to undefined when form submitted is valid', () => {
+    component.quantityNumericRepresentation = 2;
+    const quantitySetValueSpy = spyOn(component.quantity, 'setValue');
+
+    component.onFormSubmit();
+
+    expect(quantitySetValueSpy).toHaveBeenCalledWith(undefined);
+  });
+  
   it('should emit a quantity edited event with user input value when the form is valid and quantity value is not null', () => {
     const quantityEditedSpy = spyOn(component.quantityEdited, 'emit');
 

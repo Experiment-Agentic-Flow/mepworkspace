@@ -27,9 +27,6 @@ import {
   EstimateLaborUpdated,
   FetchThumbNails,
   ThumbNailsLoaded,
-  TransferWonEstimate,
-  ReloadEstimate,
-  EstimateTransferError,
   EditEstimateStatus,
   EditEstimateError,
   DuplicateEstimate,
@@ -58,7 +55,6 @@ describe('EstimatesEffects', () => {
       getEstimates() { },
       getFirstDrawingForEstimate() { },
       get loadEstimates$() {return;},
-      transferEstimateToContractManagement() {},
       duplicateEstimate(estimateViewModel: DuplicateEstimateViewModel) {},
       deleteEstimate(estimateId: string) {}
     };
@@ -255,87 +251,6 @@ describe('EstimatesEffects', () => {
         hot('--a', { a: new LoadEstimateSuccess(<any>{ id: 'estimate-1', firstDrawingThumbUri: 'thumb-url', firstDrawingRotation: undefined }) })
       )
 
-    });
-  });
-
-  describe('transferWonEstimate$', () => {
-    it('should return EditEstimate action with estimate object and Won status when the estimate is successfully transferred', () => {
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
-      spyOn(restEstimateServiceStub, 'transferEstimateToContractManagement').and.returnValue(cold('a', { a: true }));
-
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService,'success');
-
-      const translocoService = TestBed.inject(TranslocoService);
-      const translocoSpy = spyOn(translocoService, 'translate');
-
-      const estimate = <any>{ id: 'id112', status: 'Won' };
-      const featureScheduleItems = false;
-      actions$ = hot('a', { a: new TransferWonEstimate(estimate, 'Lost', featureScheduleItems) });
-
-      expect(subject.transferWonEstimate$).toBeObservable(hot('a', { a: new EditEstimateStatus(estimate, featureScheduleItems) }));
-      expect(toastSpy).toHaveBeenCalled();
-      expect(translocoSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should return ReloadEstimate action with estimate object when the estimate is not successfully transferred', () => {
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
-      spyOn(restEstimateServiceStub, 'transferEstimateToContractManagement').and.returnValue(cold('a', { a: false }));
-
-      const estimateId = 'id112';
-      const previousStatus = 'Pending';
-      const estimate = <any>{ id: estimateId, status: 'Won' };
-
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService,'error');
-
-      const translocoService = TestBed.inject(TranslocoService);
-      const translocoSpy = spyOn(translocoService, 'translate');
-
-      const featureScheduleItems = false;
-      actions$ = hot('a', { a: new TransferWonEstimate(estimate, previousStatus, featureScheduleItems) });
-
-      const expected = <any>{ id: estimateId, status: previousStatus };
-
-      expect(subject.transferWonEstimate$).toBeObservable(hot('a', { a: new ReloadEstimate(expected) }));
-      expect(toastSpy).toHaveBeenCalled();
-      expect(translocoSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should emit an error action when there has been error on transferring', () => {
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
-
-      spyOn(restEstimateServiceStub, 'transferEstimateToContractManagement').and.returnValue(cold('#', {}, 'error'));
-
-      const estimateId = 'id112';
-      const previousStatus = 'Lost';
-      const estimate = <any>{ id: estimateId, status: 'Won' };
-
-      const featureScheduleItems = false;
-      actions$ = hot('a', { a: new TransferWonEstimate(estimate, previousStatus, featureScheduleItems) });
-
-      const expected = <any>{ id: estimateId, status: previousStatus, isFinalPricingLoaded: undefined };
-      expect(subject.transferWonEstimate$).toBeObservable(hot('a', { a: new EstimateTransferError('error', expected) }));
-    });
-  });
-
-  describe('errorOnTransferWonEstimate$', () => {
-    it('should return ReloadEstimate action with estimate object', () => {
-      const estimateId = 'id112';
-      const previousStatus = 'Lost';
-      const estimate = <any>{ id: estimateId, status: previousStatus};
-
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService,'error');
-
-      const translocoService = TestBed.inject(TranslocoService);
-      const translocoSpy = spyOn(translocoService, 'translate');
-
-      actions$ = hot('a', { a: new EstimateTransferError('error', estimate) });
-
-      expect(subject.errorOnTransferWonEstimate$).toBeObservable(hot('a', { a: new ReloadEstimate(estimate) }));
-      expect(toastSpy).toHaveBeenCalled();
-      expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
 
