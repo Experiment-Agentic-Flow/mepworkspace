@@ -42,7 +42,7 @@ export class FavoritesService {
     const favoriteListItem: FavoriteItemViewModel = <any>{
         id: Guid.create().toString(),
         sourceId: searchItemData.fittingEntryID,
-        favoriteSource: FavoriteSource.BuildingData,
+        source: FavoriteSource.BuildingData,
         sortOrder: sortOrder,
         description: searchItemData.longDescription,
         manufacturer: searchItemData.manufacturerName,
@@ -58,7 +58,7 @@ export class FavoritesService {
     const favoriteListItem: FavoriteItemViewModel = <any>{
         id: Guid.create().toString(),
         sourceId: searchItemData.tsiItemCode,
-        favoriteSource: FavoriteSource.Luckins,
+        source: FavoriteSource.Luckins,
         sortOrder: sortOrder,
         description: searchItemData.description,
         manufacturer: searchItemData.manufacturer,
@@ -74,7 +74,7 @@ export class FavoritesService {
     const favoriteListItem: FavoriteItemViewModel = <any>{
         id: Guid.create().toString(),
         sourceId: searchItemData.fittingEntryID,
-        favoriteSource: FavoriteSource.Topaz,
+        source: FavoriteSource.Topaz,
         sortOrder: sortOrder,
         description: searchItemData.longDescription,
         manufacturer: searchItemData.manufacturerName,
@@ -90,7 +90,7 @@ export class FavoritesService {
     const favoriteListItem: FavoriteItemViewModel = <any>{
         id: Guid.create().toString(),
         sourceId: searchItemData.fittingEntryID,
-        favoriteSource: FavoriteSource.Topaz,
+        source: FavoriteSource.Topaz,
         sortOrder: sortOrder,
         description: searchItemData.longDescription,
         manufacturer: searchItemData.manufacturerName,
@@ -107,7 +107,7 @@ export class FavoritesService {
     const favoriteListItem: FavoriteItemViewModel = <any>{
       id: Guid.create().toString(),
       sourceId: searchItemData.id,
-      favoriteSource: FavoriteSource.MyContent,
+      source: FavoriteSource.MyContent,
       sortOrder: sortOrder,
       description: searchItemData.description,
       manufacturer: searchItemData.manufacturer,
