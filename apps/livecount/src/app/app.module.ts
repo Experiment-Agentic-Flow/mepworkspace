@@ -44,10 +44,6 @@ import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimatesGuard, HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
-import {
-  StateService as TakeoffStateServiceInterface,
-  HcuiOldTakeoffDataAccessModule
-} from '@hcworkspace/hcui/old-takeoff/data-access';
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import {
   DrawingsNavigationService,
@@ -62,8 +58,8 @@ import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotatio
 import { annotationsConfig } from './module-configs/annotations.config';
 import { StateService as CanvasStateServiceInterface } from '@hcworkspace/canvas';
 import { CanvasStateService } from './module-services/canvas-state.service';
-
 import { HotkeyModule } from 'angular2-hotkeys';
+
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
   imports: [
@@ -86,7 +82,7 @@ import { HotkeyModule } from 'angular2-hotkeys';
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
-      HotkeyModule.forRoot(),
+    HotkeyModule.forRoot(),
     SharedAnnotationsFeatureModule,
     GainsightModule.forRoot({} as any), // TODO: add config
     MepfeatureModule.forRoot({} as any), //TODO: add config

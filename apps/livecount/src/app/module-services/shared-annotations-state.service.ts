@@ -7,8 +7,7 @@ import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcwor
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { DrawingsStateService } from './drawings-state.service';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup,AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
@@ -34,7 +33,7 @@ export class SharedAnnotationStateService extends StateService {
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   addCanvasCommand = (command: CanvasCommand) => this.annotationsFacade.setActiveCanvasCommand(command);
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
-   loadAllScales = () => this.drawingsFacade.loadAllScales();
+  loadAllScales = () => this.drawingsFacade.loadAllScales();
   loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   toggleManageWbsSlider(isOpened: boolean) {
     this.wbsFacade.toggleManageWbsSlider(isOpened);
@@ -56,11 +55,12 @@ export class SharedAnnotationStateService extends StateService {
     this.allScales$ = this.drawingsFacade.allScales$;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.convertingDrawings$ = this.drawingsFacade.convertingDrawings$;
-   this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+    this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticationFacade.token$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
       }
+      
   public setScale(scale, activeDrawing): void {
     if (scale && activeDrawing) {
       this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
