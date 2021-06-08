@@ -2,11 +2,11 @@ import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 
 export default class Calculate {
-  static magnitudeBetweenPoints(x1: number, y1: number, x2: number, y2: number): number {
+  static getMagnitudeBetweenPoints(x1: number, y1: number, x2: number, y2: number): number {
     return Math.sqrt(Math.pow(x1 - x2, 2) + Math.pow(y1 - y2, 2));
   }
 
-  static lineCenterPoint(x1: number, y1: number, x2: number, y2: number) {
+  static getLineCenterPoint(x1: number, y1: number, x2: number, y2: number) {
     var point = { x: 0, y: 0 };
 
     point.x = (x1 + x2) / 2;
@@ -15,7 +15,7 @@ export default class Calculate {
     return point;
   }
 
-  static circleOffsetPoint(left: number, top: number, radius: number, offset: number, position: string) {
+  static getCircleOffsetPoint(left: number, top: number, radius: number, offset: number, position: string) {
     var point = { x: 0, y: 0 };
 
     switch (position) {
@@ -62,27 +62,27 @@ export default class Calculate {
     return point;
   }
 
-  static lineLength(x1: number, y1: number, x2: number, y2: number) {
+  static getLineLength(x1: number, y1: number, x2: number, y2: number) {
     var length = Math.sqrt(Math.pow(x2 * 1 - x1 * 1, 2) + Math.pow(y2 * 1 - y1 * 1, 2));
     length = Math.round(length * 10000) / 10000;
     return length;
   }
 
-  static scaledLineLength(line: any) {
-    var lineLength, lineRawLength;
+  static getScaledLineLengths(line: any) {
+    let length: number, rawLength: number;
     if (!line.isIsometric) {
-      lineRawLength = this.lineLength(line.x1, line.y1, line.x2, line.y2);
+      rawLength = this.getLineLength(line.x1, line.y1, line.x2, line.y2);
       if (line.detailScaleMultiplier) {
-        lineLength = lineRawLength * line.detailScaleMultiplier;
+        length = rawLength * line.detailScaleMultiplier;
       } else {
-        lineLength = lineRawLength * Config.SCALEMULTIPLIER;
+        length = rawLength * Config.SCALEMULTIPLIER;
       }
-      lineLength = Math.round(lineLength * 1e2) / 1e2;
+      length = Math.round(length * 1e2) / 1e2;
     } else {
-      lineRawLength = 0;
-      lineLength = 0;
+      rawLength = 0;
+      length = 0;
     }
-    return { length: lineLength, rawLength: lineRawLength };
+    return { length, rawLength };
   }
 
   static lineAngle(x1: number, y1: number, x2: number, y2: number) {
@@ -104,7 +104,7 @@ export default class Calculate {
     return (angle * 180) / Math.PI;
   }
 
-  static polygonArea(polygon: any) {
+  static setAndRenderPolygonArea(polygon: any) {
     // http://www.wikihow.com/Calculate-the-Area-of-a-Polygon
 
     //think we need to translate points
@@ -171,7 +171,7 @@ export default class Calculate {
     }
   }
 
-  static polygonPerimeter(polygon: any) {
+  static setAndRenderPolygonPerimeter(polygon: any) {
     if (!polygon?.points) {
       return;
     }
@@ -204,7 +204,6 @@ export default class Calculate {
     polygon.length = calcLength;
 
     // render the perimeter text on the object
-    // TODO move to decoration
     if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
       ActiveCanvas.polygonLengthText.set({
         left: polygonCenter.x,
@@ -219,8 +218,7 @@ export default class Calculate {
     }
   }
 
-  //this is a bad function, it sets properties when it should just return area and length(perimeter)
-  static rectangleDimensions(rectangle: any, width: number, height: number) {
+  static setRectangleDimensions(rectangle: any, width: number, height: number) {
     var multiplier = Config.SCALEMULTIPLIER;
 
     if (rectangle.detailScaleMultiplier) {
@@ -245,8 +243,7 @@ export default class Calculate {
       .set('area', area);
   }
 
-  //this is slightly better it just returns the values, I combined permiter and area since the calculations are so similar it seemed silly to recalc scaled properties everytime
-  static rectanglePerimeterAndArea(width: number, height: number, detailScaleMultiplier: number): any {
+  static getRectanglePerimeterAndArea(width: number, height: number, detailScaleMultiplier: number) {
     var multiplier = Config.SCALEMULTIPLIER;
 
     if (detailScaleMultiplier) {
@@ -257,12 +254,10 @@ export default class Calculate {
     var area = scaledWidth * scaledHeight;
     var rawLength = scaledWidth * 2 + scaledHeight * 2;
     var calcLength = Math.round(rawLength * 1e2) / 1e2;
-    var perimeter = { rawLength: rawLength, calcLength: calcLength, area: area };
-    return perimeter;
+    return { rawLength, calcLength, area };
   }
 
-  //TODO REFACTOR TO NOT SET PROPERTIES
-  static circleDimensions(circle: any, radius: number) {
+  static setCircleDimensions(circle: any, radius: number) {
     var multiplier = Config.SCALEMULTIPLIER;
     if (circle.detailScaleMultiplier) {
       multiplier = circle.detailScaleMultiplier;
@@ -338,7 +333,7 @@ export default class Calculate {
     return (+(value[0] + 'e' + (value[1] ? +value[1] - 2 : -2))).toFixed(2);
   }
 
-  static scaleMultiplier(scale: any): number {
+  static getScaleMultiplier(scale: any): number {
     if (scale.scaleType !== 'NoScale') {
       if (scale.drawingUoM.isMetric) {
         let calc1: any = (scale.drawingLength / scale.screenLength / Config.DRAWING_DPI) * Config.CMMULTIPLIER;
@@ -351,7 +346,7 @@ export default class Calculate {
     return 1; //default scale multiplier
   }
 
-  static originOffsetFlipY(x: number, y: number) {
+  static getOriginOffsetFlipY(x: number, y: number) {
     var coords = {
       x: x,
       y: 0,
@@ -361,7 +356,7 @@ export default class Calculate {
     return coords;
   }
 
-  static originOffsetCenterToTopLeft(x: number, y: number, width: number, height: number) {
+  static getOriginOffsetCenterToTopLeft(x: number, y: number, width: number, height: number) {
     var coords = {
       x: x - width / 2,
       y: Config.CANVAS_DIMENSIONS.height - (y - height / 2), //TODO verify self.canvas.height same as config.CANVAS_DIMENSIONS.height

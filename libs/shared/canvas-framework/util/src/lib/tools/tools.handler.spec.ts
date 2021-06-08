@@ -39,6 +39,7 @@ describe('AnnotationToolsHandler', () => {
     });
 
     ([
+      ['mouse:down', 'onMouseDown'],
       ['mouse:up', 'onMouseUp'],
       ['mouse:move', 'onMouseMove'],
       ['key:down', 'onKeyDown'],

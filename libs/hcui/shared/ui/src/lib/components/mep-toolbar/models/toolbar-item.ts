@@ -1,0 +1,44 @@
+import { dxToolbarItem } from 'devextreme/ui/toolbar';
+import { Observable, of } from 'rxjs';
+
+export interface MEPToolbarItem extends dxToolbarItem {
+  disableItem$?: Observable<boolean>;
+  itemClicked?: (e: any) => void;
+  tooltipText?: string;
+  templateCssClass?: string;
+}
+
+export const defaultToolbarItem: MEPToolbarItem = {
+  disableItem$: of(false),
+  location: 'after',
+};
+
+export const createToolbarItem = (item?: Partial<MEPToolbarItem>): MEPToolbarItem => {
+  return { ...defaultToolbarItem, ...item };
+};
+
+export const defaultDeleteToolbarItem: MEPToolbarItem = createToolbarItem({
+  template: 'deleteAction',
+});
+
+export const defaultEditToolbarItem: MEPToolbarItem = createToolbarItem({
+  template: 'editAction',
+});
+
+export const defaultCreateToolbarItem: MEPToolbarItem = createToolbarItem({
+  template: 'createAction',
+});
+
+export const defaultCommonButtonToolbarItem: MEPToolbarItem = createToolbarItem({
+  template: 'commonButtonAction',
+});
+
+export const defaultPrimaryButtonToolbarItem: MEPToolbarItem = createToolbarItem({
+  ...defaultCommonButtonToolbarItem,
+  templateCssClass: 'btn btn-primary',
+});
+
+export const defaultSecondaryButtonToolbarItem: MEPToolbarItem = createToolbarItem({
+  ...defaultCommonButtonToolbarItem,
+  templateCssClass: 'btn btn-secondary',
+});

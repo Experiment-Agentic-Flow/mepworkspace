@@ -20,7 +20,7 @@ describe('Calculate', () => {
     ]);
   });
 
-  describe('polygonArea()', () => {
+  describe('setAndRenderPolygonArea()', () => {
     describe('if drawing has scale', () => {
       beforeEach(() => {
         Config.DRAWINGSCALE.scaleType = 'scaled';
@@ -36,7 +36,7 @@ describe('Calculate', () => {
           { x: 0, y: 100 },
           { x: 50, y: 50 },
         ]);
-        Calculate.polygonArea(polygon);
+        Calculate.setAndRenderPolygonArea(polygon);
 
         expect(ActiveCanvas.polygonAreaText.set).toHaveBeenCalledWith({
           left: 50,
@@ -49,7 +49,7 @@ describe('Calculate', () => {
       it('should remove area text before adding if it is already on the canvas', () => {
         ActiveCanvas.polygonAreaText.canvas = ActiveCanvas.canvas;
 
-        Calculate.polygonArea(polygon);
+        Calculate.setAndRenderPolygonArea(polygon);
 
         expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(ActiveCanvas.polygonAreaText);
         expect(ActiveCanvas.canvas.remove).toHaveBeenCalledBefore(ActiveCanvas.canvas.add as jasmine.Spy);
@@ -62,7 +62,7 @@ describe('Calculate', () => {
       });
 
       it('should not set area text', () => {
-        Calculate.polygonArea(polygon);
+        Calculate.setAndRenderPolygonArea(polygon);
 
         expect(ActiveCanvas.polygonAreaText.set).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
@@ -70,7 +70,7 @@ describe('Calculate', () => {
     });
   });
 
-  describe('polygonPerimeter()', () => {
+  describe('setAndRenderPolygonPerimeter()', () => {
     describe('if drawing has scale', () => {
       beforeEach(() => {
         Config.DRAWINGSCALE.scaleType = 'scaled';
@@ -86,7 +86,7 @@ describe('Calculate', () => {
           { x: 0, y: 100 },
           { x: 50, y: 50 },
         ]);
-        Calculate.polygonPerimeter(polygon);
+        Calculate.setAndRenderPolygonPerimeter(polygon);
 
         expect(ActiveCanvas.polygonLengthText.set).toHaveBeenCalledWith({
           left: 25,
@@ -99,7 +99,7 @@ describe('Calculate', () => {
       it('should remove perimeter text before adding if it is already on the canvas', () => {
         ActiveCanvas.polygonLengthText.canvas = ActiveCanvas.canvas;
 
-        Calculate.polygonPerimeter(polygon);
+        Calculate.setAndRenderPolygonPerimeter(polygon);
 
         expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(ActiveCanvas.polygonLengthText);
         expect(ActiveCanvas.canvas.remove).toHaveBeenCalledBefore(ActiveCanvas.canvas.add as jasmine.Spy);
@@ -112,7 +112,7 @@ describe('Calculate', () => {
       });
 
       it('should not set area text', () => {
-        Calculate.polygonPerimeter(polygon);
+        Calculate.setAndRenderPolygonPerimeter(polygon);
 
         expect(ActiveCanvas.polygonLengthText.set).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();

@@ -5,6 +5,8 @@ export enum MepAuthenticateActionTypes {
   LOG_OUT = '[MepAuthenticate] Logout',
   LOG_OUT_SUCCESS = '[MepAuthenticate] Logout Success',
   SetToken = '[MepAuthenticate] SetToken',
+  TokenRefresh = '[MepAuthenticate] TokenRefresh',
+  TokenRefreshFailed = '[MepAuthenticate] TokenRefreshFailed',
   CLEAR_TOKEN = '[MepAuthenticate] ClearToken',
   GetSession = '[MepAuthenticate] GetSession',
   SessionAcquired = '[MepAuthenticate] SessionAcquired',
@@ -12,7 +14,8 @@ export enum MepAuthenticateActionTypes {
   ClearSession = '[MepAuthenticate] ClearSession',
   Authorize = '[MepAuthenticate] Authorize',
   Login = '[MepAuthenticate] Login',
-  LoginIsValid = '[MepAuthenticate] Login Is Valid'
+  AuthenticatedLogin = '[MepAuthenticate] Authenticating Login',
+  LoginIsValid = '[MepAuthenticate] Login Is Valid',
 }
 
 export class SetToken implements Action {
@@ -20,6 +23,15 @@ export class SetToken implements Action {
   constructor(public payload: SessionToken) { }
 }
 
+export class TokenRefresh implements Action {
+  readonly type = MepAuthenticateActionTypes.TokenRefresh;
+  constructor(public payload: SessionToken) { }
+}
+
+export class TokenRefreshFailed implements Action {
+  readonly type = MepAuthenticateActionTypes.TokenRefreshFailed;
+  constructor(public payload: SessionToken) { }
+}
 export class ClearToken implements Action {
   readonly type = MepAuthenticateActionTypes.CLEAR_TOKEN;
 }
@@ -53,12 +65,17 @@ export class GetSessionError implements Action {
 
 export class Authorize implements Action {
   readonly type = MepAuthenticateActionTypes.Authorize;
-  constructor(public accessToken: string) {}
+  constructor(public accessToken: string) { }
 }
 
 export class Login implements Action {
   readonly type = MepAuthenticateActionTypes.Login;
   constructor(public code: string, public productId: string) { }
+}
+
+export class AuthenticatedLogin implements Action {
+  readonly type = MepAuthenticateActionTypes.AuthenticatedLogin;
+  constructor(public payload: SessionToken) { }
 }
 
 export class LoginIsValid implements Action {
@@ -74,4 +91,7 @@ export type MepAuthenticateActionsUnion =
   | GetSessionError
   | ClearSession
   | Login
+  | AuthenticatedLogin
   | LoginIsValid
+  | TokenRefresh
+  | TokenRefreshFailed

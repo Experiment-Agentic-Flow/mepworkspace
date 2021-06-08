@@ -1,6 +1,7 @@
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
@@ -21,8 +22,7 @@ describe('PolygonTool', () => {
   let addedPolygonOnCanvas;
 
   beforeEach(() => {
-    ActiveCanvas.canvas = new fabric.Canvas('');
-    spyOn(ActiveCanvas.canvas, 'requestRenderAll');
+    ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveTool.tool.name = 'connectedPolygon';
     PolygonTool.bindTool();
 
@@ -45,12 +45,10 @@ describe('PolygonTool', () => {
     spyOn(PolarUtils, 'isPolarActive').and.callFake(() => spyResults.PolarUtils.isPolarActive);
 
     spyOn(Calculate, 'calculatePolarAngle').and.callFake(() => spyResults.Calculate.calculatePolarAngle);
-    spyOn(Calculate, 'polygonPerimeter');
-    spyOn(Calculate, 'polygonArea');
+    spyOn(Calculate, 'setAndRenderPolygonPerimeter');
+    spyOn(Calculate, 'setAndRenderPolygonArea');
 
-    spyOn(ActiveCanvas.canvas, 'add');
-    spyOn(ActiveCanvas.canvas, 'remove');
-    spyOn(ActiveCanvas.canvas, 'getPointer').and.callFake(() => spyResults.ActiveCanvas.canvas.getPointer);
+    (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.ActiveCanvas.canvas.getPointer);
 
     FabricExtensionsPolyVertex.initialize();
     spyOn(ObjectFactory, 'buildLine').and.callThrough();
@@ -87,8 +85,8 @@ describe('PolygonTool', () => {
             ? CanvasMocks.fireKeyDownEnter(ActiveCanvas.canvas)
             : CanvasMocks.fireEndRun(ActiveCanvas.canvas);
 
-          expect(Calculate.polygonPerimeter).toHaveBeenCalledWith(addedPolygonOnCanvas);
-          expect(Calculate.polygonArea).toHaveBeenCalledWith(addedPolygonOnCanvas);
+          expect(Calculate.setAndRenderPolygonPerimeter).toHaveBeenCalledWith(addedPolygonOnCanvas);
+          expect(Calculate.setAndRenderPolygonArea).toHaveBeenCalledWith(addedPolygonOnCanvas);
 
           expect(ActiveCanvas.canvas.remove).toHaveBeenCalled();
           expect(Utilities.resetActiveTool).toHaveBeenCalled();
@@ -117,8 +115,8 @@ describe('PolygonTool', () => {
               : CanvasMocks.fireEndRun(ActiveCanvas.canvas);
 
             expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
-            expect(Calculate.polygonPerimeter).not.toHaveBeenCalled();
-            expect(Calculate.polygonArea).not.toHaveBeenCalled();
+            expect(Calculate.setAndRenderPolygonPerimeter).not.toHaveBeenCalled();
+            expect(Calculate.setAndRenderPolygonArea).not.toHaveBeenCalled();
             expect(Utilities.resetActiveTool).not.toHaveBeenCalled();
           })
         );
