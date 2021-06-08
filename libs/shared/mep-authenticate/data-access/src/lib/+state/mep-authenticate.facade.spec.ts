@@ -1,9 +1,9 @@
 import { Store } from '@ngrx/store';
-import { EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { hot, getTestScheduler } from 'jasmine-marbles';
 import { MepAuthenticateFacade } from './mep-authenticate.facade';
-import { Authorize, ClearSession, ClearToken, GetSession, Login, Logout, SetToken } from './mep-authenticate.actions';
+import { AuthenticatedLogin, Authorize, ClearSession, ClearToken, GetSession, Login, Logout, SetToken } from './mep-authenticate.actions';
 import { mepAuthenticateQuery } from './mep-authenticate.selectors';
 
 describe('MepAuthenticateFacade', () => {
@@ -188,6 +188,21 @@ describe('MepAuthenticateFacade', () => {
 
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(jasmine.any(Login));
+    });
+  });
+
+  describe('authenticatedLogin', () => {
+    it('should dispatch an AuthenticatedLogin action', () => {
+      const storeStub = TestBed.inject(Store);
+
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+      const facade = new MepAuthenticateFacade(storeStub);
+      facade.sessionToken$ = of(<any>{});
+      facade.authenticatedLogin();
+
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(jasmine.any(AuthenticatedLogin));
     });
   });
 });
