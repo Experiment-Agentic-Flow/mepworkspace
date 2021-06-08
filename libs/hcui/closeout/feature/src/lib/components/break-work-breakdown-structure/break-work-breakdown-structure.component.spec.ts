@@ -216,4 +216,12 @@ describe('BreakWorkBreakdownStructureComponent', () => {
       expect(position).toEqual(testCase.expectedColumnPosition);
     });
   });
+
+  it('gridContainerSystemBreakdown should have 6 columns', () => {
+    const fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
+    fixture.detectChanges();
+
+    const gridHeader = fixture.debugElement.query(By.css('h4')).nativeElement;
+    expect(gridHeader.textContent).toEqual('en.breakdownFactoring.factorGrids.wbsBreakdown');
+  });
 });
