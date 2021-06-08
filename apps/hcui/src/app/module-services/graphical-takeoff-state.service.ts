@@ -5,7 +5,6 @@ import {
   EstimateTakeoffFacade,
   RequestOptions
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { filter } from 'node_modules/rxjs/operators';
 import { Observable } from 'rxjs';
@@ -33,11 +32,12 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 export class GraphicalTakeoffStateService extends StateService implements OnDestroy {
   accessToken$: Observable<string>;
   activeDrawingScale$: Observable<Scale>;
-  activeCommand$ = this.takeoffFacade.activeCommandNewGraphical$;
+  activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   alive = true;
   allDrawings$: Observable<Drawing[]>;
   allScales$: Observable<Scale[]>
   contentProviders$: Observable<ContentProvider[]>;
+  favoritesContentProviders$: Observable<ContentProvider[]>;
   contentViewType$: Observable<ContentViewType>;
   convertingDrawings$: Observable<Drawing[]>;
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
@@ -72,11 +72,11 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   isEUContent$: Observable<boolean> = this.licenseFacade.isEUContent$;
   isSwissRegion$: Observable<boolean> = this.licenseFacade.isCHLicenseFlag$;
 
-  addCanvasCommand = (command: CanvasCommand) => this.takeoffFacade.addCanvasCommand(command);
+  addCanvasCommand = (command: CanvasCommand) => this.annotationsFacade.setActiveCanvasCommand(command);
   addEstimateItem = (estimateLineItem: EstimateLineItem, node: WbsNode) => this.estimateItemHelper.addEstimateItem(estimateLineItem, node);
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
-  clearCanvasCommand = (id: string) => this.takeoffFacade.clearCanvasCommand(id)
+  clearCanvasCommand = () => this.annotationsFacade.clearActiveCanvasCommand();
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
@@ -116,7 +116,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     private estimateLineItemService: EstimateLineItemService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
-    private takeoffFacade: TakeoffFacade,
     private licenseFacade: LicenseFacade,
     private wbsFacade: WbsFacade
   ) {
@@ -133,6 +132,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.lastUsedNode$ = this.wbsFacade.lastUsedNode$;
 
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
+    this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
 
     this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
       takeWhile(() => this.alive),

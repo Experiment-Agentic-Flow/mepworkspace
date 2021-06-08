@@ -23,7 +23,7 @@ import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/old-tak
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
 import { ROUTER_NAVIGATED, ROUTER_NAVIGATION, ROUTER_REQUEST } from '@ngrx/router-store';
-import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
+import * as SearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
@@ -37,8 +37,6 @@ import { using } from 'jasmine-test-cases';
 import { loadSites as PurchaseOrdersLoadSitesAction } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { loadSites as SitesLoadSitesAction } from '@hcworkspace/shared/sites/data-access';
 import { loadContacts as PurchaseOrdersLoadContactsAction } from '@hcworkspace/hcui/purchase-orders/data-access';
-import { loadPurchaseOrders as ProcurementListLoadPurchaseOrdersAction} from '@hcworkspace/hcui/procurement-lists/data-access';
-import { loadPurchaseOrders as PurchaseOrdersLoadPurchaseOrdersAction} from '@hcworkspace/hcui/purchase-orders/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -419,7 +417,7 @@ describe('Orchestration effects', () => {
       },
     };
     actions$ = hot('a', { a: routerNavigatedAction });
-    expect(subject.clearSearchContent$).toBeObservable(hot('a', { a: ContentSearchActions.cancelSearch() }));
+    expect(subject.clearSearchContent$).toBeObservable(hot('a', { a: SearchActions.cancelSearch() }));
   });
 
   it('should dispatch [Contacts] loadContacts action on [Summary] loadContacts action', () => {
@@ -436,14 +434,6 @@ describe('Orchestration effects', () => {
     actions$ = hot('a', { a: PurchaseOrdersLoadSitesAction() });
 
     expect(subject.loadSites$).toBeObservable(hot('a', { a: SitesLoadSitesAction() }));
-  });
-
-  it('should dispatch [PurchaseOrders] loadPurchaseOrders action on [ProcurementList] loadPurchaseOrders action', () => {
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-    actions$ = hot('a', { a: ProcurementListLoadPurchaseOrdersAction() });
-
-    expect(subject.loadPurchaseOrdersForProcurementLists$).toBeObservable(hot('a', { a: PurchaseOrdersLoadPurchaseOrdersAction() }));
   });
 
   it('should dispatch [Contacts] loadContacts action on [PurchaseOrders] loadContacts action', () => {
@@ -517,7 +507,12 @@ describe('Orchestration effects', () => {
 
   describe('hideTakeoffItemSliderAndTakeoffButton$', () => {
     using
-      .cases('/estimate-takeoff/search', '/graphical-takeoff')
+      .cases(
+        '/estimate-takeoff/audit-trail',
+        '/estimate-takeoff/custom-item',
+        '/estimate-takeoff/search',
+        '/graphical-takeoff'
+      )
       .it(
         'should dispatch clearSelectedLineItem, toggleAddTakeoffItemSlider and clearSearchResultsKeys when navigating to',
         (urlValue) => {
@@ -535,7 +530,7 @@ describe('Orchestration effects', () => {
             hot('-(abc)', {
               a: EstimateTakeoffActions.clearSelectedLineItem(),
               b: EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
-              c: ContentSearchActions.clearSearchResultsKeys(),
+              c: SearchActions.clearSearchResultsKeys(),
             })
           );
         }
@@ -549,9 +544,7 @@ describe('Orchestration effects', () => {
 
       actions$ = hot('a', { a: EstimateTakeoffActions.createLineItemSuccess({ item: estimateLineItem }) });
 
-      expect(subject.clearSearchResultsKeys$).toBeObservable(
-        hot('a', { a: ContentSearchActions.clearSearchResultsKeys() })
-      );
+      expect(subject.clearSearchResultsKeys$).toBeObservable(hot('a', { a: SearchActions.clearSearchResultsKeys() }));
     });
   });
 });

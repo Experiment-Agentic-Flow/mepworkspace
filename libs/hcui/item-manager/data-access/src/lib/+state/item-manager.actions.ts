@@ -2,7 +2,7 @@ import { CustomItemFormModel } from '../models/custom-item-form.model';
 import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
 import { ActiveArea } from '../models/active-area';
-import { FavoriteViewModel } from '../models/favorite.model';
+import { FavoriteViewModel, FavoriteItemViewModel } from '@hcworkspace/data-models/estimate-models';
 
 export const loadFolder = createAction(
   '[Item Manager] Folders Load',
@@ -267,6 +267,38 @@ export const editCustomItemError = createAction(
   (payload: any) => ({payload})
 );
 
+export const addFavoriteListItem = createAction(
+  '[Item Manager] Add Favorite List Item',
+  (payload: {
+    favoriteId: string,
+    favoriteListItem: FavoriteItemViewModel}) => ({payload})
+);
+
+export const addFavoriteListItemSuccess = createAction (
+  '[Item Manager] Add Favorite List Item Success',
+  (payload: FavoriteItemViewModel) => ({payload})
+);
+
+export const addFavoriteListItemFailed = createAction (
+  '[Item Manager] Add Favorite List Item Error',
+  (payload: any) => ({payload})
+);
+
+export const  loadFavorite = createAction(
+  '[Item Manager] Load Favorite Items List',
+  (favoriteId: string) => ({favoriteId}),
+);
+
+export const  loadFavoriteSuccess = createAction(
+  '[Item Manager] Load Favorite Items List Success',
+  (payload: FavoriteViewModel) => ({payload}),
+);
+
+export const  loadFavoriteFailed = createAction(
+  '[Item Manager] Load Favorite Items List Failed',
+  (payload: any) => ({payload}),
+);
+
 const allItemManagerActions = union({
   loadFolder,
   loadFolderSuccess,
@@ -318,7 +350,13 @@ const allItemManagerActions = union({
   resetFolderState,
   editCustomItem,
   editCustomItemSuccess,
-  editCustomItemError
+  editCustomItemError,
+  addFavoriteListItem,
+  addFavoriteListItemSuccess,
+  addFavoriteListItemFailed,
+  loadFavorite,
+  loadFavoriteSuccess,
+  loadFavoriteFailed
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;

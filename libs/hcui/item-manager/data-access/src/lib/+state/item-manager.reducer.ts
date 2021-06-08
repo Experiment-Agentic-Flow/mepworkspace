@@ -24,10 +24,12 @@ import {
   getItemListPartsSuccess,
   deleteCustomItemSuccess,
   resetFolderState,
-  editCustomItemSuccess
+  editCustomItemSuccess,
+  addFavoriteListItemSuccess,
+  loadFavoriteSuccess
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
-import { FavoriteViewModel } from '../models/favorite.model';
+import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
 
@@ -43,6 +45,7 @@ export interface ItemManagerState  //get response object
   itemListLoaded: boolean;
   childFolders: ItemManagerObject[];
   takeoffLists: FavoriteViewModel[];
+  selectedFavorite: FavoriteViewModel;
   activeArea: ActiveArea | null;
   selectedItemId: string;
   breadCrumbs: BreadCrumb[];
@@ -75,6 +78,7 @@ export const initialState: ItemManagerState = {
   itemListLoaded: false,
   childFolders:[],
   takeoffLists: [],
+  selectedFavorite: null,
   activeArea: null,
   selectedItemId: null,
   breadCrumbs: null,
@@ -196,7 +200,7 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     case addTakeoffListSuccess.type: {
       state = {
         ...state,
-        takeoffLists: [...state.takeoffLists, action.payload],
+        takeoffLists: [...state.takeoffLists.filter(t => t.id !== action.payload.id), action.payload]
       };
       break;
     }
@@ -310,6 +314,25 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
         ...action.payload,
         itemListPartsLoaded: false,
         itemListLoaded: false
+      };
+      break;
+    }
+
+    case addFavoriteListItemSuccess.type: {
+      state = {
+        ...state,
+        selectedFavorite: {
+          ...state.selectedFavorite,
+          items: [...state.selectedFavorite.items, action.payload]
+        }
+      };
+      break;
+    }
+
+    case loadFavoriteSuccess.type: {
+      state = {
+        ...state,
+        selectedFavorite: action.payload        
       };
       break;
     }

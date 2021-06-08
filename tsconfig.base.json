@@ -20,7 +20,6 @@
       "@hcworkspace/takeoff": ["libs/takeoff/src/index.ts"],
       "@hcworkspace/devextreme-test-doubles": ["libs/devextreme-test-doubles/src/index.ts"],
       "@hcworkspace/adminpicklist": ["libs/adminpicklist/src/index.ts"],
-      "@hcworkspace/share": ["libs/share/src/index.ts"],
       "@hcworkspace/ui-common": ["libs/ui-common/src/index.ts"],
       "@hcworkspace/utils-common": ["libs/utils-common/src/index.ts"],
       "@hcworkspace/logger": ["libs/logger/src/index.ts"],
@@ -114,8 +113,8 @@
       "@hcworkspace/hcui/contracts/data-access": ["libs/hcui/contracts/data-access/src/index.ts"],
       "@hcworkspace/hcui/contracts/ui": ["libs/hcui/contracts/ui/src/index.ts"],
       "@hcworkspace/hcui/contracts/feature": ["libs/hcui/contracts/feature/src/index.ts"],
-      "@hcworkspace/hcui/content-providers/item-library/data-access": [
-        "libs/hcui/content-providers/item-library/data-access/src/index.ts"
+      "@hcworkspace/hcui/content-providers/my-content/data-access": [
+        "libs/hcui/content-providers/my-content/data-access/src/index.ts"
       ],
       "@hcworkspace/hcui/content-providers/assemblies/data-access": [
         "libs/hcui/content-providers/assemblies/data-access/src/index.ts"
@@ -129,9 +128,6 @@
       "@hcworkspace/hcui/content-providers/feature": ["libs/hcui/content-providers/feature/src/index.ts"],
       "@hcworkspace/shared/annotations/data-access": ["libs/shared/annotations/data-access/src/index.ts"],
       "@hcworkspace/teklamep/quickconnector/shell": ["libs/teklamep/quickconnector/shell/src/index.ts"],
-      "@hcworkspace/hcui/procurement-lists/data-access": ["libs/hcui/procurement-lists/data-access/src/index.ts"],
-      "@hcworkspace/hcui/procurement-lists/feature": ["libs/hcui/procurement-lists/feature/src/index.ts"],
-      "@hcworkspace/hcui/procurement-lists/ui": ["libs/hcui/procurement-lists/ui/src/index.ts"],
       "@hcworkspace/teklamep/contentbrowser/shell": ["libs/teklamep/contentbrowser/shell/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/util": ["libs/shared/canvas-framework/util/src/index.ts"],
       "@hcworkspace/hcui/direct-costs/data-access": ["libs/hcui/direct-costs/data-access/src/index.ts"],

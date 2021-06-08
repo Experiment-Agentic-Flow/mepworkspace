@@ -13,7 +13,8 @@ describe('WbsFacade', () => {
     customerForest: 'forestId',
     customerTrees: [],
     wbsReferenceDataList: null,
-    nodes: [<any>{ treeName: 'treeName' }],
+    activeNodes: [<any>{ treeName: 'treeName' }],
+    deletedNodes: [],
     lastCreatedNode: <any>{ treeName: 'treeName' },
     nodesLoaded: false,
     additionalTreesToCreate: [],
@@ -88,17 +89,17 @@ describe('WbsFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(WbsFacade);
 
-    const expectedPayload = [{ forestId: 'ForestTest', treeId: 'TreeTest' }];
+    const expectedPayload = [{ forestId: 'ForestTest', treeId: 'TreeTest', deletedNodes: true }];
     subject.loadNodes(expectedPayload);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.loadNodes({ payload: expectedPayload }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.loadNodes({ treesInformation: expectedPayload }));
   });
 
   it('customerWbsNodes$ should return the nodes provided by selector from store', () => {
     const expectedNodes = [<any>{ treeName: 'treeName' }];
 
     spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === wbsQuery.getNodes) {
+      if (selector === wbsQuery.getActiveNodes) {
         return of(expectedNodes);
       }
       return EMPTY;

@@ -2,18 +2,19 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { ContentProvider, DiscriminatorIndustry} from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, ContentProvider, DiscriminatorIndustry} from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/hcui/item-manager/feature';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 @Injectable({
   providedIn: 'root'
 })
 export class ItemManagerStateService extends StateService {
-  contentProviders$: Observable<ContentProvider[]>;
+  favoriteItemsContentProviders$: Observable<ContentProvider[]>;
   featureTakeoffListMgmt$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
   isSwissRegion$: Observable<boolean>;
+  companySettings$: Observable<CompanySettings>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -24,7 +25,8 @@ export class ItemManagerStateService extends StateService {
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
-    this.contentProviders$ = this.contentProviderFactory.contentProviders$;
+    this.favoriteItemsContentProviders$ = this.contentProviderFactory.favoriteItemsContentProviders$;
     this.featureTakeoffListMgmt$ = this.licenseFacade.featureTakeoffListMgmt$;
+    this.companySettings$ = this.applicationSettingsFacade.companySettings$;
   }
 }

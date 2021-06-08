@@ -124,6 +124,18 @@ describe('EntityDetailsComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('set trimbimAndImage', () => {
+    const trimbim = 'test Trimbim';
+    const image = 'test image';
+    spyOn(component as any, 'setEntityAndSelectTab').and.callFake(() => {});
+
+    component.trimbimAndImage = { trimbimUrl: trimbim, image };
+
+    expect(component.entity.trimbimUrl).toEqual(trimbim);
+    expect(component.entity.image).toEqual(image);
+    expect((component as any).setEntityAndSelectTab).toHaveBeenCalledTimes(1);
+  });
+
   it('view 3D', () => {
     component.showImage = true;
     component.view3D();
