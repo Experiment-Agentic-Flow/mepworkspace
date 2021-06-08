@@ -6,7 +6,7 @@ import { TakeoffPricingGridColumns } from "../../../../page-models/estimates/tak
 export class CreateCustomItemHelper {
     async createAndTakeoffCustomItem(customItem: CustomItemPageDataModel) {
         await new EstimateTakeoffPage().clickCustomItemButton();
-
+        await new CreateAndAddTakeoffItemPage().clickCreateItemButton();
         await new CreateAndAddTakeoffItemPage().enterItemDescription(customItem.ItemDescription);
         await new CreateAndAddTakeoffItemPage().enterCatalogNumber(customItem.CatalogNumber);
         await new CreateAndAddTakeoffItemPage().enterQuantity(customItem.Quantity);
