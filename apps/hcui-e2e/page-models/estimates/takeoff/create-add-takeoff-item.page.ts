@@ -207,4 +207,9 @@ export class CreateAndAddTakeoffItemPage {
     async clickCreateAndCommitButtonForValidation(): Promise<void> {
         await this.eventHandler.Click(this.createAndCommitButton);
     }
+
+    async clickWorkBreakdownInputBox(): Promise<void> {
+        await this.eventHandler.Click(this.workBreakdownInputBox);
+        await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(this.workBreakdownInputBox, 10000);
+    }
 }
