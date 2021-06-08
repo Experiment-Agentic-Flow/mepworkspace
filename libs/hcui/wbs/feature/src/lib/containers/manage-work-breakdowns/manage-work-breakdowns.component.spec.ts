@@ -221,13 +221,13 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(component.nodesToBeAdded).toEqual([]);
   });
 
-  it('should add the delete button to the beginning of the toolbar', () => {
+  it('should place the delete button and add button to the beginning of the toolbar', () => {
     const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
     const component = fixture.componentInstance;
 
     fixture.detectChanges();
 
-    const args = { toolbarOptions: { items: [{ name: 'deleteButton' }] } };
+    const args = { toolbarOptions: { items: [{ name: 'deleteButton' }, {name: "addButton"}] } };
 
     component.gridOptions.onToolbarPreparing(args);
     fixture.detectChanges();
