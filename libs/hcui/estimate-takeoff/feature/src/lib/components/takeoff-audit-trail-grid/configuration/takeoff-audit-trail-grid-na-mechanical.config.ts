@@ -14,7 +14,11 @@ import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-gri
 export class TakeoffAuditTrailGridNaMechanicalConfig {
   options: MEPGridOptions;
 
-  constructor(private columnDefinitions: TakeoffAuditTrailGridColumnDefinition, private stateService: StateService, private translocoService: TranslocoService) {
+  constructor(
+    private columnDefinitions: TakeoffAuditTrailGridColumnDefinition,
+    private stateService: StateService,
+    private translocoService: TranslocoService
+  ) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
     });
@@ -43,10 +47,15 @@ export class TakeoffAuditTrailGridNaMechanicalConfig {
 
   getSourceFilterValues() {
     const sourceFilterValues: CatalogTranslated[] = [
-      {catalogKey: Catalog.Assemblies, catalogTranslation: this.translocoService.translate(`source.${Catalog.Assemblies}`)},
-      {catalogKey: Catalog.BuildingData, catalogTranslation: 'BuildingData'},
-      {catalogKey: Catalog.Custom, catalogTranslation: this.translocoService.translate(`source.${Catalog.Custom}`)},
-      {catalogKey: Catalog.Topaz, catalogTranslation: this.translocoService.translate(`source.${Catalog.Topaz}`)},
+      {
+        catalogKey: Catalog.BuildingData,
+        catalogTranslation: this.translocoService.translate(`source.${Catalog.BuildingData}`),
+      },
+      { catalogKey: Catalog.Custom, catalogTranslation: this.translocoService.translate(`source.${Catalog.Custom}`) },
+      {
+        catalogKey: Catalog.ItemLibrary,
+        catalogTranslation: this.translocoService.translate(`source.${Catalog.ItemLibrary}`),
+      },
     ];
     return sourceFilterValues;
   }

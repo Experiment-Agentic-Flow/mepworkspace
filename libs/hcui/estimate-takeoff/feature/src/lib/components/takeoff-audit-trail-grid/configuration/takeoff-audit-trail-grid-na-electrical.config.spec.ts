@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
@@ -58,5 +59,30 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
     dataFields.forEach((dataField, index) => {
       expect(config.options.columns[index].dataField).toEqual(dataField);
     });
+  });
+
+  it('should provide the right source filter values to TakeoffAuditTrail grid for NA Electrical', () => {
+    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
+    spyOn(translocoService, 'translate');
+    const expectedSourceFilterValues: CatalogTranslated[] = [
+      {
+        catalogKey: Catalog.Assemblies,
+        catalogTranslation: translocoService.translate(`source.${Catalog.Assemblies}`),
+      },
+      { catalogKey: Catalog.Custom, catalogTranslation: translocoService.translate(`source.${Catalog.Custom}`) },
+      {
+        catalogKey: Catalog.ItemLibrary,
+        catalogTranslation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
+      },
+      {
+        catalogKey: Catalog.TopazNaElectrical,
+        catalogTranslation: translocoService.translate(`source.${Catalog.TopazNaElectrical}`),
+      },
+    ];
+    
+    const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
+    const result = config.getSourceFilterValues();
+
+    expect(result).toEqual(expectedSourceFilterValues);
   });
 });

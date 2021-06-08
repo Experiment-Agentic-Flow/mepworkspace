@@ -6,8 +6,26 @@ import { TakeoffAuditTrailGridNaMechanicalConfig } from './takeoff-audit-trail-g
 import { TakeoffAuditTrailGridSwissConfig } from './takeoff-audit-trail-grid-swiss.config';
 import { TakeoffAuditTrailGridUkConfig } from './takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridConfigFactory } from './takeoff-audit-trail-grid-config-factory';
+import { CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 
 describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
+  const catalogNaMechanical: CatalogTranslated[] = [ {
+    catalogKey: "BuildingData",
+    catalogTranslation: "	Trade Service"
+  }];
+  const catalogNaElectrical: CatalogTranslated[] = [ {
+    catalogKey: "TopazNaElectrical",
+    catalogTranslation: "Trade Service"
+  }];
+  const catalogUk: CatalogTranslated[] = [ {
+    catalogKey: "Luckins",
+    catalogTranslation: "Luckins"
+  }];
+  const catalogSwiss: CatalogTranslated[] = [ {
+    catalogKey: "LuckinsIGH",
+    catalogTranslation: "IGH"
+  }];
+
   beforeEach(() => {
     const stateServiceStub = <any>{
       currencySymbol$: of('$e')
@@ -15,10 +33,10 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
     TestBed.configureTestingModule({
       providers: [
         TakeoffAuditTrailGridConfigFactory,
-        { provide: TakeoffAuditTrailGridNaMechanicalConfig, useFactory: () => ({ options: { currencySymbol: '$m' } }) },
-        { provide: TakeoffAuditTrailGridNaElectricalConfig, useFactory: () => ({ options: { currencySymbol: '$e' } }) },
-        { provide: TakeoffAuditTrailGridUkConfig, useFactory: () => ({ options: { currencySymbol: '£' } }) },
-        { provide: TakeoffAuditTrailGridSwissConfig, useFactory: () => ({ options: { currencySymbol: 'CHF' } }) }
+        { provide: TakeoffAuditTrailGridNaMechanicalConfig, useFactory: () => ({ options: { currencySymbol: '$m' }, getSourceFilterValues() {return  catalogNaMechanical} })},
+        { provide: TakeoffAuditTrailGridNaElectricalConfig, useFactory: () => ({ options: { currencySymbol: '$e' }, getSourceFilterValues() {return catalogNaElectrical} }) },
+        { provide: TakeoffAuditTrailGridUkConfig, useFactory: () => ({ options: { currencySymbol: '£' }, getSourceFilterValues() {return catalogUk} }) },
+        { provide: TakeoffAuditTrailGridSwissConfig, useFactory: () => ({ options: { currencySymbol: 'CHF' }, getSourceFilterValues() {return catalogSwiss} }) }
       ]
     });
   });
@@ -42,4 +60,32 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
     const gridConfigFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
     expect(gridConfigFactory.getGridOptions(ContentViewType.Swiss)).toEqual(<any>{ currencySymbol: 'CHF' });
   });
+
+  it('should show the NA Mechanical source filter when NA Mechanical Content', () => {
+    const gridConfigFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
+    const result = gridConfigFactory.getSourceFilterValues(ContentViewType.NAMechanical);
+
+    expect(result).toEqual(catalogNaMechanical);
+  });
+  it('should show the NA Electrial source filter when NA Electrical Content', () => {
+    const gridConfigFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
+    const result = gridConfigFactory.getSourceFilterValues(ContentViewType.NAElectrical);
+
+    expect(result).toEqual(catalogNaElectrical);
+  });
+
+  it('should show the UK source filter when UK Content', () => {
+    const gridConfigFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
+    const result = gridConfigFactory.getSourceFilterValues(ContentViewType.UK);
+
+    expect(result).toEqual(catalogUk);
+  });
+
+  it('should show the Swiss source filter when Swiss Content', () => {
+    const gridConfigFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
+    const result = gridConfigFactory.getSourceFilterValues(ContentViewType.Swiss);
+
+    expect(result).toEqual(catalogSwiss);
+  });
 });
+

@@ -40,8 +40,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       onRowRemoved: undefined,
       columns: [
         {
-          dataField: 'catalogNumber',
-        },
+          dataField: 'catalog'
+        }
       ],
       stateStoring: { storageKey: '' }
     },
@@ -55,6 +55,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
     getGridOptions() {
       return gridConfig.options;
     },
+    getSourceFilterValues() {
+    }
   };
 
   beforeEach(() => {

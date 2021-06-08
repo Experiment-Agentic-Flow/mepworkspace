@@ -61,16 +61,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private createGridOptions() {
-    this.gridOptions.columns.find(col => col.dataField === 'catalog').lookup = {
-      dataSource: (options) => {
-        return {
-          store: this.sourceFilterValues,
-          filter: options.data ? ['Catalog', '=', options.data.Catalog] : null,
-        };
-      },
-      valueExpr: 'catalogKey',
-      displayExpr: 'catalogTranslation',
-    },
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = true;
@@ -97,7 +87,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         notContains: this.translocoService.translate('estimateTakeoff.grid.options.notContains'),
         notEqual: this.translocoService.translate('estimateTakeoff.grid.options.notEquals'),
         startsWith: this.translocoService.translate('estimateTakeoff.grid.options.startsWith')
-      }
+      },
+      showAllText:"(" + this.translocoService.translate('allText') + ")"
     }
 
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
@@ -105,6 +96,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.onRowRemoved = (event) => this.onRowRemoved(event);
+
+    this.gridOptions.columns.find(col => col.dataField === 'catalog').lookup = {
+      dataSource: (options) => {
+        return {
+          store: this.sourceFilterValues,
+          filter: options.data ? ['Catalog', '=', options.data.Catalog] : null,
+        };
+      },
+      valueExpr: 'catalogKey',
+      displayExpr: 'catalogTranslation',
+    };
   }
 
   ngOnInit() {

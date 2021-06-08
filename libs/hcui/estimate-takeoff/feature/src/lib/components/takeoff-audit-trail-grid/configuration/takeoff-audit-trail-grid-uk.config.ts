@@ -47,10 +47,6 @@ export class TakeoffAuditTrailGridUkConfig {
 
   getSourceFilterValues() {
     const sourceFilterValues: CatalogTranslated[] = [
-      {
-        catalogKey: Catalog.Assemblies,
-        catalogTranslation: this.translocoService.translate(`source.${Catalog.Assemblies}`),
-      },
       { catalogKey: Catalog.Custom, catalogTranslation: this.translocoService.translate(`source.${Catalog.Custom}`) },
       {
         catalogKey: Catalog.ItemLibrary,
