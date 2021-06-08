@@ -27,8 +27,7 @@ import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/devextreme-test-doubles';
-import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
+import { DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimateTakeoffConfig, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -40,7 +39,7 @@ import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/dat
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
 import DataSource from 'devextreme/data/data_source';
@@ -302,7 +301,6 @@ describe('GraphicalTakeoffComponent', () => {
         saveTakeoff(takeoffModel: TakeoffViewModel, counts: any) { },
         selectDrawing(drawing: any) { },
         selectDrawingScale(scaleId: string) { },
-        setScale(scale, drawing) { },
         setSelectedLineItem(){},
         updateSelectedLineItemQuantity(){},
         toggleAddTakeoffItemSlider: () => { },
@@ -755,20 +753,6 @@ describe('GraphicalTakeoffComponent', () => {
       expect(takeoffAddItemComponent.panelTopPosition).toEqual('48px');
     });
 
-    it('should set the currentScale as emitted by the currentDrawingScale$ observable from the state service.', fakeAsync(() => {
-      const stateService = TestBed.inject(StateService);
-      const mockCurrentScale = <any>{ id: 'scale-id', name: 'currentScaleName'};
-      stateService.currentDrawingScale$ = of(mockCurrentScale);
-      component.alive = true;
-      component.currentScale = null;
-
-      flush();
-
-      component.ngOnInit();
-
-      expect(component.currentScale).toEqual(mockCurrentScale);
-    }));
-
     it('should call clearSession on drawingUploadFailed when http status is 401', () => {
       const stateService = TestBed.inject(StateService);
       const clearSessionSpy = spyOn(stateService, 'clearSession').and.callThrough();
@@ -783,32 +767,6 @@ describe('GraphicalTakeoffComponent', () => {
       component.onDrawingUploadComplete(<any>{ response: { convertId: '123' }, file: { name: 'test-file' } });
       fixture.detectChanges();
       expect(convertDrawingSpy).toHaveBeenCalled();
-    });
-
-    describe('setScale', () => {
-      it('should set the active scale to the scale parameter, call the tools service to build a simple command and call setActiveCommand with built command', () => {
-        const toolsService = TestBed.inject(ToolsService);
-        const buildSimpleCommandSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(<any>{
-          command: 'test Command',
-        });
-        const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
-        component.activeScale = null;
-
-        component.setScale({ id: '123456' });
-
-        expect(component.activeScale).toEqual({ id: '123456' });
-        expect(buildSimpleCommandSpy).toHaveBeenCalledWith(
-          COMMAND.setDrawingScale,
-          { id: '123456' },
-          {
-            displayName: 'set Scale',
-            cssIcon: 'far fa-meh',
-            executeImmediately: true,
-            blocking: false,
-          }
-        );
-        expect(setActiveCommandSpy).toHaveBeenCalledWith(<any>{ command: 'test Command' });
-      });
     });
 
     describe('onDeleteTakeoffDialogHidden', () => {
@@ -860,38 +818,6 @@ describe('GraphicalTakeoffComponent', () => {
         fixture.whenStable().then(() => {
           expect(component.deleteTakeoff).toBeTruthy();
         });
-      });
-    });
-
-    describe('isScaleSet', () => {
-      it('should not set isScaleSet to true if activeDrawingScale$ has no data', () => {
-        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        expect(component.isScaleSet).toBe(false);
-      });
-
-      it('should set isScaleSet to true if activeDrawingScale$ has data', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.activeDrawingScale$ = of({ id: '123' });
-
-        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        expect(component.isScaleSet).toBe(false);
-      });
-
-      it('should not set isScaleSet to true if activeDrawingScale$ has falsey data', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.activeDrawingScale$ = of(null);
-
-        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        expect(component.isScaleSet).toBe(false);
       });
     });
 
@@ -1035,6 +961,32 @@ describe('GraphicalTakeoffComponent', () => {
         component.activeDrawing.rotation = 3;
         component.onRotationChangedEvent(3);
         expect(component.currentRotation).toEqual(component.activeDrawing.rotation);
+      });
+    });
+
+    describe('onHandleOnCanvasDrawingChanged', () => {
+      it('should call onHandleOnCanvasDrawingChanged when isDigitalDrawing is true', () => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'toggleAddTakeoffItemSlider');
+  
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        const canvasDrawingChanged = { 'drawingId': 'selectedDrawingId_1234', 'isScaleSet': true, 'isDigitalDrawing': true };
+        component.onHandleOnCanvasDrawingChanged(canvasDrawingChanged);
+  
+        expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
+      });
+
+      it('should call onHandleOnCanvasDrawingChanged when isDigitalDrawing is false', () => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'toggleAddTakeoffItemSlider');
+  
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        const canvasDrawingChanged = { 'drawingId': 'selectedDrawingId_1234', 'isScaleSet': true, 'isDigitalDrawing': false };
+        component.onHandleOnCanvasDrawingChanged(canvasDrawingChanged);
+  
+        expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
       });
     });
 
@@ -1932,7 +1884,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(true);
     });
 
-    xit('should call estimateLineItemService when search service emits searchItemAdded$ event', () => {
+    it('should call estimateLineItemService when search service emits searchItemAdded$ event', () => {
       const stateService: StateService = TestBed.inject(StateService);
       const contentProviders = [
         {
@@ -1953,12 +1905,12 @@ describe('GraphicalTakeoffComponent', () => {
       const createItemSpy = spyOn(stateService, 'createEstimateLineItem').and.callFake(() => { });
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.activeDrawing = {
+        id: 'mockDrawingId1', name: 'MockSVGDrawing'
+      };
       fixture.detectChanges();
       addItemSubject.next({ providerKey: 'graphicaltakeoffitemprovider', data: { id: '1' } });
-      fixture.detectChanges();
-      component.activeDrawing = {
-        id: 'mockDrawingId2', name: 'MockSVGDrawing'
-      };
       const mockCreationConfig: EstimateLineItemCreationConfig = {
         itemId: '1',
         estimateId: 'estimate-1',

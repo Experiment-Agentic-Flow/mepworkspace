@@ -596,6 +596,38 @@ describe('DrawingsCanvasBaseComponent', () => {
     }));
   });
 
+  describe('isScaleSet', () => {
+    it('should not set isScaleSet to true if activeDrawingScale$ has no data', () => {
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isScaleSet).toBe(false);
+    });
+
+    it('should set isScaleSet to true if activeDrawingScale$ has data', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.activeDrawingScale$ = of({ id: '123' });
+
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isScaleSet).toBe(true);
+    });
+
+    it('should not set isScaleSet to true if activeDrawingScale$ has falsey data', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.activeDrawingScale$ = of(null);
+
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isScaleSet).toBe(false);
+    });
+  });
+
   describe('canvas toolbar', () => {
     it('should stream the active canvas command on ngOnInit', () => {
       const stateService = TestBed.inject(StateService);

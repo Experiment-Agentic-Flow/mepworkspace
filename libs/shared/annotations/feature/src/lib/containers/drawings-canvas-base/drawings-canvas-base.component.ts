@@ -44,13 +44,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   ];
   isScaleSet = false;
   isMetric = false;
-  isAddTakeoffBusy = false;
   activeCommandId:string;
   knownLength : any = defaultKnownLength;
   activeDrawing=null;
-  formCancelled = false;
-  formSubmitted = false;
-  activeBottomPanel: string;
   currentRotation = 0;
   activeCommand: CanvasCommand = null;
   activeCommand$: Observable<CanvasCommand>;
@@ -61,7 +57,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Input() disabledCanvasToolbar: boolean;
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
-  @Output() onCanvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
   get headers$(): Observable<{ Authorization: string }> {
     return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
   }
@@ -99,7 +95,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.annotationsFacade.loadAnnotationsForDrawing(selectedDrawing.id);
         this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
         this.drawingsFacade.loadAllScales();
-        this.onCanvasDrawingChanged.emit({ drawingId: selectedDrawing.id, isScaleSet: selectedDrawing.scaleId !== 'Not Set', isDigitalDrawing: selectedDrawing.isDigitalDrawing});
+        this.canvasDrawingChanged.emit({ drawingId: selectedDrawing.id, isScaleSet: selectedDrawing.scaleId !== 'Not Set', isDigitalDrawing: selectedDrawing.isDigitalDrawing});
       }
 
     });
