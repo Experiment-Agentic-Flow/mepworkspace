@@ -1,0 +1,89 @@
+import { Injectable } from '@angular/core';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { combineLatest, Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { HideSystemsService } from '../services/hide-systems.service';
+import { Menu } from './menu';
+import { MenuDefinition } from './menu-definition';
+import { MenuOptions } from './menu-options';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class MenuEstimatesConfig {
+  hideSystems$: Observable<boolean>;
+  menuOptions$: Observable<MenuOptions>;
+
+  constructor(
+    private menuDefinition: MenuDefinition,
+    private estimateFacade: EstimatesFacade,
+    private drawingsFacade: DrawingsFacade,
+    private licenseFacade: LicenseFacade,
+    private hideSystemsService: HideSystemsService
+  ) {
+    this.hideSystems$ = this.hideSystemsService.checkHideSystems();
+    this.getMenuItems();
+  }
+
+  private getMenuItems() {
+    const drawingsLink$ = combineLatest([
+      this.estimateFacade.selectedEstimate$,
+      this.licenseFacade.featureScheduleItems$,
+    ]).pipe(
+      map(([estimate, featureScheduleItems]) => {
+        const entry = [];
+
+        if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0 && !featureScheduleItems) {
+          entry.push(this.menuDefinition.drawings());
+        }
+        return entry;
+      })
+    );
+
+    const systemsLink$ = combineLatest([this.licenseFacade.featureScheduleItems$, this.hideSystems$]).pipe(
+      map(([featureScheduleItems, hideSystems]) => {
+        return featureScheduleItems || hideSystems ? [] : [this.menuDefinition.systems()];
+      })
+    );
+    const takeOffLink$ = combineLatest([this.estimateFacade.selectedEstimate$, this.drawingsFacade.allDrawings$]).pipe(
+      map(([selectedEstimate, drawings]) => {
+        const showTicksheet =
+          (selectedEstimate && selectedEstimate.physicalDrawings && selectedEstimate.physicalDrawings.length > 0) ||
+          drawings.filter((x) => x.isDigitalDrawing).length === 0;
+        if (selectedEstimate?.version !== 2) {
+          return showTicksheet ? [this.menuDefinition.ticksheet()] : [this.menuDefinition.takeoff()];
+        } else {
+          const hasDigitalDrawing = drawings?.some((d) => d.isDigitalDrawing);
+          return hasDigitalDrawing ? [this.menuDefinition.graphicalTakeoff()] : [this.menuDefinition.estimateTakeoff()];
+        }
+      })
+    );
+
+    this.menuOptions$ = combineLatest([drawingsLink$, systemsLink$, takeOffLink$]).pipe(
+      map(([drawings, systems, takeoff]) => {
+        let menuTopItems: Menu[] = [];
+        menuTopItems = [].concat(
+          this.menuDefinition.estimates(),
+          drawings,
+          systems,
+          takeoff,
+          this.menuDefinition.summary(),
+          this.menuDefinition.closeout()
+        );
+
+        const menuButtomItems: Menu[] = [];
+        menuButtomItems.push(this.menuDefinition.myContent());
+        menuButtomItems.push(this.menuDefinition.contacts());
+        menuButtomItems.push(this.menuDefinition.sites());
+
+        const menuOptions = new MenuOptions();
+        menuOptions.menuTop = menuTopItems;
+        menuOptions.menuBottom = menuButtomItems;
+
+        return menuOptions;
+      })
+    );
+  }
+}

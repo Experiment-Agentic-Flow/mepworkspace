@@ -259,9 +259,8 @@ describe('NewLayoutComponent', () => {
     // clicked on the button to collapse
     subject.hamburgerClickEventHandler();
 
-    expect(subject.sidebarWidth).toEqual("52px");
+    expect(subject.sidebarWidth).toEqual("56px");
     expect(subject.isSidebarExpanded).toEqual(false);
-
     // clicked on the button to expand
     subject.hamburgerClickEventHandler();
     expect(subject.sidebarWidth).toEqual("229px");

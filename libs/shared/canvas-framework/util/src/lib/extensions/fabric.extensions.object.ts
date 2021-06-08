@@ -75,35 +75,31 @@ export class FabricExtensionsObject {
           const obj = this as fabric.Polyline;
           const points = obj.get('points');
           for (let i = 0; i < points.length; i++) {
-              const p = points[i];
-              p.x *= obj.scaleX;
-              p.y *= obj.scaleY;
+            const p = points[i];
+            p.x *= obj.scaleX;
+            p.y *= obj.scaleY;
           }
           resizeToBoundingBox(obj);
           break;
         }
         case 'triangle':
         case 'line':
-        case 'rect': {
-          this.width *= this.scaleX;
-          this.height *= this.scaleY;
-          this.scaleX = 1;
-          this.scaleY = 1;
-        }
-        default:
+        case 'rect':
+        case 'rectangleWorkspace':
+          resizeToBoundingBox(this);
           break;
       }
     };
 
     function resizeToBoundingBox(obj: fabric.Object) {
-        obj.width = distanceBetween(obj.aCoords.tr, obj.aCoords.tl) - obj.strokeWidth;
-        obj.height = distanceBetween(obj.aCoords.bl, obj.aCoords.tl) - obj.strokeWidth;
-        obj.scaleX = 1;
-        obj.scaleY = 1;
+      obj.width = distanceBetween(obj.aCoords.tr, obj.aCoords.tl) - obj.strokeWidth;
+      obj.height = distanceBetween(obj.aCoords.bl, obj.aCoords.tl) - obj.strokeWidth;
+      obj.scaleX = 1;
+      obj.scaleY = 1;
     }
 
     function distanceBetween(point1: fabric.Point, point2: fabric.Point) {
-        return Math.hypot(point1.x - point2.x, point1.y - point2.y);
+      return Math.hypot(point1.x - point2.x, point1.y - point2.y);
     }
   }
 }

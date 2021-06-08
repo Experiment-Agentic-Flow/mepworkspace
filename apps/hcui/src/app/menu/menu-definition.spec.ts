@@ -1,0 +1,277 @@
+/* tslint:disable:no-unused-variable */
+
+import { TestBed, async, inject } from '@angular/core/testing';
+import { TranslocoService } from '@ngneat/transloco';
+import { MenuDefinition } from './menu-definition';
+
+describe('Service: MenuDefinition', () => {
+  const translocoService = {};
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [MenuDefinition, { provide: TranslocoService, useFactory: () => translocoService }],
+    });
+  });
+
+  it('should create', inject([MenuDefinition], (service: MenuDefinition) => {
+    expect(service).toBeTruthy();
+  }));
+
+  it(`should provide the estimates menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.estimates();
+    expect(data.link).toEqual('/estimates');
+    expect(data.icon).toEqual('icon-estimates.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuEstimates');
+  });
+
+  it(`should provide the estimates home menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.estimatesHome();
+    expect(data.link).toEqual('/estimates');
+    expect(data.icon).toEqual('icon-estimates-home.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuEstimates');
+  });
+
+  it(`should provide the contracts menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.contracts();
+    expect(data.link).toEqual('/contracts');
+    expect(data.icon).toEqual('icon-contracts.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuContracts');
+  });
+
+  it(`should provide the drawings menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.drawings();
+    expect(data.link).toEqual('/drawings');
+    expect(data.icon).toEqual('icon-drawings.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuDrawings');
+  });
+  it(`should provide the systems menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.systems();
+    expect(data.link).toEqual('/systems');
+    expect(data.icon).toEqual('icon-systems.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuSystems');
+  });
+
+  it(`should provide the takeoff menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.takeoff();
+    expect(data.link).toEqual('/takeoff');
+    expect(data.icon).toEqual('icon-takeoff.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuTakeoff');
+  });
+
+  it(`should provide the ticksheet menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.ticksheet();
+    expect(data.link).toEqual('/ticksheet');
+    expect(data.icon).toEqual('icon-takeoff.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuTicksheet');
+  });
+
+  it(`should provide the graphicalTakeoff menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.graphicalTakeoff();
+    expect(data.link).toEqual('/graphical-takeoff');
+    expect(data.icon).toEqual('icon-takeoff.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuGraphicalTakeoff');
+  });
+
+  it(`should provide the estimateTakeoff menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.estimateTakeoff();
+    expect(data.link).toEqual('/estimate-takeoff/search');
+    expect(data.icon).toEqual('icon-takeoff.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuEstimateTakeoff');
+  });
+
+  it(`should provide the summary menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.summary();
+    expect(data.link).toEqual('/summary');
+    expect(data.icon).toEqual('icon-summary.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuSummary');
+  });
+  it(`should provide the myContent menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.myContent();
+    expect(data.link).toEqual('/mycontent');
+    expect(data.icon).toEqual('icon-mycontent.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuMycontent');
+  });
+  it(`should provide the sites menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.sites();
+    expect(data.link).toEqual('/sites');
+    expect(data.icon).toEqual('icon-sites.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuSites');
+  });
+  it(`should provide the contacts menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.contacts();
+    expect(data.link).toEqual('/contacts');
+    expect(data.icon).toEqual('icon-contacts.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuContacts');
+  });
+  it(`should provide the labour menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.labor();
+    expect(data.link).toEqual('/labor');
+    expect(data.icon).toEqual('icon-submenu.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuLabor');
+  });
+
+  it(`should provide the prelims menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.prelims();
+    expect(data.link).toEqual('/generalExpenses');
+    expect(data.icon).toEqual('icon-submenu.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuGeneralExpenses');
+  });
+
+  it(`should provide the rentalEquipment menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.rentalEquipment();
+    expect(data.link).toEqual('/rentalEquipment');
+    expect(data.icon).toEqual('icon-submenu.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuRentalEquipment');
+  });
+
+  it(`should provide the subContractors menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.subContractors();
+    expect(data.link).toEqual('/subContractors');
+    expect(data.icon).toEqual('icon-submenu.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuSubContractors');
+  });
+  it(`should provide the finalPricing menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.finalPricing();
+    expect(data.link).toEqual('/finalPricing');
+    expect(data.icon).toEqual('icon-submenu.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuFinalPricing');
+  });
+  it(`should provide the closeout menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.closeout();
+    expect(data.link).toEqual('/closeout');
+    expect(data.icon).toEqual('icon-closeout.svg');
+    expect(data.items.length).toEqual(5);
+    expect(data.id).toEqual('menuCloseout');
+  });
+});
