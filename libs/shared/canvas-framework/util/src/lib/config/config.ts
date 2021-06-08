@@ -58,6 +58,13 @@ export default class Config {
     },
   };
 
+  static STYLE_OPTIONS = {
+    highlighterOpacity: 40 / 100,
+    unlinkedOpacity: 40 / 100,
+    circleOpacity: 10 / 100,
+    fillOpacity: 10 / 100,
+  };
+
   static ELEVATION_INDICATOR = {
     above: [0, 0],
     below: [4, 4],
@@ -90,6 +97,7 @@ export default class Config {
     polar: 'Control',
   };
 
+  static showSegmentLength = true;
   static perimeter: string = '';
   static area: string = '';
   static loadScreen: any;

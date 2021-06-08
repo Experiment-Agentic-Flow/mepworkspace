@@ -128,7 +128,7 @@ export class ItemManagerComponent implements OnInit {
         break;
       }
       case 'edit': {
-        //add edit method
+        this.editButtonClick();
         break;
       }
       case 'delete': {

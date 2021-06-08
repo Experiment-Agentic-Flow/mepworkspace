@@ -67,7 +67,7 @@ export default class ObjectEvents {
 
       if (object.type === 'rect' || object.type === 'rectangleWorkspace') {
         object.resizeToScale();
-        const newDimensions = Calculate.rectanglePerimeterAndArea(
+        const newDimensions = Calculate.getRectanglePerimeterAndArea(
           object.width,
           object.height,
           object.detailScaleMultiplier
@@ -81,18 +81,18 @@ export default class ObjectEvents {
 
       if (object.type === 'circle') {
         object.resizeToScale();
-        Calculate.circleDimensions(object, object.radius);
+        Calculate.setCircleDimensions(object, object.radius);
       }
 
       if (object.type === 'polygon') {
         object.resizeToScale();
-        Calculate.polygonArea(object);
-        Calculate.polygonPerimeter(object);
+        Calculate.setAndRenderPolygonArea(object);
+        Calculate.setAndRenderPolygonPerimeter(object);
       }
 
       if (object.type === 'polygonCircle' && object.groupType === 'polygonCircle') {
-        Calculate.polygonArea(object.polygon);
-        Calculate.polygonPerimeter(object.polygon);
+        Calculate.setAndRenderPolygonArea(object.polygon);
+        Calculate.setAndRenderPolygonPerimeter(object.polygon);
       }
 
       notifyToEstimating ||= object.groupType === 'connectedLine';
@@ -103,7 +103,7 @@ export default class ObjectEvents {
         object.groupType === 'dimensionLine' ||
         object.groupType === 'pointGroup' ||
         object.groupType === 'searchResults' ||
-        object.groupType === 'highlighterLine' ||
+        object.groupType === Constants.GROUP_TYPE.highlighterLine ||
         object.groupType === 'arrow'
       ) {
         Selector.getObjectGroup(object.groupId).forEach((objToSave) => {
@@ -253,8 +253,8 @@ export default class ObjectEvents {
         buildPolygonCircles(selObject);
 
         if (selObject.groupType === 'areaAnnotation' || selObject.groupType === 'connectedPolygon') {
-          Calculate.polygonArea(selObject);
-          Calculate.polygonPerimeter(selObject);
+          Calculate.setAndRenderPolygonArea(selObject);
+          Calculate.setAndRenderPolygonPerimeter(selObject);
         }
       }
 
@@ -271,7 +271,10 @@ export default class ObjectEvents {
           });
         }
         let group = null;
-        if (ActiveCanvas.groupMode === true) {
+        if (
+          ActiveCanvas.groupMode === true &&
+          !(selObject.groupType === Constants.GROUP_TYPE.highlighterLine && selObject.type === 'circle')
+        ) {
           let groupId = '';
           if (selObject.groupId === undefined) {
             if (selObject._objects && selObject._objects.length > 0) {
@@ -353,7 +356,7 @@ export default class ObjectEvents {
             p.showDecorations(true);
           }
           if (p.connections) {
-            p.updateConnections();
+            p.updateConnections(p.groupType === Constants.GROUP_TYPE.highlighterLine);
           }
           if (p.arrow !== undefined && p.line2 !== undefined) {
             const angle = Calculate.lineAngle(p.line2.x1, p.line2.y1, p.line2.x2, p.line2.y2);
@@ -363,7 +366,7 @@ export default class ObjectEvents {
         }
         case 'triangle': {
           if (p.connections) {
-            p.updateConnections();
+            p.updateConnections(true);
           }
           break;
         }
@@ -383,8 +386,8 @@ export default class ObjectEvents {
           p.polygon.top += p.polygon.height / 2;
           p.polygon.left += p.polygon.width / 2;
 
-          Calculate.polygonPerimeter(p.polygon);
-          Calculate.polygonArea(p.polygon);
+          Calculate.setAndRenderPolygonPerimeter(p.polygon);
+          Calculate.setAndRenderPolygonArea(p.polygon);
           break;
         }
         case 'polygonWorkspaceCircle': {
@@ -431,8 +434,8 @@ export default class ObjectEvents {
           p.polygon.initialize(p.polygon.points, getObjectProperties(p.polygon, properties));
           p.polygon.setCoords();
 
-          Calculate.polygonPerimeter(p.polygon);
-          Calculate.polygonArea(p.polygon);
+          Calculate.setAndRenderPolygonPerimeter(p.polygon);
+          Calculate.setAndRenderPolygonArea(p.polygon);
 
           ActiveCanvas.canvas.requestRenderAll();
           break;

@@ -5,17 +5,15 @@ import {
   EstimateTakeoffFacade,
   RequestOptions
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
-import { catchError, filter, tap } from 'node_modules/rxjs/operators';
-import { combineLatest, concat, EMPTY, forkJoin, merge, Observable, race, throwError } from 'rxjs';
+import { filter } from 'node_modules/rxjs/operators';
+import { Observable } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
   CanvasCommand, ContentProvider, EstimateLineItem, KEY_BINDING_ACTION, WbsNode, EstimateLineItemCreationConfig
 } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroup, AnnotationsFacade, AnnotationsService, Annotation } from '@hcworkspace/shared/annotations/data-access';
-import { of } from 'rxjs';
+import { AnnotationGroup, AnnotationsFacade, Annotation } from '@hcworkspace/shared/annotations/data-access';
 import { EstimateItemHelper} from '../services/estimate-item-helper.service';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
@@ -23,16 +21,10 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
   map,
-  mapTo,
-  retry,
-  switchMap,
-  take,
   takeWhile,
 } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
-import { ToastService } from '@hcworkspace/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
@@ -40,11 +32,12 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 export class GraphicalTakeoffStateService extends StateService implements OnDestroy {
   accessToken$: Observable<string>;
   activeDrawingScale$: Observable<Scale>;
-  activeCommand$ = this.takeoffFacade.activeCommandNewGraphical$;
+  activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   alive = true;
   allDrawings$: Observable<Drawing[]>;
   allScales$: Observable<Scale[]>
   contentProviders$: Observable<ContentProvider[]>;
+  favoritesContentProviders$: Observable<ContentProvider[]>;
   contentViewType$: Observable<ContentViewType>;
   convertingDrawings$: Observable<Drawing[]>;
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
@@ -68,6 +61,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   isBaseManageWbsEnabled$: Observable<boolean>;
   lastUsedNode$: Observable<WbsNode>;
   isManageWbsSliderOpened$: Observable<boolean>;
+  lcFeatures$: Observable<boolean>;
 
   isCustomItemSpinnerVisible$: Observable<any> = this.estimateLineItemService.isCustomItemSpinnerVisible$;
   isCustomItemSubmitted$: Observable<any> = this.estimateLineItemService.isCustomItemSubmitted$;
@@ -78,11 +72,11 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   isEUContent$: Observable<boolean> = this.licenseFacade.isEUContent$;
   isSwissRegion$: Observable<boolean> = this.licenseFacade.isCHLicenseFlag$;
 
-  addCanvasCommand = (command: CanvasCommand) => this.takeoffFacade.addCanvasCommand(command);
+  addCanvasCommand = (command: CanvasCommand) => this.annotationsFacade.setActiveCanvasCommand(command);
   addEstimateItem = (estimateLineItem: EstimateLineItem, node: WbsNode) => this.estimateItemHelper.addEstimateItem(estimateLineItem, node);
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
-  clearCanvasCommand = (id: string) => this.takeoffFacade.clearCanvasCommand(id)
+  clearCanvasCommand = () => this.annotationsFacade.clearActiveCanvasCommand();
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
@@ -122,7 +116,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     private estimateLineItemService: EstimateLineItemService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
-    private takeoffFacade: TakeoffFacade,
     private licenseFacade: LicenseFacade,
     private wbsFacade: WbsFacade
   ) {
@@ -139,6 +132,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.lastUsedNode$ = this.wbsFacade.lastUsedNode$;
 
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
+    this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
 
     this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
       takeWhile(() => this.alive),
@@ -153,6 +147,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.isBaseManageWbsEnabled$ = this.licenseFacade.featureBaseManageWBS$;
     this.isManageWbsSliderOpened$ = this.wbsFacade.isManageWbsSliderOpened$;
+    this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
   }
 
   public setScale(scale, activeDrawing): void {

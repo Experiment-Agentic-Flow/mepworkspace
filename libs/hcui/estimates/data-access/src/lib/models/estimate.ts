@@ -122,5 +122,4 @@ export class EstimateCard {
   firstDrawingRotation?: number;
   status: estimateStatus;
   isCardClicked: boolean;
-  isEstimateTransferred?: boolean;
 }

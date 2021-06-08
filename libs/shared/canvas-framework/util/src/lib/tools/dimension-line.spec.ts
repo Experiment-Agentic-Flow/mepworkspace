@@ -79,7 +79,7 @@ describe('DimensionLineTool', () => {
   describe('mouse:move', () => {
     describe('if run started', () => {
       it('should set line x2 and y2 at pointer/polar coords', () => {
-        subject.onMouseUp({ e: new MouseEvent('') });
+        subject.onMouseUp({ e: new MouseEvent('test') });
         const line = (canvas.add as jasmine.Spy).calls.first().args[0];
         spyOn(line, 'set');
 

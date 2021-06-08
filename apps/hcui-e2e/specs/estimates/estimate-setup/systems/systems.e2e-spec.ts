@@ -47,7 +47,7 @@ describe('Systems', () => {
 
   describe('Canada', () => {
     it('Mechanical System', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
@@ -70,7 +70,7 @@ describe('Systems', () => {
     });
 
     it('Mechanical Item List', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
@@ -94,7 +94,7 @@ describe('Systems', () => {
     });
 
     it('should create a custom system for Canada Mechanincal Company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
@@ -118,7 +118,7 @@ describe('Systems', () => {
 
   describe('United States', () => {
     it('Mechanical System', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
@@ -141,7 +141,7 @@ describe('Systems', () => {
     });
 
     it('Mechanical Item List', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
@@ -165,7 +165,7 @@ describe('Systems', () => {
     });
 
     it('should create a custom system for United States Mechanincal Company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);

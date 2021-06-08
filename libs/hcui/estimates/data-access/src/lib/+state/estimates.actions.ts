@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Estimate, DuplicateEstimateViewModel, estimateStatus} from '../models';
+import { Estimate, DuplicateEstimateViewModel } from '../models';
 import { DrawingView } from '@hcworkspace/data-models/estimate-models';
 
 
@@ -36,9 +36,6 @@ export enum EstimatesActionTypes {
   SelectPhysicalDrawing = '[Estimates] Select Physical Drawing',
   FetchThumbNails = "[Estimates]  FetchThumbNails",
   ThumbNailsLoaded = "[Estimates] ThumbNailsLoaded",
-  TransferWonEstimate = "[Estimates] TransferWonEstimate",
-  EstimateTransferError = "[Estimates] EstimateTransferError",
-  ReloadEstimate = "[Estimates] ReloadEstimate",
   EditEstimateStatus = "[Estimates] EditEstimateStatus",
   LoadEstimateFinalPricing = '[Estimates] Load Estimate Final Pricing',
   EstimateFinalPricingLoaded = '[Estimates] Estimate Final Pricing Loaded',
@@ -186,22 +183,6 @@ export class SelectPhysicalDrawing implements Action {
   constructor(public drawingId: string) {}
 }
 
-
-export class TransferWonEstimate implements Action {
-  readonly type = EstimatesActionTypes.TransferWonEstimate;
-  constructor(public estimate: Estimate, public previousStatus: estimateStatus, public featureScheduleItems: boolean) {}
-}
-
-export class EstimateTransferError implements Action {
-  readonly type = EstimatesActionTypes.EstimateTransferError;
-  constructor(public payload: any, public estimate: Estimate) {}
-}
-
-export class ReloadEstimate implements Action {
-  readonly type = EstimatesActionTypes.ReloadEstimate;
-  constructor(public estimate: Estimate) {}
-}
-
 export class EditEstimateStatus implements Action {
   readonly type = EstimatesActionTypes.EditEstimateStatus;
   constructor(public payload: Estimate, public featureScheduleItems: boolean) { }
@@ -250,9 +231,6 @@ export type EstimatesAction =
   | SelectPhysicalDrawing
   | FetchThumbNails
   | ThumbNailsLoaded
-  | TransferWonEstimate
-  | EstimateTransferError
-  | ReloadEstimate
   | EditEstimateStatus
   | LoadEstimateFinalPricing
   | EstimateFinalPricingLoaded
@@ -285,9 +263,6 @@ export const fromEstimatesActions = {
   EstimateLaborUpdated,
   FetchThumbNails,
   ThumbNailsLoaded,
-  TransferWonEstimate,
-  EstimateTransferError,
-  ReloadEstimate,
   EditEstimateStatus,
   LoadEstimateFinalPricing,
   EstimateFinalPricingLoaded,

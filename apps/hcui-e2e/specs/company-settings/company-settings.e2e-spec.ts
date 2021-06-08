@@ -17,7 +17,7 @@ describe('Change Company Settings', () => {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
-      await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
     }
   });
 
@@ -29,7 +29,7 @@ describe('Change Company Settings', () => {
   describe('Canada Electrical change industry to Mechanical', () => {
     it('should enable the save button', async () => {
       await _companySettingsHelper.ChangeIndustry(
-        CompanySettingsResources.CanadaCompanyElectrical,
+        CompanySettingsResources.CAElec,
         CompanySettingsResources.Mechanical
       );
       expect(await _companySettingsPage.IsSaveButtonEnabled()).toBe(true);
@@ -39,7 +39,7 @@ describe('Change Company Settings', () => {
   describe('Canada Mechanical change industry to Electrical', () => {
     it('should enable the save button', async () => {
       await _companySettingsHelper.ChangeIndustry(
-        CompanySettingsResources.CanadaCompanyMechanical,
+        CompanySettingsResources.CAMech,
         CompanySettingsResources.Electrical
       );
       expect(await _companySettingsPage.IsSaveButtonEnabled()).toBe(true);
@@ -49,7 +49,7 @@ describe('Change Company Settings', () => {
   describe('Switzerland Electrical change industry to Mechanical', () => {
     it('should enable the save button', async () => {
       await _companySettingsHelper.ChangeIndustry(
-        CompanySettingsResources.SwitzerlandCompanyElectrical,
+        CompanySettingsResources.CHElec,
         CompanySettingsResources.Mechanical
       );
       expect(await _companySettingsPage.IsSaveButtonEnabled()).toBe(true);
@@ -59,7 +59,7 @@ describe('Change Company Settings', () => {
   describe('Switzerland Mechanical change industry to Electrical', () => {
     it('should enable the save button', async () => {
       await _companySettingsHelper.ChangeIndustry(
-        CompanySettingsResources.SwitzerlandCompanyMechanical,
+        CompanySettingsResources.CHMech,
         CompanySettingsResources.Electrical
       );
       expect(await _companySettingsPage.IsSaveButtonEnabled()).toBe(true);
@@ -69,7 +69,7 @@ describe('Change Company Settings', () => {
   describe('US Electrical change industry to Mechanical', () => {
     it('should enable the save button', async () => {
       await _companySettingsHelper.ChangeIndustry(
-        CompanySettingsResources.UnitedStatesCompanyElectrical,
+        CompanySettingsResources.USElec,
         CompanySettingsResources.Mechanical
       );
       expect(await _companySettingsPage.IsSaveButtonEnabled()).toBe(true);
@@ -79,7 +79,7 @@ describe('Change Company Settings', () => {
   describe('US Mechanical change industry to Electrical', () => {
     it('should enable the save button', async () => {
       await _companySettingsHelper.ChangeIndustry(
-        CompanySettingsResources.UnitedStatesCompanyMechanical,
+        CompanySettingsResources.USMech,
         CompanySettingsResources.Electrical
       );
       expect(await _companySettingsPage.IsSaveButtonEnabled()).toBe(true);

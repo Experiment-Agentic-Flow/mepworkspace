@@ -4,6 +4,7 @@ import Config from '../config/config';
 import Calculate from './calculate';
 import ActiveCanvas from '../+state/active-canvas';
 import Utilities from './utilities';
+import { ObjectUtils } from './utilities.object';
 
 /** object decorations
  * build object with Decorations.draw<OBJECT>
@@ -205,13 +206,13 @@ export default class Decoration {
         }
 
         decoration.isVisible = decoration.visible = false;
-        Utilities.remove(decoration);
+        ObjectUtils.remove(decoration);
       }
     };
 
     object.removeDecorations ||= () => {
       object.decorations.forEach((decoration) => {
-        Utilities.remove(decoration);
+        ObjectUtils.remove(decoration);
       });
       object.decorations.length = 0;
     };
@@ -252,10 +253,10 @@ export default class Decoration {
     var point: { x: number; y: number };
     switch (object.type) {
       case 'line':
-        point = Calculate.lineCenterPoint(object.x1, object.y1, object.x2, object.y2);
+        point = Calculate.getLineCenterPoint(object.x1, object.y1, object.x2, object.y2);
         break;
       case 'circle':
-        point = Calculate.circleOffsetPoint(
+        point = Calculate.getCircleOffsetPoint(
           object.left,
           object.top,
           object.radius,
@@ -265,7 +266,7 @@ export default class Decoration {
         break;
       default:
         //default circle binding location
-        point = Calculate.circleOffsetPoint(
+        point = Calculate.getCircleOffsetPoint(
           object.left,
           object.top,
           object.radius,

@@ -18,6 +18,27 @@ export class ContentBrowserEffects {
     private contentBrowserFacade: ContentBrowserFacade
   ) {}
 
+  loadFilterCategoriesSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(contentBrowserActions.loadFilterCategoriesSuccess),
+      switchMap(async () => contentBrowserActions.updateFilterLoading({ loadingState: false }))
+    )
+  );
+
+  loadFilterCategories$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(contentBrowserActions.updateSelectedFilters),
+      withLatestFrom(this.contentBrowserFacade.selectedFilterCategories$),
+      switchMap(async ([_, selectedFilters]) => {
+        const lastSelectedFilter = selectedFilters[selectedFilters.length - 1];
+        if (lastSelectedFilter.hasChildren && lastSelectedFilter.children && lastSelectedFilter.children.length !== 0) {
+          return contentBrowserActions.updateFilterLoading({ loadingState: false });
+        }
+        return contentBrowserActions.updateFilterLoading({ loadingState: true });
+      })
+    )
+  );
+
   loadManufacturersAndCategories$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contentBrowserActions.loadManufacturersAndCategories),
@@ -107,13 +128,6 @@ export class ContentBrowserEffects {
     }
     return headingsList;
   }
-
-  loadFilterSubCategories$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(contentBrowserActions.cancelLoadFilterSubCategories),
-      switchMap(() => of(contentBrowserActions.updateFilterLoading({ loadingState: false })))
-    )
-  );
 
   loadFilterSubCategoriesSuccess$ = createEffect(() =>
     this.actions$.pipe(

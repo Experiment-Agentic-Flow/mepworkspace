@@ -17,6 +17,7 @@ export default class Constants {
     connectedPolygon: 'connectedPolygon',
     dimensionLine: 'dimensionLine',
     highlighter: 'highlighter',
+    highlighterLine: 'highlighterLine',
     linkedView: 'linkedView',
     pointGroup: 'pointGroup',
     rectangle: 'rectangle',
@@ -80,5 +81,18 @@ export default class Constants {
     select: 'select',
     crosshair: 'crosshair',
     pattern: 'pattern',
+  };
+
+  static CIRCLE_STYLES = {
+    default: 'circle',
+    circle: 'circle',
+    circleOutline: 'circleOutline',
+    cross: 'cross',
+    crossDiagonal: 'crossDiagonal',
+    square: 'square',
+    squareOutline: 'squareOutline',
+    triangle: 'triangle',
+    triangleOutline: 'triangleOutline',
+    symbolPoint: 'symbolPoint',
   };
 }
