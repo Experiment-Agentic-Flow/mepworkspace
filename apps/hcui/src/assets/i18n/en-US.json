@@ -776,6 +776,7 @@
       "unableToRotate": "Unable to rotate drawing because there are annotations or takeoffs",
       "polygon": "Polygon",
       "dimension": "Dimension",
+      "rectangleWorkspace": "Rectangular Workspace",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",
@@ -1009,6 +1010,7 @@
     "cancelRun": "Cancel Run",
     "perimeter": "Perimeter",
     "area": "Area",
+    "rectangleWorkspaceLabel": "Workspace",
     "stickyNoteText": "Enter your note"
   },
   "contacts": {
