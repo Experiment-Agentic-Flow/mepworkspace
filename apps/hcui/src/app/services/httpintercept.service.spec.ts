@@ -125,8 +125,9 @@ describe('HttpinterceptService', () => {
         );
       }
     );
-
-  it('should include license credentials for all http requests when present', () => {
+  
+  // See note on licence in ts file for why this has been disabled.
+  xit('should include license credentials for all http requests when present', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.token$ = of('auth-token');
 
