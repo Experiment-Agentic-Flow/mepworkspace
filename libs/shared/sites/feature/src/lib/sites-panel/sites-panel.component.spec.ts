@@ -8,6 +8,7 @@ import { of } from 'rxjs';
 import * as dialog from 'devextreme/ui/dialog';
 
 import { SitesPanelComponent } from './sites-panel.component';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 describe('SitesPanelComponent', () => {
   let component: SitesPanelComponent;
@@ -28,9 +29,15 @@ describe('SitesPanelComponent', () => {
   }
 
   const mockedTranslationMap = {
-    Countryity: "Test",
-    DE: "Test"
-  }
+    Countryity: 'Test',
+    DE: 'Test',
+  };
+
+  const customPopupFalseDialogResultSub = <any>{
+    show() {
+      return Promise.resolve(false);
+    },
+  };
 
   const translocoServiceStub: TranslocoService = <any>{
     translate() {
@@ -45,9 +52,9 @@ describe('SitesPanelComponent', () => {
     config: {
       availableLangs: ['ro-ro'],
       defaultLang: 'ro-ro',
-      reRenderOnLangChange: false
+      reRenderOnLangChange: false,
     },
-    langChanges$: of()
+    langChanges$: of(),
   };
 
   beforeEach(async () => {
@@ -91,7 +98,29 @@ describe('SitesPanelComponent', () => {
     expect(nameValidator).toEqual({ whitespace: true });
   });
 
-  it('onOpenPanel should call the reset function when opening the panel for create', () => {
+  using
+    .cases([null], [undefined], [''])
+    .it('onOpenPanel should call the reset function when selectedSite id is not valid', (invalidId) => {
+      const siteTemplateForCreate: Site = {
+        id: invalidId,
+        name: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      };
+      component.selectedSite = siteTemplateForCreate;
+      spyOn(component, 'reset');
+
+      component.onOpenPanel();
+      fixture.detectChanges();
+
+      expect(component.reset).toHaveBeenCalledTimes(1);
+    });
+
+  it('onOpenPanel should call the reset function when selectedSite is null', () => {
     component.selectedSite = null;
     spyOn(component, 'reset');
 
@@ -101,7 +130,28 @@ describe('SitesPanelComponent', () => {
     expect(component.reset).toHaveBeenCalledTimes(1);
   });
 
-  it('onOpenPanel should set isEdit to false when opening the panel for create', () => {
+  using
+    .cases([null], [undefined], [''])
+    .it('onOpenPanel should set isEdit to false when selectedSite id is not valid', (invalidId) => {
+      const siteTemplateForCreate: Site = {
+        id: invalidId,
+        name: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      };
+      component.selectedSite = siteTemplateForCreate;
+
+      component.onOpenPanel();
+      fixture.detectChanges();
+
+      expect(component.isEdit).toBeFalsy();
+    });
+
+  it('onOpenPanel should set isEdit to false when selectedSite is null', () => {
     component.selectedSite = null;
 
     component.onOpenPanel();
@@ -110,7 +160,28 @@ describe('SitesPanelComponent', () => {
     expect(component.isEdit).toBeFalsy();
   });
 
-  it('onOpenPanel should set the selectedCountry to null when opening the panel for create', () => {
+  using
+    .cases([null], [undefined], [''])
+    .it('onOpenPanel should set the selectedCountry to null when selectedSite id is not valid', (invalidId) => {
+      const siteTemplateForCreate: Site = {
+        id: invalidId,
+        name: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      };
+      component.selectedSite = siteTemplateForCreate;
+
+      component.onOpenPanel();
+      fixture.detectChanges();
+
+      expect(component.selectedCountry).toBeNull();
+    });
+
+  it('onOpenPanel should set the selectedCountry to null when selectedSite is null', () => {
     component.selectedSite = null;
 
     component.onOpenPanel();
@@ -119,8 +190,8 @@ describe('SitesPanelComponent', () => {
     expect(component.selectedCountry).toBeNull();
   });
 
-  it('onOpenPanel should set isEdit to true when opening the panel for edit', () => {
-    component.selectedSite = {
+  it('onOpenPanel should set isEdit to true when selectedSite is filled', () => {
+    const mockSelectedSite: Site = {
       id: '123',
       name: '',
       addressLine1: 'testAddress1',
@@ -128,8 +199,9 @@ describe('SitesPanelComponent', () => {
       city: 'testCity',
       stateProvince: 'testStateprovince',
       postalCode: 'testPostalCode',
-      country: '',
+      country: 'DE',
     };
+    component.selectedSite = mockSelectedSite;
 
     component.onOpenPanel();
     fixture.detectChanges();
@@ -137,8 +209,8 @@ describe('SitesPanelComponent', () => {
     expect(component.isEdit).toBeTruthy();
   });
 
-  it('onOpenPanel should set the value in the form when opening the panel for edit', () => {
-    component.selectedSite = {
+  it('onOpenPanel should set the value in the form when selectedSite is filled', () => {
+    const mockSelectedSite: Site = {
       id: '123',
       name: 'test',
       addressLine1: 'testAddress1',
@@ -148,6 +220,7 @@ describe('SitesPanelComponent', () => {
       postalCode: 'testPostalCode',
       country: 'DE',
     };
+    component.selectedSite = mockSelectedSite;
 
     const translocoService = TestBed.inject(TranslocoService);
     const translationSpy = spyOn(translocoService, 'translate').and.returnValue('');
@@ -166,7 +239,7 @@ describe('SitesPanelComponent', () => {
     expect(translationSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('onOpenPanel should set the selectedCountry when opening the panel for edit and country value is valid', () => {
+  it('onOpenPanel should set the selectedCountry when selectedSite is filled and country value is valid', () => {
     component.selectedSite = {
       id: '123',
       name: '',
@@ -177,7 +250,7 @@ describe('SitesPanelComponent', () => {
       postalCode: 'testPostalCode',
       country: 'DE',
     };
-    const expectedCountry = { code: 'DE', name: 'Germany'}
+    const expectedCountry = { code: 'DE', name: 'Germany' };
 
     const translocoService = TestBed.inject(TranslocoService);
     const translationSpy = spyOn(translocoService, 'translate').and.returnValue('Germany');
@@ -190,30 +263,33 @@ describe('SitesPanelComponent', () => {
   });
 
   using
-    .cases([{ country: 'France' }], [{ country: '' }], [{ country: undefined }], [{ country: null }])
-    .it('onOpenPanel should set the selectedCountry when opening the panel for edit and country value is valid', (testCountry) => {
-      component.selectedSite = {
-        id: '123',
-        name: '',
-        addressLine1: 'testAddress1',
-        addressLine2: 'testAddress2',
-        city: 'testCity',
-        stateProvince: 'testStateprovince',
-        postalCode: 'testPostalCode',
-        country: testCountry,
-      };
+    .cases(['France'], [''], [undefined], [null])
+    .it(
+      'onOpenPanel should set the selectedCountry to null when selectedSite is valid and country value is invalid',
+      (invalidCountry) => {
+        component.selectedSite = {
+          id: '123',
+          name: '',
+          addressLine1: 'testAddress1',
+          addressLine2: 'testAddress2',
+          city: 'testCity',
+          stateProvince: 'testStateprovince',
+          postalCode: 'testPostalCode',
+          country: invalidCountry,
+        };
 
-      const translocoService = TestBed.inject(TranslocoService);
-      const translationSpy = spyOn(translocoService, 'translate').and.returnValue('Germany');
+        const translocoService = TestBed.inject(TranslocoService);
+        const translationSpy = spyOn(translocoService, 'translate').and.returnValue('Germany');
 
-      component.onOpenPanel();
-      fixture.detectChanges();
+        component.onOpenPanel();
+        fixture.detectChanges();
 
-      expect(translationSpy).toHaveBeenCalledTimes(0);
-      expect(component.selectedCountry).toBeNull();
-    });
+        expect(translationSpy).toHaveBeenCalledTimes(0);
+        expect(component.selectedCountry).toBeNull();
+      }
+    );
 
-  it('reset should clear the form when form is valid', () => {
+  it('reset should clear the form when current form is valid', () => {
     component.reset();
 
     expect(component.siteForm.get('id').value).toBeNull();
@@ -226,9 +302,9 @@ describe('SitesPanelComponent', () => {
     expect(component.siteForm.get('country').value).toBeNull();
   });
 
-  it('reset should not clear the form when form is invalid', () => {
+  using.cases([undefined], [null]).it('reset should not clear the form when current form is invalid', (invalidForm) => {
     const resetFormSpy = spyOn(component.siteForm, 'reset');
-    component.siteForm = null;
+    component.siteForm = invalidForm;
 
     component.reset();
 
@@ -436,88 +512,58 @@ describe('SitesPanelComponent', () => {
     expect(result).toEqual('test');
   });
 
-  it('onDelete should not close the panel when the cancel buttom is pressed', fakeAsync(() => {
+  it('onDelete should not emit delete action when there is a promise of false returned by the confirmation dialog', fakeAsync(() => {
     const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
       show() {
         return Promise.resolve(false);
       },
     });
-
-    spyOn<any>(component, 'onClosePanel');
-
-    component.selectedSite =  {
-      id: 'test',
+    const mockSelectedSite: Site = {
+      id: '123',
       name: 'test',
-      addressLine1: 'rest',
-      addressLine2: '',
-      city: '',
-      stateProvince: 'green',
-      postalCode: '',
-      country: 'call',
+      addressLine1: 'testAddress1',
+      addressLine2: 'testAddress2',
+      city: 'testCity',
+      stateProvince: 'testStateprovince',
+      postalCode: 'testPostalCode',
+      country: 'DE',
     };
-    fixture.detectChanges();
-
-    component.onDelete();
-    tick(1000);
-
-    expect(confirmSpy).toHaveBeenCalled();
-    expect(component['onClosePanel']).not.toHaveBeenCalled();
-  }));
-
-  it('onDelete should not emit delete action when the cancel buttom is pressed', fakeAsync(() => {
-    const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-      show() {
-        return Promise.resolve(false);
-      },
-    });
-
     spyOn(component.deleteSite, 'emit');
-
-    component.selectedSite =  {
-      id: 'test',
-      name: 'test',
-      addressLine1: 'rest',
-      addressLine2: '',
-      city: '',
-      stateProvince: 'green',
-      postalCode: '',
-      country: 'call',
-    };
+    component.selectedSite = mockSelectedSite;
     fixture.detectChanges();
 
     component.onDelete();
     tick(1000);
 
     expect(confirmSpy).toHaveBeenCalled();
-    expect(component.deleteSite.emit).not.toHaveBeenCalled();
+    expect(component.deleteSite.emit).toHaveBeenCalledTimes(0);
   }));
 
-  it('onDelete should emit delete action when the confirmation buttom is pressed', fakeAsync(() => {
+  it('onDelete should emit delete action when there is a promise of true returned by the custom dialog', fakeAsync(() => {
     const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
       show() {
         return Promise.resolve(true);
       },
     });
-
-    spyOn(component.deleteSite, 'emit');
-
-    component.selectedSite =  {
-      id: 'test',
+    const mockSelectedSite: Site = {
+      id: '123',
       name: 'test',
-      addressLine1: 'rest',
-      addressLine2: '',
-      city: '',
-      stateProvince: 'green',
-      postalCode: '',
-      country: 'call',
+      addressLine1: 'testAddress1',
+      addressLine2: 'testAddress2',
+      city: 'testCity',
+      stateProvince: 'testStateprovince',
+      postalCode: 'testPostalCode',
+      country: 'DE',
     };
+    spyOn(component.deleteSite, 'emit');
+    component.selectedSite = mockSelectedSite;
     fixture.detectChanges();
 
     component.onDelete();
     tick(1000);
 
     expect(confirmSpy).toHaveBeenCalled();
-    expect(component.deleteSite.emit).toHaveBeenCalledWith(component.selectedSite.id);
+    expect(component.deleteSite.emit).toHaveBeenCalledWith(mockSelectedSite.id);
   }));
 
   it('set() selectedSite should call onOpenPanel when isPanelOpen is true', () => {
@@ -539,5 +585,4 @@ describe('SitesPanelComponent', () => {
 
     expect(onOpenPanelSpy).toHaveBeenCalledTimes(0);
   });
-
 });
