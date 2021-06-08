@@ -107,7 +107,7 @@ describe('SummaryNewComponent', () => {
     expect(header).toBeTruthy();
   });
 
-  it('should set deactivate flag when call onCanDeactivateChanged()', () => {
+  it('should emit deactivate flag when call onCanDeactivateChanged()', () => {
     const fixture = TestBed.createComponent(SummaryNewComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();

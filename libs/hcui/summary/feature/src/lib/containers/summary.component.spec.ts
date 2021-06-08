@@ -8,7 +8,7 @@ import { StateService } from '../application-services/state.service';
 import { SummaryNewComponent } from './summary-new.component';
 import { SummaryComponent } from './summary.component';
 import * as dialog from 'devextreme/ui/dialog';
-import { using } from 'jasmine-test-cases';
+import { PricedItemsComponent } from '../components/priced-items/priced-items.component';
 
 describe('SummaryComponent', () => {
   const stateServiceStub = {
@@ -33,7 +33,11 @@ describe('SummaryComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        declarations: [SummaryComponent, MockComponent(SummaryNewComponent)],
+        declarations: [
+          SummaryComponent,
+          MockComponent(SummaryNewComponent),
+          MockComponent(PricedItemsComponent)
+        ],
         providers: [
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -99,32 +103,20 @@ describe('SummaryComponent', () => {
     expect(component.cannotDeactivate).toEqual(true);
   })
 
-  it('should set the pricedItemsComponent when call onActivate', () => {
-    const pricedItemsComponent = { isContactsPanelFormChanged: true };
-    const fixture = TestBed.createComponent(SummaryComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    
-    component.onActivate(pricedItemsComponent);
-
-    expect(component.pricedItemsComponent).toEqual(<any>pricedItemsComponent);
-  })
-
   describe('canDeactivate', () => {
-    using.cases(
-      [{ cannotDeactivate: false}], [null]
-    ).it('should return true if cannotDeactivate flag from PricedItemsComponent indicates no changes', (pricedItemsComponent) => {
+    it('should return true if cannotDeactivate flag is false', fakeAsync(() => {
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
-      component.pricedItemsComponent = <any>pricedItemsComponent;
+      const cannotDeactivate = false;
+      component.onCanDeactivateChanged(cannotDeactivate);
       fixture.detectChanges();
 
-      const canDeactivate = component.canDeactivate();
+      const result = component.canDeactivate();
+      
+      expect(result).toEqual(true);
+    }));
 
-      expect(canDeactivate).toBeTruthy();
-    });
-
-    it('should return true if cannotDeactivate indicates changes and discarding them is accepted', fakeAsync(() => {
+    it('should return true if cannotDeactivate flag is true and discard changes confirmation button is pressed', fakeAsync(() => {
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
       const cannotDeactivate = true;
@@ -148,7 +140,7 @@ describe('SummaryComponent', () => {
       })
     );
 
-    it('should return false if cannotDeactivate indicates changes and cancelling them is accepted', fakeAsync(() => {
+    it('should return false if cannotDeactivate flag is true and cancel changes confirmation button is pressed', fakeAsync(() => {
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
       const cannotDeactivate = true;
