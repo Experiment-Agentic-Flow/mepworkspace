@@ -45,6 +45,7 @@
                     [(ngModel)]="formData.industry.value.industry"
                     name="favouriteIndustrySelect" 
                     [clearable]="false"
+                    [disabled]="formData.action === 'edit'"
                     id="favouriteIndustrySelect">
                 </ng-select>
             </div>

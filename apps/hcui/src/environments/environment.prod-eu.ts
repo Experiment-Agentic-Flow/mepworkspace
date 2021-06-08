@@ -9,7 +9,7 @@ export const environment: IEnvironment = {
   redirectUrl: 'https://metrics.trimble.com/login',
   clientIdQ: '&client_id=',
   consumerKey: '629ceee9-0906-4c02-a148-9753602f7a26',
-  productId: '79e50f8e-26d0-40dd-a7f7-9487f8a9ef29',
+  productId: '6669c833-a395-4665-9a65-ec4e12f4b1f1',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
   productSKUs: [
     <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
@@ -52,7 +52,6 @@ export const environment: IEnvironment = {
   organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',
   picklistURI: 'https://euservices.trimbleplatform.com/estimates/picklist',
   pricingUpdateURI: 'https://euservices.trimbleplatform.com/priceupdates',
-  procurementListsURI: 'https://euservices.trimbleplatform.com/procurementlistservice/procurementlist',
   purchaseOrderURI: 'https://euservices.trimbleplatform.com/purchaseorderservice/purchaseorder',
   scheduleItemsURI: 'https://euservices.trimbleplatform.com/estimates/scheduleitem',
   sitesURI: 'https://euservices.trimbleplatform.com/sites/site',

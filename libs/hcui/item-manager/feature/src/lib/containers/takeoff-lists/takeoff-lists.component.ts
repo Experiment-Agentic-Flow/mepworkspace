@@ -3,7 +3,7 @@ import { AreaType, ItemManagerChildComponent } from '@hcworkspace/hcui/item-mana
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { MEPGridComponent, MEPGridOptions, MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 import { StateService } from '../../application-services/state.service';
@@ -26,9 +26,11 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   disableToolbarItem$: Observable<boolean>;
   companyIndustry = '';
   favouriteLists$: Observable<FavoriteViewModel[]>;
+  favouriteListsLoaded$: Observable<boolean>;
   companyId = '';
   itemSelected: EventEmitter<any> = new EventEmitter();
   selectedItemId$: Observable<string>;
+  selectedFavoriteList: FavoriteViewModel;
   modalParameters: any;
   industryList = [];
   gridOptions: MEPGridOptions;
@@ -48,6 +50,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffLists });
     this.itemManagerFacade.loadTakeoffLists();
     this.favouriteLists$ = this.itemManagerFacade.takeoffLists$.pipe(takeWhile(() => this.isAlive));
+    this.favouriteListsLoaded$ = this.itemManagerFacade.takeoffListsLoaded$;
 
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
 
@@ -118,7 +121,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       {
         location: 'after',
         template: 'createAction',
-        text: this.translocoService.translate('itemManager.createList'),
+        text: this.translocoService.translate('itemManager.favorites.createList'),
       },
     ] as MEPToolbarItem[];
     this.itemManagerFacade.setToolbarItems(toolbarItems);
@@ -133,12 +136,13 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.favouriteLists$.pipe(takeWhile(() => this.isAlive)).subscribe((list) => {
       this.hasFavourites = list?.length > 0;
 
-      //set the industry based on the localised value
-      list?.forEach((item) => {
-        item.industry = this.translocoService.translate(`region.${item.industry.toLowerCase()}`);
+      // set translated values for display in grid but do not modify original objects
+      const i18nList = list?.map((item) => {
+        const i18nIndustry = this.translocoService.translate(`region.${item.industry.toLowerCase()}`);
+        return { ...item, industry: i18nIndustry };
       });
 
-      this.gridOptions.dataSource = list;
+      this.gridOptions.dataSource = i18nList;
       this.isDataLoaded = true;
     });
   }
@@ -160,7 +164,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.modalParameters = {
       action: 'create',
       type: itemType,
-      title: this.translocoService.translate('itemManager.createList'),
+      title: this.translocoService.translate('itemManager.favorites.createList'),
       name: {
         label: this.translocoService.translate('name'),
         placeholder: this.translocoService.translate('itemManager.namePlaceholder'),
@@ -180,13 +184,43 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       secondaryCallback: this.modalHide.bind(this),
       sender: this,
       list$: this.favouriteLists$,
-      duplicateNameErrorMessage: this.translocoService.translate('itemManager.takeoffListsDuplicateNameMessage'),
+      duplicateNameErrorMessage: this.translocoService.translate('itemManager.favorites.duplicateNameMessage'),
     };
-    this.setToolbarItems();
+    this.setToolbarItems(); // clear toolbar selected button state
   }
 
-  editItem(): void {
-    throw new Error('Method not implemented.');
+  editItem() {
+    this.modalParameters = null;
+
+    // Map the currently selected favorite industry (localized) back to the original industry 
+    const industryLookup = this.industryList.find(i=>i.localisedIndustry === this.selectedFavoriteList.industry);
+
+    this.modalParameters = {
+      action: 'edit',
+      type: '',
+      title: this.translocoService.translate('itemManager.favorites.editList'),
+      name: {
+        label: this.translocoService.translate('name'),
+        placeholder: this.translocoService.translate('itemManager.namePlaceholder'),
+        value: this.selectedFavoriteList.name
+      },
+      industry: {
+        label: this.translocoService.translate('itemManager.industry'),
+        value: {
+          localisedIndustry: this.selectedFavoriteList.industry, // localized when the grid datasource was set
+          industry: industryLookup.industry
+        },
+      },
+      cancel: this.translocoService.translate('cancel'),
+      submit: this.translocoService.translate('save'),
+      submitButtonIsEnabled: this.submitButtonIsEnabled,
+      primaryCallback: this.modalCallback.bind(this),
+      secondaryCallback: this.modalHide.bind(this),
+      sender: this,
+      list$: this.favouriteLists$,
+      duplicateNameErrorMessage: this.translocoService.translate('itemManager.favorites.duplicateNameMessage'),
+    };
+    this.setToolbarItems(); // clear toolbar selected button state
   }
 
   deleteItem(): void {
@@ -194,9 +228,16 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   }
 
   modalCallback(data) {
-    const favorite = this.createFavorite(data.name.value, data.industry.value.industry);
+    let favorite: FavoriteViewModel;
+    if ( data.action === 'edit' ) {
+      favorite = this.editFavorite(data.name.value, data.industry.value.industry);
+    }
+    else {
+      favorite = this.createFavorite(data.name.value, data.industry.value.industry);
+    }
     this.itemManagerFacade.addTakeoffList(favorite);
     this.modal.instance.hide();
+    this.clearSelectedItem();
   }
 
   modalHide(data) {
@@ -224,7 +265,11 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     return this.translocoService.translate('itemManager.takeoffLists');
   }
 
-  createFavorite(description, industry): FavoriteViewModel {
+  editFavorite(name, industry): FavoriteViewModel {
+    return { ...this.selectedFavoriteList, name: name, industry: industry };
+  }
+
+ createFavorite(description, industry): FavoriteViewModel {
     const favorite = new FavoriteViewModel();
     favorite.name = description;
     favorite.industry = DiscriminatorIndustry[industry];
@@ -237,6 +282,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   onFavouriteListSelected(takeOffList: FavoriteViewModel[]) {
     if (takeOffList?.length > 0) {
       this.itemManagerFacade.setSelectedItem(takeOffList[0].id);
+      this.selectedFavoriteList = takeOffList[0];
       this.setToolbarItems();
     } else {
       this.clearSelectedItem();
@@ -246,6 +292,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   clearSelectedItem(): void {
     this.itemManagerFacade.setSelectedItem(undefined);
     this.mepGrid.dxGrid.instance.deselectAll();
+    this.selectedFavoriteList = null;
     // this is so there is time for the modal to open before the click target is lost by resetting the toolbar
     setTimeout(() => {
         this.setToolbarItems();

@@ -1,9 +1,9 @@
 <header *transloco="let t; read: 'menu'">
   <div id="topNavigation" class="row nav fixed-top p-2">
     <div class="col-2">
-      <img id="topNavigationHamburger" src="./assets/images/hamburger.svg" (click)="toggleSidebar()" />
+      <img *ngIf="!isLogoHidden" id="topNavigationHamburger" src="./assets/images/hamburger.svg" (click)="toggleSidebar()" />
       <a routerLink="/"><img id="logo" class="appIcon" [src]="headerIcon$ | async" /></a>
-      <ng-container *ngIf="selectedEstimate$ | async as selectedEstimate">
+      <ng-container *ngIf="!isLogoHidden && selectedEstimate$ | async as selectedEstimate">
         <div id="verticalLine"></div>
         <span id="estimateName">{{ selectedEstimate.name }}</span>
       </ng-container>

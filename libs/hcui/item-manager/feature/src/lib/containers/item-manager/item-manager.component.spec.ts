@@ -493,5 +493,28 @@ describe('ItemManagerComponent', () => {
       expect(closePanelSpy).toHaveBeenCalled();
     });
 
+  });
+
+  describe('onActionItemClicked()', () => {
+    it('should call addNewClicked() if action is create', () =>{
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      const addSpy = spyOn(component, 'addNewClicked');
+
+      component.onActionItemClicked('create');
+
+      expect(addSpy).toHaveBeenCalled();
+    });
+
+    it('should call editButtonClick() if action is edit', () =>{
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      const editSpy = spyOn(component, 'editButtonClick');
+
+      component.onActionItemClicked('edit');
+
+      expect(editSpy).toHaveBeenCalled();
+    });
+
   })
 });

@@ -1,4 +1,4 @@
-import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
+import * as SearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
@@ -29,8 +29,7 @@ import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { loadPurchaseOrders, PurchaseOrdersActionTypes } from '@hcworkspace/hcui/purchase-orders/data-access';
-import { ProcurementListsActionTypes } from '@hcworkspace/hcui/procurement-lists/data-access';
+import { PurchaseOrdersActionTypes } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { loadSites } from '@hcworkspace/shared/sites/data-access';
 
 @Injectable()
@@ -161,7 +160,7 @@ export class OrchestrationEffects {
       return !url.startsWith('/estimate-takeoff') && activated === true;
     }),
     map(() => {
-      return ContentSearchActions.cancelSearch();
+      return SearchActions.cancelSearch();
     })
   );
 
@@ -183,13 +182,6 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(PurchaseOrdersActionTypes.LoadContacts),
       map(() => ContactsLoadContactsAction())
-    )
-  );
-
-  loadPurchaseOrdersForProcurementLists$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ProcurementListsActionTypes.LoadPurchaseOrders),
-      map(() => loadPurchaseOrders())
     )
   );
 
@@ -220,12 +212,12 @@ export class OrchestrationEffects {
       url: r.payload.routerState.url,
     })),
     filter(({ url }) => {
-      return url.startsWith('/estimate-takeoff/search') || url.startsWith('/graphical-takeoff');
+      return url.startsWith('/estimate-takeoff') || url.startsWith('/graphical-takeoff');
     }),
     mergeMap(() => [
       EstimateTakeoffActions.clearSelectedLineItem(),
       EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
-      ContentSearchActions.clearSearchResultsKeys(),
+      SearchActions.clearSearchResultsKeys(),
     ])
   );
 
@@ -233,7 +225,7 @@ export class OrchestrationEffects {
   clearSearchResultsKeys$ = this.actions$.pipe(
     ofType(EstimateTakeoffActions.createLineItemSuccess),
     map(() => {
-      return ContentSearchActions.clearSearchResultsKeys();
+      return SearchActions.clearSearchResultsKeys();
     })
   );
 
