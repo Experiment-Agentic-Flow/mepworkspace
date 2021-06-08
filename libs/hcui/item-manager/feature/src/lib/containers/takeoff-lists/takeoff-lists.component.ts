@@ -5,7 +5,15 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable } from 'rxjs';
 import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
-import { MEPGridComponent, MEPGridOptions, MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
+import {
+  createToolbarItem,
+  defaultCreateToolbarItem,
+  defaultDeleteToolbarItem,
+  defaultEditToolbarItem,
+  MEPGridComponent,
+  MEPGridOptions,
+  MEPToolbarItem,
+} from '@hcworkspace/hcui/shared/ui';
 import { StateService } from '../../application-services/state.service';
 import { take, takeWhile } from 'rxjs/operators';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
@@ -79,50 +87,23 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.hoverStateEnabled = true;
 
-    //This commented code has been left in as an example how to implement the toolbar for a grid.
-
-    // this.gridOptions.toolbarOptions.toolbarItemClicked = (e) => this.onToolbarItemClicked(e);
-    // this.gridOptions.toolbarOptions.visible = true;
-    // this.gridOptions.toolbarOptions.items = [
-    //   {
-    //     location: "after",
-    //     template: "deleteAction",
-    //     disableItem$: this.disableToolbarItem$,
-    //     tooltipText: this.translocoService.translate('toolbarTemplates.deleteItemTooltip')
-    //   },
-    //   {
-    //     location: "after",
-    //     template: "editAction",
-    //     disableItem$: this.disableToolbarItem$,
-    //     tooltipText: this.translocoService.translate('toolbarTemplates.editItemTooltip')
-    //   },
-    //   {
-    //     location: "after",
-    //     template: "createAction",
-    //     text: this.translocoService.translate('itemManager.createList')
-    //   }
-    // ];
-
     this.gridOptions.onRowDblClick = this.onRowDblClick;
   }
 
   setToolbarItems() {
     const toolbarItems = [
-      {
-        location: 'after',
-        template: 'deleteAction',
+      createToolbarItem({
+        ...defaultDeleteToolbarItem,
         tooltipText: this.translocoService.translate('toolbarTemplates.deleteItemTooltip'),
-      },
-      {
-        location: 'after',
-        template: 'editAction',
+      }),
+      createToolbarItem({
+        ...defaultEditToolbarItem,
         tooltipText: this.translocoService.translate('toolbarTemplates.editItemTooltip'),
-      },
-      {
-        location: 'after',
-        template: 'createAction',
+      }),
+      createToolbarItem({
+        ...defaultCreateToolbarItem,
         text: this.translocoService.translate('itemManager.favorites.createList'),
-      },
+      }),
     ] as MEPToolbarItem[];
     this.itemManagerFacade.setToolbarItems(toolbarItems);
   }
@@ -295,7 +276,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.selectedFavoriteList = null;
     // this is so there is time for the modal to open before the click target is lost by resetting the toolbar
     setTimeout(() => {
-        this.setToolbarItems();
+      this.setToolbarItems();
     }, 100);
   }
 

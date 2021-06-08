@@ -247,18 +247,19 @@ describe('ContentBrowserShellComponent', () => {
     component.isPrimaryButtonEnabled = false;
 
     const testObject = {
-      test: 'test',
+      componentId: 'test',
     };
 
     store.setState({
       ...mockedState,
       Entity: {
+        ...mockedState.Entity,
         selectedEntity: testObject,
-        filters: undefined,
       },
     });
 
     expect(component.isPrimaryButtonEnabled).toBeTruthy();
+    expect(component.parsedValue).toContain(testObject.componentId);
     expect((component as any).selectedItem).toEqual(testObject);
   });
 

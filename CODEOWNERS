@@ -55,7 +55,6 @@ libs/hcui/item-manager/	                                          @@Phoenix
 libs/hcui/mcaa/	                                                  @@EstimationGroup
 libs/hcui/mep-license/	                                          @@EstimationGroup
 libs/hcui/picklist/	                                              @@EstimationGroup
-libs/hcui/purchase-orders/	                                      @@Bizet
 libs/hcui/shared/ui/	                                            @@EstimationGroup
 libs/hcui/shared/ui/src/lib/components/assembly-details/	        @@Quantum
 libs/hcui/shared/ui/src/lib/components/item-catalog-description/	@@Quantum

@@ -84,6 +84,16 @@ $tb_compact_selected_row_background_color: $col_blue_palest;
 
 $tb_compact_hover_row_background_color: $col_blue_palest;
 
+//Row selector
+$tb_compact_row_selector_border_color: $col_gray_2;
+$tb_compact_row_selector_background_color: $col_gray_half;
+
+$tb_compact_selected_row_selector_border_color: $col_gray_5;
+$tb_compact_selected_row_selector_background_color: $col_gray_2;
+
+$tb_compact_hover_row_selector_border_color: $col_gray_5;
+$tb_compact_hover_row_selector_background_color: $col_gray_half;
+
 // grid cell notification variables
 $tb_compact_cell_amber_notification_backgroud_color: $col_yellow_pale_2;
 $tb_compact_cell_read_only_amber_notification_backgroud_color: $col_yellow_pale;
