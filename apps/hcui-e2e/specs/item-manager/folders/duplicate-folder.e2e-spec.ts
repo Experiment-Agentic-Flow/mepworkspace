@@ -36,7 +36,7 @@ describe('Duplicate Folder Name', () => {
 
   describe('Create a duplicate folder name for United States companies', () => {
     it('should create a duplicate folder name for US Mechanical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await _itemManagerHelper.CreateDuplicateFolder(ItemManagerResources.Folder);
       await browser.takeScreenshot().then(png => {
         _screenshotHandler.writeScreenShot(png);
@@ -46,7 +46,7 @@ describe('Duplicate Folder Name', () => {
     });
 
     it('should create a duplicate folder name for US Electrical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
       await _itemManagerHelper.CreateDuplicateFolder(ItemManagerResources.Folder);
       await browser.takeScreenshot().then(png => {
         _screenshotHandler.writeScreenShot(png);
@@ -58,7 +58,7 @@ describe('Duplicate Folder Name', () => {
 
   describe('Create a duplicate folder name for Canada companies', () => {
     it('should create a duplicate folder name for Canada Mechanical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
       await _itemManagerHelper.CreateDuplicateFolder(ItemManagerResources.Folder);
       await browser.takeScreenshot().then(png => {
         _screenshotHandler.writeScreenShot(png);
@@ -68,7 +68,7 @@ describe('Duplicate Folder Name', () => {
     });
 
     it('should create a duplicate folder name for Canada Electrical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAElec);
       await _itemManagerHelper.CreateDuplicateFolder(ItemManagerResources.Folder);
       await browser.takeScreenshot().then(png => {
         _screenshotHandler.writeScreenShot(png);
@@ -80,7 +80,7 @@ describe('Duplicate Folder Name', () => {
 
   describe('Create a duplicate folder name for United Kingdom companies', () => {
     it('should create a duplicate folder name for UK Mechanical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);
       await _itemManagerHelper.CreateDuplicateFolder(ItemManagerResources.Folder);
       await browser.takeScreenshot().then(png => {
         _screenshotHandler.writeScreenShot(png);
@@ -90,7 +90,7 @@ describe('Duplicate Folder Name', () => {
     });
 
     it('should create a duplicate folder name for UK Electrical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);
       await _itemManagerHelper.CreateDuplicateFolder(ItemManagerResources.Folder);
       await browser.takeScreenshot().then(png => {
         _screenshotHandler.writeScreenShot(png);
@@ -102,7 +102,7 @@ describe('Duplicate Folder Name', () => {
 
   describe('Create a duplicate folder name for Switzerland companies', () => {
     it('should create a duplicate folder name for Switzerland Mechanical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
       await _itemManagerHelper.CreateDuplicateFolder(ItemManagerResources.Folder);
       await browser.takeScreenshot().then(png => {
         _screenshotHandler.writeScreenShot(png);
@@ -112,7 +112,7 @@ describe('Duplicate Folder Name', () => {
     });
 
     it('should create a duplicate folder name for Switzerland Electrical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
       await _itemManagerHelper.CreateDuplicateFolder(ItemManagerResources.Folder);
       await browser.takeScreenshot().then(png => {
         _screenshotHandler.writeScreenShot(png);

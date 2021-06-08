@@ -13,10 +13,10 @@ describe('Default Value', () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
       await new NavigationHelper().LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
       await browser.sleep(3000);
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
       await browser.sleep(3000);
     } else {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
       await browser.sleep(3000);
     }
   });

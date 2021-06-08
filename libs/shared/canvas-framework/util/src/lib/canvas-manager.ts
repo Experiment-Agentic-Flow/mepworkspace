@@ -37,6 +37,7 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import PointGroupTool from './tools/point-group';
 import PolygonTool from './tools/polygon';
+import HighlighterLineTool from './tools/highlighter-line';
 
 import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationToolsHandler } from './tools/tools.handler';
@@ -247,6 +248,7 @@ export class CanvasManager implements IMEPCanvas {
     Config.showAdderAndElevation = options.showAdderAndElevation;
 
     //text
+    Config.showSegmentLength = options.showSegmentLength !== false;
     Config.perimeter = options.perimeter;
     Config.area = options.area;
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
@@ -283,7 +285,6 @@ export class CanvasManager implements IMEPCanvas {
     ConnectedLineTool.bindToolConnectedLine();
     PolygonTool.bindTool();
     CalibrateScaleTool.bindToolCalibrateScale();
-    RectangleWorkspaceTool.bindToolRectangleWorkspace();
     ArrowLineTool.bindToolArrowLine();
     PointGroupTool.bindToolPointGroup();
     RectangleTool.bindToolRectangle();
@@ -295,7 +296,11 @@ export class CanvasManager implements IMEPCanvas {
     PaintBrushTool.bindToolBrush();
 
     const toolsHandler = new AnnotationToolsHandler();
-    toolsHandler.bindTools(ActiveCanvas.canvas, [new DimensionLineTool()]);
+    toolsHandler.bindTools(ActiveCanvas.canvas, [
+      new DimensionLineTool(),
+      new HighlighterLineTool(),
+      new RectangleWorkspaceTool(),
+    ]);
 
     //modes
     PatternSearchMode.bindModePatternSearch();
@@ -663,9 +668,7 @@ export class CanvasManager implements IMEPCanvas {
   }
 
   changeToolProperties(properties: any) {
-    ActiveTool.properties.baseFill = ActiveTool.properties.fill = properties.fill;
-    ActiveTool.properties.baseStroke = ActiveTool.properties.stroke = properties.stroke;
-    ActiveTool.properties.baseVertexStroke = ActiveTool.properties.vertexStroke = properties.vertexStroke;
+    ActiveTool.changeProperties(properties);
   }
 
   updateAnnotationReview(object: any, properties: any) {
@@ -1232,7 +1235,7 @@ export class CanvasManager implements IMEPCanvas {
 
   setDrawingScale(scale: any) {
     if (scale) {
-      Config.SCALEMULTIPLIER = Calculate.scaleMultiplier(scale);
+      Config.SCALEMULTIPLIER = Calculate.getScaleMultiplier(scale);
       Config.DRAWINGSCALE = scale;
     }
   }
@@ -1365,7 +1368,7 @@ export class CanvasManager implements IMEPCanvas {
             y = results[obj].centerY;
           }
 
-          var coord = Calculate.originOffsetFlipY(x, y);
+          const coord = Calculate.getOriginOffsetFlipY(x, y);
           options.left = coord.x;
           options.top = coord.y;
           options.width = 15;
@@ -1439,7 +1442,7 @@ export class CanvasManager implements IMEPCanvas {
           y = results[obj].centerY;
         }
 
-        var coord = Calculate.originOffsetFlipY(x, y);
+        const coord = Calculate.getOriginOffsetFlipY(x, y);
         options.left = coord.x;
         options.top = coord.y;
         options.width = results[obj].width;

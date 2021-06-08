@@ -32,10 +32,10 @@ describe('Item Manager drilldown search for empty custom item in graphical takeo
 
   describe('Create custom item and drill down to empty search for it in graphical takeoff for United States companies', () => {
     it('should create custom item and drill down to empty search for it in graphical takeoff for US Mechanical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.DrilldownEmptyItemsSearchGraphicalTakeoff(
-        CompanySettingsResources.UnitedStatesCompanyMechanical,
+        CompanySettingsResources.USMech,
         _estimate,
         CustomItemListsResources.Graphical
       );
@@ -50,10 +50,10 @@ describe('Item Manager drilldown search for empty custom item in graphical takeo
     });
 
     it('should create custom item and drill down to empty search for it in graphical takeoff for US Electrical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.DrilldownEmptyItemsSearchGraphicalTakeoff(
-        CompanySettingsResources.UnitedStatesCompanyElectrical,
+        CompanySettingsResources.USElec,
         _estimate,
         CustomItemListsResources.Graphical
       );
@@ -70,10 +70,10 @@ describe('Item Manager drilldown search for empty custom item in graphical takeo
 
   describe('Create custom item and drill down to empty search for it in graphical takeoff for Canada companies', () => {
     it('should create custom item and drill down to empty search for it in graphical takeoff for Canada Mechanical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.DrilldownEmptyItemsSearchGraphicalTakeoff(
-        CompanySettingsResources.CanadaCompanyMechanical,
+        CompanySettingsResources.CAMech,
         _estimate,
         CustomItemListsResources.Graphical
       );
@@ -88,10 +88,10 @@ describe('Item Manager drilldown search for empty custom item in graphical takeo
     });
 
     it('should create custom item and drill down to empty search for it in graphical takeoff for Canada Electrical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAElec);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.DrilldownEmptyItemsSearchGraphicalTakeoff(
-        CompanySettingsResources.CanadaCompanyElectrical,
+        CompanySettingsResources.CAElec,
         _estimate,
         CustomItemListsResources.Graphical
       );
@@ -108,10 +108,10 @@ describe('Item Manager drilldown search for empty custom item in graphical takeo
 
   describe('Create custom item and drill down to empty search for it in graphical takeoff for United Kingdom companies', () => {
     it('should create custom item and drill down to empty search for it in graphical takeoff for United Kingdom Mechanical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.DrilldownEmptyItemsSearchGraphicalTakeoff(
-        CompanySettingsResources.UnitedKingdomCompanyMechanical,
+        CompanySettingsResources.UKMech,
         _estimate,
         CustomItemListsResources.Graphical
       );
@@ -126,10 +126,10 @@ describe('Item Manager drilldown search for empty custom item in graphical takeo
     });
 
     it('should create custom item and drill down to empty search for it in graphical takeoff for United Kingdom Electrical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.DrilldownEmptyItemsSearchGraphicalTakeoff(
-        CompanySettingsResources.UnitedKingdomCompanyElectrical,
+        CompanySettingsResources.UKElec,
         _estimate,
         CustomItemListsResources.Graphical
       );
@@ -146,10 +146,10 @@ describe('Item Manager drilldown search for empty custom item in graphical takeo
 
   describe('Create custom item and drill down to empty search for it in graphical takeoff for Switzerland companies', () => {
     it('should create custom item and drill down to empty search for it in graphical takeoff for Switzerland Mechanical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.DrilldownEmptyItemsSearchGraphicalTakeoff(
-        CompanySettingsResources.SwitzerlandCompanyMechanical,
+        CompanySettingsResources.CHMech,
         _estimate,
         CustomItemListsResources.Graphical
       );
@@ -164,10 +164,10 @@ describe('Item Manager drilldown search for empty custom item in graphical takeo
     });
 
     it('should create custom item and drill down to empty search for it in graphical takeoff for Switzerland Electrical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.DrilldownEmptyItemsSearchGraphicalTakeoff(
-        CompanySettingsResources.SwitzerlandCompanyElectrical,
+        CompanySettingsResources.CHElec,
         _estimate,
         CustomItemListsResources.Graphical
       );

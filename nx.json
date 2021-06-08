@@ -38,9 +38,6 @@
     "adminpicklist": {
       "tags": []
     },
-    "share": {
-      "tags": []
-    },
     "ui-common": {
       "tags": []
     },
@@ -311,7 +308,7 @@
     "hcui-contracts-feature": {
       "tags": ["scope:hcui", "type:feature"]
     },
-    "hcui-content-providers-item-library-data-access": {
+    "hcui-content-providers-my-content-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
     },
     "hcui-purchase-orders-ui": {
@@ -347,15 +344,6 @@
     },
     "teklamep-quickconnector-shell": {
       "tags": []
-    },
-    "hcui-procurement-lists-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
-    },
-    "hcui-procurement-lists-feature": {
-      "tags": ["scope:hcui", "type:feature"]
-    },
-    "hcui-procurement-lists-ui": {
-      "tags": ["scope:hcui", "type:ui"]
     },
     "contentbrowser": {
       "tags": []

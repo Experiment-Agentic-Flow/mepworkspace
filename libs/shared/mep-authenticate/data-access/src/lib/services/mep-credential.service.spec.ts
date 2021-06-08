@@ -6,7 +6,7 @@ import { SessionToken } from '../models/session-token.model';
 import { SessionResponse } from '../models/session-response.model';
 
 describe('MepCredentialService', () => {
-  let credService: MepCredentialService;
+  let credentialsService: MepCredentialService;
   let configStub: MepAuthenticateDataAccessConfig;
   let httpTestingController: HttpTestingController;
 
@@ -22,7 +22,7 @@ describe('MepCredentialService', () => {
     });
 
     httpTestingController = TestBed.inject(HttpTestingController);
-    credService = TestBed.inject(MepCredentialService);
+    credentialsService = TestBed.inject(MepCredentialService);
   });
 
   it('should be created', () => {
@@ -32,7 +32,7 @@ describe('MepCredentialService', () => {
 
   describe('log in via tpass', () => {
     it('should log in', () => {
-      credService.loginAuthViaTpass('code', 'product').subscribe((_) => {});
+      credentialsService.loginAuthViaTpass('code', 'product').subscribe((_) => {});
 
       const req = httpTestingController.expectOne('http://service/authentications/authentication/code/product');
       expect(req.request.method).toEqual('POST');
@@ -42,7 +42,7 @@ describe('MepCredentialService', () => {
     });
 
     it('should login and error', () => {
-      credService.loginAuthViaTpass('code', 'product').subscribe((_) => {});
+      credentialsService.loginAuthViaTpass('code', 'product').subscribe((_) => {});
 
       const req = httpTestingController
         .expectOne('http://service/authentications/authentication/code/product')
@@ -56,7 +56,7 @@ describe('MepCredentialService', () => {
       const accessToken = 'fakeAccessToken';
       const sessionResponse = { accessToken } as SessionResponse;
 
-      credService.getSession(accessToken).subscribe((session) => {
+      credentialsService.getSession(accessToken).subscribe((session) => {
         expect(session).toEqual(sessionResponse);
         done();
       });
@@ -68,7 +68,7 @@ describe('MepCredentialService', () => {
     });
 
     it('should return null on error', (done) => {
-      credService.getSession('fakeAccessToken').subscribe((session) => {
+      credentialsService.getSession('fakeAccessToken').subscribe((session) => {
         expect(session).toBeNull();
         done();
       });
@@ -80,14 +80,14 @@ describe('MepCredentialService', () => {
 
   describe('is the session valid', () => {
     it('should check session', () => {
-      credService.isSessionValid().subscribe((_) => {});
+      credentialsService.isSessionValid().subscribe((_) => {});
 
       const req = httpTestingController.expectOne('http://service/authorizations/session');
       expect(req.request.method).toEqual('GET');
     });
 
     it('should error on session check', () => {
-      credService.isSessionValid().subscribe((_) => {});
+      credentialsService.isSessionValid().subscribe((_) => {});
 
       const req = httpTestingController
         .expectOne('http://service/authorizations/session')
@@ -98,19 +98,34 @@ describe('MepCredentialService', () => {
 
   describe('it should log out', () => {
     it('should log out', () => {
-      credService.logout('foobar').subscribe((_) => {});
+      credentialsService.logout('foobar').subscribe((_) => {});
 
       const req = httpTestingController.expectOne('http://service/authentications/authentication/foobar');
       expect(req.request.method).toEqual('DELETE');
     });
 
     it('should hit an error logging out', () => {
-      credService.logout('foobar').subscribe((_) => {});
+      credentialsService.logout('foobar').subscribe((_) => {});
 
       const req = httpTestingController
         .expectOne('http://service/authentications/authentication/foobar')
         .error(new ErrorEvent('network error'));
       expect(req).toBeFalsy();
+    });
+  });
+
+  describe('refreshToken', () => {
+    it('should get a new session token for the provided access token being refreshed', () => {
+      let result;
+      credentialsService.refreshToken('access-token').subscribe(response => result =  response);
+      const req = httpTestingController.expectOne('http://service/authentications/authentication/refresh/access-token');
+      const token: SessionToken = <any>{ uuid: 'uuid' };
+      req.flush(token);
+
+      expect(result).toEqual(token);
+
+      expect(req.request.method).toEqual('POST');
+      expect(result).toEqual(token);
     });
   });
 });

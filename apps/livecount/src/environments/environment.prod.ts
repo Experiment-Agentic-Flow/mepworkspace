@@ -9,7 +9,9 @@ export const environment: IEnvironment = {
   consumerKey: '9fcc6073-ca7c-41c1-ae00-7e35dfc6ecff',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
-  authorizationURI: 'https://services.trimbleplatform.com/authentications',
+  authorizationURI: 'https://services.trimbleplatform.com/authorizations',
+  annotationsURI:  "https://services.trimbleplatform.com/annotations",
+
   productSKUs: [
     //TODO:
   ],

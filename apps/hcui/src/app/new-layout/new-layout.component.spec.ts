@@ -1,7 +1,7 @@
 import { HttpClientModule } from '@angular/common/http';
 import { Component, Input, Directive } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Routes} from '@angular/router';
+import { Router, Routes} from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { ApplicationSettingsConfig, ApplicationSettingsFacade, ApplicationSettingsConfigService } from '@hcworkspace/application-settings';
@@ -47,7 +47,7 @@ describe('NewLayoutComponent', () => {
   let subject: NewLayoutComponent;
   let fixture: ComponentFixture<NewLayoutComponent>;
   let routes: Routes;
-
+  let routesWithoutSidebar = ['/customers'];
   const appSettingsConfig: ApplicationSettingsConfig = {
     applicationSettingsURI: 'https://applicationsettingsTest',
     regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
@@ -167,6 +167,32 @@ describe('NewLayoutComponent', () => {
     });
   });
 
+  routesWithoutSidebar.forEach((route) => {
+    it(`should set isSidebarShown to false when route is ${route}`, async (done) => {
+      const router: Router = TestBed.inject(Router);
+      fixture = TestBed.createComponent(NewLayoutComponent);
+      subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      router.navigate([route]).then(() => {
+        expect(subject.isSidebarShown).toEqual(false);
+        done();
+      });
+    });
+  });
+
+  it(`should set isSidebarShown to true if the sidebar should be shown on current route`, async (done) => {
+    const router: Router = TestBed.inject(Router);
+    fixture = TestBed.createComponent(NewLayoutComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    router.navigate(['/takeoff']).then(() => {
+      expect(subject.isSidebarShown).toEqual(true);
+      done();
+    });
+  });
+
   it('should check loadDxMessage', () => {
     fixture = TestBed.createComponent(NewLayoutComponent);
     subject = fixture.componentInstance;
@@ -232,9 +258,8 @@ describe('NewLayoutComponent', () => {
     // clicked on the button to collapse
     subject.hamburgerClickEventHandler();
 
-    expect(subject.sidebarWidth).toEqual("52px");
+    expect(subject.sidebarWidth).toEqual("56px");
     expect(subject.isSidebarExpanded).toEqual(false);
-
     // clicked on the button to expand
     subject.hamburgerClickEventHandler();
     expect(subject.sidebarWidth).toEqual("229px");

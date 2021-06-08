@@ -5,7 +5,7 @@ import { ItemManagerObject, Origin, Discriminator, PartViewModel, initFolderInfo
 import { ActiveArea } from '../models/active-area';
 import { Breadcrumb } from '../models/breadcrumb.model';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
-import { FavoriteViewModel } from '../models/favorite.model';
+import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 
 describe('Item Manager Reducer', () => {
   let testFolder: ItemManagerObject;
@@ -303,6 +303,26 @@ describe('Item Manager Reducer', () => {
       const initialAction = ItemManagerActions.addTakeoffListSuccess(<any>mockTakeoffList);
       const newState = itemManagerReducer(initialState, initialAction);
       expect(newState.takeoffLists.length).toBe(1);
+    });
+
+    it('should update an existing takeoff list', () => {
+      let initialState: ItemManagerState = <any>{
+        takeoffLists: [ 
+          { id: 'abc123', name: 'fave1', industry: DiscriminatorIndustry.Electrical }, 
+          { id: 'def456', name: 'fave2', industry: DiscriminatorIndustry.Mechanical } 
+        ]
+      };
+
+      let mockTakeoffList: FavoriteViewModel = {
+        id: 'abc123',
+        name: 'fave42',
+        industry: DiscriminatorIndustry.Electrical
+      };
+
+      const initialAction = ItemManagerActions.addTakeoffListSuccess(<any>mockTakeoffList);
+      const newState = itemManagerReducer(initialState, initialAction);
+      expect(newState.takeoffLists.length).toBe(2);
+      expect(newState.takeoffLists.some(list => list.name === 'fave42' && list.id === 'abc123')).toBe(true);
     });
 
   });
@@ -1155,6 +1175,41 @@ describe('Item Manager Reducer', () => {
       expect(newState).toBe(initialState);
     });
   });
+
+  describe('addFavoriteListItemSuccess', () => {
+    it('should add to the selected Favorite items in state', () =>{
+      const initialState: ItemManagerState = <any> {
+        selectedFavorite: {
+          items: [{id: "56123"}]
+        }
+      };
+      
+      const action = ItemManagerActions.addFavoriteListItemSuccess(<any>{sourceId: "12346"});
+
+      const newState = itemManagerReducer(initialState, action);
+      expect(newState.selectedFavorite).toEqual(<any>{
+        items: [{id: "56123"},{sourceId: "12346"}]
+      });
+    })
+  });
+
+  describe('loadFavoriteSuccess', () => {
+    it('should add to the selected Favorite items in state', () =>{
+      const initialState: ItemManagerState = <any> { };
+      
+      const action = ItemManagerActions.loadFavoriteSuccess(<any>{
+        id: "894121",
+        items: [{id: "56123"}]
+      });
+
+      const newState = itemManagerReducer(initialState, action);
+      expect(newState.selectedFavorite).toEqual(<any>{
+        id: "894121",
+        items: [{id: "56123"}]
+      });
+    })
+  });
+
 
 });
 

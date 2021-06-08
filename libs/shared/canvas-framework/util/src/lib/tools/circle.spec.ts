@@ -18,7 +18,7 @@ describe('Circle Tool', () => {
     spyOn(ActiveCanvas.circleAreaText, 'set');
     spyOn(ActiveCanvas.circleLengthText, 'set');
 
-    spyOn(Calculate, 'circleDimensions');
+    spyOn(Calculate, 'setCircleDimensions');
 
     spyOn(ObjectFactory, 'buildCircle').and.callFake(() => new fabric.Circle());
 
@@ -27,7 +27,7 @@ describe('Circle Tool', () => {
 
   describe('on mouse:move', () => {
     it('should set text for area', () => {
-      (Calculate.circleDimensions as jasmine.Spy).and.callFake((circle) => {
+      (Calculate.setCircleDimensions as jasmine.Spy).and.callFake((circle) => {
         circle.area = 12.34;
       });
       Config.DRAWINGSCALE.scaleType = 'Scaled';
@@ -43,7 +43,7 @@ describe('Circle Tool', () => {
     });
 
     it('should set text for perimeter', () => {
-      (Calculate.circleDimensions as jasmine.Spy).and.callFake((circle) => {
+      (Calculate.setCircleDimensions as jasmine.Spy).and.callFake((circle) => {
         circle.length = 43.21;
       });
       Config.DRAWINGSCALE.scaleType = 'Scaled';

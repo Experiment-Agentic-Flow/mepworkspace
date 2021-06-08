@@ -1,6 +1,7 @@
 import { FabricExtensionsAmorphousVertex } from './fabric.extensions.amorphous-vertex';
 import { FabricExtensionsObject } from './fabric.extensions.object';
 import { FabricExtensionsPolyVertex } from './fabric.extensions.poly-vertex';
+import { FabricExtensionsRectangleWorkspace } from './fabric.extensions.rectangle-workspace';
 import { FabricExtensionsStickyNote } from './fabric.extensions.sticky-note';
 
 export class FabricExtensionsService {
@@ -8,6 +9,7 @@ export class FabricExtensionsService {
     FabricExtensionsAmorphousVertex.initialize();
     FabricExtensionsObject.initialize();
     FabricExtensionsPolyVertex.initialize();
+    FabricExtensionsRectangleWorkspace.initialize();
     FabricExtensionsStickyNote.initialize();
   }
 }
