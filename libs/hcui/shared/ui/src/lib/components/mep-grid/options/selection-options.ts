@@ -1,10 +1,15 @@
 import { dxDataGridSelection } from 'devextreme/ui/data_grid';
 
-export const defaultSelectionOptions: dxDataGridSelection = {
+export interface MEPSelectionOptions extends dxDataGridSelection {
+  showRowSelector?: boolean;
+}
+
+export const defaultSelectionOptions: MEPSelectionOptions = {
   mode: 'single',
-  showCheckBoxesMode: 'none'
+  showCheckBoxesMode: 'none',
+  showRowSelector: false
 };
 
-export const createSelectionOptions = (options?: Partial<dxDataGridSelection>): dxDataGridSelection => {
+export const createSelectionOptions = (options?: Partial<MEPSelectionOptions>): MEPSelectionOptions => {
   return { ...defaultSelectionOptions, ...options };
 };
