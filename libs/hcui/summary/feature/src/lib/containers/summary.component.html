@@ -1,8 +1,10 @@
-<mep-summary-new 
-  *ngIf="isNewSummary$ | async"
-  (canDeactivateChanged)="onCanDeactivateChanged($event)">
-</mep-summary-new>
+<ng-template #newSummary [ngIf]="isNewSummary$ | async" [ngIfElse]="oldSummary">
+  <mep-summary-new  (canDeactivateChanged)="onCanDeactivateChanged($event)">
+  </mep-summary-new>  
+</ng-template>
 
-<div *ngIf="!(isNewSummary$ | async)">
-  <router-outlet (activate)="onActivate($event)"></router-outlet>
-</div>
+<ng-template #oldSummary>
+  <div>
+    <router-outlet (activate)="onActivate($event)"></router-outlet>
+  </div>  
+</ng-template>
