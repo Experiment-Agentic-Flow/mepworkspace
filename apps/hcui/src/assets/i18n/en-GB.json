@@ -646,6 +646,11 @@
     },
     "upload": "Upload",
     "uploadYourDrawingsModalTitle": "Upload your drawings",
+    "workspaceProperties": {
+      "createWorkspace": "Create Workspace",
+      "cancelButton": "Cancel",
+      "saveButton": "Save"
+    },
     "deleteTakeoff": {
       "title": "Delete Takeoff",
       "deleteButton": "Delete",

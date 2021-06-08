@@ -1,7 +1,21 @@
+import Constants from '../config/constants';
+
 export default class CallbackHandler {
   static invoke = function (funcargs: any) {
     console.log('callback handler not set.');
   };
+
+  static invokeInput(name, data) {
+    CallbackHandler.invoke({
+      type: 'input',
+      name,
+      data,
+    });
+  }
+
+  static invokeCreateWorskpaceCallback(data: CreateWorkspaceCallbackData) {
+    this.invokeInput(Constants.CALLBACK.createWorkspaceCallback, data);
+  }
 
   static setCallbackHandler(handler: any) {
     this.invoke = handler;
@@ -12,4 +26,10 @@ export default class CallbackHandler {
   static linkedViewInitialPointPlaced: any;
   static linkedViewSecondaryPointPlaced: any;
   static deleteRemoteAnnotationById: any;
+}
+
+export interface CreateWorkspaceCallbackData {
+  workspace: any;
+  saveCallback: () => void;
+  cancelCallback: () => void;
 }

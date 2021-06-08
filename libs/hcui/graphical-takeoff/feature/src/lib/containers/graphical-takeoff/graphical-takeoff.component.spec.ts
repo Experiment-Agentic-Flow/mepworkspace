@@ -8,6 +8,7 @@ import { AnnotationObjectInfo, CanvasModule, ToolsService } from '@hcworkspace/c
 import {
   AuditTrailRecord,
   CANVAS_CALLBACK,
+  CANVAS_CALLBACK_TYPE,
   CanvasCommand,
   CanvasObject,
   COMMAND,
@@ -51,6 +52,7 @@ import { CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature'
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -447,6 +449,7 @@ describe('GraphicalTakeoffComponent', () => {
           DxContextMenuDoubleComponent,
           DxPopupTestDoubleComponent,
           MockTakeoffAddCustomItemComponent,
+          MockComponent(CreateWorkspacePopupComponent),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -2693,6 +2696,28 @@ describe('GraphicalTakeoffComponent', () => {
         });
       });
     });
+  });
+
+  describe('onCanvasInputRequiredEvent', () => {
+    describe('on "createWorkspaceCallback"', () => {
+      it('should display create workspace popup', () => {
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        const popup: CreateWorkspacePopupComponent = fixture.debugElement.query(
+          By.directive(CreateWorkspacePopupComponent)
+        ).componentInstance;
+
+        spyOn(popup, 'display');
+        component.onCanvasInputRequiredEvent({
+          name: CANVAS_CALLBACK.createWorkspaceCallback,
+          type: CANVAS_CALLBACK_TYPE.input,
+          data: { workspace: { id: 'workspaceId' } },
+        });
+
+        expect(popup.display).toHaveBeenCalledWith({ workspace: { id: 'workspaceId' } });
+      });
+    })
   });
 
   describe('extractRawShapes()', () => {

@@ -75,6 +75,7 @@
       </div>
     </dx-popup>
   </div>
+  <mep-create-workspace-popup></mep-create-workspace-popup>
   <!-- Canvas -->
   <mep-canvas
     id="canvas"
@@ -89,6 +90,7 @@
     [rotationChange]="currentRotation"
     [notifyOnDelete]="true"
     (dataChangedEvent)="onDataChanged($event)"
+    (inputRequiredEvent)="onCanvasInputRequiredEvent($event)"
     [isCanvasRefreshEnabled]="isCanvasRefreshEnabled$ | async"
     (toggleCanvasRefresh)="onEnableCanvasRefresh()"
   >
