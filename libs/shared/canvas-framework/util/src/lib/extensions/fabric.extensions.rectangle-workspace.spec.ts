@@ -44,6 +44,29 @@ describe('FabricExtensionsRectangleWorkspace', () => {
       const obj = new fabric.RectangleWorkspace({ fontWeight });
       expect(obj.fontWeight).toBe(fontWeight);
     });
+
+    it('should call super initialize() with given options', () => {
+      const obj = new fabric.RectangleWorkspace({});
+      spyOn(obj, 'callSuper');
+      spyOn(obj, 'set');
+
+      const options = { left: 100, top: 50 };
+      obj.initialize(options);
+
+      expect(obj.callSuper).toHaveBeenCalledBefore(obj.set as jasmine.Spy);
+      expect(obj.callSuper).toHaveBeenCalledWith('initialize', options);
+    });
+
+    it('should call super initialize() with empty options if not given any', () => {
+      const obj = new fabric.RectangleWorkspace({});
+      spyOn(obj, 'callSuper');
+      spyOn(obj, 'set');
+
+      obj.initialize();
+
+      expect(obj.callSuper).toHaveBeenCalledBefore(obj.set as jasmine.Spy);
+      expect(obj.callSuper).toHaveBeenCalledWith('initialize', {});
+    });
   });
 
   describe('_render()', () => {
@@ -65,8 +88,21 @@ describe('FabricExtensionsRectangleWorkspace', () => {
       obj._render(ctx);
 
       expect(ctx.font).toBe('bold 16px Arial');
-      expect(ctx.fillStyle).toBe('pink')
+      expect(ctx.fillStyle).toBe('pink');
       expect(ctx.fillText).toHaveBeenCalledWith('My Workspace', -45, -179);
+    });
+
+    it('should call super _render() before rendering text', () => {
+      const obj = new fabric.RectangleWorkspace({});
+      spyOn(obj, 'callSuper');
+      const ctx = {
+        fillText: jasmine.createSpy('ctx.fillText') as any,
+      } as CanvasRenderingContext2D;
+
+      obj._render(ctx);
+
+      expect(obj.callSuper).toHaveBeenCalledBefore(ctx.fillText as jasmine.Spy);
+      expect(obj.callSuper).toHaveBeenCalledWith('_render', ctx);
     });
   });
 });

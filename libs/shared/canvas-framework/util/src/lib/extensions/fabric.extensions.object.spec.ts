@@ -30,7 +30,7 @@ describe('FabricExtensionsObject', () => {
     });
 
     describe('rect', () => {
-      it('should be rezied to bounding box', () => {
+      it('should be resized to bounding box', () => {
         const width = 85.254,
           height = 2.5,
           scaleMultiplier = 3,
@@ -53,7 +53,7 @@ describe('FabricExtensionsObject', () => {
     });
 
     describe('rectangleWorkspace', () => {
-      it('should be rezied to bounding box', () => {
+      it('should be resized to bounding box', () => {
         const width = 85.254,
           height = 2.5,
           scaleMultiplier = 3,
