@@ -1,0 +1,31 @@
+import { createAction, props } from '@ngrx/store';
+
+export const searchTermUpdated = createAction('[Content Search] SEARCH_TERM_UPDATED', props<{ searchTerm: string }>());
+
+export const pageSizeUpdated = createAction('[Content Search] PAGE_SIZE_UPDATED', props<{ pageSize: number }>());
+
+export const loadSearchResultsSuccess = createAction(
+  '[Content Search] LOAD_SEARCH_RESULTS_SUCCESS',
+  props<{ results: any[] }>()
+);
+export const loadSearchResultsFailed = createAction('[Content Search] LOAD_SEARCH_RESULTS_FAILED');
+
+export const searchResultsPageChanged = createAction(
+  '[Content Search] SEARCH_RESULTS_PAGE_CHANGED',
+  props<{ pageNumber: number; pageSize: number }>()
+);
+export const loadPagedSearchResultsSuccess = createAction(
+  '[Content Search] LOAD_PAGED_SEARCH_RESULTS_SUCCESS',
+  props<{ pageNumber: number; results: any[]; totalCount: number }>()
+);
+export const loadPagedSearchResultsFailed = createAction('[Content Search] LOAD_PAGED_SEARCH_RESULTS_FAILED');
+
+export const cancelSearch = createAction('[Content Search] CANCEL_SEARCH');
+
+export const clearState = createAction('[Content Search] CLEAR_STATE');
+
+export const searchResultsSelected = createAction('[Content Search] SEARCH_RESULTS_SELECTED', (payload: string[]) => ({
+  payload,
+}));
+
+export const clearSearchResultsKeys = createAction('[Content Search] CLEAR_SEARCH_RESULTS_KEYS');

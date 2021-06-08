@@ -23,7 +23,6 @@ export interface IEnvironment {
     readonly connectEcomURI: string;
     readonly consumerURI: string;
     readonly contactsURI: string;
-    readonly contractManagementAppURI: string;
     readonly contractManagementURI: string;
     readonly contractsURI: string;
     readonly directCostURI: string;
@@ -48,7 +47,6 @@ export interface IEnvironment {
     readonly organizerURI: string;
     readonly picklistURI: string;
     readonly pricingUpdateURI: string;
-    readonly procurementListsURI: string;
     readonly purchaseOrderURI: string;
     readonly scheduleItemsURI: string;
     readonly sitesURI: string;
@@ -89,7 +87,6 @@ export class IEnvironmentTest implements IEnvironment {
     connectEcomURI = null;
     consumerURI = null;
     contactsURI = null;
-    contractManagementAppURI = null;
     contractManagementURI = null;
     contractsURI = null;
     directCostURI = null;
@@ -114,7 +111,6 @@ export class IEnvironmentTest implements IEnvironment {
     organizerURI = null;
     picklistURI = null;
     pricingUpdateURI = null;
-    procurementListsURI = null;
     purchaseOrderURI = null;
     scheduleItemsURI = null;
     sitesURI = null;

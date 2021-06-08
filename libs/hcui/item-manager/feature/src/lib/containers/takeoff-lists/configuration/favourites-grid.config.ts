@@ -1,7 +1,6 @@
 import { FavouritesGridColumnDefinition } from './favourites-grid-column-definition';
 import { Injectable } from '@angular/core';
-import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-import { createToolbarOptions } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/toolbar-options';
+import { createGridOptions, createToolbarOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 
 /**
  * Wrapper class to inject the underlying grid view configuration

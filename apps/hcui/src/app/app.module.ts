@@ -35,8 +35,6 @@ import { StateService as SummaryStateServiceDataAccessInterface } from '@hcworks
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { StateService as PurchaseOrdersStateServiceInterface } from '@hcworkspace/hcui/purchase-orders/feature';
 import { PurchaseOrdersFeatureStateService } from './module-services/purchase-orders-feature-state.service';
-import { StateService as ProcurementListsStateServiceInterface } from '@hcworkspace/hcui/procurement-lists/feature';
-import { ProcurementListsFeatureStateService } from './module-services/procurement-lists-feature-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
@@ -110,9 +108,6 @@ import { sitesConfig } from './module-configs/sites.config';
 import { purchaseOrdersConfig } from './module-configs/purchase-orders.config';
 import { HcuiPurchaseOrdersDataAccessModule } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { HcuiPurchaseOrdersFeatureModule } from '@hcworkspace/hcui/purchase-orders/feature';
-import { HcuiProcurementListsDataAccessModule } from '@hcworkspace/hcui/procurement-lists/data-access';
-import { HcuiProcurementListsFeatureModule } from '@hcworkspace/hcui/procurement-lists/feature';
-import { procurementListsConfig } from './module-configs/procurement-lists.config';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
@@ -208,7 +203,6 @@ import { AppMenuComponent } from './app-menu/app-menu.component';
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
     { provide: SummaryStateServiceDataAccessInterface, useExisting: SummaryFeatureStateService },
     { provide: PurchaseOrdersStateServiceInterface, useExisting: PurchaseOrdersFeatureStateService },
-    { provide: ProcurementListsStateServiceInterface, useExisting: ProcurementListsFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
@@ -341,8 +335,6 @@ import { AppMenuComponent } from './app-menu/app-menu.component';
     SharedSitesDataAccessModule.forRoot(sitesConfig),
     HcuiPurchaseOrdersDataAccessModule.forRoot(purchaseOrdersConfig),
     HcuiPurchaseOrdersFeatureModule,
-    HcuiProcurementListsDataAccessModule.forRoot(procurementListsConfig),
-    HcuiProcurementListsFeatureModule,
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     HcuiEstimateTakeoffDataAccessModule.forRoot(estimateTakeoffConfig),
     HcuiEstimateTakeoffFeatureModule,
