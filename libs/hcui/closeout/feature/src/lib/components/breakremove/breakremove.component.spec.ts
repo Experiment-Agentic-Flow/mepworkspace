@@ -4,6 +4,7 @@ import { BreakremoveComponent } from './breakremove.component';
 import { BreakdownType, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
+import { By } from '@angular/platform-browser';
 
 describe('BreakremoveComponent', () => {
   let component: BreakremoveComponent;
@@ -76,5 +77,20 @@ describe('BreakremoveComponent', () => {
     // Assert
     expect(breakSpy).toHaveBeenCalledWith(false);
     expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it('should show the remove dialog content and buttons on removing the Work Breakdown', () => {
+    const fixture = TestBed.createComponent(BreakremoveComponent);
+    component = fixture.componentInstance;
+    component.selectedBreakdownType = BreakdownType.WorkBreakdown;
+    fixture.detectChanges();
+
+    const dialogContent = fixture.debugElement.query(By.css('.breakremove-content')).nativeElement;
+    const cancelButton = fixture.debugElement.query(By.css('#btnCancel')).nativeElement;
+    const removeButton = fixture.debugElement.query(By.css('#btnRemoveBreakdown')).nativeElement;
+
+    expect(dialogContent.textContent).toEqual(' en.breakdownFactoring.removingYourWbs ');
+    expect(cancelButton).not.toBeNull();
+    expect(removeButton).not.toBeNull();
   });
 });

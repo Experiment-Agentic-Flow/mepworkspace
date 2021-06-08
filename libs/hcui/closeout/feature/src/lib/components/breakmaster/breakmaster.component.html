@@ -44,7 +44,7 @@
   <div class="breakdown-popup-content" *dxTemplate="let data of 'content'">
     <mep-breakremove
       (cancelRemove)="onCancelBreakdownRemove($event)"
-      (removeBreakdownType)="onRemoveBreakdownType($event)"
+      (removeBreakdownType)="onRemoveBreakdownType()"
       [selectedBreakdownType]="breakdownPayloadModelCopy.selectedBreakdown"
     ></mep-breakremove>
   </div>
