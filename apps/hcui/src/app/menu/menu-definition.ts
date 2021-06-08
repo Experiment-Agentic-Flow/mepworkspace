@@ -189,8 +189,8 @@ export class MenuDefinition {
     menuCloseOut.icon = 'icon-closeout.svg';
     menuCloseOut.items = [];
     menuCloseOut.items.push(this.labor());
-    menuCloseOut.items.push(this.prelims());
     menuCloseOut.items.push(this.rentalEquipment());
+    menuCloseOut.items.push(this.prelims());
     menuCloseOut.items.push(this.subContractors());
     menuCloseOut.items.push(this.finalPricing());
 
