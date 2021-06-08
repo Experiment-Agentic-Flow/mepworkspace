@@ -92,6 +92,7 @@ export class CreateAndAddTakeoffItemPage {
     takeoffQuantityWarningMessage = element(by.id('addTakeoffItemSlider')).element(by.id('quantityForm-takeoff-add-item')).element(by.css('div[class="t-input-error-message"]'));
     itemDescriptionWarningMessage = element(by.id('item-catalog-description')).element(by.css('div[class="t-input-error-message"]'));
 
+    createItemButton = element(by.id('commonButtonContainer')).element(by.css('.action-button.btn.btn-secondary'));
 
     async clickPricePanel(): Promise<void> {
         await this.priceLaborPanel.click();
@@ -211,5 +212,9 @@ export class CreateAndAddTakeoffItemPage {
     async clickWorkBreakdownInputBox(): Promise<void> {
         await this.eventHandler.Click(this.workBreakdownInputBox);
         await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(this.workBreakdownInputBox, 10000);
+    }
+
+    async clickCreateItemButton(): Promise<void> {
+        await this.eventHandler.Click(this.createItemButton);
     }
 }
