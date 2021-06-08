@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
-import { ItemManagerPartialState } from './item-manager.reducer';
+import { ItemManagerPartialState, itemManagerReducer } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
 import { ActiveArea, ItemManagerObject, BreadCrumb, initFolderInfo } from '../models';
 import { CustomItemFormModel } from '../models/custom-item-form.model';
-import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteViewModel, FavoriteItemViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class ItemManagerFacade {
@@ -33,6 +33,7 @@ export class ItemManagerFacade {
   manufacturersList$ = this.store.pipe(select(itemManagerQuery.getManufacturersList));
   selectedPartName$ = this.store.pipe(select(itemManagerQuery.getSelectedPartName));
   takeoffLists$ = this.store.pipe(select(itemManagerQuery.getTakeoffLists));
+  selectedFavorite$ = this.store.pipe(select(itemManagerQuery.getSelectedFavorite));
 
   constructor(private store: Store<ItemManagerPartialState>) {}
 
@@ -126,5 +127,13 @@ export class ItemManagerFacade {
 
   resetFolderState() {
     this.store.dispatch(ItemManagerActions.resetFolderState(initFolderInfo));
+  }
+
+  addFavoriteListItem(favoriteId: string, favoriteListItem: FavoriteItemViewModel){
+    this.store.dispatch(ItemManagerActions.addFavoriteListItem({favoriteId, favoriteListItem}));
+  }
+
+  loadFavorite(favoriteId) {
+    this.store.dispatch(ItemManagerActions.loadFavorite(favoriteId));
   }
 }

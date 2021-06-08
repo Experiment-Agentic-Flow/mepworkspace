@@ -1,8 +1,8 @@
 import { Component, EventEmitter, Output, Input } from '@angular/core';
-import { ContentSearchFacade, SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
+import { SearchFacade, SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { map, take, withLatestFrom } from 'rxjs/operators';
 import { ActionsOptions } from './action-panel-options';
-import { ContentSearchEventKeys } from '../../../models/content-search-event-keys';
+import { ContentSearchEventKeys } from '../../../models/events/content-search-event-keys';
 
 @Component({
   selector: 'mep-content-search-action-panel',
@@ -14,14 +14,14 @@ export class ActionPanelComponent {
   @Input() actionOptions: ActionsOptions;
   @Output() actionClicked = new EventEmitter<any>();
 
-  constructor(private contentSearchFacade: ContentSearchFacade, private searchProviderFacade: SearchProviderFacade) {
-    this.showAddSearchItemButton$ = contentSearchFacade.selectedSearchResults$.pipe(
+  constructor(private searchFacade: SearchFacade, private searchProviderFacade: SearchProviderFacade) {
+    this.showAddSearchItemButton$ = searchFacade.selectedSearchResults$.pipe(
       map(selected => selected.length === 1)
     );
   }
 
   addSearchItemClicked() {
-    this.contentSearchFacade.selectedSearchResults$
+    this.searchFacade.selectedSearchResults$
       .pipe(
         withLatestFrom(this.searchProviderFacade.selectedSearchProvider$),
         take(1)
