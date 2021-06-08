@@ -83,13 +83,22 @@ describe('BreakremoveComponent', () => {
     const fixture = TestBed.createComponent(BreakremoveComponent);
     component = fixture.componentInstance;
     component.selectedBreakdownType = BreakdownType.WorkBreakdown;
+
+    const content =
+      'Removing your Work Breakdown will clear out any factoring changes you have made with that breakdown.';
+
+    const translation = TestBed.inject(TranslocoService);
+    const translationSpy = spyOn(translation, 'translate');
+    translationSpy.and.returnValue(content);
+
     fixture.detectChanges();
 
     const dialogContent = fixture.debugElement.query(By.css('.breakremove-content')).nativeElement;
     const cancelButton = fixture.debugElement.query(By.css('#btnCancel')).nativeElement;
     const removeButton = fixture.debugElement.query(By.css('#btnRemoveBreakdown')).nativeElement;
+    const expectedContent = ` ${content} `;
 
-    expect(dialogContent.textContent).toEqual(' en.breakdownFactoring.removingYourWbs ');
+    expect(dialogContent.textContent).toEqual(expectedContent);
     expect(cancelButton).not.toBeNull();
     expect(removeButton).not.toBeNull();
   });
