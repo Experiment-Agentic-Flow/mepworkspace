@@ -14,11 +14,15 @@ import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-gri
 export class TakeoffAuditTrailGridNaElectricalConfig {
   options: MEPGridOptions;
 
-  constructor(private columnDefinitions: TakeoffAuditTrailGridColumnDefinition, private stateService: StateService, private translocoService: TranslocoService) {
+  constructor(
+    private columnDefinitions: TakeoffAuditTrailGridColumnDefinition,
+    private stateService: StateService,
+    private translocoService: TranslocoService
+  ) {
     this.options = createGridOptions({
       columns: this.getGridColumns()
     });
-    this.stateService.currencySymbol$.subscribe(symbol => {
+    this.stateService.currencySymbol$.subscribe((symbol) => {
       this.options.currencySymbol = symbol;
     });
   }
@@ -37,15 +41,25 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
       this.columnDefinitions.labor,
       this.columnDefinitions.pricePerUnit,
       this.columnDefinitions.totalPrice,
-      this.columnDefinitions.totalLabor
+      this.columnDefinitions.totalLabor,
     ];
   }
 
   getSourceFilterValues() {
     const sourceFilterValues: CatalogTranslated[] = [
-      {catalogKey: Catalog.Assemblies, catalogTranslation: this.translocoService.translate(`source.${Catalog.Assemblies}`)},
-      {catalogKey: Catalog.Custom, catalogTranslation: this.translocoService.translate(`source.${Catalog.Custom}`)},
-      {catalogKey: Catalog.TopazNaElectrical, catalogTranslation: this.translocoService.translate(`source.${Catalog.TopazNaElectrical}`)},
+      {
+        catalogKey: Catalog.Assemblies,
+        catalogTranslation: this.translocoService.translate(`source.${Catalog.Assemblies}`),
+      },
+      { catalogKey: Catalog.Custom, catalogTranslation: this.translocoService.translate(`source.${Catalog.Custom}`) },
+      {
+        catalogKey: Catalog.ItemLibrary,
+        catalogTranslation: this.translocoService.translate(`source.${Catalog.ItemLibrary}`),
+      },
+      {
+        catalogKey: Catalog.TopazNaElectrical,
+        catalogTranslation: this.translocoService.translate(`source.${Catalog.TopazNaElectrical}`),
+      },
     ];
     return sourceFilterValues;
   }
