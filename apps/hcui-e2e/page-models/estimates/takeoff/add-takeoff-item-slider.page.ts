@@ -62,4 +62,9 @@ export class AddTakeoffItemSliderPage {
     async clickCommitButton(): Promise<void> {
         await new EventHandler().Click(this.commitButton);
     }
+
+    async clickWorkBreakdownInputBox(): Promise<void> {
+        await new EventHandler().Click(this.workBreakdownInputBox);
+        await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(this.workBreakdownInputBox, 10000);
+    }
 }
