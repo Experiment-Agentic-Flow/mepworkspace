@@ -36,42 +36,79 @@ describe('ObjectFactory', () => {
   });
 
   describe('getWorkspaceIndexedLabel()', () => {
-    it('if ActiveTool.properties.label is NOT defined, it should use given label', () => {
-      delete ActiveTool.properties.label;
-      const groupType = 'testGroupType';
-      ActiveCanvas.canvas = {
-        getObjects: () => [
-          { groupType, label: 'Test Label 1' },
-          { groupType, label: 'Test Label 2' },
-          { groupType, label: 'Not Test Label 3' },
-          { groupType: 'not' + groupType, label: 'Test Label 3' },
-          { groupType, label: 'Test Label 4' },
-        ],
-      } as any;
+    describe('if ActiveTool.properties.label is NOT defined', () => {
+      beforeEach(() => {
+        delete ActiveTool.properties.label;
+      });
 
-      const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
+      it('it should use given label', () => {
+        const groupType = 'testGroupType';
+        ActiveCanvas.canvas = {
+          getObjects: () => [
+            { groupType, label: 'Test Label 1' },
+            { groupType, label: 'Test Label 2' },
+            { groupType, label: 'Not Test Label 3' },
+            { groupType: 'not' + groupType, label: 'Test Label 3' },
+            { groupType, label: 'Test Label 4' },
+          ],
+        } as any;
 
-      expect(result).toBe('Test Label 3');
+        const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
+
+        expect(result).toBe('Test Label 3');
+      });
+
+      it('should avoid existing label in an unordered array', () => {
+        const groupType = 'testGroupType';
+        ActiveCanvas.canvas = {
+          getObjects: () => [
+            { groupType, label: 'Test Label 1' },
+            { groupType, label: 'Test Label 3' },
+            { groupType, label: 'Test Label 2' },
+          ],
+        } as any;
+
+        const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
+
+        expect(result).toBe('Test Label 4');
+      });
+
+      it('should avoid existing label in an array of non-unique labels', () => {
+        const groupType = 'testGroupType';
+        ActiveCanvas.canvas = {
+          getObjects: () => [
+            { groupType, label: 'Test Label 1' },
+            { groupType, label: 'Test Label 1' },
+            { groupType, label: 'Test Label 2' },
+          ],
+        } as any;
+
+        const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
+
+        expect(result).toBe('Test Label 3');
+      });
     });
 
-    it('if ActiveTool.properties.label is defined, it should use it', () => {
-      ActiveTool.properties.label = 'Active Label';
-      const groupType = 'testGroupType';
-      ActiveCanvas.canvas = {
-        getObjects: () => [
-          { groupType, label: 'Test Label 1' },
-          { groupType, label: 'Active Label 1' },
-          { groupType, label: 'Active Label 2' },
-          { groupType: 'not' + groupType, label: 'Active Label 3' },
-          { groupType, label: 'Test Label 2' },
-          { groupType: 'not' + groupType, label: 'Test Label 3' },
-          { groupType, label: 'Test Label 4' },
-        ],
-      } as any;
+    describe('if ActiveTool.properties.label is defined', () => {
+      it('it should use it', () => {
+        ActiveTool.properties.label = 'Active Label';
+        const groupType = 'testGroupType';
+        ActiveCanvas.canvas = {
+          getObjects: () => [
+            { groupType, label: 'Test Label 1' },
+            { groupType, label: 'Active Label 1' },
+            { groupType, label: 'Active Label 2' },
+            { groupType: 'not' + groupType, label: 'Active Label 3' },
+            { groupType, label: 'Test Label 2' },
+            { groupType: 'not' + groupType, label: 'Test Label 3' },
+            { groupType, label: 'Test Label 4' },
+          ],
+        } as any;
 
-      const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
+        const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
 
-      expect(result).toBe('Active Label 3');
+        expect(result).toBe('Active Label 3');
+      });
     });
   });
 });

@@ -38,7 +38,6 @@ export class FabricExtensionsRectangleWorkspace {
         this.callSuper('_render', ctx);
         ctx.font = this.fontWeight + ' ' + this.fontSize + 'px ' + this.fontFamily;
         ctx.fillStyle = this.stroke;
-        // ctx.opacity = 1;
         ctx.fillText(this.label, -this.width / 2 + 5, -this.height / 2 + Number(this.fontSize) + 5);
       },
     };
