@@ -10,6 +10,8 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
+  annotationsURI:  "https://stg-services.trimbleplatform.ninja/annotations",
+
   productSKUs: [
     //TODO:
   ],

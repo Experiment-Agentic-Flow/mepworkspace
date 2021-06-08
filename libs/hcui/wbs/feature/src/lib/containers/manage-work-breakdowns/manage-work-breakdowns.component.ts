@@ -65,6 +65,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   wbsNodes: WbsNode[];
   deletedWbsNodes: WbsNode[];
   isNewRowValid = true;
+  lastUsedNode: WbsNode;
 
   private isEnableDeleteButtonSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isEnableDeleteButton$ = this.isEnableDeleteButtonSource.asObservable();
@@ -109,6 +110,10 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
 
     this.wbsFacade.deletedWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((deletedWbsNodes) => {
       this.deletedWbsNodes = cloneDeep(deletedWbsNodes);
+    });
+
+    this.wbsFacade.lastUsedNode$.pipe(takeWhile(() => this.isAlive)).subscribe((lastUsedNode) => {
+      this.lastUsedNode = lastUsedNode;
     });
   }
 
@@ -173,6 +178,12 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     }
 
     if (this.isNewRowValid) {
+      const selectedNodeMarkedForDelete = this.nodesToBeDeleted.findIndex((node) => node.nodeName === this.lastUsedNode.nodeName);
+
+      if (selectedNodeMarkedForDelete !== -1) {
+        this.wbsFacade.resetLastUserWbsNode();
+      }
+
       this.wbsFacade.bulkUpdateNodes(this.nodesToBeDeleted, this.customerForestId, this.regionIndustryReferenceTreeId);
       this.resetNodesList();
     }

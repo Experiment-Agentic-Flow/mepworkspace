@@ -74,17 +74,8 @@
     "txtDefine": "Tout d'abord, nous téléchargerons vos dessins et ensuite nous commencerons la saisie.",
     "loggingOut": "Déconnexion...",
     "estimateIdRequired": "Le numéro de l'offre est requise",
-    "noTransferButton": "Ne pas transférer",
-    "transferButton": "Transférer",
-    "contractManagementTransfer": "Transfert vers la gestion des contrats",
-    "contractManagementTransferMessage": "Vous avez défini le statut «Gagné», et pouvez maintenant transférer l'offre vers la gestion de contrat",
     "statusLabel": "Statut",
-    "WonTransferred": "Gagné (transféré)",
-    "finalPricingNotification1": "Mais d'abord, veuillez remplir la ",
-    "finalPricingNotification2": "section Prix final.",
     "editEstimateStatus": "L'offre a bien été mise à jour",
-    "transferWonEstimate": "L'offre a bien été transférée",
-    "estimateTransferError": "L'offre n'a pas été transférée",
     "estimateUpdated": "Offre mise à jour",
     "estimateCreated": "Offre créée",
     "languageGermanSwitzerland": "Allemand (Suisse)",
@@ -361,7 +352,6 @@
     "signOutConfirm": "Voulez-vous vraiment vous déconnecter?",
     "signOutCancel": "Annuler",
     "amp": "Gestion des comptes",
-    "contractManagement": "Gestion du contrat",
     "myContent": "Mes catalogues",
     "companySettings": "Paramètres de l'enterprise",
     "contacts": "Contacts",
@@ -913,10 +903,9 @@
     "addNewItemList": "Ajouter une nouvelle liste d'articles",
     "addNewTakeoffList": "Ajouter une nouvelle liste de saisie",
     "createItem": "Créer un article",
-    "createList": "Créer une liste",
+
     "editFolder": "Modifier le dossier",
     "editItemList": "Modifier la liste d'articles",
-    "editTakeoffList": "Modifier la liste de saisie",
     "editFolderName": "Modifier le nom du dossier",
     "editItemListName": "Modifier le nom de la liste d'articles",
     "editTakeoffListName": "Modifier le nom de la liste de saisie",
@@ -941,8 +930,10 @@
     "createTakeoffList": "Créer une liste de saisie",
     "takeoffListName": "Nom de la liste de saisie",
     "loadItemListError": "Erreur lors du chargement de la liste des articles",
+    "loadFavoriteError": "loadFavoriteError",
+    "saveFavoriteListItemError": "Failed to add item to the list",
+    "saveFavoriteListItemSuccess": "Ajouté(s) avec succès dans la liste",
     "takeoffLists": "Listes préférées",
-    "takeoffListsDuplicateNameMessage": "Veuillez entrer un nom de répertoire préféré unique.",
     "itemListDuplicateNameMessage": "Veuillez entrer un nom de liste d'éléments unique.",
     "folderDuplicateNameMessage": "Veuillez entrer un nom de dossier unique.",
     "createFolder": "Créer un dossier",
@@ -950,7 +941,10 @@
     "favorites": {
       "addItemsToList": "Ajouter des articles à la liste",
       "addItemsButton": "Ajouter des articles",
-      "addToListButton": "Ajouter dans la liste"
+      "addToListButton": "Ajouter dans la liste",
+      "createList": "Créer une liste",
+      "editList": "Modifier la liste",
+      "duplicateNameMessage": "Veuillez entrer un nom de répertoire préféré unique."
     },
     "deleteFolderDialog": {
       "title": "Supprimer le dossier?",
@@ -1629,43 +1623,6 @@
     "failedSavePurchaseOrder": "Erreur lors de l'enregistrement du bon de commande",
     "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande",
     "failedDeletePurchaseOrder": "Erreur lors de la suppression du bon de commande"
-  },
-  "procurementLists": {
-    "title": "[Procurement List]",
-    "grid": {
-      "itemType": "Type d'élément",
-      "catalogNumber": "Référence catalogue",
-      "itemDescription": "Description de l'élément",
-      "size": "Taille",
-      "remainingQuantity": "Quantité disponible",
-      "priceUnit": "Prix à l'unité",
-      "estimatedPrice": "Prix estimé",
-      "estimatedQuantity": "Quantité estimée",
-      "price": "Prix",
-      "discount%": "% de réduction",
-      "netPrice": "Prix net",
-      "procureQuantity": "Indiquer une quantité",
-      "orderedQuantity": "Quantité commandée",
-      "supplier": "Fournisseur",
-      "manufacturer": "Fabricant",
-      "notes": "Notes"
-    },
-    "createProcurementListButton": "[Create Procurement List]",
-    "raiseOrderButton": "Passer la commande",
-    "procurementListsPanel": {
-      "panelTitleCreate": "[Create Procurement List]",
-      "cancelButton": "Annuler"
-    },
-    "procurementDialog": {
-      "title": "Ajouter au bon de commande existant",
-      "description": "Ajouter {{numberOfSelectedItems}} article(s) au bon de commande sélectionné ci-dessous",
-      "placeholder": "Taper pour filtrer",
-      "openPurchaseOrder": "Ouvrir le bon de commande",
-      "addButton": "Ajouter",
-      "cancelButton": "Annuler",
-      "noItemError": "Veuillez sélectionner un bon de commande",
-      "noItemFound": "Aucun bon de commande trouvé"
-    }
   },
   "directCosts": {
     "createCost": "Créer un coût",
