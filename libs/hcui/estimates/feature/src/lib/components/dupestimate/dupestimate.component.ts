@@ -14,7 +14,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 @Component({
   selector: 'mep-dupestimate',
   templateUrl: './dupestimate.component.html',
-  styleUrls: ['./dupestimate.component.scss']
+  styleUrls: ['./dupestimate.component.scss'],
 })
 export class DupestimateComponent implements OnInit, OnDestroy {
   alive = true;
@@ -52,23 +52,23 @@ export class DupestimateComponent implements OnInit, OnDestroy {
     this.hasMcaaMcaaToken$ = new BehaviorSubject(false);
     this.disableLabor$ = new BehaviorSubject(false);
 
-    estimateStateService.isEUContent$.pipe(take(1)).subscribe(result => (this.isEUContent = result));
+    estimateStateService.isEUContent$.pipe(take(1)).subscribe((result) => (this.isEUContent = result));
 
-    this.estimateStateService.mcaaAuthDetails$.pipe(takeWhile(() => this.alive)).subscribe(mcaaDetail => {
+    this.estimateStateService.mcaaAuthDetails$.pipe(takeWhile(() => this.alive)).subscribe((mcaaDetail) => {
       if (mcaaDetail) {
         if (mcaaDetail.mcaaToken) {
           this.isMCaaAuthenticated = !mcaaDetail.mcaaTokenExpired;
         }
       }
     });
-    
-    this.estimateFacade.allEstimates$.pipe(takeWhile(() => this.alive)).subscribe((allEstimates) => this.estimates = allEstimates);
 
+    this.estimateFacade.allEstimates$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((allEstimates) => (this.estimates = allEstimates));
   }
 
   ngOnInit() {
-
-    this.originalEstimate = this.estimates.find(e => e.id === this.model.originalId);   
+    this.originalEstimate = this.estimates.find((e) => e.id === this.model.originalId);
 
     this.disableLabor$ = combineLatest([this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$]).pipe(
       map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
@@ -81,18 +81,13 @@ export class DupestimateComponent implements OnInit, OnDestroy {
       })
     );
 
-    this.disableLabor$.pipe(take(1)).subscribe(disableLabor => {
+    this.disableLabor$.pipe(take(1)).subscribe((disableLabor) => {
       this.model.laborColumn = !disableLabor;
     });
 
-
     this.spyDuplicateEstimatePopupVisible();
 
-    this.checkHideSystems()
-      .pipe(take(1))
-      .subscribe(hideSystems => {
-        this.hideSystems = hideSystems;
-      });
+    this.hideSystems = this.checkHideSystems();
   }
 
   onFormSubmit(e) {
@@ -112,7 +107,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
   validateCallBackEstimateNameNotTaken(e) {
     e.isValid = true;
     const selectedJobIndex = this.estimates.findIndex(
-      p => p.name.toLowerCase().trim() === e.value.toLowerCase().trim()
+      (p) => p.name.toLowerCase().trim() === e.value.toLowerCase().trim()
     );
     if (selectedJobIndex !== -1 && e.value !== null) {
       e.isValid = false;
@@ -122,7 +117,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
 
   validateCallBackEstimateIdNotTaken(e) {
     e.isValid = true;
-    const selectedJobIndex = this.estimates.findIndex(p => p.estimateid === e.value);
+    const selectedJobIndex = this.estimates.findIndex((p) => p.estimateid === e.value);
     if (selectedJobIndex !== -1 && e.value !== null) {
       e.isValid = false;
     }
@@ -141,8 +136,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
       if (this.dateUtilsService.compareDate(e.value, maxdate) === 1) {
         e.isValid = false;
         this.dateInvalidMessage = this.translationEstimates.invalidDateMessage;
-      }
-      else if (this.dateUtilsService.compareDate(e.value, mindate) === -1) {
+      } else if (this.dateUtilsService.compareDate(e.value, mindate) === -1) {
         e.isValid = false;
         this.dateInvalidMessage = dateTooLittle;
       }
@@ -164,7 +158,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
         watch('Duplicate Estimate Popup Visible', 500),
         takeWhile(() => this.alive)
       )
-      .subscribe(duplicateEstimatePopupVisible => {
+      .subscribe((duplicateEstimatePopupVisible) => {
         if (duplicateEstimatePopupVisible) {
           setTimeout(() => {
             this.nameTextBoxInstance.instance.focus();
@@ -173,24 +167,16 @@ export class DupestimateComponent implements OnInit, OnDestroy {
       });
   }
 
-  // similar to the default hide-systems implementation, but this is for hiding systems in duplicate estimate popup for an estimate which has not been selected
-  // the method from hide systems service takes the region and industry directly from the selected estimate
-  checkHideSystems(): Observable<boolean> {
-    return combineLatest([
-      this.estimateStateService.featureFlagData$,
-      this.estimateStateService.region$     
-    ]).pipe(
-      map(([featureData, region]) => {
-        if (featureData.TruEst_Hide_Systems) {
-          if (region === 'UK' || region === 'CH') {
-            return true;
-          } else if ((region === 'CA' || region === 'US') && this.originalEstimate.industry === DiscriminatorIndustry.Electrical) {
-            return true;
-          }
-        }
-        return false;
-      })
-    );
+  // Ability to duplicate systems is based on the original estimate that is being duplicated
+  checkHideSystems(): boolean {
+    if (
+      (!this.originalEstimate?.version || this.originalEstimate.version === 1) &&
+      ['US', 'CA'].includes(this.originalEstimate?.region) &&
+      this.originalEstimate?.industry === DiscriminatorIndustry.Mechanical
+    ) {
+      return false;
+    }
+    return true;
   }
 
   ngOnDestroy() {

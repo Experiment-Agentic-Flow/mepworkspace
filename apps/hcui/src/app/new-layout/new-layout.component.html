@@ -4,7 +4,7 @@
   </div>
 
   <div fxFlex fxFlexFill fxLayout="row" id="mainContainer">
-    <div *ngIf="isSidebarShown" [fxFlex]="sidebarWidth">
+    <div *ngIf="isSidebarShown" [fxFlex]="sidebarWidth"  [ngClass]="!isSidebarExpanded ? 'sidebar-no-expanded' : ''">
       <mep-left-navigation></mep-left-navigation>
     </div>
     <div fxFlex id="mainContent">
