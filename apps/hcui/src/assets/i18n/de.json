@@ -1674,5 +1674,22 @@
   "toolbarTemplates": {
     "editItemTooltip": "Artikel bearbeiten",
     "deleteItemTooltip": "Artikel löschen"
+  },
+  "leftNavigation":{
+    "estimates": "Offerten",
+    "contracts": "Aufträge",
+    "drawings": "Zeichnungen",
+    "systems": "Systeme",
+    "takeoff": "Stückliste",
+    "summary": "Zusammenfassung",
+    "closeout": "Ausschreibung",
+    "labor": "Arbeit",
+    "rentalEquipment": "Mietausrüstung",
+    "generalExpenses": "Allgemeine Kosten",
+    "subContractors": "Subunternehmer",
+    "finalPricing":"Endgültige Preisgestaltung",
+    "myContent":"Meine Kataloge",
+    "contacts":"Kontakte",
+    "sites":"Standorte"
   }
 }
