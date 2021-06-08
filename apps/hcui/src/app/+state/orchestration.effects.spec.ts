@@ -34,9 +34,8 @@ import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
-import { loadSites as PurchaseOrdersLoadSitesAction } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { loadSites as SitesLoadSitesAction } from '@hcworkspace/shared/sites/data-access';
-import { loadContacts as PurchaseOrdersLoadContactsAction } from '@hcworkspace/hcui/purchase-orders/data-access';
+
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -426,22 +425,6 @@ describe('Orchestration effects', () => {
     actions$ = hot('a', { a: new SummaryLoadContactsAction() });
 
     expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction() }));
-  });
-
-  it('should dispatch [Sites] loadSites action on [PurchaseOrders] loadSites action', () => {
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-    actions$ = hot('a', { a: PurchaseOrdersLoadSitesAction() });
-
-    expect(subject.loadSites$).toBeObservable(hot('a', { a: SitesLoadSitesAction() }));
-  });
-
-  it('should dispatch [Contacts] loadContacts action on [PurchaseOrders] loadContacts action', () => {
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-    actions$ = hot('a', { a: PurchaseOrdersLoadContactsAction() });
-
-    expect(subject.loadContactsForPurchaseOrders$).toBeObservable(hot('a', { a: ContactsLoadContactsAction() }));
   });
 
   describe('loadFinalPricing', () => {
