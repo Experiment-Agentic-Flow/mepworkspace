@@ -62,7 +62,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() onCanvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-  TRIMBLE_BLUE_COLOR = '#084A91';
   isBottomPanelOpen = false;
   get headers$(): Observable<{ Authorization: string }> {
     return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
@@ -177,7 +176,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onselectedDrawingChanged = (selectedDrawing) => {
     // ensure we do a full refresh in case anything else incorrectly set refresh to false
-    this.activeAnnotations = null;
     this.annotationsFacade.toggleCanvasRefresh(true);
     this.activeAnnotations = null;
     this.stateService.selectDrawing(selectedDrawing.id);
