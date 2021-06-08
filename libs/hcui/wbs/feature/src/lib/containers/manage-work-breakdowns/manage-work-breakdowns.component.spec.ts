@@ -246,7 +246,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     component.gridOptions.onRowValidating(args);
     fixture.detectChanges();
 
-    expect(args.isValid).toEqual(true);
+    expect(component.isNewRowValid).toEqual(true);
   });
 
   it('should set wbsNodes on updateDataSource', () => {
