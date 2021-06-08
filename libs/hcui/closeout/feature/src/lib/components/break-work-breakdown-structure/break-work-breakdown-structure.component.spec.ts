@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent, DxiColumnTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { By } from '@angular/platform-browser';
 import { BreakdownPayloadModel, CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -184,6 +185,35 @@ describe('BreakWorkBreakdownStructureComponent', () => {
       expect(languageSpy).toHaveBeenCalled();
       expect(result).toEqual(component.wbsBreakColumnWidths.de);
       expect(component.currentColumnWidths.globalAdjHours).toEqual(globalAdjHoursValue);
+    });
+  });
+
+  it('gridContainerSystemBreakdown should have 6 columns', () => {
+    const fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
+    fixture.detectChanges();
+
+    const gridContainerSystemBreakdownColumns = fixture.debugElement.queryAll(By.css('dxi-column'));
+    expect(gridContainerSystemBreakdownColumns.length).toEqual(6);
+  });
+
+  [
+    { columnDataField: 'name', expectedColumnPosition: 0 },
+    { columnDataField: 'initialHours', expectedColumnPosition: 1 },
+    { columnDataField: 'factor', expectedColumnPosition: 2 },
+    { columnDataField: 'adjHoursDisplay', expectedColumnPosition: 3 },
+    { columnDataField: 'globalAdjHoursDisplay', expectedColumnPosition: 4 },
+    { columnDataField: 'totalHours', expectedColumnPosition: 5 }
+  ].forEach((testCase) => {
+    it(`gridContainerSystemBreakdown should show ${testCase.columnDataField} column`, () => {
+      const fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
+      fixture.detectChanges();
+
+      const position = fixture.debugElement
+        .queryAll(By.directive(DxiColumnTestDoubleComponent))
+        .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+        .findIndex((column) => column.dataField === testCase.columnDataField);
+
+      expect(position).toEqual(testCase.expectedColumnPosition);
     });
   });
 });
