@@ -13,24 +13,24 @@ describe('WorkBreakdownSelectionComponent', () => {
     {
       nodeName: 'System 3',
       treeId: 'wbs_1',
-      treeName: 'Work Breakdown Structure'
+      treeName: 'Work Breakdown Structure',
     },
     {
       nodeName: 'Office Area',
       treeId: 'wbs_1',
-      treeName: 'Work Breakdown Structure'
+      treeName: 'Work Breakdown Structure',
     },
     {
       nodeName: 'Level 1',
       treeId: 'wbs_1',
-      treeName: 'Work Breakdown Structure'
-    }
+      treeName: 'Work Breakdown Structure',
+    },
   ];
-  
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), NgSelectModule],
-      declarations: [WorkBreakdownSelectionComponent]
+      declarations: [WorkBreakdownSelectionComponent],
     }).compileComponents();
   }));
 
@@ -55,18 +55,18 @@ describe('WorkBreakdownSelectionComponent', () => {
       {
         nodeName: 'Level 1',
         treeId: 'wbs_1',
-        treeName: 'Work Breakdown Structure'
+        treeName: 'Work Breakdown Structure',
       },
       {
         nodeName: 'Office Area',
         treeId: 'wbs_1',
-        treeName: 'Work Breakdown Structure'
+        treeName: 'Work Breakdown Structure',
       },
       {
         nodeName: 'System 3',
         treeId: 'wbs_1',
-        treeName: 'Work Breakdown Structure'
-      }
+        treeName: 'Work Breakdown Structure',
+      },
     ];
 
     expect(component.items).toEqual(sortedItems);
@@ -83,7 +83,7 @@ describe('WorkBreakdownSelectionComponent', () => {
       id: null,
       nodeName: nodeName,
       treeId: null,
-      forestId: null
+      forestId: null,
     };
     const actualWbsNode: WbsNode = component.onCreateNewWbs(nodeName);
 
@@ -97,98 +97,63 @@ describe('WorkBreakdownSelectionComponent', () => {
       {
         nodeName: 'System 3',
         treeId: 'wbs_1',
-        treeName: 'Work Breakdown Structure'
+        treeName: 'Work Breakdown Structure',
       },
       {
         nodeName: 'Office Area',
         treeId: 'wbs_1',
-        treeName: 'Work Breakdown Structure'
+        treeName: 'Work Breakdown Structure',
       },
       {
         nodeName: 'office area test',
         treeId: 'wbs_1',
-        treeName: 'Work Breakdown Structure'
+        treeName: 'Work Breakdown Structure',
       },
       {
         nodeName: 'Level 1',
         treeId: 'wbs_1',
-        treeName: 'Work Breakdown Structure'
-      }, 
+        treeName: 'Work Breakdown Structure',
+      },
       {
         nodeName: 'level 2',
         treeId: 'wbs_1',
-        treeName: 'Work Breakdown Structure'
+        treeName: 'Work Breakdown Structure',
       },
-    ];;
+    ];
     fixture.detectChanges();
 
     const sortedItems = <any>[
       {
         nodeName: 'Level 1',
         treeId: 'wbs_1',
-        treeName: 'Work Breakdown Structure'
+        treeName: 'Work Breakdown Structure',
       },
       {
         nodeName: 'level 2',
         treeId: 'wbs_1',
-        treeName: 'Work Breakdown Structure'
+        treeName: 'Work Breakdown Structure',
       },
       {
         nodeName: 'Office Area',
         treeId: 'wbs_1',
-        treeName: 'Work Breakdown Structure'
+        treeName: 'Work Breakdown Structure',
       },
       {
         nodeName: 'office area test',
         treeId: 'wbs_1',
-        treeName: 'Work Breakdown Structure'
+        treeName: 'Work Breakdown Structure',
       },
       {
         nodeName: 'System 3',
         treeId: 'wbs_1',
-        treeName: 'Work Breakdown Structure'
-      }
+        treeName: 'Work Breakdown Structure',
+      },
     ];
     component.ngOnChanges();
 
     expect(component.items).toEqual(sortedItems);
   });
-  fit('wbs items should be sorted after call on ngOnInit', () => {
-    fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
-    component = fixture.componentInstance;
-    component.items = <any>[
-      {
-        nodeName: 'BNode',
-        treeId: 'wbs_1',
-        treeName: 'Work Breakdown Structure'
-      },
-      {
-        nodeName: 'ANode',
-        treeId: 'wbs_1',
-        treeName: 'Work Breakdown Structure'
-      },
-      {
-        nodeName: 'DNode',
-        treeId: 'wbs_1',
-        treeName: 'Work Breakdown Structure'
-      },
-      {
-        nodeName: 'CNode',
-        treeId: 'wbs_1',
-        treeName: 'Work Breakdown Structure'
-      },
 
-    ];;
-    
-    const sortedItems = sortItems(component.items)
-    fixture.detectChanges();
-    
-    
-    component.ngOnInit();
-
-    expect(component.items).toEqual(sortedItems);
-  });
-  
   it('onChanges should sort the items list alphabetically when a new wbs node is created', () => {
     fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
     component = fixture.componentInstance;
@@ -198,7 +163,7 @@ describe('WorkBreakdownSelectionComponent', () => {
     const newWbsNode: WbsNode = <any>{
       nodeName: 'Area 5',
       treeId: '',
-      treeName: ''
+      treeName: '',
     };
     const expectedWbsNode = [newWbsNode, ...wbsMockData];
     component.onNodeChange(newWbsNode);
@@ -269,12 +234,11 @@ describe('WorkBreakdownSelectionComponent', () => {
     expect(component.itemChanged.emit).not.toHaveBeenCalled();
   });
 
-  it('The header text from "work breakdown section" should be "Work Breakdown"', () =>{
-
+  it('The header text from "work breakdown section" should be "Work Breakdown"', () => {
     const fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
     component = fixture.componentInstance;
-  
     component.items = wbsMockData;
+
     const expectedHeader = 'Work Breakdown';
 
     const translation = TestBed.inject(TranslocoService);
@@ -282,19 +246,18 @@ describe('WorkBreakdownSelectionComponent', () => {
     translationSpy.and.returnValue(expectedHeader);
 
     fixture.detectChanges();
-   
+
     const selectedElement = fixture.debugElement.query(By.css('.wbs-title')).nativeElement;
     const actualheader = selectedElement.innerHTML;
-    
+
     expect(actualheader).toEqual(expectedHeader);
-  })
+  });
 
-  it('The placeholder value from "work breakdown form" should be "Filter or add new tag"', () =>{
-
+  it('The placeholder value from "work breakdown form" should be "Filter or add new tag"', () => {
     const fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
     component = fixture.componentInstance;
-  
     component.items = wbsMockData;
+
     const expectedPlaceholder = 'Filter or add new tag';
 
     const translation = TestBed.inject(TranslocoService);
@@ -305,12 +268,7 @@ describe('WorkBreakdownSelectionComponent', () => {
 
     const selectedElement = fixture.debugElement.query(By.css('.ng-placeholder')).nativeElement;
     const actualPlaceholder = selectedElement.innerHTML;
-    
+
     expect(actualPlaceholder).toEqual(expectedPlaceholder);
-  })
+  });
 });
-
-function sortItems(items: WbsNode[]): WbsNode[] {
-  return items.sort((a, b) => (a.nodeName.toLowerCase() < b.nodeName.toLowerCase() ? -1 : 1));
-}
-

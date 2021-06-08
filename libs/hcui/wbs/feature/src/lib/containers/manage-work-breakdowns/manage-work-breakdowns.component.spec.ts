@@ -42,7 +42,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
       declarations: [
         ManageWorkBreakdownsComponent,
-        MockComponent(SliderPanelComponent),
+        SliderPanelComponent,
         MockComponent(MEPGridComponent),
       ],
       providers: [
@@ -147,14 +147,13 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(emit[0]).toEqual(false);
   });
 
-  it('<any>{} should set isNewRowValid with true', () => {
+  it('onEditCanceled() should set isNewRowValid with true', () => {
     const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
     const component = fixture.componentInstance;
     component.isNewRowValid = false;
     fixture.detectChanges();
 
     component.gridOptions.onEditCanceled(<any>{});
-    fixture.detectChanges();
 
     expect(component.isNewRowValid).toEqual(true);
   });
@@ -302,27 +301,27 @@ describe('ManageWorkBreakdownsComponent', () => {
     });
   });
 
-    it('onSelectionChanged() should call cancelEditData() when dxGridInstance.hasEditData() is true', () => {
-      const wbsNode: WbsNode = <any>{
-        nodeName: 'Custom',
-        treeId: '',
-        treeName: '',
-      };
-      component.mepGrid = <any>{
-        dxGrid: <any>{
-          instance: <any>{
-            hasEditData: jasmine.createSpy('hasEditData').and.returnValue([wbsNode]),
-            cancelEditData: jasmine.createSpy('cancelEditData'),
-          },
+  it('onSelectionChanged() should call cancelEditData() when dxGridInstance.hasEditData() is true', () => {
+    const wbsNode: WbsNode = <any>{
+      nodeName: 'Custom',
+      treeId: '',
+      treeName: '',
+    };
+    component.mepGrid = <any>{
+      dxGrid: <any>{
+        instance: <any>{
+          hasEditData: jasmine.createSpy('hasEditData').and.returnValue([wbsNode]),
+          cancelEditData: jasmine.createSpy('cancelEditData'),
         },
-      };
-      const selectedItemKeys: any[] = [];
-      selectedItemKeys.push({ key: '1' });
-      const options: any = { selectedRowKeys: selectedItemKeys };
-      component.gridOptions.onSelectionChanged(options);
+      },
+    };
+    const selectedItemKeys: any[] = [];
+    selectedItemKeys.push({ key: '1' });
+    const options: any = { selectedRowKeys: selectedItemKeys };
+    component.gridOptions.onSelectionChanged(options);
 
-      expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
-    });
+    expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
+  });
 
   it('onSave() should call bulkUpdateNodes() method if isNewRowValid is true', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
@@ -499,7 +498,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       nodeName: nodeName,
       treeId: customerForestId,
       forestId: regionIndustryReferenceTreeId,
-      deleted: true
+      deleted: true,
     };
 
     const expectedWbsNode: WbsNode = {
@@ -507,7 +506,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       nodeName: nodeName,
       treeId: customerForestId,
       forestId: regionIndustryReferenceTreeId,
-      deleted: false
+      deleted: false,
     };
 
     const event = {
@@ -516,7 +515,7 @@ describe('ManageWorkBreakdownsComponent', () => {
           type: 'insert',
           data: {
             nodeName: nodeName,
-            id: id
+            id: id,
           },
         },
       ],
@@ -553,7 +552,7 @@ describe('ManageWorkBreakdownsComponent', () => {
           type: 'insert',
           data: {
             nodeName: nodeName,
-            id: id
+            id: id,
           },
         },
       ],

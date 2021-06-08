@@ -332,15 +332,24 @@ describe('BreakmasterComponent', () => {
       const fixture = TestBed.createComponent(BreakmasterComponent);
       const component = fixture.componentInstance;
       const spyOnHideBreakdownType = spyOn(component, 'onHideBreakdownType').and.callThrough();
+
+      const title = 'Remove Work Breakdown?';
+
+      const translation = TestBed.inject(TranslocoService);
+      const translationSpy = spyOn(translation, 'translate');
+      translationSpy.and.returnValue(title);
+
       fixture.detectChanges();
 
       const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponentStub)).componentInstance;
       breakPanelComponent.hideBreakdownType.emit('Work Breakdown');
+
       fixture.detectChanges();
 
       const removeDialogTitle = fixture.debugElement.query(By.css('.breakdown-popup-title')).nativeElement;
+      const expectedTitle = ` ${title} `;
 
-      expect(removeDialogTitle.textContent).toEqual(' en.breakdownFactoring.removeWbsBreakdown ');
+      expect(removeDialogTitle.textContent).toEqual(expectedTitle);
       expect(spyOnHideBreakdownType).toHaveBeenCalled();
       expect(component.removeBreakdDownPopupVisible).toEqual(true);
     });
