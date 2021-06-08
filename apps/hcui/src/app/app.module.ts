@@ -33,8 +33,6 @@ import { CanvasStateService } from './module-services/canvas-state.service';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/summary/feature';
 import { StateService as SummaryStateServiceDataAccessInterface } from '@hcworkspace/hcui/summary/data-access';
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
-import { StateService as PurchaseOrdersStateServiceInterface } from '@hcworkspace/hcui/purchase-orders/feature';
-import { PurchaseOrdersFeatureStateService } from './module-services/purchase-orders-feature-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
@@ -105,9 +103,6 @@ import { SharedSitesDataAccessModule } from '@hcworkspace/shared/sites/data-acce
 import { SharedSitesFeatureModule } from '@hcworkspace/shared/sites/feature';
 import { contactsConfig } from './module-configs/contacts.config';
 import { sitesConfig } from './module-configs/sites.config';
-import { purchaseOrdersConfig } from './module-configs/purchase-orders.config';
-import { HcuiPurchaseOrdersDataAccessModule } from '@hcworkspace/hcui/purchase-orders/data-access';
-import { HcuiPurchaseOrdersFeatureModule } from '@hcworkspace/hcui/purchase-orders/feature';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
@@ -197,7 +192,6 @@ import { ContractsStateService } from './module-services/contracts-state.service
   providers: [
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
     { provide: SummaryStateServiceDataAccessInterface, useExisting: SummaryFeatureStateService },
-    { provide: PurchaseOrdersStateServiceInterface, useExisting: PurchaseOrdersFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
@@ -324,8 +318,6 @@ import { ContractsStateService } from './module-services/contracts-state.service
     SharedContactsDataAccessModule.forRoot(contactsConfig),
     SharedSitesFeatureModule,
     SharedSitesDataAccessModule.forRoot(sitesConfig),
-    HcuiPurchaseOrdersDataAccessModule.forRoot(purchaseOrdersConfig),
-    HcuiPurchaseOrdersFeatureModule,
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     HcuiEstimateTakeoffDataAccessModule.forRoot(estimateTakeoffConfig),
     HcuiEstimateTakeoffFeatureModule,
