@@ -1157,7 +1157,7 @@ describe('SummaryGridComponent', () => {
         const fixture = TestBed.createComponent(SummaryGridComponent);
         const component = fixture.componentInstance;
         const exportArgs = { gridCell: { rowType: 'notDataType' }, value: 5 };
-        //TODO: update it
+
         component.customizeExcelCell(exportArgs);
 
         expect(exportArgs.value).toEqual(5);
