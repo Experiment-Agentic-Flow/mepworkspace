@@ -1,10 +1,11 @@
 import { EventEmitter } from "@angular/core";
 
 export interface ISearchPanelComponent {
-  searchText: string;
-  searchTermChange: EventEmitter<string>;
-  clearSearch: EventEmitter<void>;
   searchProviders: Array<{ id: string, name: string }> | null;
-  contentSourceChanged: EventEmitter<string> | null;
+  searchText: string;
   selectedSearchProviderId: string | null;
+
+  clearSearch: EventEmitter<void>;
+  searchProviderChanged: EventEmitter<string> | null;
+  searchTermChange: EventEmitter<string>;
 }

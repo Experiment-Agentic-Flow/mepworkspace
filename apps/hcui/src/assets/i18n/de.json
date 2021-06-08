@@ -930,6 +930,9 @@
     "createTakeoffList": "Artikelliste erstellen",
     "takeoffListName": "Name der Artikelliste",
     "loadItemListError": "Fehler beim Laden der Artikelliste",
+    "loadFavoriteError": "loadFavoriteError",
+    "saveFavoriteListItemError": "Failed to add item to the list",
+    "saveFavoriteListItemSuccess": "Erfolgreich zur Liste hinzugefügt",
     "takeoffLists": "Favoritenlisten",
     "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
     "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
@@ -1621,43 +1624,6 @@
     "failedSavePurchaseOrder": "Bestellung konnte nicht gespeichert werden",
     "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden",
     "failedDeletePurchaseOrder": "Bestellung konnte nicht gelöscht werden"
-  },
-  "procurementLists": {
-    "title": "[Procurement List]",
-    "grid": {
-      "itemType": "Artikeltyp",
-      "catalogNumber": "Katalognummer",
-      "itemDescription": "Artikelbeschreibung",
-      "size": "Abmessung",
-      "remainingQuantity": "Restliche Menge",
-      "priceUnit": "Preiseinheit",
-      "estimatedPrice": "Voraussichtlicher Preis",
-      "estimatedQuantity": "Voraussichtliche Menge",
-      "price": "Preis",
-      "discount%": "Rabatt %",
-      "netPrice": "Nettopreis",
-      "procureQuantity": "Beschaffungsmenge",
-      "orderedQuantity": "Bestellte Menge",
-      "supplier": "Lieferant",
-      "manufacturer": "Hersteller",
-      "notes": "Anmerkungen"
-    },
-    "createProcurementListButton": "[Create Procurement List]",
-    "raiseOrderButton": "Bestellung auslösen",
-    "procurementListsPanel": {
-      "panelTitleCreate": "[Create Procurement List]",
-      "cancelButton": "Abbrechen"
-    },
-    "procurementDialog": {
-      "title": "Zu vorhandener Bestellung hinzufügen",
-      "description": "{{numberOfSelectedItems}} Artikel zu einer unten ausgewählten Bestellung hinzufügen",
-      "placeholder": "Filterbegriff eingeben",
-      "openPurchaseOrder": "Bestellung öffnen",
-      "addButton": "Hinzufügen",
-      "cancelButton": "Abbrechen",
-      "noItemError": "Bitte wählen Sie eine Bestellung aus",
-      "noItemFound": "Keine Bestellungen gefunden"
-    }
   },
   "directCosts": {
     "createCost": "Kosten erstellen",

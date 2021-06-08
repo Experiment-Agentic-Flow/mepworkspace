@@ -929,6 +929,9 @@
     "createTakeoffList": "Create Takeoff List",
     "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
+    "loadFavoriteError": "loadFavoriteError",
+    "saveFavoriteListItemError": "Failed to add item to the list",
+    "saveFavoriteListItemSuccess": "Successfully added to list",
     "takeoffLists": "Favorites Lists",
     "itemListDuplicateNameMessage": "Please enter a unique item list name.",
     "folderDuplicateNameMessage": "Please enter a unique folder name.",
@@ -1620,43 +1623,6 @@
     "failedSavePurchaseOrder": "Failed to save purchase order",
     "failedLoadPurchaseOrders": "Failed to load purchase orders",
     "failedDeletePurchaseOrder": "Failed to delete the purchase order"
-  },
-  "procurementLists": {
-    "title": "[Procurement List]",
-    "grid": {
-      "itemType": "Item Type",
-      "catalogNumber": "Catalog Number",
-      "itemDescription": "Item Description",
-      "size": "Size",
-      "remainingQuantity": "Remaining Quantity",
-      "priceUnit": "Price Unit",
-      "estimatedPrice": "Estimated Price",
-      "estimatedQuantity": "Estimated Quantity",
-      "price": "Price",
-      "discount%": "Discount %",
-      "netPrice": "Net Price",
-      "procureQuantity": "Procure Quantity",
-      "orderedQuantity": "Ordered Quantity",
-      "supplier": "Supplier",
-      "manufacturer": "Manufacturer",
-      "notes": "Notes"
-    },
-    "createProcurementListButton": "[Create Procurement List]",
-    "raiseOrderButton": "Raise Order",
-    "procurementListsPanel": {
-      "panelTitleCreate": "[Create Procurement List]",
-      "cancelButton": "Cancel"
-    },
-    "procurementDialog": {
-      "title": "Add To Existing Purchase Order",
-      "description": "Add {{numberOfSelectedItems}} item(s) to a purchase order selected below",
-      "placeholder": "Type to filter",
-      "openPurchaseOrder": "Open purchase order",
-      "addButton": "Add",
-      "cancelButton": "Cancel",
-      "noItemError": "Please select a purchase order",
-      "noItemFound": "No purchase order found"
-    }
   },
   "directCosts": {
     "createCost": "Create Cost",
