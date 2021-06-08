@@ -358,7 +358,7 @@ export default class ConnectedLineTool {
         }
         Utilities.setObjectSpecialStyle(line);
 
-        var lineLengths = Calculate.scaledLineLength(line);
+        const lineLengths = Calculate.getScaledLineLengths(line);
         line.length = lineLengths.length;
         line.rawLength = lineLengths.rawLength;
 

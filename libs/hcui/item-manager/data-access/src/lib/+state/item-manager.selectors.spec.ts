@@ -516,4 +516,18 @@ describe('ItemManager Selectors', () => {
       expect(result).toEqual(true);
     });
   });
+
+  describe('getSelectedFavorite', () => {
+    it('should return the value of selected favorite', () => {
+      const storeState = {
+        itemManager: {
+          selectedFavorite : {id: "test"}
+        }
+      };
+
+      const result = itemManagerQuery.getSelectedFavorite(storeState);
+
+      expect(result).toEqual(<any>{id: "test"});
+    });
+  });
 });

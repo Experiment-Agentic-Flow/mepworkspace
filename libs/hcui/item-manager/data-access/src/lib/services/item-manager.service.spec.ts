@@ -382,4 +382,38 @@ describe('ItemManagerService', () => {
     });
   });
 
+
+  describe('Load Favorite', () => {
+    it('should emit the Favorite when successfully fetched from the API endpoint', () => {
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.favoriteURI = 'http://itemmanager.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      subject.loadFavorite("fav_123").subscribe();
+
+      const req = httpTestingController.expectOne(`http://itemmanager.service/fav_123`);
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  describe('Save Favorite items', () => {
+    it('should emit the added item', () =>{
+      const mockFolder : ItemManagerObject = new ItemManagerObject("US");
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.favoriteURI = 'http://itemmanager.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      subject.saveFavoriteItems("123456",<any>{id: "listitem", sourceId: "test source"}).subscribe();
+
+      const req = httpTestingController.expectOne('http://itemmanager.service/123456/items');
+      expect(req.request.method).toEqual('POST');
+    });
+  });
+
+
+
 });

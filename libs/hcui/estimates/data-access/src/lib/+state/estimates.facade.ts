@@ -13,13 +13,11 @@ import {
   ApiErrorEstimates,
   SelectPhysicalDrawing,
   FetchThumbNails,
-  TransferWonEstimate,
-  ReloadEstimate,
   EditEstimateStatus,
   LoadEstimateFinalPricing
 } from './estimates.actions';
-import { Estimate, DuplicateEstimateViewModel, estimateStatus } from '../models';
-import { BehaviorSubject, of } from 'rxjs';
+import { Estimate, DuplicateEstimateViewModel } from '../models';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -131,14 +129,6 @@ export class EstimatesFacade {
 
   setEstimateDuplicateSpinnerVisibleStatus(status: boolean) {
     this.EstimateDuplicateSpinnerVisible.next(status);
-  }
-
-  transferWonEstimate(estimate: Estimate, previousStatus: estimateStatus, featureScheduleItems: boolean) {
-    this.store.dispatch(new TransferWonEstimate(estimate, previousStatus, featureScheduleItems));
-  }
-
-  reloadEstimate(estimate: Estimate) {
-    this.store.dispatch(new ReloadEstimate(estimate));
   }
 
   editEstimateStatus(estimate: Estimate, featureScheduleItems: boolean) {

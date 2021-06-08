@@ -9,6 +9,7 @@ import { using } from 'jasmine-test-cases';
 import { MEPGridComponent, SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { MockComponent } from 'ng-mocks';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { CustomRule, RequiredRule } from 'devextreme/ui/validation_engine';
 
 describe('ManageWorkBreakdownsComponent', () => {
   let component: ManageWorkBreakdownsComponent;
@@ -23,9 +24,13 @@ describe('ManageWorkBreakdownsComponent', () => {
     get deletedWbsNodes$() {
       return of([]);
     },
+    get lastUsedNode$() {
+      return of([]);
+    },
     getWbsReferenceData() {},
     toggleManageWbsSlider() {},
     bulkUpdateNodes() {},
+    resetLastUserWbsNode() {}
   };
 
   const wbsStateService = <any>{
@@ -256,7 +261,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     wbsFacade.customerWbsNodes$ = of(<WbsNode[]>[wbsNode]);
     component.updateDataSource();
 
-    expect(component.wbsNodes).toEqual(<WbsNode[]>[wbsNode]);
+    expect(component.activeWbsNodes).toEqual(<WbsNode[]>[wbsNode]);
   });
 
   it('onSelectionChanged() should enable the delete icon', () => {
@@ -327,6 +332,7 @@ describe('ManageWorkBreakdownsComponent', () => {
   it('onSave() should call bulkUpdateNodes() method if isNewRowValid is true', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const bulkUpdateNodesSpy = spyOn(wbsFacade, 'bulkUpdateNodes');
+    const resetLastUserWbsNodeSpy = spyOn(wbsFacade, 'resetLastUserWbsNode');
     spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerId'));
 
     const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
@@ -358,18 +364,13 @@ describe('ManageWorkBreakdownsComponent', () => {
     };
 
     component.nodesToBeDeleted = nodes;
+    component.lastUsedNode = null;
     component.isNewRowValid = true;
-    component.mepGrid = <any>{
-      dxGrid: <any>{
-        instance: <any>{
-          hasEditData: jasmine.createSpy('hasEditData'),
-          cancelEditData: jasmine.createSpy('cancelEditData'),
-        },
-      },
-    };
+
     component.onSave();
 
     expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(nodes, 'customerId', 'regionIndustryReferenceTreeId');
+    expect(resetLastUserWbsNodeSpy).not.toHaveBeenCalled();
   });
 
   it('onSave() should not call bulkUpdateNodes() method if isNewRowValid is false', () => {
@@ -388,13 +389,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     };
 
     component.isNewRowValid = false;
-    component.mepGrid = <any>{
-      dxGrid: <any>{
-        instance: <any>{
-          hasEditData: jasmine.createSpy('hasEditData'),
-        },
-      },
-    };
+
     component.onSave();
 
     expect(bulkUpdateNodesSpy).not.toHaveBeenCalled();
@@ -410,7 +405,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       dxGrid: <any>{
         instance: <any>{
           hasEditData: jasmine.createSpy('hasEditData').and.returnValue([wbsNode]),
-          saveEditData: jasmine.createSpy('saveEditData'),
+          saveEditData: jasmine.createSpy('saveEditData').and.returnValue(Promise.resolve({})),
         },
       },
     };
@@ -419,6 +414,48 @@ describe('ManageWorkBreakdownsComponent', () => {
 
     expect(component.mepGrid.dxGrid.instance.hasEditData).toBeDefined();
     expect(component.mepGrid.dxGrid.instance.saveEditData).toHaveBeenCalled();
+  });
+
+  it('onSave() should call resetLastUserWbsNode() method if the lastUsedNode was deleted', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const resetLastUserWbsNodeSpy = spyOn(wbsFacade, 'resetLastUserWbsNode');
+    spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerId'));
+
+    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+    spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of('UK'));
+    spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
+    const wbsReferenceData: WbsReferenceData = <any>{
+      treeId: 'regionIndustryReferenceTreeId',
+    };
+    spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
+
+    const nodes: WbsNode[] = [
+      <WbsNode>{
+        forestId: 'forestId',
+        treeId: 'treeId',
+        id: 'nodeId',
+        nodeName: 'nodeName',
+      },
+    ];
+
+    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.mepGrid = <any>{
+      dxGrid: <any>{
+        instance: <any>{
+          hasEditData: () => false,
+        },
+      },
+    };
+
+    component.nodesToBeDeleted = nodes;
+    component.lastUsedNode = nodes[0];
+    component.isNewRowValid = true;
+
+    component.onSave();
+
+    expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(1);
   });
 
   using
@@ -590,5 +627,34 @@ describe('ManageWorkBreakdownsComponent', () => {
 
     component.onAddNode();
     expect(component.mepGrid.dxGrid.instance.addRow).toHaveBeenCalledTimes(1);
+  });
+
+  it('should set tagName column options', () => {
+    const tagNameColumn = component.tagName;
+    expect(tagNameColumn.allowEditing).toBeTruthy();
+    expect(tagNameColumn.dataField).toEqual('nodeName');
+    expect(tagNameColumn.cssClass).toEqual('read-only-cell');
+    expect(tagNameColumn.caption).toEqual('Tag name');
+
+    const requiredRule = tagNameColumn.validationRules[0] as RequiredRule;
+    expect(requiredRule).toBeDefined();
+    expect(requiredRule.type).toEqual('required');
+    expect(requiredRule.trim).toBeTruthy();
+    expect(requiredRule.message).toBeDefined();
+
+    const customRule = tagNameColumn.validationRules[1] as CustomRule;
+    expect(customRule.type).toEqual('custom');
+    expect(customRule.message).toBeDefined();
+    expect(customRule.ignoreEmptyValue).toBeTruthy();
+    expect(customRule.reevaluate).toBeTruthy();
+    expect(customRule.validationCallback).toBeDefined();
+
+    const wbsNode: WbsNode = { nodeName: 'Level 1', id: '12', treeId: '5665', forestId: '99834' };
+
+    const validateExistingWbsSpy = spyOn(component, "validateExistingWbs");
+    customRule.validationCallback({ value: wbsNode.nodeName });
+
+    expect(validateExistingWbsSpy).toHaveBeenCalledWith({ value: wbsNode.nodeName });
+
   });
 });
