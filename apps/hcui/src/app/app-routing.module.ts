@@ -134,8 +134,8 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'takeofflists',
-    redirectTo: 'mycontent/takeofflists',
+    path: 'favorites',
+    redirectTo: 'mycontent/favorites',
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: { featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } },
