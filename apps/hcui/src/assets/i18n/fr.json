@@ -1675,5 +1675,22 @@
   "toolbarTemplates": {
     "editItemTooltip": "Modifier l'article ",
     "deleteItemTooltip": "Supprimer l'article"
+  },
+  "leftNavigation":{
+    "estimates": "Offres",
+    "contracts": "Contrats",
+    "drawings": "Dessins",
+    "systems": "Systèmes",
+    "takeoff": "Saisie",
+    "summary": "Aperçu",
+    "closeout": "Finalisation",
+    "labor": "Main d'oeuvre",
+    "rentalEquipment": "Matériel de location",
+    "generalExpenses": "Frais généraux",
+    "subContractors": "Sous-traitants",
+    "finalPricing":"Prix final",
+    "myContent":"Mes catalogues",
+    "contacts":"Contacts",
+    "sites":"Sites"
   }
 }

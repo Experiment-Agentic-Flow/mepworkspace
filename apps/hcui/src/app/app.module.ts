@@ -2,7 +2,7 @@ import { DirectCostsStateService } from './module-services/direct-costs-state.se
 import { WbsStateApiService } from './module-services/wbs-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
-import { DxPopoverModule } from 'devextreme-angular';
+import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
 import { AppComponent } from './app.component';
 import { NxModule } from '@nrwl/angular';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
@@ -182,6 +182,10 @@ import { StateService as PicklistStateServiceInterface } from '@hcworkspace/hcui
 import { PickListStateService } from './module-services/picklist-state.service';
 import { StateService as ContractsStateServiceInterface } from '@hcworkspace/hcui/contracts/feature';
 import { ContractsStateService } from './module-services/contracts-state.service';
+import { MenuConfigFactory } from './menu/menu-config-factory';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { AppMenuComponent } from './app-menu/app-menu.component';
+
 @NgModule({
   declarations: [
     AppComponent,
@@ -193,6 +197,7 @@ import { ContractsStateService } from './module-services/contracts-state.service
     WrapperAppComponent,
     TopNavigationComponent,
     LeftNavigationComponent,
+    AppMenuComponent,
   ],
   providers: [
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
@@ -267,6 +272,7 @@ import { ContractsStateService } from './module-services/contracts-state.service
       useExisting: ContractsStateService,
     },
     OrchestrationFacade,
+    MenuConfigFactory
   ],
   imports: [
     FlexLayoutModule,
@@ -274,6 +280,9 @@ import { ContractsStateService } from './module-services/contracts-state.service
     BrowserModule,
     HttpClientModule,
     DxPopoverModule,
+    DxTooltipModule,
+    DxMenuModule,
+    AngularSvgIconModule,
     NxModule.forRoot(),
     HotkeyModule.forRoot(),
     HcuiEstimatesFeatureModule,
