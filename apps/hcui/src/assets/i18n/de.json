@@ -775,6 +775,7 @@
       "nextSummary": "Weiter: Zusammenfassung",
       "polygon": "[Polygon]",
       "dimension": "Abmessung",
+      "rectangleWorkspace": "[Rectangle Workspace]",
       "rectangle": "Rechteck",
       "circle": "Zirkel",
       "arrow": "Pfeil",
@@ -929,6 +930,9 @@
     "createTakeoffList": "Artikelliste erstellen",
     "takeoffListName": "Name der Artikelliste",
     "loadItemListError": "Fehler beim Laden der Artikelliste",
+    "loadFavoriteError": "loadFavoriteError",
+    "saveFavoriteListItemError": "Failed to add item to the list",
+    "saveFavoriteListItemSuccess": "Erfolgreich zur Liste hinzugefügt",
     "takeoffLists": "Favoritenlisten",
     "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
     "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
@@ -1007,6 +1011,7 @@
     "cancelRun": "Lauf abbrechen",
     "perimeter": "Umfang",
     "area": "Bereich",
+    "rectangleWorkspaceLabel": "[Workspace]",
     "stickyNoteText": "Ihr Hinweis eingeben"
   },
   "contacts": {
