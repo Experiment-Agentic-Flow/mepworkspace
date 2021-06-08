@@ -3,7 +3,7 @@ import { EstimateLineItem, WbsNode, TakeoffMode } from '@hcworkspace/data-models
 import { FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
+import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
@@ -12,7 +12,7 @@ import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 @Component({
   selector: 'mep-graphical-takeoff-custom-items-overview',
   templateUrl: './graphical-takeoff-custom-items-overview.component.html',
-  styleUrls: ['./graphical-takeoff-custom-items-overview.component.scss']
+  styleUrls: ['./graphical-takeoff-custom-items-overview.component.scss'],
 })
 export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   @ViewChild(TakeoffAddCustomItemComponent) takeoffAddCustomItem: TakeoffAddCustomItemComponent;
@@ -24,7 +24,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   isBaseManageWbsEnabled$: Observable<boolean>;
   selectedEstimateId: string;
   viewType$ = this.stateService.contentViewType$;
-  isTakeoffItemSliderOpened = false;
+  isCustomItemSliderOpened = false;
   isCustomFormSubmitted = false;
   isCustomFormCleared = false;
 
@@ -50,6 +50,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   @Output() customItemQuantityCleared = new EventEmitter<any>();
   @Output() customItemMeasureTypeChanged = new EventEmitter<any>();
   @Output() customItemSelected = new EventEmitter<EstimateLineItem>();
+  @Output() customItemFormCancelled = new EventEmitter();
 
   constructor(private stateService: StateService) {}
 
@@ -64,7 +65,11 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
         const requestOptions: RequestOptions = {
           filterOptions: filter,
         };
-        this.itemsDataSource = this.stateService.estimateItemServiceLoadItems(this.itemsDataSource, accessToken, requestOptions);
+        this.itemsDataSource = this.stateService.estimateItemServiceLoadItems(
+          this.itemsDataSource,
+          accessToken,
+          requestOptions
+        );
         this.selectedEstimateId = selectedEstimateId;
       });
 
@@ -84,24 +89,24 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
         this.itemsDataSource.reload();
         this.stateService.updateCustomItemSubmittedSource(true);
         this.stateService.updateCustomItemSpinnerSource(false);
+        this.isCustomItemSliderOpened = false;
       }
     });
 
-    this.isEstimateItemError$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe((isEstimateItemError) => {
-        // only for a custom item, in case of error stop the spinner and do not clear the form
-        if (isEstimateItemError && this.isCustomFormSubmitted) {
-          this.stateService.updateCustomItemSubmittedSource(false);
-          this.stateService.updateCustomItemSpinnerSource(false);
-        }
-      });
+    this.isEstimateItemError$.pipe(takeWhile(() => this.isAlive)).subscribe((isEstimateItemError) => {
+      // only for a custom item, in case of error stop the spinner and do not clear the form
+      if (isEstimateItemError && this.isCustomFormSubmitted) {
+        this.stateService.updateCustomItemSubmittedSource(false);
+        this.stateService.updateCustomItemSpinnerSource(false);
+      }
+    });
 
     this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.isCustomFormSubmitted = true;
+    this.stateService.updateCustomItemSpinnerSource(true);
     this.customItemFormSubmitted.emit(eventObject);
   }
 
@@ -120,7 +125,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
     this.customItemDescriptionChanged.emit(value);
   }
 
-  onCustomItemFormUpdated(customItem: EstimateLineItem){
+  onCustomItemFormUpdated(customItem: EstimateLineItem) {
     this.customItemFormUpdated.emit(customItem);
   }
 
@@ -132,11 +137,20 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
     this.customItemMeasureTypeChanged.emit(value);
   }
 
-  ngOnDestroy(): void {
-    this.isAlive = false;
+  onCreateCustomItem() {
+    this.isCustomItemSliderOpened = true;
   }
 
   toggleManageWbsSlider(isOpened: boolean) {
     this.stateService.toggleManageWbsSlider(isOpened);
+  }
+
+  onCancelForm() {
+    this.isCustomItemSliderOpened = false;
+    this.customItemFormCancelled.emit();
+  }
+
+  ngOnDestroy(): void {
+    this.isAlive = false;
   }
 }

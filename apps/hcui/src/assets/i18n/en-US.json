@@ -717,7 +717,10 @@
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
       "commit": "Create and Commit",
-      "itemIs": "Item Is"
+      "cancel": "Cancel",
+      "itemIs": "Item Is",
+      "takeoff": "Takeoff",
+      "createItem": "Create Item"
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} was successfully deleted from your estimate",
@@ -807,7 +810,7 @@
       "setScale": "Set Scale",
       "or": "- OR -",
       "drawScale": "Draw Scale",
-       "dimension": "Dimension",
+      "dimension": "Dimension",
       "unitOfMeasurement": "Unit of Measurement",
       "meters": "Meter",
       "feet": "Feet",
@@ -1494,19 +1497,19 @@
   "contracts": {
     "overview": {
       "contractsTitle": "Contracts",
-      "createNewContract":"Create Contract"
+      "createNewContract": "Create Contract"
     },
     "contractsPanel": {
       "createContractTitle": "Create Contract",
       "contractId": "ID",
-      "name":"Name",
-      "description":"Description",
-      "status":"Status",
-      "contractIdPlaceholder":"Enter ID",
-      "contractNamePlaceholder":"Enter name",
-      "contractDescriptionPlaceholder":"Enter description",
-      "create":"Create",
-      "cancel":"Cancel",
+      "name": "Name",
+      "description": "Description",
+      "status": "Status",
+      "contractIdPlaceholder": "Enter ID",
+      "contractNamePlaceholder": "Enter name",
+      "contractDescriptionPlaceholder": "Enter description",
+      "create": "Create",
+      "cancel": "Cancel",
       "idIsRequired": "ID is required",
       "pleaseEnterUniqueId": "Please enter a unique ID"
     },
