@@ -29,6 +29,14 @@ export function mepAuthenticateReducer(
       return result;
     }
 
+    case MepAuthenticateActions.MepAuthenticateActionTypes.TokenRefresh: { 
+      const result = {
+        ...state,
+        token: action.payload,
+      };
+      return result;
+    }
+
     case MepAuthenticateActions.MepAuthenticateActionTypes.CLEAR_TOKEN: {
       return mepAuthenticateInitialState;
     }
