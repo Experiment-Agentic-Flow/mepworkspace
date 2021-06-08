@@ -62,7 +62,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() onCanvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-  isBottomPanelOpen = false;
   get headers$(): Observable<{ Authorization: string }> {
     return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
   }
