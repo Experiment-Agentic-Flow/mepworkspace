@@ -62,6 +62,7 @@ describe('SendQuoteComponent', () => {
     @Input() isSpinnerVisible: boolean;
     @Input() isPanelOpen: boolean;
     @Input() width: number;
+    @Input() selectedContact: Contact;
   }
 
   const stateServiceStub = <any>{

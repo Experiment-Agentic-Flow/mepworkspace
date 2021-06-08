@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnDestroy, OnInit } from "@angular/core";
+import { Component, ViewChild, OnDestroy, OnInit, Output, EventEmitter } from "@angular/core";
 import { formatDate, getCurrencySymbol, formatNumber } from "@angular/common";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -63,6 +63,8 @@ const emptySendQuoteModel: MantaEmailRequestModel = {
   styleUrls: ['priced-items.component.scss']
 })
 export class PricedItemsComponent implements OnInit, OnDestroy {
+  @Output() canDeactivateChanged = new  EventEmitter<boolean>();
+
   currentSelectBox: SelectBox;
 
   get selectedPricedItems$() {
@@ -230,7 +232,6 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   isCHLicense$: Observable<boolean> = this.stateService.isCHLicense$;
   isEUContent$: Observable<boolean> = this.stateService.isEUContent$;
-  cannotDeactivate = false;
 
 
   @ViewChild('pricedItemsGrid') dataGrid: DxDataGridComponent;
@@ -714,7 +715,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   }
 
   onCanDeactivateChanged(event) {
-    this.cannotDeactivate = event;
+    this.canDeactivateChanged.emit(event);
   }
 
   ngOnDestroy() {

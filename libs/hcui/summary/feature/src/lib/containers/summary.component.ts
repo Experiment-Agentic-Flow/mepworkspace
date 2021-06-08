@@ -3,7 +3,6 @@ import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/
 import { Observable, Subject } from 'rxjs';
 import { filter, map, takeWhile } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { PricedItemsComponent } from '../components/priced-items/priced-items.component';
 
 @Component({
   selector: 'mep-summary',
@@ -13,7 +12,6 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   isNewSummary$: Observable<boolean>;
   isAlive = true;
   cannotDeactivate = false;
-  pricedItemsComponent: PricedItemsComponent;
 
   constructor(
     stateService: StateService,
@@ -31,7 +29,7 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   }
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
-    if(!this.cannotDeactivate && !this.pricedItemsComponent?.cannotDeactivate) {
+    if(!this.cannotDeactivate) {
       return true;
     }
     const navigateAway$: Subject<boolean> = new Subject<boolean>();
@@ -39,14 +37,6 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
       navigateAway$.next(dialogResult);
     });
     return navigateAway$;
-  }
-
-  /**
-   * Gets active component which currently is only PricedItemsComponent in order to check deactivation flag
-   * @param componentRef 
-   */
-  onActivate(componentRef) {
-    this.pricedItemsComponent = componentRef;
   }
 
   onCanDeactivateChanged(event) {

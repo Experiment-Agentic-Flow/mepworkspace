@@ -56,11 +56,7 @@ export const summaryRoutes: Route[] = [
     canActivate: [MepAuthenticateGuard],
     canDeactivate: [SharedCanDeactivateGuard],
     component: SummaryComponent,
-    resolve: [SummaryResolverService],
-    children: [
-      { path: '', component: PricedItemsComponent },
-      { path: 'priced-items', component: PricedItemsComponent },
-    ],
+    resolve: [SummaryResolverService]
   },
 ];
 @NgModule({
