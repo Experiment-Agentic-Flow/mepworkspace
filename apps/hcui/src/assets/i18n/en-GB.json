@@ -776,7 +776,7 @@
       "unableToRotate": "Unable to rotate drawing because there are annotations or takeoffs",
       "polygon": "Polygon",
       "dimension": "Dimension",
-      "rectangleWorkspace": "Rectangle Workspace",
+      "rectangleWorkspace": "Rectangular Workspace",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",
