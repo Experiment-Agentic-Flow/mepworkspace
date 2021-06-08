@@ -10,7 +10,7 @@ export class SearchBarComponent implements ISearchPanelComponent {
   searchText = '';
   searchTermChange: EventEmitter<string> = new EventEmitter();
   clearSearch: EventEmitter<void> = new EventEmitter();
-  contentSourceChanged: EventEmitter<string> = new EventEmitter();
+  searchProviderChanged: EventEmitter<string> = new EventEmitter();
   searchProviders = new Array<{ id: string, name: string }>();
   selectedSearchProviderId = '';
 
@@ -30,6 +30,6 @@ export class SearchBarComponent implements ISearchPanelComponent {
   }
 
   onContentSourceChange(searchProviderId) {
-    this.contentSourceChanged.emit(searchProviderId);
+    this.searchProviderChanged.emit(searchProviderId);
   }
 }

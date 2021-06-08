@@ -776,6 +776,7 @@
       "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies",
       "polygon": "[Polygon]",
       "dimension": "Dimension",
+      "rectangleWorkspace": "[Rectangle Workspace]",
        "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
@@ -930,6 +931,9 @@
     "createTakeoffList": "Créer une liste de saisie",
     "takeoffListName": "Nom de la liste de saisie",
     "loadItemListError": "Erreur lors du chargement de la liste des articles",
+    "loadFavoriteError": "loadFavoriteError",
+    "saveFavoriteListItemError": "Failed to add item to the list",
+    "saveFavoriteListItemSuccess": "Ajouté(s) avec succès dans la liste",
     "takeoffLists": "Listes préférées",
     "itemListDuplicateNameMessage": "Veuillez entrer un nom de liste d'éléments unique.",
     "folderDuplicateNameMessage": "Veuillez entrer un nom de dossier unique.",
@@ -1008,6 +1012,7 @@
     "cancelRun": "Annuler l'exécution",
     "perimeter": "Périmètre",
     "area": "Zone",
+    "rectangleWorkspaceLabel": "[Workspace]",
     "stickyNoteText": "Entrer votre note"
   },
   "contacts": {

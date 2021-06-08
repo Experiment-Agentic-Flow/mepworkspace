@@ -776,6 +776,7 @@
       "unableToRotate": "Unable to rotate drawing because there are annotations or takeoffs",
       "polygon": "Polygon",
       "dimension": "Dimension",
+      "rectangleWorkspace": "Rectangular Workspace",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",
@@ -929,6 +930,9 @@
     "createTakeoffList": "Create Takeoff List",
     "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
+    "loadFavoriteError": "loadFavoriteError",
+    "saveFavoriteListItemError": "Failed to add item to the list",
+    "saveFavoriteListItemSuccess": "Successfully added to list",
     "takeoffLists": "Favourites Lists",
     "itemListDuplicateNameMessage": "Please enter a unique item list name.",
     "folderDuplicateNameMessage": "Please enter a unique folder name.",
@@ -1007,6 +1011,7 @@
     "cancelRun": "Cancel Run",
     "perimeter": "Perimeter",
     "area": "Area",
+    "rectangleWorkspaceLabel": "Workspace",
     "stickyNoteText": "Enter your note"
   },
   "contacts": {

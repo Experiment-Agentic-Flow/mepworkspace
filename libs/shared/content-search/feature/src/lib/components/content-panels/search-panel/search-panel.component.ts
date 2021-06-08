@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/
 import { ContentPanelBase } from '../content-panel-base.component';
 import { takeWhile, map } from 'rxjs/operators';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
-import { SearchProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
+import { SearchProviderFacade, SearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ISearchPanelComponent } from '@hcworkspace/shared/content-search/ui';
 
@@ -16,7 +16,7 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
   private isAlive = true;
   constructor(
     private searchProviderFacade: SearchProviderFacade,
-    private contentSearchFacade: ContentSearchFacade,
+    private searchFacade: SearchFacade,
     componentCreatorService: ComponentCreatorService
   ) {
     super(componentCreatorService);
@@ -38,7 +38,7 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
   }
 
   bindComponentInputs(component: ISearchPanelComponent) {
-    this.contentSearchFacade.searchTerm$
+    this.searchFacade.searchTerm$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(searchTerm => (component.searchText = searchTerm));
 
@@ -57,17 +57,17 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
       map(searchTerm => searchTerm.trim())
     )
       .subscribe(searchTerm => {
-        this.contentSearchFacade.updateSearchTerm(searchTerm)
+        this.searchFacade.updateSearchTerm(searchTerm)
       });
 
     component.clearSearch.pipe(
       takeWhile(() => this.isAlive)
     )
       .subscribe(() => {
-        this.contentSearchFacade.cancelSearch()
+        this.searchFacade.updateSearchTerm("")
       });
 
-    component.contentSourceChanged.pipe(
+    component.searchProviderChanged.pipe(
       takeWhile(_ => this.isAlive)
     )
       .subscribe(selectedSearchProviderId => {
