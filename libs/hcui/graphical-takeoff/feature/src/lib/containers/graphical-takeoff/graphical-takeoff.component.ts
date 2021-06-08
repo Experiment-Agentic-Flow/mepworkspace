@@ -132,7 +132,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     overflow: 'visible',
   };
   shouldDeselectCustomItemRow = new BehaviorSubject(false);
-  showFavoritesTakeoff$ = this.stateService.featureTakeoffListMgmt$.pipe(
+  showFavoritesTakeoff$ = this.stateService.featureFavoriteListMgmt$.pipe(
     takeWhile(_ => this.alive)
   );
   styles = null;
