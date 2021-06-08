@@ -1582,51 +1582,6 @@
       "hrs": "Std"
     }
   },
-  "purchaseOrders": {
-    "title": "Bestellungen",
-    "createPurchaseOrderButton": "Bestellung erstellen",
-    "noPurchaseOrders": "Es sind keine Bestellungen zur Anzeige vorhanden. Tippen Sie auf die Schaltfläche \"Bestellung erstellen\", um eine neue Bestellung anzulegen",
-    "poNumber": "Bestellnummer",
-    "status": "Status",
-    "supplier": "Lieferant",
-    "description": "Bezeichnung",
-    "dateRequired": "Datum erforderlich",
-    "creationDate": "Datum der Erstellung",
-    "purchaseOrdersPanel": {
-      "panelTitleCreate": "Bestellung anlegen",
-      "panelTitleEdit": "Bestellung bearbeiten",
-      "saveButton": "Speichern",
-      "cancelButton": "Abbrechen",
-      "createButton": "Erstellen",
-      "deleteButton": "Löschen",
-      "purchaseOrderNumber": "Bestellnummer",
-      "purchaseOrderNumberPlaceholder": "Bestellnummer eingeben",
-      "purchaseOrderDescription": "Bezeichnung",
-      "purchaseOrderDescriptionPlaceholder": "Beschreibung eingeben",
-      "purchaseOrderStatus": "Status",
-      "purchaseOrderInternalNotes": "Interne Notizen",
-      "purchaseOrderInternalNotesPlaceholder": "Interne Notizen eingeben",
-      "statuses": {
-        "draft": "In Bearbeitung",
-        "confirmed": "Bestätigt"
-      },
-      "creationDate": "Datum der Erstellung",
-      "informationForSupplier": {
-        "title": "Informationen für den Zulieferer",
-        "supplier": "Lieferant",
-        "supplierPlaceholder": "Filterbegriff eingeben",
-        "dateRequired": "Datum erforderlich",
-        "dateRequiredPlaceholder": "TT.MM.JJJJ",
-        "dateRequiredDisplayFormat": "dd.MM.yyyy",
-        "deliverySite": "Lieferort",
-        "externalNotes": "Externe Notizen",
-        "externalNotesPlaceholder": "Externe Notizen eingeben"
-      }
-    },
-    "failedSavePurchaseOrder": "Bestellung konnte nicht gespeichert werden",
-    "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden",
-    "failedDeletePurchaseOrder": "Bestellung konnte nicht gelöscht werden"
-  },
   "directCosts": {
     "createCost": "Kosten erstellen",
     "directCostsPanel": {
