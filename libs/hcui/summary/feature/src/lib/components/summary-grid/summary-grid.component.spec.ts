@@ -1,7 +1,12 @@
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { ContentViewType, createGridOptions, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
+import {
+  ContentViewType,
+  CustomizeExcelCellOptions,
+  createGridOptions,
+  MEPGridComponent,
+} from '@hcworkspace/hcui/shared/ui';
 import {
   EstimateLineItemSummaryService,
   SummaryDataAccessConfig,
@@ -26,7 +31,7 @@ describe('SummaryGridComponent', () => {
       sorting: {},
       onOptionChanged: undefined,
       columns: [<any>{}],
-      paging: {}
+      paging: {},
     };
   };
 
@@ -204,6 +209,14 @@ describe('SummaryGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid.gridOptions.extensionMethods).toBeDefined();
+    });
+
+    it('should define export customize excel cell options', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.export.customizeExcelCell).toEqual(fixture.componentInstance.customizeExcelCell);
     });
   });
 
@@ -1134,6 +1147,104 @@ describe('SummaryGridComponent', () => {
       expect(instance.columnOption).toHaveBeenCalledWith('itemId', {
         sortOrder: 'asc',
         sortIndex: 99,
+      });
+    });
+  });
+
+  describe('customizeExcelCell', () => {
+    describe('- on gridCell rowType - ', () => {
+      it('should not change anything if it is not of type equals data', () => {
+        const fixture = TestBed.createComponent(SummaryGridComponent);
+        const component = fixture.componentInstance;
+        const exportArgs = { gridCell: { rowType: 'notDataType' }, value: 5 };
+        //TODO: update it
+        component.customizeExcelCell(exportArgs);
+
+        expect(exportArgs.value).toEqual(5);
+      });
+
+      describe('- equals to type of data -', () => {
+        describe('- on colum dataField -', () => {
+          describe(' - equals to discountMultiplier -', () => {
+            it('should set the  number format on 0.000', () => {
+              const fixture = TestBed.createComponent(SummaryGridComponent);
+              const component = fixture.componentInstance;
+              const exportArgs = {
+                gridCell: { rowType: 'data', column: { dataField: 'discountMultiplier' }, data: { unitPrice: 0 } },
+                value: 5,
+                numberFormat: '0.0',
+              };
+
+              component.customizeExcelCell(exportArgs);
+
+              expect(exportArgs.numberFormat).toEqual('0.000');
+            });
+
+            it('should set discoutMultiplier on null if gridcell data unit price equals 0', () => {
+              const fixture = TestBed.createComponent(SummaryGridComponent);
+              const component = fixture.componentInstance;
+              const exportArgs = {
+                gridCell: { rowType: 'data', column: { dataField: 'discountMultiplier' }, data: { unitPrice: 0 } },
+                value: 5,
+              };
+
+              component.customizeExcelCell(exportArgs);
+
+              expect(exportArgs.value).toBeNull();
+            });
+
+            it('should not set discoutMultiplier on null if gridcell data unit price does not equals 0', () => {
+              const fixture = TestBed.createComponent(SummaryGridComponent);
+              const component = fixture.componentInstance;
+              const exportArgs = {
+                gridCell: { rowType: 'data', column: { dataField: 'discountMultiplier' }, data: { unitPrice: 1 } },
+                value: 5,
+              };
+
+              component.customizeExcelCell(exportArgs);
+
+              expect(exportArgs.value).toEqual(5);
+            });
+          });
+
+          describe(' - not equals to discountMultiplier -', () => {
+            it('should not change the args', () => {
+              const fixture = TestBed.createComponent(SummaryGridComponent);
+              const component = fixture.componentInstance;
+              const expectedCustomizeExcelCellOptions: CustomizeExcelCellOptions = {
+                component: null,
+                horizontalAlignment: 'center',
+                verticalAlignment: 'bottom',
+                wrapTextEnabled: false,
+                backgroundColor: null,
+                fillPatternType: 'darkGray',
+                fillPatternColor: null,
+                font: null,
+                value: 5,
+                numberFormat: '0.00',
+                gridCell: { rowType: 'data', column: { dataField: 'abcd' } },
+              };
+
+              const exportArgs: CustomizeExcelCellOptions = {
+                component: null,
+                horizontalAlignment: 'center',
+                verticalAlignment: 'bottom',
+                wrapTextEnabled: false,
+                backgroundColor: null,
+                fillPatternType: 'darkGray',
+                fillPatternColor: null,
+                font: null,
+                value: 5,
+                numberFormat: '0.00',
+                gridCell: { rowType: 'data', column: { dataField: 'abcd' } },
+              };
+
+              component.customizeExcelCell(exportArgs);
+
+              expect(exportArgs).toEqual(expectedCustomizeExcelCellOptions);
+            });
+          });
+        });
       });
     });
   });
