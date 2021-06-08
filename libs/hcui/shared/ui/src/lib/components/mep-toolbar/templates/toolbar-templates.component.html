@@ -44,3 +44,14 @@
     {{ action.text }}
   </button>
 </div>
+
+<div *dxTemplate="let action of 'commonButtonAction'" id="commonButtonContainer">
+  <button
+    class="{{ action.templateCssClass }} action-button"
+    type="button"
+    [disabled]="action.disableItem$ | async"
+    (click)="action.itemClicked($event)"
+  >
+    {{ action.text }}
+  </button>
+</div>

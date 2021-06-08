@@ -73,7 +73,6 @@
     "txtGuide": "We'll guide you through the process of creating your first estimate, from takeoff to tender.",
     "txtDefine": "First, we'll upload your drawings and then we'll begin takeoff.",
     "loggingOut": "Logging Out...",
-    "estimateIdRequired": "Estimate ID is required",
     "statusLabel": "Status",
     "editEstimateStatus": "The estimate has been successfully updated",
     "estimateUpdated": "Estimate updated",
@@ -717,7 +716,10 @@
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
       "commit": "Create and Commit",
-      "itemIs": "Item Is"
+      "cancel": "Cancel",
+      "itemIs": "Item Is",
+      "takeoff": "Takeoff",
+      "createItem": "Create Item"
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} was successfully deleted from your estimate",
@@ -1580,51 +1582,6 @@
       "hrs": "Hrs"
     }
   },
-  "purchaseOrders": {
-    "title": "Purchase Orders",
-    "createPurchaseOrderButton": "Create Purchase Order",
-    "noPurchaseOrders": "There are no purchase orders to display. Create a purchase order by pressing the \"Create Purchase Order\" button.",
-    "poNumber": "PO Number",
-    "status": "Status",
-    "supplier": "Supplier",
-    "description": "Description",
-    "dateRequired": "Date Required",
-    "creationDate": "Creation Date",
-    "purchaseOrdersPanel": {
-      "panelTitleCreate": "Create Purchase Order",
-      "panelTitleEdit": "Edit Purchase Order",
-      "saveButton": "Save",
-      "cancelButton": "Cancel",
-      "createButton": "Create",
-      "deleteButton": "Delete",
-      "purchaseOrderNumber": "Purchase Order Number",
-      "purchaseOrderNumberPlaceholder": "Enter purchase order number",
-      "purchaseOrderDescription": "Description",
-      "purchaseOrderDescriptionPlaceholder": "Enter description",
-      "purchaseOrderStatus": "Status",
-      "purchaseOrderInternalNotes": "Internal Notes",
-      "purchaseOrderInternalNotesPlaceholder": "Enter internal notes",
-      "statuses": {
-        "draft": "Draft",
-        "confirmed": "Confirmed"
-      },
-      "creationDate": "Creation Date",
-      "informationForSupplier": {
-        "title": "Information For Supplier",
-        "supplier": "Supplier",
-        "supplierPlaceholder": "Type to filter",
-        "dateRequired": "Date Required",
-        "dateRequiredPlaceholder": "dd/mm/yyyy",
-        "dateRequiredDisplayFormat": "dd/MM/yyyy",
-        "deliverySite": "Delivery Site",
-        "externalNotes": "External Notes",
-        "externalNotesPlaceholder": "Enter external notes"
-      }
-    },
-    "failedSavePurchaseOrder": "Failed to save purchase order",
-    "failedLoadPurchaseOrders": "Failed to load purchase orders",
-    "failedDeletePurchaseOrder": "Failed to delete the purchase order"
-  },
   "directCosts": {
     "createCost": "Create Cost",
     "directCostsPanel": {
@@ -1674,5 +1631,22 @@
   "toolbarTemplates": {
     "editItemTooltip": "Edit Item",
     "deleteItemTooltip": "Delete Item"
+  },
+  "leftNavigation":{
+    "estimates": "Estimates",
+    "contracts": "Contracts",
+    "drawings": "Drawings",
+    "systems": "Systems",
+    "takeoff": "Takeoff",
+    "summary": "Summary",
+    "closeout": "Tender",
+    "labor": "Labour",
+    "rentalEquipment": "Prelims",
+    "generalExpenses": "Overheads",
+    "subContractors": "Sub-contractors",
+    "finalPricing":"Final Pricing",
+    "myContent":"My Content",
+    "contacts":"Contacts",
+    "sites":"Sites"
   }
 }

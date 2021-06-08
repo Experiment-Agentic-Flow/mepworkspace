@@ -22,15 +22,6 @@
 
   <!-- Provide the viewContainerRef where we can inject dxTemplates dynamically that have been specified as part of the grid column options -->
   <ng-template content-host></ng-template>
-  
-    <mep-toolbar *dxTemplate="let data of 'actionToolbar'"
-      id="actionToolBar"
-      [toolbarItems]="gridOptions?.toolbarOptions?.items"
-      [toolbarHeight]="gridOptions.toolbarOptions.toolbarHeight"
-      (actionItemClicked)="onToolbarItemClicked($event)"
-    >
-    </mep-toolbar>
 
+  <mep-toolbar-templates (toolbarItemClicked)="onToolbarItemClicked($event)"></mep-toolbar-templates>
 </dx-data-grid>
-
-
