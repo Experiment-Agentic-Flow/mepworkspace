@@ -13,15 +13,11 @@ export abstract class StateService {
     abstract selectedEstimateId$: Observable<string>;
     abstract userId$: Observable<string>;
     abstract activeDrawingScale$: Observable<Scale>;
-    abstract activeCommand$: Observable<CanvasCommand>;
     abstract clearSession();
     abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
     abstract canDeleteDrawing(id: string): Observable<boolean>;
     abstract deleteDrawing(drawingId: string);
     abstract selectDrawing(drawing: any): any;
-    abstract createAnnotationGroup(payload: any);
-    abstract addCanvasCommand(command: CanvasCommand);
-    abstract loadAnnotationsForDrawing(drawingId: string);
     abstract loadAllScales();
     abstract setScale(scale, activeDrawing): void;  
 }

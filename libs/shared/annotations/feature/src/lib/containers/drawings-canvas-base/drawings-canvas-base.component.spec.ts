@@ -8,9 +8,9 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
-import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { CanvasCommand, COMMAND, KEY_BINDING_ACTION, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationObjectInfo, CanvasModule, ToolsService } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/canvas';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -101,7 +101,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     };
     stateServiceStub = <any>{
       accessToken$: of(),
-      activeCommand$: of(),
+      //activeCommand$: of(),
       selectedEstimateId$: of(),
       activeDrawingScale$: of(),
       userId$: of(),
@@ -173,7 +173,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       deleteDrawing() { },
       selectDrawing() { },
       createAnnotationGroup(payload: any) { },
-      addCanvasCommand(command: CanvasCommand) { },
+     // addCanvasCommand(command: CanvasCommand) { },
       loadAnnotationsForDrawing(drawingId: string) { },
       loadAllScales() { },
       setScale(scale, drawing) { },
@@ -221,6 +221,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       flattenedAnnotations$: of([]),
       currentAnnotation$: of(),
       toggleCanvasRefresh() { },
+      activeCanvasCommand$:of(),
       loadAnnotationsForDrawing(drawingId: string) { },
       setActiveCanvasCommand(command: any) {}
     };
@@ -630,9 +631,9 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('canvas toolbar', () => {
     it('should stream the active canvas command on ngOnInit', () => {
-      const stateService = TestBed.inject(StateService);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: true };
-      stateService.activeCommand$ = of(dummyCanvasCommand);
+      annotationsFacade.activeCanvasCommand$ = of(dummyCanvasCommand);
 
       component.activeCommand = null;
       component.activeCommandId = null;
@@ -701,8 +702,8 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('setActiveCommand should do anything if command is null', () => {
-      const stateService = TestBed.inject(StateService);
-      const addCanvasCommandSpy = spyOn(stateService, 'addCanvasCommand');
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
       const oldActiveCommand = <any>{ executeImmediately: true };
       component.activeCommand = oldActiveCommand;
 

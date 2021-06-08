@@ -6,7 +6,7 @@ import { DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access'
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
-import { distinctUntilChanged, filter, map, take, takeWhile } from 'rxjs/operators';
+import { distinctUntilChanged, map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { defaultKnownLength } from '../../utils/constants/default-known-length.model';
 
@@ -79,7 +79,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       takeWhile(() => this.alive),
       distinctUntilChanged());
       this.tools = this.toolsService.getCanvasTools();
-      this.activeCommand$ = this.stateService.activeCommand$;
+      this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
 
 
