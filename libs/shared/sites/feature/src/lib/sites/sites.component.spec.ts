@@ -279,7 +279,7 @@ describe('SitesComponent', () => {
     expect(sitesFacadeStub.saveSite).toHaveBeenCalledWith(site);
   });
 
-  it('openSitePanelForEdit should call the site fixture for openPanel', () => {
+  it('openSitePanelForEdit should call the site facade for openPanel', () => {
     spyOn(sitesFacadeStub, 'openPanel');
     const receivedData = {
       data: null,
