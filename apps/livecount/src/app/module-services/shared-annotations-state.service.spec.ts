@@ -8,8 +8,6 @@ import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/dr
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { DrawingsStateService } from './drawings-state.service';
-import { AnnotationsFacade} from '@hcworkspace/shared/annotations/data-access';
-import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 
 describe('SharedAnnotationStateService', () => {
  const mockDrawingConfig = <any>{
@@ -17,9 +15,7 @@ describe('SharedAnnotationStateService', () => {
   };
 
   const licenseFacadeStub = <any>{
-    featureWBS$: of(false),
-    featureBaseManageWBS$: of(false),
-    featureFlagData$: of()
+    featureFlagData$: of(true)
   }
 
   const estimatesFacadeStub = {
@@ -27,11 +23,6 @@ describe('SharedAnnotationStateService', () => {
   }
 
   beforeEach(() => {
-    const licenseFacadeStub = <any>{
-      featureWBS$: of(false),
-      featureBaseManageWBS$: of(false),
-      featureFlagData$: of()
-    }
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule
@@ -39,7 +30,6 @@ describe('SharedAnnotationStateService', () => {
       providers: [
         SharedAnnotationStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: AnnotationsFacade, useValue: {} },
         { provide: DrawingsFacade, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
@@ -54,31 +44,7 @@ describe('SharedAnnotationStateService', () => {
     expect(subject).toBeTruthy();
   });
   
-  it('should call addCanvasCommand on the annotationsFacade when addCanvasCommand is called', () => {
-    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
-    annotationsFacadeStub.setActiveCanvasCommand = () => {};
-
-    const facadeSpy = spyOn(annotationsFacadeStub, 'setActiveCanvasCommand');
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    subject.addCanvasCommand({} as CanvasCommand);
-
-    expect(facadeSpy).toHaveBeenCalled();
-  });
-  
-  it('should call loadAnnotationsForDrawing on the annotationsFacade when loadAnnotationsForDrawing is called', () => {
-    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
-    annotationsFacadeStub.loadAnnotationsForDrawing = () => {};
-
-    const facadeSpy = spyOn(annotationsFacadeStub, 'loadAnnotationsForDrawing');
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    subject.loadAnnotationsForDrawing('drawingId');
-
-    expect(facadeSpy).toHaveBeenCalled();
-  });
-
-  describe('SetScale', () => {
+   describe('SetScale', () => {
     it('Should call drawingsFacade.editDrawingScale if scale and active drawing are truthy', () => {
       const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
       drawingFacadeStub.editDrawingScale = () => {};
@@ -102,19 +68,6 @@ describe('SharedAnnotationStateService', () => {
 
       expect(editDrawingScaleSpy).not.toHaveBeenCalled();
     });
-  });
-
-  it('should call AnnotationsFacade.createAnnotationGroup if called on the state service', () => {
-    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
-    annotationsFacadeStub.createAnnotationGroup = (arg:any)=>{};
-
-    const facadeSpy = spyOn(annotationsFacadeStub, 'createAnnotationGroup');
-    const subject = TestBed.inject(SharedAnnotationStateService);
-    const annotationGroup = <any>{ id: "test" };
-
-    subject.createAnnotationGroup(annotationGroup);
-
-    expect(facadeSpy).toHaveBeenCalledWith(annotationGroup);
   });
 
   it('should call loadAllScales on the drawingsFacade', () => {

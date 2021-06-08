@@ -2,13 +2,11 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
 import { map } from 'rxjs/operators';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { DrawingsStateService } from './drawings-state.service';
-import { AnnotationGroup,AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -16,12 +14,11 @@ export class SharedAnnotationStateService extends StateService {
   allDrawings$: Observable<Drawing[]>;
   allScales$: Observable<Scale[]>;
   selectedDrawing$: any;
-  lcFeatures$: Observable<boolean>;
+  lcFeatures$ :Observable<boolean>;
   convertingDrawings$: Observable<Drawing[]>;
   accessToken$: Observable<string>;
   selectedEstimateId$: Observable<string>;
   userId$: Observable<string>;
-  activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   drawingsConvertURI =  this.config.drawingsConvertURI;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
@@ -29,22 +26,18 @@ export class SharedAnnotationStateService extends StateService {
   canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
-  addCanvasCommand = (command: CanvasCommand) => this.annotationsFacade.setActiveCanvasCommand(command);
-  createAnnotationGroup = (annotationGroup: any) => this.annotationsFacade.createAnnotationGroup(annotationGroup);
   loadAllScales = () => this.drawingsFacade.loadAllScales();
-  loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
- 
+   
   constructor(
     private licenseFacade: LicenseFacade,
     private drawingsFacade: DrawingsFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private config: DrawingsDataAccessConfig,
     private drawingsStateService: DrawingsStateService,
-    private annotationsFacade: AnnotationsFacade,
     private estimatesFacade: EstimatesFacade
     ) {
     super();
-    this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
+    this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));    
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.allScales$ = this.drawingsFacade.allScales$;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
@@ -53,7 +46,7 @@ export class SharedAnnotationStateService extends StateService {
     this.accessToken$ = this.mepAuthenticationFacade.token$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
-      }
+    }
       
   public setScale(scale, activeDrawing): void {
     if (scale && activeDrawing) {
