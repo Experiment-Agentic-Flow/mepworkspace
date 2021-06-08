@@ -345,7 +345,10 @@
       "note": "Note",
       "pan": "Pan",
       "zoomIn": "Zoom In",
-      "zoomOut": "Zoom Out"
+      "zoomOut": "Zoom Out",
+      "polygon": "Polygon",
+      "dimension": "Dimension",
+      "highlighter": "Highlighter"
     },
     "drawingScale": {
       "noScale": "No Scale",

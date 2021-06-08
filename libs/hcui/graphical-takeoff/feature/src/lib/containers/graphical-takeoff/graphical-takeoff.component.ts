@@ -10,7 +10,6 @@ import {
   TakeoffMode
 } from '@hcworkspace/data-models/estimate-models';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
 import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
@@ -27,7 +26,6 @@ import * as _ from 'lodash';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 
 @Component({
@@ -311,19 +309,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.clearActiveCommand(this.activeCommandId);
 
     this.setupSaveAnnotations();
-  }
-
-  //canvas - drawing related
-
-  setScale(scale: Scale) {
-    this.activeScale = scale;
-    const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, scale, {
-      displayName: 'set Scale',
-      cssIcon: 'far fa-meh',
-      executeImmediately: true,
-      blocking: false
-    });
-    this.setActiveCommand(command);
   }
 
   onEnableCanvasRefresh() {
