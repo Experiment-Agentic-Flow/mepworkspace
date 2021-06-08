@@ -10,6 +10,7 @@ export abstract class AnnotationTool {
     this.canvas = canvas;
   }
 
+  onMouseDown?(ev: IEvent): void;
   onMouseUp?(ev: IEvent): void;
   onMouseMove?(ev: IEvent): void;
   onKeyDown?(ev: IEvent): void;

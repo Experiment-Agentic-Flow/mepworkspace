@@ -775,6 +775,7 @@
       "nextSummary": "Weiter: Zusammenfassung",
       "polygon": "[Polygon]",
       "dimension": "Abmessung",
+      "rectangleWorkspace": "[Rectangle Workspace]",
       "rectangle": "Rechteck",
       "circle": "Zirkel",
       "arrow": "Pfeil",
@@ -1010,6 +1011,7 @@
     "cancelRun": "Lauf abbrechen",
     "perimeter": "Umfang",
     "area": "Bereich",
+    "rectangleWorkspaceLabel": "[Workspace]",
     "stickyNoteText": "Ihr Hinweis eingeben"
   },
   "contacts": {

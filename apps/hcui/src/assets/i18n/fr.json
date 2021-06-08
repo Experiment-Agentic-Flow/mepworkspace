@@ -776,6 +776,7 @@
       "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies",
       "polygon": "[Polygon]",
       "dimension": "Dimension",
+      "rectangleWorkspace": "[Rectangle Workspace]",
        "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
@@ -1011,6 +1012,7 @@
     "cancelRun": "Annuler l'exécution",
     "perimeter": "Périmètre",
     "area": "Zone",
+    "rectangleWorkspaceLabel": "[Workspace]",
     "stickyNoteText": "Entrer votre note"
   },
   "contacts": {
