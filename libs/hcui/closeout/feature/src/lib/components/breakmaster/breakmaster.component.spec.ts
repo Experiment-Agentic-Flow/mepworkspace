@@ -1,11 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 import { BreakmasterComponent } from './breakmaster.component';
-import { BreakpanelComponent } from '../breakpanel/breakpanel.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { BreakdownType, BreakdownPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { BreakglobalComponent } from '../breakglobal/breakglobal.component';
-import { BreakremoveComponent } from '../breakremove/breakremove.component';
 import { BreaksystemComponent } from '../breaksystem/breaksystem.component';
 import { BreakdrawingComponent } from '../breakdrawing/breakdrawing.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -13,13 +11,31 @@ import { of } from 'rxjs';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { BreakWorkBreakdownStructureComponent } from '../break-work-breakdown-structure/break-work-breakdown-structure.component';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { By } from '@angular/platform-browser';
 
 describe('BreakmasterComponent', () => {
+  @Component({
+    selector: 'mep-breakpanel',
+  })
+  class BreakpanelComponentStub {
+    @Output() hideBreakdownType: EventEmitter<string> = new EventEmitter();
+  }
+
+  @Component({
+    selector: 'mep-breakremove',
+  })
+  class BreakremoveComponentStub {
+    @Input() selectedBreakdownType: BreakdownType;
+    @Output() cancelRemove: EventEmitter<any> = new EventEmitter();
+    @Output() removeBreakdownType: EventEmitter<boolean> = new EventEmitter();
+  }
+
   let component: BreakmasterComponent;
   let fixture: ComponentFixture<BreakmasterComponent>;
   let closeoutFacadeStub: CloseoutFacade;
 
-  let dummyPayload: BreakdownPayloadModel = {
+  const dummyPayload: BreakdownPayloadModel = {
     id: '-1',
     estimateId: '-1',
     selectedBreakdown: BreakdownType.Drawing,
@@ -42,14 +58,6 @@ describe('BreakmasterComponent', () => {
       updateWbsBreakdowns() {},
     };
 
-    const translocoServiceStub: TranslocoService = <any>{
-      translate() {},
-      config: {
-        availableLangs: ['en-GB', 'en-US'],
-        defaultLang: 'en-US',
-        reRenderOnLangChange: false,
-      },
-    };
     const closeoutStateService: CloseoutStateService = <any>{
       get featureWbs$() {
         return of(false);
@@ -60,17 +68,16 @@ describe('BreakmasterComponent', () => {
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [
         BreakmasterComponent,
-        MockComponent(BreakpanelComponent),
+        BreakpanelComponentStub,
+        BreakremoveComponentStub,
         MockComponent(BreaksystemComponent),
         MockComponent(BreakdrawingComponent),
         MockComponent(BreakglobalComponent),
-        MockComponent(BreakremoveComponent),
         MockComponent(BreakWorkBreakdownStructureComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: CloseoutStateService, useFactory: () => closeoutStateService },
       ],
     }).compileComponents();
@@ -310,5 +317,88 @@ describe('BreakmasterComponent', () => {
     component.onWbsBreakdownsChanged(<any>{});
 
     expect(spyOnUpdateWbsBreakdowns).toHaveBeenCalled();
+  });
+
+  describe('remove Work Breakdown', () => {
+    it('should display the remove dialog for Work Breakdown', () => {
+      const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
+      spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(true));
+
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      closeoutFacade.breakdown$ = of(<any>{
+        selectedBreakdown: 2,
+      });
+
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+      const spyOnHideBreakdownType = spyOn(component, 'onHideBreakdownType').and.callThrough();
+      fixture.detectChanges();
+
+      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponentStub)).componentInstance;
+      breakPanelComponent.hideBreakdownType.emit('Work Breakdown');
+      fixture.detectChanges();
+
+      const removeDialogTitle = fixture.debugElement.query(By.css('.breakdown-popup-title')).nativeElement;
+
+      expect(removeDialogTitle.textContent).toEqual(' en.breakdownFactoring.removeWbsBreakdown ');
+      expect(spyOnHideBreakdownType).toHaveBeenCalled();
+      expect(component.removeBreakdDownPopupVisible).toEqual(true);
+    });
+
+    it('should not remove the Work Breakdown when clicking on cancel button', () => {
+      const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
+      spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(true));
+
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      const selectedBreakdown = 2;
+      closeoutFacade.breakdown$ = of(<any>{
+        selectedBreakdown: selectedBreakdown,
+      });
+
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+      const spyOnCancelBreakdownRemove = spyOn(component, 'onCancelBreakdownRemove').and.callThrough();
+
+      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponentStub)).componentInstance;
+      breakPanelComponent.hideBreakdownType.emit('Work Breakdown');
+      fixture.detectChanges();
+
+      const breakRemoveComponent = fixture.debugElement.query(By.directive(BreakremoveComponentStub)).componentInstance;
+      breakRemoveComponent.selectedBreakdownType = selectedBreakdown;
+      breakRemoveComponent.cancelRemove.emit();
+      fixture.detectChanges();
+
+      expect(spyOnCancelBreakdownRemove).toHaveBeenCalled();
+      expect(component.removeBreakdDownPopupVisible).toEqual(false);
+    });
+
+    it('should remove the Work Breakdown when clicking on remove button', () => {
+      const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
+      spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(true));
+
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      const selectedBreakdown = 2;
+      closeoutFacade.breakdown$ = of(<any>{
+        selectedBreakdown: selectedBreakdown,
+      });
+      const spyOnSaveBreakdown = spyOn(closeoutFacade, 'saveBreakdown');
+
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+      const spyOnRemoveBreakdownType = spyOn(component, 'onRemoveBreakdownType').and.callThrough();
+
+      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponentStub)).componentInstance;
+      breakPanelComponent.hideBreakdownType.emit('Work Breakdown');
+      fixture.detectChanges();
+
+      const breakRemoveComponent = fixture.debugElement.query(By.directive(BreakremoveComponentStub)).componentInstance;
+      breakRemoveComponent.selectedBreakdownType = selectedBreakdown;
+      breakRemoveComponent.removeBreakdownType.emit();
+      fixture.detectChanges();
+
+      expect(spyOnSaveBreakdown).toHaveBeenCalledWith(<any>{ selectedBreakdown: null });
+      expect(spyOnRemoveBreakdownType).toHaveBeenCalled();
+      expect(component.removeBreakdDownPopupVisible).toEqual(false);
+    });
   });
 });
