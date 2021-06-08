@@ -507,7 +507,12 @@ describe('Orchestration effects', () => {
 
   describe('hideTakeoffItemSliderAndTakeoffButton$', () => {
     using
-      .cases('/estimate-takeoff/search', '/graphical-takeoff')
+      .cases(
+        '/estimate-takeoff/audit-trail',
+        '/estimate-takeoff/custom-item',
+        '/estimate-takeoff/search',
+        '/graphical-takeoff'
+      )
       .it(
         'should dispatch clearSelectedLineItem, toggleAddTakeoffItemSlider and clearSearchResultsKeys when navigating to',
         (urlValue) => {
@@ -539,9 +544,7 @@ describe('Orchestration effects', () => {
 
       actions$ = hot('a', { a: EstimateTakeoffActions.createLineItemSuccess({ item: estimateLineItem }) });
 
-      expect(subject.clearSearchResultsKeys$).toBeObservable(
-        hot('a', { a: SearchActions.clearSearchResultsKeys() })
-      );
+      expect(subject.clearSearchResultsKeys$).toBeObservable(hot('a', { a: SearchActions.clearSearchResultsKeys() }));
     });
   });
 });

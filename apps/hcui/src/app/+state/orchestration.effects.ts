@@ -212,7 +212,7 @@ export class OrchestrationEffects {
       url: r.payload.routerState.url,
     })),
     filter(({ url }) => {
-      return url.startsWith('/estimate-takeoff/search') || url.startsWith('/graphical-takeoff');
+      return url.startsWith('/estimate-takeoff') || url.startsWith('/graphical-takeoff');
     }),
     mergeMap(() => [
       EstimateTakeoffActions.clearSelectedLineItem(),
