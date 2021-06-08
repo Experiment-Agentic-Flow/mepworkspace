@@ -6,7 +6,7 @@ import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate-takeoff.component';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
-import { QuickTakeoffComponent } from './components/quick-takeoff/quick-takeoff.component';
+import { FavoritesTakeoffComponent } from './components/favorites-takeoff/favorites-takeoff.component';
 import { TakeoffSearchComponent } from './components/takeoff-search/takeoff-search.component';
 import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
 import { DxButtonModule, DxDataGridModule } from 'devextreme-angular';
@@ -31,11 +31,11 @@ export const estimateTakeoffRoutes: Route[] = [
     component: EstimateTakeoffComponent,
     children: [
       {
-        path: 'quick',
+        path: 'favorites',
         children: [
           {
             path: '',
-            component: QuickTakeoffComponent,
+            component: FavoritesTakeoffComponent,
           },
         ],
         data: {
@@ -110,7 +110,7 @@ export const estimateTakeoffRoutes: Route[] = [
   ],
   declarations: [
     EstimateTakeoffComponent,
-    QuickTakeoffComponent,
+    FavoritesTakeoffComponent,
     TakeoffSearchComponent,
     TakeoffAuditTrailComponent,
     CustomItemGridComponent,

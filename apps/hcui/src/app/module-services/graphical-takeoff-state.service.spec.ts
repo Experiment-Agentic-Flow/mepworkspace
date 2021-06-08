@@ -69,9 +69,11 @@ describe('GraphicalTakeoffStateService', () => {
       updateEstimateLineItemQuantity(itemId: string,quantity: number){}
     };
 
+    
     const licenseFacadeStub = <any> {
       featureWBS$: of(false),
-      featureBaseManageWBS$: of(false)
+      featureBaseManageWBS$: of(false),
+      featureFlagData$: of()
     }
 
     const wbsFacadeStub = <any> {
@@ -150,11 +152,11 @@ describe('GraphicalTakeoffStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  it('should call addCanvasCommand on the takeoffFacade when addCanvasCommand is called', () => {
-    const takeoffFacadeStub = TestBed.inject(TakeoffFacade) as TakeoffFacade;
-    takeoffFacadeStub.addCanvasCommand = () => {};
+  it('should call addCanvasCommand on the annotationsFacade when addCanvasCommand is called', () => {
+    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
+    annotationsFacadeStub.setActiveCanvasCommand = () => {};
 
-    const facadeSpy = spyOn(takeoffFacadeStub, 'addCanvasCommand');
+    const facadeSpy = spyOn(annotationsFacadeStub, 'setActiveCanvasCommand');
     const subject = TestBed.inject(GraphicalTakeoffStateService);
 
     subject.addCanvasCommand({} as CanvasCommand);
@@ -433,5 +435,16 @@ describe('GraphicalTakeoffStateService', () => {
     service.toggleManageWbsSlider(true);
 
     expect(wbsFacade.toggleManageWbsSlider).toHaveBeenCalledWith(true);
+  });
+
+  describe('lcFeatures$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Features: value } });
+        const subject = TestBed.inject(GraphicalTakeoffStateService);
+        expect(subject.lcFeatures$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 });

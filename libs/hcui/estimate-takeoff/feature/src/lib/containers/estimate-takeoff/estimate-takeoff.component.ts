@@ -14,7 +14,7 @@ export class EstimateTakeoffComponent implements OnInit {
 
   URL_ROOT = '/estimate-takeoff';
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
-  showQuickTakeoff$ = this.stateService.featureTakeoffListMgmt$;
+  showFavoritesTakeoff$ = this.stateService.featureTakeoffListMgmt$;
 
   constructor(private router: Router,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
@@ -35,7 +35,7 @@ export class EstimateTakeoffComponent implements OnInit {
     this.router.navigateByUrl(`${this.URL_ROOT}/audit-trail`);
   }
 
-  onTakeOffToolbarQuickTakeoff() {
-    this.router.navigateByUrl(`${this.URL_ROOT}/quick`);
+  onTakeOffToolbarFavoritesTakeoff() {
+    this.router.navigateByUrl(`${this.URL_ROOT}/favorites`);
   }
 }

@@ -31,10 +31,10 @@ describe('Item Manager drilldown search for custom item in fullscreen takeoff', 
 
   describe('Create custom item and drill down to search for it in fullscreen takeoff for United States companies', () => {
     it('should create custom item and drill down to search for it in fullscreen takeoff for US Mechanical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.DrilldownSearchFullscreenTakeoff(
-        CompanySettingsResources.UnitedStatesCompanyMechanical,
+        CompanySettingsResources.USMech,
         _estimate
       );
 
@@ -53,10 +53,10 @@ describe('Item Manager drilldown search for custom item in fullscreen takeoff', 
     });
 
     it('should create custom item and drill down to search for it in fullscreen takeoff for US Electrical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.DrilldownSearchFullscreenTakeoff(
-        CompanySettingsResources.UnitedStatesCompanyElectrical,
+        CompanySettingsResources.USElec,
         _estimate
       );
 
@@ -77,10 +77,10 @@ describe('Item Manager drilldown search for custom item in fullscreen takeoff', 
 
   describe('Create custom item and drill down to search for it in fullscreen takeoff for Canada companies', () => {
     it('should create custom item and drill down to search for it in fullscreen takeoff for Canada Mechanical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.DrilldownSearchFullscreenTakeoff(
-        CompanySettingsResources.CanadaCompanyMechanical,
+        CompanySettingsResources.CAMech,
         _estimate
       );
 
@@ -99,10 +99,10 @@ describe('Item Manager drilldown search for custom item in fullscreen takeoff', 
     });
 
     it('should create custom item and drill down to search for it in fullscreen takeoff for Canada Electrical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAElec);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.DrilldownSearchFullscreenTakeoff(
-        CompanySettingsResources.CanadaCompanyElectrical,
+        CompanySettingsResources.CAElec,
         _estimate
       );
 
@@ -123,10 +123,10 @@ describe('Item Manager drilldown search for custom item in fullscreen takeoff', 
 
   describe('Create custom item and drill down to search for it in fullscreen takeoff for United Kingdom companies', () => {
     it('should create custom item and drill down to search for it in fullscreen takeoff for United Kingdom Mechanical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.DrilldownSearchFullscreenTakeoff(
-        CompanySettingsResources.UnitedKingdomCompanyMechanical,
+        CompanySettingsResources.UKMech,
         _estimate
       );
 
@@ -145,10 +145,10 @@ describe('Item Manager drilldown search for custom item in fullscreen takeoff', 
     });
 
     it('should create custom item and drill down to search for it in fullscreen takeoff for United Kingdom Electrical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.DrilldownSearchFullscreenTakeoff(
-        CompanySettingsResources.UnitedKingdomCompanyElectrical,
+        CompanySettingsResources.UKElec,
         _estimate
       );
 
@@ -169,10 +169,10 @@ describe('Item Manager drilldown search for custom item in fullscreen takeoff', 
 
   describe('Create custom item and drill down to search for it in fullscreen takeoff for Switzerland companies', () => {
     it('should create custom item and drill down to search for it in fullscreen takeoff for Switzerland Mechanical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.DrilldownSearchFullscreenTakeoff(
-        CompanySettingsResources.SwitzerlandCompanyMechanical,
+        CompanySettingsResources.CHMech,
         _estimate
       );
 
@@ -191,10 +191,10 @@ describe('Item Manager drilldown search for custom item in fullscreen takeoff', 
     });
 
     it('should create custom item and drill down to search for it in fullscreen takeoff for Switzerland Electrical company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.DrilldownSearchFullscreenTakeoff(
-        CompanySettingsResources.SwitzerlandCompanyElectrical,
+        CompanySettingsResources.CHElec,
         _estimate
       );
 

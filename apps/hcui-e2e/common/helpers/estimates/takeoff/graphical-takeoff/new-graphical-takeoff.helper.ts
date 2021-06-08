@@ -38,7 +38,7 @@ export class NewGraphicalTakeoffHelper {
     await new EstimatesHelper().CreateFirstEstimate(estimate, region);
     await browser.sleep(3000);
     await new DrawingsHelper().UploadAnyDrawingFile(drawing);
-    await browser.sleep(3000);
+    await browser.sleep(6000);
     await new SystemsPage().ClickNextBeginTakeoffButton();
     await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(scale);
@@ -106,10 +106,10 @@ export class NewGraphicalTakeoffHelper {
     await browser.sleep(3000);
 
     switch (region) {
-      case CompanySettingsResources.UnitedStatesCompanyElectrical:
-      case CompanySettingsResources.CanadaCompanyElectrical:
-      case CompanySettingsResources.UnitedKingdomCompanyElectrical:
-      case CompanySettingsResources.UnitedKingdomCompanyMechanical:
+      case CompanySettingsResources.USElec:
+      case CompanySettingsResources.CAElec:
+      case CompanySettingsResources.UKElec:
+      case CompanySettingsResources.UKMech:
         await this.CustomItemPage.EnterValueInSizeOneTextbox(customItems[2]);
         await browser.sleep(3000);
         await this.CustomItemPage.EnterValueInSizeTwoTextbox(customItems[3]);

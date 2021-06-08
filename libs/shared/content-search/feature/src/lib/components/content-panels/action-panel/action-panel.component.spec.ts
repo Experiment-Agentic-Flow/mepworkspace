@@ -1,13 +1,13 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { ActionPanelComponent } from './action-panel.component';
-import { SearchProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
+import { SearchProviderFacade, SearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { By } from '@angular/platform-browser';
 import { of, EMPTY } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('ActionPanelComponent', () => {
-  beforeEach(async(() => {
-    const contentSearchFacadeStub = {
+  beforeEach(waitForAsync(() => {
+    const searchFacadeStub = {
       selectedSearchResults$: EMPTY
     };
     const searchProviderFacadeStub = {
@@ -17,7 +17,7 @@ describe('ActionPanelComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [ActionPanelComponent],
       providers: [
-        { provide: ContentSearchFacade, useValue: contentSearchFacadeStub },
+        { provide: SearchFacade, useValue: searchFacadeStub },
         { provide: SearchProviderFacade, useValue: searchProviderFacadeStub }
       ]
     })
@@ -32,8 +32,8 @@ describe('ActionPanelComponent', () => {
 
   describe('Add Selected Item', () => {
     it('should display the action when a single search results item is selected', () => {
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade);
-      contentSearchFacade.selectedSearchResults$ = of(<any>[{}]);
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.selectedSearchResults$ = of(<any>[{}]);
       const fixture = TestBed.createComponent(ActionPanelComponent);
       fixture.detectChanges();
 
@@ -43,8 +43,8 @@ describe('ActionPanelComponent', () => {
     });
 
     it('should hide the action when no search result is selected', () => {
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade);
-      contentSearchFacade.selectedSearchResults$ = EMPTY;
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.selectedSearchResults$ = EMPTY;
       const fixture = TestBed.createComponent(ActionPanelComponent);
       fixture.detectChanges();
 
@@ -54,8 +54,8 @@ describe('ActionPanelComponent', () => {
     });
 
     it('should hide the action when more than one search result is selected', () => {
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade);
-      contentSearchFacade.selectedSearchResults$ = of(<any>[{}, {}]);
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.selectedSearchResults$ = of(<any>[{}, {}]);
       const fixture = TestBed.createComponent(ActionPanelComponent);
       fixture.detectChanges();
 
@@ -65,8 +65,8 @@ describe('ActionPanelComponent', () => {
     });
 
     it('should display default action text', () => {
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade);
-      contentSearchFacade.selectedSearchResults$ = of(<any>[{}]);
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.selectedSearchResults$ = of(<any>[{}]);
 
       const fixture = TestBed.createComponent(ActionPanelComponent);
       fixture.componentInstance.actionOptions = {
@@ -82,8 +82,8 @@ describe('ActionPanelComponent', () => {
     });
 
     it('should display customized action text', () => {
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade);
-      contentSearchFacade.selectedSearchResults$ = of(<any>[{}]);
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.selectedSearchResults$ = of(<any>[{}]);
 
       const fixture = TestBed.createComponent(ActionPanelComponent);
       fixture.componentInstance.actionOptions = {
@@ -98,8 +98,8 @@ describe('ActionPanelComponent', () => {
     });
 
     it('should emit the actionClicked event with the actionKey and action args when clicked', () => {
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade);
-      contentSearchFacade.selectedSearchResults$ = of(<any>[{}]);
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.selectedSearchResults$ = of(<any>[{}]);
 
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ key: 'provider-key' });

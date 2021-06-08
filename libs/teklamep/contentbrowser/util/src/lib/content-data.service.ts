@@ -150,7 +150,8 @@ export class ContentDataService {
     ).then((data) => data.filter((data) => data.productType === productType));
   }
 
-  async getPaginatedDataByFilters(filters: FilterProperties, pageIndex: number, numberOfItemsOnPage: number) {
+  async getPaginatedDataByFilters(filterProperties: FilterProperties, pageIndex: number, numberOfItemsOnPage: number) {
+    const filters = { ...filterProperties };
     const results = await this.getData().then((data: any[]) =>
       data.filter(
         (item) =>
@@ -166,11 +167,13 @@ export class ContentDataService {
             : filters.productSeries === item.contributors.stabi.data.templateAttributes.productSeries)
       )
     );
-    return pageIndex >= results.length
-      ? []
-      : pageIndex + numberOfItemsOnPage >= results.length
-      ? results.slice(pageIndex)
-      : results.slice(pageIndex, pageIndex + numberOfItemsOnPage);
+    const dataResult =
+      pageIndex >= results.length
+        ? []
+        : pageIndex + numberOfItemsOnPage >= results.length
+        ? results.slice(pageIndex)
+        : results.slice(pageIndex, pageIndex + numberOfItemsOnPage);
+    return { data: dataResult, usedFilters: filters };
   }
 
   getAllManufacturersForFilters(filters: FilterProperties) {

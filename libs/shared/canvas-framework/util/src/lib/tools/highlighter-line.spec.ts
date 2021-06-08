@@ -1,0 +1,359 @@
+import { Canvas } from 'fabric/fabric-impl';
+import ActiveTool from '../+state/active-tool';
+import Config from '../config/config';
+import Constants from '../config/constants';
+import CallbackHandler from '../core/callback-handler';
+import Connection from '../core/connection';
+import DataSerializer from '../core/data-serializer';
+import ObjectFactory from '../core/object-factory';
+import Utilities from '../core/utilities';
+import { DisconnectUtils } from '../core/utilities.disconnect';
+import { PolarUtils } from '../core/utilities.polar';
+import HighlighterLineTool from './highlighter-line';
+
+describe('HighlighterLineTool', () => {
+  let subject: HighlighterLineTool;
+  let canvas: Canvas;
+  beforeEach(() => {
+    canvas = {
+      add: jasmine.createSpy('canvas.add'),
+      remove: jasmine.createSpy('canvas.remove'),
+      getPointer: jasmine.createSpy('canvas.requestRenderAll').and.callFake(() => ({ x: 37, y: 240 })),
+      requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
+    } as any;
+
+    spyOn(CallbackHandler, 'invoke');
+
+    spyOn(Connection, 'connect').and.callFake((obj) => {
+      obj.removeConnection = jasmine.createSpy('obj.removeConnection');
+    });
+
+    spyOn(DataSerializer, 'saveObjects');
+
+    spyOn(DisconnectUtils, 'isDisconnectActive').and.returnValue(false);
+
+    spyOn(ObjectFactory, 'buildCircle').and.callFake((options, left, top) =>
+      Object.assign(
+        {
+          type: 'circle',
+          left,
+          top,
+        },
+        options
+      )
+    );
+    spyOn(ObjectFactory, 'buildLine').and.callFake((options, [x1, y1, x2, y2]) =>
+      Object.assign(
+        {
+          type: 'line',
+          x1,
+          y1,
+          x2,
+          y2,
+          set: function (props) {
+            return Object.assign(this, props);
+          },
+          setCoords: jasmine.createSpy('line.setCoords'),
+        },
+        options
+      )
+    );
+
+    spyOn(PolarUtils, 'isPolarActive').and.returnValue(false);
+    spyOn(PolarUtils, 'getPointerOrPolarCoords').and.callFake(() => ({ x: 137, y: 1240 }));
+
+    spyOn(Utilities, 'generateGuid');
+    spyOn(Utilities, 'resetActiveTool');
+
+    subject = new HighlighterLineTool();
+    subject.initialize(canvas);
+  });
+
+  describe('onMouseUp', () => {
+    let e: MouseEvent;
+
+    describe('if main button (left click) was pressed', () => {
+      beforeEach(() => {
+        e = new MouseEvent('test');
+      });
+
+      it('if starting run, should build connected circle and line', () => {
+        Object.assign(ActiveTool.properties, {
+          highlighterWidth: 96,
+          highlighterStroke: 'pink',
+        });
+        (Utilities.generateGuid as jasmine.Spy).and.returnValue('newTestGuid');
+
+        subject.onMouseUp({ e });
+
+        const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+        const circle = addedObjects[0];
+        const line = addedObjects[1];
+
+        expect(circle).toEqual(
+          jasmine.objectContaining({
+            type: 'circle',
+            left: 37,
+            top: 240,
+            groupId: 'newTestGuid',
+            groupType: 'highlighterLine',
+            lockScalingX: false,
+            lockScalingY: false,
+            ordinal: 1,
+            circleStyle: 'circle',
+            opacity: 0.01,
+            strokeDashArray: null,
+            detailScaleMultiplier: null,
+            counted: false,
+          })
+        );
+        expect(line).toEqual(
+          jasmine.objectContaining({
+            type: 'line',
+            x1: 37,
+            y1: 240,
+            x2: 37,
+            y2: 240,
+            groupId: 'newTestGuid',
+            groupType: 'highlighterLine',
+            lockScalingX: false,
+            lockScalingY: false,
+            ordinal: 2,
+            circleStyle: 'circle',
+            opacity: Config.STYLE_OPTIONS.highlighterOpacity,
+            stroke: 'pink',
+            strokeWidth: 96,
+            strokeDashArray: null,
+            detailScaleMultiplier: null,
+            baseStroke: 'pink',
+          })
+        );
+        expect(Connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line }]);
+
+        expect(canvas.requestRenderAll).toHaveBeenCalled();
+      });
+
+      it(`should make use of ActiveTool.properties' strokeWidth and stroke if highlighter equivalents are not defined`, () => {
+        Object.assign(ActiveTool.properties, {
+          highlighterWidth: undefined,
+          highlighterStroke: undefined,
+          strokeWidth: 77,
+          stroke: 'lavenderblush',
+        });
+
+        subject.onMouseUp({ e });
+
+        const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+        const line = addedObjects[1];
+
+        expect(line).toEqual(
+          jasmine.objectContaining({
+            stroke: 'lavenderblush',
+            strokeWidth: 77,
+            baseStroke: 'lavenderblush',
+          })
+        );
+      });
+
+      it('if run already started, should connect circle on end as well as start', () => {
+        subject.onMouseUp({ e });
+        subject.onMouseUp({ e });
+
+        const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+        const line1 = addedObjects[1];
+        const circle2 = addedObjects[2];
+        const line2 = addedObjects[3];
+
+        expect(Connection.connect).toHaveBeenCalledWith(circle2, [
+          { attach: 'start', line: line2 },
+          { attach: 'end', line: line1 },
+        ]);
+      });
+    });
+
+    describe('if secondary button (right click) was pressed', () => {
+      beforeEach(() => {
+        e = new MouseEvent('test', { button: 2 });
+      });
+
+      it('should do nothing', () => {
+        subject.onMouseUp({ e });
+
+        expect(Utilities.generateGuid).not.toHaveBeenCalled();
+        expect(ObjectFactory.buildCircle).not.toHaveBeenCalled();
+        expect(ObjectFactory.buildLine).not.toHaveBeenCalled();
+        expect(canvas.requestRenderAll).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('onMouseMove', () => {
+    describe('if run already started', () => {
+      it('should set line x2 and y2 to pointer or polar coords', () => {
+        const moveArg = { e: new MouseEvent('moveTest') };
+        (canvas.getPointer as jasmine.Spy).and.returnValue({ x: 66, y: 55 });
+        (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 11, y: 22 });
+
+        subject.onMouseUp({ e: new MouseEvent('upTest') });
+        subject.onMouseMove(moveArg);
+
+        expect(PolarUtils.getPointerOrPolarCoords).toHaveBeenCalledWith(moveArg, 66, 55);
+
+        const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+        const line = addedObjects[1];
+
+        expect(line).toEqual(
+          jasmine.objectContaining({
+            x2: 11,
+            y2: 22,
+          })
+        );
+        expect(line.setCoords).toHaveBeenCalled();
+
+        expect(canvas.requestRenderAll).toHaveBeenCalled();
+      });
+
+      it('should hide line if disconneted', () => {
+        (DisconnectUtils.isDisconnectActive as jasmine.Spy).and.returnValue(true);
+
+        subject.onMouseUp({ e: new MouseEvent('') });
+        subject.onMouseMove({});
+
+        const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+        const line = addedObjects[1];
+
+        expect(line).toEqual(
+          jasmine.objectContaining({
+            counted: false,
+            length: 0,
+            opacity: 0,
+          })
+        );
+      });
+
+      it('should count line if not disconneted', () => {
+        (DisconnectUtils.isDisconnectActive as jasmine.Spy).and.returnValue(false);
+
+        subject.onMouseUp({ e: new MouseEvent('') });
+        subject.onMouseMove({});
+
+        const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+        const line = addedObjects[1];
+
+        expect(line).toEqual(
+          jasmine.objectContaining({
+            counted: true,
+          })
+        );
+      });
+    });
+
+    it('if run did not already start, it should do nothing', () => {
+      subject.onMouseMove({});
+
+      expect(canvas.getPointer).not.toHaveBeenCalled();
+      expect(canvas.requestRenderAll).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onKeyDown', () => {
+    beforeEach(() => {
+      spyOn(subject, 'cancelRun');
+      spyOn(subject, 'endRun');
+    });
+
+    it('should cancel run if key is escape', () => {
+      subject.onKeyDown({ which: Constants.KEY_CODES.Escape });
+      expect(subject.cancelRun).toHaveBeenCalledWith();
+    });
+
+    it('should end run if key is enter', () => {
+      subject.onKeyDown({ which: Constants.KEY_CODES.Enter });
+      expect(subject.endRun).toHaveBeenCalledWith();
+    });
+
+    it('should do nothing for other keys', () => {
+      subject.onKeyDown({ which: 'unknown' });
+      expect(subject.cancelRun).not.toHaveBeenCalled();
+      expect(subject.endRun).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('endRun', () => {
+    it('should save a valid run', () => {
+      subject.onMouseUp({ e: new MouseEvent('upTest') });
+      subject.onMouseUp({ e: new MouseEvent('upTest') });
+      const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+
+      subject.endRun();
+
+      expect(DataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects.slice(0, addedObjects.length - 1), {
+        isNew: true,
+        unCount: false,
+        notify: false,
+      });
+    });
+
+    it('should not save if less than 2 points were placed', () => {
+      subject.endRun();
+      expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+
+      subject.onMouseUp({ e: new MouseEvent('upTest') });
+      subject.endRun();
+      expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('cancelRun', () => {
+    it('should remove any added objects', () => {
+      subject.onMouseUp({ e: new MouseEvent('upTest') });
+      subject.onMouseUp({ e: new MouseEvent('upTest') });
+      subject.onMouseUp({ e: new MouseEvent('upTest') });
+      const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+
+      subject.cancelRun();
+
+      expect(canvas.remove).toHaveBeenCalledWith(...addedObjects);
+    });
+
+    it('should reset current run', () => {
+      // draw something so there is something to reset
+      subject.onMouseUp({ e: new MouseEvent('upTest') });
+
+      subject.cancelRun();
+
+      subject.onMouseUp({ e: new MouseEvent('upTest') });
+      const connections = (Connection.connect as jasmine.Spy).calls.mostRecent().args[1];
+      // if there is only one connection that means the run was correctly reset (previously drawn line was reset)
+      expect(connections.length).toBe(1);
+    });
+
+    it('should reset active tool', () => {
+      subject.cancelRun();
+      expect(Utilities.resetActiveTool).toHaveBeenCalled();
+    });
+
+    it(`should invoke cancel run callback`, () => {
+      subject.cancelRun();
+
+      expect(CallbackHandler.invoke).toHaveBeenCalled();
+      const args = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0];
+      expect(args.name).toEqual(Constants.CALLBACK.cancelRunCallBack);
+      expect(args.data.external).toEqual(true);
+    });
+  });
+
+  describe('isActive', () => {
+    it('should return true if active tool is higlighter line', () => {
+      ActiveTool.tool.name = 'highlighterLine';
+      const result = subject.isActive();
+      expect(result).toBe(true);
+    });
+
+    it('should return false if active tool is NOT higlighter line', () => {
+      ActiveTool.tool.name = 'not_highlighterLine';
+      const result = subject.isActive();
+      expect(result).toBe(false);
+    });
+  });
+});

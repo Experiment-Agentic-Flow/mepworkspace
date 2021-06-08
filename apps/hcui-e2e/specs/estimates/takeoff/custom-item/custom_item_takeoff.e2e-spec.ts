@@ -48,7 +48,7 @@ describe('Custom item in full screen takeoff', () => {
 
     it('verify navigation to new fullscreen takeoff page for without drawings', async () => {
       await _drawingsPage.ClickNextBeginTakeoffButton();
-      expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimate-takeoff/search');
+      expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimate-takeoff/audit-trail');
     });
 
     it('verify clicking on the pencil icon should get redirected to custom item page', async () => {
@@ -254,7 +254,7 @@ describe('Custom item in full screen takeoff', () => {
 
     it('verify navigation to new fullscreen takeoff page for without drawings', async () => {
       await _drawingsPage.ClickNextBeginTakeoffButton();
-      expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimate-takeoff/search');
+      expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimate-takeoff/audit-trail');
     });
 
     it('verify clicking on the pencil icon should get redirected to custom item page', async () => {
@@ -485,7 +485,7 @@ describe('Custom item in full screen takeoff', () => {
 
     it('verify navigation to new fullscreen takeoff page for without drawings', async () => {
       await _drawingsPage.ClickNextBeginTakeoffButton();
-      expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimate-takeoff/search');
+      expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimate-takeoff/audit-trail');
     });
 
     it('verify clicking on the pencil icon should get redirected to custom item page', async () => {

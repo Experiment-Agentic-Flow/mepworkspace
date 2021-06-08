@@ -2,7 +2,6 @@ import { async, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
-import { ShareModule } from '@hcworkspace/share';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { ItemManagerComponent } from './item-manager.component';
 import { AreaType, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -80,7 +79,6 @@ describe('ItemManagerComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule,
-        ShareModule,
         RouterTestingModule,
         DxDataGridModule,
         DxColorBoxModule,
@@ -493,6 +491,29 @@ describe('ItemManagerComponent', () => {
       fixture.detectChanges();
 
       expect(closePanelSpy).toHaveBeenCalled();
+    });
+
+  });
+
+  describe('onActionItemClicked()', () => {
+    it('should call addNewClicked() if action is create', () =>{
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      const addSpy = spyOn(component, 'addNewClicked');
+
+      component.onActionItemClicked('create');
+
+      expect(addSpy).toHaveBeenCalled();
+    });
+
+    it('should call editButtonClick() if action is edit', () =>{
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      const editSpy = spyOn(component, 'editButtonClick');
+
+      component.onActionItemClicked('edit');
+
+      expect(editSpy).toHaveBeenCalled();
     });
 
   })

@@ -33,7 +33,7 @@ describe('WbsOrganizerService', () => {
     listNodes() {},
     createNode() {},
     listTrees() {},
-    changeset() {}
+    changeset() {},
   };
 
   const logsFacade: LogsFacade = <any>{
@@ -155,16 +155,17 @@ describe('WbsOrganizerService', () => {
     };
 
     const orgClientSpy = spyOn(orgClient, 'listNodes').and.returnValue(Promise.resolve(expectedServiceResponse));
+    const deletedNodes = false;
 
     const results = [];
-    service.listNodes(forestId, treeId).subscribe((serviceResponse) => {
+    service.listNodes(forestId, treeId, deletedNodes).subscribe((serviceResponse) => {
       results.push(serviceResponse);
     });
     tick();
 
     expect(results[0]).toEqual(expectedServiceResponse);
     expect(orgClientSpy).toHaveBeenCalledTimes(1);
-    expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId);
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId, <any>{ deleted: deletedNodes });
   }));
 
   it('createNode should create a new node using a wbsNode as parameter', fakeAsync(() => {
@@ -408,18 +409,18 @@ describe('WbsOrganizerService', () => {
       data: { items: nodes },
       response: <any>{ ok: true, status: 200, statusText: 'OK' },
     };
-
     const orgClientSpy = spyOn(orgClient, 'listNodes').and.returnValue(Promise.resolve(expectedServiceResponse));
+    const deletedNodes = false;
 
     const results = [];
-    service.listNodesWithRetry(forestId, treeId).subscribe((serviceResponse) => {
+    service.listNodesWithRetry(forestId, treeId, deletedNodes).subscribe((serviceResponse) => {
       results.push(serviceResponse);
     });
     tick();
 
     expect(results[0]).toEqual(expectedServiceResponse);
     expect(orgClientSpy).toHaveBeenCalledTimes(1);
-    expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId);
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId, <any>{ deleted: deletedNodes });
   }));
 
   it('listNodesWithRetry should call refreshConnectActivations, refreshClaimsCache and throw retry boolean error set to true when the user does not have access to list the nodes for the specified tree', () => {
@@ -432,7 +433,7 @@ describe('WbsOrganizerService', () => {
     const refreshCacheSpy = spyOn(service, 'refreshClaimsCache').and.returnValue(of(<any>{}));
 
     const errors = [];
-    service.listNodesWithRetry('testForest', 'testtreeId').subscribe({
+    service.listNodesWithRetry('testForest', 'testtreeId', false).subscribe({
       error: (result) => {
         errors.push(result);
       },
@@ -455,7 +456,7 @@ describe('WbsOrganizerService', () => {
     const refreshCacheSpy = spyOn(service, 'refreshClaimsCache');
 
     const errors = [];
-    service.listNodesWithRetry('testForest', 'testtreeId').subscribe({
+    service.listNodesWithRetry('testForest', 'testtreeId', false).subscribe({
       error: (result) => {
         errors.push(result);
       },
@@ -504,8 +505,8 @@ describe('WbsOrganizerService', () => {
         treeId: 'treeId',
         id: 'nodeId',
         nodeName: 'Level 1',
-        deleted: true
-      }
+        deleted: true,
+      },
     ];
 
     const nodes: NodeResponse[] = [
@@ -514,10 +515,10 @@ describe('WbsOrganizerService', () => {
         treeId: 'treeId',
         id: 'nodeId',
         nodeName: 'Level 1',
-        deleted: true
-      }
+        deleted: true,
+      },
     ];
-   
+
     const expectedServiceResponse: TC.ServiceResponse<OrgChangesetResponseInline> = <any>{
       data: { nodes: nodes },
       response: <any>{ ok: true, status: 200, statusText: 'OK' },
