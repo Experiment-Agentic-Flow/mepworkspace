@@ -74,7 +74,6 @@
     "txtGuide": "We'll guide you through the process of creating your first estimate, from takeoff to closeout.",
     "txtDefine": "First, we'll upload your drawings and then we'll begin takeoff.",
     "loggingOut": "Logging Out...",
-    "estimateIdRequired": "Estimate ID is required",
     "statusLabel": "Status",
     "editEstimateStatus": "The estimate has been successfully updated",
     "estimateUpdated": "Estimate updated",
@@ -719,7 +718,10 @@
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
       "commit": "Create and Commit",
-      "itemIs": "Item Is"
+      "cancel": "Cancel",
+      "itemIs": "Item Is",
+      "takeoff": "Takeoff",
+      "createItem": "Create Item"
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} was successfully deleted from your estimate",
@@ -810,7 +812,7 @@
       "setScale": "Set Scale",
       "or": "- OR -",
       "drawScale": "Draw Scale",
-       "dimension": "Dimension",
+      "dimension": "Dimension",
       "unitOfMeasurement": "Unit of Measurement",
       "meters": "Meter",
       "feet": "Feet",
@@ -893,7 +895,7 @@
   "itemManager": {
     "namePlaceholder": "Enter name",
     "industry": "Industry",
-    "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
+    "addFavoriteListError": "An error occured while saving the favorite list. Please try again.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
     "getPartListError": "An error occured while fetching the list. Please try again.",
@@ -904,7 +906,6 @@
     "addNew": "Add New",
     "addNewFolder": "Add New Folder",
     "addNewItemList": "Add New Item List",
-    "addNewTakeoffList": "Add New Takeoff List",
     "createItem": "Create Item",
     "editFolder": "Edit Folder",
     "editItemList": "Edit Item List",
@@ -918,7 +919,6 @@
     "itemListName": "Item List Name",
     "addFolder": "Add Folder",
     "addItemList": "Add Item List",
-    "addTakeoffList": "Add Takeoff List",
     "folders": "Folders",
     "itemLists": "Item Lists",
     "backToEstimates": "Back to Estimates",
@@ -928,13 +928,11 @@
     "itemType": "Item Type",
     "manufacturer": "Manufacturer",
     "startTypingToFilter": "Start typing to filter",
-    "createTakeoffList": "Create Takeoff List",
-    "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
     "loadFavoriteError": "loadFavoriteError",
     "saveFavoriteListItemError": "Failed to add item to the list",
     "saveFavoriteListItemSuccess": "Successfully added to list",
-    "takeoffLists": "Favorites Lists",
+    "favoriteLists": "Favorites Lists",
     "itemListDuplicateNameMessage": "Please enter a unique item list name.",
     "folderDuplicateNameMessage": "Please enter a unique folder name.",
     "createFolder": "Create Folder",
@@ -981,7 +979,7 @@
   "sidebar": {
     "itemLibrary": "Item Library",
     "assemblyLibrary": "Assembly Library",
-    "takeoffLists": "Favorites Lists"
+    "favoriteLists": "Favorites Lists"
   },
   "eula": {
     "decline": "Decline",
@@ -1497,19 +1495,19 @@
   "contracts": {
     "overview": {
       "contractsTitle": "Contracts",
-      "createNewContract":"Create Contract"
+      "createNewContract": "Create Contract"
     },
     "contractsPanel": {
       "createContractTitle": "Create Contract",
       "contractId": "ID",
-      "name":"Name",
-      "description":"Description",
-      "status":"Status",
-      "contractIdPlaceholder":"Enter ID",
-      "contractNamePlaceholder":"Enter name",
-      "contractDescriptionPlaceholder":"Enter description",
-      "create":"Create",
-      "cancel":"Cancel",
+      "name": "Name",
+      "description": "Description",
+      "status": "Status",
+      "contractIdPlaceholder": "Enter ID",
+      "contractNamePlaceholder": "Enter name",
+      "contractDescriptionPlaceholder": "Enter description",
+      "create": "Create",
+      "cancel": "Cancel",
       "idIsRequired": "ID is required",
       "pleaseEnterUniqueId": "Please enter a unique ID"
     },

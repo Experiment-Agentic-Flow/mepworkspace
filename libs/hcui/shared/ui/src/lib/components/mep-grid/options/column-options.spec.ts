@@ -1,4 +1,4 @@
-import { createColumnOptions } from "./column-options";
+import { createColumnOptions, rowSelectorColumn } from "./column-options";
 
 describe('createColumnOptions', () => {
   it('should validate that a dataField has been specified', () => {
@@ -44,4 +44,15 @@ describe('createColumnOptions', () => {
     expect(options.allowResizing).toBeFalsy();
     expect(options.allowGrouping).toBeTruthy();
   });
+
+  it('should provide configuration for row selector column', () => {
+    const column = rowSelectorColumn;
+
+    expect(column.dataField).toEqual('rowSelector');
+    expect(column.allowSorting).toBeFalsy();
+    expect(column.allowResizing).toBeFalsy();
+    expect(column.allowReordering).toBeFalsy();
+    expect(column.cssClass).toEqual('row-selector');
+    expect(column.width).toEqual('16px');
+  })
 });
