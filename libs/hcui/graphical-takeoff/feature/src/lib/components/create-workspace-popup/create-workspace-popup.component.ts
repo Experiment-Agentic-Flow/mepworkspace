@@ -32,7 +32,7 @@ export class CreateWorkspacePopupComponent implements OnInit {
   }
 
   cancel() {
-    if (!this.workspace) {
+    if (!this.cancelCallback) {
       return;
     }
 

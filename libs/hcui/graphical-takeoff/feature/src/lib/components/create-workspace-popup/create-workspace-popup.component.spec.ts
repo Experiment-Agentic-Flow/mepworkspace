@@ -121,6 +121,24 @@ describe('CreateWorkspacePopupComponent', () => {
         component.cancel();
         expect(cancelCallback).not.toHaveBeenCalled();
       });
+
+      it('should cancel and reset when dx-popup is hidden', () => {
+        const cancelCallback = jasmine.createSpy('cancel');
+        component.display({
+          workspace: {},
+          saveCallback: () => {},
+          cancelCallback,
+        });
+        fixture.detectChanges();
+
+        // workspace is bound to dx-popup's visibility, and dx-popup sets it to false when Escape is pressed
+        component.workspace = false;
+        const dxPopupComponent = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent)).componentInstance;
+        dxPopupComponent.onHiding.emit();
+
+        fixture.detectChanges();
+        expect(cancelCallback).toHaveBeenCalled();
+      });
     });
   });
 });
