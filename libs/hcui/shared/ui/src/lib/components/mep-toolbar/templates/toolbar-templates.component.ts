@@ -4,20 +4,18 @@ import { getBrowserCultureLang } from '@ngneat/transloco';
   selector: 'mep-toolbar-templates',
   templateUrl: './toolbar-templates.component.html',
   styleUrls: ['./toolbar-templates.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ToolbarTemplates  {
-
-  @Output() toolbarItemClicked : EventEmitter<any> = new EventEmitter();
+export class ToolbarTemplatesComponent {
+  @Output() toolbarItemClicked: EventEmitter<any> = new EventEmitter();
 
   browserLang = getBrowserCultureLang();
 
-  onItemClicked(e){
+  onItemClicked(e) {
     this.toolbarItemClicked.emit(e);
   }
 
-  onShowing (e) {
+  onShowing(e) {
     //Do not remove, added so the tooltip text appears first time its hovered over
   }
-
 }

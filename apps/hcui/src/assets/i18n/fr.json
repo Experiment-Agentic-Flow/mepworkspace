@@ -73,7 +73,6 @@
     "txtGuide": "Nous vous accompagnerons du début à la fin du processus de création de votre première offre.",
     "txtDefine": "Tout d'abord, nous téléchargerons vos dessins et ensuite nous commencerons la saisie.",
     "loggingOut": "Déconnexion...",
-    "estimateIdRequired": "Le numéro de l'offre est requise",
     "statusLabel": "Statut",
     "editEstimateStatus": "L'offre a bien été mise à jour",
     "estimateUpdated": "Offre mise à jour",
@@ -723,7 +722,10 @@
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
       "commit": "Créer et valider",
-      "itemIs": "L'article est basé sur"
+      "cancel": "Annuler",
+      "itemIs": "L'article est basé sur",
+      "takeoff": "Ajouter",
+      "createItem": "Créer un article"
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} a bien été supprimé de votre offre",
@@ -896,7 +898,7 @@
   "itemManager": {
     "namePlaceholder": "Entrer un nom",
     "industry": "Secteur",
-    "addTakeofflistError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
+    "addFavoriteListError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
     "getPartListError": "An error occured while fetching the list. Please try again.",
@@ -907,14 +909,11 @@
     "addNew": "Ajouter",
     "addNewFolder": "Ajouter un nouveau dossier",
     "addNewItemList": "Ajouter une nouvelle liste d'articles",
-    "addNewTakeoffList": "Ajouter une nouvelle liste de saisie",
     "createItem": "Créer un article",
-
     "editFolder": "Modifier le dossier",
     "editItemList": "Modifier la liste d'articles",
     "editFolderName": "Modifier le nom du dossier",
     "editItemListName": "Modifier le nom de la liste d'articles",
-    "editTakeoffListName": "Modifier le nom de la liste de saisie",
     "editName": "Modifier le nom",
     "delete": "Supprimer",
     "folder": "Dossier",
@@ -923,7 +922,6 @@
     "itemListName": "Nom de la liste d'articles",
     "addFolder": "Ajouter un dossier",
     "addItemList": "Ajouter une liste d'articles",
-    "addTakeoffList": "Ajouter une liste de saisie",
     "folders": "Dossiers",
     "itemLists": "Listes d'articles",
     "backToEstimates": "Retour à la page d'accueil",
@@ -933,13 +931,11 @@
     "itemType": "Type d'article",
     "manufacturer": "Fabricant",
     "startTypingToFilter": "Commencer à taper pour filtrer",
-    "createTakeoffList": "Créer une liste de saisie",
-    "takeoffListName": "Nom de la liste de saisie",
     "loadItemListError": "Erreur lors du chargement de la liste des articles",
     "loadFavoriteError": "loadFavoriteError",
     "saveFavoriteListItemError": "Failed to add item to the list",
     "saveFavoriteListItemSuccess": "Ajouté(s) avec succès dans la liste",
-    "takeoffLists": "Listes préférées",
+    "favoriteLists": "Listes préférées",
     "itemListDuplicateNameMessage": "Veuillez entrer un nom de liste d'éléments unique.",
     "folderDuplicateNameMessage": "Veuillez entrer un nom de dossier unique.",
     "createFolder": "Créer un dossier",
@@ -986,7 +982,7 @@
   "sidebar": {
     "itemLibrary": "Bibliothèque d'articles",
     "assemblyLibrary": "Bibliothèque d'assemblages",
-    "takeoffLists": "Listes préférées"
+    "favoriteLists": "Listes préférées"
   },
   "eula": {
     "decline": "Refuser",
@@ -1168,9 +1164,11 @@
     "noSitesFound": "Aucun site trouvé",
     "typeToFilterOrEnter": "Taper pour filtrer",
     "sitesPanel": {
-      "panelTitle": "Créer un site",
+      "panelTitleForCreate": "Créer un site",
+      "panelTitleForEdit": "Modifier le site",
       "cancelButton": "Annuler",
-      "createButton": "Créer"
+      "createButton": "Créer",
+      "saveButton": "Enregistrer"
     }
   },
   "country-select": {

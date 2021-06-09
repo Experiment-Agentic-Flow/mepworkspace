@@ -36,13 +36,7 @@
       [label]="{ text: t('estimateID') }"
       [editorOptions]="{ placeholder: t('idNumberJob') }"
     >
-      <!-- It is required only for UK or CH. It doesn't work with [isRequired] property -->
-      <dxi-validation-rule
-        *ngIf="isUkLicense || isCHLicense"
-        type="required"
-        message="{{ t('estimateIdRequired') }}"
-      ></dxi-validation-rule>
-      <dxi-validation-rule
+     <dxi-validation-rule
         type="custom"
         [validationCallback]="validateCallBackEstimateIdNotTaken"
         message="{{ t('idUsed') }}"
@@ -67,7 +61,7 @@
         *ngIf="isCHLicense"
         type="custom"
         [validationCallback]="validateCallBackContentLanguageSet"
-        message="{{ t('contentLanguageRequired') }}"> 
+        message="{{ t('contentLanguageRequired') }}">
       </dxi-validation-rule>
       <dxi-validation-rule type="required" message="{{ t('contentLanguage') }}">
       </dxi-validation-rule>

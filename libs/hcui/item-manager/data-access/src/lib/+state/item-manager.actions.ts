@@ -78,47 +78,32 @@ export const loadItemListError = createAction(
   (payload: any) => ({payload})
 );
 
-export const loadTakeoffLists = createAction (
-  '[Item Manager] Load Takeoff Lists'
+export const loadFavoriteLists = createAction (
+  '[Item Manager] Load Favorite Lists'
 );
 
-export const loadTakeoffListsSuccess = createAction (
-  '[Item Manager] Load Takeoff Lists Success',
+export const loadFavoriteListsSuccess = createAction (
+  '[Item Manager] Load Favorite Lists Success',
   (payload: any) => ({payload})
 );
 
-export const loadTakeoffListsFailed = createAction(
-    '[Item Manager] Load TakeoffLists Failed',
+export const loadFavoriteListsFailed = createAction(
+    '[Item Manager] Load Favorite Lists Failed',
     (payload: any) => ({payload})
 );
 
-export const addTakeoffList = createAction (
-    '[Item Manager] Add TakeoffList',
+export const addFavoriteList = createAction (
+    '[Item Manager] Add Favorite List',
     (payload: FavoriteViewModel) => ({payload})
 );
 
-export const addTakeoffListSuccess = createAction (
-    '[Item Manager] Add TakeoffList Success',
+export const addFavoriteListSuccess = createAction (
+    '[Item Manager] Add Favorite List Success',
     (payload: FavoriteViewModel) => ({payload})
 );
 
-export const addTakeoffListFailed = createAction (
-    '[Item Manager] Add TakeoffList Error',
-    (payload: any) => ({payload})
-);
-
-export const editTakeoffList = createAction (
-    '[Item Manager] Edit TakeoffList',
-    (payload: ItemManagerObject) => ({payload})
-);
-
-export const editTakeoffListSuccess = createAction (
-    '[Item Manager] Edit TakeoffList Success',
-    (payload: ItemManagerObject) => ({payload})
-);
-
-export const editTakeoffListFailed = createAction (
-    '[Item Manager] Edit TakeoffList Error',
+export const addFavoriteListFailed = createAction (
+    '[Item Manager] Add Favorite List Error',
     (payload: any) => ({payload})
 );
 
@@ -315,17 +300,17 @@ const allItemManagerActions = union({
   loadItemList,
   loadItemListSuccess,
   loadItemListError,
-  loadTakeoffLists,
-  loadTakeoffListsSuccess,
-  loadTakeoffListsFailed,
+  loadFavoriteLists,
+  loadFavoriteListsSuccess,
+  loadFavoriteListsFailed,
   setActiveArea,
   setSelectedItem,
   setBreadCrumbs,
   setToolbarItems,
   setHeader,
-  addTakeoffList,
-  addTakeoffListSuccess,
-  addTakeoffListFailed,
+  addFavoriteList,
+  addFavoriteListSuccess,
+  addFavoriteListFailed,
   openCreateCustomItemModal,
   closeCreateCustomItemModal,
   updateCreateItemFormState,
