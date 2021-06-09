@@ -10,7 +10,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { LoggerConfig, LogsFacade } from '@hcworkspace/logger';
 import { Router, Routes } from '@angular/router';
 import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
-import { DrawingsFacade, Drawing, DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade, Drawing, DrawingsDataAccessConfig, ConversionResult } from '@hcworkspace/shared/drawings/data-access';
 import { StateService } from '../../application-services/state.service';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 
@@ -38,6 +38,15 @@ describe('DrawingComponent', () => {
   class FileUploadStubComponent {
     @Input() uploadUrl: string;
     @Input() httpHeaders: { Authorization: string };
+  }
+
+  @Component({ selector: 'mep-file-upload-serverless', template: '' })
+  class FileUploadServerlessStubComponent {
+    @Input() uploadUrl: string;
+    @Input() httpHeaders: { Authorization: string };
+    @Input() estimateId: string;
+    @Input() conversionId: string;
+    @Input() conversionResults: ConversionResult[];
   }
 
   @Component({ selector: 'mep-drawings-list', template: '' })
@@ -84,8 +93,10 @@ describe('DrawingComponent', () => {
     const stateServiceStub = {
       selectedEstimateId$: EMPTY,
       clearToken: () => { },
-      selectedEstimate$ :of({}),
-      accessToken$: of('accessToken')
+      selectedEstimate$: of({}),
+      accessToken$: of('accessToken'),
+      userId$: of("dummyUserId"),
+      featureServerlessConversion$: of(false)
     };
 
     TestBed.configureTestingModule({
@@ -109,7 +120,9 @@ describe('DrawingComponent', () => {
             allDrawings$: of(),
             convertingDrawings$: of(),
             selectedDrawingIds$: of(),
-            clearSelectedDrawingIds: () => { return of()}
+            clearSelectedDrawingIds: () => { return of() },
+            uploadDrawingBatch: () => { return of() },
+            queryDrawings: () => { return of() }
           }
         },
         //these are referenced in MepFeatureService which inject MepFeatureConfigService
@@ -127,6 +140,7 @@ describe('DrawingComponent', () => {
       declarations: [
         DrawingComponent,
         FileUploadStubComponent,
+        FileUploadServerlessStubComponent,
         DrawingListStubComponent,
         DxButtonStubComponent,
         NgBusyStubDirective,
@@ -245,6 +259,75 @@ describe('DrawingComponent', () => {
     });
   });
 
+  describe('serverlessConversionFeatureFlag', () => {
+    it('should call uploadDrawingBatch on facade', () => {
+      const fixture = TestBed.createComponent(DrawingComponent);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      let uploadDrawingBatchSpy = spyOn(drawingsFacade, "uploadDrawingBatch");
+      fixture.detectChanges();
+
+      let eventUploadRequest = {
+        convertTo: "pdf",
+        files: [],
+        estimateId: "dummy-estimate-id"
+      };
+      fixture.componentInstance.requestUpload(eventUploadRequest);
+
+      expect(uploadDrawingBatchSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call queryDrawings on facade', () => {
+      const fixture = TestBed.createComponent(DrawingComponent);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      let queryDrawingsSpy = spyOn(drawingsFacade, "queryDrawings");
+      fixture.detectChanges();
+
+      let event = {
+        conversionId: "dummy-conversion-id",
+        estimateId: "dummy-estimate-id"
+      };
+      fixture.componentInstance.queryUpload(event);
+
+      expect(queryDrawingsSpy).toHaveBeenCalledTimes(1);
+    });
+  })
+
+  describe('serverlessConversionFeatureFlag template', () => {
+    
+    it('should bind the serverless file upload component httpHeaders property', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.accessToken$ = of('-accessToken-');
+      stateService.featureServerlessConversion$ = of(true);
+
+      const testfixture = TestBed.createComponent(DrawingComponent);
+      testfixture.detectChanges();
+      const uploadComponentStub = testfixture.debugElement
+        .queryAll(By.directive(FileUploadServerlessStubComponent))
+        .map(e => e.injector.get(FileUploadServerlessStubComponent))[0];
+
+      expect(uploadComponentStub).toBeDefined();
+      expect(uploadComponentStub.httpHeaders).toEqual({ Authorization: 'Bearer -accessToken-' });
+    });
+
+    it('should bind the serverless file upload components upload url property with an upload url based on the drawings URI', () => {
+      const configStub = TestBed.inject(DrawingsDataAccessConfig);
+      configStub.drawingsConvertURI = 'www.convert.com';
+      
+      const stateService = TestBed.inject(StateService);
+      stateService.featureServerlessConversion$ = of(true);
+
+      const testfixture = TestBed.createComponent(DrawingComponent);
+      testfixture.detectChanges();
+
+      const uploadComponentStub = testfixture.debugElement
+        .queryAll(By.directive(FileUploadServerlessStubComponent))
+        .map(e => e.injector.get(FileUploadServerlessStubComponent))[0];
+
+      expect(uploadComponentStub).toBeDefined();
+      expect(uploadComponentStub.uploadUrl).toEqual('www.convert.com/convert');
+    });
+  })
+
   describe('template', () => {
     it('should bind the drawings list drawings property with a collection of drawings and currently coverting drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
@@ -269,13 +352,13 @@ describe('DrawingComponent', () => {
     it('should bind the upload component httpHeaders property', () => {
       const stateService = TestBed.inject(StateService);
       stateService.accessToken$ = of('-accessToken-');
+      stateService.featureServerlessConversion$ = of(false);
 
       const testfixture = TestBed.createComponent(DrawingComponent);
+      testfixture.detectChanges();
       const uploadComponentStub = testfixture.debugElement
         .queryAll(By.directive(FileUploadStubComponent))
         .map(e => e.injector.get(FileUploadStubComponent))[0];
-
-      testfixture.detectChanges();
 
       expect(uploadComponentStub.httpHeaders).toEqual({ Authorization: 'Bearer -accessToken-' });
     });
@@ -311,13 +394,16 @@ describe('DrawingComponent', () => {
     it('should bind the file upload components upload url property with an upload url based on the drawings URI', () => {
       const configStub = TestBed.inject(DrawingsDataAccessConfig);
       configStub.drawingsConvertURI = 'www.convert.com';
+      
+      const stateService = TestBed.inject(StateService);
+      stateService.featureServerlessConversion$ = of(false);
 
       const testfixture = TestBed.createComponent(DrawingComponent);
+      testfixture.detectChanges();
+
       const uploadComponentStub = testfixture.debugElement
         .queryAll(By.directive(FileUploadStubComponent))
         .map(e => e.injector.get(FileUploadStubComponent))[0];
-
-      testfixture.detectChanges();
 
       expect(uploadComponentStub.uploadUrl).toEqual('www.convert.com/convert');
     });
@@ -491,7 +577,7 @@ describe('DrawingComponent', () => {
   });
 
   describe('Cancel Drawing-List-Actions', () => {
-     it('selectedDrawingIds$ should return true if there are selected drawing ids', () => {
+    it('selectedDrawingIds$ should return true if there are selected drawing ids', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.selectedDrawingIds$ =  <any>of(['abc-1234']);
       const testFixture = TestBed.createComponent(DrawingComponent);
