@@ -66,7 +66,6 @@ export const environment: IEnvironment = {
   organizerURI: 'https://org-api.us-east-1.connect.trimble.com/v1/',
   picklistURI: 'https://services.trimbleplatform.com/estimates/picklist',
   pricingUpdateURI: 'https://services.trimbleplatform.com/priceupdates',
-  purchaseOrderURI: 'https://services.trimbleplatform.com/purchaseorderservice/purchaseorder',
   scheduleItemsURI: 'https://services.trimbleplatform.com/estimates/scheduleitem',
   sitesURI: 'https://services.trimbleplatform.com/sites/site',
   summaryV2_URI: 'https://services.trimbleplatform.com/takeoffs/V2/summary',

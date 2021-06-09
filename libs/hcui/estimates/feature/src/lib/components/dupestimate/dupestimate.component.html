@@ -39,11 +39,6 @@
         [editorOptions]="{ placeholder: t('idNumberJob') }"
       >
         <dxi-validation-rule
-          *ngIf="isEUContent"
-          type="required"
-          message="{{ t('estimateIdRequired') }}"
-        ></dxi-validation-rule>
-        <dxi-validation-rule
           type="custom"
           [validationCallback]="validateCallBackEstimateIdNotTaken"
           message="{{ t('idUsed') }}"

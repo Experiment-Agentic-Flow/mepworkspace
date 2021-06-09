@@ -47,7 +47,7 @@ describe('NewLayoutComponent', () => {
   let subject: NewLayoutComponent;
   let fixture: ComponentFixture<NewLayoutComponent>;
   let routes: Routes;
-  let routesWithoutSidebar = ['/customers'];
+  const routesWithoutSidebar = ['/customers', '/eula/download'];
   const appSettingsConfig: ApplicationSettingsConfig = {
     applicationSettingsURI: 'https://applicationsettingsTest',
     regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
@@ -60,7 +60,8 @@ describe('NewLayoutComponent', () => {
       { path: 'eula', component: StubComponent },
       { path: 'region', component: StubComponent },
       { path: 'customers', component: StubComponent },
-      { path: 'estimate-takeoff', component: StubComponent }
+      { path: 'estimate-takeoff', component: StubComponent },
+      { path: 'eula/download', component: StubComponent },
     ];
 
     const storeStub = {
@@ -258,9 +259,8 @@ describe('NewLayoutComponent', () => {
     // clicked on the button to collapse
     subject.hamburgerClickEventHandler();
 
-    expect(subject.sidebarWidth).toEqual("52px");
+    expect(subject.sidebarWidth).toEqual("56px");
     expect(subject.isSidebarExpanded).toEqual(false);
-
     // clicked on the button to expand
     subject.hamburgerClickEventHandler();
     expect(subject.sidebarWidth).toEqual("229px");

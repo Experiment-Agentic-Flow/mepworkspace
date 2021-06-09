@@ -1,5 +1,20 @@
-#mainContainer {
+#centralContainer {
   max-height: calc(100% - 40px);
+
+  .sidebar-no-expanded ::ng-deep .menu-text {
+      display: none;
+  }
+  .sidebar-no-expanded ::ng-deep .menu-icon{
+    padding-right: 0;
+  }
+  .sidebar-no-expanded ::ng-deep .menu-item-content{
+    padding-left: 10px;
+  }
+  .sidebar-no-expanded ::ng-deep #left-sidebar{
+    ::ng-deep .menu-toggle-arrow{
+      margin: 10px 0 0 0;
+    }
+  }
 }
 
 #mainContent {

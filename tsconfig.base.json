@@ -120,9 +120,6 @@
         "libs/hcui/content-providers/assemblies/data-access/src/index.ts"
       ],
       "@hcworkspace/hcui/takeoff/ui": ["libs/hcui/takeoff/ui/src/index.ts"],
-      "@hcworkspace/hcui/purchase-orders/ui": ["libs/hcui/purchase-orders/ui/src/index.ts"],
-      "@hcworkspace/hcui/purchase-orders/feature": ["libs/hcui/purchase-orders/feature/src/index.ts"],
-      "@hcworkspace/hcui/purchase-orders/data-access": ["libs/hcui/purchase-orders/data-access/src/index.ts"],
       "@hcworkspace/shared/mep-authenticate/data-access": ["libs/shared/mep-authenticate/data-access/src/index.ts"],
       "@hcworkspace/hcui/estimate-export/data-access": ["libs/hcui/estimate-export/data-access/src/index.ts"],
       "@hcworkspace/hcui/content-providers/feature": ["libs/hcui/content-providers/feature/src/index.ts"],
