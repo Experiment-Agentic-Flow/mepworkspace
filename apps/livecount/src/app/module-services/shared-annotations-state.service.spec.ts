@@ -1,9 +1,7 @@
 import { TestBed } from '@angular/core/testing';;
-import { hot } from 'jasmine-marbles/es6';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -13,10 +11,6 @@ describe('SharedAnnotationStateService', () => {
  const mockDrawingConfig = <any>{
     drawingsConvertURI: 'test-url',
   };
-
-  const licenseFacadeStub = <any>{
-    featureFlagData$: of(true)
-  }
 
   const estimatesFacadeStub = {
     selectedEstimateId$: of('id')
@@ -29,7 +23,6 @@ describe('SharedAnnotationStateService', () => {
       ],
       providers: [
         SharedAnnotationStateService,
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: DrawingsFacade, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
@@ -80,17 +73,6 @@ describe('SharedAnnotationStateService', () => {
     subject.loadAllScales();
 
     expect(facadeSpy).toHaveBeenCalled();
-  });
-
-  describe('lcFeatures$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Features: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.lcFeatures$).toBeObservable(hot('a', { a: value }));
-      })
-    );
   });
 
   it('should call clearSession on the authFacade when clearSession is called', () => {
