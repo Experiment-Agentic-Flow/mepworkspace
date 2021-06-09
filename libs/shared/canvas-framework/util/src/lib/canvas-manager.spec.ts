@@ -1,5 +1,6 @@
 import { fabric } from 'fabric';
 import ActiveCanvas from './+state/active-canvas';
+import ActiveTool from './+state/active-tool';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
 import CallbackHandler from './core/callback-handler';
@@ -41,6 +42,8 @@ describe('Canvas Manager', () => {
     spyOn(ActiveCanvas.canvas, 'sendBackwards');
     spyOn(ActiveCanvas.canvas, 'sendToBack');
 
+    spyOn(ActiveTool, 'changeProperties');
+
     spyOn(AnnotationToolsHandler.prototype, 'bindTools');
     spyOn(ArrowLineTool, 'bindToolArrowLine');
     spyOn(CalibrateScaleTool, 'bindToolCalibrateScale');
@@ -64,7 +67,6 @@ describe('Canvas Manager', () => {
     spyOn(PointGroupTool, 'bindToolPointGroup');
     spyOn(PolygonTool, 'bindTool');
     spyOn(RectangleTool, 'bindToolRectangle');
-    spyOn(RectangleWorkspaceTool, 'bindToolRectangleWorkspace');
     spyOn(SearchResultsTool, 'bindToolSearchResult');
     spyOn(StickyNoteTool, 'bindToolStickyNote');
 
@@ -104,6 +106,7 @@ describe('Canvas Manager', () => {
       expect(AnnotationToolsHandler.prototype.bindTools).toHaveBeenCalledWith(ActiveCanvas.canvas, [
         jasmine.any(DimensionLineTool),
         jasmine.any(HighlighterLineTool),
+        jasmine.any(RectangleWorkspaceTool),
       ]);
     });
   });
@@ -116,6 +119,31 @@ describe('Canvas Manager', () => {
       canvasManager.bindConnectedObjects();
 
       expect(Connection.bindConnectedObjects).toHaveBeenCalledWith(objects);
+    });
+  });
+
+  describe('changeTool', () => {
+    beforeEach(() => {
+      spyOn(canvasManager, 'changeToolProperties');
+    });
+
+    it('should change tool properties if given a style', () => {
+      const style = { prop: 'value' };
+      canvasManager.changeTool({ style });
+      expect(canvasManager.changeToolProperties).toHaveBeenCalledWith(style);
+    });
+
+    it('should NOT change tool properties if NOT given a style', () => {
+      canvasManager.changeTool({});
+      expect(canvasManager.changeToolProperties).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('changeToolProperties', () => {
+    it('it should change active tool properties', () => {
+      const properties = { prop: 'value' };
+      canvasManager.changeToolProperties(properties);
+      expect(ActiveTool.changeProperties).toHaveBeenCalledWith(properties);
     });
   });
 

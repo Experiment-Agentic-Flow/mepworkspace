@@ -27,7 +27,7 @@ describe('Connected Line Tool', () => {
     ConnectedLineTool.bindToolConnectedLine();
 
     spyOn(Calculate, 'calculatePolarAngle').and.returnValue({ x2: 0, y2: 0 });
-    spyOn(Calculate, 'scaledLineLength').and.returnValue({ length: 1, rawLength: 1 });
+    spyOn(Calculate, 'getScaledLineLengths').and.returnValue({ length: 1, rawLength: 1 });
 
     spyOn(CallbackHandler, 'invoke');
 
