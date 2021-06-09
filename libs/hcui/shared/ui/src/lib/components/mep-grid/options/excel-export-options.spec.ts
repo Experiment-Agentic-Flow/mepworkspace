@@ -1,5 +1,5 @@
 import { CustomizeExcelCellOptions } from '../../../models/excel-export-options-type';
-import { createExcelExportOptions } from './excel-export-options';
+import { createExcelExportOptions, defaultCustomizeExcelCell } from './excel-export-options';
 
 describe('createExcelExportOptions', () => {
   it('should provide default grid excel export options', () => {
@@ -16,7 +16,7 @@ describe('createExcelExportOptions', () => {
     expect(options.texts.exportAll).toEqual('Export all data');
     expect(options.texts.exportSelectedRows).toEqual('Export selected rows');
     expect(options.texts.exportTo).toEqual('Export');
-    expect(options.customizeExcelCell).toEqual((options: CustomizeExcelCellOptions): any => {});
+    expect(options.customizeExcelCell).toEqual(defaultCustomizeExcelCell);
   });
 
   it('should maintain configured column options over their defaults', () => {
@@ -45,11 +45,11 @@ describe('createExcelExportOptions', () => {
       },
     });
 
-    expect(options.allowExportSelectedData).toEqual(true);
+    expect(options.allowExportSelectedData).toEqual(false);
     expect(options.customizeExcelCell).toEqual(customizeExcelCellOverride);
     expect(options.enabled).toEqual(true);
     expect(options.excelFilterEnabled).toEqual(false);
-    expect(options.excelWrapTextEnabled).toEqual(true);
+    expect(options.excelWrapTextEnabled).toEqual(false);
     expect(options.fileName).toEqual(fileNameOverride);
     expect(options.ignoreExcelErrors).toEqual(false);
     expect(options.proxyUrl).toEqual(proxyUrlOverride);
