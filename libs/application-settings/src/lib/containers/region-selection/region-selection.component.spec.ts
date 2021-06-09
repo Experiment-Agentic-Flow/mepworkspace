@@ -17,6 +17,7 @@ import { BusyDirective } from '@hcworkspace/utils-common';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsConfig } from '../../config/application-settings.config';
 import { ApplicationSettingsConfigService } from '../../config/application-settings-config.service';
+import { using } from 'jasmine-test-cases';
 
 describe('RegionSelectionComponent', () => {
   let component: RegionSelectionComponent;
@@ -263,6 +264,11 @@ describe('RegionSelectionComponent', () => {
 
   describe('Region options', () => {
     it('should not be restricted when SKU does not match any property in skuRegionMappings', () => {
+      const appSettingsStateService: AppSettingsStateService = TestBed.inject(AppSettingsStateService);
+      appSettingsStateService.license$ = of(<any>{
+        productSku: 'TEST-SKU'
+      });
+
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -272,94 +278,42 @@ describe('RegionSelectionComponent', () => {
       }
     });
 
-    it('should restrict options for "SUB-TRUEST-12M" sku', () => {
-      const sku = 'SUB-TRUEST-12M';
-      const appSettingsStateService: AppSettingsStateService = TestBed.inject(AppSettingsStateService);
-      appSettingsStateService.license$ = of(<any>{
-        productSku: sku
+    using
+      .cases(['SUB-TRUEST-12M', 'SOF-TRUEST-TRIAL', 'SUB-TRIMMET-BR-12M', 'SOF-TRIMMET-BR-TRIAL'])
+      .it('should restrict options for sku', (currentSku) => {
+        const appSettingsStateService: AppSettingsStateService = TestBed.inject(AppSettingsStateService);
+        appSettingsStateService.license$ = of(<any>{
+          productSku: currentSku,
+        });
+
+        const applicationSettingsConfigService: ApplicationSettingsConfig = TestBed.inject(
+          ApplicationSettingsConfigService
+        );
+        const productSkus = [
+          <any>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', regions: ['US', 'CA'] },
+          <any>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRUEST', regions: ['UK', 'CH'] },
+        ];
+        const trialProductSkus = [
+          <any>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', regions: ['US', 'CA'] },
+          <any>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRUEST', regions: ['UK', 'CH'] },
+        ];
+
+        spyOnProperty(applicationSettingsConfigService, 'productSkus').and.returnValue(productSkus);
+        spyOnProperty(applicationSettingsConfigService, 'trialProductSkus').and.returnValue(trialProductSkus);
+
+        fixture = TestBed.createComponent(RegionSelectionComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const expectedOptions = component.skuRegionMappings.find((s) => s.sku === currentSku).regions;
+        console.log(component.skuRegionMappings);
+
+        expect(component.regions.length).toEqual(expectedOptions.length);
+
+        for (let i = 0; i < expectedOptions.length; i++) {
+          expect(component.regions.find((x) => x.region === expectedOptions[i])).toBeTruthy();
+        }
       });
-      
-      const applicationSettingsConfigService: ApplicationSettingsConfig = TestBed.inject(ApplicationSettingsConfigService);
-      spyOnProperty(applicationSettingsConfigService, 'productSkus').and.returnValue([<any>{ sku: sku, product: 'TRUEST', regions: ['US', 'CA'] }]);
-      
-      fixture = TestBed.createComponent(RegionSelectionComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const expectedOptions = component.skuRegionMappings.find(s => s.sku === sku).regions;
-
-      expect(component.regions.length).toEqual(expectedOptions.length);
-
-      for (let i = 0; i < expectedOptions.length; i++) {
-        expect(component.regions.find(x => x.region === expectedOptions[i])).toBeTruthy();
-      }
-    });
-
-    it('should restrict options for "SOF-TRUEST-TRIAL" sku', () => {
-      const appSettingsStateService: AppSettingsStateService = TestBed.inject(AppSettingsStateService);
-      appSettingsStateService.license$ = of(<any>{
-        productSku: 'SOF-TRUEST-TRIAL'
-      });
-
-      const applicationSettingsConfigService: ApplicationSettingsConfig = TestBed.inject(ApplicationSettingsConfigService);
-      spyOnProperty(applicationSettingsConfigService, 'productSkus').and.returnValue([<any>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', regions: ['US', 'CA'] }]);
-
-      fixture = TestBed.createComponent(RegionSelectionComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const expectedOptions = component.skuRegionMappings.find(s => s.sku === 'SOF-TRUEST-TRIAL').regions;
-
-      expect(component.regions.length).toEqual(expectedOptions.length);
-
-      for (let i = 0; i < expectedOptions.length; i++) {
-        expect(component.regions.find(x => x.region === expectedOptions[i])).toBeTruthy();
-      }
-    });
-
-    it('should restrict options for "SUB-TRIMMET-BR-12M" sku', () => {
-      const appSettingsStateService: AppSettingsStateService = TestBed.inject(AppSettingsStateService);
-      appSettingsStateService.license$ = of(<any>{
-        productSku: 'SUB-TRIMMET-BR-12M'
-      });
-
-      const applicationSettingsConfigService: ApplicationSettingsConfig = TestBed.inject(ApplicationSettingsConfigService);
-      spyOnProperty(applicationSettingsConfigService, 'productSkus').and.returnValue([<any>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRUEST', regions: [ 'UK', 'CH' ] }]);
-
-      fixture = TestBed.createComponent(RegionSelectionComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const expectedOptions = component.skuRegionMappings.find(s => s.sku === 'SUB-TRIMMET-BR-12M').regions;
-
-      expect(component.regions.length).toEqual(expectedOptions.length);
-
-      for (let i = 0; i < expectedOptions.length; i++) {
-        expect(component.regions.find(x => x.region === expectedOptions[i])).toBeTruthy();
-      }
-    });
-
-    it('should restrict options for "SOF-TRIMMET-BR-TRIAL" sku', () => {
-      const appSettingsStateService: AppSettingsStateService = TestBed.inject(AppSettingsStateService);
-      appSettingsStateService.license$ = of(<any>{
-        productSku: 'SOF-TRIMMET-BR-TRIAL'
-      });
-
-      const applicationSettingsConfigService: ApplicationSettingsConfig = TestBed.inject(ApplicationSettingsConfigService);
-      spyOnProperty(applicationSettingsConfigService, 'productSkus').and.returnValue([<any>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRUEST', regions: [ 'UK', 'CH' ] }]);
-
-      fixture = TestBed.createComponent(RegionSelectionComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const expectedOptions = component.skuRegionMappings.find(s => s.sku === 'SOF-TRIMMET-BR-TRIAL').regions;
-
-      expect(component.regions.length).toEqual(expectedOptions.length);
-
-      for (let i = 0; i < expectedOptions.length; i++) {
-        expect(component.regions.find(x => x.region === expectedOptions[i])).toBeTruthy();
-      }
-    });
   });
 
   describe('In Progress', () => {
