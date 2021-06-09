@@ -107,6 +107,17 @@ describe('SummaryNewComponent', () => {
     expect(header).toBeTruthy();
   });
 
+  it('should emit deactivate flag when call onCanDeactivateChanged()', () => {
+    const fixture = TestBed.createComponent(SummaryNewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const canDeactivateChangedSpy = spyOn(component.canDeactivateChanged, 'emit');
+
+    component.onCanDeactivateChanged(true);
+
+    expect(canDeactivateChangedSpy).toHaveBeenCalledWith(true);
+  });
+
   describe('notifications', () => {
     it('should load summary notifications on load', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
