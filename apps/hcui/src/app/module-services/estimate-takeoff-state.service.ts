@@ -31,7 +31,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   contentViewType$: Observable<ContentViewType>;
   isEUContent$: Observable<boolean>;
   estimateIndustry$: Observable<DiscriminatorIndustry>;
-  featureTakeoffListMgmt$: Observable<boolean>;
+  featureFavoriteListMgmt$: Observable<boolean>;
   isSwissRegion$: Observable<boolean>;
   featureWBS$: Observable<boolean>;
   isItemAdded$: Observable<boolean>;
@@ -94,7 +94,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.lastUsedNode$ = this.wbsFacade.lastUsedNode$;
     this.isBaseManageWbsEnabled$ = this.licenseFacade.featureBaseManageWBS$;
     this.isManageWbsSliderOpened$ = this.wbsFacade.isManageWbsSliderOpened$;
-    this.featureTakeoffListMgmt$ = this.licenseFacade.featureTakeoffListMgmt$;
+    this.featureFavoriteListMgmt$ = this.licenseFacade.featureFavoriteListMgmt$;
     this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
     this.isEditCustomItemsEnabled$ = this.licenseFacade.featureEditCustomItems$;
   }

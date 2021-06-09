@@ -85,7 +85,7 @@ export default class Connection {
           object.connections[idx].line.setCoords();
 
           if (!ignoreLength) {
-            var lineLengths = Calculate.scaledLineLength(object.connections[idx].line);
+            const lineLengths = Calculate.getScaledLineLengths(object.connections[idx].line);
             object.connections[idx].line.length = lineLengths.length;
             object.connections[idx].line.rawLength = lineLengths.rawLength;
           }

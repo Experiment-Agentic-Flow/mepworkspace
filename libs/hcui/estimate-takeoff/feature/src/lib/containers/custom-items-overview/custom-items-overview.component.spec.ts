@@ -113,7 +113,6 @@ describe('CustomItemsOverviewComponent', () => {
 
     component.onCustomItemFormSubmit(eventOject);
 
-    expect(spinnerSourceSpy).toHaveBeenCalledTimes(1);
     expect(spinnerSourceSpy).toHaveBeenCalledWith(true);
     expect(addEstimateItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node);
     expect(component.isCustomFormSubmitted).toBeTruthy();
@@ -217,10 +216,9 @@ describe('CustomItemsOverviewComponent', () => {
       filterOptions: <FilterOptions>{
         estimateId: estimateId,
         catalog: 'Custom',
-      }
+      },
     };
 
-    expect(loadItemsSpy).toHaveBeenCalledTimes(1);
     expect(loadItemsSpy).toHaveBeenCalledWith(dataSource, accessToken, expectedRequestOptions);
   });
 
@@ -302,7 +300,7 @@ describe('CustomItemsOverviewComponent', () => {
 
   it('should set selectedWbsNode$ with lastUsedNode$ when featureWBS is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
+    const wbsNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
     stateService.lastUsedNode$ = of(<WbsNode>wbsNode);
     stateService.featureWBS$ = of(true);
 
@@ -327,23 +325,18 @@ describe('CustomItemsOverviewComponent', () => {
     expect(component.selectedWbsNode$).toBe(EMPTY);
   });
 
-  using
-  .cases([true, false])
-  .it(
-    "should open or hide the manage wbs slider",
-    (isOpened: boolean) => {
-      const stateService: StateService = TestBed.inject(StateService);
-      const toggleManageWbsSliderSpy = spyOn(stateService, 'toggleManageWbsSlider');
+  using.cases([true, false]).it('should open or hide the manage wbs slider', (isOpened: boolean) => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const toggleManageWbsSliderSpy = spyOn(stateService, 'toggleManageWbsSlider');
 
-      const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
 
-      component.toggleManageWbsSlider(isOpened);
+    component.toggleManageWbsSlider(isOpened);
 
-      expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
-      }
-  );
+    expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
+  });
 
   it('should set the top position and height of selected custom item slider panel', () => {
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
@@ -380,5 +373,21 @@ describe('CustomItemsOverviewComponent', () => {
     component.ngOnDestroy();
 
     expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should open create custom item slider', () => {
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    fixture.detectChanges();
+
+    const customItemGrid = fixture.debugElement
+      .query(By.directive(CustomItemGridComponent))
+      .injector.get(CustomItemGridComponent);
+    customItemGrid.createCustomItem.emit();
+    fixture.detectChanges();
+
+    const addCustomItemSlider = fixture.debugElement
+      .query(By.directive(TakeoffAddCustomItemComponent))
+      .injector.get(TakeoffAddCustomItemComponent);
+    expect(addCustomItemSlider.isSliderOpen).toBeTruthy();
   });
 });

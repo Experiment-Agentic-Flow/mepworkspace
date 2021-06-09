@@ -2,7 +2,7 @@ import { DirectCostsStateService } from './module-services/direct-costs-state.se
 import { WbsStateApiService } from './module-services/wbs-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
-import { DxPopoverModule } from 'devextreme-angular';
+import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
 import { AppComponent } from './app.component';
 import { NxModule } from '@nrwl/angular';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
@@ -33,8 +33,6 @@ import { CanvasStateService } from './module-services/canvas-state.service';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/summary/feature';
 import { StateService as SummaryStateServiceDataAccessInterface } from '@hcworkspace/hcui/summary/data-access';
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
-import { StateService as PurchaseOrdersStateServiceInterface } from '@hcworkspace/hcui/purchase-orders/feature';
-import { PurchaseOrdersFeatureStateService } from './module-services/purchase-orders-feature-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
@@ -105,9 +103,6 @@ import { SharedSitesDataAccessModule } from '@hcworkspace/shared/sites/data-acce
 import { SharedSitesFeatureModule } from '@hcworkspace/shared/sites/feature';
 import { contactsConfig } from './module-configs/contacts.config';
 import { sitesConfig } from './module-configs/sites.config';
-import { purchaseOrdersConfig } from './module-configs/purchase-orders.config';
-import { HcuiPurchaseOrdersDataAccessModule } from '@hcworkspace/hcui/purchase-orders/data-access';
-import { HcuiPurchaseOrdersFeatureModule } from '@hcworkspace/hcui/purchase-orders/feature';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
@@ -184,6 +179,10 @@ import { sharedFeatureConfig } from './module-configs/shared-feature.config';
 import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import { StateService as ContractsStateServiceInterface } from '@hcworkspace/hcui/contracts/feature';
 import { ContractsStateService } from './module-services/contracts-state.service';
+import { MenuConfigFactory } from './menu/menu-config-factory';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { AppMenuComponent } from './app-menu/app-menu.component';
+
 @NgModule({
   declarations: [
     AppComponent,
@@ -195,11 +194,11 @@ import { ContractsStateService } from './module-services/contracts-state.service
     WrapperAppComponent,
     TopNavigationComponent,
     LeftNavigationComponent,
+    AppMenuComponent,
   ],
   providers: [
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
     { provide: SummaryStateServiceDataAccessInterface, useExisting: SummaryFeatureStateService },
-    { provide: PurchaseOrdersStateServiceInterface, useExisting: PurchaseOrdersFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
@@ -269,6 +268,7 @@ import { ContractsStateService } from './module-services/contracts-state.service
       useExisting: ContractsStateService,
     },
     OrchestrationFacade,
+    MenuConfigFactory
   ],
   imports: [
     FlexLayoutModule,
@@ -276,6 +276,9 @@ import { ContractsStateService } from './module-services/contracts-state.service
     BrowserModule,
     HttpClientModule,
     DxPopoverModule,
+    DxTooltipModule,
+    DxMenuModule,
+    AngularSvgIconModule,
     NxModule.forRoot(),
     HotkeyModule.forRoot(),
     HcuiEstimatesFeatureModule,
@@ -326,8 +329,6 @@ import { ContractsStateService } from './module-services/contracts-state.service
     SharedContactsDataAccessModule.forRoot(contactsConfig),
     SharedSitesFeatureModule,
     SharedSitesDataAccessModule.forRoot(sitesConfig),
-    HcuiPurchaseOrdersDataAccessModule.forRoot(purchaseOrdersConfig),
-    HcuiPurchaseOrdersFeatureModule,
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     HcuiEstimateTakeoffDataAccessModule.forRoot(estimateTakeoffConfig),
     HcuiEstimateTakeoffFeatureModule,

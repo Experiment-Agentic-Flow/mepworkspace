@@ -73,7 +73,6 @@
     "txtGuide": "Wir begleiten Sie bei der Erstellung Ihrer erster Offerte vom Start bis zur finalen Ausschreibung.",
     "txtDefine": "Zuerst laden wir Ihre Zeichnungen hoch und dann starten wir mit der Stückliste.",
     "loggingOut": "Ausloggen...",
-    "estimateIdRequired": "Offerten-ID ist erforderlich",
     "statusLabel": "Status",
     "editEstimateStatus": "Die Offerte wurde erfolgreich aktualisiert",
     "estimateUpdated": "Offerte aktualisiert",
@@ -719,7 +718,10 @@
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
       "commit": "Erstellen und festlegen",
-      "itemIs": "Artikel ist"
+      "cancel": "Abbrechen",
+      "itemIs": "Artikel ist",
+      "takeoff": "Hinzufügen",
+      "createItem": "Artikel erstellen"
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht",
@@ -775,6 +777,7 @@
       "nextSummary": "Weiter: Zusammenfassung",
       "polygon": "[Polygon]",
       "dimension": "Abmessung",
+      "rectangleWorkspace": "[Rectangle Workspace]",
       "rectangle": "Rechteck",
       "circle": "Zirkel",
       "arrow": "Pfeil",
@@ -890,7 +893,7 @@
   "itemManager": {
     "namePlaceholder": "Name eingeben",
     "industry": "Branche",
-    "addTakeofflistError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
+    "addFavoriteListError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
     "getPartListError": "An error occured while fetching the list. Please try again.",
@@ -901,13 +904,11 @@
     "addNew": "Neu hinzufügen",
     "addNewFolder": "Neuen Ordner hinzufügen",
     "addNewItemList": "Neue Artikelliste hinzufügen",
-    "addNewTakeoffList": "Neue Artikelliste hinzufügen",
     "createItem": "Artikel erstellen",
     "editFolder": "Ordner bearbeiten",
     "editItemList": "Artikelliste bearbeiten",
     "editFolderName": "Ordnername bearbeiten",
     "editItemListName": "Name der Artikelliste bearbeiten",
-    "editTakeoffListName": "Name der Artikelliste bearbeiten",
     "editName": "Name bearbeiten",
     "delete": "Löschen",
     "folder": "Ordner",
@@ -916,7 +917,6 @@
     "itemListName": "Name der Artikelliste",
     "addFolder": "Ordner hinzufügen",
     "addItemList": "Artikelliste hinzufügen",
-    "addTakeoffList": "Artikelliste hinzufügen",
     "folders": "Ordner",
     "itemLists": "Artikellisten",
     "backToEstimates": "Zurück zu den Offerten",
@@ -926,13 +926,11 @@
     "itemType": "Artikeltyp",
     "manufacturer": "Hersteller",
     "startTypingToFilter": "Zum Filtern Eingabe starten",
-    "createTakeoffList": "Artikelliste erstellen",
-    "takeoffListName": "Name der Artikelliste",
     "loadItemListError": "Fehler beim Laden der Artikelliste",
     "loadFavoriteError": "loadFavoriteError",
     "saveFavoriteListItemError": "Failed to add item to the list",
     "saveFavoriteListItemSuccess": "Erfolgreich zur Liste hinzugefügt",
-    "takeoffLists": "Favoritenlisten",
+    "favoriteLists": "Favoritenlisten",
     "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
     "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
     "createFolder": "Ordner erstellen",
@@ -979,7 +977,7 @@
   "sidebar": {
     "itemLibrary": "Elementebibliothek",
     "assemblyLibrary": "Baugruppenbibliothek",
-    "takeoffLists": "Favoritenlisten"
+    "favoriteLists": "Favoritenlisten"
   },
   "eula": {
     "decline": "Ablehnen",
@@ -1010,6 +1008,7 @@
     "cancelRun": "Lauf abbrechen",
     "perimeter": "Umfang",
     "area": "Bereich",
+    "rectangleWorkspaceLabel": "[Workspace]",
     "stickyNoteText": "Ihr Hinweis eingeben"
   },
   "contacts": {
@@ -1578,51 +1577,6 @@
       "hrs": "Std"
     }
   },
-  "purchaseOrders": {
-    "title": "Bestellungen",
-    "createPurchaseOrderButton": "Bestellung erstellen",
-    "noPurchaseOrders": "Es sind keine Bestellungen zur Anzeige vorhanden. Tippen Sie auf die Schaltfläche \"Bestellung erstellen\", um eine neue Bestellung anzulegen",
-    "poNumber": "Bestellnummer",
-    "status": "Status",
-    "supplier": "Lieferant",
-    "description": "Bezeichnung",
-    "dateRequired": "Datum erforderlich",
-    "creationDate": "Datum der Erstellung",
-    "purchaseOrdersPanel": {
-      "panelTitleCreate": "Bestellung anlegen",
-      "panelTitleEdit": "Bestellung bearbeiten",
-      "saveButton": "Speichern",
-      "cancelButton": "Abbrechen",
-      "createButton": "Erstellen",
-      "deleteButton": "Löschen",
-      "purchaseOrderNumber": "Bestellnummer",
-      "purchaseOrderNumberPlaceholder": "Bestellnummer eingeben",
-      "purchaseOrderDescription": "Bezeichnung",
-      "purchaseOrderDescriptionPlaceholder": "Beschreibung eingeben",
-      "purchaseOrderStatus": "Status",
-      "purchaseOrderInternalNotes": "Interne Notizen",
-      "purchaseOrderInternalNotesPlaceholder": "Interne Notizen eingeben",
-      "statuses": {
-        "draft": "In Bearbeitung",
-        "confirmed": "Bestätigt"
-      },
-      "creationDate": "Datum der Erstellung",
-      "informationForSupplier": {
-        "title": "Informationen für den Zulieferer",
-        "supplier": "Lieferant",
-        "supplierPlaceholder": "Filterbegriff eingeben",
-        "dateRequired": "Datum erforderlich",
-        "dateRequiredPlaceholder": "TT.MM.JJJJ",
-        "dateRequiredDisplayFormat": "dd.MM.yyyy",
-        "deliverySite": "Lieferort",
-        "externalNotes": "Externe Notizen",
-        "externalNotesPlaceholder": "Externe Notizen eingeben"
-      }
-    },
-    "failedSavePurchaseOrder": "Bestellung konnte nicht gespeichert werden",
-    "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden",
-    "failedDeletePurchaseOrder": "Bestellung konnte nicht gelöscht werden"
-  },
   "directCosts": {
     "createCost": "Kosten erstellen",
     "directCostsPanel": {
@@ -1672,5 +1626,22 @@
   "toolbarTemplates": {
     "editItemTooltip": "Artikel bearbeiten",
     "deleteItemTooltip": "Artikel löschen"
+  },
+  "leftNavigation":{
+    "estimates": "Offerten",
+    "contracts": "Aufträge",
+    "drawings": "Zeichnungen",
+    "systems": "Systeme",
+    "takeoff": "Stückliste",
+    "summary": "Zusammenfassung",
+    "closeout": "Ausschreibung",
+    "labor": "Arbeit",
+    "rentalEquipment": "Mietausrüstung",
+    "generalExpenses": "Allgemeine Kosten",
+    "subContractors": "Subunternehmer",
+    "finalPricing":"Endgültige Preisgestaltung",
+    "myContent":"Meine Kataloge",
+    "contacts":"Kontakte",
+    "sites":"Standorte"
   }
 }

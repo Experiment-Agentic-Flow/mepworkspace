@@ -39,7 +39,7 @@ import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive
 import { AccordionComponent } from './components/accordion/accordion.component';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { MepToolbarComponent } from './components/mep-toolbar/mep-toolbar.component';
-import { ToolbarTemplates } from './components/mep-toolbar/templates/toolbar-templates.component';
+import { ToolbarTemplatesComponent } from './components/mep-toolbar/templates/toolbar-templates.component';
 
 @NgModule({
   imports: [
@@ -84,7 +84,7 @@ import { ToolbarTemplates } from './components/mep-toolbar/templates/toolbar-tem
     AccordionComponent,
     PricingLaborComponent,
     MepToolbarComponent,
-    ToolbarTemplates,
+    ToolbarTemplatesComponent,
   ],
 
   exports: [

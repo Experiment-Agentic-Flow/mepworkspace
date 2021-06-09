@@ -71,10 +71,8 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
         filter((selectedItem) => !!selectedItem)
       )
       .subscribe((selectedItem) => {
-        if (selectedItem) {
-          this.isAddTakeoffBusy = false;
-          this.estimateLineItem = selectedItem;
-        }
+        this.isAddTakeoffBusy = false;
+        this.estimateLineItem = selectedItem;
       });
 
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {

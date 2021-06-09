@@ -142,7 +142,7 @@ export class EntityListComponent implements OnInit {
   }
 
   /**
-   * Dispatch selected element
+   * Scroll To Correct Position
    */
   private scrollToCorrectPosition(component: any, preselectedRow: any, editProductIndex: number) {
     const preselectedRowToScroll = component.getRowElement(editProductIndex + this.middleAditionalIndex);

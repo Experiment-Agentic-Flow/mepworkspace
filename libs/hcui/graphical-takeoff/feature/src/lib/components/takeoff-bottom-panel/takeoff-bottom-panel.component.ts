@@ -1,21 +1,22 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import {EstimateLineItem, WbsNode, TakeoffMode } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, WbsNode, TakeoffMode } from '@hcworkspace/data-models/estimate-models';
 import { GraphicalTakeoffCustomItemsOverviewComponent } from '../../containers/custom-items-overview/graphical-takeoff-custom-items-overview.component';
 
 @Component({
   selector: 'takeoff-bottom-panel',
   templateUrl: './takeoff-bottom-panel.component.html',
-  styleUrls: ['./takeoff-bottom-panel.component.scss']
+  styleUrls: ['./takeoff-bottom-panel.component.scss'],
 })
 export class TakeoffBottomPanelComponent {
-  @ViewChild(GraphicalTakeoffCustomItemsOverviewComponent) graphicalTakeoffCustomItemsOverview: GraphicalTakeoffCustomItemsOverviewComponent;
+  @ViewChild(GraphicalTakeoffCustomItemsOverviewComponent)
+  graphicalTakeoffCustomItemsOverview: GraphicalTakeoffCustomItemsOverviewComponent;
 
   alive: boolean = true;
   visible: boolean;
 
-  constructor() { }
+  constructor() {}
 
-  @Input() activePanel = "search";
+  @Input() activePanel = 'search';
   @Input() customItemsDataSource;
   @Input() deselectCustomItemRow;
   @Input() isPanelOpen = true;
@@ -39,15 +40,16 @@ export class TakeoffBottomPanelComponent {
 
   @Output() public close = new EventEmitter<boolean>();
   @Output() customItemFormUpdated = new EventEmitter<EstimateLineItem>();
-  @Output() customItemFormSubmitted = new EventEmitter< { estimateItem: EstimateLineItem; node: WbsNode }>();
+  @Output() customItemFormSubmitted = new EventEmitter<{ estimateItem: EstimateLineItem; node: WbsNode }>();
   @Output() customItemSelected = new EventEmitter<EstimateLineItem>();
   @Output() removeRowFromAuditTrail = new EventEmitter<any>();
   @Output() customItemChanged = new EventEmitter<{ itemDescription: string; measureType: string }>();
   @Output() customItemQuantityCleared = new EventEmitter<any>();
+  @Output() customItemFormCancelled = new EventEmitter();
 
-  customItem : { itemDescription: string; measureType: string } = {
+  customItem: { itemDescription: string; measureType: string } = {
     itemDescription: null,
-    measureType: null
+    measureType: null,
   };
 
   closePanel() {
@@ -55,48 +57,51 @@ export class TakeoffBottomPanelComponent {
     this.close.emit(true);
   }
 
-  onRemoveRow(estimateLineItem){
+  onRemoveRow(estimateLineItem) {
     this.removeRowFromAuditTrail.emit(estimateLineItem);
   }
 
-  ngOnDestroy() {
-    this.alive = false;
-  }
-
-  public handleCustomItemQuantityCleared(){
+  public handleCustomItemQuantityCleared() {
     this.customItemQuantityCleared.emit(this.customItem);
   }
 
-  public handleCustomItemDescriptionChanged(value: string){
+  public handleCustomItemDescriptionChanged(value: string) {
     //put the description into the existing object and emit that object
     this.customItem.itemDescription = value;
     this.emitCustomItemChanged();
   }
 
-  public handleCustomItemMeasureTypeChanged(value: any){
+  public handleCustomItemMeasureTypeChanged(value: any) {
     //put the measure type into the existing object and emit that object
     this.customItem.measureType = value;
     this.emitCustomItemChanged();
   }
 
-  emitCustomItemChanged(){
+  emitCustomItemChanged() {
     //Emit only when both description and measure type are present
     //if (this.customItem.itemDescription && this.customItem.measureType) {
-      this.customItemChanged.emit(this.customItem);
+    this.customItemChanged.emit(this.customItem);
     //}
-
   }
 
   //change 'any' to anonymous type. see whats emitted
-  public handleCustomItemFormSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }){
+  public handleCustomItemFormSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.customItemFormSubmitted.emit(eventObject);
   }
 
-  public handleCustomItemFormUpdated(customItem: EstimateLineItem){
+  public handleCustomItemFormUpdated(customItem: EstimateLineItem) {
     this.customItemFormUpdated.emit(customItem);
   }
 
-  public handleCustomItemSelected(customItem: EstimateLineItem){
+  public handleCustomItemSelected(customItem: EstimateLineItem) {
     this.customItemSelected.emit(customItem);
+  }
+
+  handleCustomItemCancelled() {
+    this.customItemFormCancelled.emit();
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }
