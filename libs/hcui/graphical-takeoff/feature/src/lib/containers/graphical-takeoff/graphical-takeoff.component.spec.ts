@@ -261,7 +261,7 @@ describe('GraphicalTakeoffComponent', () => {
         userId$: of(),
         featureWBS$: EMPTY,
         lastUsedNode$: EMPTY,
-        featureTakeoffListMgmt$: of(),
+        featureFavoriteListMgmt$: of(),
 
         addCanvasCommand(command: CanvasCommand) {},
         addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode) {},
@@ -413,7 +413,7 @@ describe('GraphicalTakeoffComponent', () => {
       };
 
       const mockLicenseFacade = <any>{
-        featureTakeoffListMgmt$: of(true),
+        featureFavoriteListMgmt$: of(true)
       };
 
       const activatedRouteStub: ActivatedRoute = <any>{

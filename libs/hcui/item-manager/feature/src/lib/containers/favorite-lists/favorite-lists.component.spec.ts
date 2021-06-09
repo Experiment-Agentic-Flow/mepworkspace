@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
-import { TakeoffListsComponent } from './takeoff-lists.component';
+import { FavoriteListsComponent } from './favorite-lists.component';
 import { AreaType, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_LOADER } from '@ngneat/transloco';
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
@@ -16,16 +16,14 @@ import { MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import { Router } from '@angular/router';
 import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 
-describe('TakeoffListsComponent', () => {
-  let component: TakeoffListsComponent;
-  let fixture: ComponentFixture<TakeoffListsComponent>;
-
+describe('FavoriteListsComponent', () => {
+  let component: FavoriteListsComponent;
+  let fixture: ComponentFixture<FavoriteListsComponent>;
   const itemManagerStateServiceStub = {
       companySettings$: of( <any>{ region: 'CA', industry: 'Electrical' } ),
       companyIndustry$: of("Electrical"),
     	importFavourites$: of(false)
     }
-
   beforeEach(() => {
 
     const favouritesGridConfigStub = {
@@ -53,10 +51,10 @@ describe('TakeoffListsComponent', () => {
     };
 
     const itemManagerFacadeStub = {
-      addTakeoffList() {},
-      loadTakeoffLists() {},
+      addFavoriteList() {},
+      loadFavoriteLists() {},
       setSelectedArea() {},
-      takeoffLists$: of(<any>[]),
+      favoriteLists$: of(<any>[]),
       setHeader(header: string) {},
       setBreadcrumbs(breadcrumbs: string) {},
       setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
@@ -95,7 +93,7 @@ describe('TakeoffListsComponent', () => {
     TestBed.configureTestingModule({
       imports: [DxPopupModule, FormsModule, TranslocoTestingModule],
       declarations: [
-        TakeoffListsComponent,
+        FavoriteListsComponent,
         ItemManagerModalComponent,
         MockComponent(MEPGridComponent),
         UniqueItemNameStubDirective
@@ -121,7 +119,7 @@ describe('TakeoffListsComponent', () => {
       ]
     });
 
-    fixture = TestBed.createComponent(TakeoffListsComponent);
+    fixture = TestBed.createComponent(FavoriteListsComponent);
     component = fixture.componentInstance;
   });
 
@@ -140,24 +138,24 @@ describe('TakeoffListsComponent', () => {
       expect(component.companyRegion).toBe('CA');
     });
 
-    it('should set the currently active area to be Takeoff Lists', () => {
+    it('should set the currently active area to be Favorite Lists', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       spyOn(itemManagerFacade,'setSelectedArea');
 
-      TestBed.createComponent(TakeoffListsComponent);
+      TestBed.createComponent(FavoriteListsComponent);
       expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith({
         id: '',
         isItemList: false,
-        type: AreaType.TakeoffLists
+        type: AreaType.FavoriteLists
       });
     });
 
-    it('should call loadTakeoffLists', () => {
+    it('should call loadFavoriteLists', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      spyOn(itemManagerFacade,'loadTakeoffLists');
+      spyOn(itemManagerFacade,'loadFavoriteLists');
 
-      TestBed.createComponent(TakeoffListsComponent);
-      expect(itemManagerFacade.loadTakeoffLists).toHaveBeenCalled();
+      TestBed.createComponent(FavoriteListsComponent);
+      expect(itemManagerFacade.loadFavoriteLists).toHaveBeenCalled();
     });
 
     it('should set the gridoptions', () => {
@@ -179,7 +177,7 @@ describe('TakeoffListsComponent', () => {
         hoverStateEnabled: false
       });
 
-      TestBed.createComponent(TakeoffListsComponent);
+      TestBed.createComponent(FavoriteListsComponent);
       expect(gridConfigFactory.getGridOptions).toHaveBeenCalled();
       expect(component.gridOptions).toEqual(<any>{
         editing: {
@@ -213,8 +211,8 @@ describe('TakeoffListsComponent', () => {
 
     it('Should set hasFavourites to true if the favourites list is greater or equal to one', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.takeoffLists$ = of(<any>[{id: "12346", industry: "Electrical"}]);
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      itemManagerFacade.favoriteLists$ = of(<any>[{id: "12346", industry: "Electrical"}]);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       component.hasFavourites = false;
 
@@ -225,9 +223,9 @@ describe('TakeoffListsComponent', () => {
 
     it('Should set hasFavourites to false if the favourites list is empty', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.takeoffLists$ = of(<any>[]);
+      itemManagerFacade.favoriteLists$ = of(<any>[]);
 
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       component.hasFavourites = true;
 
@@ -239,9 +237,9 @@ describe('TakeoffListsComponent', () => {
 
     it('Should set hasFavourites to false if the favourites list is null', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.takeoffLists$ = of(null);
+      itemManagerFacade.favoriteLists$ = of(null);
 
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       component.hasFavourites = true;
 
@@ -251,10 +249,10 @@ describe('TakeoffListsComponent', () => {
 
     });
 
-    it('Should set gridOptions datasource to the takeoffLists and isDataLoaded to true', () => {
+    it('Should set gridOptions datasource to the favoriteLists and isDataLoaded to true', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.takeoffLists$ = of(<any>[{id: "12346", industry: "Electrical"}]);
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      itemManagerFacade.favoriteLists$ = of(<any>[{id: "12346", industry: "Electrical"}]);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       component.hasFavourites = false;
 
@@ -290,7 +288,7 @@ describe('TakeoffListsComponent', () => {
 
   describe('ngOnDestroy', () => {
     it('Should set isAlive to false on destroy', () => {
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
 
@@ -311,7 +309,7 @@ describe('TakeoffListsComponent', () => {
     });
 
     it('should be enabled when there is input and not only empty/whitespace', () => {
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       const test1 = component.submitButtonIsEnabled('____');
       const test2 = component.submitButtonIsEnabled(' name trim front');
@@ -325,7 +323,7 @@ describe('TakeoffListsComponent', () => {
 
   describe('addItem', () => {
     it('should set the modal parameters', () => {
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       component.companyIndustry = "Electrical";
       const setSpy = spyOn(component, 'setToolbarItems');
@@ -344,14 +342,14 @@ describe('TakeoffListsComponent', () => {
       expect(component.modalParameters.submit).toEqual('create');
       expect(component.modalParameters.sender).toEqual(component);
       expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManager.favorites.duplicateNameMessage');
-      expect(component.modalParameters.list$).toEqual(component.favouriteLists$); //Needs to be changed when takeoffLists$ is reimplemented
+      expect(component.modalParameters.list$).toEqual(component.favouriteLists$); //Needs to be changed when favoriteLists$ is reimplemented
       expect(setSpy).toHaveBeenCalled();
     });
   });
 
   describe('editItem', () => {
     it('should set the modal parameters', () => {
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       component.selectedFavoriteList = <any>{ industry: 'Électricité', name: 'Favorito' };
       const setSpy = spyOn(component, 'setToolbarItems');
@@ -378,13 +376,13 @@ describe('TakeoffListsComponent', () => {
 
   describe('Create Favorite List Popup Submit', () => {
     it('modalCallback() should save the new favorite list and hide modal', () => {
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       component.modal = <any>{ instance: { hide() {} } };
       const itemManagerFacadeStub = TestBed.inject(ItemManagerFacade);
       const mockFavorite = <any>{ name: 'asdf', industry: 'Electrical' };
       const createSpy = spyOn(component, 'createFavorite').and.returnValue(mockFavorite);
-      const addTakeoffSpy = spyOn(itemManagerFacadeStub, 'addTakeoffList');
+      const addFavoriteSpy = spyOn(itemManagerFacadeStub, 'addFavoriteList');
       const hideSpy = spyOn(component.modal.instance, 'hide');
       const clearSpy = spyOn(component, 'clearSelectedItem');
       const mockData = { 
@@ -396,7 +394,7 @@ describe('TakeoffListsComponent', () => {
       component.modalCallback(mockData);
 
       expect(createSpy).toHaveBeenCalledWith('asdf', 'Electrical');
-      expect(addTakeoffSpy).toHaveBeenCalledWith(mockFavorite);
+      expect(addFavoriteSpy).toHaveBeenCalledWith(mockFavorite);
       expect(hideSpy).toHaveBeenCalled();
       expect(clearSpy).toHaveBeenCalled();
     });
@@ -404,13 +402,13 @@ describe('TakeoffListsComponent', () => {
 
   describe('Edit Favorite List Popup Submit', () => {
     it('modalCallback() should save the updated favorite list and hide modal', () => {
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       component.modal = <any>{ instance: { hide() {} } };
       const itemManagerFacadeStub = TestBed.inject(ItemManagerFacade);
       const mockFavorite = <any>{ name: 'qwerty' };
       const editSpy = spyOn(component, 'editFavorite').and.returnValue(mockFavorite);
-      const addTakeoffSpy = spyOn(itemManagerFacadeStub, 'addTakeoffList');
+      const addFavoriteSpy = spyOn(itemManagerFacadeStub, 'addFavoriteList');
       const hideSpy = spyOn(component.modal.instance, 'hide');
       const clearSpy = spyOn(component, 'clearSelectedItem');
       const mockData = { 
@@ -422,7 +420,7 @@ describe('TakeoffListsComponent', () => {
       component.modalCallback(mockData);
 
       expect(editSpy).toHaveBeenCalledWith('qwerty', 'Electrical');
-      expect(addTakeoffSpy).toHaveBeenCalledWith(mockFavorite);
+      expect(addFavoriteSpy).toHaveBeenCalledWith(mockFavorite);
       expect(hideSpy).toHaveBeenCalled();
       expect(clearSpy).toHaveBeenCalled();
     });
@@ -430,7 +428,7 @@ describe('TakeoffListsComponent', () => {
 
   describe('Create/Edit Favorite List Popup Cancel', () => {
     it('should hide the modal popup', () => {
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       component.modal = <any>{
         instance: {
@@ -447,7 +445,7 @@ describe('TakeoffListsComponent', () => {
 
   describe('onModalHidden', () => {
     it('should null the modalParameters.input', () => {
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       component.modalParameters = {
         input: 'NOT NULL'
@@ -461,7 +459,7 @@ describe('TakeoffListsComponent', () => {
 
   describe('deleteItem', () => {
     it('should throw not implemented error', () => {
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
 
       expect(component.deleteItem).toThrowError('Method not implemented.');
@@ -474,7 +472,7 @@ describe('TakeoffListsComponent', () => {
 
       itemManagerFacadeStub.setHeader = jasmine.createSpy('setHeader');
 
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
 
       component.populateNavItems();
@@ -482,28 +480,28 @@ describe('TakeoffListsComponent', () => {
       expect(itemManagerFacadeStub.setHeader).toHaveBeenCalledWith('');
     });
 
-    it('should call itemManagerFacade.setBreadcrumbs passing in an array of breadcrumbs conataining only the root to takeofflists ', () => {
+    it('should call itemManagerFacade.setBreadcrumbs passing in an array of breadcrumbs conataining only the root to favorites ', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
 
       itemManagerFacadeStub.setBreadcrumbs = jasmine.createSpy('setBreadcrumbs');
 
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
 
       component.populateNavItems();
 
       expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
-        { name: 'itemManager.takeoffLists', path: '/mycontent/takeofflists' }
+        { name: 'itemManager.favoriteLists', path: '/mycontent/favorites' }
       ]);
     });
   });
 
   describe('onFavouriteListSelected', () => {
-    it('should set the selected item in state to the takeoff list id ', () => {
+    it('should set the selected item in state to the favorite list id ', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
 
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
 
       component.mepGrid = <any>{
@@ -513,17 +511,17 @@ describe('TakeoffListsComponent', () => {
           }
         }
       }
-      component.onFavouriteListSelected(<any>[{ id: 'takeoff list id' }]);
+      component.onFavouriteListSelected(<any>[{ id: 'favorite list id' }]);
 
-      expect(itemManagerFacadeStub.setSelectedItem).toHaveBeenCalledWith('takeoff list id');
+      expect(itemManagerFacadeStub.setSelectedItem).toHaveBeenCalledWith('favorite list id');
     });
 
-    it('should call clearSelectedItem if the takeoff list is empty', () => {
+    it('should call clearSelectedItem if the favorite list is empty', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
 
 
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
 
       component.clearSelectedItem = jasmine.createSpy('setSelectedItem');
@@ -541,12 +539,12 @@ describe('TakeoffListsComponent', () => {
       expect(component.clearSelectedItem).toHaveBeenCalled();
     });
 
-    it('should call clearSelectedItem if the takeoff list is null', () => {
+    it('should call clearSelectedItem if the favorite list is null', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
 
 
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
 
       component.clearSelectedItem = jasmine.createSpy('setSelectedItem');
@@ -570,7 +568,7 @@ describe('TakeoffListsComponent', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
 
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       component.mepGrid = <any>{
         dxGrid: {
@@ -591,7 +589,7 @@ describe('TakeoffListsComponent', () => {
 
   describe('onRowDblClick()', () => {
     it('should navigate to the favorite items component with the selected favorite list ID', () => {
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       const routerStub = <Router>TestBed.inject(Router);
       const routeSpy = spyOn(routerStub, 'navigateByUrl');
@@ -600,13 +598,13 @@ describe('TakeoffListsComponent', () => {
 
       component.onRowDblClick(fakeEvent);
 
-      expect(routeSpy).toHaveBeenCalledWith(`/mycontent/takeofflists/${expected}`);
+      expect(routeSpy).toHaveBeenCalledWith(`/mycontent/favorites/${expected}`);
     });
   });
 
   describe('createFavorite()', () => {
     it('should create and return a favorite view model', () => {
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       component.companyRegion = 'UK';
       component.companyId = 'abc123';
@@ -623,7 +621,7 @@ describe('TakeoffListsComponent', () => {
 
   describe('editFavorite()', () => {
     it('should return the selected favorite list with updated data from the modal', () => {
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       component.selectedFavoriteList = <any>{ name: 'asdf', industry: 'Électricité', companyId: 'abc42' };
 

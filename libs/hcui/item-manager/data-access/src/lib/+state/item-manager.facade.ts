@@ -21,7 +21,7 @@ export class ItemManagerFacade {
   breadCrumbs$ = this.store.pipe(select(itemManagerQuery.getBreadcrumbs));
   toolbarItems$ = this.store.pipe(select(itemManagerQuery.getToolbarItems));
   header$ = this.store.pipe(select(itemManagerQuery.getHeader));
-  takeoffListsLoaded$ = this.store.pipe(select(itemManagerQuery.getTakeoffListsLoaded));
+  favoriteListsLoaded$ = this.store.pipe(select(itemManagerQuery.getFavoriteListsLoaded));
   selectedItemName$ = this.store.pipe(select(itemManagerQuery.getSelectedItemName));
   isSelectedItemList$ = this.store.pipe(select(itemManagerQuery.getSelectedIsItemList));
   createCustomItemModalState$ = this.store.pipe(select(itemManagerQuery.getCreateCustomItemModalState));
@@ -32,7 +32,7 @@ export class ItemManagerFacade {
   itemTypesList$ = this.store.pipe(select(itemManagerQuery.getItemTypesList));
   manufacturersList$ = this.store.pipe(select(itemManagerQuery.getManufacturersList));
   selectedPartName$ = this.store.pipe(select(itemManagerQuery.getSelectedPartName));
-  takeoffLists$ = this.store.pipe(select(itemManagerQuery.getTakeoffLists));
+  favoriteLists$ = this.store.pipe(select(itemManagerQuery.getFavoriteLists));
   selectedFavorite$ = this.store.pipe(select(itemManagerQuery.getSelectedFavorite));
 
   constructor(private store: Store<ItemManagerPartialState>) {}
@@ -61,8 +61,8 @@ export class ItemManagerFacade {
     this.store.dispatch(ItemManagerActions.getItemListParts(listId));
   }
 
-  loadTakeoffLists() {
-   this.store.dispatch(ItemManagerActions.loadTakeoffLists());
+  loadFavoriteLists() {
+   this.store.dispatch(ItemManagerActions.loadFavoriteLists());
   }
 
   setSelectedArea(area: ActiveArea) {
@@ -85,8 +85,8 @@ export class ItemManagerFacade {
     this.store.dispatch(ItemManagerActions.setHeader(header));
   }
 
-  addTakeoffList(favorite: FavoriteViewModel) {
-    this.store.dispatch(ItemManagerActions.addTakeoffList(favorite));
+  addFavoriteList(favorite: FavoriteViewModel) {
+    this.store.dispatch(ItemManagerActions.addFavoriteList(favorite));
   }
 
   openCreateCustomItemModal() {
