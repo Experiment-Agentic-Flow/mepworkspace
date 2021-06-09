@@ -1159,9 +1159,11 @@
     "noSitesFound": "Aucun site trouvé",
     "typeToFilterOrEnter": "Taper pour filtrer",
     "sitesPanel": {
-      "panelTitle": "Créer un site",
+      "panelTitleForCreate": "Créer un site",
+      "panelTitleForEdit": "Modifier le site",
       "cancelButton": "Annuler",
-      "createButton": "Créer"
+      "createButton": "Créer",
+      "saveButton": "Enregistrer"
     }
   },
   "country-select": {
