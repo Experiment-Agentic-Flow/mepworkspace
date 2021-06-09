@@ -1627,7 +1627,8 @@
   },
   "toolbarTemplates": {
     "editItemTooltip": "Modifier l'article ",
-    "deleteItemTooltip": "Supprimer l'article"
+    "deleteItemTooltip": "Supprimer l'article",
+    "importList": "Liste d'importation"
   },
   "leftNavigation":{
     "estimates": "Offres",
