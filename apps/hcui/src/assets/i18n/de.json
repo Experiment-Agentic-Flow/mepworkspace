@@ -1630,7 +1630,8 @@
   },
   "toolbarTemplates": {
     "editItemTooltip": "Artikel bearbeiten",
-    "deleteItemTooltip": "Artikel löschen"
+    "deleteItemTooltip": "Artikel löschen",
+    "importList": "Liste importieren"
   },
   "leftNavigation":{
     "estimates": "Offerten",

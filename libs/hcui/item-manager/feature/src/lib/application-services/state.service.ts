@@ -8,4 +8,5 @@ export abstract class StateService {
   abstract favoriteItemsContentProviders$: Observable<ContentProvider[]>;
   abstract featureTakeoffListMgmt$: Observable<boolean>;
   abstract companySettings$: Observable<CompanySettings>;
+  abstract importFavourites$: Observable<boolean>;
 }
