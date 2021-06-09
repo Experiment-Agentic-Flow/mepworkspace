@@ -93,7 +93,9 @@ export class CreateAndAddTakeoffItemPage {
     itemDescriptionWarningMessage = element(by.id('item-catalog-description')).element(by.css('div[class="t-input-error-message"]'));
 
     createItemButton = element(by.id('commonButtonContainer')).element(by.css('.action-button.btn.btn-secondary'));
-
+    cancelButton = element(by.id('cancelQuantityForm-takeoff-add-custom-item-nongraphical'));
+    takeoffButton = element(by.css('.action-button.btn.btn-primary'));
+    
     async clickPricePanel(): Promise<void> {
         await this.priceLaborPanel.click();
     }
@@ -217,4 +219,14 @@ export class CreateAndAddTakeoffItemPage {
     async clickCreateItemButton(): Promise<void> {
         await this.eventHandler.Click(this.createItemButton);
     }
+
+    async clickCancelButton(): Promise<void> {
+        await this.eventHandler.Click(this.cancelButton);
+    }
+
+    async clickTakeoffButton(): Promise<void> {
+        await new BrowserWaitHelper().BrowserWaitUntilPresenceOf(this.takeoffButton,10000);
+        await this.eventHandler.Click(this.takeoffButton);
+    }
+
 }
