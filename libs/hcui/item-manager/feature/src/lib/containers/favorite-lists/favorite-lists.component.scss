@@ -1,6 +1,6 @@
 @import '../../../styles.scss';
 
-.takeoff-lists-view-container {
+.favorite-lists-view-container {
   display: flex;
   flex: 0 0 100%;
   flex-direction: column; 
@@ -16,7 +16,7 @@
 }
 
 .list-icon {
-  background: url('/assets/images/takeoffListManagement.svg') no-repeat;
+  background: url('/assets/images/favoriteListManagement.svg') no-repeat;
   height: 24px;
   width: 24px;
 }

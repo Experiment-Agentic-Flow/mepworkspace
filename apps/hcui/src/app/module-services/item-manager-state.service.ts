@@ -12,7 +12,7 @@ import { map } from 'rxjs/operators';
 })
 export class ItemManagerStateService extends StateService {
   favoriteItemsContentProviders$: Observable<ContentProvider[]>;
-  featureTakeoffListMgmt$: Observable<boolean>;
+  featureFavoriteListMgmt$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
   isSwissRegion$: Observable<boolean>;
@@ -30,7 +30,7 @@ export class ItemManagerStateService extends StateService {
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
     this.favoriteItemsContentProviders$ = this.contentProviderFactory.favoriteItemsContentProviders$;
-    this.featureTakeoffListMgmt$ = this.licenseFacade.featureTakeoffListMgmt$;
+    this.featureFavoriteListMgmt$ = this.licenseFacade.featureFavoriteListMgmt$;
     this.companySettings$ = this.applicationSettingsFacade.companySettings$;
     this.importFavourites$ = featureFlagData$.pipe(map((data) => data.TruEst_ImportFavourites));
   }

@@ -23,11 +23,11 @@ import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { Router } from '@angular/router';
 
 @Component({
-  selector: 'mep-takeoff-lists',
-  templateUrl: './takeoff-lists.component.html',
-  styleUrls: ['./takeoff-lists.component.scss'],
+  selector: 'mep-favorite-lists',
+  templateUrl: './favorite-lists.component.html',
+  styleUrls: ['./favorite-lists.component.scss'],
 })
-export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit, OnDestroy {
+export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit, OnDestroy {
   @ViewChild('ItemManagerModal') modal: DxPopupComponent;
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -56,10 +56,10 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     private appSettingsStateService: AppSettingsStateService,
     private router: Router
   ) {
-    this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffLists });
-    this.itemManagerFacade.loadTakeoffLists();
-    this.favouriteLists$ = this.itemManagerFacade.takeoffLists$.pipe(takeWhile(() => this.isAlive));
-    this.favouriteListsLoaded$ = this.itemManagerFacade.takeoffListsLoaded$;
+    this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.FavoriteLists });
+    this.itemManagerFacade.loadFavoriteLists();
+    this.favouriteLists$ = this.itemManagerFacade.favoriteLists$.pipe(takeWhile(() => this.isAlive));
+    this.favouriteListsLoaded$ = this.itemManagerFacade.favoriteListsLoaded$;
 
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
 
@@ -147,7 +147,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   }
 
   onRowDblClick = (e) => {
-    this.router.navigateByUrl(`/mycontent/takeofflists/${e.data.id}`);
+    this.router.navigateByUrl(`/mycontent/favorites/${e.data.id}`);
   };
 
   submitButtonIsEnabled(input: string) {
@@ -234,7 +234,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     else {
       favorite = this.createFavorite(data.name.value, data.industry.value.industry);
     }
-    this.itemManagerFacade.addTakeoffList(favorite);
+    this.itemManagerFacade.addFavoriteList(favorite);
     this.modal.instance.hide();
     this.clearSelectedItem();
   }
@@ -252,16 +252,16 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     let crumbs = [];
     this.itemManagerFacade.setHeader('');
     crumbs.push({
-      name: this.translocoService.translate('itemManager.takeoffLists'),
-      path: '/mycontent/takeofflists',
+      name: this.translocoService.translate('itemManager.favoriteLists'),
+      path: '/mycontent/favorites',
     });
     this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
 
-  get takeoffListsTitle() {
+  get favoriteListsTitle() {
     // Using the provided service over the transloco structural directive as the directive appears to be interfering with access to the view child.
     // The TestBed cannot find the list element when the directive is used. Possibly related to: https://github.com/ngneat/transloco/issues/92
-    return this.translocoService.translate('itemManager.takeoffLists');
+    return this.translocoService.translate('itemManager.favoriteLists');
   }
 
   editFavorite(name, industry): FavoriteViewModel {
@@ -278,10 +278,10 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     return favorite;
   }
 
-  onFavouriteListSelected(takeOffList: FavoriteViewModel[]) {
-    if (takeOffList?.length > 0) {
-      this.itemManagerFacade.setSelectedItem(takeOffList[0].id);
-      this.selectedFavoriteList = takeOffList[0];
+  onFavouriteListSelected(favoriteList: FavoriteViewModel[]) {
+    if (favoriteList?.length > 0) {
+      this.itemManagerFacade.setSelectedItem(favoriteList[0].id);
+      this.selectedFavoriteList = favoriteList[0];
       this.setToolbarItems();
     } else {
       this.clearSelectedItem();
