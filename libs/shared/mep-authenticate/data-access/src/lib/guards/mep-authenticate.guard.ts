@@ -20,6 +20,7 @@ export class MepAuthenticateGuard implements CanActivate {
     return this.mepAuthenticateFacade.validAuthentication$.pipe(
       switchMap((valid) => {
         if (valid) {
+          this.mepAuthenticateFacade.authenticatedLogin();
           return of(true);
         } else {
           return this.buildTree();
