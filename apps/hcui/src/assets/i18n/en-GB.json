@@ -1627,7 +1627,8 @@
   },
   "toolbarTemplates": {
     "editItemTooltip": "Edit Item",
-    "deleteItemTooltip": "Delete Item"
+    "deleteItemTooltip": "Delete Item",
+    "importList": "Import List"
   },
   "leftNavigation":{
     "estimates": "Estimates",
