@@ -282,7 +282,7 @@ describe('FavoriteListsComponent', () => {
       itemManagerStateServiceStub.importFavourites$ = of(true);
       const component = fixture.componentInstance;
       component.setToolbarItems();
-      expect(component.toolbarItems.length == 4 && component.toolbarItems[3].template == 'importListAction').toBe(true);
+      expect(component.toolbarItems.length == 4 && component.toolbarItems[2].template == 'importListAction').toBe(true);
     });
   });
 
