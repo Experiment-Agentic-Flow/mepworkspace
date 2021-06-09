@@ -293,7 +293,7 @@ describe('DrawingComponent', () => {
   })
 
   describe('serverlessConversionFeatureFlag template', () => {
-    
+
     it('should bind the serverless file upload component httpHeaders property', () => {
       const stateService = TestBed.inject(StateService);
       stateService.accessToken$ = of('-accessToken-');
@@ -312,7 +312,7 @@ describe('DrawingComponent', () => {
     it('should bind the serverless file upload components upload url property with an upload url based on the drawings URI', () => {
       const configStub = TestBed.inject(DrawingsDataAccessConfig);
       configStub.drawingsConvertURI = 'www.convert.com';
-      
+
       const stateService = TestBed.inject(StateService);
       stateService.featureServerlessConversion$ = of(true);
 
@@ -394,7 +394,7 @@ describe('DrawingComponent', () => {
     it('should bind the file upload components upload url property with an upload url based on the drawings URI', () => {
       const configStub = TestBed.inject(DrawingsDataAccessConfig);
       configStub.drawingsConvertURI = 'www.convert.com';
-      
+
       const stateService = TestBed.inject(StateService);
       stateService.featureServerlessConversion$ = of(false);
 
@@ -468,6 +468,16 @@ describe('DrawingComponent', () => {
       fixture.componentInstance.fileUploadStarted();
 
       fixture.componentInstance.uploadingDrawings$.subscribe(result => expect(result).toBe(1));
+    });
+  });
+
+  describe('onDeleteDrawing', () => {
+    fit('should set the hasUploadedFile property as false ', () => {
+      const fixture = TestBed.createComponent(DrawingComponent);
+      fixture.componentInstance.hasUploadedFile = true;
+      fixture.componentInstance.onDeleteDrawing();
+
+      expect(fixture.componentInstance.hasUploadedFile).toBe(false);
     });
   });
 
@@ -579,7 +589,7 @@ describe('DrawingComponent', () => {
   describe('Cancel Drawing-List-Actions', () => {
     it('selectedDrawingIds$ should return true if there are selected drawing ids', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.selectedDrawingIds$ =  <any>of(['abc-1234']);
+      drawingsFacade.selectedDrawingIds$ = <any>of(['abc-1234']);
       const testFixture = TestBed.createComponent(DrawingComponent);
       testFixture.detectChanges();
       const component = testFixture.componentInstance;
@@ -592,7 +602,7 @@ describe('DrawingComponent', () => {
       const fixture = TestBed.createComponent(DrawingComponent);
       fixture.detectChanges();
       fixture.componentInstance.oncancelDrawingListPanel();
-      expect( fixture.componentInstance.oncancelDrawingListPanel).toBeTruthy();
+      expect(fixture.componentInstance.oncancelDrawingListPanel).toBeTruthy();
     });
   });
 
