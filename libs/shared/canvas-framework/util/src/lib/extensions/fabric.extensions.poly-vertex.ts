@@ -16,16 +16,18 @@ export class FabricExtensionsPolyVertex {
         this.set('x', this.left), this.set('y', this.top), this.set('polygon', options.polygon);
       },
 
-      toObject: function () {
+      toObject() {
         return fabric.util.object.extend(this.callSuper('toObject'), undefined);
       },
+
       setPointCoordinates(newLeft, newTop) {
         this.set('x', newLeft);
         this.set('y', newTop);
         this.set('left', newLeft);
         this.set('top', newTop);
       },
-      _render: function (ctx) {
+
+      _render(ctx) {
         this.callSuper('_render', ctx);
       },
     };

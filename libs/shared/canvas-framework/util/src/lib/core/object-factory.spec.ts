@@ -1,3 +1,6 @@
+import { fabric } from 'fabric';
+import ActiveCanvas from '../+state/active-canvas';
+import ActiveTool from '../+state/active-tool';
 import ObjectFactory from './object-factory';
 
 describe('ObjectFactory', () => {
@@ -12,6 +15,100 @@ describe('ObjectFactory', () => {
       const options = ((fabric.Polygon as any) as jasmine.Spy).calls.mostRecent().args[1];
       expect(options.left).not.toBeDefined();
       expect(options.top).not.toBeDefined();
+    });
+  });
+
+  describe('buildRectangleWorkspace()', () => {
+    it('should use indexed label', () => {
+      fabric.RectangleWorkspace = function (properties) {
+        return Object.assign(this, properties);
+      } as any;
+      spyOn(ObjectFactory, 'getWorkspaceIndexedLabel').and.returnValue('Indexed Label 1');
+
+      const result = ObjectFactory.buildRectangleWorkspace(
+        { label: 'label that should be overriden by the indexed one' },
+        0,
+        0
+      );
+
+      expect(result.label).toBe('Indexed Label 1');
+    });
+  });
+
+  describe('getWorkspaceIndexedLabel()', () => {
+    describe('if ActiveTool.properties.label is NOT defined', () => {
+      beforeEach(() => {
+        delete ActiveTool.properties.label;
+      });
+
+      it('it should use given label', () => {
+        const groupType = 'testGroupType';
+        ActiveCanvas.canvas = {
+          getObjects: () => [
+            { groupType, label: 'Test Label 1' },
+            { groupType, label: 'Test Label 2' },
+            { groupType, label: 'Not Test Label 3' },
+            { groupType: 'not' + groupType, label: 'Test Label 3' },
+            { groupType, label: 'Test Label 4' },
+          ],
+        } as any;
+
+        const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
+
+        expect(result).toBe('Test Label 3');
+      });
+
+      it('should avoid existing label in an unordered array', () => {
+        const groupType = 'testGroupType';
+        ActiveCanvas.canvas = {
+          getObjects: () => [
+            { groupType, label: 'Test Label 1' },
+            { groupType, label: 'Test Label 3' },
+            { groupType, label: 'Test Label 2' },
+          ],
+        } as any;
+
+        const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
+
+        expect(result).toBe('Test Label 4');
+      });
+
+      it('should avoid existing label in an array of non-unique labels', () => {
+        const groupType = 'testGroupType';
+        ActiveCanvas.canvas = {
+          getObjects: () => [
+            { groupType, label: 'Test Label 1' },
+            { groupType, label: 'Test Label 1' },
+            { groupType, label: 'Test Label 2' },
+          ],
+        } as any;
+
+        const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
+
+        expect(result).toBe('Test Label 3');
+      });
+    });
+
+    describe('if ActiveTool.properties.label is defined', () => {
+      it('it should use it', () => {
+        ActiveTool.properties.label = 'Active Label';
+        const groupType = 'testGroupType';
+        ActiveCanvas.canvas = {
+          getObjects: () => [
+            { groupType, label: 'Test Label 1' },
+            { groupType, label: 'Active Label 1' },
+            { groupType, label: 'Active Label 2' },
+            { groupType: 'not' + groupType, label: 'Active Label 3' },
+            { groupType, label: 'Test Label 2' },
+            { groupType: 'not' + groupType, label: 'Test Label 3' },
+            { groupType, label: 'Test Label 4' },
+          ],
+        } as any;
+
+        const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
+
+        expect(result).toBe('Active Label 3');
+      });
     });
   });
 });

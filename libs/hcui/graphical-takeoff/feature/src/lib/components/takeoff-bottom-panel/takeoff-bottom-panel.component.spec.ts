@@ -1,70 +1,85 @@
-import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
-import { UiCommonModule } from "@hcworkspace/ui-common";
-import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { UiCommonModule } from '@hcworkspace/ui-common';
+import { ContentSearchComponent, ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ContentChildren,
+  forwardRef,
+  Input,
+  QueryList,
+  TemplateRef,
+} from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { By } from '@angular/platform-browser';
+import { GraphicalTakeoffCustomItemsOverviewComponent } from '../../containers/custom-items-overview/graphical-takeoff-custom-items-overview.component';
 import { MockComponent } from 'ng-mocks';
+import { By } from '@angular/platform-browser';
+import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
+import { TakeoffAuditTrailComponent } from '@hcworkspace/hcui/estimate-takeoff/feature';
 
-@Component({ selector: 'mep-content-search', template: '' })
-class MockContentSearchComponent {
+@Component({
+  selector: 'mep-slider-panel',
+  template: ` <ng-container>
+    <ng-template
+      *ngFor="let contentTemplateRef of contentTemplateRefs.toArray()"
+      [ngTemplateOutlet]="contentTemplateRef"
+    ></ng-template>
+  </ng-container>`,
+  providers: [{ provide: SliderPanelComponent, useExisting: forwardRef(() => SliderPanelMockComponent) }],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent) {
+  @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
 }
 
 describe('GraphicalPanelBottomComponent', () => {
   let component: TakeoffBottomPanelComponent;
   let fixture: ComponentFixture<TakeoffBottomPanelComponent>;
 
-  @Component({ selector: 'mep-slider-panel', template: '' })
-  class SliderPanelStub {
-    @Input() canTrapFocus = true;
-    @Input() isOpen = false;
-    @Input() isFooterHidden = false;
-    @Input() isHeaderHidden = false;
-    @Input() showCloseBtn = true;
-  }
+  beforeEach(
+    waitForAsync(() => {
+      const contentSearchServiceStub = {
+        options: {
+          persistSearchState: false,
+          actions: {
+            addSearchItem: {},
+          },
+        },
+        addSearchProvider() {},
+        addSearchProviders() {},
+      };
 
-  beforeEach(waitForAsync(() => {
-    const contentSearchServiceStub = {
-      options: {
-        persistSearchState: false,
-        actions: {
-          addSearchItem: {},
-        }
-      },
-      addSearchProvider() {},
-      addSearchProviders() {}
-    };
+      const stateServiceStub = <any>{
+        contentProviders$: of(),
+      };
+      const translocoServceStub = {
+        translateObject() {},
+        config: {
+          reRenderOnLangChange: false,
+        },
+        langChanges$: of(),
+      };
 
-    const stateServiceStub = <any>{
-      contentProviders$: of()
-    }
-    const translocoServceStub = {
-      translateObject() { },
-      config: {
-        reRenderOnLangChange: false
-      },
-      langChanges$: of()
-    };
-
-    TestBed.configureTestingModule({
-      imports: [UiCommonModule],
-      declarations: [
-        TakeoffBottomPanelComponent,
-        MockContentSearchComponent,
-        SliderPanelStub
-      ],
-      providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
-        { provide: TranslocoService, useFactory: () => translocoServceStub },
-      ]
+      TestBed.configureTestingModule({
+        imports: [UiCommonModule],
+        declarations: [
+          TakeoffBottomPanelComponent,
+          MockComponent(ContentSearchComponent),
+          SliderPanelMockComponent,
+          MockComponent(GraphicalTakeoffCustomItemsOverviewComponent),
+          MockComponent(TakeoffAuditTrailComponent),
+        ],
+        providers: [
+          { provide: StateService, useFactory: () => stateServiceStub },
+          { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
+          { provide: TranslocoService, useFactory: () => translocoServceStub },
+        ],
+      }).compileComponents();
     })
-      .compileComponents();
-  }));
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
@@ -95,8 +110,8 @@ describe('GraphicalPanelBottomComponent', () => {
   describe('onRemoveRow', () => {
     it('should emit removeRowFromAuditTrail event with the estimateLineitem', () => {
       const eventMock = <any>{
-        id: "123456",
-        itemDescription: "Test description"
+        id: '123456',
+        itemDescription: 'Test description',
       };
 
       const removeRowFromAuditTrailSpy = spyOn(component.removeRowFromAuditTrail, 'emit');
@@ -111,15 +126,15 @@ describe('GraphicalPanelBottomComponent', () => {
   describe('custom item', () => {
     it('handleCustomItemQuantityCleared should emit customItemQuantityCleared event', () => {
       spyOn(component.customItemQuantityCleared, 'emit');
-      component.handleCustomItemQuantityCleared()
+      component.handleCustomItemQuantityCleared();
 
       fixture.detectChanges();
       expect(component.customItemQuantityCleared.emit).toHaveBeenCalled();
     });
 
     it('handleCustomItemDescriptionChanged should set the item description and  emit emitCustomItemChanged event', () => {
-      component.customItem = <any>{ itemDescription:'old' };
-      spyOn(component, 'emitCustomItemChanged' );
+      component.customItem = <any>{ itemDescription: 'old' };
+      spyOn(component, 'emitCustomItemChanged');
       component.handleCustomItemDescriptionChanged('new');
 
       fixture.detectChanges();
@@ -128,10 +143,9 @@ describe('GraphicalPanelBottomComponent', () => {
       expect(component.emitCustomItemChanged).toHaveBeenCalled();
     });
 
-
     it('handleCustomItemMeasureTypeChanged should set the measure type and  emit emitCustomItemChanged event', () => {
       component.customItem = <any>{ measureType: 'count' };
-      spyOn(component, 'emitCustomItemChanged' );
+      spyOn(component, 'emitCustomItemChanged');
       component.handleCustomItemMeasureTypeChanged('length');
 
       fixture.detectChanges();
@@ -142,7 +156,7 @@ describe('GraphicalPanelBottomComponent', () => {
 
     it('emitCustomItemChanged should emit customItemChanged event if description and measureType are present', () => {
       spyOn(component.customItemChanged, 'emit');
-      component.customItem = <any>{ itemDescription:'old', measureType: 'count' };
+      component.customItem = <any>{ itemDescription: 'old', measureType: 'count' };
       component.emitCustomItemChanged();
       fixture.detectChanges();
       expect(component.customItemChanged.emit).toHaveBeenCalled();
@@ -151,7 +165,7 @@ describe('GraphicalPanelBottomComponent', () => {
     it('handleCustomItemFormSubmitted should emit customItemFormSubmitted event', () => {
       spyOn(component.customItemFormSubmitted, 'emit');
 
-      const mockEventObject = { estimateItem: <any> { id:'item-id'}, node: <any> {}};
+      const mockEventObject = { estimateItem: <any>{ id: 'item-id' }, node: <any>{} };
       component.handleCustomItemFormSubmitted(mockEventObject);
 
       expect(component.customItemFormSubmitted.emit).toHaveBeenCalledWith(mockEventObject);
@@ -160,23 +174,36 @@ describe('GraphicalPanelBottomComponent', () => {
     it('handleCustomItemFormUpdated should emit customItemFormUpdated event', () => {
       spyOn(component.customItemFormUpdated, 'emit');
 
-      const mockEstimateItem = <any>{ id:'item-id', itemDescription: 'item'};
+      const mockEstimateItem = <any>{ id: 'item-id', itemDescription: 'item' };
 
       component.handleCustomItemFormUpdated(mockEstimateItem);
       fixture.detectChanges();
       expect(component.customItemFormUpdated.emit).toHaveBeenCalled();
-
     });
 
     it('handleCustomItemSelected should emit customItemSelected event', () => {
       spyOn(component.customItemSelected, 'emit');
 
-      const mockEstimateItem = <any>{ id:'item-id', itemDescription: 'item'};
+      const mockEstimateItem = <any>{ id: 'item-id', itemDescription: 'item' };
 
       component.handleCustomItemSelected(mockEstimateItem);
       fixture.detectChanges();
       expect(component.customItemSelected.emit).toHaveBeenCalled();
-
     });
-  })
+
+    it('should emit create custom item event when create custom item cancelled', () => {
+      component.activePanel = 'addCustomItem';
+      component.isPanelOpen = true;
+      fixture.detectChanges();
+
+      spyOn(component.customItemFormCancelled, 'emit');
+      const graphicalComponent = fixture.debugElement
+        .query(By.directive(GraphicalTakeoffCustomItemsOverviewComponent))
+        .injector.get(GraphicalTakeoffCustomItemsOverviewComponent);
+
+      graphicalComponent.customItemFormCancelled.emit();
+
+      expect(component.customItemFormCancelled.emit).toHaveBeenCalled();
+    });
+  });
 });

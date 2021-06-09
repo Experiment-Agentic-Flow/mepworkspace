@@ -53,20 +53,20 @@ describe('ItemManager Selectors', () => {
     expect(results).toEqual("Mock Header");
   });
 
-  it('should return takeofflistsLoaded', () => {
+  it('should return favoriteListsLoaded', () => {
     const storeState = {
       itemManager: {
-        takeoffListsLoaded: true
+        favoriteListsLoaded: true
       }
     };
-    const results = itemManagerQuery.getTakeoffListsLoaded(storeState);
+    const results = itemManagerQuery.getFavoriteListsLoaded(storeState);
     expect(results).toEqual(true);
   });
 
-  it('should return the takeoff lists', () => {
+  it('should return the favorite lists', () => {
     const storeState = {
       itemManager: {
-        takeoffLists : [
+        favoriteLists : [
           {
             id: '1001',
             name: 'List1'
@@ -83,7 +83,7 @@ describe('ItemManager Selectors', () => {
       }
     };
 
-    const results = itemManagerQuery.getTakeoffLists(storeState);
+    const results = itemManagerQuery.getFavoriteLists(storeState);
     expect(results.length).toBe(3);
     expect(results[0]).toEqual(<any>  { id: '1001', name: 'List1' });
     expect(results[1]).toEqual(<any>  { id: '1002', name: 'List2' });
@@ -514,6 +514,20 @@ describe('ItemManager Selectors', () => {
       const result = itemManagerQuery.getItemListLoaded(storeState);
 
       expect(result).toEqual(true);
+    });
+  });
+
+  describe('getSelectedFavorite', () => {
+    it('should return the value of selected favorite', () => {
+      const storeState = {
+        itemManager: {
+          selectedFavorite : {id: "test"}
+        }
+      };
+
+      const result = itemManagerQuery.getSelectedFavorite(storeState);
+
+      expect(result).toEqual(<any>{id: "test"});
     });
   });
 });

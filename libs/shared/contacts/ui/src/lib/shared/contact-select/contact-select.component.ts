@@ -1,18 +1,16 @@
-import { Component, OnInit, Output, EventEmitter, Input, OnDestroy, AfterViewInit } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
-import { filter, map, pairwise, takeWhile } from 'rxjs/operators';
-import { differenceBy } from 'lodash';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-contact-select',
   templateUrl: './contact-select.component.html',
   styleUrls: ['./contact-select.component.scss'],
 })
-export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit {
-  alive = true;
+export class ContactSelectComponent implements OnInit {
   sortedContacts$: Observable<Contact[]>;
   @Input() contacts$: Observable<Contact[]>;
   @Input() allowMultipleSelection = false;
@@ -40,31 +38,6 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
         this.customRequiredValidator.bind(this),
       ]),
     });
-  }
-
-  ngAfterViewInit(): void {
-    this.sortedContacts$
-      .pipe(
-        takeWhile(() => this.alive),
-        pairwise(), // Retrieves consecutive emitted lists in order to detect the new contact created on the fly
-        map((pair) => {
-          const difference = differenceBy(pair[1], pair[0], 'id');
-          const createdContactOnTheFly = difference.length === 1 ? difference[0] : null;
-          return createdContactOnTheFly;
-        }),
-        filter((createdContactOnTheFly) => createdContactOnTheFly)
-      )
-      .subscribe((createdContactOnTheFly) => {
-        const contactsFromControl = (this.contactSelectForm.get('selectedContactsFormControl').value ||
-          []) as Contact[];
-        const selectedContacts = [...contactsFromControl, createdContactOnTheFly];
-        this.contactSelectForm.setValue({ selectedContactsFormControl: selectedContacts });
-        this.selectedContactsChange.emit(selectedContacts);
-      });
-  }
-
-  ngOnDestroy(): void {
-    this.alive = false;
   }
 
   onContactSelectorFooterOut() {
@@ -181,5 +154,13 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
       const selectedContact = [event] as Contact[];
       this.selectedContactsChange.emit(selectedContact);
     }
+  }
+
+  onContactOnTheFlyCreated(contact) {
+    const contactsFromControl = (this.contactSelectForm.get('selectedContactsFormControl').value ||
+    []) as Contact[];
+    const selectedContacts = [...contactsFromControl, contact];
+    this.contactSelectForm.setValue({ selectedContactsFormControl: selectedContacts });
+    this.selectedContactsChange.emit(selectedContacts);
   }
 }

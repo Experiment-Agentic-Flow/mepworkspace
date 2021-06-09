@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentRegistrationService } from './component-registration.service';
 import {
   SearchBarComponent,
@@ -11,10 +10,11 @@ import { ContentPanelComponentKey } from '../components/content-panels/content-p
 import { ContentSearchProviderConfig } from '../models/content-search-provider-config';
 import { EventPublisherService } from './event-publisher.service';
 import { Observable } from 'rxjs';
-import { ContentSearchEventKeys } from '../models/content-search-event-keys';
 import { ContentSearchConfigurationService } from './content-search-configuration.service';
 import { first, map, take } from 'rxjs/operators';
 import { ItemAddedEvent } from '../models/events/item-added-event';
+import { ContentSearchEventKeys } from '../models/events/content-search-event-keys';
+import { SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 
 /**
  * Service that provides all interactions with Content Search

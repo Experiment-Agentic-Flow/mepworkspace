@@ -9,8 +9,8 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
   providedIn: 'root'
 })
 export class ItemManagerStateService extends StateService {
-  contentProviders$: Observable<ContentProvider[]>;
-  featureTakeoffListMgmt$: Observable<boolean>;
+  favoriteItemsContentProviders$: Observable<ContentProvider[]>;
+  featureFavoriteListMgmt$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
   isSwissRegion$: Observable<boolean>;
@@ -25,8 +25,8 @@ export class ItemManagerStateService extends StateService {
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
-    this.contentProviders$ = this.contentProviderFactory.contentProviders$;
-    this.featureTakeoffListMgmt$ = this.licenseFacade.featureTakeoffListMgmt$;
+    this.favoriteItemsContentProviders$ = this.contentProviderFactory.favoriteItemsContentProviders$;
+    this.featureFavoriteListMgmt$ = this.licenseFacade.featureFavoriteListMgmt$;
     this.companySettings$ = this.applicationSettingsFacade.companySettings$;
   }
 }

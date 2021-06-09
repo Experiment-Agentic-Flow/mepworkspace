@@ -4,7 +4,7 @@
       <ng-select
         class="contact-select"
         [ngClass]="{ 'ng-select-option-marked-white': isMouseOnContactSelectorFooter === true }"
-        [items]="contacts$ | async"
+        [items]="sortedContacts$ | async"
         [addTag]="addTag"        
         [multiple]="true"
         [searchFn]="searchContactFn"

@@ -143,13 +143,13 @@ describe('ItemManagerFacade', () => {
     });
   });
 
-  describe('loadTakeoffLists', () => {
-    it('should dispatch an action to get takeoff lists', () => {
+  describe('loadFavoriteLists', () => {
+    it('should dispatch an action to get favorite lists', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(ItemManagerFacade);
-      subject.loadTakeoffLists();
-      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadTakeoffLists());
+      subject.loadFavoriteLists();
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadFavoriteLists());
     })
   });
 
@@ -175,15 +175,15 @@ describe('ItemManagerFacade', () => {
     });
   });
 
-  describe('Add Takeoff list', () => {
-    it('should dispatch an action to add takeoff lists', () => {
+  describe('Add Favorite List', () => {
+    it('should dispatch an action to add a favorite list', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(ItemManagerFacade);
-      const takeoffListName = new FavoriteViewModel();
+      const favoriteList = new FavoriteViewModel();
 
-      subject.addTakeoffList(takeoffListName);
-      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.addTakeoffList(takeoffListName));
+      subject.addFavoriteList(favoriteList);
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.addFavoriteList(favoriteList));
     });
   });
 
@@ -245,6 +245,33 @@ describe('ItemManagerFacade', () => {
       subject.resetFolderState();
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.resetFolderState(initFolderInfo));
     })
+  });
+
+  describe('addFavoriteListItem', () => {
+    it('should dispatch an action to add the favourite List item', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(ItemManagerFacade);
+      
+      subject.addFavoriteListItem("123456", <any>{sourceId: "test"});
+      
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.addFavoriteListItem({
+        favoriteId: "123456",
+        favoriteListItem: <any>{sourceId: "test"}
+      }));
+    })
+  });
+
+  describe('loadFavorite', () => {
+    it('should dispatch an action to load a favourite', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(ItemManagerFacade);
+      
+      subject.loadFavorite("123456");
+      
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadFavorite("123456"));
+    });
   });
 
 });
