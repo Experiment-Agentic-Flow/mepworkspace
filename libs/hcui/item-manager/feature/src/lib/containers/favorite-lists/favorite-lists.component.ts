@@ -107,23 +107,17 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       }),
     ] as MEPToolbarItem[];
 
-    let canImport = false;
     this.stateService.importFavourites$.pipe(takeWhile(() => this.isAlive)).subscribe((importFavourites) => {
-      canImport = importFavourites;
-    });
-
-    if(canImport){
-      console.log('Enabling Import List');
-      this.toolbarItems.push(
+      if(importFavourites){
+        this.toolbarItems.splice(2, 0,
         {
           location: 'after',
           template: 'importListAction',
           text: this.translocoService.translate('toolbarTemplates.importList'),
-        }
-      );
-    }
-
-    this.itemManagerFacade.setToolbarItems(this.toolbarItems);
+        });
+      }
+      this.itemManagerFacade.setToolbarItems(this.toolbarItems);
+    });    
   }
 
   ngOnInit() {
