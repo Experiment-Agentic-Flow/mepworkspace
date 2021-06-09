@@ -66,17 +66,17 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
     spyOn(translocoService, 'translate');
     const expectedSourceFilterValues: CatalogTranslated[] = [
       {
-        catalogKey: Catalog.Assemblies,
-        catalogTranslation: translocoService.translate(`source.${Catalog.Assemblies}`),
+        key: Catalog.Assemblies,
+        translation: translocoService.translate(`source.${Catalog.Assemblies}`),
       },
-      { catalogKey: Catalog.Custom, catalogTranslation: translocoService.translate(`source.${Catalog.Custom}`) },
+      { key: Catalog.Custom, translation: translocoService.translate(`source.${Catalog.Custom}`) },
       {
-        catalogKey: Catalog.ItemLibrary,
-        catalogTranslation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
+        key: Catalog.ItemLibrary,
+        translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
       },
       {
-        catalogKey: Catalog.TopazNaElectrical,
-        catalogTranslation: translocoService.translate(`source.${Catalog.TopazNaElectrical}`),
+        key: Catalog.TopazNaElectrical,
+        translation: translocoService.translate(`source.${Catalog.TopazNaElectrical}`),
       },
     ];
     

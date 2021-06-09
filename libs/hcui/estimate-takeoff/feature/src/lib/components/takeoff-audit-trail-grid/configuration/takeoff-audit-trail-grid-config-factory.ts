@@ -30,7 +30,6 @@ export class TakeoffAuditTrailGridConfigFactory {
     }
   };
 
-
   getSourceFilterValues = (viewType: ContentViewType): CatalogTranslated[] => {
     switch (viewType) {
       case ContentViewType.NAMechanical:

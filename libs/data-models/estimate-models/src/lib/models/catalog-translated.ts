@@ -1,4 +1,4 @@
 export interface CatalogTranslated {
-  catalogKey: string;
-  catalogTranslation: string;
+  key: string;
+  translation: string;
 }
