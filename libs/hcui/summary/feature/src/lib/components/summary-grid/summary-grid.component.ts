@@ -8,6 +8,7 @@ import {
   greenCellNotificationOption,
   MEPGridComponent,
   MEPGridOptions,
+  CustomizeExcelCellOptions,
 } from '@hcworkspace/hcui/shared/ui';
 import {
   EstimateLineItemSummaryService,
@@ -237,7 +238,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   ) => {
     return this.translocoLocaleService.localizeNumber(value, type, undefined, {
       minimumFractionDigits,
-      maximumFractionDigits
+      maximumFractionDigits,
     });
   };
 
@@ -318,6 +319,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       showCellNotification: this.showCellNotification,
     });
     this.gridOptions.summary = this.setupSummaryTotals();
+    this.gridOptions.export = { customizeExcelCell: this.customizeExcelCell };
 
     // event handlers
     this.gridOptions.onContentReady = this.onContentReady;
@@ -326,5 +328,18 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.gridOptions.onOptionChanged = this.onOptionChanged;
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onSelectionChanged = this.onSelectionChanged;
+  }
+
+  customizeExcelCell(options: CustomizeExcelCellOptions): any {
+    if (options.gridCell.rowType === 'data') {
+      switch (options.gridCell.column.dataField) {
+        case 'discountMultiplier':
+          if (options.gridCell.data.unitPrice === 0) {
+            options.value = null;
+          }
+          options.numberFormat = '0.000';
+          break;
+      }
+    }
   }
 }
