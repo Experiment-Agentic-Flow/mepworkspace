@@ -63,6 +63,13 @@ export class MepCredentialService {
       .pipe(catchError(this.handleError()));
   }
 
+  public refreshToken(token: string): Observable<SessionToken> {
+    return this.http
+      .post<SessionToken>(`${this.env.authenticationURI}/authentication/refresh/${token}`, {
+        headers: new HttpHeaders(),
+      });
+  }
+
   private handleError() {
     return () => {
       return of(true);

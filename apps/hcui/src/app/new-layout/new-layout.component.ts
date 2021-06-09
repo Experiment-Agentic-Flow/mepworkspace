@@ -137,7 +137,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
 
   hamburgerClickEventHandler() {
     if (this.isSidebarExpanded) {
-      this.sidebarWidth = "52px";
+      this.sidebarWidth = "56px";
     } else {
       this.sidebarWidth = "229px";
     }
