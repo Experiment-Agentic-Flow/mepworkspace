@@ -2,13 +2,13 @@ import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testi
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 
-import { TakeoffListModalComponent } from './takeoff-list-modal.component';
+import { FavoriteListModalComponent } from './favorite-list-modal.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { Directive, Input } from '@angular/core';
 
-describe('TakeoffListModalComponent', () => {
-  let component: TakeoffListModalComponent;
-  let fixture: ComponentFixture<TakeoffListModalComponent>;
+describe('FavoriteListModalComponent', () => {
+  let component: FavoriteListModalComponent;
+  let fixture: ComponentFixture<FavoriteListModalComponent>;
 
   @Directive({  selector: '[uniqueItemName]' })
   class UniqueItemNameStubDirective {
@@ -52,7 +52,7 @@ describe('TakeoffListModalComponent', () => {
         NgSelectModule
       ],
       declarations: [ 
-        TakeoffListModalComponent,
+        FavoriteListModalComponent,
         UniqueItemNameStubDirective
        ]
     })
@@ -60,7 +60,7 @@ describe('TakeoffListModalComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(TakeoffListModalComponent);
+    fixture = TestBed.createComponent(FavoriteListModalComponent);
     component = fixture.componentInstance;
     component.formData = modalParameters;
     fixture.detectChanges();
