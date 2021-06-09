@@ -306,7 +306,6 @@ describe('RegionSelectionComponent', () => {
         fixture.detectChanges();
 
         const expectedOptions = component.skuRegionMappings.find((s) => s.sku === currentSku).regions;
-        console.log(component.skuRegionMappings);
 
         expect(component.regions.length).toEqual(expectedOptions.length);
 
