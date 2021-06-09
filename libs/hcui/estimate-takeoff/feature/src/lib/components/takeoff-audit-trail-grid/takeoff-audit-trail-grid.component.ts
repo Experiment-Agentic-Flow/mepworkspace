@@ -104,8 +104,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           filter: options.data ? ['Catalog', '=', options.data.Catalog] : null,
         };
       },
-      valueExpr: 'catalogKey',
-      displayExpr: 'catalogTranslation',
+      valueExpr: 'key',
+      displayExpr: 'translation',
     };
   }
 

@@ -66,13 +66,13 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
     spyOn(translocoService, 'translate');
     const expectedSourceFilterValues: CatalogTranslated[] = [
       {
-        catalogKey: Catalog.BuildingData,
-        catalogTranslation: translocoService.translate(`source.${Catalog.BuildingData}`),
+        key: Catalog.BuildingData,
+        translation: translocoService.translate(`source.${Catalog.BuildingData}`),
       },
-      { catalogKey: Catalog.Custom, catalogTranslation: translocoService.translate(`source.${Catalog.Custom}`) },
+      { key: Catalog.Custom, translation: translocoService.translate(`source.${Catalog.Custom}`) },
       {
-        catalogKey: Catalog.ItemLibrary,
-        catalogTranslation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
+        key: Catalog.ItemLibrary,
+        translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
       },
     ];
 

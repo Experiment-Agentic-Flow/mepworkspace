@@ -48,17 +48,17 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
   getSourceFilterValues() {
     const sourceFilterValues: CatalogTranslated[] = [
       {
-        catalogKey: Catalog.Assemblies,
-        catalogTranslation: this.translocoService.translate(`source.${Catalog.Assemblies}`),
+        key: Catalog.Assemblies,
+        translation: this.translocoService.translate(`source.${Catalog.Assemblies}`),
       },
-      { catalogKey: Catalog.Custom, catalogTranslation: this.translocoService.translate(`source.${Catalog.Custom}`) },
+      { key: Catalog.Custom, translation: this.translocoService.translate(`source.${Catalog.Custom}`) },
       {
-        catalogKey: Catalog.ItemLibrary,
-        catalogTranslation: this.translocoService.translate(`source.${Catalog.ItemLibrary}`),
+        key: Catalog.ItemLibrary,
+        translation: this.translocoService.translate(`source.${Catalog.ItemLibrary}`),
       },
       {
-        catalogKey: Catalog.TopazNaElectrical,
-        catalogTranslation: this.translocoService.translate(`source.${Catalog.TopazNaElectrical}`),
+        key: Catalog.TopazNaElectrical,
+        translation: this.translocoService.translate(`source.${Catalog.TopazNaElectrical}`),
       },
     ];
     return sourceFilterValues;

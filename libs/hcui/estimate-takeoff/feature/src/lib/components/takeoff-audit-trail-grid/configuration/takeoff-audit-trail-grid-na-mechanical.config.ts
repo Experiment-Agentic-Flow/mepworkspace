@@ -48,13 +48,13 @@ export class TakeoffAuditTrailGridNaMechanicalConfig {
   getSourceFilterValues() {
     const sourceFilterValues: CatalogTranslated[] = [
       {
-        catalogKey: Catalog.BuildingData,
-        catalogTranslation: this.translocoService.translate(`source.${Catalog.BuildingData}`),
+        key: Catalog.BuildingData,
+        translation: this.translocoService.translate(`source.${Catalog.BuildingData}`),
       },
-      { catalogKey: Catalog.Custom, catalogTranslation: this.translocoService.translate(`source.${Catalog.Custom}`) },
+      { key: Catalog.Custom, translation: this.translocoService.translate(`source.${Catalog.Custom}`) },
       {
-        catalogKey: Catalog.ItemLibrary,
-        catalogTranslation: this.translocoService.translate(`source.${Catalog.ItemLibrary}`),
+        key: Catalog.ItemLibrary,
+        translation: this.translocoService.translate(`source.${Catalog.ItemLibrary}`),
       },
     ];
     return sourceFilterValues;

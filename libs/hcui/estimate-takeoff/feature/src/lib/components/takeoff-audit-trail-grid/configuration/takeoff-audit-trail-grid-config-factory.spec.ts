@@ -9,22 +9,30 @@ import { TakeoffAuditTrailGridConfigFactory } from './takeoff-audit-trail-grid-c
 import { CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 
 describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
-  const catalogNaMechanical: CatalogTranslated[] = [ {
-    catalogKey: "BuildingData",
-    catalogTranslation: "	Trade Service"
-  }];
-  const catalogNaElectrical: CatalogTranslated[] = [ {
-    catalogKey: "TopazNaElectrical",
-    catalogTranslation: "Trade Service"
-  }];
-  const catalogUk: CatalogTranslated[] = [ {
-    catalogKey: "Luckins",
-    catalogTranslation: "Luckins"
-  }];
-  const catalogSwiss: CatalogTranslated[] = [ {
-    catalogKey: "LuckinsIGH",
-    catalogTranslation: "IGH"
-  }];
+  const catalogNaMechanical: CatalogTranslated[] = [
+    {
+      key: 'BuildingData',
+      translation: 'Trade Service',
+    },
+  ];
+  const catalogNaElectrical: CatalogTranslated[] = [
+    {
+      key: 'TopazNaElectrical',
+      translation: 'Trade Service',
+    },
+  ];
+  const catalogUk: CatalogTranslated[] = [
+    {
+      key: 'Luckins',
+      translation: 'Luckins',
+    },
+  ];
+  const catalogSwiss: CatalogTranslated[] = [
+    {
+      key: 'LuckinsIGH',
+      translation: 'IGH',
+    },
+  ];
 
   beforeEach(() => {
     const stateServiceStub = <any>{
@@ -33,11 +41,43 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
     TestBed.configureTestingModule({
       providers: [
         TakeoffAuditTrailGridConfigFactory,
-        { provide: TakeoffAuditTrailGridNaMechanicalConfig, useFactory: () => ({ options: { currencySymbol: '$m' }, getSourceFilterValues() {return  catalogNaMechanical} })},
-        { provide: TakeoffAuditTrailGridNaElectricalConfig, useFactory: () => ({ options: { currencySymbol: '$e' }, getSourceFilterValues() {return catalogNaElectrical} }) },
-        { provide: TakeoffAuditTrailGridUkConfig, useFactory: () => ({ options: { currencySymbol: '£' }, getSourceFilterValues() {return catalogUk} }) },
-        { provide: TakeoffAuditTrailGridSwissConfig, useFactory: () => ({ options: { currencySymbol: 'CHF' }, getSourceFilterValues() {return catalogSwiss} }) }
-      ]
+        {
+          provide: TakeoffAuditTrailGridNaMechanicalConfig,
+          useFactory: () => ({
+            options: { currencySymbol: '$m' },
+            getSourceFilterValues() {
+              return catalogNaMechanical;
+            },
+          }),
+        },
+        {
+          provide: TakeoffAuditTrailGridNaElectricalConfig,
+          useFactory: () => ({
+            options: { currencySymbol: '$e' },
+            getSourceFilterValues() {
+              return catalogNaElectrical;
+            },
+          }),
+        },
+        {
+          provide: TakeoffAuditTrailGridUkConfig,
+          useFactory: () => ({
+            options: { currencySymbol: '£' },
+            getSourceFilterValues() {
+              return catalogUk;
+            },
+          }),
+        },
+        {
+          provide: TakeoffAuditTrailGridSwissConfig,
+          useFactory: () => ({
+            options: { currencySymbol: 'CHF' },
+            getSourceFilterValues() {
+              return catalogSwiss;
+            },
+          }),
+        },
+      ],
     });
   });
 
@@ -67,7 +107,8 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
 
     expect(result).toEqual(catalogNaMechanical);
   });
-  it('should show the NA Electrial source filter when NA Electrical Content', () => {
+
+  it('should show the NA Electrical source filter when NA Electrical Content', () => {
     const gridConfigFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
     const result = gridConfigFactory.getSourceFilterValues(ContentViewType.NAElectrical);
 

@@ -64,14 +64,14 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
     spyOn(translocoService, 'translate');
     const expectedSourceFilterValues: CatalogTranslated[] = [
-      { catalogKey: Catalog.Custom, catalogTranslation: translocoService.translate(`source.${Catalog.Custom}`) },
+      { key: Catalog.Custom, translation: translocoService.translate(`source.${Catalog.Custom}`) },
       {
-        catalogKey: Catalog.ItemLibrary,
-        catalogTranslation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
+        key: Catalog.ItemLibrary,
+        translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
       },
       {
-        catalogKey: Catalog.LuckinsIGH,
-        catalogTranslation: translocoService.translate(`source.${Catalog.LuckinsIGH}`),
+        key: Catalog.LuckinsIGH,
+        translation: translocoService.translate(`source.${Catalog.LuckinsIGH}`),
       },
     ];
 
