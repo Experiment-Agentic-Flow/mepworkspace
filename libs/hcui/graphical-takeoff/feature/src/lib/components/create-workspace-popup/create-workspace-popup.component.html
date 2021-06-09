@@ -10,8 +10,9 @@
   [closeOnOutsideClick]="false"
   [showCloseButton]="false"
   [(visible)]="workspace"
+  (onHiding)="cancel()"
 >
-  <div *dxTemplate="let data of 'content'">
+  <div>
     <div class="dialog-buttons">
       <button id="createWorkspaceCancelButton" class="t-button secondary-color" (click)="cancel()">
         {{ d('cancelButton') }}
