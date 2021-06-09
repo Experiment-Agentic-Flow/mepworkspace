@@ -1,12 +1,10 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
-import { map } from 'rxjs/operators';
 import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { DrawingsStateService } from './drawings-state.service';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -14,7 +12,7 @@ export class SharedAnnotationStateService extends StateService {
   allDrawings$: Observable<Drawing[]>;
   allScales$: Observable<Scale[]>;
   selectedDrawing$: any;
-  lcFeatures$ :Observable<boolean>;
+  lcFeatures$ = of(true);
   convertingDrawings$: Observable<Drawing[]>;
   accessToken$: Observable<string>;
   selectedEstimateId$: Observable<string>;
@@ -29,7 +27,6 @@ export class SharedAnnotationStateService extends StateService {
   loadAllScales = () => this.drawingsFacade.loadAllScales();
    
   constructor(
-    private licenseFacade: LicenseFacade,
     private drawingsFacade: DrawingsFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private config: DrawingsDataAccessConfig,
@@ -37,7 +34,6 @@ export class SharedAnnotationStateService extends StateService {
     private estimatesFacade: EstimatesFacade
     ) {
     super();
-    this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));    
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.allScales$ = this.drawingsFacade.allScales$;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
