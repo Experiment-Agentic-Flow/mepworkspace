@@ -88,7 +88,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         })
 
         it('should display correct total price on the footer of the summary page', async () => {
-            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('CHF12’674.60');
+            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('CHF 12’674.60');
         })
 
         it('should display correct total labor on the footer of the summary page', async () => {
@@ -144,7 +144,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
 
         it('should display correct column values for group header row when grouped by "Item Type" - group3', async () => {
             expect(await new SummaryPage().gridUK.getCellValuesForGroupHeaderRow('Pipe')).toEqual(
-                ['', '', UKGroupedByItemTypeDBItem2.ItemType, '130.21', '16.800']);
+                ['', '', UKGroupedByItemTypeDBItem2.ItemType, '138.88', '16.800']);
         })
 
         it('should display correct grouped data rows when grouped by a column - group2', async () => {
@@ -156,7 +156,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         })
 
         it('should display correct total price on the footer of the summary page', async () => {
-            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('£317.91');
+            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('£326.58');
         })
 
         it('should display correct total labor on the footer of the summary page', async () => {

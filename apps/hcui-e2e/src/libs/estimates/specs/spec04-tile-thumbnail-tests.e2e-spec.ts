@@ -26,6 +26,7 @@ describe('Spec04 - TileThumbnailTests:', ()=>{
 
     it('Test01 ensure that construction helmet is displayed on an empty estimate', async()=> {
         await drawingsPage.clickBackToEstimatesLink(estimateName);
+        await browser.sleep(1000);
         expect(await estimatesPage.isConstructionHelmetDisplayed(estimateName)).toBe(true);
     });
 
@@ -67,6 +68,7 @@ describe('Spec04 - TileThumbnailTests:', ()=>{
         await takeoffPage.clickDrawingsLink();
         await drawingsPage.deleteAllDrawings();
         await drawingsPage.clickBackToEstimatesLink(estimateName);
+        await browser.sleep(1000);
         
         expect(await estimatesPage.isConstructionHelmetDisplayed(estimateName)).toBeTruthy();
     })

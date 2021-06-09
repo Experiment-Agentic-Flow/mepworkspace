@@ -1,3 +1,4 @@
+import { createExcelExportOptions } from './excel-export-options';
 import { MEPExtensionMethods } from '../extensions/extension-methods';
 import { MEPColumnOptions } from './column-options';
 import { createEditingOptions } from './editing-options';
@@ -30,6 +31,7 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   columnAutoWidth: true,
   columns: [],
   editing: createEditingOptions(),
+  export: createExcelExportOptions(),
   height: '100%',
   hoverStateEnabled: true,
   noDataText: undefined,
