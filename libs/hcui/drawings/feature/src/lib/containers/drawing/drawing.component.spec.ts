@@ -472,7 +472,7 @@ describe('DrawingComponent', () => {
   });
 
   describe('onDeleteDrawing', () => {
-    fit('should set the hasUploadedFile property as false ', () => {
+    it('should set the hasUploadedFile property as false ', () => {
       const fixture = TestBed.createComponent(DrawingComponent);
       fixture.componentInstance.hasUploadedFile = true;
       fixture.componentInstance.onDeleteDrawing();
