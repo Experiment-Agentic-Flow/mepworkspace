@@ -25,19 +25,19 @@
 </div>
 <div id="calibrationContainer" *transloco="let d; read: 'drawings.calibrate'">
   <mep-calibrate-drawing-pane
-  #calibratePane
-  *ngIf="isCalibratePaneVisible"
-  [titleText]="d('title')"
-  [messageText]="d('message')"
-  [inputLabelText]="isMetric ? d('labelMetric') : d('labelUS')"
-  [inputPlaceholderText]="d('placeholder')"
-  [secondaryButtonText]="'cancel' | transloco"
-  [primaryButtonText]="d('setScale')"
-  [isInputRequired]="true"
-  [disablePrimaryButton]="!isCalibrationSet"
-  (secondaryButtonClicked)="onCalibrateCancel($event)"
-  (primaryButtonClicked)="onCalibrateComplete($event)"
-  (inputChanged)="onCalibrateInputChanged($event)"
+    #calibratePane
+    *ngIf="isCalibratePaneVisible"
+    [titleText]="d('title')"
+    [messageText]="d('message')"
+    [inputLabelText]="isMetric ? d('labelMetric') : d('labelUS')"
+    [inputPlaceholderText]="d('placeholder')"
+    [secondaryButtonText]="'cancel' | transloco"
+    [primaryButtonText]="d('setScale')"
+    [isInputRequired]="true"
+    [disablePrimaryButton]="!isCalibrationSet"
+    (secondaryButtonClicked)="onCalibrateCancel($event)"
+    (primaryButtonClicked)="onCalibrateComplete($event)"
+    (inputChanged)="onCalibrateInputChanged($event)"
   >
   </mep-calibrate-drawing-pane>
 </div>
@@ -62,13 +62,13 @@
     >
       <div *dxTemplate="let data of 'content'">
         <div id="deleteDialogMessage" class="dialog-message">
-          {{ d('deleteMessage')}}
+          {{ d('deleteMessage') }}
         </div>
         <div id="deleteDialogButtons" class="dialog-buttons">
           <button id="button-cancel" class="t-button secondary-color" (click)="onDeleteTakeoffDialogHidden($event)">
             {{ 'cancel' | transloco }}
           </button>
-          <button id="button-delete" class="t-button danger-button" (click)="deleteTakeoff(takeoffIdToDelete,null)">
+          <button id="button-delete" class="t-button danger-button" (click)="deleteTakeoff(takeoffIdToDelete, null)">
             {{ d('deleteButton') }}
           </button>
         </div>
@@ -100,14 +100,14 @@
     [width]="128"
     target="#canvas"
     (onItemClick)="onItemClick($event)"
-    (onShowing)="onShowing($event)">
+    (onShowing)="onShowing($event)"
+  >
     <div *dxTemplate="let e of 'item'">
       <div class="menu-item">
-        <span id="{{e.id}}">{{e.text}}</span>
+        <span id="{{ e.id }}">{{ e.text }}</span>
       </div>
     </div>
   </dx-context-menu>
-
 </div>
 <div id="takeoffBottom" [class.bottom-open]="(isBottomPanelOpen && isScaleSet) || isNoDrawing">
   <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
@@ -127,10 +127,10 @@
     ></mep-takeoff-toolbar>
   </div>
   <takeoff-bottom-panel
-    [isPanelOpen]="isBottomPanelOpen && (isScaleSet || activeBottomPanel === 'auditTrail')  || isNoDrawing"
+    [isPanelOpen]="(isBottomPanelOpen && (isScaleSet || activeBottomPanel === 'auditTrail')) || isNoDrawing"
     [activePanel]="activeBottomPanel"
     [customItemsDataSource]="customItemsDataSource"
-    [customItemQuantity] = "customItemQuantity"
+    [customItemQuantity]="customItemQuantity"
     [deselectCustomItemRow]="shouldDeselectCustomItemRow"
     [forceQuantityReadonly]="isActiveTakeoff"
     [selectedEstimateId$]="this.stateService.selectedEstimateId$"
@@ -147,13 +147,13 @@
     [estimateIndustry$]="this.stateService.estimateIndustry$"
     [shouldDeselectRow]="shouldDeselectCustomItemRow"
     [takeoffMode]="takeoffMode"
-
     (close)="closeActiveBottomPanel()"
     (customItemChanged)="handleCustomItemChanged($event)"
     (customItemFormUpdated)="handleCustomItemFormUpdated($event)"
     (customItemQuantityCleared)="handleCustomItemQuantityCleared($event)"
     (customItemFormSubmitted)="handleCustomItemFormSubmitted($event)"
     (customItemSelected)="handleCustomItemSelected($event)"
+    (customItemFormCancelled)="onCancelForm()"
     (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
   >
   </takeoff-bottom-panel>
@@ -175,6 +175,7 @@
   [wbsNodes]="wbsNodes$ | async"
   [featureWbs]="featureWbs"
   [takeoffMode]="takeoffMode"
+  [isServerSideCalculationsEnabled] = "isServerSideCalculationsFeatureFlagEnabled$ | async"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
   (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"

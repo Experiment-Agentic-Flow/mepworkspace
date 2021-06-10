@@ -12,7 +12,7 @@ export abstract class StateService {
   abstract contentViewType$: Observable<ContentViewType>;
   abstract isEUContent$: Observable<boolean>;
   abstract estimateIndustry$: Observable<DiscriminatorIndustry>;
-  abstract featureTakeoffListMgmt$: Observable<boolean>;
+  abstract featureFavoriteListMgmt$: Observable<boolean>;
   abstract isSwissRegion$: Observable<boolean>;
   abstract featureWBS$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
@@ -24,6 +24,7 @@ export abstract class StateService {
   abstract lastUsedNode$: Observable<WbsNode>;
   abstract isBaseManageWbsEnabled$: Observable<boolean>;
   abstract isManageWbsSliderOpened$: Observable<boolean>;
+  abstract featureServerSideCalculations$: Observable<boolean>;
   abstract isEditCustomItemsEnabled$: Observable<boolean>;
   abstract allDrawings$: Observable<Drawing[]>;
   abstract prepareWbsNodeCreation(nodeName: string);

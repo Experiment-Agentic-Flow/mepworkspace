@@ -1,0 +1,84 @@
+import { browser, by, element, protractor, ElementArrayFinder } from "protractor";
+import { EventHandler } from "../../../common/handlers/event-handler"
+import { BrowserWaitHelper } from "../../../common/helpers/common/browser-wait.helper";
+import { forEachLeadingCommentRange } from "typescript";
+
+export class ManageWbsPage {
+    constructor() {
+        this.eventHandler = new EventHandler();
+    }
+    eventHandler: EventHandler;
+
+    manageWorkBreakdown = element(by.css('.ng-tag-label'));
+    allNodes = element.all(by.css('tr[class^="dx-row dx-column-lines"]')).all(by.tagName('td'));
+    addIcon = element(by.id('btnAdd'));
+    deleteIcon = element(by.id('btnDelete'));
+    saveButton = element(by.id('btnSaveManageWbs'));
+    cancelButton = element(by.id('btnCancelManageWbs'));
+    getAllCellsInManageWbsDialog(): ElementArrayFinder { return element.all(by.css('div[data-test-field="nodeName"]')) };
+    getAllCellsInWbsDropdown(): ElementArrayFinder { return element.all(by.css('div[class^="ng-option"]')) };
+
+    async clickManageWorkBreakdown(): Promise<void> {
+        await this.eventHandler.Click(this.manageWorkBreakdown);
+        await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(this.saveButton, 10000);
+    }
+
+    async getAllWbsNodesInManageWbs() {
+        const allNodeValues: string[] = [];
+        const allCells = await this.getAllCellsInManageWbsDialog();
+        for (let columnIndex = 0; columnIndex <= allCells.length - 1; columnIndex++) {
+            const columnValue = await allCells[columnIndex].getText();
+            allNodeValues.push(columnValue);
+        }
+        return allNodeValues;
+    }
+
+    async getAllWbsNodesInWbsDropdown() {
+        const allNodeValues: string[] = [];
+        const allCells = await this.getAllCellsInWbsDropdown();
+        for (let columnIndex = 0; columnIndex <= allCells.length - 1; columnIndex++) {
+            const columnValue = await allCells[columnIndex].getText();
+            allNodeValues.push(columnValue);
+        }
+        return allNodeValues;
+    }
+
+    public async selectNode(node) {
+        const nodeValues = this.getAllCellsInManageWbsDialog();
+        await nodeValues.filter(async nodeValue => {
+          const nodeNameInTheList = await nodeValue.getText();
+          return nodeNameInTheList === node;
+        }).first().click();
+    }
+
+    async clickAddIcon(): Promise<void> {
+        await this.eventHandler.Click(this.addIcon);
+    }
+
+    async clickDeleteIcon(): Promise<void> {
+        await this.eventHandler.Click(this.deleteIcon);
+    }
+
+    async clickSaveButton(): Promise<void> {
+        await this.eventHandler.Click(this.saveButton);
+        await new BrowserWaitHelper().BrowserWaitUntilInvisibilityOf(this.saveButton, 10000);
+    }
+
+    async clickCancelButton(): Promise<void> {
+        await this.eventHandler.Click(this.cancelButton);
+    }
+
+    public async deleteAndSaveSelectedNode(nodeName : string):Promise<void>{
+        await this.selectNode(nodeName);
+        await this.clickDeleteIcon();
+        await browser.sleep(2000);
+        await this.clickSaveButton();
+    }
+
+    public async deleteAndCancelSelectedNode(nodeName : string):Promise<void>{
+        await this.selectNode(nodeName);
+        await this.clickDeleteIcon();
+        await this.clickCancelButton();
+    }
+
+}
