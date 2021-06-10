@@ -32,5 +32,6 @@
     [quantity]="customItemQuantity"
     [forGraphicalTakeoff]="true"
     [takeoffMode]="takeoffMode"
+    [isServerSideCalculationsEnabled] = "isServerSideCalculationsFeatureFlagEnabled$ | async"
     [isSliderOpen]="isCustomItemSliderOpened"
 ></mep-takeoff-add-custom-item>
