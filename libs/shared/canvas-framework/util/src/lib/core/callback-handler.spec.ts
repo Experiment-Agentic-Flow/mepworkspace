@@ -13,7 +13,7 @@ describe('CallbackHandler', () => {
     });
   });
 
-  describe('invokeCreateWorskpaceCallback', () => {
+  describe('invokeCreateWorkspaceCallback', () => {
     it('should invoke createWorkspaceCallback', () => {
       spyOn(CallbackHandler, 'invokeInput');
       const data: CreateWorkspaceCallbackData = {
@@ -22,7 +22,7 @@ describe('CallbackHandler', () => {
         cancelCallback: () => {},
       };
 
-      CallbackHandler.invokeCreateWorskpaceCallback(data);
+      CallbackHandler.invokeCreateWorkspaceCallback(data);
 
       expect(CallbackHandler.invokeInput).toHaveBeenCalledWith(Constants.CALLBACK.createWorkspaceCallback, data);
     });

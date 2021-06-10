@@ -6,7 +6,7 @@ export default abstract class WorkspaceTool extends AnnotationTool {
   protected endWorkspaceRun(workspace) {
     this.resetToolState();
 
-    CallbackHandler.invokeCreateWorskpaceCallback({
+    CallbackHandler.invokeCreateWorkspaceCallback({
       workspace,
       saveCallback: () => this.save(workspace),
       cancelCallback: () => this.cancel(workspace),
