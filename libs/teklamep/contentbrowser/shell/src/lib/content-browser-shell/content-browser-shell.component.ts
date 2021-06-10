@@ -9,7 +9,6 @@ import { Store, select } from '@ngrx/store';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { FORBIDDEN, UNAUTHORIZED } from 'http-status-codes';
 import { EntityState } from '../+state/content-browser.reducer';
-import { contentBrowserSelectors } from '../+state/content-browser.selectors';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { combineLatest } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
@@ -21,7 +20,6 @@ import { Router } from '@angular/router';
   styleUrls: ['./content-browser-shell.component.scss'],
 })
 export class ContentBrowserShellComponent implements OnInit {
-  foundTrimbleId = '';
   boundObjectName: string;
   parsedValue: string;
   boundMethodNamePrimaryButton = 'getSelectionResult';
@@ -98,15 +96,29 @@ export class ContentBrowserShellComponent implements OnInit {
   selectionIndexChanged(index: number) {
     const selectedIds = this.selectedFilterIds.slice(0, index);
     this.contentBrowserFacade.updateSelectedFilters(selectedIds);
+    this.contentBrowserFacade.changeSelectedEntity({});
     this.router.navigate(['/selector']);
   }
 
   private setSelectedItem() {
-    this.entityStore.pipe(select(contentBrowserSelectors.getSelectedEntity)).subscribe((selectedEntity) => {
-      if (selectedEntity) {
-        this.isPrimaryButtonEnabled = Object.keys(selectedEntity).length !== 0 ? true : false;
-      }
+    this.contentBrowserFacade.selectedEntity$.subscribe((selectedEntity) => {
       this.selectedItem = selectedEntity;
+      if (this.selectedItem) {
+        this.isPrimaryButtonEnabled = Object.keys(this.selectedItem).length !== 0 ? true : false;
+      }
+      if (!this.isPrimaryButtonEnabled) {
+        return;
+      }
+      if (window.parent !== window.self && this.selectedItem !== null && window[this.boundObjectName] === undefined) {
+        this.parsedValue = JSON.stringify({
+          trimble_id: this.selectedItem.componentId,
+          trimbim_url: this.selectedItem.trimbimUrl,
+        });
+      } else {
+        this.parsedValue = JSON.stringify({
+          trimble_id: this.selectedItem ? this.selectedItem.componentId : '',
+        });
+      }
     });
   }
 

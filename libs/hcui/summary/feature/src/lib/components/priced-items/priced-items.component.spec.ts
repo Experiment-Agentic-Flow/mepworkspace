@@ -319,6 +319,17 @@ describe('Priced items component', () => {
     expect(summaryFacadeSpy).toHaveBeenCalledWith([1, 2], 5.0);
   });
 
+  it('should emit deactivate flag when call onCanDeactivateChanged()', () => {
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const canDeactivateChangedSpy = spyOn(component.canDeactivateChanged, 'emit');
+
+    component.onCanDeactivateChanged(true);
+
+    expect(canDeactivateChangedSpy).toHaveBeenCalledWith(true);
+  });
+
   describe('dataSourceUpdated', () => {
     describe('missingInformationFilterApplied is set to true', () => {
       it('should call clear filters if there are no items with netprice set to 0 and no labor hours set to 0 and the missingInformationFilterApplied is applied', () => {

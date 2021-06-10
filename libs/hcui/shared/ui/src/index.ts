@@ -33,3 +33,6 @@ export * from './lib/components/accordion/accordion.component';
 export * from './lib/components/mep-toolbar/mep-toolbar.component';
 export * from './lib/models/takeoff-identifier';
 export * from './lib/components/mep-grid/options/toolbar-options';
+export * from './lib/models/excel-export-options-type';
+export * from './lib/components/mep-toolbar/models/toolbar-item';
+export * from './lib/components/mep-grid/templates/mep-template.directive';

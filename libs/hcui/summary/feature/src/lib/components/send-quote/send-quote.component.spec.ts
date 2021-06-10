@@ -11,7 +11,6 @@ import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { FeatureToggleDirective } from 'ngx-feature-toggle';
 import { MockDirective } from 'ng-mocks';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Router } from '@angular/router';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 
 @Directive({
@@ -58,12 +57,30 @@ describe('SendQuoteComponent', () => {
     @Input() contacts$;
   }
 
+  @Component({ selector: 'mep-contacts-panel', template: '' })
+  class ContactsPanelStubComponent {
+    @Input() isSpinnerVisible: boolean;
+    @Input() isPanelOpen: boolean;
+    @Input() width: number;
+    @Input() selectedContact: Contact;
+  }
+
   const stateServiceStub = <any>{
     get contacts$() {
       return of([]);
     },
+    get isContactsPanelVisible$() {
+      return of(false);
+    },
+    isContactsSpinnerVisible$: of(false),
+    get alterActionContactStatus$() {
+      return of(false);
+    },
     selectedEstimate$: of({}),
     selectedCustomer$: of({}),
+    openContactsPanel() {},
+    closeContactsPanel() {},
+    saveContact(contact) {}
   };
 
   beforeEach(async(() => {
@@ -72,6 +89,7 @@ describe('SendQuoteComponent', () => {
         SendQuoteComponent,
         UniqueQuoteNameValidatorStubDirective,
         ContactSelectStubComponent,
+        ContactsPanelStubComponent,
         MockDirective(FeatureToggleDirective),
       ],
       imports: [
@@ -307,13 +325,81 @@ describe('SendQuoteComponent', () => {
     expect(component.sendQuoteModel.vendors).toEqual(vendors);
   });
 
-  it('should navigate to contact popup auxiliary route when creating new contact on the fly', () => {
-    const router = TestBed.inject(Router);
-    spyOn(router, 'navigate');
+  
+  it('should reset contact panel when alter action succeed', () => {
+    spyOnProperty(stateServiceStub, 'alterActionContactStatus$').and.returnValue(of(true));
+
+    const contactsPanelComponent = jasmine.createSpyObj('ContactsPanelComponent', ['reset']);
+    component.contactsPanel = contactsPanelComponent;
+    fixture.detectChanges();
+
+    expect(contactsPanelComponent.reset).toHaveBeenCalled();
+  });
+
+  it('should emit contactsPanelFormChanged event when call onFormContactChanged', () => {
+    const contactsPanelFormChangedSpy = spyOn(component.contactsPanelFormChanged, 'emit');
+
+    component.onFormContactChanged({ isChangedForm: true});
+
+    expect(contactsPanelFormChangedSpy).toHaveBeenCalledWith(true);
+  });
+
+  it('should open the contacts side panel and set the selected contact to empty values when call onCreateNewContact()', () => {
+    spyOn(stateServiceStub, 'openContactsPanel');
+    spyOnProperty(stateServiceStub, 'isContactsPanelVisible$').and.returnValue(of(true));
+    const expectedContact: Contact = {
+      id: '',
+      firstName: '',
+      lastName: '',
+      email: '',
+      phoneNumber: '',
+      company: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
 
     component.onCreateNewContact({});
 
-    expect(router.navigate).toHaveBeenCalledWith([{ outlets: { 'create-contact-popup': ['contact'] } }]);
+    expect(stateServiceStub.openContactsPanel).toHaveBeenCalled();
+    expect(component.selectedContactForPanel).toEqual(expectedContact);
+  });
+
+  it('should close the contacts side panel', () => {
+    spyOn(stateServiceStub, 'closeContactsPanel');
+
+    component.onCloseContactsPanel();
+
+    expect(stateServiceStub.closeContactsPanel).toHaveBeenCalledTimes(1);
+  });
+
+  it('should save the contact created on the fly', () => {
+    const contact: Contact = {
+      id: '123',
+      firstName: 'John',
+      lastName: 'Smith',
+      email: 'email@email.com',
+      phoneNumber: '',
+      company: 'Trimble',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+    spyOn(stateServiceStub, 'saveContact');
+    const contactSelectComponent = jasmine.createSpyObj('ContactSelectComponent', ['onContactOnTheFlyCreated']);
+    component.contactSelectComponent = contactSelectComponent;
+
+    component.onSaveContact(contact);
+
+    expect(stateServiceStub.saveContact).toHaveBeenCalledTimes(1);
+    expect(stateServiceStub.saveContact).toHaveBeenCalledWith(contact);
+    expect(contactSelectComponent.onContactOnTheFlyCreated).toHaveBeenCalledWith(contact);
   });
 
   it('replaceAll should replace lowercase values with uppercase values', () => {
@@ -719,5 +805,23 @@ describe('SendQuoteComponent', () => {
     };
     const emailOnlyContact: Contact = component.addCustomEmailOnlyContactTag('mike.ralph@trimble.com');
     expect(emailOnlyContact).toEqual(expectedContact);
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should set alive flag to false', () => {
+      component.alive = true;
+
+      component.ngOnDestroy();
+
+      expect(component.alive).toEqual(false);
+    });
+
+    it('should close contacts panel', () => {
+      const closeContactsPanelSpy = spyOn(stateServiceStub, 'closeContactsPanel');
+
+      component.ngOnDestroy();
+
+      expect(closeContactsPanelSpy).toHaveBeenCalledTimes(1);
+    });
   });
 });

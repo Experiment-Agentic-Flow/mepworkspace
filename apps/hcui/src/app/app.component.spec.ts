@@ -53,7 +53,7 @@ describe('AppComponent', () => {
   let fixture: ComponentFixture<AppComponent>;
   let routes: Routes;
 
-  const appSettingsConfig: ApplicationSettingsConfig = {
+  const appSettingsConfig: ApplicationSettingsConfig = <any>{
     applicationSettingsURI: 'https://applicationsettingsTest',
     regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
   };
