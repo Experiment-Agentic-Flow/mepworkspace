@@ -9,7 +9,8 @@ import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import { distinctUntilChanged, map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { defaultKnownLength } from '../../utils/constants/default-known-length.model';
-
+import { Guid } from 'guid-typescript';
+import { CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
 @Component({
   selector: 'mep-drawings-canvas-base',
   templateUrl: './drawings-canvas-base.component.html',
@@ -52,6 +53,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   activeCommand$: Observable<CanvasCommand>;
   isNoDrawing = false;
   activeScale=null;
+  // calibration variables 
+  isCalibrateCanvasClicked = false;
+  isCalibratePaneVisible = false;
+  isCalibrationSet = false;
+  currentScale = null;
+  @Input() calculatedScale:any;
+  @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
+  @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
+  // --------
   @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
   @Input() disabledCanvasToolbar: boolean;
@@ -149,7 +159,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isActiveTakeoff$.subscribe(isActive => this.isActiveTakeoff = isActive);
 
     this.annotationsFacade.flattenedAnnotations$.subscribe(da => this.activeAnnotations = { ...da });
-
+    
+    //scale may be null for the first time.
+    this.stateService.currentDrawingScale$
+    ?.pipe(takeWhile(() => this.alive))
+    .subscribe((scale) => (this.currentScale = scale));
   }
 
   ngOnDestroy(): void {
@@ -284,4 +298,123 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     });
   }
 
+
+    //Calibration related
+    canvasClickHandler = () => {
+      if (!this.isCalibrateCanvasClicked) {
+        this.isCalibrateCanvasClicked = true;
+      } else {
+        this.isCalibrationSet = true;
+        setTimeout(() => {
+          const inputElement = document.getElementById('paneInput');
+          inputElement.focus();
+        }, 5);
+      }
+    };
+  
+    setCalibrationEnabled() {
+      const canvas = document.getElementsByClassName('upper-canvas')[0];
+      canvas.classList.add('canvas-calibrate');
+      canvas.addEventListener('click', this.canvasClickHandler);
+    }
+  
+    setCalibrationDisabled() {
+      this.isCalibrationSet = false;
+      const canvas = document.getElementsByClassName('upper-canvas')[0];
+      canvas.removeEventListener('click', this.canvasClickHandler);
+      this.isCalibrateCanvasClicked = false;
+      canvas.classList.remove('canvas-calibrate');
+    }
+  
+    onCalibrateClicked = ($event) => {
+      this.setCalibrationEnabled();
+      this.isCalibratePaneVisible = true;
+      this.onCalibrateScaleEvent($event);
+    };
+  
+    onCalibrateCancel() {
+      this.isCalibratePaneVisible = false;
+      this.onCancelCalibrateScaleEvent();
+      setTimeout(() => {
+        this.canvasToolbar.openScaleSelector();
+      }, 5);
+    }
+  
+    onCalibrateInputChanged = ($event) => {
+      this.knownLength.value = $event;
+      this.onCalibrateKnownLengthChangedEvent(this.knownLength);
+    };
+  
+    onCalibrateComplete() {
+      this.isCalibratePaneVisible = false;
+      if (this.calculatedScale) {
+        if (this.calculatedScale.drawingUoM.isMetric) {
+          this.calculatedScale.name =
+            (this.calculatedScale.screenLength / 1.0).toFixed(2) +
+            'cm = ' +
+            (this.calculatedScale.drawingLength / 1.0).toFixed(2) +
+            'm';
+        } else if (!this.calculatedScale.drawingUoM.isMetric) {
+          this.calculatedScale.name =
+            (this.calculatedScale.screenLength / this.calculatedScale.drawingLength).toFixed(2) + '" = 1\'';
+        }
+  
+        this.calculatedScale.id = Guid.create().toString();
+        this.calculatedScale.drawingId = this.activeDrawing.id;
+        this.afterCalibrationComplete.emit({
+          currentScale: this.currentScale,
+          calculatedScale: this.calculatedScale,
+          activeDrawing: this.activeDrawing
+        });
+        this.stateService.saveCalibratedDrawingScale(this.calculatedScale);
+        this.stateService.editDrawingScale(this.activeDrawing.id, this.calculatedScale, this.activeDrawing.scaleId);
+  
+        // We will need logic here to re-calculate annotations and estimate line item quantities based on scale changing
+        // (see takeoff.component.ts onScaleChangedEvent function)
+  
+        this.onCancelCalibrateScaleEvent();
+      }
+    }
+  
+    onCalibrateScaleEvent(event: any) {
+      const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, event, {
+        displayName: 'set Scale',
+        cssIcon: 'far fa-meh',
+        executeImmediately: true,
+        blocking: false,
+      });
+      this.setActiveCommand(command);
+    }
+  
+    onCancelCalibrateScaleEvent() {
+      this.setCalibrationDisabled();
+      this.calculatedScale = null;
+      const command = this.toolsService.buildSimpleCommand(COMMAND.cleanupCalibration, null, {
+        displayName: 'set Scale',
+        cssIcon: 'far fa-meh',
+        executeImmediately: true,
+        blocking: false,
+      });
+      this.setActiveCommand(command);
+    }
+  
+    onCalibrateKnownLengthChangedEvent(event: any) {
+      const command = this.toolsService.buildSimpleCommand(COMMAND.setCalibrateKnownLength, event, {
+        displayName: 'set Scale',
+        cssIcon: 'far fa-meh',
+        executeImmediately: true,
+        blocking: false,
+      });
+      this.setActiveCommand(command);
+    }
+
+    // updateAnnotationsAndEstimateItemsForScaleChange(oldScale, newScale, drawingId) {
+    //   if (this.activeAnnotations?.objects.length > 0) {
+    //     const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
+  
+    //     this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplier);
+    //   }
+    // }
+    //---------------------------------------------------------
+  
 }
