@@ -1,0 +1,59 @@
+export default class ObjectsHelper {
+  static getOldScale() {
+    let oldScale = this.createScaleObject('old', 'Architectural', false);
+    return oldScale;
+  }
+
+  static getScale() {
+    let newScale = this.createScaleObject('new', 'Architectural', false);
+
+    return newScale;
+  }
+
+  static getIsoScale() {
+    let isoScale = this.createScaleObject('iso', 'NoScale', false);
+
+    return isoScale;
+  }
+
+  private static createScaleObject(prefixName: string, scaleType: string, isMetric: boolean) {
+    let scale = {
+      id: prefixName + 'ScaleId',
+      name: prefixName + 'ScaleName',
+      drawingLength: '5',
+      screenLength: '5',
+      scaleType: scaleType,
+      drawingUoM: this.createUoMObject(true, isMetric),
+      screenUoM: this.createUoMObject(false, isMetric),
+    };
+
+    return scale;
+  }
+
+  private static createUoMObject(isDrawingUoM: boolean, isMetric: boolean) {
+    if (isMetric) {
+      return {
+        id: 'uomMetricId',
+        abbreviation: 'cm',
+        isMetric: true,
+        name: 'Centimeters',
+      };
+    } else {
+      if (isDrawingUoM) {
+        return {
+          id: 'drawingUomId',
+          abbreviation: 'ft',
+          isMetric: false,
+          name: 'Feet',
+        };
+      } else {
+        return {
+          id: 'screenUoMId',
+          abbreviation: 'In',
+          isMetric: false,
+          name: 'Inches',
+        };
+      }
+    }
+  }
+}

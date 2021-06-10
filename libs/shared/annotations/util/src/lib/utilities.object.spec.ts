@@ -1,6 +1,43 @@
 import { ObjectUtils } from './utilities.object';
 
 describe('ObjectUtils', () => {
+  describe('getObjectsOfObject()', () => {
+    it('should return empty collection when the object is not defined', () => {
+      [undefined, null].forEach((obj) => {
+        expect(ObjectUtils.getObjectsOfObject(obj)).toEqual([]);
+      });
+    });
+
+    it('should return the same object on array', () => {
+      const obj = [{}];
+      expect(ObjectUtils.getObjectsOfObject(obj)).toEqual(obj);
+    });
+
+    it('should return the object as array', () => {
+      const obj = {};
+      expect(ObjectUtils.getObjectsOfObject(obj)).toEqual([obj]);
+    });
+
+    it('should return empty array if the "getObjects()" method return undefined and the groupType !== "legend"', () => {
+      const obj = {
+        groupType: 'notLegend',
+        getObjects: () => null,
+      };
+
+      expect(ObjectUtils.getObjectsOfObject(obj)).toEqual([]);
+    });
+
+    it('should return the collection of the "getObjects()" method', () => {
+      const collection = [{ id: 'id_1' }, { id: 'id_2' }];
+      const obj = {
+        groupType: 'notLegend',
+        getObjects: () => collection,
+      };
+
+      expect(ObjectUtils.getObjectsOfObject(obj)).toEqual(collection);
+    });
+  });
+
   describe('destroy()', () => {
     beforeEach(() => {
       spyOn(ObjectUtils, 'remove');

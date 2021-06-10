@@ -9,23 +9,6 @@ export default class Constants {
     spacebar: 32,
   };
 
-  static GROUP_TYPE = {
-    arrow: 'arrow',
-    calibrationLine: 'calibrationLine',
-    circle: 'circle',
-    connectedLine: 'connectedLine',
-    connectedPolygon: 'connectedPolygon',
-    dimensionLine: 'dimensionLine',
-    highlighter: 'highlighter',
-    highlighterLine: 'highlighterLine',
-    linkedView: 'linkedView',
-    pointGroup: 'pointGroup',
-    rectangle: 'rectangle',
-    rectangleWorkspace: 'rectangleWorkspace',
-    searchBox: 'searchBox',
-    stickyNote: 'stickyNote',
-  };
-
   static CALLBACK = {
     saveAnnotationsCallBack: 'saveAnnotationsCallBack',
     notifyActionPreventedCallBack: 'notifyActionPreventedCallBack',

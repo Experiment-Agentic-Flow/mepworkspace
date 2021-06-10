@@ -1,6 +1,6 @@
 import Config from '../config/config';
 import Decoration from './decoration';
-import { ObjectUtils } from './utilities.object';
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 
 describe('Decoration', () => {
   beforeEach(() => {

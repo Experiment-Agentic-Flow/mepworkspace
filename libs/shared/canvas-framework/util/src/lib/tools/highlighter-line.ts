@@ -2,6 +2,7 @@ import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants from '../config/constants';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import CallbackHandler from '../core/callback-handler';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
@@ -166,7 +167,7 @@ export default class HighlighterLineTool extends AnnotationTool {
   protected getDefaultOptions() {
     return {
       groupId: '',
-      groupType: Constants.GROUP_TYPE.highlighterLine,
+      groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
       lockScalingX: false,
       lockScalingY: false,
       ordinal: 0,
@@ -177,6 +178,6 @@ export default class HighlighterLineTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return ActiveTool.tool.name === Constants.GROUP_TYPE.highlighterLine;
+    return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.highlighterLine;
   }
 }

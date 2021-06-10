@@ -1,6 +1,6 @@
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
-import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import { FabricCanvasMock } from '@hcworkspace/shared/annotations/util';
 import Config from '../config/config';
 import Calculate from './calculate';
 

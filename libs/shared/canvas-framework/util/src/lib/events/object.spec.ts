@@ -1,9 +1,9 @@
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import AnnotationsHelper from '../../../test/helpers/annotation/annotations-helper.spec';
+import { AnnotationsHelper } from '@hcworkspace/shared/annotations/util';
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
-import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import { FabricCanvasMock } from '@hcworkspace/shared/annotations/util';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
