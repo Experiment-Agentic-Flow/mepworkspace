@@ -965,24 +965,24 @@ describe('GraphicalTakeoffComponent', () => {
       it('should call onHandleOnCanvasDrawingChanged when isDigitalDrawing is true', () => {
         const stateService = TestBed.inject(StateService);
         spyOn(stateService, 'toggleAddTakeoffItemSlider');
-  
+
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
         const canvasDrawingChanged = { 'drawingId': 'selectedDrawingId_1234', 'isScaleSet': true, 'isDigitalDrawing': true };
         component.onHandleOnCanvasDrawingChanged(canvasDrawingChanged);
-  
+
         expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
       });
 
       it('should call onHandleOnCanvasDrawingChanged when isDigitalDrawing is false', () => {
         const stateService = TestBed.inject(StateService);
         spyOn(stateService, 'toggleAddTakeoffItemSlider');
-  
+
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
         const canvasDrawingChanged = { 'drawingId': 'selectedDrawingId_1234', 'isScaleSet': true, 'isDigitalDrawing': false };
         component.onHandleOnCanvasDrawingChanged(canvasDrawingChanged);
-  
+
         expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
       });
     });
@@ -1272,210 +1272,6 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(component.activeCommandId).toBeNull();
         expect(component.activeCommand).toBeNull();
-      });
-    });
-
-    describe('Calibration', () => {
-      beforeEach(() => {
-        const canvasElement = document.createElement('canvas');
-        canvasElement.classList.add('upper-canvas');
-        document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([canvasElement]);
-      });
-
-      it('onCalibrateClicked sets isCalibratePaneVisible to true', () => {
-        component.isCalibratePaneVisible = false;
-        component.onCalibrateClicked(null);
-        expect(component.isCalibratePaneVisible).toBeTruthy();
-      });
-
-      it('onCalibrateComplete sets isCalibratePaneVisible to false', () => {
-        component.isCalibratePaneVisible = true;
-        component.onCalibrateComplete();
-        expect(component.isCalibratePaneVisible).toBeFalsy();
-      });
-
-      it('should call setCalibrationDisabled', () => {
-        component.isCalibrationSet = false;
-        component.setCalibrationDisabled();
-        component.onCancelCalibrateScaleEvent();
-        expect(component.isCalibrationSet).toBe(false);
-      });
-
-      it('isMetric is true if the scales$ unit of measure is metric', () => {
-        component.isMetric = false;
-        const scaleMock = of([{ drawingUoM: { isMetric: true } }] as Scale[]);
-        component.scales$ = scaleMock;
-        component.ngOnInit();
-        expect(component.isMetric).toBeTruthy();
-      });
-
-      it('isMetric is false if the scales$ unit of measure is not metric', () => {
-        component.isMetric = false;
-        const scaleMock = of([{ drawingUoM: { isMetric: false } }] as Scale[]);
-        component.scales$ = scaleMock;
-        component.ngOnInit();
-        expect(component.isMetric).toBeFalsy();
-      });
-
-      it('isMetric is false if the scales$ does not have a 0th element', () => {
-        component.isMetric = false;
-        const scaleMock = of([] as Scale[]);
-        component.scales$ = scaleMock;
-        component.ngOnInit();
-        expect(component.isMetric).toBeFalsy();
-      });
-
-      it('isMetric is false if the scales$ is null', () => {
-        component.isMetric = false;
-        component.ngOnInit();
-        expect(component.isMetric).toBeFalsy();
-      });
-
-      describe('canvasClickHandler', () => {
-        it('should set isCalibrateCanvasClicked to true if it is false', () => {
-          component.isCalibrateCanvasClicked = false;
-
-          component.canvasClickHandler();
-
-          expect(component.isCalibrateCanvasClicked).toBeTruthy();
-        });
-
-        it('should set isCalibrationSet to true if it is false and isCalibrateCanvasClicked is true', () => {
-          component.isCalibrateCanvasClicked = true;
-          component.isCalibrationSet = false;
-          const inputElement = document.createElement('input');
-          inputElement.id = 'paneInput';
-          document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(inputElement);
-          spyOn(inputElement, 'focus');
-
-          component.canvasClickHandler();
-
-          expect(component.isCalibrationSet).toBeTruthy();
-        });
-
-        it('should call inputElement.focus if isCalibrateCanvasClicked is true', fakeAsync(() => {
-          component.isCalibrateCanvasClicked = true;
-          const inputElement = document.createElement('input');
-          inputElement.id = 'paneInput';
-          document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(inputElement);
-          const focusSpy = spyOn(inputElement, 'focus');
-
-          component.canvasClickHandler();
-          tick(5);
-          fixture.detectChanges();
-
-          expect(focusSpy).toHaveBeenCalled();
-        }));
-      });
-
-      describe('onCalibrateInputChanged', () => {
-        it('should set knownLength.value from the passed event', () => {
-          const event = 4;
-          component.knownLength.value = null;
-          spyOn(component, 'onCalibrateKnownLengthChangedEvent');
-
-          component.onCalibrateInputChanged(event);
-
-          expect(component.knownLength.value).toEqual(4);
-        });
-
-        it('should call onCalibrateKnownLengthChangedEvent with knownLength', () => {
-          const event = 4;
-          component.knownLength.value = null;
-          const calibrateSpy = spyOn(component, 'onCalibrateKnownLengthChangedEvent');
-
-          component.onCalibrateInputChanged(event);
-
-          expect(calibrateSpy).toHaveBeenCalledWith(component.knownLength);
-        });
-      });
-
-      describe('onCalibrateKnownLengthChangedEvent', () => {
-        it('should call setActiveCommand', () => {
-          const commandSpy = spyOn(component, 'setActiveCommand');
-
-          component.onCalibrateKnownLengthChangedEvent('test');
-
-          expect(commandSpy).toHaveBeenCalled();
-        });
-      });
-
-      describe('onCalibrateComplete', () => {
-        it('should call saveCalibratedDrawingScale, editDrawingScale and updateAnnotationsAndEstimateItemsForScaleChange from stateService with metric scale', () => {
-          const stateService = TestBed.inject(StateService);
-
-          component.activeDrawing = {
-            id: 'activeDrawingId',
-            scaleId: 'originalScaleId',
-          };
-
-          component.calculatedScale = {
-            id: 'newScaleId',
-            drawingId: 'drawingId',
-            drawingUoM: {
-              isMetric: true,
-            },
-            screenLength: '10',
-            drawingLength: '1',
-          };
-
-          spyOn(stateService, 'saveCalibratedDrawingScale');
-          spyOn(stateService, 'editDrawingScale');
-          spyOn(component, 'updateAnnotationsAndEstimateItemsForScaleChange');
-          spyOn(component, 'onCancelCalibrateScaleEvent');
-
-          component.onCalibrateComplete();
-
-          expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(
-            jasmine.objectContaining({
-              name: '10.00cm = 1.00m',
-            })
-          );
-          expect(stateService.editDrawingScale).toHaveBeenCalled();
-          expect(component.updateAnnotationsAndEstimateItemsForScaleChange).toHaveBeenCalled();
-          expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
-        });
-
-        it('should call saveCalibratedDrawingScale and editDrawingScale from stateService with imperial scale', () => {
-          const stateService = TestBed.inject(StateService);
-
-          component.activeDrawing = {
-            id: 'activeDrawingId',
-            scaleId: 'originalScaleId',
-          };
-
-          component.calculatedScale = {
-            id: 'newScaleId',
-            drawingId: 'drawingId',
-            drawingUoM: {
-              isMetric: false,
-            },
-            screenLength: '10',
-            drawingLength: '1',
-          };
-
-          spyOn(stateService, 'saveCalibratedDrawingScale');
-          spyOn(stateService, 'editDrawingScale');
-          spyOn(component, 'onCancelCalibrateScaleEvent');
-
-          component.onCalibrateComplete();
-
-          expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(
-            jasmine.objectContaining({
-              name: '10.00" = 1\'',
-            })
-          );
-          expect(stateService.editDrawingScale).toHaveBeenCalled();
-          expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
-        });
-
-        it('isCalibratePaneVisible should be set to false', () => {
-          component.isCalibratePaneVisible = true;
-
-          component.onCalibrateComplete();
-
-          expect(component.isCalibratePaneVisible).toBeFalsy();
-        });
       });
     });
 

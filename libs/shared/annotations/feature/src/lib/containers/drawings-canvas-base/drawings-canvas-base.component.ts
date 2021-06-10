@@ -248,11 +248,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((activeScale) => {
       this.isScaleSet = !!activeScale;
       const scaleToSet = this.isScaleSet ? activeScale : getDefaultScale(this.translocoService.translate('graphicalTakeoff.drawingScale.noScaleSet'));
-      this.setScale(scaleToSet);
+      this.setScaleOnCanvas(scaleToSet);
     });
   }
 
-  setScale(scale: Scale) {
+  setScaleOnCanvas(scale: Scale) {
     this.activeScale = scale;
     const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, scale, {
       displayName: 'set Scale',
@@ -264,9 +264,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   //canvas toolbar related
+  //Emits when the scale is changed on the canvas-toolbar.
   onScaleChanged = (scaleData) => {
     this.stateService.setScaleOnDrawing(scaleData.newScale, this.activeDrawing);
-    this.scaleChanged.emit(scaleData)
+    this.scaleChanged.emit(scaleData);
     this.isScaleSet = true;
   };
 
@@ -280,122 +281,118 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
 
-    //Calibration related
-    canvasClickHandler = () => {
-      if (!this.isCalibrateCanvasClicked) {
-        this.isCalibrateCanvasClicked = true;
-      } else {
-        this.isCalibrationSet = true;
-        setTimeout(() => {
-          const inputElement = document.getElementById('paneInput');
-          inputElement.focus();
-        }, 5);
-      }
-    };
-
-    setCalibrationEnabled() {
-      const canvas = document.getElementsByClassName('upper-canvas')[0];
-      canvas.classList.add('canvas-calibrate');
-      canvas.addEventListener('click', this.canvasClickHandler);
-    }
-
-    setCalibrationDisabled() {
-      this.isCalibrationSet = false;
-      const canvas = document.getElementsByClassName('upper-canvas')[0];
-      canvas.removeEventListener('click', this.canvasClickHandler);
-      this.isCalibrateCanvasClicked = false;
-      canvas.classList.remove('canvas-calibrate');
-    }
-
-    onCalibrateClicked = ($event) => {
-      this.setCalibrationEnabled();
-      this.isCalibratePaneVisible = true;
-      this.onCalibrateScaleEvent($event);
-    };
-
-    onCalibrateCancel() {
-      this.isCalibratePaneVisible = false;
-      this.onCancelCalibrateScaleEvent();
+  //Calibration related
+  canvasClickHandler = () => {
+    if (!this.isCalibrateCanvasClicked) {
+      this.isCalibrateCanvasClicked = true;
+    } else {
+      this.isCalibrationSet = true;
       setTimeout(() => {
-        this.canvasToolbar.openScaleSelector();
+        const inputElement = document.getElementById('paneInput');
+        inputElement.focus();
       }, 5);
     }
+  };
 
-    onCalibrateInputChanged = ($event) => {
-      this.knownLength.value = $event;
-      this.onCalibrateKnownLengthChangedEvent(this.knownLength);
-    };
+  setCalibrationEnabled() {
+    const canvas = document.getElementsByClassName('upper-canvas')[0];
+    canvas.classList.add('canvas-calibrate');
+    canvas.addEventListener('click', this.canvasClickHandler);
+  }
 
-    onCalibrateComplete() {
-      this.isCalibratePaneVisible = false;
-      if (this.calculatedScale) {
-        if (this.calculatedScale.drawingUoM.isMetric) {
-          this.calculatedScale.name =
-            (this.calculatedScale.screenLength / 1.0).toFixed(2) +
-            'cm = ' +
-            (this.calculatedScale.drawingLength / 1.0).toFixed(2) +
-            'm';
-        } else if (!this.calculatedScale.drawingUoM.isMetric) {
-          this.calculatedScale.name =
-            (this.calculatedScale.screenLength / this.calculatedScale.drawingLength).toFixed(2) + '" = 1\'';
-        }
+  setCalibrationDisabled() {
+    this.isCalibrationSet = false;
+    const canvas = document.getElementsByClassName('upper-canvas')[0];
+    canvas.removeEventListener('click', this.canvasClickHandler);
+    this.isCalibrateCanvasClicked = false;
+    canvas.classList.remove('canvas-calibrate');
+  }
 
-        this.calculatedScale.id = Guid.create().toString();
-        this.calculatedScale.drawingId = this.activeDrawing.id;
-        this.afterCalibrationComplete.emit({
-          currentScale: this.currentScale,
-          calculatedScale: this.calculatedScale,
-          activeDrawing: this.activeDrawing
-        });
-        this.stateService.saveCalibratedDrawingScale(this.calculatedScale);
-        this.stateService.editDrawingScale(this.activeDrawing.id, this.calculatedScale, this.activeDrawing.scaleId);
+  onCalibrateClicked = ($event) => {
+    this.setCalibrationEnabled();
+    this.isCalibratePaneVisible = true;
+    this.onCalibrateScaleEvent($event);
+  };
 
-        // We will need logic here to re-calculate annotations and estimate line item quantities based on scale changing
-        // (see takeoff.component.ts onScaleChangedEvent function)
+  onCalibrateCancel() {
+    this.isCalibratePaneVisible = false;
+    this.onCancelCalibrateScaleEvent();
+    setTimeout(() => {
+      this.canvasToolbar.openScaleSelector();
+    }, 5);
+  }
 
-        this.onCancelCalibrateScaleEvent();
+  onCalibrateInputChanged = (knownLengthValue) => {
+    this.knownLength.value = knownLengthValue;
+    const command = this.toolsService.buildSimpleCommand(COMMAND.setCalibrateKnownLength, this.knownLength, {
+      displayName: 'set Scale',
+      cssIcon: 'far fa-meh',
+      executeImmediately: true,
+      blocking: false,
+    });
+    this.setActiveCommand(command);
+  };
+
+  onCalibrateComplete() {
+    this.isCalibratePaneVisible = false;
+    if (this.calculatedScale) {
+      if (this.calculatedScale.drawingUoM.isMetric) {
+        this.calculatedScale.name =
+          (this.calculatedScale.screenLength / 1.0).toFixed(2) +
+          'cm = ' +
+          (this.calculatedScale.drawingLength / 1.0).toFixed(2) +
+          'm';
+      } else if (!this.calculatedScale.drawingUoM.isMetric) {
+        this.calculatedScale.name =
+          (this.calculatedScale.screenLength / this.calculatedScale.drawingLength).toFixed(2) + '" = 1\'';
       }
-    }
 
-    onCalibrateScaleEvent(event: any) {
-      const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, event, {
-        displayName: 'set Scale',
-        cssIcon: 'far fa-meh',
-        executeImmediately: true,
-        blocking: false,
+      this.calculatedScale.id = Guid.create().toString();
+      this.calculatedScale.drawingId = this.activeDrawing.id;
+      this.afterCalibrationComplete.emit({
+        currentScale: this.currentScale,
+        calculatedScale: this.calculatedScale,
+        activeDrawing: this.activeDrawing
       });
-      this.setActiveCommand(command);
+      this.stateService.saveCalibratedDrawingScale(this.calculatedScale);
+      this.stateService.editDrawingScale(this.activeDrawing.id, this.calculatedScale, this.activeDrawing.scaleId);
+
+      // We will need logic here to re-calculate annotations and estimate line item quantities based on scale changing
+      // (see takeoff.component.ts onScaleChangedEvent function)
+
+      this.onCancelCalibrateScaleEvent();
     }
+  }
 
-    onCancelCalibrateScaleEvent() {
-      this.setCalibrationDisabled();
-      this.calculatedScale = null;
-      const command = this.toolsService.buildSimpleCommand(COMMAND.cleanupCalibration, null, {
-        displayName: 'set Scale',
-        cssIcon: 'far fa-meh',
-        executeImmediately: true,
-        blocking: false,
-      });
-      this.setActiveCommand(command);
-    }
+  onCalibrateScaleEvent(event: any) {
+    const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, event, {
+      displayName: 'set Scale',
+      cssIcon: 'far fa-meh',
+      executeImmediately: true,
+      blocking: false,
+    });
+    this.setActiveCommand(command);
+  }
 
-    onCalibrateKnownLengthChangedEvent(event: any) {
-      const command = this.toolsService.buildSimpleCommand(COMMAND.setCalibrateKnownLength, event, {
-        displayName: 'set Scale',
-        cssIcon: 'far fa-meh',
-        executeImmediately: true,
-        blocking: false,
-      });
-      this.setActiveCommand(command);
-    }
+  onCancelCalibrateScaleEvent() {
+    this.setCalibrationDisabled();
+    this.calculatedScale = null;
+    const command = this.toolsService.buildSimpleCommand(COMMAND.cleanupCalibration, null, {
+      displayName: 'set Scale',
+      cssIcon: 'far fa-meh',
+      executeImmediately: true,
+      blocking: false,
+    });
+    this.setActiveCommand(command);
+  }
 
-    // updateAnnotationsAndEstimateItemsForScaleChange(oldScale, newScale, drawingId) {
-    //   if (this.activeAnnotations?.objects.length > 0) {
-    //     const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
+  // updateAnnotationsAndEstimateItemsForScaleChange(oldScale, newScale, drawingId) {
+  //   if (this.activeAnnotations?.objects.length > 0) {
+  //     const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
 
-    //     this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplier);
-    //   }
-    // }
-    //---------------------------------------------------------
+  //     this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplier);
+  //   }
+  // }
+  //---------------------------------------------------------
 
 }

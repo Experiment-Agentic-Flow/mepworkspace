@@ -18,22 +18,22 @@
 </div>
 <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
   <mep-canvas-toolbar
-  #canvasToolbar
-  [tools]="tools"
-  [activeDrawing]="activeDrawing"
-  [availableScales]="scales$ | async"
-  [selectedScale]="stateService.activeDrawingScale$ | async"
-  [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
-  [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
-  [isScaleSelectorDisabled]="isCalibratePaneVisible"
-  [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
-  [disabled]="disableCanvasToolbar"
-  (rotationChangedEvent)="onRotationChangedEvent($event)"
-  (toolSelected)="onToolSelected($event)"
-  (scaleChanged)="onScaleChanged($event)"
-  (calibrateClickedEvent)="onCalibrateClicked($event)"
->
-</mep-canvas-toolbar>
+    #canvasToolbar
+    [tools]="tools"
+    [activeDrawing]="activeDrawing"
+    [availableScales]="scales$ | async"
+    [selectedScale]="stateService.activeDrawingScale$ | async"
+    [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
+    [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
+    [isScaleSelectorDisabled]="isCalibratePaneVisible"
+    [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
+    [disabled]="disableCanvasToolbar"
+    (rotationChangedEvent)="onRotationChangedEvent($event)"
+    (toolSelected)="onToolSelected($event)"
+    (scaleChanged)="onScaleChanged($event)"
+    (calibrateClickedEvent)="onCalibrateClicked($event)"
+  >
+  </mep-canvas-toolbar>
 </div>
 
 <div id="baseTakeoffMasterContainer">
