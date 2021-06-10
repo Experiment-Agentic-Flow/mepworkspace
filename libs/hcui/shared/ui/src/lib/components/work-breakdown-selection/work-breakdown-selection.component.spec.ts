@@ -271,6 +271,3 @@ describe('WorkBreakdownSelectionComponent', () => {
     expect(actualPlaceholder).toEqual(expectedPlaceholder);
   });
 });
-function sortItems(items: WbsNode[]): WbsNode[] {
-  return items.sort((a, b) => (a.nodeName.toLowerCase() < b.nodeName.toLowerCase() ? -1 : 1));
-}
