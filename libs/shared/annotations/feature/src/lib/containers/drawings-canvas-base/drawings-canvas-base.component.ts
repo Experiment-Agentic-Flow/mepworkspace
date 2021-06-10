@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { ToolsService } from '@hcworkspace/canvas';
-import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationObjectInfo, ToolsService } from '@hcworkspace/canvas';
+import {CANVAS_CALLBACK, CanvasCommand, COMMAND, KEY_BINDING_ACTION} from '@hcworkspace/data-models/estimate-models';
+import { Annotation, AnnotationGroup, AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TranslocoService } from '@ngneat/transloco';
@@ -68,7 +68,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
   @Input() disableCanvasToolbar: boolean;
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
-  @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
 
   get headers$(): Observable<{ Authorization: string }> {
@@ -78,9 +77,19 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     return `${this.stateService.drawingsConvertURI}/convert`;
   }
   tools: Array<CanvasCommand>;
+
+/*Canvas*/
+  @Output() runEnded: EventEmitter<any> = new EventEmitter<any>();
+  @Output() canvasAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
+
+  @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
+  activeRun: any;
+/*****/
+
   constructor(
+    private annotationObjectInfo: AnnotationObjectInfo,
     public stateService: StateService,
-    private annotationsFacade: AnnotationsFacade,
+    public annotationsFacade: AnnotationsFacade,
     private toolsService: ToolsService,
     private translocoService: TranslocoService,
     private drawingsFacade:DrawingsFacade
@@ -196,7 +205,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   };
 
   deleteDrawing(drawing: DrawingListModel) {
-    this.activeAnnotations = null;
+    this.activeAnnotations = null; //should call the clear active annotations on the facade instead.
     this.stateService.deleteDrawing(drawing.id);
     this.isDeleteDialogVisible = false;
     this.drawingToDelete = null;
@@ -394,5 +403,148 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   //   }
   // }
   //---------------------------------------------------------
+
+  clearActiveCommand(commandId) {
+    this.activeCommandId = null;
+    this.activeCommand = null;
+  }
+
+  endRun() {
+    this.runEnded.emit();
+    // Simply Emit the endRunEvent and let HCUI/LC take care of this.
+    // if (this.takeoffMode === TakeoffMode.NewCustomItem) {
+    //   this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity.onFormSubmit();
+    // } else {
+    //   this.takeoffAddItemComponent.itemQuantity.onFormSubmit();
+    // }
+  }
+  extractRawShapes(objects, isTakeoffAnnotation, isAnUpdate = false) {
+    const rawShapes: Annotation[] = [];
+    for (const obj of objects) {
+      const parsedObject: Annotation = JSON.parse(obj.rawShape);
+      if (isTakeoffAnnotation && !isAnUpdate) {
+        parsedObject.takeoffId = this.selectedItemId;
+      }
+      rawShapes.push(parsedObject);
+    }
+    //for every click rawShapes returns all the shapes in the group
+    return rawShapes;
+  }
+
+  onNotifyUser(event: any) {
+    if (!event) return;
+    switch (event.name) {
+      case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
+        this.calculatedScale = event.data.calculatedScale;
+        if (this.activeCommandId) {
+          this.clearActiveCommand(this.activeCommandId);
+        }
+        break;
+      case CANVAS_CALLBACK.calibrationCompleteCallBack:
+        if (this.activeCommandId) {
+          this.clearActiveCommand(this.activeCommandId);
+        }
+        break;
+      case CANVAS_CALLBACK.endRunCallBack:
+        this.endRun();
+        break;
+      case CANVAS_CALLBACK.getCurrentRunCallBack:
+        if (this.activeCommand) {
+          this.activeRun = event.data.currentRun;
+          const rawShapes = this.extractRawShapes(this.activeRun, true);
+          //Dispatch an action to update the current 'Annotation' object
+          this.annotationsFacade.updateCurrentAnnotationGroup(rawShapes);
+        }
+        break;
+      case CANVAS_CALLBACK.deleteAnnotationCallBack:
+        if (event.data?.takeoffId) {
+          // Simply emit the annotationDeleted Event.
+          // this.takeoffIdToDelete = event.data?.takeoffId
+          // this.isDeleteTakeoffDialogVisible = true;
+        }
+        else {
+          this.annotationsFacade.deleteAnnotationGroupById(event.data.groupId);
+        }
+
+        break;
+    }
+  }
+
+  onDataChanged(event: any) {
+    if (event && event.action !== null) {
+      const objects = event?.data?.objects;
+
+      switch (event.action) {
+        case 'save':
+          // Save and Edit non-takeoff annotations
+          // Note highlighter is not implemented. For one thing it probably needs an event fired in mouseup, eg:
+          // self.canvas.fire(self.EVENTS.newObjectAdded, circle);
+          const isNonTakeoffAnnotation = !this.annotationObjectInfo.isTakeoffType(objects[0]);
+          if (isNonTakeoffAnnotation) {
+            const annotations: Annotation[] = this.extractRawShapes(objects, false);
+            const annotationGroup: AnnotationGroup = {
+              id: objects[0].groupId, // can't use estimateLineItemId, this provides consistent value whether insert or update
+              drawingId: this.activeDrawing.id,
+              estimateId: this.selectedEstimateId,
+              measureType: null,
+              estimateLineItemId: null,
+              annotations: annotations,
+            };
+            this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
+          }
+          else {
+            const options = event.data.options;
+            if (options.runEnded === false && options.isNew === false) {
+              this.canvasAnnotationsUpdated.emit(event.data);
+              //this.updateAnnotationGroup(event.data);
+            }
+          }
+          break;
+      }
+    }
+  }
+
+  getDefaultKeybindings() {
+    const bindings = {};
+    bindings[KEY_BINDING_ACTION.pan] = 'p';
+    bindings[KEY_BINDING_ACTION.select] = 's';
+    bindings[KEY_BINDING_ACTION.count] = 'c';
+    bindings[KEY_BINDING_ACTION.length] = 'l';
+    bindings[KEY_BINDING_ACTION.polygon] = 'a';
+    bindings[KEY_BINDING_ACTION.search] = 'f';
+    bindings[KEY_BINDING_ACTION.disconnect] = 'g';
+    bindings[KEY_BINDING_ACTION.uncount] = 'Shift';
+    bindings[KEY_BINDING_ACTION.adder] = 'Space';
+    bindings[KEY_BINDING_ACTION.polar] = 'Control';
+    return bindings;
+  }
+
+  getDefaultUserSettings(userId) {
+    const userSettings = {
+      userId: userId,
+      activeIndustry: 0,
+      activeJobid: '',
+      activeDrawingid: '',
+      activeLayerId: '',
+      activeStyleId: '',
+      drawingPosition: '',
+      shadowsEnabled: false,
+      adderValue: 0,
+      showOnDrawing: true,
+      keybindings: this.getDefaultKeybindings(),
+      snapAngles: this.getSnapAngles(45)
+    };
+
+    return userSettings;
+  }
+
+  getSnapAngles(interval) {
+    const snapAngles = [];
+    for (let i = 0; i <= 360; i += interval) {
+      snapAngles.push(i);
+    }
+
+    return snapAngles;
+  }
 
 }

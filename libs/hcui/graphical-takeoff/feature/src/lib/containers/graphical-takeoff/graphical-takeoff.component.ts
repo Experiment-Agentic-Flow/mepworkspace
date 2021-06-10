@@ -200,8 +200,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.activeUserSettings = this.stateService.getDefaultUserSettings('UserId');
-    this.keybindings = this.activeUserSettings.keybindings;
+    // this.activeUserSettings = this.stateService.getDefaultUserSettings('UserId');
+    // this.keybindings = this.activeUserSettings.keybindings;
 
     this.stateService.toggleCanvasRefresh(true);
     this.streamActiveCanvasCommand();
@@ -317,43 +317,43 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.toggleCanvasRefresh(true);
   }
 
-  onNotifyUser(event: any) {
-    if (!event) return;
-    switch (event.name) {
-      case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
-        this.calculatedScale = event.data.calculatedScale;
-        if (this.activeCommandId) {
-          this.clearActiveCommand(this.activeCommandId);
-        }
-        break;
-      case CANVAS_CALLBACK.calibrationCompleteCallBack:
-        if (this.activeCommandId) {
-          this.clearActiveCommand(this.activeCommandId);
-        }
-        break;
-      case CANVAS_CALLBACK.endRunCallBack:
-        this.endRun();
-        break;
-      case CANVAS_CALLBACK.getCurrentRunCallBack:
-        if (this.activeCommand) {
-          this.activeRun = event.data.currentRun;
-          const rawShapes = this.extractRawShapes(this.activeRun, true);
-          //Dispatch an action to update the current 'Annotation' object
-          this.stateService.updateCurrentAnnotationGroup(rawShapes);
-        }
-        break;
-      case CANVAS_CALLBACK.deleteAnnotationCallBack:
-        if (event.data?.takeoffId) {
-          this.takeoffIdToDelete = event.data?.takeoffId
-          this.isDeleteTakeoffDialogVisible = true;
-        }
-        else {
-          this.stateService.deleteAnnotationGroupById(event.data.groupId);
-        }
-
-        break;
-    }
-  }
+  // onNotifyUser(event: any) {
+  //   if (!event) return;
+  //   switch (event.name) {
+  //     case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
+  //       this.calculatedScale = event.data.calculatedScale;
+  //       if (this.activeCommandId) {
+  //         this.clearActiveCommand(this.activeCommandId);
+  //       }
+  //       break;
+  //     case CANVAS_CALLBACK.calibrationCompleteCallBack:
+  //       if (this.activeCommandId) {
+  //         this.clearActiveCommand(this.activeCommandId);
+  //       }
+  //       break;
+  //     case CANVAS_CALLBACK.endRunCallBack:
+  //       this.endRun();
+  //       break;
+  //     case CANVAS_CALLBACK.getCurrentRunCallBack:
+  //       if (this.activeCommand) {
+  //         this.activeRun = event.data.currentRun;
+  //         const rawShapes = this.extractRawShapes(this.activeRun, true);
+  //         //Dispatch an action to update the current 'Annotation' object
+  //         this.stateService.updateCurrentAnnotationGroup(rawShapes);
+  //       }
+  //       break;
+  //     case CANVAS_CALLBACK.deleteAnnotationCallBack:
+  //       if (event.data?.takeoffId) {
+  //         this.takeoffIdToDelete = event.data?.takeoffId
+  //         this.isDeleteTakeoffDialogVisible = true;
+  //       }
+  //       else {
+  //         this.stateService.deleteAnnotationGroupById(event.data.groupId);
+  //       }
+  //
+  //       break;
+  //   }
+  // }
 
   onShowing(event) {
     event.cancel = !this.isActiveTakeoff;
@@ -469,12 +469,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   //NOTE: This can be moved to base component once canvas moved
-  onselectedDrawingChanged = (selectedDrawing) => {
+  onSelectedDrawingChanged = (selectedDrawing) => {
     // ensure we do a full refresh in case anything else incorrectly set refresh to false
 
     this.activeAnnotations = null;
     this.stateService.toggleAddTakeoffItemSlider(false);
-   
+
   };
 
   setActiveCommand(command: CanvasCommand) {
@@ -807,38 +807,38 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.setSelectedLineItem({ ...customItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name });
   };
 
-  onDataChanged(event: any) {
-    if (event && event.action !== null) {
-      const objects = event?.data?.objects;
-
-      switch (event.action) {
-        case 'save':
-          // Save and Edit non-takeoff annotations
-          // Note highlighter is not implemented. For one thing it probably needs an event fired in mouseup, eg:
-          // self.canvas.fire(self.EVENTS.newObjectAdded, circle);
-          const isNonTakeoffAnnotation = !this.annotationObjectInfo.isTakeoffType(objects[0]);
-          if (isNonTakeoffAnnotation) {
-            const annotations: Annotation[] = this.extractRawShapes(objects, false);
-            const annotationGroup: AnnotationGroup = {
-              id: objects[0].groupId, // can't use estimateLineItemId, this provides consistent value whether insert or update
-              drawingId: this.activeDrawing.id,
-              estimateId: this.selectedEstimateId,
-              measureType: null,
-              estimateLineItemId: null,
-              annotations: annotations,
-            };
-            this.stateService.saveNonTakeoffAnnotations(annotationGroup);
-          }
-          else {
-            const options = event.data.options;
-            if (options.runEnded === false && options.isNew === false) {
-              this.updateAnnotationGroup(event.data);
-            }
-          }
-          break;
-      }
-    }
-  }
+  // onDataChanged(event: any) {
+  //   if (event && event.action !== null) {
+  //     const objects = event?.data?.objects;
+  //
+  //     switch (event.action) {
+  //       case 'save':
+  //         // Save and Edit non-takeoff annotations
+  //         // Note highlighter is not implemented. For one thing it probably needs an event fired in mouseup, eg:
+  //         // self.canvas.fire(self.EVENTS.newObjectAdded, circle);
+  //         const isNonTakeoffAnnotation = !this.annotationObjectInfo.isTakeoffType(objects[0]);
+  //         if (isNonTakeoffAnnotation) {
+  //           const annotations: Annotation[] = this.extractRawShapes(objects, false);
+  //           const annotationGroup: AnnotationGroup = {
+  //             id: objects[0].groupId, // can't use estimateLineItemId, this provides consistent value whether insert or update
+  //             drawingId: this.activeDrawing.id,
+  //             estimateId: this.selectedEstimateId,
+  //             measureType: null,
+  //             estimateLineItemId: null,
+  //             annotations: annotations,
+  //           };
+  //           this.stateService.saveNonTakeoffAnnotations(annotationGroup);
+  //         }
+  //         else {
+  //           const options = event.data.options;
+  //           if (options.runEnded === false && options.isNew === false) {
+  //             this.updateAnnotationGroup(event.data);
+  //           }
+  //         }
+  //         break;
+  //     }
+  //   }
+  // }
 
   toggleManageWbsSlider(isOpened: boolean) {
     this.stateService.toggleManageWbsSlider(isOpened);
