@@ -13,6 +13,7 @@ export abstract class StateService {
     abstract selectedEstimateId$: Observable<string>;
     abstract userId$: Observable<string>;
     abstract activeDrawingScale$: Observable<Scale>;
+    abstract currentDrawingScale$:Observable<any>;
     abstract clearSession();
     abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
     abstract canDeleteDrawing(id: string): Observable<boolean>;
@@ -20,4 +21,6 @@ export abstract class StateService {
     abstract selectDrawing(drawing: any): any;
     abstract loadAllScales();
     abstract setScale(scale, activeDrawing): void;  
+    abstract saveCalibratedDrawingScale(calibratedScale: Scale);
+    abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
 }

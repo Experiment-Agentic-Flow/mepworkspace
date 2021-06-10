@@ -31,7 +31,7 @@
   (rotationChangedEvent)="onRotationChangedEvent($event)"
   (toolSelected)="onToolSelected($event)"
   (scaleChanged)="onScaleChanged($event)"
-  (calibrateClickedEvent)="this.calibrateClickedEvent.emit($event)"
+  (calibrateClickedEvent)="onCalibrateClicked($event)"
 >
 </mep-canvas-toolbar>
 </div>
@@ -95,5 +95,23 @@
           </div>
         </div>
       </dx-popup>
+    </div>
+    <div id="calibrationContainer" *transloco="let d; read: 'drawings.calibrate'">
+      <mep-calibrate-drawing-pane
+        #calibratePane
+        *ngIf="isCalibratePaneVisible"
+        [titleText]="d('title')"
+        [messageText]="d('message')"
+        [inputLabelText]="isMetric ? d('labelMetric') : d('labelUS')"
+        [inputPlaceholderText]="d('placeholder')"
+        [secondaryButtonText]="'cancel' | transloco"
+        [primaryButtonText]="d('setScale')"
+        [isInputRequired]="true"
+        [disablePrimaryButton]="!isCalibrationSet"
+        (secondaryButtonClicked)="onCalibrateCancel($event)"
+        (primaryButtonClicked)="onCalibrateComplete($event)"
+        (inputChanged)="onCalibrateInputChanged($event)"
+      >
+      </mep-calibrate-drawing-pane>
     </div>
 </div>
