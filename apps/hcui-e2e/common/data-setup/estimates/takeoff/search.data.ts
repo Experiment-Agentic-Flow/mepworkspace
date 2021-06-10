@@ -23,12 +23,12 @@ export const SearchItemUK_WithWBS = {
   Size: '4.5x25.5mm',
   WorkBreakdown: 'Ground Floor',
   Quantity: '5.00',
-  Price: '16.62',
+  Price: '17.62',
   DiscountMultiplier: '1.000',
-  NetPrice: '16.62',
+  NetPrice: '17.62',
   Labor: '0.000',
   PriceLaborUnit: '100',
-  TotalPrice: '0.83', //price * quantity
+  TotalPrice: '0.88', //price * quantity
   TotalLabor: '0.000',
   PriceTabPricePerLaborUnit: '100',
   LaborTabPricePerLaborUnit: '100'
