@@ -14,11 +14,12 @@ import { CustomRule, RequiredRule } from 'devextreme/ui/validation_engine';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { Directive, Input } from '@angular/core';
 
-@Directive({ selector: '[cdkTrapFocus]' })
+describe('ManageWorkBreakdownsComponent', () => {
+  @Directive({ selector: '[cdkTrapFocus]' })
   class CdkTrapFocusStubDirective {
     @Input() cdkTrapFocus;
   }
-describe('ManageWorkBreakdownsComponent', () => {
+
   let component: ManageWorkBreakdownsComponent;
   let fixture: ComponentFixture<ManageWorkBreakdownsComponent>;
 
@@ -37,7 +38,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     getWbsReferenceData() {},
     toggleManageWbsSlider() {},
     bulkUpdateNodes() {},
-    resetLastUserWbsNode() {}
+    resetLastUserWbsNode() {},
   };
 
   const wbsStateService = <any>{
@@ -57,7 +58,7 @@ describe('ManageWorkBreakdownsComponent', () => {
         SliderPanelComponent,
         MockComponent(MEPGridComponent),
         MockDirective(SpinnerDirective),
-        CdkTrapFocusStubDirective
+        CdkTrapFocusStubDirective,
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -279,7 +280,7 @@ describe('ManageWorkBreakdownsComponent', () => {
 
     fixture.detectChanges();
 
-    const args = { toolbarOptions: { items: [{ name: 'deleteButton' }, {name: "addButton"}] } };
+    const args = { toolbarOptions: { items: [{ name: 'deleteButton' }, { name: 'addButton' }] } };
 
     component.gridOptions.onToolbarPreparing(args);
     fixture.detectChanges();
@@ -737,7 +738,7 @@ describe('ManageWorkBreakdownsComponent', () => {
 
     const wbsNode: WbsNode = { nodeName: 'Level 1', id: '12', treeId: '5665', forestId: '99834' };
 
-    const validateExistingWbsSpy = spyOn(component, "validateExistingWbs");
+    const validateExistingWbsSpy = spyOn(component, 'validateExistingWbs');
     customRule.validationCallback({ value: wbsNode.nodeName });
 
     expect(validateExistingWbsSpy).toHaveBeenCalledWith({ value: wbsNode.nodeName });
