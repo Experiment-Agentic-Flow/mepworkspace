@@ -1,0 +1,99 @@
+<div id="drawing-tabs-container">
+    <mep-drawing-tab
+      *ngFor="let tab of tabs"
+      [allScales]="scales$ | async"
+      [drawings]="drawings$ | async"
+      [drawingsAndConversions]="drawingsAndConversions$ | async"
+      [selectedDrawing]="activeDrawing$ | async"
+      [uploadHeaders]="headers$ | async"
+      [uploadUrl]="uploadUrl"
+      [isDisabled]="isActiveTakeoff"
+      (fileUploadComplete)="onDrawingUploadComplete($event)"
+      (fileUploadError)="onDrawingUploadFailed($event)"
+      (drawingSearchChanged)="onDrawingSearchChanged($event)"
+      (selectedDrawingChanged)="onselectedDrawingChanged($event)"
+      (deleteDrawing)="onDeleteDrawing($event)"
+    >
+    </mep-drawing-tab>
+</div>
+<div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
+  <mep-canvas-toolbar
+  #canvasToolbar
+  [tools]="tools"
+  [activeDrawing]="activeDrawing"
+  [availableScales]="scales$ | async"
+  [selectedScale]="stateService.activeDrawingScale$ | async"
+  [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
+  [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
+  [isScaleSelectorDisabled]="isCalibratePaneVisible"
+  [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
+  [disabled]="disabledCanvasToolbar"
+  (rotationChangedEvent)="onRotationChangedEvent($event)"
+  (toolSelected)="onToolSelected($event)"
+  (scaleChanged)="onScaleChanged($event)"
+  (calibrateClickedEvent)="this.calibrateClickedEvent.emit($event)"
+>
+</mep-canvas-toolbar>
+</div>
+
+<div id="baseTakeoffMasterContainer">
+    <!-- Delete Dialog -->
+    <div id="deleteDialogContainer" *transloco="let d; read: 'drawings'">
+      <dx-popup
+        id="deleteDialog"
+        #deleteDialog
+        class="delete-dialog graphical-takeoff-dialog"
+        [height]="'auto'"
+        [width]="'auto'"
+        [showTitle]="true"
+        title="{{ d('deleteDrawing') }}"
+        [dragEnabled]="false"
+        [shading]="true"
+        [closeOnOutsideClick]="true"
+        [showCloseButton]="false"
+        [(visible)]="isDeleteDialogVisible"
+        (onHidden)="onDeleteDialogHidden($event)"
+      >
+        <div *dxTemplate="let data of 'content'">
+          <div id="deleteDialogMessage" class="dialog-message">
+            {{ d('sureToDelete', { drawingName: drawingToDelete?.name }) }}
+          </div>
+          <div id="deleteDialogButtons" class="dialog-buttons">
+            <button id="button-cancel" class="t-button secondary-color" (click)="onDeleteDialogHidden($event)">
+              {{ 'cancel' | transloco }}
+            </button>
+            <button id="button-delete" class="t-button danger-button" (click)="deleteDrawing(drawingToDelete)">
+              {{ d('delete') }}
+            </button>
+          </div>
+        </div>
+      </dx-popup>
+  
+      <dx-popup
+        id="removeDialog"
+        #removeDialog
+        class="remove-dialog graphical-takeoff-dialog"
+        [height]="'auto'"
+        [width]="'auto'"
+        [showTitle]="true"
+        title="{{ d('cannotDeleteHeader') }}"
+        [dragEnabled]="false"
+        [shading]="true"
+        [closeOnOutsideClick]="true"
+        [showCloseButton]="false"
+        [(visible)]="isRemoveDialogVisible"
+        (onHidden)="onRemoveDialogHidden($event)"
+      >
+        <div *dxTemplate="let data of 'content'">
+          <div id="removeDialogMessage" class="dialog-message">
+            {{ d('cannotDeleteMessage') }}
+          </div>
+          <div id="removeDialogButtons" class="dialog-buttons">
+            <button id="button-ok" class="t-button secondary-color" (click)="onRemoveDialogHidden($event)">
+              {{ 'ok' | transloco }}
+            </button>
+          </div>
+        </div>
+      </dx-popup>
+    </div>
+</div>

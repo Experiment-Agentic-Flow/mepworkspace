@@ -6,7 +6,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE
 } from '@hcworkspace/data-models/estimate-models';
-import { AddTakeoffCanvasCommand } from '@hcworkspace/hcui/takeoff/data-access';
+import { AddTakeoffCanvasCommand } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { hot } from '@nrwl/angular/testing';
@@ -22,6 +22,7 @@ import { AnnotationGroup } from '../models/annotation-group.model';
 import { AnnotationsFacade } from './annotations.facade';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
+import { setActiveCanvasCommand } from './annotations.actions';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
@@ -272,21 +273,24 @@ describe('AnnotationEffects', () => {
   });
 
   describe('createAnnotationGroup$', () => {
-    it('should start the current takeoff', () => {
+   
+     it('should start the current takeoff', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockStartRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.createAnnotationGroup({}) });
       expect(effects.createAnnotationGroup$).toBeObservable(
-        hot('-a-|', { a: new AddTakeoffCanvasCommand(mockStartRunCommand) })
+        hot('-a-|', { a: AnnotationsActions.setActiveCanvasCommand(mockStartRunCommand) })
       );
     });
+
   });
 
   describe('cancelTakeoff$', () => {
+    
     it('should cancel the current takeoff', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockCancelRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.cancelTakeoff() });
       expect(effects.cancelTakeoff$).toBeObservable(
-        hot('-a-|', { a: new AddTakeoffCanvasCommand(mockCancelRunCommand) })
+        hot('-a-|', { a: AnnotationsActions.setActiveCanvasCommand(mockCancelRunCommand) })
       );
     });
   });
@@ -296,7 +300,7 @@ describe('AnnotationEffects', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockCancelRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.resetCurrentTakeoff() });
       expect(effects.resetCurrentTakeoff$).toBeObservable(
-        hot('-a-|', { a: new AddTakeoffCanvasCommand(mockCancelRunCommand) })
+        hot('-a-|', { a: AnnotationsActions.setActiveCanvasCommand(mockCancelRunCommand) })
       );
     });
   });
@@ -306,7 +310,7 @@ describe('AnnotationEffects', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockEndRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.saveAnnotationGroupSuccess(<AnnotationGroup>{}) });
       expect(effects.endRun$).toBeObservable(
-          hot('-a-|', { a: new AddTakeoffCanvasCommand(mockEndRunCommand) })
+          hot('-a-|', { a: AnnotationsActions.setActiveCanvasCommand(mockEndRunCommand) })
       );
     })
   })

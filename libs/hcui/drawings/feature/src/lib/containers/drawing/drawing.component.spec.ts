@@ -93,8 +93,10 @@ describe('DrawingComponent', () => {
     const stateServiceStub = {
       selectedEstimateId$: EMPTY,
       clearToken: () => { },
-      selectedEstimate$: of({}),
+      selectedEstimate$ :of({}),
       accessToken$: of('accessToken'),
+      enableMultiselection: of(true),
+      enableReordering: of(true),
       userId$: of("dummyUserId"),
       featureServerlessConversion$: of(false)
     };

@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { CreateCustomItemService, StateService } from '@hcworkspace/hcui/takeoff/data-access';
+import { CreateCustomItemService, StateService } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { take } from 'rxjs/operators';
 
 @Component({

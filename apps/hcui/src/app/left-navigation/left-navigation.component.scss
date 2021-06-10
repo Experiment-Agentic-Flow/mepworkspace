@@ -2,5 +2,12 @@
 
 #left-sidebar {
   background-color: $col_trimble_blue_dark;
+  color: $col_white;
   overflow: hidden;
+  position: relative;
+
+  .menu-bottom {
+    position: absolute;
+    bottom: 0;
+  }
 }

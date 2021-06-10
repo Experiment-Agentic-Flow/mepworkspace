@@ -36,14 +36,16 @@ describe('Wbs Selectors', () => {
     storeState = {
       workBreakdownStructures: {
         wbsReferenceDataList: wbsReferenceDataStub,
-        nodes: [<any>{ nodeName: 'testNode' }],
+        activeNodes: [<any>{ nodeName: 'activeTestNode' }],
+        deletedNodes: [<any>{ nodeName: 'deletedTestNode' }],
         lastCreatedNode: wbsNode,
         customerForest: 'customer_forest',
         customerTrees: [],
         nodesLoaded: true,
         additionalTreesToCreate: [],
         lastUsedNode: <any>{ nodeName: 'testNode' },
-        isManageWbsSliderOpened: false
+        isManageWbsSliderOpened: false,
+        isWbsUpdateInProgress: false
       },
     };
   });
@@ -81,9 +83,9 @@ describe('Wbs Selectors', () => {
     expect(result.id).toEqual('4567');
   });
 
-  it('getNodes should return the nodes from state', () => {
-    const result = wbsQuery.getNodes(storeState);
-    expect(result).toEqual([<any>{ nodeName: 'testNode' }]);
+  it('getActiveNodes should return the active nodes from state', () => {
+    const result = wbsQuery.getActiveNodes(storeState);
+    expect(result).toEqual([<any>{ nodeName: 'activeTestNode' }]);
   });
 
   it('getLastCreatedNode should return the last created node from state', () => {
@@ -159,5 +161,18 @@ describe('Wbs Selectors', () => {
     const result = wbsQuery.getIsManageWbsSliderOpened(storeState);
 
     expect(result).toBe(true);
+  });
+
+  it("getIsWbsUpdateInProgress() should return the current 'isWbsUpdateInProgress' status", () => {
+    const storeState = { workBreakdownStructures: { isWbsUpdateInProgress: true } };
+
+    const result = wbsQuery.getIsWbsUpdateInProgress(storeState);
+
+    expect(result).toBe(true);
+  });
+
+  it('getDeletedNodes should return the deleted nodes from state', () => {
+    const result = wbsQuery.getDeletedNodes(storeState);
+    expect(result).toEqual([<any>{ nodeName: 'deletedTestNode' }]);
   });
 });

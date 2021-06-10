@@ -5,6 +5,7 @@ import Constants from '../config/constants';
 import CallbackHandler from './callback-handler';
 import Selector from './selector';
 import Utilities from './utilities';
+import { ObjectUtils } from './utilities.object';
 
 /**
  * data persistence functions
@@ -81,7 +82,7 @@ export default class DataSerializer {
    * returns new object with rawShape in json format
    */
   //options: isNew, unCount, notify, context, recalcOrdinal, runEnded
-  static saveObject(objectToSave: any, options: any) {
+  static saveObject(objectToSave: any, options: SaveOptions) {
     var objectsToSave = [];
     objectsToSave.push(objectToSave);
     DataSerializer.saveObjects(objectsToSave, options);
@@ -89,12 +90,21 @@ export default class DataSerializer {
 
   /**
    * Saves objects to the database
-   * @param {objectToSave} the object to serialize.
-   * @param {options} isNew, unCount, notify, context, recalcOrdinal, runEnded.
+   * @param objectToSave the object to serialize.
+   * @param options isNew, unCount, notify, context, recalcOrdinal, runEnded.
    * returns new object with rawShape in json format
    */
+  static saveObjects(objectsToSave: any[], options: SaveOptions) {
+    const defaultOptions: SaveOptions = {
+      isNew: false,
+      unCount: false,
+      notify: false,
+      context: null,
+      recalcOrdinal: false,
+      runEnded: false,
+    };
+    options = Object.assign(defaultOptions, options);
 
-  static saveObjects(objectsToSave: any, options: any) {
     var objects = [];
     var groupCount = Utilities.getObjectGroupCounts(objectsToSave);
     for (var obj in objectsToSave) {
@@ -144,13 +154,14 @@ export default class DataSerializer {
       }
     }
     // prevent null saves
-    if (objects.length > 0)
+    if (objects.length > 0) {
       CallbackHandler.invoke({
         name: Constants.CALLBACK.saveAnnotationsCallBack,
         type: 'data',
         action: 'save',
         data: { objects: objects, options: options, groupCount: groupCount },
       });
+    }
   }
 
   /**
@@ -174,11 +185,11 @@ export default class DataSerializer {
     for (var obj in objectsToDelete) {
       if (objectsToDelete.hasOwnProperty(obj)) {
         if (objectsToDelete[obj].crossPoints !== undefined) {
-          Utilities.destroyObject(objectsToDelete[obj].crossPoints.line1);
-          Utilities.destroyObject(objectsToDelete[obj].crossPoints.line2);
+          ObjectUtils.destroy(objectsToDelete[obj].crossPoints.line1);
+          ObjectUtils.destroy(objectsToDelete[obj].crossPoints.line2);
         }
 
-        Utilities.destroyObject(objectsToDelete[obj]);
+        ObjectUtils.destroy(objectsToDelete[obj]);
       }
     }
   }
@@ -193,7 +204,7 @@ export default class DataSerializer {
     function deleteObjectLines(object: any) {
       var objectGroup = Selector.getObjectGroup(object.groupId);
       if (object.connectionIds.length === 1) {
-        Utilities.destroyObject(object.connections[0].line);
+        ObjectUtils.destroy(object.connections[0].line);
         Utilities.deleteLineConnections(object.connectionIds[0].lineId, objectGroup);
       }
 
@@ -203,7 +214,7 @@ export default class DataSerializer {
         const exitLineIdx = object.connectionIds.findIndex((x: { attach: string }) => x.attach === 'start');
         const exitLineId = object.connectionIds[exitLineIdx].lineId;
         const exitLineConnectIdx = object.connections.findIndex((x: { line: { id: any } }) => x.line.id === exitLineId);
-        Utilities.destroyObject(object.connections[exitLineConnectIdx].line);
+        ObjectUtils.destroy(object.connections[exitLineConnectIdx].line);
         Utilities.deleteLineConnections(object.connectionIds[exitLineIdx].lineId, objectGroup);
         Utilities.connectLineByOrdinal([object.connections[0]], object.ordinal + 2, objectGroup);
       }
@@ -239,7 +250,7 @@ export default class DataSerializer {
       if (linkedAnnotation && linkedAnnotation.id) {
         //If linked annotation is on this drawing, delete it normally. if not, delete manually via API
         objectsToDelete.push(linkedAnnotation);
-        Utilities.destroyObject(linkedAnnotation);
+        ObjectUtils.destroy(linkedAnnotation);
       } else {
         //TODO replace with call back
         // self.deleteRemoteAnnotationById(object.linkedView.revisionId, object.linkedView.targetAnnotationId);
@@ -250,7 +261,7 @@ export default class DataSerializer {
       objectsToDelete = Selector.getObjectGroup(object.groupId);
       for (var obj in objectsToDelete) {
         if (objectsToDelete.hasOwnProperty(obj)) {
-          Utilities.destroyObject(objectsToDelete[obj]);
+          ObjectUtils.destroy(objectsToDelete[obj]);
         }
       }
     } else {
@@ -277,7 +288,7 @@ export default class DataSerializer {
     var objectGroupId = object.groupId;
 
     objectsToDelete.push(object);
-    Utilities.destroyObject(object);
+    ObjectUtils.destroy(object);
 
     ActiveCanvas.canvas.requestRenderAll();
     CallbackHandler.invoke({ name: Constants.CALLBACK.startLoadScreenCallBack, type: 'notify', data: {} });
@@ -318,4 +329,13 @@ export default class DataSerializer {
 
     return true;
   }
+}
+
+interface SaveOptions {
+  isNew?: boolean;
+  unCount?: boolean;
+  notify?: boolean;
+  context?: any;
+  recalcOrdinal?: boolean;
+  runEnded?: boolean;
 }

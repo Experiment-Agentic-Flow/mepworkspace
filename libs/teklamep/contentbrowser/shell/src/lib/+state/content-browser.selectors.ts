@@ -4,13 +4,17 @@
 
 import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { TreeViewState } from './content-browser.reducer';
+import { EntityState, TreeViewState } from './content-browser.reducer';
 
 // TREE VIEW SECTION
 export const getTreeViewState = createFeatureSelector<TreeViewState>('TreeView');
 
 const getFilterCategories = createSelector(getTreeViewState, (state: TreeViewState) => {
   return state.filterCategories;
+});
+
+const getLoadingState = createSelector(getTreeViewState, (state: TreeViewState) => {
+  return state.isLoadingFilters;
 });
 
 const findFilter = (filterId: string, filters: SearchFilterCategory[]) => {
@@ -33,7 +37,21 @@ const getSelectedFilterCategories = createSelector(getTreeViewState, (state: Tre
   return [];
 });
 
+// ENTITY SECTION
+export const getEntityState = createFeatureSelector<EntityState>('Entity');
+
+const getSelectedEntity = createSelector(getEntityState, (state: EntityState) => {
+  return state.selectedEntity;
+});
+
+const getFilters = createSelector(getEntityState, (state: EntityState) => {
+  return state.filters;
+});
+
 export const contentBrowserSelectors = {
   getFilterCategories,
   getSelectedFilterCategories,
+  getSelectedEntity,
+  getFilters,
+  getLoadingState,
 };

@@ -11,17 +11,21 @@ export class LogonHelper {
   LogonPage: LogonPage;
 
   public async Logon(email: string, password: string) {
+    await this.LogonPage.ClickAcceptCookies();
     await this.LogonPage.EnterEmail(email);
+    await browser.sleep(3000);
     await this.LogonPage.ClickNextButton();
-    await browser.sleep(1000);
+    await browser.sleep(3000);
 
     await this.LogonPage.EnterPassword(password);
+    await browser.sleep(3000);
     await this.LogonPage.ClickSignIn();
+    await browser.sleep(3000);
   }
 
   public async LogonTest(email: string, password: string) {
     await this.Logon(email, password);
-    await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+    await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
   }
 
   public async VerifyInvalidLogon() {
@@ -29,6 +33,7 @@ export class LogonHelper {
   }
 
   public async VerifyLogon() {
+    await browser.sleep(3000);
     return await browser.getTitle();
   }
 } // End of LogonHelper

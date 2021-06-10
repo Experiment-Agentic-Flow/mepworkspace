@@ -1,3 +1,4 @@
+import { browser } from 'protractor/built';
 import { CustomerHelper } from '../../common/helpers/common/customer.helper';
 import { NavigationHelper } from '../../common/helpers/common/navigation.helper';
 import * as CommonResources from '../../common/resources/common.resources.json';
@@ -10,13 +11,16 @@ describe('Default Value', () => {
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
       await new NavigationHelper().Estimates();
+      await browser.sleep(3000);
     } else {
-      await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
+      await browser.sleep(3000);
     }
   });
 
   it('Create Estimate - Measurement Units (Region: United States)', async () => {
     await new EstimatesPage().ClickCreateYourFirstEstimateButton();
+    await browser.sleep(3000);
     expect(await new CreateEstimatePage().GetMeasurementUnitsValue()).toBe(CommonResources.USCustomaryUnits);
   });
 });

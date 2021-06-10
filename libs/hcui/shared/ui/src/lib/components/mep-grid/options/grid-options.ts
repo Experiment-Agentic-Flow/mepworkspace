@@ -1,31 +1,37 @@
+import { createExcelExportOptions } from './excel-export-options';
 import { MEPExtensionMethods } from '../extensions/extension-methods';
 import { MEPColumnOptions } from './column-options';
 import { createEditingOptions } from './editing-options';
 import { createGroupingOptions } from './grouping-options';
 import { createPagingOptions } from './paging-options';
 import { createScrollOptions } from './scroll-options';
-import { createSelectionOptions } from './selection-options';
+import { createSelectionOptions, MEPSelectionOptions } from './selection-options';
 import { createStateStoreOptions } from './state-store-options';
+import { createKeyboardNavigationOptions } from './keyboard-navigation-options';
 import { dxDataGridOptions } from 'devextreme/ui/data_grid';
 import { MEPSummaryOptions } from './summary-options';
 import * as _ from 'lodash';
+import { createToolbarOptions, MEPToolbarOptions } from './toolbar-options';
 
 // https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/
-export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns'|'summary'> {
+export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns' | 'summary' | 'selection'> {
   currencySymbol?: string;
   extensionMethods?: MEPExtensionMethods;
   columns: MEPColumnOptions[];
   summary?: MEPSummaryOptions;
   columnAutoWidth?: boolean;
+  toolbarOptions?: MEPToolbarOptions;
+  selection?: MEPSelectionOptions;
 }
 
-export const defaultMEPGridOptions: MEPGridOptions  = {
+export const defaultMEPGridOptions: MEPGridOptions = {
   dataSource: [],
   allowColumnReordering: true,
   allowColumnResizing: true,
   columnAutoWidth: true,
   columns: [],
   editing: createEditingOptions(),
+  export: createExcelExportOptions(),
   height: '100%',
   hoverStateEnabled: true,
   noDataText: undefined,
@@ -41,17 +47,19 @@ export const defaultMEPGridOptions: MEPGridOptions  = {
   width: undefined,
   grouping: createGroupingOptions(),
   summary: {},
+  toolbarOptions: createToolbarOptions(),
   wordWrapEnabled: true,
   columnResizingMode: 'widget',
+  keyboardNavigation: createKeyboardNavigationOptions(),
 };
 
 /**
  * Create default options for the MEP Grid.
- * @praram options: Grid Options. Overlapping options will override their defaults.
+ * @param options: Grid Options. Overlapping options will override their defaults.
  **/
 export const createGridOptions = (options: Partial<MEPGridOptions>): MEPGridOptions => {
   if (!options.columns?.length) throw new Error("'specified grid options missing property 'columns'");
   //this is needed because the `defaultMEPGridOptions` will get overriden otherwise
-  const defaultGridOptions =  _.cloneDeep(defaultMEPGridOptions);
+  const defaultGridOptions = _.cloneDeep(defaultMEPGridOptions);
   return { ...defaultGridOptions, ...options };
 };

@@ -1,20 +1,18 @@
 <div class="container-fluid p-0" *transloco="let t; read: 'sites'">
-  <div class="row sites-header-space">
-    <h1 id="sites-title">{{ t('title') }}</h1>
-  </div>
-
-  <div class="row sites-header-space">
-    <button class="theme-button-primary" id="createNewSite" (click)="onOpenSitesPanel()">{{
-      t('createNew')
-    }}</button>
+  <div class="row no-gutters p-2" id="sitesActionBar">
+    <div class="col text-right">
+      <button class="theme-button-primary" id="createNewSite" (click)="onOpenSitesPanel()">{{ t('createNew') }}</button>
+    </div>
   </div>
 
   <div>
     <mep-sites-panel
       [isPanelOpen]="isPanelOpen$ | async"
       [isSpinnerVisible]="isSpinnerVisible$ | async"
+      [selectedSite]="selectedSite"
       (saveSite)="onSaveSite($event)"
       (closeSitesPanel)="onCloseSitesPanel()"
+      (deleteSite)="onDeleteSite($event)"
     >
     </mep-sites-panel>
   </div>
@@ -29,7 +27,7 @@
       [showRowLines]="true"
       [showBorders]="true"
       [hoverStateEnabled]="true"
-      (onRowClick)="editSelectedSite($event)"
+      (onRowClick)="openSitePanelForEdit($event)"
     >
       <dxi-column id="sorter" [visible]="false" dataField="name" sortOrder="asc" name="sorter"> </dxi-column>
       <dxi-column dataField="name" caption="{{ t('siteNameColumn') }}" [allowSorting]="false" cssClass="header-column">

@@ -4,10 +4,13 @@ import { ContractsOverviewComponent } from './containers/contracts-overview/cont
 import { Route } from '@angular/router';
 import { TranslocoModule } from '@ngneat/transloco';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
-import { ContractsFacade, ContractsResolverService } from '@hcworkspace/hcui/contracts/data-access';
+import { ContractsResolverService } from '@hcworkspace/hcui/contracts/data-access';
 import { DxDataGridModule } from 'devextreme-angular';
 import { ContractsListComponent } from './components/contracts-list/contracts-list.component';
-import { HcuiContractsUiModule } from '@hcworkspace/hcui/contracts/ui';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { ContractPanelComponent } from './components/contract-panel/contract-panel.component';
+import { ReactiveFormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 export const contractsRoutes: Route[] = [
   {
@@ -19,13 +22,15 @@ export const contractsRoutes: Route[] = [
 
 @NgModule({
   imports: [
-    CommonModule, 
-    TranslocoModule, 
-    HcuiSharedUiModule, 
+    CommonModule,
+    ReactiveFormsModule,
+    TranslocoModule,
+    TranslocoLocaleModule,
+    HcuiSharedUiModule,
+    NgSelectModule,
     DxDataGridModule,
-    HcuiContractsUiModule
   ],
-  providers: [ContractsFacade, ContractsResolverService],
-  declarations: [ContractsOverviewComponent, ContractsListComponent ],
+  declarations: [ContractsOverviewComponent, ContractsListComponent, ContractPanelComponent],
+  exports: [ContractPanelComponent],
 })
 export class HcuiContractsFeatureModule { }

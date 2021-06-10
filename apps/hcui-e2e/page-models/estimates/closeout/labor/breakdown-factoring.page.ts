@@ -1,4 +1,4 @@
-import { by, element, protractor } from 'protractor/built';
+import { browser, by, element, protractor } from 'protractor/built';
 import { EventHandler } from '../../../../common/handlers/event-handler';
 import * as DrawingBreakdownResources from '../../../../common/resources/estimates/closeout/labor/breakdown-factoring/drawing-breakdown/drawing-breakdown.resources';
 import * as SystemBreakdownResources from '../../../../common/resources/estimates/closeout/labor/breakdown-factoring/system-breakdown/system-breakdown.resources';
@@ -156,7 +156,9 @@ export class BreakdownFactoringPage {
 
   public async SelectDrawingFromBreakdownDropdown() {
     await this.EventHandler.Click(this.BreakdownDropdown);
+    await browser.sleep(3000);
     const CountOfDrawingBreakdowns = await this.DrawingBreakdown.count();
+    await browser.sleep(3000);
     CountOfDrawingBreakdowns > 1
       ? await this.EventHandler.Click(this.DrawingBreakdown, 1)
       : await this.EventHandler.Click(this.DrawingBreakdown);

@@ -574,14 +574,8 @@ describe('ContactSelectComponent', () => {
       postalCode: '',
       country: '',
     };
-    const updatedContacts = [...mockedContacts, contactCreatedOnTheFly];
-    fixture = TestBed.createComponent(ContactSelectComponent);
-    component = fixture.componentInstance;
-    component.contacts$ = hot('-a-b-|', { a: mockedContacts, b: updatedContacts });
-    fixture.detectChanges();
-
-    getTestScheduler().flush();
-    fixture.detectChanges();
+    
+    component.onContactOnTheFlyCreated(contactCreatedOnTheFly);
 
     expect(component.contactSelectForm.get('selectedContactsFormControl').value).toEqual([contactCreatedOnTheFly]);
   });
@@ -601,34 +595,12 @@ describe('ContactSelectComponent', () => {
       postalCode: '',
       country: '',
     };
-    const updatedContacts = [...mockedContacts, contactCreatedOnTheFly];
-    fixture = TestBed.createComponent(ContactSelectComponent);
-    component = fixture.componentInstance;
     spyOn(component.selectedContactsChange, 'emit');
-    component.contacts$ = hot('-a-b-|', { a: mockedContacts, b: updatedContacts });
-    fixture.detectChanges();
 
-    getTestScheduler().flush();
-    fixture.detectChanges();
+    component.onContactOnTheFlyCreated(contactCreatedOnTheFly);
 
     expect(component.selectedContactsChange.emit).toHaveBeenCalledTimes(1);
   });
-
-  it('should not update the selected contacts into the selectedContactsFormControl when there is not a new one created on the fly', fakeAsync(() => {
-    fixture = TestBed.createComponent(ContactSelectComponent);
-    component = fixture.componentInstance;
-    component.contacts$ = hot('-a-b-|', { a: mockedContacts, b: mockedContacts });
-    fixture.detectChanges();
-    component.contactSelectForm.patchValue({
-      selectedContactsFormControl: [mockedContacts[0]],
-    });
-    tick();
-
-    getTestScheduler().flush();
-    fixture.detectChanges();
-
-    expect(component.contactSelectForm.get('selectedContactsFormControl').value).toEqual([mockedContacts[0]]);
-  }));
 
   it('onContactSelectorFooterOut should set isMouseOnContactSelectorFooter on false when the mouse is moved off the footer', () => {
     component.isMouseOnContactSelectorFooter = true;

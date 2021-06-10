@@ -79,71 +79,28 @@ export class FabricExtensionsObject {
             p.x *= obj.scaleX;
             p.y *= obj.scaleY;
           }
-          obj.scaleX = 1;
-          obj.scaleY = 1;
-          obj.width = obj.getBoundingBox().width;
-          obj.height = obj.getBoundingBox().height;
+          resizeToBoundingBox(obj);
           break;
         }
         case 'triangle':
         case 'line':
-        case 'rect': {
-          this.width *= this.scaleX;
-          this.height *= this.scaleY;
-          this.scaleX = 1;
-          this.scaleY = 1;
-        }
-        default:
+        case 'rect':
+        case 'rectangleWorkspace':
+          resizeToBoundingBox(this);
           break;
       }
     };
 
-    fabric.Object.prototype.getBoundingBox = function () {
-      let minX: number;
-      let minY: number;
-      let maxX: number;
-      let maxY: number;
-      switch (this.type) {
-        case 'polygon':
-        case 'polyline':
-          const points = this.get('points');
+    function resizeToBoundingBox(obj: fabric.Object) {
+      obj.width = distanceBetween(obj.aCoords.tr, obj.aCoords.tl) - obj.strokeWidth;
+      obj.height = distanceBetween(obj.aCoords.bl, obj.aCoords.tl) - obj.strokeWidth;
+      obj.scaleX = 1;
+      obj.scaleY = 1;
+    }
 
-          for (let i = 0; i < points.length; i++) {
-            if (typeof minX == undefined) {
-              minX = points[i].x;
-            } else if (points[i].x < minX) {
-              minX = points[i].x;
-            }
-            if (typeof minY == undefined) {
-              minY = points[i].y;
-            } else if (points[i].y < minY) {
-              minY = points[i].y;
-            }
-            if (typeof maxX == undefined) {
-              maxX = points[i].x;
-            } else if (points[i].x > maxX) {
-              maxX = points[i].x;
-            }
-            if (typeof maxY == undefined) {
-              maxY = points[i].y;
-            } else if (points[i].y > maxY) {
-              maxY = points[i].y;
-            }
-          }
-          break;
-        default:
-          minX = this.left;
-          minY = this.top;
-          maxX = this.left + this.width;
-          maxY = this.top + this.height;
-      }
-      return {
-        topLeft: new fabric.Point(minX, minY),
-        bottomRight: new fabric.Point(maxX, maxY),
-        width: maxX - minX,
-        height: maxY - minY,
-      };
-    };
+    function distanceBetween(point1: fabric.Point, point2: fabric.Point) {
+      return Math.hypot(point1.x - point2.x, point1.y - point2.y);
+    }
   }
 }
 
@@ -155,12 +112,6 @@ declare global {
        * recalculating bounding box where necessary
        */
       resizeToScale(): void;
-      getBoundingBox(): {
-        topLeft: fabric.Point;
-        bottomRight: fabric.Point;
-        width: number;
-        height: number;
-      };
     }
   }
 }

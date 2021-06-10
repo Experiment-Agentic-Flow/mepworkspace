@@ -6,7 +6,7 @@ import { TakeoffPricingGridColumns } from "../../../../page-models/estimates/tak
 export class CreateCustomItemHelper {
     async createAndTakeoffCustomItem(customItem: CustomItemPageDataModel) {
         await new EstimateTakeoffPage().clickCustomItemButton();
-
+        await new CreateAndAddTakeoffItemPage().clickCreateItemButton();
         await new CreateAndAddTakeoffItemPage().enterItemDescription(customItem.ItemDescription);
         await new CreateAndAddTakeoffItemPage().enterCatalogNumber(customItem.CatalogNumber);
         await new CreateAndAddTakeoffItemPage().enterQuantity(customItem.Quantity);
@@ -15,21 +15,19 @@ export class CreateCustomItemHelper {
         if(customItem.SizeTwo) { await new CreateAndAddTakeoffItemPage().enterSizeTwo(customItem.SizeTwo); } 
         if(customItem.SizeThree) { await new CreateAndAddTakeoffItemPage().enterSizeThree(customItem.SizeThree); }
 
-        //await new CreateAndAddTakeoffItemPage().enterMaterial(customItem.Material);
+        if(customItem.WorkBreakdown) { await new CreateAndAddTakeoffItemPage().enterWorkBreakdown(customItem.WorkBreakdown); }
         if(customItem.ItemType) { await new CreateAndAddTakeoffItemPage().enterItemType(customItem.ItemType); }
         await new CreateAndAddTakeoffItemPage().enterManuafacturer(customItem.Manufacturer);
 
         await new CreateAndAddTakeoffItemPage().enterPrice(customItem.Price);
         
-        //await new CreateAndAddTakeoffItemPage().clickPricePanel();
-        //await new CreateAndAddTakeoffItemPage().enterPriceLaborUnitPriceTab(customItem.PriceLaborUnitPriceTab);
         await new CreateAndAddTakeoffItemPage().enterLabor(customItem.Labor);
-        // await new CreateAndAddTakeoffItemPage().enterPriceLaborUnitLaborTab(customItem.PriceLaborUnitLaborTab);
 
         await new CreateAndAddTakeoffItemPage().clickCreateAndCommitButton();
     }
 
     async takeoffItem(takeoffItem: TakeoffItemDataModel) {
+        await new CreateAndAddTakeoffItemPage().clickTakeoffButton();
         await browser.sleep(2000);
         await new CreateAndAddTakeoffItemPage().enterTakeOffItemQuantity(takeoffItem.Quantity);
         await new CreateAndAddTakeoffItemPage().clickTakeoffItemCommitButton();

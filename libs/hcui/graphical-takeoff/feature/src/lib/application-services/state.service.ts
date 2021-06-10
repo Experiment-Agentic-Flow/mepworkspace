@@ -14,6 +14,7 @@ export abstract class StateService {
   abstract allScales$: Observable<Scale[]>;
   abstract annotationGroups$: Observable<AnnotationGroup[]>
   abstract contentProviders$: Observable<ContentProvider[]>;
+  abstract favoritesContentProviders$: Observable<ContentProvider[]>;
   abstract contentViewType$: Observable<ContentViewType>;
   abstract convertingDrawings$: Observable<Drawing[]>;
   abstract drawingAnnotations$: Observable<any>
@@ -23,23 +24,26 @@ export abstract class StateService {
   abstract currencySymbol$: Observable<string>;
   abstract drawingsConvertURI: string;
   abstract estimateIndustry$: Observable<any>;
+  abstract featureFavoriteListMgmt$: Observable<boolean>;
   abstract isAddTakeoffItemSliderOpened$: Observable<boolean>;
   abstract isCanvasRefreshEnabled$: Observable<boolean>;
   abstract isCustomItemSpinnerVisible$: Observable<any>;
   abstract isCustomItemSubmitted$: Observable<any>;
-  abstract isEstimateItemCreated$: Observable<any>;
-  abstract isEstimateItemError$: Observable<any>;
+  abstract isLineItemCreated$: Observable<any>;
+  abstract isLineItemError$: Observable<any>;
   abstract isEUContent$: Observable<boolean>;
   abstract isBaseManageWbsEnabled$: Observable<boolean>;
   abstract isManageWbsSliderOpened$: Observable<boolean>;
   abstract isSwissRegion$: Observable<boolean>;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
-  abstract selectedEstimateLineItem$: Observable<EstimateLineItem>;
+  abstract selectedLineItem$: Observable<EstimateLineItem>;
   abstract userId$: Observable<string>;
   abstract featureWBS$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
   abstract lastUsedNode$: Observable<WbsNode>;
+  abstract featureServerSideCalculations$: Observable<boolean>;
+  abstract lcFeatures$: Observable<boolean>;
 
   abstract addCanvasCommand(command: CanvasCommand);
   abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode);
@@ -59,19 +63,19 @@ export abstract class StateService {
   abstract loadAnnotationsForDrawing(drawingId: string);
   abstract reloadAuditTrail();
   abstract resetCurrentTakeoff();
-  abstract clearSelectedEstimateLineItem();
+  abstract clearSelectedLineItem();
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
   abstract saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup);
   abstract selectDrawing(drawing: any): any;
   abstract selectDrawingScale(scaleId: string);
-  abstract setSelectedEstimateLineItem(lineItem: EstimateLineItem);
+  abstract setSelectedLineItem(lineItem: EstimateLineItem);
   abstract setScale(scale, activeDrawing): void;
   abstract toggleAddTakeoffItemSlider(value: boolean);
   abstract toggleCanvasRefresh(isCanvasRefreshEnabled: boolean);
   abstract updateCurrentAnnotationGroup(shapes: Annotation[]);
   abstract updateCustomItemSpinnerSource(showSpinner: boolean);
   abstract updateCustomItemSubmittedSource(shouldClearForm: boolean);
-  abstract updateSelectedEstimateLineItemMeasureType(measureType: string);
-  abstract takeoffQuantityChanged(quantity: number);
+  abstract updateSelectedLineItemMeasureType(measureType: string);
+  abstract updateSelectedLineItemQuantity(quantity: number);
   abstract toggleManageWbsSlider(isOpened: boolean);
 }

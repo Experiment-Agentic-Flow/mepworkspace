@@ -1,5 +1,5 @@
 import { BehaviorSubject, EMPTY } from 'rxjs';
-import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import {
@@ -24,6 +24,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   isAlive = true;
   isCustomItemSubmitted$: Observable<boolean>;
   isCustomItemSpinnerVisible$: Observable<boolean>;
+  isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
 
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
@@ -36,6 +37,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   selectedCustomItem: EstimateLineItem;
   viewType$ = this.stateService.contentViewType$;
   isTakeoffItemSliderOpened = false;
+  isCreateCustomItemSliderOpened = false;
   shouldDeselectRow = new BehaviorSubject(false);
   isCustomFormSubmitted = false;
   selectedWbsNode$: Observable<WbsNode>;
@@ -54,11 +56,10 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       .subscribe(([selectedEstimateId, accessToken]) => {
         const filter: FilterOptions = {
           estimateId: selectedEstimateId,
-          catalog: 'Custom',
+          catalog: Catalog.Custom,
         };
         const requestOptions: RequestOptions = {
           filterOptions: filter,
-          distinctBy: 'ItemId',
         };
         this.itemsDataSource = this.estimateItemService.loadItems(this.itemsDataSource, accessToken, requestOptions);
         this.selectedEstimateId = selectedEstimateId;
@@ -75,24 +76,28 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.estimateTakeoffFacade.isEstimateItemCreated$.pipe(takeWhile(() => this.isAlive)).subscribe((isItemCreated) => {
+    this.estimateTakeoffFacade.isLineItemCreated$.pipe(takeWhile(() => this.isAlive)).subscribe((isItemCreated) => {
       //only when a custom item is created reload the grid, clear the form and stop the spinner
-      if (isItemCreated && this.isCustomFormSubmitted) {
-        this.itemsDataSource.reload();
+      if (isItemCreated) {
+        if (this.isCustomFormSubmitted) {
+          this.itemsDataSource.reload();
+        }
+
         this.estimateItemService.updateCustomItemSubmittedSource(true);
         this.estimateItemService.updateCustomItemSpinnerSource(false);
+        this.isCreateCustomItemSliderOpened = false;
+        this.isTakeoffItemSliderOpened = false;
+        this.shouldDeselectRow.next(true);
       }
     });
 
-    this.estimateTakeoffFacade.isEstimateItemError$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe((isEstimateItemError) => {
-        // only for a custom item, in case of error stop the spinner and do not clear the form
-        if (isEstimateItemError && this.isCustomFormSubmitted) {
-          this.estimateItemService.updateCustomItemSubmittedSource(false);
-          this.estimateItemService.updateCustomItemSpinnerSource(false);
-        }
-      });
+    this.estimateTakeoffFacade.isLineItemError$.pipe(takeWhile(() => this.isAlive)).subscribe((isEstimateItemError) => {
+      // only for a custom item, in case of error stop the spinner and do not clear the form
+      if (isEstimateItemError) {
+        this.estimateItemService.updateCustomItemSubmittedSource(false);
+        this.estimateItemService.updateCustomItemSpinnerSource(false);
+      }
+    });
 
     this.isCustomItemSubmitted$ = this.estimateItemService.isCustomItemSubmitted$;
     this.isCustomItemSpinnerVisible$ = this.estimateItemService.isCustomItemSpinnerVisible$;
@@ -102,7 +107,8 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.estimateIndustry$ = this.stateService.estimateIndustry$;
     this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
-}
+    this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
+  }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.estimateItemService.updateCustomItemSpinnerSource(true);
@@ -111,6 +117,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   }
 
   onAddTakeoffItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
+    this.estimateItemService.updateCustomItemSpinnerSource(true);
     this.isCustomFormSubmitted = false;
     const estimateTakeoffItem: EstimateLineItem = {
       id: null,
@@ -146,26 +153,30 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     estimateTakeoffItem.id = null;
 
     this.stateService.addEstimateItem(estimateTakeoffItem, node);
-
-    this.isTakeoffItemSliderOpened = false;
-    this.shouldDeselectRow.next(true);
   }
 
   onCustomItemSelected(rowEventObject) {
     this.isTakeoffItemSliderOpened = true;
     this.selectedCustomItem = rowEventObject;
     this.selectedCustomItem.quantity = null;
+    this.selectedCustomItem.priceTotal = 0;
+    this.selectedCustomItem.laborTotal = 0;
     this.selectedCustomItem.wbsMetadata = null;
     this.toggleManageWbsSlider(false);
   }
 
   onCancelForm() {
+    this.isCreateCustomItemSliderOpened = false;
     this.isTakeoffItemSliderOpened = false;
     this.shouldDeselectRow.next(true);
   }
 
   toggleManageWbsSlider(isOpened: boolean) {
     this.stateService.toggleManageWbsSlider(isOpened);
+  }
+
+  onCreateCustomItem() {
+    this.isCreateCustomItemSliderOpened = true;
   }
 
   ngOnDestroy(): void {

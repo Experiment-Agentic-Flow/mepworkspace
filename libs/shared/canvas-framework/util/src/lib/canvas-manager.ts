@@ -36,8 +36,11 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import PointGroupTool from './tools/point-group';
+import PolygonTool from './tools/polygon';
+import HighlighterLineTool from './tools/highlighter-line';
 
 import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationToolsHandler } from './tools/tools.handler';
 
 /** Core Annotation Manager functions including "public" API
  *  DOES WAY TOO MUCH!!!
@@ -61,34 +64,8 @@ export class CanvasManager implements IMEPCanvas {
   }
 
   bindConnectedObjects() {
-    var objects = ActiveCanvas.canvas.getObjects() as any;
-
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        //if connectee has an entering line (line1)
-
-        if (objects[obj].connectionIds) {
-          //loop through connectionIds and locate matching object by id, connect found object to object being iterated on.
-          for (const key in objects[obj].connectionIds) {
-            if (objects[obj].connectionIds.hasOwnProperty(key)) {
-              const foundObj = objects[obj].connectionIds[key];
-              const objToConnect = objects.filter((objs: { id: any }) => objs.id === foundObj.lineId);
-              if (objToConnect && objToConnect.length === 1) {
-                var connection = [
-                  { attach: foundObj.attach, line: objToConnect[0], mirror: foundObj.mirror, mirrorObj: null },
-                ];
-                if (foundObj.mirror && foundObj.mirrorObjId) {
-                  const mirrorObj = objects.filter((objs: { id: any }) => objs.id === foundObj.mirrorObjId);
-                  connection[0].mirrorObj = mirrorObj[0];
-                }
-                Connection.connect(objects[obj], connection);
-                objects[obj].updateConnections(true);
-              }
-            }
-          }
-        }
-      }
-    }
+    const objects = ActiveCanvas.canvas.getObjects();
+    Connection.bindConnectedObjects(objects);
   }
 
   bindObjectDecorations() {
@@ -271,6 +248,7 @@ export class CanvasManager implements IMEPCanvas {
     Config.showAdderAndElevation = options.showAdderAndElevation;
 
     //text
+    Config.showSegmentLength = options.showSegmentLength !== false;
     Config.perimeter = options.perimeter;
     Config.area = options.area;
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
@@ -305,9 +283,8 @@ export class CanvasManager implements IMEPCanvas {
 
     //tools
     ConnectedLineTool.bindToolConnectedLine();
-    //self.bindToolConnectedPolygon(); NUKED OLD IMPLEMENTATION IT WAS VERY VERY BAD
+    PolygonTool.bindTool();
     CalibrateScaleTool.bindToolCalibrateScale();
-    RectangleWorkspaceTool.bindToolRectangleWorkspace();
     ArrowLineTool.bindToolArrowLine();
     PointGroupTool.bindToolPointGroup();
     RectangleTool.bindToolRectangle();
@@ -315,10 +292,15 @@ export class CanvasManager implements IMEPCanvas {
     StickyNoteTool.bindToolStickyNote();
     HighlighterTool.bindToolHighlighter();
     SearchResultsTool.bindToolSearchResult();
-    DimensionLineTool.bindToolDimensionLine();
     LinkedViewTool.bindToolLinkedView();
-    // self.bindToolAutoCount(); autocount is now a mode see bindmodepatternsearch
     PaintBrushTool.bindToolBrush();
+
+    const toolsHandler = new AnnotationToolsHandler();
+    toolsHandler.bindTools(ActiveCanvas.canvas, [
+      new DimensionLineTool(),
+      new HighlighterLineTool(),
+      new RectangleWorkspaceTool(),
+    ]);
 
     //modes
     PatternSearchMode.bindModePatternSearch();
@@ -686,9 +668,7 @@ export class CanvasManager implements IMEPCanvas {
   }
 
   changeToolProperties(properties: any) {
-    ActiveTool.properties.baseFill = ActiveTool.properties.fill = properties.fill;
-    ActiveTool.properties.baseStroke = ActiveTool.properties.stroke = properties.stroke;
-    ActiveTool.properties.baseVertexStroke = ActiveTool.properties.vertexStroke = properties.vertexStroke;
+    ActiveTool.changeProperties(properties);
   }
 
   updateAnnotationReview(object: any, properties: any) {
@@ -1255,7 +1235,7 @@ export class CanvasManager implements IMEPCanvas {
 
   setDrawingScale(scale: any) {
     if (scale) {
-      Config.SCALEMULTIPLIER = Calculate.scaleMultiplier(scale);
+      Config.SCALEMULTIPLIER = Calculate.getScaleMultiplier(scale);
       Config.DRAWINGSCALE = scale;
     }
   }
@@ -1388,7 +1368,7 @@ export class CanvasManager implements IMEPCanvas {
             y = results[obj].centerY;
           }
 
-          var coord = Calculate.originOffsetFlipY(x, y);
+          const coord = Calculate.getOriginOffsetFlipY(x, y);
           options.left = coord.x;
           options.top = coord.y;
           options.width = 15;
@@ -1462,7 +1442,7 @@ export class CanvasManager implements IMEPCanvas {
           y = results[obj].centerY;
         }
 
-        var coord = Calculate.originOffsetFlipY(x, y);
+        const coord = Calculate.getOriginOffsetFlipY(x, y);
         options.left = coord.x;
         options.top = coord.y;
         options.width = results[obj].width;

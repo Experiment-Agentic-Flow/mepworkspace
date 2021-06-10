@@ -1,9 +1,9 @@
 import { Store } from '@ngrx/store';
-import { EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { hot, getTestScheduler } from 'jasmine-marbles';
 import { MepAuthenticateFacade } from './mep-authenticate.facade';
-import { ClearSession, ClearToken, GetSession, Login, Logout, SetToken } from './mep-authenticate.actions';
+import { AuthenticatedLogin, Authorize, ClearSession, ClearToken, GetSession, Login, Logout, SetToken } from './mep-authenticate.actions';
 import { mepAuthenticateQuery } from './mep-authenticate.selectors';
 
 describe('MepAuthenticateFacade', () => {
@@ -104,63 +104,105 @@ describe('MepAuthenticateFacade', () => {
     });
   });
 
-  it('should dispatch a ClearSession action', () => {
-    const storeStub = TestBed.inject(Store);
+  describe('clearSession', () => {
+    it('should dispatch a ClearSession action', () => {
+      const storeStub = TestBed.inject(Store);
 
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
-    const facade = new MepAuthenticateFacade(storeStub);
-    facade.clearSession();
+      const facade = new MepAuthenticateFacade(storeStub);
+      facade.clearSession();
 
-    const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(jasmine.any(ClearSession));
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(jasmine.any(ClearSession));
+    });
   });
 
-  it('should dispatch a GetSession action', () => {
-    const storeStub = TestBed.inject(Store);
+  describe('getSession', () => {
+    it('should dispatch a GetSession action', () => {
+      const storeStub = TestBed.inject(Store);
 
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
-    const facade = new MepAuthenticateFacade(storeStub);
-    facade.getSession();
+      const facade = new MepAuthenticateFacade(storeStub);
+      facade.getSession();
 
-    const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(jasmine.any(GetSession));
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(jasmine.any(GetSession));
+    });
   });
 
-  it('should dispatch a SetToken action with the current session token', () => {
-    const storeStub = TestBed.inject(Store);
+  describe('setToken', () => {
+    it('should dispatch a SetToken action with the current session token', () => {
+      const storeStub = TestBed.inject(Store);
 
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
-    const facade = new MepAuthenticateFacade(storeStub);
-    facade.setToken(<any>{});
+      const facade = new MepAuthenticateFacade(storeStub);
+      facade.setToken(<any>{});
 
-    const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(jasmine.any(SetToken));
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(jasmine.any(SetToken));
+    });
   });
 
-  it('should dispatch a ClearToken action', () => {
-    const storeStub = TestBed.inject(Store);
+  describe('clearToken', () => {
+    it('should dispatch a ClearToken action', () => {
+      const storeStub = TestBed.inject(Store);
 
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
-    const facade = new MepAuthenticateFacade(storeStub);
-    facade.clearToken();
+      const facade = new MepAuthenticateFacade(storeStub);
+      facade.clearToken();
 
-    const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(jasmine.any(ClearToken));
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(jasmine.any(ClearToken));
+    });
   });
 
-  it('should dispatch a Login action', () => {
-    const storeStub = TestBed.inject(Store);
+  describe('authorize', () => {
+    it('should dispatch a Authorize action', () => {
+      const accessToken = 'test-access-token';
 
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const storeStub = TestBed.inject(Store);
 
-    const facade = new MepAuthenticateFacade(storeStub);
-    facade.login(<any>{}, <any>{});
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
-    const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(jasmine.any(Login));
+      const facade = new MepAuthenticateFacade(storeStub);
+      facade.authorize(accessToken);
+
+      const action = dispatchSpy.calls.first().args[0] as Authorize;
+      expect(action).toEqual(jasmine.any(Authorize));
+      expect(action.accessToken).toBe(accessToken);
+    });
+  });
+
+  describe('login', () => {
+    it('should dispatch a Login action', () => {
+      const storeStub = TestBed.inject(Store);
+
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+      const facade = new MepAuthenticateFacade(storeStub);
+      facade.login(<any>{}, <any>{});
+
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(jasmine.any(Login));
+    });
+  });
+
+  describe('authenticatedLogin', () => {
+    it('should dispatch an AuthenticatedLogin action', () => {
+      const storeStub = TestBed.inject(Store);
+
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+      const facade = new MepAuthenticateFacade(storeStub);
+      facade.sessionToken$ = of(<any>{});
+      facade.authenticatedLogin();
+
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(jasmine.any(AuthenticatedLogin));
+    });
   });
 });

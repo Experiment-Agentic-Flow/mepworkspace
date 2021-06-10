@@ -4,12 +4,15 @@
 
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { ErrorState, UserInfoState } from '@hcworkspace/teklamep/shared/state';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
-import { TreeViewState } from '../+state/content-browser.reducer';
+import { ContentBrowserFacade } from '../+state/content-browser.facade';
+import { EntityState, TreeViewState } from '../+state/content-browser.reducer';
 import { ContentBrowserShellComponent } from './content-browser-shell.component';
 
 describe('ContentBrowserShellComponent', () => {
@@ -19,35 +22,130 @@ describe('ContentBrowserShellComponent', () => {
   let store: MockStore<{
     TreeView: TreeViewState;
     Error: ErrorState;
-    UserInfo: UserInfoState
+    UserInfo: UserInfoState;
+    Entity: EntityState;
   }>;
+  let contentBrowserFacade: ContentBrowserFacade;
+
+  const filtersMock = [
+    {
+      filterKey: 'manufacturers',
+      filterHeading: 'Manufacturer',
+      filterValue: 'manufacturers',
+      hasChildren: true,
+      id: 'manufacturer_id',
+      children: [
+        {
+          filterHeading: 'Trimble Generic - Trimble Generic',
+          filterKey: 'Trimble Generic - Trimble Generic',
+          hasChildren: true,
+          filterValue: 'Trimble Generic - Trimble Generic',
+          id: 'c2b07b47-1e6a-f00a-81de-7ba6c0a8070f',
+        },
+        {
+          filterHeading: 'Eaton Corporation - Crouse-Hinds',
+          filterKey: 'Eaton Corporation - Crouse-Hinds',
+          hasChildren: true,
+          filterValue: 'Eaton Corporation - Crouse-Hinds',
+          id: 'f2dd7512-2ca0-0a9d-2548-8f6899c95259',
+        },
+        {
+          filterHeading: 'General Electric Company - GE',
+          filterKey: 'General Electric Company - GE',
+          hasChildren: true,
+          filterValue: 'General Electric Company - GE',
+          id: '43cd45eb-7e83-7789-6251-5c232b62bfb1',
+        },
+      ],
+    },
+    {
+      filterKey: 'categories',
+      filterHeading: 'Category',
+      filterValue: 'categories',
+      hasChildren: true,
+      id: 'category_id',
+      children: [
+        {
+          filterHeading: undefined,
+          filterKey: undefined,
+          hasChildren: undefined,
+          filterValue: undefined,
+          id: undefined,
+        },
+        {
+          filterHeading: 'Lighting',
+          filterKey: 'Lighting',
+          hasChildren: false,
+          filterValue: 'Lighting',
+          id: 'a2b816b6-8c33-2190-b67a-f7cf81e38c48',
+        },
+        {
+          filterHeading: 'Grounding & Bonding',
+          filterKey: 'Grounding & Bonding',
+          hasChildren: true,
+          filterValue: 'Grounding & Bonding',
+          id: 'ad4c1a04-a8c7-8abd-e2ea-238d52166770',
+        },
+        {
+          filterHeading: 'Electrical Equipment',
+          filterKey: 'Electrical Equipment',
+          hasChildren: true,
+          filterValue: 'Electrical Equipment',
+          id: '85938bf7-e13f-2dbc-06c8-da1b76e78424',
+        },
+        {
+          filterHeading: 'Conduit Systems',
+          filterKey: 'Conduit Systems',
+          hasChildren: true,
+          filterValue: 'Conduit Systems',
+          id: '2f404023-26bb-dd32-dc9b-e7876f2f8176',
+        },
+        {
+          filterHeading: 'Pipe Fittings',
+          filterKey: 'Pipe Fittings',
+          hasChildren: true,
+          filterValue: 'Pipe Fittings',
+          id: '696b969b-9fd7-67c6-57ab-02821e5265b3',
+        },
+      ],
+    },
+  ];
 
   const mockedState = {
     Error: {
       error: undefined,
-      warning: undefined
+      warning: undefined,
     },
     TreeView: {
       isLoadingFilters: false,
-      filterCategories: [],
+      filterCategories: filtersMock,
       selectedFilterKeys: [],
     },
     UserInfo: {
-      user: undefined
-    }
+      user: undefined,
+    },
+    Entity: {
+      selectedEntity: undefined,
+      filters: undefined,
+    },
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [RouterTestingModule],
       declarations: [ContentBrowserShellComponent],
-      providers: [ErrorHandlerService, provideMockStore({ initialState: mockedState })]
+      providers: [ErrorHandlerService, provideMockStore({ initialState: mockedState })],
     }).compileComponents();
-    store = TestBed.inject<Store<{ TreeView: TreeViewState, Error: ErrorState }>>(Store) as MockStore<{
+    store = TestBed.inject<
+      Store<{ TreeView: TreeViewState; Error: ErrorState; UserInfo: UserInfoState; Entity: EntityState }>
+    >(Store) as MockStore<{
       TreeView: TreeViewState;
       Error: ErrorState;
-      UserInfo: UserInfoState
+      UserInfo: UserInfoState;
+      Entity: EntityState;
     }>;
     errorService = TestBed.inject(ErrorHandlerService);
+    contentBrowserFacade = TestBed.inject(ContentBrowserFacade) as ContentBrowserFacade;
   });
 
   beforeEach(() => {
@@ -60,61 +158,74 @@ describe('ContentBrowserShellComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('initialize with selection', () => {
+    store.setState({
+      ...mockedState,
+      TreeView: {
+        isLoadingFilters: false,
+        filterCategories: filtersMock,
+        selectedFilterKeys: [filtersMock[1].id, filtersMock[1].children[0].id],
+      },
+    });
+
+    component.ngOnInit();
+
+    expect(component.selectedFilterIds).toEqual([filtersMock[1].id, filtersMock[1].children[0].id]);
+  });
+
+  it('ngOnInit', () => {
+    spyOn(component as any, 'setError');
+    spyOn(component as any, 'setSelectedItem');
+    spyOn((component as any).userInfoStore, 'dispatch');
+
+    component.ngOnInit();
+
+    expect((component as any).setError).toHaveBeenCalledTimes(1);
+    expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
+    expect((component as any).userInfoStore.dispatch).toHaveBeenCalledTimes(1);
+  });
+
   using
     .cases(
       [null, null, 0, 0, 0],
       [undefined, undefined, 0, 0, 0],
       ['error', 'warning', 0, 1, 1],
-      [{ errorMessage: 'error' }, {name: 'test', type: 'test' }, 0, 1, 1],
-      [
-        new HttpErrorResponse({ error: 'unauthorized', status: 401 }),
-        {name: 'test', type: 'test' },
-        1,
-        1,
-        1
-      ],
-      [
-        new HttpErrorResponse({ error: 'forbidden', status: 403 }),
-        undefined,
-        1,
-        1,
-        0
-      ],
-      [
-        new HttpErrorResponse({ error: 'not found', status: 404 }),
-        {name: 'test', type: 'test' },
-        0, 
-        1,
-        1
-    ]
-    ).it('set error', (mockedError, mockedWarning, setErrorCodeCalledTimes, handleErrorCallTimes, toggleWarningCallTimes) => {
-      component.boundObjectName = 'bndObjName';
-      window[component.boundObjectName] = {
-        setErrorCode(param: string) {
-          return param;
-        }
-      };
-      spyOn(window[component.boundObjectName], 'setErrorCode');
-      spyOn((component as any).handlerService, 'handleError');
-      spyOn((component as any).handlerService, 'toggleWarning');
-      (component as any).currentError = undefined;
+      [{ errorMessage: 'error' }, { name: 'test', type: 'test' }, 0, 1, 1],
+      [new HttpErrorResponse({ error: 'unauthorized', status: 401 }), { name: 'test', type: 'test' }, 1, 1, 1],
+      [new HttpErrorResponse({ error: 'forbidden', status: 403 }), undefined, 1, 1, 0],
+      [new HttpErrorResponse({ error: 'not found', status: 404 }), { name: 'test', type: 'test' }, 0, 1, 1]
+    )
+    .it(
+      'set error',
+      (mockedError, mockedWarning, setErrorCodeCalledTimes, handleErrorCallTimes, toggleWarningCallTimes) => {
+        component.boundObjectName = 'bndObjName';
+        window[component.boundObjectName] = {
+          setErrorCode(param: string) {
+            return param;
+          },
+        };
+        spyOn(window[component.boundObjectName], 'setErrorCode');
+        spyOn((component as any).handlerService, 'handleError');
+        spyOn((component as any).handlerService, 'toggleWarning');
+        (component as any).currentError = undefined;
 
-      store.setState({
-        ...mockedState,
-        Error: { error: mockedError, warning: mockedWarning }
-      });
+        store.setState({
+          ...mockedState,
+          Error: { error: mockedError, warning: mockedWarning },
+        });
 
-      expect(window[component.boundObjectName].setErrorCode).toHaveBeenCalledTimes(setErrorCodeCalledTimes);
-      expect((component as any).handlerService.handleError).toHaveBeenCalledTimes(handleErrorCallTimes);
-      expect((component as any).handlerService.toggleWarning).toHaveBeenCalledTimes(toggleWarningCallTimes);
-  });
+        expect(window[component.boundObjectName].setErrorCode).toHaveBeenCalledTimes(setErrorCodeCalledTimes);
+        expect((component as any).handlerService.handleError).toHaveBeenCalledTimes(handleErrorCallTimes);
+        expect((component as any).handlerService.toggleWarning).toHaveBeenCalledTimes(toggleWarningCallTimes);
+      }
+    );
 
   it('set error without bound object', () => {
     component.boundObjectName = 'bndObjName';
     window['TEST'] = {
       setErrorCode(param: string) {
         return param;
-      }
+      },
     };
     spyOn(window['TEST'], 'setErrorCode');
     spyOn((component as any).handlerService, 'handleError');
@@ -124,13 +235,62 @@ describe('ContentBrowserShellComponent', () => {
       ...mockedState,
       Error: {
         error: new HttpErrorResponse({ error: 'forbidden', status: 403 }),
-         warning: {name: 'test', type: 'test' }
-        }
+        warning: { name: 'test', type: 'test' },
+      },
     });
 
     expect(window['TEST'].setErrorCode).toHaveBeenCalledTimes(0);
     expect((component as any).handlerService.handleError).toHaveBeenCalledTimes(1);
-});
+  });
+
+  it('setSelectedItem defined object', () => {
+    component.isPrimaryButtonEnabled = false;
+
+    const testObject = {
+      componentId: 'test',
+    };
+
+    store.setState({
+      ...mockedState,
+      Entity: {
+        ...mockedState.Entity,
+        selectedEntity: testObject,
+      },
+    });
+
+    expect(component.isPrimaryButtonEnabled).toBeTruthy();
+    expect(component.parsedValue).toContain(testObject.componentId);
+    expect((component as any).selectedItem).toEqual(testObject);
+  });
+
+  it('setSelectedItem empty object', () => {
+    component.isPrimaryButtonEnabled = true;
+
+    const testObject = {};
+
+    store.setState({
+      ...mockedState,
+      Entity: {
+        selectedEntity: testObject,
+        filters: undefined,
+      },
+    });
+
+    expect(component.isPrimaryButtonEnabled).toBeFalsy();
+    expect((component as any).selectedItem).toEqual(testObject);
+  });
+
+  it('change selection index', () => {
+    component.selectedFilterIds = ['testEvent1', 'testEvent2', 'testEvent3'];
+    const expectedResult = ['testEvent1'];
+
+    spyOn(contentBrowserFacade, 'updateSelectedFilters');
+    spyOn(contentBrowserFacade, 'changeSelectedEntity');
+    component.selectionIndexChanged(1);
+
+    expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledWith(expectedResult);
+    expect(contentBrowserFacade.changeSelectedEntity).toHaveBeenCalledWith({});
+  });
 
   it('close window', () => {
     component.closeWindow();
@@ -139,6 +299,6 @@ describe('ContentBrowserShellComponent', () => {
 
   it('place item', () => {
     component.placeItem();
-   // TODO: write test when function is finished
+    // TODO: write test when function is finished
   });
 });

@@ -1,15 +1,15 @@
-import { Product, LocalesRecord } from "@hcworkspace/data-models/estimate-models";
-import { IEnvironment } from "./ienvironment";
+import { Product, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   production: true,
   type: 'stg',
   showToasts: true,
-  tpassUrl: 'https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
+  tpassUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_stg&response_type=code&redirect_uri=',
   redirectUrl: 'https://stg-hcui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
-  consumerKey: 'vLyMeysdbaiLtZhx39RnvjGkwjEa',
-  productId: '763d129c-b42c-492c-b42e-0f87315069e9',
+  consumerKey: '48af96a3-ad5a-46e7-89b2-268c66fccb08',
+  productId: 'ac3878df-b778-447d-9495-5c3903e795cb',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
   productSKUs: [
     <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
@@ -23,6 +23,9 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-ESTMEP-PRO-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-ABEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-ACEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-VDCPROPLUS-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-VDCPROPLUS-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-CADPROPLUS-NFR', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -33,13 +36,12 @@ export const environment: IEnvironment = {
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
   annotationsURI: 'https://stg-services.trimbleplatform.ninja/annotations',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
-  authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications',
-  authenticationURIv2: 'https://stg-services.trimbleplatform.ninja/authentications/v2',
+  authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
+  authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   closeoutURI: 'https://stg-services.trimbleplatform.ninja/closeouts',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://stg-services.trimbleplatform.ninja/estimates/consumer',
   contactsURI: 'https://stg-services.trimbleplatform.ninja/contacts/contact',
-  contractManagementAppURI: 'https://test.mep-jasper.com',
   contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
   contractsURI: 'https://stg-services.trimbleplatform.ninja/contracts',
   directCostURI: 'https://stg-services.trimbleplatform.ninja/directcosts',
@@ -57,16 +59,13 @@ export const environment: IEnvironment = {
   licenseURIv2: 'https://stg-services.trimbleplatform.ninja/licenses/v2',
   lmpURI: 'https://lmp-stg.mepdevelopment.com',
   loggerURI: '',
-  logoutUrl:
-    'https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja%3A%2Flogin',
+  logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   luckinsURI: 'https://stg-services.trimbleplatform.ninja/luckinsservice',
   luckinsURIv2: 'https://stg-services.trimbleplatform.ninja/luckinsservice/v2',
   mcaaWebLemURI: 'https://stg-services.trimbleplatform.ninja/mcaaweblems',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   picklistURI: 'https://stg-services.trimbleplatform.ninja/estimates/picklist',
   pricingUpdateURI: 'https://stg-services.trimbleplatform.ninja/priceupdates',
-  procurementListsURI: 'https://stg-services.trimbleplatform.ninja/procurementlistservice/procurementlist',
-  purchaseOrderURI: 'https://stg-services.trimbleplatform.ninja/purchaseorderservice/purchaseorder',
   scheduleItemsURI: 'https://stg-services.trimbleplatform.ninja/estimates/scheduleitem',
   sitesURI: 'https://stg-services.trimbleplatform.ninja/sites/site',
   summaryV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2/summary',

@@ -1,6 +1,7 @@
 import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
+import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { estimatesTakeoffReducer, EstimateTakeoffState, initialState } from './estimate-takeoff.reducer';
 
@@ -34,20 +35,20 @@ describe('EstimateTakeoff Reducer', () => {
     expect(result.activated).toBe(true);
   });
 
-  it('should set the selectedEstimateLineItem in state when setSelectedEstimateLineItem is executed', () => {
+  it('should set the selectedEstimateLineItem in state when setSelectedLineItem is executed', () => {
     const item = <EstimateLineItem>{
       id: 'test',
     };
 
-    const action = EstimateTakeoffActions.setSelectedEstimateLineItem({ item });
+    const action = EstimateTakeoffActions.setSelectedLineItem({ item });
     const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
     expect(result).toBeDefined();
     expect(result.selectedEstimateLineItem).toEqual(item);
   });
 
-  it('should set the measureType on the selectedEstimateLineItem in state when setSelectedEstimateLineItemMeasureType is executed', () => {
-    const action = EstimateTakeoffActions.setSelectedEstimateLineItemMeasureType({ measureType: 'length' });
+  it('should set the measureType on the selectedEstimateLineItem in state when setSelectedLineItemMeasureType is executed', () => {
+    const action = EstimateTakeoffActions.setSelectedLineItemMeasureType({ measureType: 'length' });
     const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
     expect(result).toBeDefined();
@@ -61,8 +62,8 @@ describe('EstimateTakeoff Reducer', () => {
     expect(result).toBe(initialState);
   });
 
-  it('should clear the selectedEstimateLineItem and selectedEstimateLineItemChildren when clearSelectedEstimateLineItem()', () => {
-    const action = EstimateTakeoffActions.clearSelectedEstimateLineItem();
+  it('should clear the selectedEstimateLineItem and selectedEstimateLineItemChildren when clearSelectedLineItem()', () => {
+    const action = EstimateTakeoffActions.clearSelectedLineItem();
     const item = <EstimateLineItem>{
       id: 'test123',
       itemDescription: 'description',
@@ -80,7 +81,7 @@ describe('EstimateTakeoff Reducer', () => {
 
   describe('line item create success', () => {
     it('should clear the currently selected estimate line item', () => {
-      const action = EstimateTakeoffActions.createEstimateLineItemSuccess(<any>{});
+      const action = EstimateTakeoffActions.createLineItemSuccess(<any>{});
       const currentState: EstimateTakeoffState = {
         ...initialState,
         selectedEstimateLineItem: <any>{},
@@ -93,7 +94,7 @@ describe('EstimateTakeoff Reducer', () => {
     });
 
     it('should flag the add takeoff slider as closed', () => {
-      const action = EstimateTakeoffActions.createEstimateLineItemSuccess(<any>{});
+      const action = EstimateTakeoffActions.createLineItemSuccess(<any>{});
       const currentState: EstimateTakeoffState = {
         ...initialState,
         isAddTakeoffSliderOpened: true,
@@ -110,7 +111,7 @@ describe('EstimateTakeoff Reducer', () => {
         itemDescription: 'description',
       };
 
-      const action = EstimateTakeoffActions.createEstimateLineItemSuccess({ item: item });
+      const action = EstimateTakeoffActions.createLineItemSuccess({ item: item });
       const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
       expect(result).toBeDefined();
@@ -121,7 +122,7 @@ describe('EstimateTakeoff Reducer', () => {
 
   describe('updateEstimateLineItemQuantity', () => {
     it('should set the isEstimateItemUpdated and isEstimateError to false', () => {
-      const action = EstimateTakeoffActions.updateEstimateLineItemQuantity({ itemId: "4151", quantity: 23.45 });
+      const action = EstimateTakeoffActions.updateLineItemQuantity({ itemId: "4151", quantity: 23.45 });
       const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
       expect(result).toBeDefined();
@@ -132,7 +133,7 @@ describe('EstimateTakeoff Reducer', () => {
 
   describe('updateEstimateLineItemQuantitySuccess', () => {
     it('should set the isEstimateItemUpdated to true', () => {
-      const action = EstimateTakeoffActions.updateEstimateLineItemQuantitySuccess();
+      const action = EstimateTakeoffActions.updateLineItemQuantitySuccess();
       const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
       expect(result).toBeDefined();
@@ -143,7 +144,7 @@ describe('EstimateTakeoff Reducer', () => {
 
   describe('deleteEstimateLineItem', () => {
     it('should set the isEstimateItemDeleted and isEstimateError to false', () => {
-      const action = EstimateTakeoffActions.deleteEstimateLineItem({ itemId: "4151" });
+      const action = EstimateTakeoffActions.deleteLineItem({ itemId: "4151" });
       const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
       expect(result).toBeDefined();
@@ -154,7 +155,7 @@ describe('EstimateTakeoff Reducer', () => {
 
   describe('deleteEstimateLineItemSuccess', () => {
     it('should set the isEstimateItemDeleted to true', () => {
-      const action = EstimateTakeoffActions.deleteEstimateLineItemSuccess();
+      const action = EstimateTakeoffActions.deleteLineItemSuccess();
       const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
       expect(result).toBeDefined();
@@ -190,13 +191,13 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
-  it('should set the isEstimateItemCreated and isEstimateItemError on false when createEstimateLineItem()', () => {
+  it('should set the isEstimateItemCreated and isEstimateItemError on false when createLineItem()', () => {
     const item = <EstimateLineItem>{
       id: 'test123',
       itemDescription: 'description',
     };
 
-    const action = EstimateTakeoffActions.createEstimateLineItem({ item: item });
+    const action = EstimateTakeoffActions.createLineItem({ item: item });
     const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
     expect(result).toBeDefined();
@@ -206,7 +207,7 @@ describe('EstimateTakeoff Reducer', () => {
 
   describe('takeoffQuantityChanged', () => {
     it('should set the specified quantity on the currently selected line item', () => {
-      const action = EstimateTakeoffActions.takeoffQuantityChanged({ quantity: 3 });
+      const action = EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 3 });
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
 
       expect(updatedState.selectedEstimateLineItem.quantity).toBeDefined();
@@ -225,7 +226,7 @@ describe('EstimateTakeoff Reducer', () => {
         }
       }
 
-      const action = EstimateTakeoffActions.takeoffQuantityChanged({ quantity: 0 });
+      const action = EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 0 });
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(localInitialState, action);
 
       expect(updatedState.selectedEstimateLineItem.quantity).toBeDefined();
@@ -251,6 +252,21 @@ describe('EstimateTakeoff Reducer', () => {
       expect(updatedState.selectedEstimateLineItem.labor).toEqual(2);
       expect(updatedState.selectedEstimateLineItem.priceTotal).toEqual(3);
       expect(updatedState.selectedEstimateLineItem.laborTotal).toEqual(4);
+    });
+  });
+
+  describe('graphicalQuantityChanged', () => {
+    it('should update the price/labor information with the specified values', () => {
+      const payload: PriceLaborTotalResponse = {
+        totalPrice: 10,
+        totalLabor: 20
+      };
+
+      const action = EstimateTakeoffActions.graphicalQuantityChanged({ priceLaborQuantity: payload });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.selectedEstimateLineItem.priceTotal).toEqual(payload.totalPrice);
+      expect(updatedState.selectedEstimateLineItem.laborTotal).toEqual(payload.totalLabor);
     });
   });
 });

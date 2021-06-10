@@ -3,7 +3,6 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { RestEstimateService, UOMLookups } from './rest-estimate.service';
 import { cold } from 'jasmine-marbles';
 import { httpStreamMocker } from './http-stream-mocker';
-import { of, EMPTY } from 'rxjs';
 import { EstimatesConfig } from '../config/estimatesConfig';
 import { Currency } from '@hcworkspace/utils-common';
 import { draft, Estimate } from '../models/estimate';
@@ -187,55 +186,6 @@ describe('RestEstimateService', () => {
         );
       }
     ));
-  });
-
-  describe('transferEstimateToContractManagement()', () => {
-    it('should call transferEstimateToContractManagement() and httpClient post with correct URL.', () => {
-      const service: RestEstimateService = TestBed.inject(RestEstimateService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const estimateId: string = 'estimateId';
-
-      config.contractManagementURI = 'https://contractManagement';
-
-      const result = service.transferEstimateToContractManagement(estimateId);
-      expect(result).toBeTruthy();
-
-      result.subscribe();
-
-      const testRequest = httpTestingController.expectOne(
-        config.contractManagementURI + '/honeycomb/estimates/' + estimateId,
-        null
-      );
-      expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(
-        config.contractManagementURI + '/honeycomb/estimates/' + estimateId,
-        null
-      );
-    });
-
-    it('should return an observable that emits the result.', () => {
-      const service: RestEstimateService = TestBed.inject(RestEstimateService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const estimateId: string = 'estimateId';
-
-      config.contractManagementURI = 'https://contractManagement';
-
-      let transferStatus: boolean;
-
-      service.transferEstimateToContractManagement(estimateId).subscribe(result => (transferStatus = result));
-
-      const testRequest = httpTestingController.expectOne(
-        config.contractManagementURI + '/honeycomb/estimates/' + estimateId,
-        null
-      );
-
-      const expected = <any>{ status: true };
-
-      testRequest.flush(expected);
-      expect(transferStatus).toEqual(expected);
-    });
   });
 
   describe('duplicateEstimate()', () => {

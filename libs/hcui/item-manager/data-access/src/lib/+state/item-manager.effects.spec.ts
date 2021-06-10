@@ -12,7 +12,9 @@ import { ItemManagerService } from '../services/item-manager.service';
 import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager.model';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { FavoriteViewModel } from '../models/favorite.model';
+import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { MockService } from 'ng-mocks';
+
 
 describe('Item Manager Effects', () => {
 
@@ -41,7 +43,7 @@ describe('Item Manager Effects', () => {
       sortOrder: 0,
       parentFolders: null,
       childFolders:[],
-      takeoffLists: [],
+      favoriteLists: [],
       selectedItemId: null
     };
     const itemManagerService = {};
@@ -63,7 +65,8 @@ describe('Item Manager Effects', () => {
       region$: of('region')
     };
     const mockToastService = {
-      error: () => {}
+      error: () => {},
+
     };
 
     TestBed.configureTestingModule({
@@ -75,7 +78,7 @@ describe('Item Manager Effects', () => {
         { provide: ItemManagerService, useFactory: () => itemManagerService },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacade },
         { provide: MepFeatureApi, useFactory: () => featureApiService },
-        { provide: ToastService, useFactory: () => mockToastService },
+        { provide: ToastService, useFacotry: () => MockService(ToastService) },
         provideMockActions(() => actions$),
         provideMockStore({ initialState })
       ],
@@ -226,44 +229,44 @@ describe('Item Manager Effects', () => {
     expect(result).toEqual(ItemManagerActions.editFolderSuccess(mockItemList));
   });
 
-  it('should make an API request to load a takeoffList', () => {
-    let mockTakeoffList = Object.assign({}, mockFolder);
+  it('should make an API request to load a favoriteList', () => {
+    let mockFavoriteList = Object.assign({}, mockFolder);
     const service: ItemManagerService = TestBed.inject(ItemManagerService);
-    service.loadTakeoffLists = jasmine.createSpy('loadedTakeoffList').and.returnValue(of(mockTakeoffList));
+    service.loadFavoriteLists = jasmine.createSpy('loadedFavoriteList').and.returnValue(of(mockFavoriteList));
 
     // Act
-    actions$.next(ItemManagerActions.loadTakeoffLists());
+    actions$.next(ItemManagerActions.loadFavoriteLists());
     let result;
-    subject.loadTakeoffLists$.subscribe(action => result = action);
+    subject.loadFavoriteLists$.subscribe(action => result = action);
 
     // Assert
-    expect(service.loadTakeoffLists).toHaveBeenCalled();
-    expect(result).toEqual(ItemManagerActions.loadTakeoffListsSuccess(mockTakeoffList));
+    expect(service.loadFavoriteLists).toHaveBeenCalled();
+    expect(result).toEqual(ItemManagerActions.loadFavoriteListsSuccess(mockFavoriteList));
   });
 
-  it('should make an API request and fail to load a takeoffList', () => {
-    let mockTakeoffList = Object.assign({}, mockFolder);
+  it('should make an API request and fail to load a favoriteList', () => {
+    let mockFavoriteList = Object.assign({}, mockFolder);
     const service: ItemManagerService = TestBed.inject(ItemManagerService);
-    service.loadTakeoffLists = jasmine.createSpy('loadedTakeoffList').and.returnValue(of(mockTakeoffList));
+    service.loadFavoriteLists = jasmine.createSpy('loadedFavoriteList').and.returnValue(of(mockFavoriteList));
 
     // Act
-    actions$.next(ItemManagerActions.loadTakeoffListsFailed(mockTakeoffList));
+    actions$.next(ItemManagerActions.loadFavoriteListsFailed(mockFavoriteList));
     let result;
-    subject.loadTakeoffLists$.subscribe(action => result = action);
+    subject.loadFavoriteLists$.subscribe(action => result = action);
 
     // Assert
-    expect(result).toBeFalsy(ItemManagerActions.loadTakeoffListsFailed(mockTakeoffList));
+    expect(result).toBeFalsy(ItemManagerActions.loadFavoriteListsFailed(mockFavoriteList));
   });
 
-  it('should fire a loadTakeoffListFailed action with loadTakeoffList error', () => {
+  it('should fire a loadFavoriteListFailed action with loadFavoriteList error', () => {
     const service: ItemManagerService = TestBed.inject(ItemManagerService);
-    service.loadTakeoffLists = jasmine.createSpy('loadTakeoffLists').and.returnValue(throwError("Load takeoff list error"));
+    service.loadFavoriteLists = jasmine.createSpy('loadFavoriteLists').and.returnValue(throwError("Load favorite list error"));
     let result;
-    subject.loadTakeoffLists$.subscribe(action => result = action);
-    let expectedResult = ItemManagerActions.loadTakeoffListsFailed("translation");
+    subject.loadFavoriteLists$.subscribe(action => result = action);
+    let expectedResult = ItemManagerActions.loadFavoriteListsFailed("translation");
 
     // Act
-    actions$.next(ItemManagerActions.loadTakeoffLists());
+    actions$.next(ItemManagerActions.loadFavoriteLists());
 
     // Assert
     expect(result).toEqual(expectedResult);
@@ -306,7 +309,7 @@ describe('Item Manager Effects', () => {
     // Act
     actions$.next(ItemManagerActions.loadItemListError(mockItemList));
     let result;
-    subject.loadTakeoffLists$.subscribe(action => result = action);
+    subject.loadFavoriteLists$.subscribe(action => result = action);
 
     // Assert
     expect(result).toBeFalsy(ItemManagerActions.loadItemListError(mockItemList));
@@ -319,64 +322,64 @@ describe('Item Manager Effects', () => {
       companyId: "companyId"
     } as FavoriteViewModel;
     const service: ItemManagerService = TestBed.inject(ItemManagerService);
-    service.saveTakeoffList = jasmine.createSpy('savedTakeoffList').and.returnValue(of(mockFavoriteList));
+    service.saveFavoriteList = jasmine.createSpy('savedFavoriteList').and.returnValue(of(mockFavoriteList));
     subject = <ItemManagerEffects>TestBed.inject(ItemManagerEffects);
 
     // Act
-    actions$.next(ItemManagerActions.addTakeoffList(<any> mockFavoriteList));
+    actions$.next(ItemManagerActions.addFavoriteList(<any> mockFavoriteList));
     let emits = [];
-    subject.addTakeoffList$.subscribe(action => emits.push(action));
+    subject.addFavoriteList$.subscribe(action => emits.push(action));
 
     // Assert
-    expect(service.saveTakeoffList).toHaveBeenCalledWith(<any>mockFavoriteList);
-    expect(emits[0]).toEqual(ItemManagerActions.addTakeoffListSuccess(mockFavoriteList));
+    expect(service.saveFavoriteList).toHaveBeenCalledWith(<any>mockFavoriteList);
+    expect(emits[0]).toEqual(ItemManagerActions.addFavoriteListSuccess(mockFavoriteList));
   });
 
-  it('should fire an addTakeoffListFailed action with addTakeoffList error', () => {
+  it('should fire an addFavoriteListFailed action with addFavoriteList error', () => {
     const service: ItemManagerService = TestBed.inject(ItemManagerService);
-    service.saveTakeoffList = jasmine.createSpy('saveTakeoffList').and.returnValue(throwError("Add takeoff list error"));
+    service.saveFavoriteList = jasmine.createSpy('saveFavoriteList').and.returnValue(throwError("Add favorite list error"));
     let result;
-    subject.addTakeoffList$.subscribe(action => result = action);
-    let expectedResult = ItemManagerActions.addTakeoffListFailed("translation");
+    subject.addFavoriteList$.subscribe(action => result = action);
+    let expectedResult = ItemManagerActions.addFavoriteListFailed("translation");
 
     // Act
-    actions$.next(ItemManagerActions.addTakeoffList(new FavoriteViewModel()));
+    actions$.next(ItemManagerActions.addFavoriteList(new FavoriteViewModel()));
 
     // Assert
     expect(result).toEqual(expectedResult);
   });
 
 
-  it('should set the created takeoffList as the currently selected item', () => {
+  it('should set the created favoriteList as the currently selected item', () => {
     const featureService: MepFeatureApi = TestBed.inject(MepFeatureApi);
     featureService.region$ = of('');
 
-    let mockTakeoffList = Object.assign({}, {...mockFolder, id: '1'});
+    let mockFavoriteList = Object.assign({}, {...mockFolder, id: '1'});
     const service: ItemManagerService = TestBed.inject(ItemManagerService);
-    service.saveTakeoffList = jasmine.createSpy('savedTakeoffList').and.returnValue(of(mockTakeoffList));
+    service.saveFavoriteList = jasmine.createSpy('savedFavoriteList').and.returnValue(of(mockFavoriteList));
     subject = <ItemManagerEffects>TestBed.inject(ItemManagerEffects);
 
     // Act
-    actions$.next(ItemManagerActions.addTakeoffList(<any> mockTakeoffList));
+    actions$.next(ItemManagerActions.addFavoriteList(<any> mockFavoriteList));
     let emits = [];
-    subject.addTakeoffList$.subscribe(action => emits.push(action));
+    subject.addFavoriteList$.subscribe(action => emits.push(action));
 
     // Assert
     expect(emits[1]).toEqual(ItemManagerActions.setSelectedItem('1'));
   });
 
-  it('should make an API request and fail to save a takeoffList', () => {
-    let mockTakeoffList = Object.assign({}, mockFolder);
+  it('should make an API request and fail to save a favoriteList', () => {
+    let mockFavoriteList = Object.assign({}, mockFolder);
     const service: ItemManagerService = TestBed.inject(ItemManagerService);
-    service.saveTakeoffList = jasmine.createSpy('savedTakeoffList').and.returnValue(of(mockTakeoffList));
+    service.saveFavoriteList = jasmine.createSpy('savedFavoriteList').and.returnValue(of(mockFavoriteList));
 
     // Act
-    actions$.next(ItemManagerActions.addTakeoffListFailed(mockTakeoffList));
+    actions$.next(ItemManagerActions.addFavoriteListFailed(mockFavoriteList));
     let result;
-    subject.loadTakeoffLists$.subscribe(action => result = action);
+    subject.loadFavoriteLists$.subscribe(action => result = action);
 
     // Assert
-    expect(result).toBeFalsy(ItemManagerActions.addTakeoffListFailed(mockTakeoffList));
+    expect(result).toBeFalsy(ItemManagerActions.addFavoriteListFailed(mockFavoriteList));
   });
 
   describe('createCustomItem$', () => {
@@ -663,4 +666,89 @@ describe('Item Manager Effects', () => {
     })
   });
 
+  describe('loadFavorite$', () => {
+    it('should make an API request to get the favourite for the favourite id specified', () => {
+      const mockFavourite = {id: "123456"};
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      service.loadFavorite = jasmine.createSpy('loadFavorite').and.returnValue(of(mockFavourite));
+
+      let result;
+      subject.loadFavorite$.subscribe(action => result = action);
+      // Act
+      actions$.next(ItemManagerActions.loadFavorite("123456"));
+      // Assert
+      expect(service.loadFavorite).toHaveBeenCalled();
+      expect(result).toEqual(ItemManagerActions.loadFavoriteSuccess(<any>mockFavourite));
+
+    });
+
+    it('should dispatch the action loadFavoriteFailed when getting a favorite fails', () => {
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      service.loadFavorite = jasmine.createSpy('loadFavorite').and.returnValue(throwError('load material failed'));
+
+      let result;
+      subject.loadFavorite$.subscribe(action => result = action);
+      actions$.next(ItemManagerActions.loadFavorite("123456"));
+
+      const expectedResult = ItemManagerActions.loadFavoriteFailed("translation");
+
+      expect(service.loadFavorite).toHaveBeenCalled();
+      expect(result).toEqual(expectedResult);
+    })
+
+    
+  });
+
+  describe('saveFavoriteListItem$', () => {
+    it('should make an API request to save the favourite list item and show a success toast', () => {
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+      const toastService = TestBed.inject(ToastService);
+
+      spyOn(toastService, 'success');
+      spyOn(toastService, 'error');
+      service.saveFavoriteItems = jasmine.createSpy('saveFavoriteItems').and.returnValue(of("7898236"));
+
+      let result;
+      subject.saveFavoriteListItem$.subscribe(action => result = action);
+      // Act
+      actions$.next(ItemManagerActions.addFavoriteListItem({
+        favoriteId: "123456",
+        favoriteListItem: <any>{sourceId: "test"}
+      }));
+      // Assert
+      expect(service.saveFavoriteItems).toHaveBeenCalled();
+      expect(result).toEqual(ItemManagerActions.addFavoriteListItemSuccess(<any>{sourceId: "test"}));
+      expect(toastService.success).toHaveBeenCalled();
+      expect(toastService.error).not.toHaveBeenCalled();
+    });
+
+    it('should dispatch the action saveFavoriteFailed when getting a favorite fails and show a failure toast', () => {
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+      const toastService = TestBed.inject(ToastService);
+
+      spyOn(toastService, 'error');
+      spyOn(toastService, 'success');
+
+      service.saveFavoriteItems = jasmine.createSpy('saveFavoriteItems').and.returnValue(throwError('save item failed'));
+
+      let result;
+      subject.saveFavoriteListItem$.subscribe(action => result = action);
+      actions$.next(ItemManagerActions.addFavoriteListItem({
+        favoriteId: "123456",
+        favoriteListItem: <any>{sourceId: "test"}
+      }));
+
+      const expectedResult = ItemManagerActions.addFavoriteListItemFailed({message: "save item failed"});
+
+      expect(service.saveFavoriteItems).toHaveBeenCalled();
+      expect(result).toEqual(expectedResult);
+      expect(toastService.error).toHaveBeenCalled();
+      expect(toastService.success).not.toHaveBeenCalled();
+    });
+  });
+
 });
+
+

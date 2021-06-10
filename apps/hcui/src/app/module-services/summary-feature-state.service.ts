@@ -6,18 +6,20 @@ import { filter, map, take } from 'rxjs/operators';
 import { Customer, CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/summary/feature';
+import { StateService as SummaryStateServiceDataAccess} from '@hcworkspace/hcui/summary/data-access';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { Currency } from '@hcworkspace/utils-common';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing,DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Injectable({ providedIn: 'root' })
-export class SummaryFeatureStateService extends StateService {
+export class SummaryFeatureStateService extends StateService implements SummaryStateServiceDataAccess{
+  allDrawings$: Observable<Drawing[]>;
   sessionToken$: Observable<SessionToken>;
   contentViewType$: Observable<ContentViewType>;
   datePriceUpdateAvailable$: Observable<Date>;
@@ -39,8 +41,10 @@ export class SummaryFeatureStateService extends StateService {
   isCHLicense$: Observable<boolean>;
   hideSystems$: Observable<boolean>;
   isFeatureWbs$: Observable<boolean>;
-
   contacts$: Observable<Contact[]>;
+  isContactsPanelVisible$: Observable<boolean>;
+  isContactsSpinnerVisible$: Observable<boolean>;
+  alterActionContactStatus$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
   drawings$: Observable<Drawing>;
   selectedCustomer$: Observable<Customer>;
@@ -49,10 +53,11 @@ export class SummaryFeatureStateService extends StateService {
     estimatesFacade: EstimatesFacade,
     mepAuthenticateFacade: MepAuthenticateFacade,
     licenseFacade: LicenseFacade,
-    contactsFacade: ContactsFacade,
     customerFacade: CustomerFacade,
+    private contactsFacade: ContactsFacade,
     private luckinsFacade: LuckinsFacade,
     private hideSystemsService: HideSystemsService,
+    private drawingFacade: DrawingsFacade,
     contentViewTypeService: ContentViewTypeService
   ) {
     super();
@@ -78,7 +83,7 @@ export class SummaryFeatureStateService extends StateService {
     this.isLuckinsPriceUpdateFailed$ = luckinsFacade.isPriceUpdateFailed$;
     this.isLuckinsPriceUpdateUndefined$ = luckinsFacade.isPriceUpdateUndefined$;
     this.isLuckinsPriceUpdatePending$ = luckinsFacade.isPriceUpdatePending$;
-
+    this.allDrawings$ = this.drawingFacade.allDrawings$
     this.datePriceUpdateAvailable$ = estimatesFacade.selectedEstimate$.pipe(
       take(1),
       map((e) => e.datePriceUpdateAvailable)
@@ -89,11 +94,15 @@ export class SummaryFeatureStateService extends StateService {
     );
 
     this.contacts$ = contactsFacade.contacts$;
+    this.isContactsPanelVisible$ = contactsFacade.isPanelOpen$;
+    this.isContactsSpinnerVisible$ = contactsFacade.isBusy$;
+    this.alterActionContactStatus$ = contactsFacade.alterActionContactStatus$;
 
     this.contentViewType$ = contentViewTypeService.viewType$;
 
     this.selectedCustomer$ = customerFacade.selectedCustomer$;
   }
+  
 
   luckinsCheckForPriceUpdate() {
     this.luckinsFacade.checkForPriceUpdate();
@@ -105,5 +114,17 @@ export class SummaryFeatureStateService extends StateService {
 
   applyPriceUpdateForLuckinsItems() {
     this.luckinsFacade.applyPriceUpdate();
+  }
+
+  openContactsPanel() {
+    this.contactsFacade.openPanel();
+  }
+
+  closeContactsPanel() {
+    this.contactsFacade.closePanel();
+  }
+
+  saveContact(contact: Contact) {
+    this.contactsFacade.saveContact(contact);
   }
 }

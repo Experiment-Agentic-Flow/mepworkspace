@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
+import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 
@@ -12,17 +14,22 @@ import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-gri
 export class TakeoffAuditTrailGridNaElectricalConfig {
   options: MEPGridOptions;
 
-  constructor(private columnDefinitions: TakeoffAuditTrailGridColumnDefinition, private stateService: StateService) {
+  constructor(
+    private columnDefinitions: TakeoffAuditTrailGridColumnDefinition,
+    private stateService: StateService,
+    private translocoService: TranslocoService
+  ) {
     this.options = createGridOptions({
       columns: this.getGridColumns()
     });
-    this.stateService.currencySymbol$.subscribe(symbol => {
+    this.stateService.currencySymbol$.subscribe((symbol) => {
       this.options.currencySymbol = symbol;
     });
   }
 
   private getGridColumns() {
     return [
+      this.columnDefinitions.source,
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
@@ -34,7 +41,26 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
       this.columnDefinitions.labor,
       this.columnDefinitions.pricePerUnit,
       this.columnDefinitions.totalPrice,
-      this.columnDefinitions.totalLabor
+      this.columnDefinitions.totalLabor,
     ];
+  }
+
+  getSourceFilterValues() {
+    const sourceFilterValues: CatalogTranslated[] = [
+      {
+        key: Catalog.Assemblies,
+        translation: this.translocoService.translate(`source.${Catalog.Assemblies}`),
+      },
+      { key: Catalog.Custom, translation: this.translocoService.translate(`source.${Catalog.Custom}`) },
+      {
+        key: Catalog.ItemLibrary,
+        translation: this.translocoService.translate(`source.${Catalog.ItemLibrary}`),
+      },
+      {
+        key: Catalog.TopazNaElectrical,
+        translation: this.translocoService.translate(`source.${Catalog.TopazNaElectrical}`),
+      },
+    ];
+    return sourceFilterValues;
   }
 }

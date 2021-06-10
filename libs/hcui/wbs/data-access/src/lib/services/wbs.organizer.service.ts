@@ -6,11 +6,15 @@ import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { OrganizerClient } from './organizer.client';
 import * as TC from 'trimble-connect-sdk';
 import {
+  ChangeNodeRequest,
   CreateNodeRequest,
   CreateTreeRequest,
+  ListNodesOptions,
   ListNodesResponse,
   ListTreesResponse,
   NodeResponse,
+  OrgChangesetRequest,
+  OrgChangesetResponseInline,
 } from 'trimble-connect-sdk';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
@@ -28,6 +32,30 @@ export class WbsOrganizerService {
     private translocoService: TranslocoService,
     private httpClient: HttpClient
   ) {}
+
+  bulkUpdateNodes(
+    wbsNodes: WbsNode[],
+    forestId: string,
+    treeId: string
+  ): Observable<TC.ServiceResponse<OrgChangesetResponseInline>> {
+    const changeNodeRequestList: ChangeNodeRequest[] = wbsNodes.map((node) => {
+      const changeNode: ChangeNodeRequest = {
+        id: node.id,
+        deleted: node.deleted,
+        name: node.nodeName,
+      };
+      return changeNode;
+    });
+
+    const changesetRequest: OrgChangesetRequest = {
+      nodes: changeNodeRequestList,
+    };
+
+    const changesetResult = this.organizerClient.changeset(forestId, treeId, changesetRequest) as Promise<
+      TC.ServiceResponse<OrgChangesetResponseInline>
+    >;
+    return from(changesetResult);
+  }
 
   createCustomerForest(
     forestId: string,
@@ -83,8 +111,15 @@ export class WbsOrganizerService {
     return from(this.organizerClient.createNode(wbsNode.forestId, wbsNode.treeId, nodeRequest));
   }
 
-  listNodes(forestId: string, treeId: string): Observable<TC.ServiceResponse<ListNodesResponse>> {
-    return from(this.organizerClient.listNodes(forestId, treeId));
+  listNodes(
+    forestId: string,
+    treeId: string,
+    deletedNodes: boolean
+  ): Observable<TC.ServiceResponse<ListNodesResponse>> {
+    const params: ListNodesOptions = {
+      deleted: deletedNodes,
+    };
+    return from(this.organizerClient.listNodes(forestId, treeId, params));
   }
 
   listTrees(forestId: string): Observable<TC.ServiceResponse<ListTreesResponse>> {
@@ -95,8 +130,12 @@ export class WbsOrganizerService {
   //A retry mechanism was introduced here to check if the user is unauthorized to perform list nodes operation
   //In case it is a 403 error, the calls to refresh Connect Activations and Claims Cache are done and an error set with 'retry' boolean on true is thrown (which will be handled in effect)
   //If there is another error, that error is thrown
-  listNodesWithRetry(forestId: string, treeId: string): Observable<TC.ServiceResponse<ListNodesResponse>> {
-    return this.listNodes(forestId, treeId).pipe(
+  listNodesWithRetry(
+    forestId: string,
+    treeId: string,
+    deletedNodes: boolean
+  ): Observable<TC.ServiceResponse<ListNodesResponse>> {
+    return this.listNodes(forestId, treeId, deletedNodes).pipe(
       catchError((error) => {
         if (error.response.status === 403) {
           return this.refreshConnectActivations()

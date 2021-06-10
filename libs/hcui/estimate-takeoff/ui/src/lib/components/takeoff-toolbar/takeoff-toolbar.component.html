@@ -1,15 +1,16 @@
 <div class="takeoff-toolbar-container" *transloco="let t; read: 'ticksheet'">
   <dx-toolbar class="takeoff-dx-toolbar">
     <dxi-item [template]="'auditTrailTemplate'" location="before"></dxi-item>
-    <dxi-item [template]="'quickTakeoffTemplate'" location="before" *ngIf="false" id="quickTakeoffBtn"></dxi-item>
+    <dxi-item [template]="'favoritesTakeoffTemplate'" location="before" *ngIf="showFavoritesTakeoff" id="favoritesTakeoffBtn"></dxi-item>
     <dxi-item [template]="'searchTemplate'" location="before"></dxi-item>
     <dxi-item [template]="'customItemTemplate'" location="before"></dxi-item>
     <dxi-item *ngIf="showNextButton" [template]="'nextButtonTemplate'" location="after"></dxi-item>
 
-    <div *dxTemplate="let data of 'quickTakeoffTemplate'">
-      <a id="quickTakeoff" class="btn btn-light trimble-icon-anchor toolbar-icon toolbar-button" [class.disabled]="_isAddTakeoffDisabled"
-         (click)="quickTakeOffClicked.emit()">
-        <i class="ticons ticons-star_border"></i>
+    <div *dxTemplate="let data of 'favoritesTakeoffTemplate'">
+      <a id="favoritesTakeoff" class="btn btn-light trimble-icon-anchor toolbar-icon toolbar-button" [class.disabled]="_isAddTakeoffDisabled"
+         (click)="favoritesTakeoffClicked.emit()">
+        <i class="ticons ticons-star_border toolbar-icon"></i>
+        <span class="custom-item-icon-text toolbar-tab-text"> {{ t('favoritesTakeoff') }}</span>
       </a>
     </div>
 

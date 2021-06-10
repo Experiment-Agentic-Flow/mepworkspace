@@ -21,11 +21,20 @@ export function mepAuthenticateReducer(
 ): MepAuthenticateState {
   switch (action.type) {
     case MepAuthenticateActions.MepAuthenticateActionTypes.SetToken: {
-      return {
+      const result = {
         ...state,
         token: action.payload,
         authenticated: true,
       };
+      return result;
+    }
+
+    case MepAuthenticateActions.MepAuthenticateActionTypes.TokenRefresh: { 
+      const result = {
+        ...state,
+        token: action.payload,
+      };
+      return result;
     }
 
     case MepAuthenticateActions.MepAuthenticateActionTypes.CLEAR_TOKEN: {

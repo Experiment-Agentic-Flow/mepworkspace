@@ -157,9 +157,11 @@ describe('EntityListComponent', () => {
 
   using
     .cases(
-      [{ entitiesResulted: [], isNextPage: false }, undefined, true, 1, true, 2],
-      [{ entitiesResulted: [], isNextPage: false }, EntityListMocks.parsedProduct, false, 1, true, 2],
-      [{ entitiesResulted: [], isNextPage: false }, EntityListMocks.parsedProduct, true, 1, true, 2],
+      [{ entitiesResulted: [], isNextPage: false }, undefined, true, 1, true, 1, []],
+      [{ entitiesResulted: null, isNextPage: false }, undefined, true, 1, true, 1, []],
+      [{ entitiesResulted: undefined, isNextPage: false }, EntityListMocks.parsedProduct, true, 1, true, 1, []],
+      [{ entitiesResulted: [], isNextPage: false }, EntityListMocks.parsedProduct, false, 1, true, 1, []],
+      [{ entitiesResulted: [], isNextPage: false }, EntityListMocks.parsedProduct, true, 1, true, 1, []],
       [
         {
           entitiesResulted: [EntityListMocks.componentResults],
@@ -170,6 +172,7 @@ describe('EntityListComponent', () => {
         1,
         true,
         2,
+        [EntityListMocks.componentResults],
       ],
       [
         {
@@ -181,6 +184,7 @@ describe('EntityListComponent', () => {
         1,
         true,
         2,
+        [EntityListMocks.componentResults],
       ],
       [
         {
@@ -192,6 +196,7 @@ describe('EntityListComponent', () => {
         1,
         false,
         1,
+        [EntityListMocks.componentResults],
       ],
       [
         {
@@ -203,6 +208,7 @@ describe('EntityListComponent', () => {
         1,
         undefined,
         1,
+        [EntityListMocks.componentResults],
       ]
     )
     .it(
@@ -213,20 +219,24 @@ describe('EntityListComponent', () => {
         firstTimeEdit: boolean,
         callsLoadEntitiesCallback,
         resetPage: boolean,
-        loadingScreenSubjectCallTimes: number
+        loadingScreenSubjectCallTimes: number,
+        expectedResult
       ) => {
+        (component.dataGrid as any) = { instance: undefined };
+        (component.dataGrid.instance as any) = { getScrollable: () => undefined };
         const validationLoadData = { firstTimeEdit, isNextPage: true };
         component.loadEntitiesCallback = () => new ScrollBarResult();
         spyOn(component, 'loadEntitiesCallback').and.returnValue(parsedProducts);
         spyOn(component, 'setInfiniteScrollDataSource');
         spyOn(component.loadingScreenSubject, 'next');
-        if (resetPage != undefined) {
+        if (resetPage !== undefined) {
           (component as any).setCustomStore(
             component.loadEntitiesCallback,
             editProduct,
             validationLoadData,
             1,
             component.loadingScreenSubject,
+            'id',
             resetPage
           );
         } else {
@@ -235,13 +245,14 @@ describe('EntityListComponent', () => {
             editProduct,
             validationLoadData,
             1,
-            component.loadingScreenSubject
+            component.loadingScreenSubject,
+            'id'
           );
         }
         const result = await component.customStore.load();
         expect(component.loadEntitiesCallback).toHaveBeenCalledTimes(callsLoadEntitiesCallback);
         expect(component.loadingScreenSubject.next).toHaveBeenCalledTimes(loadingScreenSubjectCallTimes);
-        expect(result).toEqual(parsedProducts.entitiesResulted);
+        expect(result).toEqual(expectedResult);
       }
     );
 

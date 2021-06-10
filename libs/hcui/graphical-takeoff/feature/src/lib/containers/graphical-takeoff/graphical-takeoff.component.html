@@ -1,119 +1,36 @@
-<div id="drawing-tabs-container">
-  <mep-drawing-tab
-    *ngFor="let tab of tabs"
-    [allScales]="scales$ | async"
-    [drawings]="drawings$ | async"
-    [drawingsAndConversions]="drawingsAndConversions$ | async"
-    [selectedDrawing]="activeDrawing$ | async"
-    [uploadHeaders]="headers$ | async"
-    [uploadUrl]="uploadUrl"
-    [isDisabled]="isActiveTakeoff"
-    (fileUploadComplete)="onDrawingUploadComplete($event)"
-    (fileUploadError)="onDrawingUploadFailed($event)"
-    (drawingSearchChanged)="onDrawingSearchChanged($event)"
+<div>
+  <mep-drawings-canvas-base
     (selectedDrawingChanged)="onselectedDrawingChanged($event)"
-    (deleteDrawing)="onDeleteDrawing($event)"
-  >
-  </mep-drawing-tab>
-</div>
-<div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
-  <mep-canvas-toolbar
-    #canvasToolbar
-    [tools]="tools"
-    [activeDrawing]="activeDrawing"
-    [availableScales]="scales$ | async"
-    [selectedScale]="stateService.activeDrawingScale$ | async"
-    [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
-    [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
-    [isScaleSelectorDisabled]="isCalibratePaneVisible"
-    [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
-    [disabled]="isNoDrawing"
-    (rotationChangedEvent)="onRotationChangedEvent($event)"
-    (toolSelected)="onToolSelected($event)"
+    [disabledCanvasToolbar]="isNoDrawing"
     (scaleChanged)="onScaleChanged($event)"
+    (rotationChangedEvent)="onRotationChangedEvent($event)"
+    (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
     (calibrateClickedEvent)="onCalibrateClicked($event)"
-  >
-  </mep-canvas-toolbar>
+    >
+  </mep-drawings-canvas-base>
 </div>
+
 <div id="calibrationContainer" *transloco="let d; read: 'drawings.calibrate'">
   <mep-calibrate-drawing-pane
-  #calibratePane
-  *ngIf="isCalibratePaneVisible"
-  [titleText]="d('title')"
-  [messageText]="d('message')"
-  [inputLabelText]="isMetric ? d('labelMetric') : d('labelUS')"
-  [inputPlaceholderText]="d('placeholder')"
-  [secondaryButtonText]="'cancel' | transloco"
-  [primaryButtonText]="d('setScale')"
-  [isInputRequired]="true"
-  [disablePrimaryButton]="!isCalibrationSet"
-  (secondaryButtonClicked)="onCalibrateCancel($event)"
-  (primaryButtonClicked)="onCalibrateComplete($event)"
-  (inputChanged)="onCalibrateInputChanged($event)"
+    #calibratePane
+    *ngIf="isCalibratePaneVisible"
+    [titleText]="d('title')"
+    [messageText]="d('message')"
+    [inputLabelText]="isMetric ? d('labelMetric') : d('labelUS')"
+    [inputPlaceholderText]="d('placeholder')"
+    [secondaryButtonText]="'cancel' | transloco"
+    [primaryButtonText]="d('setScale')"
+    [isInputRequired]="true"
+    [disablePrimaryButton]="!isCalibrationSet"
+    (secondaryButtonClicked)="onCalibrateCancel($event)"
+    (primaryButtonClicked)="onCalibrateComplete($event)"
+    (inputChanged)="onCalibrateInputChanged($event)"
   >
   </mep-calibrate-drawing-pane>
 </div>
 
 <div id="takeoffMasterContainer">
   <!-- Delete Dialog -->
-  <div id="deleteDialogContainer" *transloco="let d; read: 'drawings'">
-    <dx-popup
-      id="deleteDialog"
-      #deleteDialog
-      class="delete-dialog graphical-takeoff-dialog"
-      [height]="'auto'"
-      [width]="'auto'"
-      [showTitle]="true"
-      title="{{ d('deleteDrawing') }}"
-      [dragEnabled]="false"
-      [shading]="true"
-      [closeOnOutsideClick]="true"
-      [showCloseButton]="false"
-      [(visible)]="isDeleteDialogVisible"
-      (onHidden)="onDeleteDialogHidden($event)"
-    >
-      <div *dxTemplate="let data of 'content'">
-        <div id="deleteDialogMessage" class="dialog-message">
-          {{ d('sureToDelete', { drawingName: drawingToDelete?.name }) }}
-        </div>
-        <div id="deleteDialogButtons" class="dialog-buttons">
-          <button id="button-cancel" class="t-button secondary-color" (click)="onDeleteDialogHidden($event)">
-            {{ 'cancel' | transloco }}
-          </button>
-          <button id="button-delete" class="t-button danger-button" (click)="deleteDrawing(drawingToDelete)">
-            {{ d('delete') }}
-          </button>
-        </div>
-      </div>
-    </dx-popup>
-
-    <dx-popup
-      id="removeDialog"
-      #removeDialog
-      class="remove-dialog graphical-takeoff-dialog"
-      [height]="'auto'"
-      [width]="'auto'"
-      [showTitle]="true"
-      title="{{ d('cannotDeleteHeader') }}"
-      [dragEnabled]="false"
-      [shading]="true"
-      [closeOnOutsideClick]="true"
-      [showCloseButton]="false"
-      [(visible)]="isRemoveDialogVisible"
-      (onHidden)="onRemoveDialogHidden($event)"
-    >
-      <div *dxTemplate="let data of 'content'">
-        <div id="removeDialogMessage" class="dialog-message">
-          {{ d('cannotDeleteMessage') }}
-        </div>
-        <div id="removeDialogButtons" class="dialog-buttons">
-          <button id="button-ok" class="t-button secondary-color" (click)="onRemoveDialogHidden($event)">
-            {{ 'ok' | transloco }}
-          </button>
-        </div>
-      </div>
-    </dx-popup>
-  </div>
   <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'graphicalTakeoff.deleteTakeoff'">
     <dx-popup
       id="deleteTakeoffItemDialog"
@@ -132,20 +49,19 @@
     >
       <div *dxTemplate="let data of 'content'">
         <div id="deleteDialogMessage" class="dialog-message">
-          {{ d('deleteMessage')}}
+          {{ d('deleteMessage') }}
         </div>
         <div id="deleteDialogButtons" class="dialog-buttons">
           <button id="button-cancel" class="t-button secondary-color" (click)="onDeleteTakeoffDialogHidden($event)">
             {{ 'cancel' | transloco }}
           </button>
-          <button id="button-delete" class="t-button danger-button" (click)="deleteTakeoff(takeoffIdToDelete,null)">
+          <button id="button-delete" class="t-button danger-button" (click)="deleteTakeoff(takeoffIdToDelete, null)">
             {{ d('deleteButton') }}
           </button>
         </div>
       </div>
     </dx-popup>
   </div>
-
   <!-- Canvas -->
   <mep-canvas
     id="canvas"
@@ -171,14 +87,14 @@
     [width]="128"
     target="#canvas"
     (onItemClick)="onItemClick($event)"
-    (onShowing)="onShowing($event)">
+    (onShowing)="onShowing($event)"
+  >
     <div *dxTemplate="let e of 'item'">
       <div class="menu-item">
-        <span id="{{e.id}}">{{e.text}}</span>
+        <span id="{{ e.id }}">{{ e.text }}</span>
       </div>
     </div>
   </dx-context-menu>
-
 </div>
 <div id="takeoffBottom" [class.bottom-open]="(isBottomPanelOpen && isScaleSet) || isNoDrawing">
   <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
@@ -189,25 +105,27 @@
       [showNextButton]="true"
       [nextButtonText]="t('nextSummary')"
       [nextButtonRouterLink]="summaryRouterLink"
+      [showFavoritesTakeoff]="(showFavoritesTakeoff$ | async)"
       (searchClicked)="onTakeOffToolbarSearch()"
+      (favoritesTakeoffClicked)="onTakeOffToolbarFavoritesTakeoff()"
       (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
       (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
       (noToolbarButtonsActive)="handleNoToolbarButtonsActive()"
     ></mep-takeoff-toolbar>
   </div>
   <takeoff-bottom-panel
-    [isPanelOpen]="isBottomPanelOpen && (isScaleSet || activeBottomPanel === 'auditTrail')  || isNoDrawing"
+    [isPanelOpen]="(isBottomPanelOpen && (isScaleSet || activeBottomPanel === 'auditTrail')) || isNoDrawing"
     [activePanel]="activeBottomPanel"
     [customItemsDataSource]="customItemsDataSource"
-    [customItemQuantity] = "customItemQuantity"
+    [customItemQuantity]="customItemQuantity"
     [deselectCustomItemRow]="shouldDeselectCustomItemRow"
     [forceQuantityReadonly]="isActiveTakeoff"
     [selectedEstimateId$]="this.stateService.selectedEstimateId$"
     [accessToken$]="this.stateService.accessToken$"
     [customerWbsNodes$]="this.stateService.customerWbsNodes$"
     [featureWBS$]="this.stateService.featureWBS$"
-    [isEstimateItemCreated$]="this.stateService.isEstimateItemCreated$"
-    [isEstimateItemError$]="this.stateService.isEstimateItemError$"
+    [isEstimateItemCreated$]="this.stateService.isLineItemCreated$"
+    [isEstimateItemError$]="this.stateService.isLineItemError$"
     [isCustomItemSubmitted$]="this.stateService.isCustomItemSubmitted$"
     [isCustomItemSpinnerVisible$]="this.stateService.isCustomItemSpinnerVisible$"
     [currencySymbol$]="this.stateService.currencySymbol$"
@@ -216,13 +134,13 @@
     [estimateIndustry$]="this.stateService.estimateIndustry$"
     [shouldDeselectRow]="shouldDeselectCustomItemRow"
     [takeoffMode]="takeoffMode"
-
     (close)="closeActiveBottomPanel()"
     (customItemChanged)="handleCustomItemChanged($event)"
     (customItemFormUpdated)="handleCustomItemFormUpdated($event)"
     (customItemQuantityCleared)="handleCustomItemQuantityCleared($event)"
     (customItemFormSubmitted)="handleCustomItemFormSubmitted($event)"
     (customItemSelected)="handleCustomItemSelected($event)"
+    (customItemFormCancelled)="onCancelForm()"
     (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
   >
   </takeoff-bottom-panel>
@@ -244,6 +162,7 @@
   [wbsNodes]="wbsNodes$ | async"
   [featureWbs]="featureWbs"
   [takeoffMode]="takeoffMode"
+  [isServerSideCalculationsEnabled] = "isServerSideCalculationsFeatureFlagEnabled$ | async"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
   (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"

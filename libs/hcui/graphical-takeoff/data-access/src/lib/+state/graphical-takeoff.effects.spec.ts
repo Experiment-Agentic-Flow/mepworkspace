@@ -17,11 +17,12 @@ import {
   AnnotationsFacade,
   AnnotationsService,
 } from '@hcworkspace/shared/annotations/data-access';
-import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
+import { TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { ToolsService } from '@hcworkspace/canvas';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
 import { MockService } from 'ng-mocks';
+import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 
 describe('GraphicalTakeoffEffects', () => {
   let actions$: Observable<any>;
@@ -29,13 +30,13 @@ describe('GraphicalTakeoffEffects', () => {
 
   beforeEach(() => {
     const estimateTakeoffFacadeStub = {
-      createEstimateLineItem(item) {},
-      deleteEstimateLineItem(itemId: string) {},
-      selectedEstimateLineItem$: of(),
-      isEstimateItemCreated$: of(false),
-      isEstimateItemError$: of(false),
-      updateEstimateLineItemQuantity(itemId: string, quantity: number) {},
-      isEstimateItemQuantityUpdated$: of(false),
+      createLineItem(item) {},
+      deleteLineItem(itemId: string) {},
+      selectedLineItem$: of(),
+      isLineItemCreated$: of(false),
+      isLineItemError$: of(false),
+      updateLineItemQuantity(itemId: string, quantity: number) {},
+      isLineItemQuantityUpdated$: of(false),
     };
 
     const annotationsFacadeStub = {
@@ -53,6 +54,7 @@ describe('GraphicalTakeoffEffects', () => {
       isAnnotationGroupError$: of(false),
       deleteAnnotationGroupById() {},
       loadAnnotationsForDrawing(drawingId) {},
+      setActiveCanvasCommand(command: CanvasCommand){}
     };
 
     const annotationsServiceStub = {
@@ -103,8 +105,8 @@ describe('GraphicalTakeoffEffects', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const annotationsService = TestBed.inject(AnnotationsService);
 
-      estimateTakeoffFacade.isEstimateItemError$ = of(false);
-      estimateTakeoffFacade.isEstimateItemCreated$ = of(true);
+      estimateTakeoffFacade.isLineItemError$ = of(false);
+      estimateTakeoffFacade.isLineItemCreated$ = of(true);
 
       spyOn(annotationsFacade, 'persistAnnotation').and.returnValue();
       spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(
@@ -134,8 +136,8 @@ describe('GraphicalTakeoffEffects', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
 
-      estimateTakeoffFacade.isEstimateItemCreated$ = of(false);
-      estimateTakeoffFacade.isEstimateItemError$ = of(true);
+      estimateTakeoffFacade.isLineItemCreated$ = of(false);
+      estimateTakeoffFacade.isLineItemError$ = of(true);
       annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{ id: '1', annotations: [] });
 
       spyOn(annotationsFacade, 'persistAnnotation');
@@ -166,8 +168,8 @@ describe('GraphicalTakeoffEffects', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
 
-      estimateTakeoffFacade.isEstimateItemCreated$ = of(true);
-      estimateTakeoffFacade.isEstimateItemError$ = of(false);
+      estimateTakeoffFacade.isLineItemCreated$ = of(true);
+      estimateTakeoffFacade.isLineItemError$ = of(false);
 
       spyOn(annotationsFacade, 'persistAnnotation').and.throwError('Fake error');
 
@@ -310,14 +312,14 @@ describe('GraphicalTakeoffEffects', () => {
   //end describe updateScaleSuccess$
 
   describe('updateAnnotationGroup', () => {
-    it('should call updateEstimateLineItemQuantity on the estimateTakeoffFacade', () => {
+    it('should call updateLineItemQuantity on the estimateTakeoffFacade', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.isEstimateItemQuantityUpdated$ = of(true);
+      estimateTakeoffFacade.isLineItemQuantityUpdated$ = of(true);
 
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.isAnnotationGroupUpdated$ = of(true);
 
-      spyOn(estimateTakeoffFacade, 'updateEstimateLineItemQuantity');
+      spyOn(estimateTakeoffFacade, 'updateLineItemQuantity');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateAnnotationGroup({
@@ -334,7 +336,7 @@ describe('GraphicalTakeoffEffects', () => {
         })
       );
 
-      expect(estimateTakeoffFacade.updateEstimateLineItemQuantity).toHaveBeenCalledWith('est12346', 89461.52);
+      expect(estimateTakeoffFacade.updateLineItemQuantity).toHaveBeenCalledWith('est12346', 89461.52);
     });
 
     it('should call updateAnnotationGroup on the annotationsFacade if the EstimateItemQuantity is updated successfully', () => {
@@ -342,8 +344,8 @@ describe('GraphicalTakeoffEffects', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
 
-      estimateTakeoffFacade.isEstimateItemError$ = of(false);
-      estimateTakeoffFacade.isEstimateItemQuantityUpdated$ = of(true);
+      estimateTakeoffFacade.isLineItemError$ = of(false);
+      estimateTakeoffFacade.isLineItemQuantityUpdated$ = of(true);
 
       spyOn(estimateLineItemService, 'reloadItems');
       spyOn(annotationsFacade, 'updateAnnotationGroup');
@@ -374,8 +376,8 @@ describe('GraphicalTakeoffEffects', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
 
-      estimateTakeoffFacade.isEstimateItemError$ = of(true);
-      estimateTakeoffFacade.isEstimateItemQuantityUpdated$ = of(false);
+      estimateTakeoffFacade.isLineItemError$ = of(true);
+      estimateTakeoffFacade.isLineItemQuantityUpdated$ = of(false);
 
       spyOn(estimateLineItemService, 'reloadItems');
       spyOn(annotationsFacade, 'updateAnnotationGroup');
@@ -406,8 +408,8 @@ describe('GraphicalTakeoffEffects', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const toastService = TestBed.inject(ToastService);
 
-      estimateTakeoffFacade.isEstimateItemError$ = of(false);
-      estimateTakeoffFacade.isEstimateItemQuantityUpdated$ = of(true);
+      estimateTakeoffFacade.isLineItemError$ = of(false);
+      estimateTakeoffFacade.isLineItemQuantityUpdated$ = of(true);
       annotationsFacade.isAnnotationGroupError$ = of(false);
       annotationsFacade.isAnnotationGroupUpdated$ = of(true);
 
@@ -441,8 +443,8 @@ describe('GraphicalTakeoffEffects', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const toastService = TestBed.inject(ToastService);
 
-      estimateTakeoffFacade.isEstimateItemError$ = of(true);
-      estimateTakeoffFacade.isEstimateItemQuantityUpdated$ = of(true);
+      estimateTakeoffFacade.isLineItemError$ = of(true);
+      estimateTakeoffFacade.isLineItemQuantityUpdated$ = of(true);
       annotationsFacade.isAnnotationGroupError$ = of(false);
       annotationsFacade.isAnnotationGroupUpdated$ = of(true);
 
@@ -478,8 +480,8 @@ describe('GraphicalTakeoffEffects', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const toastService = TestBed.inject(ToastService);
 
-      estimateTakeoffFacade.isEstimateItemError$ = of(false);
-      estimateTakeoffFacade.isEstimateItemQuantityUpdated$ = of(true);
+      estimateTakeoffFacade.isLineItemError$ = of(false);
+      estimateTakeoffFacade.isLineItemQuantityUpdated$ = of(true);
       annotationsFacade.isAnnotationGroupError$ = of(true);
       annotationsFacade.isAnnotationGroupUpdated$ = of(false);
 
@@ -517,11 +519,11 @@ describe('GraphicalTakeoffEffects', () => {
 
       annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{ id: '1', annotations: [] });
 
-      spyOn(estimateTakeoffFacade, 'deleteEstimateLineItem');
+      spyOn(estimateTakeoffFacade, 'deleteLineItem');
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
 
-      estimateTakeoffFacade.isEstimateItemError$ = of(false);
-      estimateTakeoffFacade.isEstimateItemDeleted$ = of(true);
+      estimateTakeoffFacade.isLineItemError$ = of(false);
+      estimateTakeoffFacade.isLineItemDeleted$ = of(true);
       annotationsFacade.isAnnotationGroupError$ = of(false);
       annotationsFacade.isAnnotationGroupDeleted$ = of(true);
 
@@ -540,7 +542,7 @@ describe('GraphicalTakeoffEffects', () => {
         })
       );
 
-      expect(estimateTakeoffFacade.deleteEstimateLineItem).toHaveBeenCalled();
+      expect(estimateTakeoffFacade.deleteLineItem).toHaveBeenCalled();
       expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalled();
     });
 
@@ -549,12 +551,12 @@ describe('GraphicalTakeoffEffects', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const toastService = TestBed.inject(ToastService);
 
-      spyOn(estimateTakeoffFacade, 'deleteEstimateLineItem');
+      spyOn(estimateTakeoffFacade, 'deleteLineItem');
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
       const toastSuccessSpy = spyOn(toastService, 'success');
 
-      estimateTakeoffFacade.isEstimateItemError$ = of(false);
-      estimateTakeoffFacade.isEstimateItemDeleted$ = of(true);
+      estimateTakeoffFacade.isLineItemError$ = of(false);
+      estimateTakeoffFacade.isLineItemDeleted$ = of(true);
       annotationsFacade.isAnnotationGroupError$ = of(false);
       annotationsFacade.isAnnotationGroupDeleted$ = of(true);
 
@@ -582,12 +584,12 @@ describe('GraphicalTakeoffEffects', () => {
       const toastService = TestBed.inject(ToastService);
       const translocoService = TestBed.inject(TranslocoService);
 
-      spyOn(estimateTakeoffFacade, 'deleteEstimateLineItem');
+      spyOn(estimateTakeoffFacade, 'deleteLineItem');
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
       const toastSuccessSpy = spyOn(toastService, 'success');
 
-      estimateTakeoffFacade.isEstimateItemError$ = of(false);
-      estimateTakeoffFacade.isEstimateItemDeleted$ = of(true);
+      estimateTakeoffFacade.isLineItemError$ = of(false);
+      estimateTakeoffFacade.isLineItemDeleted$ = of(true);
       annotationsFacade.isAnnotationGroupError$ = of(false);
       annotationsFacade.isAnnotationGroupDeleted$ = of(true);
 
@@ -618,12 +620,12 @@ describe('GraphicalTakeoffEffects', () => {
       const toastService = TestBed.inject(ToastService);
       const translocoService = TestBed.inject(TranslocoService);
 
-      spyOn(estimateTakeoffFacade, 'deleteEstimateLineItem');
+      spyOn(estimateTakeoffFacade, 'deleteLineItem');
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
       const toastErrorSpy = spyOn(toastService, 'error');
 
-      estimateTakeoffFacade.isEstimateItemError$ = of(true);
-      estimateTakeoffFacade.isEstimateItemDeleted$ = of(false);
+      estimateTakeoffFacade.isLineItemError$ = of(true);
+      estimateTakeoffFacade.isLineItemDeleted$ = of(false);
       annotationsFacade.isAnnotationGroupError$ = of(false);
       annotationsFacade.isAnnotationGroupDeleted$ = of(false);
 
@@ -653,12 +655,12 @@ describe('GraphicalTakeoffEffects', () => {
       const toastService = TestBed.inject(ToastService);
       const translocoService = TestBed.inject(TranslocoService);
 
-      spyOn(estimateTakeoffFacade, 'deleteEstimateLineItem');
+      spyOn(estimateTakeoffFacade, 'deleteLineItem');
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
       const toastErrorSpy = spyOn(toastService, 'error');
 
-      estimateTakeoffFacade.isEstimateItemError$ = of(false);
-      estimateTakeoffFacade.isEstimateItemDeleted$ = of(true);
+      estimateTakeoffFacade.isLineItemError$ = of(false);
+      estimateTakeoffFacade.isLineItemDeleted$ = of(true);
       annotationsFacade.isAnnotationGroupError$ = of(true);
       annotationsFacade.isAnnotationGroupDeleted$ = of(false);
 
@@ -682,15 +684,15 @@ describe('GraphicalTakeoffEffects', () => {
       );
     });
 
-    it('should call deleteAnnotationGroupByEstimateLineItemId if deleteEstimateLineItem succeeds', () => {
+    it('should call deleteAnnotationGroupByEstimateLineItemId if deleteLineItem succeeds', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
 
-      spyOn(estimateTakeoffFacade, 'deleteEstimateLineItem');
+      spyOn(estimateTakeoffFacade, 'deleteLineItem');
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
 
-      estimateTakeoffFacade.isEstimateItemError$ = of(false);
-      estimateTakeoffFacade.isEstimateItemDeleted$ = of(true);
+      estimateTakeoffFacade.isLineItemError$ = of(false);
+      estimateTakeoffFacade.isLineItemDeleted$ = of(true);
       annotationsFacade.isAnnotationGroupError$ = of(false);
       annotationsFacade.isAnnotationGroupDeleted$ = of(true);
 
@@ -709,19 +711,19 @@ describe('GraphicalTakeoffEffects', () => {
         })
       );
 
-      expect(estimateTakeoffFacade.deleteEstimateLineItem).toHaveBeenCalled();
+      expect(estimateTakeoffFacade.deleteLineItem).toHaveBeenCalled();
       expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalled();
     });
 
-    it('should not call deleteAnnotationGroupByEstimateLineItemId if deleteEstimateLineItem fails', () => {
+    it('should not call deleteAnnotationGroupByEstimateLineItemId if deleteLineItem fails', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
 
-      spyOn(estimateTakeoffFacade, 'deleteEstimateLineItem');
+      spyOn(estimateTakeoffFacade, 'deleteLineItem');
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
 
-      estimateTakeoffFacade.isEstimateItemError$ = of(true);
-      estimateTakeoffFacade.isEstimateItemDeleted$ = of(false);
+      estimateTakeoffFacade.isLineItemError$ = of(true);
+      estimateTakeoffFacade.isLineItemDeleted$ = of(false);
       annotationsFacade.isAnnotationGroupError$ = of(false);
       annotationsFacade.isAnnotationGroupDeleted$ = of(false);
 
@@ -740,19 +742,19 @@ describe('GraphicalTakeoffEffects', () => {
         })
       );
 
-      expect(estimateTakeoffFacade.deleteEstimateLineItem).toHaveBeenCalled();
+      expect(estimateTakeoffFacade.deleteLineItem).toHaveBeenCalled();
       expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).not.toHaveBeenCalled();
     });
   });
   //end describe deleteTakeoff
 
   describe('deleteTakeoffSuccess$', () => {
-    it('should build a command and add it using the takeoff facade', () => {
+    it('should build a command and add it using the annotations facade', () => {
       const toolsService = TestBed.inject(ToolsService);
-      const takeoffFacade = TestBed.inject(TakeoffFacade);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
 
       spyOn(toolsService, 'buildDeleteTakeoffCommand');
-      spyOn(takeoffFacade, 'addCanvasCommand');
+      spyOn(annotationsFacade, 'setActiveCanvasCommand');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.deleteTakeoffSuccess({
@@ -769,7 +771,7 @@ describe('GraphicalTakeoffEffects', () => {
       );
 
       expect(toolsService.buildDeleteTakeoffCommand).toHaveBeenCalled();
-      expect(takeoffFacade.addCanvasCommand).toHaveBeenCalled();
+      expect(annotationsFacade.setActiveCanvasCommand).toHaveBeenCalled();
     });
   });
 });

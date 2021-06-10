@@ -50,12 +50,11 @@ import { estimateTakeoffRoutes, EstimateV2Guard } from '@hcworkspace/hcui/estima
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
-import { purchaseOrdersRoutes } from '@hcworkspace/hcui/purchase-orders/feature';
-import { procurementListRoutes } from '@hcworkspace/hcui/procurement-lists/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AccessGuard } from './services/guards/access.guard';
 import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { directCostsRoutes } from '@hcworkspace/hcui/direct-costs/feature';
+import { CanvasFrameworkResolver } from '@hcworkspace/canvas';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -135,8 +134,8 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'takeofflists',
-    redirectTo: 'mycontent/takeofflists',
+    path: 'favorites',
+    redirectTo: 'mycontent/favorites',
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: { featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } },
@@ -159,9 +158,9 @@ const appRoutes: Routes = [
       ScheduleItemsSavingGuard,
       TakeoffGuard,
     ],
-    resolve: { TakeoffResolverService },
+    resolve: { TakeoffResolverService, canvasFramework: CanvasFrameworkResolver },
     data: {
-      estimateV1Guard: { routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' },
+      estimateV1Guard: { routeEstimateTakeoff: 'estimate-takeoff/audit-trail', routeGraphicalTakeoff: 'graphical-takeoff' },
       estimatesGuard: { redirectTo: 'estimates' },
       takeoffGuard: { redirectTo: 'ticksheet' }
     },
@@ -180,7 +179,7 @@ const appRoutes: Routes = [
     resolve: { TakeoffResolverService },
     data: {
        estimatesGuard: { redirectTo: 'estimates' },
-       estimateV1Guard: { routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' },
+       estimateV1Guard: { routeEstimateTakeoff: 'estimate-takeoff/audit-trail', routeGraphicalTakeoff: 'graphical-takeoff' },
    },
   },
   {
@@ -190,7 +189,7 @@ const appRoutes: Routes = [
     data: {
       featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
       estimatesGuard: { redirectTo: 'estimates' },
-      estimateV2Guard: { routeOldTicksheet: 'ticksheet', routeOldTakeoff: 'takeoff', routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' }
+      estimateV2Guard: { routeOldTicksheet: 'ticksheet', routeOldTakeoff: 'takeoff', routeEstimateTakeoff: 'estimate-takeoff/audit-trail', routeGraphicalTakeoff: 'graphical-takeoff' }
     },
     resolve: { WbsNodesResolverService }
   },
@@ -201,9 +200,9 @@ const appRoutes: Routes = [
     data: {
       featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
       estimatesGuard: { redirectTo: 'estimates' },
-      estimateV2Guard: { routeOldTicksheet: 'ticksheet', routeOldTakeoff: 'takeoff', routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' }
+      estimateV2Guard: { routeOldTicksheet: 'ticksheet', routeOldTakeoff: 'takeoff', routeEstimateTakeoff: 'estimate-takeoff/audit-trail', routeGraphicalTakeoff: 'graphical-takeoff' }
     },
-    resolve: { WbsNodesResolverService }
+    resolve: { WbsNodesResolverService, canvasFramework: CanvasFrameworkResolver }
   },
   {
     path: 'summary',
@@ -281,16 +280,6 @@ const appRoutes: Routes = [
     children: [...contractsRoutes],
     data: { featureFlagGuard: { name: 'TruEst_ContractManagement', redirectTo: 'estimates' } },
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
-  },
-  {
-    path: 'purchaseorders',
-    children: [...purchaseOrdersRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard],
-  },
-  {
-    path: 'procurementlist',
-    children: [...procurementListRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard]
   },
   {
     path: 'directcosts',

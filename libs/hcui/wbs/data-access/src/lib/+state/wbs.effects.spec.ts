@@ -15,7 +15,7 @@ import { WbsReferenceData } from '../models/wbsReferenceData';
 import { DiscriminatorIndustry, EstimationSettings, Region, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { WbsFacade } from './wbs.facade';
 import { WbsStateService } from '../application-services/wbs-state.service';
-import { ListNodesResponse, ListTreesResponse, NodeResponse } from 'trimble-connect-sdk';
+import { ListNodesResponse, ListTreesResponse, NodeResponse, OrgChangesetResponseInline } from 'trimble-connect-sdk';
 import { using } from 'jasmine-test-cases';
 import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -30,6 +30,7 @@ describe('WbsEffects', () => {
     createNode() {},
     createTreeWithRetry() {},
     listTrees() {},
+    bulkUpdateNodes() {},
   };
 
   const wbsConfig: WbsConfig = <any>{
@@ -376,8 +377,9 @@ describe('WbsEffects', () => {
     it('should return loadNodesSuccess action with the nodes payload', () => {
       const forestId = 'testForest';
       const treeId = 'testtreeId';
+      const expectedPayload = [{ forestId: forestId, treeId: treeId, deletedNodes: false }];
 
-      actions$ = hot('a', { a: WbsActions.loadNodes({ forestId: forestId, treeId: treeId }) });
+      actions$ = hot('a', { a: WbsActions.loadNodes({ treesInformation: expectedPayload }) });
 
       const nodes = [
         <any>{
@@ -385,6 +387,7 @@ describe('WbsEffects', () => {
           treeId: treeId,
           name: 'testNodeName',
           id: 'testNodeId',
+          deleted: undefined
         },
       ];
       const serviceResponse: TC.ServiceResponse<ListNodesResponse> = <any>{
@@ -401,6 +404,7 @@ describe('WbsEffects', () => {
           treeId: nodes[0].treeId,
           nodeName: nodes[0].name,
           id: nodes[0].id,
+          deleted: undefined
         },
       ];
 
@@ -411,7 +415,9 @@ describe('WbsEffects', () => {
     });
 
     it('should return loadNodesError action when there is an error on load nodes', () => {
-      actions$ = hot('a', { a: WbsActions.loadNodes({ forestId: '', treeId: '' }) });
+      const expectedPayload = [{ forestId: 'ForestTest', treeId: 'TreeTest', deletedNodes: false }];
+
+      actions$ = hot('a', { a: WbsActions.loadNodes({ treesInformation: expectedPayload }) });
 
       const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
       spyOn(wbsOrganizerService, 'listNodesWithRetry').and.returnValue(cold('#', {}, 'error'));
@@ -422,9 +428,8 @@ describe('WbsEffects', () => {
     });
 
     it('should return loadNodes action when there is an error with retry on true', () => {
-      const forestId = 'test_forest';
-      const treeId = 'test_tree';
-      actions$ = hot('a', { a: WbsActions.loadNodes({ forestId: forestId, treeId: treeId }) });
+      const expectedPayload = [{ forestId: 'ForestTest', treeId: 'TreeTest', deletedNodes: false }];
+      actions$ = hot('a', { a: WbsActions.loadNodes({ treesInformation: expectedPayload }) });
 
       const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
       spyOn(wbsOrganizerService, 'listNodesWithRetry').and.returnValue(cold('#', {}, { retry: true }));
@@ -432,7 +437,7 @@ describe('WbsEffects', () => {
       effects = TestBed.inject(WbsEffects);
 
       expect(effects.loadNodes$).toBeObservable(
-        hot('a', { a: WbsActions.loadNodes({ forestId: forestId, treeId: treeId }) })
+        hot('a', { a: WbsActions.loadNodes({ treesInformation: expectedPayload }) })
       );
     });
   });
@@ -913,6 +918,128 @@ describe('WbsEffects', () => {
           }),
         })
       );
+    });
+  });
+
+  describe('bulkUpdateNodes$', () => {
+    it('should return bulkUpdateNodesSuccess action when result response is OK', () => {
+      const wbsNodes: WbsNode[] = [
+        {
+          forestId: 'forestId',
+          treeId: 'treeId',
+          id: 'nodeId',
+          nodeName: 'nodeName',
+          deleted: true,
+        },
+      ];
+
+      const nodes: NodeResponse[] = [
+        <any>{
+          forestId: 'forestId',
+          treeId: 'treeId',
+          id: 'nodeId',
+          name: 'nodeName',
+          deleted: true,
+        },
+      ];
+
+      const serviceResponse: TC.ServiceResponse<OrgChangesetResponseInline> = <any>{
+        data: { nodes: nodes },
+        response: <any>{ ok: true, status: 200, statusText: 'OK' },
+      };
+
+      const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
+      const bulkUpdateNodesSpy = spyOn(wbsOrganizerService, 'bulkUpdateNodes').and.returnValue(of(serviceResponse));
+
+      actions$ = hot('a', {
+        a: WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: 'forestId', treeId: 'treeId' }),
+      });
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.bulkUpdateNodes$).toBeObservable(
+        hot('a', { a: WbsActions.bulkUpdateNodesSuccess({ nodes: wbsNodes }) })
+      );
+
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should return bulkUpdateNodesSuccess action when result response is OK for added nodes', () => {
+      const wbsNodes: WbsNode[] = [
+        {
+          forestId: 'forestId',
+          treeId: 'treeId',
+          id: 'nodeId',
+          nodeName: 'nodeName',
+          deleted: false,
+        },
+      ];
+
+      const nodes: NodeResponse[] = [
+        <any>{
+          forestId: 'forestId',
+          treeId: 'treeId',
+          id: 'nodeId',
+          name: 'nodeName',
+        },
+      ];
+
+      const serviceResponse: TC.ServiceResponse<OrgChangesetResponseInline> = <any>{
+        data: { nodes: nodes },
+        response: <any>{ ok: true, status: 200, statusText: 'OK' },
+      };
+
+      const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
+      const bulkUpdateNodesSpy = spyOn(wbsOrganizerService, 'bulkUpdateNodes').and.returnValue(of(serviceResponse));
+
+      actions$ = hot('a', {
+        a: WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: 'forestId', treeId: 'treeId' }),
+      });
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.bulkUpdateNodes$).toBeObservable(
+        hot('a', { a: WbsActions.bulkUpdateNodesSuccess({ nodes: wbsNodes }) })
+      );
+
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should throw an Error when service response is not OK', () => {
+      const wbsNodes: WbsNode[] = [
+        {
+          forestId: 'forestId',
+          treeId: 'treeId',
+          id: 'nodeId',
+          nodeName: 'nodeName',
+          deleted: true,
+        },
+      ];
+
+      const serviceResponse: TC.ServiceResponse<OrgChangesetResponseInline> = <any>{
+        data: {},
+        response: <any>{ ok: false, status: 500, statusText: 'error' },
+      };
+
+      const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
+      const bulkUpdateNodesSpy = spyOn(wbsOrganizerService, 'bulkUpdateNodes').and.returnValue(of(serviceResponse));
+      const logsFacade = TestBed.inject(LogsFacade);
+      const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
+
+      actions$ = hot('a', {
+        a: WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: 'forestId', treeId: 'treeId' }),
+      });
+
+      const fakeError = `Failed to update Work Breakdown data ${serviceResponse.response.status} ${serviceResponse.response.statusText}`;
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue(fakeError);
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
+
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
+      expect(logsFacadeSpy).toHaveBeenCalledWith(fakeError, 'error');
     });
   });
 });

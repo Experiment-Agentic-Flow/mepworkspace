@@ -12,6 +12,7 @@ export interface CustomItemPageDataModel {
     SizeOne?: string;
     SizeTwo?: string;
     SizeThree?: string;
+    WorkBreakdown?: string;
     Material?: string;
     ItemType?: string;
     Manufacturer?: string;
@@ -48,6 +49,10 @@ export class CreateAndAddTakeoffItemPage {
     itemDescriptionInputBox = element(by.id('txtItemDescription'));
     descriptionClearButton = element(by.id('txtItemDescriptionClearBtn'));
     catalogNumberInputBox = element(by.id('txtCatalogNumber'));
+    workBreakdown = element(by.id('workBreakdownSelection'));
+    workBreakdownInputBox = this.workBreakdown.element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
+    workBreakdownInputBoxPlaceholder = this.workBreakdown.element(by.css('div[class="ng-placeholder"]'));
+    workBreakdownOption = this.workBreakdown.element(by.css('div[class="ng-option ng-option-marked"]'));
     quantity = element(by.id('quantityInput-takeoff-add-custom-item-nongraphical'));
     quantityInputBox = this.quantity.element(by.css('input[class="dx-texteditor-input"]'));
     quantityInputBoxPlaceholder = this.quantity.element(by.css('div[class="dx-placeholder"]'));
@@ -83,14 +88,18 @@ export class CreateAndAddTakeoffItemPage {
     priceLaborUnitLaborTabInputBox = element(by.id('tbPriceLaborUnit')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.tagName('input'));
     priceLaborPanel = element(by.id('priceLaborPanel')).element(by.css('div[class="panel-body"]'));
 
-    async clickPricePanel(): Promise<void> {
-        await this.priceLaborPanel.click();
-    }
-
     quantityWarningMessage = element(by.id('customItemSidePanel')).element(by.id('quantityForm-takeoff-add-custom-item-nongraphical')).element(by.css('div[class="t-input-error-message"]'));
     takeoffQuantityWarningMessage = element(by.id('addTakeoffItemSlider')).element(by.id('quantityForm-takeoff-add-item')).element(by.css('div[class="t-input-error-message"]'));
     itemDescriptionWarningMessage = element(by.id('item-catalog-description')).element(by.css('div[class="t-input-error-message"]'));
 
+    createItemButton = element(by.id('commonButtonContainer')).element(by.css('.action-button.btn.btn-secondary'));
+    cancelButton = element(by.id('cancelQuantityForm-takeoff-add-custom-item-nongraphical'));
+    takeoffButton = element(by.css('.action-button.btn.btn-primary'));
+    
+    async clickPricePanel(): Promise<void> {
+        await this.priceLaborPanel.click();
+    }
+    
     async enterItemDescription(description: string): Promise<void> {
         await this.eventHandler.sendKeys(description, this.itemDescriptionInputBox);
     }
@@ -146,6 +155,12 @@ export class CreateAndAddTakeoffItemPage {
         await this.eventHandler.sendKeys(manufacturer, this.manufacturerInputBox);
     }
 
+    async enterWorkBreakdown(workBreakdown: string): Promise<void> {
+        await this.eventHandler.Click(this.workBreakdownInputBox);
+        await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(this.workBreakdownInputBox, 10000);
+        await this.eventHandler.sendKeys(workBreakdown+protractor.Key.ENTER,this.workBreakdownInputBox);
+    }
+
     async enterPrice(price: string): Promise<void> {
         await browser.executeScript("arguments[0].scrollIntoView()", new CreateAndAddTakeoffItemPage().takeoffPricingGrid.getGridCell(1, TakeoffPricingGridColumns.Price));
         await new CreateAndAddTakeoffItemPage().takeoffPricingGrid.enterNewValueInGridCell(1, TakeoffPricingGridColumns.Price, price, protractor.Key.ENTER);
@@ -195,4 +210,23 @@ export class CreateAndAddTakeoffItemPage {
     async clickCreateAndCommitButtonForValidation(): Promise<void> {
         await this.eventHandler.Click(this.createAndCommitButton);
     }
+
+    async clickWorkBreakdownInputBox(): Promise<void> {
+        await this.eventHandler.Click(this.workBreakdownInputBox);
+        await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(this.workBreakdownInputBox, 10000);
+    }
+
+    async clickCreateItemButton(): Promise<void> {
+        await this.eventHandler.Click(this.createItemButton);
+    }
+
+    async clickCancelButton(): Promise<void> {
+        await this.eventHandler.Click(this.cancelButton);
+    }
+
+    async clickTakeoffButton(): Promise<void> {
+        await new BrowserWaitHelper().BrowserWaitUntilPresenceOf(this.takeoffButton,10000);
+        await this.eventHandler.Click(this.takeoffButton);
+    }
+
 }

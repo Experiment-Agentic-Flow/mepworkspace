@@ -26,6 +26,9 @@ import { TrimbimPlugin } from '@technology/webgl-viewer-plugin-trimbim/dist/esne
 export class EntityDetailsComponent implements OnInit {
   @Input() noSelectionText: string;
   @Input() label: string;
+  @Input() set trimbimAndImage(value: { trimbimUrl: string; image: string }) {
+    this.entity = { ...this._entity, trimbimUrl: value.trimbimUrl, image: value.image };
+  }
   @Input() set propertiesToShow(value: DetailProperty[]) {
     this.properties = [value];
   }
@@ -109,7 +112,7 @@ export class EntityDetailsComponent implements OnInit {
    * Sets entity and selects tab
    */
   private setEntityAndSelectTab() {
-    if (this._entity && this._entity.trimbimUrl !== this.unknown) {
+    if (this._entity && this._entity.trimbimUrl && this._entity.trimbimUrl !== this.unknown) {
       // if entity has a trimbim file, we make sure 3D tab is enabled
       this.tabs[this.index3D].disabled = false;
       // based on what tab was previously selected, we keep it selected for the new entity

@@ -17,20 +17,24 @@ import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { DrawingsStateService } from './module-services/drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
-
+import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
+import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { NavigationService } from './services/navigation.service';
 
 import { MepfeatureModule } from '@hcworkspace/mepfeature';
 import { LoggerModule } from '@hcworkspace/logger';
-import { HttpinterceptService } from './services/httpintercept.service';
+import { HttpInterceptService } from './services/httpintercept.service';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { SignalREffects } from 'ngrx-signalr';
 
-import { reducers, metaReducers } from './+state/app.reducer';
+import { metaReducers } from './+state/app.reducer';
+import { notificationReducer } from './+state/notifications/notifications.reducer';
 import * as env from '../environments/environment';
 
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
 import { LoginEffects } from './+state/login/login.effects';
+import { NotificationEffects } from './+state/notifications/notifications.effects';
 import { NavHeaderComponent } from './nav-header/nav-header.component';
 import { CurentUserComponent } from './curent-user/curent-user.component';
 
@@ -40,14 +44,21 @@ import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimatesGuard, HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
-
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import {
   DrawingsNavigationService,
   StateService as DrawingsStateServiceInterface,
 } from '@hcworkspace/hcui/drawings/feature';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
+import { StateService as SharedDrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/feature';
 import { GainsightModule } from '@hcworkspace/gainsight';
+import { NotificationsFacade } from './+state/notifications/notifications.facade';
+import { SharedAnnotationsFeatureModule, StateService as SharedAnnonationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
+import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotations/data-access';
+import { annotationsConfig } from './module-configs/annotations.config';
+import { StateService as CanvasStateServiceInterface } from '@hcworkspace/canvas';
+import { CanvasStateService } from './module-services/canvas-state.service';
+import { HotkeyModule } from 'angular2-hotkeys';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -55,7 +66,7 @@ import { GainsightModule } from '@hcworkspace/gainsight';
     CommonModule,
     NgSelectModule,
     HttpClientModule,
-    StoreModule.forRoot(reducers, {
+    StoreModule.forRoot(notificationReducer, {
       metaReducers,
       runtimeChecks: {
         strictStateImmutability: false,
@@ -64,12 +75,15 @@ import { GainsightModule } from '@hcworkspace/gainsight';
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([DataPersistence, LoginEffects]),
+    EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
+    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
+    HotkeyModule.forRoot(),
+    SharedAnnotationsFeatureModule,
     GainsightModule.forRoot({} as any), // TODO: add config
     MepfeatureModule.forRoot({} as any), //TODO: add config
     LoggerModule.forRoot({} as any), //TODO: add config
@@ -90,14 +104,18 @@ import { GainsightModule } from '@hcworkspace/gainsight';
     },
     {
       provide: HTTP_INTERCEPTORS,
-      useClass: HttpinterceptService,
+      useClass: HttpInterceptService,
       multi: true,
     },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
+    { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
+    { provide: SharedAnnonationsStateServiceInterface, useExisting: SharedAnnotationStateService },
+    { provide: CanvasStateServiceInterface, useExisting: CanvasStateService },
+    NotificationsFacade,
   ],
   bootstrap: [AppComponent],
 })
-export class AppModule {}
+export class AppModule { }

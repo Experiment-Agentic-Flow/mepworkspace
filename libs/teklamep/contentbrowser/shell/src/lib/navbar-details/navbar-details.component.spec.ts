@@ -7,30 +7,39 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { NavbarDetailsComponent } from './navbar-details.component';
 import { Store } from '@ngrx/store';
+import { EntityState } from '../+state/content-browser.reducer';
+import { RouterTestingModule } from '@angular/router/testing';
+import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 
 describe('NavbarDetailsComponent', () => {
   let component: NavbarDetailsComponent;
   let fixture: ComponentFixture<NavbarDetailsComponent>;
   let store: MockStore<{
-    ErrorState: fromSharedState.ErrorState;
+    Error: fromSharedState.ErrorState;
+    Entity: EntityState;
   }>;
 
   const mockedState = {
-    ErrorState: {
+    Error: {
       error: undefined,
-      warning: undefined
-    }
+      warning: undefined,
+    },
+    Entity: {
+      selectedEntity: undefined,
+      filters: undefined,
+    },
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ NavbarDetailsComponent ],
-      providers: [provideMockStore({initialState: mockedState})]
-    })
-    .compileComponents();
-    store = TestBed.inject<Store<{ ErrorState: fromSharedState.ErrorState }>>(Store) as MockStore<{
-      ErrorState: fromSharedState.ErrorState;
-    }>
+      declarations: [NavbarDetailsComponent],
+      imports: [RouterTestingModule],
+      providers: [ErrorHandlerService, provideMockStore({ initialState: mockedState })],
+    }).compileComponents();
+    store = TestBed.inject<Store<{ Error: fromSharedState.ErrorState; Entity: EntityState }>>(Store) as MockStore<{
+      Error: fromSharedState.ErrorState;
+      Entity: EntityState;
+    }>;
   });
 
   beforeEach(() => {
@@ -48,10 +57,34 @@ describe('NavbarDetailsComponent', () => {
   });
 
   it('should set error', () => {
-    var spy = spyOn((component as any), "setError");
+    var spy = spyOn(component as any, 'setError');
 
     component.ngOnInit();
 
     expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('setError', async () => {
+    component.backButtonDisabled = false;
+
+    store.setState({
+      ...mockedState,
+      Error: {
+        error: 'random-error',
+        warning: { name: 'test', type: 'test' },
+      },
+    });
+
+    expect(component.backButtonDisabled).toBeTruthy();
+  });
+
+  it('backButtonClick', () => {
+    spyOn((component as any).router, 'navigate');
+    spyOn((component as any).entityStore, 'dispatch');
+
+    component.backButtonClick();
+
+    expect((component as any).router.navigate).toHaveBeenCalledWith(['/selector']);
+    expect((component as any).entityStore.dispatch).toHaveBeenCalledTimes(1);
   });
 });

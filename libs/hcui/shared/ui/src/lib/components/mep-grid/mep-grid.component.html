@@ -4,6 +4,7 @@
   [mepGridOptions]="gridOptions"
   [dataSource]="gridOptions?.dataSource"
   (onSelectionChanged)="onSelectionChanged($event)"
+  (onToolbarPreparing)="onToolbarPreparing($event)"
 >
   <dxo-load-panel indicatorSrc="assets/images/blueSpinner.gif" text=""></dxo-load-panel>
   <mep-common-header-cell-templates [currencySymbol]="gridOptions.currencySymbol"></mep-common-header-cell-templates>
@@ -21,4 +22,6 @@
 
   <!-- Provide the viewContainerRef where we can inject dxTemplates dynamically that have been specified as part of the grid column options -->
   <ng-template content-host></ng-template>
+
+  <mep-toolbar-templates (toolbarItemClicked)="onToolbarItemClicked($event)"></mep-toolbar-templates>
 </dx-data-grid>

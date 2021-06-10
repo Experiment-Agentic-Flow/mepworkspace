@@ -9,9 +9,11 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
 import { EstimateItemHelper } from '../services/estimate-item-helper.service';
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{};
+  const drawingFacadeStub=<any>{};
   const licenseFacadeStub = <any>{
     get featureWBS$() {
       return EMPTY;
@@ -50,7 +52,7 @@ describe('EstimateTakeoffStateService', () => {
     getWbsReferenceData() {},
     setLastUsedNode() {},
     isManageWbsSliderOpened$: of(),
-    toggleManageWbsSlider() {}
+    toggleManageWbsSlider() {},
   };
 
   const estimateItemHelperStub: EstimateItemHelper = <any>{
@@ -71,6 +73,10 @@ describe('EstimateTakeoffStateService', () => {
           useFactory: () => licenseFacadeStub,
         },
         {
+          provide: DrawingsFacade,
+          useFactory: () => drawingFacadeStub,
+        },
+        {
           provide: EstimatesFacade,
           useFactory: () => estimatesFacadeStub,
         },
@@ -88,13 +94,13 @@ describe('EstimateTakeoffStateService', () => {
         },
         {
           provide: EstimateItemHelper,
-          useFactory: () => estimateItemHelperStub
+          useFactory: () => estimateItemHelperStub,
         },
       ],
     })
   );
 
-  it('should set regionIndustryReferenceTreeId$ with the object returned from getWbsReferenceData selector when featureWBS$ is true', () => {
+  it('should set regionIndustryReferenceTree$ with the object returned from getWbsReferenceData selector when featureWBS$ is true', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     spyOnProperty(licenseFacade, 'featureWBS$').and.returnValue(of(true));
 
@@ -103,18 +109,18 @@ describe('EstimateTakeoffStateService', () => {
     spyOnProperty(estimateFacade, 'selectedEstimateIndustry$').and.returnValue(of('Electrical'));
 
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const expectedTreeId = 'testTree';
-    const spyOnGetWbsReferenceData = spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(<any>{ treeId: expectedTreeId }));
+    const expectedReferenceTree = <any>{ forestId: 'testForest', treeId: 'testTree' };
+    const spyOnGetWbsReferenceData = spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(expectedReferenceTree));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
-    service.regionIndustryReferenceTreeId$.subscribe((res) => result.push(res));
+    service.regionIndustryReferenceTree$.subscribe((res) => result.push(res));
 
-    expect(result[0]).toEqual(expectedTreeId);
+    expect(result[0]).toEqual(expectedReferenceTree);
     expect(spyOnGetWbsReferenceData).toHaveBeenCalledTimes(1);
   });
 
-  it('should not set regionIndustryReferenceTreeId$ with the object returned from getWbsReferenceData selector when featureWBS$ is false', () => {
+  it('should not set regionIndustryReferenceTree$ with the object returned from getWbsReferenceData selector when featureWBS$ is false', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     spyOnProperty(licenseFacade, 'featureWBS$').and.returnValue(of(false));
 
@@ -127,7 +133,7 @@ describe('EstimateTakeoffStateService', () => {
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
-    service.regionIndustryReferenceTreeId$.subscribe((res) => result.push(res));
+    service.regionIndustryReferenceTree$.subscribe((res) => result.push(res));
 
     expect(result.length).toEqual(0);
     expect(spyOnGetWbsReferenceData).not.toHaveBeenCalled();
@@ -175,8 +181,8 @@ describe('EstimateTakeoffStateService', () => {
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const estimateLineItem = <EstimateLineItem>{
-      id: "testId",
-      quantity: 6
+      id: 'testId',
+      quantity: 6,
     };
     const node: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
     service.addEstimateItem(estimateLineItem, node);
@@ -220,7 +226,7 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(true);
   });
 
-  it('should call toggleManageWbsSlider on the WbsFacade',  () => {
+  it('should call toggleManageWbsSlider on the WbsFacade', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     spyOn(wbsFacade, 'toggleManageWbsSlider');
 
@@ -228,5 +234,17 @@ describe('EstimateTakeoffStateService', () => {
     service.toggleManageWbsSlider(true);
 
     expect(wbsFacade.toggleManageWbsSlider).toHaveBeenCalledWith(true);
+  });
+
+  it('should return featureServerSideCalculations$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureServerSideCalculations$ = of(true);
+
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.featureServerSideCalculations$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
   });
 });

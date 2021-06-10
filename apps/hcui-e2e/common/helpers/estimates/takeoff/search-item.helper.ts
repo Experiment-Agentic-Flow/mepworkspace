@@ -3,6 +3,7 @@ import { protractor } from "protractor/built/ptor";
 import { EventHandler } from "../../../handlers/event-handler";
 import { TakeoffItemSliderPage } from "../../../../page-models/estimates/takeoff/search/takeoff-item-slider.page";
 import { browser } from "protractor";
+import { AddTakeoffItemSliderPage } from "../../../../page-models/estimates/takeoff/add-takeoff-item-slider.page";
 
 
 export class SearchItemHelper {
@@ -30,11 +31,12 @@ export class SearchItemHelper {
         await this.EventHandler.BrowserWaitHelper.BrowserWaitUntilInvisibilityOf(new SearchPage().BusyIndicator, 50000);
     }
 
-    async SearchAndAddTakeoffItem(searchKey: string, selectRowNumber: number, quantity: string): Promise<void> {
+    async SearchAndAddTakeoffItem(searchKey: string, selectRowNumber: number, quantity: string, workBreakdown?: string): Promise<void> {
         await this.SearchText(searchKey, true);
         await new SearchPage().grid.selectRow(selectRowNumber);
         await this.ClickTakeoffItemButton();
         await browser.sleep(5000);
-        await new TakeoffItemSliderPage().EnterQuantity(quantity);
+        await new AddTakeoffItemSliderPage().enterQuantity(quantity);
+        if(workBreakdown) { await new AddTakeoffItemSliderPage().enterWorkBreakdown(workBreakdown); }
     }
 }

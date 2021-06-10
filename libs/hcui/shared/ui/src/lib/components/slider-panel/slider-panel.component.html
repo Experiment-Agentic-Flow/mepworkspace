@@ -11,22 +11,22 @@
   <div class="header" [hidden]="isHeaderHidden">
     <ng-template [ngTemplateOutlet]="headerTitleTemplate"></ng-template>
     <div *ngIf="showCloseBtn">
-      <button id="closePanel" class="btn close-icon-holder" (click)="closePanel()">
+      <button id="closePanel" type="button" class="btn close-icon-holder" (click)="closePanel()" [attr.title]="closePanelTitle">
         <i class="ticons ticons-content_close"></i>
       </button>
     </div>
   </div>
-  <div class="panel-content" 
+  <div class="panel-content"
     [mepSpinner]="showMepBusy"
     [mepSpinnerSize]="mepBusySize"
     [mepSpinnerPosition]="mepBusyPosition">
     <ng-template [ngTemplateOutlet]="panelContent"></ng-template>
   </div>
 
-  <div 
+  <div
     [style.width]="footerWidth + 'px'"
-    class="panel-footer" 
-    *ngIf="panelFooter" 
+    class="panel-footer"
+    *ngIf="panelFooter"
     [hidden]="isFooterHidden">
     <ng-template [ngTemplateOutlet]="panelFooter"></ng-template>
   </div>

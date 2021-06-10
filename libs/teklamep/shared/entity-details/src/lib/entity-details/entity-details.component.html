@@ -32,6 +32,7 @@
                 <div id="component-image" draggable="false">
                   <div class="img-div">
                     <img
+                      *ngIf="entity.image"
                       [width]="200"
                       [height]="200"
                       draggable="false"
@@ -71,11 +72,7 @@
                       }"
                       placement="left"
                     >
-                      {{
-                        entity[property.objectPropertyName] === unknown || property.labelName === 'category'
-                          ? t(entity[property.objectPropertyName])
-                          : entity[property.objectPropertyName]
-                      }}
+                      {{ entity | propertyPath: property.objectPropertyName }}
                     </div>
                   </div>
                 </ng-container>

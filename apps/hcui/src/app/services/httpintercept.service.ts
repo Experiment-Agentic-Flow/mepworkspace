@@ -6,7 +6,7 @@ import { Observable, throwError } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { TopazDataAccessConfig } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { LicenseFacade, TrimbleLicense } from '@hcworkspace/shared/mep-license/data-access';
+import { TrimbleLicense } from '@hcworkspace/shared/mep-license/data-access';
 import { WbsConfig } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable({
@@ -19,7 +19,6 @@ export class HttpinterceptService implements HttpInterceptor {
   constructor(
     @Inject(TopazDataAccessConfig) private topazConfig: TopazDataAccessConfig,
     @Inject(WbsConfig) private wbsConfig: WbsConfig,
-    private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private logsFacade: LogsFacade,
     private translocoService: TranslocoService
@@ -28,9 +27,20 @@ export class HttpinterceptService implements HttpInterceptor {
       this.token = data;
     });
 
-    this.licenseFacade.license$.pipe().subscribe((data) => {
-      this.license = data;
-    });
+    // NOTE: 
+    // The below licence data is used for the x-licenseid header and when present the license is verified by the authorization middleware 
+    // by making a call to the license service.
+    
+    // Recent changes made for TID V4 means we must renew our access token every hour, the existing licence is still in some way associated
+    // with the old access token and currently causes the validation of the licence to fail, however the authorization token is valid and accepted.
+
+    // By removing the licence header we are still able to authorize with our services but we no longer validate the current licence on each request.
+    // The impact is we now only verify the users license when we login. If we wish to verify more often / as before on every request then the
+    // issue with the middleware will need to be resolved or we will need to implement an alternative solution.
+
+    // this.licenseFacade.license$.pipe().subscribe((data) => {
+    //   // this.license = data;
+    // });
   }
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
