@@ -6,7 +6,7 @@ import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_L
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { DxPopupModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { StateService } from '../../application-services/state.service';
@@ -19,6 +19,11 @@ import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 describe('FavoriteListsComponent', () => {
   let component: FavoriteListsComponent;
   let fixture: ComponentFixture<FavoriteListsComponent>;
+  const itemManagerStateServiceStub = {
+      companySettings$: of( <any>{ region: 'CA', industry: 'Electrical' } ),
+      companyIndustry$: of("Electrical"),
+    	importFavourites$: of(false)
+    }
   beforeEach(() => {
 
     const favouritesGridConfigStub = {
@@ -57,9 +62,7 @@ describe('FavoriteListsComponent', () => {
 
     }
 
-    const itemManagerStateServiceStub = {
-      companySettings$: of( <any>{ region: 'CA', industry: 'Electrical' } )
-    }
+    
 
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() {
@@ -266,6 +269,20 @@ describe('FavoriteListsComponent', () => {
       const facadeSpy = spyOn(facadeStub, 'setToolbarItems');
       component.setToolbarItems();
       expect(facadeSpy).toHaveBeenCalled();
+    });
+
+    it('should call itemManagerFacade.setToolbarItems without importListAction', () => {
+      itemManagerStateServiceStub.importFavourites$ = of(false);
+      const component = fixture.componentInstance;
+      component.setToolbarItems();
+      expect(component.toolbarItems.length == 3 ).toBe(true);
+    });
+
+    it('should call itemManagerFacade.setToolbarItems with importListAction', () => {
+      itemManagerStateServiceStub.importFavourites$ = of(true);
+      const component = fixture.componentInstance;
+      component.setToolbarItems();
+      expect(component.toolbarItems.length == 4 && component.toolbarItems[2].template == 'importListAction').toBe(true);
     });
   });
 

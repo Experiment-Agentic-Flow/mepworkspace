@@ -25,6 +25,7 @@
   "stay": "Rester",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
+  "allText": "Tout",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
@@ -743,6 +744,7 @@
   "source": {
     "ItemLibrary": "Bibliothèque d'articles",
     "Assemblies": "Assemblages",
+    "BuildingData": "Trade Service",
     "Custom": "Personnaliser",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
@@ -1159,9 +1161,11 @@
     "noSitesFound": "Aucun site trouvé",
     "typeToFilterOrEnter": "Taper pour filtrer",
     "sitesPanel": {
-      "panelTitle": "Créer un site",
+      "panelTitleForCreate": "Créer un site",
+      "panelTitleForEdit": "Modifier le site",
       "cancelButton": "Annuler",
-      "createButton": "Créer"
+      "createButton": "Créer",
+      "saveButton": "Enregistrer"
     }
   },
   "country-select": {
@@ -1625,7 +1629,8 @@
   },
   "toolbarTemplates": {
     "editItemTooltip": "Modifier l'article ",
-    "deleteItemTooltip": "Supprimer l'article"
+    "deleteItemTooltip": "Supprimer l'article",
+    "importList": "Liste d'importation"
   },
   "leftNavigation":{
     "estimates": "Offres",
