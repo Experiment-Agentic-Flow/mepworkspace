@@ -25,6 +25,7 @@
   "stay": "Stay",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
+  "allText": "All",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -748,6 +749,7 @@
   "source": {
     "ItemLibrary": "Item Library",
     "Assemblies": "Assemblies",
+    "BuildingData": "Trade Service",
     "Custom": "Custom",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
@@ -1632,7 +1634,8 @@
   },
   "toolbarTemplates": {
     "editItemTooltip": "Edit Item",
-    "deleteItemTooltip": "Delete Item"
+    "deleteItemTooltip": "Delete Item",
+    "importList": "Import List"
   },
   "leftNavigation":{
     "estimates": "Estimates",
