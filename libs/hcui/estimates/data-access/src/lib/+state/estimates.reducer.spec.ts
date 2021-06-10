@@ -1,4 +1,4 @@
-import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, ReloadEstimate, EditEstimateError, EstimateLaborUpdated, EstimateFinalPricingLoaded, LoadEstimate, EstimateEdited, EditEstimate, EstimateCreated, EstimateSelected, EstimateDuplicated, LoadEstimates, EstimateDeleted } from './estimates.actions';
+import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, EditEstimateError, EstimateLaborUpdated, EstimateFinalPricingLoaded, LoadEstimate, EstimateEdited, EditEstimate, EstimateCreated, EstimateSelected, EstimateDuplicated, LoadEstimates, EstimateDeleted } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, draft } from '../models';
 import { LaborUnits, DuplicateEstimateViewModel } from './../models/estimate';
@@ -202,17 +202,6 @@ describe('Estimates Reducer', () => {
         <any>{ id: 'estimate-id-2', name: 'existing-estimate-2' }
       ]));
     });
-  });
-
-  it('should reload estimateList on ReloadEstimate', () => {
-    const estimate = <any>{ id: 'id1', status: 'Pending' };
-    const previousState = <any>{
-      estimateList: [estimate, { id: 'id2', status: 'Lost' }]
-    };
-
-    const result = estimatesReducer(previousState, new ReloadEstimate(estimate));
-
-    expect(result.estimateList).toEqual(previousState.estimateList);
   });
 
   it('should set estimateLaborChangeSaving to false on EditEstimateError', () => {

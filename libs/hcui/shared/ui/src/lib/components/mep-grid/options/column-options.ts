@@ -57,3 +57,12 @@ export const addOrRemoveReadOnlyCSS = (canEdit: boolean, className: string) => {
 
   return classNameList.filter((className) => !!className).join(' ');
 };
+
+export const rowSelectorColumn: MEPColumnOptions = createColumnOptions({
+  width: '16px',
+  dataField: 'rowSelector',
+  allowSorting: false,
+  allowResizing: false,
+  allowReordering: false,
+  cssClass: 'row-selector'
+});

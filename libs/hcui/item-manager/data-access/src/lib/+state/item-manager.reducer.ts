@@ -1,11 +1,11 @@
 import { CustomItemFormModel } from '../models/custom-item-form.model';
 import { ItemManagerObject, PartViewModel, BreadCrumb } from '../models/item-manager.model';
 import {
-  addTakeoffListSuccess,
+  addFavoriteListSuccess,
   editFolderSuccess,
   ItemManagerActionsUnion,
   loadFolderSuccess,
-  loadTakeoffListsSuccess,
+  loadFavoriteListsSuccess,
   saveFolderSuccess,
   setActiveArea,
   setSelectedItem,
@@ -24,7 +24,9 @@ import {
   getItemListPartsSuccess,
   deleteCustomItemSuccess,
   resetFolderState,
-  editCustomItemSuccess
+  editCustomItemSuccess,
+  addFavoriteListItemSuccess,
+  loadFavoriteSuccess
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
@@ -42,13 +44,14 @@ export interface ItemManagerState  //get response object
   itemListPartsLoaded: boolean;
   itemListLoaded: boolean;
   childFolders: ItemManagerObject[];
-  takeoffLists: FavoriteViewModel[];
+  favoriteLists: FavoriteViewModel[];
+  selectedFavorite: FavoriteViewModel;
   activeArea: ActiveArea | null;
   selectedItemId: string;
   breadCrumbs: BreadCrumb[];
   toolbarItems: any[];
   header: string;
-  takeoffListsLoaded: boolean;
+  favoriteListsLoaded: boolean;
   createCustomItemModalOpen: boolean
   createCustomItemFormState: CreateCustomItemFormStateList[]
   materialsList: string[];
@@ -74,13 +77,14 @@ export const initialState: ItemManagerState = {
   itemListPartsLoaded: false,
   itemListLoaded: false,
   childFolders:[],
-  takeoffLists: [],
+  favoriteLists: [],
+  selectedFavorite: null,
   activeArea: null,
   selectedItemId: null,
   breadCrumbs: null,
   toolbarItems: null,
   header: null,
-  takeoffListsLoaded: false,
+  favoriteListsLoaded: false,
   createCustomItemModalOpen: false,
   createCustomItemFormState: [],
   materialsList: [],
@@ -143,11 +147,11 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       break;
     }
 
-    case loadTakeoffListsSuccess.type: {
+    case loadFavoriteListsSuccess.type: {
       state = {
           ...state,
-          takeoffLists: [...action.payload],
-          takeoffListsLoaded: true
+          favoriteLists: [...action.payload],
+          favoriteListsLoaded: true
       };
       break;
     }
@@ -193,10 +197,10 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       break;
     }
 
-    case addTakeoffListSuccess.type: {
+    case addFavoriteListSuccess.type: {
       state = {
         ...state,
-        takeoffLists: [...state.takeoffLists, action.payload],
+        favoriteLists: [...state.favoriteLists.filter(t => t.id !== action.payload.id), action.payload]
       };
       break;
     }
@@ -310,6 +314,25 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
         ...action.payload,
         itemListPartsLoaded: false,
         itemListLoaded: false
+      };
+      break;
+    }
+
+    case addFavoriteListItemSuccess.type: {
+      state = {
+        ...state,
+        selectedFavorite: {
+          ...state.selectedFavorite,
+          items: [...state.selectedFavorite.items, action.payload]
+        }
+      };
+      break;
+    }
+
+    case loadFavoriteSuccess.type: {
+      state = {
+        ...state,
+        selectedFavorite: action.payload        
       };
       break;
     }

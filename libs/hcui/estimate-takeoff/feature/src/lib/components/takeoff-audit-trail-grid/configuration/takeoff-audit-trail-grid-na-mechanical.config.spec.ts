@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
@@ -58,5 +59,26 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
     dataFields.forEach((dataField, index) => {
       expect(config.options.columns[index].dataField).toEqual(dataField);
     });
+  });
+
+  it('should provide the right source filter values to TakeoffAuditTrail grid for NA Mechanical', () => {
+    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
+    spyOn(translocoService, 'translate');
+    const expectedSourceFilterValues: CatalogTranslated[] = [
+      {
+        key: Catalog.BuildingData,
+        translation: translocoService.translate(`source.${Catalog.BuildingData}`),
+      },
+      { key: Catalog.Custom, translation: translocoService.translate(`source.${Catalog.Custom}`) },
+      {
+        key: Catalog.ItemLibrary,
+        translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
+      },
+    ];
+
+    const config = TestBed.inject(TakeoffAuditTrailGridNaMechanicalConfig);
+    const result = config.getSourceFilterValues();
+
+    expect(result).toEqual(expectedSourceFilterValues);
   });
 });

@@ -33,8 +33,9 @@
           [measureTypeTitle]="t('itemIs')"
           [parentId]="takeoffIdentifier.AddCustomItemNonGraphical"
           [submitButtonText]="t('commit')"
-          [showCancelButton]="false"
+          [cancelButtonText]="t('cancel')"
           [takeoffMode]="takeoffMode"
+          (cancelFormEvent)="onCancelForm()"
           (quantityEdited)="onQuantityEdited($event)"
           (quantitySubmitted)="onFormSubmit()"
           (measureTypeChanged)="onMeasureTypeChanged($event)"
@@ -45,8 +46,8 @@
           [measureTypeTitle]="t('itemIs')"
           [parentId]="takeoffIdentifier.AddCustomItemGraphical"
           [submitButtonText]="t('commit')"
+          [cancelButtonText]="t('cancel')"
           [forceReadonly]="forceQuantityReadonly"
-          [showCancelButton]="false"
           [value]="_quantity"
           [alwaysShowClearButton]="true"
           [takeoffMode]="takeoffMode"
@@ -78,12 +79,22 @@
         [showFieldAsDropdown]="false"
       >
       </mep-item-details>
-      <mep-pricing-labor
-        [currencySymbol]="currencySymbol$ | async"
-        [editable]="true"
-        [(priceLaborQuantity)]="priceLaborQuantity"
-      >
-      </mep-pricing-labor>
+
+      <div *ngIf="isServerSideCalculationsEnabled">
+        <mep-price-and-labor
+          [(priceLaborQuantity)]="priceLaborQuantity"
+          [currencySymbol]="currencySymbol$ | async"
+          [isEditable]="true"
+        ></mep-price-and-labor>
+      </div>
+      <div *ngIf="!isServerSideCalculationsEnabled">
+        <mep-pricing-labor
+          #pricingLabor
+          [(priceLaborQuantity)]="priceLaborQuantity"
+          [currencySymbol]="currencySymbol"
+          [editable]="true"
+        ></mep-pricing-labor>
+      </div>
     </form>
   </ng-template>
 </mep-slider-panel>

@@ -196,7 +196,7 @@ describe('SearchBarComponent', () => {
       component.searchProviders = [{ id: '1', name: 'Provider 1' }, { id: '2', name: 'Provider 2' }];
       fixture.detectChanges();
 
-      const contentSourceChangeSpy = spyOn(component.contentSourceChanged, 'emit');
+      const contentSourceChangeSpy = spyOn(component.searchProviderChanged, 'emit');
       const contentSourcesDropdown = fixture.debugElement.query(By.css('#content-sources'));
 
       contentSourcesDropdown.triggerEventHandler('change', '2');
