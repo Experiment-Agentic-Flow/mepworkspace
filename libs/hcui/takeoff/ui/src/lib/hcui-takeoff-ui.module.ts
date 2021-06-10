@@ -5,11 +5,12 @@ import { AssemblyDetailsComponent } from './components/assembly-details/assembly
 import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-item/takeoff-add-custom-item.component';
 import { TakeoffAddItemComponent } from './components/takeoff-add-item/takeoff-add-item.component';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 @NgModule({
-  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule.init(), HcuiSharedUiModule],
+  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule.init(), HcuiSharedUiModule, HcuiSharedFeatureModule],
   declarations: [AssemblyDetailsComponent, TakeoffAddCustomItemComponent, TakeoffAddItemComponent],
   exports: [AssemblyDetailsComponent, TakeoffAddCustomItemComponent, TakeoffAddItemComponent],
 })

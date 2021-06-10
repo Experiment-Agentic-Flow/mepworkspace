@@ -22,7 +22,6 @@ import {
   DxTooltipModule,
 } from 'devextreme-angular';
 import { ItemQuantityComponent } from './components/item-quantity/item-quantity.component';
-import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
 import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep-estimate-footer.component';
 import { NotificationCardComponent } from './components/messages/notification-card/notification-card.component';
@@ -38,7 +37,7 @@ import { MEPCellNotificationDirective } from './components/mep-grid/templates/me
 import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
 import { AccordionComponent } from './components/accordion/accordion.component';
-import { PriceAndLaborComponent } from './components/price-and-labor/price-and-labor.component';
+import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { MepToolbarComponent } from './components/mep-toolbar/mep-toolbar.component';
 import { ToolbarTemplatesComponent } from './components/mep-toolbar/templates/toolbar-templates.component';
 
@@ -72,7 +71,6 @@ import { ToolbarTemplatesComponent } from './components/mep-toolbar/templates/to
     CommonCellTemplatesComponent,
     ContentHostDirective,
     ItemQuantityComponent,
-    PricingLaborComponent,
     ItemDetailsComponent,
     MepEstimateFooterComponent,
     NotificationCardComponent,
@@ -84,7 +82,7 @@ import { ToolbarTemplatesComponent } from './components/mep-toolbar/templates/to
     ScrollIntoViewDirective,
     AutoFocusDirective,
     AccordionComponent,
-    PriceAndLaborComponent,
+    PricingLaborComponent,
     MepToolbarComponent,
     ToolbarTemplatesComponent,
   ],
@@ -93,7 +91,6 @@ import { ToolbarTemplatesComponent } from './components/mep-toolbar/templates/to
     MEPGridComponent,
     MEPTemplateDirective,
     ItemQuantityComponent,
-    PricingLaborComponent,
     ItemCatalogDescriptionComponent,
     ItemDetailsComponent,
     MepEstimateFooterComponent,
@@ -105,7 +102,7 @@ import { ToolbarTemplatesComponent } from './components/mep-toolbar/templates/to
     ScrollIntoViewDirective,
     AutoFocusDirective,
     MepToolbarComponent,
-    PriceAndLaborComponent,
+    PricingLaborComponent,
     AccordionComponent,
   ],
 })
