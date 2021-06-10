@@ -25,6 +25,7 @@
   "stay": "Stay",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
+  "allText": "All",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -742,6 +743,7 @@
   "source": {
     "ItemLibrary": "Item Library",
     "Assemblies": "Assemblies",
+    "BuildingData": "Trade Service",
     "Custom": "Custom",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
@@ -1159,9 +1161,11 @@
     "noSitesFound": "No sites found",
     "typeToFilterOrEnter": "Type to filter",
     "sitesPanel": {
-      "panelTitle": "Create Site",
+      "panelTitleForCreate": "Create Site",
+      "panelTitleForEdit": "Edit Site",
       "cancelButton": "Cancel",
-      "createButton": "Create"
+      "createButton": "Create",
+      "saveButton": "Save"
     }
   },
   "country-select": {
@@ -1625,7 +1629,8 @@
   },
   "toolbarTemplates": {
     "editItemTooltip": "Edit Item",
-    "deleteItemTooltip": "Delete Item"
+    "deleteItemTooltip": "Delete Item",
+    "importList": "Import List"
   },
   "leftNavigation":{
     "estimates": "Estimates",
