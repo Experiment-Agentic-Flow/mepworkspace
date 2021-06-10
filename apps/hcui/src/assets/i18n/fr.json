@@ -25,6 +25,7 @@
   "stay": "Rester",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
+  "allText": "Tout",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
@@ -73,7 +74,6 @@
     "txtGuide": "Nous vous accompagnerons du début à la fin du processus de création de votre première offre.",
     "txtDefine": "Tout d'abord, nous téléchargerons vos dessins et ensuite nous commencerons la saisie.",
     "loggingOut": "Déconnexion...",
-    "estimateIdRequired": "Le numéro de l'offre est requise",
     "statusLabel": "Statut",
     "editEstimateStatus": "L'offre a bien été mise à jour",
     "estimateUpdated": "Offre mise à jour",
@@ -718,7 +718,10 @@
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
       "commit": "Créer et valider",
-      "itemIs": "L'article est basé sur"
+      "cancel": "Annuler",
+      "itemIs": "L'article est basé sur",
+      "takeoff": "Ajouter",
+      "createItem": "Créer un article"
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} a bien été supprimé de votre offre",
@@ -741,6 +744,7 @@
   "source": {
     "ItemLibrary": "Bibliothèque d'articles",
     "Assemblies": "Assemblages",
+    "BuildingData": "Trade Service",
     "Custom": "Personnaliser",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
@@ -776,6 +780,7 @@
       "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies",
       "polygon": "[Polygon]",
       "dimension": "Dimension",
+      "rectangleWorkspace": "[Rectangle Workspace]",
        "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
@@ -890,7 +895,7 @@
   "itemManager": {
     "namePlaceholder": "Entrer un nom",
     "industry": "Secteur",
-    "addTakeofflistError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
+    "addFavoriteListError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
     "getPartListError": "An error occured while fetching the list. Please try again.",
@@ -901,14 +906,11 @@
     "addNew": "Ajouter",
     "addNewFolder": "Ajouter un nouveau dossier",
     "addNewItemList": "Ajouter une nouvelle liste d'articles",
-    "addNewTakeoffList": "Ajouter une nouvelle liste de saisie",
     "createItem": "Créer un article",
-
     "editFolder": "Modifier le dossier",
     "editItemList": "Modifier la liste d'articles",
     "editFolderName": "Modifier le nom du dossier",
     "editItemListName": "Modifier le nom de la liste d'articles",
-    "editTakeoffListName": "Modifier le nom de la liste de saisie",
     "editName": "Modifier le nom",
     "delete": "Supprimer",
     "folder": "Dossier",
@@ -917,7 +919,6 @@
     "itemListName": "Nom de la liste d'articles",
     "addFolder": "Ajouter un dossier",
     "addItemList": "Ajouter une liste d'articles",
-    "addTakeoffList": "Ajouter une liste de saisie",
     "folders": "Dossiers",
     "itemLists": "Listes d'articles",
     "backToEstimates": "Retour à la page d'accueil",
@@ -927,10 +928,11 @@
     "itemType": "Type d'article",
     "manufacturer": "Fabricant",
     "startTypingToFilter": "Commencer à taper pour filtrer",
-    "createTakeoffList": "Créer une liste de saisie",
-    "takeoffListName": "Nom de la liste de saisie",
     "loadItemListError": "Erreur lors du chargement de la liste des articles",
-    "takeoffLists": "Listes préférées",
+    "loadFavoriteError": "loadFavoriteError",
+    "saveFavoriteListItemError": "Failed to add item to the list",
+    "saveFavoriteListItemSuccess": "Ajouté(s) avec succès dans la liste",
+    "favoriteLists": "Listes préférées",
     "itemListDuplicateNameMessage": "Veuillez entrer un nom de liste d'éléments unique.",
     "folderDuplicateNameMessage": "Veuillez entrer un nom de dossier unique.",
     "createFolder": "Créer un dossier",
@@ -977,7 +979,7 @@
   "sidebar": {
     "itemLibrary": "Bibliothèque d'articles",
     "assemblyLibrary": "Bibliothèque d'assemblages",
-    "takeoffLists": "Listes préférées"
+    "favoriteLists": "Listes préférées"
   },
   "eula": {
     "decline": "Refuser",
@@ -1008,6 +1010,7 @@
     "cancelRun": "Annuler l'exécution",
     "perimeter": "Périmètre",
     "area": "Zone",
+    "rectangleWorkspaceLabel": "[Workspace]",
     "stickyNoteText": "Entrer votre note"
   },
   "contacts": {
@@ -1158,9 +1161,11 @@
     "noSitesFound": "Aucun site trouvé",
     "typeToFilterOrEnter": "Taper pour filtrer",
     "sitesPanel": {
-      "panelTitle": "Créer un site",
+      "panelTitleForCreate": "Créer un site",
+      "panelTitleForEdit": "Modifier le site",
       "cancelButton": "Annuler",
-      "createButton": "Créer"
+      "createButton": "Créer",
+      "saveButton": "Enregistrer"
     }
   },
   "country-select": {
@@ -1576,51 +1581,6 @@
       "hrs": "hrs"
     }
   },
-  "purchaseOrders": {
-    "title": "Bons de commande",
-    "createPurchaseOrderButton": "Créer un bon de commande",
-    "noPurchaseOrders": "Aucun bon de commande à afficher. Créez un bon de commande en appuyant sur le bouton \"Créer un bon de commande\".",
-    "poNumber": "N° de BC",
-    "status": "Statut",
-    "supplier": "Fournisseur",
-    "description": "Description",
-    "dateRequired": "Date requise",
-    "creationDate": "Date de création",
-    "purchaseOrdersPanel": {
-      "panelTitleCreate": "Créer un bon de commande",
-      "panelTitleEdit": "Modifier le bon de commande",
-      "saveButton": "Enregistrer",
-      "cancelButton": "Annuler",
-      "createButton": "Créer",
-      "deleteButton": "Supprimer",
-      "purchaseOrderNumber": "Numéro de bon de commande",
-      "purchaseOrderNumberPlaceholder": "Entrer le numéro",
-      "purchaseOrderDescription": "Description",
-      "purchaseOrderDescriptionPlaceholder": "Entrer une description",
-      "purchaseOrderStatus": "Statut",
-      "purchaseOrderInternalNotes": "Notes internes",
-      "purchaseOrderInternalNotesPlaceholder": "Entrer les notes internes",
-      "statuses": {
-        "draft": "En traitement",
-        "confirmed": "Confirmé"
-      },
-      "creationDate": "Date de création",
-      "informationForSupplier": {
-        "title": "Informations pour le fournisseur",
-        "supplier": "Fournisseur",
-        "supplierPlaceholder": "Taper pour filtrer",
-        "dateRequired": "Date requise",
-        "dateRequiredPlaceholder": "jj/mm/aaaa",
-        "dateRequiredDisplayFormat": "dd/MM/yyyy",
-        "deliverySite": "Site de livraison",
-        "externalNotes": "Notes externes",
-        "externalNotesPlaceholder": "Entrer les notes externes"
-      }
-    },
-    "failedSavePurchaseOrder": "Erreur lors de l'enregistrement du bon de commande",
-    "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande",
-    "failedDeletePurchaseOrder": "Erreur lors de la suppression du bon de commande"
-  },
   "directCosts": {
     "createCost": "Créer un coût",
     "directCostsPanel": {
@@ -1669,6 +1629,24 @@
   },
   "toolbarTemplates": {
     "editItemTooltip": "Modifier l'article ",
-    "deleteItemTooltip": "Supprimer l'article"
+    "deleteItemTooltip": "Supprimer l'article",
+    "importList": "Liste d'importation"
+  },
+  "leftNavigation":{
+    "estimates": "Offres",
+    "contracts": "Contrats",
+    "drawings": "Dessins",
+    "systems": "Systèmes",
+    "takeoff": "Saisie",
+    "summary": "Aperçu",
+    "closeout": "Finalisation",
+    "labor": "Main d'oeuvre",
+    "rentalEquipment": "Matériel de location",
+    "generalExpenses": "Frais généraux",
+    "subContractors": "Sous-traitants",
+    "finalPricing":"Prix final",
+    "myContent":"Mes catalogues",
+    "contacts":"Contacts",
+    "sites":"Sites"
   }
 }

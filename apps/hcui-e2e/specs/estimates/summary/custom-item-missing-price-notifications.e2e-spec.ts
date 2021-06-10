@@ -51,7 +51,7 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
 
         it('should display correct rows when rows with missing price are filtered', async () => {
             await browser.sleep(1000);
-            expect(await new SummaryPage().gridSwiss.getAllCellValuesForRow(1)).toEqual(Object.values(SwissCustomItemWith0Price));
+            expect(await new SummaryPage().gridSwiss.getAllCellValuesForRow(1)).toEqual(Object.values(SwissCustomItemWith0Price).slice(0,13));
         })
 
         it('should display correct number of rows when filter is removed', async () => {
@@ -61,8 +61,8 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
 
         it('should display correct rows when filter is removed', async () => {
             await browser.sleep(2000);
-            expect(await new SummaryPage().gridSwiss.getAllCellValuesForRow(1)).toEqual(Object.values(SwissCustomItemWith0Labor));
-            expect(await new SummaryPage().gridSwiss.getAllCellValuesForRow(2)).toEqual(Object.values(SwissCustomItemWith0Price));
+            expect(await new SummaryPage().gridSwiss.getAllCellValuesForRow(1)).toEqual(Object.values(SwissCustomItemWith0Labor).slice(0,13));
+            expect(await new SummaryPage().gridSwiss.getAllCellValuesForRow(2)).toEqual(Object.values(SwissCustomItemWith0Price).slice(0,13));
         })
 
         afterAll(async () => {

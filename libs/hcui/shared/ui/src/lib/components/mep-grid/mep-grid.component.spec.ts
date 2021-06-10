@@ -1,11 +1,11 @@
-import { Component, ComponentFactoryResolver, Input } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { MEPGridComponent } from './mep-grid.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { CommonHeaderCellTemplatesComponent } from './templates/common/common-header-cell-templates.component';
 import { CommonCellTemplatesComponent } from './templates/common/common-cell-templates.component';
-import { CommonModule, getLocaleCurrencySymbol } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPGridOptionsDirective } from './configuration/mep-grid-options.directive';
 import { By } from '@angular/platform-browser';
@@ -17,8 +17,9 @@ import {
   MEPExtensionMethods,
 } from './extensions/extension-methods';
 import { using } from 'jasmine-test-cases';
-import { Currency } from '@hcworkspace/utils-common';
 import { MepToolbarComponent } from '../mep-toolbar/mep-toolbar.component';
+import { ToolbarTemplatesComponent } from '../mep-toolbar/templates/toolbar-templates.component';
+import { rowSelectorColumn } from './options/column-options';
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -63,6 +64,7 @@ describe('MEPGridComponent', () => {
           MockDirective(MEPGridOptionsDirective),
           MockDirective(MEPTemplateDirective),
           GridWrapperComponent,
+          MockComponent(ToolbarTemplatesComponent),
         ],
         providers: [],
       }).compileComponents();
@@ -275,10 +277,6 @@ describe('MEPGridComponent', () => {
       component.groupByColumns = ['itemType'];
       fixture.detectChanges();
 
-      const templateElement = fixture.debugElement
-        .query(By.directive(MockCellTemplateComponent))
-        .injector.get(MockCellTemplateComponent);
-
       expect(component.gridOptions.columns[1].groupIndex).toEqual(0);
       expect(component.dxGrid.instance.option).toHaveBeenCalledWith(component.gridOptions);
     });
@@ -401,7 +399,7 @@ describe('MEPGridComponent', () => {
         columns: [
           {
             allowEditing: false,
-          }
+          },
         ],
       };
       fixture.detectChanges();
@@ -447,7 +445,7 @@ describe('MEPGridComponent', () => {
           },
         ],
         toolbarOptions: {
-          items: [{ template: '123456' }],
+          items: [{ template: '123456', location: 'after' }],
           visible: true,
         },
       };
@@ -458,18 +456,12 @@ describe('MEPGridComponent', () => {
           items: [],
         },
       };
-
       fixture.componentInstance.onToolbarPreparing(gridToolbar);
 
-      expect(gridToolbar.toolbarOptions.items).toEqual([
-        {
-          location: 'after',
-          template: 'actionToolbar',
-        },
-      ]);
+      expect(gridToolbar.toolbarOptions.items).toEqual([{ template: '123456', location: 'after' }]);
     });
 
-    it(`should not set the grid toolbar if visible is false `, () => {
+    it(`should not set the grid toolbar if visible is false`, () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       fixture.componentInstance.gridOptions = <any>{
         editing: {
@@ -492,13 +484,12 @@ describe('MEPGridComponent', () => {
           items: [],
         },
       };
-
       fixture.componentInstance.onToolbarPreparing(gridToolbar);
 
       expect(gridToolbar.toolbarOptions.items).toEqual([]);
     });
 
-    it(`should not set the grid toolbar if toolbar options is null`, () => {
+    it(`should not set the grid toolbar if tool bar options not provided`, () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       fixture.componentInstance.gridOptions = <any>{
         editing: {
@@ -509,7 +500,7 @@ describe('MEPGridComponent', () => {
             dataField: 'itemId',
           },
         ],
-        toolbarOptions: null,
+        toolbarOptions: undefined,
       };
       fixture.detectChanges();
 
@@ -518,7 +509,6 @@ describe('MEPGridComponent', () => {
           items: [],
         },
       };
-
       fixture.componentInstance.onToolbarPreparing(gridToolbar);
 
       expect(gridToolbar.toolbarOptions.items).toEqual([]);
@@ -546,6 +536,26 @@ describe('MEPGridComponent', () => {
       fixture.componentInstance.onToolbarItemClicked('');
 
       expect(fixture.componentInstance.gridOptions.toolbarOptions.toolbarItemClicked).toHaveBeenCalled();
+    });
+  });
+
+  describe('Row Selector', () => {
+    it('should show the row selecor column when grid have single selection and showRowSelector enabled', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{
+        columns: [
+          {
+            dataField: 'itemId',
+          },
+        ],
+        selection: {
+          showRowSelector: true,
+          mode: 'single',
+        },
+      };
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.gridOptions.columns[0].dataField).toEqual(rowSelectorColumn.dataField);
     });
   });
 });

@@ -3,8 +3,8 @@
     <mep-top-navigation (hamburgerButtonIsClicked)="hamburgerClickEventHandler($event)"></mep-top-navigation>
   </div>
 
-  <div fxFlex fxFlexFill fxLayout="row" id="mainContainer">
-    <div [fxFlex]="sidebarWidth">
+  <div fxFlex fxFlexFill fxLayout="row" id="centralContainer">
+    <div *ngIf="isSidebarShown" [fxFlex]="sidebarWidth"  [ngClass]="!isSidebarExpanded ? 'sidebar-no-expanded' : ''">
       <mep-left-navigation></mep-left-navigation>
     </div>
     <div fxFlex id="mainContent">

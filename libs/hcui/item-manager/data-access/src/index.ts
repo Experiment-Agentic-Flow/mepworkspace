@@ -5,6 +5,7 @@ export * from './lib/+state/item-manager.facade';
 export * from './lib/+state/item-manager.reducer';
 export * from './lib/+state/item-manager.selectors';
 export * from './lib/services/item-manager.service';
+export * from './lib/services/favorites.service';
 
 export * from './lib/models/custom-item-form.model';
 export * from './lib/models/index';

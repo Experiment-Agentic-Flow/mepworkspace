@@ -2,6 +2,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import Config from '../config/config';
 import Constants from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
@@ -51,7 +52,7 @@ export default class HighlighterTool {
       if (isHighlighter()) {
         if (ActiveCanvas.canvas.isDrawingMode === false) {
           ActiveCanvas.canvas.isDrawingMode = true;
-          var color = Utilities.convertHexToRGBA(ActiveTool.properties.stroke, 40);
+          const color = Utilities.convertHexToRGBA(ActiveTool.properties.stroke, Config.STYLE_OPTIONS.highlighterOpacity);
           ActiveCanvas.canvas.freeDrawingBrush.color = color;
           var width = ActiveTool.properties.strokeWidth < 10 ? 10 : ActiveTool.properties.strokeWidth;
           ActiveCanvas.canvas.freeDrawingBrush.width = width;
