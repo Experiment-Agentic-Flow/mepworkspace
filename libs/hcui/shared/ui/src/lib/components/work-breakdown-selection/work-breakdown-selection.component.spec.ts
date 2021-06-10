@@ -153,7 +153,7 @@ describe('WorkBreakdownSelectionComponent', () => {
 
     expect(component.items).toEqual(sortedItems);
   });
-  fit('wbs items should be sorted after call on ngOnInit', () => {
+  it('wbs items should be sorted after call on ngOnInit', () => {
     fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
     component = fixture.componentInstance;
     component.items = <any>[
@@ -179,11 +179,8 @@ describe('WorkBreakdownSelectionComponent', () => {
       },
 
     ];;
-    
-    const sortedItems = sortItems(component.items)
-    fixture.detectChanges();
-    
-    
+    const forSorting = [...component.items]
+    const sortedItems = sortItems(forSorting)
     component.ngOnInit();
 
     expect(component.items).toEqual(sortedItems);
