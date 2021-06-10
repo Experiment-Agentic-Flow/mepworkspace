@@ -18,27 +18,6 @@ export class ContentBrowserEffects {
     private contentBrowserFacade: ContentBrowserFacade
   ) {}
 
-  // filterSelection$ = createEffect(() =>
-  // this.actions$.pipe(
-  //   ofType(contentBrowserActions.updateSelectedFilters),
-  //   withLatestFrom(this.contentBrowserFacade.selectedFilterCategories$),
-  //   switchMap(([_, selectedFilters]) => {
-  //     const lastSelectedFilter = selectedFilters[selectedFilters.length - 1];
-  //     if (lastSelectedFilter.hasChildren && !lastSelectedFilter.children) {
-  //       const parentFiltersCount = selectedFilters.findIndex(x => x.id === lastSelectedFilter.id);
-  //       return [
-  //         contentBrowserActions.updateFilterLoading({ loadingState: false }),
-  //         contentBrowserActions.loadFilterSubCategories({
-  //           filterId: lastSelectedFilter.id,
-  //           filterKey: lastSelectedFilter.filterKey,
-  //           filterValue: lastSelectedFilter.filterValue,
-  //           parentFilters: selectedFilters.slice(0, parentFiltersCount)
-  //         })
-  //       ];
-  //     }
-  //   })
-  // ));
-
   loadFilterCategoriesSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contentBrowserActions.loadFilterCategoriesSuccess),

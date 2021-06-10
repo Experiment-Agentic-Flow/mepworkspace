@@ -17,6 +17,7 @@
         #gridContainerContacts
         id="gridContacts"
         noDataText="{{ t('noContact') }}"
+        columnAutoWidth="true"
         [dataSource]="contacts$ | async"
         [showColumnLines]="false"
         [showRowLines]="true"
@@ -82,6 +83,7 @@
         <mep-contacts-panel
           #contactsPanel
           id="contactsPanel"
+          [width]="320"
           [isPanelOpen]="isPanelOpen$ | async"
           [isSpinnerVisible]="isSpinnerVisible$ | async"
           [selectedContact]="selectedContact"

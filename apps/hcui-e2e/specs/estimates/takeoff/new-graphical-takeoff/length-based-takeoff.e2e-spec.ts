@@ -57,7 +57,7 @@ describe('New graphical takeoff length based takeoff', () => {
     // });
 
     it('should create new graphical takeoff to draw length based items for United States Electrical copmany using commit button', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
@@ -88,7 +88,7 @@ describe('New graphical takeoff length based takeoff', () => {
     });
 
     it('should create new graphical takeoff to draw length based items for United States Electrical copmany using right click commit', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
@@ -126,7 +126,7 @@ describe('New graphical takeoff length based takeoff', () => {
     // });
 
     it('should create new graphical takeoff to draw length based items for Canada Electrical copmany using commit button', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAElec);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
@@ -157,7 +157,7 @@ describe('New graphical takeoff length based takeoff', () => {
     });
 
     it('should create new graphical takeoff to draw length based items for Canada Electrical copmany using right click commit', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAElec);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
@@ -191,7 +191,7 @@ describe('New graphical takeoff length based takeoff', () => {
 
   describe('New graphical takeoff to draw length based items for United Kingdom companies', () => {
     it('should create new graphical takeoff to draw length based items for United Kingdom Mechanical company using commit button', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
@@ -201,7 +201,7 @@ describe('New graphical takeoff length based takeoff', () => {
         xArray,
         yArray,
         GraphicalTakeoffResources.Luckins,
-        CompanySettingsResources.UnitedKingdomCompanyMechanical
+        CompanySettingsResources.UKMech
       );
 
       await browser.takeScreenshot().then((png) => {
@@ -222,7 +222,7 @@ describe('New graphical takeoff length based takeoff', () => {
     });
 
     it('should create new graphical takeoff to draw length based items for United Kingdom Mechanical company using right click commit', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
@@ -232,7 +232,7 @@ describe('New graphical takeoff length based takeoff', () => {
         xArray,
         yArray,
         GraphicalTakeoffResources.Luckins,
-        CompanySettingsResources.UnitedKingdomCompanyMechanical,
+        CompanySettingsResources.UKMech,
         GraphicalTakeoffResources.isRightClickMenuCommitTrue
       );
 
@@ -254,7 +254,7 @@ describe('New graphical takeoff length based takeoff', () => {
     });
 
     it('should create new graphical takeoff to draw length based items for United Kingdom Electrical copmany using commit button', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
@@ -264,7 +264,7 @@ describe('New graphical takeoff length based takeoff', () => {
         xArray,
         yArray,
         GraphicalTakeoffResources.Luckins,
-        CompanySettingsResources.UnitedKingdomCompanyElectrical
+        CompanySettingsResources.UKElec
       );
 
       await browser.takeScreenshot().then((png) => {
@@ -285,7 +285,7 @@ describe('New graphical takeoff length based takeoff', () => {
     });
 
     it('should create new graphical takeoff to draw length based items for United Kingdom Electrical copmany using right click commit', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
@@ -295,7 +295,7 @@ describe('New graphical takeoff length based takeoff', () => {
         xArray,
         yArray,
         GraphicalTakeoffResources.Luckins,
-        CompanySettingsResources.UnitedKingdomCompanyElectrical,
+        CompanySettingsResources.UKElec,
         GraphicalTakeoffResources.isRightClickMenuCommitTrue
       );
 
@@ -317,9 +317,9 @@ describe('New graphical takeoff length based takeoff', () => {
     });
   });
 
-  fdescribe('New graphical takeoff to draw length based items for Switzerland companies', () => {
+  describe('New graphical takeoff to draw length based items for Switzerland companies', () => {
     it('should create new graphical takeoff to draw length based items for Switzerland Mechanical company using commit button', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
@@ -329,7 +329,7 @@ describe('New graphical takeoff length based takeoff', () => {
         xArray,
         yArray,
         GraphicalTakeoffResources.IGH, 
-        CompanySettingsResources.SwitzerlandCompanyMechanical,
+        CompanySettingsResources.CHMech,
         GraphicalTakeoffResources.isRightClickMenuCommitFalse,
         GraphicalTakeoffResources.MeasureTypeLengthBased 
       );
@@ -351,7 +351,7 @@ describe('New graphical takeoff length based takeoff', () => {
     });
 
     it('should create new graphical takeoff to draw length based items for Switzerland Mechanical company using right click commit', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
@@ -361,7 +361,7 @@ describe('New graphical takeoff length based takeoff', () => {
         xArray,
         yArray,
         GraphicalTakeoffResources.IGH,
-        CompanySettingsResources.SwitzerlandCompanyMechanical,
+        CompanySettingsResources.CHMech,
         GraphicalTakeoffResources.isRightClickMenuCommitTrue,
         GraphicalTakeoffResources.MeasureTypeLengthBased
       );
@@ -383,7 +383,7 @@ describe('New graphical takeoff length based takeoff', () => {
     });
 
     it('should create new graphical takeoff to draw length based items for Switzerland Electrical copmany using commit button', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
@@ -393,7 +393,7 @@ describe('New graphical takeoff length based takeoff', () => {
         xArray,
         yArray,
         GraphicalTakeoffResources.IGH,
-        CompanySettingsResources.SwitzerlandCompanyMechanical,
+        CompanySettingsResources.CHMech,
         GraphicalTakeoffResources.isRightClickMenuCommitFalse,
         GraphicalTakeoffResources.MeasureTypeLengthBased
       );
@@ -415,7 +415,7 @@ describe('New graphical takeoff length based takeoff', () => {
     });
 
     it('should create new graphical takeoff to draw length based items for Switzerland Electrical copmany using right click commit', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyElectrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
@@ -425,7 +425,7 @@ describe('New graphical takeoff length based takeoff', () => {
         xArray,
         yArray,
         GraphicalTakeoffResources.IGH,
-        CompanySettingsResources.SwitzerlandCompanyMechanical,
+        CompanySettingsResources.CHMech,
         GraphicalTakeoffResources.isRightClickMenuCommitTrue,
         GraphicalTakeoffResources.MeasureTypeLengthBased
       );

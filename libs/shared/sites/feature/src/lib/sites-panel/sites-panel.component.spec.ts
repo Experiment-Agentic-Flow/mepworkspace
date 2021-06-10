@@ -2,10 +2,13 @@ import { Component, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Site } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
+import { of } from 'rxjs';
+import * as dialog from 'devextreme/ui/dialog';
 
 import { SitesPanelComponent } from './sites-panel.component';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 describe('SitesPanelComponent', () => {
   let component: SitesPanelComponent;
@@ -25,11 +28,43 @@ describe('SitesPanelComponent', () => {
     @Input() mepBusySize = '';
   }
 
+  const mockedTranslationMap = {
+    Countryity: 'Test',
+    DE: 'Test',
+  };
+
+  const customPopupFalseDialogResultSub = <any>{
+    show() {
+      return Promise.resolve(false);
+    },
+  };
+
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {
+      return 'Countryity';
+    },
+    translateObject() {
+      return mockedTranslationMap;
+    },
+    getActiveLang() {
+      return '';
+    },
+    config: {
+      availableLangs: ['ro-ro'],
+      defaultLang: 'ro-ro',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SitesPanelComponent, SliderPanelStub],
       imports: [TranslocoTestingModule, ReactiveFormsModule],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+      ],
     }).compileComponents();
   });
 
@@ -63,15 +98,198 @@ describe('SitesPanelComponent', () => {
     expect(nameValidator).toEqual({ whitespace: true });
   });
 
-  it('onOpenPanel should call the reset function', () => {
+  using
+    .cases([null], [undefined], [''])
+    .it('onOpenPanel should call the reset function when selectedSite id is not valid', (invalidId) => {
+      const siteTemplateForCreate: Site = {
+        id: invalidId,
+        name: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      };
+      component.selectedSite = siteTemplateForCreate;
+      spyOn(component, 'reset');
+
+      component.onOpenPanel();
+      fixture.detectChanges();
+
+      expect(component.reset).toHaveBeenCalledTimes(1);
+    });
+
+  it('onOpenPanel should call the reset function when selectedSite is null', () => {
+    component.selectedSite = null;
     spyOn(component, 'reset');
 
     component.onOpenPanel();
+    fixture.detectChanges();
 
     expect(component.reset).toHaveBeenCalledTimes(1);
   });
 
-  it('reset should clear the form', () => {
+  using
+    .cases([null], [undefined], [''])
+    .it('onOpenPanel should set isEdit to false when selectedSite id is not valid', (invalidId) => {
+      const siteTemplateForCreate: Site = {
+        id: invalidId,
+        name: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      };
+      component.selectedSite = siteTemplateForCreate;
+
+      component.onOpenPanel();
+      fixture.detectChanges();
+
+      expect(component.isEdit).toBeFalsy();
+    });
+
+  it('onOpenPanel should set isEdit to false when selectedSite is null', () => {
+    component.selectedSite = null;
+
+    component.onOpenPanel();
+    fixture.detectChanges();
+
+    expect(component.isEdit).toBeFalsy();
+  });
+
+  using
+    .cases([null], [undefined], [''])
+    .it('onOpenPanel should set the selectedCountry to null when selectedSite id is not valid', (invalidId) => {
+      const siteTemplateForCreate: Site = {
+        id: invalidId,
+        name: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      };
+      component.selectedSite = siteTemplateForCreate;
+
+      component.onOpenPanel();
+      fixture.detectChanges();
+
+      expect(component.selectedCountry).toBeNull();
+    });
+
+  it('onOpenPanel should set the selectedCountry to null when selectedSite is null', () => {
+    component.selectedSite = null;
+
+    component.onOpenPanel();
+    fixture.detectChanges();
+
+    expect(component.selectedCountry).toBeNull();
+  });
+
+  it('onOpenPanel should set isEdit to true when selectedSite is filled', () => {
+    const mockSelectedSite: Site = {
+      id: '123',
+      name: '',
+      addressLine1: 'testAddress1',
+      addressLine2: 'testAddress2',
+      city: 'testCity',
+      stateProvince: 'testStateprovince',
+      postalCode: 'testPostalCode',
+      country: 'DE',
+    };
+    component.selectedSite = mockSelectedSite;
+
+    component.onOpenPanel();
+    fixture.detectChanges();
+
+    expect(component.isEdit).toBeTruthy();
+  });
+
+  it('onOpenPanel should set the value in the form when selectedSite is filled', () => {
+    const mockSelectedSite: Site = {
+      id: '123',
+      name: 'test',
+      addressLine1: 'testAddress1',
+      addressLine2: 'testAddress2',
+      city: 'testCity',
+      stateProvince: 'testStateprovince',
+      postalCode: 'testPostalCode',
+      country: 'DE',
+    };
+    component.selectedSite = mockSelectedSite;
+
+    const translocoService = TestBed.inject(TranslocoService);
+    const translationSpy = spyOn(translocoService, 'translate').and.returnValue('');
+
+    component.onOpenPanel();
+    fixture.detectChanges();
+
+    expect(component.siteForm.get('id').value).toEqual('123');
+    expect(component.siteForm.get('name').value).toEqual('test');
+    expect(component.siteForm.get('addressLine1').value).toEqual('testAddress1');
+    expect(component.siteForm.get('addressLine2').value).toEqual('testAddress2');
+    expect(component.siteForm.get('city').value).toEqual('testCity');
+    expect(component.siteForm.get('stateProvince').value).toEqual('testStateprovince');
+    expect(component.siteForm.get('postalCode').value).toEqual('testPostalCode');
+    expect(component.siteForm.get('country').value).toEqual('DE');
+    expect(translationSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('onOpenPanel should set the selectedCountry when selectedSite is filled and country value is valid', () => {
+    component.selectedSite = {
+      id: '123',
+      name: '',
+      addressLine1: 'testAddress1',
+      addressLine2: 'testAddress2',
+      city: 'testCity',
+      stateProvince: 'testStateprovince',
+      postalCode: 'testPostalCode',
+      country: 'DE',
+    };
+    const expectedCountry = { code: 'DE', name: 'Germany' };
+
+    const translocoService = TestBed.inject(TranslocoService);
+    const translationSpy = spyOn(translocoService, 'translate').and.returnValue('Germany');
+
+    component.onOpenPanel();
+    fixture.detectChanges();
+
+    expect(translationSpy).toHaveBeenCalledTimes(1);
+    expect(component.selectedCountry).toEqual(expectedCountry);
+  });
+
+  using
+    .cases(['France'], [''], [undefined], [null])
+    .it(
+      'onOpenPanel should set the selectedCountry to null when selectedSite is valid and country value is invalid',
+      (invalidCountry) => {
+        component.selectedSite = {
+          id: '123',
+          name: '',
+          addressLine1: 'testAddress1',
+          addressLine2: 'testAddress2',
+          city: 'testCity',
+          stateProvince: 'testStateprovince',
+          postalCode: 'testPostalCode',
+          country: invalidCountry,
+        };
+
+        const translocoService = TestBed.inject(TranslocoService);
+        const translationSpy = spyOn(translocoService, 'translate').and.returnValue('Germany');
+
+        component.onOpenPanel();
+        fixture.detectChanges();
+
+        expect(translationSpy).toHaveBeenCalledTimes(0);
+        expect(component.selectedCountry).toBeNull();
+      }
+    );
+
+  it('reset should clear the form when current form is valid', () => {
     component.reset();
 
     expect(component.siteForm.get('id').value).toBeNull();
@@ -82,6 +300,15 @@ describe('SitesPanelComponent', () => {
     expect(component.siteForm.get('stateProvince').value).toBeNull();
     expect(component.siteForm.get('postalCode').value).toBeNull();
     expect(component.siteForm.get('country').value).toBeNull();
+  });
+
+  using.cases([undefined], [null]).it('reset should not clear the form when current form is invalid', (invalidForm) => {
+    const resetFormSpy = spyOn(component.siteForm, 'reset');
+    component.siteForm = invalidForm;
+
+    component.reset();
+
+    expect(resetFormSpy).toHaveBeenCalledTimes(0);
   });
 
   it('reset should set isOnSubmit to false and selectedCountry to null', () => {
@@ -283,5 +510,79 @@ describe('SitesPanelComponent', () => {
     const result = component.getFormValue('name');
 
     expect(result).toEqual('test');
+  });
+
+  it('onDelete should not emit delete action when there is a promise of false returned by the confirmation dialog', fakeAsync(() => {
+    const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+      show() {
+        return Promise.resolve(false);
+      },
+    });
+    const mockSelectedSite: Site = {
+      id: '123',
+      name: 'test',
+      addressLine1: 'testAddress1',
+      addressLine2: 'testAddress2',
+      city: 'testCity',
+      stateProvince: 'testStateprovince',
+      postalCode: 'testPostalCode',
+      country: 'DE',
+    };
+    spyOn(component.deleteSite, 'emit');
+    component.selectedSite = mockSelectedSite;
+    fixture.detectChanges();
+
+    component.onDelete();
+    tick(1000);
+
+    expect(confirmSpy).toHaveBeenCalled();
+    expect(component.deleteSite.emit).toHaveBeenCalledTimes(0);
+  }));
+
+  it('onDelete should emit delete action when there is a promise of true returned by the custom dialog', fakeAsync(() => {
+    const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+      show() {
+        return Promise.resolve(true);
+      },
+    });
+    const mockSelectedSite: Site = {
+      id: '123',
+      name: 'test',
+      addressLine1: 'testAddress1',
+      addressLine2: 'testAddress2',
+      city: 'testCity',
+      stateProvince: 'testStateprovince',
+      postalCode: 'testPostalCode',
+      country: 'DE',
+    };
+    spyOn(component.deleteSite, 'emit');
+    component.selectedSite = mockSelectedSite;
+    fixture.detectChanges();
+
+    component.onDelete();
+    tick(1000);
+
+    expect(confirmSpy).toHaveBeenCalled();
+    expect(component.deleteSite.emit).toHaveBeenCalledWith(mockSelectedSite.id);
+  }));
+
+  it('set() selectedSite should call onOpenPanel when isPanelOpen is true', () => {
+    component.isPanelOpen = true;
+    const onOpenPanelSpy = spyOn(component, 'onOpenPanel');
+
+    component.selectedSite = null;
+    fixture.detectChanges();
+
+    expect(onOpenPanelSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('set() selectedSite should not call onOpenPanel when isPanelOpen is false', () => {
+    component.isPanelOpen = false;
+    const onOpenPanelSpy = spyOn(component, 'onOpenPanel');
+
+    component.selectedSite = null;
+    fixture.detectChanges();
+
+    expect(onOpenPanelSpy).toHaveBeenCalledTimes(0);
   });
 });

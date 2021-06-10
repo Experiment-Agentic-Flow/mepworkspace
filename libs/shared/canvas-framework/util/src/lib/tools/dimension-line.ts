@@ -99,7 +99,7 @@ export default class DimensionLineTool extends AnnotationTool {
       scaleY: 1,
     });
 
-    const rawLength = Calculate.lineLength(this.line.x1, this.line.y1, pCoords.x, pCoords.y);
+    const rawLength = Calculate.getLineLength(this.line.x1, this.line.y1, pCoords.x, pCoords.y);
     let calcLength = 0;
     if (this.options.detailScaleMultiplier) {
       calcLength = rawLength * this.options.detailScaleMultiplier;

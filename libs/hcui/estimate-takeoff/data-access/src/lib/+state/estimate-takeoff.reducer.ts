@@ -185,6 +185,17 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
+    case EstimateTakeoffActions.graphicalQuantityChanged.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: {
+          ...state.selectedEstimateLineItem,
+          priceTotal: action.priceLaborQuantity.totalPrice,
+          laborTotal: action.priceLaborQuantity.totalLabor,
+        },
+      };
+      break;
+    }
   }
   return state;
 }

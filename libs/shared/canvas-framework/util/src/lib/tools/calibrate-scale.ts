@@ -73,7 +73,7 @@ export default class CalibrateScaleTool {
 
           line.set({ x2: pCoords.x, y2: pCoords.y });
 
-          const rawLength = Calculate.lineLength(line.x1, line.y1, pCoords.x, pCoords.y);
+          const rawLength = Calculate.getLineLength(line.x1, line.y1, pCoords.x, pCoords.y);
           line.rawLength = rawLength;
           line.setCoords();
           ActiveCanvas.canvas.requestRenderAll();
@@ -109,7 +109,7 @@ export default class CalibrateScaleTool {
     ActiveCanvas.canvas.on('object:modified', function () {
       if (ActiveCanvas.calibratingScale) {
         if (ActiveCanvas.knownLength.value > 0 && ActiveCanvas.knownLength.uom !== null && line.rawLength > 0) {
-          var rawLength = Calculate.lineLength(line.x1, line.y1, line.x2, line.y2);
+          const rawLength = Calculate.getLineLength(line.x1, line.y1, line.x2, line.y2);
           line.rawLength = rawLength;
           calculate();
         }

@@ -142,7 +142,7 @@ export class EntityListComponent implements OnInit {
   }
 
   /**
-   * Dispatch selected element
+   * Scroll To Correct Position
    */
   private scrollToCorrectPosition(component: any, preselectedRow: any, editProductIndex: number) {
     const preselectedRowToScroll = component.getRowElement(editProductIndex + this.middleAditionalIndex);
@@ -203,7 +203,12 @@ export class EntityListComponent implements OnInit {
           let index = -1;
           while (index < 0 && validationLoadData.isNextPage) {
             const result = await scrollBarLoadFunction();
-
+            if (!result.entitiesResulted) {
+              entities = [];
+              shouldLoadPage = false;
+              resetPage = false;
+              break;
+            }
             if (result && result.entitiesResulted.length > 0) {
               index = result.entitiesResulted.findIndex((entity) => {
                 return entity.id === editProd.id;
@@ -222,12 +227,13 @@ export class EntityListComponent implements OnInit {
         if (validationLoadData.isNextPage && shouldLoadPage) {
           const result = await scrollBarLoadFunction();
 
-          entities = entities.concat(result.entitiesResulted);
+          entities = !result.entitiesResulted ? [] : entities.concat(result.entitiesResulted);
           validationLoadData.isNextPage = result.isNextPage;
           resetPage = false;
         }
-
-        loadingScreenSubject.next(false);
+        if (entities.length !== 0) {
+          loadingScreenSubject.next(false);
+        }
         return entities;
       },
     });

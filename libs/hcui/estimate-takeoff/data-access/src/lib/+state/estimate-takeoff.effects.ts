@@ -17,7 +17,7 @@ export class EstimateTakeoffEffects {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private toastService: ToastService,
     private translocoService: TranslocoService
-  ) { }
+  ) {}
 
   createEstimateLineItem$ = createEffect(() =>
     this.actions$.pipe(
