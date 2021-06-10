@@ -9,6 +9,7 @@ import Connection, { ObjectConnection } from './connection';
 import Decoration from './decoration';
 import ActiveCanvas from '../+state/active-canvas';
 import Selector from './selector';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import Constants from '../config/constants';
 import ActiveRun from '../+state/active-run';
 
@@ -64,7 +65,7 @@ export default class Utilities {
           object.groupType !== 'dimensionLine' &&
           object.groupType !== 'pointGroup' &&
           object.groupType !== 'searchResults' &&
-          object.groupType !== Constants.GROUP_TYPE.highlighterLine
+          object.groupType !== AnnotationsConstants.GROUP_TYPE.highlighterLine
         ) {
           object.hasControls = object.hasBorders = true;
           object.lockScalingX = false;
@@ -161,7 +162,7 @@ export default class Utilities {
       obj.decorations = null;
     }
 
-    if ([Constants.GROUP_TYPE.highlighterLine, 'arrow'].includes(obj.groupType)) {
+    if ([AnnotationsConstants.GROUP_TYPE.highlighterLine, 'arrow'].includes(obj.groupType)) {
       return;
     }
 

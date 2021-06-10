@@ -41,6 +41,7 @@ import HighlighterLineTool from './tools/highlighter-line';
 
 import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationToolsHandler } from './tools/tools.handler';
+import { Canvas } from 'fabric/fabric-impl';
 
 /** Core Annotation Manager functions including "public" API
  *  DOES WAY TOO MUCH!!!
@@ -1488,5 +1489,13 @@ export class CanvasManager implements IMEPCanvas {
         data: { svg },
       });
     });
+  }
+
+  getActiveCanvas(): Canvas {
+    return ActiveCanvas.canvas;
+  }
+
+  getActiveDrawingScale(): any {
+    return Config.DRAWINGSCALE;
   }
 }

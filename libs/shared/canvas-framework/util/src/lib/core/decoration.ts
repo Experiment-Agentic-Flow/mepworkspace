@@ -3,8 +3,7 @@ import * as $ from 'jquery';
 import Config from '../config/config';
 import Calculate from './calculate';
 import ActiveCanvas from '../+state/active-canvas';
-import Utilities from './utilities';
-import { ObjectUtils } from './utilities.object';
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 
 /** object decorations
  * build object with Decorations.draw<OBJECT>
