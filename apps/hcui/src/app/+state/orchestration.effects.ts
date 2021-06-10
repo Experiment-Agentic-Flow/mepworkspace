@@ -30,6 +30,7 @@ import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { loadSites } from '@hcworkspace/shared/sites/data-access';
+import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -41,7 +42,8 @@ export class OrchestrationEffects {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private closeoutService: CloseoutService,
     private estimatesFacade: EstimatesFacade,
-    private drawingFacade: DrawingsFacade
+    private drawingFacade: DrawingsFacade,
+    private priceLaborService: PriceLaborService
   ) {}
 
   @Effect()
@@ -211,6 +213,41 @@ export class OrchestrationEffects {
     ofType(EstimateTakeoffActions.createLineItemSuccess),
     map(() => {
       return SearchActions.clearSearchResultsKeys();
+    })
+  );
+
+  @Effect()
+  graphicalQuantityChanged$ = this.actions$.pipe(
+    ofType(EstimateTakeoffActions.updateSelectedLineItemQuantity),
+    withLatestFrom(
+      this.estimateTakeoffFacade.selectedLineItem$,
+      this.drawingFacade.allDrawings$,
+      this.licenseFacade.featureServerSideCalculations$
+    ),
+    filter(([action, selectedEstimateLineItem, allDrawings, isServerSideCalculationsFeatureFlagEnabled]) => {
+      const hasDigitalDrawing = allDrawings?.some((d) => d.isDigitalDrawing);
+      return (
+        action.quantity &&
+        !selectedEstimateLineItem.isAssembly &&
+        hasDigitalDrawing &&
+        isServerSideCalculationsFeatureFlagEnabled
+      );
+    }),
+    switchMap(([action, selectedEstimateLineItem]) => {
+      return this.priceLaborService
+        .calculateTotalPriceLabor(
+          new PriceLaborPayload(
+            selectedEstimateLineItem.unitPrice,
+            selectedEstimateLineItem.labor,
+            selectedEstimateLineItem.quantity,
+            selectedEstimateLineItem.priceLaborUnit
+          )
+        )
+        .pipe(
+          map((response) => {
+            return EstimateTakeoffActions.graphicalQuantityChanged({ priceLaborQuantity: response });
+          })
+        );
     })
   );
 
