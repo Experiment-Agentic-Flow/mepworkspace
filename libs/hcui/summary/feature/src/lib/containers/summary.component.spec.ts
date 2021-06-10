@@ -1,21 +1,48 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
+import { TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { SummaryNewComponent } from './summary-new.component';
 import { SummaryComponent } from './summary.component';
+import * as dialog from 'devextreme/ui/dialog';
+import { PricedItemsComponent } from '../components/priced-items/priced-items.component';
 
 describe('SummaryComponent', () => {
   const stateServiceStub = {
     selectedEstimate$: EMPTY,
+    closeContactsPanel() {}
   };
+
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() { },
+    getActiveLang() {
+      return '';
+    },
+    config: {
+      availableLangs: ['ro-ro'],
+      defaultLang: 'ro-ro',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  };
+
+  
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        declarations: [SummaryComponent, MockComponent(SummaryNewComponent)],
-        providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
+        declarations: [
+          SummaryComponent,
+          MockComponent(SummaryNewComponent),
+          MockComponent(PricedItemsComponent)
+        ],
+        providers: [
+          { provide: StateService, useFactory: () => stateServiceStub },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: TranslocoService, useFactory: () => translocoServiceStub }
+        ],
         imports: [RouterTestingModule],
       }).compileComponents();
     })
@@ -64,5 +91,76 @@ describe('SummaryComponent', () => {
     fixture.detectChanges();
 
     expect(emits.length).toEqual(1);
+  });
+
+  it('should set cannotDeactivate flag when call onCanDeactivateChanged()', () => {
+    const fixture = TestBed.createComponent(SummaryComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onCanDeactivateChanged(true);
+
+    expect(component.cannotDeactivate).toEqual(true);
+  })
+
+  describe('canDeactivate', () => {
+    it('should return true if cannotDeactivate flag is false', fakeAsync(() => {
+      const fixture = TestBed.createComponent(SummaryComponent);
+      const component = fixture.componentInstance;
+      const cannotDeactivate = false;
+      component.onCanDeactivateChanged(cannotDeactivate);
+      fixture.detectChanges();
+
+      const result = component.canDeactivate();
+      
+      expect(result).toEqual(true);
+    }));
+
+    it('should return true if cannotDeactivate flag is true and discard changes confirmation button is pressed', fakeAsync(() => {
+      const fixture = TestBed.createComponent(SummaryComponent);
+      const component = fixture.componentInstance;
+      const cannotDeactivate = true;
+      component.onCanDeactivateChanged(cannotDeactivate);
+      fixture.detectChanges();
+      
+      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+        show() {
+          return Promise.resolve(true);
+        },
+      });
+
+      const result$ = component.canDeactivate() as Observable<boolean>;
+      tick(1000);
+
+      expect(confirmSpy).toHaveBeenCalled();
+        result$.subscribe((result) => {
+          fixture.detectChanges();
+          expect(result).toBeTruthy();
+        });
+      })
+    );
+
+    it('should return false if cannotDeactivate flag is true and cancel changes confirmation button is pressed', fakeAsync(() => {
+      const fixture = TestBed.createComponent(SummaryComponent);
+      const component = fixture.componentInstance;
+      const cannotDeactivate = true;
+      component.onCanDeactivateChanged(cannotDeactivate);
+      fixture.detectChanges();
+        const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+          show() {
+            return Promise.resolve(false);
+          },
+      });
+
+      const result$ = component.canDeactivate() as Observable<boolean>;
+      tick(1000);
+
+      expect(confirmSpy).toHaveBeenCalled();
+        result$.subscribe((result) => {
+          fixture.detectChanges();
+          expect(result).toBeFalsy();
+        });
+      })
+    );
   });
 });

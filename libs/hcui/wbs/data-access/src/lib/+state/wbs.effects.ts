@@ -439,8 +439,8 @@ export class WbsEffects {
                   forestId: node.forestId,
                   treeId: node.treeId,
                   nodeName: node.name,
-                  deleted: node.deleted,
                 };
+                nodeResult.deleted = node.deleted !== undefined ? node.deleted : false;
                 return nodeResult;
               });
               return WbsActions.bulkUpdateNodesSuccess({ nodes: resultNodes });

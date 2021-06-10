@@ -203,4 +203,7 @@
     background-color: $col_yellow_pale_2;
   }
 }
+:host ::ng-deep #send-quote #ClearBtn {
+    top: 32px !important;
+}
 /// End fix HON-3804 ///
