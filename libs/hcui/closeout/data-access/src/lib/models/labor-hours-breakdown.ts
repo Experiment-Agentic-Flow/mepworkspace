@@ -1,4 +1,4 @@
-export interface EstimateLineItemBreakdown {
+export interface LaborHoursBreakdown {
   name: string;
   summaryLaborHours: number;
 }

@@ -644,10 +644,8 @@ describe('EstimateLineItemService', () => {
       store.load = (): any => {
         return deferred.promise();
       };
-
       return store;
     };
-
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => {},
@@ -668,50 +666,5 @@ describe('EstimateLineItemService', () => {
     expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual(
       `${config.estimateLineItemURI}/estimatelineitem/records/custom-items`
     );
-  });
-
-  it('should load the total labor from the estimate line item service', () => {
-    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'http://estimatelineitem.service';
-
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-    subject.loadTotalLaborFromEstimateLineItem('test').subscribe();
-
-    const request = httpTestingController.expectOne(
-      'http://estimatelineitem.service/labor/total/test'
-    );
-    expect(request.request.method).toEqual('GET');
-  });
-
-  it('should load the total price from the estimate line item service', () => {
-    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'http://estimatelineitem.service';
-
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-    subject.loadTotalPriceFromEstimateLineItem('test').subscribe();
-
-    const request = httpTestingController.expectOne(
-      'http://estimatelineitem.service/price/total/test'
-    );
-    expect(request.request.method).toEqual('GET');
-  });
-
-  it('should load the labor details from the estimate line item service', () => {
-    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'http://estimatelineitem.service';
-
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-    subject.loadLaborDetailFromEstimateLineItem('test').subscribe();
-
-    const request = httpTestingController.expectOne(
-      'http://estimatelineitem.service/labor/detail/test'
-    );
-    expect(request.request.method).toEqual('GET');
   });
 });

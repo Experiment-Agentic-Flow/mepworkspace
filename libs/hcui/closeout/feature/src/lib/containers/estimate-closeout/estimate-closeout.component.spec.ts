@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { EstimateLineItemPayload } from '@hcworkspace/data-models/estimate-models';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutFacade, BreakdownsPayload } from '@hcworkspace/hcui/closeout/data-access';
 import { of } from 'rxjs';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
@@ -8,27 +7,27 @@ import { EstimateCloseoutComponent } from './estimate-closeout.component';
 
 describe('EstimateCloseoutComponent', () => {
   const closeoutFacade: CloseoutFacade = <any>{
-    loadTotalLaborUsingEstimateLineItemData() {},
+    loadTotalLaborUsingLineItemData() {},
     loadSub() {},
     loadTotalLabor() {},
+    loadTotalLaborFromLineItem() {},
+    loadTotalPriceFromLineItem() {},
+    loadLaborDetailFromLineItem() {},
+    get lineItemTotalLabor$() {
+      return of();
+    },
+    get lineItemTotalPrice$() {
+      return of();
+    },
+    get lineItemDrawingBreakdowns$() {
+      return of();
+    },
+    get lineItemWbsBreakdowns$() {
+      return of();
+    },
   };
 
   const closeoutStateService = <any>{
-    loadTotalLaborFromEstimateLineItem() {},
-    loadTotalPriceFromEstimateLineItem() {},
-    loadLaborDetailFromEstimateLineItem() {},
-    get totalLabor$() {
-      return of();
-    },
-    get totalPrice$() {
-      return of();
-    },
-    get drawingBreakdowns$() {
-      return of();
-    },
-    get wbsBreakdowns$() {
-      return of();
-    },
     get selectedEstimateId$() {
       return of();
     },
@@ -57,9 +56,11 @@ describe('EstimateCloseoutComponent', () => {
 
     const stateService = TestBed.inject(CloseoutStateService);
     spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('test'));
-    const totalLaborSpy = spyOn(stateService, 'loadTotalLaborFromEstimateLineItem').and.returnValue(of());
-    const totalPriceSpy = spyOn(stateService, 'loadTotalPriceFromEstimateLineItem').and.returnValue(of());
-    const laborDetailSpy = spyOn(stateService, 'loadLaborDetailFromEstimateLineItem').and.returnValue(of());
+
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+    const totalLaborSpy = spyOn(closeoutFacade, 'loadTotalLaborFromLineItem').and.callFake(() => {});
+    const totalPriceSpy = spyOn(closeoutFacade, 'loadTotalPriceFromLineItem').and.callFake(() => {});
+    const laborDetailSpy = spyOn(closeoutFacade, 'loadLaborDetailFromLineItem').and.callFake(() => {});
 
     fixture.detectChanges();
 
@@ -69,7 +70,7 @@ describe('EstimateCloseoutComponent', () => {
   });
 
   it('should load total labor using estimate line item data when required fields have values', () => {
-    const createdModel: EstimateLineItemPayload = {
+    const createdModel: BreakdownsPayload = {
       drawingBreakdowns: [],
       systemBreakdowns: [],
       totalLabor: 0,
@@ -79,14 +80,12 @@ describe('EstimateCloseoutComponent', () => {
 
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
 
-    const stateService = TestBed.inject(CloseoutStateService);
-    spyOnProperty(stateService, 'totalLabor$').and.returnValue(of(0));
-    spyOnProperty(stateService, 'totalPrice$').and.returnValue(of(0));
-    spyOnProperty(stateService, 'drawingBreakdowns$').and.returnValue(of([]));
-    spyOnProperty(stateService, 'wbsBreakdowns$').and.returnValue(of([]));
-
     const closeoutFacade = TestBed.inject(CloseoutFacade);
-    const loadLaborSpy = spyOn(closeoutFacade, 'loadTotalLaborUsingEstimateLineItemData').and.callFake(() => {});
+    spyOnProperty(closeoutFacade, 'lineItemTotalLabor$').and.returnValue(of(0));
+    spyOnProperty(closeoutFacade, 'lineItemTotalPrice$').and.returnValue(of(0));
+    spyOnProperty(closeoutFacade, 'lineItemDrawingBreakdowns$').and.returnValue(of([]));
+    spyOnProperty(closeoutFacade, 'lineItemWbsBreakdowns$').and.returnValue(of([]));
+    const loadLaborSpy = spyOn(closeoutFacade, 'loadTotalLaborUsingLineItemData').and.callFake(() => {});
 
     fixture.detectChanges();
 

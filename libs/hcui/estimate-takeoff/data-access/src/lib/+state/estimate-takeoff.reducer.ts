@@ -1,4 +1,4 @@
-import { EstimateLineItem, EstimateLineItemBreakdown, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
@@ -11,11 +11,6 @@ export interface EstimateTakeoffState {
   isEstimateItemQuantityUpdated: boolean;
   isEstimateItemDeleted: boolean;
   isEstimateItemError: boolean;
-  drawingBreakdowns: EstimateLineItemBreakdown[];
-  systemBreakdowns: EstimateLineItemBreakdown[];
-  totalLabor: number;
-  totalPrice: number;
-  wbsBreakdowns: EstimateLineItemBreakdown[];
 }
 
 export interface EstimateTakeoffPartialState {
@@ -31,11 +26,6 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemQuantityUpdated: false,
   isEstimateItemDeleted: false,
   isEstimateItemError: false,
-  drawingBreakdowns: [],
-  systemBreakdowns: [],
-  totalLabor: 0,
-  totalPrice: 0,
-  wbsBreakdowns: []
 };
 
 export function estimatesTakeoffReducer(
@@ -160,28 +150,6 @@ export function estimatesTakeoffReducer(
           priceTotal: action.calculated.totalPrice,
           laborTotal: action.calculated.totalLabor,
         },
-      };
-      break;
-    }
-    case EstimateTakeoffActions.loadTotalLaborFromEstimateLineItemSuccess.type: {
-      state = {
-        ...state,
-        totalLabor: action.labor
-      };
-      break;
-    }
-    case EstimateTakeoffActions.loadTotalPriceFromEstimateLineItemSuccess.type: {
-      state = {
-        ...state,
-         totalPrice: action.price
-      };
-      break;
-    }
-    case EstimateTakeoffActions.loadLaborDetailFromEstimateLineItemSuccess.type: {
-      state = {
-        ...state,
-        drawingBreakdowns: action.breakdowns.item1,
-        wbsBreakdowns: action.breakdowns.item2
       };
       break;
     }

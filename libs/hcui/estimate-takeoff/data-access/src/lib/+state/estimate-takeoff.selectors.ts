@@ -39,26 +39,6 @@ export const getIsLineItemError = createSelector(
   (state: EstimateTakeoffState) => state.isEstimateItemError
 );
 
-export const getTotalLabor = createSelector(
-  getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.totalLabor
-);
-
-export const getTotalPrice = createSelector(
-  getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.totalPrice
-);
-
-export const getDrawingBreakdowns = createSelector(
-  getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.drawingBreakdowns
-);
-
-export const getWbsBreakdowns = createSelector(
-  getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.wbsBreakdowns
-);
-
 export const estimateTakeoffQuery = {
   getEstimateTakeoffActivated,
   getIsAddTakeoffItemSliderOpened,
@@ -66,9 +46,5 @@ export const estimateTakeoffQuery = {
   getIsLineItemCreated,
   getIsLineItemQuantityUpdated,
   getIsLineItemDeleted,
-  getIsLineItemError,
-  getTotalLabor,
-  getTotalPrice,
-  getDrawingBreakdowns,
-  getWbsBreakdowns
+  getIsLineItemError
 };

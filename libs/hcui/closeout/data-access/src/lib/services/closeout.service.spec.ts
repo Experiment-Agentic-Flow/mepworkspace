@@ -74,12 +74,12 @@ describe('CloseoutService', () => {
     });
   });
 
-  describe('getTotalLaborUsingEstimateLineItemData()', () => {
-    it('should get total labor using estimate line item data', () => {
+  describe('getTotalLaborUsingLineItemData()', () => {
+    it('should get total labor using line item data', () => {
       const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
-      closeoutService.getTotalLaborUsingEstimateLineItemData('est1', {}).subscribe();
+      closeoutService.getTotalLaborUsingLineItemData('est1', {}).subscribe();
 
       const req = httpTestingController.expectOne("http://service/closeouts/v2/labor/completelabor/est1");
       expect(req.request.method).toEqual('POST');
@@ -302,6 +302,38 @@ describe('CloseoutService', () => {
 
       const req = httpTestingController.expectOne("http://service/closeouts/breakdown");
       expect(req.request.method).toEqual('POST');
+    });
+  });
+
+  describe('closeout using line item service data', () => {
+    it('should load the total labor from the estimate line item service', () => {
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
+      configStub.estimateLineItemURI = 'http://estimatelineitem.service';
+
+      closeoutService.getTotalLaborFromLineItem('test').subscribe();
+
+      const request = httpTestingController.expectOne('http://estimatelineitem.service/labor/total/test');
+      expect(request.request.method).toEqual('GET');
+    });
+
+    it('should load the total price from the estimate line item service', () => {
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
+      configStub.estimateLineItemURI = 'http://estimatelineitem.service';
+
+      closeoutService.getTotalPriceFromLineItem('test').subscribe();
+
+      const request = httpTestingController.expectOne('http://estimatelineitem.service/price/total/test');
+      expect(request.request.method).toEqual('GET');
+    });
+
+    it('should load the labor details from the estimate line item service', () => {
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
+      configStub.estimateLineItemURI = 'http://estimatelineitem.service';
+
+      closeoutService.getLaborDetailFromLineItem('test').subscribe();
+
+      const request = httpTestingController.expectOne('http://estimatelineitem.service/labor/detail/test');
+      expect(request.request.method).toEqual('GET');
     });
   });
 });
