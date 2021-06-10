@@ -99,7 +99,7 @@ describe('BreakremoveComponent', () => {
     const expectedContent = ` ${content} `;
 
     expect(dialogContent.textContent).toEqual(expectedContent);
-    expect(cancelButton).not.toBeNull();
-    expect(removeButton).not.toBeNull();
+    expect(cancelButton).toBeDefined();
+    expect(removeButton).toBeDefined();
   });
 });
