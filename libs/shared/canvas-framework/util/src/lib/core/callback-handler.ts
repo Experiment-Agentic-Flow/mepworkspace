@@ -13,7 +13,7 @@ export default class CallbackHandler {
     });
   }
 
-  static invokeCreateWorskpaceCallback(data: CreateWorkspaceCallbackData) {
+  static invokeCreateWorkspaceCallback(data: CreateWorkspaceCallbackData) {
     this.invokeInput(Constants.CALLBACK.createWorkspaceCallback, data);
   }
 
