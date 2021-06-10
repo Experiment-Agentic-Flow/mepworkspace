@@ -10,6 +10,7 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
+  annotationsURI:  "https://dev-services.trimbleplatform.ninja/annotations",
   productSKUs: [
     // TODO: these are HCUI specific skus
     { sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },

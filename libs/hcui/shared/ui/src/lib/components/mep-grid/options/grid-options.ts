@@ -1,10 +1,11 @@
+import { createExcelExportOptions } from './excel-export-options';
 import { MEPExtensionMethods } from '../extensions/extension-methods';
 import { MEPColumnOptions } from './column-options';
 import { createEditingOptions } from './editing-options';
 import { createGroupingOptions } from './grouping-options';
 import { createPagingOptions } from './paging-options';
 import { createScrollOptions } from './scroll-options';
-import { createSelectionOptions } from './selection-options';
+import { createSelectionOptions, MEPSelectionOptions } from './selection-options';
 import { createStateStoreOptions } from './state-store-options';
 import { createKeyboardNavigationOptions } from './keyboard-navigation-options';
 import { dxDataGridOptions } from 'devextreme/ui/data_grid';
@@ -13,13 +14,14 @@ import * as _ from 'lodash';
 import { createToolbarOptions, MEPToolbarOptions } from './toolbar-options';
 
 // https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/
-export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns' | 'summary'> {
+export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns' | 'summary' | 'selection'> {
   currencySymbol?: string;
   extensionMethods?: MEPExtensionMethods;
   columns: MEPColumnOptions[];
   summary?: MEPSummaryOptions;
   columnAutoWidth?: boolean;
   toolbarOptions?: MEPToolbarOptions;
+  selection?: MEPSelectionOptions;
 }
 
 export const defaultMEPGridOptions: MEPGridOptions = {
@@ -29,6 +31,7 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   columnAutoWidth: true,
   columns: [],
   editing: createEditingOptions(),
+  export: createExcelExportOptions(),
   height: '100%',
   hoverStateEnabled: true,
   noDataText: undefined,

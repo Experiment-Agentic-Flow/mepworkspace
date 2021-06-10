@@ -6,8 +6,10 @@ import { Store } from '@ngrx/store';
 import { EMPTY, of } from 'rxjs';
 import { annotationsQuery } from './annotations.selectors';
 import * as annotationsActions from './annotations.actions';
+import { CanvasCommand } from '@hcworkspace/data-models/estimate-models'; 
 
 describe('AnnotationsFacade', () => {
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [AnnotationsFacade, provideMockStore()],
@@ -179,4 +181,25 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleCanvasRefresh(true));
     });
   });
+
+  describe('setActiveCanvasCommand', () => {
+    it('setActiveCanvasCommand should dispatch a setActiveCanvasCommand action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      const command: CanvasCommand = <any>{id: '1', name: 'test Command'};
+      facade.setActiveCanvasCommand(command);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setActiveCanvasCommand(command));
+    });
+  })
+
+  describe('clearActiveCanvasCommand', () => {
+    it('clearActiveCanvasCommand should dispath a clearActiveCanvasCommand action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      facade.clearActiveCanvasCommand();
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearActiveCanvasCommand());
+    })
+  })
 });

@@ -3,13 +3,14 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentViewType, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService,  TranslocoTestingModule,  TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { ToastService } from '@hcworkspace/utils-common';
 import { take } from 'rxjs/operators';
+import { MEPTemplateDirective } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/templates/mep-template.directive';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const stateServiceStub = {
@@ -40,8 +41,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       onRowRemoved: undefined,
       columns: [
         {
-          dataField: 'catalogNumber',
-        },
+          dataField: 'catalog'
+        }
       ],
       stateStoring: { storageKey: '' }
     },
@@ -55,17 +56,23 @@ describe('TakeoffAuditTrailGridComponent', () => {
     getGridOptions() {
       return gridConfig.options;
     },
+    getSourceFilterValues() {
+    }
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [TakeoffAuditTrailGridComponent, MockComponent(MEPGridComponent)],
+      declarations: [
+        TakeoffAuditTrailGridComponent,
+        MockComponent(MEPGridComponent),
+        MockDirective(MEPTemplateDirective),
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TakeoffAuditTrailGridConfigFactory, useFactory: () => gridConfigFactoryStub },
-        { provide: ToastService, useFactory: () => toastServiceStub }
+        { provide: ToastService, useFactory: () => toastServiceStub },
       ],
     }).compileComponents();
   });
@@ -249,7 +256,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(showDeleteButton).toBe(false);
       expect(component.selectedItemKeys.length).toEqual(0);
-      expect(event.deselectRows).toHaveBeenCalledWith(event.selectedItemKeys);
+      expect(event.component.deselectRows).toHaveBeenCalledWith(selectedItemKeys);
     });
   });
 
@@ -550,7 +557,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
       scrolling: {},
       dataSource: <any>{},
       paging: {},
-      stateStoring: {}
+      stateStoring: {},
+      columns: [
+        {
+          dataField: 'catalog'
+        }
+      ]
     };
 
     spyOn(takeoffAuditTrailGridConfigFactory, 'getGridOptions').and.returnValue(gridOptions);

@@ -964,6 +964,47 @@ describe('WbsEffects', () => {
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
     });
 
+    it('should return bulkUpdateNodesSuccess action when result response is OK for added nodes', () => {
+      const wbsNodes: WbsNode[] = [
+        {
+          forestId: 'forestId',
+          treeId: 'treeId',
+          id: 'nodeId',
+          nodeName: 'nodeName',
+          deleted: false,
+        },
+      ];
+
+      const nodes: NodeResponse[] = [
+        <any>{
+          forestId: 'forestId',
+          treeId: 'treeId',
+          id: 'nodeId',
+          name: 'nodeName',
+        },
+      ];
+
+      const serviceResponse: TC.ServiceResponse<OrgChangesetResponseInline> = <any>{
+        data: { nodes: nodes },
+        response: <any>{ ok: true, status: 200, statusText: 'OK' },
+      };
+
+      const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
+      const bulkUpdateNodesSpy = spyOn(wbsOrganizerService, 'bulkUpdateNodes').and.returnValue(of(serviceResponse));
+
+      actions$ = hot('a', {
+        a: WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: 'forestId', treeId: 'treeId' }),
+      });
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.bulkUpdateNodes$).toBeObservable(
+        hot('a', { a: WbsActions.bulkUpdateNodesSuccess({ nodes: wbsNodes }) })
+      );
+
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
+    });
+
     it('should throw an Error when service response is not OK', () => {
       const wbsNodes: WbsNode[] = [
         {

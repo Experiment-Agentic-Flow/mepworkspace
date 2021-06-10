@@ -24,7 +24,7 @@ export abstract class StateService {
   abstract currencySymbol$: Observable<string>;
   abstract drawingsConvertURI: string;
   abstract estimateIndustry$: Observable<any>;
-  abstract featureTakeoffListMgmt$: Observable<boolean>;
+  abstract featureFavoriteListMgmt$: Observable<boolean>;
   abstract isAddTakeoffItemSliderOpened$: Observable<boolean>;
   abstract isCanvasRefreshEnabled$: Observable<boolean>;
   abstract isCustomItemSpinnerVisible$: Observable<any>;
@@ -42,6 +42,7 @@ export abstract class StateService {
   abstract featureWBS$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
   abstract lastUsedNode$: Observable<WbsNode>;
+  abstract featureServerSideCalculations$: Observable<boolean>;
   abstract lcFeatures$: Observable<boolean>;
 
   abstract addCanvasCommand(command: CanvasCommand);

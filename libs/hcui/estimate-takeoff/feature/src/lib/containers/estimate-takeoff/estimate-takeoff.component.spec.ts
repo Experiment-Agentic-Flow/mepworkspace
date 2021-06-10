@@ -21,7 +21,7 @@ describe('EstimateTakeoffComponent', () => {
     };
 
     const stateStub = <any> {
-      featureTakeoffListMgmt$: of(true)
+      featureFavoriteListMgmt$: of(true)
     };
 
     TestBed.configureTestingModule({
