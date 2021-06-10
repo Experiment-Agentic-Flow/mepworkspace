@@ -24,7 +24,7 @@ export class AzureSignalRService {
 
   getHubConnection(): Promise<HubConnection> {
     if (this.hubConnection) {
-      return;
+      return new Promise((resolve, _) => resolve(this.hubConnection));
     }
 
     return this.getConnectionInfo().then(info => {
