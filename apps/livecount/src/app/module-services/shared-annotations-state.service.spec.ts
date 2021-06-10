@@ -1,49 +1,33 @@
 import { TestBed } from '@angular/core/testing';;
-import { hot } from 'jasmine-marbles/es6';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { DrawingsStateService } from './drawings-state.service';
 
-
 describe('SharedAnnotationStateService', () => {
-
-  const mockDrawingConfig = <any>{
+ const mockDrawingConfig = <any>{
     drawingsConvertURI: 'test-url',
   };
-
-  const licenseFacadeStub = <any>{
-    featureWBS$: of(false),
-    featureBaseManageWBS$: of(false),
-    featureFlagData$: of()
-  }
 
   const estimatesFacadeStub = {
     selectedEstimateId$: of('id')
   }
 
   beforeEach(() => {
-    const licenseFacadeStub = <any>{
-      featureWBS$: of(false),
-      featureBaseManageWBS$: of(false),
-      featureFlagData$: of()
-    }
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule
       ],
       providers: [
         SharedAnnotationStateService,
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: DrawingsFacade, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
-        { provide: DrawingsStateService, useValue: {} },
+        { provide: DrawingsStateService, useValue: {} }
       ],
     });
   });
@@ -52,16 +36,43 @@ describe('SharedAnnotationStateService', () => {
     const subject = TestBed.inject(SharedAnnotationStateService);
     expect(subject).toBeTruthy();
   });
+  
+   describe('SetScale', () => {
+    it('Should call drawingsFacade.editDrawingScale if scale and active drawing are truthy', () => {
+      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+      drawingFacadeStub.editDrawingScale = () => {};
 
-  describe('lcFeatures$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Features: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.lcFeatures$).toBeObservable(hot('a', { a: value }));
-      })
-    );
+      const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.setScale({ id: 'ScaleId' }, { id: 'activeDrawId', scaleId: 'activeDrawScaleId' });
+
+      expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' }, 'activeDrawScaleId');
+    });
+
+    it('Should not call drawingsFacade.editDrawingScale if scale is falsy and activedrawing is Truthy', () => {
+      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+      drawingFacadeStub.editDrawingScale = () => {};
+
+      const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.setScale('', { id: 'activeDrawId' });
+
+      expect(editDrawingScaleSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should call loadAllScales on the drawingsFacade', () => {
+    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+    drawingFacadeStub.loadAllScales = () => {};
+
+    const facadeSpy = spyOn(drawingFacadeStub, 'loadAllScales');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.loadAllScales();
+
+    expect(facadeSpy).toHaveBeenCalled();
   });
 
   it('should call clearSession on the authFacade when clearSession is called', () => {

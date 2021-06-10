@@ -35,7 +35,7 @@
             <label for="txtPrice">{{ t('priceLabel') }}</label>
             <input
               id="txtPrice"
-              class="t-input"
+              class="theme-input"
               [class.invalid]="price.errors && (isFormSubmitted || price.dirty || price.touched)"
               formControlName="price"
               [placeholder]="t('pricePlaceholder')"
@@ -43,7 +43,7 @@
               (change)="formatPrice()"
             />
             <div
-              class="t-input-error-message"
+              class="theme-input-error-message"
               *ngIf="price.invalid && price.errors && (isFormSubmitted || price.dirty || price.touched)"
             >
               <div>{{ t('priceValidationRangeMessage') }}</div>
@@ -54,7 +54,7 @@
             <label for="txtLabor">{{ t('laborLabel') }}</label>
             <input
               id="txtLabor"
-              class="t-input"
+              class="theme-input"
               [class.invalid]="labor.errors && (isFormSubmitted || labor.dirty || labor.touched)"
               formControlName="labor"
               [placeholder]="t('laborPlaceholder')"
@@ -62,7 +62,7 @@
               (change)="formatLabor()"
             />
             <div
-              class="t-input-error-message"
+              class="theme-input-error-message"
               *ngIf="labor.invalid && labor.errors && (isFormSubmitted || labor.dirty || labor.touched)"
             >
               <div>{{ t('laborValidationMessage') }}</div>
@@ -74,7 +74,7 @@
             <label for="txtPricePer">{{ t('pricePerLabel') }}</label>
             <input
               id="txtPricePer"
-              class="t-input"
+              class="theme-input"
               name="pricePer"
               type="number"
               formControlName="pricePer"
