@@ -27,6 +27,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   isCustomItemSliderOpened = false;
   isCustomFormSubmitted = false;
   isCustomFormCleared = false;
+  isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
 
   @Input() takeoffMode: TakeoffMode;
   @Input() shouldDeselectRow: BehaviorSubject<boolean>;
@@ -102,6 +103,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
     });
 
     this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
+    this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
