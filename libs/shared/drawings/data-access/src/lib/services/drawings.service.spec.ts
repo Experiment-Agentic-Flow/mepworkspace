@@ -6,6 +6,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Drawing } from '../models/drawing-model';
+import { HttpHeaders } from '@angular/common/http';
 
 
 describe('DrawingService', () => {
@@ -17,6 +18,7 @@ describe('DrawingService', () => {
     const configStub = <any>{
       get drawingsURI() { return ''; },
       get drawingsConvertURI() { return ''; },
+      get drawingsConvertServerlessURI() { return '' }
     };
 
     TestBed.configureTestingModule({
@@ -36,7 +38,7 @@ describe('DrawingService', () => {
   });
 
   describe('convertDrawing', () => {
-   
+
     it('should make periodic get requests to the query endpoint with the convert id until the response includes completed !==null', (fakeAsync(() => {
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -64,13 +66,13 @@ describe('DrawingService', () => {
     })));
 
     it('should throw an error if querying conversion fails', fakeAsync(() => {
-      
+
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const configStub = TestBed.inject(DrawingsDataAccessConfig);
       spyOnProperty(configStub, 'drawingsConvertURI').and.returnValue('http://service/conversions');
       spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
-      
+
       const subject: DrawingsService = TestBed.inject(DrawingsService);
 
       subject.convertDrawing('convert-id', 'filename.pdf', 'estimate-id', 'user-id').subscribe(() => fail() /*should not emit if there is an error */, ((error) => {
@@ -208,6 +210,93 @@ describe('DrawingService', () => {
         expect(req.request.method).toEqual('DELETE');
         expect(req.request.url).toEqual('http://service/drawings/drawing/drawing-1');
       });
+    });
+  })
+
+  describe("requestUploadDrawings", () => {
+    it('should make a request to the converion serverless upload endpoint', () => {
+      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+      const serverlessUrl = 'http://service/conversionserverless';
+      spyOnProperty(configStub, 'drawingsConvertServerlessURI').and.returnValue(serverlessUrl);
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: DrawingsService = TestBed.inject(DrawingsService);
+
+      let files = [new File([], "dummy-file-name1.pdf"), new File([], "dummy-file-name-2.pdf")];
+      let request = {
+        convertTo: "dummy-convert-type",
+        files: files,
+        estimateId: "dummy-estimate-id"
+      };
+      subject.requestUploadDrawings(request).subscribe(uploadResponse => { });
+
+      const req = httpTestingController.expectOne(`${serverlessUrl}/UploadRequest/?estimate-id=${request.estimateId}&convert-to=${request.convertTo}`);
+      expect(req.request.method).toEqual('POST');
+      expect(JSON.stringify(req.request.body)).toEqual(JSON.stringify(files.map(x => x.name)));
+
+      req.flush({ data: [] });
+    });
+  })
+
+  describe("uploadDrawings", () => {
+    it('should make a request to the azure storage upload content endpoint', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: DrawingsService = TestBed.inject(DrawingsService);
+
+      let files = [new File([], "dummy-file-name1.pdf"), new File([], "dummy-file-name-2.pdf")];
+      let conversionUploadFileResponse1 = {
+        conversionId: "dummy-conversion-id-1",
+        metadata: null,
+        sharedUploadUrl: "dummy-conversion-id-1",
+        uploaded: true,
+        converted: false
+      };
+
+      let conversionUploadFileResponse2 = {
+        conversionId: "dummy-conversion-id-2",
+        metadata: {},
+        sharedUploadUrl: "dummy-conversion-id-2",
+        uploaded: true,
+        converted: false
+      };
+
+      let conversionUploadResponse = [conversionUploadFileResponse1, conversionUploadFileResponse2]
+
+      subject.uploadDrawings(conversionUploadResponse, files).subscribe(uploadResponse => { });
+
+      const req1 = httpTestingController.expectOne(conversionUploadFileResponse1.sharedUploadUrl);
+      const req2 = httpTestingController.expectOne(conversionUploadFileResponse2.sharedUploadUrl);
+
+      expect(req1.request.method).toEqual('PUT');
+      expect(req1.request.headers.get("skipIntercept")).toBe("true");
+      expect(req1.request.headers.get("x-ms-blob-type")).toBe("BlockBlob");
+      expect(req1.request.headers.get("x-ms-meta-drawingdata")).toBe(JSON.stringify(conversionUploadFileResponse1.metadata));
+
+      expect(JSON.stringify(req1.request.body)).toEqual(JSON.stringify(files[0]));
+
+      req1.flush({ data: [] });
+      req2.flush({ data: [] });
+    });
+  })
+
+  describe("queryuploadedDrawings", () => {
+    it('should make a request to the conversion serverless GetConversionRecords endpoint', () => {
+      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+      const serverlessUrl = 'http://service/conversionserverless';
+      spyOnProperty(configStub, 'drawingsConvertServerlessURI').and.returnValue(serverlessUrl);
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: DrawingsService = TestBed.inject(DrawingsService);
+
+      let conversionId = "dummy-conversion-Id";
+      let estimateId = "dummy-estimate-Id";
+      subject.queryUploadedDrawing(conversionId, estimateId).subscribe(uploadResponse => { });
+
+      const req = httpTestingController.expectOne(`${serverlessUrl}/GetConversionRecords/?estimate-id=${estimateId}&conversion-id=${conversionId}`);
+
+      expect(req.request.method).toEqual('GET');
+
+      req.flush({ data: [] });
     });
   })
 })
