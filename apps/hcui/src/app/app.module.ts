@@ -175,6 +175,8 @@ import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/h
 import { contractsConfig } from './module-configs/contracts-data-access-config';
 import { StateService as PicklistStateServiceInterface } from '@hcworkspace/hcui/picklist/data-access';
 import { PickListStateService } from './module-services/picklist-state.service';
+import { sharedFeatureConfig } from './module-configs/shared-feature.config';
+import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import { StateService as ContractsStateServiceInterface } from '@hcworkspace/hcui/contracts/feature';
 import { ContractsStateService } from './module-services/contracts-state.service';
 import { MenuConfigFactory } from './menu/menu-config-factory';
@@ -344,6 +346,7 @@ import { AppMenuComponent } from './app-menu/app-menu.component';
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
+    HcuiSharedFeatureModule.forRoot(sharedFeatureConfig),
   ],
   bootstrap: [WrapperAppComponent],
 })

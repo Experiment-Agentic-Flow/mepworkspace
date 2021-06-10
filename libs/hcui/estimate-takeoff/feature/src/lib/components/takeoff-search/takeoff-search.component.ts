@@ -27,6 +27,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   isBaseManageWbsEnabled$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
   userId: string = undefined;
+  isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
 
   constructor(
     private contentSearchService: ContentSearchService,
@@ -86,6 +87,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     });
 
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => (this.userId = userId));
+    this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
   }
 
   onEstimateLineItemQuantityChanged(quantity: number) {
