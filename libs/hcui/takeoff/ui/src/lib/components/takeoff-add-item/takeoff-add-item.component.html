@@ -29,7 +29,23 @@
         <div class="col-md-6" *ngIf="!estimateLineItem?.isAssembly">
           <ng-container *ngIf="viewType === contentViewType.NAMechanical || viewType === contentViewType.NAElectrical">
             <div class="size-title">{{ t('size') }}</div>
-            <div class="size">{{ estimateLineItem?.sizeString }}</div>
+            <div *ngIf="!!estimateLineItem && sizes?.length > 1; else nonMultipleSizes">
+              <ng-select
+                id="sizeSelect"
+                [clearable]="false"
+                [searchable]="false"
+                name="sizeString"
+                [(ngModel)]="estimateLineItem.sizeString"
+                (change)="onSizeChanged($event)"
+              >
+                <ng-option *ngFor="let size of sizes" [value]="size.sizeId">
+                  {{ size.sizeId }}
+                </ng-option>
+              </ng-select>
+            </div>
+            <ng-template #nonMultipleSizes>
+              <div class="size">{{ estimateLineItem?.sizeString }}</div>
+            </ng-template>
           </ng-container>
           <ng-container *ngIf="viewType === contentViewType.UK || viewType === contentViewType.Swiss">
             <div class="catalog-number-title">{{ t('catalogNumber') }}</div>

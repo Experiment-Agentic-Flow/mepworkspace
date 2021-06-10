@@ -1,8 +1,15 @@
 import { Drawing, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/data-access';
 import DataSource from 'devextreme/data/data_source';
-import { Observable } from "rxjs";
-import { CanvasCommand, ContentProvider, EstimateLineItem, WbsNode, EstimateLineItemCreationConfig } from "@hcworkspace/data-models/estimate-models";
+import { Observable } from 'rxjs';
+import {
+  CanvasCommand,
+  ContentProvider,
+  EstimateLineItem,
+  WbsNode,
+  EstimateLineItemCreationConfig,
+  ContentItemSize,
+} from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
@@ -12,12 +19,12 @@ export abstract class StateService {
   abstract activeCommand$: Observable<CanvasCommand>;
   abstract allDrawings$: Observable<Drawing[]>;
   abstract allScales$: Observable<Scale[]>;
-  abstract annotationGroups$: Observable<AnnotationGroup[]>
+  abstract annotationGroups$: Observable<AnnotationGroup[]>;
   abstract contentProviders$: Observable<ContentProvider[]>;
   abstract favoritesContentProviders$: Observable<ContentProvider[]>;
   abstract contentViewType$: Observable<ContentViewType>;
   abstract convertingDrawings$: Observable<Drawing[]>;
-  abstract drawingAnnotations$: Observable<any>
+  abstract drawingAnnotations$: Observable<any>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract currentDrawingScale$: Observable<Scale>;
   abstract currentLineItemQuantity$: Observable<number>;
@@ -44,6 +51,7 @@ export abstract class StateService {
   abstract lastUsedNode$: Observable<WbsNode>;
   abstract featureServerSideCalculations$: Observable<boolean>;
   abstract lcFeatures$: Observable<boolean>;
+  abstract sizes$: Observable<ContentItemSize[]>;
 
   abstract addCanvasCommand(command: CanvasCommand);
   abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode);
@@ -78,4 +86,5 @@ export abstract class StateService {
   abstract updateSelectedLineItemMeasureType(measureType: string);
   abstract updateSelectedLineItemQuantity(quantity: number);
   abstract toggleManageWbsSlider(isOpened: boolean);
+  abstract selectEstimateLineItemSize(sizeId: string);
 }

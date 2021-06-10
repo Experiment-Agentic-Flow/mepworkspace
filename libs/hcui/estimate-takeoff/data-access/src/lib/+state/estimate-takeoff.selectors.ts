@@ -39,6 +39,11 @@ export const getIsLineItemError = createSelector(
   (state: EstimateTakeoffState) => state.isEstimateItemError
 );
 
+export const getEstimateLineItemSizes = createSelector(
+  getEstimateTakeoffState,
+  (state: EstimateTakeoffState) => state.selectedSizes
+);
+
 export const estimateTakeoffQuery = {
   getEstimateTakeoffActivated,
   getIsAddTakeoffItemSliderOpened,
@@ -46,5 +51,6 @@ export const estimateTakeoffQuery = {
   getIsLineItemCreated,
   getIsLineItemQuantityUpdated,
   getIsLineItemDeleted,
-  getIsLineItemError
+  getIsLineItemError,
+  getEstimateLineItemSizes
 };

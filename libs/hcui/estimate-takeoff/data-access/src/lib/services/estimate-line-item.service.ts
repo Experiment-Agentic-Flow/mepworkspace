@@ -15,7 +15,7 @@ import { AuditTrailLoadService } from './audit-trail-load.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
 import { RequestOptions } from '../models/request-options';
-import { map } from 'rxjs/operators';
+import { map, tap } from 'rxjs/operators';
 import { CalculateAssemblyPriceLaborRequest } from '../models/calculate-assembly-price-labor-request.model';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 
@@ -159,11 +159,12 @@ export class EstimateLineItemService {
   }
 
   createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {
-    this.estimateTakeoffFacade.setSelectedLineItem(undefined);
+    this.estimateTakeoffFacade.clearSelectedLineItem();
 
     estimateLineItemCreationConfig.contentProvider
       .getContentDetails(estimateLineItemCreationConfig.itemId)
       .pipe(
+        tap((contentItem) => this.estimateTakeoffFacade.setEstimateLineItemSizes(contentItem.sizes)),
         map((contentItem) => {
           const estimateLineItem = this.mapToEstimateLine(
             estimateLineItemCreationConfig.estimateId,
