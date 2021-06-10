@@ -42,6 +42,4 @@ export * from './lib/models/contract-management/contracts/contract';
 export * from './lib/models/contract-management/contracts/contract-status';
 export * from './lib/models/contract-management/sites/site';
 
-export * from './lib/models/estimate-takeoff/estimate-line-item-payload';
-export * from './lib/models/estimate-takeoff/estimate-line-item-breakdown';
 export * from './lib/models/catalog-translated';

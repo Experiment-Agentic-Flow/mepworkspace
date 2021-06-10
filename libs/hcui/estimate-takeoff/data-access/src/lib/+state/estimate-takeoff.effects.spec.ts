@@ -22,10 +22,7 @@ describe('EstimateTakeoffEffects', () => {
       deleteEstimateLineItem() { },
       calculateAssemblyPriceLabor() {return of()},
       updateEstimateLineItemQuantity(){return of()},
-      reloadItems() {},
-      loadTotalLaborFromEstimateLineItem() {},
-      loadTotalPriceFromEstimateLineItem() {},
-      loadLaborDetailFromEstimateLineItem() {},
+      reloadItems() {}
     };
 
     let toastServiceStub: ToastService = <any>{
@@ -276,99 +273,6 @@ describe('EstimateTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       expect(createToastSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('loadTotalLaborFromEstimateLineItem$', () => {
-    it('should call loadTotalLaborFromEstimateLineItem() method and dispatch loadTotalLaborFromEstimateLineItemSuccess() action when service result is valid', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'loadTotalLaborFromEstimateLineItem').and.returnValue(of(0));
-
-      actions$.next(EstimateTakeoffActions.loadTotalLaborFromEstimateLineItem({ selectedEstimateId: "test" }));
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.loadTotalLaborFromEstimateLineItem$.subscribe(action => emits.push(action));
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.loadTotalLaborFromEstimateLineItemSuccess({labor: 0}));
-      expect(serviceSpy).toHaveBeenCalledWith('test')
-    });
-
-    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.loadTotalLaborFromEstimateLineItem()', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-
-      const errorMessage = { message: 'Server error' };
-      estimateItemService.loadTotalLaborFromEstimateLineItem = jasmine.createSpy('loadTotalLaborFromEstimateLineItem').and.returnValue(throwError(errorMessage));
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-      actions$.next(EstimateTakeoffActions.loadTotalLaborFromEstimateLineItem({ selectedEstimateId: "test" }));
-
-      const emits = [];
-      effect.loadTotalLaborFromEstimateLineItem$.subscribe(action => emits.push(action));
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-    });
-  });
-
-  describe('loadTotalPriceFromEstimateLineItem$', () => {
-    it('should call loadTotalPriceFromEstimateLineItem() method and dispatch loadTotalPriceFromEstimateLineItemSuccess() action when service result is valid', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'loadTotalPriceFromEstimateLineItem').and.returnValue(of(0));
-
-      actions$.next(EstimateTakeoffActions.loadTotalPriceFromEstimateLineItem({ selectedEstimateId: "test" }));
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.loadTotalPriceFromEstimateLineItem$.subscribe(action => emits.push(action));
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.loadTotalPriceFromEstimateLineItemSuccess({price: 0}));
-      expect(serviceSpy).toHaveBeenCalledWith('test')
-    });
-
-    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.loadTotalPriceFromEstimateLineItem()', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-
-      const errorMessage = { message: 'Server error' };
-      estimateItemService.loadTotalPriceFromEstimateLineItem = jasmine.createSpy('loadTotalPriceFromEstimateLineItem').and.returnValue(throwError(errorMessage));
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-      actions$.next(EstimateTakeoffActions.loadTotalPriceFromEstimateLineItem({ selectedEstimateId: "test" }));
-
-      const emits = [];
-      effect.loadTotalPriceFromEstimateLineItem$.subscribe(action => emits.push(action));
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-    });
-  });
-
-  describe('loadLaborDetailFromEstimateLineItem$', () => {
-    it('should call loadLaborDetailFromEstimateLineItem() method and dispatch loadLaborDetailFromEstimateLineItemSuccess() action when service result is valid', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'loadLaborDetailFromEstimateLineItem').and.returnValue(of(0));
-
-      actions$.next(EstimateTakeoffActions.loadLaborDetailFromEstimateLineItem({ selectedEstimateId: "test" }));
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.loadLaborDetailFromEstimateLineItem$.subscribe(action => emits.push(action));
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.loadLaborDetailFromEstimateLineItemSuccess({breakdowns: 0}));
-      expect(serviceSpy).toHaveBeenCalledWith('test')
-    });
-
-    it('should dispatch loadLaborDetailFromEstimateLineItem action when there is an error thrown by estimateItemService.loadLaborDetailFromEstimateLineItem()', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-
-      const errorMessage = { message: 'Server error' };
-      estimateItemService.loadLaborDetailFromEstimateLineItem = jasmine.createSpy('loadLaborDetailFromEstimateLineItem').and.returnValue(throwError(errorMessage));
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-      actions$.next(EstimateTakeoffActions.loadLaborDetailFromEstimateLineItem({ selectedEstimateId: "test" }));
-
-      const emits = [];
-      effect.loadLaborDetailFromEstimateLineItem$.subscribe(action => emits.push(action));
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
     });
   });
 });

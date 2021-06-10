@@ -71,36 +71,6 @@ export const updateLineItemQuantity = createAction(
 
 export const updateLineItemQuantitySuccess = createAction('[EstimateTakeoff] Update Line Item Quantity Success');
 
-export const loadTotalLaborFromEstimateLineItem = createAction(
-  '[EstimateTakeoff] Load Total Labor From Estimate Line Item',
-  props<{ selectedEstimateId: string }>()
-);
-
-export const loadTotalLaborFromEstimateLineItemSuccess = createAction(
-  '[EstimateTakeoff] Load Total Labor From Estimate Line Item Success',
-  props<{ labor: number }>()
-);
-
-export const loadLaborDetailFromEstimateLineItem = createAction(
-  '[EstimateTakeoff] Load Labor Detail From Estimate Line Item',
-  props<{ selectedEstimateId: string }>()
-);
-
-export const loadLaborDetailFromEstimateLineItemSuccess = createAction(
-  '[EstimateTakeoff] Load Labor Detail From Estimate Line Item Success',
-  props<{ breakdowns: any }>()
-);
-
-export const loadTotalPriceFromEstimateLineItem = createAction(
-  '[EstimateTakeoff] Load Total Price From Estimate Line Item',
-  props<{ selectedEstimateId: string }>()
-);
-
-export const loadTotalPriceFromEstimateLineItemSuccess = createAction(
-  '[EstimateTakeoff] Load Total Price From Estimate Line Item Success',
-  props<{ price: number }>()
-);
-
 const estimateTakeoffActions = union({
   assemblyQuantityChangedCalculationSuccess,
   assemblyQuantityChangedCalculationFailed,
@@ -120,12 +90,6 @@ const estimateTakeoffActions = union({
   updateSelectedLineItemQuantity,
   updateLineItemQuantity,
   updateLineItemQuantitySuccess,
-  loadTotalLaborFromEstimateLineItem,
-  loadTotalLaborFromEstimateLineItemSuccess,
-  loadLaborDetailFromEstimateLineItem,
-  loadLaborDetailFromEstimateLineItemSuccess,
-  loadTotalPriceFromEstimateLineItem,
-  loadTotalPriceFromEstimateLineItemSuccess
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

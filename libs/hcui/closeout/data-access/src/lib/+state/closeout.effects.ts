@@ -61,7 +61,14 @@ import {
   TotalLaborLoaded,
   LoadTotalLabor,
   UpdateWbsBreakdownsModel,
-  LoadTotalLaborUsingEstimateLineItemData,
+  LoadTotalLaborUsingLineItemData,
+  LoadTotalLaborFromLineItem,
+  LoadTotalLaborFromLineItemSuccess,
+  LoadTotalPriceFromLineItem,
+  LoadTotalPriceFromLineItemSuccess,
+  LoadLaborDetailFromLineItem,
+  LoadLaborDetailFromLineItemSuccess,
+  LoadLineItemError,
 } from './closeout.actions';
 import { CloseoutService } from '../services/closeout.service';
 import { map, concatMap } from 'rxjs/operators';
@@ -111,16 +118,16 @@ export class CloseoutEffects {
   });
 
   @Effect()
-  loadTotalLaborUsingEstimateLineItemData$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadTotalLaborUsingEstimateLineItemData, {
-    run: (action: LoadTotalLaborUsingEstimateLineItemData, state: any) => {
+  loadTotalLaborUsingLineItemData$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadTotalLaborUsingLineItemData, {
+    run: (action: LoadTotalLaborUsingLineItemData, state: any) => {
       const stateEstimate = { ...state[ESTIMATE_FEATURE_KEY] };
-      return this.closeoutService.getTotalLaborUsingEstimateLineItemData(stateEstimate.selectedId, action.payload).pipe(
+      return this.closeoutService.getTotalLaborUsingLineItemData(stateEstimate.selectedId, action.payload).pipe(
         map(data => {
           return new TotalLaborLoaded(data);
         })
       )
     },
-    onError: (action: LoadTotalLaborUsingEstimateLineItemData, error) => {
+    onError: (action: LoadTotalLaborUsingLineItemData, error) => {
       console.error('Error', error);
       this.apiErrorRaise(error, 'LoadLabor');
       return new LaborLoadError(error);
@@ -623,6 +630,56 @@ export class CloseoutEffects {
     }
   });
   //END BREAKDOWN FACTORING
+
+  //START CLOSEOUT USING LINE ITEM DATA
+  @Effect()
+  loadTotalLaborFromLineItem$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadTotalLaborFromLineItem, {
+    run: (action: LoadTotalLaborFromLineItem, state: any) => {
+      return this.closeoutService.getTotalLaborFromLineItem(action.payload).pipe(
+        map((data) => {
+          return new LoadTotalLaborFromLineItemSuccess(data);
+        })
+      );
+    },
+    onError: (action: LoadTotalLaborFromLineItem, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'LoadTotalLaborFromLineItem');
+      return new LoadLineItemError(error);
+    },
+  });
+
+  @Effect()
+  loadTotalPriceFromLineItem$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadTotalPriceFromLineItem, {
+    run: (action: LoadTotalPriceFromLineItem, state: any) => {
+      return this.closeoutService.getTotalPriceFromLineItem(action.payload).pipe(
+        map((data) => {
+          return new LoadTotalPriceFromLineItemSuccess(data);
+        })
+      );
+    },
+    onError: (action: LoadTotalPriceFromLineItem, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'LoadTotalPriceFromLineItem');
+      return new LoadLineItemError(error);
+    },
+  });
+
+  @Effect()
+  loadLaborDetailFromLineItem$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadLaborDetailFromLineItem, {
+    run: (action: LoadLaborDetailFromLineItem, state: any) => {
+      return this.closeoutService.getLaborDetailFromLineItem(action.payload).pipe(
+        map((data) => {
+          return new LoadLaborDetailFromLineItemSuccess(data);
+        })
+      );
+    },
+    onError: (action: LoadLaborDetailFromLineItem, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'LoadLaborDetailFromLineItem');
+      return new LoadLineItemError(error);
+    },
+  });
+  //END CLOSEOUT USING LINE ITEM DATA
 
   errorMessage = { customText: '', error: '' }
 

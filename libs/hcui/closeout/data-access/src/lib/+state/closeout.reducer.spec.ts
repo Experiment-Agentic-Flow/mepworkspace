@@ -5,7 +5,7 @@ import {
   GeneralExpenseLoadError, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, SubLoaded, SubLoadError,
   CreateSubPayloadModelSaved, CreateSubPayloadModelSaveError, FinalPricingLoaded, FinalPricingLoadError, CreateFinalPricingPayloadModelSaved,
   CreateFinalPricingPayloadModelSaveError, BreakdownLoaded, CreateBreakdownPayloadModelSaved, CreateBreakdownPayloadModelSaveError,
-  CreateEquipmentPayloadModelSaveError, UpdateRentalEquipmentPricingModel, CreateSubPayloadModel, UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateTotals, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel
+  CreateEquipmentPayloadModelSaveError, UpdateRentalEquipmentPricingModel, CreateSubPayloadModel, UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateTotals, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, LoadTotalLaborFromLineItemSuccess, LoadTotalPriceFromLineItemSuccess, LoadLaborDetailFromLineItemSuccess
 } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer, LaborSection } from './closeout.reducer';
 import {
@@ -426,6 +426,28 @@ describe('Closeout Reducer', () => {
       const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing).toBeNull();
       expect(result.finalTotalsUpdated).toEqual(false);
+    });
+
+    it('should update the labor information with the specified values', () => {
+      const action = new LoadTotalLaborFromLineItemSuccess(1);
+      const updatedState: CloseoutState = closeoutReducer(initialCloseoutState, action);
+
+      expect(updatedState.lineItemTotalLabor).toEqual(1);
+    });
+
+    it('should update the price information with the specified values', () => {
+      const action = new LoadTotalPriceFromLineItemSuccess(1);
+      const updatedState: CloseoutState = closeoutReducer(initialCloseoutState, action);
+
+      expect(updatedState.lineItemTotalPrice).toEqual(1);
+    });
+
+    it('should update the breakdowns information with the specified values', () => {
+      const action = new LoadLaborDetailFromLineItemSuccess({ item1: [], item2: [] });
+      const updatedState: CloseoutState = closeoutReducer(initialCloseoutState, action);
+
+      expect(updatedState.lineItemDrawingBreakdowns).toEqual([]);
+      expect(updatedState.lineItemWbsBreakdowns).toEqual([]);
     });
   });
 

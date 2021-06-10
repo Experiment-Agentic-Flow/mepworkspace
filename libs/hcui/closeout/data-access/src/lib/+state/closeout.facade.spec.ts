@@ -14,7 +14,7 @@ import { LaborLoaded, ResetFinalPricing, LoadTotalLabor, LoadLabor, StartLabor, 
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LoadFinalPricing, CreateFinalPricingPayloadModel, UpdateTotals,
   UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel,
   UpdateSubContractorsPricingModel, LoadBreakdown, CreateBreakdownPayloadModel, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel,
-  UpdateDrawingsBreakdownsModel, ApiErrorCloseout, UpdateWbsBreakdownsModel, LoadTotalLaborUsingEstimateLineItemData } from './closeout.actions';
+  UpdateDrawingsBreakdownsModel, ApiErrorCloseout, UpdateWbsBreakdownsModel, LoadTotalLaborUsingLineItemData, LoadTotalLaborFromLineItem, LoadLaborDetailFromLineItem, LoadTotalPriceFromLineItem } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
 import { CloseoutService } from '../services/closeout.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -94,8 +94,8 @@ describe('CloseoutFacade', () => {
   it('loadTotalLaborUsingEstimateLineItemData() should dispatch LoadTotalLaborUsingEstimateLineItemData', () => {
     const mock = <any>{};
     const spy = spyOn(store, 'dispatch');
-    facade.loadTotalLaborUsingEstimateLineItemData(mock);
-    expect(spy).toHaveBeenCalledWith(new LoadTotalLaborUsingEstimateLineItemData(mock));
+    facade.loadTotalLaborUsingLineItemData(mock);
+    expect(spy).toHaveBeenCalledWith(new LoadTotalLaborUsingLineItemData(mock));
   });
 
   it('saveLabor() should dispatch CreateLaborPayloadModel', () => {
@@ -301,5 +301,35 @@ describe('CloseoutFacade', () => {
     const spy = spyOn(store, 'dispatch');
     facade.updateWbsBreakdowns(mock);
     expect(spy).toHaveBeenCalledWith(new UpdateWbsBreakdownsModel(mock));
+  });
+
+  it('loadTotalLaborFromLineItem should dispatch an action with the selected id to load the data', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(CloseoutFacade);
+
+    subject.loadTotalLaborFromLineItem('test');
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(new LoadTotalLaborFromLineItem('test'));
+  });
+
+  it('loadLaborDetailFromLineItem should dispatch an action with the selected id to load the data', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(CloseoutFacade);
+
+    subject.loadLaborDetailFromLineItem('test');
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(new LoadLaborDetailFromLineItem('test'));
+  });
+
+  it('loadTotalPriceFromLineItem should dispatch an action with the selected id to load the data', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(CloseoutFacade);
+
+    subject.loadTotalPriceFromLineItem('test');
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(new LoadTotalPriceFromLineItem('test'));
   });
 });
