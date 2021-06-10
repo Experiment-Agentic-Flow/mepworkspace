@@ -9,6 +9,7 @@ import { using } from 'jasmine-test-cases';
 import { MEPGridComponent, SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { MockComponent } from 'ng-mocks';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { By } from '@angular/platform-browser';
 
 describe('ManageWorkBreakdownsComponent', () => {
   let component: ManageWorkBreakdownsComponent;
@@ -99,6 +100,45 @@ describe('ManageWorkBreakdownsComponent', () => {
 
     expect(component.mepGrid.dxGrid.instance.hasEditData).toBeDefined();
     expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
+  });
+
+  it('onCancel() should not delete the node', () => {
+    const wbsNode: WbsNode = <any>{
+      nodeName: 'Custom',
+      treeId: '',
+      treeName: '',
+    };
+
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerId'));
+
+    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+    spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of('UK'));
+    spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
+    const wbsReferenceData: WbsReferenceData = <any>{
+      treeId: 'regionIndustryReferenceTreeId',
+    };
+    spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
+
+    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.mepGrid = <any>{
+      dxGrid: <any>{
+        instance: <any>{
+          hasEditData: jasmine.createSpy('hasEditData').and.returnValue([wbsNode]),
+          cancelEditData: jasmine.createSpy('cancelEditData'),
+        },
+      },
+    };
+    const spyOnCancel = spyOn(component, 'onCancel').and.callThrough();
+    component.nodesToBeDeleted.push(wbsNode);
+
+    const cancelButton = fixture.debugElement.query(By.css('#btnCancelManageWbs')).nativeElement;
+    cancelButton.click();
+
+    expect(spyOnCancel).toHaveBeenCalledTimes(1);
+    expect(component.nodesToBeDeleted).toEqual([]);
   });
 
   it('should set the grid options', () => {
@@ -358,14 +398,6 @@ describe('ManageWorkBreakdownsComponent', () => {
 
     component.nodesToBeDeleted = nodes;
     component.isNewRowValid = true;
-    component.mepGrid = <any>{
-      dxGrid: <any>{
-        instance: <any>{
-          hasEditData: jasmine.createSpy('hasEditData'),
-          cancelEditData: jasmine.createSpy('cancelEditData'),
-        },
-      },
-    };
     component.onSave();
 
     expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(nodes, 'customerId', 'regionIndustryReferenceTreeId');
@@ -418,6 +450,49 @@ describe('ManageWorkBreakdownsComponent', () => {
 
     expect(component.mepGrid.dxGrid.instance.hasEditData).toBeDefined();
     expect(component.mepGrid.dxGrid.instance.saveEditData).toHaveBeenCalled();
+  });
+
+  it('onSave() should delete the node', () => {
+    const wbsNode: WbsNode = <any>{
+      nodeName: 'Custom',
+      treeId: '',
+      treeName: '',
+    };
+
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerId'));
+    const bulkUpdateNodesSpy = spyOn(wbsFacade, 'bulkUpdateNodes');
+
+    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+    spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of('UK'));
+    spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
+    const wbsReferenceData: WbsReferenceData = <any>{
+      treeId: 'regionIndustryReferenceTreeId',
+    };
+    spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
+
+    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.mepGrid = <any>{
+      dxGrid: <any>{
+        instance: <any>{
+          hasEditData: jasmine.createSpy('hasEditData').and.returnValue([wbsNode]),
+          saveEditData: jasmine.createSpy('saveEditData'),
+        },
+      },
+    };
+    const spyOnSave = spyOn(component, 'onSave').and.callThrough();
+    component.nodesToBeDeleted.push(wbsNode);
+    component.isNewRowValid = true;
+
+    const saveButton = fixture.debugElement.query(By.css('#btnSaveManageWbs')).nativeElement;
+    saveButton.click();
+    fixture.detectChanges();
+
+    expect(spyOnSave).toHaveBeenCalledTimes(1);
+    expect(component.nodesToBeDeleted).toEqual([]);
+    expect(bulkUpdateNodesSpy).toHaveBeenCalledWith([wbsNode], 'customerId', 'regionIndustryReferenceTreeId');
   });
 
   using
@@ -589,5 +664,51 @@ describe('ManageWorkBreakdownsComponent', () => {
 
     component.onAddNode();
     expect(component.mepGrid.dxGrid.instance.addRow).toHaveBeenCalledTimes(1);
+  });
+
+  it('on onSave button click should call onSave() method', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerId'));
+
+    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+    spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of('UK'));
+    spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
+    const wbsReferenceData: WbsReferenceData = <any>{
+      treeId: 'regionIndustryReferenceTreeId',
+    };
+    spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
+
+    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+    const component = fixture.componentInstance;
+    const spyOnSave = spyOn(component, 'onSave');
+    fixture.detectChanges();
+
+    const saveButton = fixture.debugElement.query(By.css('#btnSaveManageWbs')).nativeElement;
+    saveButton.click();
+
+    expect(spyOnSave).toHaveBeenCalled();
+  });
+
+  it('Cancel and Save buttons should be displayed', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerId'));
+
+    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+    spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of('UK'));
+    spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
+    const wbsReferenceData: WbsReferenceData = <any>{
+      treeId: 'regionIndustryReferenceTreeId',
+    };
+    spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
+
+    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+    fixture.detectChanges();
+
+    const cancelButton = fixture.debugElement.query(By.css('#btnCancelManageWbs')).nativeElement;
+
+    const saveButton = fixture.debugElement.query(By.css('#btnSaveManageWbs')).nativeElement;
+
+    expect(cancelButton).toBeDefined();
+    expect(saveButton).toBeDefined();
   });
 });
