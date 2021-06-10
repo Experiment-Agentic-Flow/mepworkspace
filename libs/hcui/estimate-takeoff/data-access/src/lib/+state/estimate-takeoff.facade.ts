@@ -1,4 +1,4 @@
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { ContentItemSize, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
@@ -15,9 +15,10 @@ export class EstimateTakeoffFacade {
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
   isLineItemQuantityUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemQuantityUpdated);
-  selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);  
+  selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
+  selectedEstimateLineItemSizes$ = this.store.select(estimateTakeoffQuery.getEstimateLineItemSizes);
 
-  constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) { }
+  constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
 
   clearSelectedLineItem() {
     this.store.dispatch(EstimateTakeoffActions.clearSelectedLineItem());
@@ -49,5 +50,13 @@ export class EstimateTakeoffFacade {
 
   updateSelectedLineItemQuantity(quantity: number) {
     this.store.dispatch(EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: quantity }));
+  }
+
+  setEstimateLineItemSizes(sizes: ContentItemSize[]) {
+    this.store.dispatch(EstimateTakeoffActions.setEstimateLineItemSizes({ sizes }));
+  }
+
+  selectEstimateLineItemSize(sizeId: string) {
+    this.store.dispatch(EstimateTakeoffActions.selectEstimateLineItemSize({ sizeId }));
   }
 }

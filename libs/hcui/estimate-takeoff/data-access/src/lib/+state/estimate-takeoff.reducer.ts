@@ -1,4 +1,4 @@
-import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ContentItemSize, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
@@ -11,6 +11,7 @@ export interface EstimateTakeoffState {
   isEstimateItemQuantityUpdated: boolean;
   isEstimateItemDeleted: boolean;
   isEstimateItemError: boolean;
+  selectedSizes: ContentItemSize[];
 }
 
 export interface EstimateTakeoffPartialState {
@@ -26,6 +27,7 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemQuantityUpdated: false,
   isEstimateItemDeleted: false,
   isEstimateItemError: false,
+  selectedSizes: [],
 };
 
 export function estimatesTakeoffReducer(
@@ -58,6 +60,7 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
+        selectedSizes: [],
       };
       break;
     }
@@ -83,6 +86,7 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
+        selectedSizes: [],
         isAddTakeoffSliderOpened: false,
         isEstimateItemCreated: true,
       };
@@ -160,6 +164,26 @@ export function estimatesTakeoffReducer(
           ...state.selectedEstimateLineItem,
           priceTotal: action.priceLaborQuantity.totalPrice,
           laborTotal: action.priceLaborQuantity.totalLabor,
+        },
+      };
+      break;
+    }
+    case EstimateTakeoffActions.setEstimateLineItemSizes.type: {
+      state = {
+        ...state,
+        selectedSizes: action.sizes,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.selectEstimateLineItemSize.type: {
+      const size = state.selectedSizes.find((size) => size.sizeId === action.sizeId);
+      state = {
+        ...state,
+        selectedEstimateLineItem: {
+          ...state.selectedEstimateLineItem,
+          sizeString: size.sizeId,
+          labor: size.laborHours,
+          unitPrice: size.unitPrice,
         },
       };
       break;

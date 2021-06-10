@@ -19,7 +19,7 @@ import { SummaryRequestOptions } from '../models/summary-request-options';
   providedIn: 'root',
 })
 export class EstimateLineItemSummaryService {
-  private rollUpKeys = ['itemId'];
+  private rollUpKeys = ['itemId', 'sizeString'];
   private gridDataSourceConfig: { store: CustomStore; dataSource: DataSource };
 
   constructor(

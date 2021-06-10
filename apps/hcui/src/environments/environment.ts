@@ -59,8 +59,8 @@ export const environment: IEnvironment = {
     return "https://ecom.stage.connect.trimble.com/v1/";
   },
   get consumerURI() {
-    return "https://dev-services.trimbleplatform.ninja/estimates/consumer";
-    //return "http://localhost:49791/estimates/consumer";
+    //return "https://dev-services.trimbleplatform.ninja/estimates/consumer";
+    return "http://localhost:50012/estimates/consumer";
   },
   get contactsURI() {
     return "https://dev-services.trimbleplatform.ninja/contacts/contact";
@@ -89,12 +89,12 @@ export const environment: IEnvironment = {
     //return "http://localhost:49791/drawings";
   },
   get estimateLineItemURI() {
-    return "https://dev-services.trimbleplatform.ninja/estimatelineitem";
-    //return "http://localhost:50648/estimatelineitem";
+    //return "https://dev-services.trimbleplatform.ninja/estimatelineitem";
+    return "http://localhost:50648/estimatelineitem";
   },
   get estimateURI() {
-    return "https://dev-services.trimbleplatform.ninja/estimates/estimate";
-    //return "http://localhost:50012/estimates/estimate";
+    //return "https://dev-services.trimbleplatform.ninja/estimates/estimate";
+    return "http://localhost:50012/estimates/estimate";
   },
   get favoriteURI() {
     return "https://dev-services.trimbleplatform.ninja/inventories/favorite";
@@ -146,32 +146,32 @@ export const environment: IEnvironment = {
     return 'https://org-api.us-east-1.stage.connect.trimble.com/v1/';
   },
   get picklistURI() {
-    return "https://dev-services.trimbleplatform.ninja/estimates/picklist";
-    //return  "http://localhost:49791/estimates/picklist";
+    //return "https://dev-services.trimbleplatform.ninja/estimates/picklist";
+    return  "http://localhost:50012/estimates/picklist";
   },
   get pricingUpdateURI() {
     return "https://dev-services.trimbleplatform.ninja/priceupdates";
     //return "http://localhost:49769/priceupdates";
   },
   get scheduleItemsURI() {
-    return "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem";
-    //return "http://localhost:49791/estimates/scheduleitem";
+    //return "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem";
+    return "http://localhost:50012/estimates/scheduleitem";
   },
   get sitesURI() {
     return "https://dev-services.trimbleplatform.ninja/sites/site";
     //return "http://localhost:47000/sites/site";
   },
   get summaryV2_URI() {
-    return "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary";
-    //return "http://localhost:49792/takeoffs/v2/summary";
+    //return "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary";
+    return "http://localhost:49792/takeoffs/v2/summary";
   },
   get systemURI() {
-    return "https://dev-services.trimbleplatform.ninja/estimates/system";
-    //return "http://localhost:49791/estimates/system";
+    //return "https://dev-services.trimbleplatform.ninja/estimates/system";
+    return "http://localhost:50012/estimates/system";
   },
   get takeoffV2_URI() {
-    return "https://dev-services.trimbleplatform.ninja/takeoffs/V2";
-    //return  "http://localhost:49792/takeoffs/v2";
+    //return "https://dev-services.trimbleplatform.ninja/takeoffs/V2";
+    return  "http://localhost:49792/takeoffs/v2";
   },
   get termsURI() {
     return "https://dev-services.trimbleplatform.ninja/termsofservices";

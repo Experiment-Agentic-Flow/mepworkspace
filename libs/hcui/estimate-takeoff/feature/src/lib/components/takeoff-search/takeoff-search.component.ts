@@ -4,7 +4,7 @@ import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcu
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, EMPTY, Observable } from 'rxjs';
-import { filter, take, takeWhile } from 'rxjs/operators';
+import { filter, take, takeWhile, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -28,6 +28,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   isManageWbsSliderOpened$: Observable<boolean>;
   userId: string = undefined;
   isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
+  sizes$ = this.estimateTakeoffFacade.selectedEstimateLineItemSizes$.pipe(tap((sizes) => console.log(sizes)));
 
   constructor(
     private contentSearchService: ContentSearchService,
@@ -106,6 +107,10 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
   toggleManageWbsSlider(isOpened: boolean) {
     this.stateService.toggleManageWbsSlider(isOpened);
+  }
+
+  onSizeChanged(sizeId: string) {
+    this.estimateTakeoffFacade.selectEstimateLineItemSize(sizeId);
   }
 
   ngOnDestroy(): void {

@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, Output, EventEmitter, ViewChild } from '@angular/core';
-import { EstimateLineItem, TakeoffMode, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { ContentItemSize, EstimateLineItem, TakeoffMode, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Observable } from 'rxjs';
 import {
@@ -34,6 +34,7 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Input() isBaseManageWbsEnabled$: Observable<boolean>;
   @Input() userId: string = undefined;
   @Input() isServerSideCalculationsEnabled: boolean;
+  @Input() sizes: ContentItemSize[] = [];
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
@@ -41,6 +42,7 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Output() estimateLineItemQuantityChanged = new EventEmitter<number>();
   @Output() measureTypeChanged = new EventEmitter();
   @Output() manageWbsOptionClicked = new EventEmitter();
+  @Output() sizeChanged = new EventEmitter<string>();
 
   priceLaborQuantity: PriceLaborQuantity;
   itemForm: FormGroup;
@@ -129,5 +131,9 @@ export class TakeoffAddItemComponent implements OnChanges {
     this.estimateLineItem.laborTotal = this.priceLaborQuantity.labor.totalLabor;
     this.estimateLineItem.priceLaborUnit = this.priceLaborQuantity.priceLaborUnit;
     this.estimateLineItem.priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
+  }
+
+  onSizeChanged(sizeId: string){
+    this.sizeChanged.emit(sizeId);
   }
 }

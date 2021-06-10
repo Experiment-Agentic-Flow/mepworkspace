@@ -11,7 +11,7 @@
     [featureWbs]="featureWbs"
     [panelHeight]="'calc(100% - 95px)'"
     [panelTopPosition]="'95px'"
-    [isServerSideCalculationsEnabled] = "isServerSideCalculationsFeatureFlagEnabled$ | async"
+    [isServerSideCalculationsEnabled]="isServerSideCalculationsFeatureFlagEnabled$ | async"
     (estimateLineItemSubmitted)="onEstimateLineItemSubmitted($event)"
     (formCanceled)="onCancelForm()"
     [showBusy]="isAddTakeoffBusy"
@@ -19,6 +19,8 @@
     (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
     (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
     [userId]="userId"
+    [sizes]="sizes$ | async"
+    (sizeChanged)="onSizeChanged($event)"
   ></mep-takeoff-add-item>
   <mep-manage-work-breakdowns
     class="manage-work-breakdowns"
