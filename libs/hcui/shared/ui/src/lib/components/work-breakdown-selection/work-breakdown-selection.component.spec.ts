@@ -153,7 +153,38 @@ describe('WorkBreakdownSelectionComponent', () => {
 
     expect(component.items).toEqual(sortedItems);
   });
+  it('wbs items should be sorted after call on ngOnInit', () => {
+    fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
+    component = fixture.componentInstance;
+    component.items = <any>[
+      {
+        nodeName: 'BNode',
+        treeId: 'wbs_1',
+        treeName: 'Work Breakdown Structure'
+      },
+      {
+        nodeName: 'ANode',
+        treeId: 'wbs_1',
+        treeName: 'Work Breakdown Structure'
+      },
+      {
+        nodeName: 'DNode',
+        treeId: 'wbs_1',
+        treeName: 'Work Breakdown Structure'
+      },
+      {
+        nodeName: 'CNode',
+        treeId: 'wbs_1',
+        treeName: 'Work Breakdown Structure'
+      },
 
+    ];;
+    const forSorting = [...component.items]
+    const sortedItems = sortItems(forSorting)
+    component.ngOnInit();
+
+    expect(component.items).toEqual(sortedItems);
+  });
   it('onChanges should sort the items list alphabetically when a new wbs node is created', () => {
     fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
     component = fixture.componentInstance;
@@ -272,3 +303,6 @@ describe('WorkBreakdownSelectionComponent', () => {
     expect(actualPlaceholder).toEqual(expectedPlaceholder);
   });
 });
+function sortItems(items: WbsNode[]): WbsNode[] {
+  return items.sort((a, b) => (a.nodeName.toLowerCase() < b.nodeName.toLowerCase() ? -1 : 1));
+}
