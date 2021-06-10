@@ -3,11 +3,14 @@ import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testi
 import { DxPopupTestDoubleComponent} from '@hcworkspace/devextreme-test-doubles';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { Store } from '@ngrx/store';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { CanvasCommand, COMMAND, KEY_BINDING_ACTION, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/data-models/estimate-models';
+import { ToolsService } from '@hcworkspace/canvas';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -33,11 +36,74 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
   }
 
-  beforeEach(async () => {
+  @Component({ selector: 'mep-canvas-toolbar', template: '' })
+  class MockCanvasToolbarComponent {
+    @Input() tools: any[];
+    @Input() activeDrawing: any[] = [];
+    @Input() availableScales: any;
+    @Input() selectedScale: any;
+    @Input() canRotate: any;
+    @Input() disabled;
+    @Input() isScaleSelectorDisabled;
+    @Input() scaleDropDownPlaceholderText;
+    @Input() calibrateDrawingButtonText;
+    @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
+    @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
+    @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
+    @Output() rotationChangedEvent: EventEmitter<any>= new EventEmitter<any>();
+  }
 
+  beforeEach(async () => {
+    const toolsServiceStub = <any>{
+      buildSimpleCommand: () => { },
+      buildAddTakeoffCommand: () => { },
+      buildDeleteTakeoffCommand: () => { },
+      getCanvasTools: () => {
+        const tools: Array<CanvasCommand> = [
+          // View Tools
+          {
+            // Select Mode (default)
+            id: '0',
+            type: TOOL_TYPE.mode,
+            command: COMMAND.changeMode,
+            category: TOOL_CATEGORY.views,
+            name: 'Select',
+            tool: { name: 'select' },
+            cssIcon: 'fa fa-mouse-pointer',
+            svgIcon: null,
+            enabled: true,
+            default: true,
+            active: true,
+            allowAnnotations: true,
+            hotkey: KEY_BINDING_ACTION.select,
+            order: 0,
+          },
+          {
+            // Pan Mode
+            id: '2',
+            type: TOOL_TYPE.mode,
+            command: COMMAND.changeMode,
+            category: TOOL_CATEGORY.modes,
+            name: 'Pan',
+            tool: { name: 'pan' },
+            cssIcon: 'fas fa-arrows-alt',
+            svgIcon: null,
+            enabled: true,
+            default: false,
+            active: false,
+            allowAnnotations: false,
+            hotkey: KEY_BINDING_ACTION.pan,
+            order: 2,
+          },
+        ];
+        return tools;
+      },
+    };
     stateServiceStub = <any>{
       accessToken$: of(),
+      //activeCommand$: of(),
       selectedEstimateId$: of(),
+      activeDrawingScale$: of(),
       userId$: of(),
       lcFeatures$: of(),
       allDrawings$: of([
@@ -105,21 +171,70 @@ describe('DrawingsCanvasBaseComponent', () => {
       convertDrawing() { },
       canDeleteDrawing() { },
       deleteDrawing() { },
-      selectDrawing() { }
+      selectDrawing() { },
+      createAnnotationGroup(payload: any) { },
+     // addCanvasCommand(command: CanvasCommand) { },
+      loadAnnotationsForDrawing(drawingId: string) { },
+      loadAllScales() { },
+      setScale(scale, drawing) { },
+      toggleManageWbsSlider() { },
+    };
+
+    const drawingFacadeStub = <any>{
+      loaded$: of([]),
+      loadAll() { },
+      allDrawingScales$: of([]),
+      activeDrawingScale$: of({}),
+      selectedDrawing$: of({
+        id: 'mockDrawingId1',
+        name: 'MockSVGDrawing',
+        src: '../../assets/testDrawings/testPlan.svg',
+        scale: {
+          id: 'scale1',
+          name: "1' = 10 feet",
+          screenLength: 1.0,
+          scaleType: 'Engineering',
+          screenUoM: {
+            id: '5786b056abcf3357ba547080',
+            name: 'Inches',
+            abbreviation: 'In',
+            isMetric: false,
+          },
+          drawingLength: 10.0,
+          drawingUoM: {
+            id: '57868145abcf3357ba547073',
+            name: 'Feet',
+            abbreviation: 'ft',
+            isMetric: false,
+          },
+          order: 200,
+        },
+      }),
+      selectedScale$: of({}),
+      suggestedScale$: of({}),
+      allDrawings$: of(),
+      loadAllScales() { },
+      deleteDrawing() { },
     };
 
     annotationsFacadeStub = <any>{
       flattenedAnnotations$: of([]),
       currentAnnotation$: of(),
-
+      toggleCanvasRefresh() { },
+      activeCanvasCommand$:of(),
+      loadAnnotationsForDrawing(drawingId: string) { },
+      setActiveCanvasCommand(command: any) {}
     };
     await TestBed.configureTestingModule({
-      declarations: [DrawingsCanvasBaseComponent, MockDrawingTabComponent, DxPopupTestDoubleComponent, DxTemplateStubDirective],
+      declarations: [DrawingsCanvasBaseComponent, MockDrawingTabComponent, MockCanvasToolbarComponent, DxPopupTestDoubleComponent, DxTemplateStubDirective],
       imports:[TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ToolsService, useFactory: () => toolsServiceStub },
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
       ]
     })
       .compileComponents();
@@ -323,14 +438,16 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  describe('onselectedDrawingChanged', () => {
-    it('should call selectDrawing from the drawingsFacade passing the id of the selectedDrawing', () => {
+   describe('onselectedDrawingChanged', () => {
+    it('should ensure canvas refresh is enabled', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationFacade, 'toggleCanvasRefresh');
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
 
-      const selectedDrawingChangedSpy = spyOn(component.selectedDrawingChanged, 'emit');
-      const expected = { id: "id2", name: "abc" };
-      component.onselectedDrawingChanged(expected);
+      component.onselectedDrawingChanged({ id: 'selectedDrawingId_1234' });
 
-      expect(selectedDrawingChangedSpy).toHaveBeenCalledWith(expected);
+      expect(annotationFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
     });
   });
 
@@ -480,5 +597,176 @@ describe('DrawingsCanvasBaseComponent', () => {
     }));
   });
 
+  describe('isScaleSet', () => {
+    it('should not set isScaleSet to true if activeDrawingScale$ has no data', () => {
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isScaleSet).toBe(false);
+    });
+
+    it('should set isScaleSet to true if activeDrawingScale$ has data', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.activeDrawingScale$ = of({ id: '123' });
+
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isScaleSet).toBe(true);
+    });
+
+    it('should not set isScaleSet to true if activeDrawingScale$ has falsey data', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.activeDrawingScale$ = of(null);
+
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isScaleSet).toBe(false);
+    });
+  });
+
+  describe('canvas toolbar', () => {
+    it('should stream the active canvas command on ngOnInit', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: true };
+      annotationsFacade.activeCanvasCommand$ = of(dummyCanvasCommand);
+
+      component.activeCommand = null;
+      component.activeCommandId = null;
+
+      spyOn(component, 'streamActiveCanvasCommand');
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.streamActiveCanvasCommand).toHaveBeenCalled();
+    });
+
+    it('streamActiveCanvasCommand emit should set the activeCommand on the component when executeImmediately', fakeAsync(() => {
+      const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: true };
+      component.activeCommand$ = of(dummyCanvasCommand);
+
+      component.activeCommand = null;
+      component.activeCommandId = null;
+
+      component.streamActiveCanvasCommand();
+      fixture.detectChanges();
+
+      flush();
+
+      expect(component.activeCommand).toEqual(dummyCanvasCommand);
+      expect(component.activeCommandId).toEqual(dummyCanvasCommand.id);
+    }));
+
+    it('streamActiveCanvasCommand emit should NOT set the activeCommand on the component when NOT executeImmediately', fakeAsync(() => {
+      const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false };
+      component.activeCommand$ = of(dummyCanvasCommand);
+
+      component.activeCommand = null;
+      component.activeCommandId = null;
+
+      component.streamActiveCanvasCommand();
+      fixture.detectChanges();
+
+      flush();
+
+      expect(component.activeCommand).toEqual(null);
+      expect(component.activeCommandId).toEqual(null);
+    }));
+
+    it('onRotationChanged sets the current rotation', () => {
+      component.currentRotation = -1;
+      component.activeDrawing.rotation = 3;
+      component.onRotationChangedEvent(<any>{ id: 'test-command' });
+      expect(component.currentRotation).toEqual(component.activeDrawing.rotation);
+    });
+
+    it('onToolSelected calls setActiveCommand', () => {
+      const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
+      component.onToolSelected(<any>{ id: 'test-command' });
+      expect(setActiveCommandSpy).toHaveBeenCalled();
+    });
+
+    it('setActiveCommand should set the activeCommand', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
+      const command = <any>{ id: '1234', executeImmediately: true };
+
+      component.setActiveCommand(command);
+      expect(addCanvasCommandSpy).toHaveBeenCalled();
+      expect(component.activeCommand).toEqual(command);
+    });
+
+    it('setActiveCommand should do anything if command is null', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
+      const oldActiveCommand = <any>{ executeImmediately: true };
+      component.activeCommand = oldActiveCommand;
+
+      component.setActiveCommand(null);
+      expect(addCanvasCommandSpy).not.toHaveBeenCalled();
+      expect(component.activeCommand).toEqual(oldActiveCommand); //nothings changed
+    });
+
+    it('should call setScale passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.activeDrawingScale$ = of({ id: '123' });
+      component.activeScale = { id: '456' };
+      const setScaleSpy = spyOn(component, 'setScale');
+
+      component.streamActiveScale();
+
+      expect(setScaleSpy).toHaveBeenCalledWith({ id: '123' });
+    });
+
+    it('should call setScale with the default scale if state activeScale is undefined', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.activeDrawingScale$ = of(undefined);
+      component.activeScale = { id: '123' };
+      const setScaleSpy = spyOn(component, 'setScale');
+
+      component.streamActiveScale();
+
+      expect(setScaleSpy).toHaveBeenCalledWith({
+        id: 'defaultscale',
+        identifier: {},
+        name: 'en.graphicalTakeoff.drawingScale.noScaleSet',
+        scaleType: 'NoScale',
+        screenLength: 1,
+        order: 0,
+        screenUoM: {
+          id: 'defaultuom1',
+          name: 'Inches',
+          abbreviation: 'In',
+          isMetric: false,
+        },
+        drawingLength: 10,
+        drawingUoM: {
+          id: 'defaultuom2',
+          name: 'Feet',
+          abbreviation: 'ft',
+          isMetric: false,
+        },
+      });
+    });
+
+    it('should call setScale passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
+      component.setScale({ id: '123' });
+
+      expect(component.activeScale).toEqual({ id: '123' });
+    });
+
+    it('onScaleChanged() calls setScale() on the state service', () => {
+      const stateService = TestBed.inject(StateService);
+      const setScaleSpy = spyOn(stateService, 'setScale');
+      component.activeDrawing = <any>{ id: 'drawing1' };
+      component.onScaleChanged(<any>{ id: 'test-scale' });
+      expect(setScaleSpy).toHaveBeenCalled();
+    });
+  });
 
 });
