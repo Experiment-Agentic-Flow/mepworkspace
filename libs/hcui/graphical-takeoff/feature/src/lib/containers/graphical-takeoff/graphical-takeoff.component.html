@@ -175,6 +175,7 @@
   [wbsNodes]="wbsNodes$ | async"
   [featureWbs]="featureWbs"
   [takeoffMode]="takeoffMode"
+  [isServerSideCalculationsEnabled] = "isServerSideCalculationsFeatureFlagEnabled$ | async"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
   (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
