@@ -1,8 +1,9 @@
 <div class="custom-item-grid-container">
   <mep-custom-item-grid
     [dataSource]="itemsDataSource"
-    (customItemSelectedEvent)="onCustomItemSelected($event)"
     [deselectRow]="shouldDeselectRow"
+    (createCustomItem)="onCreateCustomItem()"
+    (takeoffSelectedCustomItem)="onCustomItemSelected($event)"
   ></mep-custom-item-grid>
 </div>
 <mep-takeoff-add-custom-item
@@ -12,6 +13,7 @@
     (itemDescriptionChanged)="handleCustomItemDescriptionChange($event)"
     (measureTypeChanged) = "onCustomItemMeasureTypeChanged($event)"
     (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
+    (formCanceled)="onCancelForm()"
     [isFormSubmitted$]="isCustomItemSubmitted$"
     [isSpinnerVisible$]="isCustomItemSpinnerVisible$"
     [isSwissRegion$]="isSwissRegion$"
@@ -30,4 +32,6 @@
     [quantity]="customItemQuantity"
     [forGraphicalTakeoff]="true"
     [takeoffMode]="takeoffMode"
+    [isServerSideCalculationsEnabled] = "isServerSideCalculationsFeatureFlagEnabled$ | async"
+    [isSliderOpen]="isCustomItemSliderOpened"
 ></mep-takeoff-add-custom-item>

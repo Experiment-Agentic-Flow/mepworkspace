@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
+import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 
@@ -7,16 +9,20 @@ import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-gri
  * Wrapper class to inject the underlying grid view configuration
  **/
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class TakeoffAuditTrailGridSwissConfig {
   options: MEPGridOptions;
 
-  constructor(private columnDefinitions: TakeoffAuditTrailGridColumnDefinition, private stateService: StateService) {
+  constructor(
+    private columnDefinitions: TakeoffAuditTrailGridColumnDefinition,
+    private stateService: StateService,
+    private translocoService: TranslocoService
+  ) {
     this.options = createGridOptions({
-      columns: this.getGridColumns()
+      columns: this.getGridColumns(),
     });
-    this.stateService.currencySymbol$.subscribe(symbol => {
+    this.stateService.currencySymbol$.subscribe((symbol) => {
       this.options.currencySymbol = symbol;
     });
   }
@@ -34,7 +40,22 @@ export class TakeoffAuditTrailGridSwissConfig {
       this.columnDefinitions.labor,
       this.columnDefinitions.pricePerUnit,
       this.columnDefinitions.totalPrice,
-      this.columnDefinitions.totalLabor
+      this.columnDefinitions.totalLabor,
     ];
+  }
+
+  getSourceFilterValues() {
+    const sourceFilterValues: CatalogTranslated[] = [
+      { key: Catalog.Custom, translation: this.translocoService.translate(`source.${Catalog.Custom}`) },
+      {
+        key: Catalog.ItemLibrary,
+        translation: this.translocoService.translate(`source.${Catalog.ItemLibrary}`),
+      },
+      {
+        key: Catalog.LuckinsIGH,
+        translation: this.translocoService.translate(`source.${Catalog.LuckinsIGH}`),
+      },
+    ];
+    return sourceFilterValues;
   }
 }

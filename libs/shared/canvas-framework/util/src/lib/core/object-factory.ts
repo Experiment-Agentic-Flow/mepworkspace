@@ -4,18 +4,9 @@ import * as $ from 'jquery';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import ActiveUser from '../+state/active-user';
+import Config from '../config/config';
+import Constants from '../config/constants';
 import Utilities from './utilities';
-
-/* 
-  Fabric Namespace extensions  Prob need to move to custom object files
-*/
-declare global {
-  namespace fabric {
-    class RectangleWorkspace {
-      constructor(properties: any);
-    }
-  }
-}
 
 /**
  * Builds objects for rendering on canvas.
@@ -153,21 +144,16 @@ export default class ObjectFactory {
     return rectangle;
   }
 
-  // rectangle for workspace concept, can have a different scale than the drawing
-  static buildRectangleWorkspace(options: any, top: number, left: number, width: number, height: number) {
+  static buildRectangleWorkspace(options: any, top: number, left: number) {
     const properties = this.buildProperties(options);
 
     properties.top = top;
     properties.left = left;
-    properties.width = width;
-    properties.height = height;
     properties.stroke = properties.vertexStroke;
     properties.baseStroke = properties.vertexStroke;
-    if (ActiveTool.properties.label !== undefined) {
-      properties.label = ActiveTool.properties.label;
-    }
+    properties.label = this.getWorkspaceIndexedLabel(properties.label, Constants.GROUP_TYPE.rectangleWorkspace);
 
-    var rectangle = new fabric.RectangleWorkspace(properties);
+    const rectangle = new fabric.RectangleWorkspace(properties);
     return rectangle;
   }
 
@@ -243,7 +229,7 @@ export default class ObjectFactory {
   static buildHighlighterPath(pathObj: any, options: any) {
     pathObj = this.buildPath(pathObj, options);
 
-    const color = Utilities.convertHexToRGBA(pathObj.stroke, 40);
+    const color = Utilities.convertHexToRGBA(pathObj.stroke, Config.STYLE_OPTIONS.highlighterOpacity);
     pathObj.stroke = color;
     pathObj.baseStroke = color;
 
@@ -275,6 +261,30 @@ export default class ObjectFactory {
 
     pathObj.dirty = true;
     return pathObj;
+  }
+
+  /**
+   * Creates a unique label for a workspace.
+   */
+  static getWorkspaceIndexedLabel(label, groupType) {
+    if (ActiveTool.properties.label) {
+      label = ActiveTool.properties.label;
+    }
+
+    const existingLabels = (ActiveCanvas.canvas.getObjects() as any[])
+      .filter((obj) => obj.groupType === groupType)
+      .map((obj) => obj.label);
+
+    let finalLabel: string;
+    let alreadyExists: boolean;
+    let index = 0;
+    do {
+      index++;
+      finalLabel = `${label} ${index}`;
+      alreadyExists = existingLabels.some((label) => label === finalLabel);
+    } while (alreadyExists);
+
+    return finalLabel;
   }
 
   private static buildProperties(options: any) {

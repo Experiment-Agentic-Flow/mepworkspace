@@ -114,4 +114,16 @@
       (click)="cancelSendQuote()">{{t('cancel')}}</button>
     <button type="submit" id="confirm-send-quote-button" name="confirm-send-quote-button" class="t-button --small" [disabled]="numSelected < 1">{{t('sendQuote')}}</button>
   </div>
+
+  <mep-contacts-panel
+    #contactsPanel
+    id="contactsPanel"
+    [width]="384"
+    [isPanelOpen]="isContactsPanelVisible$ | async"
+    [isSpinnerVisible]="isContactsSpinnerVisible$ | async"
+    [selectedContact]="selectedContactForPanel"
+    (closeContactsPanel)="onCloseContactsPanel()"
+    (saveContact)="onSaveContact($event)"
+    (contactChanged)="onFormContactChanged($event)">
+  </mep-contacts-panel>
 </form>

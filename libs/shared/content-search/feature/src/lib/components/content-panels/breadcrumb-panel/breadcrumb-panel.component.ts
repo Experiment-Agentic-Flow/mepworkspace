@@ -3,7 +3,7 @@ import { takeWhile, map, withLatestFrom } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
-import { SearchProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
+import { SearchProviderFacade, SearchFilterFacade } from '@hcworkspace/shared/content-search/data-access';
 import { IBreadcrumbPanelComponent } from '@hcworkspace/shared/content-search/ui';
 
 @Component({
@@ -17,7 +17,7 @@ export class BreadcrumbPanelComponent extends ContentPanelBase<IBreadcrumbPanelC
 
   constructor(
     private searchProviderFacade: SearchProviderFacade,
-    private contentSearchFacade: ContentSearchFacade,
+    private searchFilterFacade: SearchFilterFacade,
     componentCreatorService: ComponentCreatorService
   ) {
     super(componentCreatorService);
@@ -43,7 +43,7 @@ export class BreadcrumbPanelComponent extends ContentPanelBase<IBreadcrumbPanelC
   }
 
   bindComponentInputs = (component: IBreadcrumbPanelComponent) => {
-    this.contentSearchFacade.selectedFilterCategories$
+    this.searchFilterFacade.selectedFilterCategories$
       .pipe(
         takeWhile(() => this.isAlive),
         map(selectedFilterCategories => selectedFilterCategories.map(filter => ({ name: filter?.filterHeading })))
@@ -57,13 +57,13 @@ export class BreadcrumbPanelComponent extends ContentPanelBase<IBreadcrumbPanelC
     component.itemSelected
       .pipe(
         takeWhile(() => this.isAlive),
-        withLatestFrom(this.contentSearchFacade.selectedFilterCategories$)
+        withLatestFrom(this.searchFilterFacade.selectedFilterCategories$)
       )
       .subscribe(([index, selectedFilterCategories]) => {
         const selectedFilterCategoryIds = selectedFilterCategories.map(c => c.id);
         const prunedIds = selectedFilterCategoryIds.slice(0, index + 1);
 
-        this.contentSearchFacade.updateSelectedFilters(prunedIds);
+        this.searchFilterFacade.updateSelectedFilterCategories(prunedIds);
       });
   }
 }

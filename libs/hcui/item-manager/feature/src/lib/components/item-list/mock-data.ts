@@ -13,7 +13,7 @@ export const MockItemData = [
     //   labor: "",
     //   mcaaLabor: "",
     //   customLabor: "",
-    //   takeoffList: "",
+    //   favoriteList: "",
     //   quantityIs: 0
     // },
     {
@@ -30,7 +30,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -48,7 +48,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -66,7 +66,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -84,7 +84,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -102,7 +102,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -120,7 +120,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -138,7 +138,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -156,7 +156,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -174,7 +174,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -192,7 +192,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -210,7 +210,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -228,7 +228,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -246,7 +246,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -264,7 +264,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -282,7 +282,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -300,7 +300,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -318,7 +318,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -336,7 +336,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -354,7 +354,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -372,7 +372,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -390,7 +390,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -408,7 +408,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -426,7 +426,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -444,7 +444,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     },
@@ -462,7 +462,7 @@ export const MockItemData = [
       labor: 0.638,
       mcaaLabor: 0.851,
       customLabor: 0.000,
-      takeoffList: "Assign List v",
+      favoriteList: "Assign List v",
       quantityIs: 0,
       priceLaborUnit: 100
     }

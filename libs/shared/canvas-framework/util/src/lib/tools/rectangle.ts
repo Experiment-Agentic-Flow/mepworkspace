@@ -101,7 +101,7 @@ export default class RectangleTool {
           centerY = mouseStartCoord.y + 0.5 * height;
         }
 
-        Calculate.rectangleDimensions(rectangle, Math.abs(width), Math.abs(height));
+        Calculate.setRectangleDimensions(rectangle, Math.abs(width), Math.abs(height));
         // render the dimensions text on the object
         if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
           ActiveCanvas.rectangleAreaText.set({
