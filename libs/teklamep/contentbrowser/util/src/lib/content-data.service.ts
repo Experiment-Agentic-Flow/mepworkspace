@@ -28,7 +28,7 @@ export class ContentDataService {
     const dataList: any = await this.httpClient
       .get(
         this.topazV3ConsumerUrl +
-          'Components?SearchMode=OR&Continent=EU&pageNumber=1&pageSize=500&sort[property]=string&sort[direction]=0&SearchText=belimo%20stabi&api-version=3.1',
+          'Components?SearchMode=OR&Continent=EU&pageNumber=1&pageSize=100&sort[property]=string&sort[direction]=0&SearchText=stabi%20belimo',
         this.httpOptions
       )
       .toPromise<any>()
