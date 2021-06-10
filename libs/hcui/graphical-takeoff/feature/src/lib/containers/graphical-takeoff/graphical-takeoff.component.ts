@@ -107,6 +107,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isRemoveDialogVisible = false;
   isScaleSet = false;
   isAddTakeoffBusy = false;
+  isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
   measureType = 'count';
   keybindings;
   knownLength = {
@@ -198,6 +199,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
 
+    this.isServerSideCalculationsFeatureFlagEnabled$ =  this.stateService.featureServerSideCalculations$;
     this.stateService.annotationGroups$
       .pipe(takeWhile(() => this.alive))
       .subscribe((groups) => (this.annotationGroups = groups));
@@ -566,7 +568,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (command.executeImmediately) { 
+    if (command.executeImmediately) {
       this.activeCommand = command;
     } else {
       this.stateService.addCanvasCommand(command);
