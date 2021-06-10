@@ -24,11 +24,6 @@
     position: relative;
 
   }
-
-  .t-input::placeholder {
-    font-size: 14px;
-    font-style: italic;
-  }
 }
 
 :host #item-catalog-description ::ng-deep .form-group {
