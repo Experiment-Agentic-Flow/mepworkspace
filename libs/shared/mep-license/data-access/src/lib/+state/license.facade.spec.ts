@@ -166,7 +166,7 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([true]);
     });
 
-    it('featureTakeoffListMgmt$ should return whether the current user has the TruEst_TakeoffListMgmt feature flag', () => {
+    it('featureFavoriteListMgmt$ should return whether the current user has the TruEst_TakeoffListMgmt feature flag', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.featureFlagData) {
@@ -176,7 +176,7 @@ describe('LicenseFacade', () => {
       const facade = TestBed.inject(LicenseFacade);
 
       const emits = [];
-      facade.featureTakeoffListMgmt$.subscribe((data) => emits.push(data));
+      facade.featureFavoriteListMgmt$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([true]);
     });

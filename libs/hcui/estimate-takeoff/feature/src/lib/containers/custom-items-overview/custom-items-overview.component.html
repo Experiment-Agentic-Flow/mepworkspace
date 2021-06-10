@@ -1,13 +1,16 @@
 <div class="custom-item-grid-container">
   <mep-custom-item-grid
     [dataSource]="itemsDataSource"
-    (customItemSelectedEvent)="onCustomItemSelected($event)"
-    [deselectRow] = "shouldDeselectRow"
+    [deselectRow]="shouldDeselectRow"
+    (createCustomItem)="onCreateCustomItem()"
+    (takeoffSelectedCustomItem)="onCustomItemSelected($event)"
   ></mep-custom-item-grid>
 </div>
 <mep-takeoff-add-custom-item
   id="takeoffAddCustomItem"
   (formSubmitEvent)="onCustomItemFormSubmit($event)"
+  (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
+  (formCanceled)="onCancelForm()"
   [isFormSubmitted$]="isCustomItemSubmitted$"
   [isSpinnerVisible$]="isCustomItemSpinnerVisible$"
   [isSwissRegion$]="isSwissRegion$"
@@ -20,9 +23,9 @@
   [featureWbs]="featureWbs"
   [panelWidth]="382"
   [isBaseManageWbsEnabled$]="isBaseManageWbsEnabled$"
-  (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
   [panelTopPosition]="'95px'"
   [panelHeight]="'calc(100% - 95px)'"
+  [isSliderOpen]="isCreateCustomItemSliderOpened"
 ></mep-takeoff-add-custom-item>
 <mep-takeoff-add-item
   id="takeoffItemSlider"
@@ -35,9 +38,10 @@
   [wbsNodes]="wbsNodes$ | async"
   [selectedWbsNode]="selectedWbsNode$ | async"
   [featureWbs]="featureWbs"
+  [isBaseManageWbsEnabled$]="isBaseManageWbsEnabled$"
+  [showBusy]="isCustomItemSpinnerVisible$ | async"
   (estimateLineItemSubmitted)="onAddTakeoffItemSubmitted($event)"
   (formCanceled)="onCancelForm()"
-  [isBaseManageWbsEnabled$]="isBaseManageWbsEnabled$"
   (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
 ></mep-takeoff-add-item>
 <mep-manage-work-breakdowns
@@ -47,4 +51,3 @@
   [panelTopPosition]="'95px'"
   [panelHeight]="'calc(100% - 95px)'"
 ></mep-manage-work-breakdowns>
-

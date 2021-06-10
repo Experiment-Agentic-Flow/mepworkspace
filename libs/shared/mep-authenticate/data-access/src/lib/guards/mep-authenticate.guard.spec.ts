@@ -11,6 +11,7 @@ describe('MepAuthGuard', () => {
     get validAuthentication$() {
       return;
     },
+    authenticatedLogin() { },
   };
 
   beforeEach(() => {
@@ -37,7 +38,10 @@ describe('MepAuthGuard', () => {
     const expected$ = hot('d', { d: true });
 
     spyOnProperty(mepAuthenticateFacade, 'validAuthentication$').and.returnValue(validAuthMarbles);
+    const authenticatedLoginSpy = spyOn(mepAuthenticateFacade, 'authenticatedLogin');
+
     expect(gguard.canActivate()).toBeObservable(expected$);
+    expect(authenticatedLoginSpy).toHaveBeenCalled();
   });
 
   it('should not activate', async () => {
