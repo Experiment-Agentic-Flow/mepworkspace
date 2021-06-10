@@ -57,7 +57,6 @@ export abstract class StateService {
   abstract deleteDrawing(drawingId: string);
   abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
   abstract estimateItemServiceLoadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions);
-  abstract getDefaultUserSettings(userId: string);
   abstract loadAllScales();
   abstract loadAnnotationsForDrawing(drawingId: string);
   abstract reloadAuditTrail();

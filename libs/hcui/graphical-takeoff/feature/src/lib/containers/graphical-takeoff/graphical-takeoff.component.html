@@ -1,19 +1,17 @@
-<div>
-  <mep-drawings-canvas-base
-    (selectedDrawingChanged)="onselectedDrawingChanged($event)"
-    [disabledCanvasToolbar]="isNoDrawing"
+<mep-drawings-canvas-base
+    (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
+    [disableCanvasToolbar]="isNoDrawing"
+    [selectedItemId]="this.getItemId()"
     (scaleChanged)="onScaleChanged($event)"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
-    (calibrateClickedEvent)="onCalibrateClicked($event)"
     [calculatedScale]="calculatedScale"
     (afterCalibrationComplete)="onCalibrateComplete($event)"
+    (runEnded)="endRun()"
+    (canvasAnnotationsUpdated)="updateAnnotationGroup($event)"
     >
   </mep-drawings-canvas-base>
-</div>
-
-
-<div id="takeoffMasterContainer">
+<div id="__old__takeoffMasterContainer">
   <!-- Delete Dialog -->
   <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'graphicalTakeoff.deleteTakeoff'">
     <dx-popup
@@ -47,23 +45,23 @@
     </dx-popup>
   </div>
   <!-- Canvas -->
-  <mep-canvas
-    id="canvas"
-    [activeDrawing]="activeDrawing$ | async"
-    [appSettings]="appSettings"
-    [isListExpanded]="false"
-    [userSettings]="activeUserSettings"
-    [canvasCommand]="activeCommand"
-    [runValid]="true"
-    [activeAnnotations]="activeAnnotations"
-    (notificationEvent)="onNotifyUser($event)"
-    [rotationChange]="currentRotation"
-    [notifyOnDelete]="true"
-    (dataChangedEvent)="onDataChanged($event)"
-    [isCanvasRefreshEnabled]="isCanvasRefreshEnabled$ | async"
-    (toggleCanvasRefresh)="onEnableCanvasRefresh()"
-  >
-  </mep-canvas>
+<!--  <mep-canvas-->
+<!--    id="canvas"-->
+<!--    [activeDrawing]="activeDrawing$ | async"-->
+<!--    [appSettings]="appSettings"-->
+<!--    [isListExpanded]="false"-->
+<!--    [userSettings]="activeUserSettings"-->
+<!--    [canvasCommand]="activeCommand"-->
+<!--    [runValid]="true"-->
+<!--    [activeAnnotations]="activeAnnotations"-->
+<!--    (notificationEvent)="onNotifyUser($event)"-->
+<!--    [rotationChange]="currentRotation"-->
+<!--    [notifyOnDelete]="true"-->
+<!--    (dataChangedEvent)="onDataChanged($event)"-->
+<!--    [isCanvasRefreshEnabled]="isCanvasRefreshEnabled$ | async"-->
+<!--    (toggleCanvasRefresh)="onEnableCanvasRefresh()"-->
+<!--  >-->
+<!--  </mep-canvas>-->
 
   <dx-context-menu
     [elementAttr]="{ id: 'context-menu' }"
