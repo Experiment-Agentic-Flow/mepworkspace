@@ -712,7 +712,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.activeCommand).toEqual(oldActiveCommand); //nothings changed
     });
 
-    it('should call setScale passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
+    it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
       const stateService = TestBed.inject(StateService);
       stateService.activeDrawingScale$ = of({ id: '123' });
       component.activeScale = { id: '456' };
@@ -723,7 +723,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(setScaleSpy).toHaveBeenCalledWith({ id: '123' });
     });
 
-    it('should call setScale with the default scale if state activeScale is undefined', () => {
+    it('should call setScaleOnDrawing with the default scale if state activeScale is undefined', () => {
       const stateService = TestBed.inject(StateService);
       stateService.activeDrawingScale$ = of(undefined);
       component.activeScale = { id: '123' };
@@ -754,13 +754,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
-    it('should call setScale passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
+    it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
       component.setScale({ id: '123' });
 
       expect(component.activeScale).toEqual({ id: '123' });
     });
 
-    it('onScaleChanged() calls setScale() on the state service', () => {
+    it('onScaleChanged() calls setScaleOnDrawing() on the state service', () => {
       const stateService = TestBed.inject(StateService);
       const setScaleSpy = spyOn(stateService, 'setScale');
       component.activeDrawing = <any>{ id: 'drawing1' };

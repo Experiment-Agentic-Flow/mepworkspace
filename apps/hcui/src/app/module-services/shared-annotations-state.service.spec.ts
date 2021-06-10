@@ -21,7 +21,7 @@ describe('SharedAnnotationStateService', () => {
   const estimatesFacadeStub = {
     selectedEstimateId$: of('id')
   }
-  
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -55,7 +55,7 @@ describe('SharedAnnotationStateService', () => {
     );
   });
 
-  describe('SetScale', () => {
+  describe('setScaleOnDrawing', () => {
     it('Should call drawingsFacade.editDrawingScale if scale and active drawing are truthy', () => {
       const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
       drawingFacadeStub.editDrawingScale = () => {};
@@ -63,7 +63,7 @@ describe('SharedAnnotationStateService', () => {
       const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
-      subject.setScale({ id: 'ScaleId' }, { id: 'activeDrawId', scaleId: 'activeDrawScaleId' });
+      subject.setScaleOnDrawing({ id: 'ScaleId' }, { id: 'activeDrawId', scaleId: 'activeDrawScaleId' });
 
       expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' }, 'activeDrawScaleId');
     });
@@ -75,7 +75,7 @@ describe('SharedAnnotationStateService', () => {
       const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
-      subject.setScale('', { id: 'activeDrawId' });
+      subject.setScaleOnDrawing('', { id: 'activeDrawId' });
 
       expect(editDrawingScaleSpy).not.toHaveBeenCalled();
     });

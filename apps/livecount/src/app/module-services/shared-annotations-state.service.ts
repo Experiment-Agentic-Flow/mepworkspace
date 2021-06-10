@@ -8,16 +8,17 @@ import { DrawingsStateService } from './drawings-state.service';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
+  accessToken$: Observable<string>;
   activeDrawingScale$: Observable<Scale>;
   allDrawings$: Observable<Drawing[]>;
   allScales$: Observable<Scale[]>;
-  selectedDrawing$: any;
-  lcFeatures$ = of(true);
   convertingDrawings$: Observable<Drawing[]>;
-  accessToken$: Observable<string>;
-  selectedEstimateId$: Observable<string>;
-  userId$: Observable<string>;
+  currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   drawingsConvertURI =  this.config.drawingsConvertURI;
+  lcFeatures$ = of(true);
+  selectedEstimateId$: Observable<string>;
+  selectedDrawing$: any;
+  userId$: Observable<string>;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing  = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
@@ -25,7 +26,9 @@ export class SharedAnnotationStateService extends StateService {
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   loadAllScales = () => this.drawingsFacade.loadAllScales();
-   
+  saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
+  editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) => this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
+
   constructor(
     private drawingsFacade: DrawingsFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
@@ -43,8 +46,8 @@ export class SharedAnnotationStateService extends StateService {
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
     }
-      
-  public setScale(scale, activeDrawing): void {
+
+  public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {
       this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
     }

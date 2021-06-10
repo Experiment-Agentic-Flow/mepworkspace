@@ -52,7 +52,7 @@ export class SharedAnnotationStateService extends StateService {
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
      }
-  public setScale(scale, activeDrawing): void {
+  public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {
       this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
     }
