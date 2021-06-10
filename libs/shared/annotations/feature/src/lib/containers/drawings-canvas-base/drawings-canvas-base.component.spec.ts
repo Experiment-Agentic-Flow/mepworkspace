@@ -1,5 +1,5 @@
 import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent} from '@hcworkspace/devextreme-test-doubles';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
@@ -8,7 +8,7 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
-import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { CanvasCommand, COMMAND, KEY_BINDING_ACTION, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { ToolsService } from '@hcworkspace/canvas';
 
@@ -51,6 +51,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
     @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
     @Output() rotationChangedEvent: EventEmitter<any>= new EventEmitter<any>();
+    public openScaleSelector(){};
   }
 
   beforeEach(async () => {
@@ -166,7 +167,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         },
       ]),
       drawingsConvertURI: EMPTY,
-
+      editDrawingScale(){},
       clearSession() { },
       convertDrawing() { },
       canDeleteDrawing() { },
@@ -176,7 +177,8 @@ describe('DrawingsCanvasBaseComponent', () => {
      // addCanvasCommand(command: CanvasCommand) { },
       loadAnnotationsForDrawing(drawingId: string) { },
       loadAllScales() { },
-      setScale(scale, drawing) { },
+      setScaleOnDrawing(scale, drawing) { },
+      saveCalibratedDrawingScale(){},
       toggleManageWbsSlider() { },
     };
 
@@ -438,14 +440,14 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-   describe('onselectedDrawingChanged', () => {
+  describe('onSelectedDrawingChanged', () => {
     it('should ensure canvas refresh is enabled', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
       spyOn(annotationFacade, 'toggleCanvasRefresh');
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
 
-      component.onselectedDrawingChanged({ id: 'selectedDrawingId_1234' });
+      component.onSelectedDrawingChanged({ id: 'selectedDrawingId_1234' });
 
       expect(annotationFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
     });
@@ -716,7 +718,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.activeDrawingScale$ = of({ id: '123' });
       component.activeScale = { id: '456' };
-      const setScaleSpy = spyOn(component, 'setScale');
+      const setScaleSpy = spyOn(component, 'setScaleOnCanvas');
 
       component.streamActiveScale();
 
@@ -727,7 +729,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.activeDrawingScale$ = of(undefined);
       component.activeScale = { id: '123' };
-      const setScaleSpy = spyOn(component, 'setScale');
+      const setScaleSpy = spyOn(component, 'setScaleOnCanvas');
 
       component.streamActiveScale();
 
@@ -755,18 +757,223 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
-      component.setScale({ id: '123' });
+      component.setScaleOnCanvas({ id: '123' });
 
       expect(component.activeScale).toEqual({ id: '123' });
     });
 
     it('onScaleChanged() calls setScaleOnDrawing() on the state service', () => {
       const stateService = TestBed.inject(StateService);
-      const setScaleSpy = spyOn(stateService, 'setScale');
+      const setScaleSpy = spyOn(stateService, 'setScaleOnDrawing');
       component.activeDrawing = <any>{ id: 'drawing1' };
       component.onScaleChanged(<any>{ id: 'test-scale' });
       expect(setScaleSpy).toHaveBeenCalled();
     });
   });
 
+  describe('Calibration', () => {
+    beforeEach(() => {
+      const canvasElement = document.createElement('canvas');
+      canvasElement.classList.add('upper-canvas');
+      document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([canvasElement]);
+    });
+
+    it('onCalibrateClicked sets isCalibratePaneVisible to true', () => {
+      component.isCalibratePaneVisible = false;
+      component.onCalibrateClicked(null);
+      expect(component.isCalibratePaneVisible).toBeTruthy();
+    });
+
+    it('onCalibrateComplete sets isCalibratePaneVisible to false', () => {
+      component.isCalibratePaneVisible = true;
+      component.onCalibrateComplete();
+      expect(component.isCalibratePaneVisible).toBeFalsy();
+    });
+
+    it('should call setCalibrationDisabled', () => {
+      component.isCalibrationSet = false;
+      component.setCalibrationDisabled();
+      component.onCancelCalibrateScaleEvent();
+      expect(component.isCalibrationSet).toBe(false);
+    });
+
+    it('isMetric is true if the scales$ unit of measure is metric', () => {
+      component.isMetric = false;
+      const scaleMock = of([{ drawingUoM: { isMetric: true } }] as Scale[]);
+      component.scales$ = scaleMock;
+      component.ngOnInit();
+      expect(component.isMetric).toBeTruthy();
+    });
+
+    it('isMetric is false if the scales$ unit of measure is not metric', () => {
+      component.isMetric = false;
+      const scaleMock = of([{ drawingUoM: { isMetric: false } }] as Scale[]);
+      component.scales$ = scaleMock;
+      component.ngOnInit();
+      expect(component.isMetric).toBeFalsy();
+    });
+
+    it('isMetric is false if the scales$ does not have a 0th element', () => {
+      component.isMetric = false;
+      const scaleMock = of([] as Scale[]);
+      component.scales$ = scaleMock;
+      component.ngOnInit();
+      expect(component.isMetric).toBeFalsy();
+    });
+
+    it('isMetric is false if the scales$ is null', () => {
+      component.isMetric = false;
+      component.ngOnInit();
+      expect(component.isMetric).toBeFalsy();
+    });
+
+    describe('canvasClickHandler', () => {
+      it('should set isCalibrateCanvasClicked to true if it is false', () => {
+        component.isCalibrateCanvasClicked = false;
+
+        component.canvasClickHandler();
+
+        expect(component.isCalibrateCanvasClicked).toBeTruthy();
+      });
+
+      it('should set isCalibrationSet to true if it is false and isCalibrateCanvasClicked is true', () => {
+        component.isCalibrateCanvasClicked = true;
+        component.isCalibrationSet = false;
+        const inputElement = document.createElement('input');
+        inputElement.id = 'paneInput';
+        document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(inputElement);
+        spyOn(inputElement, 'focus');
+
+        component.canvasClickHandler();
+
+        expect(component.isCalibrationSet).toBeTruthy();
+      });
+
+      it('should call inputElement.focus if isCalibrateCanvasClicked is true', fakeAsync(() => {
+        component.isCalibrateCanvasClicked = true;
+        const inputElement = document.createElement('input');
+        inputElement.id = 'paneInput';
+        document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(inputElement);
+        const focusSpy = spyOn(inputElement, 'focus');
+
+        component.canvasClickHandler();
+        tick(5);
+        fixture.detectChanges();
+
+        expect(focusSpy).toHaveBeenCalled();
+      }));
+    });
+
+    describe('onCalibrateInputChanged', () => {
+      it('should call setActiveCommand with knownValue', () => {
+        const commandSpy = spyOn(component, 'setActiveCommand');
+
+        component.onCalibrateInputChanged(123);
+
+        expect(commandSpy).toHaveBeenCalled();
+      });
+    });
+
+    describe('onCalibrateComplete', () => {
+      it('should call saveCalibratedDrawingScale, editDrawingScale and updateAnnotationsAndEstimateItemsForScaleChange from stateService with metric scale', () => {
+        const stateService = TestBed.inject(StateService);
+
+        component.activeDrawing = {
+          id: 'activeDrawingId',
+          scaleId: 'originalScaleId',
+        };
+
+        component.calculatedScale = {
+          id: 'newScaleId',
+          drawingId: 'drawingId',
+          drawingUoM: {
+            isMetric: true,
+          },
+          screenLength: '10',
+          drawingLength: '1',
+        };
+
+        spyOn(stateService, 'saveCalibratedDrawingScale');
+        spyOn(stateService, 'editDrawingScale');
+        spyOn(component, 'onCancelCalibrateScaleEvent');
+
+        component.onCalibrateComplete();
+
+        expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(
+            jasmine.objectContaining({
+              name: '10.00cm = 1.00m',
+            })
+        );
+        expect(stateService.editDrawingScale).toHaveBeenCalled();
+        expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
+      });
+
+      it('should call saveCalibratedDrawingScale and editDrawingScale from stateService with imperial scale', () => {
+        const stateService = TestBed.inject(StateService);
+
+        component.activeDrawing = {
+          id: 'activeDrawingId',
+          scaleId: 'originalScaleId',
+        };
+
+        component.calculatedScale = {
+          id: 'newScaleId',
+          drawingId: 'drawingId',
+          drawingUoM: {
+            isMetric: false,
+          },
+          screenLength: '10',
+          drawingLength: '1',
+        };
+
+        spyOn(stateService, 'saveCalibratedDrawingScale');
+        spyOn(stateService, 'editDrawingScale');
+        spyOn(component, 'onCancelCalibrateScaleEvent');
+
+        component.onCalibrateComplete();
+
+        expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(
+            jasmine.objectContaining({
+              name: '10.00" = 1\'',
+            })
+        );
+        expect(stateService.editDrawingScale).toHaveBeenCalled();
+        expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
+      });
+
+      it('isCalibratePaneVisible should be set to false', () => {
+        component.isCalibratePaneVisible = true;
+
+        component.onCalibrateComplete();
+
+        expect(component.isCalibratePaneVisible).toBeFalsy();
+      });
+    });
+
+    describe('onCalibrateCancel', () => {
+      it('should call onCancelCalibrateScaleEvent() and set the isCalibratePaneVisible to false and open the scale selector', fakeAsync(() => {
+        component.activeDrawing = {
+          id: 'activeDrawingId',
+          scaleId: 'originalScaleId',
+        };
+        component.calculatedScale = {
+          id: 'newScaleId',
+          drawingId: 'drawingId',
+          drawingUoM: {
+            isMetric: true,
+          },
+          screenLength: '10',
+          drawingLength: '1',
+        };
+        component.isCalibratePaneVisible = true;
+
+        spyOn(component, 'onCancelCalibrateScaleEvent');
+        spyOn(component.canvasToolbar, 'openScaleSelector');
+        component.onCalibrateCancel();
+        flush();
+        expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
+        expect(component.canvasToolbar.openScaleSelector).toHaveBeenCalled();
+      }));
+    });
+  });
 });
