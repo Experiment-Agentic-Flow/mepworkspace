@@ -3,7 +3,7 @@ import { AreaType, ItemManagerChildComponent } from '@hcworkspace/hcui/item-mana
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import {
   createToolbarItem,
@@ -45,6 +45,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   isAlive = true;
   hasFavourites = false;
   isDataLoaded = false;
+  toolbarItems = [];
   companyRegion: Region;
 
   constructor(
@@ -91,7 +92,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   }
 
   setToolbarItems() {
-    const toolbarItems = [
+    this.toolbarItems = [
       createToolbarItem({
         ...defaultDeleteToolbarItem,
         tooltipText: this.translocoService.translate('toolbarTemplates.deleteItemTooltip'),
@@ -105,7 +106,18 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
         text: this.translocoService.translate('itemManager.favorites.createList'),
       }),
     ] as MEPToolbarItem[];
-    this.itemManagerFacade.setToolbarItems(toolbarItems);
+
+    this.stateService.importFavourites$.pipe(takeWhile(() => this.isAlive)).subscribe((importFavourites) => {
+      if(importFavourites){
+        this.toolbarItems.splice(2, 0,
+        {
+          location: 'after',
+          template: 'importListAction',
+          text: this.translocoService.translate('toolbarTemplates.importList'),
+        });
+      }
+      this.itemManagerFacade.setToolbarItems(this.toolbarItems);
+    });    
   }
 
   ngOnInit() {

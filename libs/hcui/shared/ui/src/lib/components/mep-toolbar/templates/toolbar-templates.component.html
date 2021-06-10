@@ -45,6 +45,19 @@
   </button>
 </div>
 
+<div *dxTemplate="let action of 'importListAction'" id="importList">
+  <button
+    id="importListButton"
+    class="btn btn-secondary action-button"
+    type="button"
+    data-dismiss="selected"
+    lang="{{ browserLang }}"
+    (click)="onItemClicked('importList')"
+  >
+    {{ action.text }}
+  </button>
+</div>
+
 <div *dxTemplate="let action of 'commonButtonAction'" id="commonButtonContainer">
   <button
     class="{{ action.templateCssClass }} action-button"
@@ -55,3 +68,4 @@
     {{ action.text }}
   </button>
 </div>
+
