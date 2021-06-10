@@ -60,7 +60,23 @@ export default class ActiveCanvas {
 
   // TODO convert these to use the decorations class
   // TEMPORARY until ts refactor is complete.
+  static line1Text = new fabric.Text('', {
+    fontSize: 14,
+    fontStyle: 'bold' as any,
+    padding: 5,
+    backgroundColor: '#ffffff',
+    selectable: false,
+  });
+
   static polygonAreaText = new fabric.Text('', {
+    fontSize: 16,
+    fontStyle: 'bold' as any,
+    padding: 6,
+    backgroundColor: '#ffffff',
+    selectable: false,
+  });
+
+  static polygonLengthText = new fabric.Text('', {
     fontSize: 16,
     fontStyle: 'bold' as any,
     padding: 6,

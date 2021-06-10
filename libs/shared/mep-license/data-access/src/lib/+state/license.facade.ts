@@ -30,7 +30,7 @@ export class LicenseFacade {
   isCHLicenseFlag$ = this.featureFlagData$.pipe(map(data => data.TruEst_SwissLicense));
   featureMCAALabor$ = this.featureFlagData$.pipe(map(data => data.TruEst_MCAA_Labor));
   featureScheduleItems$ = this.featureFlagData$.pipe(map(data => data.TruEst_Schedule_Items));
-  featureTakeoffListMgmt$ = this.featureFlagData$.pipe(map(data => data.TruEst_TakeoffListMgmt));
+  featureFavoriteListMgmt$ = this.featureFlagData$.pipe(map(data => data.TruEst_TakeoffListMgmt));
   isEUContent$ = this.featureFlagData$.pipe(map(data => data.TruEst_UKLicense || data.TruEst_SwissLicense));
   flagsByGroupLoaded$ = this.store.select(licenseQuery.getFlagsByGroupLoaded);
   featureNewTakeoff$ = this.featureFlagData$.pipe(map(data => data.TruEst_NewTakeoff));
@@ -41,6 +41,9 @@ export class LicenseFacade {
   featureBaseManageWBS$ = this.featureFlagData$.pipe(map(data => data.TruEst_Dev_BaseManageWBS));
   featureNewApplicationNavigation$ = this.featureFlagData$.pipe(map(data => data.TruEst_NewApplicationNavigation));
   featureContractManagement$ = this.featureFlagData$.pipe(map(data => data.TruEst_ContractManagement));
+  featureServerSideCalculations$ = this.featureFlagData$.pipe(map(data => data.TruEst_ServerSideCalculations));
+  featureEditCustomItems$ = this.featureFlagData$.pipe(map(data => data.TruEst_Dev_EditCustomItems));
+  featureTruEstLcSettings$ = this.featureFlagData$.pipe(map(data => data.TruEst_LC_Settings));
 
   constructor(private store: Store<{ license: LicenseState }>) { }
 

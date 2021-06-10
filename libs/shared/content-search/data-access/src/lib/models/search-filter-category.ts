@@ -12,6 +12,8 @@ export interface SearchFilterCategory {
   /** Flag specifying whether the filter has additional sub categories that are to be loaded.*/
   hasChildren: boolean;
   
-  /** Internal property for loadeded sub categories */
+  /** Internal Flag to indicate child filters have been loaded */
+  areChildrenLoaded?: boolean;
+  /** Internal property for loadeded child categories */
   children?: SearchFilterCategory[];
 }

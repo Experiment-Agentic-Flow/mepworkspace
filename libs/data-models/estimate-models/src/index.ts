@@ -23,6 +23,8 @@ export * from './lib/models/regionLocale.model';
 
 export * from './lib/models/quantity-is';
 
+export * from './lib/models/favorites/favorite.model';
+
 export * from './lib/models/estimate-takeoff/estimate-line-item';
 export * from './lib/models/estimate-takeoff/estimate-line-item-creation-config';
 
@@ -39,4 +41,4 @@ export * from './lib/models/contract-management/contacts/contact';
 export * from './lib/models/contract-management/contracts/contract';
 export * from './lib/models/contract-management/contracts/contract-status';
 export * from './lib/models/contract-management/sites/site';
-export * from './lib/models/contract-management/purchase-orders/purchase-order';
+export * from './lib/models/catalog-translated';

@@ -13,11 +13,12 @@ import {
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { ContentHostDirective } from './templates/content-host.directive';
-import { addOrRemoveReadOnlyCSS, MEPColumnOptions } from './options/column-options';
+import { addOrRemoveReadOnlyCSS, MEPColumnOptions, rowSelectorColumn } from './options/column-options';
 import { MEPTemplateDirective } from './templates/mep-template.directive';
 import { MEPGridOptions } from './options/grid-options';
 import * as $ from 'jquery';
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
+import { dxToolbarOptions } from 'devextreme/ui/toolbar';
 
 @Component({
   selector: 'mep-grid',
@@ -47,6 +48,11 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
 
   ngOnInit() {
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
+
+    if (this.gridOptions.selection?.showRowSelector && this.gridOptions.selection.mode === 'single') {
+      const columns = this.gridOptions.columns.filter((column) => column.dataField !== rowSelectorColumn.dataField);
+      this.gridOptions.columns = [{ ...rowSelectorColumn }, ...columns];
+    }
 
     this.loadCustomCellTemplates(this.gridOptions.columns);
     this.applySummaryTotalsStyles();
@@ -137,5 +143,15 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
         column.cssClass
       );
     });
+  }
+
+  onToolbarPreparing(e: { toolbarOptions: dxToolbarOptions }) {
+    if (this.gridOptions.toolbarOptions?.visible) {
+      e.toolbarOptions.items = [...this.gridOptions.toolbarOptions.items];
+    }
+  }
+
+  onToolbarItemClicked(e) {
+    this.gridOptions.toolbarOptions.toolbarItemClicked(e);
   }
 }

@@ -1,16 +1,18 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/drawings/feature';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
-import { TakeoffService } from '@hcworkspace/hcui/takeoff/data-access';
+import { TakeoffService } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class DrawingsStateService extends StateService {
+  enableMultiSelection$: Observable<boolean> = of(false);
+  enableReordering$: Observable<boolean> = of(false);
   physicalDrawings$: Observable<PhysicalDrawing[]>;
   featureFlags$: Observable<any>;
   featureScheduleItems$: Observable<boolean>;
@@ -53,6 +55,7 @@ export class DrawingsStateService extends StateService {
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
+    //TODO: This kind of logics we can move into corresponding service/facade itself as we are using
     return this.takeoffService.getAllTakeoffRecordsByDrawingId(id).pipe(map(takeoff => takeoff.auditList.length < 1));
   }
 

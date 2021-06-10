@@ -56,7 +56,7 @@ export default class PatternSearchMode {
           centerX = mouseStartCoord.x + 0.5 * width;
           centerY = mouseStartCoord.y + 0.5 * height;
         }
-        Calculate.rectangleDimensions(rectangle, Math.abs(width), Math.abs(height));
+        Calculate.setRectangleDimensions(rectangle, Math.abs(width), Math.abs(height));
         rectangle.set('left', centerX).set('top', centerY);
         rectangle.setCoords();
         ActiveCanvas.canvas.requestRenderAll();
@@ -86,7 +86,7 @@ export default class PatternSearchMode {
         if (object.type === 'rectangleWorkspace') {
           object.width = object.width * object.scaleX;
           object.height = object.height * object.scaleY;
-          Calculate.rectangleDimensions(object, Math.abs(object.width), Math.abs(object.height));
+          Calculate.setRectangleDimensions(object, Math.abs(object.width), Math.abs(object.height));
         }
         CallbackHandler.invoke({
           name: Constants.CALLBACK.patternSearchAreaCallBack,

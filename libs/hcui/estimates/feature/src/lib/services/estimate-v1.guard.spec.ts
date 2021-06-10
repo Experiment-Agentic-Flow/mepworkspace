@@ -1,11 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Observable, of } from 'rxjs';
-
 import { EstimateV1Guard } from './estimate-v1.guard';
 import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { using } from 'jasmine-test-cases';
+import { StateService } from '../application-services/state.service';
 
 describe('EstimateShowNewFullScreenTakeoffGuard', () => {
   let guard: EstimateV1Guard;
@@ -16,7 +15,7 @@ describe('EstimateShowNewFullScreenTakeoffGuard', () => {
       },
     };
 
-    const drawingFacadeStub: DrawingsFacade = <any>{
+    const stateServiceStub: StateService = <any>{
       allDrawings$: of([]),
     };
     const estimateFacadeStub: EstimatesFacade = <any>{};
@@ -25,7 +24,7 @@ describe('EstimateShowNewFullScreenTakeoffGuard', () => {
       providers: [
         EstimateV1Guard,
         { provide: Router, useFactory: () => routerStub },
-        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
       ],
     });
@@ -45,8 +44,8 @@ describe('EstimateShowNewFullScreenTakeoffGuard', () => {
   });
 
   using.cases(null, undefined, [1], [3]).it('should activate route when estimate version is not set or not 2', (versionValue) => {
-    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: true }]);
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.allDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: true }]);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
         estimateV1Guard: { routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' },
@@ -74,8 +73,8 @@ describe('EstimateShowNewFullScreenTakeoffGuard', () => {
   });
 
   it('should redirect to new graphical takeoff when estimate has digital drawings and estimate is version 2', () => {
-    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: true }]);
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.allDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: true }]);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
         estimateV1Guard: { routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' },
@@ -104,8 +103,8 @@ describe('EstimateShowNewFullScreenTakeoffGuard', () => {
   });
 
   it('should redirect to new estimate takeoff when estimate has NO digital drawings and estimate is version 2', () => {
-    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: false }]);
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.allDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: false }]);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
         estimateV1Guard: { routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' },

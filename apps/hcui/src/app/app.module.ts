@@ -2,7 +2,7 @@ import { DirectCostsStateService } from './module-services/direct-costs-state.se
 import { WbsStateApiService } from './module-services/wbs-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
-import { DxPopoverModule } from 'devextreme-angular';
+import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
 import { AppComponent } from './app.component';
 import { NxModule } from '@nrwl/angular';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
@@ -25,17 +25,18 @@ import { loggerConfig } from './module-configs/logger.config';
 import { summaryConfig } from './module-configs/summary-data-access.config';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { DrawingsStateService } from './module-services/drawings-state.service';
+import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { NavigationService } from './services/navigation.service';
+import { StateService as CanvasStateServiceInterface } from '@hcworkspace/canvas';
+import { CanvasStateService } from './module-services/canvas-state.service';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/summary/feature';
+import { StateService as SummaryStateServiceDataAccessInterface } from '@hcworkspace/hcui/summary/data-access';
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
-import { StateService as PurchaseOrdersStateServiceInterface } from '@hcworkspace/hcui/purchase-orders/feature';
-import { PurchaseOrdersFeatureStateService } from './module-services/purchase-orders-feature-state.service';
-import { StateService as ProcurementListsStateServiceInterface } from '@hcworkspace/hcui/procurement-lists/feature';
-import { ProcurementListsFeatureStateService } from './module-services/procurement-lists-feature-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
+import { ContentProvidersMyContentDataAccessStateService } from './module-services/content-providers-my-content-data-access-state.service';
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { translocoLoader, defaultsTranslocoConfig } from './transloco.loader';
@@ -62,11 +63,14 @@ import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
 import {
   StateService as TakeoffStateServiceInterface,
-  HcuiTakeoffDataAccessModule
-} from '@hcworkspace/hcui/takeoff/data-access';
+  HcuiOldTakeoffDataAccessModule
+} from '@hcworkspace/hcui/old-takeoff/data-access';
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import { HcuiItemManagerDataAccessModule } from '@hcworkspace/hcui/item-manager/data-access';
-import { HcuiItemManagerFeatureModule, StateService as ItemManagerStateServiceInterface } from '@hcworkspace/hcui/item-manager/feature';
+import {
+  HcuiItemManagerFeatureModule,
+  StateService as ItemManagerStateServiceInterface,
+} from '@hcworkspace/hcui/item-manager/feature';
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
@@ -88,23 +92,17 @@ import * as env from '../environments/environment';
 import { luckinsConfig } from './module-configs/luckins.config';
 import {
   SharedContentProvidersLuckinsDataAccessModule,
-  StateService as LuckinsDataAccessStateServiceInterface
+  StateService as LuckinsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
-import { itemLibraryDataAccessConfig } from './module-configs/item-library-data-access.config';
+import { myContentDataAccessConfig } from './module-configs/my-content-data-access.config';
 import { SharedContactsDataAccessModule } from '@hcworkspace/shared/contacts/data-access';
 import { SharedSitesDataAccessModule } from '@hcworkspace/shared/sites/data-access';
 import { SharedSitesFeatureModule } from '@hcworkspace/shared/sites/feature';
 import { contactsConfig } from './module-configs/contacts.config';
 import { sitesConfig } from './module-configs/sites.config';
-import { purchaseOrdersConfig} from './module-configs/purchase-orders.config';
-import { HcuiPurchaseOrdersDataAccessModule } from '@hcworkspace/hcui/purchase-orders/data-access';
-import { HcuiPurchaseOrdersFeatureModule} from '@hcworkspace/hcui/purchase-orders/feature';
-import { HcuiProcurementListsDataAccessModule } from '@hcworkspace/hcui/procurement-lists/data-access';
-import { HcuiProcurementListsFeatureModule } from '@hcworkspace/hcui/procurement-lists/feature';
-import { procurementListsConfig } from './module-configs/procurement-lists.config'
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
@@ -112,10 +110,13 @@ import { takeoffConfig } from './module-configs/takeoff.config';
 import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-state.service';
 import { StateService as EstimateTakeoffStateServiceInterface } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { LuckinsDataAccessStateService } from './module-services/luckins-data-access-state.service';
-import { SharedTermsOfServiceDataAccessModule, StateService as TermsStateServiceInterface } from '@hcworkspace/shared/terms-of-service/data-access';
+import {
+  SharedTermsOfServiceDataAccessModule,
+  StateService as TermsStateServiceInterface,
+} from '@hcworkspace/shared/terms-of-service/data-access';
 import { termsConfig } from './module-configs/terms.config';
 import { TermsStateService } from './module-services/terms-state.service';
-import { CloseoutStateApiService } from './module-services/closeout-state.service'
+import { CloseoutStateApiService } from './module-services/closeout-state.service';
 import { CloseoutStateService as CloseoutStateServiceInterface } from '@hcworkspace/hcui/closeout/feature';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/utils-common';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
@@ -124,34 +125,41 @@ import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingsNavigationService } from '@hcworkspace/hcui/drawings/feature';
 import { StateService as DrawingsStateServiceInterface } from '@hcworkspace/hcui/drawings/feature';
+import { StateService as SharedDrawingsStateServiceInterface } from '@hcworkspace/shared/drawings/feature';
+import { StateService as SharedAnnonationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
 import { directCostsConfig } from './module-configs/direct-costs.config';
 import { ItemManagerStateService } from './module-services/item-manager-state.service';
-import { HcuiContentProvidersItemLibraryDataAccessModule } from '@hcworkspace/hcui/content-providers/item-library/data-access';
+import { HcuiContentProvidersMyContentDataAccessModule } from '@hcworkspace/hcui/content-providers/my-content/data-access';
 import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotations/data-access';
 import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-access';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
 import { mcaaDataAccessConfig } from './module-configs/mcaa-data-access.config';
-import { HcuiMcaaFeatureModule, StateService as McaaFeatureStateServiceInterface } from '@hcworkspace/hcui/mcaa/feature';
+import {
+  HcuiMcaaFeatureModule,
+  StateService as McaaFeatureStateServiceInterface,
+} from '@hcworkspace/hcui/mcaa/feature';
 import { McaaFeatureStateService } from './module-services/mcaa-feature-state.service';
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
+import { SharedAnnotationStateService  } from './module-services/shared-annotations-state.service';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
 import { wbsConfig } from './module-configs/wbs.config';
 import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
 import { HcuiContractsFeatureModule } from '@hcworkspace/hcui/contracts/feature';
 import { HcuiContractsDataAccessModule } from '@hcworkspace/hcui/contracts/data-access';
-import { EstimateExportStateService as EstimateExportStateServiceInterface} from './module-services/estimate-export-state.service';
+import { EstimateExportStateService as EstimateExportStateServiceInterface } from './module-services/estimate-export-state.service';
 import { StateService as EstimateExportStateService } from '@hcworkspace/hcui/estimate-export/data-access';
-import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access'
+import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
 import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
+import { StateService as ContentProvidersMyContentDataAccessStateServiceInterface } from '@hcworkspace/hcui/content-providers/my-content/data-access';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
@@ -165,19 +173,38 @@ import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/fea
 import { HcuiGraphicalTakeoffDataAccessModule } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/hcui/direct-costs/feature';
 import { contractsConfig } from './module-configs/contracts-data-access-config';
-
+import { StateService as PicklistStateServiceInterface } from '@hcworkspace/hcui/picklist/data-access';
+import { PickListStateService } from './module-services/picklist-state.service';
+import { sharedFeatureConfig } from './module-configs/shared-feature.config';
+import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
+import { StateService as ContractsStateServiceInterface } from '@hcworkspace/hcui/contracts/feature';
+import { ContractsStateService } from './module-services/contracts-state.service';
+import { MenuConfigFactory } from './menu/menu-config-factory';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { AppMenuComponent } from './app-menu/app-menu.component';
 
 @NgModule({
-  declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent, NewLayoutComponent, WrapperAppComponent, TopNavigationComponent, LeftNavigationComponent],
+  declarations: [
+    AppComponent,
+    ParentnavComponent,
+    ApierrorComponent,
+    EstimateSetupComponent,
+    SettingsMenuComponent,
+    NewLayoutComponent,
+    WrapperAppComponent,
+    TopNavigationComponent,
+    LeftNavigationComponent,
+    AppMenuComponent,
+  ],
   providers: [
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
-    { provide: PurchaseOrdersStateServiceInterface, useExisting: PurchaseOrdersFeatureStateService },
-    { provide: ProcurementListsStateServiceInterface, useExisting: ProcurementListsFeatureStateService },
+    { provide: SummaryStateServiceDataAccessInterface, useExisting: SummaryFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
+    { provide: ContentProvidersMyContentDataAccessStateServiceInterface, useExisting: ContentProvidersMyContentDataAccessStateService },
     { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
@@ -191,46 +218,57 @@ import { contractsConfig } from './module-configs/contracts-data-access-config';
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: EstimateExportStateService, useExisting: EstimateExportStateServiceInterface },
+    { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
+    { provide: SharedAnnonationsStateServiceInterface, useExisting: SharedAnnotationStateService },
+    { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
     {
       provide: ScheduleItemsNavigationService,
-      useExisting: NavigationService
+      useExisting: NavigationService,
     },
     {
       provide: DrawingsNavigationService,
-      useExisting: NavigationService
+      useExisting: NavigationService,
     },
     {
       provide: LuckinsDataAccessStateServiceInterface,
-      useExisting: LuckinsDataAccessStateService
+      useExisting: LuckinsDataAccessStateService,
     },
     {
       provide: PicklistNavigationService,
-      useExisting: NavigationService
+      useExisting: NavigationService,
     },
     {
       provide: TRANSLOCO_CONFIG,
-      useValue: defaultsTranslocoConfig as TranslocoConfig
+      useValue: defaultsTranslocoConfig as TranslocoConfig,
     },
     translocoLoader,
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpinterceptService,
-      multi: true
+      multi: true,
     },
     {
       provide: McaaFeatureStateServiceInterface,
-      useExisting: McaaFeatureStateService
+      useExisting: McaaFeatureStateService,
     },
     {
       provide: WbsStateServiceInterface,
-      useExisting: WbsStateApiService
+      useExisting: WbsStateApiService,
     },
     {
       provide: DirectCostsStateServiceInterface,
-      useExisting: DirectCostsStateService
+      useExisting: DirectCostsStateService,
     },
-
-    OrchestrationFacade
+    {
+      provide: CanvasStateServiceInterface,
+      useExisting: CanvasStateService,
+    },
+    {
+      provide: ContractsStateServiceInterface,
+      useExisting: ContractsStateService,
+    },
+    OrchestrationFacade,
+    MenuConfigFactory
   ],
   imports: [
     FlexLayoutModule,
@@ -238,11 +276,14 @@ import { contractsConfig } from './module-configs/contracts-data-access-config';
     BrowserModule,
     HttpClientModule,
     DxPopoverModule,
+    DxTooltipModule,
+    DxMenuModule,
+    AngularSvgIconModule,
     NxModule.forRoot(),
     HotkeyModule.forRoot(),
     HcuiEstimatesFeatureModule,
     TakeoffModule,
-    HcuiTakeoffDataAccessModule.forRoot(takeoffConfig),
+    HcuiOldTakeoffDataAccessModule.forRoot(takeoffConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     ScheduleItemsModule.forRoot(scheduleItemConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
@@ -251,7 +292,7 @@ import { contractsConfig } from './module-configs/contracts-data-access-config';
     LuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
-    HcuiContentProvidersItemLibraryDataAccessModule.forRoot(itemLibraryDataAccessConfig),
+    HcuiContentProvidersMyContentDataAccessModule.forRoot(myContentDataAccessConfig),
     SharedContentProvidersBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
     HcuiSummaryDataAccessModule.forRoot(summaryConfig),
     HcuiCloseoutDataAccessModule,
@@ -270,8 +311,8 @@ import { contractsConfig } from './module-configs/contracts-data-access-config';
         strictStateImmutability: false,
         strictActionImmutability: false,
         strictStateSerializability: false,
-        strictActionSerializability: false
-      }
+        strictActionSerializability: false,
+      },
     }),
     EffectsModule.forRoot([OrchestrationEffects, LoginOrchestrationEffects]),
     GainsightModule.forRoot(gainsightConfig),
@@ -288,10 +329,6 @@ import { contractsConfig } from './module-configs/contracts-data-access-config';
     SharedContactsDataAccessModule.forRoot(contactsConfig),
     SharedSitesFeatureModule,
     SharedSitesDataAccessModule.forRoot(sitesConfig),
-    HcuiPurchaseOrdersDataAccessModule.forRoot(purchaseOrdersConfig),
-    HcuiPurchaseOrdersFeatureModule,
-    HcuiProcurementListsDataAccessModule.forRoot(procurementListsConfig),
-    HcuiProcurementListsFeatureModule,
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     HcuiEstimateTakeoffDataAccessModule.forRoot(estimateTakeoffConfig),
     HcuiEstimateTakeoffFeatureModule,
@@ -308,9 +345,10 @@ import { contractsConfig } from './module-configs/contracts-data-access-config';
     HcuiDirectCostsFeatureModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
-    StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer)
+    StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
+    HcuiSharedFeatureModule.forRoot(sharedFeatureConfig),
   ],
-  bootstrap: [WrapperAppComponent]
+  bootstrap: [WrapperAppComponent],
 })
 export class AppModule {
   constructor() {}

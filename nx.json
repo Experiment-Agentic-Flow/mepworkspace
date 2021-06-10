@@ -1,10 +1,8 @@
 {
   "npmScope": "hcworkspace",
   "implicitDependencies": {
-    "angular.json": "*",
     "package.json": "*",
     "tslint.json": "*",
-    "nx.json": "*",
     "tsconfig.base.json": "*"
   },
   "tasksRunnerOptions": {
@@ -12,6 +10,12 @@
       "options": {
         "cacheableOperations": ["build", "lint", "test"],
         "cacheDirectory": "tmp/nx"
+      }
+    },
+    "cicd": {
+      "options": {
+        "cacheableOperations": ["build", "lint", "test"],
+        "cacheDirectory": "/tmp/nx"
       }
     }
   },
@@ -32,9 +36,6 @@
       "tags": ["scope:shared", "type:util"]
     },
     "adminpicklist": {
-      "tags": []
-    },
-    "share": {
       "tags": []
     },
     "ui-common": {
@@ -223,9 +224,6 @@
     "hcui-picklist-feature": {
       "tags": ["scope:hcui", "type:feature"]
     },
-    "hcui-takeoff-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
-    },
     "hcui-item-manager-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
     },
@@ -310,16 +308,7 @@
     "hcui-contracts-feature": {
       "tags": ["scope:hcui", "type:feature"]
     },
-    "hcui-content-providers-item-library-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
-    },
-    "hcui-purchase-orders-ui": {
-      "tags": ["scope:hcui", "type:ui"]
-    },
-    "hcui-purchase-orders-feature": {
-      "tags": ["scope:hcui", "type:feature"]
-    },
-    "hcui-purchase-orders-data-access": {
+    "hcui-content-providers-my-content-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
     },
     "constructionxchange": {
@@ -341,17 +330,11 @@
     "shared-annotations-data-access": {
       "tags": ["scope:shared", "type:data-access"]
     },
+    "shared-annotations-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
     "teklamep-quickconnector-shell": {
       "tags": []
-    },
-    "hcui-procurement-lists-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
-    },
-    "hcui-procurement-lists-feature": {
-      "tags": ["scope:hcui", "type:feature"]
-    },
-    "hcui-procurement-lists-ui": {
-      "tags": ["scope:hcui", "type:ui"]
     },
     "contentbrowser": {
       "tags": []
@@ -408,6 +391,15 @@
     },
     "shared-mep-license-feature": {
       "tags": ["scope:shared", "type:feature"]
+    },
+    "hcui-old-takeoff-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-shared-feature": {
+      "tags": ["scope:hcui", "type:feature"]
+    },
+    "teklamep-shared-filters": {
+      "tags": []
     }
   }
 }

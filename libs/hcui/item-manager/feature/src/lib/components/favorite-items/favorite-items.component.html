@@ -1,0 +1,43 @@
+<div
+  class="favorite-items-view-container"
+  data-dismiss="selected"
+  [mepBusy]="!isDataLoaded"
+  mepBusySize="large"
+  mepBusyPosition="centre"
+>
+
+    <mep-grid *ngIf="hasFavoriteItems; else showNoItems"
+      id="favoriteListsGrid"
+      [gridOptions]="gridOptions"
+      (selectedRowEvent)="onFavoriteListSelected($event)"
+  ></mep-grid>
+
+
+  <ng-template #showNoItems>
+    <mep-no-items
+      *ngIf="!hasFavoriteItems"
+      [message]="'itemManager.noFavoriteItemsMessage' | transloco"
+    ></mep-no-items>
+  </ng-template>
+
+  <mep-slider-panel
+    id="favoriteItemsSearch"
+    direction="bottom"
+    [canTrapFocus]="true"
+    [isOpen]="isAddItemPanelVisible"
+    [isHeaderHidden]="false"
+    [closePanelTitle]="'close' | transloco"
+    (close)="this.closePanel()"
+    (click)="this.onSliderPanelClicked($event)"
+    [ngClass]="{'add-item-panel-open': isAddItemPanelVisible}"
+  >
+    <ng-template #headerTitleTemplate>
+      <h2 class="title">{{'itemManager.favorites.addItemsToList' | transloco}}</h2>
+    </ng-template>
+    <ng-template #panelContent>
+      <div id="contentSearchContainer">
+        <mep-content-search data-test="new-content-search"></mep-content-search>
+      </div>
+    </ng-template>
+  </mep-slider-panel>
+</div>

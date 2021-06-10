@@ -20,7 +20,7 @@ import { ContentPanelComponentKey } from '../components/content-panels/content-p
 import { ContentSearchProviderConfig } from '../models/content-search-provider-config';
 import { EventPublisherService } from './event-publisher.service';
 import { ContentSearchOptions } from '../models/content-search-options';
-import { ContentSearchEventKeys } from '../models/content-search-event-keys';
+import { ContentSearchEventKeys } from '../models/events/content-search-event-keys';
 import { ContentSearchConfigurationService } from './content-search-configuration.service';
 
 class MockContentSearchAdapter implements ContentSearchAdapter {
@@ -33,7 +33,7 @@ class MockSearchBarComponent implements ISearchPanelComponent {
   searchTermChange = new EventEmitter<string>();
   clearSearch = new EventEmitter<void>();
   searchText = '';
-  contentSourceChanged: EventEmitter<string> = new EventEmitter();
+  searchProviderChanged: EventEmitter<string> = new EventEmitter();
   searchProviders = null;
   selectedSearchProviderId = '';
 }

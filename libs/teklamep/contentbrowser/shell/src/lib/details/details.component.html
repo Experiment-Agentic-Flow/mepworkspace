@@ -1,9 +1,12 @@
 <div class="details-container" *transloco="let t">
-  <div class="navbar-area">
-    <mep-navbar-details [label]="'Valve'"></mep-navbar-details>
-  </div>
   <div class="filters-area">
     <span>{{ t('filters.label') }}</span>
+    <mep-filters
+      [filters]="filterData"
+      [resetFiltersSubject]="resetFiltersSubject"
+      [disabledFilters]="disabledFilters"
+      (selectionChanged)="updateFilters($event)"
+    ></mep-filters>
   </div>
   <div class="products-area">
     <mep-entity-list
@@ -13,15 +16,17 @@
       (selectEntity)="selectEntity($event)"
       [propertiesVerticalView]="false"
       [label]="t('productListLabel')"
-      [noDataText]="entityDetailsNoSelectionText"
+      [noDataText]="t(entityDetailsNoSelectionText)"
+      [entitiesUniqueIdentifierPropertyName]="'componentId'"
     ></mep-entity-list>
   </div>
   <div class="details-area">
     <mep-entity-details
       class="details-area"
       [label]="t('productDetailLabel')"
-      [noSelectionText]="entityDetailsNoSelectionText"
+      [noSelectionText]="t(entityDetailsNoSelectionText)"
       [entity]="product"
+      [trimbimAndImage]="representationFiles"
       [propertiesToShow]="showDetailProperties"
     ></mep-entity-details>
   </div>

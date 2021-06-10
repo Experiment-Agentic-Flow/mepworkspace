@@ -1,9 +1,11 @@
 <div class="container-fluid p-0" *transloco="let t; read: 'contacts'">
-  <div class="row contacts-header-space">
-    <h1 id="contacts-title">{{ t('title') }}</h1>
-  </div>
 
   <div *featureToggleWhenDisabled="'TruEst_Contacts_Slider'">
+
+    <div class="row contacts-header-space">
+      <h1 id="contacts-title">{{ t('title') }}</h1>
+    </div>
+
     <div class="row contacts-header-space">
       <button class="theme-button-primary" id="createNewContact" (click)="createNew()">
         {{ t('createNew') }}
@@ -15,6 +17,7 @@
         #gridContainerContacts
         id="gridContacts"
         noDataText="{{ t('noContact') }}"
+        columnAutoWidth="true"
         [dataSource]="contacts$ | async"
         [showColumnLines]="false"
         [showRowLines]="true"
@@ -41,10 +44,12 @@
   </div>
 
   <div *featureToggle="'TruEst_Contacts_Slider'">
-    <div class="row contacts-header-space">
-      <button class="theme-button-primary" id="openSliderPanel" (click)="onOpenContactsPanel()">
-        {{ t('sidePanelButton') }}
-      </button>
+    <div class="row no-gutters p-2" id="contactsActionBar">
+      <div class="col text-right">
+        <button class="theme-button-primary" id="openSliderPanel" (click)="onOpenContactsPanel()">
+         {{ t('sidePanelButton') }}
+        </button>
+      </div>
     </div>
 
     <div class="row">
@@ -78,6 +83,7 @@
         <mep-contacts-panel
           #contactsPanel
           id="contactsPanel"
+          [width]="320"
           [isPanelOpen]="isPanelOpen$ | async"
           [isSpinnerVisible]="isSpinnerVisible$ | async"
           [selectedContact]="selectedContact"

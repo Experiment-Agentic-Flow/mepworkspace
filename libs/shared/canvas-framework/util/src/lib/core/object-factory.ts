@@ -4,44 +4,15 @@ import * as $ from 'jquery';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import ActiveUser from '../+state/active-user';
+import Config from '../config/config';
+import Constants from '../config/constants';
 import Utilities from './utilities';
 
-/* 
-  Fabric Namespace extensions  Prob need to move to custom object files
-*/
-declare global {
-  namespace fabric {
-    class AmorphousVertex {
-      constructor(properties: any);
-    }
-    class PolyVertex {
-      constructor(properties: any);
-    }
-    class RectangleWorkspace {
-      constructor(properties: any);
-    }
-  }
-}
-
-/** Build objects for rendering on canvas
- * takes objects physical parameters (radius, points, width, height, etc...) and optional set of parameters
- * has defaults if parameters are not supplied. and adjusts some parameters to fix visibilty issues
+/**
+ * Builds objects for rendering on canvas.
  *
- * self.objects.
- *            getDefaults
- *            buildCircle
- *            buildCircleForReview
- *            buildAmorphousVertex
- *            buildPolyVertex
- *            buildRectangle
- *            buildRectangleWorkspace
- *            buildLine
- *            buildTriangle
- *            buildPolygon
- *            buildStickyNote
- *            buildPathGroup
- *            buildHighlighterPath
- *            buildPath
+ * Takes objects physical parameters (radius, points, width, height, etc.) and optional set of parameters
+ * (has defaults if parameters are not supplied) and adjusts some parameters to fix visibilty issues.
  */
 export default class ObjectFactory {
   static getDefaults() {
@@ -173,21 +144,16 @@ export default class ObjectFactory {
     return rectangle;
   }
 
-  // rectangle for workspace concept, can have a different scale than the drawing
-  static buildRectangleWorkspace(options: any, top: number, left: number, width: number, height: number) {
+  static buildRectangleWorkspace(options: any, top: number, left: number) {
     const properties = this.buildProperties(options);
 
     properties.top = top;
     properties.left = left;
-    properties.width = width;
-    properties.height = height;
     properties.stroke = properties.vertexStroke;
     properties.baseStroke = properties.vertexStroke;
-    if (ActiveTool.properties.label !== undefined) {
-      properties.label = ActiveTool.properties.label;
-    }
+    properties.label = this.getWorkspaceIndexedLabel(properties.label, Constants.GROUP_TYPE.rectangleWorkspace);
 
-    var rectangle = new fabric.RectangleWorkspace(properties);
+    const rectangle = new fabric.RectangleWorkspace(properties);
     return rectangle;
   }
 
@@ -216,13 +182,8 @@ export default class ObjectFactory {
   }
 
   // standard polygon
-  static buildPolygon(options: any, left: number, top: number, points: any[]) {
-    const properties = this.buildProperties(options);
-
-    properties.left = left;
-    properties.top = top;
-    properties.stroke = properties.vertexStroke;
-    properties.baseStroke = properties.vertexStroke;
+  static buildPolygon(options, points) {
+    const properties = this.buildPolygonProperties(options);
 
     var polygon = new fabric.Polygon(points, properties);
     return polygon;
@@ -268,7 +229,7 @@ export default class ObjectFactory {
   static buildHighlighterPath(pathObj: any, options: any) {
     pathObj = this.buildPath(pathObj, options);
 
-    const color = Utilities.convertHexToRGBA(pathObj.stroke, 40);
+    const color = Utilities.convertHexToRGBA(pathObj.stroke, Config.STYLE_OPTIONS.highlighterOpacity);
     pathObj.stroke = color;
     pathObj.baseStroke = color;
 
@@ -302,7 +263,31 @@ export default class ObjectFactory {
     return pathObj;
   }
 
-  static buildProperties(options: any) {
+  /**
+   * Creates a unique label for a workspace.
+   */
+  static getWorkspaceIndexedLabel(label, groupType) {
+    if (ActiveTool.properties.label) {
+      label = ActiveTool.properties.label;
+    }
+
+    const existingLabels = (ActiveCanvas.canvas.getObjects() as any[])
+      .filter((obj) => obj.groupType === groupType)
+      .map((obj) => obj.label);
+
+    let finalLabel: string;
+    let alreadyExists: boolean;
+    let index = 0;
+    do {
+      index++;
+      finalLabel = `${label} ${index}`;
+      alreadyExists = existingLabels.some((label) => label === finalLabel);
+    } while (alreadyExists);
+
+    return finalLabel;
+  }
+
+  private static buildProperties(options: any) {
     // use jquery.extend to merge options object with defaults object and create our object properties
     // we want a new object or defaults would change and that wouldn't really make it full of defaults now would it?
     // defaults are stored in a function so they won't be executed at load time and cause an error if utils hasn't loaded yet
@@ -310,6 +295,22 @@ export default class ObjectFactory {
     if (properties.id === '') {
       properties.id = Utilities.generateGuid();
     }
+    return properties;
+  }
+
+  private static buildPolygonProperties(options) {
+    const properties = this.buildProperties(options);
+
+    properties.originX = 'left';
+    properties.originY = 'top';
+    // left and top are calculated on initialize based on given points
+    // https://github.com/fabricjs/fabric.js/blob/v3.6.2/src/shapes/polyline.class.js#L79
+    properties.left = undefined;
+    properties.top = undefined;
+
+    properties.stroke = properties.vertexStroke;
+    properties.baseStroke = properties.vertexStroke;
+
     return properties;
   }
 }

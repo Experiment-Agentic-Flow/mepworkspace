@@ -11,7 +11,7 @@ export const valvesDetailsMap: DetailProperty[] = [
   },
   {
     labelName: 'type',
-    objectPropertyName: 'type',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.type',
   },
   {
     labelName: 'manufacturer',
@@ -19,43 +19,43 @@ export const valvesDetailsMap: DetailProperty[] = [
   },
   {
     labelName: 'Diameter 1 Type',
-    objectPropertyName: 'diameter1DisplayingValue',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter1Description',
   },
   {
     labelName: 'Diameter 1',
-    objectPropertyName: 'diameter1',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter1',
   },
   {
     labelName: 'Diameter 2 Type',
-    objectPropertyName: 'diameter2DisplayingValue',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter2Description',
   },
   {
     labelName: 'Diameter 2',
-    objectPropertyName: 'diameter2',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter2',
   },
   {
     labelName: 'gtin',
-    objectPropertyName: 'gtin',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.gtin',
   },
   {
     labelName: 'etim',
-    objectPropertyName: 'etim',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.etim',
   },
   {
     labelName: 'Maximum Pressure Difference',
-    objectPropertyName: 'maximumPressureDifference',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.maximumPressureDifference',
   },
   {
     labelName: 'Minimum Medium Temperature',
-    objectPropertyName: 'minimumMediumTemperature',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.minimumMediumTemperature',
   },
   {
     labelName: 'Maximum Medium Temperature',
-    objectPropertyName: 'maximumMediumTemperature',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.maximumMediumTemperature',
   },
   {
     labelName: 'Article Number',
-    objectPropertyName: 'articleNumber',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.articleNumber',
   },
 ];
 export const valvesListMap: DetailProperty[] = [
@@ -171,5 +171,70 @@ export const pumpsListMap: DetailProperty[] = [
   {
     labelName: 'Diameter 2',
     objectPropertyName: 'diameter2',
+  },
+];
+
+export const flangeDetailsMap: DetailProperty[] = [
+  {
+    labelName: 'category',
+    objectPropertyName: 'componentGroup',
+  },
+  {
+    labelName: 'type',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.type',
+  },
+  {
+    labelName: 'manufacturer',
+    objectPropertyName: 'manufacturerName',
+  },
+  {
+    labelName: 'Diameter 1 Type',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter1Description',
+  },
+  {
+    labelName: 'Diameter 1',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter1',
+  },
+  {
+    labelName: 'Diameter 2 Type',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter2Description',
+  },
+  {
+    labelName: 'Diameter 2',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter2',
+  },
+  {
+    labelName: 'Product Series',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.productSeries',
+  },
+];
+export const flangeListMap: DetailProperty[] = [
+  {
+    labelName: 'category',
+    objectPropertyName: 'componentGroup',
+  },
+  {
+    labelName: 'type',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.type',
+  },
+  {
+    labelName: 'manufacturer',
+    objectPropertyName: 'manufacturerName',
+  },
+  {
+    labelName: 'Diameter 1 Type',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter1Description',
+  },
+  {
+    labelName: 'Diameter 1',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter1',
+  },
+  {
+    labelName: 'Diameter 2 Type',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter2Description',
+  },
+  {
+    labelName: 'Diameter 2',
+    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter2',
   },
 ];

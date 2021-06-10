@@ -14,34 +14,31 @@ import { ContentBrowserFacade } from '../+state/content-browser.facade';
   styleUrls: ['./grid-selection-list.component.scss'],
 })
 export class GridSelectionListComponent implements OnInit {
-
   filterCategories: SearchFilterCategory[] = [];
   selectedCategoriesIds: string[] = [];
 
   constructor(private contentBrowserFacade: ContentBrowserFacade, private router: Router) {
-    combineLatest([
-      contentBrowserFacade.filterCategories$,
-      contentBrowserFacade.selectedFilterCategories$,
-    ]).subscribe(([filterCategories, selectedFilterCategories]) => {
-      if(selectedFilterCategories.length === 0){
-        this.filterCategories = filterCategories;
-        this.selectedCategoriesIds = [];
-      }else{
-        this.selectedCategoriesIds = selectedFilterCategories.map((category) => category.id);
-        this.filterCategories = selectedFilterCategories[selectedFilterCategories.length - 1].children;
+    combineLatest([contentBrowserFacade.filterCategories$, contentBrowserFacade.selectedFilterCategories$]).subscribe(
+      ([filterCategories, selectedFilterCategories]) => {
+        if (selectedFilterCategories.length === 0) {
+          this.filterCategories = filterCategories;
+          this.selectedCategoriesIds = [];
+        } else {
+          this.selectedCategoriesIds = selectedFilterCategories.map((category) => category.id);
+          this.filterCategories = selectedFilterCategories[selectedFilterCategories.length - 1].children;
+        }
       }
-    });
+    );
   }
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   public selectItem(filterId: string) {
-    if(this.filterCategories[this.filterCategories.length - 1].hasChildren){
-      this.selectedCategoriesIds.push(filterId);
-      this.contentBrowserFacade.updateSelectedFilters(this.selectedCategoriesIds);
-    }else{
+    
+    if (!this.filterCategories.find((filter) => filter.id === filterId).hasChildren) {
       this.router.navigate(['/details']);
     }
+    this.selectedCategoriesIds.push(filterId);
+    this.contentBrowserFacade.updateSelectedFilters(this.selectedCategoriesIds);
   }
 }

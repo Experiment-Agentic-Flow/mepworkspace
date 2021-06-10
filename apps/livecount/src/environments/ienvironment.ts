@@ -10,6 +10,7 @@ export interface IEnvironment {
   productId: string;
   logoutUrl: string;
   authenticationURI: string;
+  authorizationURI: string;
 
   readonly productSKUs: Product[];
   readonly trialproductSKUs: Product[];
@@ -18,6 +19,11 @@ export interface IEnvironment {
   readonly drawingsURI: string;
   readonly drawingConvertURI: string;
   readonly drawingScalesURI: string;
+  readonly annotationsURI: string;
+  readonly notificationsSettings: {
+    notificationsURI: string,
+    notificationsHubName: string
+  };
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -31,6 +37,7 @@ export class IEnvironmentTest implements IEnvironment {
   productId = null;
   logoutUrl = null;
   authenticationURI = null;
+  authorizationURI = null;
 
   productSKUs = null;
   trialproductSKUs = null;
@@ -40,4 +47,6 @@ export class IEnvironmentTest implements IEnvironment {
   drawingsURI = null;
   drawingConvertURI = null;
   drawingScalesURI = null;
+  notificationsSettings = null;
+  annotationsURI = null;
 }

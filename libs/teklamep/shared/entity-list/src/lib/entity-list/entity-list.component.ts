@@ -24,6 +24,7 @@ export class EntityListComponent implements OnInit {
   @Input() noDataText: string;
   @Input() label: string;
   @Input() showLoadingScreen = false;
+  @Input() entitiesUniqueIdentifierPropertyName = 'id';
   @Input() loadEntitiesCallback: () => ScrollBarResult;
   @Input() set editEntity(value: any) {
     this.editProduct = value;
@@ -141,7 +142,7 @@ export class EntityListComponent implements OnInit {
   }
 
   /**
-   * Dispatch selected element
+   * Scroll To Correct Position
    */
   private scrollToCorrectPosition(component: any, preselectedRow: any, editProductIndex: number) {
     const preselectedRowToScroll = component.getRowElement(editProductIndex + this.middleAditionalIndex);
@@ -172,6 +173,7 @@ export class EntityListComponent implements OnInit {
       this.validationLoadData,
       this.middleAditionalIndex,
       this.loadingScreenSubject,
+      this.entitiesUniqueIdentifierPropertyName,
       true
     );
   }
@@ -185,10 +187,11 @@ export class EntityListComponent implements OnInit {
     validationLoadData: any,
     midlleIndex: number,
     loadingScreenSubject: Subject<boolean>,
+    entitiesUniqueIdentifier: string,
     resetPage = false
   ) {
     this.customStore = new CustomStore({
-      key: 'id',
+      key: entitiesUniqueIdentifier,
       async load() {
         let entities = new Array<any>();
         let shouldLoadPage = true;
@@ -200,7 +203,12 @@ export class EntityListComponent implements OnInit {
           let index = -1;
           while (index < 0 && validationLoadData.isNextPage) {
             const result = await scrollBarLoadFunction();
-
+            if (!result.entitiesResulted) {
+              entities = [];
+              shouldLoadPage = false;
+              resetPage = false;
+              break;
+            }
             if (result && result.entitiesResulted.length > 0) {
               index = result.entitiesResulted.findIndex((entity) => {
                 return entity.id === editProd.id;
@@ -219,12 +227,13 @@ export class EntityListComponent implements OnInit {
         if (validationLoadData.isNextPage && shouldLoadPage) {
           const result = await scrollBarLoadFunction();
 
-          entities = entities.concat(result.entitiesResulted);
+          entities = !result.entitiesResulted ? [] : entities.concat(result.entitiesResulted);
           validationLoadData.isNextPage = result.isNextPage;
           resetPage = false;
         }
-
-        loadingScreenSubject.next(false);
+        if (entities.length !== 0) {
+          loadingScreenSubject.next(false);
+        }
         return entities;
       },
     });

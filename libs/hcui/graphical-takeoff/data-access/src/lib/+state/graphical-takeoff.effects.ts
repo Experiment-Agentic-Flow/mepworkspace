@@ -17,7 +17,7 @@ import { catchError, filter, tap } from 'node_modules/rxjs/operators';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, concat, forkJoin, of, throwError } from 'rxjs';
-import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
+import { TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { ToolsService } from '@hcworkspace/canvas';
 
 @Injectable()
@@ -39,9 +39,9 @@ export class GraphicalTakeoffEffects {
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.saveAnnotations),
       switchMap((action) => {
-        const { isEstimateItemError$, isEstimateItemCreated$ } = this.estimateTakeoffFacade;
+        const { isLineItemError$, isLineItemCreated$ } = this.estimateTakeoffFacade;
 
-        const errorOrSuccess$ = combineLatest([isEstimateItemError$, isEstimateItemCreated$]).pipe(take(1));
+        const errorOrSuccess$ = combineLatest([isLineItemError$, isLineItemCreated$]).pipe(take(1));
 
         const saveAnnotation$ = this.annotationsFacade.currentAnnotation$.pipe(
           take(1),
@@ -128,12 +128,12 @@ export class GraphicalTakeoffEffects {
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateAnnotationGroup),
       switchMap((action) => {
-        const { isEstimateItemQuantityUpdated$, isEstimateItemError$ } = this.estimateTakeoffFacade;
+        const { isLineItemQuantityUpdated$, isLineItemError$ } = this.estimateTakeoffFacade;
         const { isAnnotationGroupUpdated$, isAnnotationGroupError$ } = this.annotationsFacade;
 
-        this.estimateTakeoffFacade.updateEstimateLineItemQuantity(action.annotationGroup.estimateLineItemId, action.quantity);
+        this.estimateTakeoffFacade.updateLineItemQuantity(action.annotationGroup.estimateLineItemId, action.quantity);
 
-        const estimateLineItemErrorOrSuccess$ = combineLatest([isEstimateItemError$, isEstimateItemQuantityUpdated$]).pipe(
+        const estimateLineItemErrorOrSuccess$ = combineLatest([isLineItemError$, isLineItemQuantityUpdated$]).pipe(
           filter(([error, success]) => error || success),
           take(1),
           map(([error, success])=> {
@@ -180,12 +180,12 @@ export class GraphicalTakeoffEffects {
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.deleteTakeoff),
       switchMap((action) => {
-        const isEstimateItemDeleted$ = this.estimateTakeoffFacade.isEstimateItemDeleted$;
-        const isEstimateItemError$ = this.estimateTakeoffFacade.isEstimateItemError$;
+        const isEstimateItemDeleted$ = this.estimateTakeoffFacade.isLineItemDeleted$;
+        const isEstimateItemError$ = this.estimateTakeoffFacade.isLineItemError$;
         const isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
         const isAnnotationGroupError$ = this.annotationsFacade.isAnnotationGroupError$;
 
-        this.estimateTakeoffFacade.deleteEstimateLineItem(action.estimateLineItemId);
+        this.estimateTakeoffFacade.deleteLineItem(action.estimateLineItemId);
 
         const estimateLineItemErrorOrSuccess$ = combineLatest([isEstimateItemError$, isEstimateItemDeleted$]).pipe(
           filter(([error, success]) => error || success),
@@ -241,7 +241,8 @@ export class GraphicalTakeoffEffects {
       ofType(GraphicalTakeoffActions.deleteTakeoffSuccess),
       switchMap((action) => {
         const command = this.toolsService.buildDeleteTakeoffCommand(action.estimateLineItemId);
-        this.takeoffFacade.addCanvasCommand(command);
+        this.annotationsFacade.setActiveCanvasCommand(command);
+        // this.takeoffFacade.addCanvasCommand(command);
         return of(GraphicalTakeoffActions.deleteTakeoffCommandSent())
       })
     )

@@ -2,7 +2,7 @@ import { CustomItemFormModel } from '../models/custom-item-form.model';
 import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
 import { ActiveArea } from '../models/active-area';
-import { FavoriteViewModel } from '../models/favorite.model';
+import { FavoriteViewModel, FavoriteItemViewModel } from '@hcworkspace/data-models/estimate-models';
 
 export const loadFolder = createAction(
   '[Item Manager] Folders Load',
@@ -78,47 +78,32 @@ export const loadItemListError = createAction(
   (payload: any) => ({payload})
 );
 
-export const loadTakeoffLists = createAction (
-  '[Item Manager] Load Takeoff Lists'
+export const loadFavoriteLists = createAction (
+  '[Item Manager] Load Favorite Lists'
 );
 
-export const loadTakeoffListsSuccess = createAction (
-  '[Item Manager] Load Takeoff Lists Success',
+export const loadFavoriteListsSuccess = createAction (
+  '[Item Manager] Load Favorite Lists Success',
   (payload: any) => ({payload})
 );
 
-export const loadTakeoffListsFailed = createAction(
-    '[Item Manager] Load TakeoffLists Failed',
+export const loadFavoriteListsFailed = createAction(
+    '[Item Manager] Load Favorite Lists Failed',
     (payload: any) => ({payload})
 );
 
-export const addTakeoffList = createAction (
-    '[Item Manager] Add TakeoffList',
+export const addFavoriteList = createAction (
+    '[Item Manager] Add Favorite List',
     (payload: FavoriteViewModel) => ({payload})
 );
 
-export const addTakeoffListSuccess = createAction (
-    '[Item Manager] Add TakeoffList Success',
+export const addFavoriteListSuccess = createAction (
+    '[Item Manager] Add Favorite List Success',
     (payload: FavoriteViewModel) => ({payload})
 );
 
-export const addTakeoffListFailed = createAction (
-    '[Item Manager] Add TakeoffList Error',
-    (payload: any) => ({payload})
-);
-
-export const editTakeoffList = createAction (
-    '[Item Manager] Edit TakeoffList',
-    (payload: ItemManagerObject) => ({payload})
-);
-
-export const editTakeoffListSuccess = createAction (
-    '[Item Manager] Edit TakeoffList Success',
-    (payload: ItemManagerObject) => ({payload})
-);
-
-export const editTakeoffListFailed = createAction (
-    '[Item Manager] Edit TakeoffList Error',
+export const addFavoriteListFailed = createAction (
+    '[Item Manager] Add Favorite List Error',
     (payload: any) => ({payload})
 );
 
@@ -134,6 +119,11 @@ export const setSelectedItem = createAction(
 
 export const setBreadCrumbs = createAction(
   '[Item Manager] Set Breadcrumbs',
+  (payload: any) => ({payload})
+);
+
+export const setToolbarItems = createAction(
+  '[Item Manager] Set Toolbar Items',
   (payload: any) => ({payload})
 );
 
@@ -262,6 +252,38 @@ export const editCustomItemError = createAction(
   (payload: any) => ({payload})
 );
 
+export const addFavoriteListItem = createAction(
+  '[Item Manager] Add Favorite List Item',
+  (payload: {
+    favoriteId: string,
+    favoriteListItem: FavoriteItemViewModel}) => ({payload})
+);
+
+export const addFavoriteListItemSuccess = createAction (
+  '[Item Manager] Add Favorite List Item Success',
+  (payload: FavoriteItemViewModel) => ({payload})
+);
+
+export const addFavoriteListItemFailed = createAction (
+  '[Item Manager] Add Favorite List Item Error',
+  (payload: any) => ({payload})
+);
+
+export const  loadFavorite = createAction(
+  '[Item Manager] Load Favorite Items List',
+  (favoriteId: string) => ({favoriteId}),
+);
+
+export const  loadFavoriteSuccess = createAction(
+  '[Item Manager] Load Favorite Items List Success',
+  (payload: FavoriteViewModel) => ({payload}),
+);
+
+export const  loadFavoriteFailed = createAction(
+  '[Item Manager] Load Favorite Items List Failed',
+  (payload: any) => ({payload}),
+);
+
 const allItemManagerActions = union({
   loadFolder,
   loadFolderSuccess,
@@ -278,16 +300,17 @@ const allItemManagerActions = union({
   loadItemList,
   loadItemListSuccess,
   loadItemListError,
-  loadTakeoffLists,
-  loadTakeoffListsSuccess,
-  loadTakeoffListsFailed,
+  loadFavoriteLists,
+  loadFavoriteListsSuccess,
+  loadFavoriteListsFailed,
   setActiveArea,
   setSelectedItem,
   setBreadCrumbs,
+  setToolbarItems,
   setHeader,
-  addTakeoffList,
-  addTakeoffListSuccess,
-  addTakeoffListFailed,
+  addFavoriteList,
+  addFavoriteListSuccess,
+  addFavoriteListFailed,
   openCreateCustomItemModal,
   closeCreateCustomItemModal,
   updateCreateItemFormState,
@@ -312,7 +335,13 @@ const allItemManagerActions = union({
   resetFolderState,
   editCustomItem,
   editCustomItemSuccess,
-  editCustomItemError
+  editCustomItemError,
+  addFavoriteListItem,
+  addFavoriteListItemSuccess,
+  addFavoriteListItemFailed,
+  loadFavorite,
+  loadFavoriteSuccess,
+  loadFavoriteFailed
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;

@@ -6,18 +6,21 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { WbsPartialState, WbsState } from './wbs.reducer';
 import { EMPTY, of } from 'rxjs';
 import * as WbsActions from './wbs.actions';
+import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 
 describe('WbsFacade', () => {
   const initialState: WbsState = {
     customerForest: 'forestId',
     customerTrees: [],
     wbsReferenceDataList: null,
-    nodes: [<any>{ treeName: 'treeName' }],
+    activeNodes: [<any>{ treeName: 'treeName' }],
+    deletedNodes: [],
     lastCreatedNode: <any>{ treeName: 'treeName' },
     nodesLoaded: false,
     additionalTreesToCreate: [],
     lastUsedNode: <any>{},
-    isManageWbsSliderOpened: false
+    isManageWbsSliderOpened: false,
+    isWbsUpdateInProgress: false,
   };
 
   let store: MockStore<WbsPartialState>;
@@ -86,18 +89,17 @@ describe('WbsFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(WbsFacade);
 
-    const forestId = 'ForestTest';
-    const treeId = 'TreeTest';
-    subject.loadNodes(forestId, treeId);
+    const expectedPayload = [{ forestId: 'ForestTest', treeId: 'TreeTest', deletedNodes: true }];
+    subject.loadNodes(expectedPayload);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.loadNodes({ forestId: forestId, treeId: treeId }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.loadNodes({ treesInformation: expectedPayload }));
   });
 
   it('customerWbsNodes$ should return the nodes provided by selector from store', () => {
     const expectedNodes = [<any>{ treeName: 'treeName' }];
 
     spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === wbsQuery.getNodes) {
+      if (selector === wbsQuery.getActiveNodes) {
         return of(expectedNodes);
       }
       return EMPTY;
@@ -178,7 +180,7 @@ describe('WbsFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(WbsFacade);
 
-    const wbsNode = <any> { nodeName: 'testNode'};
+    const wbsNode = <any>{ nodeName: 'testNode' };
     subject.setLastUserWbsNode(wbsNode);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setLastUserWbsNode({ lastUsedNode: wbsNode }));
@@ -202,9 +204,7 @@ describe('WbsFacade', () => {
 
       subject.toggleManageWbsSlider(true);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        WbsActions.toggleManageWbsSlider({ isOpened: true })
-      );
+      expect(mockStore.dispatch).toHaveBeenCalledWith(WbsActions.toggleManageWbsSlider({ isOpened: true }));
     });
   });
 
@@ -223,5 +223,43 @@ describe('WbsFacade', () => {
     const emits = [];
     subject.isManageWbsSliderOpened$.subscribe((result) => emits.push(result));
     expect(emits[0]).toEqual(true);
+  });
+
+  it('should return the update status of the manage wbs slider', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getIsWbsUpdateInProgress) {
+        return of(true);
+      }
+
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(WbsFacade);
+
+    const emits = [];
+    subject.isWbsUpdateInProgress$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('bulkUpdateNodes() should dispatch an bulkUpdateNodes() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(WbsFacade);
+
+    const wbsNodes: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'testNodeName',
+      },
+    ];
+    const treeId = 'testTreeId';
+    const forestId = 'testForestId';
+    subject.bulkUpdateNodes(wbsNodes, forestId, treeId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: forestId, treeId: treeId })
+    );
   });
 });

@@ -9,6 +9,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 
 describe('EstimateTakeoffComponent', () => {
   let component: EstimateTakeoffComponent;
@@ -17,6 +18,10 @@ describe('EstimateTakeoffComponent', () => {
   beforeEach(async(() => {
     const estimateTakeoffFacadeStub = {
       isAddTakeoffItemSliderOpened$: of(false)
+    };
+
+    const stateStub = <any> {
+      featureFavoriteListMgmt$: of(true)
     };
 
     TestBed.configureTestingModule({
@@ -29,7 +34,8 @@ describe('EstimateTakeoffComponent', () => {
       ],
       declarations: [EstimateTakeoffComponent],
       providers: [
-        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub }
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: StateService, useFactory: () => stateStub }
       ]
     }).compileComponents();
   }));
@@ -75,6 +81,14 @@ describe('EstimateTakeoffComponent', () => {
       component.onTakeoffToolbarAuditTrail();
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/audit-trail');
+    });
+    it('should navigate to /estimate-takeoff/favorites on onTakeOffToolbarFavoritesTakeoff call', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigateByUrl');
+
+      component.onTakeOffToolbarFavoritesTakeoff();
+
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/favorites');
     });
   });
 });

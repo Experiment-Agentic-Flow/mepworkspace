@@ -1,5 +1,5 @@
+import { Contract } from '@hcworkspace/data-models/estimate-models';
 import { Action, createReducer, on } from '@ngrx/store';
-import { Contract } from '../models/contract';
 import * as ContractsActions from './contracts.actions';
 
 export const CONTRACTS_FEATURE_KEY = 'contracts';
@@ -9,6 +9,8 @@ export interface ContractsState {
   contractsLoaded: boolean;
   isBusy: boolean;
   isPanelOpen: boolean;
+  selectedContractId?: string; 
+
 }
 
 export const initialContractsState: ContractsState = {
@@ -16,6 +18,7 @@ export const initialContractsState: ContractsState = {
   contractsLoaded: false,
   isBusy: false,
   isPanelOpen: false,
+  selectedContractId: undefined,
 };
 
 export interface ContractsPartialState {
@@ -27,11 +30,11 @@ const reducer = createReducer(
   on(ContractsActions.loadContractsSuccess, (state, action) => ({
     ...state,
     contracts: action.payload,
-    contractsLoaded: true,
+    contractsLoaded: true
   })),
   on(ContractsActions.loadContractsFailure, (state, action) => ({
     ...state,
-    contractsLoaded: false,
+    contractsLoaded: false
   })),
   on(ContractsActions.createContract, (state) => ({
     ...state,
@@ -58,7 +61,16 @@ const reducer = createReducer(
   on(ContractsActions.closePanel, (state) => ({
     ...state,
     isPanelOpen: false,
-  }))
+  })),
+  on(ContractsActions.selectContract, (state, action) => ({
+    ...state,
+    selectedContractId: action.payload,
+  })),
+  on(ContractsActions.loadContracts, (state) => ({
+    ...state,
+    contractsLoaded: false,
+    selectedContractId:undefined
+  })),
 );
 
 export function contractsReducer(state: ContractsState | undefined, action: Action) {

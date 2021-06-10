@@ -3,11 +3,12 @@ import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
   QuantityCellTemplateComponent,
+  SourceCellTemplateComponent,
   WorkBreakdownCellTemplateComponent,
+  WorkBreakdownEditCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { createColumnOptions, createCustomRule, createRangeRule } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
-import { data } from 'jquery';
 
 @Injectable({
   providedIn: 'root',
@@ -15,12 +16,24 @@ import { data } from 'jquery';
 export class TakeoffAuditTrailGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
+  source = createColumnOptions({
+    dataField: 'catalog',
+    caption: this.translocoService.translate('estimateTakeoff.grid.source'),
+    customCellTemplate: {
+      templateName: 'sourceTemplate',
+      component: SourceCellTemplateComponent,
+    },
+    cssClass: 'read-only-cell',
+    allowSorting: false,
+    allowFiltering: true,
+  });
+
   catalogNumber = createColumnOptions({
     dataField: 'catalogNumber',
     caption: this.translocoService.translate('estimateTakeoff.grid.catalogueNumber'),
     cssClass: 'read-only-cell',
     allowSorting: false,
-    allowFiltering: true
+    allowFiltering: true,
   });
 
   itemDescription = createColumnOptions({
@@ -29,7 +42,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     width: 300,
     cssClass: 'read-only-cell',
     allowSorting: false,
-    allowFiltering: true
+    allowFiltering: true,
   });
 
   workBreakdown = createColumnOptions({
@@ -39,9 +52,13 @@ export class TakeoffAuditTrailGridColumnDefinition {
       templateName: 'workBreakdownTemplate',
       component: WorkBreakdownCellTemplateComponent,
     },
-    allowEditing: false,
+    customEditCellTemplate: {
+      templateName: 'workBreakdownEditTemplate',
+      component: WorkBreakdownEditCellTemplateComponent,
+    },
+    allowEditing: true,
     allowSorting: false,
-    allowFiltering: true
+    allowFiltering: true,
   });
 
   size = createColumnOptions({
@@ -49,7 +66,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoff.grid.size'),
     cssClass: 'read-only-cell',
     allowSorting: false,
-    allowFiltering: true
+    allowFiltering: true,
   });
 
   quantity = createColumnOptions({
@@ -68,7 +85,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
         message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
         ignoreEmptyValue: false,
         reevaluate: true,
-        validationCallback: this.validateAssemblyQuantity
+        validationCallback: this.validateAssemblyQuantity,
       }),
       createRangeRule({
         max: 9999999999.999,
@@ -76,7 +93,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
         message: this.translocoService.translate('estimateTakeoff.quantityMessage'),
       }),
     ],
-    allowSorting: false
+    allowSorting: false,
   });
 
   price = createColumnOptions({
@@ -160,7 +177,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   });
 
   validateAssemblyQuantity(eventArg) {
-    if(eventArg.data.isAssembly && eventArg.value === 0){
+    if (eventArg.data.isAssembly && eventArg.value === 0) {
       return false;
     }
     return true;

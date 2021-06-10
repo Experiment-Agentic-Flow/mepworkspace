@@ -32,25 +32,31 @@ describe('Systems', () => {
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
+      await browser.sleep(3000);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
+      await browser.sleep(3000);
     }
   });
 
   afterEach(async () => {
     await _itemManagerHelper.Cleanup();
+    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
   describe('Canada', () => {
     it('Mechanical System', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
+      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
+      await browser.sleep(3000);
       await _systemsHelper.EstimateSetupForNewSystem(
         CompanySettingsResources.Canada,
         CompanySettingsResources.Mechanical,
         _estimate
       );
+      await browser.sleep(3000);
 
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
@@ -64,14 +70,17 @@ describe('Systems', () => {
     });
 
     it('Mechanical Item List', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
+      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
+      await browser.sleep(3000);
       await _systemsHelper.AddNewSystem(
         CompanySettingsResources.Canada,
         CompanySettingsResources.Mechanical,
         _estimate,
         SystemsResources.SanitaryVent
       );
+      await browser.sleep(3000);
 
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
@@ -85,14 +94,17 @@ describe('Systems', () => {
     });
 
     it('should create a custom system for Canada Mechanincal Company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
+      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
+      await browser.sleep(3000);
       await _systemsHelper.AddCustomSystem(
         CompanySettingsResources.Canada,
         CompanySettingsResources.Mechanical,
         _estimate,
         SystemsResources.CustomSystem
       );
+      await browser.sleep(3000);
 
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
@@ -106,13 +118,16 @@ describe('Systems', () => {
 
   describe('United States', () => {
     it('Mechanical System', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
+      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
+      await browser.sleep(3000);
       await _systemsHelper.EstimateSetupForNewSystem(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
         _estimate
       );
+      await browser.sleep(3000);
 
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
@@ -126,14 +141,17 @@ describe('Systems', () => {
     });
 
     it('Mechanical Item List', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
+      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
+      await browser.sleep(3000);
       await _systemsHelper.AddNewSystem(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
         _estimate,
         SystemsResources.SanitaryVent
       );
+      await browser.sleep(3000);
 
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
@@ -147,14 +165,17 @@ describe('Systems', () => {
     });
 
     it('should create a custom system for United States Mechanincal Company', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
+      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
+      await browser.sleep(3000);
       await _systemsHelper.AddCustomSystem(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
         _estimate,
         SystemsResources.CustomSystem
       );
+      await browser.sleep(3000);
 
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);

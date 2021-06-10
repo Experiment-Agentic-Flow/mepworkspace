@@ -11,7 +11,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { WbsService } from '../services/wbs.service';
 import { WbsStateService } from '../application-services/wbs-state.service';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
-import { ServiceResponse } from 'trimble-connect-sdk';
+import { ListNodesResponse, ServiceResponse } from 'trimble-connect-sdk';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { WbsConfig } from '../config/wbsConfig';
@@ -198,16 +198,32 @@ export class WbsEffects {
     this.actions$.pipe(
       ofType(WbsActions.loadNodes),
       switchMap((action) => {
-        return this.organizerService.listNodesWithRetry(action.forestId, action.treeId).pipe(
+        const loadNodesRequests: Observable<ServiceResponse<ListNodesResponse>>[] = [];
+        action.treesInformation.forEach((treeInformation) => {
+          loadNodesRequests.push(
+            this.organizerService.listNodesWithRetry(
+              treeInformation.forestId,
+              treeInformation.treeId,
+              treeInformation.deletedNodes
+            )
+          );
+        });
+
+        return zip(...loadNodesRequests).pipe(
           map((result) => {
-            const nodes: WbsNode[] = result.data.items.map(
-              (item) => <WbsNode>{ forestId: item.forestId, id: item.id, nodeName: item.name, treeId: item.treeId }
-            );
+            let nodes: WbsNode[] = [];
+            result.forEach((nodeList) => {
+              nodes = nodes.concat(
+                nodeList.data.items.map(
+                  (item) => <WbsNode>{ forestId: item.forestId, id: item.id, nodeName: item.name, treeId: item.treeId, deleted: item.deleted }
+                )
+              );
+            });
             return WbsActions.loadNodesSuccess({ payload: nodes });
           }),
           catchError((error) => {
             if (error.retry === true) {
-              return of(WbsActions.loadNodes({ forestId: action.forestId, treeId: action.treeId }));
+              return of(WbsActions.loadNodes({ treesInformation: action.treesInformation }));
             }
             this.logsFacade.saveLog(`${error.message}`, 'error');
             return of(WbsActions.loadNodesError());
@@ -406,6 +422,45 @@ export class WbsEffects {
         }
 
         return WbsActions.additionalTreesForForestChecked();
+      })
+    )
+  );
+
+  bulkUpdateNodes$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.bulkUpdateNodes),
+      exhaustMap((action) => {
+        return this.organizerService.bulkUpdateNodes(action.nodes, action.forestId, action.treeId).pipe(
+          map((result) => {
+            if (result.response.ok) {
+              const resultNodes: WbsNode[] = result.data.nodes.map((node) => {
+                const nodeResult = <WbsNode>{
+                  id: node.id,
+                  forestId: node.forestId,
+                  treeId: node.treeId,
+                  nodeName: node.name,
+                };
+                nodeResult.deleted = node.deleted !== undefined ? node.deleted : false;
+                return nodeResult;
+              });
+              return WbsActions.bulkUpdateNodesSuccess({ nodes: resultNodes });
+            } else {
+              const resultStatus = result.response.status;
+              const resultStatusText = result.response.statusText;
+
+              throw new Error(
+                this.translocoService.translate('workBreakdownStructure.workBreakdownData.bulkUpdateNodesFailed', {
+                  resultStatus: resultStatus,
+                  resultStatusText: resultStatusText,
+                })
+              );
+            }
+          }),
+          catchError((error) => {
+            this.logsFacade.saveLog(`${error.message}`, 'error');
+            return of(WbsActions.wbsError());
+          })
+        );
       })
     )
   );

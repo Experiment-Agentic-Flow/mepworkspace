@@ -30,6 +30,19 @@ describe('ItemManager Selectors', () => {
     expect(results[1]).toEqual(<any> {name: "bread2", path: "mockpath2"});
   });
 
+  it('should return the toolbarItems', () => {
+    const storeState = {
+      itemManager: {
+       toolbarItems: [{text: "test1"},{text: "test2"} ]
+      }
+    };
+
+    const results = itemManagerQuery.getToolbarItems(storeState);
+    expect(results.length).toBe(2);
+    expect(results[0]).toEqual(<any> {text: "test1"});
+    expect(results[1]).toEqual(<any> {text: "test2"});
+  });
+
   it('should return the header', () => {
     const storeState = {
       itemManager: {
@@ -40,20 +53,20 @@ describe('ItemManager Selectors', () => {
     expect(results).toEqual("Mock Header");
   });
 
-  it('should return takeofflistsLoaded', () => {
+  it('should return favoriteListsLoaded', () => {
     const storeState = {
       itemManager: {
-        takeoffListsLoaded: true
+        favoriteListsLoaded: true
       }
     };
-    const results = itemManagerQuery.getTakeoffListsLoaded(storeState);
+    const results = itemManagerQuery.getFavoriteListsLoaded(storeState);
     expect(results).toEqual(true);
   });
 
-  it('should return the takeoff lists', () => {
+  it('should return the favorite lists', () => {
     const storeState = {
       itemManager: {
-        takeoffLists : [
+        favoriteLists : [
           {
             id: '1001',
             name: 'List1'
@@ -70,7 +83,7 @@ describe('ItemManager Selectors', () => {
       }
     };
 
-    const results = itemManagerQuery.getTakeoffLists(storeState);
+    const results = itemManagerQuery.getFavoriteLists(storeState);
     expect(results.length).toBe(3);
     expect(results[0]).toEqual(<any>  { id: '1001', name: 'List1' });
     expect(results[1]).toEqual(<any>  { id: '1002', name: 'List2' });
@@ -433,7 +446,7 @@ describe('ItemManager Selectors', () => {
     const result = itemManagerQuery.getCachedCreateCustomItemData(storeState);
     expect(result).toEqual(null);
   });
- 
+
   describe('getMaterialsList', () => {
     it('should return the material lists', () => {
       const storeState = {
@@ -475,7 +488,7 @@ describe('ItemManager Selectors', () => {
       expect(result).toEqual( ["Wickes", "BandQ", "Bosch","Trimble"]);
     });
   });
-  
+
   describe('getItemListPartsLoaded', () => {
     it('should return the value of itemListPartsLoaded', () => {
       const storeState = {
@@ -485,7 +498,7 @@ describe('ItemManager Selectors', () => {
       };
 
       const result = itemManagerQuery.getItemListPartsLoaded(storeState);
-      
+
       expect(result).toEqual(true);
     });
   });
@@ -499,8 +512,22 @@ describe('ItemManager Selectors', () => {
       };
 
       const result = itemManagerQuery.getItemListLoaded(storeState);
-      
+
       expect(result).toEqual(true);
+    });
+  });
+
+  describe('getSelectedFavorite', () => {
+    it('should return the value of selected favorite', () => {
+      const storeState = {
+        itemManager: {
+          selectedFavorite : {id: "test"}
+        }
+      };
+
+      const result = itemManagerQuery.getSelectedFavorite(storeState);
+
+      expect(result).toEqual(<any>{id: "test"});
     });
   });
 });

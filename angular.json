@@ -472,30 +472,6 @@
         }
       }
     },
-    "share": {
-      "root": "libs/share",
-      "sourceRoot": "libs/share/src",
-      "projectType": "library",
-      "prefix": "mep",
-      "architect": {
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/share/src/test.ts",
-            "tsConfig": "libs/share/tsconfig.spec.json",
-            "karmaConfig": "libs/share/karma.conf.js"
-          },
-          "outputs": ["testreports/share"]
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/share/tsconfig.lib.json", "libs/share/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**"]
-          }
-        }
-      }
-    },
     "ui-common": {
       "root": "libs/ui-common",
       "sourceRoot": "libs/ui-common/src",
@@ -3352,38 +3328,6 @@
         }
       }
     },
-    "hcui-takeoff-data-access": {
-      "projectType": "library",
-      "root": "libs/hcui/takeoff/data-access",
-      "sourceRoot": "libs/hcui/takeoff/data-access/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/hcui/takeoff/data-access/tsconfig.lib.json",
-              "libs/hcui/takeoff/data-access/tsconfig.spec.json"
-            ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/takeoff/data-access/**/*"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/hcui/takeoff/data-access/src/test.ts",
-            "tsConfig": "libs/hcui/takeoff/data-access/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/takeoff/data-access/karma.conf.js"
-          },
-          "outputs": ["testreports/hcui-takeoff-data-access"]
-        }
-      },
-      "schematics": {
-        "@nrwl/angular:component": {
-          "styleext": "scss"
-        }
-      }
-    },
     "hcui-item-manager-data-access": {
       "projectType": "library",
       "root": "libs/hcui/item-manager/data-access",
@@ -4547,126 +4491,30 @@
         }
       }
     },
-    "hcui-content-providers-item-library-data-access": {
+    "hcui-content-providers-my-content-data-access": {
       "projectType": "library",
-      "root": "libs/hcui/content-providers/item-library/data-access",
-      "sourceRoot": "libs/hcui/content-providers/item-library/data-access/src",
+      "root": "libs/hcui/content-providers/my-content/data-access",
+      "sourceRoot": "libs/hcui/content-providers/my-content/data-access/src",
       "prefix": "hcworkspace",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": [
-              "libs/hcui/content-providers/item-library/data-access/tsconfig.lib.json",
-              "libs/hcui/content-providers/item-library/data-access/tsconfig.spec.json"
+              "libs/hcui/content-providers/my-content/data-access/tsconfig.lib.json",
+              "libs/hcui/content-providers/my-content/data-access/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/content-providers/item-library/data-access/**/*"]
+            "exclude": ["**/node_modules/**", "!libs/hcui/content-providers/my-content/data-access/**/*"]
           }
         },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "main": "libs/hcui/content-providers/item-library/data-access/src/test.ts",
-            "tsConfig": "libs/hcui/content-providers/item-library/data-access/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/content-providers/item-library/data-access/karma.conf.js"
+            "main": "libs/hcui/content-providers/my-content/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/content-providers/my-content/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/content-providers/my-content/data-access/karma.conf.js"
           },
-          "outputs": ["testreports/hcui-content-providers-item-library-data-access"]
-        }
-      },
-      "schematics": {
-        "@nrwl/angular:component": {
-          "style": "scss"
-        }
-      }
-    },
-    "hcui-purchase-orders-ui": {
-      "projectType": "library",
-      "root": "libs/hcui/purchase-orders/ui",
-      "sourceRoot": "libs/hcui/purchase-orders/ui/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/hcui/purchase-orders/ui/tsconfig.lib.json",
-              "libs/hcui/purchase-orders/ui/tsconfig.spec.json"
-            ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/purchase-orders/ui/**"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/hcui/purchase-orders/ui/src/test.ts",
-            "tsConfig": "libs/hcui/purchase-orders/ui/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/purchase-orders/ui/karma.conf.js"
-          },
-          "outputs": ["testreports/hcui-purchase-orders-ui"]
-        }
-      },
-      "schematics": {
-        "@nrwl/angular:component": {
-          "style": "scss"
-        }
-      }
-    },
-    "hcui-purchase-orders-feature": {
-      "projectType": "library",
-      "root": "libs/hcui/purchase-orders/feature",
-      "sourceRoot": "libs/hcui/purchase-orders/feature/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/hcui/purchase-orders/feature/tsconfig.lib.json",
-              "libs/hcui/purchase-orders/feature/tsconfig.spec.json"
-            ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/purchase-orders/feature/**"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/hcui/purchase-orders/feature/src/test.ts",
-            "tsConfig": "libs/hcui/purchase-orders/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/purchase-orders/feature/karma.conf.js"
-          },
-          "outputs": ["testreports/hcui-purchase-orders-feature"]
-        }
-      },
-      "schematics": {
-        "@nrwl/angular:component": {
-          "style": "scss"
-        }
-      }
-    },
-    "hcui-purchase-orders-data-access": {
-      "projectType": "library",
-      "root": "libs/hcui/purchase-orders/data-access",
-      "sourceRoot": "libs/hcui/purchase-orders/data-access/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/hcui/purchase-orders/data-access/tsconfig.lib.json",
-              "libs/hcui/purchase-orders/data-access/tsconfig.spec.json"
-            ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/purchase-orders/data-access/**"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/hcui/purchase-orders/data-access/src/test.ts",
-            "tsConfig": "libs/hcui/purchase-orders/data-access/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/purchase-orders/data-access/karma.conf.js"
-          },
-          "outputs": ["testreports/hcui-purchase-orders-data-access"]
+          "outputs": ["testreports/hcui-content-providers-my-content-data-access"]
         }
       },
       "schematics": {
@@ -5274,110 +5122,6 @@
         }
       }
     },
-    "hcui-procurement-lists-data-access": {
-      "projectType": "library",
-      "root": "libs/hcui/procurement-lists/data-access",
-      "sourceRoot": "libs/hcui/procurement-lists/data-access/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/hcui/procurement-lists/data-access/tsconfig.lib.json",
-              "libs/hcui/procurement-lists/data-access/tsconfig.spec.json"
-            ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/procurement-lists/data-access/**/*"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/hcui/procurement-lists/data-access/src/test.ts",
-            "tsConfig": "libs/hcui/procurement-lists/data-access/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/procurement-lists/data-access/karma.conf.js"
-          },
-          "outputs": ["testreports/hcui-procurement-lists-data-access"]
-        }
-      },
-      "schematics": {
-        "@schematics/angular:component": {
-          "style": "scss"
-        }
-      }
-    },
-    "hcui-procurement-lists-feature": {
-      "projectType": "library",
-      "root": "libs/hcui/procurement-lists/feature",
-      "sourceRoot": "libs/hcui/procurement-lists/feature/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/hcui/procurement-lists/feature/tsconfig.lib.json",
-              "libs/hcui/procurement-lists/feature/tsconfig.spec.json"
-            ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/procurement-lists/feature/**/*"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/hcui/procurement-lists/feature/src/test.ts",
-            "tsConfig": "libs/hcui/procurement-lists/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/procurement-lists/feature/karma.conf.js",
-            "styles": ["apps/hcui/src/styles.scss"],
-            "stylePreprocessorOptions": {
-              "includePaths": ["apps/hcui/src/styles"]
-            }
-          },
-          "outputs": ["testreports/hcui-procurement-lists-feature"]
-        }
-      },
-      "schematics": {
-        "@schematics/angular:component": {
-          "style": "scss"
-        }
-      }
-    },
-    "hcui-procurement-lists-ui": {
-      "projectType": "library",
-      "root": "libs/hcui/procurement-lists/ui",
-      "sourceRoot": "libs/hcui/procurement-lists/ui/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/hcui/procurement-lists/ui/tsconfig.lib.json",
-              "libs/hcui/procurement-lists/ui/tsconfig.spec.json"
-            ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/procurement-lists/ui/**/*"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/hcui/procurement-lists/ui/src/test.ts",
-            "tsConfig": "libs/hcui/procurement-lists/ui/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/procurement-lists/ui/karma.conf.js",
-            "styles": ["apps/hcui/src/styles.scss"],
-            "stylePreprocessorOptions": {
-              "includePaths": ["apps/hcui/src/styles"]
-            }
-          },
-          "outputs": ["testreports/hcui-procurement-lists-ui"]
-        }
-      },
-      "schematics": {
-        "@schematics/angular:component": {
-          "style": "scss"
-        }
-      }
-    },
     "contentbrowser-e2e": {
       "root": "apps/contentbrowser-e2e",
       "projectType": "application",
@@ -5461,9 +5205,10 @@
               "node_modules/devextreme/dist/css/dx.common.css",
               "node_modules/devextreme/dist/css/dx.light.css",
               "node_modules/@ng-select/ng-select/themes/default.theme.css",
+              "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
               "apps/livecount/src/styles.scss"
             ],
-            "scripts": [],
+            "scripts": ["node_modules/jquery/dist/jquery.js"],
             "allowedCommonJsDependencies": ["devextreme", "flat"]
           },
           "configurations": {
@@ -5589,7 +5334,7 @@
             "tsConfig": "apps/livecount/tsconfig.spec.json",
             "karmaConfig": "apps/livecount/karma.conf.js",
             "styles": [],
-            "scripts": [],
+            "scripts": ["node_modules/jquery/dist/jquery.js"],
             "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"]
           },
           "outputs": ["testreports/livecount"]
@@ -5927,10 +5672,7 @@
               "libs/shared/drawings/feature/tsconfig.lib.json",
               "libs/shared/drawings/feature/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/drawings/feature/**/*"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/shared/drawings/feature/**/*"]
           }
         },
         "test": {
@@ -5962,10 +5704,7 @@
               "libs/shared/drawings/data-access/tsconfig.lib.json",
               "libs/shared/drawings/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/drawings/data-access/**/*"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/shared/drawings/data-access/**/*"]
           }
         },
         "test": {
@@ -5997,10 +5736,7 @@
               "libs/shared/mep-license/data-access/tsconfig.lib.json",
               "libs/shared/mep-license/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/mep-license/data-access/**/*"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/shared/mep-license/data-access/**/*"]
           }
         },
         "test": {
@@ -6010,9 +5746,7 @@
             "tsConfig": "libs/shared/mep-license/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/shared/mep-license/data-access/karma.conf.js"
           },
-          "outputs": [
-            "testreports/shared-mep-license-data-access"
-          ]
+          "outputs": ["testreports/shared-mep-license-data-access"]
         }
       },
       "schematics": {
@@ -6034,10 +5768,7 @@
               "libs/shared/mep-license/feature/tsconfig.lib.json",
               "libs/shared/mep-license/feature/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/mep-license/feature/**/*"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/shared/mep-license/feature/**/*"]
           }
         },
         "test": {
@@ -6047,9 +5778,131 @@
             "tsConfig": "libs/shared/mep-license/feature/tsconfig.spec.json",
             "karmaConfig": "libs/shared/mep-license/feature/karma.conf.js"
           },
-          "outputs": [
-            "testreports/shared-mep-license-feature"
-          ]
+          "outputs": ["testreports/shared-mep-license-feature"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-old-takeoff-data-access": {
+      "projectType": "library",
+      "root": "libs/hcui/old-takeoff/data-access",
+      "sourceRoot": "libs/hcui/old-takeoff/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/old-takeoff/data-access/tsconfig.lib.json",
+              "libs/hcui/old-takeoff/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/old-takeoff/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/old-takeoff/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/old-takeoff/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/old-takeoff/data-access/karma.conf.js"
+          },
+          "outputs": ["testreports/hcui-old-takeoff-data-access"]
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
+    "teklamep-shared-filters": {
+      "projectType": "library",
+      "root": "libs/teklamep/shared/filters",
+      "sourceRoot": "libs/teklamep/shared/filters/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/teklamep/shared/filters/tsconfig.lib.json",
+              "libs/teklamep/shared/filters/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/filters/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/shared/filters/src/test.ts",
+            "tsConfig": "libs/teklamep/shared/filters/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/shared/filters/karma.conf.js"
+          },
+          "outputs": ["testreports/teklamep-shared-filters"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-annotations-feature": {
+      "projectType": "library",
+      "root": "libs/shared/annotations/feature",
+      "sourceRoot": "libs/shared/annotations/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/annotations/feature/tsconfig.lib.json",
+              "libs/shared/annotations/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/annotations/feature/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/annotations/feature/src/test.ts",
+            "tsConfig": "libs/shared/annotations/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/annotations/feature/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-annotations-feature"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-shared-feature": {
+      "projectType": "library",
+      "root": "libs/hcui/shared/feature",
+      "sourceRoot": "libs/hcui/shared/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/hcui/shared/feature/tsconfig.lib.json", "libs/hcui/shared/feature/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/hcui/shared/feature/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/shared/feature/src/test.ts",
+            "tsConfig": "libs/hcui/shared/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/shared/feature/karma.conf.js"
+          }
         }
       },
       "schematics": {

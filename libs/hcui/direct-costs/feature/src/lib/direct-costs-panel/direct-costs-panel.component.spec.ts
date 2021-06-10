@@ -68,6 +68,16 @@ describe('DirectCostsPanelComponent', () => {
     expect(closeDirectCostsPanelSpy).toHaveBeenCalledWith('close');
   });
 
+  describe('Getters', () => {
+    it('shoud return the correct status value from the enum', () => {
+      fixture = TestBed.createComponent(DirectCostsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.status.Approved).toEqual(Status.Approved);
+    });
+  });
+
   describe('onSubmit', () => {
     it('should set isFormSubmitted to true when submit button is pressed', () => {
       fixture = TestBed.createComponent(DirectCostsPanelComponent);
@@ -104,6 +114,63 @@ describe('DirectCostsPanelComponent', () => {
       expect(initFormSpy).toHaveBeenCalled();
       expect(component.isFormSubmitted).toEqual(false);
     });
+
+    it('should emit saveDirectCost event when Create button is pressed ', () => {
+      fixture = TestBed.createComponent(DirectCostsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.directCostsForm.controls['category'].setValue(Category.GeneralExpenses);
+      component.directCostsForm.controls['description'].setValue('description');
+      spyOn(component.saveDirectCost, 'emit');
+
+      component.onSubmit();
+
+      expect(component.saveDirectCost.emit).toHaveBeenCalledTimes(1);
+    });
+
+    it('getFormValue should return the value in the form when there is a value filled', () => {
+      fixture = TestBed.createComponent(DirectCostsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const directCost = {
+        id: '',
+        description: 'test',
+      };
+      component.directCostsForm.patchValue(directCost);
+      const result = component.getFormValue('description');
+
+      expect(result).toEqual('test');
+    });
+
+    it('getFormValue should return 0 when form control has 0 value', () => {
+      fixture = TestBed.createComponent(DirectCostsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const directCost = {
+        id: '',
+        quantity: 0,
+      };
+      component.directCostsForm.patchValue(directCost);
+      const result = component.getFormValue('quantity');
+
+      expect(result).toEqual(0);
+    });
+
+    using
+      .cases([null], [undefined])
+      .it('getFormValue should return empty string when the value is invalid', (value) => {
+        fixture = TestBed.createComponent(DirectCostsPanelComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        const directCost = {
+          id: '',
+          description: value,
+        };
+        component.directCostsForm.patchValue(directCost);
+        const result = component.getFormValue('description');
+
+        expect(result).toEqual('');
+      });
   });
 
   it('should set isFormSubmitted to false and replace changed properties in directCostsForm when side panel is opened', () => {
@@ -161,6 +228,82 @@ describe('DirectCostsPanelComponent', () => {
           expect(component.showWarningForRequiredDescription).toBe(true);
         }
       );
+
+    using
+      .cases([''], [null], [undefined])
+      .it(
+        'should show warning when quantity is empty, null or undefined and status value is Approved and submit button is pressed',
+        (quantity) => {
+          fixture = TestBed.createComponent(DirectCostsPanelComponent);
+          component = fixture.componentInstance;
+          fixture.detectChanges();
+          component.directCostsForm.controls['quantity'].setValue(quantity);
+          const newStatus = { key: Status.Approved, name: 'Approved' };
+
+          component.onStatusChanged(newStatus);
+          component.isFormSubmitted = true;
+
+          expect(component.directCostsForm.controls['quantity'].invalid).toBe(true);
+          expect(component.showWarningForRequiredQuantity).toBe(true);
+        }
+      );
+
+    using
+      .cases([''], [null], [undefined])
+      .it(
+        'should show warning when cost is empty, null or undefined and status value is Approved and submit button is pressed',
+        (cost) => {
+          fixture = TestBed.createComponent(DirectCostsPanelComponent);
+          component = fixture.componentInstance;
+          fixture.detectChanges();
+          component.directCostsForm.controls['cost'].setValue(cost);
+          const newStatus = { key: Status.Approved, name: 'Approved' };
+
+          component.onStatusChanged(newStatus);
+          component.isFormSubmitted = true;
+
+          expect(component.directCostsForm.controls['cost'].invalid).toBe(true);
+          expect(component.showWarningForRequiredCost).toBe(true);
+        }
+      );
+
+    using
+      .cases([''], [null], [undefined])
+      .it(
+        'should not show warning when quantity is empty, null or undefined and status value is Non Approved and submit button is pressed',
+        (quantity) => {
+          fixture = TestBed.createComponent(DirectCostsPanelComponent);
+          component = fixture.componentInstance;
+          fixture.detectChanges();
+          component.directCostsForm.controls['quantity'].setValue(quantity);
+          const newStatus = { key: Status.NonApproved, name: 'Non approved' };
+
+          component.onStatusChanged(newStatus);
+          component.isFormSubmitted = true;
+
+          expect(component.directCostsForm.controls['quantity'].invalid).toBe(false);
+          expect(component.showWarningForRequiredQuantity).toBe(false);
+        }
+      );
+
+    using
+      .cases([''], [null], [undefined])
+      .it(
+        'should not show warning when cost is empty, null or undefined and status value is Non Approved and submit button is pressed',
+        (cost) => {
+          fixture = TestBed.createComponent(DirectCostsPanelComponent);
+          component = fixture.componentInstance;
+          fixture.detectChanges();
+          component.directCostsForm.controls['cost'].setValue(cost);
+          const newStatus = { key: Status.NonApproved, name: 'Non approved' };
+
+          component.onStatusChanged(newStatus);
+          component.isFormSubmitted = true;
+
+          expect(component.directCostsForm.controls['cost'].invalid).toBe(false);
+          expect(component.showWarningForRequiredCost).toBe(false);
+        }
+      );
   });
 
   describe('Direct Costs form values changes', () => {
@@ -192,7 +335,7 @@ describe('DirectCostsPanelComponent', () => {
       fixture = TestBed.createComponent(DirectCostsPanelComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      const newStatus = { key: 'NonApproved', name: 'Non approved' };
+      const newStatus = { key: Status.NonApproved, name: 'Non approved' };
 
       component.onStatusChanged(newStatus);
 
@@ -202,23 +345,30 @@ describe('DirectCostsPanelComponent', () => {
   });
 
   describe('Total value calculations', () => {
-    using
-      .cases(
-        [{ quantity: 10, cost: 5, total: 50 }],
-        [{ quantity: null, cost: null, total: null }],
-        [{ quantity: 10, cost: null, total: null }],
-        [{ quantity: null, cost: 5, total: null }]
-      )
-      .it('should set total to different values depending on the values of quantity and cost', (configuration) => {
-        fixture = TestBed.createComponent(DirectCostsPanelComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-        component.quantity = configuration.quantity;
-        component.cost = configuration.cost;
+    it('should emit calculateTotal event when quantity or cost changes and is not null', () => {
+      fixture = TestBed.createComponent(DirectCostsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.quantity = 5;
+      component.cost = 2;
+      spyOn(component.calculateTotalCost, 'emit');
 
-        component.calculateTotal();
+      component.calculateTotal();
 
-        expect(component.total).toEqual(configuration.total);
-      });
+      expect(component.calculateTotalCost.emit).toHaveBeenCalledWith({ quantity: 5, cost: 2 });
+    });
+  });
+
+  it('should not emit calculateTotal event when quantity or cost changes and one of them is null', () => {
+    fixture = TestBed.createComponent(DirectCostsPanelComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.quantity = null;
+    component.cost = 2;
+    spyOn(component.calculateTotalCost, 'emit');
+
+    component.calculateTotal();
+
+    expect(component.calculateTotalCost.emit).not.toHaveBeenCalled();
   });
 });

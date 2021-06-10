@@ -6,9 +6,13 @@ import { Component, OnInit } from '@angular/core';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { Store, select } from '@ngrx/store';
-import { Product } from '@hcworkspace/teklamep/productselector/util';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { FORBIDDEN, UNAUTHORIZED } from 'http-status-codes';
+import { EntityState } from '../+state/content-browser.reducer';
+import { ContentBrowserFacade } from '../+state/content-browser.facade';
+import { combineLatest } from 'rxjs';
+import { Breadcrumb } from '@hcworkspace/shared/ui';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-content-browser-shell',
@@ -16,25 +20,38 @@ import { FORBIDDEN, UNAUTHORIZED } from 'http-status-codes';
   styleUrls: ['./content-browser-shell.component.scss'],
 })
 export class ContentBrowserShellComponent implements OnInit {
-  foundTrimbleId = '';
   boundObjectName: string;
   parsedValue: string;
   boundMethodNamePrimaryButton = 'getSelectionResult';
   boundMethodNameSecondaryButton = 'closeWindow';
-  isPrimaryButtonEnabled = true;
+  isPrimaryButtonEnabled = false;
+  selectedFilterIds: string[] = [];
+  breadCrumbs: Breadcrumb[] = [{ name: 'test' }, { name: 'test' }];
 
-  private selectedItem: Product;
+  private selectedItem: any;
 
   constructor(
+    private contentBrowserFacade: ContentBrowserFacade,
     private readonly userInfoStore: Store<fromSharedState.UserInfoState>,
     private readonly errorStore: Store<fromSharedState.ErrorState>,
-    private readonly handlerService: ErrorHandlerService
-  ) {}
+    private readonly entityStore: Store<EntityState>,
+    private readonly handlerService: ErrorHandlerService,
+    private router: Router
+  ) {
+    combineLatest([
+      this.contentBrowserFacade.filterCategories$,
+      this.contentBrowserFacade.selectedFilterCategories$,
+    ]).subscribe(([_, selectedFilterCategories]) => {
+      this.selectedFilterIds = selectedFilterCategories.map((filter) => filter.id);
+      this.breadCrumbs = selectedFilterCategories.map((filter) => ({ name: filter.filterHeading }));
+    });
+  }
 
   ngOnInit(): void {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
     this.setError();
+    this.setSelectedItem();
     this.userInfoStore.dispatch(fromSharedState.getUserInfo());
   }
 
@@ -72,6 +89,35 @@ export class ContentBrowserShellComponent implements OnInit {
       // if a warning occurs, the selector will emit the warning, which will be handled by error handling service
       if (!!warning) {
         this.handlerService.toggleWarning(warning);
+      }
+    });
+  }
+
+  selectionIndexChanged(index: number) {
+    const selectedIds = this.selectedFilterIds.slice(0, index);
+    this.contentBrowserFacade.updateSelectedFilters(selectedIds);
+    this.contentBrowserFacade.changeSelectedEntity({});
+    this.router.navigate(['/selector']);
+  }
+
+  private setSelectedItem() {
+    this.contentBrowserFacade.selectedEntity$.subscribe((selectedEntity) => {
+      this.selectedItem = selectedEntity;
+      if (this.selectedItem) {
+        this.isPrimaryButtonEnabled = Object.keys(this.selectedItem).length !== 0 ? true : false;
+      }
+      if (!this.isPrimaryButtonEnabled) {
+        return;
+      }
+      if (window.parent !== window.self && this.selectedItem !== null && window[this.boundObjectName] === undefined) {
+        this.parsedValue = JSON.stringify({
+          trimble_id: this.selectedItem.componentId,
+          trimbim_url: this.selectedItem.trimbimUrl,
+        });
+      } else {
+        this.parsedValue = JSON.stringify({
+          trimble_id: this.selectedItem ? this.selectedItem.componentId : '',
+        });
       }
     });
   }

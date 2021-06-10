@@ -26,7 +26,22 @@
     "loggingOut": "Logging Out...",
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
-    "statusLabel": "Status"
+    "statusLabel": "Status",
+    "estimateName": "Estimate name",
+    "estimateNameLength": "Estimate name cannot exceed 100 characters",
+    "estimateNameRequired": "Estimate name is required",
+    "estimateID": "Estimate ID",
+    "estimateIdRequired": "Estimate ID is required",
+    "dateAndTime": "Estimate due date & time",
+    "measurementUnits": "Measurement Units",
+    "laborUnits": "Labor Units",
+    "editEstimate": "Edit Estimate",
+    "duplicateEstimate": "Duplicate estimate",
+    "saveEstimateButton": "Save estimate",
+    "createEstimateButton": "Create estimate"
+  },
+  "menu": {
+    "takeoff": "Takeoff"
   },
   "drawings": {
     "title": "Upload your drawings",
@@ -37,7 +52,10 @@
     "continue": "Continue",
     "searchByDrawingName": "Search by drawing name",
     "nextTakeOff": "Next: Begin Takeoff",
-    "uploaded": "Uploaded"
+    "uploaded": "Uploaded",
+    "deleteDrawing": "Delete drawing",
+    "cannotDeleteHeader": "Unable to delete drawing",
+    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing."
   },
   "ticksheet": {
     "noDrawing": "No drawing"
@@ -301,5 +319,42 @@
     "YE": "Yemen",
     "ZM": "Zambia",
     "ZW": "Zimbabwe"
+  },
+  "graphicalTakeoff" :{
+    "upload": "Upload",
+    "deleteTakeoff": {
+      "title": "Delete Takeoff",
+      "deleteButton": "Delete",
+      "cancelButton": "Cancel",
+      "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
+    },
+    "footer": {
+      "scale": "Scale"
+
+    },
+    "drawingScale": {
+      "noScaleSet": "No Scale Set"
+    },
+    "filterList": "Filter list",
+    "uploadYourDrawingsModalTitle": "Upload your drawings"
+  },
+  "takeoff":{
+    "footer":{
+      "rectangle": "Rectangle",
+      "circle": "Circle",
+      "note": "Note",
+      "pan": "Pan",
+      "zoomIn": "Zoom In",
+      "zoomOut": "Zoom Out",
+      "polygon": "Polygon",
+      "dimension": "Dimension",
+      "highlighter": "Highlighter"
+    },
+    "drawingScale": {
+      "noScale": "No Scale",
+      "noScaleSet": "No Scale Set",
+      "calibrateDrawing": "Calibrate Drawing"
+    }
   }
+
 }

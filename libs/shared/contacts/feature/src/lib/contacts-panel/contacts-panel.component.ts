@@ -12,6 +12,7 @@ export class ContactsPanelComponent implements OnInit {
   private currentSelectedContact: Contact;
   @Input() isSpinnerVisible: boolean;
   @Input() isPanelOpen: boolean;
+  @Input() width: number;
   @Output() public closeContactsPanel = new EventEmitter<any>();
   @Output() public saveContact = new EventEmitter<Contact>();
   @Output() public deleteContact = new EventEmitter<string>();
@@ -43,11 +44,7 @@ export class ContactsPanelComponent implements OnInit {
     this.updateChangedObject(true);
   }
 
-  onClosePanel() {
-    this.dialogResult(this.closePanel.bind(this), this.isEdit);
-  }
-
-  private closePanel() {
+  closePanel() {
     this.reset();
     this.closeContactsPanel.emit('close');
   }

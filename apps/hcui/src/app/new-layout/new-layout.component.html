@@ -1,13 +1,13 @@
-<div fxFlexFill fxLayout="column" [mepBusy]="showBusy$ | async" mepBusySize="large" class="h-100" *transloco="let t; read:'menu'">
-  <div fxFlex="42px" fxLayoutAlign="start center">
+<div fxFlexFill fxLayout="column" [mepBusy]="showBusy$ | async" mepBusySize="large" *transloco="let t; read:'menu'">
+  <div fxFlex="40px" fxLayoutAlign="start center">
     <mep-top-navigation (hamburgerButtonIsClicked)="hamburgerClickEventHandler($event)"></mep-top-navigation>
   </div>
 
-  <div fxFlex fxFlexFill fxLayout="row">
-    <div [fxFlex]="sidebarWidth">
+  <div fxFlex fxFlexFill fxLayout="row" id="centralContainer">
+    <div *ngIf="isSidebarShown" [fxFlex]="sidebarWidth"  [ngClass]="!isSidebarExpanded ? 'sidebar-no-expanded' : ''">
       <mep-left-navigation></mep-left-navigation>
     </div>
-    <div fxFlex>
+    <div fxFlex id="mainContent">
       <router-outlet></router-outlet>
     </div>
   </div>

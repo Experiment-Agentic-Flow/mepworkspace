@@ -2,6 +2,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-estimate-takeoff',
@@ -13,9 +14,11 @@ export class EstimateTakeoffComponent implements OnInit {
 
   URL_ROOT = '/estimate-takeoff';
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
+  showFavoritesTakeoff$ = this.stateService.featureFavoriteListMgmt$;
 
   constructor(private router: Router,
-    private estimateTakeoffFacade: EstimateTakeoffFacade) {}
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private stateService: StateService) {}
 
   ngOnInit() {
   }
@@ -30,5 +33,9 @@ export class EstimateTakeoffComponent implements OnInit {
 
   onTakeoffToolbarAuditTrail() {
     this.router.navigateByUrl(`${this.URL_ROOT}/audit-trail`);
+  }
+
+  onTakeOffToolbarFavoritesTakeoff() {
+    this.router.navigateByUrl(`${this.URL_ROOT}/favorites`);
   }
 }

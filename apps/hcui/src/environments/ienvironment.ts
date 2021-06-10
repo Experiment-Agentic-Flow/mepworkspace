@@ -18,12 +18,11 @@ export interface IEnvironment {
     readonly annotationsURI: string;
     readonly applicationSettingsURI: string;
     readonly authenticationURI: string;
-    readonly authenticationURIv2: string;
+    readonly authorizationURI: string;
     readonly closeoutURI: string;
     readonly connectEcomURI: string;
     readonly consumerURI: string;
     readonly contactsURI: string;
-    readonly contractManagementAppURI: string;
     readonly contractManagementURI: string;
     readonly contractsURI: string;
     readonly directCostURI: string;
@@ -48,8 +47,6 @@ export interface IEnvironment {
     readonly organizerURI: string;
     readonly picklistURI: string;
     readonly pricingUpdateURI: string;
-    readonly procurementListsURI: string;
-    readonly purchaseOrderURI: string;
     readonly scheduleItemsURI: string;
     readonly sitesURI: string;
     readonly summaryV2_URI: string;
@@ -85,12 +82,11 @@ export class IEnvironmentTest implements IEnvironment {
     annotationsURI = null;
     applicationSettingsURI = null;
     authenticationURI = null;
-    authenticationURIv2 = null;
+    authorizationURI = null;
     closeoutURI = null;
     connectEcomURI = null;
     consumerURI = null;
     contactsURI = null;
-    contractManagementAppURI = null;
     contractManagementURI = null;
     contractsURI = null;
     directCostURI = null;
@@ -114,9 +110,7 @@ export class IEnvironmentTest implements IEnvironment {
     mcaaWebLemURI = null;
     organizerURI = null;
     picklistURI = null;
-    pricingUpdateURI = null;
-    procurementListsURI = null;
-    purchaseOrderURI = null;
+    pricingUpdateURI = null;    
     scheduleItemsURI = null;
     sitesURI = null;
     summaryV2_URI = null;
@@ -129,5 +123,4 @@ export class IEnvironmentTest implements IEnvironment {
     trimbleEcom = null;
     wbsReferenceDataURI = null;
     drawingConvertServerlessURI = null;
-
 }

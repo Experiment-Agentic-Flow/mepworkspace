@@ -5,7 +5,7 @@ import { catchError } from 'rxjs/operators';
 import { ItemManagerObject, Discriminator, Origin, PartViewModel } from '../models/item-manager.model';
 import { Observable, of } from 'rxjs';
 import { CustomItemFormModel } from '../models/custom-item-form.model';
-import { FavoriteViewModel } from '../models/favorite.model';
+import { FavoriteViewModel, FavoriteItemViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable( )
 export class ItemManagerService {
@@ -29,10 +29,8 @@ export class ItemManagerService {
     return this.httpClient.delete<string>(`${this.config.itemManagerFolderURI}/${folderId}`, { headers: { "No-Toast-On-Error" : "true" }});
   }
 
-  loadTakeoffLists(): Observable<FavoriteViewModel[]> {
-    return this.httpClient.get<any>(this.config.favoriteURI).pipe(
-      catchError(()=> of([]))
-    );
+  loadFavoriteLists(): Observable<FavoriteViewModel[]> {
+    return this.httpClient.get<any>(this.config.favoriteURI);
   }
 
   loadItemList(listId: string, origin: Origin, discriminator: Discriminator): Observable<ItemManagerObject> {
@@ -40,12 +38,8 @@ export class ItemManagerService {
     return this.httpClient.get<ItemManagerObject>(url);
   }
 
-  saveTakeoffList(favorite: FavoriteViewModel): Observable<any> {
+  saveFavoriteList(favorite: FavoriteViewModel): Observable<any> {
     return this.httpClient.post<any>(this.config.favoriteURI, favorite);
-  }
-
-  editTakeoffList(takeoffList: FavoriteViewModel): Observable<FavoriteViewModel> {
-    return this.httpClient.put<FavoriteViewModel>(`${this.config.itemManagerFolderURI}/takeofflist`, takeoffList)
   }
 
   createCustomItem(customItem: CustomItemFormModel): Observable<PartViewModel> {
@@ -81,4 +75,15 @@ export class ItemManagerService {
     const url = `${this.config.itemManagerFolderURI}/checkUserPermission/${folderId}`;
     return this.httpClient.get<boolean>(url);
   }
+
+  loadFavorite(favoriteId: string): Observable<FavoriteViewModel> {
+    const url = `${this.config.favoriteURI}/${favoriteId}`;
+    return this.httpClient.get<FavoriteViewModel>(url);
+  }
+
+  saveFavoriteItems(favoriteId: string, favoriteListItem: FavoriteItemViewModel): Observable<any> {
+    const url = `${this.config.favoriteURI}/${favoriteId}/items`;
+    return this.httpClient.post<any>(url, [favoriteListItem],{ headers: { "No-Toast-On-Error" : "true" }});
+  }
+  
 }

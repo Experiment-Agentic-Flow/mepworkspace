@@ -5,7 +5,7 @@ import { ItemManagerObject, Origin, Discriminator, PartViewModel, initFolderInfo
 import { ActiveArea } from '../models/active-area';
 import { Breadcrumb } from '../models/breadcrumb.model';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
-import { FavoriteViewModel } from '../models/favorite.model';
+import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 
 describe('Item Manager Reducer', () => {
   let testFolder: ItemManagerObject;
@@ -257,9 +257,9 @@ describe('Item Manager Reducer', () => {
     })
   });
 
-  describe('Takeoff Lists', () => {
-    it('should load Takeoff lists and set takeOffListsLoaded to true', () => {
-      let mockTakeoffLists: FavoriteViewModel[] = [
+  describe('Favorite Lists', () => {
+    it('should load favorite lists and set favoriteListsLoaded to true', () => {
+      let mockFavoriteLists: FavoriteViewModel[] = [
         {
           id: '1001',
           name: 'List1',
@@ -278,38 +278,58 @@ describe('Item Manager Reducer', () => {
         }
       ];
       let initialState: ItemManagerState = <any>{
-        takeoffLists: [],
-        takeOffListsLoaded: false
+        favoriteLists: [],
+        favoriteListsLoaded: false
       };
 
-      const initialAction = ItemManagerActions.loadTakeoffListsSuccess(mockTakeoffLists);
+      const initialAction = ItemManagerActions.loadFavoriteListsSuccess(mockFavoriteLists);
       const newState = itemManagerReducer(initialState, initialAction);
 
-      expect(newState.takeoffLists.length).toBe(mockTakeoffLists.length);
-      expect(newState.takeoffListsLoaded).toEqual(true);
+      expect(newState.favoriteLists.length).toBe(mockFavoriteLists.length);
+      expect(newState.favoriteListsLoaded).toEqual(true);
     });
 
-    it('should add new takeoff list', () => {
+    it('should add new favorite list', () => {
       let initialState: ItemManagerState = <any>{
-        takeoffLists: []
+        favoriteLists: []
       };
 
-      let mockTakeoffList: FavoriteViewModel = {
+      let mockFavoriteList: FavoriteViewModel = {
         id: '1001',
         name: 'List1',
         industry: DiscriminatorIndustry.Electrical
       };
 
-      const initialAction = ItemManagerActions.addTakeoffListSuccess(<any>mockTakeoffList);
+      const initialAction = ItemManagerActions.addFavoriteListSuccess(<any>mockFavoriteList);
       const newState = itemManagerReducer(initialState, initialAction);
-      expect(newState.takeoffLists.length).toBe(1);
+      expect(newState.favoriteLists.length).toBe(1);
+    });
+
+    it('should update an existing favorite list', () => {
+      let initialState: ItemManagerState = <any>{
+        favoriteLists: [ 
+          { id: 'abc123', name: 'fave1', industry: DiscriminatorIndustry.Electrical }, 
+          { id: 'def456', name: 'fave2', industry: DiscriminatorIndustry.Mechanical } 
+        ]
+      };
+
+      let mockFavoriteList: FavoriteViewModel = {
+        id: 'abc123',
+        name: 'fave42',
+        industry: DiscriminatorIndustry.Electrical
+      };
+
+      const initialAction = ItemManagerActions.addFavoriteListSuccess(<any>mockFavoriteList);
+      const newState = itemManagerReducer(initialState, initialAction);
+      expect(newState.favoriteLists.length).toBe(2);
+      expect(newState.favoriteLists.some(list => list.name === 'fave42' && list.id === 'abc123')).toBe(true);
     });
 
   });
 
   describe('Set Selected Area', () => {
     it('should set the active area into store', () => {
-      const selectedArea: ActiveArea = { id: '', isItemList: false, type: AreaType.TakeoffLists };
+      const selectedArea: ActiveArea = { id: '', isItemList: false, type: AreaType.FavoriteLists };
       const initialState: ItemManagerState = <any>{
         activeArea: null
       };
@@ -332,6 +352,21 @@ describe('Item Manager Reducer', () => {
       const action = ItemManagerActions.setBreadCrumbs(breadcrumbs);
       const newState: ItemManagerState = itemManagerReducer(initialState, action);
       expect(newState.breadCrumbs).toBe(breadcrumbs);
+    });
+  });
+
+  describe('setToolbarItems', () => {
+    it('should set the toolbar items into store', () => {
+        const toolbarItems: any[] = [
+          { text: "item1" }
+        ];
+        const initialState: ItemManagerState = <any>{
+          activeArea: null
+        };
+
+        const action = ItemManagerActions.setToolbarItems(toolbarItems);
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+        expect(newState.toolbarItems).toBe(toolbarItems);
     });
   });
 
@@ -1140,6 +1175,41 @@ describe('Item Manager Reducer', () => {
       expect(newState).toBe(initialState);
     });
   });
+
+  describe('addFavoriteListItemSuccess', () => {
+    it('should add to the selected Favorite items in state', () =>{
+      const initialState: ItemManagerState = <any> {
+        selectedFavorite: {
+          items: [{id: "56123"}]
+        }
+      };
+      
+      const action = ItemManagerActions.addFavoriteListItemSuccess(<any>{sourceId: "12346"});
+
+      const newState = itemManagerReducer(initialState, action);
+      expect(newState.selectedFavorite).toEqual(<any>{
+        items: [{id: "56123"},{sourceId: "12346"}]
+      });
+    })
+  });
+
+  describe('loadFavoriteSuccess', () => {
+    it('should add to the selected Favorite items in state', () =>{
+      const initialState: ItemManagerState = <any> { };
+      
+      const action = ItemManagerActions.loadFavoriteSuccess(<any>{
+        id: "894121",
+        items: [{id: "56123"}]
+      });
+
+      const newState = itemManagerReducer(initialState, action);
+      expect(newState.selectedFavorite).toEqual(<any>{
+        id: "894121",
+        items: [{id: "56123"}]
+      });
+    })
+  });
+
 
 });
 

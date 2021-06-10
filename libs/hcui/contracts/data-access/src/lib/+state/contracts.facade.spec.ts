@@ -3,11 +3,11 @@ import { ContractsFacade } from './contracts.facade';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 import { ContractsPartialState, ContractsState } from './contracts.reducer';
-import { Contract } from '../models/contract';
 import { contractsQuery } from './contracts.selectors';
 import { EMPTY, of } from 'rxjs';
-import { ContractStatus } from '../models/contract-status';
 import * as ContractsActions from './contracts.actions';
+import { Contract, ContractStatus, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Currency } from '@hcworkspace/utils-common';
 
 describe('ContractsFacade', () => {
   const initialState: ContractsState = {
@@ -36,17 +36,23 @@ describe('ContractsFacade', () => {
     const dummyContracts: Contract[] = [
       {
         id: '1',
+        contractId: 'contract 1',
         name: 'test 1',
         description: 'description 1',
-        creationDate: new Date('02/01/2021'),
+        createdDate: new Date('02/01/2021'),
         status: ContractStatus.InProgress,
+        currency: Currency.USD,
+        industry: DiscriminatorIndustry.Electrical,
       },
       {
         id: '2',
+        contractId: 'contract 2',
         name: 'test 2',
         description: 'description 2',
-        creationDate: new Date('02/03/2021'),
-        status: ContractStatus.Done,
+        createdDate: new Date('02/03/2021'),
+        status: ContractStatus.Complete,
+        currency: Currency.GBP,
+        industry: DiscriminatorIndustry.Mechanical,
       },
     ];
     spyOn(store, 'select').and.callFake((selector) => {
@@ -107,10 +113,13 @@ describe('ContractsFacade', () => {
     const facade = new ContractsFacade(store);
     const contract: Contract = {
       id: '01',
+      contractId: 'contract 1',
       description: 'test description',
       name: 'test name',
-      creationDate: null,
+      createdDate: null,
       status: null,
+      currency: Currency.USD,
+      industry: DiscriminatorIndustry.Electrical,
     };
 
     facade.createContract(contract);
@@ -137,5 +146,15 @@ describe('ContractsFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(ContractsActions.closePanel());
+  });
+
+  it('selectContract should dispatch a SelectContract action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    const facade = new ContractsFacade(store);
+    facade.selectContract('001');
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(ContractsActions.selectContract({ payload: '001' }));
   });
 });

@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
-import { of } from 'rxjs';
-import { switchMap, mergeMap, filter, map, tap, withLatestFrom } from 'rxjs/operators';
+import { of, throwError } from 'rxjs';
+import { switchMap, mergeMap, filter, map, withLatestFrom, catchError, delay, retryWhen } from 'rxjs/operators';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { MepAuthenticateFacade } from './mep-authenticate.facade';
 import { MepAuthenticateState } from './mep-authenticate.reducer';
 import { MepCredentialService } from '../services/mep-credential.service';
+import { TokenParserService } from '../services/token-parser.service';
 
 import {
   MepAuthenticateActionTypes,
@@ -17,9 +17,13 @@ import {
   GetSessionError,
   SessionAcquired,
   Login,
+  Authorize,
   LoginIsValid,
   SetToken,
+  TokenRefresh,
+  TokenRefreshFailed,
 } from './mep-authenticate.actions';
+import { SessionToken } from '../models/session-token.model';
 
 @Injectable({
   providedIn: 'root',
@@ -29,16 +33,17 @@ export class MepAuthenticateEffects {
     private actions$: Actions,
     private dataPersistence: DataPersistence<MepAuthenticateState>,
     private mepCredentialService: MepCredentialService,
-    private router: Router,
+    private tokenParser: TokenParserService,
     private mepAuthenticateFacade: MepAuthenticateFacade
-  ) {}
+  ) { }
 
   @Effect()
   authLogout$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.LOG_OUT),
     switchMap((action: Logout) => this.mepCredentialService.logout(action.payload)),
     filter((success) => success === true),
-    mergeMap(() => [new ClearToken(), new LogoutSuccess()])
+    withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
+    mergeMap(([_, sessionToken]) => [new ClearToken(), new LogoutSuccess(sessionToken)])
   );
 
   @Effect()
@@ -57,6 +62,21 @@ export class MepAuthenticateEffects {
   });
 
   @Effect()
+  authorize$ = this.actions$.pipe(
+    ofType(MepAuthenticateActionTypes.Authorize),
+    map((action: Authorize) => action.accessToken),
+    switchMap((accessToken) => {
+      return this.mepCredentialService.getSession(accessToken).pipe(
+        filter(sessionResponse => Boolean(sessionResponse)),
+        map((sessionResponse) => {
+          const sessionToken = this.tokenParser.buildSessionToken(sessionResponse);
+          return new SetToken(sessionToken);
+        })
+      );
+    })
+  );
+
+  @Effect()
   login$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.Login),
     map((action: Login) => [action.code, action.productId]),
@@ -69,6 +89,38 @@ export class MepAuthenticateEffects {
         map((sessionToken) => {
           return new SetToken(sessionToken);
         })
+      );
+    })
+  );
+
+  @Effect()
+  automaticTokenRefresh$ = this.actions$.pipe(
+    ofType(
+      MepAuthenticateActionTypes.SetToken,
+      MepAuthenticateActionTypes.AuthenticatedLogin
+    ),
+    map((action: any) => action.payload),
+    filter((sessionToken) => sessionToken && !!sessionToken.idToken),
+    switchMap((sessionToken) => {
+      // Queue a token refresh for when the token has 5 minutes expiry time remaining,
+      // or refresh immediately if there are fewer than 5 minutes remaining.
+      const expiryThresholdMins = 5;
+      const expiryThresholdMs = expiryThresholdMins * 60 * 1000;
+      const tokenExpiryTimeMs = new Date(sessionToken.expires).getTime() - new Date().getTime();
+      const refreshTokenDelayMs = Math.max(0, tokenExpiryTimeMs - expiryThresholdMs);
+      return of(sessionToken).pipe(delay(refreshTokenDelayMs));
+    }),
+    switchMap((expiringToken) => {
+      return this.mepCredentialService.refreshToken(expiringToken.accessToken).pipe(
+        map((newSessionToken) => new TokenRefresh(newSessionToken)),
+        retryWhen((errors) => {
+          // Retry for a maximum of 5 times with a minute delay between each attempt.
+          return errors.pipe(
+            mergeMap((error, index) => (index < 4 ? of(error) : throwError(error))),
+            delay(60 * 1000)
+          );
+        }),
+        catchError(() => of(new TokenRefreshFailed(expiringToken)))
       );
     })
   );
