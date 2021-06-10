@@ -46,7 +46,8 @@ export const getIsAnnotationGroupError = createSelector(
   (state: AnnotationsState) => state.isAnnotationGroupError
 );
 
-const getIsCanvasRefreshEnabled = createSelector(getAnnotationsState, (state: AnnotationsState) => state.isCanvasRefreshEnabled )
+const getIsCanvasRefreshEnabled = createSelector(getAnnotationsState, (state: AnnotationsState) => state.isCanvasRefreshEnabled );
+const getActiveCanvasCommand = createSelector(getAnnotationsState, (state: AnnotationsState) => state.activeCommand);
 
 export const annotationsQuery = {
   getAnnotationsTemplate,
@@ -57,5 +58,6 @@ export const annotationsQuery = {
   getIsAnnotationGroupUpdated,
   getIsAnnotationGroupDeleted,
   getIsAnnotationGroupError,
-  getIsCanvasRefreshEnabled
+  getIsCanvasRefreshEnabled,
+  getActiveCanvasCommand
 };

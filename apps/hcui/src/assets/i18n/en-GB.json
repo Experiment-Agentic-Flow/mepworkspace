@@ -25,6 +25,7 @@
   "stay": "Stay",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
+  "allText": "All",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -73,18 +74,8 @@
     "txtGuide": "We'll guide you through the process of creating your first estimate, from takeoff to tender.",
     "txtDefine": "First, we'll upload your drawings and then we'll begin takeoff.",
     "loggingOut": "Logging Out...",
-    "estimateIdRequired": "Estimate ID is required",
-    "noTransferButton": "Don't transfer",
-    "transferButton": "Transfer",
-    "contractManagementTransfer": "Contract Management transfer",
-    "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management",
     "statusLabel": "Status",
-    "WonTransferred": "Won (transferred)",
-    "finalPricingNotification1": "But first, please complete the ",
-    "finalPricingNotification2": "Final Pricing section.",
     "editEstimateStatus": "The estimate has been successfully updated",
-    "transferWonEstimate": "The estimate has been successfully transferred",
-    "estimateTransferError": "The estimate has not been transferred",
     "estimateUpdated": "Estimate updated",
     "estimateCreated": "Estimate created",
     "languageGermanSwitzerland": "German (Switzerland)",
@@ -360,7 +351,6 @@
     "signOutConfirm": "Are you sure you want to sign out?",
     "signOutCancel": "Cancel",
     "amp": "Account Management",
-    "contractManagement": "Contract Management",
     "myContent": "My Content",
     "companySettings": "Company Settings",
     "contacts": "Contacts",
@@ -727,7 +717,10 @@
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
       "commit": "Create and Commit",
-      "itemIs": "Item Is"
+      "cancel": "Cancel",
+      "itemIs": "Item Is",
+      "takeoff": "Takeoff",
+      "createItem": "Create Item"
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} was successfully deleted from your estimate",
@@ -750,6 +743,7 @@
   "source": {
     "ItemLibrary": "Item Library",
     "Assemblies": "Assemblies",
+    "BuildingData": "Trade Service",
     "Custom": "Custom",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
@@ -786,6 +780,7 @@
       "unableToRotate": "Unable to rotate drawing because there are annotations or takeoffs",
       "polygon": "Polygon",
       "dimension": "Dimension",
+      "rectangleWorkspace": "Rectangular Workspace",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",
@@ -900,7 +895,7 @@
   "itemManager": {
     "namePlaceholder": "Enter name",
     "industry": "Industry",
-    "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
+    "addFavoriteListError": "An error occured while saving the favourite list. Please try again.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
     "getPartListError": "An error occured while fetching the list. Please try again.",
@@ -911,15 +906,11 @@
     "addNew": "Add New",
     "addNewFolder": "Add New Folder",
     "addNewItemList": "Add New Item List",
-    "addNewTakeoffList": "Add New Takeoff List",
     "createItem": "Create Item",
-    "createList": "Create List",
     "editFolder": "Edit Folder",
     "editItemList": "Edit Item List",
-    "editTakeoffList": "Edit Takeoff List",
     "editFolderName": "Edit Folder Name",
     "editItemListName": "Edit Item List Name",
-    "editTakeoffListName": "Edit Takeoff List Name",
     "editName": "Edit Name",
     "delete": "Delete",
     "folder": "Folder",
@@ -928,7 +919,6 @@
     "itemListName": "Item List Name",
     "addFolder": "Add Folder",
     "addItemList": "Add Item List",
-    "addTakeoffList": "Add Takeoff List",
     "folders": "Folders",
     "itemLists": "Item Lists",
     "backToEstimates": "Back to Estimates",
@@ -938,11 +928,11 @@
     "itemType": "Item Type",
     "manufacturer": "Manufacturer",
     "startTypingToFilter": "Start typing to filter",
-    "createTakeoffList": "Create Takeoff List",
-    "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
-    "takeoffLists": "Favourites Lists",
-    "takeoffListsDuplicateNameMessage": "Please enter a unique favourite list name.",
+    "loadFavoriteError": "loadFavoriteError",
+    "saveFavoriteListItemError": "Failed to add item to the list",
+    "saveFavoriteListItemSuccess": "Successfully added to list",
+    "favoriteLists": "Favourites Lists",
     "itemListDuplicateNameMessage": "Please enter a unique item list name.",
     "folderDuplicateNameMessage": "Please enter a unique folder name.",
     "createFolder": "Create Folder",
@@ -950,7 +940,10 @@
     "favorites": {
       "addItemsToList": "Add Items To List",
       "addItemsButton": "Add Items",
-      "addToListButton": "Add To List"
+      "addToListButton": "Add To List",
+      "createList": "Create List",
+      "editList": "Edit List",
+      "duplicateNameMessage": "Please enter a unique favourite list name."
     },
     "deleteFolderDialog": {
       "title": "Delete Folder?",
@@ -986,7 +979,7 @@
   "sidebar": {
     "itemLibrary": "Item Library",
     "assemblyLibrary": "Assembly Library",
-    "takeoffLists": "Favourites Lists"
+    "favoriteLists": "Favourites Lists"
   },
   "eula": {
     "decline": "Decline",
@@ -1017,6 +1010,7 @@
     "cancelRun": "Cancel Run",
     "perimeter": "Perimeter",
     "area": "Area",
+    "rectangleWorkspaceLabel": "Workspace",
     "stickyNoteText": "Enter your note"
   },
   "contacts": {
@@ -1167,9 +1161,11 @@
     "noSitesFound": "No sites found",
     "typeToFilterOrEnter": "Type to filter",
     "sitesPanel": {
-      "panelTitle": "Create Site",
+      "panelTitleForCreate": "Create Site",
+      "panelTitleForEdit": "Edit Site",
       "cancelButton": "Cancel",
-      "createButton": "Create"
+      "createButton": "Create",
+      "saveButton": "Save"
     }
   },
   "country-select": {
@@ -1585,88 +1581,6 @@
       "hrs": "Hrs"
     }
   },
-  "purchaseOrders": {
-    "title": "Purchase Orders",
-    "createPurchaseOrderButton": "Create Purchase Order",
-    "noPurchaseOrders": "There are no purchase orders to display. Create a purchase order by pressing the \"Create Purchase Order\" button.",
-    "poNumber": "PO Number",
-    "status": "Status",
-    "supplier": "Supplier",
-    "description": "Description",
-    "dateRequired": "Date Required",
-    "creationDate": "Creation Date",
-    "purchaseOrdersPanel": {
-      "panelTitleCreate": "Create Purchase Order",
-      "panelTitleEdit": "Edit Purchase Order",
-      "saveButton": "Save",
-      "cancelButton": "Cancel",
-      "createButton": "Create",
-      "deleteButton": "Delete",
-      "purchaseOrderNumber": "Purchase Order Number",
-      "purchaseOrderNumberPlaceholder": "Enter purchase order number",
-      "purchaseOrderDescription": "Description",
-      "purchaseOrderDescriptionPlaceholder": "Enter description",
-      "purchaseOrderStatus": "Status",
-      "purchaseOrderInternalNotes": "Internal Notes",
-      "purchaseOrderInternalNotesPlaceholder": "Enter internal notes",
-      "statuses": {
-        "draft": "Draft",
-        "confirmed": "Confirmed"
-      },
-      "creationDate": "Creation Date",
-      "informationForSupplier": {
-        "title": "Information For Supplier",
-        "supplier": "Supplier",
-        "supplierPlaceholder": "Type to filter",
-        "dateRequired": "Date Required",
-        "dateRequiredPlaceholder": "dd/mm/yyyy",
-        "dateRequiredDisplayFormat": "dd/MM/yyyy",
-        "deliverySite": "Delivery Site",
-        "externalNotes": "External Notes",
-        "externalNotesPlaceholder": "Enter external notes"
-      }
-    },
-    "failedSavePurchaseOrder": "Failed to save purchase order",
-    "failedLoadPurchaseOrders": "Failed to load purchase orders",
-    "failedDeletePurchaseOrder": "Failed to delete the purchase order"
-  },
-  "procurementLists": {
-    "title": "[Procurement List]",
-    "grid": {
-      "itemType": "Item Type",
-      "catalogNumber": "Catalog Number",
-      "itemDescription": "Item Description",
-      "size": "Size",
-      "remainingQuantity": "Remaining Quantity",
-      "priceUnit": "Price Unit",
-      "estimatedPrice": "Estimated Price",
-      "estimatedQuantity": "Estimated Quantity",
-      "price": "Price",
-      "discount%": "Discount %",
-      "netPrice": "Net Price",
-      "procureQuantity": "Procure Quantity",
-      "orderedQuantity": "Ordered Quantity",
-      "supplier": "Supplier",
-      "manufacturer": "Manufacturer",
-      "notes": "Notes"
-    },
-    "createProcurementListButton": "[Create Procurement List]",
-    "raiseOrderButton": "Raise Order",
-    "procurementListsPanel": {
-      "panelTitleCreate": "[Create Procurement List]",
-      "cancelButton": "Cancel"
-    },
-    "procurementDialog": {
-      "title": "Add To Existing Purchase Order",
-      "description": "Add {{numberOfSelectedItems}} item(s) to a purchase order selected below",
-      "placeholder": "Type to filter",
-      "openPurchaseOrder": "Open purchase order",
-      "addButton": "Add",
-      "cancelButton": "Cancel",
-      "noItemError": "Please select a purchase order",
-      "noItemFound": "No purchase order found"
-    }
-  },
   "directCosts": {
     "createCost": "Create Cost",
     "directCostsPanel": {
@@ -1715,6 +1629,24 @@
   },
   "toolbarTemplates": {
     "editItemTooltip": "Edit Item",
-    "deleteItemTooltip": "Delete Item"
+    "deleteItemTooltip": "Delete Item",
+    "importList": "Import List"
+  },
+  "leftNavigation":{
+    "estimates": "Estimates",
+    "contracts": "Contracts",
+    "drawings": "Drawings",
+    "systems": "Systems",
+    "takeoff": "Takeoff",
+    "summary": "Summary",
+    "closeout": "Tender",
+    "labor": "Labour",
+    "rentalEquipment": "Prelims",
+    "generalExpenses": "Overheads",
+    "subContractors": "Sub-contractors",
+    "finalPricing":"Final Pricing",
+    "myContent":"My Content",
+    "contacts":"Contacts",
+    "sites":"Sites"
   }
 }

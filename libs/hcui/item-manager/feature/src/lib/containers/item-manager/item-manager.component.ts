@@ -55,7 +55,7 @@ export class ItemManagerComponent implements OnInit {
       filter((activeArea) => !!activeArea),
       delay(5)
     );
-    this.showCreateListButton$ = this.activeArea$.pipe(map((activeArea) => activeArea.type === AreaType.TakeoffLists));
+    this.showCreateListButton$ = this.activeArea$.pipe(map((activeArea) => activeArea.type === AreaType.FavoriteLists));
     this.showAddNewButtonWithDropDown$ = this.activeArea$.pipe(
       map((activeArea) => activeArea.type === AreaType.ItemLibrary)
     );
@@ -76,7 +76,7 @@ export class ItemManagerComponent implements OnInit {
   isItemListUrl = () => this.router.url.includes('/mycontent/lists/') || false;
 
   ngOnInit() {
-    this.stateService.featureTakeoffListMgmt$.pipe(takeWhile(() => this.alive)).subscribe((flag) => {
+    this.stateService.featureFavoriteListMgmt$.pipe(takeWhile(() => this.alive)).subscribe((flag) => {
       this.navDataItems = [
         {
           path: '/mycontent',
@@ -88,9 +88,9 @@ export class ItemManagerComponent implements OnInit {
       ];
       if (flag) {
         this.navDataItems.push({
-          path: 'takeofflists',
-          name: this.translocoService.translate('sidebar.takeoffLists'),
-          area: AreaType.TakeoffLists,
+          path: 'favorites',
+          name: this.translocoService.translate('sidebar.favoriteLists'),
+          area: AreaType.FavoriteLists,
           childElements: [],
         });
       }
@@ -128,7 +128,7 @@ export class ItemManagerComponent implements OnInit {
         break;
       }
       case 'edit': {
-        //add edit method
+        this.editButtonClick();
         break;
       }
       case 'delete': {

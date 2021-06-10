@@ -70,7 +70,7 @@ describe('ItemManagerComponent', () => {
     };
 
     const stateServiceStub = <any>{
-      featureTakeoffListMgmt$: of()
+      featureFavoriteListMgmt$: of()
     }
 
     const regionServiceStub = <any>{
@@ -120,7 +120,7 @@ describe('ItemManagerComponent', () => {
   describe('ngOnInit', () => {
     it('should include the "Favorites" nav data item for users with the feature flag', () => {
       const stateServiceStub = <StateService>TestBed.inject(StateService);
-      stateServiceStub.featureTakeoffListMgmt$ = of(true);
+      stateServiceStub.featureFavoriteListMgmt$ = of(true);
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
@@ -129,12 +129,12 @@ describe('ItemManagerComponent', () => {
 
       expect(component.navDataItems.length).toEqual(2);
       expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
-      expect(component.navDataItems.some(item=>item.path==="takeofflists")).toEqual(true);
+      expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(true);
     });
 
     it('should NOT include the "Favorites" nav data item for users without the feature flag', () => {
       const stateServiceStub = <StateService>TestBed.inject(StateService);
-      stateServiceStub.featureTakeoffListMgmt$ = of(false);
+      stateServiceStub.featureFavoriteListMgmt$ = of(false);
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
@@ -143,7 +143,7 @@ describe('ItemManagerComponent', () => {
 
       expect(component.navDataItems.length).toEqual(1);
       expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
-      expect(component.navDataItems.some(item=>item.path==="takeofflists")).toEqual(false);
+      expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(false);
     });
 
     it('should set isToolbarDisabled to false if selectedItemId$ is not null', () => {
@@ -213,9 +213,9 @@ describe('ItemManagerComponent', () => {
       expect(addNewDropDown).not.toBeNull();
     }));
 
-    it('should NOT have a dropdown when the active area is Takeoff Lists', fakeAsync(() => {
+    it('should NOT have a dropdown when the active area is Favorite Lists', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.activeArea$ = <any>of({ id: '', isItemList: false, type: AreaType.TakeoffLists });
+      itemManagerFacadeStub.activeArea$ = <any>of({ id: '', isItemList: false, type: AreaType.FavoriteLists });
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
@@ -247,9 +247,9 @@ describe('ItemManagerComponent', () => {
       expect(navSidebar).toBeNull();
     }));
 
-    it('should call addItem on the active component when clicked and the active area is Takeoff Lists', fakeAsync(async () => {
+    it('should call addItem on the active component when clicked and the active area is Favorite Lists', fakeAsync(async () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.activeArea$ = <any>of({ id: '', isItemList: false, type: AreaType.TakeoffLists });
+      itemManagerFacadeStub.activeArea$ = <any>of({ id: '', isItemList: false, type: AreaType.FavoriteLists });
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
@@ -491,6 +491,29 @@ describe('ItemManagerComponent', () => {
       fixture.detectChanges();
 
       expect(closePanelSpy).toHaveBeenCalled();
+    });
+
+  });
+
+  describe('onActionItemClicked()', () => {
+    it('should call addNewClicked() if action is create', () =>{
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      const addSpy = spyOn(component, 'addNewClicked');
+
+      component.onActionItemClicked('create');
+
+      expect(addSpy).toHaveBeenCalled();
+    });
+
+    it('should call editButtonClick() if action is edit', () =>{
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      const editSpy = spyOn(component, 'editButtonClick');
+
+      component.onActionItemClicked('edit');
+
+      expect(editSpy).toHaveBeenCalled();
     });
 
   })
