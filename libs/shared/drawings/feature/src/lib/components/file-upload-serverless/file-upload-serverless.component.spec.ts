@@ -5,6 +5,9 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { take } from 'rxjs/operators';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { AzureSignalRService } from 'libs/shared/drawings/data-access/src/lib/services/azure-signalr.service';
+import { Subject } from 'rxjs';
+import { HubConnection } from '@aspnet/signalr';
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-file-uploader', template: '' })
@@ -33,11 +36,20 @@ describe('UploadComponent', () => {
   let fixture: ComponentFixture<FileUploadServerlessComponent>;
   let dxUploadStub: DevExtremeFileUploaderStubComponent;
 
+  const azureSignalRService = {
+    getHubConnection: () => new Promise<HubConnection>(() => { }),
+    hubConnection: {},
+    pages: new Subject<string>(),
+    pagesDone: new Subject<string>(),
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [FileUploadServerlessComponent, DevExtremeFileUploaderStubComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
+      providers: [
+        { provide: AzureSignalRService, useFactory: () => azureSignalRService },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();
   }));
 
