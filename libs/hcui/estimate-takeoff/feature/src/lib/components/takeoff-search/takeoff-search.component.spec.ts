@@ -71,6 +71,7 @@ describe('TakeoffSearchComponent', () => {
     addEstimateItem() {},
     toggleManageWbsSlider() {},
     userId$: of(''),
+    featureServerSideCalculations$: EMPTY,
   };
 
   const estimateTakeoffFacadeStub = <any>{

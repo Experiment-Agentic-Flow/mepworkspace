@@ -4,7 +4,7 @@ import { EstimateTakeoffConfig, FilterOptions, RequestOptions } from '@hcworkspa
 import { CustomItemGridComponent } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
-import { HcuiTakeoffUiModule, TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/takeoff/ui';
+import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -43,6 +43,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     isBaseManageWbsEnabled$: EMPTY,
     isManageWbsSliderOpened$: EMPTY,
     toggleManageWbsSlider() {},
+    featureServerSideCalculations$: EMPTY
   };
 
   const config: EstimateTakeoffConfig = <any>{
