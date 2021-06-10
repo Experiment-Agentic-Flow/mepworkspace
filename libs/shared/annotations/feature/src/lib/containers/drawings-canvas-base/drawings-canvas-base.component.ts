@@ -10,7 +10,8 @@ import { distinctUntilChanged, map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { defaultKnownLength } from '../../utils/constants/default-known-length.model';
 import { Guid } from 'guid-typescript';
-import { CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
+import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
+import { getDefaultScale } from '../../utils/constants/default-scale.model';
 @Component({
   selector: 'mep-drawings-canvas-base',
   templateUrl: './drawings-canvas-base.component.html',
@@ -27,6 +28,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawingSearchText$ = this.drawingSearchText.asObservable();
 
   isActiveTakeoff: boolean;
+  //There is a possible scope to improve this assertion a bit. Instead we could select the activeCommand state for props type=Simple  c??? Ref your stash.
   isActiveTakeoff$: Observable<boolean> = this.annotationsFacade.currentAnnotation$.pipe(
     takeWhile(_ => this.alive),
     map(annotationGroup => annotationGroup?.annotations?.length > 0 || false)
@@ -52,8 +54,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   activeCommand: CanvasCommand = null;
   activeCommand$: Observable<CanvasCommand>;
   isNoDrawing = false;
-  activeScale=null;
-  // calibration variables 
+  activeScale = null;
+  // calibration variables
   isCalibrateCanvasClicked = false;
   isCalibratePaneVisible = false;
   isCalibrationSet = false;
@@ -64,10 +66,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   // --------
   @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-  @Input() disabledCanvasToolbar: boolean;
+  @Input() disableCanvasToolbar: boolean;
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
+
   get headers$(): Observable<{ Authorization: string }> {
     return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
   }
@@ -80,7 +83,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private annotationsFacade: AnnotationsFacade,
     private toolsService: ToolsService,
     private translocoService: TranslocoService,
-     private drawingsFacade:DrawingsFacade
+    private drawingsFacade:DrawingsFacade
 
   ) {
 
@@ -159,7 +162,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isActiveTakeoff$.subscribe(isActive => this.isActiveTakeoff = isActive);
 
     this.annotationsFacade.flattenedAnnotations$.subscribe(da => this.activeAnnotations = { ...da });
-    
+
     //scale may be null for the first time.
     this.stateService.currentDrawingScale$
     ?.pipe(takeWhile(() => this.alive))
@@ -169,6 +172,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.alive = false;
   }
+
   onDrawingUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
     this.stateService.convertDrawing(event.response.convertId, event.file.name, this.selectedEstimateId, this.userId);
   }
@@ -183,7 +187,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.drawingSearchText.next(searchText);
   }
 
-  onselectedDrawingChanged = (selectedDrawing) => {
+  onSelectedDrawingChanged = (selectedDrawing) => {
     // ensure we do a full refresh in case anything else incorrectly set refresh to false
     this.annotationsFacade.toggleCanvasRefresh(true);
     this.activeAnnotations = null;
@@ -218,6 +222,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onRemoveDialogHidden($event) {
     this.isRemoveDialogVisible = false;
   }
+
   //canvas toolbar code
   setActiveCommand(command: CanvasCommand) {
     if (!command) {
@@ -231,46 +236,22 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(command);
   }
 
-   onRotationChangedEvent(event) {
+  onRotationChangedEvent(event) {
     this.currentRotation = this.activeDrawing.rotation;
-    this.rotationChangedEvent.emit(this.currentRotation)
+    //This doesn;t need to be emitted once canvas is moved.
+    this.rotationChangedEvent.emit(this.currentRotation);
   }
 
   //drawing select related
   // NOTE: This will need some more logic, take a look at old takeoff.component.ts function of the same name.
   streamActiveScale() {
     this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((activeScale) => {
-      if (!activeScale) {
-        const defaultScale = {
-          id: 'defaultscale',
-          identifier: {},
-          name: this.translocoService.translate('graphicalTakeoff.drawingScale.noScaleSet'),
-          scaleType: 'NoScale',
-          screenLength: 1,
-          order: 0,
-          screenUoM: {
-            id: 'defaultuom1',
-            name: 'Inches',
-            abbreviation: 'In',
-            isMetric: false
-          },
-          drawingLength: 10,
-          drawingUoM: {
-            id: 'defaultuom2',
-            name: 'Feet',
-            abbreviation: 'ft',
-            isMetric: false
-          }
-        };
-        this.isScaleSet = false;
-        this.setScale(defaultScale);
-      }
-      else {
-        this.isScaleSet = true;
-        this.setScale(activeScale);
-      }
+      this.isScaleSet = !!activeScale;
+      const scaleToSet = this.isScaleSet ? activeScale : getDefaultScale(this.translocoService.translate('graphicalTakeoff.drawingScale.noScaleSet'));
+      this.setScale(scaleToSet);
     });
   }
+
   setScale(scale: Scale) {
     this.activeScale = scale;
     const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, scale, {
@@ -284,11 +265,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   //canvas toolbar related
   onScaleChanged = (scaleData) => {
-    this.stateService.setScale(scaleData.newScale, this.activeDrawing);
+    this.stateService.setScaleOnDrawing(scaleData.newScale, this.activeDrawing);
     this.scaleChanged.emit(scaleData)
     this.isScaleSet = true;
   };
- 
+
   streamActiveCanvasCommand() {
     this.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe(command => {
       if (command?.executeImmediately) {
@@ -311,13 +292,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         }, 5);
       }
     };
-  
+
     setCalibrationEnabled() {
       const canvas = document.getElementsByClassName('upper-canvas')[0];
       canvas.classList.add('canvas-calibrate');
       canvas.addEventListener('click', this.canvasClickHandler);
     }
-  
+
     setCalibrationDisabled() {
       this.isCalibrationSet = false;
       const canvas = document.getElementsByClassName('upper-canvas')[0];
@@ -325,13 +306,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.isCalibrateCanvasClicked = false;
       canvas.classList.remove('canvas-calibrate');
     }
-  
+
     onCalibrateClicked = ($event) => {
       this.setCalibrationEnabled();
       this.isCalibratePaneVisible = true;
       this.onCalibrateScaleEvent($event);
     };
-  
+
     onCalibrateCancel() {
       this.isCalibratePaneVisible = false;
       this.onCancelCalibrateScaleEvent();
@@ -339,12 +320,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.canvasToolbar.openScaleSelector();
       }, 5);
     }
-  
+
     onCalibrateInputChanged = ($event) => {
       this.knownLength.value = $event;
       this.onCalibrateKnownLengthChangedEvent(this.knownLength);
     };
-  
+
     onCalibrateComplete() {
       this.isCalibratePaneVisible = false;
       if (this.calculatedScale) {
@@ -358,7 +339,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.calculatedScale.name =
             (this.calculatedScale.screenLength / this.calculatedScale.drawingLength).toFixed(2) + '" = 1\'';
         }
-  
+
         this.calculatedScale.id = Guid.create().toString();
         this.calculatedScale.drawingId = this.activeDrawing.id;
         this.afterCalibrationComplete.emit({
@@ -368,14 +349,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         });
         this.stateService.saveCalibratedDrawingScale(this.calculatedScale);
         this.stateService.editDrawingScale(this.activeDrawing.id, this.calculatedScale, this.activeDrawing.scaleId);
-  
+
         // We will need logic here to re-calculate annotations and estimate line item quantities based on scale changing
         // (see takeoff.component.ts onScaleChangedEvent function)
-  
+
         this.onCancelCalibrateScaleEvent();
       }
     }
-  
+
     onCalibrateScaleEvent(event: any) {
       const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, event, {
         displayName: 'set Scale',
@@ -385,7 +366,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       });
       this.setActiveCommand(command);
     }
-  
+
     onCancelCalibrateScaleEvent() {
       this.setCalibrationDisabled();
       this.calculatedScale = null;
@@ -397,7 +378,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       });
       this.setActiveCommand(command);
     }
-  
+
     onCalibrateKnownLengthChangedEvent(event: any) {
       const command = this.toolsService.buildSimpleCommand(COMMAND.setCalibrateKnownLength, event, {
         displayName: 'set Scale',
@@ -411,10 +392,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     // updateAnnotationsAndEstimateItemsForScaleChange(oldScale, newScale, drawingId) {
     //   if (this.activeAnnotations?.objects.length > 0) {
     //     const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
-  
+
     //     this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplier);
     //   }
     // }
     //---------------------------------------------------------
-  
+
 }

@@ -20,7 +20,7 @@ export abstract class StateService {
     abstract deleteDrawing(drawingId: string);
     abstract selectDrawing(drawing: any): any;
     abstract loadAllScales();
-    abstract setScale(scale, activeDrawing): void;  
+    abstract setScaleOnDrawing(scale, activeDrawing): void;
     abstract saveCalibratedDrawingScale(calibratedScale: Scale);
     abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
 }

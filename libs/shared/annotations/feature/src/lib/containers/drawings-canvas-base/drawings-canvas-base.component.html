@@ -11,7 +11,7 @@
       (fileUploadComplete)="onDrawingUploadComplete($event)"
       (fileUploadError)="onDrawingUploadFailed($event)"
       (drawingSearchChanged)="onDrawingSearchChanged($event)"
-      (selectedDrawingChanged)="onselectedDrawingChanged($event)"
+      (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
       (deleteDrawing)="onDeleteDrawing($event)"
     >
     </mep-drawing-tab>
@@ -27,7 +27,7 @@
   [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
   [isScaleSelectorDisabled]="isCalibratePaneVisible"
   [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
-  [disabled]="disabledCanvasToolbar"
+  [disabled]="disableCanvasToolbar"
   (rotationChangedEvent)="onRotationChangedEvent($event)"
   (toolSelected)="onToolSelected($event)"
   (scaleChanged)="onScaleChanged($event)"
@@ -68,7 +68,7 @@
           </div>
         </div>
       </dx-popup>
-  
+
       <dx-popup
         id="removeDialog"
         #removeDialog
