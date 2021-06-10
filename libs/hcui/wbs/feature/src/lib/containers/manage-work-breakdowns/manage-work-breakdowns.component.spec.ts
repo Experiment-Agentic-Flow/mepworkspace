@@ -116,7 +116,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
   });
 
-  it('onCancel() should not delete the node', () => {
+  fit('should call onCancel() and reset nodes lists on cancel button click', () => {
     const wbsNode: WbsNode = <any>{
       nodeName: 'Custom',
       treeId: '',
@@ -147,12 +147,15 @@ describe('ManageWorkBreakdownsComponent', () => {
     };
     const spyOnCancel = spyOn(component, 'onCancel').and.callThrough();
     component.nodesToBeDeleted.push(wbsNode);
-
+    component.nodesToBeAdded.push(wbsNode);
+    component.nodesToBeUpdated.push(wbsNode);
     const cancelButton = fixture.debugElement.query(By.css('#btnCancelManageWbs')).nativeElement;
     cancelButton.click();
 
     expect(spyOnCancel).toHaveBeenCalledTimes(1);
     expect(component.nodesToBeDeleted).toEqual([]);
+    expect(component.nodesToBeAdded).toEqual([]);
+    expect(component.nodesToBeUpdated).toEqual([]);
   });
 
   it('should set the grid options', () => {
@@ -504,45 +507,6 @@ describe('ManageWorkBreakdownsComponent', () => {
     component.onSave();
 
     expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('onSave() should delete the node', () => {
-    const wbsNode: WbsNode = <any>{
-      nodeName: 'Custom',
-      treeId: '',
-      treeName: '',
-    };
-
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerId'));
-
-    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of('UK'));
-    spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
-    const wbsReferenceData: WbsReferenceData = <any>{
-      treeId: 'regionIndustryReferenceTreeId',
-    };
-    spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
-
-    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.mepGrid = <any>{
-      dxGrid: <any>{
-        instance: <any>{
-          hasEditData: jasmine.createSpy('hasEditData').and.returnValue(true),
-          saveEditData: jasmine.createSpy('saveEditData'),
-        },
-      },
-    };
-    const spyOnSave = spyOn(component, 'onSave').and.callThrough();
-    component.nodesToBeDeleted.push(wbsNode);
-    component.isNewRowValid = true;
-
-    const saveButton = fixture.debugElement.query(By.css('#btnSaveManageWbs')).nativeElement;
-    saveButton.click();
-
-    expect(spyOnSave).toHaveBeenCalledTimes(1);
   });
 
   using
