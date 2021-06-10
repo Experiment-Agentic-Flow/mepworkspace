@@ -52,6 +52,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
+
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
@@ -223,7 +224,8 @@ describe('GraphicalTakeoffComponent', () => {
             isDigitalDrawing: true,
           },
         ]),
-        annotationGroups$: of([<any>{ id: '2343' }]),
+        annotationGroups$: of([<any>{id:"2343"}]),
+        featureServerSideCalculations$: EMPTY,
         currentAnnotation$: of(),
         currencySymbol$: of(),
         currentLineItemQuantity$: of(),
@@ -412,7 +414,9 @@ describe('GraphicalTakeoffComponent', () => {
         deleteTakeoff(estimateLineItemId: string, itemDescription: string) {},
       };
 
-      const mockLicenseFacade = <any>{
+      const mockLicenseFacade = <any> {
+        featureTakeoffListMgmt$: of(true),
+        featureServerSideCalculations$: of(true),
         featureFavoriteListMgmt$: of(true)
       };
 
@@ -547,8 +551,8 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it(`onTakeOffToolbarAddCustomItem should do the following:
-          set activeBottomPanel to addCustomItem 
-          call and set addCustomItemSliderOpen to true 
+          set activeBottomPanel to addCustomItem
+          call and set addCustomItemSliderOpen to true
           call toggleAddTakeoffItemSlider setting the value to false
           set customItemQuantity to 0
           set isActiveTakeoff to false`, () => {
