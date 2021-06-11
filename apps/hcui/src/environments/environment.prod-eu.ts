@@ -13,6 +13,12 @@ export const environment: IEnvironment = {
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
   productSKUs: [
     <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
+    <Product>{ sku: 'SUB-UKEST-ELEC-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['UK'] },
+    <Product>{ sku: 'SUB-UKEST-MECH-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['UK'] },
+    <Product>{ sku: 'SUB-UKEST-COMBO-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['UK'] },
+    <Product>{ sku: 'SUB-UKESTPLUS-ELEC-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['UK'] },
+    <Product>{ sku: 'SUB-UKESTPLUS-MECH-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['UK'] },
+    <Product>{ sku: 'SUB-UKESTPLUS-COMB-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['UK'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] },
