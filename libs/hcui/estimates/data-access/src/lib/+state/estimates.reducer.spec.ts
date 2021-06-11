@@ -1,4 +1,4 @@
-import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, EditEstimateError, EstimateLaborUpdated, EstimateFinalPricingLoaded, LoadEstimate, EstimateEdited, EditEstimate, EstimateCreated, EstimateSelected, EstimateDuplicated, LoadEstimates, EstimateDeleted } from './estimates.actions';
+import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, EditEstimateError, EstimateLaborUpdated, LoadEstimate, EstimateEdited, EditEstimate, EstimateCreated, EstimateSelected, EstimateDuplicated, LoadEstimates, EstimateDeleted } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, draft } from '../models';
 import { LaborUnits, DuplicateEstimateViewModel } from './../models/estimate';
@@ -222,22 +222,6 @@ describe('Estimates Reducer', () => {
     const result = estimatesReducer(previousState, new EstimateLaborUpdated());
 
     expect(result.estimateLaborChangeSaving).toEqual(false);
-  });
-
-  it('should load final pricing on EstimateFinalPricingLoaded', () => {
-    const state = {
-      estimateList: [
-        { id: 'id1', isFinalPricingLoaded: false }
-      ]
-    };
-
-    const result = estimatesReducer(<any>state, new EstimateFinalPricingLoaded(true, 'id1'));
-
-    expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[
-      {
-         id: 'id1', isFinalPricingLoaded: true
-      }
-    ]));
   });
 
   it('should set selectedEstimateLoaded to false on LoadEstimate', () => {

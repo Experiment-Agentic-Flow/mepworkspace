@@ -4,7 +4,6 @@ import {
   LoadEstimate,
   SelectPhysicalDrawing,
   EditEstimateStatus,
-  LoadEstimateFinalPricing,
   FetchThumbNails,
   CreateEstimate,
   EditEstimate,
@@ -276,16 +275,6 @@ describe('EstimatesFacade', () => {
       expect(action).toEqual(jasmine.any(EditEstimateStatus));
     });
 
-    it('loadEstimateFinalPricing should dispatch a LoadEstimateFinalPricing action', () => {
-      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
-      facade.loadEstimateFinalPricing('estimateId');
-
-      const action = dispatchSpy.calls.first().args[0];
-
-      expect(action).toEqual(jasmine.any(LoadEstimateFinalPricing));
-    });
-
     it('isFinalPricingLoaded$ should return the value for the specified estimate id', () => {
       spyOn(store, 'select').and.callFake(selector => {
         if (selector === estimatesQuery.getIsFinalPricingLoaded) {
@@ -436,20 +425,6 @@ describe('EstimatesFacade', () => {
       facade.setEstimateDuplicateSpinnerVisibleStatus(true);
 
       expect(emit).toBeTruthy();
-    });
-
-    it('should set final pricing check in progress status in estimate status change popup', () => {
-      let emit;
-      facade.finalPricingCheckInProgress$.subscribe(status => (emit = status));
-
-      facade.setFinalPricingCheckInProgress(true);
-
-      expect(emit).toBeTruthy();
-
-      facade.setFinalPricingCheckInProgress(false);
-
-      expect(emit).toBeFalsy();
-
     });
 
     it('raiseApiError should dispatch a ApiErrorEstimates action', () => {
