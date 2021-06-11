@@ -1,1 +1,14 @@
 @import 'theme.scss';
+
+::ng-deep #createWorkspaceForm {
+  min-width: 264px;
+
+  .dialog-buttons {
+    margin-top: $spacing-03;
+    gap: $spacing-02;
+  }
+
+  .item-required-mark {
+    color: $col_red;
+  }
+}
