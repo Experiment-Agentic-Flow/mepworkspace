@@ -1210,6 +1210,19 @@ describe('Item Manager Reducer', () => {
     })
   });
 
+  describe('Delete Favorite List', () => {
+    it('should remove a favorite list in the list of favorite lists', () => {
+      let initialState: ItemManagerState = <any>{
+        favoriteLists: [{ name: 'Fave1', id: '1111' }, { name: 'Fave2', id: '2222' }],
+      };
+      const initialAction = ItemManagerActions.deleteFavoriteListSuccess('1111');
+      const newState: ItemManagerState = itemManagerReducer(initialState, initialAction);
+
+      // Assert
+      expect(newState.favoriteLists.length).toBe(1);
+      expect(newState.selectedFavorite).toBeNull();
+    });
+  });
 
 });
 

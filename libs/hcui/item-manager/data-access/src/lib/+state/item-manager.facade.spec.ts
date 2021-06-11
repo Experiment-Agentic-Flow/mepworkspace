@@ -267,10 +267,20 @@ describe('ItemManagerFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(ItemManagerFacade);
-      
+
       subject.loadFavorite("123456");
-      
+
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadFavorite("123456"));
+    });
+  });
+
+  describe('deleteFavoriteList', () => {
+    it('should dispatch an action to delete a favorite list', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(ItemManagerFacade);
+      subject.deleteFavoriteList('test');
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.deleteFavoriteList('test'));
     });
   });
 

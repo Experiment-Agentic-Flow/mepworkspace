@@ -6,7 +6,7 @@ import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_L
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { DxPopupModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
-import { Observable, of } from 'rxjs';
+import { async, Observable, of } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { StateService } from '../../application-services/state.service';
@@ -15,6 +15,10 @@ import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import { Router } from '@angular/router';
 import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+
+import * as dialog from 'devextreme/ui/dialog';
+
 
 describe('FavoriteListsComponent', () => {
   let component: FavoriteListsComponent;
@@ -24,6 +28,7 @@ describe('FavoriteListsComponent', () => {
       companyIndustry$: of("Electrical"),
     	importFavourites$: of(false)
     }
+
   beforeEach(() => {
 
     const favouritesGridConfigStub = {
@@ -53,6 +58,8 @@ describe('FavoriteListsComponent', () => {
     const itemManagerFacadeStub = {
       addFavoriteList() {},
       loadFavoriteLists() {},
+      deleteFavoriteList(favoriteId: string) {},
+      setSelectedItem(id: string) {},
       setSelectedArea() {},
       favoriteLists$: of(<any>[]),
       setHeader(header: string) {},
@@ -61,8 +68,6 @@ describe('FavoriteListsComponent', () => {
       selectedItemId$: of(null)
 
     }
-
-    
 
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() {
@@ -90,6 +95,10 @@ describe('FavoriteListsComponent', () => {
       })
     };
 
+    const confirmationDialogStub: ConfirmationDialog = <any>{
+      deleteConfirmation() {}
+    };
+
     TestBed.configureTestingModule({
       imports: [DxPopupModule, FormsModule, TranslocoTestingModule],
       declarations: [
@@ -106,6 +115,7 @@ describe('FavoriteListsComponent', () => {
         { provide: Router, useFactory: () => router },
         { provide: FavouritesGridConfig, useFactory: () => favouritesGridConfigStub },
         { provide: AppSettingsStateService, useFactory: () => appSettingsStateServiceStub },
+        { provide: ConfirmationDialog, useValue: confirmationDialogStub },
         {
           provide: TRANSLOCO_LOADER,
           useFactory: () => {
@@ -385,7 +395,7 @@ describe('FavoriteListsComponent', () => {
       const addFavoriteSpy = spyOn(itemManagerFacadeStub, 'addFavoriteList');
       const hideSpy = spyOn(component.modal.instance, 'hide');
       const clearSpy = spyOn(component, 'clearSelectedItem');
-      const mockData = { 
+      const mockData = {
         action: 'create',
         name: { value: 'asdf'},
         industry: { value: { industry: 'Electrical' } }
@@ -411,7 +421,7 @@ describe('FavoriteListsComponent', () => {
       const addFavoriteSpy = spyOn(itemManagerFacadeStub, 'addFavoriteList');
       const hideSpy = spyOn(component.modal.instance, 'hide');
       const clearSpy = spyOn(component, 'clearSelectedItem');
-      const mockData = { 
+      const mockData = {
         action: 'edit',
         name: { value: 'qwerty'},
         industry: { value: { industry: 'Electrical' } }
@@ -450,19 +460,122 @@ describe('FavoriteListsComponent', () => {
       component.modalParameters = {
         input: 'NOT NULL'
       };
-    
+
       expect(component.modalParameters.input).not.toBeNull();
       component.onModalHidden({});
       expect(component.modalParameters.input).toBeNull();
     });
   });
 
-  describe('deleteItem', () => {
-    it('should throw not implemented error', () => {
-      const fixture = TestBed.createComponent(FavoriteListsComponent);
-      const component = fixture.componentInstance;
+  describe('deleteFavoriteList', () => {
+    let confirmationDialogStub;
+    let itemManagerFacadeStub;
 
-      expect(component.deleteItem).toThrowError('Method not implemented.');
+    beforeEach(() => {
+      confirmationDialogStub = TestBed.inject(ConfirmationDialog);
+      itemManagerFacadeStub = TestBed.inject(ItemManagerFacade);
+      fixture = TestBed.createComponent(FavoriteListsComponent);
+      component = fixture.componentInstance;
+      component.selectedFavoriteList = <any>{ name: 'asdf', industry: 'Électricité', companyId: 'abc42', id:'test' };
+      fixture.detectChanges();
+
+      itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
+    });
+
+    it('should call deleteConfirmation if selectedFavoriteList is set', async () => {
+      spyOn(dialog, 'custom');
+      const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(false));;
+
+      component.deleteItem();
+      fixture.detectChanges();
+
+      await fixture.whenStable();
+
+      expect(deleteSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT call deleteConfirmation if selectedFavoriteList is NOT set', async () => {
+      component.selectedFavoriteList = null;
+      const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation');
+
+      component.deleteItem();
+      fixture.detectChanges();
+
+      await fixture.whenStable();
+
+      expect(deleteSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call itemManagerFacade.deleteFavoriteList with the selectedFavoriteListId if dialogResult is true', async () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(true));
+      const deleteFavoriteSpy = spyOn(itemManagerFacadeStub, 'deleteFavoriteList');
+
+      component.deleteItem();
+      fixture.detectChanges();
+
+      await fixture.whenStable();
+
+      expect(deleteFavoriteSpy).toHaveBeenCalledWith('test');
+    });
+
+    it('should call setToolbarItems if dialogResult is true', async () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(true));
+      const toolbarSpy = spyOn(component, 'setToolbarItems');
+
+      component.deleteItem();
+      fixture.detectChanges();
+
+      await fixture.whenStable();
+
+      expect(toolbarSpy).toHaveBeenCalled();
+    });
+
+    it('should call clearSelectedItem if dialogResult is true', async () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(true));
+      const clearSpy = spyOn(component, 'clearSelectedItem');
+
+      component.deleteItem();
+      fixture.detectChanges();
+
+      await fixture.whenStable();
+
+      expect(clearSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT call itemManagerFacade.deleteFavoriteList with the selectedFavoriteListId if dialogResult is false', async () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(false));
+      const deleteFavoriteSpy = spyOn(itemManagerFacadeStub, 'deleteFavoriteList');
+
+      component.deleteItem();
+      fixture.detectChanges();
+
+      await fixture.whenStable();
+
+      expect(deleteFavoriteSpy).not.toHaveBeenCalled();
+    });
+
+    it('should NOT call setToolbarItems if dialogResult is false', async () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(false));
+      const toolbarSpy = spyOn(component, 'setToolbarItems');
+
+      component.deleteItem();
+      fixture.detectChanges();
+
+      await fixture.whenStable();
+
+      expect(toolbarSpy).not.toHaveBeenCalled();
+    });
+
+    it('should NOT call clearSelectedItem if dialogResult is false', async () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(false));
+      const clearSpy = spyOn(component, 'clearSelectedItem');
+
+      component.deleteItem();
+      fixture.detectChanges();
+
+      await fixture.whenStable();
+
+      expect(clearSpy).not.toHaveBeenCalled();
     });
   });
 
