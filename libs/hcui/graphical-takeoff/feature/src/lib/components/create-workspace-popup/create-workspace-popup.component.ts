@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CreateWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 
 @Component({
@@ -11,12 +12,26 @@ export class CreateWorkspacePopupComponent implements OnInit {
   private saveCallback: () => void;
   private cancelCallback: () => void;
 
+  isFormSubmitted: boolean;
+  form: FormGroup;
+  get label() {
+    return this.form.get('label');
+  }
+
+  constructor(formBuilder: FormBuilder) {
+    this.form = formBuilder.group({
+      label: ['', [Validators.required]],
+    });
+  }
+
   ngOnInit(): void {
     this.reset();
   }
 
   display(data: CreateWorkspaceCallbackData) {
     this.workspace = data.workspace;
+    this.label.setValue(this.workspace.label);
+
     this.saveCallback = data.saveCallback;
     this.cancelCallback = data.cancelCallback;
   }
@@ -26,6 +41,16 @@ export class CreateWorkspacePopupComponent implements OnInit {
       return;
     }
 
+    this.label.setValue((this.label.value || '').trim());
+
+    this.isFormSubmitted = true;
+    if (this.form.invalid) {
+      return;
+    }
+
+    this.workspace.set({
+      label: this.label.value,
+    });
     this.saveCallback();
 
     this.reset();
@@ -45,5 +70,7 @@ export class CreateWorkspacePopupComponent implements OnInit {
     this.workspace = null;
     this.saveCallback = null;
     this.cancelCallback = null;
+
+    this.isFormSubmitted = false;
   }
 }
