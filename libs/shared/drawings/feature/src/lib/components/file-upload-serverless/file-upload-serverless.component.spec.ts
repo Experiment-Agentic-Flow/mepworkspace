@@ -1,37 +1,27 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FileUploadServerlessComponent } from './file-upload-serverless.component';
-import { Component, Input } from '@angular/core';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AzureSignalRService } from 'libs/shared/drawings/data-access/src/lib/services/azure-signalr.service';
 import { Subject } from 'rxjs';
 import { HubConnection } from '@aspnet/signalr';
+import { Page } from '@hcworkspace/shared/drawings/data-access';
+import { HttpTestingController } from '@angular/common/http/testing';
 
-// tslint:disable-next-line:component-selector
-@Component({ selector: 'dx-file-uploader', template: '' })
-class DevExtremeFileUploaderStubComponent {
-  @Input() maxFileSize: string;
-  @Input() uploadHeaders: { [name: string]: string };
-  @Input() allowedFileExtensions: string[];
-  @Input() labelText;
-  @Input() selectButtonText;
-}
-
-describe('UploadServerlessComponent', () => {
+fdescribe('UploadServerlessComponent', () => {
   let subject: FileUploadServerlessComponent;
   let fixture: ComponentFixture<FileUploadServerlessComponent>;
 
   const azureSignalRService = {
-    getHubConnection: () => new Promise<HubConnection>(() => { }),
-    hubConnection: {},
-    pages: new Subject<string>(),
-    pagesDone: new Subject<string>(),
+    initializeHubConnection: () => new Promise<HubConnection>((_) => { }),
+    messagesReceived: new Map<string, Subject<any>>(),
+    connectTo: (id: string) => { },
+    disconnectFrom: (id: string) => { }
   };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [FileUploadServerlessComponent, DevExtremeFileUploaderStubComponent],
+      declarations: [FileUploadServerlessComponent],
       providers: [
         { provide: AzureSignalRService, useFactory: () => azureSignalRService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
@@ -48,4 +38,315 @@ describe('UploadServerlessComponent', () => {
   it('should create', () => {
     expect(subject).toBeTruthy();
   });
-});
+
+  describe('onConversionSelected', () => {
+    it('should update selected conversion in the onConversionSelected event', () => {
+      subject.selectedConversionId.next("dummy");
+
+      let selectedConversionIdSpy = spyOn(subject.selectedConversionId, "next").and.callThrough();
+      let conversionId = "dummyConversionId";
+
+      subject.onConversionSelected(conversionId);
+
+      expect(selectedConversionIdSpy).toHaveBeenCalledTimes(1);
+      expect(subject.selectedConversionId.value).toEqual(conversionId);
+    })
+  })
+
+  describe('uploadRequest', () => {
+    it('should emit the uploadRequest event', () => {
+      const uploadRequestEmitSpy = spyOn(subject.requestUpload, "emit").and.callFake((_) => { });
+      subject.filesToUpload = [new File([], "dummy-filename")];
+      subject.estimateId = "dummy-estimate-id";
+      subject.selectedConvertType = "png";
+      subject.requestNewUpload();
+
+      let expectedUploadRequest = {
+        files: [new File([], "dummy-filename")],
+        estimateId: "dummy-estimate-id",
+        convertTo: "png"
+      }
+      expect(uploadRequestEmitSpy).toHaveBeenCalledTimes(1);
+      expect(uploadRequestEmitSpy).toHaveBeenCalledWith(expectedUploadRequest);
+    })
+
+    let testCases =
+      [
+        { scenario: "filesToUpload is null", filesToUpload: null, estimateId: "dummy-estimate-id", selectedConvertType: "png" },
+        { scenario: "filesToUpload length is 0", filesToUpload: [], estimateId: "dummy-estimate-id", selectedConvertType: "png" },
+        { scenario: "estimateId is null", filesToUpload: [new File([], "dummy-filename")], estimateId: null, selectedConvertType: "png" },
+        { scenario: "estimateId is undefined", filesToUpload: [new File([], "dummy-filename")], estimateId: undefined, selectedConvertType: "png" },
+        { scenario: "estimateId is empty", filesToUpload: [new File([], "dummy-filename")], estimateId: "", selectedConvertType: "png" },
+        { scenario: "selectedConvertType is null", filesToUpload: [new File([], "dummy-filename")], estimateId: "dummy-estimate-id", selectedConvertType: null },
+        { scenario: "selectedConvertType is undefined", filesToUpload: [new File([], "dummy-filename")], estimateId: "dummy-estimate-id", selectedConvertType: undefined },
+        { scenario: "selectedConvertType is empty", filesToUpload: [new File([], "dummy-filename")], estimateId: "dummy-estimate-id", selectedConvertType: "" }
+      ];
+
+    testCases.forEach((testCase) => {
+      it(`should not emit the uploadRequest event when the ${testCase.scenario}`, () => {
+        const uploadRequestEmitSpy = spyOn(subject.requestUpload, "emit").and.callFake((_) => { });
+        subject.filesToUpload = testCase.filesToUpload;
+        subject.estimateId = testCase.estimateId;
+        subject.selectedConvertType = testCase.selectedConvertType;
+        subject.requestNewUpload();
+
+        expect(uploadRequestEmitSpy).toHaveBeenCalledTimes(0);
+      });
+    })
+  });
+
+  describe('queryUploadedDrawing', () => {
+    it('should emit the queryUpload event', () => {
+      const queryUploadEmitSpy = spyOn(subject.queryUpload, "emit").and.callFake((_) => { });
+
+      subject.estimateId = "dummy-estimate-id";
+      const conversionId = "dummy-conversion-id";
+
+      var queryUploadRequest = {
+        conversionId: conversionId,
+        estimateId: "dummy-estimate-id"
+      }
+      subject.queryUploadedDrawing(conversionId);
+
+      expect(queryUploadEmitSpy).toHaveBeenCalledTimes(1);
+      expect(queryUploadEmitSpy).toHaveBeenCalledWith(queryUploadRequest);
+    })
+
+    let testCases =
+      [
+        { scenario: "conversionId is null", conversionId: null },
+        { scenario: "conversionId is undefined", conversionId: undefined },
+        { scenario: "conversionId is empty", conversionId: "" }
+      ];
+
+    testCases.forEach((testCase) => {
+      it(`should not emit the queryUpload event when the ${testCase.scenario}`, () => {
+        const queryUploadEmitSpy = spyOn(subject.queryUpload, "emit").and.callFake((_) => { });
+        subject.queryUploadedDrawing(testCase.conversionId);
+
+        expect(queryUploadEmitSpy).toHaveBeenCalledTimes(0);
+      });
+    })
+  });
+
+  describe('handleFileInput', () => {
+    it('should set the filesToUpload property', () => {
+      let files = [new File([], "dummy-file-name")];
+      subject.handleFileInput(files);
+
+      expect(subject.filesToUpload).toEqual(files);
+    })
+  });
+
+  describe('sortBy', () => {
+    it('should sort pages by property', () => {
+      const page1: Page =
+      {
+        conversionId: "conversionId1",
+        converted: true,
+        drawingId: "drawingId1",
+        estimateId: "estimateId",
+        expectedPages: 24,
+        id: "id1",
+        uploaded: new Date(),
+        modified: new Date(),
+        pageNumber: 1,
+        storageName: "storage",
+        userId: "userId",
+        fileName: "filename"
+      };
+
+      const page2: Page =
+      {
+        conversionId: "conversionId2",
+        converted: true,
+        drawingId: "drawingId2",
+        estimateId: "estimateId",
+        expectedPages: 24,
+        id: "id2",
+        uploaded: new Date(),
+        modified: new Date(),
+        pageNumber: 2,
+        storageName: "storage",
+        userId: "userId",
+        fileName: "filename"
+      };
+
+      const pages = [page2, page1];
+      const sortedPages = subject.sortBy("pageNumber", pages);
+
+      expect(sortedPages).toEqual([page1, page2]);
+    })
+  });
+
+  describe('pending conversions', () => {
+    const metadata = {
+      conversionId: "dummy-conversion-id",
+      convertTo: "png",
+      drawingId: "dummy-drawing-id",
+      estimateId: "dummy-estimate-id",
+      fileName: "dummy-filename",
+      pageNumber: 1,
+      storageName: "dummy-storagename",
+      userId: "dummy-user-id",
+      customerId: "dummy-customer-id",
+      expectedPages: 2
+    };
+
+    const conversion = {
+      conversionId: "dummy-conversion-id",
+      metadata: metadata,
+      sharedUploadUrl: "dummy-shared-upload-url",
+      uploaded: true,
+      converted: false
+    };
+
+    let testCases =
+      [
+        { scenario: "pendingConversions is null", pendingConversions: null },
+        { scenario: "pendingConversions length is zero", pendingConversions: [] },
+      ];
+
+    testCases.forEach((testCase) => {
+      it(`should exit if ${testCase.scenario}`, () => {
+        const selectedConversionIdNextSPy = spyOn(subject.selectedConversionId, "next").and.callFake((_) => { });
+        subject.pendingConversions = testCase.pendingConversions;
+
+        expect(selectedConversionIdNextSPy).toHaveBeenCalledTimes(0);
+      });
+    })
+
+    it(`should exit if the isHubConnectionInitialized is false`, () => {
+      const selectedConversionIdNextSpy = spyOn(subject.selectedConversionId, "next").and.callFake((_) => { });
+      const pendingConversions = [conversion];
+
+      subject.isHubConnectionInitialized = false;
+      subject.conversionResults = null;
+      subject.pendingConversions = pendingConversions;
+
+      expect(selectedConversionIdNextSpy).toHaveBeenCalledTimes(1);
+      expect(selectedConversionIdNextSpy).toHaveBeenCalledWith(pendingConversions[0].conversionId);
+
+      expect(subject.conversionResults).toBeNull();
+    });
+
+    it(`should iterate through all pending conversion results`, () => {
+      const selectedConversionIdNextSpy = spyOn(subject.selectedConversionId, "next").and.callFake((_) => { });
+      const expectedConversionResults = [
+        {
+          conversionId: metadata.conversionId,
+          converted: false,
+          drawingId: metadata.drawingId,
+          estimateId: metadata.estimateId,
+          expectedPageCount: -1,
+          fileName: metadata.fileName,
+          id: metadata.conversionId,
+          modified: undefined,
+          pageCount: 0,
+          pages: [],
+          started: undefined,
+          storageName: metadata.storageName,
+          totalConversionSeconds: -1,
+          userId: metadata.userId
+        }
+      ];
+
+      const pendingConversions = [conversion];
+
+      const azureSignalRService = TestBed.inject(AzureSignalRService);
+      subject.isHubConnectionInitialized = true;
+      const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => { return conversion.conversionId; });
+
+      let messageReceivedSubject = new Subject<any>();
+
+      const messageReceivedSubjectSubscribeSpy = spyOn(messageReceivedSubject, "subscribe").and.callThrough();
+      const azureSignalRServiceMessageReceivedSpy = spyOn(azureSignalRService.messagesReceived, "get").and.callFake((_) => { return messageReceivedSubject });
+
+      subject.conversionResults = null;
+      subject.pendingConversions = pendingConversions;
+
+      expect(selectedConversionIdNextSpy).toHaveBeenCalledTimes(1);
+      expect(selectedConversionIdNextSpy).toHaveBeenCalledWith(pendingConversions[0].conversionId);
+
+      expect(subject.conversionResults).toEqual(expectedConversionResults);
+
+      expect(azureSignalRServiceConnectSpy).toHaveBeenCalledTimes(1);
+      expect(azureSignalRServiceConnectSpy).toHaveBeenCalledWith(pendingConversions[0].conversionId);
+      expect(azureSignalRServiceMessageReceivedSpy).toHaveBeenCalledTimes(1);
+      expect(azureSignalRServiceMessageReceivedSpy).toHaveBeenCalledWith(pendingConversions[0].conversionId);
+      expect(messageReceivedSubjectSubscribeSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it(`should connect to signalR hub and subscribe to data`, () => {
+      const pendingConversions = [conversion];
+
+      const azureSignalRService = TestBed.inject(AzureSignalRService);
+      subject.isHubConnectionInitialized = true;
+      const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => { return conversion.conversionId; });
+
+      let messageReceivedSubject = new Subject<any>();
+
+      const messageReceivedSubjectSubscribeSpy = spyOn(messageReceivedSubject, "subscribe").and.callThrough();
+      const azureSignalRServiceMessageReceivedSpy = spyOn(azureSignalRService.messagesReceived, "get").and.callFake((_) => { return messageReceivedSubject });
+
+      subject.pendingConversions = [conversion];
+
+      expect(azureSignalRServiceConnectSpy).toHaveBeenCalledTimes(1);
+      expect(azureSignalRServiceConnectSpy).toHaveBeenCalledWith(pendingConversions[0].conversionId);
+      expect(azureSignalRServiceMessageReceivedSpy).toHaveBeenCalledTimes(1);
+      expect(azureSignalRServiceMessageReceivedSpy).toHaveBeenCalledWith(pendingConversions[0].conversionId);
+      expect(messageReceivedSubjectSubscribeSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it(`should handle new signalR message received`, async () => {
+      const azureSignalRService = TestBed.inject(AzureSignalRService);
+      subject.isHubConnectionInitialized = true;
+      const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => { return conversion.conversionId; });
+
+      let messageReceivedSubject = new Subject<any>();
+
+      const messageReceivedSubjectSubscribeSpy = spyOn(messageReceivedSubject, "subscribe").and.callThrough();
+      const azureSignalRServiceMessageReceivedSpy = spyOn(azureSignalRService.messagesReceived, "get").and.callFake((_) => { return messageReceivedSubject });
+
+      subject.pendingConversions = [conversion];
+
+      const message = {
+        ConversionId: metadata.conversionId,
+        Converted: true,
+        DrawingId: metadata.drawingId,
+        EstimateId: metadata.estimateId,
+        ExpectedPages: metadata.expectedPages.toString(),
+        Id: metadata.conversionId,
+        Uploaded: new Date(),
+        Modified: new Date(),
+        PageNumber: "1",
+        StorageName: metadata.storageName,
+        UserId: metadata.userId,
+        FileName: metadata.fileName
+      };
+
+      const page: Page = {
+        conversionId: message.ConversionId,
+        converted: message.Converted,
+        drawingId: message.DrawingId,
+        estimateId: message.EstimateId,
+        expectedPages: 2,
+        id: message.ConversionId,
+        uploaded: message.Uploaded,
+        modified: message.Modified,
+        pageNumber: 1,
+        storageName: message.StorageName,
+        userId: message.UserId,
+        fileName: message.FileName
+      };
+
+      messageReceivedSubject.next(message);
+
+      await new Promise(resolve => setTimeout(resolve, 3000)); // 3 sec
+
+      expect(subject.conversionResults[0].pages).toEqual([page]);
+      expect(subject.conversionResults[0].pageCount).toEqual(1);
+      expect(subject.conversionResults[0].started).toEqual(new Date(page.uploaded));
+    });
+  })
+})

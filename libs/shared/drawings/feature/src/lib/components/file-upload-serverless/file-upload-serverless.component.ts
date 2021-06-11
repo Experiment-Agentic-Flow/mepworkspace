@@ -1,6 +1,6 @@
 import { Component, Output, EventEmitter, Input, ChangeDetectorRef, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { HubConnection } from '@aspnet/signalr';
+import { HubConnectionState } from '@aspnet/signalr';
 import _ from 'lodash';
 import { AzureSignalRService } from 'libs/shared/drawings/data-access/src/lib/services/azure-signalr.service';
 import { ConversionResult, Page } from 'libs/shared/drawings/data-access/src/lib/models/conversion-result';
@@ -25,14 +25,12 @@ export class FileUploadServerlessComponent implements OnInit {
     return this._pendingConversions;
   }
 
-  pages: BehaviorSubject<Page[]> = new BehaviorSubject<Page[]>([]);
-  pagesDoneMessage: BehaviorSubject<string> = new BehaviorSubject<string>("");
 
   fileArray = [];
   selectedConvertType = 'PNG';
-  filesToUpload = null;
+  filesToUpload: File[] = null;
+  isHubConnectionInitialized = false;
 
-  hubConnection: HubConnection;
   selectedConversionId: BehaviorSubject<string> = new BehaviorSubject<string>("");
 
   constructor(
@@ -40,7 +38,8 @@ export class FileUploadServerlessComponent implements OnInit {
     private changeDetectorRef: ChangeDetectorRef) { }
 
   async ngOnInit() {
-    this.hubConnection = await this.azureSignalRService.getHubConnection();
+    let hubConnection = await this.azureSignalRService.initializeHubConnection();
+    this.isHubConnectionInitialized = hubConnection.state === HubConnectionState.Connected;
   }
 
   @Input() set pendingConversions(value: UploadRequestResponse[]) {
@@ -52,7 +51,7 @@ export class FileUploadServerlessComponent implements OnInit {
 
     this.selectedConversionId.next(this.pendingConversions[0].conversionId);
 
-    if (!this.hubConnection) {
+    if (!this.isHubConnectionInitialized) {
       return;
     }
 
@@ -83,8 +82,10 @@ export class FileUploadServerlessComponent implements OnInit {
         this.conversionResults.push(conversionResult);
       }
 
-      // set handlers
-      this.hubConnection.on(uploadResponse.conversionId, (data) => {
+      let connectionId = this.azureSignalRService.connectTo(uploadResponse.conversionId);
+      let connection = this.azureSignalRService.messagesReceived.get(connectionId);
+
+      connection.subscribe(data => {
         let page: Page = _.mapKeys(data, (v, k) => _.camelCase(k));
 
         page.pageNumber = parseInt(data.PageNumber);
@@ -117,7 +118,7 @@ export class FileUploadServerlessComponent implements OnInit {
 
           conversionResult.totalConversionSeconds = (conversionResult.modified.getTime() - conversionResult.started.getTime()) / 1000;
 
-          this.hubConnection.off(`${conversionResult.conversionId}`);
+          this.azureSignalRService.disconnectFrom(connectionId);
         }
 
         this.changeDetectorRef.detectChanges();
@@ -131,7 +132,7 @@ export class FileUploadServerlessComponent implements OnInit {
   }
 
   requestNewUpload() {
-    if (this.filesToUpload !== null && this.estimateId !== null && this.selectedConvertType !== null) {
+    if (this.filesToUpload !== null && this.filesToUpload.length > 0 && !!this.estimateId && !!this.selectedConvertType) {
       var uploadRequest: UploadRequest = {
         files: this.filesToUpload,
         estimateId: this.estimateId,
@@ -142,17 +143,19 @@ export class FileUploadServerlessComponent implements OnInit {
   }
 
   queryUploadedDrawing(conversionId: string) {
-    var queryUploadRequest = {
-      conversionId: conversionId,
-      estimateId: this.estimateId
+    if (!!conversionId) {
+      var queryUploadRequest = {
+        conversionId: conversionId,
+        estimateId: this.estimateId
+      }
+      this.queryUpload.emit(queryUploadRequest);
     }
-    this.queryUpload.emit(queryUploadRequest);
   }
 
-  handleFileInput(files: FileList) {
+  handleFileInput(files: File[]) {
     this.filesToUpload = files;
   }
-  
+
   sortBy(prop: string, pagesArray: Page[]) {
     return pagesArray.sort((a, b) => a[prop] > b[prop] ? 1 : a[prop] === b[prop] ? 0 : -1);
   }
