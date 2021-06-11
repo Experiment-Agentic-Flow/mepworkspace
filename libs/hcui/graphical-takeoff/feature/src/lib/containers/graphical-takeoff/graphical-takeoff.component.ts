@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AnnotationObjectInfo, ToolsService } from '@hcworkspace/canvas';
 import {
   CANVAS_CALLBACK,
+  CanvasCallback,
   CanvasCommand,
   COMMAND,
   EstimateLineItem,
@@ -27,6 +28,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -39,6 +41,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('deleteDialog') dxPopup: DxPopupComponent;
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
   @ViewChild('deleteTakeoffDialog') deleteTakeoffPopup: DxPopupComponent;
+  @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
   @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
   @ViewChild(TakeoffAddItemComponent) takeoffAddItemComponent: TakeoffAddItemComponent;
 
@@ -67,7 +70,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   activeCommand: CanvasCommand = null;
   activeCommand$: Observable<CanvasCommand>;
   activeCommandId: string = null;
-  activeDrawing = null;
+  activeDrawing: any = { };
   activeDrawing$: Observable<any>;
   activeRun: any;
   activeScale = null;
@@ -210,15 +213,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.keybindings = this.activeUserSettings.keybindings;
 
     this.stateService.toggleCanvasRefresh(true);
-    this.streamSelectedDrawing();
     this.streamActiveCanvasCommand();
 
     this.scales$.pipe(take(1)).subscribe((data) => {
       this.isMetric = data[0]?.drawingUoM.isMetric;
       this.knownLength.uom = data[0]?.drawingUoM;
     });
-
-    this.streamActiveScale();
 
     if (this.isScaleSet) {
       this.onTakeOffToolbarAuditTrail()
@@ -320,19 +320,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.clearActiveCommand(this.activeCommandId);
 
     this.setupSaveAnnotations();
-  }
-
-  //canvas - drawing related
-
-  setScale(scale: Scale) {
-    this.activeScale = scale;
-    const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, scale, {
-      displayName: 'set Scale',
-      cssIcon: 'far fa-meh',
-      executeImmediately: true,
-      blocking: false,
-    });
-    this.setActiveCommand(command);
   }
 
   onEnableCanvasRefresh() {
@@ -440,63 +427,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.activeCommand = null;
   }
 
-  //drawing select related
-  // NOTE: This will need some more logic, take a look at old takeoff.component.ts function of the same name.
-  streamActiveScale() {
-    this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((activeScale) => {
-      if (!activeScale) {
-        const defaultScale = {
-          id: 'defaultscale',
-          identifier: {},
-          name: this.translocoService.translate('graphicalTakeoff.drawingScale.noScaleSet'),
-          scaleType: 'NoScale',
-          screenLength: 1,
-          order: 0,
-          screenUoM: {
-            id: 'defaultuom1',
-            name: 'Inches',
-            abbreviation: 'In',
-            isMetric: false,
-          },
-          drawingLength: 10,
-          drawingUoM: {
-            id: 'defaultuom2',
-            name: 'Feet',
-            abbreviation: 'ft',
-            isMetric: false,
-          },
-        };
-        this.isScaleSet = false;
-        this.setScale(defaultScale);
-      } else {
-        this.isScaleSet = true;
-        this.setScale(activeScale);
-      }
-    });
-  }
-
   streamActiveCanvasCommand() {
     this.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe((command) => {
       if (command?.executeImmediately) {
         this.activeCommandId = command?.id;
         this.activeCommand = command;
-      }
-    });
-  }
-
-  private streamSelectedDrawing() {
-    this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe((selectedDrawing) => {
-      if (selectedDrawing) {
-        this.stateService.loadAnnotationsForDrawing(selectedDrawing.id);
-        this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
-        this.isNoDrawing = this.activeDrawing.isDigitalDrawing === false;
-        this.stateService.loadAllScales();
-
-        // Manage bottom panel for uploaded drawings
-        if (!this.isNoDrawing && selectedDrawing.scaleId && selectedDrawing.scaleId == "Not Set") {
-          this.closeActiveBottomPanel();
-          this.activeBottomPanel = null;
-        }
       }
     });
   }
@@ -523,18 +458,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.updateSelectedLineItemMeasureType(this.measureType);
   }
 
-  //canvas toolbar related
-  onScaleChanged = (scaleData) => {
-    this.stateService.setScale(scaleData.newScale, this.activeDrawing);
-    this.updateAnnotationsAndEstimateItemsForScaleChange(
-      scaleData.previousScale,
-      scaleData.newScale,
-      this.activeDrawing?.id
-    );
-
-    this.isScaleSet = true;
-  };
-
+  onScaleChanged = (scaleData) => this.updateAnnotationsAndEstimateItemsForScaleChange(scaleData.previousScale, scaleData.newScale, this.activeDrawing?.id);
   updateAnnotationsAndEstimateItemsForScaleChange(oldScale, newScale, drawingId) {
     if (this.activeAnnotations?.objects.length > 0) {
       const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
@@ -557,10 +481,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   //NOTE: This can be moved to base component once canvas moved
   onselectedDrawingChanged = (selectedDrawing) => {
     // ensure we do a full refresh in case anything else incorrectly set refresh to false
-    this.stateService.toggleCanvasRefresh(true);
+
     this.activeAnnotations = null;
     this.stateService.toggleAddTakeoffItemSlider(false);
-    this.stateService.selectDrawing(selectedDrawing.id);
+   
   };
 
   setActiveCommand(command: CanvasCommand) {
@@ -575,12 +499,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onToolSelected(command: CanvasCommand) {
-    this.setActiveCommand(command);
-  }
-
   onRotationChangedEvent(event) {
-    this.currentRotation = this.activeDrawing.rotation;
+    this.currentRotation = event;
   }
 
   //Calibration related
@@ -1041,9 +961,27 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
+  onCanvasInputRequiredEvent(event: CanvasCallback) {
+    switch (event?.name) {
+      case CANVAS_CALLBACK.createWorkspaceCallback:
+        this.createWorkspacePopupComponent.display(event.data);
+        break;
+    }
+  }
+
   toggleManageWbsSlider(isOpened: boolean) {
     this.stateService.toggleManageWbsSlider(isOpened);
   }
+  onHandleOnCanvasDrawingChanged( { drawingId, isScaleSet, isDigitalDrawing }){
+    this.stateService.toggleAddTakeoffItemSlider(false);
+    this.activeDrawing.id = drawingId;
+    this.isScaleSet = isScaleSet;
+      if (isScaleSet && !isDigitalDrawing) {
+          this.closeActiveBottomPanel();
+          this.activeBottomPanel = null;
+          return;
+      }
+    }
 
   private onNewCustomItemFormCancelled() {
     this.stateService.clearSelectedLineItem();
