@@ -1,13 +1,11 @@
-import { Estimate } from './../../../../../libs/hcui/estimates/data-access/src/lib/models/estimate';
 import { AppMenuComponent } from './../app-menu/app-menu.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, ActivationEnd, NavigationEnd, Router, Routes } from '@angular/router';
+import { Router } from '@angular/router';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { MenuOptions } from '../menu/menu-options';
 import { MenuType } from '../menu/menu-type';
 
 import { LeftNavigationComponent } from './left-navigation.component';
-import { of } from 'rxjs';
 import { Menu } from '../menu/menu';
 import { cold } from 'jasmine-marbles';
 

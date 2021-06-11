@@ -37,6 +37,7 @@ export class LeftNavigationComponent implements OnInit, OnDestroy {
       menuOptions.noMenuMessage =
         'The MenuType is not defined. Please set the MenuType property in app.routing.ts for the current route.';
       this.menuOptions$ = of(menuOptions);
+      console.error(menuOptions.noMenuMessage);
     } else {
       this.menuOptions$ = this.menuConfigFactory.getMenuOptions(this.currentMenuType);
     }

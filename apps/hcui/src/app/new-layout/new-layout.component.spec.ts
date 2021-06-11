@@ -1,3 +1,4 @@
+import { MenuType } from './../menu/menu-type';
 import { HttpClientModule } from '@angular/common/http';
 import { Component, Input, Directive } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -60,7 +61,7 @@ describe('NewLayoutComponent', () => {
       { path: 'eula', component: StubComponent },
       { path: 'region', component: StubComponent },
       { path: 'customers', component: StubComponent },
-      { path: 'estimate-takeoff', component: StubComponent },
+      { path: 'estimate-takeoff', component: StubComponent, data: { menuType:MenuType.Estimates} },
       { path: 'eula/download', component: StubComponent },
     ];
 
@@ -265,5 +266,18 @@ describe('NewLayoutComponent', () => {
     subject.hamburgerClickEventHandler();
     expect(subject.sidebarWidth).toEqual("229px");
     expect(subject.isSidebarExpanded).toEqual(true);
+  });
+
+  it('should set menyType Estimates when route url is /estimates', async done => {
+
+    const router: Router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(NewLayoutComponent);
+    const subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    router.navigate(['/estimate-takeoff']).then(() => {
+      expect(subject.menuType).toBe(MenuType.Estimates);
+      done();
+    });
   });
 });
