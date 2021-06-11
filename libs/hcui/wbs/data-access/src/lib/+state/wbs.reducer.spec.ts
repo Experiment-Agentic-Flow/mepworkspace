@@ -128,6 +128,7 @@ describe('Wbs Reducer', () => {
         treeId: 'testTreeId',
         nodeName: 'testNodeName',
         id: 'id',
+        deleted: false
       },
     ];
     const node: WbsNode = {
@@ -135,8 +136,19 @@ describe('Wbs Reducer', () => {
       treeId: 'testTreeId',
       nodeName: 'testNodeName',
       id: 'nodeId',
+      deleted: false
     };
-    const initialState: WbsState = <any>{ activeNodes: activeNodes, lastCreatedNode: node };
+    const deletedNodes: WbsNode[] = [
+      <WbsNode>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'testNodeName',
+        id: 'id',
+        deleted: true
+      },
+    ];
+    const initialState: WbsState = <any>{ activeNodes: activeNodes, lastCreatedNode: node, deletedNodes: deletedNodes };
+
 
     const action = WbsActions.createNodeSuccess({ node: node });
 
