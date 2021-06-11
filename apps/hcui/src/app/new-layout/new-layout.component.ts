@@ -1,8 +1,8 @@
 import { Component, Renderer2, OnInit, OnDestroy, Inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 
-import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom, map } from 'rxjs/operators';
-import { NavigationEnd, Router, NavigationStart, NavigationCancel, NavigationError, ActivationStart, ActivationEnd } from '@angular/router';
+import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { NavigationEnd, Router, NavigationStart, NavigationCancel, NavigationError, ActivationStart } from '@angular/router';
 import { Observable, race, merge, of } from 'rxjs';
 
 import * as LogRocket from 'logrocket';
