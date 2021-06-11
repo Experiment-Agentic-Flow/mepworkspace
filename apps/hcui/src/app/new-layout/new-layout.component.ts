@@ -2,7 +2,7 @@ import { Component, Renderer2, OnInit, OnDestroy, Inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 
 import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom, map } from 'rxjs/operators';
-import { NavigationEnd, Router, NavigationStart, NavigationCancel, NavigationError } from '@angular/router';
+import { NavigationEnd, Router, NavigationStart, NavigationCancel, NavigationError, ActivationStart, ActivationEnd } from '@angular/router';
 import { Observable, race, merge, of } from 'rxjs';
 
 import * as LogRocket from 'logrocket';
@@ -17,6 +17,7 @@ import { AptrinsicService } from '@hcworkspace/gainsight';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AppState, Storage } from '../+state/app.reducer';
 import { DxLoadMessages } from '../dx-load-message.model';
+import { MenuType } from '../menu/menu-type';
 @Component({
   selector: 'mep-new-layout',
   templateUrl: './new-layout.component.html',
@@ -32,7 +33,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
   userEmail: string;
   isCollapseMenu = false;
   routesWithoutSidebar = ['/customers', '/eula/download'];
-
+  menuType: MenuType;
   constructor(
     private ipAddressFacade: IpAddressFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -128,6 +129,15 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
 
     this.renderer.listen('window', 'storage', event => {
       this.store.dispatch(new Storage(event.key));
+    });
+
+    this.router.events.pipe(
+      takeWhile(() => this.alive),
+      filter((event) => event instanceof ActivationStart)
+    ).subscribe((event) => {
+      if (event instanceof ActivationStart) {
+        this.menuType = event.snapshot.data.menuType;
+      }
     });
   }
 
