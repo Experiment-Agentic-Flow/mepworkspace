@@ -7,4 +7,5 @@ export class MenuOptions {
   constructor() {}
   menuTop: Menu[];
   menuBottom: Menu[];
+  noMenuMessage :string;
 }
