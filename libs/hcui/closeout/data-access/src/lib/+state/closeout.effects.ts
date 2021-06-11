@@ -635,7 +635,7 @@ export class CloseoutEffects {
   @Effect()
   loadTotalLaborFromLineItem$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadTotalLaborFromLineItem, {
     run: (action: LoadTotalLaborFromLineItem, state: any) => {
-      return this.closeoutService.getTotalLaborFromLineItem(action.payload).pipe(
+      return this.closeoutService.getTotalLaborFromLineItem(action.selectedEstimateId).pipe(
         map((data) => {
           return new LoadTotalLaborFromLineItemSuccess(data);
         })
@@ -651,7 +651,7 @@ export class CloseoutEffects {
   @Effect()
   loadTotalPriceFromLineItem$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadTotalPriceFromLineItem, {
     run: (action: LoadTotalPriceFromLineItem, state: any) => {
-      return this.closeoutService.getTotalPriceFromLineItem(action.payload).pipe(
+      return this.closeoutService.getTotalPriceFromLineItem(action.selectedEstimateId).pipe(
         map((data) => {
           return new LoadTotalPriceFromLineItemSuccess(data);
         })
@@ -667,9 +667,9 @@ export class CloseoutEffects {
   @Effect()
   loadLaborDetailFromLineItem$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadLaborDetailFromLineItem, {
     run: (action: LoadLaborDetailFromLineItem, state: any) => {
-      return this.closeoutService.getLaborDetailFromLineItem(action.payload).pipe(
+      return this.closeoutService.getLaborDetailFromLineItem(action.selectedEstimateId).pipe(
         map((data) => {
-          return new LoadLaborDetailFromLineItemSuccess(data);
+          return new LoadLaborDetailFromLineItemSuccess({drawingBreakdowns: data.item1, wbsBreakdowns: data.item2});
         })
       );
     },

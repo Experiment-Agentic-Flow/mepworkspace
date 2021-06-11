@@ -15,7 +15,6 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService) {}
 
   ngOnInit(): void {
-    // we should probably move this to a resolver service so all the data is fetched before accesing the page
     this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimateId) => {
       this.closeoutFacade.loadTotalLaborFromLineItem(selectedEstimateId);
       this.closeoutFacade.loadTotalPriceFromLineItem(selectedEstimateId);
@@ -23,7 +22,6 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
     });
 
     //labor
-    //there is no functionality for the systems breakdowns in ELI as of now
     combineLatest([
       this.closeoutFacade.lineItemTotalLabor$,
       this.closeoutFacade.lineItemTotalPrice$,

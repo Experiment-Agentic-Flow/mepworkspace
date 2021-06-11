@@ -513,22 +513,22 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
     case CloseoutActionTypes.LoadTotalLaborFromLineItemSuccess: {
       state = {
         ...state,
-        lineItemTotalLabor: action.payload
+        lineItemTotalLabor: action.totalLabor
       };
       break;
     }
     case CloseoutActionTypes.LoadTotalPriceFromLineItemSuccess: {
       state = {
         ...state,
-        lineItemTotalPrice: action.payload
+        lineItemTotalPrice: action.totalPrice
       };
       break;
     }
     case CloseoutActionTypes.LoadLaborDetailFromLineItemSuccess: {
       state = {
         ...state,
-        lineItemDrawingBreakdowns: action.payload.item1,
-        lineItemWbsBreakdowns: action.payload.item2
+        lineItemDrawingBreakdowns: action.breakdowns.drawingBreakdowns,
+        lineItemWbsBreakdowns: action.breakdowns.wbsBreakdowns
       };
       break;
     }
