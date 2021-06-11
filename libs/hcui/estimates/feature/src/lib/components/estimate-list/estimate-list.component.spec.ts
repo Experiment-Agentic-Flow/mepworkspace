@@ -65,8 +65,6 @@ describe('ViewComponent', () => {
       get allEstimates$() { return of([]); },
       get currentStatus$() { return of() },
 
-      get isFinalPricingLoaded$() { return of() },
-
       setEstimateCreatePopupVisibleStatus: () => { },
       setEstimateEditPopupVisibleStatus: () => { },
       setEstimateDuplicatePopupVisibleStatus: () => { },
@@ -397,7 +395,6 @@ describe('ViewComponent', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
-      isFinalPricingLoaded: false,
       contentLanguage: 'en'
     };
     const index = 1;

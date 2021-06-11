@@ -34,7 +34,6 @@ describe('Estimates Selectors', () => {
           region: 'US',
           industry: DiscriminatorIndustry.Mechanical,
           status: draft,
-          isFinalPricingLoaded: isPricingLoaded,
           contentLanguage: 'en'
         });
 
@@ -264,31 +263,6 @@ describe('Estimates Selectors', () => {
       storeState.estimates.selectedId = "PRODUCT-DDD";
       const result = estimatesQuery.getCurrentLaborUnits(storeState);
       expect(result).toBeUndefined();
-    })
-
-    it('getIsFinalPricingLoaded() return true when the final pricing has been set on an estimate', () => {
-      const isFinalPricingLoaded = estimatesQuery.getIsFinalPricingLoaded(storeState);
-      const result = isFinalPricingLoaded('PRODUCT-AAA');
-      expect(result).toEqual(true);
-    });
-
-    it('getIsFinalPricingLoaded() return false when the final pricing has not been set on an estimate', () => {
-      const isFinalPricingLoaded = estimatesQuery.getIsFinalPricingLoaded(storeState);
-
-      const result = isFinalPricingLoaded('PRODUCT-BBB');
-      expect(result).toEqual(false);
-    });
-
-    it('getIsFinalPricingLoaded() should return undefined in case the estimate is not found', () => {
-      const isFinalPricingLoaded = estimatesQuery.getIsFinalPricingLoaded(storeState);
-      const result = isFinalPricingLoaded('estimateId');
-      expect(result).toEqual(undefined);
-    });
-
-    it('getIsFinalPricingLoaded() should return undefined in case the isFinalPricingLoaded is undefined', () => {
-      const isFinalPricingLoaded = estimatesQuery.getIsFinalPricingLoaded(storeState);
-      const result = isFinalPricingLoaded('PRODUCT-CCC');
-      expect(result).toEqual(undefined);
     });
 
     it('getRegion() should return the region of the selected estimate', () => {

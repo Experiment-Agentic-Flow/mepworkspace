@@ -47,7 +47,6 @@ describe('EstimatesFacade', () => {
         region: 'US',
         industry: 'Mechanical',
         status: draft,
-        isFinalPricingLoaded: true,
         contentLanguage: 'en'
       }
     ],
@@ -273,24 +272,6 @@ describe('EstimatesFacade', () => {
       const action = dispatchSpy.calls.first().args[0];
 
       expect(action).toEqual(jasmine.any(EditEstimateStatus));
-    });
-
-    it('isFinalPricingLoaded$ should return the value for the specified estimate id', () => {
-      spyOn(store, 'select').and.callFake(selector => {
-        if (selector === estimatesQuery.getIsFinalPricingLoaded) {
-          return of(true);
-        }
-        return EMPTY;
-      });
-
-      const subject = new EstimatesFacade(store);
-      const emits = [];
-
-      subject.isFinalPricingLoaded$.subscribe(result => {
-        emits.push(result);
-      });
-
-      expect(emits[0]).toEqual(true);
     });
 
     it('selectedEstimateRegion$ should return the region of the selected Estimate', () => {
