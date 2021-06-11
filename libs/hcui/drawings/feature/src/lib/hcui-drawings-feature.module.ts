@@ -50,8 +50,6 @@ export const drawingRoutes: Route[] = [
     DrawingSelectComponent,
     DrawingComponent,
     DrawingSelectComponent,
-    DrawingListItemComponent,
-    UniqueDrawingNameValidatorDirective,
     ManageDrawingsComponent
   ],
   exports: [
