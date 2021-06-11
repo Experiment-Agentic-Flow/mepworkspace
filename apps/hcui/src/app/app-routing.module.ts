@@ -125,10 +125,13 @@ const appRoutes: Routes = [
   { path: 'mcaareload', component: McaaAuthenticationComponent, canActivate: [MepAuthenticateGuard, AccessGuard] },
   { path: 'apiError', component: ApierrorComponent },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
-  { path: 'estimates', children: [...estimatesRoutes], canActivate: [MepAuthenticateGuard, AccessGuard],
-    data :{
-      menuType:MenuType.Home
-    }
+  {
+    path: 'estimates',
+    children: [...estimatesRoutes],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    data: {
+      menuType: MenuType.Home,
+    },
   },
   {
     path: 'mycontent',
