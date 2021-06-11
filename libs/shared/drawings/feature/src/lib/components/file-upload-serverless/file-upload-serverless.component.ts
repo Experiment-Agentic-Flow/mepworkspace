@@ -1,6 +1,5 @@
 import { Component, Output, EventEmitter, Input, ChangeDetectorRef, OnInit, OnChanges, SimpleChanges } from '@angular/core';
-import { interval, BehaviorSubject } from 'rxjs';
-import { take, ignoreElements } from 'rxjs/operators';
+import { BehaviorSubject } from 'rxjs';
 import { HubConnection } from '@aspnet/signalr';
 import _ from 'lodash';
 import { AzureSignalRService } from 'libs/shared/drawings/data-access/src/lib/services/azure-signalr.service';
@@ -12,13 +11,8 @@ import { UploadRequestResponse } from 'libs/shared/drawings/data-access/src/lib/
   templateUrl: './file-upload-serverless.component.html'
 })
 export class FileUploadServerlessComponent implements OnInit {
-  @Input() uploadUrl;
   @Input() httpHeaders: { [name: string]: string };
   @Output() uploaded = new EventEmitter<FileUploadedEvent<any>>();
-  @Output() uploadError = new EventEmitter<FileUploadErrorEvent>();
-  @Output() uploadStarted = new EventEmitter<void>();
-  @Output() uploadAborted = new EventEmitter<void>();
-  @Output() uploadInvalidType = new EventEmitter<FileUploadInvalidEvent>();
 
   @Input() estimateId;
   @Input() conversionId;
@@ -105,8 +99,6 @@ export class FileUploadServerlessComponent implements OnInit {
           return;
         }
 
-
-
         console.log(`Received page for conversion id ${uploadResponse.conversionId}: ${page.pageNumber}`);
 
         conversionResult.pages.push(page);
@@ -139,7 +131,6 @@ export class FileUploadServerlessComponent implements OnInit {
   }
 
   requestNewUpload() {
-
     if (this.filesToUpload !== null && this.estimateId !== null && this.selectedConvertType !== null) {
       var uploadRequest: UploadRequest = {
         files: this.filesToUpload,
@@ -161,82 +152,9 @@ export class FileUploadServerlessComponent implements OnInit {
   handleFileInput(files: FileList) {
     this.filesToUpload = files;
   }
-
+  
   sortBy(prop: string, pagesArray: Page[]) {
     return pagesArray.sort((a, b) => a[prop] > b[prop] ? 1 : a[prop] === b[prop] ? 0 : -1);
-  }
-
-
-
-
-
-  onUploadStarted(event: any) {
-    event.file['id'] = Math.random();
-    this.uploadStarted.emit();
-  }
-
-  onUploadAborted(event: any) {
-    this.uploadAborted.emit();
-  }
-
-  onUploaded(event: {
-    component: { _files: any[]; _options: any; reset: () => void };
-    request: XMLHttpRequest;
-    file: File;
-  }) {
-    let responseObj;
-    try {
-      responseObj = JSON.parse(event.request.response);
-    } catch (e) {
-      responseObj = e;
-    }
-
-    this.uploaded.emit({
-      response: responseObj,
-      file: event.file
-    });
-
-    //this reset the uploader controller state to new once uploded complete
-    //https://supportcenter.devexpress.com/ticket/details/t705317/fileuploader-cannot-upload-the-same-file-twice
-    if (event.component._files.every(file => file._isLoaded)) {
-      event.component.reset();
-    }
-
-    interval(1000)
-      .pipe(take(1))
-      .subscribe(() => {
-        if (event.component) {
-          const fileNode = event.component._files.find(file => file.value.id === event.file['id']);
-
-          if (fileNode && fileNode.$file.length === 1) {
-            fileNode.$file[0].parentNode.hidden = true;
-          }
-        }
-      });
-  }
-
-  onUploadError(event: { request: XMLHttpRequest; file: File }) {
-    this.uploadError.emit({
-      response: event.request.response,
-      httpStatus: event.request.status
-    });
-  }
-
-  onValueChanged(event) {
-    event.value.forEach(file => {
-      if (this.fileArray.indexOf(file.name) !== -1) {
-        return;
-      }
-      this.fileArray.push(file.name);
-      const extension = file.name.substr(file.name.lastIndexOf('.'), file.name.length);
-      const allowedExtensions = event.component.option('allowedFileExtensions');
-
-      if (!allowedExtensions.includes(extension)) {
-        this.uploadInvalidType.emit({
-          fileType: extension
-        });
-      }
-    });
   }
 }
 
