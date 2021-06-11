@@ -26,6 +26,12 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-VDCPROPLUS-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-VDCPROPLUS-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-CADPROPLUS-NFR', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-UKEST-ELEC-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['UK'] },
+    <Product>{ sku: 'SUB-UKEST-MECH-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['UK'] },
+    <Product>{ sku: 'SUB-UKEST-COMBO-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['UK'] },
+    <Product>{ sku: 'SUB-UKESTPLUS-ELEC-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['UK'] },
+    <Product>{ sku: 'SUB-UKESTPLUS-MECH-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['UK'] },
+    <Product>{ sku: 'SUB-UKESTPLUS-COMB-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['UK'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
