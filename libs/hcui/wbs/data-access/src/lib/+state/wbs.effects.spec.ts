@@ -514,34 +514,38 @@ describe('WbsEffects', () => {
   });
 
   describe('createNode$', () => {
-    it('should return createNodeSuccess action with the node payload when result response is OK', () => {
-      const wbsNode: WbsNode = <WbsNode>{
-        forestId: 'forestId',
-        treeId: 'treeId',
-        id: null,
-        nodeName: 'nodeName',
-      };
-      const nodeId = '1235-5467';
-      const serviceResponse: TC.ServiceResponse<NodeResponse> = <any>{
-        data: { forestId: wbsNode.forestId, treeId: wbsNode.treeId, name: wbsNode.nodeName, id: nodeId },
-        response: <any>{ ok: true, status: 200, statusText: 'OK' },
-      };
+    using
+      .cases([false], [undefined])
+      .it('should return createNodeSuccess action with the node payload when result response is OK', (isDeleted) => {
+        const wbsNode: WbsNode = <WbsNode>{
+          forestId: 'forestId',
+          treeId: 'treeId',
+          id: null,
+          nodeName: 'nodeName',
+          deleted: false,
+        };
+        const nodeId = '1235-5467';
+        const serviceResponse: TC.ServiceResponse<NodeResponse> = <any>{
+          data: { forestId: wbsNode.forestId, treeId: wbsNode.treeId, name: wbsNode.nodeName, id: nodeId,  deleted: isDeleted },
+          response: <any>{ ok: true, status: 200, statusText: 'OK' },
+        };
 
-      const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
-      const createNodeSpy = spyOn(wbsOrganizerService, 'createNode').and.returnValue(of(serviceResponse));
+        const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
+        const createNodeSpy = spyOn(wbsOrganizerService, 'createNode').and.returnValue(of(serviceResponse));
 
-      actions$ = hot('a', { a: WbsActions.createNode({ node: wbsNode }) });
+        actions$ = hot('a', { a: WbsActions.createNode({ node: wbsNode }) });
 
-      effects = TestBed.inject(WbsEffects);
+        effects = TestBed.inject(WbsEffects);
 
-      const expectedNode = wbsNode;
-      expectedNode.id = nodeId;
-      expectedNode.deleted = false;
+        const expectedNode = wbsNode;
+        expectedNode.id = nodeId;
 
-      expect(effects.createNode$).toBeObservable(hot('a', { a: WbsActions.createNodeSuccess({ node: expectedNode }) }));
+        expect(effects.createNode$).toBeObservable(
+          hot('a', { a: WbsActions.createNodeSuccess({ node: expectedNode }) })
+        );
 
-      expect(createNodeSpy).toHaveBeenCalledTimes(1);
-    });
+        expect(createNodeSpy).toHaveBeenCalledTimes(1);
+      });
 
     it('should throw an Error when service response is not OK', () => {
       const serviceResponse: TC.ServiceResponse<NodeResponse> = <any>{

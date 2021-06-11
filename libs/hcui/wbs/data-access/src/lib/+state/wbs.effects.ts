@@ -284,8 +284,8 @@ export class WbsEffects {
                 treeId: result.data.treeId,
                 id: result.data.id,
                 nodeName: result.data.name,
-                deleted: false
               };
+              resultNode.deleted = result.data.deleted !== undefined ? result.data.deleted : false;
               return WbsActions.createNodeSuccess({ node: resultNode });
             } else {
               const status = result.response.status;
