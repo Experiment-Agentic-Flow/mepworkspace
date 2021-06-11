@@ -52,8 +52,6 @@ export class EstimatesFacade {
 
   selectedEstimateLabor$ = this.store.select(estimatesQuery.getCurrentLaborUnits);
 
-  isFinalPricingLoaded$ = this.store.select(estimatesQuery.getIsFinalPricingLoaded);
-
   private EstimateCreatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
   estimateCreatePopupVisibleStatus$ = this.EstimateCreatePopupVisible.asObservable();
 
@@ -67,8 +65,6 @@ export class EstimatesFacade {
 
   private EstimateDuplicateSpinnerVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
   estimateDuplicateSpinnerVisibleStatus$ = this.EstimateDuplicateSpinnerVisible.asObservable();
-
-
 
   constructor(private store: Store<{ estimates: EstimatesState }>) {}
 

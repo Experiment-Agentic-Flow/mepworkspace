@@ -61,8 +61,6 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     { statusKey: 'Won', localisedStatus: this.translocoService.translate('status.won') },
   ];
 
-  wonStatus: estimateStatus = 'Won';
-
   allEstimatesCards: EstimateCard[];
   allEstimatesCopy: Estimate[];
 
