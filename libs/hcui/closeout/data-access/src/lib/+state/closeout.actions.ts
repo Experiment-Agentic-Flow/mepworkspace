@@ -4,7 +4,7 @@ import {
   LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, SubContractorGroup,
   SubContractor, FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel,
   GeneralExpensePricingModel, SubContractorsPricingModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, AllLaborPayloadModel,
-  Breakdown, BreakdownPayloadModel, GlobalFactors, BreakdownsPayload
+  Breakdown, BreakdownPayloadModel, GlobalFactors, BreakdownsPayload, LaborHoursBreakdown
 } from '../models';
 export enum CloseoutActionTypes {
   ApiErrorCloseout = 'API Error Closeout',
@@ -398,32 +398,32 @@ export class UpdateWbsBreakdownsModel implements Action {
 //BEGIN CLOSEOUT USING LINE ITEM DATA
 export class LoadTotalLaborFromLineItem implements Action {
   readonly type = CloseoutActionTypes.LoadTotalLaborFromLineItem;
-  constructor(public payload: string) { }
+  constructor(public selectedEstimateId: string) { }
 }
 
 export class LoadTotalLaborFromLineItemSuccess implements Action {
   readonly type = CloseoutActionTypes.LoadTotalLaborFromLineItemSuccess;
-  constructor(public payload: number) { }
+  constructor(public totalLabor: number) { }
 }
 
 export class LoadLaborDetailFromLineItem implements Action {
   readonly type = CloseoutActionTypes.LoadLaborDetailFromLineItem;
-  constructor(public payload: string) { }
+  constructor(public selectedEstimateId: string) { }
 }
 
 export class LoadLaborDetailFromLineItemSuccess implements Action {
   readonly type = CloseoutActionTypes.LoadLaborDetailFromLineItemSuccess;
-  constructor(public payload: any) { }
+  constructor(public breakdowns: {drawingBreakdowns: LaborHoursBreakdown[], wbsBreakdowns: LaborHoursBreakdown[]}) { }
 }
 
 export class LoadTotalPriceFromLineItem implements Action {
   readonly type = CloseoutActionTypes.LoadTotalPriceFromLineItem;
-  constructor(public payload: string) { }
+  constructor(public selectedEstimateId: string) { }
 }
 
 export class LoadTotalPriceFromLineItemSuccess implements Action {
   readonly type = CloseoutActionTypes.LoadTotalPriceFromLineItemSuccess;
-  constructor(public payload: number) { }
+  constructor(public totalPrice: number) { }
 }
 
 export class LoadLineItemError implements Action {

@@ -242,11 +242,11 @@ describe('CloseoutEffects', () => {
   describe('loadLaborDetailFromLineItem$', () => {
     it('should call getLaborDetailFromLineItem() method and dispatch loadLaborDetailFromLineItemSuccess() action when service result is valid', () => {
       const closeoutService = TestBed.inject(CloseoutService) as jasmine.SpyObj<CloseoutService>;
-      const serviceSpy = spyOn(closeoutService, 'getLaborDetailFromLineItem').and.returnValue(of("test"));
+      const serviceSpy = spyOn(closeoutService, 'getLaborDetailFromLineItem').and.returnValue(of({item1: [], item2: []}));
 
       actions = hot('-a-|', { a: new LoadLaborDetailFromLineItem("test") });
 
-      expect(effects.loadLaborDetailFromLineItem$).toBeObservable(hot('-a-|', { a: new LoadLaborDetailFromLineItemSuccess("test") }));
+      expect(effects.loadLaborDetailFromLineItem$).toBeObservable(hot('-a-|', { a: new LoadLaborDetailFromLineItemSuccess({drawingBreakdowns: [], wbsBreakdowns: []}) }));
       expect(serviceSpy).toHaveBeenCalledWith('test');
     });
 

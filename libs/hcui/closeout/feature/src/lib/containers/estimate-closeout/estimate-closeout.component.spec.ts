@@ -71,20 +71,20 @@ describe('EstimateCloseoutComponent', () => {
 
   it('should load total labor using estimate line item data when required fields have values', () => {
     const createdModel: BreakdownsPayload = {
-      drawingBreakdowns: [],
+      drawingBreakdowns: [{name: "drawings", summaryLaborHours: 1.66}],
       systemBreakdowns: [],
-      totalLabor: 0,
-      totalPrice: 0,
-      wbsBreakdowns: [],
+      totalLabor: 1.66,
+      totalPrice: 28,
+      wbsBreakdowns: [{name: "wbs", summaryLaborHours: 1.66}],
     };
 
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
 
     const closeoutFacade = TestBed.inject(CloseoutFacade);
-    spyOnProperty(closeoutFacade, 'lineItemTotalLabor$').and.returnValue(of(0));
-    spyOnProperty(closeoutFacade, 'lineItemTotalPrice$').and.returnValue(of(0));
-    spyOnProperty(closeoutFacade, 'lineItemDrawingBreakdowns$').and.returnValue(of([]));
-    spyOnProperty(closeoutFacade, 'lineItemWbsBreakdowns$').and.returnValue(of([]));
+    spyOnProperty(closeoutFacade, 'lineItemTotalLabor$').and.returnValue(of(1.66));
+    spyOnProperty(closeoutFacade, 'lineItemTotalPrice$').and.returnValue(of(28));
+    spyOnProperty(closeoutFacade, 'lineItemDrawingBreakdowns$').and.returnValue(of([{name: "drawings", summaryLaborHours: 1.66}]));
+    spyOnProperty(closeoutFacade, 'lineItemWbsBreakdowns$').and.returnValue(of([{name: "wbs", summaryLaborHours: 1.66}]));
     const loadLaborSpy = spyOn(closeoutFacade, 'loadTotalLaborUsingLineItemData').and.callFake(() => {});
 
     fixture.detectChanges();

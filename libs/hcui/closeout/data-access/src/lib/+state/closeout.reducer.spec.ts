@@ -443,7 +443,7 @@ describe('Closeout Reducer', () => {
     });
 
     it('should update the breakdowns information with the specified values', () => {
-      const action = new LoadLaborDetailFromLineItemSuccess({ item1: [], item2: [] });
+      const action = new LoadLaborDetailFromLineItemSuccess({ drawingBreakdowns: [], wbsBreakdowns: [] });
       const updatedState: CloseoutState = closeoutReducer(initialCloseoutState, action);
 
       expect(updatedState.lineItemDrawingBreakdowns).toEqual([]);

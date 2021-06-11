@@ -18,6 +18,8 @@ import { LaborLoaded, ResetFinalPricing, LoadTotalLabor, LoadLabor, StartLabor, 
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
 import { CloseoutService } from '../services/closeout.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { closeoutQuery } from './closeout.selectors';
+import { EMPTY, of } from 'rxjs';
 
 interface TestSchema {
   closeouts: CloseoutState;
@@ -331,5 +333,77 @@ describe('CloseoutFacade', () => {
     subject.loadTotalPriceFromLineItem('test');
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(new LoadTotalPriceFromLineItem('test'));
+  });
+
+  // will be fixed as part HON-10027 because the current setup of the state management in this library does not allow for such tests
+  // will need to use mockstore and remove the old way of defining a testing module for root, doing this now will break existing tests.
+  xdescribe('line item data selectors', () => {
+    it('lineItemTotalLabor$ should return the total labor retrieved from line item service', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === closeoutQuery.getLineItemTotalLabor) {
+          return of(1);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(CloseoutFacade);
+
+      const emits = [];
+      subject.lineItemTotalLabor$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(1);
+    });
+
+    it('lineItemTotalPrice$ should return the total price retrieved from line item service', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === closeoutQuery.getLineItemTotalPrice) {
+          return of(1);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(CloseoutFacade);
+
+      const emits = [];
+      subject.lineItemTotalPrice$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(1);
+    });
+
+    it('lineItemDrawingBreakdowns$ should return the total drawing breakdowns retrieved from line item service', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === closeoutQuery.getLineItemDrawingBreakdowns) {
+          return of([]);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(CloseoutFacade);
+
+      const emits = [];
+      subject.lineItemDrawingBreakdowns$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual([]);
+    });
+
+    it('lineItemWbsBreakdowns$ should return the total wbs breakdowns retrieved from line item service', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === closeoutQuery.getLineItemWbsBreakdowns) {
+          return of([]);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(CloseoutFacade);
+
+      const emits = [];
+      subject.lineItemWbsBreakdowns$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual([]);
+    });
   });
 });
