@@ -136,4 +136,8 @@ export class ItemManagerFacade {
   loadFavorite(favoriteId) {
     this.store.dispatch(ItemManagerActions.loadFavorite(favoriteId));
   }
+
+  deleteFavoriteList(favoriteId) {
+    this.store.dispatch(ItemManagerActions.deleteFavoriteList(favoriteId));
+  }
 }
