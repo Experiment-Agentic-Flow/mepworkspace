@@ -5,12 +5,15 @@ import { EMPTY, of } from 'rxjs';
 
 import { PickListStateService } from './picklist-state.service';
 
-describe('DirectCostStateService', () => {
+describe('PicklistStateService', () => {
   const licenseFacadeStub = <any>{
     get isCHLicenseFlag$() {
       return EMPTY;
     },
     get isUkLicenseFlag$() {
+      return EMPTY;
+    },
+    get featureNewApplicationNavigation$() {
       return EMPTY;
     },
   };
@@ -50,7 +53,13 @@ describe('DirectCostStateService', () => {
 
     subject.isCHLicenseFlag$.subscribe((res) => expect(res).toBeTruthy);
     subject.isUkLicenseFlag$.subscribe((res) => expect(res).toBeFalsy);
-
   });
 
+  it('should return featureNewApplicationNavigation$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(true));
+    const subject = TestBed.inject(PickListStateService);
+
+    subject.featureNewApplicationNavigation$.subscribe((res) => expect(res).toBeTruthy);
+  });
 });

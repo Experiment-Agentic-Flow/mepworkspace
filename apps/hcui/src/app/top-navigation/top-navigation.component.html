@@ -1,7 +1,12 @@
 <header *transloco="let t; read: 'menu'">
   <div id="topNavigation" class="row nav fixed-top p-2">
     <div class="col-2">
-      <img *ngIf="!isMenuIconAndEstimateNameHidden" id="topNavigationHamburger" src="./assets/images/hamburger.svg" (click)="toggleSidebar()" />
+      <img
+        *ngIf="!isMenuIconAndEstimateNameHidden"
+        id="topNavigationHamburger"
+        src="./assets/images/hamburger.svg"
+        (click)="toggleSidebar()"
+      />
       <a routerLink="/"><img id="logo" class="appIcon" [src]="headerIcon$ | async" /></a>
       <ng-container *ngIf="!isMenuIconAndEstimateNameHidden && selectedEstimate$ | async as selectedEstimate">
         <div id="verticalLine"></div>
@@ -24,10 +29,4 @@
       </mep-settings-menu>
     </div>
   </div>
-
-  <mep-parentnav
-    [menuData$]="menuItems$"
-    [showTopNav]="showTopNav"
-    (currentRouteChanged)="onCurrentRouteChanged($event)"
-  ></mep-parentnav>
 </header>
