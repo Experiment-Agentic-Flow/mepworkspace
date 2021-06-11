@@ -9,23 +9,19 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { DrawingsStateService } from './drawings-state.service';
 
-
 describe('SharedAnnotationStateService', () => {
-
-  const mockDrawingConfig = <any>{
+ const mockDrawingConfig = <any>{
     drawingsConvertURI: 'test-url',
   };
 
   const licenseFacadeStub = <any>{
-    featureWBS$: of(false),
-    featureBaseManageWBS$: of(false),
     featureFlagData$: of()
   }
 
   const estimatesFacadeStub = {
     selectedEstimateId$: of('id')
   }
-
+  
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -38,7 +34,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
-        { provide: DrawingsStateService, useValue: {} },
+        { provide: DrawingsStateService, useValue: {} }
       ],
     });
   });
@@ -57,6 +53,44 @@ describe('SharedAnnotationStateService', () => {
         expect(subject.lcFeatures$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+
+  describe('SetScale', () => {
+    it('Should call drawingsFacade.editDrawingScale if scale and active drawing are truthy', () => {
+      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+      drawingFacadeStub.editDrawingScale = () => {};
+
+      const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.setScale({ id: 'ScaleId' }, { id: 'activeDrawId', scaleId: 'activeDrawScaleId' });
+
+      expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' }, 'activeDrawScaleId');
+    });
+
+    it('Should not call drawingsFacade.editDrawingScale if scale is falsy and activedrawing is Truthy', () => {
+      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+      drawingFacadeStub.editDrawingScale = () => {};
+
+      const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.setScale('', { id: 'activeDrawId' });
+
+      expect(editDrawingScaleSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should call loadAllScales on the drawingsFacade', () => {
+    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+    drawingFacadeStub.loadAllScales = () => {};
+
+    const facadeSpy = spyOn(drawingFacadeStub, 'loadAllScales');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.loadAllScales();
+
+    expect(facadeSpy).toHaveBeenCalled();
   });
 
   it('should call clearSession on the authFacade when clearSession is called', () => {
