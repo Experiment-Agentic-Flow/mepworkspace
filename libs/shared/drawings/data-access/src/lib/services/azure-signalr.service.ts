@@ -12,17 +12,16 @@ export interface SignalRConnectionInfo {
 export class AzureSignalRService {
 
   private readonly _httpClient: HttpClient;
-  // private readonly _baseUrl: string = "http://localhost:4423/api/RequestConnection"
   private readonly _baseUrl: string = "https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection"
-  public hubConnection: HubConnection;
-  pages: Subject<string> = new Subject<string>();
-  pagesDone: Subject<string> = new Subject<string>();
+  private hubConnection: HubConnection;
+
+  messagesReceived: Map<string, Subject<any>> = new Map<string, Subject<any>>();
 
   constructor(httpClient: HttpClient) {
     this._httpClient = httpClient;
   }
 
-  getHubConnection(): Promise<HubConnection> {
+  initializeHubConnection(): Promise<HubConnection> {
     if (this.hubConnection) {
       return new Promise((resolve, _) => resolve(this.hubConnection));
     }
@@ -40,16 +39,29 @@ export class AzureSignalRService {
 
       this.hubConnection.start().catch(err => console.error(err.toString()));
 
-      this.hubConnection.on('pages', (data: any) => {
-        this.pages.next(data);
-      });
-
-      this.hubConnection.on('pagesDone', (data: any) => {
-        this.pagesDone.next(data);
-      });
-
       return this.hubConnection;
     });
+  }
+
+  public connectTo(id: string) {
+    this.messagesReceived.set(id, new Subject<any>());
+    this.hubConnection.on(id, (data) => {
+
+      let subject = this.messagesReceived.get(id);
+      if (subject == null) {
+        console.log(`No listener active for id: ${id}`);
+        return;
+      }
+
+      subject.next(data);
+    });
+
+    return id;
+  }
+
+  public disconnectFrom(id: string) {
+    this.hubConnection.off(id);
+    this.messagesReceived.delete(id);
   }
 
   private getConnectionInfo(): Promise<SignalRConnectionInfo> {
