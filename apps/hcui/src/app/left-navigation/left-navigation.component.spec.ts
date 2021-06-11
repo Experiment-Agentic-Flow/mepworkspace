@@ -17,37 +17,6 @@ describe('LeftNavigationComponent', () => {
   const menuConfigFactoryStub = {
     getMenuOptions(type: MenuType) {},
   };
-  const snapshot: ActivatedRouteSnapshot = {
-    data: { menuType: MenuType.Estimates },
-    url: null,
-    queryParams: null,
-    params: null,
-    component: null,
-    fragment: '',
-    routeConfig: null,
-    firstChild: null,
-    children: null,
-    outlet: null,
-    get paramMap() {
-      return null;
-    },
-    get pathFromRoot() {
-      return null;
-    },
-    get root() {
-      return null;
-    },
-    get queryParamMap() {
-      return null;
-    },
-    toString() {
-      return null;
-    },
-    get parent() {
-      return null;
-    },
-  };
-  snapshot.data = { menuType: MenuType.Estimates };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -57,7 +26,6 @@ describe('LeftNavigationComponent', () => {
         {
           provide: Router,
           useValue: {
-            events: of(new ActivationEnd(snapshot)),
             url: 'test/estimates',
           },
         },
