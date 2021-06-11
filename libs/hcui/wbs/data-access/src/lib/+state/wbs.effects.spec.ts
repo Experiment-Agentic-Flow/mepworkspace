@@ -470,6 +470,7 @@ describe('WbsEffects', () => {
         treeId: wbsReferenceData.treeId,
         id: null,
         nodeName: 'nodeName',
+        deleted: false
       };
       actions$ = hot('a', { a: WbsActions.prepareNodeCreation({ nodeName: expectedNode.nodeName }) });
 
@@ -535,6 +536,7 @@ describe('WbsEffects', () => {
 
       const expectedNode = wbsNode;
       expectedNode.id = nodeId;
+      expectedNode.deleted = false;
 
       expect(effects.createNode$).toBeObservable(hot('a', { a: WbsActions.createNodeSuccess({ node: expectedNode }) }));
 
