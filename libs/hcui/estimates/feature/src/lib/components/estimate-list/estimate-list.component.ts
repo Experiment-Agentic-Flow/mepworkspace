@@ -61,7 +61,6 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     { statusKey: 'Won', localisedStatus: this.translocoService.translate('status.won') },
   ];
 
-  isEUContent = false;
   wonStatus: estimateStatus = 'Won';
 
   allEstimatesCards: EstimateCard[];
@@ -93,8 +92,6 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     // estimates being loaded via resolver service, page should not render if load fails therefore show message
     this.logsFacade.saveLog('Estimates Loaded', 'success');
     this.isPopupCreated = false;
-
-    this.stateService.isEUContent$.pipe(take(1)).subscribe((result) => (this.isEUContent = result));
 
     this.estimatesFacade.allEstimates$
       .pipe(
@@ -253,9 +250,6 @@ export class EstimateListComponent implements OnInit, OnDestroy {
   onStatusChanged(statusKey, estimateId: string) {
     this.editedEstimateId = estimateId;
     const estimate = this.allEstimatesCopy.find((item) => item.id === estimateId);
-    if (statusKey === this.wonStatus && this.isEUContent) {
-      this.estimatesFacade.loadEstimateFinalPricing(estimateId);
-    }
 
     if (estimate.status !== statusKey) {
       estimate.status = statusKey;
