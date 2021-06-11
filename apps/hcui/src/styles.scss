@@ -34,6 +34,7 @@ body {
   background-color: $honey_bg;
   font-family: $primary-font;
   font-size: $font-size-regular;
+  position: relative;
 }
 
 input {
@@ -369,7 +370,7 @@ dx-button.dx-button-default.t-button {
 }
 
 .floating-tooltip {
-  z-index: 10001;
+  z-index: 1503;
 }
 
 .white-bg {
