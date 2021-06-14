@@ -650,7 +650,10 @@
     "workspaceProperties": {
       "createWorkspace": "[Create Workspace]",
       "cancelButton": "Abbrechen",
-      "saveButton": "Speichern"
+      "saveButton": "Speichern",
+      "nameLabel": "Name",
+      "namePlaceholder": "Name eingeben",
+      "nameRequired": "Name ist erforderlich"
     },
     "deleteTakeoff": {
       "title": "Artikel löschen",
