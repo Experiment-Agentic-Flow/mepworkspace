@@ -15,7 +15,7 @@ export class EstimateTakeoffFacade {
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
   isLineItemQuantityUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemQuantityUpdated);
-  selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);  
+  selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) { }
 
