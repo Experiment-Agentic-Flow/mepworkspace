@@ -42,10 +42,20 @@
 
         &.dx-tab-selected {
           background-color: $col_white;
-          color: $col_trimble_blue_mid;
+          color: $col_white;
+          border-top: 1px solid $col_gray_dev_extreme_border !important;
+          border-left: 1px solid $col_gray_dev_extreme_border !important;
+          border-right: 1px solid $col_gray_dev_extreme_border !important;
+          box-shadow: none !important;
+          .dx-tab-content {
+            color: $col_trimble_blue_mid;
+          }
           &:after {
             border: none;
           }
+        }
+        &:not(.dx-tab-selected) {
+          box-shadow: none !important;
         }
       }
     }
@@ -195,6 +205,9 @@
     .dx-tabs-wrapper {
       display: flex;
       flex-direction: row-reverse;
+      .dx-item.dx-tab.dx-tab-selected.dx-state-focused {
+        border: none;
+      }
     }
   }
   .dx-tabpanel.dx-state-focused .dx-multiview-wrapper {
