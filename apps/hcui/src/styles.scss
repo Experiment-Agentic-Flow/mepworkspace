@@ -369,8 +369,9 @@ dx-button.dx-button-default.t-button {
   z-index: 10001;
 }
 
-.floating-tooltip {
+.audit-trail-floating-tooltip {
   z-index: 1503;
+  top: -50px !important;
 }
 
 .white-bg {
