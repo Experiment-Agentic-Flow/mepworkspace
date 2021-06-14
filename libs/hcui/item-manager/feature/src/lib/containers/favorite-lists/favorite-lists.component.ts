@@ -21,6 +21,9 @@ import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { Router } from '@angular/router';
+import { custom } from 'devextreme/ui/dialog';
+import { dxButtonOptions } from 'devextreme/ui/button';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-favorite-lists',
@@ -52,6 +55,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     private translocoService: TranslocoService,
     private itemManagerFacade: ItemManagerFacade,
     private favouritesGridConfig: FavouritesGridConfig,
+    private confirmationDialog: ConfirmationDialog,
     private stateService: StateService,
     private appSettingsStateService: AppSettingsStateService,
     private router: Router
@@ -108,16 +112,15 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     ] as MEPToolbarItem[];
 
     this.stateService.importFavourites$.pipe(takeWhile(() => this.isAlive)).subscribe((importFavourites) => {
-      if(importFavourites){
-        this.toolbarItems.splice(2, 0,
-        {
+      if (importFavourites) {
+        this.toolbarItems.splice(2, 0, {
           location: 'after',
           template: 'importListAction',
           text: this.translocoService.translate('toolbarTemplates.importList'),
         });
       }
       this.itemManagerFacade.setToolbarItems(this.toolbarItems);
-    });    
+    });
   }
 
   ngOnInit() {
@@ -188,8 +191,8 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   editItem() {
     this.modalParameters = null;
 
-    // Map the currently selected favorite industry (localized) back to the original industry 
-    const industryLookup = this.industryList.find(i=>i.localisedIndustry === this.selectedFavoriteList.industry);
+    // Map the currently selected favorite industry (localized) back to the original industry
+    const industryLookup = this.industryList.find((i) => i.localisedIndustry === this.selectedFavoriteList.industry);
 
     this.modalParameters = {
       action: 'edit',
@@ -198,13 +201,13 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       name: {
         label: this.translocoService.translate('name'),
         placeholder: this.translocoService.translate('itemManager.namePlaceholder'),
-        value: this.selectedFavoriteList.name
+        value: this.selectedFavoriteList.name,
       },
       industry: {
         label: this.translocoService.translate('itemManager.industry'),
         value: {
           localisedIndustry: this.selectedFavoriteList.industry, // localized when the grid datasource was set
-          industry: industryLookup.industry
+          industry: industryLookup.industry,
         },
       },
       cancel: this.translocoService.translate('cancel'),
@@ -219,16 +222,24 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.setToolbarItems(); // clear toolbar selected button state
   }
 
-  deleteItem(): void {
-    throw new Error('Method not implemented.');
+  deleteItem() {
+    if (this.selectedFavoriteList) {
+      const deleteDialog = this.confirmationDialog.deleteConfirmation();
+      deleteDialog.then((dialogResult: any) => {
+        if (dialogResult) {
+          this.itemManagerFacade.deleteFavoriteList(this.selectedFavoriteList.id);
+          this.setToolbarItems(); // clear toolbar selected button state
+          this.clearSelectedItem();
+        }
+      });
+    }
   }
 
   modalCallback(data) {
     let favorite: FavoriteViewModel;
-    if ( data.action === 'edit' ) {
+    if (data.action === 'edit') {
       favorite = this.editFavorite(data.name.value, data.industry.value.industry);
-    }
-    else {
+    } else {
       favorite = this.createFavorite(data.name.value, data.industry.value.industry);
     }
     this.itemManagerFacade.addFavoriteList(favorite);
@@ -265,7 +276,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     return { ...this.selectedFavoriteList, name: name, industry: industry };
   }
 
- createFavorite(description, industry): FavoriteViewModel {
+  createFavorite(description, industry): FavoriteViewModel {
     const favorite = new FavoriteViewModel();
     favorite.name = description;
     favorite.industry = DiscriminatorIndustry[industry];

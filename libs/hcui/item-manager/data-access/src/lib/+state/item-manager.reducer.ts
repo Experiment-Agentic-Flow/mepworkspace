@@ -27,6 +27,7 @@ import {
   editCustomItemSuccess,
   addFavoriteListItemSuccess,
   loadFavoriteSuccess,
+  deleteFavoriteListSuccess,
   clearSelectedFavorite
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
@@ -337,6 +338,17 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       };
       break;
     }
+
+    case deleteFavoriteListSuccess.type: {
+      const excluded = state.favoriteLists.filter(item =>item.id !== action.payload);
+      state = {
+        ...state,
+        favoriteLists: [...excluded],
+        selectedFavorite: null
+      }
+      break;
+    }
+    
     case clearSelectedFavorite.type: {
       state = {
         ...state,
