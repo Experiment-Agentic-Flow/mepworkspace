@@ -27,7 +27,8 @@ import {
   editCustomItemSuccess,
   addFavoriteListItemSuccess,
   loadFavoriteSuccess,
-  deleteFavoriteListSuccess
+  deleteFavoriteListSuccess,
+  clearSelectedFavorite
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
@@ -345,6 +346,14 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
         favoriteLists: [...excluded],
         selectedFavorite: null
       }
+      break;
+    }
+    
+    case clearSelectedFavorite.type: {
+      state = {
+        ...state,
+        selectedFavorite: null        
+      };
       break;
     }
   }

@@ -2,7 +2,6 @@ import { Action } from '@ngrx/store';
 import { Estimate, DuplicateEstimateViewModel } from '../models';
 import { DrawingView } from '@hcworkspace/data-models/estimate-models';
 
-
 export enum EstimatesActionTypes {
   ApiErrorEstimates = 'API Error Estimates',
   LoadEstimates = '[Estimates] Load Estimates',
@@ -25,25 +24,22 @@ export enum EstimatesActionTypes {
   EditEstimateError = '[Estimates] Edit Estimate Error',
   EstimateEdited = '[Estimates] Estimate Edited',
   EstimateEditedError = '[Estimates] Estimate Edited Error',
-  DuplicateEstimate = "[Estimates] Duplicate Estimate",
-  DuplicateEstimateError = "[Estimates] Duplicate Estimate Error",
-  EstimateDuplicated = "[Estimates] Estimate Duplicated",
+  DuplicateEstimate = '[Estimates] Duplicate Estimate',
+  DuplicateEstimateError = '[Estimates] Duplicate Estimate Error',
+  EstimateDuplicated = '[Estimates] Estimate Duplicated',
   LoadEstimate = '[Estimates] Load Estimate',
   LoadEstimateSuccess = '[Estimates] Load Estimate Success',
   LoadEstimateError = '[Estimates] Load Estimate Error',
   EstimateLaborUpdated = '[Estimates] Estimate Labor Updated',
-  CreateEstimateLaborUpdated = "CreateEstimateLaborUpdated",
+  CreateEstimateLaborUpdated = 'CreateEstimateLaborUpdated',
   SelectPhysicalDrawing = '[Estimates] Select Physical Drawing',
-  FetchThumbNails = "[Estimates]  FetchThumbNails",
-  ThumbNailsLoaded = "[Estimates] ThumbNailsLoaded",
-  EditEstimateStatus = "[Estimates] EditEstimateStatus",
-  LoadEstimateFinalPricing = '[Estimates] Load Estimate Final Pricing',
-  EstimateFinalPricingLoaded = '[Estimates] Estimate Final Pricing Loaded',
-  LoadFinalPricingError = '[Estimates] Load Final Pricing Error'
+  FetchThumbNails = '[Estimates]  FetchThumbNails',
+  ThumbNailsLoaded = '[Estimates] ThumbNailsLoaded',
+  EditEstimateStatus = '[Estimates] EditEstimateStatus',
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export class LoadEstimates implements Action {
@@ -52,14 +48,13 @@ export class LoadEstimates implements Action {
 
 export class FetchThumbNails implements Action {
   readonly type = EstimatesActionTypes.FetchThumbNails;
-  constructor(public payload: string[]) { }
+  constructor(public payload: string[]) {}
 }
 
 export class ThumbNailsLoaded implements Action {
   readonly type = EstimatesActionTypes.ThumbNailsLoaded;
-  constructor(public payload: DrawingView[]) { }
+  constructor(public payload: DrawingView[]) {}
 }
-
 
 export class EstimateLaborUpdated implements Action {
   readonly type = EstimatesActionTypes.EstimateLaborUpdated;
@@ -67,57 +62,57 @@ export class EstimateLaborUpdated implements Action {
 
 export class EstimatesLoaded implements Action {
   readonly type = EstimatesActionTypes.EstimatesLoaded;
-  constructor(public payload: Estimate[]) { }
+  constructor(public payload: Estimate[]) {}
 }
 
 export class EstimateFirstDrawingLoaded implements Action {
   readonly type = EstimatesActionTypes.EstimateFirstDrawingLoaded;
-  constructor(public drawing: { estimateId: string, thumbnailPath: string, rotation: number }) { }
+  constructor(public drawing: { estimateId: string; thumbnailPath: string; rotation: number }) {}
 }
 
 export class EstimatesLoadError implements Action {
   readonly type = EstimatesActionTypes.EstimatesLoadError;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export class CreateEstimate implements Action {
   readonly type = EstimatesActionTypes.CreateEstimate;
-  constructor(public payload: Estimate, public featureScheduleItems: boolean) { }
+  constructor(public payload: Estimate, public featureScheduleItems: boolean) {}
 }
 
 export class EstimateCreateError implements Action {
   readonly type = EstimatesActionTypes.EstimateCreateError;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export class EstimateCreated implements Action {
   readonly type = EstimatesActionTypes.EstimateCreated;
-  constructor(public payload: Estimate) { }
+  constructor(public payload: Estimate) {}
 }
 
 export class EstimateSelected implements Action {
   readonly type = EstimatesActionTypes.EstimateSelected;
-  constructor(public id: string) { } //id is the guid of the estimate record vs estimate.estimateId
+  constructor(public id: string) {} //id is the guid of the estimate record vs estimate.estimateId
 }
 
 export class EstimateDelete implements Action {
   readonly type = EstimatesActionTypes.EstimateDelete;
-  constructor(public id: string) { }
+  constructor(public id: string) {}
 }
 
 export class EstimateDeleted implements Action {
   readonly type = EstimatesActionTypes.EstimateDeleted;
-  constructor(public id: string) { }
+  constructor(public id: string) {}
 }
 
 export class EstimateSelectedError implements Action {
   readonly type = EstimatesActionTypes.EstimateSelectedError;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export class EstimateDeleteError implements Action {
   readonly type = EstimatesActionTypes.EstimateDeleteError;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export class EstimatesSaved implements Action {
@@ -126,56 +121,56 @@ export class EstimatesSaved implements Action {
 
 export class EstimatesSavedError implements Action {
   readonly type = EstimatesActionTypes.EstimatesSavedError;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export class EditEstimate implements Action {
   readonly type = EstimatesActionTypes.EditEstimate;
-  constructor(public payload: Estimate, public featureScheduleItems: boolean) { }
+  constructor(public payload: Estimate, public featureScheduleItems: boolean) {}
 }
 
 export class EditEstimateError implements Action {
   readonly type = EstimatesActionTypes.EditEstimateError;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export class EstimateEdited implements Action {
   readonly type = EstimatesActionTypes.EstimateEdited;
-  constructor(public payload: Estimate) { }
+  constructor(public payload: Estimate) {}
 }
 
 export class EstimateEditedError implements Action {
   readonly type = EstimatesActionTypes.EstimateEditedError;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export class DuplicateEstimate implements Action {
   readonly type = EstimatesActionTypes.DuplicateEstimate;
-  constructor(public payload: DuplicateEstimateViewModel) { }
+  constructor(public payload: DuplicateEstimateViewModel) {}
 }
 
 export class EstimateDuplicated implements Action {
   readonly type = EstimatesActionTypes.EstimateDuplicated;
-  constructor(public payload: DuplicateEstimateViewModel, public duplicateEstimate: Estimate) { }
+  constructor(public payload: DuplicateEstimateViewModel, public duplicateEstimate: Estimate) {}
 }
 export class DuplicateEstimateError implements Action {
   readonly type = EstimatesActionTypes.DuplicateEstimateError;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export class LoadEstimate implements Action {
   readonly type = EstimatesActionTypes.LoadEstimate;
-  constructor(public payload: string) { }
+  constructor(public payload: string) {}
 }
 
 export class LoadEstimateSuccess implements Action {
   readonly type = EstimatesActionTypes.LoadEstimateSuccess;
-  constructor(public payload: Estimate) { }
+  constructor(public payload: Estimate) {}
 }
 
 export class LoadEstimateError implements Action {
   readonly type = EstimatesActionTypes.LoadEstimateError;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export class SelectPhysicalDrawing implements Action {
@@ -185,26 +180,11 @@ export class SelectPhysicalDrawing implements Action {
 
 export class EditEstimateStatus implements Action {
   readonly type = EstimatesActionTypes.EditEstimateStatus;
-  constructor(public payload: Estimate, public featureScheduleItems: boolean) { }
-}
-
-export class LoadEstimateFinalPricing implements Action {
-  readonly type = EstimatesActionTypes.LoadEstimateFinalPricing;
-  constructor(public payload: any) { }
-}
-
-export class EstimateFinalPricingLoaded implements Action {
-  readonly type = EstimatesActionTypes.EstimateFinalPricingLoaded;
-  constructor(public payload: boolean, public estimateId: any) { }
-}
-
-export class LoadFinalPricingError implements Action {
-  readonly type = EstimatesActionTypes.LoadFinalPricingError;
-  constructor(public error: any, public estimateId: any) { }
+  constructor(public payload: Estimate, public featureScheduleItems: boolean) {}
 }
 
 export type EstimatesAction =
-  ApiErrorEstimates
+  | ApiErrorEstimates
   | LoadEstimates
   | LoadEstimate
   | CreateEstimate
@@ -231,10 +211,7 @@ export type EstimatesAction =
   | SelectPhysicalDrawing
   | FetchThumbNails
   | ThumbNailsLoaded
-  | EditEstimateStatus
-  | LoadEstimateFinalPricing
-  | EstimateFinalPricingLoaded
-  | LoadFinalPricingError;
+  | EditEstimateStatus;
 
 export const fromEstimatesActions = {
   ApiErrorEstimates,
@@ -264,7 +241,4 @@ export const fromEstimatesActions = {
   FetchThumbNails,
   ThumbNailsLoaded,
   EditEstimateStatus,
-  LoadEstimateFinalPricing,
-  EstimateFinalPricingLoaded,
-  LoadFinalPricingError
 };
