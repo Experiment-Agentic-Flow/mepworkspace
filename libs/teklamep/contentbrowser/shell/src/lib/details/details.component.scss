@@ -5,30 +5,58 @@
   width: 100%;
   display: grid;
   box-sizing: border-box;
-  background: $col_gray_light;
+  background: $col_gray_half;
   grid-template-columns: 250px 1fr 250px;
   grid-template-rows: minmax(0, 1fr);
   grid-column-gap: 8px;
   grid-row-gap: 8px;
   grid-template-areas: 'filters products details';
   font-family: 'Segoe UI', 'Open Sans', sans-serif !important;
+  border: 1px solid $col_gray_3;
+  box-sizing: border-box;
 
   .filters-area {
-    background: $col_gray_light;
+    padding: 8px;
     grid-area: filters;
+
+    ::ng-deep .filters-container {
+      padding: 0px 8px 8px 8px;
+      ::ng-deep .dx-field {
+        padding: 8px;
+        margin: 0px;
+        border: 1px solid $col_gray_1;
+        box-sizing: border-box;
+      }
+      :last-child {
+        order: 0 !important;
+      }
+    }
   }
 
   .products-area {
+    padding: 8px;
     grid-area: products;
-    .product-list {
-      ::ng-deep .list-container {
-        height: 100%;
+    ::ng-deep .list-container {
+      background-color: $col_gray_half;
+      height: 100%;
+      .filter-label {
+        margin-bottom: 16px;
+      }
+      .loading-screen-container {
+        margin-top: 32px;
       }
     }
   }
 
   .details-area {
     grid-area: details;
-    background-color: $col_gray_1;
+    ::ng-deep .details-container {
+      padding: 16px 8px 8px 8px;
+      .dx-tabpanel {
+        .dx-tabs-wrapper {
+          background-color: $col_gray_half;
+        }
+      }
+    }
   }
 }
