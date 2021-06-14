@@ -9,7 +9,7 @@
       </ng-container>
     </div>
     <div class="col-8">
-      <!-- TODO: Breadcrumbs -->
+      <!-- TODO: Estimate / Contract name -->
       <!-- <router-outlet name="nav-center"></router-outlet> -->
     </div>
     <!-- Leaving these commented in case logs/socket info would help development
@@ -24,10 +24,4 @@
       </mep-settings-menu>
     </div>
   </div>
-
-  <mep-parentnav
-    [menuData$]="menuItems$"
-    [showTopNav]="showTopNav"
-    (currentRouteChanged)="onCurrentRouteChanged($event)"
-  ></mep-parentnav>
 </header>
