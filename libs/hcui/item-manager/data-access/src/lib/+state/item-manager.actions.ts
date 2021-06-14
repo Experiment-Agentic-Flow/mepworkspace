@@ -284,6 +284,21 @@ export const  loadFavoriteFailed = createAction(
   (payload: any) => ({payload}),
 );
 
+export const deleteFavoriteList = createAction(
+  '[Item Manager] Delete Favorite List',
+  (payload: string) => ({payload}),
+);
+
+export const deleteFavoriteListSuccess = createAction(
+  '[Item Manager] Delete Favorite List Success',
+  (payload: string) => ({payload}),
+);
+
+export const deleteFavoriteListFailed = createAction(
+  '[Item Manager] Delete Favorite List Failed',
+  (payload: any) => ({payload}),
+);
+
 export const  clearSelectedFavorite = createAction(
   '[Item Manager] Clear Selected Favorite'
 );
@@ -346,6 +361,9 @@ const allItemManagerActions = union({
   loadFavorite,
   loadFavoriteSuccess,
   loadFavoriteFailed,
+  deleteFavoriteList,
+  deleteFavoriteListSuccess,
+  deleteFavoriteListFailed,
   clearSelectedFavorite
 });
 

@@ -516,5 +516,15 @@ describe('ItemManagerComponent', () => {
       expect(editSpy).toHaveBeenCalled();
     });
 
+    it('should call deleteButtonClick() if action is delete', () =>{
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      const deleteSpy = spyOn(component, 'deleteButtonClick');
+
+      component.onActionItemClicked('delete');
+
+      expect(deleteSpy).toHaveBeenCalled();
+    });
+
   })
 });
