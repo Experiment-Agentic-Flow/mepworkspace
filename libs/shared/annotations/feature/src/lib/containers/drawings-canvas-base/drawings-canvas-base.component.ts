@@ -1,17 +1,19 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AnnotationObjectInfo, ToolsService } from '@hcworkspace/canvas';
-import {CANVAS_CALLBACK, CanvasCommand, COMMAND, KEY_BINDING_ACTION} from '@hcworkspace/data-models/estimate-models';
+import { CANVAS_CALLBACK, CanvasCommand, COMMAND, KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 import { Annotation, AnnotationGroup, AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
+import { Guid } from 'guid-typescript';
+import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { distinctUntilChanged, map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { defaultKnownLength } from '../../utils/constants/default-known-length.model';
-import { Guid } from 'guid-typescript';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
+import { defaultKnownLength } from '../../utils/constants/default-known-length.model';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
+import * as _ from 'lodash';
+
 @Component({
   selector: 'mep-drawings-canvas-base',
   templateUrl: './drawings-canvas-base.component.html',
@@ -29,10 +31,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   isActiveTakeoff: boolean;
   //There is a possible scope to improve this assertion a bit. Instead we could select the activeCommand state for props type=Simple  c??? Ref your stash.
-  isActiveTakeoff$: Observable<boolean> = this.annotationsFacade.currentAnnotation$.pipe(
-    takeWhile(_ => this.alive),
-    map(annotationGroup => annotationGroup?.annotations?.length > 0 || false)
-  );
+  isActiveTakeoff$: Observable<boolean> = this.annotationsFacade.takeoffActive$;
+  // currentAnnotation$.pipe(
+  //   takeWhile(_ => this.alive),
+  //   map(annotationGroup => annotationGroup?.annotations?.length > 0 || false)
+  // );
 
   selectedEstimateId = null;
   userId = null;
@@ -60,12 +63,28 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isCalibratePaneVisible = false;
   isCalibrationSet = false;
   currentScale = null;
+
+  userSettings$: Observable<any> = of(  /* this.stateService.myUserSettings$; */
+    {
+        userId: this.userId,
+        activeIndustry: 0,
+        activeJobid: '',
+        activeDrawingid: '',
+        activeLayerId: '',
+        activeStyleId: '',
+        drawingPosition: '',
+        shadowsEnabled: false,
+        adderValue: 0,
+        showOnDrawing: true,
+        keybindings: this.getDefaultKeybindings(),
+        snapAngles: this.getSnapAngles(45)
+      }
+  )
+
   @Input() calculatedScale:any;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
   // --------
-  @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
-  @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
   @Input() disableCanvasToolbar: boolean;
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
@@ -81,10 +100,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 /*Canvas*/
   @Output() runEnded: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
+  @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
 
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
   activeRun: any;
-/*****/
+  public isDeleteTakeoffDialogVisible = false;
+  public takeoffIdToDelete = null;
+  annotationGroups;
+  /*****/
+
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -117,6 +141,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.annotationsFacade.loadAnnotationsForDrawing(selectedDrawing.id);
         this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
         this.drawingsFacade.loadAllScales();
+        this.isNoDrawing = !selectedDrawing.isDigitalDrawing;
+        this.annotationsFacade.toggleCanvasRefresh(true);
         this.canvasDrawingChanged.emit({ drawingId: selectedDrawing.id, isScaleSet: selectedDrawing.scaleId !== 'Not Set', isDigitalDrawing: selectedDrawing.isDigitalDrawing});
       }
 
@@ -176,6 +202,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.currentDrawingScale$
     ?.pipe(takeWhile(() => this.alive))
     .subscribe((scale) => (this.currentScale = scale));
+
+    this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive))
+        .subscribe(annotationGroups => this.annotationGroups = annotationGroups);
   }
 
   ngOnDestroy(): void {
@@ -198,10 +227,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onSelectedDrawingChanged = (selectedDrawing) => {
     // ensure we do a full refresh in case anything else incorrectly set refresh to false
-    this.annotationsFacade.toggleCanvasRefresh(true);
     this.activeAnnotations = null;
     this.stateService.selectDrawing(selectedDrawing.id);
-    this.selectedDrawingChanged.emit(selectedDrawing);
   };
 
   deleteDrawing(drawing: DrawingListModel) {
@@ -248,7 +275,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onRotationChangedEvent(event) {
     this.currentRotation = this.activeDrawing.rotation;
     //This doesn;t need to be emitted once canvas is moved.
-    this.rotationChangedEvent.emit(this.currentRotation);
   }
 
   //drawing select related
@@ -458,9 +484,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK.deleteAnnotationCallBack:
         if (event.data?.takeoffId) {
-          // Simply emit the annotationDeleted Event.
-          // this.takeoffIdToDelete = event.data?.takeoffId
-          // this.isDeleteTakeoffDialogVisible = true;
+          this.takeoffIdToDelete = event.data?.takeoffId
+          this.isDeleteTakeoffDialogVisible = true;
         }
         else {
           this.annotationsFacade.deleteAnnotationGroupById(event.data.groupId);
@@ -494,9 +519,20 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           }
           else {
             const options = event.data.options;
-            if (options.runEnded === false && options.isNew === false) {
-              this.canvasAnnotationsUpdated.emit(event.data);
-              //this.updateAnnotationGroup(event.data);
+            if (options.runEnded === false && options.isNew === false && event.data.objects.length > 0 && event.data.objects[0].takeoffId) {
+              // Avoid canvas refresh when annotationGroups.annotationGroup.annotations is updated. Use a new object, avoids ngOnChanges in canvas.
+              const annotationGroupsCopy = _.cloneDeep(this.annotationGroups);
+              const annotationGroup = annotationGroupsCopy.find(
+                  (group) => group.estimateLineItemId === event.data.objects[0].takeoffId
+              );
+              const quantity = event.data.groupCount.countedLength === 0
+                  ? event.data.groupCount.countedCount
+                  : event.data.groupCount.countedLength;
+
+              if (annotationGroup) {
+                annotationGroup.annotations = <any>this.extractRawShapes(event.data.objects, true, true);
+                this.canvasAnnotationsUpdated.emit({ annotationGroup, quantity });
+              }
             }
           }
           break;
@@ -519,8 +555,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     return bindings;
   }
 
+  //Feed these values in from the settings management epic
   getDefaultUserSettings(userId) {
-    const userSettings = {
+    return {
       userId: userId,
       activeIndustry: 0,
       activeJobid: '',
@@ -534,8 +571,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       keybindings: this.getDefaultKeybindings(),
       snapAngles: this.getSnapAngles(45)
     };
-
-    return userSettings;
   }
 
   getSnapAngles(interval) {
@@ -545,6 +580,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
 
     return snapAngles;
+  }
+
+  onDeleteTakeoffDialogHidden() {
+    this.isDeleteTakeoffDialogVisible = false;
+  }
+
+  deleteAnnotations() {
+    //Dispatch actions to delete annotations
+    this.canvasAnnotationsDeleted.emit(this.takeoffIdToDelete)
   }
 
 }

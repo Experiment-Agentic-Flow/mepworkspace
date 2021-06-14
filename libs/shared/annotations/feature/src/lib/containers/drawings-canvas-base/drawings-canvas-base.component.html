@@ -25,9 +25,9 @@
     [selectedScale]="stateService.activeDrawingScale$ | async"
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
-    [isScaleSelectorDisabled]="isCalibratePaneVisible"
+    [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing"
     [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
-    [disabled]="disableCanvasToolbar"
+    [disabled]="disableCanvasToolbar || isNoDrawing"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
@@ -48,7 +48,7 @@
       [primaryButtonText]="d('setScale')"
       [isInputRequired]="true"
       [disablePrimaryButton]="!isCalibrationSet"
-      (secondaryButtonClicked)="onCalibrateCancel($event)"
+      (secondaryButtonClicked)="onCalibrateCancel()"
       (primaryButtonClicked)="onCalibrateComplete()"
       (inputChanged)="onCalibrateInputChanged($event)"
   >
@@ -116,9 +116,41 @@
       </dx-popup>
     </div>
 
+  <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'graphicalTakeoff.deleteTakeoff'">
+    <dx-popup
+            id="deleteTakeoffItemDialog"
+            #deleteTakeoffDialog
+            class="delete-dialog graphical-takeoff-dialog"
+            [height]="'auto'"
+            [width]="'auto'"
+            [showTitle]="true"
+            title="{{ d('title') }}"
+            [dragEnabled]="false"
+            [shading]="true"
+            [closeOnOutsideClick]="true"
+            [showCloseButton]="false"
+            [(visible)]="isDeleteTakeoffDialogVisible"
+            (onHidden)="onDeleteTakeoffDialogHidden()"
+    >
+      <div *dxTemplate="let data of 'content'">
+        <div id="deleteDialogMessage" class="dialog-message">
+          {{ d('deleteMessage') }}
+        </div>
+        <div id="deleteDialogButtons" class="dialog-buttons">
+          <button id="button-cancel" class="t-button secondary-color" (click)="onDeleteTakeoffDialogHidden($event)">
+            {{ 'cancel' | transloco }}
+          </button>
+          <button id="button-delete" class="t-button danger-button" (click)="deleteAnnotations()">
+            {{ d('deleteButton') }}
+          </button>
+        </div>
+      </div>
+    </dx-popup>
+  </div>
+
   <mep-canvas
     id="canvas"
-    [activeDrawing]="activeDrawing$ | async"
+    [activeDrawing]="activeDrawing"
     [isListExpanded]="false"
     [userSettings]="getDefaultUserSettings(this.userId)"
     [canvasCommand]="activeCommand"
