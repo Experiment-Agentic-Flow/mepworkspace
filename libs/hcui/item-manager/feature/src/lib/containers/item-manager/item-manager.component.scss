@@ -8,12 +8,9 @@
 }
 
 .item-manager {
-  height: calc(100% - 56px);
-  width: 100%;
-  position: fixed;
-  top: 48px;
-  left: 0;
+  height: calc(100vh - 50px);
   background-color: $col_white;
+  margin: 0 -24px;
 }
 
 .item-manager-action-bar {
@@ -115,7 +112,6 @@
 
 .item-header {
   top: 0;
-  width: 100%;
   text-align: center;
   font-weight: bold;
   font-size: 20px;
@@ -125,6 +121,6 @@
 }
 
 #actionToolBar{
-  float: right;  
+  float: right;
   margin-right: 8px;
 }
