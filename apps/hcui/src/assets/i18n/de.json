@@ -647,6 +647,11 @@
     },
     "upload": "Hochladen",
     "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen",
+    "workspaceProperties": {
+      "createWorkspace": "[Create Workspace]",
+      "cancelButton": "Abbrechen",
+      "saveButton": "Speichern"
+    },
     "deleteTakeoff": {
       "title": "Artikel löschen",
       "deleteButton": "Löschen",
