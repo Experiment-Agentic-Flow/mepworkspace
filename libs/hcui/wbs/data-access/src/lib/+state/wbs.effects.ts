@@ -258,6 +258,7 @@ export class WbsEffects {
                 id: null,
                 treeId: wbsRefData.treeId,
                 forestId: companySettings.estimationSettings.wbsForestId,
+                deleted: false
               };
               return WbsActions.createNode({ node: newNode });
             }
@@ -284,6 +285,7 @@ export class WbsEffects {
                 id: result.data.id,
                 nodeName: result.data.name,
               };
+              resultNode.deleted = result.data.deleted !== undefined ? result.data.deleted : false;
               return WbsActions.createNodeSuccess({ node: resultNode });
             } else {
               const status = result.response.status;

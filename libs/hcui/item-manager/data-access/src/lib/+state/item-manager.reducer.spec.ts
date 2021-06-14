@@ -1223,6 +1223,18 @@ describe('Item Manager Reducer', () => {
       expect(newState.selectedFavorite).toBeNull();
     });
   });
+  
+  describe('clearSelectedFavorite', () => {
+    it('should set the selected Favorite to null', () =>{
+      const initialState: ItemManagerState = <any> { };
+      
+      const action = ItemManagerActions.clearSelectedFavorite();
+
+      const newState = itemManagerReducer(initialState, action);
+      expect(newState.selectedFavorite).toEqual(null);
+    })
+  });
+
 
 });
 

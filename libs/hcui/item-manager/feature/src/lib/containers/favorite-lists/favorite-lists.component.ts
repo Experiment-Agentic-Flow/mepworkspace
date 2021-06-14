@@ -144,7 +144,10 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   }
 
   onRowDblClick = (e) => {
+    //Make sure the existing selected favourite is cleared to stop the current selected favourite from being read by mistake.
+    this.itemManagerFacade.clearSelectedFavorite();
     this.router.navigateByUrl(`/mycontent/favorites/${e.data.id}`);
+
   };
 
   submitButtonIsEnabled(input: string) {

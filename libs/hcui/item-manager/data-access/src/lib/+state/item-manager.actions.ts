@@ -299,6 +299,10 @@ export const deleteFavoriteListFailed = createAction(
   (payload: any) => ({payload}),
 );
 
+export const  clearSelectedFavorite = createAction(
+  '[Item Manager] Clear Selected Favorite'
+);
+
 const allItemManagerActions = union({
   loadFolder,
   loadFolderSuccess,
@@ -359,7 +363,8 @@ const allItemManagerActions = union({
   loadFavoriteFailed,
   deleteFavoriteList,
   deleteFavoriteListSuccess,
-  deleteFavoriteListFailed
+  deleteFavoriteListFailed,
+  clearSelectedFavorite
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;
