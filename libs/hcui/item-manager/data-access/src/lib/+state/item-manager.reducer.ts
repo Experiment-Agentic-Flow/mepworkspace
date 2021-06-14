@@ -26,7 +26,8 @@ import {
   resetFolderState,
   editCustomItemSuccess,
   addFavoriteListItemSuccess,
-  loadFavoriteSuccess
+  loadFavoriteSuccess,
+  clearSelectedFavorite
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
@@ -333,6 +334,13 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
         ...state,
         selectedFavorite: action.payload        
+      };
+      break;
+    }
+    case clearSelectedFavorite.type: {
+      state = {
+        ...state,
+        selectedFavorite: null        
       };
       break;
     }
