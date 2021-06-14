@@ -588,7 +588,10 @@ describe('FavoriteListsComponent', () => {
   });
 
   describe('onRowDblClick()', () => {
-    it('should navigate to the favorite items component with the selected favorite list ID', () => {
+    it('should clear the current selected favourite and then navigate to the favorite items component with the selected favorite list ID', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.clearSelectedFavorite = jasmine.createSpy('clearSelectedFavourite');
+      
       const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       const routerStub = <Router>TestBed.inject(Router);
@@ -598,7 +601,9 @@ describe('FavoriteListsComponent', () => {
 
       component.onRowDblClick(fakeEvent);
 
+      expect(itemManagerFacadeStub.clearSelectedFavorite).toHaveBeenCalledWith();
       expect(routeSpy).toHaveBeenCalledWith(`/mycontent/favorites/${expected}`);
+
     });
   });
 

@@ -274,4 +274,16 @@ describe('ItemManagerFacade', () => {
     });
   });
 
+  describe('clearSelectedFavorite', () => {
+    it('should dispatch an action to clear the selected favourite item', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(ItemManagerFacade);
+      
+      subject.clearSelectedFavorite();
+      
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.clearSelectedFavorite());
+    });
+  });
+
 });
