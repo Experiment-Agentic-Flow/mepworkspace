@@ -66,6 +66,18 @@ describe('WorkspaceTool', () => {
 
           expect(canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.newObjectAdded, workspace);
         });
+
+        it('should request render', () => {
+          const workspace = { id: 'workspaceId' };
+
+          subject.testEndRun(workspace);
+          const data = (CallbackHandler.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
+            .args[0] as CreateWorkspaceCallbackData;
+
+          data.saveCallback();
+
+          expect(canvas.requestRenderAll).toHaveBeenCalled();
+        });
       });
 
       describe('cancelCallback', () => {
