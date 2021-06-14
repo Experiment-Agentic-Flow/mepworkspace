@@ -1,0 +1,25 @@
+<dx-popup
+  *transloco="let d; read: 'graphicalTakeoff.workspaceProperties'"
+  class="graphical-takeoff-dialog"
+  [height]="'auto'"
+  [width]="'auto'"
+  [showTitle]="true"
+  title="{{ d('createWorkspace') }}"
+  [dragEnabled]="false"
+  [shading]="true"
+  [closeOnOutsideClick]="false"
+  [showCloseButton]="false"
+  [(visible)]="workspace"
+  (onHiding)="cancel()"
+>
+  <div>
+    <div class="dialog-buttons">
+      <button id="createWorkspaceCancelButton" class="theme-button-secondary" (click)="cancel()">
+        {{ d('cancelButton') }}
+      </button>
+      <button id="createWorkspaceSaveButton" class="theme-button-primary" (click)="save()">
+        {{ d('saveButton') }}
+      </button>
+    </div>
+  </div>
+</dx-popup>
