@@ -1,16 +1,27 @@
 import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import {async, ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync} from '@angular/core/testing';
+import {By} from '@angular/platform-browser';
 import { DxPopupTestDoubleComponent} from '@hcworkspace/devextreme-test-doubles';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import {GraphicalTakeoffFacade} from '@hcworkspace/hcui/graphical-takeoff/data-access';
+import {Annotation, AnnotationsFacade} from '@hcworkspace/shared/annotations/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
+import {MockService} from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
+import {GraphicalTakeoffComponent} from '../../../../../../../hcui/graphical-takeoff/feature/src/lib/containers/graphical-takeoff/graphical-takeoff.component';
 import { StateService } from '../../application-services/state.service';
 import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
 import { Drawing, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
-import { CanvasCommand, COMMAND, KEY_BINDING_ACTION, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/data-models/estimate-models';
-import { ToolsService } from '@hcworkspace/canvas';
+import {
+  CANVAS_CALLBACK,
+  CanvasCommand,
+  COMMAND,
+  KEY_BINDING_ACTION,
+  TOOL_CATEGORY,
+  TOOL_TYPE
+} from '@hcworkspace/data-models/estimate-models';
+import {AnnotationObjectInfo, ToolsService} from '@hcworkspace/canvas';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -53,8 +64,27 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Output() rotationChangedEvent: EventEmitter<any>= new EventEmitter<any>();
     public openScaleSelector(){};
   }
+  let annotationObjectInfo: AnnotationObjectInfo;
 
-  beforeEach(async () => {
+  @Component({ selector: 'mep-canvas', template:''})
+  class MockMepCanvasComponent{
+     @Input() activeDrawing: any;
+     @Input() isListExpanded: any;
+     @Input() userSettings: any;
+     @Input() canvasCommand: any;
+     @Input() runValid: any;
+     @Input() activeAnnotations: any;
+     @Input() rotationChange: any;
+     @Input() notifyOnDelete: any;
+     @Input() isCanvasRefreshEnabled: any;
+     @Output() notificationEvent: EventEmitter<any> = new EventEmitter<any>();
+     @Output() dataChangedEvent: EventEmitter<any> = new EventEmitter<any>();
+     @Output() toggleCanvasRefresh: EventEmitter<any> = new EventEmitter<any>();
+  }
+
+  beforeEach(async() => {
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+
     const toolsServiceStub = <any>{
       buildSimpleCommand: () => { },
       buildAddTakeoffCommand: () => { },
@@ -220,26 +250,31 @@ describe('DrawingsCanvasBaseComponent', () => {
     };
 
     annotationsFacadeStub = <any>{
+      annotationGroups$: of([]),
       flattenedAnnotations$: of([]),
+      takeoffActive$: of(),
       currentAnnotation$: of(),
+      deleteAnnotationGroupById(){},
       toggleCanvasRefresh() { },
       activeCanvasCommand$:of(),
       loadAnnotationsForDrawing(drawingId: string) { },
-      setActiveCanvasCommand(command: any) {}
+      setActiveCanvasCommand(command: any) {},
+      updateCurrentAnnotationGroup(){},
+      saveNonTakeoffAnnotations(){},
     };
     await TestBed.configureTestingModule({
-      declarations: [DrawingsCanvasBaseComponent, MockDrawingTabComponent, MockCanvasToolbarComponent, DxPopupTestDoubleComponent, DxTemplateStubDirective],
+      declarations: [DrawingsCanvasBaseComponent, MockMepCanvasComponent, MockDrawingTabComponent, MockCanvasToolbarComponent, DxPopupTestDoubleComponent, DxTemplateStubDirective],
       imports:[TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
         { provide: ToolsService, useFactory: () => toolsServiceStub },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
       ]
-    })
-      .compileComponents();
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -328,6 +363,15 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.ngOnInit();
       fixture.detectChanges();
       expect(component.selectedEstimateId).toEqual('Estimate123');
+    });
+
+    it('should set the currentScale when currentDrawingScale$ emits a value on ngOnInit',() =>{
+      const stateService = TestBed.inject(StateService);
+      stateService.currentDrawingScale$ = of(<any>{ id:'test-scale-1'});
+      component.currentScale = null;
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(component.currentScale).toEqual({ id:'test-scale-1'});
     });
 
     it('should call stateService selectDrawing with first drawing if no drawing selected', () => {
@@ -536,11 +580,9 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('isActiveTakeoff$', () => {
-    it('should set isActiveTakeoff to true if currentAnnotation group has annotations', fakeAsync(() => {
+    it('should set isActiveTakeoff to true if takeoffActive$ emits true', fakeAsync(() => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      annotationsFacade.currentAnnotation$ = of(<any>{
-        annotations: [{ id: 'test' }],
-      });
+      annotationsFacade.takeoffActive$ = of(true);
 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
@@ -552,41 +594,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.isActiveTakeoff).toBe(true);
     }));
 
-    it('should set isActiveTakeoff to false if currentAnnotation group has no annotations', fakeAsync(() => {
+    it('should set isActiveTakeoff to false if takeoffActive$ emits false', fakeAsync(() => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      annotationsFacade.currentAnnotation$ = of(<any>{
-        annotations: [],
-      });
-
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-      component = fixture.componentInstance;
-      component.isActiveTakeoff = true;
-
-      fixture.detectChanges();
-      flush();
-
-      expect(component.isActiveTakeoff).toBe(false);
-    }));
-
-    it('should set isActiveTakeoff to false if currentAnnotation group is null', fakeAsync(() => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      annotationsFacade.currentAnnotation$ = of(null);
-
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-      component = fixture.componentInstance;
-      component.isActiveTakeoff = true;
-
-      fixture.detectChanges();
-      flush();
-
-      expect(component.isActiveTakeoff).toBe(false);
-    }));
-
-    it('should set isActiveTakeoff to false if currentAnnotation group annotations is null', fakeAsync(() => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      annotationsFacade.currentAnnotation$ = of(<any>{
-        annotations: null
-      });
+      annotationsFacade.takeoffActive$ = of(false);
 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
@@ -598,6 +608,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.isActiveTakeoff).toBe(false);
     }));
   });
+
 
   describe('isScaleSet', () => {
     it('should not set isScaleSet to true if activeDrawingScale$ has no data', () => {
@@ -619,7 +630,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.isScaleSet).toBe(true);
     });
 
-    it('should not set isScaleSet to true if activeDrawingScale$ has falsey data', () => {
+    it('should not set isScaleSet to true if activeDrawingScale$ has falsy data', () => {
       const stateService = TestBed.inject(StateService);
       stateService.activeDrawingScale$ = of(null);
 
@@ -976,4 +987,664 @@ describe('DrawingsCanvasBaseComponent', () => {
       }));
     });
   });
+
+  describe('Canvas - onNotifyUser', () => {
+    it('should return immediately if event is null', () => {
+      const clearSpy = spyOn(component, 'clearActiveCommand');
+      component.onNotifyUser(null);
+
+      expect(clearSpy).not.toHaveBeenCalled();
+    });
+
+    it('should set calculatedScale and call clearActiveCommand with the commandId if called with presentCalibratedScaleCallBack', () => {
+      const calculatedScale = 'calculatedScale';
+      const activeCommandId = 'activeCommandId';
+      const event = {
+        name: CANVAS_CALLBACK.presentCalibratedScaleCallBack,
+        data: { calculatedScale: calculatedScale },
+      };
+      const clearSpy = spyOn(component, 'clearActiveCommand');
+      component.activeCommandId = activeCommandId;
+
+      component.onNotifyUser(event);
+      fixture.detectChanges();
+
+      expect(component.calculatedScale).toEqual(calculatedScale);
+      expect(clearSpy).toHaveBeenCalledWith(activeCommandId);
+    });
+
+    it('should call clearActiveCommand with the commandId if called with calibrationCompleteCallBack', () => {
+      const activeCommandId = 'activeCommandId';
+      const event = { name: CANVAS_CALLBACK.calibrationCompleteCallBack };
+      const clearSpy = spyOn(component, 'clearActiveCommand');
+      component.activeCommandId = activeCommandId;
+
+      component.onNotifyUser(event);
+      fixture.detectChanges();
+
+      expect(clearSpy).toHaveBeenCalledWith(activeCommandId);
+    });
+
+    it('should set calculatedScale and NOT call clearActiveCommand with the commandId if called with presentCalibratedScaleCallBack and activeCommandId is null', () => {
+      const calculatedScale = 'calculatedScale';
+      const activeCommandId = null;
+      const event = {
+        name: CANVAS_CALLBACK.presentCalibratedScaleCallBack,
+        data: { calculatedScale: calculatedScale },
+      };
+      const clearSpy = spyOn(component, 'clearActiveCommand');
+      component.activeCommandId = activeCommandId;
+
+      component.onNotifyUser(event);
+      fixture.detectChanges();
+
+      expect(component.calculatedScale).toEqual(calculatedScale);
+      expect(clearSpy).not.toHaveBeenCalled();
+    });
+
+    it('should NOT call clearActiveCommand with the commandId if called with calibrationCompleteCallBack and activeCommandId is null', () => {
+      const activeCommandId = null;
+      const event = { name: CANVAS_CALLBACK.calibrationCompleteCallBack };
+      const clearSpy = spyOn(component, 'clearActiveCommand');
+      component.activeCommandId = activeCommandId;
+
+      component.onNotifyUser(event);
+      fixture.detectChanges();
+
+      expect(clearSpy).not.toHaveBeenCalled();
+    });
+
+    it('should update the count and call updateCurrentAnnotationGroup method on the stateService with all raw shape data', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const updateCurrentAnnotationGroupSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
+
+      const dummyRawShapes: Annotation[] = [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }];
+
+      const dummyEvent = { name: CANVAS_CALLBACK.getCurrentRunCallBack, data: { currentRun: [...dummyRawShapes] } };
+
+      const extractRawShapeSpy = spyOn(component, 'extractRawShapes');
+
+      component.activeCommand = <CanvasCommand>{
+        commandArgs: {},
+      };
+
+      component.onNotifyUser(dummyEvent);
+      fixture.detectChanges();
+
+      expect(extractRawShapeSpy).toHaveBeenCalled();
+      expect(updateCurrentAnnotationGroupSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT update the count and call updateCurrentAnnotationGroup method on the stateService when the activeCommand is null', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const updateCurrentAnnotationGroupSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
+
+      const dummyRawShapes: Annotation[] = [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }];
+
+      const dummyEvent = { name: CANVAS_CALLBACK.getCurrentRunCallBack, data: { currentRun: [...dummyRawShapes] } };
+
+      const extractRawShapeSpy = spyOn(component, 'extractRawShapes');
+
+      component.activeCommand = null;
+      fixture.detectChanges();
+      component.onNotifyUser(dummyEvent);
+      fixture.detectChanges();
+
+      expect(extractRawShapeSpy).not.toHaveBeenCalled();
+      expect(updateCurrentAnnotationGroupSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call EndRun when called with endRunCallBack', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(component, 'endRun');
+      const event = { name: CANVAS_CALLBACK.endRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
+
+      component.onNotifyUser(event);
+      fixture.detectChanges();
+
+      expect(component.endRun).toHaveBeenCalled();
+    });
+    it('should set takeoffIdToDelete to the takeoffId of the object passed in and set isDeleteTakeoffDialogVisible to true when called with deleteAnnotationCallBack', () => {
+      const event = { name: CANVAS_CALLBACK.deleteAnnotationCallBack, data: { takeoffId: '123456' } };
+      component.takeoffIdToDelete = null;
+      component.isDeleteTakeoffDialogVisible = false;
+
+      component.onNotifyUser(event);
+      fixture.detectChanges();
+
+      expect(component.takeoffIdToDelete).toBe('123456');
+      expect(component.isDeleteTakeoffDialogVisible).toBe(true);
+    });
+
+    it('should call deleteAnnotationGroupById on the stateservice passing in the groupId if takeoffId of the object passed in is null when called with deleteAnnotationCallBack', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const deleteAnnotationGroupByIdSpy = spyOn(annotationsFacade, 'deleteAnnotationGroupById');
+      const event = {
+        name: CANVAS_CALLBACK.deleteAnnotationCallBack,
+        data: { takeoffId: null, groupId: 'groupId_234' },
+      };
+
+      component.takeoffIdToDelete = null;
+      component.onNotifyUser(event);
+      fixture.detectChanges();
+
+      expect(component.takeoffIdToDelete).toBe(null);
+      expect(annotationsFacade.deleteAnnotationGroupById).toHaveBeenCalledWith('groupId_234');
+    });
+  });
+  describe('Canvas - onDataChanged()', () => {
+    it('should do nothing if invalid event action', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      const component = fixture.componentInstance;
+      const fakeEvent = { action: null };
+      spyOn(annotationsFacade, 'saveNonTakeoffAnnotations');
+      component.onDataChanged(fakeEvent);
+
+      expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
+    });
+
+    describe('on "save" action', () => {
+      describe('if annotation is non-takeoff', () => {
+        beforeEach(() => {
+          annotationObjectInfo.isTakeoffType = () => false;
+        });
+
+
+        it(`should save the annotation's group as non-takeoff annotations`, () => {
+          const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42' };
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+          const fakeEvent = {
+            action: 'save',
+            data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: false } },
+          };
+          const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+          fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+          component = fixture.componentInstance;
+          const extractSpy = spyOn(component, 'extractRawShapes').and.returnValue(mockCanvasObjects);
+          spyOn(annotationsFacadeStub, 'saveNonTakeoffAnnotations');
+          component.selectedEstimateId = 'b2';
+          component.activeDrawing = <any>{ id: 'c3' };
+          component.activeCommandId = null;
+
+          const expectedAnnotationGroup = <any>{
+            id: 'a1',
+            drawingId: 'c3',
+            estimateId: 'b2',
+            measureType: null,
+            estimateLineItemId: null,
+            annotations: mockCanvasObjects,
+          };
+
+          component.onDataChanged(fakeEvent);
+
+          expect(annotationsFacadeStub.saveNonTakeoffAnnotations).toHaveBeenCalledWith(expectedAnnotationGroup);
+          expect(extractSpy).toHaveBeenCalledWith(mockCanvasObjects, false);
+        });
+      });
+
+      describe('if annotation is takeoff', () => {
+        beforeEach(() => {
+          annotationObjectInfo.isTakeoffType = () => true;
+        });
+
+
+        it('should NOT save as non-takeoff', () => {
+          const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42' };
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+          const fakeEvent = {
+            action: 'save',
+            data: { objects: mockCanvasObjects, options: { runEnded: true, isNew: false } },
+          };
+          const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+          fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+          component = fixture.componentInstance;
+          const extractSpy = spyOn(component, 'extractRawShapes').and.returnValue(mockCanvasObjects);
+          spyOn(annotationsFacadeStub, 'saveNonTakeoffAnnotations');
+          component.onDataChanged(fakeEvent);
+
+          expect(annotationsFacadeStub.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
+          expect(extractSpy).not.toHaveBeenCalled();
+        });
+
+        it('should emit canvasAnnotationsUpdated ' +
+            'if there are annotations passed in' +
+            ' and the takeoff id corresponds to the itemId in the annotationGroups collection', () => {
+
+          const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+          const component = fixture.componentInstance;
+          const canvasAnnotationsUpdatedSpy =  spyOn(component.canvasAnnotationsUpdated, 'emit');
+          const annotationObjectInfo = TestBed.inject(AnnotationObjectInfo);
+          spyOn(component, 'extractRawShapes').and.returnValue(<any>[
+            { id: '1', takeoffId: 'est1234' },
+            { id: '2', takeoffId: 'est1234' },
+            { id: '3', takeoffId: 'est1234' },
+          ]);
+
+          spyOn(annotationObjectInfo, 'isTakeoffType').and.returnValue(true);
+
+          component.annotationGroups = <any>[{ estimateLineItemId: 'est1234' }];
+          const data = {
+            objects: [
+              { id: '1', takeoffId: 'est1234' },
+              { id: '2', takeoffId: 'est1234' },
+              { id: '3', takeoffId: 'est1234' },
+            ],
+            groupCount: { countedLength: 456.25 },
+            options: { runEnded: false, isNew: false }
+          };
+
+          const expectedResult = {
+            estimateLineItemId: 'est1234',
+            annotations: [
+              { id: '1', takeoffId: 'est1234' },
+              { id: '2', takeoffId: 'est1234' },
+              { id: '3', takeoffId: 'est1234' },
+            ],
+          };
+          const fakeEvent = {
+            action: 'save',
+            data,
+          };
+          component.onDataChanged(fakeEvent);
+
+          expect(canvasAnnotationsUpdatedSpy).toHaveBeenCalledWith({ annotationGroup: expectedResult, quantity: 456.25 });
+        });
+
+        it('should not emit canvasAnnotationsUpdated if there are no annotations passed in ', () => {
+          const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+          const component = fixture.componentInstance;
+          const canvasAnnotationsUpdatedSpy =  spyOn(component.canvasAnnotationsUpdated, 'emit');
+          spyOn(component, 'extractRawShapes').and.returnValue(<any>[
+            { id: '1', takeoffId: 'est1234' },
+            { id: '2', takeoffId: 'est1234' },
+            { id: '3', takeoffId: 'est1234' },
+          ]);
+
+          component.annotationGroups = <any>[{ estimateLineItemId: 'est1234' }];
+          const data = {
+            objects: [],
+            groupCount: { countedLength: 456.25 },
+            options: { runEnded: true, isNew: false }
+          };
+          const fakeEvent = {
+            action: 'save',
+            data,
+          };
+          component.onDataChanged(fakeEvent);
+
+          expect(canvasAnnotationsUpdatedSpy).not.toHaveBeenCalled();
+        });
+
+        it('should NOT emit canvasAnnotationsUpdated if there are no annotations passed but runEnded is true', () => {
+          const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+          const component = fixture.componentInstance;
+          const canvasAnnotationsUpdatedSpy =  spyOn(component.canvasAnnotationsUpdated, 'emit');
+          spyOn(component, 'extractRawShapes').and.returnValue(<any>[
+            { id: '1', takeoffId: 'est1234' },
+            { id: '2', takeoffId: 'est1234' },
+            { id: '3', takeoffId: 'est1234' },
+          ]);
+
+          component.annotationGroups = <any>[{ estimateLineItemId: 'est_valid' }];
+          const data = {
+            objects: [],
+            groupCount: { countedLength: 0 },
+            options: { runEnded: true, isNew: false }
+          };
+          const fakeEvent = {
+            action: 'save',
+            data,
+          };
+          component.onDataChanged(fakeEvent);
+
+          expect(canvasAnnotationsUpdatedSpy).not.toHaveBeenCalled();
+        });
+
+        it('should emit canvasAnnotationsUpdated if there are annotations passed in but the takeoff id doesnt correspond to itemId in the annotationGroups collection', () => {
+          const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+          const component = fixture.componentInstance;
+          const canvasAnnotationsUpdatedSpy =  spyOn(component.canvasAnnotationsUpdated, 'emit');
+          spyOn(component, 'extractRawShapes').and.returnValue(<any>[
+            { id: '1', takeoffId: 'est1234' },
+            { id: '2', takeoffId: 'est1234' },
+            { id: '3', takeoffId: 'est1234' },
+          ]);
+
+          component.annotationGroups = <any>[{ estimateLineItemId: 'est_notvalid' }];
+          const data = {
+            objects: [
+              { id: '1', takeoffId: 'est1234' },
+              { id: '2', takeoffId: 'est1234' },
+              { id: '3', takeoffId: 'est1234' },
+            ],
+            groupCount: { countedLength: 456.25 },
+            options: { runEnded: true, isNew: false }
+          };
+          const fakeEvent = {
+            action: 'save',
+            data,
+          };
+          component.onDataChanged(fakeEvent);
+
+          expect(canvasAnnotationsUpdatedSpy).not.toHaveBeenCalled();
+        });
+
+        it('should set the quantity to the countedCount if the CountedLength is 0', () => {
+
+
+          const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+          const component = fixture.componentInstance;
+          spyOn(component.canvasAnnotationsUpdated, 'emit');
+          spyOn(component, 'extractRawShapes').and.returnValue(<any>[
+            { id: '1', takeoffId: 'est1234' },
+            { id: '2', takeoffId: 'est1234' },
+            { id: '3', takeoffId: 'est1234' },
+          ]);
+
+          component.annotationGroups = <any>[{ estimateLineItemId: 'est1234' }];
+          const data = {
+            objects: [
+              { id: '1', takeoffId: 'est1234' },
+              { id: '2', takeoffId: 'est1234' },
+              { id: '3', takeoffId: 'est1234' },
+            ],
+            groupCount: {
+              countedLength: 0,
+              countedCount: 8,
+            },
+            options: { runEnded: false, isNew: false }
+          };
+
+          const expectedResult = {
+            estimateLineItemId: 'est1234',
+            annotations: [
+              { id: '1', takeoffId: 'est1234' },
+              { id: '2', takeoffId: 'est1234' },
+              { id: '3', takeoffId: 'est1234' },
+            ],
+          };
+
+          const fakeEvent = {
+            action: 'save',
+            data,
+          };
+          component.onDataChanged(fakeEvent);
+
+          expect(component.canvasAnnotationsUpdated.emit).toHaveBeenCalledWith({ annotationGroup: expectedResult,quantity:  8});
+        });
+      });
+    });
+  });
+
+  describe('extractRawShapes()', () => {
+    it('should return an array of parsed raw shape objects with the takeoff id set', () => {
+      const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.selectedItemId = 'e1';
+
+      const mockObject = <any>{
+        id: 'a1',
+        rawShape:
+            '{"str":"str", "num":-42.42, "bit":false, "obj":{"key":"val"}, "groupType":"rectangle", "groupId":"g1"}',
+      };
+      const mockCanvasObjects = [mockObject, {...mockObject, id: 'a2'}, {...mockObject, id: 'a3'}];
+
+      const result = <any>component.extractRawShapes(mockCanvasObjects, true);
+
+      expect(result[0].str).toEqual('str');
+      expect(result[0].bit).toEqual(false);
+      expect(result[0].obj.key).toEqual('val');
+      expect(result[0].groupType).toEqual('rectangle');
+      expect(result[0].groupId).toEqual('g1');
+      expect(result[0].takeoffId).toEqual('e1');
+      expect(result.length).toEqual(3);
+    });
+
+    //   it('should return an array of parsed raw shape objects with the takeoff id NOT set', () => {
+    //     const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+    //     component = fixture.componentInstance;
+    //     fixture.detectChanges();
+    //
+    //     component.selectedItemId = 'e1';
+    //     const mockObject = <any>{
+    //       id: 'a1',
+    //       rawShape:
+    //           '{"str":"str", "num":-42.42, "bit":false, "obj":{"key":"val"}, "groupType":"rectangle", "groupId":"g1"}',
+    //     };
+    //     const mockCanvasObjects = [mockObject, { ...mockObject, id: 'a2' }, { ...mockObject, id: 'a3' }];
+    //
+    //     const result = <any>component.extractRawShapes(mockCanvasObjects, false);
+    //
+    //     expect(result[0].takeoffId).toBeFalsy();
+    //   });
+  });
+
+  it('should set activeAnnotations with data from drawingAnnotations$ on ngOnInit', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    annotationsFacade.flattenedAnnotations$ = of(<any>[{ key1: 'value1' }]);
+    component.ngOnInit();
+
+    fixture.detectChanges();
+    expect(component.activeAnnotations[0].key1).toBe('value1');
+  });
+
+  describe('delete button clicked', () => {
+    it('should call deleteTakeoff with the estimateLIneItemId when delete is clicked', () => {
+      component.takeoffIdToDelete = '123456';
+      const buttonElement = fixture.debugElement.query(By.css('#deleteTakeoffItemDialog'));
+
+      spyOn(component.canvasAnnotationsDeleted, 'emit');
+
+      buttonElement.triggerEventHandler('click', null);
+      fixture.detectChanges();
+
+      fixture.whenStable().then(() => {
+        expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalled();
+      });
+    });
+  });
+  describe('onDeleteTakeoffDialogHidden', () => {
+    it('should set isDeleteTakeoffDialogVisible to false', () => {
+      component.isDeleteTakeoffDialogVisible = true;
+      component.onDeleteTakeoffDialogHidden();
+      expect(component.isDeleteTakeoffDialogVisible).toBe(false);
+    });
+  });
+
+  it('clearActiveCommand() should set the activeCommandId and activeCommand to null', () => {
+    component.activeCommandId = '123';
+    component.activeCommand = <any>{ id: '123'};
+    component.clearActiveCommand('123');
+    fixture.detectChanges();
+    expect(component.activeCommand).toBeFalsy();
+    expect(component.activeCommandId).toBeFalsy();
+  });
+
+  it('deleteAnnotations() should emit canvasAnnotationsDeleted with takeoff ItemId to delete', () => {
+    component.takeoffIdToDelete = '123';
+    spyOn(component.canvasAnnotationsDeleted, 'emit');
+    component.deleteAnnotations();
+    fixture.detectChanges();
+    expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalledWith('123');
+  });
+
+  it('endRun() should emit runEnded event', () => {
+    spyOn(component.runEnded, 'emit');
+    component.endRun();
+    fixture.detectChanges();
+    expect(component.runEnded.emit).toHaveBeenCalled();
+  });
+  // describe('isActiveTakeoff$', () => {
+  //   it('should set isActiveTakeoff to true if currentAnnotation group has annotations', fakeAsync(() => {
+  //     const stateService = TestBed.inject(StateService);
+  //     stateService.currentAnnotation$ = of(<any>{
+  //       annotations: [{ id: 'test' }],
+  //     });
+  //
+  //     fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+  //     component = fixture.componentInstance;
+  //     component.isActiveTakeoff = false;
+  //
+  //     fixture.detectChanges();
+  //     flush();
+  //
+  //     expect(component.isActiveTakeoff).toBe(true);
+  //   }));
+  //
+  //   it('should set isActiveTakeoff to false if currentAnnotation group has no annotations', fakeAsync(() => {
+  //     const stateService = TestBed.inject(StateService);
+  //     stateService.currentAnnotation$ = of(<any>{
+  //       annotations: [],
+  //     });
+  //
+  //     fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+  //     component = fixture.componentInstance;
+  //     component.isActiveTakeoff = true;
+  //
+  //     fixture.detectChanges();
+  //     flush();
+  //
+  //     expect(component.isActiveTakeoff).toBe(false);
+  //   }));
+  //
+  //   it('should set isActiveTakeoff to false if currentAnnotation group is null', fakeAsync(() => {
+  //     const stateService = TestBed.inject(StateService);
+  //     stateService.currentAnnotation$ = of(null);
+  //
+  //     fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+  //     component = fixture.componentInstance;
+  //     component.isActiveTakeoff = true;
+  //
+  //     fixture.detectChanges();
+  //     flush();
+  //
+  //     expect(component.isActiveTakeoff).toBe(false);
+  //   }));
+  //
+  //   it('should set isActiveTakeoff to false if currentAnnotation group annotations is null', fakeAsync(() => {
+  //     const stateService = TestBed.inject(StateService);
+  //     stateService.currentAnnotation$ = of(<any>{
+  //       annotations: null,
+  //     });
+  //
+  //     fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+  //     component = fixture.componentInstance;
+  //     component.isActiveTakeoff = true;
+  //
+  //     fixture.detectChanges();
+  //     flush();
+  //
+  //     expect(component.isActiveTakeoff).toBe(false);
+  //   }));
+  // });
+  // it('should stream the active canvas command on ngOnInit', () => {
+  //   const stateService = TestBed.inject(StateService);
+  //   const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: true };
+  //   stateService.activeCommand$ = of(dummyCanvasCommand);
+  //
+  //   component.activeCommand = null;
+  //   component.activeCommandId = null;
+  //
+  //   spyOn(component, 'streamActiveCanvasCommand');
+  //
+  //   component.ngOnInit();
+  //   fixture.detectChanges();
+  //
+  //   expect(component.streamActiveCanvasCommand).toHaveBeenCalled();
+  // });
+
+  // it('streamActiveCanvasCommand emit should set the activeCommand on the component when executeImmediately', fakeAsync(() => {
+  //   const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: true };
+  //   component.activeCommand$ = of(dummyCanvasCommand);
+  //
+  //   component.activeCommand = null;
+  //   component.activeCommandId = null;
+  //
+  //   component.streamActiveCanvasCommand();
+  //   fixture.detectChanges();
+  //
+  //   flush();
+  //
+  //   expect(component.activeCommand).toEqual(dummyCanvasCommand);
+  //   expect(component.activeCommandId).toEqual(dummyCanvasCommand.id);
+  // }));
+
+  // it('streamActiveCanvasCommand emit should NOT set the activeCommand on the component when NOT executeImmediately', fakeAsync(() => {
+  //   const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false };
+  //   component.activeCommand$ = of(dummyCanvasCommand);
+  //
+  //   component.activeCommand = null;
+  //   component.activeCommandId = null;
+  //
+  //   component.streamActiveCanvasCommand();
+  //   fixture.detectChanges();
+  //
+  //   flush();
+  //
+  //   expect(component.activeCommand).toEqual(null);
+  //   expect(component.activeCommandId).toEqual(null);
+  // }));
+
+  // it('should set activeAnnotations with data from drawingAnnotations$ on ngOnInit', () => {
+  //   const stateService = TestBed.inject(StateService);
+  //
+  //   component.ngOnInit();
+  //   fixture.detectChanges();
+  //
+  //   stateService.drawingAnnotations$ = of([{ key1: 'value1' }]);
+  //   component.ngOnInit();
+  //
+  //   fixture.detectChanges();
+  //   expect(component.activeAnnotations[0].key1).toBe('value1');
+  // });
+  // it('should set annotationGroups to the groups in state', () => {
+  //   expect(component.annotationGroups).toEqual([<any>{ id: '2343' }]);
+  // });
+
+  // it('should set isNoDrawing to true, if selectedDrawing is not a digital drawing', () => {
+  //   const stateService = TestBed.inject(StateService);
+  //
+  //   const newDrawing = <any>{
+  //     id: 'mockDrawingId2',
+  //     name: 'No drawing',
+  //     isDigitalDrawing: false,
+  //   };
+  //
+  //   stateService.selectedDrawing$ = of(newDrawing);
+  //
+  //   // Now create component
+  //   fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+  //   component = fixture.componentInstance;
+  //   component.isNoDrawing = false;
+  //   fixture.detectChanges();
+  //
+  //   expect(component.isNoDrawing).toBe(false);
+  // });
+  //
+  // it('should set isNoDrawing to false, if selectedDrawing is a digital drawing', () => {
+  //   const stateService = TestBed.inject(StateService);
+  //
+  //   const newDrawing = <any>{
+  //     id: 'mockDrawingId2',
+  //     name: 'other Drawing',
+  //     isDigitalDrawing: true,
+  //   };
+  //
+  //   stateService.selectedDrawing$ = of(newDrawing);
+  //
+  //   // Now create component
+  //   fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+  //   component = fixture.componentInstance;
+  //   component.isNoDrawing = true;
+  //   fixture.detectChanges();
+  //
+  //   expect(component.isNoDrawing).toBe(true);
+  // });
+
 });

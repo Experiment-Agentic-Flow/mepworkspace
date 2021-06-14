@@ -7,8 +7,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { DrawingsStateService } from './drawings-state.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { AnnotationsFacade, } from '@hcworkspace/shared/annotations/data-access';
-import { CanvasCommand } from "@hcworkspace/data-models/estimate-models";
+
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
   activeDrawingScale$: Observable<Scale>;
@@ -29,7 +28,6 @@ export class SharedAnnotationStateService extends StateService {
   canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
-  addCanvasCommand = (command: CanvasCommand) => this.annotationsFacade.setActiveCanvasCommand(command);
   saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
   editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) => this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
    constructor(
@@ -39,7 +37,6 @@ export class SharedAnnotationStateService extends StateService {
     private config: DrawingsDataAccessConfig,
     private drawingsStateService: DrawingsStateService,
     private licenseFacade:LicenseFacade,
-    private annotationsFacade: AnnotationsFacade
     ) {
     super();
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
