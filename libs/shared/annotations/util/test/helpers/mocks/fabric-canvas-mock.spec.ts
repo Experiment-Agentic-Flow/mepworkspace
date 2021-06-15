@@ -1,4 +1,4 @@
-export class FabricCanvasMock {
+export default class FabricCanvasMock {
   static getCanvas() {
     const eventHandler = new Map<string, Function[]>();
 

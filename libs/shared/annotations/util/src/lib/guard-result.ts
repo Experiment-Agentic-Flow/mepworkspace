@@ -7,9 +7,11 @@ export class GuardResult {
 
   constructor(private toastService: ToastService) {}
 
-  warn = () => {
-    return this._parse(this.toastService.warning);
-  };
+  warn(): boolean {
+    return this._parse((msg: string) => {
+      this.toastService.warning(msg);
+    });
+  }
 
   private _parse(failedCallback: (msg: string) => void): boolean {
     if (!this.passed) {

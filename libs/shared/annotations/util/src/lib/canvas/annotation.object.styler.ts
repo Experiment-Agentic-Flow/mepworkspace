@@ -49,9 +49,9 @@ export class AnnotationObjectStyler {
     const objectStyles = this.readObjectStyles(obj);
 
     if (options.renderShadows && objectStyles.isTakeoff && objectStyles.counted && !objectStyles.linked) {
-      obj.setShadow(this.drawShadow(StyleConstants.UNLINKED_SHADOW));
+      obj.set('shadow', this.drawShadow(StyleConstants.UNLINKED_SHADOW));
     } else {
-      obj.setShadow(null);
+      obj.set('shadow', null);
     }
 
     if (objectStyles.isTakeoff) {
