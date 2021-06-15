@@ -34,7 +34,7 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Input() isBaseManageWbsEnabled$: Observable<boolean>;
   @Input() userId: string = undefined;
   @Input() isServerSideCalculationsEnabled: boolean;
-  @Input() sizes: ContentItemSize[] = [];
+  @Input() sizes: string[] = [];
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();

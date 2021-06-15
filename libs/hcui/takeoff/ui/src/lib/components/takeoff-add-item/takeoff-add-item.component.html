@@ -31,9 +31,8 @@
 
       <div class="takeoff-item-detail" id="sizeString">
         <div class="takeoff-item-detail-title">{{ t('size') }}</div>
-        <div class="takeoff-item-detail-content">
+        <div *ngIf="!!estimateLineItem && sizes?.length > 1; else nonMultipleSizes">
           <ng-select
-            *ngIf="!!estimateLineItem && sizes?.length > 1; else nonMultipleSizes"
             id="sizeSelect"
             [clearable]="false"
             [searchable]="false"
@@ -41,14 +40,16 @@
             [(ngModel)]="estimateLineItem.sizeString"
             (change)="onSizeChanged($event)"
           >
-            <ng-option *ngFor="let size of sizes" [value]="size.sizeId">
-              {{ size.sizeId }}
+            <ng-option *ngFor="let size of sizes" [value]="size">
+              {{ size }}
             </ng-option>
           </ng-select>
-          <ng-template #nonMultipleSizes>
-            {{ sizeString }}
-          </ng-template>
         </div>
+        <ng-template #nonMultipleSizes>
+          <div class="takeoff-item-detail-content">
+            {{ sizeString }}
+          </div>
+        </ng-template>
       </div>
 
       <div class="quantity-form-container">
