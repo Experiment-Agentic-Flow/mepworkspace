@@ -320,7 +320,7 @@ describe('GraphicalTakeoffComponent', () => {
         updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean) {},
         updateSelectedLineItemMeasureType(measureType: string) {},
         toggleManageWbsSlider() {},
-        selectEstimateLineItemSize() {},
+        setSelectedLineItemSize() {},
       };
       const mockEstimateTakeoffConfig = {};
 
@@ -2183,19 +2183,6 @@ describe('GraphicalTakeoffComponent', () => {
     expect(stateService.updateSelectedLineItemQuantity).toHaveBeenCalledWith(2);
   });
 
-  it('should call the state service when the size is changed', () => {
-    const stateService = TestBed.inject(StateService);
-    spyOn(stateService, 'selectEstimateLineItemSize');
-
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-
-    component.onSizeChanged('big');
-    fixture.detectChanges();
-
-    expect(stateService.selectEstimateLineItemSize).toHaveBeenCalledWith('big');
-  });
-
   it('getMeasureType() should return estimate item measure type or custom item measure type based on takeoff mode', () => {
     fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     component = fixture.componentInstance;
@@ -3135,6 +3122,34 @@ describe('GraphicalTakeoffComponent', () => {
       takeoffBottomComponent.customItemFormCancelled.emit();
 
       expect(deselectSpyOn).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('Sizes', () => {
+    it('should show sizes to choose one size for an item', () => {
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      fixture.componentInstance.sizes$ = of(['size 1', 'size 2']);
+      fixture.detectChanges();
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+
+      expect(takeoffAddItemComponent.sizes).toEqual(['size 1', 'size 2']);
+    });
+
+    it('should set size details for a selected estimate line item', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'setSelectedLineItemSize');
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      fixture.detectChanges();
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+        takeoffAddItemComponent.sizeChanged.emit('size 1');
+
+      expect(stateService.setSelectedLineItemSize).toHaveBeenCalledWith('size 1');
     });
   });
 });

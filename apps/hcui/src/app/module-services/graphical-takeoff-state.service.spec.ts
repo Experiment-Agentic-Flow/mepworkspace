@@ -473,7 +473,7 @@ describe('GraphicalTakeoffStateService', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     estimateTakeoffFacade.setSelectedLineItemSize = jasmine.createSpy('setSelectedLineItemSize');
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-    service.selectEstimateLineItemSize('size');
+    service.setSelectedLineItemSize('size');
 
     expect(estimateTakeoffFacade.setSelectedLineItemSize).toHaveBeenCalledWith('size');
   });
