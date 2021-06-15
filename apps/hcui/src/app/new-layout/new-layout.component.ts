@@ -17,7 +17,8 @@ import { AptrinsicService } from '@hcworkspace/gainsight';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AppState, Storage } from '../+state/app.reducer';
 import { DxLoadMessages } from '../dx-load-message.model';
-import { MenuType } from '../menu/menu-type';
+import { MenuType } from '@hcworkspace/data-models/estimate-models';
+
 @Component({
   selector: 'mep-new-layout',
   templateUrl: './new-layout.component.html',

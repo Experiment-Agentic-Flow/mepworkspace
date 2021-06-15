@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
+import { MenuType } from '@hcworkspace/data-models/estimate-models';
 import { of } from 'rxjs';
 import { MenuEstimatesConfig } from './menu-estimates-config';
 import { MenuHomeConfig } from './menu-home-config';
 import { MenuOptions } from './menu-options';
-import { MenuType } from './menu-type';
+
 
 @Injectable({
   providedIn: 'root',
