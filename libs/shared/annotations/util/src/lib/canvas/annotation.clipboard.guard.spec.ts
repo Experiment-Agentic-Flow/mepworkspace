@@ -83,7 +83,9 @@ describe('AnnotationClipboardGuard', () => {
           spyResult.ObjectUtils.getObjectsOfObject = [annotation];
 
           expect(JSON.stringify(annotationClipboardGuard.groupTypeAllowsCopy(annotation))).toEqual(
-            JSON.stringify(guardResultFactory.failed('Copy is not supported for the selected annotation(s).'))
+            JSON.stringify(
+              guardResultFactory.failed('canvas.copy-paste.rulesWarningMessages.copyNotSupportedForSelectedAnnotations')
+            )
           );
 
           expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(annotation);
@@ -118,7 +120,7 @@ describe('AnnotationClipboardGuard', () => {
             spyResult.ObjectUtils.getObjectsOfObject = annotations;
 
             expect(JSON.stringify(annotationClipboardGuard.objectsAllowCopy(annotations[0]))).toEqual(
-              JSON.stringify(guardResultFactory.failed('You should select minimum 2 points.'))
+              JSON.stringify(guardResultFactory.failed('canvas.copy-paste.rulesWarningMessages.selectMinimumTwoPoints'))
             );
 
             expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(annotations[0]);
@@ -139,7 +141,7 @@ describe('AnnotationClipboardGuard', () => {
 
             expect(JSON.stringify(annotationClipboardGuard.objectsAllowCopy(annotations[0]))).toEqual(
               JSON.stringify(
-                guardResultFactory.failed('You should not include in selection the multi-page run points.')
+                guardResultFactory.failed('canvas.copy-paste.rulesWarningMessages.notSelectMultiPagePoints')
               )
             );
 
@@ -183,7 +185,9 @@ describe('AnnotationClipboardGuard', () => {
             JSON.stringify(
               isValidScale
                 ? guardResultFactory.success()
-                : guardResultFactory.failed('Cannot paste on a drawing with an invalid scale.')
+                : guardResultFactory.failed(
+                    'canvas.copy-paste.rulesWarningMessages.cannotPasteOnDrawingWithInvalidScale'
+                  )
             )
           );
 
@@ -199,9 +203,7 @@ describe('AnnotationClipboardGuard', () => {
 
         expect(JSON.stringify(annotationClipboardGuard.scaleAllowsObjectsPasted(scale, [annotation]))).toEqual(
           JSON.stringify(
-            guardResultFactory.failed(
-              'Cannot paste this annotation on a drawing with an isometric scale / not to scale.'
-            )
+            guardResultFactory.failed('canvas.copy-paste.rulesWarningMessages.cannotPasteOnDrawingWithIsometricScale')
           )
         );
       });
@@ -212,7 +214,11 @@ describe('AnnotationClipboardGuard', () => {
         annotation.isIsometric = true;
 
         expect(JSON.stringify(annotationClipboardGuard.scaleAllowsObjectsPasted(scale, [annotation]))).toEqual(
-          JSON.stringify(guardResultFactory.failed('Cannot paste this annotation on a scaled drawing.'))
+          JSON.stringify(
+            guardResultFactory.failed(
+              'canvas.copy-paste.rulesWarningMessages.cannotPasteIsometricAnnotationOnScaledDrawing'
+            )
+          )
         );
       });
 
