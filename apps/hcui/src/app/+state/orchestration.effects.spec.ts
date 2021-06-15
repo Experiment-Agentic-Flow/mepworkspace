@@ -3,7 +3,7 @@ import { TestBed, inject } from '@angular/core/testing';
 import { OrchestrationEffects } from './orchestration.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of } from 'rxjs';
-import { hot, getTestScheduler, cold } from 'jasmine-marbles';
+import { hot, getTestScheduler } from 'jasmine-marbles';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import {
   EstimateSelected,
@@ -11,13 +11,8 @@ import {
   LoadEstimate,
   ApiErrorEstimates,
   EstimateDuplicated,
-  LoadEstimateFinalPricing,
-  EstimateFinalPricingLoaded,
-  EstimatesFacade,
-  LoadFinalPricingError,
-  Estimate,
 } from '@hcworkspace/hcui/estimates/data-access';
-import { ApiErrorCloseout, CloseoutService, LoadTotalLabor } from '@hcworkspace/hcui/closeout/data-access';
+import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
@@ -34,7 +29,6 @@ import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
-import { loadSites as SitesLoadSitesAction } from '@hcworkspace/shared/sites/data-access';
 import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
 
 describe('Orchestration effects', () => {
@@ -49,14 +43,6 @@ describe('Orchestration effects', () => {
       get isEstimateTakeoffActivated$() {
         return EMPTY;
       },
-    };
-
-    const closeoutServiceStub: CloseoutService = <any>{
-      getFinalPricing: () => {},
-    };
-
-    const estimateFacadeStub: EstimatesFacade = <any>{
-      setFinalPricingCheckInProgress: () => {},
     };
 
     const drawingFacadeStub: DrawingsFacade = <any>{
@@ -81,8 +67,6 @@ describe('Orchestration effects', () => {
         { provide: MepAuthenticateFacade, useValue: <any>{} },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: CloseoutService, useFactory: () => closeoutServiceStub },
-        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: PriceLaborService, useFactory: () => priceLaborServiceStub },
         provideMockActions(() => actions$),
@@ -430,67 +414,6 @@ describe('Orchestration effects', () => {
     actions$ = hot('a', { a: new SummaryLoadContactsAction() });
 
     expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction() }));
-  });
-
-  describe('loadFinalPricing', () => {
-    it('should return EstimateFinalPricingLoaded action with true when the footerProjectTotal is > 0', () => {
-      const data = { footerProjectTotal: 100 };
-      const closeoutServiceStub = TestBed.inject(CloseoutService);
-      spyOn(closeoutServiceStub, 'getFinalPricing').and.returnValue(cold('a', { a: data }));
-
-      const estimateId = 'estimateId';
-      actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      expect(subject.loadEstimateFinalPricing$).toBeObservable(
-        hot('a', { a: new EstimateFinalPricingLoaded(true, estimateId) })
-      );
-    });
-
-    it('should return EstimateFinalPricingLoaded action action with false when the footerProjectTotal is 0', () => {
-      const data = { footerProjectTotal: 0 };
-      const closeoutServiceStub = TestBed.inject(CloseoutService);
-      spyOn(closeoutServiceStub, 'getFinalPricing').and.returnValue(cold('a', { a: data }));
-
-      const estimateId = 'estimateId';
-      actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      expect(subject.loadEstimateFinalPricing$).toBeObservable(
-        hot('a', { a: new EstimateFinalPricingLoaded(false, estimateId) })
-      );
-    });
-
-    it('should emit a LoadFinalPricingError action when there was an error on loading final pricing', () => {
-      const closeoutServiceStub = TestBed.inject(CloseoutService);
-      spyOn(closeoutServiceStub, 'getFinalPricing').and.returnValue(cold('#', {}, 'error!'));
-
-      const estimateId = 'estimateId';
-      actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      expect(subject.loadEstimateFinalPricing$).toBeObservable(
-        hot('a', { a: new LoadFinalPricingError('error!', 'estimateId') })
-      );
-    });
-
-    it('should invoke setFinalPricingCheckInProgress when final price loaded', () => {
-      const data = { footerProjectTotal: 100 };
-      const closeoutServiceStub = TestBed.inject(CloseoutService);
-      spyOn(closeoutServiceStub, 'getFinalPricing').and.returnValue(cold('a', { a: data }));
-
-      const estimateFacade = TestBed.inject(EstimatesFacade);
-      const setFinalPricingCheckInProgressSpy = spyOn(estimateFacade, 'setFinalPricingCheckInProgress');
-
-      const estimateId = 'estimateId';
-      actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      expect(subject.loadEstimateFinalPricing$).toBeObservable(
-        hot('a', { a: new EstimateFinalPricingLoaded(true, estimateId) })
-      );
-      expect(setFinalPricingCheckInProgressSpy).toHaveBeenCalled();
-    });
   });
 
   describe('hideTakeoffItemSliderAndTakeoffButton$', () => {

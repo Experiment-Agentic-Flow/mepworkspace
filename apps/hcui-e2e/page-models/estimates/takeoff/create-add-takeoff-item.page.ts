@@ -92,7 +92,10 @@ export class CreateAndAddTakeoffItemPage {
     takeoffQuantityWarningMessage = element(by.id('addTakeoffItemSlider')).element(by.id('quantityForm-takeoff-add-item')).element(by.css('div[class="t-input-error-message"]'));
     itemDescriptionWarningMessage = element(by.id('item-catalog-description')).element(by.css('div[class="t-input-error-message"]'));
 
-
+    createItemButton = element(by.id('commonButtonContainer')).element(by.css('.action-button.btn.btn-secondary'));
+    cancelButton = element(by.id('cancelQuantityForm-takeoff-add-custom-item-nongraphical'));
+    takeoffButton = element(by.css('.action-button.btn.btn-primary'));
+    
     async clickPricePanel(): Promise<void> {
         await this.priceLaborPanel.click();
     }
@@ -207,4 +210,23 @@ export class CreateAndAddTakeoffItemPage {
     async clickCreateAndCommitButtonForValidation(): Promise<void> {
         await this.eventHandler.Click(this.createAndCommitButton);
     }
+
+    async clickWorkBreakdownInputBox(): Promise<void> {
+        await this.eventHandler.Click(this.workBreakdownInputBox);
+        await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(this.workBreakdownInputBox, 10000);
+    }
+
+    async clickCreateItemButton(): Promise<void> {
+        await this.eventHandler.Click(this.createItemButton);
+    }
+
+    async clickCancelButton(): Promise<void> {
+        await this.eventHandler.Click(this.cancelButton);
+    }
+
+    async clickTakeoffButton(): Promise<void> {
+        await new BrowserWaitHelper().BrowserWaitUntilPresenceOf(this.takeoffButton,10000);
+        await this.eventHandler.Click(this.takeoffButton);
+    }
+
 }

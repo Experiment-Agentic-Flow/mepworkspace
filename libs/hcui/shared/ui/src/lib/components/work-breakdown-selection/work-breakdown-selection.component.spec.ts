@@ -84,6 +84,7 @@ describe('WorkBreakdownSelectionComponent', () => {
       nodeName: nodeName,
       treeId: null,
       forestId: null,
+      deleted: false
     };
     const actualWbsNode: WbsNode = component.onCreateNewWbs(nodeName);
 
