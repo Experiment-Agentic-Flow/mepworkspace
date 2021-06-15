@@ -91,8 +91,7 @@
     "myContent": "Mes catalogues",
     "menu": "Menu",
     "estimateSetup": "Créer une offre",
-    "scheduleItems": "Éléments du schéma",
-    "contracts": "Contrats"
+    "scheduleItems": "Éléments du schéma"
   },
   "summary": {
     "hrs": "hrs",
@@ -1512,40 +1511,6 @@
     "laborValidationRangeMessage": "La main d'œuvre doit être une valeur égale à 0,0 ou plus",
     "priceLaborValidationRangeMessage": "Cette valeur doit être un nombre supérieur à 0"
   },
-  "contracts": {
-    "overview": {
-      "contractsTitle": "Contrats",
-      "createNewContract":"Créer un contrat"
-    },
-    "contractsPanel": {
-      "createContractTitle": "Créer un contrat",
-      "contractId": "ID",
-      "name":"Nom",
-      "description":"Description",
-      "status":"Statut",
-      "contractIdPlaceholder":"Entrer un ID",
-      "contractNamePlaceholder":"Entrer un nom",
-      "contractDescriptionPlaceholder":"Entrer une description",
-      "create":"Créer",
-      "cancel":"Annuler",
-      "idIsRequired": "L'ID est requis",
-      "pleaseEnterUniqueId": "Veuillez entrer un ID unique"
-    },
-    "contractStatuses": {
-      "inProgress": "En cours",
-      "onHold": "En attente",
-      "complete": "Terminé"
-    },
-    "list": {
-      "id": "ID",
-      "name": "Nom",
-      "description": "Description",
-      "creationDate": "Date de création",
-      "status": "Statut"
-    },
-    "failedLoadContracts": "Erreur lors du chargement des contrats",
-    "failedCreateContract": "Erreur lors de l'enregistrement du contrat"
-  },
   "estimateExport": {
     "finalPricing": {
       "finalPricingSheet": "Prix final",
@@ -1652,7 +1617,6 @@
   },
   "leftNavigation":{
     "estimates": "Offres",
-    "contracts": "Contrats",
     "drawings": "Dessins",
     "systems": "Systèmes",
     "takeoff": "Saisie",

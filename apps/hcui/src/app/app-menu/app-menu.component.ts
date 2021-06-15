@@ -32,9 +32,6 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
   //     case 'estimates':
   //       this.setActiveElement(this.menuNavigation.nativeElement.querySelector('#menuEstimates'));
   //       break;
-  //     case 'contracts':
-  //       this.setActiveElement(document.getElementById('menuContracts'));
-  //       break;
   //     case 'drawings':
   //       this.setActiveElement(document.getElementById('menuDrawings'));
   //       break;
