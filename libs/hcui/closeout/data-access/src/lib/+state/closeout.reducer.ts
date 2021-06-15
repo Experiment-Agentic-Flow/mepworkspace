@@ -2,7 +2,7 @@ import { CloseoutAction, CloseoutActionTypes } from './closeout.actions';
 import {
   LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel,
   FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel,
-  SubContractorsPricingModel, BreakdownPayloadModel
+  SubContractorsPricingModel, BreakdownPayloadModel, LaborHoursBreakdown
 } from '../models';
 
 export const CLOSEOUT_FEATURE_KEY = 'closeout';
@@ -37,6 +37,11 @@ export interface CloseoutState {
   finalTotalsUpdated: boolean;
   error?: any; // last error (if any)
   isBusy: boolean; // used for mep spinner
+  lineItemDrawingBreakdowns: LaborHoursBreakdown[];
+  lineItemSystemBreakdowns: LaborHoursBreakdown[];
+  lineItemTotalLabor: number;
+  lineItemTotalPrice: number;
+  lineItemWbsBreakdowns: LaborHoursBreakdown[];
 }
 
 export enum LaborSection {
@@ -73,7 +78,12 @@ export const initialCloseoutState: CloseoutState = {
   finalMaterialUpdated: false,
   finalLaborUpdated: false,
   finalTotalsUpdated: false,
-  isBusy: false
+  isBusy: false,
+  lineItemDrawingBreakdowns: [],
+  lineItemSystemBreakdowns: [],
+  lineItemTotalLabor: 0,
+  lineItemTotalPrice: 0,
+  lineItemWbsBreakdowns: []
 };
 
 export class PricedItemCopy {
@@ -497,6 +507,28 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       state = {
         ...state,
         breakdownLoaded: false
+      };
+      break;
+    }
+    case CloseoutActionTypes.LoadTotalLaborFromLineItemSuccess: {
+      state = {
+        ...state,
+        lineItemTotalLabor: action.totalLabor
+      };
+      break;
+    }
+    case CloseoutActionTypes.LoadTotalPriceFromLineItemSuccess: {
+      state = {
+        ...state,
+        lineItemTotalPrice: action.totalPrice
+      };
+      break;
+    }
+    case CloseoutActionTypes.LoadLaborDetailFromLineItemSuccess: {
+      state = {
+        ...state,
+        lineItemDrawingBreakdowns: action.breakdowns.drawingBreakdowns,
+        lineItemWbsBreakdowns: action.breakdowns.wbsBreakdowns
       };
       break;
     }

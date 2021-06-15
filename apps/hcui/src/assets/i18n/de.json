@@ -91,8 +91,7 @@
     "myContent": "Meine Kataloge",
     "menu": "Menü",
     "estimateSetup": "Offerte einrichten",
-    "scheduleItems": "Zeitplanelemente",
-    "contracts": "Aufträge"
+    "scheduleItems": "Zeitplanelemente"
   },
   "summary": {
     "hrs": "Std",
@@ -1503,40 +1502,6 @@
     "laborValidationRangeMessage": "Die Arbeit muss einen Wert von 0,0 oder höher haben",
     "priceLaborValidationRangeMessage": "Dieser Wert muss eine Zahl grösser als 0 sein"
   },
-  "contracts": {
-    "overview": {
-      "contractsTitle": "Aufträge",
-      "createNewContract":"Auftrag erstellen"
-    },
-    "contractsPanel": {
-      "createContractTitle": "Auftrag erstellen",
-      "contractId": "ID",
-      "name":"Name",
-      "description":"Bezeichnung",
-      "status":"Status",
-      "contractIdPlaceholder":"ID eingeben",
-      "contractNamePlaceholder":"Name eingeben",
-      "contractDescriptionPlaceholder":"Beschreibung eingeben",
-      "create":"Erstellen",
-      "cancel":"Abbrechen",
-      "idIsRequired": "ID ist erforderlich",
-      "pleaseEnterUniqueId": "Geben Sie bitte eine eindeutige ID ein"
-    },
-    "contractStatuses": {
-      "inProgress": "In Bearbeitung",
-      "onHold": "In der Warteschleife",
-      "complete": "Abgeschlossen"
-    },
-    "list": {
-      "id": "ID",
-      "name": "Name",
-      "description": "Bezeichnung",
-      "creationDate": "Erstellungsdatum",
-      "status": "Status"
-    },
-    "failedLoadContracts": "Fehler beim Laden der Aufträge",
-    "failedCreateContract": "Fehler beim Speichern des Auftrags"
-  },
   "estimateExport": {
     "finalPricing": {
       "finalPricingSheet": "Endgültige Preisgestaltung",
@@ -1643,7 +1608,6 @@
   },
   "leftNavigation":{
     "estimates": "Offerten",
-    "contracts": "Aufträge",
     "drawings": "Zeichnungen",
     "systems": "Systeme",
     "takeoff": "Stückliste",
