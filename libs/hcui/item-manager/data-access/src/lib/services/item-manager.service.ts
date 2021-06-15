@@ -81,6 +81,11 @@ export class ItemManagerService {
     return this.httpClient.get<FavoriteViewModel>(url);
   }
 
+  deleteFavoriteList(favoriteId: string): Observable<any> {
+    const url = `${this.config.favoriteURI}/${favoriteId}`;
+    return this.httpClient.delete(url, { headers: { "No-Toast-On-Error" : "true" }});
+  }
+
   saveFavoriteItems(favoriteId: string, favoriteListItem: FavoriteItemViewModel): Observable<any> {
     const url = `${this.config.favoriteURI}/${favoriteId}/items`;
     return this.httpClient.post<any>(url, [favoriteListItem],{ headers: { "No-Toast-On-Error" : "true" }});
