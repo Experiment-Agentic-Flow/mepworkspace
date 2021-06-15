@@ -26,8 +26,8 @@ describe('ObjectEvents', () => {
       },
     };
 
-    spyOn(Calculate, 'polygonArea');
-    spyOn(Calculate, 'polygonPerimeter');
+    spyOn(Calculate, 'setAndRenderPolygonArea');
+    spyOn(Calculate, 'setAndRenderPolygonPerimeter');
 
     spyOn(CallbackHandler, 'invoke');
 

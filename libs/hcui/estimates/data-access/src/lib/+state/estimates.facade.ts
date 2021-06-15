@@ -13,16 +13,13 @@ import {
   ApiErrorEstimates,
   SelectPhysicalDrawing,
   FetchThumbNails,
-  TransferWonEstimate,
-  ReloadEstimate,
   EditEstimateStatus,
-  LoadEstimateFinalPricing
 } from './estimates.actions';
-import { Estimate, DuplicateEstimateViewModel, estimateStatus } from '../models';
-import { BehaviorSubject, of } from 'rxjs';
+import { Estimate, DuplicateEstimateViewModel } from '../models';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class EstimatesFacade {
   loaded$ = this.store.pipe(select(estimatesQuery.getLoaded));
@@ -55,8 +52,6 @@ export class EstimatesFacade {
 
   selectedEstimateLabor$ = this.store.select(estimatesQuery.getCurrentLaborUnits);
 
-  isFinalPricingLoaded$ = this.store.select(estimatesQuery.getIsFinalPricingLoaded);
-
   private EstimateCreatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
   estimateCreatePopupVisibleStatus$ = this.EstimateCreatePopupVisible.asObservable();
 
@@ -70,9 +65,6 @@ export class EstimatesFacade {
 
   private EstimateDuplicateSpinnerVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
   estimateDuplicateSpinnerVisibleStatus$ = this.EstimateDuplicateSpinnerVisible.asObservable();
-
-  private FinalPricingCheckInProgress: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  finalPricingCheckInProgress$ = this.FinalPricingCheckInProgress.asObservable();
 
   constructor(private store: Store<{ estimates: EstimatesState }>) {}
 
@@ -133,24 +125,7 @@ export class EstimatesFacade {
     this.EstimateDuplicateSpinnerVisible.next(status);
   }
 
-  transferWonEstimate(estimate: Estimate, previousStatus: estimateStatus, featureScheduleItems: boolean) {
-    this.store.dispatch(new TransferWonEstimate(estimate, previousStatus, featureScheduleItems));
-  }
-
-  reloadEstimate(estimate: Estimate) {
-    this.store.dispatch(new ReloadEstimate(estimate));
-  }
-
   editEstimateStatus(estimate: Estimate, featureScheduleItems: boolean) {
     this.store.dispatch(new EditEstimateStatus(estimate, featureScheduleItems));
-  }
-
-  loadEstimateFinalPricing(estimateId) {
-    this.setFinalPricingCheckInProgress(true);
-    this.store.dispatch(new LoadEstimateFinalPricing(estimateId));
-  }
-
-  setFinalPricingCheckInProgress(status: boolean) {
-    this.FinalPricingCheckInProgress.next(status);
   }
 }

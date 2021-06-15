@@ -1,7 +1,7 @@
 ﻿export enum AreaType {
   ItemLibrary,
   AssemblyLibrary,
-  TakeoffLists,
+  FavoriteLists,
   ItemLists,
-  TakeoffList
+  FavoriteList
 }

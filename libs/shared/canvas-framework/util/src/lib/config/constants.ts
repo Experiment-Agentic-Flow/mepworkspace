@@ -39,6 +39,7 @@ export default class Constants {
     updateAnnotationReviewCallback: 'updateAnnotationReviewCallback',
     svgExportedCallback: 'svgExportedCallback',
     annotationsExtracted: 'annotationsExtracted',
+    createWorkspaceCallback: 'createWorkspaceCallback',
   };
 
   static EVENTS = {

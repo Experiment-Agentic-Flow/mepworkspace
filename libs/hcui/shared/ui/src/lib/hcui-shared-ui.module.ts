@@ -13,9 +13,15 @@ import { CommonCellTemplatesComponent } from './components/mep-grid/templates/co
 import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
 import { MEPTemplateDirective } from './components/mep-grid/templates/mep-template.directive';
 import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
-import { DxAccordionModule, DxDataGridModule, DxNumberBoxModule, DxPopupModule, DxToolbarModule, DxTooltipModule } from 'devextreme-angular';
+import {
+  DxAccordionModule,
+  DxDataGridModule,
+  DxNumberBoxModule,
+  DxPopupModule,
+  DxToolbarModule,
+  DxTooltipModule,
+} from 'devextreme-angular';
 import { ItemQuantityComponent } from './components/item-quantity/item-quantity.component';
-import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
 import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep-estimate-footer.component';
 import { NotificationCardComponent } from './components/messages/notification-card/notification-card.component';
@@ -31,9 +37,9 @@ import { MEPCellNotificationDirective } from './components/mep-grid/templates/me
 import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
 import { AccordionComponent } from './components/accordion/accordion.component';
-import { PriceAndLaborComponent } from './components/price-and-labor/price-and-labor.component';
+import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { MepToolbarComponent } from './components/mep-toolbar/mep-toolbar.component';
-import { ToolbarTemplates } from './components/mep-toolbar/templates/toolbar-templates.component';
+import { ToolbarTemplatesComponent } from './components/mep-toolbar/templates/toolbar-templates.component';
 
 @NgModule({
   imports: [
@@ -54,7 +60,7 @@ import { ToolbarTemplates } from './components/mep-toolbar/templates/toolbar-tem
     FormsModule,
     SharedUiModule,
     DxToolbarModule,
-    DxTooltipModule
+    DxTooltipModule,
   ],
   declarations: [
     ItemCatalogDescriptionComponent,
@@ -65,7 +71,6 @@ import { ToolbarTemplates } from './components/mep-toolbar/templates/toolbar-tem
     CommonCellTemplatesComponent,
     ContentHostDirective,
     ItemQuantityComponent,
-    PricingLaborComponent,
     ItemDetailsComponent,
     MepEstimateFooterComponent,
     NotificationCardComponent,
@@ -77,16 +82,15 @@ import { ToolbarTemplates } from './components/mep-toolbar/templates/toolbar-tem
     ScrollIntoViewDirective,
     AutoFocusDirective,
     AccordionComponent,
-    PriceAndLaborComponent,
+    PricingLaborComponent,
     MepToolbarComponent,
-    ToolbarTemplates
+    ToolbarTemplatesComponent,
   ],
 
   exports: [
     MEPGridComponent,
     MEPTemplateDirective,
     ItemQuantityComponent,
-    PricingLaborComponent,
     ItemCatalogDescriptionComponent,
     ItemDetailsComponent,
     MepEstimateFooterComponent,
@@ -98,8 +102,8 @@ import { ToolbarTemplates } from './components/mep-toolbar/templates/toolbar-tem
     ScrollIntoViewDirective,
     AutoFocusDirective,
     MepToolbarComponent,
-    PriceAndLaborComponent,
-    AccordionComponent
+    PricingLaborComponent,
+    AccordionComponent,
   ],
 })
 export class HcuiSharedUiModule {}

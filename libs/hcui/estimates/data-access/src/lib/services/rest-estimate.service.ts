@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
-import { map, take, switchMap } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { Estimate, DuplicateEstimateViewModel } from '../models/index';
 import { DrawingView } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesConfig } from '../config/estimatesConfig';
@@ -62,10 +62,6 @@ export class RestEstimateService {
       .pipe
       //catchError(this.handleError('saveConfigureMaterialsandItemsSeed', null))
       ();
-  }
-
-  transferEstimateToContractManagement(estimateId: string): Observable<boolean> {
-    return this.httpClient.post<boolean>(this.env.contractManagementURI + '/honeycomb/estimates/' + estimateId, null);
   }
 }
 

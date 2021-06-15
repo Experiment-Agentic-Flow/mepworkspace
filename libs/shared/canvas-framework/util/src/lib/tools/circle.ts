@@ -65,7 +65,7 @@ export default class CircleTool {
         var radius = Math.abs(mouseStartCoord.x - coords.x);
         ActiveCanvas.canvas.remove(ActiveCanvas.circleAreaText);
         ActiveCanvas.canvas.remove(ActiveCanvas.circleLengthText);
-        Calculate.circleDimensions(circle, radius);
+        Calculate.setCircleDimensions(circle, radius);
 
         // render the dimensions text on the object
         if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {

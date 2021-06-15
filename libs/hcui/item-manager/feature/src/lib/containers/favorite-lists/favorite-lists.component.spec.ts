@@ -1,0 +1,754 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
+import { FavoriteListsComponent } from './favorite-lists.component';
+import { AreaType, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_LOADER } from '@ngneat/transloco';
+import { AppSettingsStateService } from '@hcworkspace/application-settings';
+import { DxPopupModule } from 'devextreme-angular';
+import { FormsModule } from '@angular/forms';
+import { async, Observable, of } from 'rxjs';
+import { MockComponent } from 'ng-mocks';
+import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
+import { StateService } from '../../application-services/state.service';
+import { DiscriminatorIndustry, FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { FavouritesGridConfig } from './configuration/favourites-grid.config';
+import { MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
+import { Router } from '@angular/router';
+import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+
+import * as dialog from 'devextreme/ui/dialog';
+
+
+describe('FavoriteListsComponent', () => {
+  let component: FavoriteListsComponent;
+  let fixture: ComponentFixture<FavoriteListsComponent>;
+  const itemManagerStateServiceStub = {
+      companySettings$: of( <any>{ region: 'CA', industry: 'Electrical' } ),
+      companyIndustry$: of("Electrical"),
+    	importFavourites$: of(false)
+    }
+
+  beforeEach(() => {
+
+    const favouritesGridConfigStub = {
+      getGridOptions() {return {
+        editing: {
+          mode:""
+        },
+        scrolling: {
+          showScrollbar:"",
+          rowRenderingMode: "",
+          mode: ""
+        },
+        paging:{
+          pageSize: 0
+        },
+        remoteOperations: false,
+        wordWrapEnabled: true,
+        hoverStateEnabled: false
+
+      } }
+    }
+
+    const router: Router = <any>{
+      navigateByUrl() { }
+    };
+
+    const itemManagerFacadeStub = {
+      addFavoriteList() {},
+      loadFavoriteLists() {},
+      deleteFavoriteList(favoriteId: string) {},
+      setSelectedItem(id: string) {},
+      setSelectedArea() {},
+      favoriteLists$: of(<any>[]),
+      setHeader(header: string) {},
+      setBreadcrumbs(breadcrumbs: string) {},
+      setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
+      selectedItemId$: of(null)
+
+    }
+
+    const translocoServiceStub: TranslocoService = <any>{
+      translateObject() {
+        return {};
+      },
+      translate(item) {
+        return item;
+      },
+      getActiveLang() {
+        return '';
+      },
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false
+      },
+      langChanges$: of()
+    };
+
+    const appSettingsStateServiceStub: AppSettingsStateService = <any>{
+      selectedCustomer$: of(<any>{ accountId: 'testId123' }),
+      isIndustryRequired$: of(true),
+      license$: of({
+        productSku: '' // Empty productSku should not restrict the region options at all
+      })
+    };
+
+    const confirmationDialogStub: ConfirmationDialog = <any>{
+      deleteConfirmation() {}
+    };
+
+    TestBed.configureTestingModule({
+      imports: [DxPopupModule, FormsModule, TranslocoTestingModule],
+      declarations: [
+        FavoriteListsComponent,
+        ItemManagerModalComponent,
+        MockComponent(MEPGridComponent),
+        UniqueItemNameStubDirective
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ItemManagerFacade, useValue: itemManagerFacadeStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: StateService, useFactory: () => itemManagerStateServiceStub },
+        { provide: Router, useFactory: () => router },
+        { provide: FavouritesGridConfig, useFactory: () => favouritesGridConfigStub },
+        { provide: AppSettingsStateService, useFactory: () => appSettingsStateServiceStub },
+        { provide: ConfirmationDialog, useValue: confirmationDialogStub },
+        {
+          provide: TRANSLOCO_LOADER,
+          useFactory: () => {
+            return {
+              getTranslation() {
+                return of();
+              }
+            };
+          }
+        }
+      ]
+    });
+
+    fixture = TestBed.createComponent(FavoriteListsComponent);
+    component = fixture.componentInstance;
+  });
+
+  beforeEach(() => {});
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('Constructor', () => {
+    it('should set the companyIndustry', () => {
+      expect(component.companyIndustry).toBe('Electrical');
+    });
+
+    it('should set the companyRegion', () => {
+      expect(component.companyRegion).toBe('CA');
+    });
+
+    it('should set the currently active area to be Favorite Lists', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      spyOn(itemManagerFacade,'setSelectedArea');
+
+      TestBed.createComponent(FavoriteListsComponent);
+      expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith({
+        id: '',
+        isItemList: false,
+        type: AreaType.FavoriteLists
+      });
+    });
+
+    it('should call loadFavoriteLists', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      spyOn(itemManagerFacade,'loadFavoriteLists');
+
+      TestBed.createComponent(FavoriteListsComponent);
+      expect(itemManagerFacade.loadFavoriteLists).toHaveBeenCalled();
+    });
+
+    it('should set the gridoptions', () => {
+      const gridConfigFactory = TestBed.inject(FavouritesGridConfig);
+      spyOn(gridConfigFactory,'getGridOptions').and.returnValue(<any>{
+        editing: {
+          mode:""
+        },
+        scrolling: {
+          showScrollbar:"",
+          rowRenderingMode: "",
+          mode: ""
+        },
+        paging:{
+          pageSize: 0
+        },
+        remoteOperations: false,
+        wordWrapEnabled: true,
+        hoverStateEnabled: false
+      });
+
+      TestBed.createComponent(FavoriteListsComponent);
+      expect(gridConfigFactory.getGridOptions).toHaveBeenCalled();
+      expect(component.gridOptions).toEqual(<any>{
+        editing: {
+          mode:'cell'
+        },
+        scrolling: {
+          showScrollbar:"onHover",
+          rowRenderingMode: "",
+          mode: ""
+        },
+        paging:{
+          pageSize: 100
+        },
+        remoteOperations: true,
+        wordWrapEnabled: false,
+        hoverStateEnabled: true,
+        onRowDblClick: component.onRowDblClick
+      })
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it('Should create an array of industries', () => {
+      component.ngOnInit();
+
+      expect(component.industryList).toEqual([
+        { industry: "Mechanical", localisedIndustry: "region.mechanical" },
+        { industry: "Electrical", localisedIndustry: "region.electrical" }
+      ]);
+    });
+
+    it('Should set hasFavourites to true if the favourites list is greater or equal to one', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.favoriteLists$ = of(<any>[{id: "12346", industry: "Electrical"}]);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      component.hasFavourites = false;
+
+      fixture.detectChanges();
+
+      expect(component.hasFavourites).toBe(true);
+    });
+
+    it('Should set hasFavourites to false if the favourites list is empty', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.favoriteLists$ = of(<any>[]);
+
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      component.hasFavourites = true;
+
+
+      fixture.detectChanges();
+      expect(component.hasFavourites).toBe(false);
+
+    });
+
+    it('Should set hasFavourites to false if the favourites list is null', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.favoriteLists$ = of(null);
+
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      component.hasFavourites = true;
+
+
+      fixture.detectChanges();
+      expect(component.hasFavourites).toBe(false);
+
+    });
+
+    it('Should set gridOptions datasource to the favoriteLists and isDataLoaded to true', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.favoriteLists$ = of(<any>[{id: "12346", industry: "Electrical"}]);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      component.hasFavourites = false;
+
+      fixture.detectChanges();
+
+      expect(component.isDataLoaded).toBe(true);
+      expect(component.gridOptions.dataSource).toEqual(<any>[{id: "12346", industry: "region.electrical"}]);
+    });
+  });
+
+  describe('setToolbarItems', () => {
+    it('should call itemManagerFacade.setToolbarItems', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const facadeSpy = spyOn(facadeStub, 'setToolbarItems');
+      component.setToolbarItems();
+      expect(facadeSpy).toHaveBeenCalled();
+    });
+
+    it('should call itemManagerFacade.setToolbarItems without importListAction', () => {
+      itemManagerStateServiceStub.importFavourites$ = of(false);
+      const component = fixture.componentInstance;
+      component.setToolbarItems();
+      expect(component.toolbarItems.length == 3 ).toBe(true);
+    });
+
+    it('should call itemManagerFacade.setToolbarItems with importListAction', () => {
+      itemManagerStateServiceStub.importFavourites$ = of(true);
+      const component = fixture.componentInstance;
+      component.setToolbarItems();
+      expect(component.toolbarItems.length == 4 && component.toolbarItems[2].template == 'importListAction').toBe(true);
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('Should set isAlive to false on destroy', () => {
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+
+      component.ngOnDestroy();
+      expect(component.isAlive).toBe(false);
+    });
+  });
+
+  describe('Modal Submit Button', () => {
+    it('should be disabled if there is no input or only empty/whitespace', () => {
+      const test1 = component.submitButtonIsEnabled(null);
+      const test2 = component.submitButtonIsEnabled('');
+      const test3 = component.submitButtonIsEnabled('  ');
+
+      expect(test1).toEqual(false);
+      expect(test2).toEqual(false);
+      expect(test3).toEqual(false);
+    });
+
+    it('should be enabled when there is input and not only empty/whitespace', () => {
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      const test1 = component.submitButtonIsEnabled('____');
+      const test2 = component.submitButtonIsEnabled(' name trim front');
+      const test3 = component.submitButtonIsEnabled('name trim end     ');
+
+      expect(test1).toEqual(true);
+      expect(test2).toEqual(true);
+      expect(test3).toEqual(true);
+    });
+  });
+
+  describe('addItem', () => {
+    it('should set the modal parameters', () => {
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      component.companyIndustry = "Electrical";
+      const setSpy = spyOn(component, 'setToolbarItems');
+
+      component.addItem('');
+
+      expect(component.modalParameters.action).toEqual('create');
+      expect(component.modalParameters.type).toEqual('');
+      expect(component.modalParameters.title).toEqual('itemManager.favorites.createList');
+      expect(component.modalParameters.name.label).toEqual('name');
+      expect(component.modalParameters.name.placeholder).toEqual('itemManager.namePlaceholder');
+      expect(component.modalParameters.name.value).toEqual('');
+      expect(component.modalParameters.industry.label).toEqual('itemManager.industry');
+      expect(component.modalParameters.industry.value).toEqual({ industry: "Electrical", localisedIndustry: 'region.electrical' });
+      expect(component.modalParameters.cancel).toEqual('cancel');
+      expect(component.modalParameters.submit).toEqual('create');
+      expect(component.modalParameters.sender).toEqual(component);
+      expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManager.favorites.duplicateNameMessage');
+      expect(component.modalParameters.list$).toEqual(component.favouriteLists$); //Needs to be changed when favoriteLists$ is reimplemented
+      expect(setSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('editItem', () => {
+    it('should set the modal parameters', () => {
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      component.selectedFavoriteList = <any>{ industry: 'Électricité', name: 'Favorito' };
+      const setSpy = spyOn(component, 'setToolbarItems');
+      component.industryList = [{ industry: 'Electrical', localisedIndustry: 'Électricité' }];
+
+      component.editItem();
+
+      expect(component.modalParameters.action).toEqual('edit');
+      expect(component.modalParameters.type).toEqual('');
+      expect(component.modalParameters.title).toEqual('itemManager.favorites.editList');
+      expect(component.modalParameters.name.label).toEqual('name');
+      expect(component.modalParameters.name.placeholder).toEqual('itemManager.namePlaceholder');
+      expect(component.modalParameters.name.value).toEqual('Favorito');
+      expect(component.modalParameters.industry.label).toEqual('itemManager.industry');
+      expect(component.modalParameters.industry.value).toEqual({ industry: 'Electrical', localisedIndustry: 'Électricité' });
+      expect(component.modalParameters.cancel).toEqual('cancel');
+      expect(component.modalParameters.submit).toEqual('save');
+      expect(component.modalParameters.sender).toEqual(component);
+      expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManager.favorites.duplicateNameMessage');
+      expect(component.modalParameters.list$).toEqual(component.favouriteLists$);
+      expect(setSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('Create Favorite List Popup Submit', () => {
+    it('modalCallback() should save the new favorite list and hide modal', () => {
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      component.modal = <any>{ instance: { hide() {} } };
+      const itemManagerFacadeStub = TestBed.inject(ItemManagerFacade);
+      const mockFavorite = <any>{ name: 'asdf', industry: 'Electrical' };
+      const createSpy = spyOn(component, 'createFavorite').and.returnValue(mockFavorite);
+      const addFavoriteSpy = spyOn(itemManagerFacadeStub, 'addFavoriteList');
+      const hideSpy = spyOn(component.modal.instance, 'hide');
+      const clearSpy = spyOn(component, 'clearSelectedItem');
+      const mockData = {
+        action: 'create',
+        name: { value: 'asdf'},
+        industry: { value: { industry: 'Electrical' } }
+      };
+
+      component.modalCallback(mockData);
+
+      expect(createSpy).toHaveBeenCalledWith('asdf', 'Electrical');
+      expect(addFavoriteSpy).toHaveBeenCalledWith(mockFavorite);
+      expect(hideSpy).toHaveBeenCalled();
+      expect(clearSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('Edit Favorite List Popup Submit', () => {
+    it('modalCallback() should save the updated favorite list and hide modal', () => {
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      component.modal = <any>{ instance: { hide() {} } };
+      const itemManagerFacadeStub = TestBed.inject(ItemManagerFacade);
+      const mockFavorite = <any>{ name: 'qwerty' };
+      const editSpy = spyOn(component, 'editFavorite').and.returnValue(mockFavorite);
+      const addFavoriteSpy = spyOn(itemManagerFacadeStub, 'addFavoriteList');
+      const hideSpy = spyOn(component.modal.instance, 'hide');
+      const clearSpy = spyOn(component, 'clearSelectedItem');
+      const mockData = {
+        action: 'edit',
+        name: { value: 'qwerty'},
+        industry: { value: { industry: 'Electrical' } }
+      };
+
+      component.modalCallback(mockData);
+
+      expect(editSpy).toHaveBeenCalledWith('qwerty', 'Electrical');
+      expect(addFavoriteSpy).toHaveBeenCalledWith(mockFavorite);
+      expect(hideSpy).toHaveBeenCalled();
+      expect(clearSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('Create/Edit Favorite List Popup Cancel', () => {
+    it('should hide the modal popup', () => {
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      component.modal = <any>{
+        instance: {
+          hide() {}
+        }
+      };
+      component.modal.instance.hide = jasmine.createSpy('hide');
+
+      component.modalHide({});
+
+      expect(component.modal.instance.hide).toHaveBeenCalled();
+    });
+  });
+
+  describe('onModalHidden', () => {
+    it('should null the modalParameters.input', () => {
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      component.modalParameters = {
+        input: 'NOT NULL'
+      };
+
+      expect(component.modalParameters.input).not.toBeNull();
+      component.onModalHidden({});
+      expect(component.modalParameters.input).toBeNull();
+    });
+  });
+
+  describe('deleteFavoriteList', () => {
+    let confirmationDialogStub;
+    let itemManagerFacadeStub;
+
+    beforeEach(() => {
+      confirmationDialogStub = TestBed.inject(ConfirmationDialog);
+      itemManagerFacadeStub = TestBed.inject(ItemManagerFacade);
+      fixture = TestBed.createComponent(FavoriteListsComponent);
+      component = fixture.componentInstance;
+      component.selectedFavoriteList = <any>{ name: 'asdf', industry: 'Électricité', companyId: 'abc42', id:'test' };
+      fixture.detectChanges();
+
+      itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
+    });
+
+    it('should call deleteConfirmation if selectedFavoriteList is set', async () => {
+      spyOn(dialog, 'custom');
+      const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(false));;
+
+      component.deleteItem();
+      fixture.detectChanges();
+
+      await fixture.whenStable();
+
+      expect(deleteSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT call deleteConfirmation if selectedFavoriteList is NOT set', async () => {
+      component.selectedFavoriteList = null;
+      const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation');
+
+      component.deleteItem();
+      fixture.detectChanges();
+
+      await fixture.whenStable();
+
+      expect(deleteSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call itemManagerFacade.deleteFavoriteList with the selectedFavoriteListId if dialogResult is true', async () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(true));
+      const deleteFavoriteSpy = spyOn(itemManagerFacadeStub, 'deleteFavoriteList');
+
+      component.deleteItem();
+      fixture.detectChanges();
+
+      await fixture.whenStable();
+
+      expect(deleteFavoriteSpy).toHaveBeenCalledWith('test');
+    });
+
+    it('should call setToolbarItems if dialogResult is true', async () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(true));
+      const toolbarSpy = spyOn(component, 'setToolbarItems');
+
+      component.deleteItem();
+      fixture.detectChanges();
+
+      await fixture.whenStable();
+
+      expect(toolbarSpy).toHaveBeenCalled();
+    });
+
+    it('should call clearSelectedItem if dialogResult is true', async () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(true));
+      const clearSpy = spyOn(component, 'clearSelectedItem');
+
+      component.deleteItem();
+      fixture.detectChanges();
+
+      await fixture.whenStable();
+
+      expect(clearSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT call itemManagerFacade.deleteFavoriteList with the selectedFavoriteListId if dialogResult is false', async () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(false));
+      const deleteFavoriteSpy = spyOn(itemManagerFacadeStub, 'deleteFavoriteList');
+
+      component.deleteItem();
+      fixture.detectChanges();
+
+      await fixture.whenStable();
+
+      expect(deleteFavoriteSpy).not.toHaveBeenCalled();
+    });
+
+    it('should NOT call setToolbarItems if dialogResult is false', async () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(false));
+      const toolbarSpy = spyOn(component, 'setToolbarItems');
+
+      component.deleteItem();
+      fixture.detectChanges();
+
+      await fixture.whenStable();
+
+      expect(toolbarSpy).not.toHaveBeenCalled();
+    });
+
+    it('should NOT call clearSelectedItem if dialogResult is false', async () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(false));
+      const clearSpy = spyOn(component, 'clearSelectedItem');
+
+      component.deleteItem();
+      fixture.detectChanges();
+
+      await fixture.whenStable();
+
+      expect(clearSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('populateNavItems', () => {
+    it('should call itemManagerFacade.setHeader passing in the name ', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+
+      itemManagerFacadeStub.setHeader = jasmine.createSpy('setHeader');
+
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+
+      component.populateNavItems();
+
+      expect(itemManagerFacadeStub.setHeader).toHaveBeenCalledWith('');
+    });
+
+    it('should call itemManagerFacade.setBreadcrumbs passing in an array of breadcrumbs conataining only the root to favorites ', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+
+      itemManagerFacadeStub.setBreadcrumbs = jasmine.createSpy('setBreadcrumbs');
+
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+
+      component.populateNavItems();
+
+      expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
+        { name: 'itemManager.favoriteLists', path: '/mycontent/favorites' }
+      ]);
+    });
+  });
+
+  describe('onFavouriteListSelected', () => {
+    it('should set the selected item in state to the favorite list id ', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
+
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            deselectAll(){}
+          }
+        }
+      }
+      component.onFavouriteListSelected(<any>[{ id: 'favorite list id' }]);
+
+      expect(itemManagerFacadeStub.setSelectedItem).toHaveBeenCalledWith('favorite list id');
+    });
+
+    it('should call clearSelectedItem if the favorite list is empty', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
+
+
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+
+      component.clearSelectedItem = jasmine.createSpy('setSelectedItem');
+
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            deselectAll(){}
+          }
+        }
+      }
+
+      component.onFavouriteListSelected([]);
+
+      expect(component.clearSelectedItem).toHaveBeenCalled();
+    });
+
+    it('should call clearSelectedItem if the favorite list is null', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
+
+
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+
+      component.clearSelectedItem = jasmine.createSpy('setSelectedItem');
+
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            deselectAll(){}
+          }
+        }
+      }
+
+      component.onFavouriteListSelected(null);
+
+      expect(component.clearSelectedItem).toHaveBeenCalled();
+    });
+  });
+
+  describe('clearSelectedItem', () => {
+    it('should set the selected item to undefined and deselect all rows on the grid', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
+
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            deselectAll(){}
+          }
+        }
+      }
+
+      component.mepGrid.dxGrid.instance.deselectAll = jasmine.createSpy('deselectAll');
+
+      component.clearSelectedItem();
+
+      expect(itemManagerFacadeStub.setSelectedItem).toHaveBeenCalledWith(undefined);
+      expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
+    });
+  });
+
+  describe('onRowDblClick()', () => {
+    it('should clear the current selected favourite and then navigate to the favorite items component with the selected favorite list ID', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.clearSelectedFavorite = jasmine.createSpy('clearSelectedFavourite');
+      
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      const routerStub = <Router>TestBed.inject(Router);
+      const routeSpy = spyOn(routerStub, 'navigateByUrl');
+      const expected = "asdf123";
+      const fakeEvent = { data: { id: expected } };
+
+      component.onRowDblClick(fakeEvent);
+
+      expect(itemManagerFacadeStub.clearSelectedFavorite).toHaveBeenCalledWith();
+      expect(routeSpy).toHaveBeenCalledWith(`/mycontent/favorites/${expected}`);
+
+    });
+  });
+
+  describe('createFavorite()', () => {
+    it('should create and return a favorite view model', () => {
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      component.companyRegion = 'UK';
+      component.companyId = 'abc123';
+
+      const result = component.createFavorite('Fave 42', 'Mechanical');
+
+      expect(result.name).toEqual('Fave 42');
+      expect(result.industry).toEqual(DiscriminatorIndustry.Mechanical);
+      expect(result.companyId).toEqual('abc123');
+      expect(result.region).toEqual('UK');
+      expect(result.isSeed).toEqual(false);
+    });
+  });
+
+  describe('editFavorite()', () => {
+    it('should return the selected favorite list with updated data from the modal', () => {
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      component.selectedFavoriteList = <any>{ name: 'asdf', industry: 'Électricité', companyId: 'abc42' };
+
+      const result = component.editFavorite('qwerty', 'Electrical');
+
+      expect(result.name).toEqual('qwerty');
+      expect(result.industry).toEqual('Electrical');
+      expect(result.companyId).toEqual('abc42');
+    });
+  });
+
+});

@@ -58,7 +58,7 @@ describe('ItemManagerService', () => {
   });
 
   describe('Edit Folder', () => {
-    it('should emit the edited takeoff list', () =>{
+    it('should emit the edited favorite list', () =>{
       const mockFolder : ItemManagerObject = new ItemManagerObject("US");
       const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
       config.itemManagerFolderURI = 'http://itemmanager.service';
@@ -74,7 +74,7 @@ describe('ItemManagerService', () => {
   });
 
   describe('Delete Folder', () => {
-    it('should emit the deleted takeoff list id', () =>{
+    it('should emit the deleted favorite list id', () =>{
       const mockFolderId = "1";
       const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
       config.itemManagerFolderURI = 'http://itemmanager.service';
@@ -115,65 +115,34 @@ describe('ItemManagerService', () => {
     });
   });
 
-  describe('Load Takeoff Lists', () => {
-    it('should emit the Takeoff Lists when successfully fetched from API endpoint', () => {
+  describe('Load Favorite Lists', () => {
+    it('should emit the Favorite Lists when successfully fetched from API endpoint', () => {
       const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
       config.favoriteURI = 'http://itemmanager.service/favorite';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ItemManagerService = TestBed.inject(ItemManagerService);
 
-      subject.loadTakeoffLists().subscribe();
+      subject.loadFavoriteLists().subscribe();
 
       const req = httpTestingController.expectOne('http://itemmanager.service/favorite');
       expect(req.request.method).toEqual('GET');
     });
-
-    it('should emit empty list when error fetching from API endpoint', () => {
-      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
-      config.favoriteURI = 'http://itemmanager.service/favorite';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
-
-      let result = null;
-
-      subject.loadTakeoffLists().subscribe(res => result = res);
-      const req = httpTestingController.expectOne('http://itemmanager.service/favorite').error(new ErrorEvent(""));
-
-      expect(result).toEqual([]);
-    });
   });
 
-  describe('Save Takeoff Lists', () => {
-    it('should emit the added takeoff list', () =>{
-      let mockTakeoffList : FavoriteViewModel = {id: '100', name: 'take-off-list', industry: DiscriminatorIndustry.Electrical };
+  describe('Save Favorite Lists', () => {
+    it('should emit the added favorite list', () =>{
+      let mockFavoriteList : FavoriteViewModel = {id: '100', name: 'favorite-list', industry: DiscriminatorIndustry.Electrical };
       const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
       config.favoriteURI = 'http://itemmanager.service/itemmanager';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ItemManagerService = TestBed.inject(ItemManagerService);
 
-      subject.saveTakeoffList(<any> mockTakeoffList).subscribe();
+      subject.saveFavoriteList(<any> mockFavoriteList).subscribe();
 
       const req = httpTestingController.expectOne('http://itemmanager.service/itemmanager');
       expect(req.request.method).toEqual('POST');
-    })
-  });
-
-  describe('Edit Takeoff Lists', () => {
-    it('should emit the edited takeoff list', () =>{
-      let mockTakeoffList : FavoriteViewModel = {id: '100', name: 'take-off-list', industry: DiscriminatorIndustry.Electrical };
-      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
-      config.itemManagerFolderURI = 'http://itemmanager.service';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
-
-      subject.editTakeoffList(mockTakeoffList).subscribe();
-
-      const req = httpTestingController.expectOne('http://itemmanager.service/takeofflist');
-      expect(req.request.method).toEqual('PUT');
     })
   });
 
@@ -381,5 +350,55 @@ describe('ItemManagerService', () => {
 
     });
   });
+
+
+  describe('Load Favorite', () => {
+    it('should emit the Favorite when successfully fetched from the API endpoint', () => {
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.favoriteURI = 'http://itemmanager.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      subject.loadFavorite("fav_123").subscribe();
+
+      const req = httpTestingController.expectOne(`http://itemmanager.service/fav_123`);
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  describe('Delete Favorite List', () => {
+    it('should emit when the list is deleted', () => {
+      const mockFavorite : ItemManagerObject = new ItemManagerObject("US");
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.favoriteURI = 'http://itemmanager.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      subject.deleteFavoriteList("123456").subscribe();
+
+      const req = httpTestingController.expectOne('http://itemmanager.service/123456');
+      expect(req.request.method).toEqual('DELETE');
+    });
+  });
+
+  describe('Save Favorite items', () => {
+    it('should emit the added item', () =>{
+      const mockFolder : ItemManagerObject = new ItemManagerObject("US");
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.favoriteURI = 'http://itemmanager.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      subject.saveFavoriteItems("123456",<any>{id: "listitem", sourceId: "test source"}).subscribe();
+
+      const req = httpTestingController.expectOne('http://itemmanager.service/123456/items');
+      expect(req.request.method).toEqual('POST');
+    });
+  });
+
+
 
 });

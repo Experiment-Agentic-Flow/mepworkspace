@@ -49,7 +49,6 @@ export interface Estimate {
   region: Region;
   industry: DiscriminatorIndustry;
   status: estimateStatus;
-  isFinalPricingLoaded: boolean;
   contentLanguage: string;
   version?: number;
 }
@@ -82,7 +81,6 @@ export class EstimateViewModel implements Estimate {
   region: Region;
   industry: DiscriminatorIndustry;
   status: estimateStatus;
-  isFinalPricingLoaded: boolean;
   contentLanguage: string;
   version?: number;
 }
@@ -122,5 +120,4 @@ export class EstimateCard {
   firstDrawingRotation?: number;
   status: estimateStatus;
   isCardClicked: boolean;
-  isEstimateTransferred?: boolean;
 }
