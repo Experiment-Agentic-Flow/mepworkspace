@@ -1,4 +1,4 @@
-import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ContentItemSize, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
@@ -84,12 +84,12 @@ describe('EstimateTakeoff Reducer', () => {
       const action = EstimateTakeoffActions.createLineItemSuccess(<any>{});
       const currentState: EstimateTakeoffState = {
         ...initialState,
-        selectedLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
+        availableLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
       };
 
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
-      expect(updatedState.selectedLineItemSizes).toEqual([]);
+      expect(updatedState.availableLineItemSizes).toEqual([]);
     });
   });
 
@@ -136,12 +136,12 @@ describe('EstimateTakeoff Reducer', () => {
       const action = EstimateTakeoffActions.createLineItemSuccess(<any>{});
       const currentState: EstimateTakeoffState = {
         ...initialState,
-        selectedLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
+        availableLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
       };
 
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
-      expect(updatedState.selectedLineItemSizes).toEqual([]);
+      expect(updatedState.availableLineItemSizes).toEqual([]);
     });
   });
 
@@ -295,9 +295,20 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
-  describe('selectEstimateLineItemSize', () => {
+  describe('setAvalbleLineItemSizes', () => {
+    it('should set available line item sizes', () => {
+      const payload = [{ size: 'size', laborHours: 1, unitPrice: 2 }];
+
+      const action = EstimateTakeoffActions.setAvalbleLineItemSizes({ sizes: payload });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.availableLineItemSizes).toEqual(payload);
+    });
+  });
+
+  describe('setSelectedLineItemSize', () => {
     it('should update the size string on the selected line item', () => {
-      initialState.selectedLineItemSizes = [{ size: 'size', unitPrice: 0, laborHours: 0 }];
+      initialState.availableLineItemSizes = [{ size: 'size', unitPrice: 0, laborHours: 0 }];
 
       const payload = {
         size: 'size',
@@ -310,7 +321,7 @@ describe('EstimateTakeoff Reducer', () => {
     });
 
     it('should update the price on the selected line item', () => {
-      initialState.selectedLineItemSizes = [
+      initialState.availableLineItemSizes = [
         { size: 'size-a', unitPrice: 1, laborHours: 0 },
         { size: 'size-b', unitPrice: 2, laborHours: 0 },
       ];
@@ -325,7 +336,7 @@ describe('EstimateTakeoff Reducer', () => {
     });
 
     it('should update the labor hours on the selected line item', () => {
-      initialState.selectedLineItemSizes = [
+      initialState.availableLineItemSizes = [
         { size: 'size-a', unitPrice: 0, laborHours: 1 },
         { size: 'size-b', unitPrice: 0, laborHours: 2 },
       ];
