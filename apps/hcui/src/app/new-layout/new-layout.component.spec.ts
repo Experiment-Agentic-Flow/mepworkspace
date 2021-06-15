@@ -47,7 +47,7 @@ describe('NewLayoutComponent', () => {
   let subject: NewLayoutComponent;
   let fixture: ComponentFixture<NewLayoutComponent>;
   let routes: Routes;
-  const routesWithoutSidebar = ['/customers', '/eula/download'];
+  const routesWithoutSidebar = ['/customers', '/eula/download', '/eula'];
   const appSettingsConfig: ApplicationSettingsConfig = <any>{
     applicationSettingsURI: 'https://applicationsettingsTest',
     regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
