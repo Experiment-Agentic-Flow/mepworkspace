@@ -659,9 +659,13 @@
     "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
     "discountMultiplierARequiredValue": "Discount multiplier is a required value",
     "netPrice": "Net price must be between 0.00 and 99999.00",
-    "laborGreater": "Labour must be a value of 0.0 or greater",
+    "laborGreater": "Labour must be a value of 0.000 or greater",
     "quantityMessage": "Quantity must be a number between -9999999999.999 and 9999999999.999",
     "assemblyQuantityMessage": "Quantity cannot be 0",
+    "itemDescriptionRequired": "Description is required",
+    "priceValidationMessage": "Price must be a number between 0.00 and 99999.00",
+    "priceLaborValidationMessage": "Price/Labour Unit must be a number greater than 0",
+
     "grid": {
       "source": "Source",
       "catalogueNumber": "Catalogue Number",

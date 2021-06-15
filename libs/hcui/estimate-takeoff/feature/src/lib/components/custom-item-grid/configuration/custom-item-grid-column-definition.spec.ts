@@ -26,7 +26,16 @@ describe('CustomItemGridColumnDefinition', () => {
       },
       {
         propertyName: 'itemDescription',
-        expected: { dataField: 'itemDescription', alignment: 'left' },
+        expected: { 
+        dataField: 'itemDescription', 
+        alignment: 'left',
+        validationRules:[
+          {
+            type: 'required',
+            message: 'caption'
+          },
+        ]
+       },
       },
       { propertyName: 'material', expected: { dataField: 'material', alignment: 'left' } },
       { propertyName: 'itemType', expected: { dataField: 'itemType', alignment: 'left' } },
@@ -39,11 +48,30 @@ describe('CustomItemGridColumnDefinition', () => {
           alignment: 'right',
           headerCellTemplate: 'currencyHeaderCell',
           cellTemplate: 'precisionTwoCell',
+          validationRules: [
+            {
+              type: 'range',
+              min: 0.00,
+              max: 99999.00,
+              message: 'caption',
+            }
+          ]
         },
       },
       {
         propertyName: 'labor',
-        expected: { dataField: 'labor', alignment: 'right', cellTemplate: 'precisionThreeCell' },
+        expected: 
+        { dataField: 'labor', 
+        alignment: 'right',
+         cellTemplate: 'precisionThreeCell',
+         validationRules:[
+           {
+             type:'range',
+             min: 0.000,
+             message: 'caption',
+           }
+         ]
+         },
       },
       {
         propertyName: 'priceLaborUnit',
@@ -54,6 +82,13 @@ describe('CustomItemGridColumnDefinition', () => {
             templateName: 'priceLaborUnitTemplate',
             component: PriceLaborUnitCellTemplateComponent,
           },
+          validationRules:[
+            {
+              type:'range',
+              min:0,
+              message: 'caption',
+            }
+          ]
         },
       },
     ];
