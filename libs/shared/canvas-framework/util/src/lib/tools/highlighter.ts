@@ -1,3 +1,4 @@
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -65,7 +66,7 @@ export default class HighlighterTool {
       }
 
       if (!options.groupId) {
-        options.groupId = Utilities.generateGuid();
+        options.groupId = ObjectUtils.generateGuid();
       }
 
       const path = ObjectFactory.buildHighlighterPath(event.path, options);

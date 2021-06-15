@@ -9,7 +9,7 @@ import Connection, { ObjectConnection } from './connection';
 import Decoration from './decoration';
 import ActiveCanvas from '../+state/active-canvas';
 import Selector from './selector';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import Constants from '../config/constants';
 import ActiveRun from '../+state/active-run';
 
@@ -37,13 +37,13 @@ export default class Utilities {
 
     if (object.specialType === 'crossPoint' || object.specialType) object.selectable = false;
 
-    var selectStyle = Config.SELECT_STYLE.unlinked;
+    var selectStyle = StyleConstants.SELECT_STYLE.unlinked;
 
     if (object.takeoffId) {
-      selectStyle = Config.SELECT_STYLE.linked;
+      selectStyle = StyleConstants.SELECT_STYLE.linked;
     }
     if (object.apprentice) {
-      selectStyle = Config.SELECT_STYLE.apprentice;
+      selectStyle = StyleConstants.SELECT_STYLE.apprentice;
     }
 
     object.set({
@@ -344,16 +344,6 @@ export default class Utilities {
   static setCursors(defaultCursor: string, hoverCursor: string) {
     ActiveCanvas.canvas.defaultCursor = defaultCursor;
     ActiveCanvas.canvas.hoverCursor = hoverCursor;
-  }
-
-  static generateGuid() {
-    var d = new Date().getTime();
-    var uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
-      var r = (d + Math.random() * 16) % 16 | 0;
-      d = Math.floor(d / 16);
-      return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
-    });
-    return uuid;
   }
 
   static drawShadow(options: any) {

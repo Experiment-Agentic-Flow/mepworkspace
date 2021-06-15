@@ -13,6 +13,7 @@ export class FabricCanvasMock {
         }
       }),
       getActiveObjects: jasmine.createSpy('canvas.getActiveObjects').and.callFake(() => []),
+      getActiveObject: jasmine.createSpy('canvas.getActiveObject').and.callFake(() => {}),
       getObjects: jasmine.createSpy('canvas.getObjects'),
       getPointer: jasmine.createSpy('canvas.getPointer'),
       remove: jasmine.createSpy('canvas.remove'),

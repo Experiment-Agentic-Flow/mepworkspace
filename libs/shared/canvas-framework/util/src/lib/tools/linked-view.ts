@@ -1,3 +1,4 @@
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -64,7 +65,7 @@ export default class LinkedViewTool {
         options.groupId = ActiveTool.tool.groupId;
 
         if (!options.groupId) {
-          options.groupId = Utilities.generateGuid();
+          options.groupId = ObjectUtils.generateGuid();
           ActiveTool.tool.groupId = options.groupId;
         }
 
@@ -91,7 +92,7 @@ export default class LinkedViewTool {
           point.scaleToWidth(50);
           point.scaleToHeight(50);
 
-          point.id = Utilities.generateGuid();
+          point.id = ObjectUtils.generateGuid();
           if (ActiveCanvas.nextLinkedView) {
             point.linkedView = ActiveCanvas.nextLinkedView;
           }

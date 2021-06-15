@@ -1,5 +1,6 @@
 import _ from 'lodash';
 import * as $ from 'jquery';
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import { ActiveKeys } from '../+state/active-keys';
 import ActiveMode from '../+state/active-mode';
@@ -72,7 +73,7 @@ export default class ConnectedLineTool {
         if (ActiveTool.tool.groupId) options.groupId = ActiveTool.tool.groupId;
 
         if (!ActiveTool.tool.groupId && !options.groupId) {
-          options.groupId = Utilities.generateGuid();
+          options.groupId = ObjectUtils.generateGuid();
         }
 
         if (ActiveTool.tool.takeoffId !== null && ActiveTool.tool.takeoffId !== '') {

@@ -31,40 +31,6 @@ export default class Config {
     },
   };
 
-  static SELECT_STYLE = {
-    apprentice: {
-      border: '#a94442',
-      borderDashArray: [4, 2],
-      corner: '#a94442',
-      cornerSize: 6,
-      borderScaleFactor: 2,
-      padding: 2,
-    },
-    unlinked: {
-      border: 'rgba(255, 190, 0, 0.8)',
-      borderDashArray: [4, 2],
-      corner: '#31708f',
-      cornerSize: 6,
-      borderScaleFactor: 3,
-      padding: 2,
-    },
-    linked: {
-      border: 'rgba(255, 190, 0, 0.8)',
-      borderDashArray: [4, 2],
-      corner: '#3c763d',
-      cornerSize: 6,
-      borderScaleFactor: 2,
-      padding: 2,
-    },
-  };
-
-  static STYLE_OPTIONS = {
-    highlighterOpacity: 40 / 100,
-    unlinkedOpacity: 40 / 100,
-    circleOpacity: 10 / 100,
-    fillOpacity: 10 / 100,
-  };
-
   static ELEVATION_INDICATOR = {
     above: [0, 0],
     below: [4, 4],

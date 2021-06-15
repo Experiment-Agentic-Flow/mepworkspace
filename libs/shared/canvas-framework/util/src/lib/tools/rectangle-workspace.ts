@@ -1,3 +1,4 @@
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
@@ -57,7 +58,7 @@ export default class RectangleWorkspaceTool {
         mouseStartCoord = ActiveCanvas.canvas.getPointer(event.e);
         mouseState = 'down';
         ActiveCanvas.canvas.selection = false;
-        options.groupId = Utilities.generateGuid();
+        options.groupId = ObjectUtils.generateGuid();
 
         // workspaces need to be transparent so lets take the selected fill and lighten it to 10%
         options.fill = Utilities.convertHexToRGBA(ActiveTool.properties.fill, 10);

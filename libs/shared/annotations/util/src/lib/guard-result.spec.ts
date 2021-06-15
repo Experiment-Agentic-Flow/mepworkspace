@@ -6,17 +6,19 @@ describe('GuardResultFactory', () => {
   let guardResultFactory: GuardResultFactory;
 
   const toastServiceStub: ToastService = <any>{
-    warning: jasmine.createSpy('ToastService.warning'),
+    warning: () => {},
   };
 
   beforeEach(() => {
-    (toastServiceStub.warning as jasmine.Spy).calls.reset();
-
     TestBed.configureTestingModule({
       providers: [{ provide: ToastService, useFactory: () => toastServiceStub }],
     });
 
     guardResultFactory = TestBed.inject(GuardResultFactory);
+  });
+
+  beforeEach(() => {
+    spyOn(toastServiceStub, 'warning');
   });
 
   it('should create an instance', () => {
