@@ -1,4 +1,4 @@
-import { MenuType } from './../menu/menu-type';
+
 import { HttpClientModule } from '@angular/common/http';
 import { Component, Input, Directive } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -10,7 +10,7 @@ import {
   ApplicationSettingsFacade,
   ApplicationSettingsConfigService,
 } from '@hcworkspace/application-settings';
-import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { LocalesRecord, MenuType } from '@hcworkspace/data-models/estimate-models';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
