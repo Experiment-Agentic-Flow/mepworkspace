@@ -367,6 +367,22 @@ describe('ItemManagerService', () => {
     });
   });
 
+  describe('Delete Favorite List', () => {
+    it('should emit when the list is deleted', () => {
+      const mockFavorite : ItemManagerObject = new ItemManagerObject("US");
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.favoriteURI = 'http://itemmanager.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      subject.deleteFavoriteList("123456").subscribe();
+
+      const req = httpTestingController.expectOne('http://itemmanager.service/123456');
+      expect(req.request.method).toEqual('DELETE');
+    });
+  });
+
   describe('Save Favorite items', () => {
     it('should emit the added item', () =>{
       const mockFolder : ItemManagerObject = new ItemManagerObject("US");
