@@ -27,14 +27,16 @@ export class AnnotationClipboardGuard {
         let canCopy = objects.filter((a: any) => a.type === AnnotationsConstants.GROUP_TYPE.circle).length > 1;
 
         if (!canCopy) {
-          return this.guardResultFactory.failed(this.translocoService.translate('You should select minimum 2 points.'));
+          return this.guardResultFactory.failed(
+            this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.selectMinimumTwoPoints')
+          );
         }
 
         let hasMultiLink = objects.some((a) => a.multiDrawingLink);
 
         if (hasMultiLink) {
           return this.guardResultFactory.failed(
-            this.translocoService.translate('You should not include in selection the multi-page run points.')
+            this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.notSelectMultiPagePoints')
           );
         }
         break;
@@ -60,7 +62,7 @@ export class AnnotationClipboardGuard {
 
     if (!canCopy) {
       return this.guardResultFactory.failed(
-        this.translocoService.translate('Copy is not supported for the selected annotation(s).')
+        this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.copyNotSupportedForSelectedAnnotations')
       );
     }
     return this.guardResultFactory.success();
@@ -69,7 +71,7 @@ export class AnnotationClipboardGuard {
   againstInvalidScale(scale: any): GuardResult {
     if (!ObjectValidator.isValidScale(scale)) {
       return this.guardResultFactory.failed(
-        this.translocoService.translate('Cannot paste on a drawing with an invalid scale.')
+        this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.cannotPasteOnDrawingWithInvalidScale')
       );
     }
     return this.guardResultFactory.success();
@@ -82,12 +84,12 @@ export class AnnotationClipboardGuard {
       if (scale.scaleType === 'NoScale') {
         if (!obj.isIsometric) {
           reason = this.translocoService.translate(
-            'Cannot paste this annotation on a drawing with an isometric scale / not to scale.'
+            'canvas.copy-paste.rulesWarningMessages.cannotPasteOnDrawingWithIsometricScale'
           );
           return false;
         }
       } else if (obj.isIsometric) {
-        reason = this.translocoService.translate('Cannot paste this annotation on a scaled drawing.');
+        reason = this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.cannotPasteIsometricAnnotationOnScaledDrawing');
         return false;
       }
       return true;
