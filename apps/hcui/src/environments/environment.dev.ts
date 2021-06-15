@@ -38,6 +38,7 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
+  azureSignalRConnectionInfoURI: "https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection",
   closeoutURI: 'https://dev-services.trimbleplatform.ninja/closeouts',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://dev-services.trimbleplatform.ninja/estimates/consumer',

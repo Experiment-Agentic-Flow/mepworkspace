@@ -24,6 +24,7 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: "https://services.trimbleplatform.com/authorizations",
+  azureSignalRConnectionInfoURI: "https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection",
   closeoutURI: 'https://euservices.trimbleplatform.com/closeouts',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
