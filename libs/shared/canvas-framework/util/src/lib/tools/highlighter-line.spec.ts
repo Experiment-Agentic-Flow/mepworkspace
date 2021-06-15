@@ -7,6 +7,7 @@ import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import ObjectFactory from '../core/object-factory';
 import Utilities from '../core/utilities';
+import { ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
 import HighlighterLineTool from './highlighter-line';
@@ -62,7 +63,7 @@ describe('HighlighterLineTool', () => {
     spyOn(PolarUtils, 'isPolarActive').and.returnValue(false);
     spyOn(PolarUtils, 'getPointerOrPolarCoords').and.callFake(() => ({ x: 137, y: 1240 }));
 
-    spyOn(Utilities, 'generateGuid');
+    spyOn(ObjectUtils, 'generateGuid');
     spyOn(Utilities, 'resetActiveTool');
 
     subject = new HighlighterLineTool();
@@ -82,7 +83,7 @@ describe('HighlighterLineTool', () => {
           highlighterWidth: 96,
           highlighterStroke: 'pink',
         });
-        (Utilities.generateGuid as jasmine.Spy).and.returnValue('newTestGuid');
+        (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('newTestGuid');
 
         subject.onMouseUp({ e });
 
@@ -120,7 +121,7 @@ describe('HighlighterLineTool', () => {
             lockScalingY: false,
             ordinal: 2,
             circleStyle: 'circle',
-            opacity: Config.STYLE_OPTIONS.highlighterOpacity,
+            opacity: StyleConstants.STYLE_OPTIONS.highlighterOpacity,
             stroke: 'pink',
             strokeWidth: 96,
             strokeDashArray: null,
@@ -179,7 +180,7 @@ describe('HighlighterLineTool', () => {
       it('should do nothing', () => {
         subject.onMouseUp({ e });
 
-        expect(Utilities.generateGuid).not.toHaveBeenCalled();
+        expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
         expect(ObjectFactory.buildCircle).not.toHaveBeenCalled();
         expect(ObjectFactory.buildLine).not.toHaveBeenCalled();
         expect(canvas.requestRenderAll).not.toHaveBeenCalled();

@@ -17,7 +17,7 @@ export default class DataSerializer {
 
   static serializeObject(objectToSerialize: any) {
     if (objectToSerialize.id === undefined) {
-      objectToSerialize.id = Utilities.generateGuid();
+      objectToSerialize.id = ObjectUtils.generateGuid();
     }
 
     return {
@@ -121,7 +121,7 @@ export default class DataSerializer {
           hasShadow = true;
         }
         if (objectsToSave[obj].groupId === undefined) {
-          objectsToSave[obj].groupId = Utilities.generateGuid();
+          objectsToSave[obj].groupId = ObjectUtils.generateGuid();
         }
 
         if (options.recalcOrdinal) {

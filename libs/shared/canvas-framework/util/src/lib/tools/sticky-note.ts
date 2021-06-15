@@ -1,3 +1,4 @@
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
@@ -33,7 +34,7 @@ export default class StickyNoteTool {
         mouseStartCoord = ActiveCanvas.canvas.getPointer(event.e);
         mouseState = 'down';
         ActiveCanvas.canvas.selection = false;
-        options.groupId = Utilities.generateGuid();
+        options.groupId = ObjectUtils.generateGuid();
         sticky = ObjectFactory.buildStickyNote(options, mouseStartCoord.y, mouseStartCoord.x, 300, 500);
         sticky.setCoords();
         ActiveCanvas.canvas.add(sticky);

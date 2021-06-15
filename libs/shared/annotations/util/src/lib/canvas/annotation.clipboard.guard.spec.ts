@@ -1,19 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { of } from 'rxjs';
-import { AnnotationsHelper } from '../../test/helpers/annotations/annotations-helper.spec';
+import { AnnotationsHelper } from '../../../test/helpers/annotations/annotations-helper.spec';
 import { AnnotationClipboardGuard } from './annotation.clipboard.guard';
-import { AnnotationsConstants } from './config/annotation-constants';
-import { GuardResult, GuardResultFactory } from './guard-result';
-import ObjectValidator from './object.validator';
-import { ObjectUtils } from './utilities.object';
+import { AnnotationsConstants } from './../config/annotation-constants';
+import { GuardResultFactory } from './../guard-result';
+import ObjectValidator from './../object.validator';
+import { ObjectUtils } from './../utilities.object';
 
 describe('AnnotationClipboardGuard', () => {
   let annotationClipboardGuard: AnnotationClipboardGuard, guardResultFactory: GuardResultFactory;
 
   const translocoServiceStub: TranslocoService = <any>{
-    translate: (translationKey: string) =>
-      jasmine.createSpy('TranslocoService.translate').and.returnValue(translationKey),
+    translate: () => {},
   };
 
   beforeEach(() => {
@@ -40,6 +38,7 @@ describe('AnnotationClipboardGuard', () => {
 
     spyOn(ObjectUtils, 'getObjectsOfObject').and.callFake(() => spyResult.ObjectUtils.getObjectsOfObject);
     spyOn(ObjectValidator, 'isValidScale').and.callFake(() => spyResult.ObjectValidator.isValidScale);
+    spyOn(translocoServiceStub, 'translate').and.callFake((translationkey: any) => translationkey);
   });
 
   it('should create an instance', () => {

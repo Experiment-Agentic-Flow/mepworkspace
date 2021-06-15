@@ -1,3 +1,4 @@
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -44,7 +45,7 @@ export default class PaintBrushTool {
 
     function onPathCreated(event: any) {
       if (!options.groupId) {
-        options.groupId = Utilities.generateGuid();
+        options.groupId = ObjectUtils.generateGuid();
       }
 
       const path = ObjectFactory.buildPath(event.path, options);

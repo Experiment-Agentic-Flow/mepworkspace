@@ -1,3 +1,4 @@
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import { ActiveKeys } from '../+state/active-keys';
@@ -57,7 +58,7 @@ export default class PointGroupTool {
         }
 
         if (!options.groupId) {
-          options.groupId = Utilities.generateGuid();
+          options.groupId = ObjectUtils.generateGuid();
           ActiveTool.tool.groupId = options.groupId;
         } else if (options.groupId !== '' && ActiveTool.tool.isAddition && !additionStarted) {
           var group = Selector.getObjectGroup(options.groupId);

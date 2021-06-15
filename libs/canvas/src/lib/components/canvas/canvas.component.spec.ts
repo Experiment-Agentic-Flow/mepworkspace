@@ -31,15 +31,8 @@ describe('CanvasComponent', () => {
     changeTool: (mode: any) => null,
     drawTestShape: (testShapes: any, backgroundUrl: string) => null,
     setBackgroundImage: (imageUrl: string) => null,
-    loadAnnotations: (
-      annotations: any,
-      notify: boolean,
-      defaultSelectedId: string
-    ) => null,
-    loadAnnotationsWithoutRefresh: (
-      annotations: any, 
-      defaultSelectedId: string
-    ) => null,
+    loadAnnotations: (annotations: any, notify: boolean, defaultSelectedId: string) => null,
+    loadAnnotationsWithoutRefresh: (annotations: any, defaultSelectedId: string) => null,
     toggleShadows: (state: boolean) => null,
     setPolarMode: (state: boolean) => null,
     hideAnnotations: () => null,
@@ -51,6 +44,10 @@ describe('CanvasComponent', () => {
     endRun: (externalRequest: boolean) => null,
     setRunValid: (valid: boolean) => null,
     svgExport: () => null,
+    getActiveCanvas: () => null,
+    getActiveDrawingScale: () => null,
+    bindObjectDecorations: () => null,
+    saveObjects: () => null,
   };
 
   const translocoServiceStub: TranslocoService = <any>{
