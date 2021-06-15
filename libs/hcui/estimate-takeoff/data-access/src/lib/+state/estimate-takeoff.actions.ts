@@ -71,14 +71,14 @@ export const updateLineItemQuantity = createAction(
 
 export const updateLineItemQuantitySuccess = createAction('[EstimateTakeoff] Update Line Item Quantity Success');
 
-export const setEstimateLineItemSizes = createAction(
-  '[EstimateTakeoff] Set Estimate Line Item Sizes',
+export const setAvalbleLineItemSizes = createAction(
+  '[EstimateTakeoff] Set Available Line Item Sizes',
   props<{ sizes: ContentItemSize[] }>()
 );
 
-export const selectEstimateLineItemSize = createAction(
+export const setSelectedLineItemSize = createAction(
   '[EstimateTakeoff] Select Estimate Line Item Size',
-  props<{ sizeId: string }>()
+  props<{ size: string }>()
 );
 
 const estimateTakeoffActions = union({
@@ -100,8 +100,8 @@ const estimateTakeoffActions = union({
   updateSelectedLineItemQuantity,
   updateLineItemQuantity,
   updateLineItemQuantitySuccess,
-  setEstimateLineItemSizes,
-  selectEstimateLineItemSize,
+  setAvalbleLineItemSizes,
+  setSelectedLineItemSize,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

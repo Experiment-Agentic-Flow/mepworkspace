@@ -1,5 +1,5 @@
 export class ContentItemSize {
-  sizeId: string;
+  size: string;
   laborHours: number;
   unitPrice: number;
 }

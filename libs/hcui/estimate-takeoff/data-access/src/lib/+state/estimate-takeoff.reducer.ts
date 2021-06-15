@@ -11,7 +11,7 @@ export interface EstimateTakeoffState {
   isEstimateItemQuantityUpdated: boolean;
   isEstimateItemDeleted: boolean;
   isEstimateItemError: boolean;
-  selectedSizes: ContentItemSize[];
+  selectedLineItemSizes: ContentItemSize[];
 }
 
 export interface EstimateTakeoffPartialState {
@@ -27,7 +27,7 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemQuantityUpdated: false,
   isEstimateItemDeleted: false,
   isEstimateItemError: false,
-  selectedSizes: [],
+  selectedLineItemSizes: [],
 };
 
 export function estimatesTakeoffReducer(
@@ -60,7 +60,7 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
-        selectedSizes: [],
+        selectedLineItemSizes: [],
       };
       break;
     }
@@ -86,7 +86,7 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
-        selectedSizes: [],
+        selectedLineItemSizes: [],
         isAddTakeoffSliderOpened: false,
         isEstimateItemCreated: true,
       };
@@ -168,20 +168,20 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.setEstimateLineItemSizes.type: {
+    case EstimateTakeoffActions.setAvalbleLineItemSizes.type: {
       state = {
         ...state,
-        selectedSizes: action.sizes,
+        selectedLineItemSizes: action.sizes,
       };
       break;
     }
-    case EstimateTakeoffActions.selectEstimateLineItemSize.type: {
-      const size = state.selectedSizes.find((size) => size.sizeId === action.sizeId);
+    case EstimateTakeoffActions.setSelectedLineItemSize.type: {
+      const size = state.selectedLineItemSizes.find((size) => size.size === action.size);
       state = {
         ...state,
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
-          sizeString: size.sizeId,
+          sizeString: size.size,
           labor: size.laborHours,
           unitPrice: size.unitPrice,
         },

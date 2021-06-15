@@ -54,4 +54,11 @@ describe('EstimateTakeoff Selectors', () => {
 
     expect(result).toBe(true);
   });
+
+  it("getAvailableLineItemSizes() should return the available size name'", () => {
+    const storeState = { estimateTakeoff: { selectedLineItemSizes: [{ size: 'size', laborHours: 1, unitPrice: 2 }] }};
+    const result = estimateTakeoffQuery.getAvailableLineItemSizes(storeState);
+
+    expect(result).toEqual(['size']);
+  });
 });

@@ -28,7 +28,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   isManageWbsSliderOpened$: Observable<boolean>;
   userId: string = undefined;
   isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
-  sizes$ = this.estimateTakeoffFacade.selectedEstimateLineItemSizes$.pipe(tap((sizes) => console.log(sizes)));
+  sizes$ = this.estimateTakeoffFacade.availableLineItemSizes$.pipe(tap((sizes) => console.log(sizes)));
 
   constructor(
     private contentSearchService: ContentSearchService,
@@ -109,8 +109,8 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     this.stateService.toggleManageWbsSlider(isOpened);
   }
 
-  onSizeChanged(sizeId: string) {
-    this.estimateTakeoffFacade.selectEstimateLineItemSize(sizeId);
+  onSizeChanged(size: string) {
+    this.estimateTakeoffFacade.setSelectedLineItemSize(size);
   }
 
   ngOnDestroy(): void {

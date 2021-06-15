@@ -23,7 +23,7 @@ import { StateService } from '../../application-services/state.service';
 export class BuildingDataContentProvider implements ContentProvider {
   providerKey = 'building-data';
   contentSearchConfig: ContentSearchProviderConfig;
-  private selectedItemDetails: BuildingDataItemDetailsViewModel;
+
   constructor(
     buildingDataSearchAdapter: BuildingDataSearchAdapter,
     private buildingSearchService: BuildingDataSearchService,
@@ -54,43 +54,30 @@ export class BuildingDataContentProvider implements ContentProvider {
   getContentDetails(itemId: string) {
     return this.stateService.selectedEstimate$.pipe(
       take(1),
-      filter((selectedEstimate) => !!selectedEstimate),
       switchMap((selectedEstimate) => this.buildingSearchService.getItemDetails(itemId, selectedEstimate.laborUnits)),
-      map((itemDetails) => {
-        this.selectedItemDetails = { ...itemDetails };
-
-        let sizes: ContentItemSize[] = [];
-        let size: string;
+      map((itemDetails: BuildingDataItemDetailsViewModel) => {
         let laborHours = 0;
         let unitPrice = 0;
 
-        if (itemDetails.sizes.length > 0) {
-          if (itemDetails.sizes.length === 1) {
-            const sizeDetails = itemDetails.sizes[0];
-            size = sizeDetails.nominalSize;
-            laborHours = sizeDetails.laborHours;
-            unitPrice = sizeDetails.unitPrice;
-          } else {
-            sizes = this.mapToContentItemSize(itemDetails);
-          }
-        } else {
-          size = 'No Size';
+        if (itemDetails.sizes.length === 1) {
+          laborHours = itemDetails.sizes[0].laborHours;
+          unitPrice = itemDetails.sizes[0].unitPrice;
         }
-
+        
         const item: ContentItem = {
           itemId: itemDetails.fittingEntryID,
           catalog: Catalog.BuildingData,
-          catalogNumber: this.catalogueNumber(itemDetails),
+          catalogNumber: this.mapCatalogNumber(itemDetails),
           itemDescription: itemDetails.longDescription,
           manufacturerName: itemDetails.manufacturerName,
-          measureType: this.measureType(itemDetails) === 'length' ? ItemMeasureType.Length : ItemMeasureType.Count,
+          measureType: this.mapMeasureType(itemDetails),
           priceLaborUnit: 1,
-          priceLaborUnitMeasure: this.pricePerUnit(itemDetails),
-          size,
+          priceLaborUnitMeasure: this.mapPriceLaborUnitMeasure(itemDetails),
+          size: this.mapSize(itemDetails),
           laborHours,
           unitPrice,
           itemType: itemDetails.product,
-          sizes,
+          availableSizes: this.mapAvailableSizes(itemDetails),
         };
 
         return item;
@@ -98,27 +85,36 @@ export class BuildingDataContentProvider implements ContentProvider {
     );
   }
 
-  private mapToContentItemSize(itemDetails: BuildingDataItemDetailsViewModel): ContentItemSize[] {
+  mapSize(itemDetails: BuildingDataItemDetailsViewModel) {
+    if(itemDetails.sizes.length === 1) {
+      return itemDetails.sizes[0].nominalSize
+    }
+    else {
+      return '';
+    }
+  }
+
+  private mapAvailableSizes(itemDetails: BuildingDataItemDetailsViewModel): ContentItemSize[] {
     return itemDetails.sizes.map((size) => {
       return {
-        sizeId: size.nominalSize,
+        size: size.nominalSize,
         laborHours: size.laborHours,
         unitPrice: size.unitPrice,
       } as ContentItemSize;
     });
   }
 
-  private catalogueNumber(itemDetails: BuildingDataItemDetailsViewModel): string {
+  private mapCatalogNumber(itemDetails: BuildingDataItemDetailsViewModel): string {
     const orderNumbers = itemDetails.sizes.filter((size) => !!size.orderNumber?.trim()).map((size) => size.orderNumber);
     return orderNumbers.length > 0 ? orderNumbers[0] : '';
   }
 
-  private measureType(itemDetails: BuildingDataItemDetailsViewModel): string {
-    return itemDetails.product?.toLocaleLowerCase() === 'pipe' ? 'length' : 'count';
+  private mapMeasureType(itemDetails: BuildingDataItemDetailsViewModel): ItemMeasureType {
+    return itemDetails.product?.toLocaleLowerCase() === 'pipe' ? ItemMeasureType.Length : ItemMeasureType.Count;
   }
 
-  private pricePerUnit(itemDetails: BuildingDataItemDetailsViewModel): string {
-    return this.measureType(itemDetails) === 'count' ? 'E' : 'Ft';
+  private mapPriceLaborUnitMeasure(itemDetails: BuildingDataItemDetailsViewModel): string {
+    return this.mapMeasureType(itemDetails) === ItemMeasureType.Count ? 'E' : 'Ft';
   }
 
   private getGridColumns(): GridColumn[] {
