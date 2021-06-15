@@ -34,7 +34,7 @@ export class AnnotationObjectStyler {
     };
   }
 
-  setSpecialStyle(obj: any, options: any) {
+  setSpecialStyle(obj: any, options?: any) {
     if (!obj || obj.type === 'text' || !obj.groupType) {
       return;
     }

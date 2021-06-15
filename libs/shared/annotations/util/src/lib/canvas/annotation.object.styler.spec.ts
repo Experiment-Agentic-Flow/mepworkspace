@@ -14,6 +14,22 @@ describe('AnnotationObjectStyler', () => {
   });
 
   describe('setSpecialStyle', function () {
+    [
+      { case: 'the object is undefine', obj: null },
+      { case: 'the object.type = "text"', obj: { type: 'text' } },
+      { case: 'the object has not groupType', obj: { groupType: null } },
+    ].forEach((testCase: any) => {
+      it(`should return if ${testCase.case}`, () => {
+        annotationObjectStyler.setSpecialStyle(testCase.obj);
+
+        if (testCase.obj) {
+          expect(testCase.obj.stroke).toEqual(undefined);
+          expect(testCase.obj.fill).toEqual(undefined);
+          expect(testCase.obj.strokeDashArray).toEqual(undefined);
+        }
+      });
+    });
+
     describe('highlighter', function () {
       [
         {
@@ -75,6 +91,19 @@ describe('AnnotationObjectStyler', () => {
           }
         })
       );
+    });
+  });
+
+  describe('convertHexToRGBA', () => {
+    [
+      ['#000000', 0.1, 'rgba(0,0,0,0.1)'],
+      ['#aabbcc', 0.5, 'rgba(170,187,204,0.5)'],
+      ['#ffffff', 1, 'rgba(255,255,255,1)'],
+    ].forEach(([hex, opacity, rgba]) => {
+      it(`should convert ${hex} and ${opacity} to ${rgba}`, () => {
+        const result = annotationObjectStyler.convertHexToRGBA(hex as string, opacity as number);
+        expect(result).toBe(rgba as string);
+      });
     });
   });
 });
