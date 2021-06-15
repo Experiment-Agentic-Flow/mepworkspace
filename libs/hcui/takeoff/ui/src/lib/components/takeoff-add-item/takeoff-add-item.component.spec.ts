@@ -6,6 +6,7 @@ import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/est
 import { ContentViewType, ItemQuantityComponent, SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { BusyDirective } from '@hcworkspace/utils-common';
+import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockPipe } from 'ng-mocks';
@@ -65,6 +66,7 @@ describe('TakeoffAddItemComponent', () => {
         MockDirective(SpinnerDirective),
         MockComponent(ItemQuantityComponent),
         MockComponent(AssemblyDetailsComponent),
+        MockComponent(NgSelectComponent),
         MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
       ],
       providers: [
@@ -95,14 +97,6 @@ describe('TakeoffAddItemComponent', () => {
     component.onMeasureTypeChanged('test');
 
     expect(measureSpy).toHaveBeenCalledWith('test');
-  });
-
-  it('should emit sizeChanged when onSizeChanged is called', () => {
-    const sizeSpy = spyOn(component.sizeChanged, 'emit');
-
-    component.onSizeChanged('bigger');
-
-    expect(sizeSpy).toHaveBeenCalledWith('bigger');
   });
 
   it("should update the price and labor when it's emited", () => {
@@ -359,6 +353,59 @@ describe('TakeoffAddItemComponent', () => {
 
     expect(component.manageWbsOptionClicked.emit).toHaveBeenCalled();
   });
+
+  describe('Sizes', () => {
+    it('should show the dropdown to select size from multiple sizes for an item', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any> { itemId: 'Item Id'};
+      component.sizes = ['size 1', 'size 2']
+      component.isSliderOpened = true;
+      fixture.detectChanges();
+  
+      const sizeDropdown = fixture.debugElement.query(By.directive(NgSelectComponent));
+      expect(sizeDropdown).toBeDefined();
+    });
+
+    it('should not show the size dropdown if estimate line item is undefined', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.sizes = ['size 1', 'size 2']
+      component.isSliderOpened = true;
+      fixture.detectChanges();
+  
+      const sizeDropdown = fixture.debugElement.query(By.directive(NgSelectComponent));
+      expect(sizeDropdown).toBeNull();
+    });
+
+    it('should not show the size dropdown if one/empty size for an item', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any> { itemId: 'Item Id'};
+      component.sizes = ['size 1']
+      component.isSliderOpened = true;
+      fixture.detectChanges();
+  
+      const sizeDropdown = fixture.debugElement.query(By.directive(NgSelectComponent));
+      expect(sizeDropdown).toBeNull();
+    });
+
+    it('should set size details to selected estimate line item if you select a size from dropdown', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any> { itemId: 'Item Id'};
+      component.sizes = ['size 1', 'size 2']
+      component.isSliderOpened = true;
+      fixture.detectChanges();
+  
+      spyOn(component.sizeChanged, 'emit');
+
+      const sizeDropdown = fixture.debugElement.query(By.directive(NgSelectComponent)).injector.get(NgSelectComponent);
+      sizeDropdown.changeEvent.emit('size 1');
+
+      expect(component.sizeChanged.emit).toHaveBeenCalledWith('size 1');
+    });
+  })
 
   describe('SizeString', () => {
     it('should show default non size string text if customer region is swiss', () => {

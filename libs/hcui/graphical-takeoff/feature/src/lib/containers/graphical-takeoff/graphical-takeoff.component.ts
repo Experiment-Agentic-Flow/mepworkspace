@@ -1030,6 +1030,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onSizeChanged(sizeId: string) {
-    this.stateService.selectEstimateLineItemSize(sizeId);
+    this.stateService.setSelectedLineItemSize(sizeId);
   }
 }

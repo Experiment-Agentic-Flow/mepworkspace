@@ -369,20 +369,6 @@ describe('TakeoffSearchComponent', () => {
     expect(takeoffAddItemComponent.panelTopPosition).toEqual('95px');
   });
 
-  it('should call the state service when the size is changed', () => {
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    spyOn(estimateTakeoffFacade, 'setSelectedLineItemSize');
-
-    const fixture = TestBed.createComponent(TakeoffSearchComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.onSizeChanged('big');
-    fixture.detectChanges();
-
-    expect(estimateTakeoffFacadeStub.setSelectedLineItemSize).toHaveBeenCalledWith('big');
-  });
-
   describe('Show add item slider', () => {
     it('should set add item slider open status as true when select the item from search results', () => {
       const stateService = TestBed.inject(StateService);
@@ -475,5 +461,33 @@ describe('TakeoffSearchComponent', () => {
     component.toggleManageWbsSlider(isOpened);
 
     expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
+  });
+
+  describe('Sizes', () => {
+    it('should show sizes to choose one size for an item', () => {
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      fixture.componentInstance.sizes$ = of(['size 1', 'size 2']);
+      fixture.detectChanges();
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+
+      expect(takeoffAddItemComponent.sizes).toEqual(['size 1', 'size 2']);
+    });
+
+    it('should set size details for a selected estimate line item', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      spyOn(estimateTakeoffFacade, 'setSelectedLineItemSize');
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      fixture.detectChanges();
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+        takeoffAddItemComponent.sizeChanged.emit('size 1');
+
+      expect(estimateTakeoffFacade.setSelectedLineItemSize).toHaveBeenCalledWith('size 1');
+    });
   });
 });
