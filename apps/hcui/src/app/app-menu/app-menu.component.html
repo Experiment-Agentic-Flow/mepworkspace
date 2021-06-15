@@ -1,0 +1,45 @@
+<ul class="menu" id="menuNavigation" #menuNavigation>
+  <li *ngFor="let menuTop of menu">
+    <div class="menu-item-content" *ngIf="menuTop.items.length > 0" (click)="toggleExpanded()">
+      <span class="menu-icon"
+        ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menuTop.icon }}"></svg-icon>
+      </span>
+      <span class="expanded">
+        <span class="menu-text">{{ menuTop.text }} </span>
+        <i *ngIf="menuTop.items.length > 0"class="menu-toggle-arrow center" [ngClass]="!expanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_up'"></i>
+        <ul *ngIf="menuTop.items" class="menu-children">
+          <li class="sub-menu" *ngFor="let children of menuTop.items">
+            <a *ngIf="expanded" routerLink="{{children.link }}" id="{{children.id}}" >
+              <div class="menu-item-content">
+                <span class="menu-icon">
+                  <svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images//menu/{{ children.icon }}"></svg-icon >
+                </span>
+                <span class="menu-text">{{ children.text }}</span>
+              </div>
+            </a>
+            <!-- <dx-tooltip target="#{{children.id}}" position="right" showEvent="dxhoverstart" hideEvent="dxhoverend" (onShowing)="onShowing($event)">
+              <div *dxTemplate="let data of 'content'">
+                <p>{{children.text}}</p>
+              </div>
+            </dx-tooltip> -->
+
+          </li>
+        </ul>
+      </span>
+    </div>
+
+    <a *ngIf="menuTop.items.length == 0" routerLink="{{menuTop.link }}" id="{{menuTop.id}}">
+      <div class="menu-item-content">
+        <span class="menu-icon"
+          ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menuTop.icon }}"></svg-icon
+        ></span>
+        <span class="menu-text">{{ menuTop.text }}</span>
+      </div>
+    </a>
+    <!-- <dx-tooltip target="#{{menuTop.id}}"  position="right" showEvent="dxhoverstart" hideEvent="dxhoverend" (onShowing)="onShowing($event)">
+      <div *dxTemplate="let data of 'content'">
+        <p>{{menuTop.text}}</p>
+      </div>
+    </dx-tooltip> -->
+  </li>
+</ul>

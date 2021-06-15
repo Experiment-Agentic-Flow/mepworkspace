@@ -95,7 +95,7 @@ export default class PolygonTool {
       line.set({ x2: pCoords.x, y2: pCoords.y }).set('scaleX', 1).set('scaleY', 1);
 
       if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
-        const rawLength = Calculate.lineLength(line.x1, line.y1, pCoords.x, pCoords.y);
+        const rawLength = Calculate.getLineLength(line.x1, line.y1, pCoords.x, pCoords.y);
         let calcLength = 0;
         if (options.detailScaleMultiplier) {
           calcLength = rawLength * options.detailScaleMultiplier;
@@ -104,7 +104,7 @@ export default class PolygonTool {
         }
 
         calcLength = Math.round(calcLength * 1e2) / 1e2;
-        const point = Calculate.lineCenterPoint(line.x1, line.y1, pCoords.x, pCoords.y);
+        const point = Calculate.getLineCenterPoint(line.x1, line.y1, pCoords.x, pCoords.y);
 
         ActiveCanvas.line1Text.set({
           left: point.x,
@@ -155,8 +155,8 @@ export default class PolygonTool {
       //clear placeholder lines
       canvas.remove(...objectsToRemove);
 
-      Calculate.polygonPerimeter(polygon);
-      Calculate.polygonArea(polygon);
+      Calculate.setAndRenderPolygonPerimeter(polygon);
+      Calculate.setAndRenderPolygonArea(polygon);
       objectsToSave.push(polygon);
 
       const notify = (polygon as any).groupType === 'areaAnnotation';

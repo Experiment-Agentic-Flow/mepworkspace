@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { custom } from 'devextreme/ui/dialog';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { DxPopupComponent } from 'devextreme-angular';
@@ -58,12 +58,8 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     { statusKey: 'Draft', localisedStatus: this.translocoService.translate('status.draft') },
     { statusKey: 'Pending', localisedStatus: this.translocoService.translate('status.pending') },
     { statusKey: 'Lost', localisedStatus: this.translocoService.translate('status.lost') },
-    { statusKey: 'Won', localisedStatus: this.translocoService.translate('status.won') }
+    { statusKey: 'Won', localisedStatus: this.translocoService.translate('status.won') },
   ];
-
-  isEUContent = false;
-  isPopupTransferVisible = false;
-  wonStatus: estimateStatus = 'Won';
 
   allEstimatesCards: EstimateCard[];
   allEstimatesCopy: Estimate[];
@@ -77,8 +73,7 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     private logsFacade: LogsFacade,
     private route: ActivatedRoute,
     private translocoService: TranslocoService,
-    private stateService: StateService,
-    private router: Router
+    private stateService: StateService
   ) {
     this.translationEstimates = translocoService.translateObject('estimates');
     this.stateService.featureScheduleItems$.pipe(takeWhile(() => this.alive)).subscribe((flagSet) => {
@@ -95,8 +90,6 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     // estimates being loaded via resolver service, page should not render if load fails therefore show message
     this.logsFacade.saveLog('Estimates Loaded', 'success');
     this.isPopupCreated = false;
-
-    this.stateService.isEUContent$.pipe(take(1)).subscribe(result => (this.isEUContent = result));
 
     this.estimatesFacade.allEstimates$
       .pipe(
@@ -119,8 +112,8 @@ export class EstimateListComponent implements OnInit, OnDestroy {
 
     //this goes first because we want to remove any deleted estimates so the copy array for displaying card estimates is updated in the same session
     if (this.allEstimatesCards && this.allEstimatesCards.length != updatedEstimateList.length) {
-      this.allEstimatesCards.forEach(item => {
-        const estimateIndex = updatedEstimateList.findIndex(el => item.id === el.id);
+      this.allEstimatesCards.forEach((item) => {
+        const estimateIndex = updatedEstimateList.findIndex((el) => item.id === el.id);
         //if an index is not found, we consider this estimate was deleted so we remove that from the estimate card list as well
         if (estimateIndex === -1) {
           this.allEstimatesCards.splice(this.allEstimatesCards.indexOf(item), 1);
@@ -130,12 +123,6 @@ export class EstimateListComponent implements OnInit, OnDestroy {
 
     //using object.assign we reasign only the estimate which has changes - this helps to not render all the estimate cards every time an estimate is changed
     this.allEstimatesCards = Object.assign([], this.allEstimatesCards, updatedEstimateList);
-
-    this.allEstimatesCards.forEach(item => {
-      if (item.status === this.wonStatus && this.isEUContent) {
-        item.isEstimateTransferred = true;
-      }
-    });
   }
 
   selectEstimate(id: string) {
@@ -171,17 +158,17 @@ export class EstimateListComponent implements OnInit, OnDestroy {
           text: this.translocoService.translate('cancel'),
           onClick: (e) => {
             return false;
-          }
+          },
         },
         {
           text: this.translationEstimates.delete,
           elementAttr: { class: 'modal-delete-button' },
           onClick: (e) => {
             return true;
-          }
+          },
         },
       ],
-      showTitle: true
+      showTitle: true,
     }).show();
 
     result.then((dialogResult: any) => {
@@ -193,7 +180,7 @@ export class EstimateListComponent implements OnInit, OnDestroy {
 
   editEstimate(id: string) {
     this.editedEstimateId = id;
-    const estimate = this.allEstimatesCopy.find(item => item.id === id);
+    const estimate = this.allEstimatesCopy.find((item) => item.id === id);
     this.estimateViewModel = { ...estimate };
     this.estimatesFacade.setEstimateEditPopupVisibleStatus(true);
     this.isEditEstimatePopupVisible$ = this.estimatesFacade.estimateEditPopupVisibleStatus$;
@@ -251,57 +238,21 @@ export class EstimateListComponent implements OnInit, OnDestroy {
   getCurrentStatus(id: string): Observable<string> {
     return this.estimatesFacade.currentStatus$.pipe(
       take(1),
-      map(getStatus => {
+      map((getStatus) => {
         const status = getStatus(id);
-        return this.statusList.find(item => item.statusKey === status).localisedStatus;
+        return this.statusList.find((item) => item.statusKey === status).localisedStatus;
       })
     );
   }
 
   onStatusChanged(statusKey, estimateId: string) {
     this.editedEstimateId = estimateId;
-    const estimate = this.allEstimatesCopy.find(item => item.id === estimateId);
-    //if status is Won and is EU content, show transfer popup
-    if (statusKey === this.wonStatus && this.isEUContent) {
-      this.estimatesFacade.loadEstimateFinalPricing(estimateId);
-      this.isPopupTransferVisible = true;
-    }
+    const estimate = this.allEstimatesCopy.find((item) => item.id === estimateId);
 
-    //if status is different from the current one and transfer popup is not visible, edit estimate
-    if (estimate.status !== statusKey && this.isPopupTransferVisible === false) {
+    if (estimate.status !== statusKey) {
       estimate.status = statusKey;
       this.estimatesFacade.editEstimateStatus(estimate, this.scheduledItemsFlag);
     }
-  }
-
-  transferWonEstimate() {
-    this.isPopupTransferVisible = false;
-    this.showBusySpinner.next(true);
-    const estimate = this.allEstimatesCopy.find(item => item.id === this.editedEstimateId);
-    const previousStatus = estimate.status;
-    estimate.status = this.wonStatus;
-    this.estimatesFacade.transferWonEstimate(estimate, previousStatus, this.scheduledItemsFlag);
-  }
-
-  doNotTransfer() {
-    this.isPopupTransferVisible = false;
-
-    //reset isFinalPricingLoaded, so the spinner will start on the next request
-    const estimate = this.allEstimatesCopy.find(item => item.id === this.editedEstimateId);
-    estimate.isFinalPricingLoaded = undefined;
-  }
-
-  onFinalPricingClick(id: string) {
-    this.isPopupTransferVisible = false;
-    this.estimatesFacade.selectEstimate(id);
-    this.router.navigateByUrl('/closeout');
-  }
-
-  //called when the dx-popup is shown
-  onContentReady(e) {
-    //set padding to 0 for content element - this is a devextreme property
-    const contentElement = e.component.content();
-    contentElement.style.padding = '0px';
   }
 
   openStatusDropDown(estimate: EstimateCard) {

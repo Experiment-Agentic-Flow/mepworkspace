@@ -10,6 +10,9 @@ export class AnnotationToolsHandler {
   bindTool(canvas: Canvas, tool: AnnotationTool) {
     tool.initialize(canvas);
 
+    if (tool.onMouseDown) {
+      canvas.on('mouse:down', this.createHandler(tool, 'onMouseDown'));
+    }
     if (tool.onMouseUp) {
       canvas.on('mouse:up', this.createHandler(tool, 'onMouseUp'));
     }

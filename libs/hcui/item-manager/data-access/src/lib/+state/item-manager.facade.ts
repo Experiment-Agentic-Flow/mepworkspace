@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
-import { ItemManagerPartialState } from './item-manager.reducer';
+import { ItemManagerPartialState, itemManagerReducer } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
 import { ActiveArea, ItemManagerObject, BreadCrumb, initFolderInfo } from '../models';
 import { CustomItemFormModel } from '../models/custom-item-form.model';
-import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteViewModel, FavoriteItemViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class ItemManagerFacade {
@@ -21,7 +21,7 @@ export class ItemManagerFacade {
   breadCrumbs$ = this.store.pipe(select(itemManagerQuery.getBreadcrumbs));
   toolbarItems$ = this.store.pipe(select(itemManagerQuery.getToolbarItems));
   header$ = this.store.pipe(select(itemManagerQuery.getHeader));
-  takeoffListsLoaded$ = this.store.pipe(select(itemManagerQuery.getTakeoffListsLoaded));
+  favoriteListsLoaded$ = this.store.pipe(select(itemManagerQuery.getFavoriteListsLoaded));
   selectedItemName$ = this.store.pipe(select(itemManagerQuery.getSelectedItemName));
   isSelectedItemList$ = this.store.pipe(select(itemManagerQuery.getSelectedIsItemList));
   createCustomItemModalState$ = this.store.pipe(select(itemManagerQuery.getCreateCustomItemModalState));
@@ -32,7 +32,8 @@ export class ItemManagerFacade {
   itemTypesList$ = this.store.pipe(select(itemManagerQuery.getItemTypesList));
   manufacturersList$ = this.store.pipe(select(itemManagerQuery.getManufacturersList));
   selectedPartName$ = this.store.pipe(select(itemManagerQuery.getSelectedPartName));
-  takeoffLists$ = this.store.pipe(select(itemManagerQuery.getTakeoffLists));
+  favoriteLists$ = this.store.pipe(select(itemManagerQuery.getFavoriteLists));
+  selectedFavorite$ = this.store.pipe(select(itemManagerQuery.getSelectedFavorite));
 
   constructor(private store: Store<ItemManagerPartialState>) {}
 
@@ -60,8 +61,8 @@ export class ItemManagerFacade {
     this.store.dispatch(ItemManagerActions.getItemListParts(listId));
   }
 
-  loadTakeoffLists() {
-   this.store.dispatch(ItemManagerActions.loadTakeoffLists());
+  loadFavoriteLists() {
+   this.store.dispatch(ItemManagerActions.loadFavoriteLists());
   }
 
   setSelectedArea(area: ActiveArea) {
@@ -84,8 +85,8 @@ export class ItemManagerFacade {
     this.store.dispatch(ItemManagerActions.setHeader(header));
   }
 
-  addTakeoffList(favorite: FavoriteViewModel) {
-    this.store.dispatch(ItemManagerActions.addTakeoffList(favorite));
+  addFavoriteList(favorite: FavoriteViewModel) {
+    this.store.dispatch(ItemManagerActions.addFavoriteList(favorite));
   }
 
   openCreateCustomItemModal() {
@@ -126,5 +127,21 @@ export class ItemManagerFacade {
 
   resetFolderState() {
     this.store.dispatch(ItemManagerActions.resetFolderState(initFolderInfo));
+  }
+
+  addFavoriteListItem(favoriteId: string, favoriteListItem: FavoriteItemViewModel){
+    this.store.dispatch(ItemManagerActions.addFavoriteListItem({favoriteId, favoriteListItem}));
+  }
+
+  loadFavorite(favoriteId) {
+    this.store.dispatch(ItemManagerActions.loadFavorite(favoriteId));
+  }
+
+  deleteFavoriteList(favoriteId) {
+    this.store.dispatch(ItemManagerActions.deleteFavoriteList(favoriteId));
+  }
+
+  clearSelectedFavorite() {
+    this.store.dispatch(ItemManagerActions.clearSelectedFavorite());
   }
 }

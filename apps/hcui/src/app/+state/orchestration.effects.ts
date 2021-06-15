@@ -1,19 +1,12 @@
-import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
+import * as SearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, catchError, mergeMap } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 
-import {
-  EstimatesActionTypes,
-  LoadEstimate,
-  EstimatesFacade,
-  LoadEstimateFinalPricing,
-  EstimateFinalPricingLoaded,
-  LoadFinalPricingError,
-} from '@hcworkspace/hcui/estimates/data-access';
-import { CloseoutActionTypes, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
+import { EstimatesActionTypes, LoadEstimate } from '@hcworkspace/hcui/estimates/data-access';
+import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 
 import {
   TakeoffActionTypes,
@@ -29,9 +22,7 @@ import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { loadPurchaseOrders, PurchaseOrdersActionTypes } from '@hcworkspace/hcui/purchase-orders/data-access';
-import { ProcurementListsActionTypes } from '@hcworkspace/hcui/procurement-lists/data-access';
-import { loadSites } from '@hcworkspace/shared/sites/data-access';
+import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -41,9 +32,8 @@ export class OrchestrationEffects {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private licenseFacade: LicenseFacade,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private closeoutService: CloseoutService,
-    private estimatesFacade: EstimatesFacade,
-    private drawingFacade: DrawingsFacade
+    private drawingFacade: DrawingsFacade,
+    private priceLaborService: PriceLaborService
   ) {}
 
   @Effect()
@@ -161,7 +151,7 @@ export class OrchestrationEffects {
       return !url.startsWith('/estimate-takeoff') && activated === true;
     }),
     map(() => {
-      return ContentSearchActions.cancelSearch();
+      return SearchActions.cancelSearch();
     })
   );
 
@@ -172,47 +162,6 @@ export class OrchestrationEffects {
     )
   );
 
-  loadSites$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(PurchaseOrdersActionTypes.LoadSites),
-      map(() => loadSites())
-    )
-  );
-
-  loadContactsForPurchaseOrders$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(PurchaseOrdersActionTypes.LoadContacts),
-      map(() => ContactsLoadContactsAction())
-    )
-  );
-
-  loadPurchaseOrdersForProcurementLists$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ProcurementListsActionTypes.LoadPurchaseOrders),
-      map(() => loadPurchaseOrders())
-    )
-  );
-
-  @Effect()
-  loadEstimateFinalPricing$ = this.actions$.pipe(
-    ofType(EstimatesActionTypes.LoadEstimateFinalPricing),
-    switchMap((action: LoadEstimateFinalPricing) => {
-      return this.closeoutService.getFinalPricing(action.payload).pipe(
-        map((data) => {
-          this.estimatesFacade.setFinalPricingCheckInProgress(false);
-          if (data && data.footerProjectTotal > 0) {
-            return new EstimateFinalPricingLoaded(true, action.payload);
-          } else {
-            return new EstimateFinalPricingLoaded(false, action.payload);
-          }
-        }),
-        catchError((error) => {
-          return of(new LoadFinalPricingError(error, action.payload));
-        })
-      );
-    })
-  );
-
   @Effect()
   hideTakeoffItemSliderAndTakeoffButton$ = this.actions$.pipe(
     ofType(ROUTER_NAVIGATED),
@@ -220,12 +169,12 @@ export class OrchestrationEffects {
       url: r.payload.routerState.url,
     })),
     filter(({ url }) => {
-      return url.startsWith('/estimate-takeoff/search') || url.startsWith('/graphical-takeoff');
+      return url.startsWith('/estimate-takeoff') || url.startsWith('/graphical-takeoff');
     }),
     mergeMap(() => [
       EstimateTakeoffActions.clearSelectedLineItem(),
       EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
-      ContentSearchActions.clearSearchResultsKeys(),
+      SearchActions.clearSearchResultsKeys(),
     ])
   );
 
@@ -233,7 +182,42 @@ export class OrchestrationEffects {
   clearSearchResultsKeys$ = this.actions$.pipe(
     ofType(EstimateTakeoffActions.createLineItemSuccess),
     map(() => {
-      return ContentSearchActions.clearSearchResultsKeys();
+      return SearchActions.clearSearchResultsKeys();
+    })
+  );
+
+  @Effect()
+  graphicalQuantityChanged$ = this.actions$.pipe(
+    ofType(EstimateTakeoffActions.updateSelectedLineItemQuantity),
+    withLatestFrom(
+      this.estimateTakeoffFacade.selectedLineItem$,
+      this.drawingFacade.allDrawings$,
+      this.licenseFacade.featureServerSideCalculations$
+    ),
+    filter(([action, selectedEstimateLineItem, allDrawings, isServerSideCalculationsFeatureFlagEnabled]) => {
+      const hasDigitalDrawing = allDrawings?.some((d) => d.isDigitalDrawing);
+      return (
+        action.quantity &&
+        !selectedEstimateLineItem.isAssembly &&
+        hasDigitalDrawing &&
+        isServerSideCalculationsFeatureFlagEnabled
+      );
+    }),
+    switchMap(([action, selectedEstimateLineItem]) => {
+      return this.priceLaborService
+        .calculateTotalPriceLabor(
+          new PriceLaborPayload(
+            selectedEstimateLineItem.unitPrice,
+            selectedEstimateLineItem.labor,
+            selectedEstimateLineItem.quantity,
+            selectedEstimateLineItem.priceLaborUnit
+          )
+        )
+        .pipe(
+          map((response) => {
+            return EstimateTakeoffActions.graphicalQuantityChanged({ priceLaborQuantity: response });
+          })
+        );
     })
   );
 

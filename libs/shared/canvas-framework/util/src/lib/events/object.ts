@@ -68,7 +68,7 @@ export default class ObjectEvents {
 
       if (object.type === 'rect' || object.type === 'rectangleWorkspace') {
         object.resizeToScale();
-        const newDimensions = Calculate.rectanglePerimeterAndArea(
+        const newDimensions = Calculate.getRectanglePerimeterAndArea(
           object.width,
           object.height,
           object.detailScaleMultiplier
@@ -82,18 +82,18 @@ export default class ObjectEvents {
 
       if (object.type === 'circle') {
         object.resizeToScale();
-        Calculate.circleDimensions(object, object.radius);
+        Calculate.setCircleDimensions(object, object.radius);
       }
 
       if (object.type === 'polygon') {
         object.resizeToScale();
-        Calculate.polygonArea(object);
-        Calculate.polygonPerimeter(object);
+        Calculate.setAndRenderPolygonArea(object);
+        Calculate.setAndRenderPolygonPerimeter(object);
       }
 
       if (object.type === 'polygonCircle' && object.groupType === 'polygonCircle') {
-        Calculate.polygonArea(object.polygon);
-        Calculate.polygonPerimeter(object.polygon);
+        Calculate.setAndRenderPolygonArea(object.polygon);
+        Calculate.setAndRenderPolygonPerimeter(object.polygon);
       }
 
       notifyToEstimating ||= object.groupType === 'connectedLine';
@@ -254,8 +254,8 @@ export default class ObjectEvents {
         buildPolygonCircles(selObject);
 
         if (selObject.groupType === 'areaAnnotation' || selObject.groupType === 'connectedPolygon') {
-          Calculate.polygonArea(selObject);
-          Calculate.polygonPerimeter(selObject);
+          Calculate.setAndRenderPolygonArea(selObject);
+          Calculate.setAndRenderPolygonPerimeter(selObject);
         }
       }
 
@@ -387,8 +387,8 @@ export default class ObjectEvents {
           p.polygon.top += p.polygon.height / 2;
           p.polygon.left += p.polygon.width / 2;
 
-          Calculate.polygonPerimeter(p.polygon);
-          Calculate.polygonArea(p.polygon);
+          Calculate.setAndRenderPolygonPerimeter(p.polygon);
+          Calculate.setAndRenderPolygonArea(p.polygon);
           break;
         }
         case 'polygonWorkspaceCircle': {
@@ -435,8 +435,8 @@ export default class ObjectEvents {
           p.polygon.initialize(p.polygon.points, getObjectProperties(p.polygon, properties));
           p.polygon.setCoords();
 
-          Calculate.polygonPerimeter(p.polygon);
-          Calculate.polygonArea(p.polygon);
+          Calculate.setAndRenderPolygonPerimeter(p.polygon);
+          Calculate.setAndRenderPolygonArea(p.polygon);
 
           ActiveCanvas.canvas.requestRenderAll();
           break;

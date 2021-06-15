@@ -3,7 +3,7 @@ import { TestBed, inject } from '@angular/core/testing';
 import { OrchestrationEffects } from './orchestration.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of } from 'rxjs';
-import { hot, getTestScheduler, cold } from 'jasmine-marbles';
+import { hot, getTestScheduler } from 'jasmine-marbles';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import {
   EstimateSelected,
@@ -11,19 +11,14 @@ import {
   LoadEstimate,
   ApiErrorEstimates,
   EstimateDuplicated,
-  LoadEstimateFinalPricing,
-  EstimateFinalPricingLoaded,
-  EstimatesFacade,
-  LoadFinalPricingError,
-  Estimate,
 } from '@hcworkspace/hcui/estimates/data-access';
-import { ApiErrorCloseout, CloseoutService, LoadTotalLabor } from '@hcworkspace/hcui/closeout/data-access';
+import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
 import { ROUTER_NAVIGATED, ROUTER_NAVIGATION, ROUTER_REQUEST } from '@ngrx/router-store';
-import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
+import * as SearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
@@ -34,11 +29,7 @@ import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
-import { loadSites as PurchaseOrdersLoadSitesAction } from '@hcworkspace/hcui/purchase-orders/data-access';
-import { loadSites as SitesLoadSitesAction } from '@hcworkspace/shared/sites/data-access';
-import { loadContacts as PurchaseOrdersLoadContactsAction } from '@hcworkspace/hcui/purchase-orders/data-access';
-import { loadPurchaseOrders as ProcurementListLoadPurchaseOrdersAction} from '@hcworkspace/hcui/procurement-lists/data-access';
-import { loadPurchaseOrders as PurchaseOrdersLoadPurchaseOrdersAction} from '@hcworkspace/hcui/purchase-orders/data-access';
+import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -54,14 +45,6 @@ describe('Orchestration effects', () => {
       },
     };
 
-    const closeoutServiceStub: CloseoutService = <any>{
-      getFinalPricing: () => {},
-    };
-
-    const estimateFacadeStub: EstimatesFacade = <any>{
-      setFinalPricingCheckInProgress: () => {},
-    };
-
     const drawingFacadeStub: DrawingsFacade = <any>{
       selectedDrawing$: of(),
       allDrawings$: of([]),
@@ -73,6 +56,10 @@ describe('Orchestration effects', () => {
       },
     };
 
+    const priceLaborServiceStub = <any>{
+      calculateTotalPriceLabor(payload: PriceLaborPayload) {},
+    };
+
     TestBed.configureTestingModule({
       providers: [
         OrchestrationEffects,
@@ -80,9 +67,8 @@ describe('Orchestration effects', () => {
         { provide: MepAuthenticateFacade, useValue: <any>{} },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: CloseoutService, useFactory: () => closeoutServiceStub },
-        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
+        { provide: PriceLaborService, useFactory: () => priceLaborServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -419,7 +405,7 @@ describe('Orchestration effects', () => {
       },
     };
     actions$ = hot('a', { a: routerNavigatedAction });
-    expect(subject.clearSearchContent$).toBeObservable(hot('a', { a: ContentSearchActions.cancelSearch() }));
+    expect(subject.clearSearchContent$).toBeObservable(hot('a', { a: SearchActions.cancelSearch() }));
   });
 
   it('should dispatch [Contacts] loadContacts action on [Summary] loadContacts action', () => {
@@ -430,94 +416,14 @@ describe('Orchestration effects', () => {
     expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction() }));
   });
 
-  it('should dispatch [Sites] loadSites action on [PurchaseOrders] loadSites action', () => {
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-    actions$ = hot('a', { a: PurchaseOrdersLoadSitesAction() });
-
-    expect(subject.loadSites$).toBeObservable(hot('a', { a: SitesLoadSitesAction() }));
-  });
-
-  it('should dispatch [PurchaseOrders] loadPurchaseOrders action on [ProcurementList] loadPurchaseOrders action', () => {
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-    actions$ = hot('a', { a: ProcurementListLoadPurchaseOrdersAction() });
-
-    expect(subject.loadPurchaseOrdersForProcurementLists$).toBeObservable(hot('a', { a: PurchaseOrdersLoadPurchaseOrdersAction() }));
-  });
-
-  it('should dispatch [Contacts] loadContacts action on [PurchaseOrders] loadContacts action', () => {
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-    actions$ = hot('a', { a: PurchaseOrdersLoadContactsAction() });
-
-    expect(subject.loadContactsForPurchaseOrders$).toBeObservable(hot('a', { a: ContactsLoadContactsAction() }));
-  });
-
-  describe('loadFinalPricing', () => {
-    it('should return EstimateFinalPricingLoaded action with true when the footerProjectTotal is > 0', () => {
-      const data = { footerProjectTotal: 100 };
-      const closeoutServiceStub = TestBed.inject(CloseoutService);
-      spyOn(closeoutServiceStub, 'getFinalPricing').and.returnValue(cold('a', { a: data }));
-
-      const estimateId = 'estimateId';
-      actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      expect(subject.loadEstimateFinalPricing$).toBeObservable(
-        hot('a', { a: new EstimateFinalPricingLoaded(true, estimateId) })
-      );
-    });
-
-    it('should return EstimateFinalPricingLoaded action action with false when the footerProjectTotal is 0', () => {
-      const data = { footerProjectTotal: 0 };
-      const closeoutServiceStub = TestBed.inject(CloseoutService);
-      spyOn(closeoutServiceStub, 'getFinalPricing').and.returnValue(cold('a', { a: data }));
-
-      const estimateId = 'estimateId';
-      actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      expect(subject.loadEstimateFinalPricing$).toBeObservable(
-        hot('a', { a: new EstimateFinalPricingLoaded(false, estimateId) })
-      );
-    });
-
-    it('should emit a LoadFinalPricingError action when there was an error on loading final pricing', () => {
-      const closeoutServiceStub = TestBed.inject(CloseoutService);
-      spyOn(closeoutServiceStub, 'getFinalPricing').and.returnValue(cold('#', {}, 'error!'));
-
-      const estimateId = 'estimateId';
-      actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      expect(subject.loadEstimateFinalPricing$).toBeObservable(
-        hot('a', { a: new LoadFinalPricingError('error!', 'estimateId') })
-      );
-    });
-
-    it('should invoke setFinalPricingCheckInProgress when final price loaded', () => {
-      const data = { footerProjectTotal: 100 };
-      const closeoutServiceStub = TestBed.inject(CloseoutService);
-      spyOn(closeoutServiceStub, 'getFinalPricing').and.returnValue(cold('a', { a: data }));
-
-      const estimateFacade = TestBed.inject(EstimatesFacade);
-      const setFinalPricingCheckInProgressSpy = spyOn(estimateFacade, 'setFinalPricingCheckInProgress');
-
-      const estimateId = 'estimateId';
-      actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      expect(subject.loadEstimateFinalPricing$).toBeObservable(
-        hot('a', { a: new EstimateFinalPricingLoaded(true, estimateId) })
-      );
-      expect(setFinalPricingCheckInProgressSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('hideTakeoffItemSliderAndTakeoffButton$', () => {
     using
-      .cases('/estimate-takeoff/search', '/graphical-takeoff')
+      .cases(
+        '/estimate-takeoff/audit-trail',
+        '/estimate-takeoff/custom-item',
+        '/estimate-takeoff/search',
+        '/graphical-takeoff'
+      )
       .it(
         'should dispatch clearSelectedLineItem, toggleAddTakeoffItemSlider and clearSearchResultsKeys when navigating to',
         (urlValue) => {
@@ -535,7 +441,7 @@ describe('Orchestration effects', () => {
             hot('-(abc)', {
               a: EstimateTakeoffActions.clearSelectedLineItem(),
               b: EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
-              c: ContentSearchActions.clearSearchResultsKeys(),
+              c: SearchActions.clearSearchResultsKeys(),
             })
           );
         }
@@ -549,9 +455,76 @@ describe('Orchestration effects', () => {
 
       actions$ = hot('a', { a: EstimateTakeoffActions.createLineItemSuccess({ item: estimateLineItem }) });
 
-      expect(subject.clearSearchResultsKeys$).toBeObservable(
-        hot('a', { a: ContentSearchActions.clearSearchResultsKeys() })
+      expect(subject.clearSearchResultsKeys$).toBeObservable(hot('a', { a: SearchActions.clearSearchResultsKeys() }));
+    });
+  });
+
+  describe('graphicalQuantityChanged$', () => {
+    it('should calculate total price and labor for the selected line item when the quantity is changed and estimate has drawings', () => {
+      const priceLaborService = TestBed.inject(PriceLaborService);
+      const lineItemFacade = TestBed.inject(EstimateTakeoffFacade);
+      const drawingsFacade = <any>TestBed.inject(DrawingsFacade);
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      const response = { totalPrice: 10, totalLabor: 20 };
+      priceLaborService.calculateTotalPriceLabor = jasmine
+        .createSpy('calculateTotalPriceLabor')
+        .and.returnValue(of(response));
+      lineItemFacade.selectedLineItem$ = of(<EstimateLineItem>{
+        unitPrice: 10,
+        labor: 20,
+        priceLaborUnit: 5,
+        quantity: 3,
+        isAssembly: false,
+      });
+      drawingsFacade.allDrawings$ = of([
+        { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
+        { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
+        { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
+      ]);
+      licenseFacade.featureServerSideCalculations$ = of(true);
+
+      actions$ = hot('a', { a: EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 3 }) });
+
+      const effect = TestBed.inject(OrchestrationEffects);
+
+      expect(effect.graphicalQuantityChanged$).toBeObservable(
+        hot('a', { a: EstimateTakeoffActions.graphicalQuantityChanged({ priceLaborQuantity: response }) })
       );
+
+      expect(priceLaborService.calculateTotalPriceLabor).toHaveBeenCalled();
+    });
+
+    it('should not calculate total price and labor if ServerSideCalculationsFeatureFlag is off', () => {
+      const priceLaborService = TestBed.inject(PriceLaborService);
+      const lineItemFacade = TestBed.inject(EstimateTakeoffFacade);
+      const drawingsFacade = <any>TestBed.inject(DrawingsFacade);
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      const response = { totalPrice: 10, totalLabor: 20 };
+      priceLaborService.calculateTotalPriceLabor = jasmine
+        .createSpy('calculateTotalPriceLabor')
+        .and.returnValue(of(response));
+      lineItemFacade.selectedLineItem$ = of(<EstimateLineItem>{
+        unitPrice: 10,
+        labor: 20,
+        priceLaborUnit: 5,
+        quantity: 3,
+        isAssembly: false,
+      });
+      drawingsFacade.allDrawings$ = of([
+        { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
+        { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
+        { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
+      ]);
+      licenseFacade.featureServerSideCalculations$ = of(false);
+
+      actions$ = hot('a', { a: EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 3 }) });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      subject.graphicalQuantityChanged$.subscribe();
+      getTestScheduler().flush();
+
+      expect(priceLaborService.calculateTotalPriceLabor).not.toHaveBeenCalled();
     });
   });
 });

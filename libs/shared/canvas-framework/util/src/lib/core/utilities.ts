@@ -246,7 +246,7 @@ export default class Utilities {
         if (workspaces[space].intersectsWithObject(object) || object.isContainedWithinObject(workspaces[space])) {
           if (workspaces[space].detailScale) {
             if (workspaces[space].detailScale.screenUoM) {
-              detailScale.detailScaleMultiplier = Calculate.scaleMultiplier(workspaces[space].detailScale);
+              detailScale.detailScaleMultiplier = Calculate.getScaleMultiplier(workspaces[space].detailScale);
               detailScale.workspaceId = workspaces[space].id;
             }
           }
@@ -269,7 +269,7 @@ export default class Utilities {
           newWorkspaceId = workspaces[space].id;
           if (workspaces[space].detailScale !== undefined) {
             if (workspaces[space].detailScale.screenUoM) {
-              detailScaleMultiplier = Calculate.scaleMultiplier(workspaces[space].detailScale);
+              detailScaleMultiplier = Calculate.getScaleMultiplier(workspaces[space].detailScale);
             }
           }
         }
@@ -364,8 +364,7 @@ export default class Utilities {
     var g = parseInt(hex.substring(2, 4), 16);
     var b = parseInt(hex.substring(4, 6), 16);
 
-    var result = 'rgba(' + r + ',' + g + ',' + b + ',' + opacity / 100 + ')';
-    return result;
+    return `rgba(${r},${g},${b},${opacity})`;
   }
 
   static shadeColor(color: string, percent: number) {
@@ -411,12 +410,12 @@ export default class Utilities {
     //takeoff
     if (objectStyles.isTakeoff && !objectStyles.counted) {
       //disconnected (uncounted) takeoff object
-      objectStyles.stroke = this.convertHexToRGBA(objectStyles.stroke, 1);
-      objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, 10);
+      objectStyles.stroke = this.convertHexToRGBA(objectStyles.stroke, 0.01);
+      objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.fillOpacity);
     } else if (objectStyles.isTakeoff && !objectStyles.linked) {
       //unlinked takeoff object
-      objectStyles.stroke = this.convertHexToRGBA(objectStyles.stroke, 40);
-      objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, 40);
+      objectStyles.stroke = this.convertHexToRGBA(objectStyles.stroke, StyleConstants.STYLE_OPTIONS.unlinkedOpacity);
+      objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.unlinkedOpacity);
     }
 
     // non take off objects
@@ -428,7 +427,7 @@ export default class Utilities {
         object.type === 'polygon' ||
         object.groupType === 'searchBox')
     ) {
-      objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, 10);
+      objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.fillOpacity);
     }
 
     object.set({

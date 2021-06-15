@@ -16,8 +16,6 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
 import { Estimate, draft, estimateStatus } from '@hcworkspace/hcui/estimates/data-access';
-import { Router } from '@angular/router';
-import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service'
@@ -67,8 +65,6 @@ describe('ViewComponent', () => {
       get allEstimates$() { return of([]); },
       get currentStatus$() { return of() },
 
-      get isFinalPricingLoaded$() { return of() },
-
       setEstimateCreatePopupVisibleStatus: () => { },
       setEstimateEditPopupVisibleStatus: () => { },
       setEstimateDuplicatePopupVisibleStatus: () => { },
@@ -79,8 +75,6 @@ describe('ViewComponent', () => {
       selectEstimate() { },
       deleteEstimate() { },
       saveEstimates() { },
-      transferWonEstimate() { },
-      reloadEstimate() { },
       editEstimateStatus() { },
       duplicateEstimate() { },
       loadEstimateFinalPricing() { }
@@ -89,7 +83,6 @@ describe('ViewComponent', () => {
     const stateServiceStub: StateService = <any>{
       get featureScheduleItems$() { return of(true) },
       get featureWBS$() { return of(false) },
-      get isEUContent$() { return of(false) },
       resetUnassignedScheduleItems: () => { },
       resetLastUserWbsNode: () => { }
     }
@@ -402,7 +395,6 @@ describe('ViewComponent', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
-      isFinalPricingLoaded: false,
       contentLanguage: 'en'
     };
     const index = 1;
@@ -474,137 +466,6 @@ describe('ViewComponent', () => {
     expect(spyOnEditEstimate).not.toHaveBeenCalled();
   });
 
-  it('should not set status or call estimateFacade.editEstimateStatus when the transfer pop-up is shown', () => {
-    const estimateId = 'e123g5';
-    const status: estimateStatus = 'Draft';
-    const estimate: Estimate = <any>{ status: status, id: estimateId };
-    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
-    spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
-    const spyOnEditEstimate = spyOn(estimateFacade, 'editEstimateStatus');
-
-    const testFixture = TestBed.createComponent(EstimateListComponent);
-    const component = testFixture.componentInstance;
-    testFixture.detectChanges();
-
-    component.isPopupTransferVisible = true;
-    component.onStatusChanged(status, estimateId);
-
-    expect(estimate.status).toEqual(status);
-    expect(spyOnEditEstimate).not.toHaveBeenCalled();
-  });
-
-  it('should show pop-up transfer window and check the final pricing when there is EU Content and Won status', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
-
-    const estimateId = 'e123g5';
-    const estimate: Estimate = <any>{ status: 'Draft', id: estimateId };
-    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
-    spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
-    const loadEstimateFinalPricingSpy = spyOn(estimateFacade, 'loadEstimateFinalPricing');
-
-    const status: estimateStatus = 'Won';
-
-    const testFixture = TestBed.createComponent(EstimateListComponent);
-    const component = testFixture.componentInstance;
-    testFixture.detectChanges();
-
-    component.onStatusChanged('Won', estimateId);
-
-    expect(component.isPopupTransferVisible).toEqual(true);
-    expect(loadEstimateFinalPricingSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('should not show pop-up transfer window when there is Won status but no EU Content', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const estimateId = 'e123g5';
-    const estimate: Estimate = <any>{ status: 'Draft', id: estimateId };
-    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
-    spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
-    spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(false));
-
-    const testFixture = TestBed.createComponent(EstimateListComponent);
-    const component = testFixture.componentInstance;
-    testFixture.detectChanges();
-
-    component.onStatusChanged('Won', estimateId);
-
-    expect(component.isPopupTransferVisible).toEqual(false);
-    expect(spyOn(estimateFacade, 'loadEstimateFinalPricing')).not.toHaveBeenCalled();
-  });
-
-  it('should not show pop-up transfer window when there is EU Content but no Won status', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
-
-    const estimateId = 'e123g5';
-    const estimate: Estimate = <any>{ status: 'Draft', id: estimateId };
-    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
-    spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
-
-    const testFixture = TestBed.createComponent(EstimateListComponent);
-    const component = testFixture.componentInstance;
-    testFixture.detectChanges();
-
-    component.onStatusChanged('Lost', estimateId);
-
-    expect(component.isPopupTransferVisible).toEqual(false);
-  });
-
-  it('should call estimateFacade.transferWonEstimate and set status to Won on transferAndSetWonStatus', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
-
-    const featureScheduledItem = false
-    spyOnProperty(stateService, 'featureScheduleItems$').and.returnValue(of(featureScheduledItem));
-
-    const previousStatus = 'Draft'
-    const estimateId = 'e123g5'
-    const estimate: Estimate = <any>{ status: previousStatus, id: estimateId };
-    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-
-    spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
-    spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate, <any>{ id: '112' }]));
-    const spyOnTransferWonEstimate = spyOn(estimateFacade, 'transferWonEstimate');
-
-    const testFixture = TestBed.createComponent(EstimateListComponent);
-    const component = testFixture.componentInstance;
-    testFixture.detectChanges();
-
-    component.onStatusChanged('Won', estimateId)
-    component.transferWonEstimate();
-
-    expect(estimate.status).toEqual('Won');
-    expect(spyOnTransferWonEstimate).toHaveBeenCalledWith(estimate, previousStatus, featureScheduledItem);
-  });
-
-  it('should set isPopupTransferVisible false and isFinalPricing undefined on doNotTransfer', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
-
-    const estimateId = 'e123g5';
-    const status = 'Draft'
-    const estimate: Estimate = <any>{ status: status, id: estimateId, isFinalPricingLoaded: true };
-    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
-    spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
-
-    const testFixture = TestBed.createComponent(EstimateListComponent);
-    const component = testFixture.componentInstance;
-    testFixture.detectChanges();
-
-    component.onStatusChanged('Won', estimateId);
-    component.doNotTransfer();
-
-    expect(component.isPopupTransferVisible).toEqual(false);
-    expect(estimate.status).toEqual(status);
-    expect(estimate.isFinalPricingLoaded).toEqual(undefined);
-  });
-
   it('should set isCardClicked to true on openStatusDropDown', () => {
     const estimate = <any>{ status: 'Draft', id: '1234', isCardClicked: false };
 
@@ -615,24 +476,6 @@ describe('ViewComponent', () => {
     component.openStatusDropDown(estimate);
 
     expect(estimate.isCardClicked).toEqual(true);
-  });
-
-  it('should set isEstimateTransferred to true when status is Won and is EU Content on ngOnInit', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
-
-    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
-    spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([<any>{ status: 'Won', isEstimateTransferred: false }, <any>{ status: 'Lost', isEstimateTransferred: false }]));
-
-    const testFixture = TestBed.createComponent(EstimateListComponent);
-    const component = testFixture.componentInstance;
-    testFixture.detectChanges();
-
-    expect(component.allEstimatesCards.length).toEqual(2);
-    expect(component.allEstimatesCards[0].isEstimateTransferred).toEqual(true);
-    expect(component.allEstimatesCards[0].status).toEqual('Won');
-    expect(component.allEstimatesCards[1].isEstimateTransferred).toEqual(false);
   });
 
   it('should return current localisedStatus on getGurrentStatus', () => {
@@ -683,54 +526,6 @@ describe('ViewComponent', () => {
       { createdDate: new Date(2001, 1, 3) },
       { createdDate: new Date(2001, 1, 2) },
       { createdDate: new Date(2001, 1, 1) }])
-  });
-
-  it('onFinalPricingClick() should call estimateFacade.selectEstimate and navigate to /closeout', () => {
-    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    const selectEstimateSpy = spyOn(estimateFacade, 'selectEstimate');
-    const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigateByUrl');
-
-    fixture = TestBed.createComponent(EstimateListComponent);
-    component = fixture.componentInstance;
-    component.editedEstimateId = '15555';
-
-    fixture.detectChanges();
-
-    component.onFinalPricingClick(component.editedEstimateId);
-
-    expect(selectEstimateSpy).toHaveBeenCalledWith(component.editedEstimateId);
-    expect(routerSpy).toHaveBeenCalledWith("/closeout");
-  });
-
-  it('Closeout Link and message should be disabled when Final Pricing is false', () => {
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    const isLoaded = of(() => false);
-    spyOnProperty(estimatesFacade, "isFinalPricingLoaded$").and.returnValue(isLoaded);
-
-    let closeOutLink = fixture.debugElement.query(By.css("#final-pricing-notification"));
-    expect(closeOutLink).toBeNull();
-
-    component.isPopupTransferVisible = true;
-    fixture.detectChanges();
-
-    closeOutLink = fixture.debugElement.query(By.css("#final-pricing-notification"));
-    expect(closeOutLink).toBeTruthy();
-  });
-
-  it('Closeout Link and message should be disabled when Final Pricing is undefined', () => {
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    const isLoaded = of(() => undefined);
-    spyOnProperty(estimatesFacade, "isFinalPricingLoaded$").and.returnValue(isLoaded);
-
-    let closeOutLink = fixture.debugElement.query(By.css("#final-pricing-notification"));
-    expect(closeOutLink).toBeNull();
-
-    component.isPopupTransferVisible = true;
-    fixture.detectChanges();
-
-    closeOutLink = fixture.debugElement.query(By.css("#final-pricing-notification"));
-    expect(closeOutLink).toBeTruthy();
   });
 
   it('should delete estimate from estimate card list when an estimate is deleted', () => {

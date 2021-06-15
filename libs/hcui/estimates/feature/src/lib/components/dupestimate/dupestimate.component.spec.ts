@@ -74,6 +74,7 @@ describe('DupestimateComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(DupestimateComponent);
     component = fixture.componentInstance;
+    component.originalEstimate = <any>{};
     fixture.detectChanges();
   });
 
@@ -83,7 +84,7 @@ describe('DupestimateComponent', () => {
 
   it('should set originalEstimate to the estimate with the id in the model', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    
+
     const facadeStub = TestBed.inject(EstimatesFacade);
     facadeStub.allEstimates$ = of(<any>[
       { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
@@ -98,7 +99,7 @@ describe('DupestimateComponent', () => {
     component.ngOnInit();
     const emits = [];
     component.disableLabor$.subscribe(v => emits.push(v));
-   expect(component.originalEstimate).toEqual(<any>{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor });
+    expect(component.originalEstimate).toEqual(<any>{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor });
   });
 
 
@@ -157,7 +158,6 @@ describe('DupestimateComponent', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
-      isFinalPricingLoaded: false,
       contentLanguage: 'en'
     };
 
@@ -198,7 +198,6 @@ describe('DupestimateComponent', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
-      isFinalPricingLoaded: false,
       contentLanguage: 'en'
     };
 
@@ -240,7 +239,6 @@ describe('DupestimateComponent', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
-      isFinalPricingLoaded: false,
       contentLanguage: 'en'
     };
 
@@ -281,7 +279,6 @@ describe('DupestimateComponent', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
-      isFinalPricingLoaded: false,
       contentLanguage: 'en'
     };
 
@@ -569,8 +566,6 @@ describe('DupestimateComponent', () => {
   describe('Systems option on duplicate estimate', () => {
     it('should display Systems option when hideSystems is false', () => {
       component.hideSystems = false;
-
-      const fixture = TestBed.createComponent(DupestimateComponent);
       fixture.detectChanges();
 
       const fieldSystemsColumn = fixture.debugElement
@@ -614,29 +609,34 @@ describe('DupestimateComponent', () => {
   describe('checkHideSystems()', () => {
     using
       .cases(
-        ['UK', 'Mechanical', true, true],
-        ['CH', 'Mechanical', true, true],
-        ['CA', 'Electrical', true, true],
-        ['US', 'Electrical', true, true],
-        ['UK', 'Electrical', false, false],
-        ['CH', 'Electrical', false, false],
-        ['US', 'Mechanical', true, false],
-        ['CA', 'Mechanical', true, false]
+        ['UK', 1, 'Mechanical', true],
+        ['UK', 2, 'Mechanical', true],
+        ['CH', 1, 'Mechanical', true],
+        ['CH', 2, 'Mechanical', true],
+        ['CA', 1, 'Electrical', true],
+        ['CA', 2, 'Electrical', true],
+        ['US', 1, 'Electrical', true],
+        ['US', 2, 'Electrical', true],
+        ['UK', 1, 'Electrical', true],
+        ['UK', 2, 'Electrical', true],
+        ['CH', 1, 'Electrical', true],
+        ['US', 1, 'Mechanical', false],
+        ['US', 2, 'Mechanical', true],
+        ['CA', 1, 'Mechanical', false],
+        ['CA', 2, 'Mechanical', true],
       )
-      .it(
-        'checkHideSystems() should return the result based on provided region, industry and TruEst_Hide_Systems flag',
-        (region: Region, industry: DiscriminatorIndustry, hideSystems: boolean, result: boolean) => {
-          const stateService: StateService = TestBed.inject(StateService);
+      .it('checkHideSystem should return false if original estimate is NA mechanical and not a V2, otherwise system is hidden',
+        (region: Region, version: number, industry: DiscriminatorIndustry, result: boolean) => {
+          const fixture = TestBed.createComponent(DupestimateComponent);
+          const component = fixture.componentInstance;
+          const mockEstimate: Estimate = <any>{
+            version: version,
+            region: region,
+            industry: industry
+          };
+          component.originalEstimate = mockEstimate;
 
-          stateService.featureFlagData$ = of(<any>{ TruEst_Hide_Systems: hideSystems });
-          stateService.region$ = of(region);  
-          component.originalEstimate = <any>{industry: industry};      
-
-          const emits = [];
-          component.checkHideSystems().subscribe((res: boolean) => emits.push(res));
-
-          expect(emits[0]).toEqual(result);
-        }
-      );
+          expect(component.checkHideSystems()).toEqual(result);
+        });
   });
 });
