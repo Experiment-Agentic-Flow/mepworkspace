@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { AnnotationsHelper } from '../../../test/helpers/annotations/annotations-helper.spec';
+import AnnotationsHelper from '../../../test/helpers/annotations/annotations-helper.spec';
 import { AnnotationClipboardGuard } from './annotation.clipboard.guard';
 import { AnnotationsConstants } from './../config/annotation-constants';
 import { GuardResultFactory } from './../guard-result';

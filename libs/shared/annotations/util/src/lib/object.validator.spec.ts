@@ -1,5 +1,5 @@
 import ObjectValidator from './object.validator';
-import ObjectsHelper from './../../test/helpers/objects-helper';
+import ObjectsHelper from './../../test/helpers/objects-helper.spec';
 
 describe('ObjectValidator', () => {
   it('should create an instance', () => {
