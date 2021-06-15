@@ -51,6 +51,9 @@ export const environment: IEnvironment = {
   get authorizationURI() {
     return "https://dev-services.trimbleplatform.ninja/authorizations";
   },
+  get azureSignalRConnectionInfoURI() {
+    return "https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection";
+  },
   get closeoutURI() {
     return "https://dev-services.trimbleplatform.ninja/closeouts";
     //return "http://localhost:50011/closeouts";

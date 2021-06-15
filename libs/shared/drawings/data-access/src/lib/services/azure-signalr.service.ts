@@ -2,6 +2,7 @@ import { Injectable } from "@angular/core";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Subject } from "rxjs";
 import { HubConnection, HttpClient as HttpClientSignalR, HttpRequest as HttpRequestSignalR, HubConnectionBuilder, LogLevel } from '@aspnet/signalr';
+import { DrawingsDataAccessConfig } from "../config/drawings-data-access.config";
 
 export interface SignalRConnectionInfo {
   url: string,
@@ -12,12 +13,12 @@ export interface SignalRConnectionInfo {
 export class AzureSignalRService {
 
   private readonly _httpClient: HttpClient;
-  private readonly _baseUrl: string = "https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection"
   private hubConnection: HubConnection;
 
   messagesReceived: Map<string, Subject<any>> = new Map<string, Subject<any>>();
 
-  constructor(httpClient: HttpClient) {
+  constructor(httpClient: HttpClient,
+    private drawingsConfig: DrawingsDataAccessConfig,) {
     this._httpClient = httpClient;
   }
 
@@ -44,6 +45,9 @@ export class AzureSignalRService {
   }
 
   public connectTo(id: string) {
+    if (this.hubConnection == null) {
+      return;
+    }
     this.messagesReceived.set(id, new Subject<any>());
     this.hubConnection.on(id, (data) => {
 
@@ -60,12 +64,16 @@ export class AzureSignalRService {
   }
 
   public disconnectFrom(id: string) {
+    if (this.hubConnection == null) {
+      return;
+    }
+
     this.hubConnection.off(id);
     this.messagesReceived.delete(id);
   }
 
   private getConnectionInfo(): Promise<SignalRConnectionInfo> {
-    return this._httpClient.get<SignalRConnectionInfo>(this._baseUrl).toPromise<SignalRConnectionInfo>();
+    return this._httpClient.get<SignalRConnectionInfo>(this.drawingsConfig.azureSignalRConnectionInfoURI).toPromise<SignalRConnectionInfo>();
   }
 
   private getSignalRHttpClient() {

@@ -19,6 +19,7 @@ export interface IEnvironment {
     readonly applicationSettingsURI: string;
     readonly authenticationURI: string;
     readonly authorizationURI: string;
+    readonly azureSignalRConnectionInfoURI: string;
     readonly closeoutURI: string;
     readonly connectEcomURI: string;
     readonly consumerURI: string;
@@ -83,6 +84,7 @@ export class IEnvironmentTest implements IEnvironment {
     applicationSettingsURI = null;
     authenticationURI = null;
     authorizationURI = null;
+    azureSignalRConnectionInfoURI = null;
     closeoutURI = null;
     connectEcomURI = null;
     consumerURI = null;
@@ -110,7 +112,7 @@ export class IEnvironmentTest implements IEnvironment {
     mcaaWebLemURI = null;
     organizerURI = null;
     picklistURI = null;
-    pricingUpdateURI = null;    
+    pricingUpdateURI = null;
     scheduleItemsURI = null;
     sitesURI = null;
     summaryV2_URI = null;
