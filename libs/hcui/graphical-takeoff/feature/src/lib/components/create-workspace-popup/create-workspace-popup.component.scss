@@ -12,3 +12,8 @@
     color: $col_red;
   }
 }
+
+::ng-deep .createWorkspaceSelect.ng-dropdown-panel {
+  margin-top: 54px; /* dropdown is appended to body and would show over label (14px+4px) and input (32px+4px) */
+  z-index: 10100; /* in front of .dx-overlay-wrapper */
+}

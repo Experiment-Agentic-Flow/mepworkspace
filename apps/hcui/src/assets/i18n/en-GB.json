@@ -652,7 +652,8 @@
       "saveButton": "Save",
       "nameLabel": "Name",
       "namePlaceholder": "Enter name",
-      "nameRequired": "Name is required"
+      "nameRequired": "Name is required",
+      "scaleLabel": "Scale"
     },
     "deleteTakeoff": {
       "title": "Delete Takeoff",
