@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { DrawingsStateService } from './drawings-state.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { TakeoffView, TakeoffDataModel } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffService } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -18,6 +18,13 @@ describe('DrawingStateService', () => {
     loadEstimate() { },
     selectPhysicalDrawing() { }
   };
+
+  const licenseFacadeStub = <any>{
+    get featureNewApplicationNavigation$() {
+      return EMPTY;
+    },
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -25,8 +32,8 @@ describe('DrawingStateService', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: TakeoffService, useValue: {} },
-        { provide: LicenseFacade, useValue: {} }
-      ]
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+      ],
     });
   });
 
@@ -126,40 +133,51 @@ describe('DrawingStateService', () => {
       const result = [];
       const subject = TestBed.inject(DrawingsStateService);
       subject.enableMultiSelection$ = of(true);
-  
+
       subject.enableMultiSelection$.subscribe((res) => result.push(res));
-  
+
       expect(result[0]).toEqual(true);
     });
-  
+
     it('enableMultiSelection$ should return false', () => {
       const result = [];
       const subject = TestBed.inject(DrawingsStateService);
       subject.enableMultiSelection$ = of(false);
-  
+
       subject.enableMultiSelection$.subscribe((res) => result.push(res));
-  
+
       expect(result[0]).toEqual(false);
     });
-  
+
     it('enableReordering$ should return true', () => {
       const result = [];
       const subject = TestBed.inject(DrawingsStateService);
       subject.enableReordering$ = of(true);
-  
+
       subject.enableReordering$.subscribe((res) => result.push(res));
-  
+
       expect(result[0]).toEqual(true);
     });
-  
+
     it('enableReordering$ should return false', () => {
       const result = [];
       const subject = TestBed.inject(DrawingsStateService);
       subject.enableReordering$ = of(false);
-  
+
       subject.enableReordering$.subscribe((res) => result.push(res));
-  
+
       expect(result[0]).toEqual(false);
     });
+  });
+
+  it('should return featureNewApplicationNavigation$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    const result = [];
+    spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(true));
+    const subject = TestBed.inject(DrawingsStateService);
+
+    subject.featureNewApplicationNavigation$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(true);
   });
 });
