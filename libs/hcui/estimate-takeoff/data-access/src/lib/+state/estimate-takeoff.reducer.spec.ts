@@ -1,6 +1,7 @@
 import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
+import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { estimatesTakeoffReducer, EstimateTakeoffState, initialState } from './estimate-takeoff.reducer';
 
@@ -251,6 +252,21 @@ describe('EstimateTakeoff Reducer', () => {
       expect(updatedState.selectedEstimateLineItem.labor).toEqual(2);
       expect(updatedState.selectedEstimateLineItem.priceTotal).toEqual(3);
       expect(updatedState.selectedEstimateLineItem.laborTotal).toEqual(4);
+    });
+  });
+
+  describe('graphicalQuantityChanged', () => {
+    it('should update the price/labor information with the specified values', () => {
+      const payload: PriceLaborTotalResponse = {
+        totalPrice: 10,
+        totalLabor: 20
+      };
+
+      const action = EstimateTakeoffActions.graphicalQuantityChanged({ priceLaborQuantity: payload });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.selectedEstimateLineItem.priceTotal).toEqual(payload.totalPrice);
+      expect(updatedState.selectedEstimateLineItem.laborTotal).toEqual(payload.totalLabor);
     });
   });
 });

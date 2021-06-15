@@ -115,7 +115,6 @@ describe('NewestimateComponent', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
-      isFinalPricingLoaded: false,
       contentLanguage: 'en'
     };
 
@@ -160,7 +159,6 @@ describe('NewestimateComponent', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
-      isFinalPricingLoaded: false,
       contentLanguage: 'en'
     };
 
@@ -197,7 +195,6 @@ describe('NewestimateComponent', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
-      isFinalPricingLoaded: false,
       contentLanguage: 'en'
     };
 
@@ -242,7 +239,6 @@ describe('NewestimateComponent', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
-      isFinalPricingLoaded: false,
       contentLanguage: 'en'
     };
 
@@ -286,7 +282,6 @@ describe('NewestimateComponent', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
-      isFinalPricingLoaded: false,
       contentLanguage: 'en'
     };
     const allEstimates = [est];
@@ -336,7 +331,6 @@ describe('NewestimateComponent', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
-      isFinalPricingLoaded: false,
       contentLanguage: 'en'
     };
 
@@ -393,7 +387,6 @@ describe('NewestimateComponent', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
-      isFinalPricingLoaded: false,
       contentLanguage: 'en'
     };
 
@@ -1384,7 +1377,7 @@ describe('NewestimateComponent', () => {
       });
 
       describe('Estimate Versioning For New Features', ()=>{
-      
+
         using.cases(
           ['UK', 'Electrical', true, true, 2],
           ['UK', 'Electrical', true, false, 2],
@@ -1419,24 +1412,24 @@ describe('NewestimateComponent', () => {
           ['CA', 'Mechanical', false, true, 2],
           ['CA', 'Mechanical', false, false, undefined]
         )
-        .it('should create a V2 estimate if user is NA Mechanical with TruEst_Dev_NewTakeoffNAMech flag, or user is not NA Mechanical with TruEst_NewTakeoff flag', 
+        .it('should create a V2 estimate if user is NA Mechanical with TruEst_Dev_NewTakeoffNAMech flag, or user is not NA Mechanical with TruEst_NewTakeoff flag',
           (region: Region, industry: string, featureNewTakeoff: boolean, featureNewTakeoffNAMech: boolean, result: number)=>{
 
             const stateServiceStub: StateService = TestBed.inject(StateService);
-            stateServiceStub.featureFlagData$ = of(<any>{ 
-              TruEst_NewTakeoff: featureNewTakeoff, 
-              TruEst_Dev_NewTakeoffNAMech: featureNewTakeoffNAMech, 
-              TruEst_Schedule_Items: false 
+            stateServiceStub.featureFlagData$ = of(<any>{
+              TruEst_NewTakeoff: featureNewTakeoff,
+              TruEst_Dev_NewTakeoffNAMech: featureNewTakeoffNAMech,
+              TruEst_Schedule_Items: false
             });
             stateServiceStub.companySettings$ = of(<any>{ region: region, industry: industry });
-    
+
             const estimateFacadeStub = TestBed.inject(EstimatesFacade);
             const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
-    
+
             const fixture = TestBed.createComponent(NewestimateComponent);
             const component = fixture.componentInstance;
             fixture.detectChanges();
-    
+
             component.estimateForm = <any>{
               instance: {
                 resetValues() { },
@@ -1446,7 +1439,7 @@ describe('NewestimateComponent', () => {
                 itemOption() { }
               }
             };
-    
+
             component.estimateViewModel = new EstimateViewModel('TK-421');
             component.onFormSubmit({ preventDefault: function () { } });
 

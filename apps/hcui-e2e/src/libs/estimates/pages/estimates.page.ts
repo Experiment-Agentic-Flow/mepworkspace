@@ -89,7 +89,7 @@ export class EstimatesPage {
 
     async isConstructionHelmetDisplayed(estimateName): Promise<boolean> {
         const imageUrl = await this.getImageElementDisplayedOnEstimateCard(estimateName).getAttribute('src');
-        if (imageUrl === browser.baseUrl + "/assets/images/jobImage.png") return true;
+        if (imageUrl === "/assets/images/jobImage.png") return true;
         else return false;
     }
 

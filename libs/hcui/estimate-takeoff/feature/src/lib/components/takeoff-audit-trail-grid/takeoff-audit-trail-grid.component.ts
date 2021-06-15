@@ -9,6 +9,7 @@ import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audi
 import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/utils-common';
 import { BehaviorSubject } from 'rxjs';
+import { CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -24,6 +25,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   showDeleteButton$ = this.showDeleteButtonSource.asObservable();
 
   selectedItemKeys: any[] = [];
+  sourceFilterValues: CatalogTranslated[] = [];
 
   @Input() dataSource: DataSource;
   @Input() hasGraphicalTakeoff: boolean;
@@ -40,6 +42,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
+      this.sourceFilterValues = this.gridConfigFactory.getSourceFilterValues(viewType);
       this.createGridOptions();
     });
 
@@ -84,7 +87,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         notContains: this.translocoService.translate('estimateTakeoff.grid.options.notContains'),
         notEqual: this.translocoService.translate('estimateTakeoff.grid.options.notEquals'),
         startsWith: this.translocoService.translate('estimateTakeoff.grid.options.startsWith')
-      }
+      },
+      showAllText:"(" + this.translocoService.translate('allText') + ")"
     }
 
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
@@ -92,6 +96,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.onRowRemoved = (event) => this.onRowRemoved(event);
+
+    this.gridOptions.columns.find(col => col.dataField === 'catalog').lookup = {
+      dataSource: (options) => {
+        return {
+          store: this.sourceFilterValues,
+          filter: options.data ? ['Catalog', '=', options.data.Catalog] : null,
+        };
+      },
+      valueExpr: 'key',
+      displayExpr: 'translation',
+    };
   }
 
   ngOnInit() {

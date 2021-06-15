@@ -13,7 +13,7 @@ export interface BreadCrumb {
 
 export enum Origin {
   ItemManager = "ItemManager",
-  TakeoffList = "TakeoffList",
+  FavoriteList = "FavoriteList",
 }
 
 export enum Discriminator {

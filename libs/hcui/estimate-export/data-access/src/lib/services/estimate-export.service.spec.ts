@@ -102,8 +102,8 @@ describe('EstimateExportService', () => {
         },
         breakdown: <BreakdownPayloadModel>{
           totalLaborHours: 10,
-          unfactoredLaborHours : 5
-        }
+          unfactoredLaborHours: 5,
+        },
       };
       const estimate: Estimate = <any>{
         name: 'test',
@@ -272,14 +272,14 @@ describe('EstimateExportService', () => {
       const drawingList: Drawing[] = <any>[
         {
           name: 'test',
-          createdDate: '2020-07-30T08:16:22.164Z'
-        }
+          createdDate: '2020-07-30T08:16:22.164Z',
+        },
       ];
 
       const drawingData = estimateExportService.getDrawingData(drawingList);
       const expectedDrawingData = <any>{
         name: 'test',
-        createdDate: '7/30/2020'
+        createdDate: '7/30/2020',
       };
 
       expect(drawingData.drawingName.values[0]).toEqual(expectedDrawingData.name);
@@ -342,7 +342,7 @@ describe('EstimateExportService', () => {
         createdDate: new Date('20/1/2020'),
         currency: 'USD',
       };
-      const bomData = estimateExportService.getBomData(pricedItemList,estimate);
+      const bomData = estimateExportService.getBomData(pricedItemList, estimate);
       const expectedBomData = <any>{
         itemType: 'test',
         size: 'sizeTest',
@@ -358,7 +358,7 @@ describe('EstimateExportService', () => {
         itemType: {
           values: ['test', 'itemTypeTestValue'],
           translatedHeader: 'Item type',
-          removableColumnForRegion: ['CH']
+          removableColumnForRegion: ['CH'],
         },
         catalogNumber: {
           values: ['test', 'catalogNumberTestValue'],
@@ -371,7 +371,7 @@ describe('EstimateExportService', () => {
         size: {
           values: ['test', 'sizeTestValue'],
           translatedHeader: 'Size',
-          removableColumnForRegion: ['CH']
+          removableColumnForRegion: ['CH'],
         },
         manufacturer: {
           values: ['test', 'manufacturerTestValue'],
@@ -509,7 +509,7 @@ describe('EstimateExportService', () => {
       });
     });
 
-    it('should get bom list for summary V1', () => {
+    it('getBomListSummaryV1 should get bom list for summary V1', () => {
       const pricedItems: PricedItem[] = [
         <any>{
           itemType: 'testTestTesttestTestTesttestTestTest',
@@ -519,12 +519,12 @@ describe('EstimateExportService', () => {
           manufacturer: 'testTestTesttestTestTesttestTestTest',
           vendor: 'testTestTesttestTestTesttestTestTest',
           quantity: 1,
-          price: 1,
+          price: 0,
           discountMultiplier: 1,
-          netPrice: 1,
-          pricePerUnit: 'testTestTesttestTestTesttestTestTest',
+          netPrice: 0,
+          pricePerUnit: '0',
           laborHours: 1,
-          laborFactor: 1
+          laborFactor: 1,
         },
         {
           itemType: 'test',
@@ -539,7 +539,7 @@ describe('EstimateExportService', () => {
           netPrice: 1,
           pricePerUnit: 'test',
           laborHours: 1,
-          laborFactor: 1
+          laborFactor: 1,
         },
       ];
 
@@ -552,13 +552,13 @@ describe('EstimateExportService', () => {
           manufacturer: 'testTestTesttestTestTesttestTestTest',
           supplier: 'testTestTesttestTestTesttestTestTest',
           quantity: 1,
-          price: 1,
-          discountMultiplier: 1,
-          netPrice: 1,
-          pricePerUnit: 'testTestTesttestTestTesttestTestTest',
+          price: 0,
+          discountMultiplier: null,
+          netPrice: 0,
+          pricePerUnit: '0',
           labor: 1,
           totalLabor: 1,
-          totalPrice: 1
+          totalPrice: 0,
         },
         {
           itemType: 'test',
@@ -574,7 +574,7 @@ describe('EstimateExportService', () => {
           pricePerUnit: 'test',
           labor: 1,
           totalLabor: 1,
-          totalPrice: 1
+          totalPrice: 1,
         },
       ];
 
@@ -584,7 +584,7 @@ describe('EstimateExportService', () => {
       expect(result).toEqual(bomList);
     });
 
-    it('should get bom list for summary V2', () => {
+    it('getBomListSummaryV2 should get bom list for summary V2', () => {
       const estimateLineItems: EstimateLineItem[] = [
         <any>{
           itemType: 'testTestTesttestTestTesttestTestTest',
@@ -593,14 +593,14 @@ describe('EstimateExportService', () => {
           sizeString: 'testTestTesttestTestTesttestTestTest',
           manufacturer: 'testTestTesttestTestTesttestTestTest',
           quantity: 1,
-          unitPrice: 1,
+          unitPrice: 0,
           discountMultiplier: 1,
-          netPrice: 1,
+          netPrice: 0,
           priceLaborUnitDisplayValue: 'testTestTesttestTestTesttestTestTest',
           labor: 1,
-          priceTotal: 1,
+          priceTotal: 0,
           laborTotal: 1,
-          supplier: 'testTestTesttestTestTesttestTestTest'
+          supplier: 'testTestTesttestTestTesttestTestTest',
         },
         {
           itemType: 'test',
@@ -628,13 +628,13 @@ describe('EstimateExportService', () => {
           manufacturer: 'testTestTesttestTestTesttestTestTest',
           supplier: 'testTestTesttestTestTesttestTestTest',
           quantity: 1,
-          price: 1,
-          discountMultiplier: 1,
-          netPrice: 1,
+          price: 0,
+          discountMultiplier: null,
+          netPrice: 0,
           pricePerUnit: 'testTestTesttestTestTesttestTestTest',
           labor: 1,
           totalLabor: 1,
-          totalPrice: 1
+          totalPrice: 0,
         },
         {
           itemType: 'test',
@@ -650,7 +650,7 @@ describe('EstimateExportService', () => {
           pricePerUnit: 'test',
           labor: 1,
           totalLabor: 1,
-          totalPrice: 1
+          totalPrice: 1,
         },
       ];
 

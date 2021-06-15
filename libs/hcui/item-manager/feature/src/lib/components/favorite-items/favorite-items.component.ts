@@ -89,7 +89,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
   }
 
   onRowDblClick = (e) => {
-    //this.router.navigateByUrl(`/mycontent/takeofflists/${e.data.id}`);
+    //this.router.navigateByUrl(`/mycontent/favorites/${e.data.id}`);
   };
 
   setToolbarItems() {

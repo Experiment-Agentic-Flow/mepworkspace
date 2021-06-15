@@ -16,7 +16,7 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
   isGainsightIconHidden = true;
   isSettingsCogHidden = true;
   showTopNav = false;
-  isLogoHidden = true;
+  isMenuIconAndEstimateNameHidden = true;
   alive = true;
   menuItems$: Observable<{ text: string; link: string; dataTest: string }[]>;
   selectedEstimate$ : Observable<Estimate>;
@@ -56,13 +56,19 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
       )
       .subscribe((navEvent: NavigationEnd) => {
         if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
-          this.isLogoHidden = true;
+          this.isMenuIconAndEstimateNameHidden = true;
           this.isGainsightIconHidden = true;
           this.isSettingsCogHidden = true;
         } else {
-          this.isLogoHidden = false;
-          this.isGainsightIconHidden = false;
-          this.isSettingsCogHidden = false;
+          if (navEvent.url === '/eula/download') {
+            this.isMenuIconAndEstimateNameHidden = true;
+            this.isGainsightIconHidden = false;
+            this.isSettingsCogHidden = false;
+          } else {
+            this.isMenuIconAndEstimateNameHidden = false;
+            this.isGainsightIconHidden = false;
+            this.isSettingsCogHidden = false;
+          }
         }
       });
     this.menuItems$ = navigationService.menuItems$;

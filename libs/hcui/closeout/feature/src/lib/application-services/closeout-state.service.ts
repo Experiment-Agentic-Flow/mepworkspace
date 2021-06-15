@@ -3,9 +3,11 @@ import { Observable } from 'rxjs';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 
 export abstract class CloseoutStateService {
-  abstract hideSystems$: Observable<boolean>;
   abstract featureFlagData$: Observable<FeatureToggleData>;
-  abstract selectedEstimate$: Observable<Estimate>;
   abstract featureWbs$: Observable<boolean>;
-  abstract exportEstimate(selectedEstimate: Estimate);
+  abstract hideSystems$: Observable<boolean>;
+  abstract selectedEstimate$: Observable<Estimate>;
+  abstract selectedEstimateId$: Observable<string>;
+
+  abstract exportEstimate(selectedEstimateId: Estimate);
 }

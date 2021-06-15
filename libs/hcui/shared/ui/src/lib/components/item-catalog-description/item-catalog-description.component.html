@@ -6,7 +6,7 @@
       <input
         #txtItemDescription
         id="txtItemDescription"
-        class="t-input"
+        class="theme-input"
         name="description"
         formControlName="description"
         [placeholder]="t('itemDescriptionPlaceholder')"
@@ -18,7 +18,7 @@
         (change)="handleItemDescriptionChanged($event)"
       />
     </div>
-    <div class="t-input-error-message" *ngIf="description.errors && isFormSubmitted && description.errors.required">
+    <div class="theme-input-error-message" *ngIf="description.errors && isFormSubmitted && description.errors.required">
       {{ t('itemNameRequired') }}
     </div>
   </div>
@@ -29,7 +29,7 @@
     <div class="input-container">
       <input
         id="txtCatalogNumber"
-        class="t-input"
+        class="theme-input"
         name="catalogNumber"
         formControlName="catalogNumber"
         [placeholder]="t('catalogNumberPlaceholder')"

@@ -62,6 +62,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
       this.priceLaborQuantity.quantity = this._quantity || 0;
     }
   }
+  @Input() isServerSideCalculationsEnabled: boolean;
   _quantity;
   itemForm: FormGroup;
   isFormSubmitted: boolean;

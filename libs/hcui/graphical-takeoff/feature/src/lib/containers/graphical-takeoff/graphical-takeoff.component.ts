@@ -1,6 +1,9 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AnnotationObjectInfo, ToolsService } from '@hcworkspace/canvas';
 import {
+  CANVAS_CALLBACK,
+  CanvasCallback,
+  CanvasCommand,
   COMMAND,
   EstimateLineItem,
   EstimateLineItemCreationConfig,
@@ -24,6 +27,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -36,6 +40,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('deleteDialog') dxPopup: DxPopupComponent;
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
   @ViewChild('deleteTakeoffDialog') deleteTakeoffPopup: DxPopupComponent;
+  @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
   @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
   @ViewChild(TakeoffAddItemComponent) takeoffAddItemComponent: TakeoffAddItemComponent;
 
@@ -76,6 +81,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isRemoveDialogVisible = false;
   isScaleSet = false;
   isAddTakeoffBusy = false;
+  isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
   measureType = 'count';
   loading = false;
   notificationMessage = null;
@@ -83,7 +89,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedEstimateId = null;
   selectedObject = null;
   shouldDeselectCustomItemRow = new BehaviorSubject(false);
-  showFavoritesTakeoff$ = this.stateService.featureTakeoffListMgmt$.pipe(
+  showFavoritesTakeoff$ = this.stateService.featureFavoriteListMgmt$.pipe(
     takeWhile(_ => this.alive)
   );
   styles = null;
@@ -136,6 +142,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
     this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
+
+    this.isServerSideCalculationsFeatureFlagEnabled$ =  this.stateService.featureServerSideCalculations$;
   }
 
   ngOnInit() {
@@ -597,6 +605,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     customItem.id = this.newCustomItem.id;
     this.stateService.setSelectedLineItem({ ...customItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name });
   };
+
+  onCanvasInputRequiredEvent(event: CanvasCallback) {
+    switch (event?.name) {
+      case CANVAS_CALLBACK.createWorkspaceCallback:
+        this.createWorkspacePopupComponent.display(event.data);
+        break;
+    }
+  }
 
   toggleManageWbsSlider(isOpened: boolean) {
     this.stateService.toggleManageWbsSlider(isOpened);

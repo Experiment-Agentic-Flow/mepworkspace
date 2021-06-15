@@ -1,5 +1,6 @@
 import { Component, OnDestroy } from '@angular/core';
-import { Observable } from 'rxjs';
+import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { Observable, Subject } from 'rxjs';
 import { filter, map, takeWhile } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
@@ -7,11 +8,14 @@ import { StateService } from '../application-services/state.service';
   selector: 'mep-summary',
   templateUrl: './summary.component.html',
 })
-export class SummaryComponent implements OnDestroy {
+export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   isNewSummary$: Observable<boolean>;
   isAlive = true;
+  cannotDeactivate = false;
 
-  constructor(stateService: StateService) {
+  constructor(
+    stateService: StateService,
+    private confirmationDialog: ConfirmationDialog) {
     //Checking new summary feature flag removed. Estimate version only need
     //Summary is aggregation of takeoff items. Estimate version 2 represents new takeoff and new estimate line item api
     //Summary is populated from new estimate line item api.
@@ -22,6 +26,21 @@ export class SummaryComponent implements OnDestroy {
         return selectedEstimate.version === 2;
       })
     );
+  }
+
+  canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
+    if(!this.cannotDeactivate) {
+      return true;
+    }
+    const navigateAway$: Subject<boolean> = new Subject<boolean>();
+    this.confirmationDialog.quitCreateConfirmation().then((dialogResult: any) => {
+      navigateAway$.next(dialogResult);
+    });
+    return navigateAway$;
+  }
+
+  onCanDeactivateChanged(event) {
+    this.cannotDeactivate = event;
   }
 
   ngOnDestroy() {

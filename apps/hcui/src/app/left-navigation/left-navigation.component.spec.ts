@@ -46,7 +46,7 @@ describe('LeftNavigationComponent', () => {
   });
 
   using
-    .cases(['estimates', 'contracts', 'mycontent', 'sites', 'contacts'])
+    .cases(['estimates', 'mycontent', 'sites', 'contacts'])
     .it('should get the home menu when you call setMenuOptions  method  with the route ', (route: string) => {
       const menuConfigFactoryStub = TestBed.inject(MenuConfigFactory);
       const menuTopItems: Menu[] = [];

@@ -39,6 +39,7 @@ describe('CustomItemsOverviewComponent', () => {
     },
     addEstimateItem() {},
     toggleManageWbsSlider() {},
+    featureServerSideCalculations$: EMPTY,
   };
 
   const estimateLineItemServiceStub: EstimateLineItemService = <any>{

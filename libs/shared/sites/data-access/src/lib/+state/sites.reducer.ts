@@ -10,7 +10,7 @@ import {
   deleteSiteSuccess,
   deleteSiteFailure,
   openPanel,
-  closePanel
+  closePanel,
 } from './sites.actions';
 
 export const SITES_FEATURE_KEY = 'sites';
@@ -26,7 +26,7 @@ export const initialSitesState: SitesState = {
   sites: [],
   loadedSitesStatus: false,
   isBusy: false,
-  isPanelOpen: false
+  isPanelOpen: false,
 };
 
 export const reducer = createReducer(
@@ -34,21 +34,21 @@ export const reducer = createReducer(
   on(loadSitesSuccess, (state, action) => ({
     ...state,
     sites: action.payload,
-    loadedSitesStatus: true
+    loadedSitesStatus: true,
   })),
-  on(loadSitesFailure, state => ({
+  on(loadSitesFailure, (state) => ({
     ...state,
-    loadedSitesStatus: false
+    loadedSitesStatus: false,
   })),
-  on(saveSite, state => ({
+  on(saveSite, (state) => ({
     ...state,
     isBusy: true,
-    isPanelOpen: true
+    isPanelOpen: true,
   })),
   on(saveSiteSuccess, (state, action) => {
     let updatesSites: Site[];
-    if (state.sites.findIndex(item => item.id === action.payload.id) > -1) {
-      updatesSites = state.sites.map(item => (item.id === action.payload.id ? action.payload : item));
+    if (state.sites.findIndex((item) => item.id === action.payload.id) > -1) {
+      updatesSites = state.sites.map((item) => (item.id === action.payload.id ? action.payload : item));
     } else {
       updatesSites = [...state.sites, action.payload];
     }
@@ -56,34 +56,37 @@ export const reducer = createReducer(
       ...state,
       sites: updatesSites,
       isBusy: false,
-      isPanelOpen: false
+      isPanelOpen: false,
     };
   }),
-  on(saveSiteFailure, state => ({
+  on(saveSiteFailure, (state) => ({
     ...state,
     isBusy: false,
-    isPanelOpen: true
+    isPanelOpen: true,
   })),
-  on(deleteSite, state => ({
+  on(deleteSite, (state) => ({
     ...state,
-    isBusy: true
+    isBusy: true,
+    isPanelOpen: true,
   })),
   on(deleteSiteSuccess, (state, action) => ({
     ...state,
-    sites: state.sites.filter(s => s.id !== action.payload),
-    isBusy: false
+    sites: state.sites.filter((s) => s.id !== action.payload),
+    isBusy: false,
+    isPanelOpen: false,
   })),
-  on(deleteSiteFailure, state => ({
+  on(deleteSiteFailure, (state) => ({
     ...state,
-    isBusy: false
+    isBusy: false,
+    isPanelOpen: true,
   })),
   on(openPanel, (state) => ({
     ...state,
-    isPanelOpen: true
+    isPanelOpen: true,
   })),
   on(closePanel, (state) => ({
     ...state,
-    isPanelOpen: false
+    isPanelOpen: false,
   }))
 );
 

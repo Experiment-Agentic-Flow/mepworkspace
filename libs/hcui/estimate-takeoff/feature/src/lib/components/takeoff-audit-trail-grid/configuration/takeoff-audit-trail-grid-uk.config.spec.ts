@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
@@ -59,5 +60,26 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
     dataFields.forEach((dataField, index) => {
       expect(config.options.columns[index].dataField).toEqual(dataField);
     });
+  });
+
+  it('should provide the right source filter values to TakeoffAuditTrail grid for UK', () => {
+    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
+    spyOn(translocoService, 'translate');
+    const expectedSourceFilterValues: CatalogTranslated[] = [
+      { key: Catalog.Custom, translation: translocoService.translate(`source.${Catalog.Custom}`) },
+      {
+        key: Catalog.ItemLibrary,
+        translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
+      },
+      {
+        key: Catalog.Luckins,
+        translation: translocoService.translate(`source.${Catalog.Luckins}`),
+      },
+    ];
+
+    const config = TestBed.inject(TakeoffAuditTrailGridUkConfig);
+    const result = config.getSourceFilterValues();
+
+    expect(result).toEqual(expectedSourceFilterValues);
   });
 });

@@ -79,12 +79,22 @@
         [showFieldAsDropdown]="false"
       >
       </mep-item-details>
-      <mep-pricing-labor
-        [currencySymbol]="currencySymbol$ | async"
-        [editable]="true"
-        [(priceLaborQuantity)]="priceLaborQuantity"
-      >
-      </mep-pricing-labor>
+
+      <div *ngIf="isServerSideCalculationsEnabled">
+        <mep-price-and-labor
+          [(priceLaborQuantity)]="priceLaborQuantity"
+          [currencySymbol]="currencySymbol$ | async"
+          [isEditable]="true"
+        ></mep-price-and-labor>
+      </div>
+      <div *ngIf="!isServerSideCalculationsEnabled">
+        <mep-pricing-labor
+          #pricingLabor
+          [(priceLaborQuantity)]="priceLaborQuantity"
+          [currencySymbol]="currencySymbol"
+          [editable]="true"
+        ></mep-pricing-labor>
+      </div>
     </form>
   </ng-template>
 </mep-slider-panel>

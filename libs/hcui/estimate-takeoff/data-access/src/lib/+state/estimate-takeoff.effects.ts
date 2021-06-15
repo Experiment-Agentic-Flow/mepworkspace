@@ -17,7 +17,7 @@ export class EstimateTakeoffEffects {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private toastService: ToastService,
     private translocoService: TranslocoService
-  ) { }
+  ) {}
 
   createEstimateLineItem$ = createEffect(() =>
     this.actions$.pipe(
@@ -44,7 +44,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.updateLineItemQuantity),
       concatMap((action) =>
-        this.estimateItemService.updateEstimateLineItemQuantity(action.itemId,action.quantity).pipe(
+        this.estimateItemService.updateEstimateLineItemQuantity(action.itemId, action.quantity).pipe(
           map((item) => {
             return EstimateTakeoffActions.updateLineItemQuantitySuccess();
           }),

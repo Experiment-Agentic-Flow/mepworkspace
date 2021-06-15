@@ -41,7 +41,7 @@ describe('Full screen takeoff , Custom Item and Summary Tests', () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);
             await browser.sleep(2000);
             const cellValuesForRow = await new SummaryPage().gridSwiss.getAllCellValuesForRow(0);
-            expect(cellValuesForRow).toEqual(Object.values(SwissCustomItem1));
+            expect(cellValuesForRow).toEqual(Object.values(SwissCustomItem1).slice(0,13));
         })
 
         afterAll(async ()=>{

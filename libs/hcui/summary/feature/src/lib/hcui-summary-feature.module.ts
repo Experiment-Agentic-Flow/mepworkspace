@@ -34,9 +34,10 @@ import { UniqueQuoteNameValidatorDirective } from './components/send-quote/uniqu
 import { SendQuoteComponent } from './components/send-quote/send-quote.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
+import { SharedContactsFeatureModule } from '@hcworkspace/shared/contacts/feature';
 
 import { UiCommonModule } from '@hcworkspace/ui-common';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedCanDeactivateGuard, SharedUiModule } from '@hcworkspace/shared/ui';
 import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
 import { SummaryDiscountMultiplierCellTemplateComponent } from './components/summary-grid/templates/summary-discount-multiplier-cell-template.component';
 import { SummaryPricePerUnitCellTemplateComponent } from './components/summary-grid/templates/summary-price-per-unit-cell-template.component';
@@ -53,12 +54,9 @@ export const summaryRoutes: Route[] = [
   {
     path: '',
     canActivate: [MepAuthenticateGuard],
+    canDeactivate: [SharedCanDeactivateGuard],
     component: SummaryComponent,
-    resolve: [SummaryResolverService],
-    children: [
-      { path: '', component: PricedItemsComponent },
-      { path: 'priced-items', component: PricedItemsComponent },
-    ],
+    resolve: [SummaryResolverService]
   },
 ];
 @NgModule({
@@ -85,6 +83,7 @@ export const summaryRoutes: Route[] = [
     DxListModule,
     FeatureToggleModule,
     SharedContactsUiModule,
+    SharedContactsFeatureModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     SharedUiModule,

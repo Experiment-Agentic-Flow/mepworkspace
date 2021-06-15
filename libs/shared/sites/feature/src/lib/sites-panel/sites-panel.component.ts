@@ -1,6 +1,8 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { Site } from '@hcworkspace/data-models/estimate-models';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-sites-panel',
@@ -8,15 +10,34 @@ import { Site } from '@hcworkspace/data-models/estimate-models';
   styleUrls: ['./sites-panel.component.scss'],
 })
 export class SitesPanelComponent implements OnInit {
+  private currentSelectedSite: Site;
   @Input() isPanelOpen: boolean;
   @Input() isSpinnerVisible: boolean;
   @Output() public saveSite = new EventEmitter<Site>();
   @Output() public closeSitesPanel = new EventEmitter<any>();
+  @Output() public deleteSite = new EventEmitter<string>();
+
+  @Input('selectedSite') set selectedSite(value: Site) {
+    this.currentSelectedSite = value;
+
+    if (this.isPanelOpen) {
+      this.onOpenPanel();
+    }
+  }
+  get selectedSite(): Site {
+    return this.currentSelectedSite;
+  }
+
   siteForm: FormGroup;
   isOnSubmit: boolean;
   selectedCountry: { code: string; name: any };
+  isEdit = false;
 
-  constructor(private formBuilder: FormBuilder) {}
+  constructor(
+    private formBuilder: FormBuilder,
+    private confirmationDialog: ConfirmationDialog,
+    private transloco: TranslocoService
+  ) {}
 
   ngOnInit(): void {
     this.initForm();
@@ -36,13 +57,30 @@ export class SitesPanelComponent implements OnInit {
   }
 
   onOpenPanel() {
-    this.reset();
+    if (this.currentSelectedSite && this.currentSelectedSite.id) {
+      this.isEdit = true;
+      this.siteForm.patchValue(this.currentSelectedSite);
+      if (Object.keys(this.transloco.translateObject('countries')).includes(this.currentSelectedSite.country)) {
+        this.selectedCountry = {
+          code: this.selectedSite.country,
+          name: this.transloco.translate('countries.' + this.selectedSite.country),
+        };
+      } else {
+        this.selectedCountry = null;
+      }
+    } else {
+      this.isEdit = false;
+      this.selectedCountry = null;
+      this.reset();
+    }
   }
 
   reset() {
     this.isOnSubmit = false;
     this.selectedCountry = null;
-    this.siteForm.reset();
+    if (this.siteForm) {
+      this.siteForm.reset();
+    }
   }
 
   onClosePanel() {
@@ -55,7 +93,7 @@ export class SitesPanelComponent implements OnInit {
       return;
     }
     const site: Site = {
-      id: '',
+      id: this.getFormValue('id'),
       name: this.getFormValue('name'),
       addressLine1: this.getFormValue('addressLine1'),
       addressLine2: this.getFormValue('addressLine2'),
@@ -82,5 +120,14 @@ export class SitesPanelComponent implements OnInit {
 
   public get showWarningForInvalidSiteName() {
     return this.siteName.invalid && this.isOnSubmit;
+  }
+
+  onDelete() {
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    deleteDialog.then((dialogResult: any) => {
+      if (dialogResult) {
+        this.deleteSite.emit(this.currentSelectedSite.id);
+      }
+    });
   }
 }

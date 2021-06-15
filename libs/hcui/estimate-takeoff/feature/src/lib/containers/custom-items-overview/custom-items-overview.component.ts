@@ -24,6 +24,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   isAlive = true;
   isCustomItemSubmitted$: Observable<boolean>;
   isCustomItemSpinnerVisible$: Observable<boolean>;
+  isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
 
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
@@ -106,6 +107,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.estimateIndustry$ = this.stateService.estimateIndustry$;
     this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
+    this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
@@ -157,6 +159,8 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.isTakeoffItemSliderOpened = true;
     this.selectedCustomItem = rowEventObject;
     this.selectedCustomItem.quantity = null;
+    this.selectedCustomItem.priceTotal = 0;
+    this.selectedCustomItem.laborTotal = 0;
     this.selectedCustomItem.wbsMetadata = null;
     this.toggleManageWbsSlider(false);
   }

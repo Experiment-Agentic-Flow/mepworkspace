@@ -8,6 +8,7 @@ import { AnnotationObjectInfo, CanvasModule, ToolsService } from '@hcworkspace/c
 import {
   AuditTrailRecord,
   CANVAS_CALLBACK,
+  CANVAS_CALLBACK_TYPE,
   CanvasCommand,
   CanvasObject,
   COMMAND,
@@ -50,6 +51,8 @@ import { CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature'
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
+
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -229,7 +232,8 @@ describe('GraphicalTakeoffComponent', () => {
             isDigitalDrawing: true,
           },
         ]),
-        annotationGroups$: of([<any>{ id: '2343' }]),
+        annotationGroups$: of([<any>{id:"2343"}]),
+        featureServerSideCalculations$: EMPTY,
         currentAnnotation$: of(),
         currencySymbol$: of(),
         currentLineItemQuantity$: of(),
@@ -267,7 +271,7 @@ describe('GraphicalTakeoffComponent', () => {
         userId$: of(),
         featureWBS$: EMPTY,
         lastUsedNode$: EMPTY,
-        featureTakeoffListMgmt$: of(),
+        featureFavoriteListMgmt$: of(),
 
         addCanvasCommand(command: CanvasCommand) {},
         addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode) {},
@@ -417,8 +421,10 @@ describe('GraphicalTakeoffComponent', () => {
         deleteTakeoff(estimateLineItemId: string, itemDescription: string) {},
       };
 
-      const mockLicenseFacade = <any>{
+      const mockLicenseFacade = <any> {
         featureTakeoffListMgmt$: of(true),
+        featureServerSideCalculations$: of(true),
+        featureFavoriteListMgmt$: of(true)
       };
 
       const activatedRouteStub: ActivatedRoute = <any>{
@@ -452,6 +458,7 @@ describe('GraphicalTakeoffComponent', () => {
           DxContextMenuDoubleComponent,
           DxPopupTestDoubleComponent,
           MockTakeoffAddCustomItemComponent,
+          MockComponent(CreateWorkspacePopupComponent),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -526,8 +533,8 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it(`onTakeOffToolbarAddCustomItem should do the following:
-          set activeBottomPanel to addCustomItem 
-          call and set addCustomItemSliderOpen to true 
+          set activeBottomPanel to addCustomItem
+          call and set addCustomItemSliderOpen to true
           call toggleAddTakeoffItemSlider setting the value to false
           set customItemQuantity to 0
           set isActiveTakeoff to false`, () => {
@@ -1817,6 +1824,28 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(addTakeoffPanel.showBusy).toBeFalsy();
     });
+  });
+
+  describe('onCanvasInputRequiredEvent', () => {
+    describe('on "createWorkspaceCallback"', () => {
+      it('should display create workspace popup', () => {
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        const popup: CreateWorkspacePopupComponent = fixture.debugElement.query(
+            By.directive(CreateWorkspacePopupComponent)
+        ).componentInstance;
+
+        spyOn(popup, 'display');
+        component.onCanvasInputRequiredEvent({
+          name: CANVAS_CALLBACK.createWorkspaceCallback,
+          type: CANVAS_CALLBACK_TYPE.input,
+          data: { workspace: { id: 'workspaceId' } },
+        });
+
+        expect(popup.display).toHaveBeenCalledWith({ workspace: { id: 'workspaceId' } });
+      });
+    })
   });
 
   describe('custom item', () => {

@@ -1,4 +1,4 @@
-<mep-drawings-canvas-base
+  <mep-drawings-canvas-base
     [disableCanvasToolbar]="isNoDrawing"
     [selectedItemId]="this.getItemId()"
     (scaleChanged)="onScaleChanged($event)"
@@ -9,6 +9,7 @@
     (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
   >
 </mep-drawings-canvas-base>
+<mep-create-workspace-popup></mep-create-workspace-popup>
 <div id="__old__takeoffMasterContainer">
   <!-- Canvas Context Menu [Commit/Cancel]-->
   <dx-context-menu
@@ -92,6 +93,7 @@
   [wbsNodes]="wbsNodes$ | async"
   [featureWbs]="featureWbs"
   [takeoffMode]="takeoffMode"
+  [isServerSideCalculationsEnabled] = "isServerSideCalculationsFeatureFlagEnabled$ | async"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
   (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"

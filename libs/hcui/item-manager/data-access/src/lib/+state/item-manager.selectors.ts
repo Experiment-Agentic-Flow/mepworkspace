@@ -37,7 +37,7 @@ const getCurrentFolderInfo = createSelector(
 
 export const getPartList = createSelector( getItemManagerState, (state) => state.partList);
 
-export const getTakeoffLists = createSelector( getItemManagerState, (state) => state.takeoffLists);
+export const getFavoriteLists = createSelector( getItemManagerState, (state) => state.favoriteLists);
 
 export const getId = createSelector(getItemManagerState, (state) => state.id);
 
@@ -74,7 +74,7 @@ export const getToolbarItems = createSelector(getItemManagerState, (state) => st
 
 export const getHeader = createSelector(getItemManagerState, (state) => state.header);
 
-export const getTakeoffListsLoaded = createSelector(getItemManagerState, (state) => state.takeoffListsLoaded);
+export const getFavoriteListsLoaded = createSelector(getItemManagerState, (state) => state.favoriteListsLoaded);
 
 
 /* When you navigate away from Item Manager, say back to Estimates and the come back to Item Manager, the whole Item Manager state is reloaded.
@@ -105,7 +105,7 @@ export const itemManagerQuery = {
   getCurrentFolderInfo,
   getPartList,
   getSelectedPartName,
-  getTakeoffLists,
+  getFavoriteLists,
   getSelectedItem,
   getActiveArea,
   getId,
@@ -116,7 +116,7 @@ export const itemManagerQuery = {
   getBreadcrumbs,
   getToolbarItems,
   getHeader,
-  getTakeoffListsLoaded,
+  getFavoriteListsLoaded,
   getCreateCustomItemModalState,
   getPartListForSelectedItemList,
   getMaterialsList,

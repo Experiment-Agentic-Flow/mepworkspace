@@ -25,6 +25,7 @@
   "stay": "Rester",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
+  "allText": "Tout",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
@@ -90,8 +91,7 @@
     "myContent": "Mes catalogues",
     "menu": "Menu",
     "estimateSetup": "Créer une offre",
-    "scheduleItems": "Éléments du schéma",
-    "contracts": "Contrats"
+    "scheduleItems": "Éléments du schéma"
   },
   "summary": {
     "hrs": "hrs",
@@ -646,6 +646,14 @@
     },
     "upload": "Télécharger",
     "uploadYourDrawingsModalTitle": "Télécharger vos dessins",
+    "workspaceProperties": {
+      "createWorkspace": "[Create Workspace]",
+      "cancelButton": "Annuler",
+      "saveButton": "Enregistrer",
+      "nameLabel": "Nom",
+      "namePlaceholder": "Entrer un nom",
+      "nameRequired": "Le nom est requis"
+    },
     "deleteTakeoff": {
       "title": "Supprimer la sélection",
       "deleteButton": "Supprimer",
@@ -743,6 +751,7 @@
   "source": {
     "ItemLibrary": "Bibliothèque d'articles",
     "Assemblies": "Assemblages",
+    "BuildingData": "Trade Service",
     "Custom": "Personnaliser",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
@@ -893,7 +902,7 @@
   "itemManager": {
     "namePlaceholder": "Entrer un nom",
     "industry": "Secteur",
-    "addTakeofflistError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
+    "addFavoriteListError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
     "getPartListError": "An error occured while fetching the list. Please try again.",
@@ -904,14 +913,11 @@
     "addNew": "Ajouter",
     "addNewFolder": "Ajouter un nouveau dossier",
     "addNewItemList": "Ajouter une nouvelle liste d'articles",
-    "addNewTakeoffList": "Ajouter une nouvelle liste de saisie",
     "createItem": "Créer un article",
-
     "editFolder": "Modifier le dossier",
     "editItemList": "Modifier la liste d'articles",
     "editFolderName": "Modifier le nom du dossier",
     "editItemListName": "Modifier le nom de la liste d'articles",
-    "editTakeoffListName": "Modifier le nom de la liste de saisie",
     "editName": "Modifier le nom",
     "delete": "Supprimer",
     "folder": "Dossier",
@@ -920,7 +926,6 @@
     "itemListName": "Nom de la liste d'articles",
     "addFolder": "Ajouter un dossier",
     "addItemList": "Ajouter une liste d'articles",
-    "addTakeoffList": "Ajouter une liste de saisie",
     "folders": "Dossiers",
     "itemLists": "Listes d'articles",
     "backToEstimates": "Retour à la page d'accueil",
@@ -930,13 +935,11 @@
     "itemType": "Type d'article",
     "manufacturer": "Fabricant",
     "startTypingToFilter": "Commencer à taper pour filtrer",
-    "createTakeoffList": "Créer une liste de saisie",
-    "takeoffListName": "Nom de la liste de saisie",
     "loadItemListError": "Erreur lors du chargement de la liste des articles",
     "loadFavoriteError": "loadFavoriteError",
     "saveFavoriteListItemError": "Failed to add item to the list",
     "saveFavoriteListItemSuccess": "Ajouté(s) avec succès dans la liste",
-    "takeoffLists": "Listes préférées",
+    "favoriteLists": "Listes préférées",
     "itemListDuplicateNameMessage": "Veuillez entrer un nom de liste d'éléments unique.",
     "folderDuplicateNameMessage": "Veuillez entrer un nom de dossier unique.",
     "createFolder": "Créer un dossier",
@@ -983,7 +986,7 @@
   "sidebar": {
     "itemLibrary": "Bibliothèque d'articles",
     "assemblyLibrary": "Bibliothèque d'assemblages",
-    "takeoffLists": "Listes préférées"
+    "favoriteLists": "Listes préférées"
   },
   "eula": {
     "decline": "Refuser",
@@ -1165,9 +1168,11 @@
     "noSitesFound": "Aucun site trouvé",
     "typeToFilterOrEnter": "Taper pour filtrer",
     "sitesPanel": {
-      "panelTitle": "Créer un site",
+      "panelTitleForCreate": "Créer un site",
+      "panelTitleForEdit": "Modifier le site",
       "cancelButton": "Annuler",
-      "createButton": "Créer"
+      "createButton": "Créer",
+      "saveButton": "Enregistrer"
     }
   },
   "country-select": {
@@ -1496,40 +1501,6 @@
     "laborValidationRangeMessage": "La main d'œuvre doit être une valeur égale à 0,0 ou plus",
     "priceLaborValidationRangeMessage": "Cette valeur doit être un nombre supérieur à 0"
   },
-  "contracts": {
-    "overview": {
-      "contractsTitle": "Contrats",
-      "createNewContract":"Créer un contrat"
-    },
-    "contractsPanel": {
-      "createContractTitle": "Créer un contrat",
-      "contractId": "ID",
-      "name":"Nom",
-      "description":"Description",
-      "status":"Statut",
-      "contractIdPlaceholder":"Entrer un ID",
-      "contractNamePlaceholder":"Entrer un nom",
-      "contractDescriptionPlaceholder":"Entrer une description",
-      "create":"Créer",
-      "cancel":"Annuler",
-      "idIsRequired": "L'ID est requis",
-      "pleaseEnterUniqueId": "Veuillez entrer un ID unique"
-    },
-    "contractStatuses": {
-      "inProgress": "En cours",
-      "onHold": "En attente",
-      "complete": "Terminé"
-    },
-    "list": {
-      "id": "ID",
-      "name": "Nom",
-      "description": "Description",
-      "creationDate": "Date de création",
-      "status": "Statut"
-    },
-    "failedLoadContracts": "Erreur lors du chargement des contrats",
-    "failedCreateContract": "Erreur lors de l'enregistrement du contrat"
-  },
   "estimateExport": {
     "finalPricing": {
       "finalPricingSheet": "Prix final",
@@ -1631,11 +1602,11 @@
   },
   "toolbarTemplates": {
     "editItemTooltip": "Modifier l'article ",
-    "deleteItemTooltip": "Supprimer l'article"
+    "deleteItemTooltip": "Supprimer l'article",
+    "importList": "Liste d'importation"
   },
   "leftNavigation":{
     "estimates": "Offres",
-    "contracts": "Contrats",
     "drawings": "Dessins",
     "systems": "Systèmes",
     "takeoff": "Saisie",
