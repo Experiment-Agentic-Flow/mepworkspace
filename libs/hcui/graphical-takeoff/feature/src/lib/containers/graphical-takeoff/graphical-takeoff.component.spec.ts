@@ -1210,7 +1210,7 @@ describe('GraphicalTakeoffComponent', () => {
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'createAnnotationGroup');
       component.estimateLineItem = <any>{ id: 'line-item-id', measureType: 'count' };
-
+      component.activeDrawing = { isDigitalDrawing: true };
       component.selectedEstimateLineItem$ = of(<any>{
         id: 'line-item-id',
         itemId: 'item-id',
@@ -1238,6 +1238,8 @@ describe('GraphicalTakeoffComponent', () => {
         name: 'newItem',
         measureType: 'count',
       });
+
+      component.activeDrawing = { id:'drawingId', isDigitalDrawing: true };
       component.estimateLineItem = <any>{ id: '', measureType: null };
       component.ngOnInit();
       fixture.detectChanges(); // runs ngOnInit after setting up spies

@@ -186,13 +186,17 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
             this.stateService.toggleAddTakeoffItemSlider(true);
           }
           this.isAddTakeoffBusy = false;
-          this.stateService.createAnnotationGroup({
-            drawingId: this.activeDrawing.id,
-            estimateId: this.selectedEstimateId,
-            measureType: selectedItem.measureType,
-            estimateLineItemId: selectedItem.id,
-            systemColor: this.TRIMBLE_BLUE_COLOR,
-          });
+
+          // No point in creating the annotation group if you can't draw on it.
+          if (this.activeDrawing.isDigitalDrawing) {
+            this.stateService.createAnnotationGroup({
+              drawingId: this.activeDrawing.id,
+              estimateId: this.selectedEstimateId,
+              measureType: selectedItem.measureType,
+              estimateLineItemId: selectedItem.id,
+              systemColor: this.TRIMBLE_BLUE_COLOR,
+            });
+          }
         }
 
         this.estimateLineItem = { ...selectedItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name };
@@ -600,12 +604,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onHandleOnCanvasDrawingChanged( { drawingId, isScaleSet, isDigitalDrawing }){
     if (this.activeDrawing.id === drawingId) return;
-    
+
     this.stateService.toggleAddTakeoffItemSlider(false);
     this.activeDrawing.id = drawingId;
     this.isScaleSet = isScaleSet;
     if (isScaleSet) {
       if (!isDigitalDrawing) {
+        this.activeDrawing.isDigitalDrawing = false;
         this.closeActiveBottomPanel();
         this.activeBottomPanel = null;
         return;
