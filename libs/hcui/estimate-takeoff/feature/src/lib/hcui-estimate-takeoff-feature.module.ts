@@ -24,6 +24,7 @@ import { TakeoffAuditTrailGridComponent } from './components/takeoff-audit-trail
 import { TakeoffAuditTrailGridConfigFactory } from './components/takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-config-factory';
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { HcuiTakeoffUiModule } from '@hcworkspace/hcui/takeoff/ui';
+import { MenuType } from '@hcworkspace/data-models/estimate-models';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -41,6 +42,7 @@ export const estimateTakeoffRoutes: Route[] = [
         data: {
           featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
           estimatesGuard: { redirectTo: 'estimates' },
+          menuType:MenuType.Estimates
         },
       },
       {
@@ -54,6 +56,7 @@ export const estimateTakeoffRoutes: Route[] = [
         data: {
           featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
           estimatesGuard: { redirectTo: 'estimates' },
+          menuType:MenuType.Estimates
         },
       },
       {
@@ -67,6 +70,7 @@ export const estimateTakeoffRoutes: Route[] = [
         data: {
           featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
           estimatesGuard: { redirectTo: 'estimates' },
+          menuType:MenuType.Estimates
         },
       },
       {
@@ -80,6 +84,7 @@ export const estimateTakeoffRoutes: Route[] = [
         data: {
           featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
           estimatesGuard: { redirectTo: 'estimates' },
+          menuType:MenuType.Estimates
         },
       },
     ],

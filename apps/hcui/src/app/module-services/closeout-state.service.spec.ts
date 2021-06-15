@@ -6,7 +6,7 @@ import { CloseoutStateApiService } from './closeout-state.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
 
-describe('TakeoffStateService', () => {
+describe('CloseoutStateService', () => {
   beforeEach(() => {
     const hideSystemsServiceStub = <any>{
       checkHideSystems() {

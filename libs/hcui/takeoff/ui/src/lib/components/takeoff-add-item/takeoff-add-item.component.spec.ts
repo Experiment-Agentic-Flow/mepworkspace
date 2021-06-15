@@ -226,14 +226,6 @@ describe('TakeoffAddItemComponent', () => {
     expect(formCanceledSpy).toHaveBeenCalled();
   });
 
-  it('shoud return the correct contentViewType value from the enum', () => {
-    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.contentViewType.UK).toEqual(ContentViewType.UK);
-  });
-
   it('should emit estimateLineItemQuantityCleared event when quantity is cleared', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
@@ -359,4 +351,135 @@ describe('TakeoffAddItemComponent', () => {
 
     expect(component.manageWbsOptionClicked.emit).toHaveBeenCalled();
   });
-});
+
+  describe('SizeString', () => {
+    it('should show default non size string text if customer region is swiss', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.Swiss;
+      fixture.componentInstance.isSliderOpened = true;
+
+      fixture.detectChanges();
+
+      const sizeString = fixture.debugElement.query(By.css('#sizeString')).query(By.css('.takeoff-item-detail-content'))
+        .nativeElement as HTMLDivElement;
+      expect(sizeString.innerText).toEqual('--');
+    });
+
+    it('should show default non size string text if estimate line item is assembly', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.UK;
+      fixture.componentInstance.isSliderOpened = true;
+      fixture.componentInstance.estimateLineItem = <any>{ isAssembly: true };
+
+      fixture.detectChanges();
+
+      const sizeString = fixture.debugElement.query(By.css('#sizeString')).query(By.css('.takeoff-item-detail-content'))
+        .nativeElement as HTMLDivElement;
+      expect(sizeString.innerText).toEqual('--');
+    });
+
+    it('should show default non size string text if estimate line item is not defined', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.UK;
+      fixture.componentInstance.isSliderOpened = true;
+
+      fixture.detectChanges();
+
+      const sizeString = fixture.debugElement.query(By.css('#sizeString')).query(By.css('.takeoff-item-detail-content'))
+        .nativeElement as HTMLDivElement;
+      expect(sizeString.innerText).toEqual('--');
+    });
+
+    it("should show default non size string text if estimate line item's size string is empty/whitespace", () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.UK;
+      fixture.componentInstance.estimateLineItem = <any>{ sizeString: '   ' };
+      fixture.componentInstance.isSliderOpened = true;
+
+      fixture.detectChanges();
+
+      const sizeString = fixture.debugElement.query(By.css('#sizeString')).query(By.css('.takeoff-item-detail-content'))
+        .nativeElement as HTMLDivElement;
+      expect(sizeString.innerText).toEqual('--');
+    });
+
+    it("should show default non size string text if estimate line item's size string is \'No Size\'", () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.UK;
+      fixture.componentInstance.estimateLineItem = <any>{ sizeString: 'No Size' };
+      fixture.componentInstance.isSliderOpened = true;
+
+      fixture.detectChanges();
+
+      const sizeString = fixture.debugElement.query(By.css('#sizeString')).query(By.css('.takeoff-item-detail-content'))
+        .nativeElement as HTMLDivElement;
+      expect(sizeString.innerText).toEqual('--');
+    });
+
+    it("should show appropriate size string", () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.UK;
+      fixture.componentInstance.estimateLineItem = <any>{ sizeString: '1*1*1' };
+      fixture.componentInstance.isSliderOpened = true;
+
+      fixture.detectChanges();
+
+      const sizeString = fixture.debugElement.query(By.css('#sizeString')).query(By.css('.takeoff-item-detail-content'))
+        .nativeElement as HTMLDivElement;
+      expect(sizeString.innerText).toEqual('1*1*1');
+    });
+  });
+
+  describe('CatalogNumber', () => {
+    it('should show default non catalog number text if estimate line item is assembly', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.UK;
+      fixture.componentInstance.isSliderOpened = true;
+      fixture.componentInstance.estimateLineItem = <any>{ isAssembly: true };
+
+      fixture.detectChanges();
+
+      const catalogNumber = fixture.debugElement.query(By.css('#catalogNumber')).query(By.css('.takeoff-item-detail-content'))
+        .nativeElement as HTMLDivElement;
+      expect(catalogNumber.innerText).toEqual('--');
+    });
+
+    it('should show default non catalog number text if estimate line item is not defined', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.UK;
+      fixture.componentInstance.isSliderOpened = true;
+
+      fixture.detectChanges();
+
+      const catalogNumber = fixture.debugElement.query(By.css('#catalogNumber')).query(By.css('.takeoff-item-detail-content'))
+        .nativeElement as HTMLDivElement;
+      expect(catalogNumber.innerText).toEqual('--');
+    });
+
+    it("should show default non catalog number text if estimate line item's catalog number is empty/whitespace", () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.UK;
+      fixture.componentInstance.estimateLineItem = <any>{ catalogNumber: '   ' };
+      fixture.componentInstance.isSliderOpened = true;
+
+      fixture.detectChanges();
+
+      const catalogNumber = fixture.debugElement.query(By.css('#catalogNumber')).query(By.css('.takeoff-item-detail-content'))
+        .nativeElement as HTMLDivElement;
+      expect(catalogNumber.innerText).toEqual('--');
+    });
+
+    it("should show appropriate catalogNumber", () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.UK;
+      fixture.componentInstance.estimateLineItem = <any>{ catalogNumber: 'Catalog Number' };
+      fixture.componentInstance.isSliderOpened = true;
+
+      fixture.detectChanges();
+
+      const catalogNumber = fixture.debugElement.query(By.css('#catalogNumber')).query(By.css('.takeoff-item-detail-content'))
+        .nativeElement as HTMLDivElement;
+      expect(catalogNumber.innerText).toEqual('Catalog Number');
+    });
+  });
+}); 
