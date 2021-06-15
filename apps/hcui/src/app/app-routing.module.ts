@@ -27,7 +27,6 @@ import {
   SystemsResolver,
   TheronGuard,
 } from '@hcworkspace/adminpicklist';
-import { contractsRoutes } from '@hcworkspace/hcui/contracts/feature';
 import { uiCommonRoutes } from '@hcworkspace/ui-common';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
 import {
@@ -308,12 +307,6 @@ const appRoutes: Routes = [
     data :{
       menuType:MenuType.Home
     }
-  },
-  {
-    path: 'contracts',
-    children: [...contractsRoutes],
-    data: { featureFlagGuard: { name: 'TruEst_ContractManagement', redirectTo: 'estimates' } },
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
   },
   {
     path: 'directcosts',
