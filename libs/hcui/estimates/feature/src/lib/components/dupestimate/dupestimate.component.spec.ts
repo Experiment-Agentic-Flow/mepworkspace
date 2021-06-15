@@ -158,7 +158,6 @@ describe('DupestimateComponent', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
-      isFinalPricingLoaded: false,
       contentLanguage: 'en'
     };
 
@@ -199,7 +198,6 @@ describe('DupestimateComponent', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
-      isFinalPricingLoaded: false,
       contentLanguage: 'en'
     };
 
@@ -241,7 +239,6 @@ describe('DupestimateComponent', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
-      isFinalPricingLoaded: false,
       contentLanguage: 'en'
     };
 
@@ -282,7 +279,6 @@ describe('DupestimateComponent', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
-      isFinalPricingLoaded: false,
       contentLanguage: 'en'
     };
 

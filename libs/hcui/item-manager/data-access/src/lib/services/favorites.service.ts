@@ -35,6 +35,9 @@ export class FavoritesService {
       case 'topaz-electrical-ca':
         this.createTopazCaFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
+      case 'assemblies':
+        this.createAssembliesFavoriteItem(favoriteId, searchItem.data, sortOrder);
+        break;
     }
   }
 
@@ -117,5 +120,21 @@ export class FavoritesService {
     }
 
     this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
+  }
+
+  private createAssembliesFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number ) {
+    const favoriteListItem: FavoriteItemViewModel = <any>{
+        id: Guid.create().toString(),
+        sourceId: searchItemData.assemblyId,
+        source: FavoriteSource.Assemblies,
+        sortOrder: sortOrder,
+        description: searchItemData.name,
+        manufacturer: "",
+        catalogNumber: "",
+        itemType: searchItemData.group,
+        size: "",
+      }
+  
+      this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
   }
 }

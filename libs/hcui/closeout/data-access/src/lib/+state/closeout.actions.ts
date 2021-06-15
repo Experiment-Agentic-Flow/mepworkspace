@@ -4,9 +4,8 @@ import {
   LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, SubContractorGroup,
   SubContractor, FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel,
   GeneralExpensePricingModel, SubContractorsPricingModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, AllLaborPayloadModel,
-  Breakdown, BreakdownPayloadModel, GlobalFactors
+  Breakdown, BreakdownPayloadModel, GlobalFactors, BreakdownsPayload, LaborHoursBreakdown
 } from '../models';
-
 export enum CloseoutActionTypes {
   ApiErrorCloseout = 'API Error Closeout',
   LoadLabor = '[Closeout] Load Labor',
@@ -68,9 +67,16 @@ export enum CloseoutActionTypes {
   UpdateTotals = "[Closeout] UpdateTotals",
   FinalPricingTotalsUpdated = "[Closeout] FinalPricingTotalsUpdated",
   LoadTotalLabor = "[Closeout] LoadTotalLabor",
-  TotalLaborLoaded = "[Closeout] TotalLaborLoaded"
+  TotalLaborLoaded = "[Closeout] TotalLaborLoaded",
+  LoadTotalLaborUsingLineItemData = "[Closeout] LoadTotalLaborUsingLineItemData",
+  LoadTotalLaborFromLineItem = "[Closeout] Load Total Labor From Line Item",
+  LoadTotalLaborFromLineItemSuccess = "[Closeout] Load Total Labor From Line Item Success",
+  LoadLaborDetailFromLineItem = "[Closeout] Load Labor Detail From Line Item",
+  LoadLaborDetailFromLineItemSuccess = "[Closeout] Load Labor Detail From Line Item Success",
+  LoadTotalPriceFromLineItem = "[Closeout] Load Total Price From Line Item",
+  LoadTotalPriceFromLineItemSuccess = "[Closeout] Load Total Price From Line Item Success",
+  LoadLineItemError = "[Closeout] Load Line Item Error"
 }
-
 
 export class ApiErrorCloseout implements Action {
   readonly type = CloseoutActionTypes.ApiErrorCloseout;
@@ -100,6 +106,11 @@ export class LoadLabor implements Action {
 
 export class LoadTotalLabor implements Action {
   readonly type = CloseoutActionTypes.LoadTotalLabor;
+}
+
+export class LoadTotalLaborUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.LoadTotalLaborUsingLineItemData;
+  constructor(public payload: BreakdownsPayload) {}
 }
 
 export class LaborLoaded implements Action {
@@ -384,6 +395,42 @@ export class UpdateWbsBreakdownsModel implements Action {
 }
 //END BREAKDOWN
 
+//BEGIN CLOSEOUT USING LINE ITEM DATA
+export class LoadTotalLaborFromLineItem implements Action {
+  readonly type = CloseoutActionTypes.LoadTotalLaborFromLineItem;
+  constructor(public selectedEstimateId: string) { }
+}
+
+export class LoadTotalLaborFromLineItemSuccess implements Action {
+  readonly type = CloseoutActionTypes.LoadTotalLaborFromLineItemSuccess;
+  constructor(public totalLabor: number) { }
+}
+
+export class LoadLaborDetailFromLineItem implements Action {
+  readonly type = CloseoutActionTypes.LoadLaborDetailFromLineItem;
+  constructor(public selectedEstimateId: string) { }
+}
+
+export class LoadLaborDetailFromLineItemSuccess implements Action {
+  readonly type = CloseoutActionTypes.LoadLaborDetailFromLineItemSuccess;
+  constructor(public breakdowns: {drawingBreakdowns: LaborHoursBreakdown[], wbsBreakdowns: LaborHoursBreakdown[]}) { }
+}
+
+export class LoadTotalPriceFromLineItem implements Action {
+  readonly type = CloseoutActionTypes.LoadTotalPriceFromLineItem;
+  constructor(public selectedEstimateId: string) { }
+}
+
+export class LoadTotalPriceFromLineItemSuccess implements Action {
+  readonly type = CloseoutActionTypes.LoadTotalPriceFromLineItemSuccess;
+  constructor(public totalPrice: number) { }
+}
+
+export class LoadLineItemError implements Action {
+  readonly type = CloseoutActionTypes.LoadLineItemError;
+  constructor(public payload: any) { }
+}
+//END CLOSEOUT USING LINE ITEM DATA
 
 export type CloseoutAction =
   ApiErrorCloseout |
@@ -395,6 +442,7 @@ export type CloseoutAction =
   TotalLaborLoaded |
   LaborLoadError |
   LoadTotalLabor |
+  LoadTotalLaborUsingLineItemData |
 
   CreateLaborPayloadModel |
   CreateLaborPayloadModelSaved |
@@ -460,7 +508,15 @@ export type CloseoutAction =
   ResetFinalPricing |
   FinalPricingTotalsUpdated|
   UpdateLaborPricingModel|
-  UpdateTotals ;
+  UpdateTotals|
+
+  LoadTotalLaborFromLineItem |
+  LoadTotalLaborFromLineItemSuccess |
+  LoadLaborDetailFromLineItem |
+  LoadLaborDetailFromLineItemSuccess |
+  LoadTotalPriceFromLineItem |
+  LoadTotalPriceFromLineItemSuccess |
+  LoadLineItemError;
 
 
 export const fromCloseoutActions = {
@@ -473,6 +529,7 @@ export const fromCloseoutActions = {
   LaborLoaded,
   TotalLaborLoaded,
   LaborLoadError,
+  LoadTotalLaborUsingLineItemData,
 
   CreateLaborPayloadModel,
   CreateLaborPayloadModelSaved,
@@ -535,5 +592,13 @@ export const fromCloseoutActions = {
   UpdateDrawingsBreakdownsModel,
   UpdateWbsBreakdownsModel,
 
-  FinalPricingTotalsUpdated
+  FinalPricingTotalsUpdated,
+
+  LoadTotalLaborFromLineItem,
+  LoadTotalLaborFromLineItemSuccess,
+  LoadLaborDetailFromLineItem,
+  LoadLaborDetailFromLineItemSuccess,
+  LoadTotalPriceFromLineItem,
+  LoadTotalPriceFromLineItemSuccess,
+  LoadLineItemError
 };

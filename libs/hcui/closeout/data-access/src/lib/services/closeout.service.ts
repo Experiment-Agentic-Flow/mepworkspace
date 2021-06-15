@@ -4,7 +4,8 @@ import { Observable } from 'rxjs';
 import {
   LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel,
   FinalPricingPayloadModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, AllLaborPayloadModel,
-  BreakdownPayloadModel
+  BreakdownPayloadModel,
+  BreakdownsPayload
 } from '../models/index';
 import { CloseoutConfig } from '../config/closeoutConfig';
 
@@ -29,8 +30,24 @@ export class CloseoutService {
     return this.httpClient.get<AllLaborPayloadModel>(this.config.closeoutURI + '/labor/completelabor/' + estimateId);
   }
 
+  getTotalLaborUsingLineItemData(estimateId: string, payload: BreakdownsPayload): Observable<AllLaborPayloadModel> {
+    return this.httpClient.post<AllLaborPayloadModel>(
+      this.config.closeoutURI +
+        '/v2/labor/completelabor/' +
+        estimateId, payload
+    );
+  }
+
   saveLabor(labor: LaborPayloadModel): Observable<LaborPayloadModel> {
     return this.httpClient.post<LaborPayloadModel>(this.config.closeoutURI + '/labor', labor);
+  }
+
+  getTotalLaborFromLineItem(estimateId: string): Observable<number> {
+    return this.httpClient.get<number>(`${this.config.estimateLineItemURI}/labor/total/${estimateId}`);
+  }
+
+  getLaborDetailFromLineItem(estimateId: string): Observable<any> {
+    return this.httpClient.get<any>(`${this.config.estimateLineItemURI}/labor/detail/${estimateId}`);
   }
   //END LABOR
 
@@ -101,6 +118,10 @@ export class CloseoutService {
   updateFinalPricingTotals(payload: FinalPricingPayloadModel): Observable<FinalPricingTOMmodel> {
     const headers = new HttpHeaders().set("skipLicense", "");
     return this.httpClient.post<FinalPricingTOMmodel>(this.config.closeoutURI + '/finalpricing/totals', payload, { headers });
+  }
+
+  getTotalPriceFromLineItem(estimateId: string): Observable<number> {
+    return this.httpClient.get<number>(`${this.config.estimateLineItemURI}/price/total/${estimateId}`);
   }
   //END FINAL PRICING
 
