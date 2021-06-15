@@ -53,7 +53,6 @@ import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 
-
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
@@ -231,7 +230,7 @@ describe('GraphicalTakeoffComponent', () => {
             isDigitalDrawing: true,
           },
         ]),
-        annotationGroups$: of([<any>{id:"2343"}]),
+        annotationGroups$: of([<any>{ id: '2343' }]),
         featureServerSideCalculations$: EMPTY,
         currentAnnotation$: of(),
         currencySymbol$: of(),
@@ -302,25 +301,26 @@ describe('GraphicalTakeoffComponent', () => {
         resetSelectedEstimateLineItem: () => {},
         saveCalibratedDrawingScale() {},
         saveNonTakeoffAnnotations: jasmine.createSpy('saveNonTakeoffAnnotations'),
-        saveTakeoff(takeoffModel: TakeoffViewModel, counts: any) { },
-        selectDrawing(drawing: any) { },
-        selectDrawingScale(scaleId: string) { },
-        setSelectedLineItem(){},
-        updateSelectedLineItemQuantity(){},
-        toggleAddTakeoffItemSlider: () => { },
-        toggleCanvasRefresh() { },
-        unloadTakeoff() { },
-        updateAnnotationGroup(group,quantity) {},
+        saveTakeoff(takeoffModel: TakeoffViewModel, counts: any) {},
+        selectDrawing(drawing: any) {},
+        selectDrawingScale(scaleId: string) {},
+        setSelectedLineItem() {},
+        updateSelectedLineItemQuantity() {},
+        toggleAddTakeoffItemSlider: () => {},
+        toggleCanvasRefresh() {},
+        unloadTakeoff() {},
+        updateAnnotationGroup(group, quantity) {},
         updateAnnotationsAndEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
           return of();
         },
-        updateCustomItemSpinnerSource(showSpinner: boolean){},
-        updateCustomItemSubmittedSource(shouldClearForm: boolean){},
-        updateCurrentAnnotationGroup(shapes: CanvasObject[]) { },
-        updateNewRunQuantity(quantity: number, isUkLicense: boolean) { },
-        updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean) { },
-        updateSelectedLineItemMeasureType(measureType: string) { },
-        toggleManageWbsSlider() { },
+        updateCustomItemSpinnerSource(showSpinner: boolean) {},
+        updateCustomItemSubmittedSource(shouldClearForm: boolean) {},
+        updateCurrentAnnotationGroup(shapes: CanvasObject[]) {},
+        updateNewRunQuantity(quantity: number, isUkLicense: boolean) {},
+        updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean) {},
+        updateSelectedLineItemMeasureType(measureType: string) {},
+        toggleManageWbsSlider() {},
+        selectEstimateLineItemSize() {},
       };
       const mockEstimateTakeoffConfig = {};
 
@@ -420,10 +420,10 @@ describe('GraphicalTakeoffComponent', () => {
         deleteTakeoff(estimateLineItemId: string, itemDescription: string) {},
       };
 
-      const mockLicenseFacade = <any> {
+      const mockLicenseFacade = <any>{
         featureTakeoffListMgmt$: of(true),
         featureServerSideCalculations$: of(true),
-        featureFavoriteListMgmt$: of(true)
+        featureFavoriteListMgmt$: of(true),
       };
 
       const activatedRouteStub: ActivatedRoute = <any>{
@@ -858,7 +858,6 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.activeCommand).toEqual(oldActiveCommand); //nothings changed
       });
 
-
       it('onScaleChanged() calls updateAnnotationsAndEstimateItemsForScaleChange()', () => {
         const updateAnnotationsAndEstimateItemsForScaleChangeSpy = spyOn(
           component,
@@ -972,24 +971,24 @@ describe('GraphicalTakeoffComponent', () => {
       it('should call onHandleOnCanvasDrawingChanged when isDigitalDrawing is true', () => {
         const stateService = TestBed.inject(StateService);
         spyOn(stateService, 'toggleAddTakeoffItemSlider');
-  
+
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
-        const canvasDrawingChanged = { 'drawingId': 'selectedDrawingId_1234', 'isScaleSet': true, 'isDigitalDrawing': true };
+        const canvasDrawingChanged = { drawingId: 'selectedDrawingId_1234', isScaleSet: true, isDigitalDrawing: true };
         component.onHandleOnCanvasDrawingChanged(canvasDrawingChanged);
-  
+
         expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
       });
 
       it('should call onHandleOnCanvasDrawingChanged when isDigitalDrawing is false', () => {
         const stateService = TestBed.inject(StateService);
         spyOn(stateService, 'toggleAddTakeoffItemSlider');
-  
+
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
-        const canvasDrawingChanged = { 'drawingId': 'selectedDrawingId_1234', 'isScaleSet': true, 'isDigitalDrawing': false };
+        const canvasDrawingChanged = { drawingId: 'selectedDrawingId_1234', isScaleSet: true, isDigitalDrawing: false };
         component.onHandleOnCanvasDrawingChanged(canvasDrawingChanged);
-  
+
         expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
       });
     });
@@ -1612,8 +1611,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
     });
-
-   });
+  });
 
   describe('isActiveTakeoff$', () => {
     it('should set isActiveTakeoff to true if currentAnnotation group has annotations', fakeAsync(() => {
@@ -1922,7 +1920,8 @@ describe('GraphicalTakeoffComponent', () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       component.activeDrawing = {
-        id: 'mockDrawingId1', name: 'MockSVGDrawing'
+        id: 'mockDrawingId1',
+        name: 'MockSVGDrawing',
       };
       fixture.detectChanges();
       addItemSubject.next({ providerKey: 'graphicaltakeoffitemprovider', data: { id: '1' } });
@@ -2182,6 +2181,19 @@ describe('GraphicalTakeoffComponent', () => {
     fixture.detectChanges();
 
     expect(stateService.updateSelectedLineItemQuantity).toHaveBeenCalledWith(2);
+  });
+
+  it('should call the state service when the size is changed', () => {
+    const stateService = TestBed.inject(StateService);
+    spyOn(stateService, 'selectEstimateLineItemSize');
+
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+
+    component.onSizeChanged('big');
+    fixture.detectChanges();
+
+    expect(stateService.selectEstimateLineItemSize).toHaveBeenCalledWith('big');
   });
 
   it('getMeasureType() should return estimate item measure type or custom item measure type based on takeoff mode', () => {

@@ -97,6 +97,14 @@ describe('TakeoffAddItemComponent', () => {
     expect(measureSpy).toHaveBeenCalledWith('test');
   });
 
+  it('should emit sizeChanged when onSizeChanged is called', () => {
+    const sizeSpy = spyOn(component.sizeChanged, 'emit');
+
+    component.onSizeChanged('bigger');
+
+    expect(sizeSpy).toHaveBeenCalledWith('bigger');
+  });
+
   it("should update the price and labor when it's emited", () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
