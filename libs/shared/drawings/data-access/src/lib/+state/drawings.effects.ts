@@ -27,8 +27,6 @@ import {
   EditDrawingRotation,
   EditDrawingRotationError,
   SaveCalibratedDrawingScaleError,
-  RequestUploadDrawing,
-  RequestUploadDrawingError,
   UploadDrawingSuccess,
   UploadDrawing,
   UploadDrawingError,
@@ -220,7 +218,7 @@ export class DrawingsEffects {
       return new RequestUploadDrawingBatchError(error);
     }
   });
-  
+
   @Effect()
   uploadDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.UploadDrawing, {
     run: (action: UploadDrawing, state: DrawingsState) => {

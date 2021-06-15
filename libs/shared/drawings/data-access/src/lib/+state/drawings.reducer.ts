@@ -328,7 +328,7 @@ function getConversionFinishedTime(pages: Page[]) {
 }
 
 function sortPagesByPageNumber(pages: Page[]) {
-  return pages.sort((page1, page2) => page1.pageNumber > page2.pageNumber ? 1 : 0);
+  return pages.sort((page1, page2) => page1.pageNumber > page2.pageNumber ? 1 : -1);
 }
 
 function getTotalTimeSeconds(uploaded: Date, finished: Date) {
