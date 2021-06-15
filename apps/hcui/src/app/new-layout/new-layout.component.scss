@@ -8,7 +8,26 @@
     padding-right: 0;
   }
   .sidebar-no-expanded ::ng-deep .menu-item-content{
-    padding-left: 10px;
+    padding-left: 0px;
+  }
+  .sidebar-no-expanded ::ng-deep.center {
+    text-align: center;
+  }
+  .sidebar-no-expanded ::ng-deep.menu-toggle-arrow {
+    font-size: 19px;
+  }
+  .sidebar-no-expanded ::ng-deep.ticons-chevron_down {
+    &:before {
+      content:"\f174" ;
+    }
+  }
+  .sidebar-no-expanded ::ng-deep.ticons-chevron_up {
+    &:before {
+      content:"\f173" ;
+    }
+  }
+  .sidebar-no-expanded ::ng-deep.menu-icon.menu-expanded {
+    margin-left: 16px;
   }
   .sidebar-no-expanded ::ng-deep #left-sidebar{
     ::ng-deep .menu-toggle-arrow{
