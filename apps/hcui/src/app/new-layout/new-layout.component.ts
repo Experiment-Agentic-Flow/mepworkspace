@@ -32,6 +32,8 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
   userEmail: string;
   isCollapseMenu = false;
   routesWithoutSidebar = ['/customers', '/eula/download'];
+  isMarginTopShown: boolean;
+  routesWithMarginTop = ['/drawings', '/systems']
 
   constructor(
     private ipAddressFacade: IpAddressFacade,
@@ -112,6 +114,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
       )
       .subscribe((navEvent: NavigationEnd) => {
         this.isSidebarShown = !this.routesWithoutSidebar.includes(navEvent.url);
+        this.isMarginTopShown = this.routesWithMarginTop.includes(navEvent.url);
       });
 
     const routeStarted$ = this.router.events.pipe(
