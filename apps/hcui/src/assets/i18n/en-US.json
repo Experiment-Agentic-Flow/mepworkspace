@@ -1017,7 +1017,12 @@
     "cancelRun": "Cancel Run",
     "perimeter": "Perimeter",
     "area": "Area",
-    "stickyNoteText": "Enter your note"
+    "stickyNoteText": "Enter your note",
+    "copy-paste":{
+      "rules-messages":{
+        "notAllowCopy":""
+      }
+    }
   },
   "contacts": {
     "title": "Contacts",
