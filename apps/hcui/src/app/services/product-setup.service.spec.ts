@@ -156,13 +156,13 @@ describe('ProductSetupService', () => {
   it('should return trimmet logo when product is TRIMMET and isMenuHidden is false', () => {
     const logo = service.getHeaderIcon('TRIMMET', false);
 
-    expect(logo).toEqual('./assets/images/trimmetLogoOnly.svg');
+    expect(logo).toEqual('../assets/images/blueMidBkg_logoOnly.svg');
   });
 
   it('should return trimmet logo with title when product is TRIMMET and isMenuHidden is true', () => {
     const logo = service.getHeaderIcon('TRIMMET', true);
 
-    expect(logo).toEqual('./assets/images/Logo-Metrics-MEP-RGB-1C-White-Horizontal.svg');
+    expect(logo).toEqual('./assets/images/Estimation-MEP-logo.svg');
   });
 
   it('should return trimble logo when product is not defined', () => {

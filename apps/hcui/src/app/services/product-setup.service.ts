@@ -30,13 +30,8 @@ export class ProductSetupService {
 
   getHeaderIcon(product: string, isMenuHidden: boolean): string {
     let logo = './assets/images/trimbleLogo.svg';
-    if (product === this.truEst) {
+    if (product === this.truEst || product === this.trimmet) {
       logo = isMenuHidden ? './assets/images/Estimation-MEP-logo.svg' : '../assets/images/blueMidBkg_logoOnly.svg';
-    }
-    if (product === this.trimmet) {
-      logo = isMenuHidden
-        ? './assets/images/Logo-Metrics-MEP-RGB-1C-White-Horizontal.svg'
-        : './assets/images/trimmetLogoOnly.svg';
     }
     return logo;
   }
