@@ -94,10 +94,6 @@ export class TakeoffAddItemComponent implements OnChanges {
     this.measureTypeChanged.emit($event);
   }
 
-  get contentViewType(): typeof ContentViewType {
-    return ContentViewType;
-  }
-
   private updateLaborAndPriceModel() {
     this.priceLaborQuantity = this.estimateLineItem
       ? {
@@ -129,5 +125,26 @@ export class TakeoffAddItemComponent implements OnChanges {
     this.estimateLineItem.laborTotal = this.priceLaborQuantity.labor.totalLabor;
     this.estimateLineItem.priceLaborUnit = this.priceLaborQuantity.priceLaborUnit;
     this.estimateLineItem.priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
+  }
+
+  get sizeString(): string {
+    if (
+      this.viewType === ContentViewType.Swiss ||
+      this.estimateLineItem?.isAssembly ||
+      !this.estimateLineItem?.sizeString?.trim() ||
+      this.estimateLineItem.sizeString.trim().toLocaleLowerCase() === 'no size'
+    ) {
+      return '--';
+    }
+
+    return this.estimateLineItem.sizeString;
+  }
+
+  get catalogNumber(): string {
+    if (this.estimateLineItem?.isAssembly || !this.estimateLineItem?.catalogNumber?.trim()) {
+      return '--';
+    }
+
+    return this.estimateLineItem.catalogNumber;
   }
 }

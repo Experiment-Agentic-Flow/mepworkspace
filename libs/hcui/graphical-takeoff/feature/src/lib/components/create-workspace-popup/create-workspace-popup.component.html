@@ -13,13 +13,36 @@
   (onHiding)="cancel()"
 >
   <div>
-    <div class="dialog-buttons">
-      <button id="createWorkspaceCancelButton" class="theme-button-secondary" (click)="cancel()">
-        {{ d('cancelButton') }}
-      </button>
-      <button id="createWorkspaceSaveButton" class="theme-button-primary" (click)="save()">
-        {{ d('saveButton') }}
-      </button>
-    </div>
+    <form id="createWorkspaceForm">
+      <div>
+        <div class="form-group" [formGroup]="form">
+          <label for="createWorkspaceNameInput" class="theme-input-label">
+            {{ d('nameLabel') }}
+            <span class="item-required-mark">&nbsp;*</span>
+          </label>
+          <div class="input-container">
+            <input
+              id="createWorkspaceNameInput"
+              class="theme-input"
+              name="workspaceLabel"
+              formControlName="label"
+              [placeholder]="d('namePlaceholder')"
+              [class.invalid]="label.errors && isFormSubmitted"
+            />
+          </div>
+          <div class="theme-input-error-message" *ngIf="label.errors && isFormSubmitted && label.errors.required">
+            {{ d('nameRequired') }}
+          </div>
+        </div>
+      </div>
+      <div class="dialog-buttons">
+        <button id="createWorkspaceCancelButton" type="button" class="theme-button-secondary" (click)="cancel()">
+          {{ d('cancelButton') }}
+        </button>
+        <button id="createWorkspaceSaveButton" type="submit" class="theme-button-primary" (click)="save()">
+          {{ d('saveButton') }}
+        </button>
+      </div>
+    </form>
   </div>
 </dx-popup>

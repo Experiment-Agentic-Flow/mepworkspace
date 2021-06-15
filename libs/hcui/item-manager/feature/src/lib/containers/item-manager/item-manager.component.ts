@@ -132,7 +132,7 @@ export class ItemManagerComponent implements OnInit {
         break;
       }
       case 'delete': {
-        //add delete method
+        this.deleteButtonClick();
         break;
       }
       default: {
