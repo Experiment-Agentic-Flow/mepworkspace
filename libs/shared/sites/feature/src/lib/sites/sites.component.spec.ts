@@ -24,14 +24,15 @@ describe('SitesComponent', () => {
       country: 'country example',
       city: 'city example',
       addressLine1: 'ad1',
-      addressLine2: 'ad2'
-    }
+      addressLine2: 'ad2',
+    },
   ];
 
   sitesFacadeStub = <any>{
-    openPanel() { },
-    closePanel() { },
-    saveSite(site) { },
+    openPanel() {},
+    closePanel() {},
+    saveSite(site) {},
+    deleteSite(site) {},
     get sites$() {
       return of(sites);
     },
@@ -40,13 +41,13 @@ describe('SitesComponent', () => {
     },
     get isSpinnerVisible$() {
       return of(false);
-    }
+    },
   };
 
   const mockedTranslationMap = {
-    Countryity: "Test",
-    DE: "Test"
-  }
+    Countryity: 'Test',
+    DE: 'Test',
+  };
 
   const translocoServiceStub: TranslocoService = <any>{
     translate() {
@@ -61,9 +62,9 @@ describe('SitesComponent', () => {
     config: {
       availableLangs: ['ro-ro'],
       defaultLang: 'ro-ro',
-      reRenderOnLangChange: false
+      reRenderOnLangChange: false,
     },
-    langChanges$: of()
+    langChanges$: of(),
   };
 
   beforeEach(async(() => {
@@ -73,8 +74,8 @@ describe('SitesComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: SitesFacade, useValue: sitesFacadeStub }
-      ]
+        { provide: SitesFacade, useValue: sitesFacadeStub },
+      ],
     }).compileComponents();
   }));
 
@@ -91,7 +92,7 @@ describe('SitesComponent', () => {
   it('should load all sites', async(() => {
     fixture.whenStable().then(() => {
       let emits: Site[];
-      component.sites$.subscribe(data => {
+      component.sites$.subscribe((data) => {
         emits = data;
       });
       expect(emits).toEqual(sites);
@@ -113,7 +114,7 @@ describe('SitesComponent', () => {
           city: city,
           stateProvince: stateProvince,
           postalCode: postalCode,
-          country: country
+          country: country,
         };
         const expectedAddress = [addressLine1, addressLine2, city, stateProvince, postalCode, country]
           .filter(Boolean)
@@ -142,7 +143,7 @@ describe('SitesComponent', () => {
           city: city,
           stateProvince: stateProvince,
           postalCode: postalCode,
-          country: country
+          country: country,
         };
 
         const address = component.composeSiteAddress(site as any);
@@ -168,7 +169,7 @@ describe('SitesComponent', () => {
       city: 'City',
       stateProvince: 'Region',
       postalCode: 'Zip',
-      country: 'DE'
+      country: 'DE',
     };
     const expectedAddress = ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', translatedCountry]
       .filter(Boolean)
@@ -199,7 +200,7 @@ describe('SitesComponent', () => {
           city: city,
           stateProvince: stateProvince,
           postalCode: postalCode,
-          country: country
+          country: country,
         };
         const expectedAddress = [addressLine1, addressLine2, city, stateProvince, postalCode, translatedCountry]
           .filter(Boolean)
@@ -220,7 +221,7 @@ describe('SitesComponent', () => {
     const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
     const event = {
-      data: { id: selectedId }
+      data: { id: selectedId },
     };
     component.editSelectedSite(event);
     expect(router.navigate).toHaveBeenCalledWith(['sites/details'], { queryParams: { id: selectedId } });
@@ -234,6 +235,23 @@ describe('SitesComponent', () => {
     expect(sitesFacadeStub.openPanel).toHaveBeenCalledTimes(1);
   });
 
+  it('onOpenSitesPanel should reset the selected site', () => {
+    const expectedSite: Site = {
+      id: '',
+      name: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+
+    component.onOpenSitesPanel();
+
+    expect(component.selectedSite).toEqual(expectedSite);
+  });
+
   it('onCloseSitesPanel should close the sites panel', () => {
     spyOn(sitesFacadeStub, 'closePanel');
 
@@ -242,7 +260,7 @@ describe('SitesComponent', () => {
     expect(sitesFacadeStub.closePanel).toHaveBeenCalledTimes(1);
   });
 
-  it('should save the site', () => {
+  it('onSaveSite should save the site', () => {
     const site: Site = {
       id: '123',
       name: 'test',
@@ -256,8 +274,51 @@ describe('SitesComponent', () => {
     spyOn(sitesFacadeStub, 'saveSite');
 
     component.onSaveSite(site);
-    
+
     expect(sitesFacadeStub.saveSite).toHaveBeenCalledTimes(1);
     expect(sitesFacadeStub.saveSite).toHaveBeenCalledWith(site);
+  });
+
+  it('openSitePanelForEdit should call the site facade for openPanel', () => {
+    spyOn(sitesFacadeStub, 'openPanel');
+    const receivedData = {
+      data: null,
+    };
+
+    component.openSitePanelForEdit(receivedData);
+    fixture.detectChanges();
+
+    expect(sitesFacadeStub.openPanel).toHaveBeenCalledTimes(1);
+  });
+
+  it('openSitePanelForEdit should set the selectedSite to the given value', () => {
+    const expectedSite: Site = {
+      id: '123',
+      name: 'test',
+      addressLine1: 'testAddress1',
+      addressLine2: 'testAddress2',
+      city: 'testCity',
+      stateProvince: 'testStateprovince',
+      postalCode: 'testPostalCode',
+      country: 'testCountry',
+    };
+    const receivedData = {
+      data: expectedSite,
+    };
+
+    component.openSitePanelForEdit(receivedData);
+    fixture.detectChanges();
+
+    expect(component.selectedSite).toEqual(expectedSite);
+  });
+
+  it('onDeleteSite should call the site facade with delete action', () => {
+    const expectedSiteId = 'deleteId';
+    spyOn(sitesFacadeStub, 'deleteSite');
+
+    component.onDeleteSite(expectedSiteId);
+
+    expect(sitesFacadeStub.deleteSite).toHaveBeenCalledTimes(1);
+    expect(sitesFacadeStub.deleteSite).toHaveBeenCalledWith(expectedSiteId);
   });
 });

@@ -106,32 +106,47 @@ export class ItemManagerEffects {
     })
   ));
 
-  loadTakeoffLists$ = createEffect(() => this.actions$.pipe(
-    ofType(ItemManagerActions.loadTakeoffLists.type),
+  loadFavoriteLists$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.loadFavoriteLists.type),
     concatMap(action => {
-      return this.itemManagerService.loadTakeoffLists().pipe(
-        map(takeoffLists => {
-          return ItemManagerActions.loadTakeoffListsSuccess(takeoffLists);
+      return this.itemManagerService.loadFavoriteLists().pipe(
+        map(favoriteLists => {
+          return ItemManagerActions.loadFavoriteListsSuccess(favoriteLists);
         }),
         catchError(_ => {
           return of(
-            ItemManagerActions.loadTakeoffListsFailed(this.translocoService.translateObject('itemManager.loadTakeoffListsError'))
+            ItemManagerActions.loadFavoriteListsFailed(this.translocoService.translateObject('itemManager.loadFavoriteListsError'))
           );
         })
       );
     })
   ));
 
-  addTakeoffList$ = createEffect(() => this.actions$.pipe(
-      ofType(ItemManagerActions.addTakeoffList),
-      concatMap((action) => this.itemManagerService.saveTakeoffList(action.payload)),
+  deleteFavoriteList$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.deleteFavoriteList.type),
+    concatMap(action => {
+      return this.itemManagerService.deleteFavoriteList(action.payload).pipe(
+        map(result => {
+          return ItemManagerActions.deleteFavoriteListSuccess(action.payload);
+        }),
+        catchError(_ => {
+          console.error(_);
+          return of(ItemManagerActions.deleteFavoriteListFailed(null));
+        })
+      );
+    })
+  ));
+
+  addFavoriteList$ = createEffect(() => this.actions$.pipe(
+      ofType(ItemManagerActions.addFavoriteList),
+      concatMap((action) => this.itemManagerService.saveFavoriteList(action.payload)),
       switchMap(res => [
-          ItemManagerActions.addTakeoffListSuccess(res),
+          ItemManagerActions.addFavoriteListSuccess(res),
           ItemManagerActions.setSelectedItem(res.id)
       ]),
       catchError(_ => {
          return of(
-           ItemManagerActions.addTakeoffListFailed(this.translocoService.translateObject('itemManager.addTakeofflistError'))
+           ItemManagerActions.addFavoriteListFailed(this.translocoService.translateObject('itemManager.addFavoriteListError'))
          );
        })
   ));

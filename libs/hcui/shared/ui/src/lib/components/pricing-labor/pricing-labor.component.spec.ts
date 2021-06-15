@@ -320,7 +320,7 @@ describe('PricingLaborComponent', () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
       component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
-      
+
       component.priceLaborQuantity = {
         price: { price: 0, totalPrice: 20 },
         labor: { labor: 40, totalLabor: 200 },
@@ -369,8 +369,8 @@ describe('PricingLaborComponent', () => {
     it('should format the total price to 2dp', () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-      component.totalsCalculationsEnabled = false;
-      
+      component.isTotalsCalculationsEnabled = false;
+
       component.priceLaborQuantity = <any>{
         quantity: 10,
         labor: {},
@@ -387,7 +387,7 @@ describe('PricingLaborComponent', () => {
     it('should NOT calculate total price when totals calculations have been disabled', () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-      
+
       component.priceLaborQuantity = <any>{
         quantity: 10,
         labor: {},
@@ -499,7 +499,7 @@ describe('PricingLaborComponent', () => {
     it('should NOT calculate total labor when totals calculations have been disabled', () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-      component.totalsCalculationsEnabled = false;
+      component.isTotalsCalculationsEnabled = false;
 
       const rowData = <any>{ labor: 40, priceLaborUnit: 5 };
       component.priceLaborQuantity = <any>{

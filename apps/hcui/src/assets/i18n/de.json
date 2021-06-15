@@ -25,6 +25,7 @@
   "stay": "Bleiben",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
+  "allText": "Alle",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -90,8 +91,7 @@
     "myContent": "Meine Kataloge",
     "menu": "Menü",
     "estimateSetup": "Offerte einrichten",
-    "scheduleItems": "Zeitplanelemente",
-    "contracts": "Aufträge"
+    "scheduleItems": "Zeitplanelemente"
   },
   "summary": {
     "hrs": "Std",
@@ -646,6 +646,14 @@
     },
     "upload": "Hochladen",
     "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen",
+    "workspaceProperties": {
+      "createWorkspace": "[Create Workspace]",
+      "cancelButton": "Abbrechen",
+      "saveButton": "Speichern",
+      "nameLabel": "Name",
+      "namePlaceholder": "Name eingeben",
+      "nameRequired": "Name ist erforderlich"
+    },
     "deleteTakeoff": {
       "title": "Artikel löschen",
       "deleteButton": "Löschen",
@@ -743,6 +751,7 @@
   "source": {
     "ItemLibrary": "Artikelbibliothek",
     "Assemblies": "Baugruppe",
+    "BuildingData": "Trade Service",
     "Custom": "Benutzerdefiniert",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
@@ -893,7 +902,7 @@
   "itemManager": {
     "namePlaceholder": "Name eingeben",
     "industry": "Branche",
-    "addTakeofflistError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
+    "addFavoriteListError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
     "getPartListError": "An error occured while fetching the list. Please try again.",
@@ -904,13 +913,11 @@
     "addNew": "Neu hinzufügen",
     "addNewFolder": "Neuen Ordner hinzufügen",
     "addNewItemList": "Neue Artikelliste hinzufügen",
-    "addNewTakeoffList": "Neue Artikelliste hinzufügen",
     "createItem": "Artikel erstellen",
     "editFolder": "Ordner bearbeiten",
     "editItemList": "Artikelliste bearbeiten",
     "editFolderName": "Ordnername bearbeiten",
     "editItemListName": "Name der Artikelliste bearbeiten",
-    "editTakeoffListName": "Name der Artikelliste bearbeiten",
     "editName": "Name bearbeiten",
     "delete": "Löschen",
     "folder": "Ordner",
@@ -919,7 +926,6 @@
     "itemListName": "Name der Artikelliste",
     "addFolder": "Ordner hinzufügen",
     "addItemList": "Artikelliste hinzufügen",
-    "addTakeoffList": "Artikelliste hinzufügen",
     "folders": "Ordner",
     "itemLists": "Artikellisten",
     "backToEstimates": "Zurück zu den Offerten",
@@ -929,13 +935,11 @@
     "itemType": "Artikeltyp",
     "manufacturer": "Hersteller",
     "startTypingToFilter": "Zum Filtern Eingabe starten",
-    "createTakeoffList": "Artikelliste erstellen",
-    "takeoffListName": "Name der Artikelliste",
     "loadItemListError": "Fehler beim Laden der Artikelliste",
     "loadFavoriteError": "loadFavoriteError",
     "saveFavoriteListItemError": "Failed to add item to the list",
     "saveFavoriteListItemSuccess": "Erfolgreich zur Liste hinzugefügt",
-    "takeoffLists": "Favoritenlisten",
+    "favoriteLists": "Favoritenlisten",
     "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
     "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
     "createFolder": "Ordner erstellen",
@@ -982,7 +986,7 @@
   "sidebar": {
     "itemLibrary": "Elementebibliothek",
     "assemblyLibrary": "Baugruppenbibliothek",
-    "takeoffLists": "Favoritenlisten"
+    "favoriteLists": "Favoritenlisten"
   },
   "eula": {
     "decline": "Ablehnen",
@@ -1164,9 +1168,11 @@
     "noSitesFound": "Keine Standorte gefunden",
     "typeToFilterOrEnter": "Filterbegriff eingeben",
     "sitesPanel": {
-      "panelTitle": "Standorte erstellen",
+      "panelTitleForCreate": "Standorte erstellen",
+      "panelTitleForEdit": "Baustelle bearbeiten",
       "cancelButton": "Abbrechen",
-      "createButton": "Erstellen"
+      "createButton": "Erstellen",
+      "saveButton": "Speichern"
     }
   },
   "country-select": {
@@ -1495,40 +1501,6 @@
     "laborValidationRangeMessage": "Die Arbeit muss einen Wert von 0,0 oder höher haben",
     "priceLaborValidationRangeMessage": "Dieser Wert muss eine Zahl grösser als 0 sein"
   },
-  "contracts": {
-    "overview": {
-      "contractsTitle": "Aufträge",
-      "createNewContract":"Auftrag erstellen"
-    },
-    "contractsPanel": {
-      "createContractTitle": "Auftrag erstellen",
-      "contractId": "ID",
-      "name":"Name",
-      "description":"Bezeichnung",
-      "status":"Status",
-      "contractIdPlaceholder":"ID eingeben",
-      "contractNamePlaceholder":"Name eingeben",
-      "contractDescriptionPlaceholder":"Beschreibung eingeben",
-      "create":"Erstellen",
-      "cancel":"Abbrechen",
-      "idIsRequired": "ID ist erforderlich",
-      "pleaseEnterUniqueId": "Geben Sie bitte eine eindeutige ID ein"
-    },
-    "contractStatuses": {
-      "inProgress": "In Bearbeitung",
-      "onHold": "In der Warteschleife",
-      "complete": "Abgeschlossen"
-    },
-    "list": {
-      "id": "ID",
-      "name": "Name",
-      "description": "Bezeichnung",
-      "creationDate": "Erstellungsdatum",
-      "status": "Status"
-    },
-    "failedLoadContracts": "Fehler beim Laden der Aufträge",
-    "failedCreateContract": "Fehler beim Speichern des Auftrags"
-  },
   "estimateExport": {
     "finalPricing": {
       "finalPricingSheet": "Endgültige Preisgestaltung",
@@ -1630,11 +1602,11 @@
   },
   "toolbarTemplates": {
     "editItemTooltip": "Artikel bearbeiten",
-    "deleteItemTooltip": "Artikel löschen"
+    "deleteItemTooltip": "Artikel löschen",
+    "importList": "Liste importieren"
   },
   "leftNavigation":{
     "estimates": "Offerten",
-    "contracts": "Aufträge",
     "drawings": "Zeichnungen",
     "systems": "Systeme",
     "takeoff": "Stückliste",

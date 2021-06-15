@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnDestroy, OnInit } from "@angular/core";
+import { Component, ViewChild, OnDestroy, OnInit, Output, EventEmitter } from "@angular/core";
 import { formatDate, getCurrencySymbol, formatNumber } from "@angular/common";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -63,6 +63,8 @@ const emptySendQuoteModel: MantaEmailRequestModel = {
   styleUrls: ['priced-items.component.scss']
 })
 export class PricedItemsComponent implements OnInit, OnDestroy {
+  @Output() canDeactivateChanged = new  EventEmitter<boolean>();
+
   currentSelectBox: SelectBox;
 
   get selectedPricedItems$() {
@@ -710,6 +712,10 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   formatPricePerUnit = (cellInfo) => {
     const converted = Number(cellInfo.value);
     return Number.isNaN(converted) ? cellInfo.value : this.translocoLocaleService.localizeNumber(converted, 'decimal');
+  }
+
+  onCanDeactivateChanged(event) {
+    this.canDeactivateChanged.emit(event);
   }
 
   ngOnDestroy() {

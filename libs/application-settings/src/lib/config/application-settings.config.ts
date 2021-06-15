@@ -1,6 +1,8 @@
-import { LocalesRecord } from "@hcworkspace/data-models/estimate-models";
+import { LocalesRecord, Product } from "@hcworkspace/data-models/estimate-models";
 
 export interface ApplicationSettingsConfig {
   applicationSettingsURI: string;
   regionLocales: LocalesRecord;
+  productSkus: Product[];
+  trialProductSkus: Product[];
 }

@@ -140,21 +140,27 @@ export class DrawingsPage {
     }
 
     async clearDrawingNameUsingBackSpaces(rowNumber): Promise<void> {
+        await this.getEditDrawingNameInputBoxElement(rowNumber).click();
         const enteredText = await this.getDrawingNameInputBoxText(rowNumber);
+
         for (let i = 0; i < enteredText.length; i++) {
             await this.getEditDrawingNameInputBoxElement(rowNumber).sendKeys(protractor.Key.BACK_SPACE);
         }
     }
 
     async renameDrawing(rowNumber, newDrawingName): Promise<void> {
-        await this.getEditDrawingButtonElement(rowNumber).click().then(() => {
-            this.editDrawingInput.sendKeys(newDrawingName + protractor.Key.ENTER)
-        });
+        await this.clickEditDrawingButton(rowNumber);
+        await this.clearDrawingNameInEditDrawingBox(rowNumber);
+        await this.enterNewDrawingName(rowNumber, newDrawingName);
+        // await this.getEditDrawingButtonElement(rowNumber).click().then(() => {
+        //     this.clearDrawingNameInEditDrawingBox(rowNumber);
+        //     this.editDrawingInput.sendKeys(newDrawingName + protractor.Key.ENTER)
+        // });
         await browserWaitUntilInvisibilityOf(this.editDrawingInput, 120000);
     }
 
     async clearDrawingNameInEditDrawingBox(rowNumber): Promise<void> {
-        await this.getEditDrawingNameInputBoxElement(rowNumber).sendKeys(protractor.Key.CONTROL + protractor.Key.DELETE);
+        await this.getEditDrawingNameInputBoxElement(rowNumber).sendKeys(protractor.Key.CONTROL + "a" + protractor.Key.DELETE);
     }
 
     async enterNewDrawingName(rowNumber, newDrawingName): Promise<void> {

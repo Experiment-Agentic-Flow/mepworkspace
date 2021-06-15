@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ElementRef, ViewChild, OnDestroy } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
@@ -6,16 +6,17 @@ import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ContactSelectComponent } from '@hcworkspace/shared/contacts/ui';
 import { MantaEmailRequest, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
-import { Router } from '@angular/router';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-send-quote',
   templateUrl: './send-quote.component.html',
   styleUrls: ['./send-quote.component.scss'],
 })
-export class SendQuoteComponent implements OnInit {
+export class SendQuoteComponent implements OnInit, OnDestroy {
   @Output() closeSendQuotePanel = new EventEmitter<any>();
   @Output() sendQuotePanel = new EventEmitter<any>();
+  @Output() contactsPanelFormChanged = new EventEmitter<any>();
 
   @Input() showSendQuotePanel: boolean;
   @Input() sendQuoteModel: MantaEmailRequest;
@@ -25,6 +26,7 @@ export class SendQuoteComponent implements OnInit {
   @ViewChild('additionalAttachmentUpload') additionalAttachmentUpload: ElementRef;
   @ViewChild(NgForm, { static: true }) submitQuoteForm: NgForm;
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
+  @ViewChild('contactsPanel') contactsPanel;
 
   editingSubject = false;
   isTranslationNeeded = true;
@@ -34,22 +36,37 @@ export class SendQuoteComponent implements OnInit {
   totalFileSizeMB = 0;
   maxNumAttachments = 50; // Currently 50 but made this a variable so we don't have to ctrl+f 50 everywhere if we change this
   contacts$: Observable<Contact[]> = this.stateService.contacts$;
-
+  selectedContactForPanel: Contact;
+  isContactsSpinnerVisible$: Observable<boolean>;
+  isContactsPanelVisible$: Observable<boolean>;
+  alive = true;
+  
   constructor(
     private translocoService: TranslocoService,
     private summaryFacade: SummaryFacade,
-    private stateService: StateService,
-    private router: Router
+    private stateService: StateService
   ) { }
 
   ngOnInit() {
     this.summaryFacade.loadContacts();
+    this.isContactsSpinnerVisible$ = this.stateService.isContactsSpinnerVisible$;
+    this.isContactsPanelVisible$ = this.stateService.isContactsPanelVisible$;
+    this.stateService.alterActionContactStatus$.pipe(takeWhile(() => this.alive)).subscribe((submitContactStatus) => {
+      if (submitContactStatus) {
+        this.contactsPanel.reset();
+      }
+    });
 
     if (!this.sendQuoteModel.subject) {
       this.startEditSubject();
     }
 
     this.translateTemplate();
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
+    this.onCloseContactsPanel();
   }
 
   cancelSendQuote() {
@@ -264,8 +281,35 @@ export class SendQuoteComponent implements OnInit {
     this.sendQuoteModel.vendors = contacts;
   }
 
+  onFormContactChanged(formChanged: any) {
+    this.contactsPanelFormChanged.emit(formChanged.isChangedForm);
+  }
+
   onCreateNewContact(event) {
-    this.router.navigate([{ outlets: { 'create-contact-popup': ['contact'] } }]);
+    this.selectedContactForPanel = {
+      id: '',
+      firstName: '',
+      lastName: '',
+      email: '',
+      phoneNumber: '',
+      company: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+    this.stateService.openContactsPanel();
+  }
+  
+  onCloseContactsPanel() {
+    this.stateService.closeContactsPanel();
+  }
+
+  onSaveContact(contact) {
+    this.stateService.saveContact(contact);
+    this.contactSelectComponent.onContactOnTheFlyCreated(contact);
   }
 
   // Helper function to work around JS not having a replace all function (yet)

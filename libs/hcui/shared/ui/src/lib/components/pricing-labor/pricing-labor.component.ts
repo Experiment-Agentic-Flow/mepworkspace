@@ -15,7 +15,7 @@ export class PricingLaborComponent implements OnInit {
   @Input() editable = false;
   @Input() priceLaborQuantity: PriceLaborQuantity;
   @Input() showPriceLaborUnitColumn = true;
-  @Input() totalsCalculationsEnabled = true;
+  @Input() isTotalsCalculationsEnabled = true;
 
   @Output() priceLaborQuantityEvent = new EventEmitter<PriceLaborQuantity>();
 
@@ -72,7 +72,7 @@ export class PricingLaborComponent implements OnInit {
   }
 
   calculateTotalPrice = (rowData: PriceDataSource): number => {
-    if (!this.totalsCalculationsEnabled) {
+    if (!this.isTotalsCalculationsEnabled) {
       return this.priceLaborQuantity.price.totalPrice;
     }
 
@@ -86,7 +86,7 @@ export class PricingLaborComponent implements OnInit {
   };
 
   calculateTotalLabor = (rowData: LaborDataSource): number => {
-    if (!this.totalsCalculationsEnabled) {
+    if (!this.isTotalsCalculationsEnabled) {
       return this.priceLaborQuantity.labor.totalLabor;
     }
 

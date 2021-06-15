@@ -31,7 +31,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
   userName: string;
   userEmail: string;
   isCollapseMenu = false;
-  routesWithoutSidebar = ['/customers'];
+  routesWithoutSidebar = ['/customers', '/eula/download'];
 
   constructor(
     private ipAddressFacade: IpAddressFacade,

@@ -24,7 +24,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
 import { ItemLibraryComponent } from './containers/item-library/item-library.component';
 import { RouterModule, Routes } from '@angular/router';
-import { TakeoffListsComponent } from './containers/takeoff-lists/takeoff-lists.component';
+import { FavoriteListsComponent } from './containers/favorite-lists/favorite-lists.component';
 import { ItemManagerListComponent } from './components/item-list/item-list.component';
 import { UniqueItemNameDirective } from './components/item-manager-modal/unique-item-name.directive';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
@@ -36,8 +36,8 @@ import { MyContentGuard } from './my-content.guard';
 import { FilterGroupingEditToolbarComponent } from './components/filter-grouping-edit-toolbar/filter-grouping-edit-toolbar.component';
 import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { TakeoffListModalComponent } from './components/takeoff-list-modal/takeoff-list-modal.component';
-import { FavouritesGridConfig } from './containers/takeoff-lists/configuration/favourites-grid.config';
+import { FavoriteListModalComponent } from './components/favorite-list-modal/favorite-list-modal.component';
+import { FavouritesGridConfig } from './containers/favorite-lists/configuration/favourites-grid.config';
 import { FavoriteItemsComponent } from './components/favorite-items/favorite-items.component';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
@@ -49,15 +49,15 @@ export const itemManagerRoutes: Routes = [
     component: ItemManagerComponent,
     children: [
       {
-        path: 'takeofflists/:id',
+        path: 'favorites/:id',
         pathMatch: 'full',
         component: FavoriteItemsComponent,
         canActivate: [FeatureFlagGuard, MepAuthenticateGuard],
         data: { featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } }
       },
       {
-        path: 'takeofflists',
-        component: TakeoffListsComponent,
+        path: 'favorites',
+        component: FavoriteListsComponent,
         data: { itemSelected: 'false', featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } },
         canActivate: [FeatureFlagGuard, MepAuthenticateGuard],
       },
@@ -123,12 +123,12 @@ export const itemManagerRoutes: Routes = [
     CreateCustomItemComponent,
     ItemManagerModalComponent,
     ItemLibraryComponent,
-    TakeoffListsComponent,
+    FavoriteListsComponent,
     UniqueItemNameDirective,
     NoItemsComponent,
     NavigationSidebarComponent,
     FilterGroupingEditToolbarComponent,
-    TakeoffListModalComponent,
+    FavoriteListModalComponent,
     FavoriteItemsComponent
   ]
 })

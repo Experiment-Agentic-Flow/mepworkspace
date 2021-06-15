@@ -26,7 +26,6 @@ export class LeftNavigationComponent implements OnInit {
   setMenuOptions(routeUrl :string) {
     switch (routeUrl) {
       case 'estimates':
-      case 'contracts':
       case 'mycontent':
       case 'sites':
       case 'contacts':

@@ -280,14 +280,16 @@ describe('ContentBrowserShellComponent', () => {
     expect((component as any).selectedItem).toEqual(testObject);
   });
 
-  it('change senection index', () => {
+  it('change selection index', () => {
     component.selectedFilterIds = ['testEvent1', 'testEvent2', 'testEvent3'];
     const expectedResult = ['testEvent1'];
 
     spyOn(contentBrowserFacade, 'updateSelectedFilters');
+    spyOn(contentBrowserFacade, 'changeSelectedEntity');
     component.selectionIndexChanged(1);
 
     expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledWith(expectedResult);
+    expect(contentBrowserFacade.changeSelectedEntity).toHaveBeenCalledWith({});
   });
 
   it('close window', () => {

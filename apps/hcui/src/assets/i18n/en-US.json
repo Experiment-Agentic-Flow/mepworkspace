@@ -25,6 +25,7 @@
   "stay": "Stay",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
+  "allText": "All",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -90,8 +91,7 @@
     "myContent": "My Content",
     "menu": "Menu",
     "estimateSetup": "Estimate Setup",
-    "scheduleItems": "Schedule Items",
-    "contracts": "Contracts"
+    "scheduleItems": "Schedule Items"
   },
   "summary": {
     "hrs": "hrs",
@@ -646,6 +646,14 @@
     },
     "upload": "Upload",
     "uploadYourDrawingsModalTitle": "Upload your drawings",
+    "workspaceProperties": {
+      "createWorkspace": "Create Workspace",
+      "cancelButton": "Cancel",
+      "saveButton": "Save",
+      "nameLabel": "Name",
+      "namePlaceholder": "Enter name",
+      "nameRequired": "Name is required"
+    },
     "deleteTakeoff": {
       "title": "Delete Takeoff",
       "deleteButton": "Delete",
@@ -743,6 +751,7 @@
   "source": {
     "ItemLibrary": "Item Library",
     "Assemblies": "Assemblies",
+    "BuildingData": "Trade Service",
     "Custom": "Custom",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
@@ -893,7 +902,7 @@
   "itemManager": {
     "namePlaceholder": "Enter name",
     "industry": "Industry",
-    "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
+    "addFavoriteListError": "An error occured while saving the favorite list. Please try again.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
     "getPartListError": "An error occured while fetching the list. Please try again.",
@@ -904,7 +913,6 @@
     "addNew": "Add New",
     "addNewFolder": "Add New Folder",
     "addNewItemList": "Add New Item List",
-    "addNewTakeoffList": "Add New Takeoff List",
     "createItem": "Create Item",
     "editFolder": "Edit Folder",
     "editItemList": "Edit Item List",
@@ -918,7 +926,6 @@
     "itemListName": "Item List Name",
     "addFolder": "Add Folder",
     "addItemList": "Add Item List",
-    "addTakeoffList": "Add Takeoff List",
     "folders": "Folders",
     "itemLists": "Item Lists",
     "backToEstimates": "Back to Estimates",
@@ -928,13 +935,11 @@
     "itemType": "Item Type",
     "manufacturer": "Manufacturer",
     "startTypingToFilter": "Start typing to filter",
-    "createTakeoffList": "Create Takeoff List",
-    "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
     "loadFavoriteError": "loadFavoriteError",
     "saveFavoriteListItemError": "Failed to add item to the list",
     "saveFavoriteListItemSuccess": "Successfully added to list",
-    "takeoffLists": "Favorites Lists",
+    "favoriteLists": "Favorites Lists",
     "itemListDuplicateNameMessage": "Please enter a unique item list name.",
     "folderDuplicateNameMessage": "Please enter a unique folder name.",
     "createFolder": "Create Folder",
@@ -981,7 +986,7 @@
   "sidebar": {
     "itemLibrary": "Item Library",
     "assemblyLibrary": "Assembly Library",
-    "takeoffLists": "Favorites Lists"
+    "favoriteLists": "Favorites Lists"
   },
   "eula": {
     "decline": "Decline",
@@ -1163,9 +1168,11 @@
     "noSitesFound": "No sites found",
     "typeToFilterOrEnter": "Type to filter",
     "sitesPanel": {
-      "panelTitle": "Create Site",
+      "panelTitleForCreate": "Create Site",
+      "panelTitleForEdit": "Edit Site",
       "cancelButton": "Cancel",
-      "createButton": "Create"
+      "createButton": "Create",
+      "saveButton": "Save"
     }
   },
   "country-select": {
@@ -1494,40 +1501,6 @@
     "laborValidationRangeMessage": "Labor must be a value of 0.0 or greater",
     "priceLaborValidationRangeMessage": "This value must be a number greater than 0"
   },
-  "contracts": {
-    "overview": {
-      "contractsTitle": "Contracts",
-      "createNewContract": "Create Contract"
-    },
-    "contractsPanel": {
-      "createContractTitle": "Create Contract",
-      "contractId": "ID",
-      "name": "Name",
-      "description": "Description",
-      "status": "Status",
-      "contractIdPlaceholder": "Enter ID",
-      "contractNamePlaceholder": "Enter name",
-      "contractDescriptionPlaceholder": "Enter description",
-      "create": "Create",
-      "cancel": "Cancel",
-      "idIsRequired": "ID is required",
-      "pleaseEnterUniqueId": "Please enter a unique ID"
-    },
-    "contractStatuses": {
-      "inProgress": "In Progress",
-      "onHold": "On Hold",
-      "complete": "Complete"
-    },
-    "list": {
-      "id": "ID",
-      "name": "Name",
-      "description": "Description",
-      "creationDate": "Creation Date",
-      "status": "Status"
-    },
-    "failedLoadContracts": "Failed to load contracts",
-    "failedCreateContract": "Failed to save the contract"
-  },
   "estimateExport": {
     "finalPricing": {
       "finalPricingSheet": "Final Pricing",
@@ -1629,11 +1602,11 @@
   },
   "toolbarTemplates": {
     "editItemTooltip": "Edit Item",
-    "deleteItemTooltip": "Delete Item"
+    "deleteItemTooltip": "Delete Item",
+    "importList": "Import List"
   },
   "leftNavigation":{
     "estimates": "Estimates",
-    "contracts": "Contracts",
     "drawings": "Drawings",
     "systems": "Systems",
     "takeoff": "Takeoff",

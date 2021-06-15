@@ -11,6 +11,7 @@
     [featureWbs]="featureWbs"
     [panelHeight]="'calc(100% - 95px)'"
     [panelTopPosition]="'95px'"
+    [isServerSideCalculationsEnabled] = "isServerSideCalculationsFeatureFlagEnabled$ | async"
     (estimateLineItemSubmitted)="onEstimateLineItemSubmitted($event)"
     (formCanceled)="onCancelForm()"
     [showBusy]="isAddTakeoffBusy"

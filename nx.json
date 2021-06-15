@@ -299,15 +299,6 @@
     "hcui-mcaa-feature": {
       "tags": ["scope:hcui", "type:feature"]
     },
-    "hcui-contracts-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
-    },
-    "hcui-contracts-ui": {
-      "tags": ["scope:hcui", "type:ui"]
-    },
-    "hcui-contracts-feature": {
-      "tags": ["scope:hcui", "type:feature"]
-    },
     "hcui-content-providers-my-content-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
     },
@@ -394,6 +385,9 @@
     },
     "hcui-old-takeoff-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-shared-feature": {
+      "tags": ["scope:hcui", "type:feature"]
     },
     "teklamep-shared-filters": {
       "tags": []

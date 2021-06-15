@@ -65,6 +65,6 @@ export const contactsFeatureRoutes: Route[] = [
   ],
   declarations: [ContactsComponent, ContactDetailsComponent, ContactPopupComponent, ContactsPanelComponent],
   providers: [ContactsFacade, ContactsResolverService],
-  exports: [ContactPopupComponent],
+  exports: [ContactPopupComponent, ContactsPanelComponent],
 })
 export class SharedContactsFeatureModule {}

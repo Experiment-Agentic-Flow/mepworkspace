@@ -69,6 +69,7 @@ export class SeedDataUtils {
         dueDate: '2019-05-01T09:54:00.000Z',
         estimatorName: 'qa.solihull qa.solihull',
         laborUnits: 'Trimble Labor',
+        industry: 'Mechanical',
         measurementSystem: 'US customary units (feet, inches)',
         priceUpdateAvailable: true,
         physicalDrawings: [],

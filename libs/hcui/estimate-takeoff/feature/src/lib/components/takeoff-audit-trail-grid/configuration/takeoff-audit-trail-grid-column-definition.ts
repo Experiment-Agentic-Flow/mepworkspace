@@ -25,7 +25,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     },
     cssClass: 'read-only-cell',
     allowSorting: false,
-    allowFiltering: false
+    allowFiltering: true,
   });
 
   catalogNumber = createColumnOptions({
@@ -33,7 +33,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoff.grid.catalogueNumber'),
     cssClass: 'read-only-cell',
     allowSorting: false,
-    allowFiltering: true
+    allowFiltering: true,
   });
 
   itemDescription = createColumnOptions({
@@ -42,7 +42,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     width: 300,
     cssClass: 'read-only-cell',
     allowSorting: false,
-    allowFiltering: true
+    allowFiltering: true,
   });
 
   workBreakdown = createColumnOptions({
@@ -58,7 +58,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     },
     allowEditing: true,
     allowSorting: false,
-    allowFiltering: true
+    allowFiltering: true,
   });
 
   size = createColumnOptions({
@@ -66,7 +66,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoff.grid.size'),
     cssClass: 'read-only-cell',
     allowSorting: false,
-    allowFiltering: true
+    allowFiltering: true,
   });
 
   quantity = createColumnOptions({
@@ -85,7 +85,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
         message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
         ignoreEmptyValue: false,
         reevaluate: true,
-        validationCallback: this.validateAssemblyQuantity
+        validationCallback: this.validateAssemblyQuantity,
       }),
       createRangeRule({
         max: 9999999999.999,
@@ -93,7 +93,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
         message: this.translocoService.translate('estimateTakeoff.quantityMessage'),
       }),
     ],
-    allowSorting: false
+    allowSorting: false,
   });
 
   price = createColumnOptions({
@@ -177,7 +177,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   });
 
   validateAssemblyQuantity(eventArg) {
-    if(eventArg.data.isAssembly && eventArg.value === 0){
+    if (eventArg.data.isAssembly && eventArg.value === 0) {
       return false;
     }
     return true;
