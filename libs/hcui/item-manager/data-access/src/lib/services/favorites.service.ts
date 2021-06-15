@@ -27,6 +27,7 @@ export class FavoritesService {
         break;
       case 'luckins-uk':
         this.createLuckinsUkFavoriteItem(favoriteId, searchItem.data, sortOrder);
+        break;
       case 'luckins-igh':
         this.createLuckinsIGHFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
