@@ -5,7 +5,6 @@ import { Router } from '@angular/router';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { MenuOptions } from '../menu/menu-options';
 
-
 import { LeftNavigationComponent } from './left-navigation.component';
 import { Menu } from '../menu/menu';
 import { cold } from 'jasmine-marbles';
