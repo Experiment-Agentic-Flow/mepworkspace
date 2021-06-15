@@ -653,7 +653,8 @@
       "saveButton": "Speichern",
       "nameLabel": "Name",
       "namePlaceholder": "Name eingeben",
-      "nameRequired": "Name ist erforderlich"
+      "nameRequired": "Name ist erforderlich",
+      "scaleLabel": "Masstab"
     },
     "deleteTakeoff": {
       "title": "Artikel löschen",

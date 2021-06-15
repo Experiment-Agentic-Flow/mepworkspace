@@ -653,7 +653,8 @@
       "saveButton": "Enregistrer",
       "nameLabel": "Nom",
       "namePlaceholder": "Entrer un nom",
-      "nameRequired": "Le nom est requis"
+      "nameRequired": "Le nom est requis",
+      "scaleLabel": "Échelle"
     },
     "deleteTakeoff": {
       "title": "Supprimer la sélection",
