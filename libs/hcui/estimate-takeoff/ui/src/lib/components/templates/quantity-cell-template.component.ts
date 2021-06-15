@@ -22,7 +22,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcu
               placement="top"
               container="body"
               ngbTooltip="{{ t('linkedAnnotation') }}"
-              tooltipClass="audit-trail-floating-tooltip"
+              tooltipClass="quantity-floating-tooltip"
             >
               <svg-icon class="svg-icon-link" src="/assets/images/link.svg"></svg-icon
               ><svg-icon class="svg-icon-link-filled" src="/assets/images/link-filled.svg"></svg-icon>
