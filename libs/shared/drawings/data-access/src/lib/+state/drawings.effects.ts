@@ -59,27 +59,28 @@ export class DrawingsEffects {
     private translocoService: TranslocoService,
     private store: Store<any>,
     private stateService: StateService
-  ) {}
+  ) { }
 
   @Effect()
   loadDrawings$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawings, {
     run: (action: LoadDrawings, state: DrawingsState) => {
       return this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(map(data => {
-          data = data.map(d => {
-            d.isDigitalDrawing = true;
-            return d;
-          });
+        data = data.map(d => {
+          d.isDigitalDrawing = true;
+          return d;
+        });
 
-          data.push(<any>{
-            id: action.estimateId,
-            estimateId: action.estimateId,
-            name: this.translocoService.translate('ticksheet.noDrawing'),
-            imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
-            isDigitalDrawing: false,
-            order: 1000000 });
+        data.push(<any>{
+          id: action.estimateId,
+          estimateId: action.estimateId,
+          name: this.translocoService.translate('ticksheet.noDrawing'),
+          imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
+          isDigitalDrawing: false,
+          order: 1000000
+        });
 
-          return new DrawingsLoaded(data);
-        })
+        return new DrawingsLoaded(data);
+      })
       );
     },
     onError: (action: LoadDrawings, error) => {
@@ -95,8 +96,8 @@ export class DrawingsEffects {
       return this.drawingService.convertDrawing(action.convertId, action.filename, action.estimateId, action.userId)
         .pipe(
           withLatestFrom(this.stateService.selectedEstimateId$),
-          mergeMap( ([convertResult, estimateId]) => {
-            if(estimateId == action.estimateId) { // only reload drawings if we are still on the same estimate
+          mergeMap(([convertResult, estimateId]) => {
+            if (estimateId == action.estimateId) { // only reload drawings if we are still on the same estimate
               return [new LoadDrawings(action.estimateId), new ConvertDrawingSuccess(action.convertId)]
             }
             else {
@@ -114,7 +115,7 @@ export class DrawingsEffects {
   @Effect()
   deleteDrawing$ = this.actions$.pipe(
     ofType<EditDrawingName>(DrawingsActionTypes.DeleteDrawing),
-    concatMap((action) =>this.drawingService.deleteDrawing(action.drawingId).pipe(mapTo(new DeleteDrawingSuccess()))),
+    concatMap((action) => this.drawingService.deleteDrawing(action.drawingId).pipe(mapTo(new DeleteDrawingSuccess()))),
     catchError(err => {
       this.toastService.error(this.translocoService.translate('drawings.deleteDrawingError'));
       return this.stateService.selectedEstimateId$.pipe(
@@ -188,8 +189,8 @@ export class DrawingsEffects {
     run: (action: LoadDrawingScales, state: any) => {
       const isMetric: boolean = state.estimates.estimateList.find(x => x.id === state.estimates.selectedId).measurementSystem.startsWith("Metric");
       const selectedDrawingId = state.drawings.selectedId;
-        return this.scalesService.getScalesForTenant(isMetric, selectedDrawingId)
-          .pipe(map(data => new DrawingScalesLoaded(data)));
+      return this.scalesService.getScalesForTenant(isMetric, selectedDrawingId)
+        .pipe(map(data => new DrawingScalesLoaded(data)));
     },
     onError: (action: LoadDrawingScales, error) => {
       return new DrawingScalesLoadError(error);
@@ -199,8 +200,8 @@ export class DrawingsEffects {
   @Effect()
   saveCalibratedDrawingScales$ = this.dataPersistence.fetch(DrawingsActionTypes.SaveCalibratedDrawingScale, {
     run: (action: SaveCalibratedDrawingScale, state: DrawingsState) => {
-        return this.scalesService.saveScale(action.calibratedScale)
-                                  .pipe(map(data => new CalibratedScaleSaved(data)));
+      return this.scalesService.saveScale(action.calibratedScale)
+        .pipe(map(data => new CalibratedScaleSaved(data)));
     },
     onError: (action: SaveCalibratedDrawingScale, error) => {
       return new SaveCalibratedDrawingScaleError(error);
@@ -211,32 +212,20 @@ export class DrawingsEffects {
   @Effect()
   requestUploadDrawingBatch$ = this.dataPersistence.fetch(DrawingsActionTypes.RequestUploadDrawingBatch, {
     run: (action: RequestUploadDrawingBatch, state: DrawingsState) => {
-     return this.drawingService.requestUploadDrawings(action.requests)
-        .pipe(map(data=>new UploadDrawing(data, action.requests.files)))
+      return this.drawingService.requestUploadDrawings(action.requests)
+        .pipe(map(data => new UploadDrawing(data, action.requests.files)))
     },
     onError: (action: RequestUploadDrawingBatch, error) => {
       this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
       return new RequestUploadDrawingBatchError(error);
     }
   });
-
-  @Effect()
-  requestUploadDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.RequestUploadDrawing, {
-    run: (action: RequestUploadDrawing, state: DrawingsState) => {
-     return this.drawingService.requestUploadDrawings(action.request)
-        .pipe(map(data=>new UploadDrawing(data, action.request.files)))
-    },
-    onError: (action: RequestUploadDrawing, error) => {
-      this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
-      return new RequestUploadDrawingError(error);
-    }
-  });
-
+  
   @Effect()
   uploadDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.UploadDrawing, {
     run: (action: UploadDrawing, state: DrawingsState) => {
-     return this.drawingService.uploadDrawings(action.response, action.files)
-        .pipe(map(data=> new UploadDrawingSuccess(data)))
+      return this.drawingService.uploadDrawings(action.response, action.files)
+        .pipe(map(data => new UploadDrawingSuccess(data)))
     },
     onError: (action: UploadDrawing, error) => {
       this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
