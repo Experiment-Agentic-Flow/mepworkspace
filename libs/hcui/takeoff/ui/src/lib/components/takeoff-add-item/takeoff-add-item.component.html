@@ -18,39 +18,36 @@
 
   <ng-template #panelContent>
     <form autocomplete="off" (ngSubmit)="onTakeoffItemSubmitted($event)">
-      <div class="row item-details">
-        <div class="col-md-6">
-          <div class="item-description-title" id="itemDescriptionLabel">
-            {{ t(estimateLineItem?.isAssembly ? 'assemblyDescription' : 'itemDescription') }}
-          </div>
-          <div class="item-description" id="itemDescription">{{ estimateLineItem?.itemDescription }}</div>
+      <div class="takeoff-item-detail" id="itemDescription">
+        <div class="takeoff-item-detail-title">
+          {{ t(estimateLineItem?.isAssembly ? 'assemblyDescription' : 'itemDescription') }}
         </div>
+        <div class="takeoff-item-detail-content">{{ estimateLineItem?.itemDescription }}</div>
+      </div>
+      <div class="takeoff-item-detail" id="catalogNumber">
+        <div class="takeoff-item-detail-title">{{ t('catalogNumber') }}</div>
+        <div class="takeoff-item-detail-content">{{ catalogNumber }}</div>
+      </div>
 
-        <div class="col-md-6" *ngIf="!estimateLineItem?.isAssembly">
-          <ng-container *ngIf="viewType === contentViewType.NAMechanical || viewType === contentViewType.NAElectrical">
-            <div class="size-title">{{ t('size') }}</div>
-            <div *ngIf="!!estimateLineItem && sizes?.length > 1; else nonMultipleSizes">
-              <ng-select
-                id="sizeSelect"
-                [clearable]="false"
-                [searchable]="false"
-                name="sizeString"
-                [(ngModel)]="estimateLineItem.sizeString"
-                (change)="onSizeChanged($event)"
-              >
-                <ng-option *ngFor="let size of sizes" [value]="size.sizeId">
-                  {{ size.sizeId }}
-                </ng-option>
-              </ng-select>
-            </div>
-            <ng-template #nonMultipleSizes>
-              <div class="size">{{ estimateLineItem?.sizeString }}</div>
-            </ng-template>
-          </ng-container>
-          <ng-container *ngIf="viewType === contentViewType.UK || viewType === contentViewType.Swiss">
-            <div class="catalog-number-title">{{ t('catalogNumber') }}</div>
-            <div class="catalog-number">{{ estimateLineItem?.catalogNumber }}</div>
-          </ng-container>
+      <div class="takeoff-item-detail" id="sizeString">
+        <div class="takeoff-item-detail-title">{{ t('size') }}</div>
+        <div class="takeoff-item-detail-content">
+          <ng-select
+            *ngIf="!!estimateLineItem && sizes?.length > 1; else nonMultipleSizes"
+            id="sizeSelect"
+            [clearable]="false"
+            [searchable]="false"
+            name="sizeString"
+            [(ngModel)]="estimateLineItem.sizeString"
+            (change)="onSizeChanged($event)"
+          >
+            <ng-option *ngFor="let size of sizes" [value]="size.sizeId">
+              {{ size.sizeId }}
+            </ng-option>
+          </ng-select>
+          <ng-template #nonMultipleSizes>
+            {{ sizeString }}
+          </ng-template>
         </div>
       </div>
 

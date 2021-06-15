@@ -175,6 +175,28 @@ const getDrawingBreakdownList = createSelector(
   });
 //end breakdown
 
+//begin line item data
+const getLineItemTotalLabor = createSelector(
+  getCloseoutState,
+  (state: CloseoutState) => state.lineItemTotalLabor
+);
+
+const getLineItemTotalPrice = createSelector(
+  getCloseoutState,
+  (state: CloseoutState) => state.lineItemTotalPrice
+);
+
+const getLineItemDrawingBreakdowns = createSelector(
+  getCloseoutState,
+  (state: CloseoutState) => state.lineItemDrawingBreakdowns
+);
+
+const getLineItemWbsBreakdowns = createSelector(
+  getCloseoutState,
+  (state: CloseoutState) => state.lineItemWbsBreakdowns
+);
+//end line item data
+
 const getStatus = createSelector(getCloseoutState, (state) => state.isBusy);
 
 export const closeoutQuery = {
@@ -205,5 +227,9 @@ export const closeoutQuery = {
   getDrawingBreakdownList,
   getError,
   getCloseoutState,
-  getStatus
+  getStatus,
+  getLineItemTotalLabor,
+  getLineItemTotalPrice,
+  getLineItemDrawingBreakdowns,
+  getLineItemWbsBreakdowns
 };
