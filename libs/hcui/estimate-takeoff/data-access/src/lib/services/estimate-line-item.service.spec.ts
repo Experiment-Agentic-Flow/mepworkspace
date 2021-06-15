@@ -21,7 +21,7 @@ import CustomStore from 'devextreme/data/custom_store';
 
 describe('EstimateLineItemService', () => {
   const config: EstimateTakeoffConfig = <any>{};
-  const estimateTakeoffFacadeStub = { setSelectedEstimateLineItem() {} };
+  const estimateTakeoffFacadeStub = { setSelectedEstimateLineItem() {}, clearSelectedLineItem() {} };
 
   beforeEach(() => {
     const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
@@ -173,7 +173,7 @@ describe('EstimateLineItemService', () => {
       estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
       estimateTakeoffFacade.clearSelectedLineItem = () => {};
       estimateTakeoffFacade.setAvailableLineItemSizes = () => {};
-      
+
       const contentProvider = <any>{
         providerKey: 'assemblies',
         getContentDetails() {
@@ -329,7 +329,7 @@ describe('EstimateLineItemService', () => {
 
     it('should update the availble sizes for the selected line item', () => {
       const lineItem = <ContentItem>{
-        availableSizes: [{ size: 'size', laborHours: 1, unitPrice: 2 }]
+        availableSizes: [{ size: 'size', laborHours: 1, unitPrice: 2 }],
       };
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
@@ -352,9 +352,9 @@ describe('EstimateLineItemService', () => {
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       subject.createEstimateLineItemFromCatalog(mockCreationConfig);
 
-      expect(estimateTakeoffFacade.setAvailableLineItemSizes).toHaveBeenCalledWith(
-        [{ size: 'size', laborHours: 1, unitPrice: 2 }]
-      );
+      expect(estimateTakeoffFacade.setAvailableLineItemSizes).toHaveBeenCalledWith([
+        { size: 'size', laborHours: 1, unitPrice: 2 },
+      ]);
     });
   });
 

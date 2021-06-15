@@ -11,7 +11,7 @@ export interface EstimateTakeoffState {
   isEstimateItemQuantityUpdated: boolean;
   isEstimateItemDeleted: boolean;
   isEstimateItemError: boolean;
-  selectedLineItemSizes: ContentItemSize[];
+  availableLineItemSizes: ContentItemSize[];
 }
 
 export interface EstimateTakeoffPartialState {
@@ -27,7 +27,7 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemQuantityUpdated: false,
   isEstimateItemDeleted: false,
   isEstimateItemError: false,
-  selectedLineItemSizes: [],
+  availableLineItemSizes: [],
 };
 
 export function estimatesTakeoffReducer(
@@ -60,7 +60,7 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
-        selectedLineItemSizes: [],
+        availableLineItemSizes: [],
       };
       break;
     }
@@ -86,7 +86,7 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
-        selectedLineItemSizes: [],
+        availableLineItemSizes: [],
         isAddTakeoffSliderOpened: false,
         isEstimateItemCreated: true,
       };
@@ -171,12 +171,12 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.setAvalbleLineItemSizes.type: {
       state = {
         ...state,
-        selectedLineItemSizes: action.sizes,
+        availableLineItemSizes: action.sizes,
       };
       break;
     }
     case EstimateTakeoffActions.setSelectedLineItemSize.type: {
-      const size = state.selectedLineItemSizes.find((size) => size.size === action.size);
+      const size = state.availableLineItemSizes.find((size) => size.size === action.size);
       state = {
         ...state,
         selectedEstimateLineItem: {
