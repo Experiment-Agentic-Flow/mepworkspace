@@ -1,5 +1,6 @@
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Constants from '../config/constants';
+import CallbackHandler, { CreateWorkspaceCallbackData } from '../core/callback-handler';
 import Utilities from '../core/utilities';
 import WorkspaceTool from './workspace';
 
@@ -16,6 +17,9 @@ describe('WorkspaceTool', () => {
   let canvas: fabric.Canvas;
   beforeEach(() => {
     canvas = FabricCanvasMock.getCanvas();
+
+    spyOn(CallbackHandler, 'invokeCreateWorkspaceCallback');
+
     spyOn(Utilities, 'resetActiveTool');
   });
 
@@ -26,23 +30,70 @@ describe('WorkspaceTool', () => {
       }
     }
 
-    it('should reset tool state', () => {
-      const tool = new TestTool();
-      tool.initialize(canvas);
+    let subject: TestTool;
+    beforeEach(() => {
+      subject = new TestTool();
+      subject.initialize(canvas);
+    });
 
-      tool.testEndRun();
+    it('should reset tool state', () => {
+      subject.testEndRun();
 
       expect(Utilities.resetActiveTool).toHaveBeenCalled();
     });
 
-    it('fire "custom:newObjectAdded"', () => {
-      const tool = new TestTool();
-      tool.initialize(canvas);
-      const workspace = { id: 'workspaceId' };
+    describe('create workspace callback', () => {
+      it('should be invoked with given workspace', () => {
+        const workspace = { id: 'workspaceId' };
 
-      tool.testEndRun(workspace);
+        subject.testEndRun(workspace);
 
-      expect(canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.newObjectAdded, workspace);
+        expect(CallbackHandler.invokeCreateWorkspaceCallback).toHaveBeenCalled();
+        const data = (CallbackHandler.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
+          .args[0] as CreateWorkspaceCallbackData;
+        expect(data.workspace).toBe(workspace);
+      });
+
+      describe('saveCallback', () => {
+        it('should fire "custom:newObjectAdded"', () => {
+          const workspace = { id: 'workspaceId' };
+
+          subject.testEndRun(workspace);
+          const data = (CallbackHandler.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
+            .args[0] as CreateWorkspaceCallbackData;
+
+          data.saveCallback();
+
+          expect(canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.newObjectAdded, workspace);
+        });
+
+        it('should request render', () => {
+          const workspace = { id: 'workspaceId' };
+
+          subject.testEndRun(workspace);
+          const data = (CallbackHandler.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
+            .args[0] as CreateWorkspaceCallbackData;
+
+          data.saveCallback();
+
+          expect(canvas.requestRenderAll).toHaveBeenCalled();
+        });
+      });
+
+      describe('cancelCallback', () => {
+        it('should remove workspace', () => {
+          const workspace = { id: 'workspaceId' };
+
+          subject.testEndRun(workspace);
+          const data = (CallbackHandler.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
+            .args[0] as CreateWorkspaceCallbackData;
+
+          data.cancelCallback();
+
+          expect(canvas.remove).toHaveBeenCalledWith(workspace);
+          expect(canvas.remove).toHaveBeenCalledBefore(canvas.requestRenderAll as jasmine.Spy);
+        });
+      });
     });
   });
 });
