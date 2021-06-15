@@ -69,6 +69,18 @@ describe('FabricExtensionsRectangleWorkspace', () => {
     });
   });
 
+  describe('cacheProperties', () => {
+    it('should include Rect cache properties', () => {
+      fabric.Rect.prototype.cacheProperties.forEach((prop) => {
+        expect(fabric.RectangleWorkspace.prototype.cacheProperties.includes(prop)).toBe(true);
+      });
+    });
+
+    it('should include label', () => {
+      expect(fabric.RectangleWorkspace.prototype.cacheProperties.includes('label')).toBe(true);
+    });
+  });
+
   describe('_render()', () => {
     it('should render label text', () => {
       const obj = new fabric.RectangleWorkspace({

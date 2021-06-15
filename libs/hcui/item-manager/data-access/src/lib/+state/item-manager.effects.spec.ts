@@ -272,6 +272,50 @@ describe('Item Manager Effects', () => {
     expect(result).toEqual(expectedResult);
   });
 
+  it('should make an API request to delete a favoriteList', () => {
+    let mockFavoriteList = Object.assign({}, mockFolder);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
+    service.deleteFavoriteList = jasmine.createSpy('deleteFavoriteList').and.returnValue(of(mockFavoriteList));
+
+    // Act
+    actions$.next(ItemManagerActions.deleteFavoriteList(mockFavoriteList.id));
+    let result;
+    subject.deleteFavoriteList$.subscribe(action => result = action);
+
+    // Assert
+    expect(service.deleteFavoriteList).toHaveBeenCalled();
+    expect(result).toEqual(ItemManagerActions.deleteFavoriteListSuccess(mockFavoriteList.id));
+  });
+
+  it('should make an API request and fail to delete a favoriteList', () => {
+    let mockFavoriteList = Object.assign({}, mockFolder);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
+    service.deleteFavoriteList = jasmine.createSpy('deleteFavoriteList').and.returnValue(of(mockFavoriteList));
+
+    // Act
+    actions$.next(ItemManagerActions.deleteFavoriteListFailed(mockFavoriteList));
+    let result;
+    subject.deleteFavoriteList$.subscribe(action => result = action);
+
+    // Assert
+    expect(result).toBeFalsy(ItemManagerActions.deleteFavoriteListFailed(mockFavoriteList));
+  });
+
+  it('should fire a deleteFavoriteListFailed action with deleteFavoriteList error', () => {
+    let mockFavoriteList = Object.assign({}, mockFolder);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
+    service.deleteFavoriteList = jasmine.createSpy('deleteFavoriteList').and.returnValue(throwError("Load favorite list error"));
+    let result;
+    subject.deleteFavoriteList$.subscribe(action => result = action);
+    let expectedResult = ItemManagerActions.deleteFavoriteListFailed(null);
+
+    // Act
+    actions$.next(ItemManagerActions.deleteFavoriteList(mockFavoriteList.id));
+
+    // Assert
+    expect(result).toEqual(expectedResult);
+  });
+
   it('should make an API request to load an itemList', () => {
     let mockItemList = Object.assign({}, mockFolder);
     const service: ItemManagerService = TestBed.inject(ItemManagerService);
@@ -698,7 +742,7 @@ describe('Item Manager Effects', () => {
       expect(result).toEqual(expectedResult);
     })
 
-    
+
   });
 
   describe('saveFavoriteListItem$', () => {

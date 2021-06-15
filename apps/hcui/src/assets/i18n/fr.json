@@ -647,6 +647,14 @@
     },
     "upload": "Télécharger",
     "uploadYourDrawingsModalTitle": "Télécharger vos dessins",
+    "workspaceProperties": {
+      "createWorkspace": "[Create Workspace]",
+      "cancelButton": "Annuler",
+      "saveButton": "Enregistrer",
+      "nameLabel": "Nom",
+      "namePlaceholder": "Entrer un nom",
+      "nameRequired": "Le nom est requis"
+    },
     "deleteTakeoff": {
       "title": "Supprimer la sélection",
       "deleteButton": "Supprimer",

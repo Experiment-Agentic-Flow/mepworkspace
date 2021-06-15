@@ -1,7 +1,7 @@
 import DataSource from 'devextreme/data/data_source';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ContentViewType, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
+import { ContentViewType, MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService,  TranslocoTestingModule,  TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -10,7 +10,6 @@ import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audi
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { ToastService } from '@hcworkspace/utils-common';
 import { take } from 'rxjs/operators';
-import { MEPTemplateDirective } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/templates/mep-template.directive';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const stateServiceStub = {
