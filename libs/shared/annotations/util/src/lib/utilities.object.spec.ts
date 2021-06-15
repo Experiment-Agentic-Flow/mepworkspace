@@ -100,4 +100,10 @@ describe('ObjectUtils', () => {
       expect(result).toBe(givenCanvas);
     });
   });
+
+  describe('generateGuid()', () => {
+    it('should have a new guid', () => {
+      expect(ObjectUtils.generateGuid()).toBeDefined();
+    });
+  });
 });
