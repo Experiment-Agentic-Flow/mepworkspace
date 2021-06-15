@@ -40,3 +40,4 @@ export * from './lib/models/wbs/wbs-node';
 export * from './lib/models/contract-management/contacts/contact';
 export * from './lib/models/contract-management/sites/site';
 export * from './lib/models/catalog-translated';
+export * from './lib/models/menu-type'
