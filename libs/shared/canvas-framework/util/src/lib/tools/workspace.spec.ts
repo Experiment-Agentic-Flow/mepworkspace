@@ -1,4 +1,4 @@
-import { FabricCanvasMock } from '@hcworkspace/shared/annotations/util';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Constants from '../config/constants';
 import CallbackHandler, { CreateWorkspaceCallbackData } from '../core/callback-handler';
 import Utilities from '../core/utilities';

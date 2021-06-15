@@ -3,8 +3,6 @@ import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
 import {
   AnnotationObjectStyler,
   AnnotationsConstants,
-  AnnotationsHelper,
-  FabricCanvasMock,
   GuardResultFactory,
   ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
@@ -59,7 +57,17 @@ describe('AnnotationClipboard', () => {
 
   beforeEach(() => {
     spyResult = {
-      activeObject: AnnotationsHelper.generateAnnotationObject(),
+      activeObject: {
+        clone: function (cloneCallback) {
+          cloneCallback(Object.assign({}, this));
+        },
+        left: 5,
+        top: 5,
+        set: function (propertySet) {
+          Object.assign(this, propertySet);
+        },
+        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+      },
       annotationClipboardGuardStub: {
         againstFalsy: guardResultFactory.success(),
         groupTypeAllowsCopy: guardResultFactory.success(),
@@ -86,9 +94,14 @@ describe('AnnotationClipboard', () => {
       },
     };
 
-    fabricCanvasMock = FabricCanvasMock.getCanvas();
-
-    (fabricCanvasMock.getActiveObject as jasmine.Spy).and.callFake(() => spyResult.activeObject);
+    fabricCanvasMock = <any>{
+      add: jasmine.createSpy('fabricCanvas.add'),
+      discardActiveObject: jasmine.createSpy('fabricCanvas.discardActiveObject'),
+      fire: jasmine.createSpy('fabricCanvas.fire'),
+      getActiveObject: jasmine.createSpy('fabricCanvas.getActiveObject').and.callFake(() => spyResult.activeObject),
+      setActiveObject: jasmine.createSpy('fabricCanvas.setActiveObject'),
+      requestRenderAll: jasmine.createSpy('fabricCanvas.requestRenderAll'),
+    };
 
     spyOn(annotationClipboardGuardStub, 'againstFalsy').and.callFake(
       () => spyResult.annotationClipboardGuardStub.againstFalsy
@@ -165,13 +178,13 @@ describe('AnnotationClipboard', () => {
           it(`should select polygon for circle type = ${circleType}`, () => {
             let polygon =
               circleType === AnnotationsConstants.GROUP_TYPE.polygonCircle
-                ? AnnotationsHelper.generateConnectedPolygon()
-                : AnnotationsHelper.generatePolygonWorkspace();
+                ? { groupType: AnnotationsConstants.GROUP_TYPE.connectedPolygon }
+                : { groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace };
 
             let circle = {
               groupType: circleType,
               type: circleType,
-              polygon,
+              polygon: Object.assign(spyResult.activeObject, polygon),
             };
             spyResult.activeObject = circle;
             spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
@@ -181,7 +194,7 @@ describe('AnnotationClipboard', () => {
             expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
 
             const clipboard = annotationClipboard.getClipboard();
-            expect(clipboard).toEqual(polygon);
+            expect(clipboard).toEqual(circle.polygon);
           });
         }
       );
@@ -197,18 +210,18 @@ describe('AnnotationClipboard', () => {
         AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
       ].forEach((groupType) => {
         it(`active object should be the selected annotation for groupType = "${groupType}"`, () => {
-          const annotation = AnnotationsHelper.generateAnnotationObject({ groupType });
+          const annotation = { groupType };
 
-          spyResult.activeObject = annotation;
+          spyResult.activeObject = Object.assign(spyResult.activeObject, annotation);
 
-          spyResult.ObjectUtils.getObjectsOfObject = [annotation];
+          spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
 
           annotationClipboard.copy(canvasManagerStub);
 
           expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
 
           const clipboard = annotationClipboard.getClipboard();
-          expect(clipboard).toEqual(annotation);
+          expect(clipboard).toEqual(spyResult.activeObject);
         });
       });
     });
@@ -216,7 +229,6 @@ describe('AnnotationClipboard', () => {
 
   describe('paste', () => {
     beforeEach(() => {
-      spyResult.activeObject = AnnotationsHelper.generateAnnotationObject();
       spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
     });
 

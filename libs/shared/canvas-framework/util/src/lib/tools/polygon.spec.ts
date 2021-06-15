@@ -1,7 +1,7 @@
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
-import { FabricCanvasMock } from '@hcworkspace/shared/annotations/util';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';

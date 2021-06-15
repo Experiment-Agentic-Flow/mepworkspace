@@ -1,5 +1,5 @@
 import ActiveCanvas from '../+state/active-canvas';
-import { AnnotationsHelper } from '@hcworkspace/shared/annotations/util';
+import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import Config from '../config/config';
 import Decoration from './decoration';
 import Selector from './selector';

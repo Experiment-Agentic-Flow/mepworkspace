@@ -192,7 +192,7 @@ export default class AnnotationsHelper {
   static generateConnectedPolygon() {
     return Object.assign(AnnotationsHelper.generateAnnotationObject(), {
       type: 'polygon',
-      groupType: 'connectedPolygon',
+      groupType: AnnotationsConstants.GROUP_TYPE.connectedPolygon,
       groupId: 'connectedPolygon_GroupId',
       selectable: true,
       left: 550,
