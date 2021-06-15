@@ -56,7 +56,8 @@ import { AccessGuard } from './services/guards/access.guard';
 import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { directCostsRoutes } from '@hcworkspace/hcui/direct-costs/feature';
 import { CanvasFrameworkResolver } from '@hcworkspace/canvas';
-import { MenuType } from './menu/menu-type';
+import { MenuType } from '@hcworkspace/data-models/estimate-models';
+
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -271,7 +272,8 @@ const appRoutes: Routes = [
     path: 'estimate-closeout',
     children: [...estimateCloseoutRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard],
-    data: { estimatesGuard: { redirectTo: 'estimates' } },
+    data: { estimatesGuard: { redirectTo: 'estimates' },
+    menuType:MenuType.Estimates },
   },
   {
     path: 'adminpicklist',

@@ -1,11 +1,12 @@
 import { Observable, of } from 'rxjs';
 import { filter, takeWhile } from 'rxjs/operators';
 import { MenuConfigFactory } from './../menu/menu-config-factory';
-import { MenuType } from './../menu/menu-type';
+
 import { MenuOptions } from './../menu/menu-options';
 import { Component, OnInit, OnDestroy, Input } from '@angular/core';
 import { Router, ActivationStart, ActivationEnd } from '@angular/router';
 import { environment } from '../../environments/environment';
+import { MenuType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-left-navigation',
