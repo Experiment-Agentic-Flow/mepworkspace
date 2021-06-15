@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CloseoutComponent } from './containers/closeout/closeout.component';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { DxButtonModule, DxDataGridModule, DxFormModule, DxListModule, DxNumberBoxModule, DxPopupModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -46,9 +46,92 @@ import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { BreakWorkBreakdownStructureComponent } from './components/break-work-breakdown-structure/break-work-breakdown-structure.component';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { EstimateCloseoutComponent } from './containers/estimate-closeout/estimate-closeout.component';
+import { EstimateCloseoutLaborComponent } from './components/estimate-closeout/estimate-closeout-labor/estimate-closeout-labor.component';
+import { EstimateCloseoutRentalEquipmentComponent } from './components/estimate-closeout/estimate-closeout-rental-equipment/estimate-closeout-rental-equipment.component';
+import { EstimateCloseoutGeneralExpensesComponent } from './components/estimate-closeout/estimate-closeout-general-expenses/estimate-closeout-general-expenses.component';
+import { EstimateCloseoutSubContractorsComponent } from './components/estimate-closeout/estimate-closeout-sub-contractors/estimate-closeout-sub-contractors.component';
+import { EstimateCloseoutFinalPricingComponent } from './components/estimate-closeout/estimate-closeout-final-pricing/estimate-closeout-final-pricing.component';
 
 export const closeoutRoutes: Route[] = [
   { path: '', component: CloseoutComponent, canActivate: [MepAuthenticateGuard] }
+];
+
+export const estimateCloseoutRoutes: Route[] = [
+  {
+    path: '',
+    component: EstimateCloseoutComponent,
+    children: [
+      {
+        path: 'labor',
+        children: [
+          {
+            path: '',
+            component: EstimateCloseoutLaborComponent,
+          },
+        ],
+        data: {
+          featureFlagGuard: { name: 'TruEst_NewApplicationNavigation', redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: 'estimates' },
+        },
+      },
+      {
+        path: 'rental-equipment',
+        children: [
+          {
+            path: '',
+            component: EstimateCloseoutRentalEquipmentComponent,
+          },
+        ],
+        data: {
+          featureFlagGuard: { name: 'TruEst_NewApplicationNavigation', redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: 'estimates' },
+        },
+      },
+      {
+        path: 'general-expenses',
+        children: [
+          {
+            path: '',
+            component: EstimateCloseoutGeneralExpensesComponent,
+          },
+        ],
+        data: {
+          featureFlagGuard: { name: 'TruEst_NewApplicationNavigation', redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: 'estimates' },
+        },
+      },
+      {
+        path: 'sub-contractors',
+        children: [
+          {
+            path: '',
+            component: EstimateCloseoutSubContractorsComponent,
+          },
+        ],
+        data: {
+          featureFlagGuard: { name: 'TruEst_NewApplicationNavigation', redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: 'estimates' },
+        },
+      },
+      {
+        path: 'final-pricing',
+        children: [
+          {
+            path: '',
+            component: EstimateCloseoutFinalPricingComponent,
+          },
+        ],
+        data: {
+          featureFlagGuard: { name: 'TruEst_NewApplicationNavigation', redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: 'estimates' },
+        },
+      },
+    ],
+    canActivate: [FeatureFlagGuard],
+    canActivateChild: [FeatureFlagGuard],
+    data: { featureFlagGuard: { name: 'TruEst_NewApplicationNavigation' } },
+  },
 ];
 
 @NgModule({
@@ -109,7 +192,13 @@ export const closeoutRoutes: Route[] = [
     BreakdrawingComponent,
     DirectlaborComponent,
     SignedDecimalPipe,
-    BreakWorkBreakdownStructureComponent
+    BreakWorkBreakdownStructureComponent,
+    EstimateCloseoutComponent,
+    EstimateCloseoutLaborComponent,
+    EstimateCloseoutRentalEquipmentComponent,
+    EstimateCloseoutGeneralExpensesComponent,
+    EstimateCloseoutSubContractorsComponent,
+    EstimateCloseoutFinalPricingComponent
   ]
 })
 

@@ -396,5 +396,33 @@ describe('Closeout Selectors', () => {
     });
   });
 
+  describe('closeout using line item data', () => {
+    it("getLineItemTotalLabor() should return the value of 'lineItemTotalLabor'", () => {
+      const storeState = { closeout: { lineItemTotalLabor: 0 } };
+      const result = closeoutQuery.getLineItemTotalLabor(storeState);
 
+      expect(result).toBe(0);
+    });
+
+    it("getLineItemTotalPrice() should return the value of 'lineItemTotalPrice'", () => {
+      const storeState = { closeout: { lineItemTotalPrice: 0 } };
+      const result = closeoutQuery.getLineItemTotalPrice(storeState);
+
+      expect(result).toBe(0);
+    });
+
+    it("getLineItemDrawingBreakdowns() should return the value of 'lineItemDrawingBreakdowns'", () => {
+      const storeState = { closeout: { lineItemDrawingBreakdowns: [] } };
+      const result = closeoutQuery.getLineItemDrawingBreakdowns(storeState);
+
+      expect(result).toEqual([]);
+    });
+
+    it("getLineItemWbsBreakdowns() should return the value of 'lineItemWbsBreakdowns'", () => {
+      const storeState = { closeout: { lineItemWbsBreakdowns: [] } };
+      const result = closeoutQuery.getLineItemWbsBreakdowns(storeState);
+
+      expect(result).toEqual([]);
+    });
+  });
 });

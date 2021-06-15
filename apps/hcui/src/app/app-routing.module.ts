@@ -1,6 +1,7 @@
 import { ApierrorComponent } from './apierror/apierror.component';
 import {
   EquipmentResolverService,
+  estimateCloseoutRoutes,
   GeneralExpenseResolverService,
   LaborResolverService,
   SubResolverService,
@@ -265,6 +266,12 @@ const appRoutes: Routes = [
     },
     data: { estimatesGuard: { redirectTo: 'estimates' },
     menuType:MenuType.Estimates },
+  },
+  {
+    path: 'estimate-closeout',
+    children: [...estimateCloseoutRoutes],
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard],
+    data: { estimatesGuard: { redirectTo: 'estimates' } },
   },
   {
     path: 'adminpicklist',

@@ -579,6 +579,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       nodeName: nodeName,
       treeId: regionIndustryReferenceTreeId,
       forestId: customerForestId,
+      deleted: false
     };
 
     component.customerForestId = customerForestId;

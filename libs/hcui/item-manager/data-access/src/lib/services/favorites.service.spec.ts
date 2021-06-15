@@ -161,6 +161,36 @@ describe('FavoritesService', () => {
       expect(itemManagerFacade.addFavoriteListItem).toHaveBeenCalledWith("123456",  jasmine.objectContaining(mappedFavoriteItem));
     });
 
+    it('should create a Favorite item mapping the fields from a assembly search item when the providerkey is Assemblies and call the facade', () => {
+      const service: FavoritesService = TestBed.inject(FavoritesService);
+      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');
+
+      const searchItem = {
+        providerKey: "assemblies",
+        data: {
+          assemblyId: "Assem_45684",
+          name: "Assembly name", 
+          group: "Assembly Group"                   
+        }
+      }
+
+      const mappedFavoriteItem = {
+        sourceId: "Assem_45684",   
+        source: FavoriteSource.Assemblies,
+        sortOrder: 1,
+        description: "Assembly name",
+        manufacturer: "",
+        catalogNumber:"",
+        itemType: "Assembly Group",
+        size: ""
+      }
+
+      service.addFavoriteListItemFromContentSearch("123456",searchItem, 1);
+
+      expect(itemManagerFacade.addFavoriteListItem).toHaveBeenCalledWith("123456",  jasmine.objectContaining(mappedFavoriteItem));
+    });
+
     it('should create a Favorite item mapping the fields from a topaz search item when the providerkey is topaz-electrical-ca and call the facade', () => {
       const service: FavoritesService = TestBed.inject(FavoritesService);
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
