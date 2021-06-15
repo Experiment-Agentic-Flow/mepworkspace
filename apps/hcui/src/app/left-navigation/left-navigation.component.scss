@@ -10,4 +10,12 @@
     position: absolute;
     bottom: 0;
   }
+  .no-menu {
+    font-size: 20px;
+    color: $col_red;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+  }
 }
