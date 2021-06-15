@@ -1,7 +1,7 @@
 <ul class="menu" id="menuNavigation" #menuNavigation>
   <li *ngFor="let menuTop of menu">
-    <div class="menu-item-content" *ngIf="menuTop.items.length > 0" (click)="toggleExpanded()">
-      <span class="menu-icon"
+    <div class="menu-item-content center" *ngIf="menuTop.items.length > 0" (click)="toggleExpanded()">
+      <span class="menu-icon" [ngClass]="menuTop.items.length > 0 ? 'menu-expanded' : ''"
         ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menuTop.icon }}"></svg-icon>
       </span>
       <span class="expanded">
@@ -10,7 +10,7 @@
         <ul *ngIf="menuTop.items" class="menu-children">
           <li class="sub-menu" *ngFor="let children of menuTop.items">
             <a *ngIf="expanded" routerLink="{{children.link }}" id="{{children.id}}" >
-              <div class="menu-item-content">
+              <div class="menu-item-content center">
                 <span class="menu-icon">
                   <svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images//menu/{{ children.icon }}"></svg-icon >
                 </span>
@@ -29,7 +29,7 @@
     </div>
 
     <a *ngIf="menuTop.items.length == 0" routerLink="{{menuTop.link }}" id="{{menuTop.id}}">
-      <div class="menu-item-content">
+      <div class="menu-item-content center">
         <span class="menu-icon"
           ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menuTop.icon }}"></svg-icon
         ></span>
