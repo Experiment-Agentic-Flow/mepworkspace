@@ -14,6 +14,7 @@ describe('SitesFacade', () => {
     loadedSitesStatus: false,
     isBusy: false,
     isPanelOpen: false,
+    siteFormAlteredStatus:false,
   };
 
   let store: MockStore<SitesState>;
@@ -165,7 +166,22 @@ describe('SitesFacade', () => {
 
     let isPanelOpen;
     facade.isPanelOpen$.subscribe((receivedStatus) => (isPanelOpen = receivedStatus));
-    
+
     expect(isPanelOpen).toEqual(true);
+  });
+
+  it('siteFormAlteredStatus$ is updated with the form status from the store', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === sitesQuery.getSiteFormAlteredStatus) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+    const facade = new SitesFacade(store);
+
+    let siteFormAlteredStatus;
+    facade.siteFormAlteredStatus$.subscribe((receivedStatus) => (siteFormAlteredStatus = receivedStatus));
+
+    expect(siteFormAlteredStatus).toEqual(true);
   });
 });
