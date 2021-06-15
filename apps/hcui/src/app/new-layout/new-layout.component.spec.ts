@@ -48,6 +48,7 @@ describe('NewLayoutComponent', () => {
   let fixture: ComponentFixture<NewLayoutComponent>;
   let routes: Routes;
   const routesWithoutSidebar = ['/customers', '/eula/download'];
+  const routesWithMarginTop = ['/drawings', '/systems']
   const appSettingsConfig: ApplicationSettingsConfig = <any>{
     applicationSettingsURI: 'https://applicationsettingsTest',
     regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
@@ -62,6 +63,8 @@ describe('NewLayoutComponent', () => {
       { path: 'customers', component: StubComponent },
       { path: 'estimate-takeoff', component: StubComponent },
       { path: 'eula/download', component: StubComponent },
+      { path: 'systems', component: StubComponent },
+      { path: 'drawings', component: StubComponent },
     ];
 
     const storeStub = {
@@ -265,5 +268,31 @@ describe('NewLayoutComponent', () => {
     subject.hamburgerClickEventHandler();
     expect(subject.sidebarWidth).toEqual("229px");
     expect(subject.isSidebarExpanded).toEqual(true);
+  });
+
+  routesWithMarginTop.forEach((route) => {
+    it(`should set isMarginTopShown to true when route is ${route}`, async (done) => {
+      const router: Router = TestBed.inject(Router);
+      fixture = TestBed.createComponent(NewLayoutComponent);
+      subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      router.navigate([route]).then(() => {
+        expect(subject.isMarginTopShown).toEqual(true);
+        done();
+      });
+    });
+  });
+
+  it(`should set isMarginTopShown to false if there is no margin top on the page`, async (done) => {
+    const router: Router = TestBed.inject(Router);
+    fixture = TestBed.createComponent(NewLayoutComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    router.navigate(['/customers']).then(() => {
+      expect(subject.isMarginTopShown).toEqual(false);
+      done();
+    });
   });
 });
