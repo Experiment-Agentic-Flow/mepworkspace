@@ -6,5 +6,4 @@ export interface ContentProvider {
   providerKey: string;
   contentSearchConfig: ContentSearchProviderConfig;
   getContentDetails: (itemId: string) => Observable<ContentItem>;
-  getSizeDetails?: (sizeId: string) => { unitPrice: number; laborHours: number };
 }

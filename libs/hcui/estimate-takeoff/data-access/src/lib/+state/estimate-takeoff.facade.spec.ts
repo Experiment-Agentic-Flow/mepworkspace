@@ -207,4 +207,33 @@ describe('EstimateTakeoffFacade', () => {
       EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 3 })
     );
   });
+
+  it('availableLineItemSizes$ should return a list of the available size names', () => {
+    const storeMock = TestBed.inject(Store);
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === EstimateTakeoffSelectors.getAvailableLineItemSizes) {
+        return of(['size']);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const emits = [];
+    subject.availableLineItemSizes$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(['size']);
+  });
+
+  it('setSelectedLineItemSize should dispatch an action to set the available sizes', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.setAvailableLineItemSizes([<any>{ size: 'size'}]);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.setAvalbleLineItemSizes({ sizes: [<any>{ size: 'size'}]})
+    );
+  });
 });

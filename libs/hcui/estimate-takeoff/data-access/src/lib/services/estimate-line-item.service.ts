@@ -164,7 +164,6 @@ export class EstimateLineItemService {
     estimateLineItemCreationConfig.contentProvider
       .getContentDetails(estimateLineItemCreationConfig.itemId)
       .pipe(
-        tap((contentItem) => this.estimateTakeoffFacade.setEstimateLineItemSizes(contentItem.sizes)),
         map((contentItem) => {
           const estimateLineItem = this.mapToEstimateLine(
             estimateLineItemCreationConfig.estimateId,
@@ -180,10 +179,11 @@ export class EstimateLineItemService {
               estimateLineItemCreationConfig.drawingName
             )
           );
-          return estimateLineItem;
+          return { estimateLineItem, availableSizes: contentItem.availableSizes || [] };
         })
       )
-      .subscribe((estimateLineItem) => {
+      .subscribe(({ estimateLineItem, availableSizes }) => {
+        this.estimateTakeoffFacade.setAvailableLineItemSizes(availableSizes);
         this.estimateTakeoffFacade.setSelectedLineItem(estimateLineItem);
       });
   }

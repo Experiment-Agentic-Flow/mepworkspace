@@ -16,8 +16,7 @@ export interface ContentItem {
   priceLaborUnit: number;
   priceLaborUnitMeasure: string;
   size: string;
-  sizes?: ContentItemSize[];
+  availableSizes?: ContentItemSize[];
   unitPrice: number;
   quantity?: number;
-  sizeStrings?: string[];
 }

@@ -6,7 +6,7 @@ import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { estimatesTakeoffReducer, EstimateTakeoffState, initialState } from './estimate-takeoff.reducer';
 
 describe('EstimateTakeoff Reducer', () => {
-  beforeEach(() => { });
+  beforeEach(() => {});
 
   it('should set activated on true in state if setActivateTakeoff action is executed with activated = true', () => {
     const action = EstimateTakeoffActions.setActivateTakeoff({ activated: true });
@@ -62,21 +62,35 @@ describe('EstimateTakeoff Reducer', () => {
     expect(result).toBe(initialState);
   });
 
-  it('should clear the selectedEstimateLineItem and selectedEstimateLineItemChildren when clearSelectedLineItem()', () => {
-    const action = EstimateTakeoffActions.clearSelectedLineItem();
-    const item = <EstimateLineItem>{
-      id: 'test123',
-      itemDescription: 'description',
-    };
-    const newState: EstimateTakeoffState = {
-      ...initialState,
-      selectedEstimateLineItem: item,
-    };
+  describe('clearSelectedLineItem', () => {
+    it('should clear the selectedEstimateLineItem', () => {
+      const action = EstimateTakeoffActions.clearSelectedLineItem();
+      const item = <EstimateLineItem>{
+        id: 'test123',
+        itemDescription: 'description',
+      };
+      const newState: EstimateTakeoffState = {
+        ...initialState,
+        selectedEstimateLineItem: item,
+      };
 
-    const result: EstimateTakeoffState = estimatesTakeoffReducer(newState, action);
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(newState, action);
 
-    expect(result).toBeDefined();
-    expect(result.selectedEstimateLineItem).toBeUndefined();
+      expect(result).toBeDefined();
+      expect(result.selectedEstimateLineItem).toBeUndefined();
+    });
+
+    it('should clear the selected line item available sizes', () => {
+      const action = EstimateTakeoffActions.createLineItemSuccess(<any>{});
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        selectedLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.selectedLineItemSizes).toEqual([]);
+    });
   });
 
   describe('line item create success', () => {
@@ -90,7 +104,6 @@ describe('EstimateTakeoff Reducer', () => {
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
       expect(updatedState.selectedEstimateLineItem).toBeUndefined();
-
     });
 
     it('should flag the add takeoff slider as closed', () => {
@@ -118,11 +131,23 @@ describe('EstimateTakeoff Reducer', () => {
       expect(result.isEstimateItemCreated).toBe(true);
       expect(result.isEstimateItemError).toBe(false);
     });
+
+    it('should clear the selected line item available sizes', () => {
+      const action = EstimateTakeoffActions.createLineItemSuccess(<any>{});
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        selectedLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.selectedLineItemSizes).toEqual([]);
+    });
   });
 
   describe('updateEstimateLineItemQuantity', () => {
     it('should set the isEstimateItemUpdated and isEstimateError to false', () => {
-      const action = EstimateTakeoffActions.updateLineItemQuantity({ itemId: "4151", quantity: 23.45 });
+      const action = EstimateTakeoffActions.updateLineItemQuantity({ itemId: '4151', quantity: 23.45 });
       const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
       expect(result).toBeDefined();
@@ -144,7 +169,7 @@ describe('EstimateTakeoff Reducer', () => {
 
   describe('deleteEstimateLineItem', () => {
     it('should set the isEstimateItemDeleted and isEstimateError to false', () => {
-      const action = EstimateTakeoffActions.deleteLineItem({ itemId: "4151" });
+      const action = EstimateTakeoffActions.deleteLineItem({ itemId: '4151' });
       const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
       expect(result).toBeDefined();
@@ -182,7 +207,7 @@ describe('EstimateTakeoff Reducer', () => {
       const action = EstimateTakeoffActions.estimateTakeoffError();
       const currentState: EstimateTakeoffState = {
         ...initialState,
-        isAddTakeoffSliderOpened: true
+        isAddTakeoffSliderOpened: true,
       };
 
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
@@ -223,8 +248,8 @@ describe('EstimateTakeoff Reducer', () => {
           labor: 1,
           priceTotal: 1,
           laborTotal: 1,
-        }
-      }
+        },
+      };
 
       const action = EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 0 });
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(localInitialState, action);
@@ -259,7 +284,7 @@ describe('EstimateTakeoff Reducer', () => {
     it('should update the price/labor information with the specified values', () => {
       const payload: PriceLaborTotalResponse = {
         totalPrice: 10,
-        totalLabor: 20
+        totalLabor: 20,
       };
 
       const action = EstimateTakeoffActions.graphicalQuantityChanged({ priceLaborQuantity: payload });
@@ -267,6 +292,51 @@ describe('EstimateTakeoff Reducer', () => {
 
       expect(updatedState.selectedEstimateLineItem.priceTotal).toEqual(payload.totalPrice);
       expect(updatedState.selectedEstimateLineItem.laborTotal).toEqual(payload.totalLabor);
+    });
+  });
+
+  describe('selectEstimateLineItemSize', () => {
+    it('should update the size string on the selected line item', () => {
+      initialState.selectedLineItemSizes = [{ size: 'size', unitPrice: 0, laborHours: 0 }];
+
+      const payload = {
+        size: 'size',
+      };
+
+      const action = EstimateTakeoffActions.setSelectedLineItemSize(payload);
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.selectedEstimateLineItem.sizeString).toEqual(payload.size);
+    });
+
+    it('should update the price on the selected line item', () => {
+      initialState.selectedLineItemSizes = [
+        { size: 'size-a', unitPrice: 1, laborHours: 0 },
+        { size: 'size-b', unitPrice: 2, laborHours: 0 },
+      ];
+      const payload = {
+        size: 'size-a',
+      };
+
+      const action = EstimateTakeoffActions.setSelectedLineItemSize(payload);
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.selectedEstimateLineItem.unitPrice).toEqual(1);
+    });
+
+    it('should update the labor hours on the selected line item', () => {
+      initialState.selectedLineItemSizes = [
+        { size: 'size-a', unitPrice: 0, laborHours: 1 },
+        { size: 'size-b', unitPrice: 0, laborHours: 2 },
+      ];
+      const payload = {
+        size: 'size-a',
+      };
+
+      const action = EstimateTakeoffActions.setSelectedLineItemSize(payload);
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.selectedEstimateLineItem.labor).toEqual(1);
     });
   });
 });

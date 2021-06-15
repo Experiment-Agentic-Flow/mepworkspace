@@ -70,6 +70,8 @@ describe('EstimateLineItemService', () => {
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
       estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+      estimateTakeoffFacade.clearSelectedLineItem = () => {};
+      estimateTakeoffFacade.setAvailableLineItemSizes = () => {};
 
       const contentProvider = <any>{
         providerKey: 'assemblies',
@@ -128,6 +130,8 @@ describe('EstimateLineItemService', () => {
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
       estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+      estimateTakeoffFacade.clearSelectedLineItem = () => {};
+      estimateTakeoffFacade.setAvailableLineItemSizes = () => {};
 
       const contentProvider = <any>{
         providerKey: 'assemblies',
@@ -167,7 +171,9 @@ describe('EstimateLineItemService', () => {
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
       estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-
+      estimateTakeoffFacade.clearSelectedLineItem = () => {};
+      estimateTakeoffFacade.setAvailableLineItemSizes = () => {};
+      
       const contentProvider = <any>{
         providerKey: 'assemblies',
         getContentDetails() {
@@ -207,6 +213,8 @@ describe('EstimateLineItemService', () => {
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
       estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+      estimateTakeoffFacade.clearSelectedLineItem = () => {};
+      estimateTakeoffFacade.setAvailableLineItemSizes = () => {};
 
       const contentProvider = <any>{
         providerKey: 'assemblies',
@@ -230,10 +238,11 @@ describe('EstimateLineItemService', () => {
       );
     });
 
-    it('estimate line item should be clear', () => {
+    it('should clear the existing estimate line item', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-      // spyOn(estimateTakeoffFacade, 'setSelectedEstimateLineItem');
+      estimateTakeoffFacade.setSelectedLineItem = () => {};
+      estimateTakeoffFacade.clearSelectedLineItem = jasmine.createSpy('clearSelectedLineItem');
+      estimateTakeoffFacade.setAvailableLineItemSizes = () => {};
 
       const contentProvider = <any>{
         getContentDetails() {
@@ -249,7 +258,7 @@ describe('EstimateLineItemService', () => {
       const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       service.createEstimateLineItemFromCatalog(mockCreationConfig);
 
-      expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(undefined);
+      expect(estimateTakeoffFacade.clearSelectedLineItem).toHaveBeenCalled();
     });
 
     it('should create an estimate line item with the quantity from the content item if one is set display value when the priceLaborUnit is not specified', () => {
@@ -259,7 +268,9 @@ describe('EstimateLineItemService', () => {
       };
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
+      estimateTakeoffFacade.clearSelectedLineItem = () => {};
       estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+      estimateTakeoffFacade.setAvailableLineItemSizes = () => {};
 
       const contentProvider = <any>{
         providerKey: 'assemblies',
@@ -291,6 +302,7 @@ describe('EstimateLineItemService', () => {
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
       estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+      estimateTakeoffFacade.setAvailableLineItemSizes = () => {};
 
       const contentProvider = <any>{
         providerKey: 'assemblies',
@@ -312,6 +324,36 @@ describe('EstimateLineItemService', () => {
         jasmine.objectContaining({
           drawingId: 'draw123',
         })
+      );
+    });
+
+    it('should update the availble sizes for the selected line item', () => {
+      const lineItem = <ContentItem>{
+        availableSizes: [{ size: 'size', laborHours: 1, unitPrice: 2 }]
+      };
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
+      estimateTakeoffFacade.clearSelectedLineItem = () => {};
+      estimateTakeoffFacade.setAvailableLineItemSizes = jasmine.createSpy('setAvailableLineItemSizes');
+
+      const mockContentProvider = <any>{
+        providerKey: 'dummy-provider',
+        getContentDetails() {
+          return of(lineItem);
+        },
+      };
+
+      const mockCreationConfig: EstimateLineItemCreationConfig = {
+        itemId: '1',
+        estimateId: '1',
+        contentProvider: mockContentProvider,
+      };
+
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      subject.createEstimateLineItemFromCatalog(mockCreationConfig);
+
+      expect(estimateTakeoffFacade.setAvailableLineItemSizes).toHaveBeenCalledWith(
+        [{ size: 'size', laborHours: 1, unitPrice: 2 }]
       );
     });
   });
