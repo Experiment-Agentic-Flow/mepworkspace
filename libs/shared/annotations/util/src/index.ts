@@ -6,5 +6,3 @@ export * from './lib/guard-result';
 export * from './lib/config/annotation-constants';
 export * from './lib/config/style-constants';
 export * from './lib/utilities.object';
-export * from './../test/helpers/annotations/annotations-helper.spec';
-export * from './../test/helpers/mocks/fabric-canvas-mock.spec';

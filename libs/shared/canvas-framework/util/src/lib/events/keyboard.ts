@@ -2,6 +2,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import { ActiveKeys } from '../+state/active-keys';
 import ActiveRun from '../+state/active-run';
 import Constants from '../config/constants';
+import CallbackHandler from '../core/callback-handler';
 import Utilities from '../core/utilities';
 
 export default class KeyboardEvents {
@@ -33,6 +34,23 @@ export default class KeyboardEvents {
         }
         ActiveCanvas.canvas.fire('key:down', e);
 
+        if (ActiveKeys.keys.ctrl) {
+          if (ActiveKeys.keys.activeCode === Constants.KEY_CODES.C) {
+            CallbackHandler.invoke({
+              name: Constants.CALLBACK.copyAnnotationsCallback,
+              type: 'keyboard',
+              data: {},
+            });
+          }
+
+          if (ActiveKeys.keys.activeCode === Constants.KEY_CODES.V) {
+            CallbackHandler.invoke({
+              name: Constants.CALLBACK.pasteAnnotationsCallback,
+              type: 'keyboard',
+              data: {},
+            });
+          }
+        }
         return true;
       }
     });

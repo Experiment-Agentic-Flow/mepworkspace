@@ -54,7 +54,7 @@ export class AnnotationClipboardGuard {
       (obj: any) =>
         obj.groupType &&
         [
-          AnnotationsConstants.GROUP_TYPE.connectedPolygon,
+          AnnotationsConstants.GROUP_TYPE.polygonCircle,
           AnnotationsConstants.GROUP_TYPE.circle,
           AnnotationsConstants.GROUP_TYPE.rectangle,
         ].includes(obj.groupType)

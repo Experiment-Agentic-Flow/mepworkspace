@@ -1,7 +1,7 @@
 import { AnnotationsConstants } from '../../../src/lib/config/annotation-constants';
-import { FabricCanvasMock } from './../mocks/fabric-canvas-mock.spec';
+import  FabricCanvasMock  from './../mocks/fabric-canvas-mock.spec';
 
-export class AnnotationsHelper {
+export default class AnnotationsHelper {
   static generateAnnotationObjects = {
     connectedLine: AnnotationsHelper.generateAnnotationObjects_connectedLine,
     lines: AnnotationsHelper.generateAnnotationObjects_lines,

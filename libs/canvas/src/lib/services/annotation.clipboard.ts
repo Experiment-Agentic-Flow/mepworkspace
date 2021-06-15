@@ -76,12 +76,12 @@ export class AnnotationClipboard {
 
       let coords = { x: clonedObj.left + 50, y: clonedObj.top + 50 }; //TODO: cursor.getLastCanvasPointer();
 
-      if (clonedObj.originX === 'left') {
-        coords.x -= clonedObj.width / 2;
-      }
-      if (clonedObj.originY === 'top') {
-        coords.y -= clonedObj.height / 2;
-      }
+      // if (clonedObj.originX === 'left') {
+      //   coords.x -= clonedObj.width / 2;
+      // }
+      // if (clonedObj.originY === 'top') {
+      //   coords.y -= clonedObj.height / 2;
+      // }
       clonedObj.set({
         left: coords.x,
         top: coords.y,

@@ -7,6 +7,8 @@ export default class Constants {
     Delete: 46,
     Escape: 27,
     spacebar: 32,
+    C: 67,
+    V: 86,
   };
 
   static CALLBACK = {
@@ -40,6 +42,8 @@ export default class Constants {
     svgExportedCallback: 'svgExportedCallback',
     annotationsExtracted: 'annotationsExtracted',
     createWorkspaceCallback: 'createWorkspaceCallback',
+    copyAnnotationsCallback: 'copyAnnotationsCallback',
+    pasteAnnotationsCallback: 'pasteAnnotationsCallback',
   };
 
   static EVENTS = {
