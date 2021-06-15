@@ -81,6 +81,7 @@ export const reducer = createReducer(
   on(WbsActions.createNodeSuccess, (state, action) => ({
     ...state,
     activeNodes: [...state.activeNodes, action.node],
+    deletedNodes: state.deletedNodes.filter((node) => node.nodeName !== action.node.nodeName),
     lastCreatedNode: action.node,
     lastUsedNode: action.node,
   })),

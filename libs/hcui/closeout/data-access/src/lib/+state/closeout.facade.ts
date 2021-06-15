@@ -20,13 +20,17 @@ import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGener
   UpdateTotals,
   LoadTotalLabor,
   ResetFinalPricing,
-  UpdateWbsBreakdownsModel
+  UpdateWbsBreakdownsModel,
+  LoadTotalLaborUsingLineItemData,
+  LoadTotalLaborFromLineItem,
+  LoadLaborDetailFromLineItem,
+  LoadTotalPriceFromLineItem
   } from './closeout.actions';
 import { BehaviorSubject } from 'rxjs';
 import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel,
   SubContractorGroup, SubContractor, FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel,
   RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, Breakdown,
-  BreakdownPayloadModel, GlobalFactors } from  '../models';
+  BreakdownPayloadModel, GlobalFactors, BreakdownsPayload } from  '../models';
 
 @Injectable({
   providedIn: 'root'
@@ -58,12 +62,16 @@ export class CloseoutFacade {
   generalExpensePricing$ = this.store.pipe(select(closeoutQuery.getGeneralExpensePricing));
   subContractorPricing$ = this.store.pipe(select(closeoutQuery.getSubcontractorPricing));
 
-
   loadedBreakdown$ = this.store.pipe(select(closeoutQuery.getLoadedBreakdown));
   breakdown$ = this.store.pipe(select(closeoutQuery.getBreakdown));
   globalFactor$ = this.store.pipe(select(closeoutQuery.getGlobalFactor));
   systemBreakdownList$ = this.store.pipe(select(closeoutQuery.getSystemBreakdownList));
   drawingBreakdownList$ = this.store.pipe(select(closeoutQuery.getDrawingBreakdownList));
+
+  lineItemTotalLabor$ = this.store.select(closeoutQuery.getLineItemTotalLabor);
+  lineItemTotalPrice$ = this.store.select(closeoutQuery.getLineItemTotalPrice);
+  lineItemDrawingBreakdowns$ = this.store.select(closeoutQuery.getLineItemDrawingBreakdowns);
+  lineItemWbsBreakdowns$ = this.store.select(closeoutQuery.getLineItemWbsBreakdowns);
 
   closeoutState$ = this.store.pipe(select(closeoutQuery.getCloseoutState));
   isBusy$ = this.store.select(closeoutQuery.getStatus);
@@ -106,6 +114,10 @@ export class CloseoutFacade {
 
   loadTotalLabor() {
     this.store.dispatch(new LoadTotalLabor());
+  }
+
+  loadTotalLaborUsingLineItemData(eliPayload: BreakdownsPayload) {
+    this.store.dispatch( new LoadTotalLaborUsingLineItemData(eliPayload));
   }
 
   saveLabor(laborPayloadModel: LaborPayloadModel) {
@@ -222,6 +234,20 @@ export class CloseoutFacade {
     this.store.dispatch(new UpdateWbsBreakdownsModel(data));
   }
   //END BREAKDOWN
+
+  //BEGIN CLOSEOUT USING LINE ITEM
+  loadTotalLaborFromLineItem(selectedEstimateId: string) {
+    this.store.dispatch(new LoadTotalLaborFromLineItem(selectedEstimateId));
+  }
+
+  loadLaborDetailFromLineItem(selectedEstimateId: string) {
+    this.store.dispatch(new LoadLaborDetailFromLineItem(selectedEstimateId));
+  }
+
+  loadTotalPriceFromLineItem(selectedEstimateId: string) {
+    this.store.dispatch(new LoadTotalPriceFromLineItem(selectedEstimateId));
+  }
+  //END CLOSEOUT USING LINE ITEM
 
   //used by all closeout effects when api call fails
   raiseApiError(errorMessage: any){
