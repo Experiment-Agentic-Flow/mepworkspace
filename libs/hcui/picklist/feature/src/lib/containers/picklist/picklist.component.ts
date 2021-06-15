@@ -10,6 +10,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { SystemSetupViewModel, PickListSetupViewModel, PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { ColorSelectorComponent } from '@hcworkspace/hcui/shared/ui';
+import { StateService } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({
   selector: 'mep-picklist',
@@ -27,6 +28,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   canAddNewSystem$: Observable<boolean>;
   hasUnassignedScheduleItems: boolean;
   isRegionUSCA: boolean;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   selectedScheduleItems: PickListSetupViewModel[];
   selectedEstimate: EstimateViewModel;
@@ -37,7 +39,8 @@ export class PicklistComponent implements OnInit, OnDestroy {
     public router: Router,
     private scheduleItemsFacade: ScheduleItemsFacade,
     private estimateFacade: EstimatesFacade,
-    private appSettingsFacade: ApplicationSettingsFacade
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private stateService: StateService
   ) {
     this.nextLocation$ = navService.menuItems$.pipe(
       map(items => items.filter(i => i.link === '/takeoff' || i.link === '/ticksheet').map(i => i.link))
@@ -61,6 +64,8 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe(companySettings => {
       this.isRegionUSCA = companySettings.region === 'US' || companySettings.region === 'CA';
     });
+
+    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   ngOnInit() {

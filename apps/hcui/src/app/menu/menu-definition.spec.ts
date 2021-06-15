@@ -187,7 +187,7 @@ describe('Service: MenuDefinition', () => {
 
     const definitions = TestBed.inject(MenuDefinition);
     const data = definitions.labor();
-    expect(data.link).toEqual('/labor');
+    expect(data.link).toEqual('/estimate-closeout/labor');
     expect(data.icon).toEqual('icon-submenu.svg');
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuLabor');
@@ -201,7 +201,7 @@ describe('Service: MenuDefinition', () => {
 
     const definitions = TestBed.inject(MenuDefinition);
     const data = definitions.prelims();
-    expect(data.link).toEqual('/generalExpenses');
+    expect(data.link).toEqual('/estimate-closeout/general-expenses');
     expect(data.icon).toEqual('icon-submenu.svg');
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuGeneralExpenses');
@@ -215,7 +215,7 @@ describe('Service: MenuDefinition', () => {
 
     const definitions = TestBed.inject(MenuDefinition);
     const data = definitions.rentalEquipment();
-    expect(data.link).toEqual('/rentalEquipment');
+    expect(data.link).toEqual('/estimate-closeout/rental-equipment');
     expect(data.icon).toEqual('icon-submenu.svg');
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuRentalEquipment');
@@ -229,7 +229,7 @@ describe('Service: MenuDefinition', () => {
 
     const definitions = TestBed.inject(MenuDefinition);
     const data = definitions.subContractors();
-    expect(data.link).toEqual('/subContractors');
+    expect(data.link).toEqual('/estimate-closeout/sub-contractors');
     expect(data.icon).toEqual('icon-submenu.svg');
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuSubContractors');
@@ -242,7 +242,7 @@ describe('Service: MenuDefinition', () => {
 
     const definitions = TestBed.inject(MenuDefinition);
     const data = definitions.finalPricing();
-    expect(data.link).toEqual('/finalPricing');
+    expect(data.link).toEqual('/estimate-closeout/final-pricing');
     expect(data.icon).toEqual('icon-submenu.svg');
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuFinalPricing');
@@ -255,7 +255,7 @@ describe('Service: MenuDefinition', () => {
 
     const definitions = TestBed.inject(MenuDefinition);
     const data = definitions.closeout();
-    expect(data.link).toEqual('/closeout');
+    expect(data.link).toEqual('/estimate-closeout');
     expect(data.icon).toEqual('icon-closeout.svg');
     expect(data.items.length).toEqual(5);
     expect(data.id).toEqual('menuCloseout');

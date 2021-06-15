@@ -648,7 +648,10 @@
     "workspaceProperties": {
       "createWorkspace": "Create Workspace",
       "cancelButton": "Cancel",
-      "saveButton": "Save"
+      "saveButton": "Save",
+      "nameLabel": "Name",
+      "namePlaceholder": "Enter name",
+      "nameRequired": "Name is required"
     },
     "deleteTakeoff": {
       "title": "Delete Takeoff",

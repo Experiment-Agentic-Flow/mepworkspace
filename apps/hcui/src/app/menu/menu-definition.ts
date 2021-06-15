@@ -126,7 +126,7 @@ export class MenuDefinition {
   labor() {
     const menuLabour = new Menu();
     menuLabour.text = this.translocoService.translate('leftNavigation.labor');
-    menuLabour.link = '/labor';
+    menuLabour.link = '/estimate-closeout/labor';
     menuLabour.id = 'menuLabor';
     menuLabour.icon = 'icon-submenu.svg';
     menuLabour.items = [];
@@ -136,7 +136,7 @@ export class MenuDefinition {
   prelims() {
     const menuPrelims = new Menu();
     menuPrelims.text = this.translocoService.translate('leftNavigation.generalExpenses');
-    menuPrelims.link = '/generalExpenses';
+    menuPrelims.link = '/estimate-closeout/general-expenses';
     menuPrelims.id = 'menuGeneralExpenses';
     menuPrelims.icon = 'icon-submenu.svg';
     menuPrelims.items = [];
@@ -145,7 +145,7 @@ export class MenuDefinition {
   rentalEquipment() {
     const menuRentalEquipment = new Menu();
     menuRentalEquipment.text = this.translocoService.translate('leftNavigation.rentalEquipment');
-    menuRentalEquipment.link = '/rentalEquipment';
+    menuRentalEquipment.link = '/estimate-closeout/rental-equipment';
     menuRentalEquipment.id = 'menuRentalEquipment';
     menuRentalEquipment.icon = 'icon-submenu.svg';
     menuRentalEquipment.items = [];
@@ -155,7 +155,7 @@ export class MenuDefinition {
   subContractors() {
     const menuSubContractors = new Menu();
     menuSubContractors.text = this.translocoService.translate('leftNavigation.subContractors');
-    menuSubContractors.link = '/subContractors';
+    menuSubContractors.link = '/estimate-closeout/sub-contractors';
     menuSubContractors.id = 'menuSubContractors';
     menuSubContractors.icon = 'icon-submenu.svg';
     menuSubContractors.items = [];
@@ -165,7 +165,7 @@ export class MenuDefinition {
   finalPricing() {
     const menuSubContractors = new Menu();
     menuSubContractors.text = this.translocoService.translate('leftNavigation.finalPricing');
-    menuSubContractors.link = '/finalPricing';
+    menuSubContractors.link = '/estimate-closeout/final-pricing';
     menuSubContractors.id = 'menuFinalPricing';
     menuSubContractors.icon = 'icon-submenu.svg';
     menuSubContractors.items = [];
@@ -175,7 +175,7 @@ export class MenuDefinition {
   closeout() {
     const menuCloseOut = new Menu();
     menuCloseOut.text = this.translocoService.translate('leftNavigation.closeout');
-    menuCloseOut.link = '/closeout';
+    menuCloseOut.link = '/estimate-closeout';
     menuCloseOut.id = 'menuCloseout';
     menuCloseOut.icon = 'icon-closeout.svg';
     menuCloseOut.items = [];
