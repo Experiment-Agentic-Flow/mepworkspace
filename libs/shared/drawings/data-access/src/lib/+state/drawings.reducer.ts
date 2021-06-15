@@ -209,7 +209,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         scalesLoaded: true
       };
       break;
-    }    
+    }
     case DrawingsActionTypes.SelectDrawingIds: {
       state = {
         ...state,
@@ -220,7 +220,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.ClearSelectedDrawingIds: {
       state = {
         ...state,
-         selectedDrawingScaleId: null,
+        selectedDrawingScaleId: null,
         selectedDrawingIds: []
       };
       break;
@@ -245,38 +245,36 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
 
     case DrawingsActionTypes.UploadDrawingSuccess: {
-     var results = action.uploadedList;
-     var updatedConversions: UploadRequestResponse[]=[];
+      var results = action.uploadedList;
+      var updatedConversions: UploadRequestResponse[] = [];
 
-     results.forEach(file => {
-      for (var prop in state.pendingConversions) {
-        if (Object.prototype.hasOwnProperty.call(state.pendingConversions, prop)) {      
-          if(state.pendingConversions[prop].sharedUploadUrl === file.url)  {
-             var updated = state.pendingConversions[prop];
-             if(file.ok){
-               updated.uploaded = true;
-               updatedConversions.push(updated);
-             }
-          }  
+      results.forEach(file => {
+        for (var prop in state.pendingConversions) {
+          if (Object.prototype.hasOwnProperty.call(state.pendingConversions, prop)) {
+            if (state.pendingConversions[prop].sharedUploadUrl === file.url) {
+              var updated = state.pendingConversions[prop];
+              if (file.ok) {
+                updated.uploaded = true;
+                updatedConversions.push(updated);
+              }
+            }
 
+          }
         }
-      }
+      });
 
-     });
-     
+      state = {
+        ...state,
+        pendingConversions: updatedConversions
+      };
+      break;
 
-     state = {
-       ...state,
-       pendingConversions: updatedConversions
-     };
-     break;
-    
     }
 
     case DrawingsActionTypes.QueryUploadedDrawingsSuccess: {
       const pages: Page[] = action.drawingUploadStatus;
       if (!pages || pages.length === 0) {
-        return;
+        return state;
       }
 
       let page = pages[0];
@@ -300,7 +298,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         id: page.conversionId,
         modified: conversionDoneTime,
         pageCount: pages.length,
-        pages: pages,
+        pages: sortPagesByPageNumber(pages),
         started: page.uploaded,
         storageName: page.storageName,
         totalConversionSeconds: totalConversionSeconds,
@@ -329,6 +327,10 @@ function getConversionFinishedTime(pages: Page[]) {
   return pages.sort((page1, page2) => { return new Date(page2.modified).getTime() - new Date(page1.modified).getTime() })[0].modified;
 }
 
+function sortPagesByPageNumber(pages: Page[]) {
+  return pages.sort((page1, page2) => page1.pageNumber > page2.pageNumber ? 1 : 0);
+}
+
 function getTotalTimeSeconds(uploaded: Date, finished: Date) {
   return (finished.getTime() - uploaded.getTime()) / 1000;
 }
@@ -339,5 +341,5 @@ function setProperty<k extends keyof Drawing>(items: Drawing[], id: string, prop
   newItem[property] = value;
   items[i] = newItem;
 
-  return [ ...items ];
+  return [...items];
 }
