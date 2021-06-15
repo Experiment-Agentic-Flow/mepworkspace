@@ -1,3 +1,4 @@
+import { AnnotationsConstants } from '../../../src/lib/config/annotation-constants';
 import { FabricCanvasMock } from './../mocks/fabric-canvas-mock.spec';
 
 export class AnnotationsHelper {
@@ -206,6 +207,31 @@ export class AnnotationsHelper {
       ],
       detailScaleMultiplier: 'detailScaleMultiplierTest',
       workspaceId: 'workspaceIdTest',
+      initialize: function () {},
+      _calcDimensions: function () {},
+    });
+  }
+
+  static generatePolygonWorkspace() {
+    return Object.assign(AnnotationsHelper.generateAnnotationObject(), {
+      type: 'polygonWorkspace',
+      groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+      groupId: 'polygonWorkspace_GroupId',
+      selectable: true,
+      left: 550,
+      top: 450,
+      height: 95,
+      width: 120,
+      points: [
+        { x: 590, y: 410 },
+        { x: 510, y: 430 },
+        { x: 530, y: 490 },
+        { x: 630, y: 505 },
+      ],
+      label: 'labelPolygonWorkspaceTest',
+      fontSize: 'fontSizeTest',
+      fontFamily: 'fontFamilyTest',
+      fontWeight: 'fontWeightTest',
       initialize: function () {},
       _calcDimensions: function () {},
     });

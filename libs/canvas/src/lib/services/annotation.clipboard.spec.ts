@@ -1,0 +1,360 @@
+import { TestBed } from '@angular/core/testing';
+import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
+import {
+  AnnotationObjectStyler,
+  AnnotationsConstants,
+  AnnotationsHelper,
+  FabricCanvasMock,
+  GuardResultFactory,
+  ObjectUtils,
+} from '@hcworkspace/shared/annotations/util';
+import { AnnotationClipboard } from './annotation.clipboard';
+import { AnnotationClipboardGuard } from '@hcworkspace/shared/annotations/util';
+import { ToastService } from '@hcworkspace/utils-common';
+import ObjectFactory from 'libs/shared/canvas-framework/util/src/lib/core/object-factory';
+
+describe('AnnotationClipboard', () => {
+  let annotationClipboard: AnnotationClipboard, fabricCanvasMock: fabric.Canvas, guardResultFactory: GuardResultFactory;
+
+  const canvasManagerStub: IMEPCanvas = <any>{
+    getActiveCanvas: () => {},
+    getActiveDrawingScale: () => {},
+    bindObjectDecorations: () => {},
+    saveObjects: () => {},
+  };
+
+  const annotationClipboardGuardStub: AnnotationClipboardGuard = <any>{
+    againstFalsy() {},
+    // copy
+    groupTypeAllowsCopy() {},
+    objectsAllowCopy() {},
+    // paste
+    againstInvalidScale() {},
+    scaleAllowsObjectsPasted() {},
+  };
+
+  const annotationObjectStylerStub: AnnotationObjectStyler = <any>{
+    setSpecialStyle: () => {},
+  };
+
+  const toastServiceStub: ToastService = <any>{
+    warning: () => {},
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AnnotationClipboardGuard, useFactory: () => annotationClipboardGuardStub },
+        { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: annotationObjectStylerStub, useFactory: () => annotationObjectStylerStub },
+      ],
+    });
+
+    guardResultFactory = TestBed.inject(GuardResultFactory);
+
+    annotationClipboard = TestBed.inject(AnnotationClipboard);
+  });
+
+  let spyResult: any;
+
+  beforeEach(() => {
+    spyResult = {
+      activeObject: AnnotationsHelper.generateAnnotationObject(),
+      annotationClipboardGuardStub: {
+        againstFalsy: guardResultFactory.success(),
+        groupTypeAllowsCopy: guardResultFactory.success(),
+        objectsAllowCopy: guardResultFactory.success(),
+        againstInvalidScale: guardResultFactory.success(),
+        scaleAllowsObjectsPasted: guardResultFactory.success(),
+      },
+      CanvasManager: {
+        getActiveDrawingScale: {},
+      },
+      ObjectFactory: {
+        getActiveProperties: {
+          userId: 'userId',
+          userName: 'userName',
+          drawingId: 'drawingId',
+          isIsometric: false,
+          jobId: 'jobId',
+          jobName: 'jobName',
+          subJobId: '',
+        },
+      },
+      ObjectUtils: {
+        getObjectsOfObject: [],
+      },
+    };
+
+    fabricCanvasMock = FabricCanvasMock.getCanvas();
+
+    (fabricCanvasMock.getActiveObject as jasmine.Spy).and.callFake(() => spyResult.activeObject);
+
+    spyOn(annotationClipboardGuardStub, 'againstFalsy').and.callFake(
+      () => spyResult.annotationClipboardGuardStub.againstFalsy
+    );
+    spyOn(annotationClipboardGuardStub, 'groupTypeAllowsCopy').and.callFake(
+      () => spyResult.annotationClipboardGuardStub.groupTypeAllowsCopy
+    );
+    spyOn(annotationClipboardGuardStub, 'objectsAllowCopy').and.callFake(
+      () => spyResult.annotationClipboardGuardStub.objectsAllowCopy
+    );
+    spyOn(annotationClipboardGuardStub, 'againstInvalidScale').and.callFake(
+      () => spyResult.annotationClipboardGuardStub.againstInvalidScale
+    );
+    spyOn(annotationClipboardGuardStub, 'scaleAllowsObjectsPasted').and.callFake(
+      () => spyResult.annotationClipboardGuardStub.scaleAllowsObjectsPasted
+    );
+    spyOn(annotationObjectStylerStub, 'setSpecialStyle');
+
+    spyOn(canvasManagerStub, 'getActiveCanvas').and.callFake(() => fabricCanvasMock);
+    spyOn(canvasManagerStub, 'getActiveDrawingScale').and.callFake(() => spyResult.CanvasManager.getActiveDrawingScale);
+    spyOn(canvasManagerStub, 'bindObjectDecorations');
+    spyOn(canvasManagerStub, 'saveObjects');
+
+    spyOn(ObjectUtils, 'getObjectsOfObject').and.callFake(() => spyResult.ObjectUtils.getObjectsOfObject);
+    spyOn(ObjectFactory, 'getActiveProperties').and.callFake(() => spyResult.ObjectFactory.getActiveProperties);
+
+    spyOn(toastServiceStub, 'warning');
+  });
+
+  it('should create an instance', () => {
+    expect(annotationClipboard).toBeTruthy();
+  });
+
+  describe('copy', () => {
+    it("should return if active object on canvas does't exist", () => {
+      spyResult.activeObject = null;
+
+      annotationClipboard.copy(canvasManagerStub);
+
+      expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
+      expect(annotationClipboardGuardStub.groupTypeAllowsCopy).not.toHaveBeenCalled();
+      expect(annotationClipboardGuardStub.objectsAllowCopy).not.toHaveBeenCalled();
+    });
+
+    describe('guard', () => {
+      let reason = 'warning reason';
+
+      it('should display warning if not groupTypeAllowsCopy', () => {
+        spyResult.annotationClipboardGuardStub.groupTypeAllowsCopy = guardResultFactory.failed(reason);
+
+        annotationClipboard.copy(canvasManagerStub);
+
+        expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
+        expect(annotationClipboardGuardStub.groupTypeAllowsCopy).toHaveBeenCalledWith(spyResult.activeObject);
+        expect(toastServiceStub.warning).toHaveBeenCalledWith(reason);
+        expect(annotationClipboardGuardStub.objectsAllowCopy).not.toHaveBeenCalled();
+      });
+
+      it('should display warning if not objectsAllowCopy', () => {
+        spyResult.annotationClipboardGuardStub.objectsAllowCopy = guardResultFactory.failed(reason);
+
+        annotationClipboard.copy(canvasManagerStub);
+
+        expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
+        expect(annotationClipboardGuardStub.groupTypeAllowsCopy).toHaveBeenCalledWith(spyResult.activeObject);
+        expect(toastServiceStub.warning).toHaveBeenCalledWith(reason);
+        expect(annotationClipboardGuardStub.objectsAllowCopy).toHaveBeenCalledWith(spyResult.activeObject);
+      });
+    });
+
+    describe('ensureObjects', () => {
+      [AnnotationsConstants.GROUP_TYPE.polygonCircle, AnnotationsConstants.GROUP_TYPE.polygonWorkspaceCircle].forEach(
+        (circleType) => {
+          it(`should select polygon for circle type = ${circleType}`, () => {
+            let polygon =
+              circleType === AnnotationsConstants.GROUP_TYPE.polygonCircle
+                ? AnnotationsHelper.generateConnectedPolygon()
+                : AnnotationsHelper.generatePolygonWorkspace();
+
+            let circle = {
+              groupType: circleType,
+              type: circleType,
+              polygon,
+            };
+            spyResult.activeObject = circle;
+            spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
+
+            annotationClipboard.copy(canvasManagerStub);
+
+            expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
+
+            const clipboard = annotationClipboard.getClipboard();
+            expect(clipboard).toEqual(polygon);
+          });
+        }
+      );
+
+      [
+        AnnotationsConstants.GROUP_TYPE.circle,
+        AnnotationsConstants.GROUP_TYPE.pointGroup,
+        AnnotationsConstants.GROUP_TYPE.searchResults,
+        AnnotationsConstants.GROUP_TYPE.stickyNote,
+        AnnotationsConstants.GROUP_TYPE.rectangle,
+        AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+        AnnotationsConstants.GROUP_TYPE.connectedPolygon,
+        AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+      ].forEach((groupType) => {
+        it(`active object should be the selected annotation for groupType = "${groupType}"`, () => {
+          const annotation = AnnotationsHelper.generateAnnotationObject({ groupType });
+
+          spyResult.activeObject = annotation;
+
+          spyResult.ObjectUtils.getObjectsOfObject = [annotation];
+
+          annotationClipboard.copy(canvasManagerStub);
+
+          expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
+
+          const clipboard = annotationClipboard.getClipboard();
+          expect(clipboard).toEqual(annotation);
+        });
+      });
+    });
+  });
+
+  describe('paste', () => {
+    beforeEach(() => {
+      spyResult.activeObject = AnnotationsHelper.generateAnnotationObject();
+      spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
+    });
+
+    it('should return if the clipboard is empty', () => {
+      annotationClipboard.paste(canvasManagerStub);
+
+      expect(canvasManagerStub.getActiveDrawingScale).not.toHaveBeenCalled();
+      expect(annotationClipboardGuardStub.againstInvalidScale).not.toHaveBeenCalled();
+      expect(canvasManagerStub.getActiveCanvas).not.toHaveBeenCalled();
+      expect(canvasManagerStub.getActiveDrawingScale).not.toHaveBeenCalled();
+      expect(ObjectUtils.getObjectsOfObject).not.toHaveBeenCalled();
+      expect(annotationClipboardGuardStub.scaleAllowsObjectsPasted).not.toHaveBeenCalled();
+      expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
+      expect(annotationObjectStylerStub.setSpecialStyle).not.toHaveBeenCalled();
+      expect(canvasManagerStub.bindObjectDecorations).not.toHaveBeenCalled();
+    });
+
+    it('should ungroup on canvas if copied annotations are group', () => {
+      spyResult.activeObject.type = 'group';
+
+      spyResult.activeObject.ungroupOnCanvas = jasmine.createSpy('clipboard.ungroupOnCanvas');
+
+      annotationClipboard.copy(canvasManagerStub);
+      annotationClipboard.paste(canvasManagerStub);
+
+      expect(spyResult.activeObject.ungroupOnCanvas).toHaveBeenCalled();
+      expect(canvasManagerStub.bindObjectDecorations).toHaveBeenCalled();
+      expect(fabricCanvasMock.fire).toHaveBeenCalled();
+      expect(fabricCanvasMock.setActiveObject).toHaveBeenCalled();
+      expect(canvasManagerStub.saveObjects).toHaveBeenCalled();
+    });
+
+    it('should fire the "object:moving" and "object:modified" events on canvas on copy annotation', () => {
+      annotationClipboard.copy(canvasManagerStub);
+      annotationClipboard.paste(canvasManagerStub);
+
+      expect(fabricCanvasMock.fire).toHaveBeenCalled();
+
+      let fireCalls = (fabricCanvasMock.fire as jasmine.Spy).calls.all();
+
+      expect(fireCalls.length).toEqual(2);
+      expect(fireCalls[0].args[0]).toEqual('object:moving');
+      expect(fireCalls[1].args[0]).toEqual('object:modified');
+    });
+
+    it('should setCoords if copied annotations are activeSelection', () => {
+      spyResult.activeObject.type = 'activeSelection';
+      spyResult.activeObject.setCoords = jasmine.createSpy('clipboard.setCoords');
+
+      annotationClipboard.copy(canvasManagerStub);
+      annotationClipboard.paste(canvasManagerStub);
+
+      expect(spyResult.activeObject.setCoords).toHaveBeenCalled();
+      expect(canvasManagerStub.bindObjectDecorations).toHaveBeenCalled();
+      expect(fabricCanvasMock.fire).toHaveBeenCalled();
+      expect(fabricCanvasMock.setActiveObject).toHaveBeenCalled();
+      expect(canvasManagerStub.saveObjects).toHaveBeenCalled();
+    });
+
+    it('should set new values', () => {
+      spyResult.activeObject.x1 = 1;
+      spyResult.activeObject.x2 = 2;
+      spyResult.activeObject.y1 = 3;
+      spyResult.activeObject.y2 = 4;
+
+      let initialActiveObject = Object.assign({}, spyResult.activeObject);
+
+      annotationClipboard.copy(canvasManagerStub);
+      annotationClipboard.paste(canvasManagerStub);
+
+      let getObjectsOfObjectCalls = (ObjectUtils.getObjectsOfObject as jasmine.Spy).calls.mostRecent();
+      let cloneObj = getObjectsOfObjectCalls.returnValue[0];
+
+      expect(cloneObj.userId).toEqual('userId');
+      expect(cloneObj.userName).toEqual('userName');
+      expect(cloneObj.drawingId).toEqual('drawingId');
+      expect(cloneObj.isIsometric).toEqual(false);
+      expect(cloneObj.jobId).toEqual('jobId');
+      expect(cloneObj.jobName).toEqual('jobName');
+      expect(cloneObj.subJobId).toEqual('');
+      expect(cloneObj.jobName).toEqual('jobName');
+      expect(cloneObj.left).toEqual(5);
+      expect(cloneObj.top).toEqual(5);
+      expect(cloneObj.takeoffId).toEqual(null);
+      expect(cloneObj.takeoffItem).toEqual(null);
+      expect(cloneObj.groupId).toBeDefined();
+      expect(cloneObj.groupId).not.toEqual(initialActiveObject.groupId);
+      expect(cloneObj.id).toBeDefined();
+      expect(cloneObj.id).not.toEqual(initialActiveObject.id);
+
+      expect(spyResult.activeObject.x1).toEqual(initialActiveObject.x1 + initialActiveObject.left + 50);
+      expect(spyResult.activeObject.x2).toEqual(initialActiveObject.x2 + initialActiveObject.left + 50);
+      expect(spyResult.activeObject.y1).toEqual(initialActiveObject.y1 + initialActiveObject.top + 50);
+      expect(spyResult.activeObject.y2).toEqual(initialActiveObject.y2 + initialActiveObject.top + 50);
+    });
+
+    it('should save objects', () => {
+      annotationClipboard.copy(canvasManagerStub);
+      annotationClipboard.paste(canvasManagerStub);
+
+      expect(canvasManagerStub.saveObjects).toHaveBeenCalled();
+    });
+
+    describe('permissions', () => {
+      beforeEach(() => {
+        annotationClipboard.copy(canvasManagerStub);
+      });
+
+      it('should not paste if scale of active drawing is invalid', () => {
+        spyResult.annotationClipboardGuardStub.againstInvalidScale = guardResultFactory.failed();
+
+        annotationClipboard.paste(canvasManagerStub);
+
+        expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
+        expect(canvasManagerStub.getActiveDrawingScale).toHaveBeenCalled();
+      });
+
+      it('should not paste if object(s) copied is/are empty', () => {
+        spyResult.ObjectUtils.getObjectsOfObject = [];
+
+        annotationClipboard.paste(canvasManagerStub);
+
+        expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
+        expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalled();
+        expect(canvasManagerStub.getActiveDrawingScale).toHaveBeenCalled();
+        expect(annotationClipboardGuardStub.scaleAllowsObjectsPasted).not.toHaveBeenCalled();
+      });
+
+      it("should not paste if scale of active drawing doesn't allow paste", () => {
+        spyResult.annotationClipboardGuardStub.scaleAllowsObjectsPasted = guardResultFactory.failed();
+
+        annotationClipboard.paste(canvasManagerStub);
+
+        expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
+        expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalled();
+        expect(canvasManagerStub.getActiveDrawingScale).toHaveBeenCalled();
+        expect(annotationClipboardGuardStub.scaleAllowsObjectsPasted).toHaveBeenCalled();
+      });
+    });
+  });
+});
