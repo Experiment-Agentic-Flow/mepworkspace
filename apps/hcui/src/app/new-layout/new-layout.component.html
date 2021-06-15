@@ -4,8 +4,8 @@
   </div>
 
   <div fxFlex fxFlexFill fxLayout="row" id="centralContainer">
-    <div *ngIf="isSidebarShown" [fxFlex]="sidebarWidth" [ngClass]="!isSidebarExpanded ? 'sidebar-no-expanded' : ''">
-      <mep-left-navigation></mep-left-navigation>
+    <div *ngIf="isSidebarShown" [fxFlex]="sidebarWidth"  [ngClass]="!isSidebarExpanded ? 'sidebar-no-expanded' : ''">
+      <mep-left-navigation [menuType]="menuType"></mep-left-navigation>
     </div>
     <div fxFlex id="mainContent" [ngStyle]="{ 'margin-top': isMarginTopShown ? '24px' : '0px' }">
       <router-outlet></router-outlet>
