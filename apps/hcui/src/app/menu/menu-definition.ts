@@ -26,15 +26,6 @@ export class MenuDefinition {
     return menuEstimates;
   }
 
-  contracts() {
-    const menuContracts = new Menu();
-    menuContracts.text = this.translocoService.translate('leftNavigation.contracts');
-    menuContracts.link = '/contracts';
-    menuContracts.id = 'menuContracts';
-    menuContracts.icon = 'icon-contracts.svg';
-    menuContracts.items = [];
-    return menuContracts;
-  }
   drawings() {
     const menuDrawing = new Menu();
     menuDrawing.text = this.translocoService.translate('leftNavigation.drawings');
