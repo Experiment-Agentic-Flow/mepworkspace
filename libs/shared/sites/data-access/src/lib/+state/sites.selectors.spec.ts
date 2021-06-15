@@ -9,8 +9,9 @@ describe('Sites Selectors', () => {
         sites: [],
         loadedSitesStatus: false,
         isBusy: false,
-        isPanelOpen: false
-      }
+        isPanelOpen: false,
+        siteFormAlteredStatus: false,
+      },
     };
   });
 
@@ -24,7 +25,7 @@ describe('Sites Selectors', () => {
         city: '__TestCity1__',
         country: '__TestCountry1__',
         stateProvince: '__TestProvince1__',
-        postalCode: '__TestPostalCode1__'
+        postalCode: '__TestPostalCode1__',
       },
       {
         id: '5000',
@@ -34,8 +35,8 @@ describe('Sites Selectors', () => {
         city: '__TestCity2__',
         country: '__TestCountry2__',
         stateProvince: '__TestProvince2__',
-        postalCode: '__TestPostalCode2__'
-      }
+        postalCode: '__TestPostalCode2__',
+      },
     ];
     storeState.sites.sites = dummySites;
     const result = sitesQuery.getSites(storeState);
@@ -58,7 +59,13 @@ describe('Sites Selectors', () => {
     storeState.sites.isPanelOpen = true;
 
     const result = sitesQuery.getStatusPanel(storeState);
-    
+
+    expect(result).toEqual(true);
+  });
+
+  it('getSiteFormAlteredStatus should return the current alter action status', () => {
+    storeState.sites.siteFormAlteredStatus = true;
+    const result = sitesQuery.getSiteFormAlteredStatus(storeState);
     expect(result).toEqual(true);
   });
 });
