@@ -74,7 +74,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   estimateIndustry$: Observable<any> = this.estimatesFacade.selectedEstimateIndustry$;
   isEUContent$: Observable<boolean> = this.licenseFacade.isEUContent$;
   isSwissRegion$: Observable<boolean> = this.licenseFacade.isCHLicenseFlag$;
-  sizes$ = this.estimateTakeoffFacade.selectedEstimateLineItemSizes$;
+  sizes$ = this.estimateTakeoffFacade.availableLineItemSizes$;
 
   addCanvasCommand = (command: CanvasCommand) => this.annotationsFacade.setActiveCanvasCommand(command);
   addEstimateItem = (estimateLineItem: EstimateLineItem, node: WbsNode) =>
@@ -117,7 +117,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   updateCurrentAnnotationGroup = (shapes: Annotation[]) => this.annotationsFacade.updateCurrentAnnotationGroup(shapes);
   updateSelectedLineItemMeasureType = (measureType: string) =>
     this.estimateTakeoffFacade.setSelectedLineItemMeasureType(measureType);
-  selectEstimateLineItemSize = (sizeId: string) => this.estimateTakeoffFacade.selectEstimateLineItemSize(sizeId);
+  selectEstimateLineItemSize = (size: string) => this.estimateTakeoffFacade.setSelectedLineItemSize(size);
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
