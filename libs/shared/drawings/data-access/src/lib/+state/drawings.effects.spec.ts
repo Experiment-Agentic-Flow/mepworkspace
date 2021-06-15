@@ -9,7 +9,7 @@ import { hot, cold, getTestScheduler } from '@nrwl/angular/testing';
 import { DrawingsEffects } from './drawings.effects';
 import {
   LoadDrawings, DrawingsLoaded, ConvertDrawing, ConvertDrawingError, DrawingsLoadError, EditDrawingName, EditDrawingNameError,
-  ConvertDrawingSuccess, DeleteDrawing, DeleteDrawingSuccess, EditDrawingOrder, EditDrawingOrderError, LoadDrawingScales, DrawingScalesLoadError, EditDrawingScale, EditDrawingScaleError, EditDrawingRotation, EditDrawingRotationError, SaveCalibratedDrawingScaleError, SaveCalibratedDrawingScale
+  ConvertDrawingSuccess, DeleteDrawing, DeleteDrawingSuccess, EditDrawingOrder, EditDrawingOrderError, LoadDrawingScales, DrawingScalesLoadError, EditDrawingScale, EditDrawingScaleError, EditDrawingRotation, EditDrawingRotationError, SaveCalibratedDrawingScaleError, SaveCalibratedDrawingScale, RequestUploadDrawingBatch, UploadDrawing, RequestUploadDrawingBatchError, UploadDrawingSuccess, UploadDrawingError, QueryUploadedDrawings, QueryUploadedDrawingsSuccess, QueryUploadedDrawingsError
 } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 import { ScalesService } from '../services/scales.service';
@@ -19,6 +19,9 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Scale } from '../models/scale-model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { StateService } from '../application-services/state.service';
+import { UploadRequest } from '../models/upload-request';
+import { UploadRequestResponse } from '../models/upload-request-response';
+import { Page } from '../models/conversion-result';
 
 describe('DrawingsEffects', () => {
   let actions$: Observable<any>;
@@ -28,7 +31,7 @@ describe('DrawingsEffects', () => {
 
     const scalesServiceStub = <any>{
       getScalesForTenant() { },
-      saveScale() {}
+      saveScale() { }
     };
 
     const mockStateService: StateService = {
@@ -36,13 +39,16 @@ describe('DrawingsEffects', () => {
     };
 
     const drawingsServiceStub = <any>{
-      getDrawingsForEstimate(id: string) {  },
+      getDrawingsForEstimate(id: string) { },
       convertDrawing() { },
-      deleteDrawing(drawingId: string) {  },
-      updateDrawingName() {  },
-      updateDrawingOrder() {  },
-      updateDrawingScale() {  },
-      updateDrawingRotation() {  }
+      deleteDrawing(drawingId: string) { },
+      updateDrawingName() { },
+      updateDrawingOrder() { },
+      updateDrawingScale() { },
+      updateDrawingRotation() { },
+      requestUploadDrawings(uploadRequest: UploadRequest) { },
+      uploadDrawings(uploadRequestResponse: UploadRequestResponse[], files: File[]) { },
+      queryUploadedDrawing(conversionId: string, estimateId: string) { }
     };
 
     const toastServiceStub = <any>{
@@ -50,7 +56,7 @@ describe('DrawingsEffects', () => {
     }
 
     const translocoServiceStub: TranslocoService = <any>{
-      translate(key) {return key},
+      translate(key) { return key },
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -129,7 +135,7 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsServiceStub, 'getDrawingsForEstimate').and.returnValue(throwError('error loading drawings'));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => {});
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => { });
 
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
@@ -163,7 +169,7 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'error!'));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => {});
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => { });
 
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
@@ -233,9 +239,9 @@ describe('DrawingsEffects', () => {
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.deleteDrawing$.subscribe(()=>{}, ()=>{});
+      subject.deleteDrawing$.subscribe(() => { }, () => { });
       getTestScheduler().flush();
-      
+
       expect(toastServiceSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
@@ -250,8 +256,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       const emits = [];
-      subject.deleteDrawing$.subscribe(result => emits.push(result), ()=>{});
-      
+      subject.deleteDrawing$.subscribe(result => emits.push(result), () => { });
+
       expect(emits[0]).toEqual(new LoadDrawings('estimate-id'));
     });
   });
@@ -293,7 +299,7 @@ describe('DrawingsEffects', () => {
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.editDrawingName$.subscribe(()=>{}, ()=>{});
+      subject.editDrawingName$.subscribe(() => { }, () => { });
 
       getTestScheduler().flush();
 
@@ -336,7 +342,7 @@ describe('DrawingsEffects', () => {
 
   describe('editDrawingScale$', () => {
     it('it should call the drawings service to update the scale with the correct values', () => {
-      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', {id:"2"}, "1") });
+      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', { id: "2" }, "1") });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingScale').and.returnValue(cold('a|', {}));
@@ -347,7 +353,7 @@ describe('DrawingsEffects', () => {
     });
 
     it('it should call the toast service when an error occurs and emit an error action with the drawing id and previous value', () => {
-      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', {id: "2", name: "new scale"}, "1") });
+      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', { id: "2", name: "new scale" }, "1") });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'updateDrawingScale').and.returnValue(cold('#', {}));
@@ -365,18 +371,18 @@ describe('DrawingsEffects', () => {
     });
 
     it('it should show a toast error when an error occurs. The error should include the scale name', () => {
-      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', {id: "2", name: "new scale"}, "1") });
+      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', { id: "2", name: "new scale" }, "1") });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'updateDrawingScale').and.returnValue(cold('#', {}));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');      
+      const toastSpy = spyOn(toastServiceStub, 'error');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleError('drawing-a', "1") }));
       expect(toastSpy).toHaveBeenCalledWith("drawings.editDrawingScalenew scale");
-      
+
     });
   });
 
@@ -411,11 +417,10 @@ describe('DrawingsEffects', () => {
     });
   });
 
-
   describe('loadScales$', () => {
     it('should call load metric drawing scales when the selected estimate is set to use metric measurements', () => {
       const store = TestBed.inject(MockStore)
-      
+
       const initialState = {
         estimates: {
           estimateList: [<any>{ id: 'estimate-id', status: 'Pending', measurementSystem: 'Metric' }],
@@ -433,7 +438,7 @@ describe('DrawingsEffects', () => {
       actions$ = of(new LoadDrawingScales());
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.loadDrawingScales$.subscribe(() =>{}, ()=>{});
+      subject.loadDrawingScales$.subscribe(() => { }, () => { });
       getTestScheduler().flush();
 
       expect(scalesService.getScalesForTenant).toHaveBeenCalledWith(true, 'drawing-id');
@@ -441,7 +446,7 @@ describe('DrawingsEffects', () => {
 
     it('should call load imperial drawing scales when the selected estimate is set to use imperial measurements', () => {
       const store = TestBed.inject(MockStore)
-      
+
       const initialState = {
         estimates: {
           estimateList: [<any>{ id: 'estimate-id', status: 'Pending', measurementSystem: 'US' }],
@@ -459,7 +464,7 @@ describe('DrawingsEffects', () => {
       actions$ = of(new LoadDrawingScales());
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.loadDrawingScales$.subscribe(() =>{}, ()=>{});
+      subject.loadDrawingScales$.subscribe(() => { }, () => { });
       getTestScheduler().flush();
 
       expect(scalesService.getScalesForTenant).toHaveBeenCalledWith(false, 'drawing-id');
@@ -467,13 +472,13 @@ describe('DrawingsEffects', () => {
 
     it('should handle errors by returning a DrawingScalesLoadError action and notify the user', () => {
       const store = TestBed.inject(MockStore)
-      
+
       const initialState = {
         estimates: {
           estimateList: [<any>{ id: 'id112', status: 'Pending', measurementSystem: 'US' }],
           selectedId: 'id112'
         },
-  
+
         drawings: [{ selectedId: '123' }]
       }
 
@@ -511,11 +516,182 @@ describe('DrawingsEffects', () => {
       const expected = 'error saving drawing scales';
       scalesService.saveScale = () => throwError(expected);
 
-      actions$ = hot('a', { a: new SaveCalibratedDrawingScale(scaleStub)});
+      actions$ = hot('a', { a: new SaveCalibratedDrawingScale(scaleStub) });
 
       expect(subject.saveCalibratedDrawingScales$).toBeObservable(
         hot('a', { a: new SaveCalibratedDrawingScaleError(expected) })
       );
+    });
+  });
+
+  describe('requestUploadDrawingBatch$', () => {
+    it('should emit the UploadDrawing action with the payload of the upload request response', () => {
+      const uploadRequest = {
+        convertTo: "png",
+        files: [new File([], "dummy-filename")],
+        estimateId: "dummy-estimateId"
+      };
+
+      actions$ = hot('-a', { a: new RequestUploadDrawingBatch(uploadRequest) });
+
+      const response = {
+        conversionId: "dummy-conversionId",
+        metadata: null,
+        sharedUploadUrl: "dummy-sharedUploadUrl",
+        uploaded: true,
+        converted: false
+      };
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'requestUploadDrawings').and.returnValue(of([response]));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.requestUploadDrawingBatch$).toBeObservable(
+        hot('-a', { a: new UploadDrawing([response], uploadRequest.files) })
+      );
+    });
+
+    it('should provide a message to the user when an error occurs', () => {
+      const uploadRequest = {
+        convertTo: "png",
+        files: [new File([], "dummy-filename")],
+        estimateId: "dummy-estimateId"
+      };
+
+      actions$ = hot('-a', { a: new RequestUploadDrawingBatch(uploadRequest) });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'requestUploadDrawings').and.returnValue(cold('#', {}, 'error!'));
+
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => { });
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.requestUploadDrawingBatch$).toBeObservable(
+        hot('-a', { a: new RequestUploadDrawingBatchError('error!') })
+      );
+
+      expect(toastSpy).toHaveBeenCalled();
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('uploadDrawing$', () => {
+    it('should emit the UploadDrawingSuccess action with the payload of the upload drawings response', () => {
+      const response = {
+        conversionId: "dummy-conversionId",
+        metadata: null,
+        sharedUploadUrl: "dummy-sharedUploadUrl",
+        uploaded: true,
+        converted: false
+      };
+      const files = [new File([], "dummy-filename")];
+
+      actions$ = hot('-a', { a: new UploadDrawing([response], files) });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+
+      spyOn(drawingsServiceStub, 'uploadDrawings').and.returnValue(of([]));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.uploadDrawing$).toBeObservable(
+        hot('-a', { a: new UploadDrawingSuccess([]) })
+      );
+    });
+
+    it('should provide a message to the user when an error occurs', () => {
+      const response = {
+        conversionId: "dummy-conversionId",
+        metadata: null,
+        sharedUploadUrl: "dummy-sharedUploadUrl",
+        uploaded: true,
+        converted: false
+      };
+      const files = [new File([], "dummy-filename")];
+
+      actions$ = hot('-a', { a: new UploadDrawing([response], files) });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'uploadDrawings').and.returnValue(cold('#', {}, 'error!'));
+
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => { });
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.uploadDrawing$).toBeObservable(
+        hot('-a', { a: new UploadDrawingError('error!') })
+      );
+
+      expect(toastSpy).toHaveBeenCalled();
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+
+  describe('queryUploadedDrawings$', () => {
+    it('should emit the QueryUploadedDrawingsSuccess action with the payload of the query uploaded drawings response', () => {
+      const conversionId = "dummy-conversionId";
+      const estimateId = "dummy-estimateId";
+
+      actions$ = hot('-a', { a: new QueryUploadedDrawings(conversionId, estimateId) });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      const page: Page = {
+        conversionId: conversionId,
+        converted: true,
+        drawingId: "",
+        estimateId: estimateId,
+        expectedPages: 2,
+        id: "",
+        uploaded: new Date(),
+        modified: new Date(),
+        pageNumber: 1,
+        storageName: "",
+        userId: "",
+        fileName: ""
+      }
+
+      spyOn(drawingsServiceStub, 'queryUploadedDrawing').and.returnValue(of([page]));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.queryUploadedDrawings$).toBeObservable(
+        hot('-a', { a: new QueryUploadedDrawingsSuccess([page]) })
+      );
+    });
+
+    it('should provide a message to the user when an error occurs', () => {
+      const conversionId = "dummy-conversionId";
+      const estimateId = "dummy-estimateId";
+
+      actions$ = hot('-a', { a: new QueryUploadedDrawings(conversionId, estimateId) });
+      
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'queryUploadedDrawing').and.returnValue(cold('#', {}, 'error!'));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => { });
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.queryUploadedDrawings$).toBeObservable(
+        hot('-a', { a: new QueryUploadedDrawingsError('error!') })
+      );
+
+      expect(toastSpy).toHaveBeenCalled();
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
 });
