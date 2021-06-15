@@ -1,9 +1,10 @@
+import { MenuType } from '@hcworkspace/data-models/estimate-models';
 import { AppMenuComponent } from './../app-menu/app-menu.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { MenuOptions } from '../menu/menu-options';
-import { MenuType } from '../menu/menu-type';
+
 
 import { LeftNavigationComponent } from './left-navigation.component';
 import { Menu } from '../menu/menu';
