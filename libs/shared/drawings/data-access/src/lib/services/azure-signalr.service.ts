@@ -12,14 +12,12 @@ export interface SignalRConnectionInfo {
 @Injectable()
 export class AzureSignalRService {
 
-  private readonly _httpClient: HttpClient;
   private hubConnection: HubConnection;
 
   messagesReceived: Map<string, Subject<any>> = new Map<string, Subject<any>>();
 
-  constructor(httpClient: HttpClient,
+  constructor(private httpClient: HttpClient,
     private drawingsConfig: DrawingsDataAccessConfig,) {
-    this._httpClient = httpClient;
   }
 
   initializeHubConnection(): Promise<HubConnection> {
@@ -38,7 +36,7 @@ export class AzureSignalRService {
         .configureLogging(LogLevel.Information)
         .build();
 
-      await this.hubConnection.start();
+      this.hubConnection.start();
 
       return this.hubConnection;
     });
@@ -73,7 +71,7 @@ export class AzureSignalRService {
   }
 
   private getConnectionInfo(): Promise<SignalRConnectionInfo> {
-    return this._httpClient.get<SignalRConnectionInfo>(this.drawingsConfig.azureSignalRConnectionInfoURI).toPromise<SignalRConnectionInfo>();
+    return this.httpClient.get<SignalRConnectionInfo>(this.drawingsConfig.azureSignalRConnectionInfoURI).toPromise<SignalRConnectionInfo>();
   }
 
   private getSignalRHttpClient() {
@@ -91,7 +89,7 @@ export class AzureSignalRService {
           httpHeaders = httpHeaders.append('skipIntercept', 'true');
         }
 
-        return this._httpClient.post(url, null, {
+        return this.httpClient.post(url, null, {
           headers: httpHeaders,
           withCredentials: false
         })
