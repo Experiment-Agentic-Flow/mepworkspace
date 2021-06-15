@@ -10,7 +10,7 @@ import { UploadRequestResponse } from 'libs/shared/drawings/data-access/src/lib/
   selector: 'mep-file-upload-serverless',
   templateUrl: './file-upload-serverless.component.html'
 })
-export class FileUploadServerlessComponent implements OnInit {
+export class FileUploadServerlessComponent {
   @Input() httpHeaders: { [name: string]: string };
   @Output() uploaded = new EventEmitter<FileUploadedEvent<any>>();
 
@@ -25,7 +25,6 @@ export class FileUploadServerlessComponent implements OnInit {
     return this._pendingConversions;
   }
 
-
   fileArray = [];
   selectedConvertType = 'PNG';
   filesToUpload: File[] = null;
@@ -37,11 +36,6 @@ export class FileUploadServerlessComponent implements OnInit {
     private azureSignalRService: AzureSignalRService,
     private changeDetectorRef: ChangeDetectorRef) { }
 
-  async ngOnInit() {
-    let hubConnection = await this.azureSignalRService.initializeHubConnection();
-    this.isHubConnectionInitialized = hubConnection.state === HubConnectionState.Connected;
-  }
-
   @Input() set pendingConversions(value: UploadRequestResponse[]) {
     this._pendingConversions = value;
 
@@ -49,6 +43,17 @@ export class FileUploadServerlessComponent implements OnInit {
       return;
     }
 
+    if (!this.isHubConnectionInitialized) {
+      this.azureSignalRService.initializeHubConnection().then(() => {
+        this.isHubConnectionInitialized = true;
+        this.setPendingConversions();
+      });
+    } else {
+      this.setPendingConversions();
+    }
+  }
+
+  private setPendingConversions() {
     this.selectedConversionId.next(this.pendingConversions[0].conversionId);
 
     if (!this.isHubConnectionInitialized) {

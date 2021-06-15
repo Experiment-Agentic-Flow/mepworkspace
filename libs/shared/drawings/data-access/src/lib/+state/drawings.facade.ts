@@ -15,8 +15,6 @@ import {
   EditDrawingOrder,
   SaveCalibratedDrawingScale,
   EditDrawingRotation,
-  UploadDrawing,
-  RequestUploadDrawing,
   QueryUploadedDrawings,
   RequestUploadDrawingBatch,
   SelectDrawingIds,
@@ -134,10 +132,6 @@ export class DrawingsFacade {
   //Conversion Serverless
   uploadDrawingBatch(request: UploadRequest) {
     this.store.dispatch(new RequestUploadDrawingBatch(request));
-  }
-
-  uploadDrawing(request: UploadRequest) {
-    this.store.dispatch(new RequestUploadDrawing(request));
   }
 
   queryDrawings(conversionId: string, estimateId: string) {

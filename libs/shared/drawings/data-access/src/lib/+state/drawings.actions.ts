@@ -55,9 +55,6 @@ export enum DrawingsActionTypes {
   RequestUploadDrawingBatch = '[Drawings] Request a batch of upload urls',
   RequestUploadDrawingBatchError = '[Drawings] Error Requesting a batch of upload urls',
 
-  RequestUploadDrawing = '[Drawings] Request Upload Url',
-  RequestUploadDrawingError = '[Drawings] Request Upload Url Error',
-
   UploadDrawing = '[Drawings] Upload New Drawing',
   UploadDrawingError = '[Drawings] Upload Drawing Error',
   UploadDrawingSuccess = '[Drawings] Upload Drawing Success',
@@ -238,16 +235,6 @@ export class RequestUploadDrawingBatchError implements Action {
   constructor(public error) { }
 }
 
-export class RequestUploadDrawing implements Action {
-  readonly type = DrawingsActionTypes.RequestUploadDrawing;
-  constructor(public request: UploadRequest) { }
-}
-
-export class RequestUploadDrawingError implements Action {
-  readonly type = DrawingsActionTypes.RequestUploadDrawingError;
-  constructor(public error) { }
-}
-
 export class UploadDrawing implements Action {
   readonly type = DrawingsActionTypes.UploadDrawing;
   constructor(public response: UploadRequestResponse[], public files: File[]) { }
@@ -305,7 +292,6 @@ export type DrawingsAction =
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError
   //Conversion Serverless PoC
   | RequestUploadDrawingBatch | RequestUploadDrawingBatchError
-  | RequestUploadDrawing | RequestUploadDrawingError
   | UploadDrawing | UploadDrawingError | UploadDrawingSuccess
   | QueryUploadedDrawings | QueryUploadedDrawingsError | QueryUploadedDrawingsSuccess
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError | SelectDrawingIds | ClearSelectedDrawingIds;
@@ -355,9 +341,6 @@ export const fromDrawingsActions = {
   //Conversion Serverless PoC
   RequestUploadDrawingBatch,
   RequestUploadDrawingBatchError,
-
-  RequestUploadDrawing,
-  RequestUploadDrawingError,
 
   UploadDrawing,
   UploadDrawingError,

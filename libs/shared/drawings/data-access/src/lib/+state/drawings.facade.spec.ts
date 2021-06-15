@@ -1,5 +1,5 @@
 import { DrawingsFacade } from './drawings.facade';
-import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing, EditDrawingOrder, LoadDrawingScales, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingScale, SelectDrawingScale, SetCalibratedDrawingScale, SaveCalibratedDrawingScale, SelectDrawingIds, ClearSelectedDrawingIds } from './drawings.actions';
+import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing, EditDrawingOrder, LoadDrawingScales, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingScale, SelectDrawingScale, SetCalibratedDrawingScale, SaveCalibratedDrawingScale, SelectDrawingIds, ClearSelectedDrawingIds, RequestUploadDrawingBatch, QueryUploadedDrawings } from './drawings.actions';
 import { Drawing } from '../models/drawing-model';
 import { of, EMPTY } from 'rxjs';
 import { Store, StoreModule } from '@ngrx/store';
@@ -329,6 +329,36 @@ describe('DrawingsFacade', () => {
       const emits = []
       subject.selectedDrawingIds$.subscribe(ids => emits.push(ids))
       expect(emits[0]).toEqual(<string[]>(drawingIds));
+    });
+  });
+
+  describe('Conversion Serverless', () => {
+    it('should dispatch a RequestUploadDrawingBatch action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      const uploadRequest = {
+        convertTo: "png",
+        files: [new File([], "dummy-filename")],
+        estimateId: "dummy-estimateId"
+      };
+      subject.uploadDrawingBatch(uploadRequest);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new RequestUploadDrawingBatch(uploadRequest));
+    });
+
+    it('should dispatch a QueryUploadedDrawings action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      const conversionId="dummy-conversionId";
+      const estimateId="dummy-estimateId";
+
+      subject.queryDrawings(conversionId, estimateId);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new QueryUploadedDrawings(conversionId, estimateId));
     });
   });
 

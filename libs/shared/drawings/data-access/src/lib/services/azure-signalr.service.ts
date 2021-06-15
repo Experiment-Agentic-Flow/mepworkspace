@@ -27,7 +27,7 @@ export class AzureSignalRService {
       return new Promise((resolve, _) => resolve(this.hubConnection));
     }
 
-    return this.getConnectionInfo().then(info => {
+    return this.getConnectionInfo().then(async info => {
       let options = {
         accessTokenFactory: () => info.accessToken,
         httpClient: this.getSignalRHttpClient()
@@ -38,7 +38,7 @@ export class AzureSignalRService {
         .configureLogging(LogLevel.Information)
         .build();
 
-      this.hubConnection.start().catch(err => console.error(err.toString()));
+      await this.hubConnection.start();
 
       return this.hubConnection;
     });
