@@ -2,9 +2,9 @@
   max-height: calc(100% - 40px);
 
   .sidebar-no-expanded ::ng-deep .menu-text {
-      display: none;
+    display: none;
   }
-  .sidebar-no-expanded ::ng-deep .menu-icon{
+  .sidebar-no-expanded ::ng-deep .menu-icon {
     padding-right: 0;
   }
   .sidebar-no-expanded ::ng-deep .menu-item-content{
@@ -29,8 +29,8 @@
   .sidebar-no-expanded ::ng-deep.menu-icon.menu-expanded {
     margin-left: 16px;
   }
-  .sidebar-no-expanded ::ng-deep #left-sidebar{
-    ::ng-deep .menu-toggle-arrow{
+  .sidebar-no-expanded ::ng-deep #left-sidebar {
+    ::ng-deep .menu-toggle-arrow {
       margin: 10px 0 0 0;
     }
   }

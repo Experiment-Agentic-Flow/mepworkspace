@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { CreateWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
@@ -12,8 +13,9 @@ describe('CreateWorkspacePopupComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
       declarations: [DxPopupTestDoubleComponent, CreateWorkspacePopupComponent],
+      providers: [FormBuilder],
     }).compileComponents();
   });
 
@@ -51,7 +53,10 @@ describe('CreateWorkspacePopupComponent', () => {
       it('should call save callback', () => {
         const saveCallback = jasmine.createSpy('save');
         component.display({
-          workspace: {},
+          workspace: {
+            label: 'testLabel',
+            set: () => {},
+          },
           saveCallback,
           cancelCallback: () => {},
         });
@@ -64,7 +69,10 @@ describe('CreateWorkspacePopupComponent', () => {
       it('should reset', () => {
         const saveCallback = jasmine.createSpy('save');
         component.display({
-          workspace: {},
+          workspace: {
+            label: 'testLabel',
+            set: () => {},
+          },
           saveCallback,
           cancelCallback: () => {},
         });
@@ -78,6 +86,58 @@ describe('CreateWorkspacePopupComponent', () => {
         saveCallback.calls.reset();
         component.save();
         expect(saveCallback).not.toHaveBeenCalled();
+      });
+
+      describe('properties set', () => {
+        let workspace, callbackData;
+        beforeEach(() => {
+          workspace = {
+            label: 'testLabel',
+            set(args) {
+              Object.assign(this, args);
+            },
+          };
+          callbackData = {
+            workspace,
+            saveCallback: () => {},
+            cancelCallback: () => {},
+          };
+        });
+
+        describe('label', () => {
+          it('should not be changed if form is invalid (label is empty)', () => {
+            component.display(callbackData);
+
+            component.label.setValue('');
+            component.save();
+
+            expect(workspace.label).toBe('testLabel');
+          });
+
+          it('should not be changed if form is invalid (label is whitespace)', () => {
+            component.display(callbackData);
+
+            component.label.setValue(' ');
+            component.save();
+
+            expect(workspace.label).toBe('testLabel');
+          });
+
+          it('should be retained if it was NOT changed', () => {
+            component.display(callbackData);
+            component.save();
+            expect(workspace.label).toBe('testLabel');
+          });
+
+          it('should be changed if it was changed', () => {
+            component.display(callbackData);
+
+            component.label.setValue('updatedLabel');
+            component.save();
+
+            expect(workspace.label).toBe('updatedLabel');
+          });
+        });
       });
     });
   });

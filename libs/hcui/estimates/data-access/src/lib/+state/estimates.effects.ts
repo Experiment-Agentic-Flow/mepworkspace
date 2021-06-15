@@ -1,6 +1,6 @@
 import { EstimatesFacade } from './estimates.facade';
 import { Injectable } from '@angular/core';
-import { Actions, Effect, ofType } from '@ngrx/effects';
+import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { combineLatest } from 'rxjs'
 import { map, mergeMap, mapTo, tap } from 'rxjs/operators'
@@ -31,7 +31,6 @@ import {
   FetchThumbNails,
   ThumbNailsLoaded,
   EditEstimateStatus,
-  LoadFinalPricingError
 } from './estimates.actions';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -205,19 +204,12 @@ export class EstimatesEffects {
     }
   });
 
-  @Effect({dispatch: false})
-  loadFinalPricingError$ =  this.actions$.pipe(
-    ofType(EstimatesActionTypes.LoadFinalPricingError),
-    tap((action: LoadFinalPricingError) => this.apiErrorRaise(action.error,'LoadEstimateFinalPricing failed for estimate id ' + action.estimateId))
-  )
-
   constructor(
     private dataPersistence: DataPersistence<EstimatesState>,
     private restestimateService: RestEstimateService,
     private estimatseFacade: EstimatesFacade,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private actions$: Actions,
     ) { }
 
   errorMessage = { customText: '', error: '' }

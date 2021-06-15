@@ -15,6 +15,7 @@ export default abstract class WorkspaceTool extends AnnotationTool {
 
   private save(workspace) {
     this.canvas.fire(Constants.EVENTS.newObjectAdded, workspace);
+    this.canvas.requestRenderAll();
   }
 
   private cancel(workspace) {

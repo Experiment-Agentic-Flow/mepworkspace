@@ -201,6 +201,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
             nodeName: nodeName,
             forestId: this.customerForestId,
             treeId: this.regionIndustryReferenceTreeId,
+            deleted: false
           };
         }
         this.nodesToBeAdded.push(newNode);

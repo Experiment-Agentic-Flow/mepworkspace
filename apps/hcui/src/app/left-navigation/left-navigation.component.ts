@@ -1,56 +1,46 @@
+import { Observable, of } from 'rxjs';
+import { filter, takeWhile } from 'rxjs/operators';
 import { MenuConfigFactory } from './../menu/menu-config-factory';
-import { MenuType } from './../menu/menu-type';
+
 import { MenuOptions } from './../menu/menu-options';
-import { Component, OnInit } from '@angular/core';
-import { Observable } from 'rxjs';
-import { Router, NavigationEnd } from '@angular/router';
+import { Component, OnInit, OnDestroy, Input } from '@angular/core';
+import { Router, ActivationStart, ActivationEnd } from '@angular/router';
+import { environment } from '../../environments/environment';
+import { MenuType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-left-navigation',
   templateUrl: './left-navigation.component.html',
   styleUrls: ['./left-navigation.component.scss'],
 })
-export class LeftNavigationComponent implements OnInit {
+export class LeftNavigationComponent implements OnInit, OnDestroy {
+  @Input('menuType') set menuType(value: MenuType) {
+    this.currentMenuType = value;
+    this.setMenuOptions();
+  }
+
+  alive = true;
+  currentMenuType: MenuType;
   menuOptions$: Observable<MenuOptions>;
 
   constructor(private menuConfigFactory: MenuConfigFactory, private router: Router) {}
 
-  ngOnInit(): void {
-    this.router.events.subscribe((event) => {
-      if (event instanceof NavigationEnd) {
-        const routeUrl = this.router.url.split('/').pop();
-        this.setMenuOptions(routeUrl);
-      }
-    });
+  ngOnDestroy() {
+    this.alive = false;
   }
-  setMenuOptions(routeUrl :string) {
-    switch (routeUrl) {
-      case 'estimates':
-      case 'contracts':
-      case 'mycontent':
-      case 'sites':
-      case 'contacts':
-        this.menuOptions$ = this.menuConfigFactory.getMenuOptions(MenuType.Home);
-        break;
-      case 'drawings':
-      case 'systems':
-      case 'takeoff':
-      case 'ticksheet':
-      case 'graphical-takeoff':
-      case 'estimate-takeoff':
-      case 'quick':
-      case 'audit-trail':
-      case 'custom-item':
-      case 'search':
-      case 'summary':
-      case 'labor':
-      case 'generalExpenses':
-      case 'rentalEquipment':
-      case 'subContractors':
-      case 'finalPricing':
-      case 'closeout':
-        this.menuOptions$ = this.menuConfigFactory.getMenuOptions(MenuType.Estimates);
-        break;
+
+  ngOnInit(): void {
+    this.setMenuOptions();
+  }
+  setMenuOptions() {
+    if (this.currentMenuType === undefined && environment.type === 'dev') {
+      const menuOptions = new MenuOptions();
+      menuOptions.noMenuMessage =
+        'The MenuType is not defined. Please set the MenuType property in app.routing.ts for the current route.';
+      this.menuOptions$ = of(menuOptions);
+      console.error(menuOptions.noMenuMessage);
+    } else {
+      this.menuOptions$ = this.menuConfigFactory.getMenuOptions(this.currentMenuType);
     }
   }
 }

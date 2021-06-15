@@ -121,13 +121,14 @@ describe('Wbs Reducer', () => {
     expect(newState.lastCreatedNode).toBeNull();
   });
 
-  it('createNodeSuccess action should update the list of nodes', () => {
+  it('createNodeSuccess action should update the list of nodes when a new node is created', () => {
     const activeNodes: WbsNode[] = [
       <WbsNode>{
         forestId: 'testForestId',
         treeId: 'testTreeId',
         nodeName: 'testNodeName',
         id: 'id',
+        deleted: false,
       },
     ];
     const node: WbsNode = {
@@ -135,8 +136,10 @@ describe('Wbs Reducer', () => {
       treeId: 'testTreeId',
       nodeName: 'testNodeName',
       id: 'nodeId',
+      deleted: false,
     };
-    const initialState: WbsState = <any>{ activeNodes: activeNodes, lastCreatedNode: node };
+    const deletedNodes: WbsNode[] = [];
+    const initialState: WbsState = <any>{ activeNodes: activeNodes, lastCreatedNode: node, deletedNodes: deletedNodes };
 
     const action = WbsActions.createNodeSuccess({ node: node });
 
@@ -145,6 +148,37 @@ describe('Wbs Reducer', () => {
     expect(newState.activeNodes.length).toBe(2);
     expect(newState.lastCreatedNode).toEqual(node);
     expect(newState.lastUsedNode).toEqual(node);
+    expect(newState.deletedNodes.length).toBe(0);
+  });
+
+  it('createNodeSuccess action should update the list of nodes when reactivate deleted node', () => {
+    const activeNodes: WbsNode[] = [];
+    const node: WbsNode = {
+      forestId: 'testForestId',
+      treeId: 'testTreeId',
+      nodeName: 'testNodeName',
+      id: 'nodeId',
+      deleted: false,
+    };
+    const deletedNodes: WbsNode[] = [
+      <WbsNode>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'testNodeName',
+        id: 'nodeId',
+        deleted: true,
+      },
+    ];
+    const initialState: WbsState = <any>{ activeNodes: activeNodes, lastCreatedNode: node, deletedNodes: deletedNodes };
+
+    const action = WbsActions.createNodeSuccess({ node: node });
+
+    const newState = wbsReducer(initialState, action);
+
+    expect(newState.activeNodes.length).toBe(1);
+    expect(newState.lastCreatedNode).toEqual(node);
+    expect(newState.lastUsedNode).toEqual(node);
+    expect(newState.deletedNodes.length).toBe(0);
   });
 
   it('wbsError action should clear lastCreatedNode', () => {
