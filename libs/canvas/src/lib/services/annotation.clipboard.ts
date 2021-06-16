@@ -2,7 +2,7 @@ import _ from 'lodash';
 import { Injectable } from '@angular/core';
 import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
 import {
-  AnnotationClipboardGuard,
+  ClipboardRulesService,
   AnnotationsConstants,
   AnnotationObjectStyler,
 } from '@hcworkspace/shared/annotations/util';
@@ -16,7 +16,7 @@ import { fabric } from 'fabric';
 export class AnnotationClipboard {
   private _clipboard: any;
 
-  constructor(private guard: AnnotationClipboardGuard, private annotationObjectStyler: AnnotationObjectStyler) {}
+  constructor(private guard: ClipboardRulesService, private annotationObjectStyler: AnnotationObjectStyler) {}
 
   copy(canvasManager: IMEPCanvas) {
     let activeObject = canvasManager.getActiveCanvas().getActiveObject();

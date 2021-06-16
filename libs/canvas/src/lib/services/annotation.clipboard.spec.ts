@@ -7,7 +7,7 @@ import {
   ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
 import { AnnotationClipboard } from './annotation.clipboard';
-import { AnnotationClipboardGuard } from '@hcworkspace/shared/annotations/util';
+import { ClipboardRulesService } from '@hcworkspace/shared/annotations/util';
 import { ToastService } from '@hcworkspace/utils-common';
 import ObjectFactory from 'libs/shared/canvas-framework/util/src/lib/core/object-factory';
 
@@ -21,7 +21,7 @@ describe('AnnotationClipboard', () => {
     saveObjects: () => {},
   };
 
-  const annotationClipboardGuardStub: AnnotationClipboardGuard = <any>{
+  const annotationClipboardGuardStub: ClipboardRulesService = <any>{
     againstFalsy() {},
     // copy
     groupTypeAllowsCopy() {},
@@ -42,7 +42,7 @@ describe('AnnotationClipboard', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        { provide: AnnotationClipboardGuard, useFactory: () => annotationClipboardGuardStub },
+        { provide: ClipboardRulesService, useFactory: () => annotationClipboardGuardStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: annotationObjectStylerStub, useFactory: () => annotationObjectStylerStub },
       ],
