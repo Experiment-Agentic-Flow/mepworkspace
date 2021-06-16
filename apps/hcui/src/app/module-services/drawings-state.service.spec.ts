@@ -9,14 +9,14 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 
 describe('DrawingStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
-    clearToken() { },
-    clearSession() { }
+    clearToken() {},
+    clearSession() {},
   };
 
   const estimatesFacadeStub = <any>{
-    editEstimate() { },
-    loadEstimate() { },
-    selectPhysicalDrawing() { }
+    editEstimate() {},
+    loadEstimate() {},
+    selectPhysicalDrawing() {},
   };
 
   const licenseFacadeStub = <any>{
@@ -32,8 +32,8 @@ describe('DrawingStateService', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: TakeoffService, useValue: {} },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
-      ]
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+      ],
     });
   });
 
@@ -60,7 +60,7 @@ describe('DrawingStateService', () => {
       subject.canDeleteDrawing('drawing-id').subscribe({
         next(v) {
           emissions.push(v);
-        }
+        },
       });
 
       expect(emissions).toEqual([false]);
@@ -78,7 +78,7 @@ describe('DrawingStateService', () => {
       subject.canDeleteDrawing('drawing-id').subscribe({
         next(v) {
           emissions.push(v);
-        }
+        },
       });
 
       expect(emissions).toEqual([true]);
@@ -203,12 +203,12 @@ describe('DrawingStateService', () => {
 
   it('should return featureNewApplicationNavigation$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    const result = [];
+    let result;
     spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(true));
     const subject = TestBed.inject(DrawingsStateService);
 
-    subject.featureNewApplicationNavigation$.subscribe((res) => result.push(res));
+    subject.featureNewApplicationNavigation$.subscribe((res) => (result = res));
 
-    expect(result[0]).toEqual(true);
+    expect(result).toEqual(true);
   });
 });
