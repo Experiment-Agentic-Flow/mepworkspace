@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
-
 import { SizeCellTemplateComponent } from './size-cell-template.component';
 
 @Component({
@@ -14,22 +13,19 @@ import { SizeCellTemplateComponent } from './size-cell-template.component';
 class WrapperComponent {
   dataSource = [
     {
-      sizes: ["1","2","3"],
-      sizeString:"1x2x3"
+      sizes: ["1", "2", "3"],
+      sizeString: "1x2x3"
     },
   ];
 }
 
 describe('SizeViewTemplateComponent', () => {
-  let component: SizeCellTemplateComponent;
-  let fixture: ComponentFixture<SizeCellTemplateComponent>;
-
-  beforeEach(waitForAsync( () => {
-     TestBed.configureTestingModule({
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
-      declarations: [ SizeCellTemplateComponent,WrapperComponent ]
+      declarations: [SizeCellTemplateComponent, WrapperComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   it('should create', () => {
@@ -37,6 +33,7 @@ describe('SizeViewTemplateComponent', () => {
     const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
+
   it('should display sizeString value', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
@@ -44,6 +41,7 @@ describe('SizeViewTemplateComponent', () => {
     const sizeCell = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
     expect(sizeCell.innerText).toEqual('1x2x3');
   }));
+
   it('should show tooltip for size cell', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();

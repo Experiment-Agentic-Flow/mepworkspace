@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { PriceLaborUnitCellTemplateComponent, SizeCellTemplateComponent, SizeEditCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import {  EMPTY, Subject } from 'rxjs';
+import { EMPTY, Subject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { CustomItemGridColumnDefinition } from './custom-item-grid-column-definition';
 
@@ -30,16 +30,20 @@ describe('CustomItemGridColumnDefinition', () => {
       },
       { propertyName: 'material', expected: { dataField: 'material', alignment: 'left' } },
       { propertyName: 'itemType', expected: { dataField: 'itemType', alignment: 'left' } },
-      { propertyName: 'size', expected: { dataField: 'sizes', alignment: 'left' , 
-      minWidth:170,
-      customCellTemplate: {
-        templateName: 'sizeCellTemplate',
-        component: SizeCellTemplateComponent,
+      {
+        propertyName: 'size', expected: {
+          dataField: 'sizes', alignment: 'left',
+          minWidth: 170,
+          customCellTemplate: {
+            templateName: 'sizeCellTemplate',
+            component: SizeCellTemplateComponent,
+          },
+          customEditCellTemplate: {
+            templateName: 'sizeEditCellTemplate',
+            component: SizeEditCellTemplateComponent,
+          }
+        }
       },
-      customEditCellTemplate: {
-        templateName: 'sizeEditCellTemplate',
-        component: SizeEditCellTemplateComponent,
-      }} },
       { propertyName: 'manufacturer', expected: { dataField: 'manufacturer', alignment: 'left' } },
       {
         propertyName: 'price',
@@ -99,7 +103,7 @@ describe('CustomItemGridColumnDefinition', () => {
         const allowEditingSubject = new Subject<boolean>();
         const stateService = TestBed.inject(StateService);
         stateService.isEditCustomItemsEnabled$ = allowEditingSubject.asObservable();
-        
+
         const definitions = TestBed.inject(CustomItemGridColumnDefinition);
         allowEditingSubject.next(true);
 

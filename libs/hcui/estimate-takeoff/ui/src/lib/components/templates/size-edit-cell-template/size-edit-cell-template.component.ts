@@ -1,22 +1,23 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'mep-size-edit-cell-template',
   templateUrl: './size-edit-cell-template.component.html',
   styleUrls: ['./size-edit-cell-template.component.scss'],
 })
-export class SizeEditCellTemplateComponent implements OnInit {
-private sizeFirstIndex=0;
-private sizeLastIndex=2;
-  constructor() {}
-  ngOnInit(): void {}
-  changeSizeValue(cellInfo)
-  {
+export class SizeEditCellTemplateComponent {
+  private sizeFirstIndex = 0;
+  private sizeLastIndex = 2;
+
+  constructor() { }
+
+  changeSizeValue(cellInfo) {
     cellInfo.setValue(cellInfo.data.sizes);
   }
-  onKeyDown(e: KeyboardEvent, index) {
+
+  onKeyDown(e: KeyboardEvent, index: number) {
     if (e.key === 'Tab') {
-      if (index === this.sizeLastIndex&& !e.shiftKey) {
+      if (index === this.sizeLastIndex && !e.shiftKey) {
         e.cancelBubble = false;
       } else if (index === this.sizeFirstIndex && e.shiftKey) {
         e.cancelBubble = false;
@@ -25,6 +26,7 @@ private sizeLastIndex=2;
       }
     }
   }
+
   onFocus(e) {
     const edit = e.target as HTMLTextAreaElement;
     edit.select();

@@ -1,12 +1,10 @@
-
-
 <div
   id="sizeEditCellTemplate"
   *dxTemplate="let cell of 'sizeEditCellTemplate'"
   [attr.data-test-row]="cell.rowIndex"
   [attr.data-test-field]="cell.column.dataField"
 >
-  <div  class="edit-size-div">
+  <div class="edit-size-div">
     <input
       class="edit-size-input"
       type="text"
@@ -16,7 +14,7 @@
       (focus)="onFocus($event)"
     />
   </div>
-  <div  class="edit-size-div">
+  <div class="edit-size-div">
     x
     <input
       class="edit-size-input"
@@ -27,7 +25,7 @@
       (focus)="onFocus($event)"
     />
   </div>
-  <div  class="edit-size-div">
+  <div class="edit-size-div">
     x
     <input
       class="edit-size-input"
