@@ -150,8 +150,6 @@ import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworksp
 import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
 import { wbsConfig } from './module-configs/wbs.config';
 import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
-import { HcuiContractsFeatureModule } from '@hcworkspace/hcui/contracts/feature';
-import { HcuiContractsDataAccessModule } from '@hcworkspace/hcui/contracts/data-access';
 import { EstimateExportStateService as EstimateExportStateServiceInterface } from './module-services/estimate-export-state.service';
 import { StateService as EstimateExportStateService } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
@@ -172,13 +170,10 @@ import { HcuiDirectCostsDataAccessModule } from '@hcworkspace/hcui/direct-costs/
 import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/feature';
 import { HcuiGraphicalTakeoffDataAccessModule } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/hcui/direct-costs/feature';
-import { contractsConfig } from './module-configs/contracts-data-access-config';
 import { StateService as PicklistStateServiceInterface } from '@hcworkspace/hcui/picklist/data-access';
 import { PickListStateService } from './module-services/picklist-state.service';
 import { sharedFeatureConfig } from './module-configs/shared-feature.config';
 import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
-import { StateService as ContractsStateServiceInterface } from '@hcworkspace/hcui/contracts/feature';
-import { ContractsStateService } from './module-services/contracts-state.service';
 import { MenuConfigFactory } from './menu/menu-config-factory';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { AppMenuComponent } from './app-menu/app-menu.component';
@@ -263,10 +258,6 @@ import { AppMenuComponent } from './app-menu/app-menu.component';
       provide: CanvasStateServiceInterface,
       useExisting: CanvasStateService,
     },
-    {
-      provide: ContractsStateServiceInterface,
-      useExisting: ContractsStateService,
-    },
     OrchestrationFacade,
     MenuConfigFactory
   ],
@@ -339,8 +330,6 @@ import { AppMenuComponent } from './app-menu/app-menu.component';
     HcuiWbsDataAccessModule.forRoot(wbsConfig),
     HcuiGraphicalTakeoffDataAccessModule,
     HcuiEstimateExportDataAccessModule,
-    HcuiContractsFeatureModule,
-    HcuiContractsDataAccessModule.forRoot(contractsConfig),
     HcuiDirectCostsDataAccessModule.forRoot(directCostsConfig),
     HcuiDirectCostsFeatureModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
