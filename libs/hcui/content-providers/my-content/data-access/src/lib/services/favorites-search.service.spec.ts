@@ -25,13 +25,35 @@ describe('FavoritesSearchService', () => {
     expect(subject).toBeTruthy();
   });
 
+  describe('loadFavoriteItems()', () => {
+    it('should return an array of favorite list items from the inventory service', () => {
+      const config = TestBed.inject(MyContentDataAccessConfig);
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject: any = TestBed.inject(FavoritesSearchService);
+      config.favoriteURI = 'https://dev-inventoryServiceTest/inventories/favorite';
+      const expectedURI = `${config.favoriteURI}/asdf42/items`;
+
+      let response;
+      subject.loadFavoriteItems('asdf42').subscribe(result => (response = result));
+      const mockFavoriteItem = <any>{ id: 'abc123', source: 'My Content' };
+      const mockFavoriteItem2 = <any>{ id: 'def456', source: 'Assemblies' };
+      const mockFavoriteItemList = [mockFavoriteItem, mockFavoriteItem2];
+
+      const testRequest = httpTestingController.expectOne(expectedURI);
+      testRequest.flush(mockFavoriteItemList);
+
+      expect(response).toEqual(mockFavoriteItemList);
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedURI);
+    });
+  });
+
   describe('loadFavoriteLists()', () => {
     it('should return an array of favorite lists from the inventory service', () => {
       const config = TestBed.inject(MyContentDataAccessConfig);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject: any = TestBed.inject(FavoritesSearchService);
       const expectedURI = 'https://dev-inventoryServiceTest/inventories/favorite';
-
       config.favoriteURI = expectedURI;
 
       let response;
