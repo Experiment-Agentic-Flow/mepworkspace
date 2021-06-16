@@ -28,4 +28,6 @@ export const environment: IEnvironment = {
     notificationsURI: 'https://stg-portal.mepdevelopment.com/notifications',
     notificationsHubName: 'NotificationHub',
   },
+  featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
+  systemURI: 'https://stg-services.trimbleplatform.ninja/estimates/system',
 };

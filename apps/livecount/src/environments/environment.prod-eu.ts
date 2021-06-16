@@ -28,4 +28,6 @@ export const environment: IEnvironment = {
     notificationsURI: 'https://livecount.trimble.co.uk/notifications',
     notificationsHubName: 'NotificationHub',
   },
+  featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
+  systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
 };
