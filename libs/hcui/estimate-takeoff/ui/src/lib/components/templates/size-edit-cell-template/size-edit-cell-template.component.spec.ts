@@ -2,9 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SizeEditCellTemplateComponent } from './size-edit-cell-template.component';
 
 describe('SizeEditTemplateComponent', () => {
-  let component: SizeEditCellTemplateComponent;
-  let fixture: ComponentFixture<SizeEditCellTemplateComponent>;
-
+  
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ SizeEditCellTemplateComponent ]

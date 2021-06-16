@@ -6,6 +6,8 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./size-edit-cell-template.component.scss'],
 })
 export class SizeEditCellTemplateComponent implements OnInit {
+private sizeFirstIndex=0;
+private sizeLastIndex=2;
   constructor() {}
   ngOnInit(): void {}
   changeSizeValue(cellInfo)
@@ -14,9 +16,9 @@ export class SizeEditCellTemplateComponent implements OnInit {
   }
   onKeyDown(e: KeyboardEvent, index) {
     if (e.key === 'Tab') {
-      if (index == '2' && !e.shiftKey) {
+      if (index === this.sizeLastIndex&& !e.shiftKey) {
         e.cancelBubble = false;
-      } else if (index == '0' && e.shiftKey) {
+      } else if (index === this.sizeFirstIndex && e.shiftKey) {
         e.cancelBubble = false;
       } else {
         e.cancelBubble = true;
