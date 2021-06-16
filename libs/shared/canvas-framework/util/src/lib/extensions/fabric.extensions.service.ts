@@ -1,9 +1,9 @@
 import { FabricExtensionsAmorphousVertex } from './fabric.extensions.amorphous-vertex';
+import { FabricExtensionsAnnotationCanvas } from './fabric.extensions.annotation-canvas';
 import { FabricExtensionsObject } from './fabric.extensions.object';
 import { FabricExtensionsPolyVertex } from './fabric.extensions.poly-vertex';
 import { FabricExtensionsRectangleWorkspace } from './fabric.extensions.rectangle-workspace';
 import { FabricExtensionsStickyNote } from './fabric.extensions.sticky-note';
-import { FabricExtensionsAnnotationCanvas } from './fabric.extensions.annotation-canvas';
 
 export class FabricExtensionsService {
   static initialize() {
