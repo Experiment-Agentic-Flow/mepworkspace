@@ -162,6 +162,7 @@
     [rotationChange]="currentRotation"
     [notifyOnDelete]="true"
     (dataChangedEvent)="onDataChanged($event)"
+    (inputRequiredEvent)="onCanvasInputRequiredEvent($event)"
     [isCanvasRefreshEnabled]="canvasRefreshEnabled"
     (toggleCanvasRefresh)="toggleCanvasRefresh()"
   >
