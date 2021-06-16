@@ -40,7 +40,7 @@ describe('AzureSignalrService', () => {
     it('should get new hubConnection ', () => {
       const subject: AzureSignalRService = TestBed.inject(AzureSignalRService);
       const connectionInfo = {
-        url: "dummy-hub-url",
+        url: "http://dummy-hub-url",
         accessToken: "dummy-access-token"
       };
 
@@ -49,6 +49,18 @@ describe('AzureSignalrService', () => {
       subject.initializeHubConnection().then((connection) => {
         const hubConnection = connection;
         expect(hubConnection).not.toBeNull();
+
+        const testRequest2 = httpTestingController.expectOne(`${connectionInfo.url}/negotiate`);
+        const request2 = testRequest2.request;
+        expect(request2.method).toEqual("POST");
+
+        const negotiateResponse = {
+          availableTransports: [],
+          connectionId: "dummy-connection-id",
+          negotiateVersion: 0
+        }
+
+        testRequest2.flush(negotiateResponse);
       });
 
       const testRequest = httpTestingController.expectOne(config.azureSignalRConnectionInfoURI);
@@ -56,7 +68,35 @@ describe('AzureSignalrService', () => {
       const request = testRequest.request;
       expect(request.method).toEqual("GET");
     })
+
+    it('should get new hubConnection but negotiate request fails', () => {
+      const subject: AzureSignalRService = TestBed.inject(AzureSignalRService);
+      const connectionInfo = {
+        url: "http://dummy-hub-url",
+        accessToken: "dummy-access-token"
+      };
+
+      const config = TestBed.inject(DrawingsDataAccessConfig);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      subject.initializeHubConnection().then((connection) => {
+        const hubConnection = connection;
+        expect(hubConnection).not.toBeNull();
+
+        const testRequest2 = httpTestingController.expectOne(`${connectionInfo.url}/negotiate`);
+        const request2 = testRequest2.request;
+        expect(request2.method).toEqual("POST");
+
+        testRequest2.error(new ErrorEvent("error!"));
+      });
+
+      const testRequest = httpTestingController.expectOne(config.azureSignalRConnectionInfoURI);
+      testRequest.flush(connectionInfo);
+      const request = testRequest.request;
+      expect(request.method).toEqual("GET");
+
+    })
   })
+
 
   describe("connect to", () => {
     it('should not connect to the signalR Hub if the hubConnection was not initialized', () => {
