@@ -8,7 +8,7 @@ import { ObjectUtils } from './../utilities.object';
 @Injectable({
   providedIn: 'root',
 })
-export class AnnotationClipboardGuard {
+export class ClipboardRulesService {
   constructor(private guardResultFactory: GuardResultFactory, private translocoService: TranslocoService) {}
 
   againstFalsy(any: any): GuardResult {

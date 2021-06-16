@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import AnnotationsHelper from '../../../test/helpers/annotations/annotations-helper.spec';
-import { AnnotationClipboardGuard } from './annotation.clipboard.guard';
+import { ClipboardRulesService } from './clipboard.rules.service';
 import { AnnotationsConstants } from './../config/annotation-constants';
 import { GuardResultFactory } from './../guard-result';
 import ObjectValidator from './../object.validator';
 import { ObjectUtils } from './../utilities.object';
 
-describe('AnnotationClipboardGuard', () => {
-  let annotationClipboardGuard: AnnotationClipboardGuard, guardResultFactory: GuardResultFactory;
+describe('ClipboardRulesService', () => {
+  let annotationClipboardGuard: ClipboardRulesService, guardResultFactory: GuardResultFactory;
 
   const translocoServiceStub: TranslocoService = <any>{
     translate: () => {},
@@ -21,7 +21,7 @@ describe('AnnotationClipboardGuard', () => {
     });
 
     guardResultFactory = TestBed.inject(GuardResultFactory);
-    annotationClipboardGuard = TestBed.inject(AnnotationClipboardGuard);
+    annotationClipboardGuard = TestBed.inject(ClipboardRulesService);
   });
 
   let spyResult: any;
