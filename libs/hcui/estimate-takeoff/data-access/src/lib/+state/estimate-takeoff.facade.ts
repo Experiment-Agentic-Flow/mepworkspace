@@ -53,7 +53,7 @@ export class EstimateTakeoffFacade {
   }
 
   setAvailableLineItemSizes(sizes: ContentItemSize[]) {
-    this.store.dispatch(EstimateTakeoffActions.setAvalbleLineItemSizes({ sizes }));
+    this.store.dispatch(EstimateTakeoffActions.setAvailableLineItemSizes({ sizes }));
   }
 
   setSelectedLineItemSize(size: string) {

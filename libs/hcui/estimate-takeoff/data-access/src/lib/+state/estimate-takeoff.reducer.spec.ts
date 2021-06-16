@@ -295,11 +295,11 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
-  describe('setAvalbleLineItemSizes', () => {
+  describe('setAvailableLineItemSizes', () => {
     it('should set available line item sizes', () => {
       const payload = [{ size: 'size', laborHours: 1, unitPrice: 2 }];
 
-      const action = EstimateTakeoffActions.setAvalbleLineItemSizes({ sizes: payload });
+      const action = EstimateTakeoffActions.setAvailableLineItemSizes({ sizes: payload });
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
 
       expect(updatedState.availableLineItemSizes).toEqual(payload);
