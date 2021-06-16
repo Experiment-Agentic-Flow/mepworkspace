@@ -74,6 +74,20 @@ describe('DrawingsFacade', () => {
       subject.convertingDrawings$.subscribe(drawings => converted = drawings);
       expect(converted).toEqual(<any>[{ estimateId: 'estimate-id-1' }]);
     });
+
+    it('should set an empty list of drawings for the current estimate if conversions is null', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(
+        drawingsQuery.getConvertingDrawings,
+        null
+      );
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      let converted;
+      subject.convertingDrawings$.subscribe(drawings => converted = drawings);
+      expect(converted).toEqual([]);
+    });
   });
 
   describe('allDrawings$', () => {
