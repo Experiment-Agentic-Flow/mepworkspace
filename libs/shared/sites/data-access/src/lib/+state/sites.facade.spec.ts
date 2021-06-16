@@ -14,7 +14,41 @@ describe('SitesFacade', () => {
     loadedSitesStatus: false,
     isBusy: false,
     isPanelOpen: false,
-    siteFormAlteredStatus:false,
+    siteFormAlteredStatus: false,
+  };
+
+  const testSites: Site[] = [
+    {
+      id: '2000',
+      name: '__Test1__',
+      addressLine1: '__TestAddressLine1__',
+      addressLine2: '__TestAddressLine12__',
+      city: '__TestCity1__',
+      country: '__TestCountry1__',
+      stateProvince: '__TestProvince1__',
+      postalCode: '__TestPostalCode1__',
+    },
+    {
+      id: '5000',
+      name: '__Test2__',
+      addressLine1: '__TestAddressLine12__',
+      addressLine2: '__TestAddressLine22__',
+      city: '__TestCity2__',
+      country: '__TestCountry2__',
+      stateProvince: '__TestProvince2__',
+      postalCode: '__TestPostalCode2__',
+    },
+  ];
+
+  const testSite: Site = {
+    id: '2000',
+    name: '__Test1__',
+    addressLine1: '__TestAddressLine1__',
+    addressLine2: '__TestAddressLine12__',
+    city: '__TestCity1__',
+    country: '__TestCountry1__',
+    stateProvince: '__TestProvince1__',
+    postalCode: '__TestPostalCode1__',
   };
 
   let store: MockStore<SitesState>;
@@ -25,37 +59,16 @@ describe('SitesFacade', () => {
       providers: [
         SitesFacade,
         provideMockStore({
-          initialState
-        })
-      ]
+          initialState,
+        }),
+      ],
     });
     store = TestBed.inject(Store) as MockStore<SitesState>;
   });
 
   it('sites$ should return the sites loaded', () => {
-    const dummySites: Site[] = [
-      {
-        id: '2000',
-        name: '__Test1__',
-        addressLine1: '__TestAddressLine1__',
-        addressLine2: '__TestAddressLine12__',
-        city: '__TestCity1__',
-        country: '__TestCountry1__',
-        stateProvince: '__TestProvince1__',
-        postalCode: '__TestPostalCode1__'
-      },
-      {
-        id: '5000',
-        name: '__Test2__',
-        addressLine1: '__TestAddressLine12__',
-        addressLine2: '__TestAddressLine22__',
-        city: '__TestCity2__',
-        country: '__TestCountry2__',
-        stateProvince: '__TestProvince2__',
-        postalCode: '__TestPostalCode2__'
-      }
-    ];
-    spyOn(store, 'select').and.callFake(selector => {
+    const dummySites: Site[] = testSites;
+    spyOn(store, 'select').and.callFake((selector) => {
       if (selector === sitesQuery.getSites) {
         return of(dummySites);
       }
@@ -63,12 +76,12 @@ describe('SitesFacade', () => {
     });
     const facade = new SitesFacade(store);
     let sites = [];
-    facade.sites$.subscribe(receivedSites => (sites = receivedSites));
+    facade.sites$.subscribe((receivedSites) => (sites = receivedSites));
     expect(sites).toEqual(dummySites);
   });
 
   it('isBusy$ is updated with the busy status from the store', () => {
-    spyOn(store, 'select').and.callFake(selector => {
+    spyOn(store, 'select').and.callFake((selector) => {
       if (selector === sitesQuery.getStatus) {
         return of(true);
       }
@@ -76,12 +89,12 @@ describe('SitesFacade', () => {
     });
     const facade = new SitesFacade(store);
     let isBusy = false;
-    facade.isBusy$.subscribe(receivedSitesStatus => (isBusy = receivedSitesStatus));
+    facade.isBusy$.subscribe((receivedSitesStatus) => (isBusy = receivedSitesStatus));
     expect(isBusy).toEqual(true);
   });
 
   it('loadedSitesStatus$ should return true if sites are loaded', () => {
-    spyOn(store, 'select').and.callFake(selector => {
+    spyOn(store, 'select').and.callFake((selector) => {
       if (selector === sitesQuery.getLoadedSitesStatus) {
         return of(true);
       }
@@ -89,7 +102,7 @@ describe('SitesFacade', () => {
     });
     const facade = new SitesFacade(store);
     let loadedSitesStatus = false;
-    facade.loadedSitesStatus$.subscribe(receivedSitesLoadStatus => (loadedSitesStatus = receivedSitesLoadStatus));
+    facade.loadedSitesStatus$.subscribe((receivedSitesLoadStatus) => (loadedSitesStatus = receivedSitesLoadStatus));
     expect(loadedSitesStatus).toEqual(true);
   });
 
@@ -107,16 +120,7 @@ describe('SitesFacade', () => {
   it('saveSite() should dispatch save site action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const facade = new SitesFacade(store);
-    const site:Site={
-      id: '2000',
-      name: '__Test1__',
-      addressLine1: '__TestAddressLine1__',
-      addressLine2: '__TestAddressLine12__',
-      city: '__TestCity1__',
-      country: '__TestCountry1__',
-      stateProvince: '__TestProvince1__',
-      postalCode: '__TestPostalCode1__'
-    }
+    const site: Site = testSite;
 
     facade.saveSite(site);
     const action = dispatchSpy.calls.first().args[0];
@@ -124,7 +128,7 @@ describe('SitesFacade', () => {
     expect(action).toEqual(saveSite({ payload: site }));
   });
 
-  it('deleteSite() shoud dispatch a delete site action', ()=>{
+  it('deleteSite() shoud dispatch a delete site action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const facade = new SitesFacade(store);
     const siteId = 'id';
@@ -133,7 +137,7 @@ describe('SitesFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(deleteSite({ payload: siteId }));
-  })
+  });
 
   it('openPanel() shoud dispatch a open panel action', () => {
     const dispatchSpy = spyOn(store, 'dispatch');

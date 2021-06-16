@@ -19,7 +19,7 @@ describe('SitesEffects', () => {
   let sitesService: jasmine.SpyObj<SitesService>;
 
   const toastServiceStub = <any>{
-    error(message: string) {}
+    error(message: string) {},
   };
 
   const sitesFacadeStub = <any>{
@@ -28,7 +28,31 @@ describe('SitesEffects', () => {
     },
     get loadedSitesStatus$() {
       return of(false);
-    }
+    },
+  };
+
+  const testSites: Site[] = [
+    {
+      id: '1232',
+      name: 'site name',
+      addressLine1: 'address 1',
+      addressLine2: 'address 2',
+      city: 'City example',
+      country: 'Country example',
+      postalCode: '2321',
+      stateProvince: 'my region',
+    },
+  ];
+
+  const testSite: Site = {
+    id: '1232',
+    name: 'site name',
+    addressLine1: 'address 1',
+    addressLine2: 'address 2',
+    city: 'City example',
+    country: 'Country example',
+    postalCode: '2321',
+    stateProvince: 'my region',
   };
 
   beforeEach(() => {
@@ -43,11 +67,11 @@ describe('SitesEffects', () => {
           useValue: {
             getSites: jasmine.createSpy(),
             saveSite: jasmine.createSpy(),
-            deleteSite: jasmine.createSpy()
-          }
+            deleteSite: jasmine.createSpy(),
+          },
         },
-        { provide: SitesFacade, useFactory: () => sitesFacadeStub }
-      ]
+        { provide: SitesFacade, useFactory: () => sitesFacadeStub },
+      ],
     });
   });
 
@@ -59,18 +83,7 @@ describe('SitesEffects', () => {
     it('should dispatch an action which contains a list of sites as payload when the service returns an observable of sites', () => {
       effects = TestBed.inject(SitesEffects);
       const sitesService = TestBed.inject(SitesService) as jasmine.SpyObj<SitesService>;
-      const sites: Site[] = [
-        {
-          id: '1232',
-          name: 'site name',
-          addressLine1: 'address 1',
-          addressLine2: 'address 2',
-          city: 'City example',
-          country: 'Country example',
-          postalCode: '2321',
-          stateProvince: 'my region'
-        }
-      ];
+      const sites: Site[] = testSites;
 
       const action = SitesActions.loadSites();
       const outcome = SitesActions.loadSitesSuccess({ payload: sites });
@@ -84,18 +97,7 @@ describe('SitesEffects', () => {
     });
 
     it('should dispatch an action which contains a list of sites as payload when the store has sites loaded', () => {
-      const sites: Site[] = [
-        {
-          id: '1232',
-          name: 'site name',
-          addressLine1: 'address 1',
-          addressLine2: 'address 2',
-          city: 'City example',
-          country: 'Country example',
-          postalCode: '2321',
-          stateProvince: 'my region'
-        }
-      ];
+      const sites: Site[] = testSites;
 
       const action = SitesActions.loadSites();
       const outcome = SitesActions.loadSitesSuccess({ payload: sites });
@@ -141,16 +143,7 @@ describe('SitesEffects', () => {
     it('should dispatch a save site success action when service returns observable of site', () => {
       effects = TestBed.inject(SitesEffects);
       const sitesService = TestBed.inject(SitesService) as jasmine.SpyObj<SitesService>;
-      const site: Site = {
-        id: '1232',
-        name: 'site name',
-        addressLine1: 'address 1',
-        addressLine2: 'address 2',
-        city: 'City example',
-        country: 'Country example',
-        postalCode: '2321',
-        stateProvince: 'my region'
-      };
+      const site: Site = testSite;
       const action = SitesActions.saveSite({ payload: site });
       const outcome = SitesActions.saveSiteSuccess({ payload: site });
       actions$ = hot('-a', { a: action });
@@ -164,16 +157,7 @@ describe('SitesEffects', () => {
     it('should dispatch a save site failure action when service returns an error and should notify the user', () => {
       effects = TestBed.inject(SitesEffects);
       const sitesService = TestBed.inject(SitesService) as jasmine.SpyObj<SitesService>;
-      const site: Site = {
-        id: '1232',
-        name: 'site name',
-        addressLine1: 'address 1',
-        addressLine2: 'address 2',
-        city: 'City example',
-        country: 'Country example',
-        postalCode: '2321',
-        stateProvince: 'my region'
-      };
+      const site: Site = testSite;
       const error = 'Network communication error';
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
@@ -199,16 +183,7 @@ describe('SitesEffects', () => {
       spyOn(router, 'navigate');
       spyOnProperty(router, 'url', 'get').and.returnValue('/sites/details');
       effects = TestBed.inject(SitesEffects);
-      const site: Site = {
-        id: '1232',
-        name: 'site name',
-        addressLine1: 'address 1',
-        addressLine2: 'address 2',
-        city: 'City example',
-        country: 'Country example',
-        postalCode: '2321',
-        stateProvince: 'my region'
-      };
+      const site: Site = testSite;
       const action = SitesActions.saveSiteSuccess({ payload: site });
 
       actions$ = hot('-a', { a: action });
@@ -222,16 +197,7 @@ describe('SitesEffects', () => {
     it('should dispatch a save site success action when service returns observable of site', () => {
       effects = TestBed.inject(SitesEffects);
       const sitesService = TestBed.inject(SitesService) as jasmine.SpyObj<SitesService>;
-      const site: Site = {
-        id: '1232',
-        name: 'site name',
-        addressLine1: 'address 1',
-        addressLine2: 'address 2',
-        city: 'City example',
-        country: 'Country example',
-        postalCode: '2321',
-        stateProvince: 'my region'
-      };
+      const site: Site = testSite;
       const action = SitesActions.saveSite({ payload: site });
       const outcome = SitesActions.saveSiteSuccess({ payload: site });
       actions$ = hot('-a', { a: action });
@@ -245,16 +211,7 @@ describe('SitesEffects', () => {
     it('should dispatch a save site failure action when service returns an error and should notify the user', () => {
       effects = TestBed.inject(SitesEffects);
       const sitesService = TestBed.inject(SitesService) as jasmine.SpyObj<SitesService>;
-      const site: Site = {
-        id: '1232',
-        name: 'site name',
-        addressLine1: 'address 1',
-        addressLine2: 'address 2',
-        city: 'City example',
-        country: 'Country example',
-        postalCode: '2321',
-        stateProvince: 'my region'
-      };
+      const site: Site = testSite;
       const error = 'Network communication error';
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
@@ -266,7 +223,6 @@ describe('SitesEffects', () => {
       const response = cold('-#|', {}, error);
       const expected = cold('--b', { b: outcome });
 
-
       sitesService.saveSite.and.returnValue(response);
 
       expect(effects.saveSite$).toBeObservable(expected);
@@ -275,11 +231,11 @@ describe('SitesEffects', () => {
     });
   });
 
-  describe('deleteSite$',()=>{
+  describe('deleteSite$', () => {
     it('should dispatch a delete site success action when service returns a no content response', () => {
       effects = TestBed.inject(SitesEffects);
       sitesService = TestBed.inject(SitesService) as jasmine.SpyObj<SitesService>;
-      const siteId = "id";
+      const siteId = 'id';
       const action = SitesActions.deleteSite({ payload: siteId });
       const outcome = SitesActions.deleteSiteSuccess({ payload: siteId });
 
@@ -313,7 +269,7 @@ describe('SitesEffects', () => {
       expect(toastSpy).toHaveBeenCalledTimes(1);
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
-  })
+  });
 
   describe('operationSuccess$', () => {
     it('should redirect to sites overview after SaveSiteSuccess dispatched', () => {
@@ -321,16 +277,7 @@ describe('SitesEffects', () => {
       spyOn(router, 'navigate');
       spyOnProperty(router, 'url', 'get').and.returnValue('/sites/details');
       effects = TestBed.inject(SitesEffects);
-      const site: Site = {
-        id: '1232',
-        name: 'site name',
-        addressLine1: 'address 1',
-        addressLine2: 'address 2',
-        city: 'City example',
-        country: 'Country example',
-        postalCode: '2321',
-        stateProvince: 'my region'
-      };
+      const site: Site = testSite;
       const action = SitesActions.saveSiteSuccess({ payload: site });
 
       actions$ = hot('-a', { a: action });
@@ -346,16 +293,7 @@ describe('SitesEffects', () => {
 
       effects = TestBed.inject(SitesEffects);
 
-      const site: Site = {
-        id: '1232',
-        name: 'site name',
-        addressLine1: 'address 1',
-        addressLine2: 'address 2',
-        city: 'City example',
-        country: 'Country example',
-        postalCode: '2321',
-        stateProvince: 'my region'
-      };
+      const site: Site = testSite;
 
       const action = SitesActions.deleteSiteSuccess({ payload: site.id });
 

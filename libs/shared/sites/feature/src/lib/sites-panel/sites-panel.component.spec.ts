@@ -28,15 +28,53 @@ describe('SitesPanelComponent', () => {
     @Input() mepBusySize = '';
   }
 
+  const testSite: Site = {
+    id: '123',
+      name: 'test',
+      addressLine1: 'testAddress1',
+      addressLine2: 'testAddress2',
+      city: 'testCity',
+      stateProvince: 'testStateprovince',
+      postalCode: 'testPostalCode',
+      country: 'testCountry',
+  }
+
+  const testSiteNoName: Site = {
+    id: '123',
+      name: '',
+      addressLine1: 'testAddress1',
+      addressLine2: 'testAddress2',
+      city: 'testCity',
+      stateProvince: 'testStateprovince',
+      postalCode: 'testPostalCode',
+      country: 'testCountry',
+  }
+
+  const testSiteCountryTranslation: Site = {
+    id: '123',
+      name: 'testName',
+      addressLine1: 'testAddress1',
+      addressLine2: 'testAddress2',
+      city: 'testCity',
+      stateProvince: 'testStateprovince',
+      postalCode: 'testPostalCode',
+      country: 'DE',
+  }
+
+  const testSiteEmptyFields: Site = {
+    id: '',
+      name: 'test',
+      addressLine1: 'rest',
+      addressLine2: '',
+      city: '',
+      stateProvince: 'green',
+      postalCode: '',
+      country: '',
+  }
+
   const mockedTranslationMap = {
     Countryity: 'Test',
     DE: 'Test',
-  };
-
-  const customPopupFalseDialogResultSub = <any>{
-    show() {
-      return Promise.resolve(false);
-    },
   };
 
   const translocoServiceStub: TranslocoService = <any>{
@@ -79,16 +117,7 @@ describe('SitesPanelComponent', () => {
   });
 
   it('should have whitespace validator on name form control', () => {
-    const site: Site = {
-      id: '123',
-      name: '',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: 'testCountry',
-    };
+    const site: Site = testSiteNoName;
     component.siteForm.patchValue(site);
     fixture.detectChanges();
 
@@ -191,16 +220,7 @@ describe('SitesPanelComponent', () => {
   });
 
   it('onOpenPanel should set isEdit to true when selectedSite is filled', () => {
-    const mockSelectedSite: Site = {
-      id: '123',
-      name: '',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: 'DE',
-    };
+    const mockSelectedSite: Site = testSite;
     component.selectedSite = mockSelectedSite;
 
     component.onOpenPanel();
@@ -210,16 +230,7 @@ describe('SitesPanelComponent', () => {
   });
 
   it('onOpenPanel should set the value in the form when selectedSite is filled', () => {
-    const mockSelectedSite: Site = {
-      id: '123',
-      name: 'test',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: 'DE',
-    };
+    const mockSelectedSite: Site = testSiteCountryTranslation;
     component.selectedSite = mockSelectedSite;
 
     const translocoService = TestBed.inject(TranslocoService);
@@ -229,7 +240,7 @@ describe('SitesPanelComponent', () => {
     fixture.detectChanges();
 
     expect(component.siteForm.get('id').value).toEqual('123');
-    expect(component.siteForm.get('name').value).toEqual('test');
+    expect(component.siteForm.get('name').value).toEqual('testName');
     expect(component.siteForm.get('addressLine1').value).toEqual('testAddress1');
     expect(component.siteForm.get('addressLine2').value).toEqual('testAddress2');
     expect(component.siteForm.get('city').value).toEqual('testCity');
@@ -240,16 +251,7 @@ describe('SitesPanelComponent', () => {
   });
 
   it('onOpenPanel should set the selectedCountry when selectedSite is filled and country value is valid', () => {
-    component.selectedSite = {
-      id: '123',
-      name: '',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: 'DE',
-    };
+    component.selectedSite = testSiteCountryTranslation;
     const expectedCountry = { code: 'DE', name: 'Germany' };
 
     const translocoService = TestBed.inject(TranslocoService);
@@ -290,16 +292,7 @@ describe('SitesPanelComponent', () => {
     );
 
   it('onOpenPanel should call dialogResult once', () => {
-    component.selectedSite = {
-      id: '123',
-      name: '',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: 'DE',
-    };
+    component.selectedSite = testSiteCountryTranslation;
     const translocoService = TestBed.inject(TranslocoService);
     const translationSpy = spyOn(translocoService, 'translate').and.returnValue('Germany');
     spyOn(component, 'dialogResult');
@@ -388,27 +381,9 @@ describe('SitesPanelComponent', () => {
   });
 
   it('onSubmit should save site when form is valid', () => {
-    const testSite: Site = {
-      id: '',
-      name: 'testName',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: 'testCountry',
-    };
-    const expectedSite: Site = {
-      id: '',
-      name: 'testName',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: 'testCountry',
-    };
-    component.siteForm.patchValue(testSite);
+    const site: Site = testSite;
+    const expectedSite: Site = testSite;
+    component.siteForm.patchValue(site);
     spyOn(component.saveSite, 'emit');
     spyOnProperty(component.siteForm, 'invalid').and.returnValue(false);
     fixture.detectChanges();
@@ -422,26 +397,8 @@ describe('SitesPanelComponent', () => {
   it('onSubmit should set empty on fields that are not complete', () => {
     spyOnProperty(component.siteForm, 'invalid').and.returnValue(false);
     spyOn(component.saveSite, 'emit');
-    const testSite: Site = {
-      id: '',
-      name: 'test',
-      addressLine1: 'rest',
-      addressLine2: '',
-      city: '',
-      stateProvince: 'green',
-      postalCode: '',
-      country: '',
-    };
-    const expectedSite: Site = {
-      id: '',
-      name: 'test',
-      addressLine1: 'rest',
-      addressLine2: '',
-      city: '',
-      stateProvince: 'green',
-      postalCode: '',
-      country: '',
-    };
+    const testSite: Site = testSiteEmptyFields;
+    const expectedSite: Site = testSiteEmptyFields;
     component.siteForm.patchValue(testSite);
     fixture.detectChanges();
 
@@ -461,18 +418,9 @@ describe('SitesPanelComponent', () => {
       city: '',
       stateProvince: '    green',
       postalCode: '',
-      country: 'call    ',
+      country: '',
     };
-    const expectedSite: Site = {
-      id: '',
-      name: 'test',
-      addressLine1: 'rest',
-      addressLine2: '',
-      city: '',
-      stateProvince: 'green',
-      postalCode: '',
-      country: 'call',
-    };
+    const expectedSite: Site = testSiteEmptyFields;
     component.siteForm.patchValue(testSite);
     fixture.detectChanges();
 
@@ -482,17 +430,8 @@ describe('SitesPanelComponent', () => {
   });
 
   it('onSubmit should call getSiteFromForm', () => {
-    const testSite: Site = {
-      id: '',
-      name: 'test   ',
-      addressLine1: '    rest',
-      addressLine2: '',
-      city: '',
-      stateProvince: '    green',
-      postalCode: '',
-      country: 'call    ',
-    };
-    component.siteForm.patchValue(testSite);
+    const site: Site = testSite;
+    component.siteForm.patchValue(site);
     spyOn(component, 'getSiteFromForm');
     fixture.detectChanges();
 
@@ -581,16 +520,7 @@ describe('SitesPanelComponent', () => {
         return Promise.resolve(false);
       },
     });
-    const mockSelectedSite: Site = {
-      id: '123',
-      name: 'test',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: 'DE',
-    };
+    const mockSelectedSite: Site = testSite;
     spyOn(component.deleteSite, 'emit');
     component.selectedSite = mockSelectedSite;
     fixture.detectChanges();
@@ -608,16 +538,7 @@ describe('SitesPanelComponent', () => {
         return Promise.resolve(true);
       },
     });
-    const mockSelectedSite: Site = {
-      id: '123',
-      name: 'test',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: 'DE',
-    };
+    const mockSelectedSite: Site = testSite;
     spyOn(component.deleteSite, 'emit');
     component.selectedSite = mockSelectedSite;
     fixture.detectChanges();
@@ -704,27 +625,9 @@ describe('SitesPanelComponent', () => {
   });
 
   it('getSiteFromForm should return the data from the form', () => {
-    const testSite: Site = {
-      id: '',
-      name: 'testName',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: 'testCountry',
-    };
-    const expectedSite: Site = {
-      id: '',
-      name: 'testName',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: 'testCountry',
-    };
-    component.siteForm.patchValue(testSite);
+    const site: Site =testSite;
+    const expectedSite: Site = testSite;
+    component.siteForm.patchValue(site);
     fixture.detectChanges();
 
     const result = component.getSiteFromForm();
@@ -733,16 +636,7 @@ describe('SitesPanelComponent', () => {
   });
 
   it('resetAndPatch should call reset', () => {
-    const mockSelectedSite: Site = {
-      id: '123',
-      name: 'test',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: '',
-    };
+    const mockSelectedSite: Site = testSite;
     component.selectedSite = mockSelectedSite;
     spyOn(component, 'reset');
 
@@ -752,16 +646,7 @@ describe('SitesPanelComponent', () => {
   });
 
   it('resetAndPatch should set the value in the form', () => {
-    const mockSelectedSite: Site = {
-      id: '123',
-      name: 'test',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: '',
-    };
+    const mockSelectedSite: Site = testSite;
     component.selectedSite = mockSelectedSite;
     fixture.detectChanges();
 
@@ -774,20 +659,11 @@ describe('SitesPanelComponent', () => {
     expect(component.siteForm.get('city').value).toEqual('testCity');
     expect(component.siteForm.get('stateProvince').value).toEqual('testStateprovince');
     expect(component.siteForm.get('postalCode').value).toEqual('testPostalCode');
-    expect(component.siteForm.get('country').value).toEqual('');
+    expect(component.siteForm.get('country').value).toEqual('testCountry');
   });
 
   it('resetAndPatch should set the selectedCountry when selectedSite is filled and country value is valid', () => {
-    component.selectedSite = {
-      id: '123',
-      name: 'test',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: 'DE',
-    };
+    component.selectedSite = testSiteCountryTranslation;
     const expectedCountry = { code: 'DE', name: 'Germany' };
     const translocoService = TestBed.inject(TranslocoService);
     const translationSpy = spyOn(translocoService, 'translate').and.returnValue('Germany');
@@ -898,16 +774,7 @@ describe('SitesPanelComponent', () => {
   it('dialogResult should set selected site with data from the form when siteForm is changed and dialog result is false', fakeAsync(() => {
     component.siteForm.markAsDirty();
     component.siteForm.markAsTouched();
-    const mockSelectedSite: Site = {
-      id: '123',
-      name: 'test',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: '',
-    };
+    const mockSelectedSite: Site = testSite;
     component.siteForm.patchValue(mockSelectedSite);
     fixture.detectChanges();
     const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
