@@ -216,18 +216,16 @@ fdescribe('UploadServerlessComponent', () => {
       });
     })
 
-    it(`should exit if the isHubConnectionInitialized is false`, () => {
-      const selectedConversionIdNextSpy = spyOn(subject.selectedConversionId, "next").and.callFake((_) => { });
+    it(`should call hubConnection initialize method if it's not already initialized`, () => {
       const pendingConversions = [conversion];
 
       subject.isHubConnectionInitialized = false;
       subject.conversionResults = null;
+
+      const azureServiceSpy = spyOn(azureSignalRService, "initializeHubConnection").and.callFake((() => new Promise((resolve, _) => { })))
       subject.pendingConversions = pendingConversions;
 
-      expect(selectedConversionIdNextSpy).toHaveBeenCalledTimes(1);
-      expect(selectedConversionIdNextSpy).toHaveBeenCalledWith(pendingConversions[0].conversionId);
-
-      expect(subject.conversionResults).toBeNull();
+      expect(azureServiceSpy).toHaveBeenCalled();
     });
 
     it(`should iterate through all pending conversion results`, () => {
