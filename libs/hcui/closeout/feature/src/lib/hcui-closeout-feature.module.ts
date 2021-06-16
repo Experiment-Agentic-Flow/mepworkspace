@@ -2,7 +2,16 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CloseoutComponent } from './containers/closeout/closeout.component';
 import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
-import { DxButtonModule, DxDataGridModule, DxFormModule, DxListModule, DxNumberBoxModule, DxPopupModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
+import {
+  DxButtonModule,
+  DxDataGridModule,
+  DxFormModule,
+  DxListModule,
+  DxNumberBoxModule,
+  DxPopupModule,
+  DxSelectBoxModule,
+  DxTextBoxModule,
+} from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
@@ -10,7 +19,7 @@ import { Route, RouterModule } from '@angular/router';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
+import { EstimateModelsModule, MenuType } from '@hcworkspace/data-models/estimate-models';
 import { LaborComponent } from './components/labor/labor.component';
 import { EquipmenttabComponent } from './components/equipmenttab/equipmenttab.component';
 import { GetabComponent } from './components/getab/getab.component';
@@ -54,7 +63,7 @@ import { EstimateCloseoutSubContractorsComponent } from './components/estimate-c
 import { EstimateCloseoutFinalPricingComponent } from './components/estimate-closeout/estimate-closeout-final-pricing/estimate-closeout-final-pricing.component';
 
 export const closeoutRoutes: Route[] = [
-  { path: '', component: CloseoutComponent, canActivate: [MepAuthenticateGuard] }
+  { path: '', component: CloseoutComponent, canActivate: [MepAuthenticateGuard] },
 ];
 
 export const estimateCloseoutRoutes: Route[] = [
@@ -73,6 +82,7 @@ export const estimateCloseoutRoutes: Route[] = [
         data: {
           featureFlagGuard: { name: 'TruEst_NewApplicationNavigation', redirectTo: 'estimates' },
           estimatesGuard: { redirectTo: 'estimates' },
+          menuType: MenuType.Estimates,
         },
       },
       {
@@ -86,6 +96,7 @@ export const estimateCloseoutRoutes: Route[] = [
         data: {
           featureFlagGuard: { name: 'TruEst_NewApplicationNavigation', redirectTo: 'estimates' },
           estimatesGuard: { redirectTo: 'estimates' },
+          menuType: MenuType.Estimates,
         },
       },
       {
@@ -99,6 +110,7 @@ export const estimateCloseoutRoutes: Route[] = [
         data: {
           featureFlagGuard: { name: 'TruEst_NewApplicationNavigation', redirectTo: 'estimates' },
           estimatesGuard: { redirectTo: 'estimates' },
+          menuType: MenuType.Estimates,
         },
       },
       {
@@ -112,6 +124,7 @@ export const estimateCloseoutRoutes: Route[] = [
         data: {
           featureFlagGuard: { name: 'TruEst_NewApplicationNavigation', redirectTo: 'estimates' },
           estimatesGuard: { redirectTo: 'estimates' },
+          menuType: MenuType.Estimates,
         },
       },
       {
@@ -125,6 +138,7 @@ export const estimateCloseoutRoutes: Route[] = [
         data: {
           featureFlagGuard: { name: 'TruEst_NewApplicationNavigation', redirectTo: 'estimates' },
           estimatesGuard: { redirectTo: 'estimates' },
+          menuType: MenuType.Estimates,
         },
       },
     ],
@@ -156,7 +170,7 @@ export const estimateCloseoutRoutes: Route[] = [
     TranslocoLocaleModule.init(),
     EstimateModelsModule,
     HcuiSharedUiModule,
-    SharedUiModule
+    SharedUiModule,
   ],
   declarations: [
     CloseoutComponent,
@@ -198,8 +212,7 @@ export const estimateCloseoutRoutes: Route[] = [
     EstimateCloseoutRentalEquipmentComponent,
     EstimateCloseoutGeneralExpensesComponent,
     EstimateCloseoutSubContractorsComponent,
-    EstimateCloseoutFinalPricingComponent
-  ]
+    EstimateCloseoutFinalPricingComponent,
+  ],
 })
-
-export class HcuiCloseoutFeatureModule { }
+export class HcuiCloseoutFeatureModule {}
