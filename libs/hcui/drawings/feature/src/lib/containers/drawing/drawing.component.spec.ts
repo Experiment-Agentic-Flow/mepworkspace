@@ -98,7 +98,7 @@ describe('DrawingComponent', () => {
       enableMultiselection: of(true),
       enableReordering: of(true),
       userId$: of("dummyUserId"),
-      featureServerlessConversion$: of(false)
+      featureServerlessConversion$: of(false),
       featureNewApplicationNavigation$: EMPTY
     };
 
