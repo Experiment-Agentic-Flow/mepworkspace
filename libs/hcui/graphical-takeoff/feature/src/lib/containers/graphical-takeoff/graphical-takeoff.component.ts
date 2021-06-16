@@ -228,21 +228,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.setupSaveAnnotations();
   }
 
-  onShowing(event) {
-    event.cancel = !this.isActiveTakeoff;
-  }
 
   updateAnnotationGroup({ annotationGroup, quantity }) {
     this.graphicalTakeoffFacade.updateAnnotationGroup(annotationGroup, quantity);
   }
 
-  onItemClick(event) {
-    this.processCommandRequest(event.itemData.command);
-  }
-
   // Handles commands from the canvas right-click menu
   // Not ideal but we need a way to trigger methods in the form components in order to save the estimate item, etc
-  processCommandRequest(command: string) {
+  processCanvasContextMenuCommandRequest(command: string) {
     switch (command) {
       case COMMAND.endRun:
         this.endRun();
@@ -278,8 +271,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onScaleChanged = (scaleData) => this.updateAnnotationsAndEstimateItemsForScaleChange(scaleData.previousScale, scaleData.newScale, this.activeDrawing?.id);
   updateAnnotationsAndEstimateItemsForScaleChange(oldScale, newScale, drawingId) {
-      const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
+    const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
+    //Only update if the scale has 'actually' changed so it requires a quantity and length update on the estimate line item and the annotations respectively.
+    // if the scaleMultiplier is 1 then we don't needs to update because the e.g old quantity = 10 then new-quantity = quantity * multiplier = 10
+    // same applies to to annotations, Length will remain the same if multiplied by 1.
+    //Any other value means you need to trigger an update.
+    if (scaleMultiplier !== 1) {
       this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplier);
+    }
   }
 
   calculateScaleMultiplierRatio = (newScale: Scale, oldScale: Scale) =>
