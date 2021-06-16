@@ -47,8 +47,42 @@ describe('FavoritesSearchAdapter', () => {
     expect(subject.paginationMode).toEqual('client');
   });
 
-  describe('loadFilterCategories()', () => {
+  describe('Search', () => {
+    it('should set the filterKey to the value of the last filter in the list then load favorite items', () => {
+      const favoriteServiceStub = TestBed.inject(FavoritesSearchService);
+      favoriteServiceStub.loadFavoriteItems = jasmine.createSpy('loadFavoriteItems').and.returnValue(of([{ description: 'Test item' }]));
+      const subject = TestBed.inject(FavoritesSearchAdapter);
 
+      const emits = [];
+      subject.runSearchQuery({
+          searchTerm: '',
+          filters: <any>[ {filterKey: 'abc123'}, {filterKey: 'faveListId'} ]
+      })
+      .subscribe(results => emits.push(results));
+
+      expect(favoriteServiceStub.loadFavoriteItems).toHaveBeenCalledWith('faveListId');
+      expect(emits[0]).toEqual({data: [{ description: 'Test item' }]});
+    });
+
+    using.cases([null], [[]])
+    .it('should return an empty list if no filters', (filters) => {
+      const favoriteServiceStub = TestBed.inject(FavoritesSearchService);
+      favoriteServiceStub.loadFavoriteItems = jasmine.createSpy('loadFavoriteItems');
+      const subject = TestBed.inject(FavoritesSearchAdapter);
+
+      let emits = [];
+      subject.runSearchQuery({
+          searchTerm: '',
+          filters: filters
+      })
+      .subscribe(results => emits = results.data);
+
+      expect(favoriteServiceStub.loadFavoriteItems).not.toHaveBeenCalled();
+      expect(emits.length).toEqual(0);
+    });
+  });
+
+  describe('loadFilterCategories()', () => {
     using.cases('Electrical', 'Mechanical')
     .it('should return favorite lists that match the industry of the selected estimate', (industry) => {
       const mockFavorite = <any>{ id: 'abc123', name: 'favetyfave', industry: industry };
@@ -93,6 +127,17 @@ describe('FavoritesSearchAdapter', () => {
       subject.loadFilterCategories().subscribe(results => emits = results);
 
       expect(listsSpy).toHaveBeenCalled();
+      expect(emits.length).toEqual(0);
+    });
+  });
+
+  describe('loadFilterSubCategories()', () => {
+    it('should return an empty list', () => {
+      const subject = TestBed.inject(FavoritesSearchAdapter);
+      let emits = [];
+
+      subject.loadFilterSubCategories('','').subscribe(results => emits = results);
+
       expect(emits.length).toEqual(0);
     });
   });

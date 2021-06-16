@@ -15,7 +15,7 @@ describe('Favorites Provider Config', () => {
 
     const translocoServiceStub: TranslocoService = <any>{
       events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
-      translate(item) { return item; }
+      translate(item) { return item; },
     };
 
     const stateServiceStub = {
@@ -67,12 +67,42 @@ describe('Favorites Provider Config', () => {
         expect(subject.contentSearchConfig.providerKey).toEqual(subject.providerKey);
       });
 
-      it('should configure the content search provider', () => {
-        const mockSearchProvider = TestBed.inject(FavoritesSearchAdapter);
+      it('should configure the content search adapter', () => {
+        const mockSearchAdapter = TestBed.inject(FavoritesSearchAdapter);
         const subject = TestBed.inject(FavoritesContentProvider);
 
-        expect(subject.contentSearchConfig.searchAdapter).toBe(mockSearchProvider);
+        expect(subject.contentSearchConfig.searchAdapter).toBe(mockSearchAdapter);
       });
+    });
+  });
+
+  describe('getTranslatedFavoriteSource()', () => {
+    it('should return the translation for Assemblies', () => {
+      const translocoServiceStub = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translocoServiceStub, 'translate');
+      const subject = TestBed.inject(FavoritesContentProvider);
+
+      subject.getTranslatedFavoriteSource('Assemblies');
+
+      expect(translateSpy).toHaveBeenCalledWith('source.Assemblies');
+    });
+
+    it('should return the translation for Item Library', () => {
+      const translocoServiceStub = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translocoServiceStub, 'translate');
+      const subject = TestBed.inject(FavoritesContentProvider);
+
+      subject.getTranslatedFavoriteSource('ItemLibrary');
+
+      expect(translateSpy).toHaveBeenCalledWith('source.ItemLibrary');
+    });
+
+    it('should return the input string if there is no match', () => {
+      const subject = TestBed.inject(FavoritesContentProvider);
+
+      const result = subject.getTranslatedFavoriteSource('Grogu');
+
+      expect(result).toEqual('Grogu');
     });
   });
 
