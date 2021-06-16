@@ -49,6 +49,7 @@ export class DxPopupTestDoubleComponent {
   @Input() fullScreen;
   @Output() onInitialized = new EventEmitter();
   @Output() onShown = new EventEmitter();
+  @Output() onHiding = new EventEmitter();
   @Output() onContentReady = new EventEmitter();
 
   @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;

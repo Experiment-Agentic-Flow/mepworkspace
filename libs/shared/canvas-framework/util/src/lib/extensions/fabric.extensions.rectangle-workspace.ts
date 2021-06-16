@@ -14,6 +14,8 @@ export class FabricExtensionsRectangleWorkspace {
       type: 'rectangleWorkspace',
       groupType: 'rectangleWorkspace',
 
+      cacheProperties: fabric.Rect.prototype.cacheProperties.concat('label'),
+
       initialize(options) {
         options || (options = {});
         this.callSuper('initialize', options);

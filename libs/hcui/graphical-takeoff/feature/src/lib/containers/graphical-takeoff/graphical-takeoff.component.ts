@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AnnotationObjectInfo, ToolsService } from '@hcworkspace/canvas';
 import {
   CANVAS_CALLBACK,
+  CanvasCallback,
   CanvasCommand,
   COMMAND,
   EstimateLineItem,
@@ -27,6 +28,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -39,6 +41,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('deleteDialog') dxPopup: DxPopupComponent;
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
   @ViewChild('deleteTakeoffDialog') deleteTakeoffPopup: DxPopupComponent;
+  @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
   @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
   @ViewChild(TakeoffAddItemComponent) takeoffAddItemComponent: TakeoffAddItemComponent;
 
@@ -955,6 +958,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           }
           break;
       }
+    }
+  }
+
+  onCanvasInputRequiredEvent(event: CanvasCallback) {
+    switch (event?.name) {
+      case CANVAS_CALLBACK.createWorkspaceCallback:
+        this.createWorkspacePopupComponent.display(event.data);
+        break;
     }
   }
 
