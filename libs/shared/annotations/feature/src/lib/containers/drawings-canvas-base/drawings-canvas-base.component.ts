@@ -132,6 +132,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.startSubscriptions();
     this.defineObservables();
+    if (this.activeDrawing?.id){
+      this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
+    }
   }
 
   defineObservables() {
