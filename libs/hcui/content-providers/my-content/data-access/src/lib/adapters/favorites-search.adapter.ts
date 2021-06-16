@@ -5,12 +5,12 @@ import {
     SearchParams,
   SearchResults
   } from "@hcworkspace/shared/content-search/data-access";
-import { EMPTY, Observable} from "rxjs";
+import { EMPTY, Observable, of} from "rxjs";
 import { concatMap, filter, map, mergeMap, toArray, withLatestFrom } from "rxjs/operators";
 import { Guid } from "guid-typescript";
 import { FavoritesSearchService } from "../services/favorites-search.service";
 import { StateService } from '../application-services/state.service';
-import { FavoriteViewModel } from "@hcworkspace/data-models/estimate-models";
+import { FavoriteItemViewModel, FavoriteViewModel } from "@hcworkspace/data-models/estimate-models";
 
 @Injectable({ providedIn: 'root' })
 export class FavoritesSearchAdapter implements ContentSearchAdapter {
@@ -21,6 +21,26 @@ export class FavoritesSearchAdapter implements ContentSearchAdapter {
     private favoritesSearchService: FavoritesSearchService,
     private stateService: StateService
   ) { }
+
+  runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {
+    // Favorites searching is not implemented. However this is the method called when a category (favorite list) 
+    // is selected, which is what loads favorite items and populates the grid
+    let filterKey = null;
+    
+    if (searchParams?.filters?.length > 0){
+      filterKey = searchParams.filters[searchParams.filters.length - 1].filterKey;
+    }
+   
+    if (filterKey) {
+      return this.favoritesSearchService.loadFavoriteItems(filterKey).pipe(
+          mergeMap(r => r),
+          toArray(),
+          map(results => ({ data: results }) )
+      );
+    }
+
+    return of({ data: [] });
+  }
 
   loadFilterCategories(): Observable<SearchFilterCategory[]> {
     return this.favoritesSearchService.loadFavoriteLists()
@@ -34,14 +54,9 @@ export class FavoritesSearchAdapter implements ContentSearchAdapter {
     ); 
   }
 
-  // Not implemented yet
-  runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {
-    return EMPTY;
-  }
-
-  // Not implemented yet
   loadFilterSubCategories(filterKey: string, filterValue: any): Observable<SearchFilterCategory[]> {
-    return EMPTY;
+    // Do not show favorite items as subcategories
+    return of([]);
   }
 
   private mapFavoriteListToFilterCategory(favoriteList: FavoriteViewModel): SearchFilterCategory {
@@ -52,4 +67,5 @@ export class FavoritesSearchAdapter implements ContentSearchAdapter {
       id: Guid.create().toString()
     };
   }
+
 }
