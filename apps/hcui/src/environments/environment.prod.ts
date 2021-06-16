@@ -42,7 +42,6 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://services.trimbleplatform.com/estimates/consumer',
   contactsURI: 'https://services.trimbleplatform.com/contacts/contact',
-  contractManagementURI: 'https://cmeuservices.trimbleplatform.com/jasper/legacy/estimating/api',
   drawingConvertURI: 'https://services.trimbleplatform.com/conversions',
   drawingScalesURI: 'https://services.trimbleplatform.com/canvasutilities',
   drawingsURI: 'https://services.trimbleplatform.com/drawings',

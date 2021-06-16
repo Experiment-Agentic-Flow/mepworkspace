@@ -9,15 +9,16 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 
 describe('DrawingStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
-    clearToken() { },
-    clearSession() { }
+    clearToken() {},
+    clearSession() {},
   };
 
   const estimatesFacadeStub = <any>{
-    editEstimate() { },
-    loadEstimate() { },
-    selectPhysicalDrawing() { }
+    editEstimate() {},
+    loadEstimate() {},
+    selectPhysicalDrawing() {},
   };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -25,8 +26,8 @@ describe('DrawingStateService', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: TakeoffService, useValue: {} },
-        { provide: LicenseFacade, useValue: {} }
-      ]
+        { provide: LicenseFacade, useValue: {} },
+      ],
     });
   });
 
@@ -53,7 +54,7 @@ describe('DrawingStateService', () => {
       subject.canDeleteDrawing('drawing-id').subscribe({
         next(v) {
           emissions.push(v);
-        }
+        },
       });
 
       expect(emissions).toEqual([false]);
@@ -126,40 +127,50 @@ describe('DrawingStateService', () => {
       const result = [];
       const subject = TestBed.inject(DrawingsStateService);
       subject.enableMultiSelection$ = of(true);
-  
+
       subject.enableMultiSelection$.subscribe((res) => result.push(res));
-  
+
       expect(result[0]).toEqual(true);
     });
-  
+
     it('enableMultiSelection$ should return false', () => {
       const result = [];
       const subject = TestBed.inject(DrawingsStateService);
       subject.enableMultiSelection$ = of(false);
-  
+
       subject.enableMultiSelection$.subscribe((res) => result.push(res));
-  
+
       expect(result[0]).toEqual(false);
     });
-  
+
     it('enableReordering$ should return true', () => {
       const result = [];
       const subject = TestBed.inject(DrawingsStateService);
       subject.enableReordering$ = of(true);
-  
+
       subject.enableReordering$.subscribe((res) => result.push(res));
-  
+
       expect(result[0]).toEqual(true);
     });
-  
+
     it('enableReordering$ should return false', () => {
       const result = [];
       const subject = TestBed.inject(DrawingsStateService);
       subject.enableReordering$ = of(false);
-  
+
       subject.enableReordering$.subscribe((res) => result.push(res));
-  
+
       expect(result[0]).toEqual(false);
     });
+  });
+
+  it('featureNewApplicationNavigation$ should return false', () => {
+    let result;
+    const subject = TestBed.inject(DrawingsStateService);
+    subject.featureNewApplicationNavigation$ = of(false);
+
+    subject.featureNewApplicationNavigation$.subscribe((res) => (result = res));
+
+    expect(result).toEqual(false);
   });
 });

@@ -27,8 +27,7 @@ describe('ApplicationSettings Facade', () => {
     tenant: 'accountID',
     isEditMode: false,
     regionSettings: <EUSettings>{
-      luckinsIdentifier: '1234',
-      contractManagementEnabled: true
+      luckinsIdentifier: '1234'
     }
   };
 
@@ -72,8 +71,7 @@ describe('ApplicationSettings Facade', () => {
 
   it('regionSettings$ should return the region settings provided by selector from store', () => {
     const mockRegionSettings: RegionalSettings = {
-      luckinsIdentifier: '1234',
-      contractManagementEnabled: true
+      luckinsIdentifier: '1234'
     };
 
     spyOn(store, 'select').and.callFake(selector => {
