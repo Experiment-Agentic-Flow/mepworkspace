@@ -141,7 +141,8 @@ export enum CANVAS_CALLBACK {
   getCurrentRunCallBack = 'getCurrentRunCallBack',
   /** Expected data: {svg: string} */
   svgExportedCallback = 'svgExportedCallback',
-  deleteAnnotationCallBack ='deleteAnnotationCallBack'
+  deleteAnnotationCallBack ='deleteAnnotationCallBack',
+  createWorkspaceCallback = 'createWorkspaceCallback',
 }
 
 export enum CANVAS_CALLBACK_TYPE {

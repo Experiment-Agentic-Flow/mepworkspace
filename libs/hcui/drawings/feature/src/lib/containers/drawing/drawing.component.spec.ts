@@ -99,6 +99,7 @@ describe('DrawingComponent', () => {
       enableReordering: of(true),
       userId$: of("dummyUserId"),
       featureServerlessConversion$: of(false)
+      featureNewApplicationNavigation$: EMPTY
     };
 
     TestBed.configureTestingModule({

@@ -65,8 +65,6 @@ describe('ViewComponent', () => {
       get allEstimates$() { return of([]); },
       get currentStatus$() { return of() },
 
-      get isFinalPricingLoaded$() { return of() },
-
       setEstimateCreatePopupVisibleStatus: () => { },
       setEstimateEditPopupVisibleStatus: () => { },
       setEstimateDuplicatePopupVisibleStatus: () => { },
@@ -85,7 +83,6 @@ describe('ViewComponent', () => {
     const stateServiceStub: StateService = <any>{
       get featureScheduleItems$() { return of(true) },
       get featureWBS$() { return of(false) },
-      get isEUContent$() { return of(false) },
       resetUnassignedScheduleItems: () => { },
       resetLastUserWbsNode: () => { }
     }
@@ -398,7 +395,6 @@ describe('ViewComponent', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
-      isFinalPricingLoaded: false,
       contentLanguage: 'en'
     };
     const index = 1;
@@ -468,63 +464,6 @@ describe('ViewComponent', () => {
 
     expect(estimate.status).toEqual(status);
     expect(spyOnEditEstimate).not.toHaveBeenCalled();
-  });
-
-  it('should check the final pricing when there is EU Content and Won status', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
-
-    const estimateId = 'e123g5';
-    const estimate: Estimate = <any>{ status: 'Draft', id: estimateId };
-    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
-    spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
-    const loadEstimateFinalPricingSpy = spyOn(estimateFacade, 'loadEstimateFinalPricing');
-
-    const testFixture = TestBed.createComponent(EstimateListComponent);
-    const component = testFixture.componentInstance;
-    testFixture.detectChanges();
-
-    component.onStatusChanged('Won', estimateId);
-
-    expect(loadEstimateFinalPricingSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('should not check the final pricing when there is Won status but no EU Content', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const estimateId = 'e123g5';
-    const estimate: Estimate = <any>{ status: 'Draft', id: estimateId };
-    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
-    spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
-    spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(false));
-
-    const testFixture = TestBed.createComponent(EstimateListComponent);
-    const component = testFixture.componentInstance;
-    testFixture.detectChanges();
-
-    component.onStatusChanged('Won', estimateId);
-
-    expect(spyOn(estimateFacade, 'loadEstimateFinalPricing')).not.toHaveBeenCalled();
-  });
-
-  it('should not check the final pricing when there is EU Content but no Won status', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
-
-    const estimateId = 'e123g5';
-    const estimate: Estimate = <any>{ status: 'Draft', id: estimateId };
-    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
-    spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
-
-    const testFixture = TestBed.createComponent(EstimateListComponent);
-    const component = testFixture.componentInstance;
-    testFixture.detectChanges();
-
-    component.onStatusChanged('Lost', estimateId);
-
-    expect(spyOn(estimateFacade, 'loadEstimateFinalPricing')).not.toHaveBeenCalled();
   });
 
   it('should set isCardClicked to true on openStatusDropDown', () => {

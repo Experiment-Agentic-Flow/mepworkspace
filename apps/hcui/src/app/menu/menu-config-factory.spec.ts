@@ -1,14 +1,11 @@
-import { length1 } from './../../../../../libs/teklamep/shared/data-access-msds/src/lib/services/msds.attributes';
-/* tslint:disable:no-unused-variable */
-
 import { TestBed, async, inject } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 import { Menu } from './menu';
 import { MenuConfigFactory } from './menu-config-factory';
 import { MenuEstimatesConfig } from './menu-estimates-config';
-import { MenuHomeConfig } from './menu-home-config';
-import { MenuType } from './menu-type';
+import { MenuHomeConfig } from './menu-home-config';;
 import { MenuOptions } from './menu-options';
+import { MenuType } from '@hcworkspace/data-models/estimate-models';
 
 describe('MenuConfigFactory', () => {
   const menuEstimatesConfig = <any>{
