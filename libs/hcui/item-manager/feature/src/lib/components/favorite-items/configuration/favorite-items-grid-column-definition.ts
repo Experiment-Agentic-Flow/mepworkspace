@@ -7,6 +7,15 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class FavoriteItemsGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
+  
+  catalogNumber = createColumnOptions({
+    dataField: 'catalogNumber',
+    caption: this.translocoService.translate('itemList.catalogNumber'),
+    cssClass: 'read-only-cell',
+    minWidth: 100,
+    width:"15%"
+  });
+
   itemDescription = createColumnOptions({
     dataField: 'description',
     caption: this.translocoService.translate('itemList.description'),
@@ -15,28 +24,12 @@ export class FavoriteItemsGridColumnDefinition {
     width:"20%"    
   });
 
-  manufacturer = createColumnOptions({
-    dataField: 'manufacturer',
-    caption: this.translocoService.translate('itemManager.manufacturer'),
-    cssClass: 'read-only-cell',
-    minWidth: 100,
-    width:"20%"
-  });
-  
-  catalogNumber = createColumnOptions({
-    dataField: 'catalogNumber',
-    caption: this.translocoService.translate('itemList.catalogNumber'),
-    cssClass: 'read-only-cell',
-    minWidth: 100,
-    width:"20%"
-  });
-
   size = createColumnOptions({
     dataField: 'size',
     caption: this.translocoService.translate('itemList.sizeString'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width:"20%"
+    width:"15%"
   });
 
   itemType = createColumnOptions({
@@ -45,6 +38,23 @@ export class FavoriteItemsGridColumnDefinition {
     cssClass: 'read-only-cell',
     minWidth: 100,
     width:"20%"
+  });
+
+  manufacturer = createColumnOptions({
+    dataField: 'manufacturer',
+    caption: this.translocoService.translate('itemManager.manufacturer'),
+    cssClass: 'read-only-cell',
+    minWidth: 100,
+    width:"15%"
+  });
+  
+  itemSource = createColumnOptions({
+    dataField: 'source',
+    caption: this.translocoService.translate('itemList.itemSource'),
+    cssClass: 'read-only-cell',
+    minWidth: 100,
+    width:"15%",
+    calculateCellValue: (rowData) => { return this.translocoService.translate(`source.${rowData.source}`)}
   });
 
   sortOrder = createColumnOptions({
