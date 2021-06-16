@@ -33,7 +33,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
   userName: string;
   userEmail: string;
   isCollapseMenu = false;
-  routesWithoutSidebar = ['/customers', '/eula/download'];
+  routesWithoutSidebar = ['/customers', '/eula/download', '/eula'];
   isMarginTopShown: boolean;
   routesWithMarginTop = ['/drawings', '/systems'];
   menuType: MenuType;
