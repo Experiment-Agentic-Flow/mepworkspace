@@ -354,7 +354,7 @@ describe('BreakmasterComponent', () => {
       expect(component.removeBreakdDownPopupVisible).toEqual(true);
     });
 
-    it('should not remove the Work Breakdown when clicking on cancel button', () => {
+    it('should not remove the Work Breakdown when cancelRemove event emits', () => {
       const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
       spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(true));
 
@@ -381,7 +381,7 @@ describe('BreakmasterComponent', () => {
       expect(component.removeBreakdDownPopupVisible).toEqual(false);
     });
 
-    it('should remove the Work Breakdown when clicking on remove button', () => {
+    it('should remove the Work Breakdown when removeBreakdownType event emits', () => {
       const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
       spyOnProperty(closeoutStateService, 'featureWbs$').and.returnValue(of(true));
 

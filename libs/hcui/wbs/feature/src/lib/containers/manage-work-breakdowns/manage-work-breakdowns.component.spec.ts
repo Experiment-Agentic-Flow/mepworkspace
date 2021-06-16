@@ -116,7 +116,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
   });
 
-  fit('should call onCancel() and reset nodes lists on cancel button click', () => {
+  it('should call onCancel() and reset nodes lists on cancel button click', () => {
     const wbsNode: WbsNode = <any>{
       nodeName: 'Custom',
       treeId: '',
@@ -709,7 +709,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(validateExistingWbsSpy).toHaveBeenCalledWith({ value: wbsNode.nodeName });
   });
 
-  it('on onSave button click should call onSave() method', () => {
+  it('on #btnSaveManageWbs button click should call onSave() method', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerId'));
 
