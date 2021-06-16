@@ -104,12 +104,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() runEnded: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
+  @Output() canvasContextMenuItemClicked: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
+  @Input() canvasContextMenuCommands: {id: string, text: string, command: COMMAND}[];
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete = null;
   annotationGroups;
   canvasRefreshEnabled: boolean
+
   /*****/
 
   constructor(
@@ -552,6 +555,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.createWorkspacePopupComponent.display(event.data);
         break;
     }
+  }
+
+  //context menu commands
+  onShowing(event) {
+    event.cancel = !this.isActiveTakeoff;
+  }
+
+  onItemClick(event) {
+    this.canvasContextMenuItemClicked.emit(event.itemData.command);
   }
 
   getDefaultKeybindings() {

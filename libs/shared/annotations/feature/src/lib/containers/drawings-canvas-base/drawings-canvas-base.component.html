@@ -167,4 +167,20 @@
   >
   </mep-canvas>
 
+  <!-- Canvas Context Menu [Commit/Cancel]-->
+  /* Make a canvasCommandCallback command map and pass it to the drawings canvas base.*/
+  <dx-context-menu
+    [elementAttr]="{ id: 'context-menu' }"
+    [dataSource]="canvasContextMenuCommands"
+    [width]="128"
+    target="#canvas"
+    (onItemClick)="onItemClick($event)"
+    (onShowing)="onShowing($event)"
+  >
+    <div *dxTemplate="let e of 'item'">
+      <div class="menu-item">
+        <span id="{{ e.id }}">{{ e.text }}</span>
+      </div>
+    </div>
+  </dx-context-menu>
 </div>
