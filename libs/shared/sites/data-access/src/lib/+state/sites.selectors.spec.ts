@@ -15,29 +15,31 @@ describe('Sites Selectors', () => {
     };
   });
 
+  const testSites: Site[] = [
+    {
+      id: '2000',
+      name: '__Test1__',
+      addressLine1: '__TestAddressLine1__',
+      addressLine2: '__TestAddressLine12__',
+      city: '__TestCity1__',
+      country: '__TestCountry1__',
+      stateProvince: '__TestProvince1__',
+      postalCode: '__TestPostalCode1__',
+    },
+    {
+      id: '5000',
+      name: '__Test2__',
+      addressLine1: '__TestAddressLine12__',
+      addressLine2: '__TestAddressLine22__',
+      city: '__TestCity2__',
+      country: '__TestCountry2__',
+      stateProvince: '__TestProvince2__',
+      postalCode: '__TestPostalCode2__',
+    },
+  ];
+
   it('getSites() should return the current loaded sites', () => {
-    const dummySites: Site[] = [
-      {
-        id: '2000',
-        name: '__Test1__',
-        addressLine1: '__TestAddressLine1__',
-        addressLine2: '__TestAddressLine12__',
-        city: '__TestCity1__',
-        country: '__TestCountry1__',
-        stateProvince: '__TestProvince1__',
-        postalCode: '__TestPostalCode1__',
-      },
-      {
-        id: '5000',
-        name: '__Test2__',
-        addressLine1: '__TestAddressLine12__',
-        addressLine2: '__TestAddressLine22__',
-        city: '__TestCity2__',
-        country: '__TestCountry2__',
-        stateProvince: '__TestProvince2__',
-        postalCode: '__TestPostalCode2__',
-      },
-    ];
+    const dummySites: Site[] = testSites;
     storeState.sites.sites = dummySites;
     const result = sitesQuery.getSites(storeState);
     expect(result).toEqual(dummySites);

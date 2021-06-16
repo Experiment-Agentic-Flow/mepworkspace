@@ -30,6 +30,39 @@ describe('SitesComponent', () => {
     },
   ];
 
+  const testSite: Site = {
+    id: '123',
+    name: 'test',
+    addressLine1: 'testAddress1',
+    addressLine2: 'testAddress2',
+    city: 'testCity',
+    stateProvince: 'testStateprovince',
+    postalCode: 'testPostalCode',
+    country: 'testCountry',
+  };
+
+  const testSiteCountryTranslation: Site = {
+    id: '5819',
+    name: 'Name',
+    addressLine1: 'AddLine1',
+    addressLine2: 'AddLine2',
+    city: 'City',
+    stateProvince: 'Region',
+    postalCode: 'Zip',
+    country: 'DE',
+  };
+
+  const emptySite: Site = {
+    id: '',
+    name: '',
+    addressLine1: '',
+    addressLine2: '',
+    city: '',
+    stateProvince: '',
+    postalCode: '',
+    country: '',
+  };
+
   sitesFacadeStub = <any>{
     openPanel() {},
     closePanel() {},
@@ -196,14 +229,7 @@ describe('SitesComponent', () => {
 
   it('should compose site address from all address details and translate country code', () => {
     const translatedCountry = 'Germany';
-    const site = {
-      addressLine1: 'AddLine1',
-      addressLine2: 'AddLine2',
-      city: 'City',
-      stateProvince: 'Region',
-      postalCode: 'Zip',
-      country: 'DE',
-    };
+    const site = testSiteCountryTranslation;
     const expectedAddress = ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', translatedCountry]
       .filter(Boolean)
       .join(', ');
@@ -269,16 +295,7 @@ describe('SitesComponent', () => {
   });
 
   it('onOpenSitesPanel should reset the selected site', () => {
-    const expectedSite: Site = {
-      id: '',
-      name: '',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
-    };
+    const expectedSite: Site = emptySite;
 
     component.onOpenSitesPanel();
 
@@ -294,16 +311,7 @@ describe('SitesComponent', () => {
   });
 
   it('onSaveSite should save the site', () => {
-    const site: Site = {
-      id: '123',
-      name: 'test',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: 'testCountry',
-    };
+    const site: Site = testSite;
     spyOn(sitesFacadeStub, 'saveSite');
 
     component.onSaveSite(site);
@@ -325,16 +333,7 @@ describe('SitesComponent', () => {
   });
 
   it('openSitePanelForEdit should set the selectedSite to the given value', () => {
-    const expectedSite: Site = {
-      id: '123',
-      name: 'test',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: 'testCountry',
-    };
+    const expectedSite: Site = testSite;
     const receivedData = {
       data: expectedSite,
     };
@@ -521,5 +520,4 @@ describe('SitesComponent', () => {
       expect(sitesFacadeStub.closePanel).toHaveBeenCalledTimes(0);
     })
   );
-
 });

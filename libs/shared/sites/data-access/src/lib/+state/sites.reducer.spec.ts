@@ -6,6 +6,40 @@ import { SitesState, sitesReducer } from './sites.reducer';
 describe('Sites Reducer', () => {
   let initialState: SitesState;
 
+  const testSites: Site[] = [
+    {
+      id: '2000',
+      name: '__Test1__',
+      addressLine1: '__TestAddressLine1__',
+      addressLine2: '__TestAddressLine12__',
+      city: '__TestCity1__',
+      country: '__TestCountry1__',
+      stateProvince: '__TestProvince1__',
+      postalCode: '__TestPostalCode1__',
+    },
+    {
+      id: '5000',
+      name: '__Test2__',
+      addressLine1: '__TestAddressLine12__',
+      addressLine2: '__TestAddressLine22__',
+      city: '__TestCity2__',
+      country: '__TestCountry2__',
+      stateProvince: '__TestProvince2__',
+      postalCode: '__TestPostalCode2__',
+    },
+  ];
+
+  const testSite: Site = {
+    id: '2000',
+    name: '__Test1__',
+    addressLine1: '__TestAddressLine1__',
+    addressLine2: '__TestAddressLine12__',
+    city: '__TestCity1__',
+    country: '__TestCountry1__',
+    stateProvince: '__TestProvince1__',
+    postalCode: '__TestPostalCode1__',
+  };
+
   beforeEach(() => {
     initialState = {
       sites: [],
@@ -18,28 +52,7 @@ describe('Sites Reducer', () => {
 
   it('LoadSitesSuccess - should load successfully the sites', () => {
     initialState.loadedSitesStatus = true;
-    const dummySites: Site[] = [
-      {
-        id: '2000',
-        name: '__Test1__',
-        addressLine1: '__TestAddressLine1__',
-        addressLine2: '__TestAddressLine12__',
-        city: '__TestCity1__',
-        country: '__TestCountry1__',
-        stateProvince: '__TestProvince1__',
-        postalCode: '__TestPostalCode1__',
-      },
-      {
-        id: '5000',
-        name: '__Test2__',
-        addressLine1: '__TestAddressLine12__',
-        addressLine2: '__TestAddressLine22__',
-        city: '__TestCity2__',
-        country: '__TestCountry2__',
-        stateProvince: '__TestProvince2__',
-        postalCode: '__TestPostalCode2__',
-      },
-    ];
+    const dummySites: Site[] = testSites;
     const loadSitesSuccessAction = createAction(SitesActionTypes.LoadSitesSuccess, props<{ payload: Site[] }>());
 
     const newState = sitesReducer(initialState, loadSitesSuccessAction({ payload: dummySites }));
@@ -48,28 +61,7 @@ describe('Sites Reducer', () => {
   });
 
   it('LoadSitesSuccess - should set loadedSitesStatus to true', () => {
-    const dummySites: Site[] = [
-      {
-        id: '2000',
-        name: '__Test1__',
-        addressLine1: '__TestAddressLine1__',
-        addressLine2: '__TestAddressLine12__',
-        city: '__TestCity1__',
-        country: '__TestCountry1__',
-        stateProvince: '__TestProvince1__',
-        postalCode: '__TestPostalCode1__',
-      },
-      {
-        id: '5000',
-        name: '__Test2__',
-        addressLine1: '__TestAddressLine12__',
-        addressLine2: '__TestAddressLine22__',
-        city: '__TestCity2__',
-        country: '__TestCountry2__',
-        stateProvince: '__TestProvince2__',
-        postalCode: '__TestPostalCode2__',
-      },
-    ];
+    const dummySites: Site[] = testSites;
     initialState.loadedSitesStatus = false;
     initialState.sites = dummySites;
     initialState.siteFormAlteredStatus = false;
@@ -81,28 +73,7 @@ describe('Sites Reducer', () => {
   });
 
   it('LoadSitesSuccess - should set siteFormAlteredStatus to true', () => {
-    const dummySites: Site[] = [
-      {
-        id: '2000',
-        name: '__Test1__',
-        addressLine1: '__TestAddressLine1__',
-        addressLine2: '__TestAddressLine12__',
-        city: '__TestCity1__',
-        country: '__TestCountry1__',
-        stateProvince: '__TestProvince1__',
-        postalCode: '__TestPostalCode1__',
-      },
-      {
-        id: '5000',
-        name: '__Test2__',
-        addressLine1: '__TestAddressLine12__',
-        addressLine2: '__TestAddressLine22__',
-        city: '__TestCity2__',
-        country: '__TestCountry2__',
-        stateProvince: '__TestProvince2__',
-        postalCode: '__TestPostalCode2__',
-      },
-    ];
+    const dummySites: Site[] = testSites;
     initialState.loadedSitesStatus = true;
     initialState.sites = dummySites;
     initialState.siteFormAlteredStatus = true;
@@ -163,16 +134,7 @@ describe('Sites Reducer', () => {
   });
 
   it('SaveSiteSuccess - should update sites list when a new site is created', () => {
-    const newSite: Site = {
-      id: '2000',
-      name: '__Test1__',
-      addressLine1: '__TestAddressLine1__',
-      addressLine2: '__TestAddressLine12__',
-      city: '__TestCity1__',
-      country: '__TestCountry1__',
-      stateProvince: '__TestProvince1__',
-      postalCode: '__TestPostalCode1__',
-    };
+    const newSite: Site = testSite;
     initialState.isBusy = false;
     initialState.isPanelOpen = false;
     initialState.siteFormAlteredStatus = true;
@@ -185,16 +147,7 @@ describe('Sites Reducer', () => {
   });
 
   it('SaveSiteSuccess - should set isBusy to false', () => {
-    const newSite: Site = {
-      id: '2000',
-      name: '__Test1__',
-      addressLine1: '__TestAddressLine1__',
-      addressLine2: '__TestAddressLine12__',
-      city: '__TestCity1__',
-      country: '__TestCountry1__',
-      stateProvince: '__TestProvince1__',
-      postalCode: '__TestPostalCode1__',
-    };
+    const newSite: Site = testSite;
     initialState.isBusy = true;
     initialState.isPanelOpen = false;
     initialState.siteFormAlteredStatus = true;
@@ -207,16 +160,7 @@ describe('Sites Reducer', () => {
   });
 
   it('SaveSiteSuccess - should set panel status to false', () => {
-    const newSite: Site = {
-      id: '2000',
-      name: '__Test1__',
-      addressLine1: '__TestAddressLine1__',
-      addressLine2: '__TestAddressLine12__',
-      city: '__TestCity1__',
-      country: '__TestCountry1__',
-      stateProvince: '__TestProvince1__',
-      postalCode: '__TestPostalCode1__',
-    };
+    const newSite: Site = testSite;
     initialState.isBusy = false;
     initialState.isPanelOpen = true;
     initialState.siteFormAlteredStatus = true;
@@ -229,16 +173,7 @@ describe('Sites Reducer', () => {
   });
 
   it('SaveSiteSuccess - should set siteFormAlteredStatus to true', () => {
-    const newSite: Site = {
-      id: '2000',
-      name: '__Test1__',
-      addressLine1: '__TestAddressLine1__',
-      addressLine2: '__TestAddressLine12__',
-      city: '__TestCity1__',
-      country: '__TestCountry1__',
-      stateProvince: '__TestProvince1__',
-      postalCode: '__TestPostalCode1__',
-    };
+    const newSite: Site = testSite;
     initialState.isBusy = false;
     initialState.isPanelOpen = false;
     initialState.siteFormAlteredStatus = false;
