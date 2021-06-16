@@ -644,10 +644,8 @@ describe('EstimateLineItemService', () => {
       store.load = (): any => {
         return deferred.promise();
       };
-  
       return store;
     };
-  
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => {},

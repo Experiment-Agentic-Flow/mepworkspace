@@ -34,7 +34,6 @@ import {
   EstimateDelete,
   EstimateDeleteError,
   EstimateDuplicated,
-  LoadFinalPricingError
 } from './estimates.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DuplicateEstimateViewModel, Estimate } from '../models'
@@ -324,20 +323,6 @@ describe('EstimatesEffects', () => {
       actions$ = hot('-a', { a: new DuplicateEstimate(new DuplicateEstimateViewModel('id1', 'username','en'))});
 
       expect(subject.duplicateEstimate$).toBeObservable(hot('-a', { a: new DuplicateEstimateError('error') }));
-    });
-  });
-
-  describe('loadFinalPricingError$', () => {
-    it('should raise api error on loadFinalPricingError', () => {
-      const subject = TestBed.inject(EstimatesEffects);
-
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
-      const apiSpy = spyOn(estimatesFacade, 'raiseApiError');
-
-      actions$ = hot('-a', { a: new LoadFinalPricingError('error', 'estimateid') });
-
-      expect(subject.loadFinalPricingError$).toBeObservable(actions$);
-      expect(apiSpy).toHaveBeenCalled();
     });
   });
 });

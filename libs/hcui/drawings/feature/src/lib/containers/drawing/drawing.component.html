@@ -26,7 +26,7 @@
               [mepBusy]="loadDrawingsBusy$ | async"
               mepBusySize="large"
               mepBusyPosition="top"
-              (deleteClicked)="onDeleteDrawing()"           
+              (deleteClicked)="onDeleteDrawing()"
               [isNewGraphicalTakeoff]="false"
             >
             </mep-drawings-list>
@@ -81,7 +81,7 @@
   </div>
 </div>
 
-<div class="footer">
+<div *ngIf="!(isNewApplicationNavigationEnabled$ | async)" class="footer">
   <div class="drawing-list-actions" *ngIf="canShowDrawingActionPanel$ | async">
     <mep-drawing-list-actions  (cancelDrawingListPanel)="oncancelDrawingListPanel($event)"></mep-drawing-list-actions>
   </div>
