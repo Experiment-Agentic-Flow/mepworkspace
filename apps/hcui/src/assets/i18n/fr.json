@@ -354,8 +354,7 @@
     "myContent": "Mes catalogues",
     "companySettings": "Paramètres de l'enterprise",
     "contacts": "Contacts",
-    "sites": "Sites",
-    "directCosts": "Coûts directs"
+    "sites": "Sites"
   },
   "systems": {
     "title": "Définir vos systèmes",
@@ -1552,52 +1551,6 @@
       "totalPrice": "Prix total",
       "totalLabor": "Total de la main d'œuvre",
       "hrs": "hrs"
-    }
-  },
-  "directCosts": {
-    "createCost": "Créer un coût",
-    "directCostsPanel": {
-      "panelTitleCreate": "Créer un coût",
-      "cancelButton": "Annuler",
-      "createButton": "Créer",
-      "category": "Catégorie",
-      "categoryPlaceholder": "Sélectionner une catégorie",
-      "categoryRequired": "La catégorie est requise",
-      "quantityRequired": "La quantité est requise",
-      "costRequired": "Le coût est requise",
-      "description": "Description",
-      "descriptionPlaceholder": "Entrer une description",
-      "descriptionRequired": "La description est requise",
-      "status": "Statut",
-      "pricing": "Prix",
-      "quantity": "Quantité",
-      "quantityPlaceholder": "Entrer une quantité",
-      "cost": "Coût",
-      "costPlaceholder": "Entrer un coût",
-      "total": "Total"
-    },
-    "categories": {
-      "generalExpenses": "Frais généraux",
-      "labor": "Main d'œuvre",
-      "material": "Matériel",
-      "rentalEquipment": "Matériel de location",
-      "subContractors": "Sous-traitants"
-    },
-    "statuses": {
-      "approved": "Approuvé",
-      "nonApproved": "Non approuvé"
-    },
-    "failedSaveDirectCost": "Erreur lors de l'enregistrement des coûts directs",
-    "failedLoadDirectCosts": "Erreur lors du chargement de la liste des coûts directs",
-    "grid": {
-      "category": "Catégorie",
-      "description": "Description",
-      "status": "Statut",
-      "creationDate": "Date de création",
-      "approvedDate": "Date approuvée",
-      "total": "Total",
-      "noData": "No data",
-      "noDataText": "Il n'y a aucun coût ici. Cliquez sur «Créer un coût» pour ajouter votre premier coût dans cette liste."
     }
   },
   "toolbarTemplates": {

@@ -354,8 +354,7 @@
     "myContent": "Meine Kataloge",
     "companySettings": "Unternehmenseinstellungen",
     "contacts": "Kontakte",
-    "sites": "Standorte",
-    "directCosts": "Einzelkosten"
+    "sites": "Standorte"
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
@@ -1552,52 +1551,6 @@
       "totalPrice": "Gesamtpreis",
       "totalLabor": "Gesamtarbeit",
       "hrs": "Std"
-    }
-  },
-  "directCosts": {
-    "createCost": "Kosten erstellen",
-    "directCostsPanel": {
-      "panelTitleCreate": "Kosten erstellen",
-      "cancelButton": "Abbrechen",
-      "createButton": "Erstellen",
-      "category": "Kategorie",
-      "categoryPlaceholder": "Kategorie auswählen",
-      "categoryRequired": "Die Kategorie ist erforderlich",
-      "quantityRequired": "Die Menge ist erforderlich",
-      "costRequired": "Die Kosten erforderlich",
-      "description": "Bezeichnung",
-      "descriptionPlaceholder": "Bezeichnung eingeben",
-      "descriptionRequired": "Die Bezeichnung ist erforderlich",
-      "status": "Status",
-      "pricing": "Preisgestaltung",
-      "quantity": "Menge",
-      "quantityPlaceholder": "Menge eingeben",
-      "cost": "Kosten",
-      "costPlaceholder": "Kosten eingeben",
-      "total": "Total"
-    },
-    "categories": {
-      "generalExpenses": "Allgemeine Kosten",
-      "labor": "Arbeit",
-      "material": "Material",
-      "rentalEquipment": "Mietausrüstung",
-      "subContractors": "Subunternehmer"
-    },
-    "statuses": {
-      "approved": "Angenommen",
-      "nonApproved": "Nicht angenommen"
-    },
-    "failedSaveDirectCost": "Einzelkosten konnten nicht gespeichert werden",
-    "failedLoadDirectCosts": "Fehler beim Laden der Liste der Einzelkosten",
-    "grid": {
-      "category": "Kategorie",
-      "description": "Bezeichnung",
-      "status": "Status",
-      "creationDate": "Erstellungsdatum",
-      "approvedDate": "Annahmedatum",
-      "total": "Total",
-      "noData": "Keine Daten",
-      "noDataText": "Hier gibt es keine Kosten! Tippen Sie auf „Kosten erstellen“, um Ihre ersten Kosten in diese Liste einzutragen."
     }
   },
   "toolbarTemplates": {
