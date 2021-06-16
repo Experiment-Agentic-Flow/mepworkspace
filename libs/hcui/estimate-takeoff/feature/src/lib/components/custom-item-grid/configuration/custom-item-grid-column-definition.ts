@@ -1,11 +1,9 @@
 import { Injectable } from '@angular/core';
-import { PriceLaborUnitCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { PriceLaborUnitCellTemplateComponent,SizeCellTemplateComponent,SizeEditCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
-import { SizeEditCellTemplateComponent } from '../../../../../../ui/src/lib/components/templates/size-edit-cell-template/size-edit-cell-template.component';
-import { SizeCellTemplateComponent } from '../../../../../../ui/src/lib/components/templates/size-cell-template/size-cell-template.component';
 
 @Injectable({
   providedIn: 'root',
