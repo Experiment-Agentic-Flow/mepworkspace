@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'mep-size-cell-template',
@@ -11,14 +11,8 @@ import { Component, OnInit } from '@angular/core';
   [title]="cell.data.sizeString"
 >
   {{cell.data.sizeString}}
-
 </div>`
 })
-export class SizeCellTemplateComponent implements OnInit {
-
+export class SizeCellTemplateComponent {
   constructor() { }
-
-  ngOnInit(): void {
-  }
-
 }
