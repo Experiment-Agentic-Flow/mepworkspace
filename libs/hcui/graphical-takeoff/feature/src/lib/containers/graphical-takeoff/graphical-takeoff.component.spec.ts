@@ -51,8 +51,6 @@ import { CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature'
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
-
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -1665,6 +1663,8 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   it('onCalibrateComplete() should call updateAnnotationsAndEstimateLineItemsForScaleChange()', () => {
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const component = fixture.componentInstance;
     spyOn(component, 'updateAnnotationsAndEstimateItemsForScaleChange');
     const mockObject = {
       currentScale: {id: '1'},

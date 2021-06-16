@@ -133,13 +133,25 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   defineObservables() {
     // List of drawings for the ng select dropdown
-    this.drawings$ = combineLatest([this.stateService.allDrawings$, this.drawingSearchText$]).pipe(
-        map(([ allDrawings, searchText]) => {
-          return allDrawings?.length > 0
-              ? searchText !== ''
-                  ? allDrawings.filter(drawing => drawing.name.toLowerCase().includes(searchText.toLowerCase()))
-                  : allDrawings
-              : [];
+    this.drawings$ = combineLatest([this.stateService.selectedDrawing$, this.stateService.allDrawings$, this.drawingSearchText$]).pipe(
+        map(([selectedDrawing, allDrawings, searchText]) => {
+          let sortedFiltered = [];
+          if (allDrawings && allDrawings.length > 0) {
+            if (searchText === "") {
+              sortedFiltered = allDrawings;
+            }
+            else {
+              sortedFiltered = allDrawings.filter(drawing => drawing.name.toLowerCase().includes(searchText.toLowerCase()));
+            }
+            sortedFiltered = sortedFiltered.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
+            // Now manually reorder "No Drawing" to the head/top of the list
+            const ndIndex = sortedFiltered.findIndex(drawing => drawing.order === 1000000);
+            if (ndIndex > -1) {
+              sortedFiltered.unshift(sortedFiltered[ndIndex]);
+              sortedFiltered.splice(ndIndex + 1, 1);
+            }
+          }
+          return sortedFiltered;
         }));
 
     // List of drawings for upload drawings dialog, needs to include "conversions" list to show converting progress
@@ -213,7 +225,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       }
     });
   }
-
 
   onDrawingUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
     this.stateService.convertDrawing(event.response.convertId, event.file.name, this.selectedEstimateId, this.userId);
@@ -593,7 +604,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     //Dispatch actions to delete annotations
     this.canvasAnnotationsDeleted.emit({
       itemId: this.takeoffIdToDelete,
-      itemDescription: ''
+      itemDescription: null
     });
     this.onDeleteTakeoffDialogHidden();
   }
