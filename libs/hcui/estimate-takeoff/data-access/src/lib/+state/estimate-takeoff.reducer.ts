@@ -168,7 +168,7 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.setAvalbleLineItemSizes.type: {
+    case EstimateTakeoffActions.setAvailableLineItemSizes.type: {
       state = {
         ...state,
         availableLineItemSizes: action.sizes,

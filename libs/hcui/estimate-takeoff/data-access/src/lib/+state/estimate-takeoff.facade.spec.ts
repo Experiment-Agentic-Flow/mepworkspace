@@ -227,7 +227,7 @@ describe('EstimateTakeoffFacade', () => {
     subject.setAvailableLineItemSizes([<any>{ size: 'size' }]);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.setAvalbleLineItemSizes({ sizes: [<any>{ size: 'size' }] })
+      EstimateTakeoffActions.setAvailableLineItemSizes({ sizes: [<any>{ size: 'size' }] })
     );
   });
 
