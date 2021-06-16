@@ -214,7 +214,7 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsServiceStub, 'deleteDrawing').and.returnValue(cold('a|', {}));
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.deleteDrawing$).toBeObservable(hot('a', { a: new DeleteDrawingSuccess() }));
+      expect(subject.deleteDrawing$).toBeObservable(hot('a', { a: new DeleteDrawingSuccess('drawing-id') }));
     });
 
     it('should call the toast service on failure', () => {
@@ -235,7 +235,7 @@ describe('DrawingsEffects', () => {
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.deleteDrawing$.subscribe(()=>{}, ()=>{});
       getTestScheduler().flush();
-      
+
       expect(toastServiceSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
@@ -251,7 +251,7 @@ describe('DrawingsEffects', () => {
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       const emits = [];
       subject.deleteDrawing$.subscribe(result => emits.push(result), ()=>{});
-      
+
       expect(emits[0]).toEqual(new LoadDrawings('estimate-id'));
     });
   });
@@ -371,12 +371,12 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsServiceStub, 'updateDrawingScale').and.returnValue(cold('#', {}));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');      
+      const toastSpy = spyOn(toastServiceStub, 'error');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleError('drawing-a', "1") }));
       expect(toastSpy).toHaveBeenCalledWith("drawings.editDrawingScalenew scale");
-      
+
     });
   });
 
@@ -415,7 +415,7 @@ describe('DrawingsEffects', () => {
   describe('loadScales$', () => {
     it('should call load metric drawing scales when the selected estimate is set to use metric measurements', () => {
       const store = TestBed.inject(MockStore)
-      
+
       const initialState = {
         estimates: {
           estimateList: [<any>{ id: 'estimate-id', status: 'Pending', measurementSystem: 'Metric' }],
@@ -441,7 +441,7 @@ describe('DrawingsEffects', () => {
 
     it('should call load imperial drawing scales when the selected estimate is set to use imperial measurements', () => {
       const store = TestBed.inject(MockStore)
-      
+
       const initialState = {
         estimates: {
           estimateList: [<any>{ id: 'estimate-id', status: 'Pending', measurementSystem: 'US' }],
@@ -467,13 +467,13 @@ describe('DrawingsEffects', () => {
 
     it('should handle errors by returning a DrawingScalesLoadError action and notify the user', () => {
       const store = TestBed.inject(MockStore)
-      
+
       const initialState = {
         estimates: {
           estimateList: [<any>{ id: 'id112', status: 'Pending', measurementSystem: 'US' }],
           selectedId: 'id112'
         },
-  
+
         drawings: [{ selectedId: '123' }]
       }
 
