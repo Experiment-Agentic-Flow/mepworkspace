@@ -17,7 +17,7 @@ export class FavoriteViewModel {
 export class FavoriteItemViewModel {
   id: string;
   sourceId: string;
-  favoriteSource: Catalog;
+  source: Catalog;
   sortOrder: number;
   description: string;
   manufacturer: string;
