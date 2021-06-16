@@ -1,35 +1,35 @@
 #centralContainer {
   max-height: calc(100% - 40px);
 
-  .sidebar-no-expanded ::ng-deep .menu-text {
+  .sidebar-collapsed ::ng-deep .menu-text {
     display: none;
   }
-  .sidebar-no-expanded ::ng-deep .menu-icon {
+  .sidebar-collapsed ::ng-deep .menu-icon {
     padding-right: 0;
   }
-  .sidebar-no-expanded ::ng-deep .menu-item-content{
+  .sidebar-collapsed ::ng-deep .menu-item-content {
     padding-left: 0px;
   }
-  .sidebar-no-expanded ::ng-deep.center {
+  .sidebar-collapsed ::ng-deep.center {
     text-align: center;
   }
-  .sidebar-no-expanded ::ng-deep.menu-toggle-arrow {
-    font-size: 19px;
+  .sidebar-collapsed ::ng-deep.menu-toggle-arrow {
+    font-size: 18px;
   }
-  .sidebar-no-expanded ::ng-deep.ticons-chevron_down {
+  .sidebar-collapsed ::ng-deep.ticons-chevron_down {
     &:before {
-      content:"\f174" ;
+      content: '\f174';
     }
   }
-  .sidebar-no-expanded ::ng-deep.ticons-chevron_up {
+  .sidebar-collapsed ::ng-deep.ticons-chevron_up {
     &:before {
-      content:"\f173" ;
+      content: '\f173';
     }
   }
-  .sidebar-no-expanded ::ng-deep.menu-icon.menu-expanded {
-    margin-left: 16px;
+  .sidebar-collapsed ::ng-deep.menu-icon.menu-expanded {
+    margin-left: 14px;
   }
-  .sidebar-no-expanded ::ng-deep #left-sidebar {
+  .sidebar-collapsed ::ng-deep #left-sidebar {
     ::ng-deep .menu-toggle-arrow {
       margin: 10px 0 0 0;
     }
