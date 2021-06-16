@@ -1,36 +1,57 @@
-// @ts-check
-// Protractor configuration file, see link for more information
-// https://github.com/angular/protractor/blob/master/lib/config.ts
+let HtmlReporter = require('protractor-beautiful-reporter');
 
-const { SpecReporter, StacktraceOption } = require('jasmine-spec-reporter');
-
-/**
- * @type { import("protractor").Config }
- */
 exports.config = {
-  allScriptsTimeout: 11000,
-  specs: ['./src/**/*.e2e-spec.ts'],
+  allScriptsTimeout: 600000,
+  specs: [
+
+    '.specs/logon/logon.e2e-spec.ts',    
+
+  ],
+
+  // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  // PLEASE DO NOT DELETE
+  suites: {
+ 
+  },
+  // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
   capabilities: {
-    browserName: 'chrome',
+    'browserName': 'chrome',
+    'maxInstances': 1,
+    'chromeOptions': {
+      w3c: false,
+      args: [
+        "--disable-gpu",
+        '--start-maximized',
+      ]
+    },
   },
   directConnect: true,
-  baseUrl: 'http://localhost:4200/',
   framework: 'jasmine',
+
+  SELENIUM_PROMISE_MANAGER: false,
+
   jasmineNodeOpts: {
     showColors: true,
-    defaultTimeoutInterval: 30000,
-    print: function () {},
+    defaultTimeoutInterval: 600000,
+    print: function () {
+
+    }
   },
   onPrepare() {
     require('ts-node').register({
-      project: require('path').join(__dirname, './tsconfig.json'),
+      project: require('path').join(__dirname, './tsconfig.e2e.json')
     });
-    jasmine.getEnv().addReporter(
-      new SpecReporter({
-        spec: {
-          displayStacktrace: StacktraceOption.PRETTY,
-        },
-      })
-    );
+
+    jasmine.getEnv().addReporter(new HtmlReporter({
+      baseDirectory: './apps/livecount-e2e/reports',
+      displayStacktrace: 'all'
+
+    }).getJasmine2Reporter());
   },
+
+  params: {
+    url: 'https://dev-hcui.trimbleplatform.ninja'
+  },
+
 };
