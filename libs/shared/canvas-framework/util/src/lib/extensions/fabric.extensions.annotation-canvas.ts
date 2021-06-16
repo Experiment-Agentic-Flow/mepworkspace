@@ -198,6 +198,18 @@ declare global {
   namespace fabric {
     class AnnotationCanvas extends fabric.Canvas {
       constructor(canvasId: string, canvasOptions?: ICanvasOptions);
+      isUpdatingRenderAllCache: number;
+      positionSettings: PositionSettings;
+      allCache: {
+        dirty: boolean;
+        x: number;
+        y: number;
+        scale: number;
+        imageData: ImageData;
+      };
+      contextContainer: CanvasRenderingContext2D;
+      isRendering: number;
+      _skipTargetFind: boolean;
       initialize(this: AnnotationCanvas, canvasId: string, canvasOptions?: ICanvasOptions);
       /**
        * Function used to search inside objects an object that contains pointer in bounding
@@ -227,19 +239,6 @@ declare global {
       callSuper(method: string);
       callSuper(method: string, e: Event, target: fabric.Object);
       _isSelectionKeyPressed(e: Event);
-
-      isUpdatingRenderAllCache: number;
-      positionSettings: PositionSettings;
-      allCache: {
-        dirty: boolean;
-        x: number;
-        y: number;
-        scale: number;
-        imageData: ImageData;
-      };
-      contextContainer: CanvasRenderingContext2D;
-      isRendering: number;
-      _skipTargetFind: boolean;
     }
   }
 }
