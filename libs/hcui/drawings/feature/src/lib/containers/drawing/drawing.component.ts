@@ -42,7 +42,7 @@ export class DrawingComponent implements OnInit, OnDestroy {
   get uploadUrl() {
     return `${this.config.drawingsConvertURI}/convert`;
   }
- 
+
   loadDrawingsBusy$: Observable<boolean>;
 
   scheduleItemsFeatureFlag$: Observable<boolean>;
@@ -58,6 +58,7 @@ export class DrawingComponent implements OnInit, OnDestroy {
 
   pendingConversions$ = this.drawingsFacade.pendingConversions$;
   conversionResults$ = this.drawingsFacade.conversionResults$;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   constructor(
     private config: DrawingsDataAccessConfig,
@@ -68,10 +69,12 @@ export class DrawingComponent implements OnInit, OnDestroy {
     private router: Router
     ) {
     this.hideSystems$ = navService.hideSystems$;
-    
+
     this.takeoffLink$ = navService.menuItems$.pipe(
       map((items) => items.filter((i) => i.link === '/takeoff' || i.link === '/ticksheet').map((i) => i.link))
     );
+
+    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   //Conversion Serverless PoC
@@ -165,5 +168,5 @@ export class DrawingComponent implements OnInit, OnDestroy {
   oncancelDrawingListPanel() {
     this.drawingsFacade.clearSelectedDrawingIds();
   }
-  
+
 }

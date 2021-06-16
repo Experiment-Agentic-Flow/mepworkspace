@@ -33,7 +33,8 @@ export class WorkBreakdownSelectionComponent implements OnInit, OnChanges {
       id: null,
       nodeName: name,
       treeId: null,
-      forestId: null
+      forestId: null,
+      deleted: false
     };
     return wbsNode;
   }
