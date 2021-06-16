@@ -9,14 +9,14 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 
 describe('DrawingStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
-    clearToken() { },
-    clearSession() { }
+    clearToken() {},
+    clearSession() {},
   };
 
   const estimatesFacadeStub = <any>{
-    editEstimate() { },
-    loadEstimate() { },
-    selectPhysicalDrawing() { }
+    editEstimate() {},
+    loadEstimate() {},
+    selectPhysicalDrawing() {},
   };
 
   beforeEach(() => {
@@ -54,7 +54,7 @@ describe('DrawingStateService', () => {
       subject.canDeleteDrawing('drawing-id').subscribe({
         next(v) {
           emissions.push(v);
-        }
+        },
       });
 
       expect(emissions).toEqual([false]);
@@ -165,12 +165,12 @@ describe('DrawingStateService', () => {
   });
 
   it('featureNewApplicationNavigation$ should return false', () => {
-    const result = [];
+    let result;
     const subject = TestBed.inject(DrawingsStateService);
     subject.featureNewApplicationNavigation$ = of(false);
 
-    subject.featureNewApplicationNavigation$.subscribe((res) => result.push(res));
+    subject.featureNewApplicationNavigation$.subscribe((res) => (result = res));
 
-    expect(result[0]).toEqual(false);
+    expect(result).toEqual(false);
   });
 });
