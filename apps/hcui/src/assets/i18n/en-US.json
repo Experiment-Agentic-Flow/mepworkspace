@@ -981,6 +981,7 @@
     "pricePer": "Price / Labor Unit",
     "quantityIs": "Quantity Is",
     "catalogNumber": "Catalog Number",
+    "itemSource": "Item Source",
     "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list."
   },
   "sidebar": {
