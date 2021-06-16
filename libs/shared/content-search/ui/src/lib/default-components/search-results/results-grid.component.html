@@ -29,7 +29,7 @@
         dataField="{{ column.dataField }}"
         caption="{{ column.caption }}"
         headerCellTemplate="defaultHeaderCell"
-        cellTemplate="defaultCell"
+        [cellTemplate]="!!column.translateCellText ? 'translatedCell' : 'defaultCell'"
         alignment="{{ column.cellTextAlign }}"
         allowHeaderFiltering="{{ column.allowFiltering }}"
         allowSorting="{{ column.allowSorting }}"
@@ -56,6 +56,15 @@
       [attr.data-test-field]="cell.column.dataField"
     >
       {{ cell.text }}
+    </div>
+
+    <div
+      *dxTemplate="let cell of 'translatedCell'"
+      class="grid-cell"
+      [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField"
+    >
+      {{ config.columnDefinitions[cell.column.index].translateCellText(cell.text) }}
     </div>
 
     <!-- <div *dxTemplate="let cell of 'imageCell'" class="grid-cell image-cell">
