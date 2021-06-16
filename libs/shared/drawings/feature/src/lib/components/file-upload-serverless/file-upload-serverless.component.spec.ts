@@ -6,9 +6,8 @@ import { AzureSignalRService } from 'libs/shared/drawings/data-access/src/lib/se
 import { Subject } from 'rxjs';
 import { HubConnection } from '@aspnet/signalr';
 import { Page } from '@hcworkspace/shared/drawings/data-access';
-import { HttpTestingController } from '@angular/common/http/testing';
 
-fdescribe('UploadServerlessComponent', () => {
+describe('UploadServerlessComponent', () => {
   let subject: FileUploadServerlessComponent;
   let fixture: ComponentFixture<FileUploadServerlessComponent>;
 
