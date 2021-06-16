@@ -615,13 +615,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isScaleSet = isScaleSet;
     this.closeActiveBottomPanel();
 
-    if (!isDigitalDrawing) {
-      this.activeDrawing.isDigitalDrawing = false;
-      this.isBottomPanelOpen = false;
-      return;
-    }
-    if (isScaleSet) {
-      if(this.activeBottomPanel !== 'auditTrail') {
+    if (isScaleSet || !isDigitalDrawing) {
+      if (this.activeBottomPanel !== 'auditTrail') {
         this.onTakeOffToolbarAuditTrail()
         this.activeBottomPanel = 'auditTrail'
         this.defaultTakeoffToolbarActiveItem = ToolbarOptions.AuditTrail;
