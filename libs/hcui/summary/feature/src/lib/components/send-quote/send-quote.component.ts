@@ -45,7 +45,7 @@ export class SendQuoteComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private summaryFacade: SummaryFacade,
     private stateService: StateService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.summaryFacade.loadContacts();
@@ -121,7 +121,7 @@ export class SendQuoteComponent implements OnInit, OnDestroy {
 
     if (this.submitQuoteForm?.form.controls['send-quote-title'].valid) {
       this.editingSubject = false;
-    } 
+    }
   }
 
   selectVendorQuoteTitleInput() {
