@@ -332,38 +332,106 @@ describe('Drawings Reducer', () => {
       expect(result.pendingConversions).toEqual([response]);
     });
 
-    it('UploadDrawingSuccess - should update pendingConversions with the response', () => {
-      const initialList = [{
-        conversionId: "dummy-conversionId",
-        metadata: null,
-        sharedUploadUrl: "dummy-sharedUploadUrl",
-        uploaded: false,
-        converted: false
-      }];
+    describe("UploadDrawingSuccess", () => {
+      it('UploadDrawingSuccess - should not update pendingConversions with the response if the upload url differs', () => {
+        const initialList = [{
+          conversionId: "dummy-conversionId",
+          metadata: null,
+          sharedUploadUrl: "dummy-sharedUploadUrl",
+          uploaded: false,
+          converted: false
+        }];
 
-      const updatedList = [{
-        url: "dummy-sharedUploadUrl",
-        ok: true
-      }];
+        const updatedList = [{
+          url: "different-dummy-sharedUploadUrl",
+          ok: true
+        }];
 
-      const expected = [{
-        conversionId: "dummy-conversionId",
-        metadata: null,
-        sharedUploadUrl: "dummy-sharedUploadUrl",
-        uploaded: true,
-        converted: false
-      }]
+        const expected = [{
+          conversionId: "dummy-conversionId",
+          metadata: null,
+          sharedUploadUrl: "different-dummy-sharedUploadUrl",
+          uploaded: true,
+          converted: false
+        }]
 
-      const state = {
-        pendingConversions: initialList,
-        conversionResults: [],
-      };
+        const state = {
+          pendingConversions: initialList,
+          conversionResults: [],
+        };
 
-      const action = new UploadDrawingSuccess(updatedList);
-      const result: DrawingsState = drawingsReducer(<any>state, action);
+        const action = new UploadDrawingSuccess(updatedList);
+        const result: DrawingsState = drawingsReducer(<any>state, action);
 
-      expect(result.pendingConversions).toEqual(expected);
-    });
+        expect(result.pendingConversions).not.toEqual(expected);
+      });
+
+      it('UploadDrawingSuccess - should not update pendingConversions with the response if file.ok is false', () => {
+        const initialList = [{
+          conversionId: "dummy-conversionId",
+          metadata: null,
+          sharedUploadUrl: "dummy-sharedUploadUrl",
+          uploaded: false,
+          converted: false
+        }];
+
+        const updatedList = [{
+          url: "dummy-sharedUploadUrl",
+          ok: false
+        }];
+
+        const expected = [{
+          conversionId: "dummy-conversionId",
+          metadata: null,
+          sharedUploadUrl: "different-dummy-sharedUploadUrl",
+          uploaded: true,
+          converted: false
+        }]
+
+        const state = {
+          pendingConversions: initialList,
+          conversionResults: [],
+        };
+
+        const action = new UploadDrawingSuccess(updatedList);
+        const result: DrawingsState = drawingsReducer(<any>state, action);
+
+        expect(result.pendingConversions).not.toEqual(expected);
+      });
+
+      it('UploadDrawingSuccess - should update pendingConversions with the response', () => {
+        const initialList = [{
+          conversionId: "dummy-conversionId",
+          metadata: null,
+          sharedUploadUrl: "dummy-sharedUploadUrl",
+          uploaded: false,
+          converted: false
+        }];
+
+        const updatedList = [{
+          url: "dummy-sharedUploadUrl",
+          ok: true
+        }];
+
+        const expected = [{
+          conversionId: "dummy-conversionId",
+          metadata: null,
+          sharedUploadUrl: "dummy-sharedUploadUrl",
+          uploaded: true,
+          converted: false
+        }]
+
+        const state = {
+          pendingConversions: initialList,
+          conversionResults: [],
+        };
+
+        const action = new UploadDrawingSuccess(updatedList);
+        const result: DrawingsState = drawingsReducer(<any>state, action);
+
+        expect(result.pendingConversions).toEqual(expected);
+      });
+    })
 
     describe("QueryUploadedDrawingsSuccess", () => {
 
@@ -478,7 +546,7 @@ describe('Drawings Reducer', () => {
 
         expect(result.conversionResults).toEqual(expected);
       });
-      
+
       it('QueryUploadedDrawingsSuccess - should update conversionResults with the response by updating existing record', () => {
         const page: Page = {
           conversionId: "dummy-conversionId",
@@ -514,7 +582,7 @@ describe('Drawings Reducer', () => {
 
         const state = {
           pendingConversions: [],
-          conversionResults:  [{
+          conversionResults: [{
             conversionId: page.conversionId,
             converted: false,
             drawingId: page.drawingId,
