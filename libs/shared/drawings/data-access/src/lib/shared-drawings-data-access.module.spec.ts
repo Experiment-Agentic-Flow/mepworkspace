@@ -6,7 +6,7 @@ import { SharedDrawingsDataAccessModule } from './shared-drawings-data-access.mo
 describe('SharedDrawingsDataAccessModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [SharedDrawingsDataAccessModule.forRoot],
+      imports: [SharedDrawingsDataAccessModule.forRoot(<any>{})],
       providers: [AzureSignalRService, DrawingsDataAccessConfig]
     }).compileComponents();
   }));
