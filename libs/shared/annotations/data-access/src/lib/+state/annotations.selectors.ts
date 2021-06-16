@@ -50,7 +50,7 @@ export const getIsAnnotationGroupError = createSelector(
 const getIsCanvasRefreshEnabled = createSelector(getAnnotationsState, (state: AnnotationsState) => state.isCanvasRefreshEnabled );
 const getActiveCanvasCommand = createSelector(getAnnotationsState, (state: AnnotationsState) => state.activeCommand);
 
-const getIsTakeoffActive = createSelector(getActiveCanvasCommand, (state) => state?.command === COMMAND.changeTool && state?.name === 'command: add takeoff')
+const getIsTakeoffActive = createSelector(getActiveCanvasCommand, (state) => state !== null && state.command === COMMAND.changeTool && state.name === 'command: add takeoff')
 
 export const annotationsQuery = {
   getAnnotationsTemplate,
