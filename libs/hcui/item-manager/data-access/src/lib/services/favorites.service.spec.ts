@@ -3,7 +3,7 @@ import { ItemManagerService } from './item-manager.service';
 import { ItemManagerConfig } from '../config/item-manager.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Discriminator, ItemManagerObject, Origin } from '../models/item-manager.model';
-import { DiscriminatorIndustry, FavoriteSource } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 import { FavoritesService } from './favorites.service';
 import { ItemManagerFacade } from '../+state/item-manager.facade';
@@ -50,7 +50,7 @@ describe('FavoritesService', () => {
 
       const mappedFavoriteItem = {
         sourceId: "fit_45684",   
-        source: FavoriteSource.BuildingData,
+        source: Catalog.BuildingData,
         sortOrder: 1,
         description: "Test long description",
         manufacturer: "test manufacturer name",
@@ -82,7 +82,7 @@ describe('FavoritesService', () => {
 
       const mappedFavoriteItem = {
         sourceId: "fit_45684",   
-        source: FavoriteSource.Luckins,
+        source: Catalog.Luckins,
         sortOrder: 1,
         description: "Test long description",
         manufacturer: "test manufacturer name",
@@ -114,7 +114,7 @@ describe('FavoritesService', () => {
 
       const mappedFavoriteItem = {
         sourceId: "fit_45684",   
-        source: FavoriteSource.Luckins,
+        source: Catalog.LuckinsIGH,
         sortOrder: 1,
         description: "Test long description",
         manufacturer: "test manufacturer name",
@@ -147,7 +147,7 @@ describe('FavoritesService', () => {
 
       const mappedFavoriteItem = {
         sourceId: "fit_45684",   
-        source: FavoriteSource.Topaz,
+        source: Catalog.TopazNaElectrical,
         sortOrder: 1,
         description: "Test long description",
         manufacturer: "test manufacturer name",
@@ -177,7 +177,7 @@ describe('FavoritesService', () => {
 
       const mappedFavoriteItem = {
         sourceId: "Assem_45684",   
-        source: FavoriteSource.Assemblies,
+        source: Catalog.Assemblies,
         sortOrder: 1,
         description: "Assembly name",
         manufacturer: "",
@@ -210,7 +210,7 @@ describe('FavoritesService', () => {
 
       const mappedFavoriteItem = {
         sourceId: "fit_45684",   
-        source: FavoriteSource.Topaz,
+        source: Catalog.TopazNaElectrical,
         sortOrder: 1,
         description: "Test long description",
         manufacturer: "test manufacturer name",
@@ -243,7 +243,7 @@ describe('FavoritesService', () => {
 
       const mappedFavoriteItem = {
         sourceId: "fit_45684",   
-        source: FavoriteSource.MyContent,
+        source: Catalog.ItemLibrary,
         sortOrder: 1,
         description: "Test long description",
         manufacturer: "test manufacturer name",
