@@ -1,9 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AnnotationObjectInfo, ToolsService } from '@hcworkspace/canvas';
 import {
   CANVAS_CALLBACK,
   CanvasCallback,
-  CanvasCommand,
   COMMAND,
   EstimateLineItem,
   EstimateLineItemCreationConfig,
@@ -11,23 +9,20 @@ import {
   TakeoffMode,
 } from '@hcworkspace/data-models/estimate-models';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
-import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
-import { distinctUntilChanged, filter, map, take, takeWhile } from 'rxjs/operators';
+import { distinctUntilChanged, filter, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent, CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -40,7 +35,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('deleteDialog') dxPopup: DxPopupComponent;
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
   @ViewChild('deleteTakeoffDialog') deleteTakeoffPopup: DxPopupComponent;
-  @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
   @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
   @ViewChild(TakeoffAddItemComponent) takeoffAddItemComponent: TakeoffAddItemComponent;
 
@@ -130,8 +124,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
 
   constructor(
-    private annotationObjectInfo: AnnotationObjectInfo,
-    private toolsService: ToolsService,
     public stateService: StateService,
     private translocoService: TranslocoService,
     private contentSearchService: ContentSearchService,
@@ -606,34 +598,35 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.setSelectedLineItem({ ...customItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name });
   };
 
-  onCanvasInputRequiredEvent(event: CanvasCallback) {
-    switch (event?.name) {
-      case CANVAS_CALLBACK.createWorkspaceCallback:
-        this.createWorkspacePopupComponent.display(event.data);
-        break;
-    }
-  }
 
   toggleManageWbsSlider(isOpened: boolean) {
     this.stateService.toggleManageWbsSlider(isOpened);
   }
 
-  onHandleOnCanvasDrawingChanged( { drawingId, isScaleSet, isDigitalDrawing }){
-    if (this.activeDrawing.id === drawingId) return;
+  get isNoDrawing() {
+    return !this.activeDrawing.isDigitalDrawing;
+  }
 
+//Happens when a drawing is changed from within the drawings-canvas-base component.
+  onHandleOnCanvasDrawingChanged( { drawingId, isScaleSet, isDigitalDrawing }){
     this.stateService.toggleAddTakeoffItemSlider(false);
     this.activeDrawing.id = drawingId;
+    this.activeDrawing.isDigitalDrawing = isDigitalDrawing;
     this.isScaleSet = isScaleSet;
+    this.closeActiveBottomPanel();
+
+    if (!isDigitalDrawing) {
+      this.activeDrawing.isDigitalDrawing = false;
+      this.isBottomPanelOpen = false;
+      return;
+    }
     if (isScaleSet) {
-      if (!isDigitalDrawing) {
-        this.activeDrawing.isDigitalDrawing = false;
-        this.closeActiveBottomPanel();
-        this.activeBottomPanel = null;
-        return;
+      if(this.activeBottomPanel !== 'auditTrail') {
+        this.onTakeOffToolbarAuditTrail()
+        this.activeBottomPanel = 'auditTrail'
+        this.defaultTakeoffToolbarActiveItem = ToolbarOptions.AuditTrail;
       }
-      this.onTakeOffToolbarAuditTrail()
       this.isBottomPanelOpen = true;
-      this.defaultTakeoffToolbarActiveItem = ToolbarOptions.AuditTrail;
     }
   }
 

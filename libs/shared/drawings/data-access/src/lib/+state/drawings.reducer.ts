@@ -93,8 +93,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-    case DrawingsActionTypes.DeleteDrawing: {
-
+    case DrawingsActionTypes.DeleteDrawingSuccess: {
       state = {
         ...state,
         drawingsList: state.drawingsList.filter(d => d.id !== action.drawingId)
@@ -197,7 +196,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         scalesLoaded: true
       };
       break;
-    }    
+    }
     case DrawingsActionTypes.SelectDrawingIds: {
       state = {
         ...state,

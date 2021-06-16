@@ -1,6 +1,5 @@
 import { Drawing, Scale } from "@hcworkspace/shared/drawings/data-access";
 import { Observable } from "rxjs";
-import { CanvasCommand } from "@hcworkspace/data-models/estimate-models";
 
 export abstract class StateService {
     abstract lcFeatures$: Observable<boolean>;

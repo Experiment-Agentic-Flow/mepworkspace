@@ -4,7 +4,7 @@
       [allScales]="scales$ | async"
       [drawings]="drawings$ | async"
       [drawingsAndConversions]="drawingsAndConversions$ | async"
-      [selectedDrawing]="activeDrawing$ | async"
+      [selectedDrawing]="activeDrawing"
       [uploadHeaders]="headers$ | async"
       [uploadUrl]="uploadUrl"
       [isDisabled]="isActiveTakeoff"
@@ -16,6 +16,7 @@
     >
     </mep-drawing-tab>
 </div>
+
 <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
   <mep-canvas-toolbar
     #canvasToolbar
@@ -27,7 +28,7 @@
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing"
     [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
-    [disabled]="disableCanvasToolbar || isNoDrawing"
+    [disabled]="isNoDrawing"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
@@ -56,8 +57,8 @@
 </div>
 
 <div id="takeoffMasterContainer">
-    <!-- Delete Dialog -->
-    <div id="deleteDialogContainer" *transloco="let d; read: 'drawings'">
+  <!-- Delete Dialog -->
+  <div id="deleteDialogContainer" *transloco="let d; read: 'drawings'">
       <dx-popup
         id="deleteDialog"
         #deleteDialog
@@ -147,10 +148,11 @@
       </div>
     </dx-popup>
   </div>
+  <mep-create-workspace-popup></mep-create-workspace-popup>
 
   <mep-canvas
     id="canvas"
-    [activeDrawing]="activeDrawing"
+    [activeDrawing]="activeDrawing$ | async"
     [isListExpanded]="false"
     [userSettings]="getDefaultUserSettings(this.userId)"
     [canvasCommand]="activeCommand"
@@ -160,8 +162,8 @@
     [rotationChange]="currentRotation"
     [notifyOnDelete]="true"
     (dataChangedEvent)="onDataChanged($event)"
-    [isCanvasRefreshEnabled]="annotationsFacade.isCanvasRefreshEnabled$ | async"
-    (toggleCanvasRefresh)="annotationsFacade.toggleCanvasRefresh(true)"
+    [isCanvasRefreshEnabled]="canvasRefreshEnabled"
+    (toggleCanvasRefresh)="toggleCanvasRefresh()"
   >
   </mep-canvas>
 

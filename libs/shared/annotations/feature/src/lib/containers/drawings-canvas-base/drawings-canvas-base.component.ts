@@ -1,18 +1,25 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AnnotationObjectInfo, ToolsService } from '@hcworkspace/canvas';
-import { CANVAS_CALLBACK, CanvasCommand, COMMAND, KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
+import {
+  CANVAS_CALLBACK,
+  CanvasCallback,
+  CanvasCommand,
+  COMMAND,
+  KEY_BINDING_ACTION
+} from '@hcworkspace/data-models/estimate-models';
 import { Annotation, AnnotationGroup, AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
-import { distinctUntilChanged, map, take, takeWhile } from 'rxjs/operators';
+import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { defaultKnownLength } from '../../utils/constants/default-known-length.model';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import * as _ from 'lodash';
+import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -20,9 +27,11 @@ import * as _ from 'lodash';
   styleUrls: ['./drawings-canvas-base.component.scss']
 })
 export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
+  @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
+
   alive = true;
   drawings$: Observable<any>;
-  activeDrawing$: Observable<any>;
+  activeDrawing$: Observable<any> = this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive));
   drawingToDelete = null;
   scales$: Observable<Scale[]>;
   drawingsAndConversions$: Observable<any>;
@@ -32,10 +41,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isActiveTakeoff: boolean;
   //There is a possible scope to improve this assertion a bit. Instead we could select the activeCommand state for props type=Simple  c??? Ref your stash.
   isActiveTakeoff$: Observable<boolean> = this.annotationsFacade.takeoffActive$;
-  // currentAnnotation$.pipe(
-  //   takeWhile(_ => this.alive),
-  //   map(annotationGroup => annotationGroup?.annotations?.length > 0 || false)
-  // );
 
   selectedEstimateId = null;
   userId = null;
@@ -52,11 +57,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isMetric = false;
   activeCommandId:string;
   knownLength : any = defaultKnownLength;
-  activeDrawing=null;
+  activeDrawing = null;
   currentRotation = 0;
   activeCommand: CanvasCommand = null;
   activeCommand$: Observable<CanvasCommand>;
-  isNoDrawing = false;
   activeScale = null;
   // calibration variables
   isCalibrateCanvasClicked = false;
@@ -85,7 +89,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
   // --------
-  @Input() disableCanvasToolbar: boolean;
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
 
@@ -107,6 +110,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete = null;
   annotationGroups;
+  canvasRefreshEnabled: boolean
   /*****/
 
 
@@ -121,11 +125,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   ) {
 
     this.scales$ = stateService.allScales$;
-    this.activeDrawing$ = this.stateService.selectedDrawing$.pipe(
-      takeWhile(() => this.alive),
-      distinctUntilChanged());
-      this.tools = this.toolsService.getCanvasTools();
-      this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
+    this.tools = this.toolsService.getCanvasTools();
+    this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
 
 
@@ -136,17 +137,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     });
     this.streamActiveCanvasCommand();
     this.streamActiveScale();
-    this.drawingsFacade.selectedDrawing$.pipe(takeWhile(_ => this.alive)).subscribe(selectedDrawing => {
-      if (selectedDrawing) {
-        this.annotationsFacade.loadAnnotationsForDrawing(selectedDrawing.id);
-        this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
-        this.drawingsFacade.loadAllScales();
-        this.isNoDrawing = !selectedDrawing.isDigitalDrawing;
-        this.annotationsFacade.toggleCanvasRefresh(true);
-        this.canvasDrawingChanged.emit({ drawingId: selectedDrawing.id, isScaleSet: selectedDrawing.scaleId !== 'Not Set', isDigitalDrawing: selectedDrawing.isDigitalDrawing});
-      }
-
-    });
     // List of drawings for the ng select dropdown
     this.drawings$ = combineLatest([this.stateService.selectedDrawing$, this.stateService.allDrawings$, this.drawingSearchText$]).pipe(
       map(([selectedDrawing, allDrawings, searchText]) => {
@@ -178,6 +168,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         return sortedFiltered;
       }));
 
+    this.activeDrawing$.subscribe( drawing => {
+      this.annotationsFacade.toggleCanvasRefresh(true);
+      this.activeDrawing = drawing;
+      this.isScaleSet = !!drawing.scaleId && drawing.scaleId !== 'Not Set';
+
+      this.canvasDrawingChanged.emit({
+        drawingId: drawing.id,
+        isScaleSet: this.isScaleSet,
+        isDigitalDrawing: drawing.isDigitalDrawing
+      });
+    });
 
     // List of drawings for upload drawings dialog, needs to include "conversions" list to show converting progress
     this.drawingsAndConversions$ = combineLatest([
@@ -205,6 +206,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive))
         .subscribe(annotationGroups => this.annotationGroups = annotationGroups);
+
+    this.annotationsFacade.isCanvasRefreshEnabled$.subscribe( isCanvasRefreshEnabled => this.canvasRefreshEnabled = isCanvasRefreshEnabled);
   }
 
   ngOnDestroy(): void {
@@ -225,11 +228,37 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.drawingSearchText.next(searchText);
   }
 
+  /*Fires when the drawing is changed from the drawings tab.
+    1. When the selected drawing is 'No Drawing' then the canvas toolbar is disabled and HCUI should enable the takeoff toolbar but not expand it
+    2. When the scale is not set on the selected drawing and it isn't a 'No Drawing' then it should open the scale selector
+  */
   onSelectedDrawingChanged = (selectedDrawing) => {
     // ensure we do a full refresh in case anything else incorrectly set refresh to false
+    //this.drawingsFacade.clearSelectedDrawing();
+    this.drawingsFacade.selectDrawing(selectedDrawing.id);
     this.activeAnnotations = null;
-    this.stateService.selectDrawing(selectedDrawing.id);
+    this.annotationsFacade.loadAnnotationsForDrawing(selectedDrawing.id);
+
+    this.drawingsFacade.loadAllScales();
+    this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== 'Not Set';
+    //If the scale is not set on the drawing you have selected, then open the scale selector dropdown.
+    if (!this.isScaleSet){
+      setTimeout(() => {
+        this.canvasToolbar.openScaleSelector();
+      }, 5);
+    }
+
+    // this.canvasDrawingChanged.emit({
+    //   drawingId: selectedDrawing.id,
+    //   isScaleSet: this.isScaleSet,
+    //   isDigitalDrawing: selectedDrawing.isDigitalDrawing
+    // });
   };
+
+  //Required on the template by the canvas toolbar.
+  get isNoDrawing() {
+    return !this.activeDrawing?.isDigitalDrawing;
+  }
 
   deleteDrawing(drawing: DrawingListModel) {
     this.activeAnnotations = null; //should call the clear active annotations on the facade instead.
@@ -444,6 +473,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     //   this.takeoffAddItemComponent.itemQuantity.onFormSubmit();
     // }
   }
+
   extractRawShapes(objects, isTakeoffAnnotation, isAnUpdate = false) {
     const rawShapes: Annotation[] = [];
     for (const obj of objects) {
@@ -540,6 +570,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
+  onCanvasInputRequiredEvent(event: CanvasCallback) {
+    switch (event?.name) {
+      case CANVAS_CALLBACK.createWorkspaceCallback:
+        this.createWorkspacePopupComponent.display(event.data);
+        break;
+    }
+  }
+
   getDefaultKeybindings() {
     const bindings = {};
     bindings[KEY_BINDING_ACTION.pan] = 'p';
@@ -561,7 +599,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       userId: userId,
       activeIndustry: 0,
       activeJobid: '',
-      activeDrawingid: '',
+      activeDrawingid: this.activeDrawing?.id,
       activeLayerId: '',
       activeStyleId: '',
       drawingPosition: '',
@@ -589,6 +627,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   deleteAnnotations() {
     //Dispatch actions to delete annotations
     this.canvasAnnotationsDeleted.emit(this.takeoffIdToDelete)
+  }
+
+  toggleCanvasRefresh(){
+    this.annotationsFacade.toggleCanvasRefresh(true);
   }
 
 }
