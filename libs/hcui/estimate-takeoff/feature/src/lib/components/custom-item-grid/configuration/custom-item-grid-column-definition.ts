@@ -4,6 +4,8 @@ import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/hcui/shared/
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
+import { SizeEditCellTemplateComponent } from '../../../../../../ui/src/lib/components/templates/size-edit-cell-template/size-edit-cell-template.component';
+import { SizeCellTemplateComponent } from '../../../../../../ui/src/lib/components/templates/size-cell-template/size-cell-template.component';
 
 @Injectable({
   providedIn: 'root',
@@ -50,8 +52,18 @@ export class CustomItemGridColumnDefinition {
 
   get size(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'sizeString',
+      dataField: 'sizes',
       caption: this.translocoService.translate('estimateTakeoff.grid.size'),
+      allowEditing: this.allowEditing,
+      minWidth:170,
+      customCellTemplate: {
+        templateName: 'sizeCellTemplate',
+        component: SizeCellTemplateComponent,
+      },
+      customEditCellTemplate: {
+        templateName: 'sizeEditCellTemplate',
+        component: SizeEditCellTemplateComponent,
+      },
     });
   }
 
