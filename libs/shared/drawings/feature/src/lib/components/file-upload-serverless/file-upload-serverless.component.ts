@@ -105,8 +105,6 @@ export class FileUploadServerlessComponent {
           return;
         }
 
-        console.log(`Received page for conversion id ${uploadResponse.conversionId}: ${page.pageNumber}`);
-
         conversionResult.pages.push(page);
         conversionResult.pages = this.sortBy("pageNumber", conversionResult.pages);
 
@@ -119,7 +117,9 @@ export class FileUploadServerlessComponent {
         if (conversionResult.pages.length === conversionResult.expectedPageCount) {
           this._pendingConversions.find(x => x.conversionId == conversionResult.conversionId).converted = true;
           conversionResult.converted = true;
-          conversionResult.modified = new Date(page.modified);
+
+          const lastModified = conversionResult.pages.map(x => x.modified).sort((m1, m2) => m1 < m2 ? 1 : -1)[0];
+          conversionResult.modified = new Date(lastModified);
 
           conversionResult.totalConversionSeconds = (conversionResult.modified.getTime() - conversionResult.started.getTime()) / 1000;
 

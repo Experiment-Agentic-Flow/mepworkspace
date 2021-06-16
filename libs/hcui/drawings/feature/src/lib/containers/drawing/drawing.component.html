@@ -21,7 +21,6 @@
           </mep-file-upload>
 
           <mep-file-upload-serverless  *ngIf="serverlessConversionFeatureFlag$ | async"
-            [uploadUrl]="uploadUrl"
             [estimateId]="this.selectedEstimate.id"
             [pendingConversions]="pendingConversions$ | async"
             [conversionResults]="conversionResults$ | async"
