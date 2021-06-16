@@ -6,6 +6,7 @@ import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { CommonModule } from '@angular/common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { CanvasModule } from '@hcworkspace/canvas';
+import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 import { DrawingsCanvasBaseComponent } from './containers/drawings-canvas-base/drawings-canvas-base.component';
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
@@ -16,21 +17,29 @@ import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.compon
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    NgSelectModule, 
+    NgSelectModule,
     CanvasModule,
     SharedDrawingsFeatureModule,
-    TranslocoModule, 
+    TranslocoModule,
     DxPopupModule,
     DxScrollViewModule,
     DxContextMenuModule,
-    NgbTooltipModule
+    NgbTooltipModule,
+
   ],
   declarations: [
     DrawingsCanvasBaseComponent,
     CanvasToolbarComponent,
     DrawingTabComponent,
-    CalibrateDrawingPaneComponent
+    CalibrateDrawingPaneComponent,
+    CreateWorkspacePopupComponent
   ],
-  exports: [DrawingsCanvasBaseComponent, CanvasToolbarComponent,DrawingTabComponent,CalibrateDrawingPaneComponent]
+  exports: [
+    DrawingsCanvasBaseComponent,
+    CanvasToolbarComponent,
+    DrawingTabComponent,
+    CalibrateDrawingPaneComponent,
+    CreateWorkspacePopupComponent
+  ]
 })
 export class SharedAnnotationsFeatureModule { }

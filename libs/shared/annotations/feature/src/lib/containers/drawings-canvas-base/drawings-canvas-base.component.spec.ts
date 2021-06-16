@@ -1,20 +1,18 @@
 import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
-import {async, ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync} from '@angular/core/testing';
-import {By} from '@angular/platform-browser';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { By} from '@angular/platform-browser';
 import { DxPopupTestDoubleComponent} from '@hcworkspace/devextreme-test-doubles';
-import {GraphicalTakeoffFacade} from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import {Annotation, AnnotationsFacade} from '@hcworkspace/shared/annotations/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-import {MockService} from 'ng-mocks';
+import { MockComponent, MockService} from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import {GraphicalTakeoffComponent} from '../../../../../../../hcui/graphical-takeoff/feature/src/lib/containers/graphical-takeoff/graphical-takeoff.component';
 import { StateService } from '../../application-services/state.service';
 import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
 import { Drawing, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
 import {
-  CANVAS_CALLBACK,
+  CANVAS_CALLBACK, CANVAS_CALLBACK_TYPE,
   CanvasCommand,
   COMMAND,
   KEY_BINDING_ACTION,
@@ -22,6 +20,7 @@ import {
   TOOL_TYPE
 } from '@hcworkspace/data-models/estimate-models';
 import {AnnotationObjectInfo, ToolsService} from '@hcworkspace/canvas';
+import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -263,7 +262,15 @@ describe('DrawingsCanvasBaseComponent', () => {
       saveNonTakeoffAnnotations(){},
     };
     await TestBed.configureTestingModule({
-      declarations: [DrawingsCanvasBaseComponent, MockMepCanvasComponent, MockDrawingTabComponent, MockCanvasToolbarComponent, DxPopupTestDoubleComponent, DxTemplateStubDirective],
+      declarations: [
+          DrawingsCanvasBaseComponent,
+          MockMepCanvasComponent,
+          MockDrawingTabComponent,
+          MockCanvasToolbarComponent,
+          DxPopupTestDoubleComponent,
+          DxTemplateStubDirective,
+          MockComponent(CreateWorkspacePopupComponent)
+        ],
       imports:[TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -1377,7 +1384,27 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
   });
+  describe('Canvas - onCanvasInputRequiredEvent', () => {
+    describe('on "createWorkspaceCallback"', () => {
+      it('should display create workspace popup', () => {
+        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        const popup: CreateWorkspacePopupComponent = fixture.debugElement.query(
+            By.directive(CreateWorkspacePopupComponent)
+        ).componentInstance;
 
+        spyOn(popup, 'display');
+        component.onCanvasInputRequiredEvent({
+          name: CANVAS_CALLBACK.createWorkspaceCallback,
+          type: CANVAS_CALLBACK_TYPE.input,
+          data: { workspace: { id: 'workspaceId' } },
+        });
+
+        expect(popup.display).toHaveBeenCalledWith({ workspace: { id: 'workspaceId' } });
+      });
+    })
+  });
   describe('extractRawShapes()', () => {
     it('should return an array of parsed raw shape objects with the takeoff id set', () => {
       const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
