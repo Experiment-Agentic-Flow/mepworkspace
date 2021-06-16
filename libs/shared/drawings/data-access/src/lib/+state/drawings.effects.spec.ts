@@ -156,6 +156,18 @@ describe('DrawingsEffects', () => {
       );
     });
 
+    it('should only emit ConvertDrawingSuccess action with the payload if estimateId is not the same from action.estimateId ', () => {
+      actions$ = hot('-a', { a: new ConvertDrawing('convert-id', 'filename', 'estimate-id-1', 'user-id') });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('-b|', { b: 'estimate-id-2' }));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.convertDrawing$).toBeObservable(
+          hot('--(a)', { a: new ConvertDrawingSuccess('convert-id') })
+      );
+    });
+
     it('should provide a message to the user when an error occurs', () => {
       actions$ = hot('a', { a: new ConvertDrawing('convert-id', 'filename.pdf', 'estimate-id', 'user-id') });
 

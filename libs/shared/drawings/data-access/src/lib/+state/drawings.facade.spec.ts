@@ -77,10 +77,7 @@ describe('DrawingsFacade', () => {
 
     it('should return an empty list of drawings being converted for the current estimate if not available', fakeAsync(() => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(
-          drawingsQuery.getConvertingDrawings,
-          <any>[]
-      );
+      store.overrideSelector(drawingsQuery.getConvertingDrawings,null);
 
       const subject = TestBed.inject(DrawingsFacade);
 
