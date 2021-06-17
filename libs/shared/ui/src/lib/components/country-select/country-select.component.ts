@@ -4,7 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 @Component({
   selector: 'mep-country-select',
   templateUrl: './country-select.component.html',
-  styleUrls: ['./country-select.component.scss']
+  styleUrls: ['./country-select.component.scss'],
 })
 export class CountrySelectComponent implements OnInit {
   @Input() currentCountry: { code: string; name: any };
@@ -17,13 +17,22 @@ export class CountrySelectComponent implements OnInit {
   ngOnInit() {
     this.countries = Object.entries(this.translocoService.translateObject('countries')).map(([key, value]) => ({
       code: key,
-      name: value
+      name: value,
     }));
   }
 
+  trackByFn(item: { code: string; name: any }) {
+    return item.code;
+  }
+
   onSelectionChanged(event) {
-    this.selectedCountryChange.emit(event.code);
-    this.currentCountry = event;
+    if (event) {
+      this.selectedCountryChange.emit(event.code);
+      this.currentCountry = event;
+    } else {
+      this.selectedCountryChange.emit('');
+      this.currentCountry = null;
+    }
   }
 
   onSearch(event) {

@@ -130,4 +130,15 @@ export class SitesPanelComponent implements OnInit {
       }
     });
   }
+
+  onSelectedCountryChanged(event: string) {
+    if (Object.keys(this.transloco.translateObject('countries')).includes(event)) {
+      this.selectedCountry = {
+        code: event,
+        name: this.transloco.translate('countries.' + event),
+      };
+    } else {
+      this.selectedCountry = null;
+    }
+  }
 }
