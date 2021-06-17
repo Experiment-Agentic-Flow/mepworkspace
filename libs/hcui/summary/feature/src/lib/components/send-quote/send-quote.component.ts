@@ -40,12 +40,12 @@ export class SendQuoteComponent implements OnInit, OnDestroy {
   isContactsSpinnerVisible$: Observable<boolean>;
   isContactsPanelVisible$: Observable<boolean>;
   alive = true;
-  
+
   constructor(
     private translocoService: TranslocoService,
     private summaryFacade: SummaryFacade,
     private stateService: StateService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.summaryFacade.loadContacts();
@@ -118,15 +118,9 @@ export class SendQuoteComponent implements OnInit, OnDestroy {
 
   endEditSubject() {
     this.sendQuoteModel.subject = this.sendQuoteModel.subject.trim();
-    if (!this.sendQuoteModel.subject) {
-      this.startEditSubject();
-      return;
-    }
 
     if (this.submitQuoteForm?.form.controls['send-quote-title'].valid) {
       this.editingSubject = false;
-    } else {
-      this.selectVendorQuoteTitleInput();
     }
   }
 
@@ -302,7 +296,7 @@ export class SendQuoteComponent implements OnInit, OnDestroy {
     };
     this.stateService.openContactsPanel();
   }
-  
+
   onCloseContactsPanel() {
     this.stateService.closeContactsPanel();
   }
