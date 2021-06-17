@@ -77,7 +77,7 @@ describe('Favorites Provider Config', () => {
   });
 
   describe('getTranslatedFavoriteSource()', () => {
-    it('should return the translation for Assemblies', () => {
+    it('should translate the input string if it is a member of Catalog enum', () => {
       const translocoServiceStub = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoServiceStub, 'translate');
       const subject = TestBed.inject(FavoritesContentProvider);
@@ -87,17 +87,7 @@ describe('Favorites Provider Config', () => {
       expect(translateSpy).toHaveBeenCalledWith('source.Assemblies');
     });
 
-    it('should return the translation for Item Library', () => {
-      const translocoServiceStub = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translocoServiceStub, 'translate');
-      const subject = TestBed.inject(FavoritesContentProvider);
-
-      subject.getTranslatedFavoriteSource('ItemLibrary');
-
-      expect(translateSpy).toHaveBeenCalledWith('source.ItemLibrary');
-    });
-
-    it('should return the input string if there is no match', () => {
+    it('should not translate the input string if is not a member of Catalog enum', () => {
       const subject = TestBed.inject(FavoritesContentProvider);
 
       const result = subject.getTranslatedFavoriteSource('Grogu');
