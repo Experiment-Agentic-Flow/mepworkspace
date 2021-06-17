@@ -36,6 +36,8 @@ export class AzureSignalRService {
         .configureLogging(LogLevel.Information)
         .build();
 
+      this.hubConnection.keepAliveIntervalInMilliseconds = 600000;
+      this.hubConnection.serverTimeoutInMilliseconds = 600000;
       this.hubConnection.start();
 
       return this.hubConnection;
