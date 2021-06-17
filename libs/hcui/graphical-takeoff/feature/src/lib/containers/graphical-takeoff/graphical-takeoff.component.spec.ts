@@ -854,43 +854,6 @@ describe('GraphicalTakeoffComponent', () => {
       });
     });
 
-    describe('onShowing event', () => {
-      it('should set the cancel property to the opposite of the showMenu input', () => {
-        component.isActiveTakeoff = false;
-        const eventMock = {
-          cancel: false,
-        };
-        const dxContextMenuComponent: DxContextMenuDoubleComponent = fixture.debugElement.query(
-          By.directive(DxContextMenuDoubleComponent)
-        ).componentInstance;
-
-        dxContextMenuComponent.onShowing.emit(eventMock);
-        fixture.detectChanges();
-
-        expect(eventMock.cancel).toBe(true);
-      });
-    });
-
-    describe('onItemClick event', () => {
-      it('should call processCommandRequest passing in the canvascommandrequest', () => {
-        const eventMock = <any>{
-          itemData: {
-            command: COMMAND.cancelRun,
-          },
-        };
-
-        const processCommandRequestSpy = spyOn(component, 'processCommandRequest');
-        const dxContextMenuComponent: DxContextMenuDoubleComponent = fixture.debugElement.query(
-          By.directive(DxContextMenuDoubleComponent)
-        ).componentInstance;
-
-        dxContextMenuComponent.onItemClick.emit(eventMock);
-        fixture.detectChanges();
-
-        expect(processCommandRequestSpy).toHaveBeenCalledWith(eventMock.itemData.command);
-      });
-    });
-
     describe('RemoveRowFromAuditTrail event', () => {
       it('should call deleteTakeOff passing in the estimate line item id and description', () => {
         const eventMock = <any>{
@@ -919,7 +882,7 @@ describe('GraphicalTakeoffComponent', () => {
         );
         component.takeoffMode = TakeoffMode.NewCustomItem;
 
-        component.processCommandRequest(COMMAND.endRun);
+        component.processCanvasContextMenuCommandRequest(COMMAND.endRun);
 
         expect(submitSpy).toHaveBeenCalled();
       });
@@ -929,7 +892,7 @@ describe('GraphicalTakeoffComponent', () => {
         const submitSpy = spyOn(component.takeoffAddItemComponent.itemQuantity, 'onFormSubmit');
         component.takeoffMode = TakeoffMode.ExistingCustomItem;
 
-        component.processCommandRequest(COMMAND.endRun);
+        component.processCanvasContextMenuCommandRequest(COMMAND.endRun);
 
         expect(submitSpy).toHaveBeenCalled();
       });
@@ -939,13 +902,13 @@ describe('GraphicalTakeoffComponent', () => {
         const submitSpy = spyOn(component.takeoffAddItemComponent.itemQuantity, 'onFormSubmit');
         component.takeoffMode = TakeoffMode.ContentSearch;
 
-        component.processCommandRequest(COMMAND.endRun);
+        component.processCanvasContextMenuCommandRequest(COMMAND.endRun);
 
         expect(submitSpy).toHaveBeenCalled();
       });
     });
 
-    describe('processCommandRequest', () => {
+    describe('processCanvasContextMenuCommandRequest', () => {
       it('should call this.onCancelForm() and takeoffAddCustomItem.itemQuantity.cancelForm() when command is cancelRun and takeoff mode is new custom item', () => {
         component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview = mockGraphicalTakeoffCustomItemsOverview;
         const clearItemSpy = spyOn(
@@ -954,7 +917,7 @@ describe('GraphicalTakeoffComponent', () => {
         );
         component.takeoffMode = TakeoffMode.NewCustomItem;
 
-        component.processCommandRequest(COMMAND.cancelRun);
+        component.processCanvasContextMenuCommandRequest(COMMAND.cancelRun);
 
         expect(clearItemSpy).toHaveBeenCalled();
       });
@@ -968,7 +931,7 @@ describe('GraphicalTakeoffComponent', () => {
             const cancelSpy = spyOn(component.takeoffAddItemComponent.itemQuantity, 'cancelForm');
             component.takeoffMode = takeoffMode;
 
-            component.processCommandRequest(COMMAND.cancelRun);
+            component.processCanvasContextMenuCommandRequest(COMMAND.cancelRun);
 
             expect(cancelSpy).toHaveBeenCalled();
           }
@@ -978,7 +941,7 @@ describe('GraphicalTakeoffComponent', () => {
         const stateService = TestBed.inject(StateService);
         spyOn(component, 'endRun');
 
-        component.processCommandRequest(COMMAND.endRun);
+        component.processCanvasContextMenuCommandRequest(COMMAND.endRun);
         fixture.detectChanges();
 
         expect(component.endRun).toHaveBeenCalled();
