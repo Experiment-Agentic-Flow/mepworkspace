@@ -17,6 +17,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 import { HttpClient } from '@angular/common/http';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
+import { of } from 'rxjs';
 
 describe('DetailsComponent', () => {
   let service: ContentDataService;
@@ -35,6 +36,29 @@ describe('DetailsComponent', () => {
       filters: undefined,
     },
   };
+  const mockedFilterProperties = {
+    manufacturers: ["mockedManufacturer"],
+    category: "mockedCategory",
+    componentGroup: "mockedGroup",
+    productClass: "mockedProductClass",
+    productType: "mockedProductType",
+    productSeries: "mockedProductSeries",
+    diameter: "mockedDiameter"
+  };
+  const dataSourceMock = [
+    {
+      data: undefined,
+      label: "Manufacturers"
+    },
+    {
+      data: undefined,
+      label: "Product Series"
+    },
+    {
+      data: undefined,
+      label: "Diameters"
+    }
+  ];
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -77,57 +101,156 @@ describe('DetailsComponent', () => {
     });
 
   using
-    .cases(['VALVE', mapper.valvesDetailsMap], ['PUMP', mapper.pumpsDetailsMap])
+    .cases(
+      ['VALVE', mapper.valvesDetailsMap],
+      ['PUMP', mapper.pumpsDetailsMap],
+      ['FLANGE', mapper.flangeDetailsMap]
+    )
     .it('mapEntity', (category, expectedMap) => {
       (component as any).mapEntity(category);
       expect(component.showDetailProperties).toEqual(expectedMap);
     });
 
-  // using
-  //   .cases(
-  //     [true, undefined],
-  //     [
-  //       false,
-  //       {
-  //         entitiesResulted: [
-  //           EntityListMocks.parsedValve,
-  //           EntityListMocks.parsedValve,
-  //           EntityListMocks.parsedValve,
-  //           EntityListMocks.parsedValve,
-  //           EntityListMocks.parsedValve,
-  //           EntityListMocks.parsedValve,
-  //           EntityListMocks.parsedValve,
-  //           EntityListMocks.parsedValve,
-  //           EntityListMocks.parsedValve,
-  //           EntityListMocks.parsedValve,
-  //           EntityListMocks.parsedValve,
-  //         ],
-  //         isNextPage: true,
-  //       },
-  //     ]
-  //   )
-  //   .it('loadCallback', async (currentError, data) => {
-  //     component.currentError = currentError;
-  //     const expectedResult: ScrollBarResult = data;
-  //     const value = await component.loadCallback();
-  //     expect(value).toEqual(expectedResult);
-  //   });
+  using
+    .cases(
+      [
+        {
+          data: [
+            EntityListMocks.parsedValve,
+            EntityListMocks.parsedValve,
+            EntityListMocks.parsedValve,
+            EntityListMocks.parsedValve
+          ],
+          usedFilters: mockedFilterProperties
+        },
+        {
+          entitiesResulted: [
+            EntityListMocks.parsedValve,
+            EntityListMocks.parsedValve,
+            EntityListMocks.parsedValve,
+            EntityListMocks.parsedValve
+          ],
+          isNextPage: true
+        }
+      ],
+      [
+        {
+          data: [
+            EntityListMocks.parsedValve,
+            EntityListMocks.parsedValve,
+            EntityListMocks.parsedValve,
+            EntityListMocks.parsedValve
+          ],
+          usedFilters: undefined
+        },
+        {
+          entitiesResulted: null,
+          isNextPage: true
+        }
+      ]
+    )
+    .it('loadCallback', async (data, expectedResult) => {
+      component.filterProperties = mockedFilterProperties
+      spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve(data));
 
-  // using.cases([[{ category: 'not null' }], 1], [undefined, 0]).it('selectEntity', (entity, expectedCalls) => {
-  //   spyOn((component as any).entityStore, 'dispatch').and.callFake(() => {});
-  //   const spy = spyOn(component as any, 'mapEntity').and.callFake(() => {});
+      var result = await component.loadCallback();
 
-  //   component.selectEntity(entity);
+      expect(result).toEqual(expectedResult);
+    });
 
-  //   expect((component as any).entityStore.dispatch).toHaveBeenCalledWith(
-  //     fromStateActions.changeSelectedEntity({ selectedEntity: component.product })
-  //   );
-  //   expect(spy).toHaveBeenCalledTimes(expectedCalls);
-  // });
+  it('loadCallBack Error', async () => {
+    component.currentError = { error: "mock", message: "mock" };
+    
+    var result = await component.loadCallback();
+    
+    expect(result).toBeUndefined();
+  });
+
+  using.cases(
+    [{ componentId: 0 }, { componentId : 0, files : [{downloadUrl : "mockedTrimBimUrl"}, {downloadUrl: "mockedImageUrl"}] },  1],
+    [{ componentId: 1 }, { componentId : 0, files : [{downloadUrl : "mockedTrimBimUrl"}, {downloadUrl: "mockedImageUrl"}] },  1],
+    [{ componentId: 0 }, { componentId : 0, files : [{downloadUrl : "mockedTrimBimUrl"}, undefined] },  1],
+    [undefined, undefined, 0]
+  )
+  .it('selectEntity', (entity, componentFileMock, expectedCalls) => {
+    spyOn((component as any).dataService, 'getComponentFiles').and.returnValue(of(componentFileMock));
+    spyOn((component as any).contentBrowserFacade, 'changeSelectedEntity').and.callFake(()=>{});
+    const spy = spyOn(component as any, 'mapEntity').and.callFake(() => {});
+
+    component.selectEntity(entity);
+
+    expect(spy).toHaveBeenCalledTimes(expectedCalls);
+  });
 
   it('disableUiInteractions', () => {
     const spy = spyOn(component.resetEntityListSubject, 'next');
     component.disableUiInteractions();
     expect(spy).toHaveBeenCalled;
+  });
+
+  using.cases(
+    [
+      {
+        selection: {
+          name: "manufacturer"
+        },
+        filter: dataSourceMock[0]
+      },
+      {
+        manufacturersCalls: 1,
+        productSeriesCalls: 0,
+        diametersCalls: 0
+      }
+    ],
+    [
+      {
+        selection: {
+          name: "product series"
+        },
+        filter: dataSourceMock[1]
+      },
+      {
+        manufacturersCalls: 0,
+        productSeriesCalls: 1,
+        diametersCalls: 0
+      }
+    ],
+    [
+      {
+        selection: [
+          { name: "diameter1" },
+          { name: "diameter2" }
+        ],
+        filter: dataSourceMock[2]
+      },
+      {
+        manufacturersCalls: 0,
+        productSeriesCalls: 0,
+        diametersCalls: 1
+      }
+    ],
+    [
+      {
+        selection: undefined,
+        filter: undefined
+      },
+      {
+        manufacturersCalls: 0,
+        productSeriesCalls: 0,
+        diametersCalls: 0
+      }
+    ]
+  )
+  .it('updateFilters', (event, facadeCalls) => {
+    component.filterData.dataSource = dataSourceMock
+    spyOn(contentBrowserFacade, 'updateManufacturers').and.callFake(()=>{});
+    spyOn(contentBrowserFacade, 'updateProductSeries').and.callFake(()=>{});
+    spyOn(contentBrowserFacade, 'updateDiameter').and.callFake(()=>{});
+
+    component.updateFilters(event);
+
+    expect(contentBrowserFacade.updateManufacturers).toHaveBeenCalledTimes(facadeCalls.manufacturersCalls);
+    expect(contentBrowserFacade.updateProductSeries).toHaveBeenCalledTimes(facadeCalls.productSeriesCalls);
+    expect(contentBrowserFacade.updateDiameter).toHaveBeenCalledTimes(facadeCalls.diametersCalls);
   });
 });
