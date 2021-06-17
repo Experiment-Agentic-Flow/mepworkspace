@@ -11,26 +11,11 @@ import { of } from 'rxjs';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { BreakWorkBreakdownStructureComponent } from '../break-work-breakdown-structure/break-work-breakdown-structure.component';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { By } from '@angular/platform-browser';
+import { BreakpanelComponent } from '../breakpanel/breakpanel.component';
+import { BreakremoveComponent } from '../breakremove/breakremove.component';
 
 describe('BreakmasterComponent', () => {
-  @Component({
-    selector: 'mep-breakpanel',
-  })
-  class BreakpanelComponentStub {
-    @Output() hideBreakdownType: EventEmitter<string> = new EventEmitter();
-  }
-
-  @Component({
-    selector: 'mep-breakremove',
-  })
-  class BreakremoveComponentStub {
-    @Input() selectedBreakdownType: BreakdownType;
-    @Output() cancelRemove: EventEmitter<any> = new EventEmitter();
-    @Output() removeBreakdownType: EventEmitter<boolean> = new EventEmitter();
-  }
-
   let component: BreakmasterComponent;
   let fixture: ComponentFixture<BreakmasterComponent>;
   let closeoutFacadeStub: CloseoutFacade;
@@ -68,8 +53,8 @@ describe('BreakmasterComponent', () => {
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [
         BreakmasterComponent,
-        BreakpanelComponentStub,
-        BreakremoveComponentStub,
+        MockComponent(BreakpanelComponent),
+        MockComponent(BreakremoveComponent),
         MockComponent(BreaksystemComponent),
         MockComponent(BreakdrawingComponent),
         MockComponent(BreakglobalComponent),
@@ -341,7 +326,7 @@ describe('BreakmasterComponent', () => {
 
       fixture.detectChanges();
 
-      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponentStub)).componentInstance;
+      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponent)).injector.get(BreakpanelComponent);
       breakPanelComponent.hideBreakdownType.emit('Work Breakdown');
 
       fixture.detectChanges();
@@ -368,12 +353,12 @@ describe('BreakmasterComponent', () => {
       const component = fixture.componentInstance;
       const spyOnCancelBreakdownRemove = spyOn(component, 'onCancelBreakdownRemove').and.callThrough();
 
-      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponentStub)).componentInstance;
+      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponent)).injector.get(BreakpanelComponent);
       breakPanelComponent.hideBreakdownType.emit('Work Breakdown');
       fixture.detectChanges();
 
-      const breakRemoveComponent = fixture.debugElement.query(By.directive(BreakremoveComponentStub)).componentInstance;
-      breakRemoveComponent.selectedBreakdownType = selectedBreakdown;
+      const breakRemoveComponent = fixture.debugElement.query(By.directive(BreakremoveComponent)).injector.get(BreakremoveComponent);
+      breakRemoveComponent.selectedBreakdownType = BreakdownType.WorkBreakdown;
       breakRemoveComponent.cancelRemove.emit();
       fixture.detectChanges();
 
@@ -396,12 +381,12 @@ describe('BreakmasterComponent', () => {
       const component = fixture.componentInstance;
       const spyOnRemoveBreakdownType = spyOn(component, 'onRemoveBreakdownType').and.callThrough();
 
-      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponentStub)).componentInstance;
+      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponent)).injector.get(BreakpanelComponent);
       breakPanelComponent.hideBreakdownType.emit('Work Breakdown');
       fixture.detectChanges();
 
-      const breakRemoveComponent = fixture.debugElement.query(By.directive(BreakremoveComponentStub)).componentInstance;
-      breakRemoveComponent.selectedBreakdownType = selectedBreakdown;
+      const breakRemoveComponent = fixture.debugElement.query(By.directive(BreakremoveComponent)).injector.get(BreakremoveComponent);
+      breakRemoveComponent.selectedBreakdownType = BreakdownType.WorkBreakdown;
       breakRemoveComponent.removeBreakdownType.emit();
       fixture.detectChanges();
 
