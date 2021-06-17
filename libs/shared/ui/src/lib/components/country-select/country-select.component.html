@@ -3,18 +3,24 @@
     class="country-select"
     [items]="countries"
     [multiple]="false"
-    [clearable]="false"
+    [clearable]="true"
     [searchFn]="searchCountryFn"
+    [trackByFn]="trackByFn"
     [placeholder]="t('countryPlaceholder')"
     [notFoundText]="t('noCountriesFound')"
-    bindLabel="name"
     (change)="onSelectionChanged($event)"
     (search)="onSearch($event)"
-    [ngModel]="currentCountry"
-    [editableSearchTerm] ="true"
+    [ngModel]="currentCountry?.code"
+    [editableSearchTerm]="true"
+    bindValue="code"
   >
-    <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+    <ng-template ng-option-tmp let-item="item" let-index="code" let-search="searchTerm">
       <div class="country-dropdown" [ngOptionHighlight]="search">
+        {{ item.name }}
+      </div>
+    </ng-template>
+    <ng-template ng-label-tmp let-item="item" let-search="searchTerm">
+      <div class="country-select" [ngOptionHighlight]="search">
         {{ item.name }}
       </div>
     </ng-template>
