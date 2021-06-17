@@ -271,7 +271,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.formSubmitted = false;
 
           // Close panel for Content Search but not when taking off custom item
-          if (this.takeoffMode == TakeoffMode.ContentSearch) {
+          if (this.takeoffMode == TakeoffMode.ContentSearch || this.takeoffMode === TakeoffMode.Favorites) {
             this.closeActiveBottomPanel();
           }
           // If this was from a custom item, open the add item slider
@@ -804,6 +804,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     switch (this.takeoffMode) {
       case TakeoffMode.ContentSearch:
       case TakeoffMode.ExistingCustomItem:
+      case TakeoffMode.Favorites:  
         return this.estimateLineItem?.id;
       case TakeoffMode.NewCustomItem:
         return this.newCustomItem?.id;
@@ -843,7 +844,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         case Catalog.TopazNaElectrical: 
           return TakeoffMode.ContentSearch;
         case Catalog.ItemLibrary: 
-           return TakeoffMode.ExistingCustomItem;
+          return TakeoffMode.ExistingCustomItem;
       }
     }
     else{
@@ -858,8 +859,17 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       filter(success => !!success) // Only listen to when emits true
     )
       .subscribe(_ => {
-        const currentTakeOffMode = this.calculateTakeoffMode();
-        switch (currentTakeOffMode) {
+       
+        switch (this.takeoffMode) {
+          case TakeoffMode.Favorites:
+            this.stateService.clearSelectedLineItem();
+            this.stateService.cancelCurrentTakeoff();
+            this.isBottomPanelOpen = true;
+            this.estimateLineItem = null;
+            this.isAddTakeoffBusy = false;
+            this.stateService.toggleAddTakeoffItemSlider(false);
+            this.formCancelled = true;
+            break;
           case TakeoffMode.ContentSearch:
             this.stateService.clearSelectedLineItem();
             this.stateService.cancelCurrentTakeoff();
