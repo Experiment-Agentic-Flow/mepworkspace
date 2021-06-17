@@ -77,6 +77,16 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = initialState;
       break;
     }
+
+    case loadAnnotationsTemplateSuccess.type: {
+      state = {
+        ...state,
+        annotationsTemplate: action.payload,
+        annotationsTemplateLoaded: true
+      };
+      break;
+    }
+
     case loadDrawingAnnotationsSuccess.type: {
       state = {
         ...state,
