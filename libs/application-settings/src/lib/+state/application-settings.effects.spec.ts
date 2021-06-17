@@ -89,8 +89,7 @@ describe('ApplicationSettings Effects', () => {
 
     const appSettingsFacadeStub = {
       regionSettings$: of({
-        luckinsIdentifier: '1222222222222',
-        contractManagementEnabled: true
+        luckinsIdentifier: '1222222222222'
       })
     };
 
@@ -132,7 +131,7 @@ describe('ApplicationSettings Effects', () => {
       const companySettingsService = TestBed.inject(CompanySettingsService);
       const toReturnData: CompanySettings = <any>{ region: 'UK', industry: 'Mechanical' };
       spyOn(companySettingsService, 'getCompanySettings').and.returnValue(of(toReturnData));
-      
+
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
       const resultData: any = [];
@@ -196,8 +195,7 @@ describe('ApplicationSettings Effects', () => {
   describe('saveCompanySettings$', () => {
     it('should return CompanySettingsSaved action', () => {
       const euSettings: EUSettings = {
-        luckinsIdentifier: '1222222222222',
-        contractManagementEnabled: true
+        luckinsIdentifier: '1222222222222'
       };
       const settings: CompanySettings = <any>{
         region: 'UK',
@@ -224,8 +222,7 @@ describe('ApplicationSettings Effects', () => {
 
     it('should call toast service when Industry is updated successfully', () => {
       const euSettings: EUSettings = {
-        luckinsIdentifier: '1222222222222',
-        contractManagementEnabled: true
+        luckinsIdentifier: '1222222222222'
       };
       const settings: CompanySettings = <any>{
         region: 'UK',
@@ -256,7 +253,7 @@ describe('ApplicationSettings Effects', () => {
       const error = 'error!';
       spyOn(companySettingsService, 'saveCompanySettings').and.returnValue(cold('#', {}, error));
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
-      
+
       expect(subject.saveCompanySettings$).toBeObservable(hot('a', { a: new ApplicationSettingsError(error) }));
     });
 
@@ -270,7 +267,7 @@ describe('ApplicationSettings Effects', () => {
       const toastService = TestBed.inject(ToastService);
       const toastServiceSpy = spyOn(toastService, 'error');
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
-      
+
       expect(subject.saveCompanySettings$).toBeObservable(hot('a', { a: new ApplicationSettingsError(error) }));
       expect(toastServiceSpy).toHaveBeenCalledTimes(1);
     });
@@ -279,8 +276,7 @@ describe('ApplicationSettings Effects', () => {
   describe('buildCompanySettings$', () => {
     it('should return SaveCompanySettings action with a CompanySettings payload', () => {
       const euSettings: EUSettings = {
-        luckinsIdentifier: '1222222222222',
-        contractManagementEnabled: true
+        luckinsIdentifier: '1222222222222'
       };
       const companySettings: CompanySettings = <any>{
         region: 'UK',
@@ -347,7 +343,7 @@ describe('ApplicationSettings Effects', () => {
       const error = 'error happened!';
       spyOn(userSettingsService, 'getUserAppData').and.returnValue(cold('#', {}, error));
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
-      
+
       expect(subject.loadUserAppSettings$).toBeObservable(hot('a', { a: new UserAppSettingsLoadError(error) }));
     });
   });
@@ -412,8 +408,7 @@ describe('ApplicationSettings Effects', () => {
   describe('updateWbsForest$', () => {
     it('should return SaveCompanyWbsForestSuccess action', () => {
       const euSettings: EUSettings = {
-        luckinsIdentifier: '1222222222222',
-        contractManagementEnabled: true
+        luckinsIdentifier: '1222222222222'
       };
       const settings: CompanySettings = <any>{
         region: 'UK',
@@ -440,8 +435,7 @@ describe('ApplicationSettings Effects', () => {
 
     it('should catchError when an error happens', () => {
       const euSettings: EUSettings = {
-        luckinsIdentifier: '1222222222222',
-        contractManagementEnabled: true
+        luckinsIdentifier: '1222222222222'
       };
       const settings: CompanySettings = <any>{
         region: 'UK',

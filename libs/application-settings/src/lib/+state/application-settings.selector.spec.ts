@@ -10,8 +10,7 @@ describe('ApplicationSettings Selectors', () => {
     industry: DiscriminatorIndustry.Mechanical,
     tenant: '9999',
     regionSettings: <EUSettings>{
-      luckinsIdentifier: '1222312313',
-      contractManagementEnabled: true
+      luckinsIdentifier: '1222312313'
     },
     isEditMode: false
   };
@@ -41,16 +40,14 @@ describe('ApplicationSettings Selectors', () => {
     expect(result.region).toBe('UK');
     expect(result.tenant).toBe('9999');
     expect(result.regionSettings).toEqual(<EUSettings>{
-      luckinsIdentifier: '1222312313',
-      contractManagementEnabled: true
+      luckinsIdentifier: '1222312313'
     });
   });
 
   it('getRegionSettings should return the region settings object', () => {
     const result = applicationSettingsQuery.getRegionSettings(storeState);
     expect(result).toEqual(<EUSettings>{
-      luckinsIdentifier: '1222312313',
-      contractManagementEnabled: true
+      luckinsIdentifier: '1222312313'
     });
   });
 
