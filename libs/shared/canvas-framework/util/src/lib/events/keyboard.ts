@@ -21,6 +21,24 @@ export default class KeyboardEvents {
     });
 
     $(document).keydown(function (e: any) {
+      if (e.ctrlKey) {
+        if (e.keyCode === Constants.KEY_CODES.C) {
+          CallbackHandler.invoke({
+            name: Constants.CALLBACK.copyAnnotationsCallback,
+            type: 'keyboard',
+            data: {},
+          });
+        }
+
+        if (e.keyCode === Constants.KEY_CODES.V) {
+          CallbackHandler.invoke({
+            name: Constants.CALLBACK.pasteAnnotationsCallback,
+            type: 'keyboard',
+            data: {},
+          });
+        }
+      }
+
       if (lastDownTarget === element && $(':focus').length === 0) {
         // monitor hot keys
         ActiveKeys.keys.pressedKeys[e.keyCode] = 1;
@@ -32,25 +50,9 @@ export default class KeyboardEvents {
         if (ActiveKeys.keys.activeCode === Constants.KEY_CODES.spacebar) {
           Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.hover);
         }
+
         ActiveCanvas.canvas.fire('key:down', e);
 
-        if (ActiveKeys.keys.ctrl) {
-          if (ActiveKeys.keys.activeCode === Constants.KEY_CODES.C) {
-            CallbackHandler.invoke({
-              name: Constants.CALLBACK.copyAnnotationsCallback,
-              type: 'keyboard',
-              data: {},
-            });
-          }
-
-          if (ActiveKeys.keys.activeCode === Constants.KEY_CODES.V) {
-            CallbackHandler.invoke({
-              name: Constants.CALLBACK.pasteAnnotationsCallback,
-              type: 'keyboard',
-              data: {},
-            });
-          }
-        }
         return true;
       }
     });
