@@ -56,6 +56,7 @@ import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feat
 import { directCostsRoutes } from '@hcworkspace/hcui/direct-costs/feature';
 import { CanvasFrameworkResolver } from '@hcworkspace/canvas';
 import { MenuType } from '@hcworkspace/data-models/estimate-models';
+import { settingsRoutes } from '@hcworkspace/shared/settings/feature';
 
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
@@ -312,7 +313,13 @@ const appRoutes: Routes = [
     path: 'directcosts',
     children: [...directCostsRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
-  }
+  },
+  {
+    path: 'graphicaltakeoff/settings', 
+    children: [ ...settingsRoutes ],
+    data: { featureFlagGuard: { name: 'TruEst_LC_Settings' , redirectTo: 'estimates' } },
+    canActivate: [ MepAuthenticateGuard, FeatureFlagGuard ]
+  },
 ];
 
 @NgModule({

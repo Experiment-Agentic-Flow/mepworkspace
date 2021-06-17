@@ -106,6 +106,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       activeDrawingScale$: of(),
       userId$: of(),
       lcFeatures$: of(),
+      featureFlagData$: of(),
       allDrawings$: of([
         {
           id: 'mockDrawingId1',

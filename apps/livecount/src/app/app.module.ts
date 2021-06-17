@@ -62,6 +62,9 @@ import { HotkeyModule } from 'angular2-hotkeys';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
 import { MepFeatureAuthService } from './module-services/MepFeatureAuthService';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { UtilsCommonStateService } from './module-services/utils-common-state.service';
+import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/utils-common';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -81,6 +84,7 @@ import { MepFeatureAuthService } from './module-services/MepFeatureAuthService';
     EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule,
+    FeatureToggleModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
@@ -119,6 +123,7 @@ import { MepFeatureAuthService } from './module-services/MepFeatureAuthService';
     { provide: CanvasStateServiceInterface, useExisting: CanvasStateService },
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
+    { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     NotificationsFacade,
   ],
   bootstrap: [AppComponent],

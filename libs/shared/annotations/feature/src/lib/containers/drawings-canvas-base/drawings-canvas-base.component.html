@@ -16,24 +16,31 @@
     >
     </mep-drawing-tab>
 </div>
-<div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
-  <mep-canvas-toolbar
-  #canvasToolbar
-  [tools]="tools"
-  [activeDrawing]="activeDrawing"
-  [availableScales]="scales$ | async"
-  [selectedScale]="stateService.activeDrawingScale$ | async"
-  [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
-  [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
-  [isScaleSelectorDisabled]="isCalibratePaneVisible"
-  [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
-  [disabled]="disabledCanvasToolbar"
-  (rotationChangedEvent)="onRotationChangedEvent($event)"
-  (toolSelected)="onToolSelected($event)"
-  (scaleChanged)="onScaleChanged($event)"
-  (calibrateClickedEvent)="this.calibrateClickedEvent.emit($event)"
->
-</mep-canvas-toolbar>
+<div id="canvas-toolbar"   class="row row-margin-0" *transloco="let t; read: 'takeoff'">
+  <div class="col-11  padding-left-0">
+      <mep-canvas-toolbar
+      #canvasToolbar
+      [tools]="tools"
+      [activeDrawing]="activeDrawing"
+      [availableScales]="scales$ | async"
+      [selectedScale]="stateService.activeDrawingScale$ | async"
+      [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
+      [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
+      [isScaleSelectorDisabled]="isCalibratePaneVisible"
+      [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
+      [disabled]="disabledCanvasToolbar"
+      (rotationChangedEvent)="onRotationChangedEvent($event)"
+      (toolSelected)="onToolSelected($event)"
+      (scaleChanged)="onScaleChanged($event)"
+      (calibrateClickedEvent)="this.calibrateClickedEvent.emit($event)"
+    >
+    </mep-canvas-toolbar>
+  </div>
+  <feature-toggle-provider class="col-1 padding-right-5" [features]="featureFlagData$ | async">
+    <div class="settings-icon" [routerLink]="['/graphicaltakeoff/settings']" *featureToggle="'TruEst_LC_Settings'">
+      <i class="ticons ticons-settings"></i>
+    </div>
+  </feature-toggle-provider>
 </div>
 
 <div id="baseTakeoffMasterContainer">
