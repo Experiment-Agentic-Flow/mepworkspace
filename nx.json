@@ -393,7 +393,7 @@
       "tags": []
     },
     "shared-settings-feature": {
-      "tags": []
+      "tags": ["scope:shared", "type:feature"]
     }
   }
 }
