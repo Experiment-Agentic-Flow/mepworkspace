@@ -18,13 +18,9 @@ export class ProductSetupService {
   constructor(@Inject(DOCUMENT) private document: HTMLDocument, private titleService: Title) {}
 
   setFavicon(product: string) {
-    if (product === this.truEst) {
+    if (product === this.truEst || product === this.trimmet) {
       this.titleService.setTitle('Estimation MEP');
       this.setFaviconByProduct([this.trimbleProduct, this.trimmetProduct], this.truEstProduct);
-    }
-    if (product === this.trimmet) {
-      this.titleService.setTitle('Estimation');
-      this.setFaviconByProduct([this.trimbleProduct, this.truEstProduct], this.trimmetProduct);
     }
   }
 
