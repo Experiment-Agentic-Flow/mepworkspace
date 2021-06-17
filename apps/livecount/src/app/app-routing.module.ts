@@ -11,6 +11,7 @@ import { drawingRoutes, DrawingsResolver } from '@hcworkspace/hcui/drawings/feat
 import { CustomerGuard } from './services/guards/customer.guard';
 import { ROUTE_PATHS } from './app.constants';
 import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/annotations/feature';
+import { CanvasFrameworkResolver } from '@hcworkspace/canvas';
 
 const graphicalTakeofRoutes: Route[] = [
   {
@@ -44,7 +45,7 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.GRAPHICAL_TAKEOFF,
     children: [...graphicalTakeofRoutes],
-    resolve: [DrawingsResolver],
+    resolve: { DrawingsResolver, canvasFramework: CanvasFrameworkResolver },
     canActivate: [MepAuthenticateGuard, CustomerGuard, EstimatesGuard],
     data: {
       estimatesGuard: { redirectTo: ROUTE_PATHS.ESTIMATES },

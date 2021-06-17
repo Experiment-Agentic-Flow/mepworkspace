@@ -23,10 +23,17 @@ import {
 } from '@hcworkspace/shared/mep-license/data-access';
 import { ROUTE_PATHS } from './../../app.constants';
 import { EstimatesActionTypes } from '@hcworkspace/hcui/estimates/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 
 describe('LoginEffects', () => {
   let actions$: Observable<any>;
   let effects: LoginEffects;
+
+  const drawingFacadeStub: DrawingsFacade = <any>{
+    selectedDrawing$: of(),
+    allDrawings$: of([]),
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -35,6 +42,7 @@ describe('LoginEffects', () => {
         { provide: Window, useFactory: () => windowStub },
         { provide: Router, useFactory: () => routerStub },
         { provide: MepCredentialService, useFactory: () => mepCredentialServiceStub },
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -108,6 +116,51 @@ describe('LoginEffects', () => {
     });
   });
 
+  describe('graphical-takeoff', () => {
+    it('should not select a drawing if one is already selected on navigation to /graphical-takeoff', () => {
+      const drawingsFacade = <any>TestBed.inject(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of([
+        { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
+        { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
+        { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
+      ]);
+      drawingsFacade.selectedDrawing$ = of({ id: 'id1' });
+
+      const subject: LoginEffects = TestBed.inject(LoginEffects);
+      const routerNavigatedAction = {
+        type: ROUTER_NAVIGATED,
+        payload: {
+          routerState: {
+            url: `/${ROUTE_PATHS.GRAPHICAL_TAKEOFF}`,
+          },
+        },
+      };
+
+      actions$ = hot('a', { a: routerNavigatedAction });
+
+      expect(subject.selectDrawingGraphicalTakeoff$).toBeObservable(hot('-'));
+    });
+
+    it('should not select a drawing if the list of drawings is empty on navigation to /graphical-takeoff', () => {
+      const drawingsFacade = <any>TestBed.inject(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of([]);
+      drawingsFacade.selectedDrawing$ = of({ id: 'id1' });
+
+      const subject: LoginEffects = TestBed.inject(LoginEffects);
+      const routerNavigatedAction = {
+        type: ROUTER_NAVIGATED,
+        payload: {
+          routerState: {
+            url: `/${ROUTE_PATHS.GRAPHICAL_TAKEOFF}`,
+          },
+        },
+      };
+
+      actions$ = hot('a', { a: routerNavigatedAction });
+
+      expect(subject.selectDrawingGraphicalTakeoff$).toBeObservable(hot('-'));
+    });
+  });
   function expectNavigatedTo(path: string) {
     expect(routerStub.navigate).toHaveBeenCalledWith([path]);
   }
