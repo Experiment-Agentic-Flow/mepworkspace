@@ -1,10 +1,21 @@
-import { async, ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { CanvasComponent } from './canvas.component';
-import { IMEPCanvas, MEPCanvas, CanvasCallback, CANVAS_CALLBACK_TYPE, CANVAS_CALLBACK, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
+import {
+  IMEPCanvas,
+  MEPCanvas,
+  CanvasCallback,
+  CANVAS_CALLBACK_TYPE,
+  CANVAS_CALLBACK,
+  CanvasCommand,
+  TOOL_TYPE,
+  COMMAND,
+  TOOL_CATEGORY,
+} from '@hcworkspace/data-models/estimate-models';
 import { InjectionToken, SimpleChange } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
+import { AnnotationClipboard } from '../../services/annotation.clipboard';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
@@ -64,12 +75,29 @@ describe('CanvasComponent', () => {
   const activatedRouteStub: ActivatedRoute = <any>{
     snapshot: {
       data: {
-        canvasFramework: null,
-      }
+        get canvasFramework() {
+          return null;
+        },
+      },
     },
   };
 
-  beforeEach(async(() => {
+  const annotationClipboardStub: AnnotationClipboard = <any>{
+    copy: () => {},
+    paste: () => {},
+  };
+
+  let spyResult: any;
+
+  beforeEach(() => {
+    spyResult = {
+      canvasFramework: null,
+    };
+
+    spyOnProperty(activatedRouteStub.snapshot.data, 'canvasFramework', 'get').and.callFake(
+      () => spyResult.canvasFramework
+    );
+
     TestBed.configureTestingModule({
       declarations: [CanvasComponent],
       imports: [TranslocoTestingModule],
@@ -77,9 +105,10 @@ describe('CanvasComponent', () => {
         { provide: MEPCanvas, useValue: MEPCanvasStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+        { provide: AnnotationClipboard, useFactory: () => annotationClipboardStub },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CanvasComponent);
@@ -164,6 +193,9 @@ describe('CanvasComponent', () => {
     spyOn(component.MEPCanvas, 'setPolarMode');
     spyOn(component.MEPCanvas, 'setRunValid');
     spyOn(window.console, 'log');
+    spyOn(annotationClipboardStub, 'copy');
+    spyOn(annotationClipboardStub, 'paste');
+
     fixture.detectChanges();
   });
 
@@ -686,4 +718,65 @@ describe('CanvasComponent', () => {
     expect(1).toBe(1);
   })
 
+  it('should not copy the selected annotations using the Ctrl+C keyboard command if canvas manager is not set', () => {
+    const callback: CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.keyboard,
+      name: CANVAS_CALLBACK.copyAnnotationsCallback,
+      data: '',
+    };
+
+    component.callbackDelegate(callback);
+
+    expect(annotationClipboardStub.copy).not.toHaveBeenCalled();
+    expect(annotationClipboardStub.paste).not.toHaveBeenCalled();
+  });
+
+  it('should not paste the selected annotations using the Ctrl+V keyboard command if canvas manager is not set', () => {
+    const callback: CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.keyboard,
+      name: CANVAS_CALLBACK.pasteAnnotationsCallback,
+      data: '',
+    };
+
+    component.callbackDelegate(callback);
+
+    expect(annotationClipboardStub.copy).not.toHaveBeenCalled();
+    expect(annotationClipboardStub.paste).not.toHaveBeenCalled();
+  });
+
+  it('should copy the selected annotations on the Ctrl+C keyboard command', () => {
+    spyResult.canvasFramework = {};
+
+    fixture = TestBed.createComponent(CanvasComponent);
+    component = fixture.componentInstance;
+
+    const callback: CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.keyboard,
+      name: CANVAS_CALLBACK.copyAnnotationsCallback,
+      data: '',
+    };
+
+    component.callbackDelegate(callback);
+
+    expect(annotationClipboardStub.copy).toHaveBeenCalledWith(activatedRouteStub.snapshot.data.canvasFramework);
+    expect(annotationClipboardStub.paste).not.toHaveBeenCalled();
+  });
+
+  it('should paste the selected annotations on the Ctrl+V keyboard command', () => {
+    spyResult.canvasFramework = {};
+
+    fixture = TestBed.createComponent(CanvasComponent);
+    component = fixture.componentInstance;
+
+    const callback: CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.keyboard,
+      name: CANVAS_CALLBACK.pasteAnnotationsCallback,
+      data: '',
+    };
+
+    component.callbackDelegate(callback);
+
+    expect(annotationClipboardStub.paste).toHaveBeenCalledWith(activatedRouteStub.snapshot.data.canvasFramework);
+    expect(annotationClipboardStub.copy).not.toHaveBeenCalled();
+  });
 });
