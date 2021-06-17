@@ -64,7 +64,10 @@
       File name: {{conversionResult.fileName}}<br />
       Job Started: {{conversionResult.started | date:'medium' }}<br />
       Pages: {{conversionResult.pageCount}} / {{conversionResult.expectedPageCount}}<br />
-      Elapsed Time: {{conversionResult.totalConversionSeconds}} seconds<br />
+      Elapsed Time: 
+      <span *ngIf="conversionResult.totalConversionSeconds !== -1">
+       {{conversionResult.totalConversionSeconds}} seconds<br />
+      </span>
       <table class="table table-hover">
         <thead>
           <tr>
