@@ -9,6 +9,8 @@ import {
   EstimateLineItemCreationConfig,
   WbsNode,
   TakeoffMode,
+  ContentProvider,
+  Catalog,
 } from '@hcworkspace/data-models/estimate-models';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
@@ -29,6 +31,7 @@ import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
+import { ItemAddedEvent } from 'libs/shared/content-search/feature/src/lib/models/events/item-added-event';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -177,6 +180,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isManageWbsSliderOpened$: Observable<boolean>;
   isCanvasRefreshEnabled$ = this.stateService.isCanvasRefreshEnabled$;
   selectedWbsNode$: Observable<WbsNode>;
+  FAVORITES_PROVIDER_KEY = "favorites";
 
 
 
@@ -241,12 +245,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
+        const addedItemCasted = addedItem as any;
         this.isAddTakeoffBusy = true;
         this.stateService.toggleAddTakeoffItemSlider(true);
         const creationConfig: EstimateLineItemCreationConfig = {
-          itemId: addedItem.data.id,
+          itemId: addedItem.providerKey ===  this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
           estimateId: selectedEstimateId,
-          contentProvider: contentProviders.find((provider) => provider.providerKey === addedItem.providerKey),
+          contentProvider: this.getContentProvider(addedItem,contentProviders),
           drawingId: this.activeDrawing?.id,
           drawingName: this.activeDrawing?.name,
         };
@@ -320,6 +325,28 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.clearActiveCommand(this.activeCommandId);
 
     this.setupSaveAnnotations();
+  }
+
+  getContentProvider(addedItem: any, contentProviders: ContentProvider[]): ContentProvider{
+    if (addedItem.providerKey ===  this.FAVORITES_PROVIDER_KEY){
+      switch (addedItem.data.source) {
+        case Catalog.Assemblies: 
+          return contentProviders.find((provider) => provider.providerKey === 'assemblies');
+        case Catalog.BuildingData: 
+          return contentProviders.find((provider) => provider.providerKey === 'building-data')
+        case Catalog.ItemLibrary: 
+            return contentProviders.find((provider) => provider.providerKey === 'item-library')
+        case Catalog.Luckins: 
+          return contentProviders.find((provider) => provider.providerKey === 'luckins-uk');
+        case Catalog.LuckinsIGH: 
+          return contentProviders.find((provider) => provider.providerKey === 'luckins-igh');
+        case Catalog.TopazNaElectrical: 
+            return contentProviders.find((provider) => provider.providerKey === 'topaz-electrical-us')
+      }
+    }
+    else{
+      return contentProviders.find((provider) => provider.providerKey === addedItem.providerKey);
+    }
   }
 
   onEnableCanvasRefresh() {
@@ -806,6 +833,24 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.graphicalTakeoffFacade.saveAnnotations();
   }
 
+  private calculateTakeoffMode(): TakeoffMode{
+    if(this.takeoffMode === TakeoffMode.Favorites){
+      switch (this.estimateLineItem.catalog) {
+        case Catalog.Assemblies: 
+        case Catalog.BuildingData: 
+        case Catalog.Luckins:
+        case Catalog.LuckinsIGH:  
+        case Catalog.TopazNaElectrical: 
+          return TakeoffMode.ContentSearch;
+        case Catalog.ItemLibrary: 
+           return TakeoffMode.ExistingCustomItem;
+      }
+    }
+    else{
+      return this.takeoffMode;
+    }
+  }
+
   setupSaveAnnotations() {
     // Success emission from state
     this.graphicalTakeoffFacade.saveAnnotationsSuccess$.pipe(
@@ -813,7 +858,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       filter(success => !!success) // Only listen to when emits true
     )
       .subscribe(_ => {
-        switch (this.takeoffMode) {
+        const currentTakeOffMode = this.calculateTakeoffMode();
+        switch (currentTakeOffMode) {
           case TakeoffMode.ContentSearch:
             this.stateService.clearSelectedLineItem();
             this.stateService.cancelCurrentTakeoff();
