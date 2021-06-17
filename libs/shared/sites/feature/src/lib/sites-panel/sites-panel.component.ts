@@ -16,6 +16,7 @@ export class SitesPanelComponent implements OnInit {
   @Output() public saveSite = new EventEmitter<Site>();
   @Output() public closeSitesPanel = new EventEmitter<any>();
   @Output() public deleteSite = new EventEmitter<string>();
+  @Output() public siteChanged = new EventEmitter<{ isChangedForm: boolean; isEdit: boolean }>();
 
   @Input('selectedSite') set selectedSite(value: Site) {
     this.currentSelectedSite = value;
@@ -58,32 +59,23 @@ export class SitesPanelComponent implements OnInit {
 
   onOpenPanel() {
     if (this.currentSelectedSite && this.currentSelectedSite.id) {
-      this.isEdit = true;
-      this.siteForm.patchValue(this.currentSelectedSite);
-      if (Object.keys(this.transloco.translateObject('countries')).includes(this.currentSelectedSite.country)) {
-        this.selectedCountry = {
-          code: this.selectedSite.country,
-          name: this.transloco.translate('countries.' + this.selectedSite.country),
-        };
-      } else {
-        this.selectedCountry = null;
-      }
+      this.dialogResult(this.resetAndPatch.bind(this), true);
     } else {
-      this.isEdit = false;
-      this.selectedCountry = null;
-      this.reset();
+      this.dialogResult(this.reset.bind(this), false);
     }
   }
 
   reset() {
     this.isOnSubmit = false;
     this.selectedCountry = null;
+    this.updateChangedObject(false);
     if (this.siteForm) {
       this.siteForm.reset();
     }
   }
 
   onClosePanel() {
+    this.siteForm.reset();
     this.closeSitesPanel.emit('close');
   }
 
@@ -92,17 +84,7 @@ export class SitesPanelComponent implements OnInit {
     if (this.siteForm.invalid) {
       return;
     }
-    const site: Site = {
-      id: this.getFormValue('id'),
-      name: this.getFormValue('name'),
-      addressLine1: this.getFormValue('addressLine1'),
-      addressLine2: this.getFormValue('addressLine2'),
-      city: this.getFormValue('city'),
-      stateProvince: this.getFormValue('stateProvince'),
-      postalCode: this.getFormValue('postalCode'),
-      country: this.getFormValue('country'),
-    };
-    this.saveSite.emit(site);
+    this.saveSite.emit(this.getSiteFromForm());
   }
 
   getFormValue(formControl: string): string {
@@ -129,5 +111,70 @@ export class SitesPanelComponent implements OnInit {
         this.deleteSite.emit(this.currentSelectedSite.id);
       }
     });
+  }
+
+  quitDialog() {
+    return this.isEdit
+      ? this.confirmationDialog.quitEditConfirmation()
+      : this.confirmationDialog.quitCreateConfirmation();
+  }
+
+  updateChangedObject(isChangedForm: boolean) {
+    const changedObject = { isChangedForm: isChangedForm, isEdit: this.isEdit };
+    this.siteChanged.emit(changedObject);
+  }
+
+  //Happens when you change any field on the form.
+  onChange($event) {
+    this.updateChangedObject(true);
+  }
+
+  get isSiteFormChanged() {
+    const { dirty, touched } = this.siteForm;
+    return dirty && touched;
+  }
+
+  getSiteFromForm(): Site {
+    const site: Site = {
+      id: this.getFormValue('id'),
+      name: this.getFormValue('name'),
+      addressLine1: this.getFormValue('addressLine1'),
+      addressLine2: this.getFormValue('addressLine2'),
+      city: this.getFormValue('city'),
+      stateProvince: this.getFormValue('stateProvince'),
+      postalCode: this.getFormValue('postalCode'),
+      country: this.getFormValue('country'),
+    };
+    return site;
+  }
+
+  dialogResult(callback: () => any, isEdit: boolean): void {
+    if (this.isSiteFormChanged) {
+      this.quitDialog().then((dialogResult: any) => {
+        if (dialogResult) {
+          this.isEdit = isEdit;
+          this.updateChangedObject(false);
+          callback();
+        } else {
+          this.currentSelectedSite = this.getSiteFromForm();
+        }
+      });
+    } else {
+      callback();
+      this.isEdit = isEdit;
+    }
+  }
+
+  resetAndPatch() {
+    this.reset();
+    this.siteForm.patchValue(this.currentSelectedSite);
+    if (Object.keys(this.transloco.translateObject('countries')).includes(this.currentSelectedSite.country)) {
+      this.selectedCountry = {
+        code: this.selectedSite.country,
+        name: this.transloco.translate('countries.' + this.selectedSite.country),
+      };
+    } else {
+      this.selectedCountry = null;
+    }
   }
 }
