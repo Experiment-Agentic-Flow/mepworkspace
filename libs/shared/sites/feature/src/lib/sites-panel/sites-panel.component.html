@@ -44,7 +44,7 @@
       </div>
 
       <!--Address-->
-      <mep-address-inputs [form]="siteForm" [selectedCountry]="selectedCountry"> </mep-address-inputs>
+      <mep-address-inputs [form]="siteForm" [selectedCountry]="selectedCountry" (selectedCountryChange)="onChange($event)"> </mep-address-inputs>
     </form>
   </ng-template>
 
