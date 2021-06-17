@@ -1,15 +1,25 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Route,RouterModule } from '@angular/router';
+import { Route, RouterModule } from '@angular/router';
+import { TranslocoModule } from '@ngneat/transloco';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { DxTabPanelModule } from 'devextreme-angular';
 import { SettingsManagementComponent } from './containers/settings-management/settings-management.component';
+import { UserSettingsComponent } from './components/user-settings/user-settings.component';
 
 export const settingsRoutes: Route[] = [
-  { path: '', component: SettingsManagementComponent  }
+  { path: '', component: SettingsManagementComponent }
 ];
 
 @NgModule({
-  imports: [CommonModule],
-  declarations: [SettingsManagementComponent],
-  exports: [SettingsManagementComponent,RouterModule]
+  imports: [
+    CommonModule,
+    DxTabPanelModule,
+    FormsModule,
+    ReactiveFormsModule,
+    TranslocoModule
+  ],
+  declarations: [SettingsManagementComponent, UserSettingsComponent],
+  exports: [SettingsManagementComponent, RouterModule]
 })
-export class SharedSettingsFeatureModule {}
+export class SharedSettingsFeatureModule { }

@@ -1,4 +1,4 @@
-import { Product } from "@hcworkspace/data-models/estimate-models";
+import { Product, LocalesRecord } from "@hcworkspace/data-models/estimate-models";
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
@@ -22,6 +22,8 @@ export interface IEnvironment {
   readonly drawingConvertURI: string;
   readonly drawingScalesURI: string;
   readonly annotationsURI: string;
+  readonly applicationSettingsURI: string;
+  readonly regionLocales: LocalesRecord;
   readonly notificationsSettings: {
     notificationsURI: string,
     notificationsHubName: string
@@ -53,4 +55,6 @@ export class IEnvironmentTest implements IEnvironment {
   drawingScalesURI = null;
   notificationsSettings = null;
   annotationsURI = null;
+  regionLocales = null;
+  applicationSettingsURI = null;
 }

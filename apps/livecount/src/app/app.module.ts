@@ -65,6 +65,12 @@ import { MepFeatureAuthService } from './module-services/MepFeatureAuthService';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/utils-common';
+import { SharedSettingsStateService } from './module-services/shared-settings-state.service';
+import { StateService as SharedSettingsStateServiceInterface } from '@hcworkspace/shared/settings/feature';
+import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
+import { applicationSettingsConfig } from './module-configs/application-settings.config';
+import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
+import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -100,6 +106,7 @@ import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/u
     StoreRouterConnectingModule.forRoot(),
     // initilize DevTools -> Redux
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
+    ApplicationSettingsModule.forRoot(applicationSettingsConfig)
   ],
   providers: [
     EstimatesGuard,
@@ -124,6 +131,8 @@ import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/u
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
+    { provide: SharedSettingsStateServiceInterface, useExisting: SharedSettingsStateService },
+    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     NotificationsFacade,
   ],
   bootstrap: [AppComponent],

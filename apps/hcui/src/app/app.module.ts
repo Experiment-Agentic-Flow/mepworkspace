@@ -177,6 +177,8 @@ import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import { MenuConfigFactory } from './menu/menu-config-factory';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { AppMenuComponent } from './app-menu/app-menu.component';
+import { SharedSettingsStateService } from './module-services/shared-settings-state.service';
+import { StateService as SharedSettingsStateServiceInterface } from '@hcworkspace/shared/settings/feature';
 
 @NgModule({
   declarations: [
@@ -216,6 +218,7 @@ import { AppMenuComponent } from './app-menu/app-menu.component';
     { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnonationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
+    { provide: SharedSettingsStateServiceInterface, useExisting: SharedSettingsStateService },
     {
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService,
