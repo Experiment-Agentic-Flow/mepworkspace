@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 import {
   LogoutSuccess,
@@ -14,19 +14,29 @@ import { mepCredentialServiceStub } from 'apps/livecount/stubs/servicesStubs';
 
 import { LoginEffects } from './login.effects';
 import {
+  CheckoutLicense,
   ClearCustomerState,
   ClearLicenseState,
   CustomerActionTypes,
+  CustomerClaimAdded,
+  CustomerFacade,
   CustomerSelected,
   LicenseActionTypes,
+  LicenseCheckedOut,
   NewCustomerSelection,
+  RequestInitialFeatureFlags,
 } from '@hcworkspace/shared/mep-license/data-access';
 import { ROUTE_PATHS } from './../../app.constants';
 import { EstimatesActionTypes } from '@hcworkspace/hcui/estimates/data-access';
+import { doesNotReject } from 'assert';
 
 describe('LoginEffects', () => {
   let actions$: Observable<any>;
   let effects: LoginEffects;
+
+  const customerFacadeStub = <any>{
+    sku$ : EMPTY
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -35,6 +45,7 @@ describe('LoginEffects', () => {
         { provide: Window, useFactory: () => windowStub },
         { provide: Router, useFactory: () => routerStub },
         { provide: MepCredentialService, useFactory: () => mepCredentialServiceStub },
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -81,13 +92,18 @@ describe('LoginEffects', () => {
     });
   });
 
-  it(`should navigate to "${ROUTE_PATHS.ESTIMATES}" route on "${LicenseActionTypes.CustomerClaimAdded}"`, (done) => {
-    actions$ = of({ type: LicenseActionTypes.CustomerClaimAdded });
+  it(`should navigateto "${ROUTE_PATHS.ESTIMATES}" route on "${LicenseActionTypes.InitialFeatureFlagSuccess}"`, (done) => {
+    actions$ = of({ type: LicenseActionTypes.InitialFeatureFlagSuccess });
 
-    effects.customerClaimAdded$.subscribe(() => {
+    effects.navigateToEstimates$.subscribe(() => {
       expectNavigatedTo(ROUTE_PATHS.ESTIMATES);
       done();
     });
+  });
+
+  it(`should dispatch "${LicenseActionTypes.RequestInitialFeatureFlags}" on "${LicenseActionTypes.LicenseCheckedOut} "`, () => {
+    actions$ = hot('a', { a: new LicenseCheckedOut(<any>{}) });
+    expect(effects.fetchFlags$).toBeObservable(hot('a', { a: new RequestInitialFeatureFlags() }));
   });
 
   it(`should navigate to "${ROUTE_PATHS.CUSTOMERS}" route on "${CustomerActionTypes.ClearCustomerState}"`, (done) => {
