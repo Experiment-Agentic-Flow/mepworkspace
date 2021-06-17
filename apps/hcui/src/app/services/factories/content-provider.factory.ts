@@ -36,11 +36,11 @@ export class ContentProviderFactory {
     private topazCaElectricalProvider: TopazCaElectricalContentProvider,
     private itemLibraryProvider: ItemLibraryContentProvider,
     private assembliesProvider: AssembliesContentProvider,
-    private favoritesContentProvider: FavoritesContentProvider,
+    private favoritesProvider: FavoritesContentProvider,
     private itemManagerFacade: ItemManagerFacade
   ) {
 
-    this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
+    this.favoritesContentProviders$ = of([this.favoritesProvider]);
 
     this.favoriteItemsContentProviders$  = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
@@ -88,6 +88,7 @@ export class ContentProviderFactory {
     }
 
     contentProviders.push(this.itemLibraryProvider);
+    contentProviders.push(this.favoritesProvider);
     return contentProviders;
   }
 }
