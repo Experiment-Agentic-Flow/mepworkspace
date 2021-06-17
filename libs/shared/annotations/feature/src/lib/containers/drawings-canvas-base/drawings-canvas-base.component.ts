@@ -52,7 +52,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   activeCommand$: Observable<CanvasCommand>;
   isNoDrawing = false;
   activeScale=null;
-  featureFlagData$ = this.stateService.featureFlagData$;
   @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
   @Input() disabledCanvasToolbar: boolean;
