@@ -632,8 +632,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.shouldDeselectCustomItemRow.next(true);
   }
 
-  onCalibrateComplete(obj){
-    this.updateAnnotationsAndEstimateItemsForScaleChange(obj.currentScale, obj.calculatedScale,obj.activeDrawing.id);
+  onCalibrateComplete({ currentScale, calculatedScale, activeDrawing }) {
+    this.updateAnnotationsAndEstimateItemsForScaleChange(currentScale, calculatedScale, activeDrawing.id);
   }
 
   public onCanvasAnnotationsDeleted({ itemId, itemDescription }){

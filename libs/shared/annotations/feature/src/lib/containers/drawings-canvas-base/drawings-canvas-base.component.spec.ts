@@ -131,7 +131,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     };
     stateServiceStub = <any>{
       accessToken$: of(),
-      //activeCommand$: of(),
       selectedEstimateId$: of(),
       activeDrawingScale$: of(),
       currentDrawingScale$: of(),
@@ -204,7 +203,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       deleteDrawing() { },
       selectDrawing() { },
       createAnnotationGroup(payload: any) { },
-     // addCanvasCommand(command: CanvasCommand) { },
       loadAnnotationsForDrawing(drawingId: string) { },
       loadAllScales() { },
       setScaleOnDrawing(scale, drawing) { },
@@ -383,22 +381,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.currentScale).toEqual({ id:'test-scale-1'});
     });
 
-    //Not required as it is handled in the reducer.
-    // it('should call stateService selectDrawing with first drawing if no drawing selected', () => {
-    //   const stateService = TestBed.inject(StateService);
-    //
-    //   spyOn(stateService, 'selectDrawing');
-    //
-    //   stateService.selectedDrawing$ = of(null);
-    //
-    //   // Now create component
-    //   fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-    //   component = fixture.componentInstance;
-    //   fixture.detectChanges();
-    //
-    //   expect(stateService.selectDrawing).toHaveBeenCalledWith('mockDrawingId1');
-    // });
-
   });
 
   describe('list of drawings in dropdown', () => {
@@ -459,54 +441,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
-    // it('should select the first real drawing in the list if no selected drawing', () => {
-    //   const stateService = <any>TestBed.inject(StateService);
-    //   stateService.allDrawings$ = of([
-    //     { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
-    //     { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-    //     { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
-    //   ]);
-    //   stateService.selectedDrawing$ = of(null);
-    //   spyOn(stateService, 'selectDrawing');
-    //
-    //   fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-    //   component = fixture.componentInstance;
-    //   component.drawingSearchText.next('');
-    //   fixture.detectChanges();
-    //
-    //   expect(stateService.selectDrawing).toHaveBeenCalledWith('id1');
-    // });
-    //
-    // it('should select the "no drawing" item in the list if no selected drawing and no other options', () => {
-    //   const stateService = <any>TestBed.inject(StateService);
-    //   stateService.allDrawings$ = of([
-    //     { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
-    //   ]);
-    //   stateService.selectedDrawing$ = of(null);
-    //   spyOn(stateService, 'selectDrawing');
-    //
-    //   fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-    //   component = fixture.componentInstance;
-    //   component.drawingSearchText.next('');
-    //   fixture.detectChanges();
-    //
-    //   expect(stateService.selectDrawing).toHaveBeenCalledWith('noDrawingId');
-    // });
   });
-
-  //Should happen when selectedDrawing$ emits a value.
-  // describe('onSelectedDrawingChanged', () => {
-  //   it('should ensure canvas refresh is enabled', () => {
-  //     const annotationFacade = TestBed.inject(AnnotationsFacade);
-  //     spyOn(annotationFacade, 'toggleCanvasRefresh');
-  //     fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-  //     component = fixture.componentInstance;
-  //
-  //     component.onSelectedDrawingChanged({ id: 'selectedDrawingId_1234' });
-  //
-  //     expect(annotationFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
-  //   });
-  // });
 
   describe('deleteDrawing', () => {
     it('should set isDeleteDialogVisible to false on calling onDeleteDialogHidden', () => {
@@ -620,7 +555,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     }));
   });
 
-
   describe('isScaleSet', () => {
     it('should not set isScaleSet to true if activeDrawingScale$ has no data', () => {
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
@@ -629,18 +563,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component.isScaleSet).toBe(false);
     });
-
-    // it('should set isScaleSet to true if activeDrawingScale$ has data', () => {
-    //   const stateService = TestBed.inject(StateService);
-    //   stateService.activeDrawingScale$ = of(<any>{ id: '123' });
-    //
-    //   fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-    //   component = fixture.componentInstance;
-    //   component.ngOnInit();
-    //   fixture.detectChanges();
-    //
-    //   expect(component.isScaleSet).toBe(true);
-    // });
 
     it('should not set isScaleSet to true if activeDrawingScale$ has falsy data', () => {
       const stateService = TestBed.inject(StateService);
@@ -1433,24 +1355,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(result[0].takeoffId).toEqual('e1');
       expect(result.length).toEqual(3);
     });
-
-    //   it('should return an array of parsed raw shape objects with the takeoff id NOT set', () => {
-    //     const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-    //     component = fixture.componentInstance;
-    //     fixture.detectChanges();
-    //
-    //     component.selectedItemId = 'e1';
-    //     const mockObject = <any>{
-    //       id: 'a1',
-    //       rawShape:
-    //           '{"str":"str", "num":-42.42, "bit":false, "obj":{"key":"val"}, "groupType":"rectangle", "groupId":"g1"}',
-    //     };
-    //     const mockCanvasObjects = [mockObject, { ...mockObject, id: 'a2' }, { ...mockObject, id: 'a3' }];
-    //
-    //     const result = <any>component.extractRawShapes(mockCanvasObjects, false);
-    //
-    //     expect(result[0].takeoffId).toBeFalsy();
-    //   });
   });
 
   it('should set activeAnnotations with data from drawingAnnotations$ on ngOnInit', () => {
@@ -1515,171 +1419,5 @@ describe('DrawingsCanvasBaseComponent', () => {
     fixture.detectChanges();
     expect(component.runEnded.emit).toHaveBeenCalled();
   });
-  // describe('isActiveTakeoff$', () => {
-  //   it('should set isActiveTakeoff to true if currentAnnotation group has annotations', fakeAsync(() => {
-  //     const stateService = TestBed.inject(StateService);
-  //     stateService.currentAnnotation$ = of(<any>{
-  //       annotations: [{ id: 'test' }],
-  //     });
-  //
-  //     fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-  //     component = fixture.componentInstance;
-  //     component.isActiveTakeoff = false;
-  //
-  //     fixture.detectChanges();
-  //     flush();
-  //
-  //     expect(component.isActiveTakeoff).toBe(true);
-  //   }));
-  //
-  //   it('should set isActiveTakeoff to false if currentAnnotation group has no annotations', fakeAsync(() => {
-  //     const stateService = TestBed.inject(StateService);
-  //     stateService.currentAnnotation$ = of(<any>{
-  //       annotations: [],
-  //     });
-  //
-  //     fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-  //     component = fixture.componentInstance;
-  //     component.isActiveTakeoff = true;
-  //
-  //     fixture.detectChanges();
-  //     flush();
-  //
-  //     expect(component.isActiveTakeoff).toBe(false);
-  //   }));
-  //
-  //   it('should set isActiveTakeoff to false if currentAnnotation group is null', fakeAsync(() => {
-  //     const stateService = TestBed.inject(StateService);
-  //     stateService.currentAnnotation$ = of(null);
-  //
-  //     fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-  //     component = fixture.componentInstance;
-  //     component.isActiveTakeoff = true;
-  //
-  //     fixture.detectChanges();
-  //     flush();
-  //
-  //     expect(component.isActiveTakeoff).toBe(false);
-  //   }));
-  //
-  //   it('should set isActiveTakeoff to false if currentAnnotation group annotations is null', fakeAsync(() => {
-  //     const stateService = TestBed.inject(StateService);
-  //     stateService.currentAnnotation$ = of(<any>{
-  //       annotations: null,
-  //     });
-  //
-  //     fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-  //     component = fixture.componentInstance;
-  //     component.isActiveTakeoff = true;
-  //
-  //     fixture.detectChanges();
-  //     flush();
-  //
-  //     expect(component.isActiveTakeoff).toBe(false);
-  //   }));
-  // });
-  // it('should stream the active canvas command on ngOnInit', () => {
-  //   const stateService = TestBed.inject(StateService);
-  //   const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: true };
-  //   stateService.activeCommand$ = of(dummyCanvasCommand);
-  //
-  //   component.activeCommand = null;
-  //   component.activeCommandId = null;
-  //
-  //   spyOn(component, 'streamActiveCanvasCommand');
-  //
-  //   component.ngOnInit();
-  //   fixture.detectChanges();
-  //
-  //   expect(component.streamActiveCanvasCommand).toHaveBeenCalled();
-  // });
-
-  // it('streamActiveCanvasCommand emit should set the activeCommand on the component when executeImmediately', fakeAsync(() => {
-  //   const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: true };
-  //   component.activeCommand$ = of(dummyCanvasCommand);
-  //
-  //   component.activeCommand = null;
-  //   component.activeCommandId = null;
-  //
-  //   component.streamActiveCanvasCommand();
-  //   fixture.detectChanges();
-  //
-  //   flush();
-  //
-  //   expect(component.activeCommand).toEqual(dummyCanvasCommand);
-  //   expect(component.activeCommandId).toEqual(dummyCanvasCommand.id);
-  // }));
-
-  // it('streamActiveCanvasCommand emit should NOT set the activeCommand on the component when NOT executeImmediately', fakeAsync(() => {
-  //   const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false };
-  //   component.activeCommand$ = of(dummyCanvasCommand);
-  //
-  //   component.activeCommand = null;
-  //   component.activeCommandId = null;
-  //
-  //   component.streamActiveCanvasCommand();
-  //   fixture.detectChanges();
-  //
-  //   flush();
-  //
-  //   expect(component.activeCommand).toEqual(null);
-  //   expect(component.activeCommandId).toEqual(null);
-  // }));
-
-  // it('should set activeAnnotations with data from drawingAnnotations$ on ngOnInit', () => {
-  //   const stateService = TestBed.inject(StateService);
-  //
-  //   component.ngOnInit();
-  //   fixture.detectChanges();
-  //
-  //   stateService.drawingAnnotations$ = of([{ key1: 'value1' }]);
-  //   component.ngOnInit();
-  //
-  //   fixture.detectChanges();
-  //   expect(component.activeAnnotations[0].key1).toBe('value1');
-  // });
-  // it('should set annotationGroups to the groups in state', () => {
-  //   expect(component.annotationGroups).toEqual([<any>{ id: '2343' }]);
-  // });
-
-  // it('should set isNoDrawing to true, if selectedDrawing is not a digital drawing', () => {
-  //   const stateService = TestBed.inject(StateService);
-  //
-  //   const newDrawing = <any>{
-  //     id: 'mockDrawingId2',
-  //     name: 'No drawing',
-  //     isDigitalDrawing: false,
-  //   };
-  //
-  //   stateService.selectedDrawing$ = of(newDrawing);
-  //
-  //   // Now create component
-  //   fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-  //   component = fixture.componentInstance;
-  //   component.isNoDrawing = false;
-  //   fixture.detectChanges();
-  //
-  //   expect(component.isNoDrawing).toBe(false);
-  // });
-  //
-  // it('should set isNoDrawing to false, if selectedDrawing is a digital drawing', () => {
-  //   const stateService = TestBed.inject(StateService);
-  //
-  //   const newDrawing = <any>{
-  //     id: 'mockDrawingId2',
-  //     name: 'other Drawing',
-  //     isDigitalDrawing: true,
-  //   };
-  //
-  //   stateService.selectedDrawing$ = of(newDrawing);
-  //
-  //   // Now create component
-  //   fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-  //   component = fixture.componentInstance;
-  //   component.isNoDrawing = true;
-  //   fixture.detectChanges();
-  //
-  //   expect(component.isNoDrawing).toBe(true);
-  // });
 
 });

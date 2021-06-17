@@ -39,7 +39,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawingSearchText$ = this.drawingSearchText.asObservable();
 
   isActiveTakeoff: boolean;
-  //There is a possible scope to improve this assertion a bit. Instead we could select the activeCommand state for props type=Simple  c??? Ref your stash.
   isActiveTakeoff$: Observable<boolean> = this.annotationsFacade.takeoffActive$;
 
   selectedEstimateId = null;
@@ -88,7 +87,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Input() calculatedScale:any;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
-  // --------
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
 
@@ -98,6 +96,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   get uploadUrl() {
     return `${this.stateService.drawingsConvertURI}/convert`;
   }
+
   tools: Array<CanvasCommand>;
 
 /*Canvas*/
@@ -110,8 +109,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete = null;
-  annotationGroups;
-  canvasRefreshEnabled: boolean
+  public annotationGroups: AnnotationGroup[];
+  public canvasRefreshEnabled: boolean;
 
   /*****/
 
@@ -251,8 +250,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     2. When the scale is not set on the selected drawing and it isn't a 'No Drawing' then it should open the scale selector
   */
   onSelectedDrawingChanged = (selectedDrawing) => {
-    // ensure we do a full refresh in case anything else incorrectly set refresh to false
-    //this.drawingsFacade.clearSelectedDrawing();
     this.drawingsFacade.selectDrawing(selectedDrawing.id);
     this.activeAnnotations = null;
     this.annotationsFacade.loadAnnotationsForDrawing(selectedDrawing.id);
@@ -446,15 +443,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.activeCommand = null;
   }
 
-  endRun() {
-    this.runEnded.emit();
-    // Simply Emit the endRunEvent and let HCUI/LC take care of this.
-    // if (this.takeoffMode === TakeoffMode.NewCustomItem) {
-    //   this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity.onFormSubmit();
-    // } else {
-    //   this.takeoffAddItemComponent.itemQuantity.onFormSubmit();
-    // }
-  }
+  endRun = () => this.runEnded.emit();
 
   extractRawShapes(objects, isTakeoffAnnotation, isAnUpdate = false) {
     const rawShapes: Annotation[] = [];
@@ -513,9 +502,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
       switch (event.action) {
         case 'save':
-          // Save and Edit non-takeoff annotations
-          // Note highlighter is not implemented. For one thing it probably needs an event fired in mouseup, eg:
-          // self.canvas.fire(self.EVENTS.newObjectAdded, circle);
           const isNonTakeoffAnnotation = !this.annotationObjectInfo.isTakeoffType(objects[0]);
           if (isNonTakeoffAnnotation) {
             const annotations: Annotation[] = this.extractRawShapes(objects, false);
@@ -616,7 +602,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   deleteAnnotations() {
-    //Dispatch actions to delete annotations
     this.canvasAnnotationsDeleted.emit({
       itemId: this.takeoffIdToDelete,
       itemDescription: null
