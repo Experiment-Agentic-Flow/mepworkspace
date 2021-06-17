@@ -1,9 +1,11 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Site } from '@hcworkspace/data-models/estimate-models';
 import { SitesFacade } from '@hcworkspace/shared/sites/data-access';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-sites',
@@ -15,13 +17,31 @@ export class SitesComponent implements OnInit {
   isPanelOpen$: Observable<boolean>;
   isSpinnerVisible$: Observable<boolean>;
   selectedSite: Site;
+  isFormChanged = false;
+  isEdit = false;
+  alive = true;
+  @ViewChild('sitesPanel') sitesPanel;
 
-  constructor(private sitesFacade: SitesFacade, private router: Router, private transloco: TranslocoService) {}
+  constructor(
+    private sitesFacade: SitesFacade,
+    private router: Router,
+    private transloco: TranslocoService,
+    private confirmationDialog: ConfirmationDialog
+  ) {}
 
   ngOnInit() {
     this.sites$ = this.sitesFacade.sites$;
     this.isPanelOpen$ = this.sitesFacade.isPanelOpen$;
     this.isSpinnerVisible$ = this.sitesFacade.isBusy$;
+    this.sitesFacade.siteFormAlteredStatus$.pipe(takeWhile(() => this.alive)).subscribe((submitSiteStatus) => {
+      if (submitSiteStatus) {
+        this.sitesPanel.reset();
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.alive = false;
   }
 
   composeSiteAddress = (site: Site) => {
@@ -72,5 +92,31 @@ export class SitesComponent implements OnInit {
 
   onDeleteSite(siteId: string) {
     this.sitesFacade.deleteSite(siteId);
+  }
+
+  onSiteFormChanged(formChanged: { isChangedForm: boolean; isEdit: boolean }) {
+    this.isFormChanged = formChanged.isChangedForm;
+    this.isEdit = formChanged.isEdit;
+  }
+
+  canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
+    if (!this.isFormChanged) {
+      this.sitesFacade.closePanel();
+      return true;
+    }
+    const navigateAway$: Subject<boolean> = new Subject<boolean>();
+    this.quitDialog().then((dialogResult: any) => {
+      if (dialogResult) {
+        this.sitesFacade.closePanel();
+      }
+      navigateAway$.next(dialogResult);
+    });
+    return navigateAway$;
+  }
+
+  quitDialog() {
+    return this.isEdit
+      ? this.confirmationDialog.quitEditConfirmation()
+      : this.confirmationDialog.quitCreateConfirmation();
   }
 }

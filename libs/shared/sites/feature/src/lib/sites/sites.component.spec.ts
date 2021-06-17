@@ -1,4 +1,5 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { async, ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { SitesFacade } from '@hcworkspace/shared/sites/data-access';
 import { Site } from '@hcworkspace/data-models/estimate-models';
@@ -6,27 +7,50 @@ import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxDataGridModule } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { SitesComponent } from './sites.component';
 import { RouterTestingModule } from '@angular/router/testing';
+import * as dialog from 'devextreme/ui/dialog';
 
 describe('SitesComponent', () => {
   let component: SitesComponent;
   let fixture: ComponentFixture<SitesComponent>;
   let sitesFacadeStub: SitesFacade;
 
-  const sites: Site[] = [
-    {
-      id: '3121',
-      name: 'name example',
-      stateProvince: 'state example',
-      postalCode: 'postal example',
-      country: 'country example',
-      city: 'city example',
-      addressLine1: 'ad1',
-      addressLine2: 'ad2',
-    },
-  ];
+  const testSite: Site = {
+    id: '123',
+    name: 'test',
+    addressLine1: 'testAddress1',
+    addressLine2: 'testAddress2',
+    city: 'testCity',
+    stateProvince: 'testStateprovince',
+    postalCode: 'testPostalCode',
+    country: 'testCountry',
+  };
+
+  const sites: Site[] = [testSite];
+
+  const testSiteCountryTranslation: Site = {
+    id: '5819',
+    name: 'Name',
+    addressLine1: 'AddLine1',
+    addressLine2: 'AddLine2',
+    city: 'City',
+    stateProvince: 'Region',
+    postalCode: 'Zip',
+    country: 'DE',
+  };
+
+  const emptySite: Site = {
+    id: '',
+    name: '',
+    addressLine1: '',
+    addressLine2: '',
+    city: '',
+    stateProvince: '',
+    postalCode: '',
+    country: '',
+  };
 
   sitesFacadeStub = <any>{
     openPanel() {},
@@ -40,6 +64,9 @@ describe('SitesComponent', () => {
       return of(false);
     },
     get isSpinnerVisible$() {
+      return of(false);
+    },
+    get siteFormAlteredStatus$() {
       return of(false);
     },
   };
@@ -98,6 +125,34 @@ describe('SitesComponent', () => {
       expect(emits).toEqual(sites);
     });
   }));
+
+  it('should reset sites panel when alter action succeed', () => {
+    spyOnProperty(sitesFacadeStub, 'siteFormAlteredStatus$').and.returnValue(of(true));
+
+    fixture = TestBed.createComponent(SitesComponent);
+    component = fixture.componentInstance;
+
+    const sitesPanelComponent = jasmine.createSpyObj('SitesPanelComponent', ['reset']);
+    component.sitesPanel = sitesPanelComponent;
+
+    fixture.detectChanges();
+
+    expect(sitesPanelComponent.reset).toHaveBeenCalled();
+  });
+
+  it('should not reset sites panel when alter action failed', () => {
+    spyOnProperty(sitesFacadeStub, 'siteFormAlteredStatus$').and.returnValue(of(false));
+
+    fixture = TestBed.createComponent(SitesComponent);
+    component = fixture.componentInstance;
+
+    const sitesPanelComponent = jasmine.createSpyObj('SitesPanelComponent', ['reset']);
+    component.sitesPanel = sitesPanelComponent;
+
+    fixture.detectChanges();
+
+    expect(sitesPanelComponent.reset).not.toHaveBeenCalled();
+  });
 
   using
     .cases(
@@ -163,14 +218,7 @@ describe('SitesComponent', () => {
 
   it('should compose site address from all address details and translate country code', () => {
     const translatedCountry = 'Germany';
-    const site = {
-      addressLine1: 'AddLine1',
-      addressLine2: 'AddLine2',
-      city: 'City',
-      stateProvince: 'Region',
-      postalCode: 'Zip',
-      country: 'DE',
-    };
+    const site = testSiteCountryTranslation;
     const expectedAddress = ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', translatedCountry]
       .filter(Boolean)
       .join(', ');
@@ -236,16 +284,7 @@ describe('SitesComponent', () => {
   });
 
   it('onOpenSitesPanel should reset the selected site', () => {
-    const expectedSite: Site = {
-      id: '',
-      name: '',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
-    };
+    const expectedSite: Site = emptySite;
 
     component.onOpenSitesPanel();
 
@@ -261,16 +300,7 @@ describe('SitesComponent', () => {
   });
 
   it('onSaveSite should save the site', () => {
-    const site: Site = {
-      id: '123',
-      name: 'test',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: 'testCountry',
-    };
+    const site: Site = testSite;
     spyOn(sitesFacadeStub, 'saveSite');
 
     component.onSaveSite(site);
@@ -292,16 +322,7 @@ describe('SitesComponent', () => {
   });
 
   it('openSitePanelForEdit should set the selectedSite to the given value', () => {
-    const expectedSite: Site = {
-      id: '123',
-      name: 'test',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: 'testCountry',
-    };
+    const expectedSite: Site = testSite;
     const receivedData = {
       data: expectedSite,
     };
@@ -321,4 +342,171 @@ describe('SitesComponent', () => {
     expect(sitesFacadeStub.deleteSite).toHaveBeenCalledTimes(1);
     expect(sitesFacadeStub.deleteSite).toHaveBeenCalledWith(expectedSiteId);
   });
+
+  using.cases([true], [false]).it('onSiteFormChanged should set isEdit to the given value', (testValue) => {
+    const testFormChange = {
+      isChangedForm: true,
+      isEdit: testValue,
+    };
+
+    component.onSiteFormChanged(testFormChange);
+
+    expect(component.isEdit).toEqual(testValue);
+  });
+
+  using.cases([true], [false]).it('onSiteFormChanged should set isChangedForm to the given value', (testValue) => {
+    const testFormChange = {
+      isChangedForm: testValue,
+      isEdit: true,
+    };
+
+    component.onSiteFormChanged(testFormChange);
+
+    expect(component.isFormChanged).toEqual(testValue);
+  });
+
+  it('quitDialog should call quitEditConfirmation when isEdit is true', () => {
+    component.isEdit = true;
+    const confirmationService = TestBed.inject(ConfirmationDialog);
+    const editConfirmationSpy = spyOn(confirmationService, 'quitEditConfirmation');
+    const createConfirmationSpy = spyOn(confirmationService, 'quitCreateConfirmation');
+    fixture.detectChanges();
+
+    component.quitDialog();
+
+    expect(editConfirmationSpy).toHaveBeenCalledTimes(1);
+    expect(createConfirmationSpy).toHaveBeenCalledTimes(0);
+  });
+
+  it('quitDialog should call quitCreateConfirmation when isEdit is false', () => {
+    component.isEdit = false;
+
+    const confirmationService = TestBed.inject(ConfirmationDialog);
+    const editConfirmationSpy = spyOn(confirmationService, 'quitEditConfirmation');
+    const createConfirmationSpy = spyOn(confirmationService, 'quitCreateConfirmation');
+    fixture.detectChanges();
+
+    component.quitDialog();
+
+    expect(editConfirmationSpy).toHaveBeenCalledTimes(0);
+    expect(createConfirmationSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('canDeactivate should return true when isFormChanged is false', () => {
+    component.isFormChanged = false;
+    fixture.detectChanges();
+
+    const result = component.canDeactivate();
+
+    expect(result).toBeTruthy();
+  });
+
+  it('canDeactivate should call closePanel when isFormChanged is false', () => {
+    component.isFormChanged = false;
+    spyOn(sitesFacadeStub, 'closePanel');
+
+    component.canDeactivate();
+
+    expect(sitesFacadeStub.closePanel).toHaveBeenCalledTimes(1);
+  });
+
+  using.cases([true], [false]).it(
+    'canDeactivate should return false when isFormChanged is true and confirmationDialog returns false',
+    fakeAsync((isEdit) => {
+      const formChanged = {
+        isChangedForm: true,
+        isEdit: isEdit,
+      };
+      component.onSiteFormChanged(formChanged);
+      fixture.detectChanges();
+      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+        show() {
+          return Promise.resolve(false);
+        },
+      });
+
+      const result$ = component.canDeactivate() as Observable<boolean>;
+      tick(1000);
+
+      expect(confirmSpy).toHaveBeenCalled();
+      result$.subscribe((result) => {
+        fixture.detectChanges();
+        expect(result).toBeFalsy();
+      });
+    })
+  );
+
+  using.cases([true], [false]).it(
+    'canDeactivate should return true when isFormChanged is true and confirmationDialog returns true',
+    fakeAsync((isEdit) => {
+      const formChanged = {
+        isChangedForm: true,
+        isEdit: isEdit,
+      };
+      component.onSiteFormChanged(formChanged);
+      fixture.detectChanges();
+      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+        show() {
+          return Promise.resolve(true);
+        },
+      });
+
+      const result$ = component.canDeactivate() as Observable<boolean>;
+      tick(1000);
+
+      expect(confirmSpy).toHaveBeenCalled();
+      result$.subscribe((result) => {
+        fixture.detectChanges();
+        expect(result).toBeTruthy();
+      });
+    })
+  );
+
+  using.cases([true], [false]).it(
+    'canDeactivate should call closePanel when isFormChanged is true and confirmationDialog returns true',
+    fakeAsync((isEdit) => {
+      const formChanged = {
+        isChangedForm: true,
+        isEdit: isEdit,
+      };
+      component.onSiteFormChanged(formChanged);
+      fixture.detectChanges();
+      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+        show() {
+          return Promise.resolve(true);
+        },
+      });
+      spyOn(sitesFacadeStub, 'closePanel').and.callThrough();
+
+      component.canDeactivate() as Observable<boolean>;
+      tick(1000);
+
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(sitesFacadeStub.closePanel).toHaveBeenCalledTimes(1);
+    })
+  );
+
+  using.cases([true], [false]).it(
+    'canDeactivate should not call closePanel when isFormChanged is true and confirmationDialog returns false',
+    fakeAsync((isEdit) => {
+      const formChanged = {
+        isChangedForm: true,
+        isEdit: isEdit,
+      };
+      component.onSiteFormChanged(formChanged);
+      fixture.detectChanges();
+      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+        show() {
+          return Promise.resolve(false);
+        },
+      });
+      spyOn(sitesFacadeStub, 'closePanel').and.callThrough();
+
+      component.canDeactivate() as Observable<boolean>;
+      tick(1000);
+
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(sitesFacadeStub.closePanel).toHaveBeenCalledTimes(0);
+    })
+  );
 });
