@@ -119,15 +119,21 @@ describe('SummaryNewComponent', () => {
     expect(canDeactivateChangedSpy).toHaveBeenCalledWith(true);
   });
 
-  it('should set new application navigation observable based on new application feature from state service', () => {
+  it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
     const stateService = TestBed.inject(StateService);
     stateService.featureNewApplicationNavigation$ = of(true);
+    const newNavigationValues = [];
 
     const fixture = TestBed.createComponent(SummaryNewComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
+    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
+      newNavigationValues.push(value);
+      done();
+    });
 
-    component.isNewApplicationNavigationEnabled$.subscribe((value) => expect(value).toEqual(true));
+    expect(newNavigationValues.length).toBe(1);
+    expect(newNavigationValues[0]).toEqual(true);
   });
 
   describe('notifications', () => {
