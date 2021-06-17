@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'hcworkspace-settings-management',
+  selector: 'mep-settings-management',
   templateUrl: './settings-management.component.html',
   styleUrls: ['./settings-management.component.scss']
 })

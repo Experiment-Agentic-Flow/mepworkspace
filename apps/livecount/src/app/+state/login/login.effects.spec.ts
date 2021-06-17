@@ -14,11 +14,9 @@ import { mepCredentialServiceStub } from 'apps/livecount/stubs/servicesStubs';
 
 import { LoginEffects } from './login.effects';
 import {
-  CheckoutLicense,
   ClearCustomerState,
   ClearLicenseState,
   CustomerActionTypes,
-  CustomerClaimAdded,
   CustomerFacade,
   CustomerSelected,
   LicenseActionTypes,
@@ -28,7 +26,6 @@ import {
 } from '@hcworkspace/shared/mep-license/data-access';
 import { ROUTE_PATHS } from './../../app.constants';
 import { EstimatesActionTypes } from '@hcworkspace/hcui/estimates/data-access';
-import { doesNotReject } from 'assert';
 
 describe('LoginEffects', () => {
   let actions$: Observable<any>;
