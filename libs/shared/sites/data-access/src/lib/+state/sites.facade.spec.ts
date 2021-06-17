@@ -17,17 +17,19 @@ describe('SitesFacade', () => {
     siteFormAlteredStatus: false,
   };
 
+  const testSite: Site = {
+    id: '2000',
+    name: '__Test1__',
+    addressLine1: '__TestAddressLine1__',
+    addressLine2: '__TestAddressLine12__',
+    city: '__TestCity1__',
+    country: '__TestCountry1__',
+    stateProvince: '__TestProvince1__',
+    postalCode: '__TestPostalCode1__',
+  };
+
   const testSites: Site[] = [
-    {
-      id: '2000',
-      name: '__Test1__',
-      addressLine1: '__TestAddressLine1__',
-      addressLine2: '__TestAddressLine12__',
-      city: '__TestCity1__',
-      country: '__TestCountry1__',
-      stateProvince: '__TestProvince1__',
-      postalCode: '__TestPostalCode1__',
-    },
+    testSite,
     {
       id: '5000',
       name: '__Test2__',
@@ -39,17 +41,6 @@ describe('SitesFacade', () => {
       postalCode: '__TestPostalCode2__',
     },
   ];
-
-  const testSite: Site = {
-    id: '2000',
-    name: '__Test1__',
-    addressLine1: '__TestAddressLine1__',
-    addressLine2: '__TestAddressLine12__',
-    city: '__TestCity1__',
-    country: '__TestCountry1__',
-    stateProvince: '__TestProvince1__',
-    postalCode: '__TestPostalCode1__',
-  };
 
   let store: MockStore<SitesState>;
 

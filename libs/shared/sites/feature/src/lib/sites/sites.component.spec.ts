@@ -17,19 +17,6 @@ describe('SitesComponent', () => {
   let fixture: ComponentFixture<SitesComponent>;
   let sitesFacadeStub: SitesFacade;
 
-  const sites: Site[] = [
-    {
-      id: '3121',
-      name: 'name example',
-      stateProvince: 'state example',
-      postalCode: 'postal example',
-      country: 'country example',
-      city: 'city example',
-      addressLine1: 'ad1',
-      addressLine2: 'ad2',
-    },
-  ];
-
   const testSite: Site = {
     id: '123',
     name: 'test',
@@ -40,6 +27,8 @@ describe('SitesComponent', () => {
     postalCode: 'testPostalCode',
     country: 'testCountry',
   };
+
+  const sites: Site[] = [testSite];
 
   const testSiteCountryTranslation: Site = {
     id: '5819',

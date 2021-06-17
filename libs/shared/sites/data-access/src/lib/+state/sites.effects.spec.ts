@@ -31,19 +31,6 @@ describe('SitesEffects', () => {
     },
   };
 
-  const testSites: Site[] = [
-    {
-      id: '1232',
-      name: 'site name',
-      addressLine1: 'address 1',
-      addressLine2: 'address 2',
-      city: 'City example',
-      country: 'Country example',
-      postalCode: '2321',
-      stateProvince: 'my region',
-    },
-  ];
-
   const testSite: Site = {
     id: '1232',
     name: 'site name',
@@ -54,6 +41,8 @@ describe('SitesEffects', () => {
     postalCode: '2321',
     stateProvince: 'my region',
   };
+
+  const testSites: Site[] = [testSite];
 
   beforeEach(() => {
     TestBed.configureTestingModule({
