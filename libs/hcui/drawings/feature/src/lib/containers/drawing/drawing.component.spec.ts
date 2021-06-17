@@ -42,7 +42,6 @@ describe('DrawingComponent', () => {
 
   @Component({ selector: 'mep-file-upload-serverless', template: '' })
   class FileUploadServerlessStubComponent {
-    @Input() uploadUrl: string;
     @Input() httpHeaders: { Authorization: string };
     @Input() estimateId: string;
     @Input() conversionId: string;
@@ -310,24 +309,6 @@ describe('DrawingComponent', () => {
 
       expect(uploadComponentStub).toBeDefined();
       expect(uploadComponentStub.httpHeaders).toEqual({ Authorization: 'Bearer -accessToken-' });
-    });
-
-    it('should bind the serverless file upload components upload url property with an upload url based on the drawings URI', () => {
-      const configStub = TestBed.inject(DrawingsDataAccessConfig);
-      configStub.drawingsConvertURI = 'www.convert.com';
-
-      const stateService = TestBed.inject(StateService);
-      stateService.featureServerlessConversion$ = of(true);
-
-      const testfixture = TestBed.createComponent(DrawingComponent);
-      testfixture.detectChanges();
-
-      const uploadComponentStub = testfixture.debugElement
-        .queryAll(By.directive(FileUploadServerlessStubComponent))
-        .map(e => e.injector.get(FileUploadServerlessStubComponent))[0];
-
-      expect(uploadComponentStub).toBeDefined();
-      expect(uploadComponentStub.uploadUrl).toEqual('www.convert.com/convert');
     });
   })
 
