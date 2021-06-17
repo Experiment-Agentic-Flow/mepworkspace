@@ -84,7 +84,6 @@ export const environment: IEnvironment = {
   },
   get drawingConvertServerlessURI() {
    return "https://dev-mepplatform.azure-api.net/conversionserverless";
-  //   return "http://localhost:7071/api";
   },
   get drawingScalesURI() {
     return "https://dev-services.trimbleplatform.ninja/canvasutilities";
@@ -108,7 +107,6 @@ export const environment: IEnvironment = {
   },
   get featureFlagURI() {
     return "https://dev-services.trimbleplatform.ninja/featureflags";
-   // return "http://localhost:29798/featureflags"; 
   },
   get ipServiceURI() {
     return "https://api.ipify.org?format=json";
