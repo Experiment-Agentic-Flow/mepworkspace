@@ -4,15 +4,13 @@ import { RegionPage, Region } from "../pages/region.page";
 import { createNewEstimate, editEstimate, deleteEstimate, saveEditedEstimate, duplicateEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
-import { getEstimateRegion, getEstimateCurrency, getEstimateMesaurementUnit, getEstimateLaborUnit, getEstimateStatus, getContractManagementEnabledFlag } from '../../../src/libs/authenticate/utils/region-settings-helper.util';
+import { getEstimateRegion, getEstimateCurrency, getEstimateMesaurementUnit, getEstimateLaborUnit, getEstimateStatus } from '../../../src/libs/authenticate/utils/region-settings-helper.util';
 import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
-import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
 import { DeselectOptions } from '../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
 
 describe('Verify Region Selection Screen CA Functionalities', () => {
   const regionPage = new RegionPage();
   const drawingsPage = new DrawingsPage();
-  const estimatesPage = new EstimatesPage();
   const estimateName = generateUniqueName('CA Estimate Region');
   const estimateName_Edit = generateUniqueName('CA Estimate Region Edit');
   const estimateName_Duplicate = generateUniqueName('CA Estimate Region Duplicate');
@@ -69,10 +67,6 @@ describe('Verify Region Selection Screen CA Functionalities', () => {
     expect(await getEstimateMesaurementUnit(estimateName_Duplicate)).toContain('US customary units (feet, inches)');
     expect(await getEstimateLaborUnit(estimateName_Duplicate)).toContain('Trimble Labor');
     expect(await getEstimateStatus(estimateName_Duplicate)).toContain('Draft');
-  });
-  it('Test09 Ensure ContractMangementFlag for CA region', async () => {
-    await estimatesPage.navigate();
-    expect(await getContractManagementEnabledFlag()).toBe(undefined);
   });
   afterAll(async (done) => {
     await deleteEstimate(estimateName_Edit);

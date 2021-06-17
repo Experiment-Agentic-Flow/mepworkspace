@@ -21,6 +21,7 @@ export const sharedSitesFeatureRoutes: Route[] = [
     pathMatch: 'full',
     resolve: [SitesResolverService],
     canActivate: [FeatureFlagGuard],
+    canDeactivate: [SharedCanDeactivateGuard],
     data: { featureFlagGuard: { name: 'TruEst_ContractManagement', redirectTo: 'estimates' } }
   },
   {
