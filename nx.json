@@ -391,6 +391,9 @@
     },
     "teklamep-shared-filters": {
       "tags": []
+    },
+    "livecount-graphical-takeoff-feature": {
+      "tags": ["scope:livecount", "type:feature"]
     }
   }
 }

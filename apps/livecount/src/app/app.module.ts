@@ -53,7 +53,7 @@ import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcwork
 import { StateService as SharedDrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/feature';
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
-import { SharedAnnotationsFeatureModule, StateService as SharedAnnonationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
+import { StateService as SharedAnnonationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
 import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotations/data-access';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { StateService as CanvasStateServiceInterface } from '@hcworkspace/canvas';
@@ -83,7 +83,7 @@ import { HotkeyModule } from 'angular2-hotkeys';
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     HotkeyModule.forRoot(),
-    SharedAnnotationsFeatureModule,
+    // LivecountGraphicalTakeoffFeatureModule,
     GainsightModule.forRoot({} as any), // TODO: add config
     MepfeatureModule.forRoot({} as any), //TODO: add config
     LoggerModule.forRoot({} as any), //TODO: add config

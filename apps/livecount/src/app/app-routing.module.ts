@@ -1,28 +1,15 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { Route, RouterModule, Routes } from '@angular/router';
+import { RouterModule, Routes } from '@angular/router';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 // TODO: these libraries shared with hcui are not in a shared scope
 import { MepCustomerComponent, CustomerResolverService } from '@hcworkspace/shared/mep-license/feature';
 import { EstimatesGuard, estimatesRoutes } from '@hcworkspace/hcui/estimates/feature';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/hcui/drawings/feature';
-
 import { CustomerGuard } from './services/guards/customer.guard';
 import { ROUTE_PATHS } from './app.constants';
-import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/annotations/feature';
 import { CanvasFrameworkResolver } from '@hcworkspace/canvas';
-
-const graphicalTakeofRoutes: Route[] = [
-  {
-    path: '',
-    component: DrawingsCanvasBaseComponent,
-    canActivate: [MepAuthenticateGuard, EstimatesGuard],
-    data: {
-      estimatesGuard: { redirectTo: ROUTE_PATHS.ESTIMATES }
-    }
-  }
-];
 
 const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.ESTIMATES, pathMatch: 'full' },
@@ -43,8 +30,9 @@ const routes: Routes = [
     },
   },
   {
-    path: ROUTE_PATHS.GRAPHICAL_TAKEOFF,
-    children: [...graphicalTakeofRoutes],
+    path: ROUTE_PATHS.GRAPHICAL_TAKEOFF,    
+    loadChildren: () =>
+      import('@hcworkspace/livecount/graphical-takeoff/feature').then((m) => m.LivecountGraphicalTakeoffFeatureModule),
     resolve: { DrawingsResolver, canvasFramework: CanvasFrameworkResolver },
     canActivate: [MepAuthenticateGuard, CustomerGuard, EstimatesGuard],
     data: {
