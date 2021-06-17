@@ -21,7 +21,7 @@ import { SharedDrawingsStateService } from './module-services/shared-drawings-st
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { NavigationService } from './services/navigation.service';
 
-import { MepfeatureModule } from '@hcworkspace/mepfeature';
+import { MepfeatureModule, MepFeatureApi, MepFeatureAuthApi} from '@hcworkspace/mepfeature';
 import { LoggerModule } from '@hcworkspace/logger';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -59,6 +59,12 @@ import { annotationsConfig } from './module-configs/annotations.config';
 import { StateService as CanvasStateServiceInterface } from '@hcworkspace/canvas';
 import { CanvasStateService } from './module-services/canvas-state.service';
 import { HotkeyModule } from 'angular2-hotkeys';
+import { mepFeatureConfig } from './module-configs/mep-feature.config';
+import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
+import { MepFeatureAuthService } from './module-services/MepFeatureAuthService';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { UtilsCommonStateService } from './module-services/utils-common-state.service';
+import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/utils-common';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -78,14 +84,15 @@ import { HotkeyModule } from 'angular2-hotkeys';
     EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule,
+    FeatureToggleModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
-    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
+    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),   
     HotkeyModule.forRoot(),
     SharedAnnotationsFeatureModule,
     GainsightModule.forRoot({} as any), // TODO: add config
-    MepfeatureModule.forRoot({} as any), //TODO: add config
+    MepfeatureModule.forRoot(mepFeatureConfig), //TODO: add config
     LoggerModule.forRoot({} as any), //TODO: add config
     TranslocoModule,
     AppRoutingModule,
@@ -114,6 +121,9 @@ import { HotkeyModule } from 'angular2-hotkeys';
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnonationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: CanvasStateServiceInterface, useExisting: CanvasStateService },
+    { provide: MepFeatureApi, useExisting: MepFeatureApiService },
+    { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
+    { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     NotificationsFacade,
   ],
   bootstrap: [AppComponent],

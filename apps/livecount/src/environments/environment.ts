@@ -37,4 +37,6 @@ export const environment: IEnvironment = {
     notificationsURI: 'https://dev-portal.mepdevelopment.com/notifications',
     notificationsHubName: 'NotificationHub',
   },
+  featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
+  systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
 };
