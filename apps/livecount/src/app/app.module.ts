@@ -60,8 +60,8 @@ import { StateService as CanvasStateServiceInterface } from '@hcworkspace/canvas
 import { CanvasStateService } from './module-services/canvas-state.service';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
-import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
-import { MepFeatureAuthService } from './module-services/MepFeatureAuthService';
+import { MepFeatureApiService } from './module-services/mep-feature-api.service';
+import { MepFeatureAuthService } from './module-services/mep-feature-auth.service';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/utils-common';

@@ -4,7 +4,7 @@ import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-settings',
+  selector: 'mep-settings-management',
   templateUrl: './settings-management.component.html',
   styleUrls: ['./settings-management.component.scss']
 })

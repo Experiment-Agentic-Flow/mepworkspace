@@ -29,7 +29,7 @@ describe('SharedSettingsStateService', () => {
     expect(loadUserAppSettingsSpy).toHaveBeenCalled();
   });
 
-  it('should call loadUserAppSettings', () => { 
+  it('should call saveUserAppSettings', () => { 
     const applicationSettingsFacade: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
     const saveUserAppSettingsSpy = spyOn(applicationSettingsFacade, 'saveUserAppSettings');
 
