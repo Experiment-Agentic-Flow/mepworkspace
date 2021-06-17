@@ -1,5 +1,6 @@
 export * from './lib/estimate-models.module';
 export * from './lib/models/settings-models/company-settings.model';
+export * from './lib/models/settings-models/user-settings';
 export * from './lib/models/physical-drawing.model';
 export * from './lib/models/featureToggle-model';
 
