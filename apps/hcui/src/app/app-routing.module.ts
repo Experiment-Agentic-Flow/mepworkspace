@@ -318,7 +318,7 @@ const appRoutes: Routes = [
     path: 'graphicaltakeoff/settings', 
     children: [ ...settingsRoutes ],
     data: { featureFlagGuard: { name: 'TruEst_LC_Settings' , redirectTo: 'estimates' } },
-    canActivate: [ MepAuthenticateGuard, FeatureFlagGuard ]
+    canActivate: [ MepAuthenticateGuard, AccessGuard, FeatureFlagGuard ]
   },
 ];
 
