@@ -1,14 +1,37 @@
+@import '../../../../../trimbleStyles/colors.scss';
 #centralContainer {
   max-height: calc(100% - 40px);
 
   .sidebar-no-expanded ::ng-deep .menu-text {
     display: none;
   }
+  .sidebar-no-expanded ::ng-deep .sub-menu-text {
+    margin-left: 16px;
+  }
+  .sidebar-no-expanded ::ng-deep .menu-text.menu-text-children {
+    display: inline-block;
+  }
   .sidebar-no-expanded ::ng-deep .menu-icon {
     padding-right: 0;
   }
   .sidebar-no-expanded ::ng-deep .menu-item-content {
     padding-left: 8px;
+  }
+
+  .sidebar-no-expanded ::ng-deep .menu-children {
+    position: fixed;
+    width: 230px;
+    z-index: 1000;
+    margin-left: 5px;
+    margin-top: -40px;
+    a {
+      width: 100%;
+      background: $col_trimble_blue_dark;
+    }
+  }
+
+  .sidebar-no-expanded ::ng-deep .sub-menu {
+    display: flex;
   }
   .sidebar-no-expanded ::ng-deep #left-sidebar {
     ::ng-deep .menu-toggle-arrow {

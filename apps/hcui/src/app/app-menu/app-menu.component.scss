@@ -4,7 +4,6 @@
 
   ul {
     list-style-type: none;
-    margin-top: 10px;
     width: 100%;
   }
   li {
@@ -21,8 +20,9 @@
     height: 40px;
     width: 100%;
   }
-  a:hover {
-    background: $col_trimble_blue;
+  a:hover,
+  .menu-children-container:hover {
+    background: $col_trimble_blue !important;
   }
   a:active {
     background: $col_trimble_blue_mid;
@@ -58,7 +58,7 @@
   }
 
   ul.menu-children {
-    padding-left: 0;
+    padding-left: 40px;
   }
   .expanded {
     cursor: pointer;
