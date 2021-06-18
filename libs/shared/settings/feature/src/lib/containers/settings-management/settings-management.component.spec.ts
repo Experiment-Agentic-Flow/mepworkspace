@@ -16,7 +16,6 @@ describe('SettingsManagementComponent', () => {
   }
   beforeEach(async () => {
     const stateServiceStub = <any>{
-      loadUserAppSettings() { },
       userAppData$: of(''),
       saveUserAppSettings() { }
     };
@@ -47,11 +46,14 @@ describe('SettingsManagementComponent', () => {
   describe('ngOnChanges()', () => {
     it('should call userAppData from application settings and get data', async(() => {
       const user = {
-        id: '2', value: {
-          verticalLength: '',
-          adderValue: 0,
-          showOnDrawing: true
-        }
+        id: '2',
+          value: {
+            canvasSettings: {
+              verticalLength: '',
+              adderValue: 0,
+              showOnDrawing: true
+            }
+          }
       };
       component.userSettingsViewModel = user;
 

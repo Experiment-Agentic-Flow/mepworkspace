@@ -40,38 +40,6 @@
     font-weight: 700;
 }
 
-::ng-deep .user-settings-conatiner .dx-tabpanel > .dx-tabpanel-tabs .dx-tabs {
-    background-color: $col_trimble_blue_mid;
-    color: $col_trimble_blue_mid;
-}
-.settings-header {
-    background-color: $col_trimble_blue_mid;
-    padding: 15px;
-    color: $col_white;
-    font-size: 16px;
-}
-
-::ng-deep .user-settings-conatiner .dx-tab {
-    background-color: $col_trimble_blue_mid;
-}
-::ng-deep .user-settings-conatiner .dx-tabpanel > .dx-tabpanel-tabs .dx-tabs .dx-tab {
-    color: $col_trimble_blue_mid;
-}
-::ng-deep .user-settings-conatiner .dx-tab.dx-tab-selected {
-   background-color:$col_white;
-    color: #333;
-}
-::ng-deep .user-settings-conatiner .dx-tabpanel > .dx-tabpanel-tabs .dx-tabs .dx-tab .dx-tab-content {
-    color: $col_white;
-}
-::ng-deep .user-settings-conatiner .dx-tabpanel > .dx-tabpanel-tabs .dx-tab.dx-tab-active .dx-tab-content,
-.dx-tabpanel > .dx-tabpanel-tabs .dx-tab.dx-tab-selected .dx-tab-content {
-    color: $col_trimble_blue_mid;
-}
-::ng-deep .user-settings-conatiner .dx-tab.dx-tab-selected .dx-tab-content .label-weight {
-    color: $col_trimble_blue_mid;
-}
-
 .invalid {
     color: $col_red;
     font-size: 10px;

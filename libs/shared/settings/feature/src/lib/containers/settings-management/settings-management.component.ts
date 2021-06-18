@@ -16,15 +16,14 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       canvasSettings: {
         verticalLength: '',
         adderValue: 0,
-        showOnDrawing: true
+        showOnCanvas: true
       }
     }
   }
+  tabs = [{ name: 'userSettings.userSettings', disabled: false }];
   userSettingsViewModel: UserSettings;
 
-  constructor(private stateService: StateService) {
-    this.stateService.loadUserAppSettings();
-  }
+  constructor(private stateService: StateService) {}
 
   ngOnInit() {
     this.stateService.userAppData$.pipe(takeWhile(() => this.alive))

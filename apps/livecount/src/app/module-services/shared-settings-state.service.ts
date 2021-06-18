@@ -7,12 +7,14 @@ import { StateService } from '@hcworkspace/shared/settings/feature';
 })
 export class SharedSettingsStateService extends StateService {
   userAppData$: Observable<any>;
+  userAppDataLoaded$: Observable<any>;
 
   constructor(
     private applicationSettingsFacade: ApplicationSettingsFacade
   ) {
     super();
     this.userAppData$ = this.applicationSettingsFacade.userAppData$;
+    this.userAppDataLoaded$ = this.applicationSettingsFacade.userAppDataLoaded$;
   }
   loadUserAppSettings(){
     this.applicationSettingsFacade.loadUserAppSettings();

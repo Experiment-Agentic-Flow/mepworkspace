@@ -141,7 +141,7 @@ export class ApplicationSettingsEffects {
     run: (action: SaveUserAppSettings, state: ApplicationSettingsState) => {
       return this.userSettingsService.saveUserAppData(action.payload).pipe(
         map(data => {
-          this.toastService.success('saved successfully');
+          this.toastService.success(this.translocoService.translate('userSettings.userSettingssavedSuccess'));
           return new UserAppSettingsSaved(data);
         })
       );
