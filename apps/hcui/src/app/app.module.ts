@@ -1,4 +1,3 @@
-import { DirectCostsStateService } from './module-services/direct-costs-state.service';
 import { WbsStateApiService } from './module-services/wbs-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
@@ -131,7 +130,6 @@ import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcwork
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
-import { directCostsConfig } from './module-configs/direct-costs.config';
 import { ItemManagerStateService } from './module-services/item-manager-state.service';
 import { HcuiContentProvidersMyContentDataAccessModule } from '@hcworkspace/hcui/content-providers/my-content/data-access';
 import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotations/data-access';
@@ -166,10 +164,7 @@ import { WrapperAppComponent } from './wrapper-app/wrapper-app.component';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { TopNavigationComponent } from './top-navigation/top-navigation.component';
 import { LeftNavigationComponent } from './left-navigation/left-navigation.component';
-import { HcuiDirectCostsDataAccessModule } from '@hcworkspace/hcui/direct-costs/data-access';
-import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/feature';
 import { HcuiGraphicalTakeoffDataAccessModule } from '@hcworkspace/hcui/graphical-takeoff/data-access';
-import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/hcui/direct-costs/feature';
 import { StateService as PicklistStateServiceInterface } from '@hcworkspace/hcui/picklist/data-access';
 import { PickListStateService } from './module-services/picklist-state.service';
 import { sharedFeatureConfig } from './module-configs/shared-feature.config';
@@ -251,10 +246,6 @@ import { AppMenuComponent } from './app-menu/app-menu.component';
       useExisting: WbsStateApiService,
     },
     {
-      provide: DirectCostsStateServiceInterface,
-      useExisting: DirectCostsStateService,
-    },
-    {
       provide: CanvasStateServiceInterface,
       useExisting: CanvasStateService,
     },
@@ -330,8 +321,6 @@ import { AppMenuComponent } from './app-menu/app-menu.component';
     HcuiWbsDataAccessModule.forRoot(wbsConfig),
     HcuiGraphicalTakeoffDataAccessModule,
     HcuiEstimateExportDataAccessModule,
-    HcuiDirectCostsDataAccessModule.forRoot(directCostsConfig),
-    HcuiDirectCostsFeatureModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
