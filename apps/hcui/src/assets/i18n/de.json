@@ -653,7 +653,8 @@
       "nameLabel": "Name",
       "namePlaceholder": "Name eingeben",
       "nameRequired": "Name ist erforderlich",
-      "scaleLabel": "Masstab"
+      "scaleLabel": "Masstab",
+      "doNotAskAgainThisSession": "[Don't ask me again this session]"
     },
     "deleteTakeoff": {
       "title": "Artikel löschen",

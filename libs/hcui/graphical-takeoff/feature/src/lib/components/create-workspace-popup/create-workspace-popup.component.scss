@@ -11,6 +11,23 @@
   .item-required-mark {
     color: $col_red;
   }
+
+  .checkbox-container {
+    display: flex;
+    gap: $spacing-02;
+
+    input {
+      width: 16px;
+      height: 16px;
+    }
+
+    span {
+      font-size: 12px;
+      font-weight: 400;
+      color: $col_trimble_gray;
+      user-select: none;
+    }
+  }
 }
 
 ::ng-deep .createWorkspaceSelect.ng-dropdown-panel {

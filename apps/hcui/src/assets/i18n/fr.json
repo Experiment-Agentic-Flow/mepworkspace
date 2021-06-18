@@ -653,7 +653,8 @@
       "nameLabel": "Nom",
       "namePlaceholder": "Entrer un nom",
       "nameRequired": "Le nom est requis",
-      "scaleLabel": "Échelle"
+      "scaleLabel": "Échelle",
+      "doNotAskAgainThisSession": "[Don't ask me again this session]"
     },
     "deleteTakeoff": {
       "title": "Supprimer la sélection",
