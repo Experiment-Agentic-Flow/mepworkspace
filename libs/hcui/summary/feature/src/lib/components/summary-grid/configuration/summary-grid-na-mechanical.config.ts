@@ -46,7 +46,8 @@ export class SummaryGridNaMechanicalConfig {
       this.columnDefinitions.priceLaborUnit,
       this.columnDefinitions.priceTotal,
       this.columnDefinitions.laborTotal,
-      this.columnDefinitions.workBreakdown
+      this.columnDefinitions.workBreakdown,
+      this.columnDefinitions.drawingName
     ];
   }
 }

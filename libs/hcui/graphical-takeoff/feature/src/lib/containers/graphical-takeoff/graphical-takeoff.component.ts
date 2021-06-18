@@ -190,10 +190,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   ) {
     this.scales$ = stateService.allScales$;
     this.tools = this.toolsService.getCanvasTools();
-    this.activeDrawing$ = this.stateService.selectedDrawing$.pipe(
-      takeWhile(() => this.alive),
-      distinctUntilChanged()
-    );
+    this.activeDrawing$ = this.stateService.selectedDrawing$
+      .pipe(
+        takeWhile(() => this.alive),
+        distinctUntilChanged()
+      )
+      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
 
     this.activeCommand$ = this.stateService.activeCommand$;
 
@@ -484,7 +486,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.activeAnnotations = null;
     this.stateService.toggleAddTakeoffItemSlider(false);
-   
+
   };
 
   setActiveCommand(command: CanvasCommand) {
