@@ -68,7 +68,7 @@ describe('UserSettingsComponent', () => {
       component.ngOnChanges({ userSettingsViewModel: new SimpleChange({ currentValue: userData }, true, undefined) });
       fixture.detectChanges();
       component.userSettingsForm.controls['adderValue'].setValue(12);
-      component.userSettingsForm.controls['showOnDrawing'].setValue(true);
+      component.userSettingsForm.controls['showOnCanvas'].setValue(true);
       expect(component.formValuesChanges).toHaveBeenCalled();
     }));
 
@@ -77,7 +77,7 @@ describe('UserSettingsComponent', () => {
       component.ngOnChanges({ userSettingsViewModel: new SimpleChange({ currentValue: userData }, true, undefined) });
       fixture.detectChanges();
       component.userSettingsForm.controls['adderValue'].setValue(12);
-      component.userSettingsForm.controls['showOnDrawing'].setValue(true);
+      component.userSettingsForm.controls['showOnCanvas'].setValue(true);
       component.userSettingsForm.controls['verticalLength'].setValue('Adder');
       expect(component.formValuesChanges).toHaveBeenCalled();
     }));

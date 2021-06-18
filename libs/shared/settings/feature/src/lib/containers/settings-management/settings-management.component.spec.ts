@@ -51,7 +51,7 @@ describe('SettingsManagementComponent', () => {
             canvasSettings: {
               verticalLength: '',
               adderValue: 0,
-              showOnDrawing: true
+              showOnCanvas: true
             }
           }
       };
