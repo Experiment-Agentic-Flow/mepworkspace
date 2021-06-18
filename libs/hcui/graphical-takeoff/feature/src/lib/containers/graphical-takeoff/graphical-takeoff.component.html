@@ -29,7 +29,7 @@
   </mep-calibrate-drawing-pane>
 </div>
 
-<div id="takeoffMasterContainer">
+<div id="takeoffMasterContainer" [ngStyle]="{ 'height': (isNewApplicationNavigationEnabled$ | async) ? 'calc(100vh - 154px)' : '100%' }">
   <!-- Delete Dialog -->
   <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'graphicalTakeoff.deleteTakeoff'">
     <dx-popup

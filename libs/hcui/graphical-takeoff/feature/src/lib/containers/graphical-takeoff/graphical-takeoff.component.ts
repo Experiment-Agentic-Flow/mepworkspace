@@ -106,6 +106,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isDeleteTakeoffDialogVisible;
   isEUContent: boolean;
   isMetric = false;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
   isNoDrawing = false;
   isRemoveDialogVisible = false;
   isScaleSet = false;
@@ -206,6 +207,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.annotationGroups$
       .pipe(takeWhile(() => this.alive))
       .subscribe((groups) => (this.annotationGroups = groups));
+    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   ngOnInit() {
@@ -484,7 +486,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.activeAnnotations = null;
     this.stateService.toggleAddTakeoffItemSlider(false);
-   
+
   };
 
   setActiveCommand(command: CanvasCommand) {
