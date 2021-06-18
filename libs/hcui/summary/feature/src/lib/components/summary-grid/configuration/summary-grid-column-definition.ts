@@ -242,6 +242,16 @@ export class SummaryGridColumnDefinition {
     });
   }
 
+  get drawingName(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'drawingName',
+      caption: this.translocoService.translate('summary.grouping.drawing'),
+      visible: false,
+      allowFiltering: true,
+      allowGrouping: true
+    });
+  }
+
   localizeNumber = (value:number, minimumFractionDigits: number, maximumFractionDigits:number) =>
     this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {minimumFractionDigits, maximumFractionDigits})
 }
