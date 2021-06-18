@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -11,7 +11,7 @@ import { of, Observable } from 'rxjs';
   templateUrl: './estimate-takeoff.component.html',
   styleUrls: ['./estimate-takeoff.component.scss']
 })
-export class EstimateTakeoffComponent implements OnInit {
+export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   alive = true;
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
 
@@ -32,7 +32,7 @@ export class EstimateTakeoffComponent implements OnInit {
   ngOnInit() {    
   }
 
-  ngOnDestroy(){
+  ngOnDestroy(): void {
     this.alive = false;
   }
 
