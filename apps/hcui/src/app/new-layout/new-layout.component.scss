@@ -1,18 +1,37 @@
 #centralContainer {
   max-height: calc(100% - 40px);
 
-  .sidebar-no-expanded ::ng-deep .menu-text {
+  .sidebar-collapsed ::ng-deep .menu-text {
     display: none;
   }
-  .sidebar-no-expanded ::ng-deep .menu-icon {
+  .sidebar-collapsed ::ng-deep .menu-icon {
     padding-right: 0;
   }
-  .sidebar-no-expanded ::ng-deep .menu-item-content {
-    padding-left: 8px;
+  .sidebar-collapsed ::ng-deep .menu-item-content {
+    padding-left: 0px;
   }
-  .sidebar-no-expanded ::ng-deep #left-sidebar {
+  .sidebar-collapsed ::ng-deep.center {
+    text-align: center;
+  }
+  .sidebar-collapsed ::ng-deep.menu-toggle-arrow {
+    font-size: 18px;
+  }
+  .sidebar-collapsed ::ng-deep.ticons-chevron_down {
+    &:before {
+      content: '\f174';
+    }
+  }
+  .sidebar-collapsed ::ng-deep.ticons-chevron_up {
+    &:before {
+      content: '\f173';
+    }
+  }
+  .sidebar-collapsed ::ng-deep.menu-icon.menu-expanded {
+    margin-left: 14px;
+  }
+  .sidebar-collapsed ::ng-deep #left-sidebar {
     ::ng-deep .menu-toggle-arrow {
-      margin: 10px 0 0 0;
+      margin: 14px 0 0 0;
     }
   }
 }

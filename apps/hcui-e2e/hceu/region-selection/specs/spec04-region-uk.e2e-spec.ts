@@ -4,15 +4,13 @@ import { RegionPage, Region } from "../pages/region.page";
 import { createNewEstimate, editEstimate, deleteEstimate, duplicateEstimate, saveEditedEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
-import { getEstimateRegion, getEstimateCurrency, getEstimateMesaurementUnit, getEstimateLaborUnit, getEstimateStatus, getContractManagementEnabledFlag } from '../../../src/libs/authenticate/utils/region-settings-helper.util';
+import { getEstimateRegion, getEstimateCurrency, getEstimateMesaurementUnit, getEstimateLaborUnit, getEstimateStatus } from '../../../src/libs/authenticate/utils/region-settings-helper.util';
 import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
-import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
 import { DeselectOptions } from '../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
 
 describe('Verify Region Selection Screen Functionalities', () => {
   const regionPage = new RegionPage();
   const drawingsPage = new DrawingsPage();
-  const estimatesPage = new EstimatesPage();
   const estimateName = generateUniqueName('UK Estimate Region');
   const estimateName_Edit = generateUniqueName('UK Estimate Region Edit');
   const estimateName_Duplicate = generateUniqueName('UK Estimate Region Duplicate');
@@ -71,10 +69,6 @@ describe('Verify Region Selection Screen Functionalities', () => {
     expect(await getEstimateLaborUnit(estimateName_Duplicate)).toContain('UK Labour');
     expect(await getEstimateStatus(estimateName_Duplicate)).toContain('Draft');
 
-  });
-  it('Test09 Ensure ContractMangementFlag for UK region', async () => {
-    await estimatesPage.navigate();
-    expect(await getContractManagementEnabledFlag()).toBe(true);
   });
   afterAll(async (done) => {
     await deleteEstimate(estimateName_Edit);
