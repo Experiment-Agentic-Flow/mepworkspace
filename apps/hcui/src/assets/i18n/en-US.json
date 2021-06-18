@@ -354,8 +354,7 @@
     "myContent": "My Content",
     "companySettings": "Company Settings",
     "contacts": "Contacts",
-    "sites": "Sites",
-    "directCosts": "Direct Costs"
+    "sites": "Sites"
   },
   "systems": {
     "title": "Define your systems",
@@ -1556,52 +1555,6 @@
       "totalPrice": "Total Price",
       "totalLabor": "Total Labor",
       "hrs": "Hrs"
-    }
-  },
-  "directCosts": {
-    "createCost": "Create Cost",
-    "directCostsPanel": {
-      "panelTitleCreate": "Create Cost",
-      "cancelButton": "Cancel",
-      "createButton": "Create",
-      "category": "Category",
-      "categoryPlaceholder": "Select category",
-      "categoryRequired": "Category is required",
-      "quantityRequired": "Quantity is required",
-      "costRequired": "Cost is required",
-      "description": "Description",
-      "descriptionPlaceholder": "Enter description",
-      "descriptionRequired": "Description is required",
-      "status": "Status",
-      "pricing": "Pricing",
-      "quantity": "Quantity",
-      "quantityPlaceholder": "Enter quantity",
-      "cost": "Cost",
-      "costPlaceholder": "Enter cost",
-      "total": "Total"
-    },
-    "categories": {
-      "generalExpenses": "General Expenses",
-      "labor": "Labor",
-      "material": "Material",
-      "rentalEquipment": "Rental Equipment",
-      "subContractors": "Sub-contractors"
-    },
-    "statuses": {
-      "approved": "Approved",
-      "nonApproved": "Non approved"
-    },
-    "failedSaveDirectCost": "Failed to save direct cost",
-    "failedLoadDirectCosts": "Failed to load direct costs",
-    "grid": {
-      "category": "Category",
-      "description": "Description",
-      "status": "Status",
-      "creationDate": "Creation Date",
-      "approvedDate": "Approved Date",
-      "total": "Total",
-      "noData": "No data",
-      "noDataText": "There are no costs here! Click \"Create Cost\" to add your first cost to this list."
     }
   },
   "toolbarTemplates": {
