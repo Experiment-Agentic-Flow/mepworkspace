@@ -3,6 +3,8 @@ import { Router } from '@angular/router';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { StateService } from '../../application-services/state.service';
+import { takeWhile } from 'rxjs/operators';
+import { of, Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-estimate-takeoff',
@@ -10,17 +12,28 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./estimate-takeoff.component.scss']
 })
 export class EstimateTakeoffComponent implements OnInit {
+  alive = true;
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
 
   URL_ROOT = '/estimate-takeoff';
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
-  showFavoritesTakeoff$ = this.stateService.featureFavoriteListMgmt$;
+  showFavoritesTakeoff$ = this.stateService.featureFavoriteListMgmt$; 
 
   constructor(private router: Router,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private stateService: StateService) {}
+    private stateService: StateService) {
+      this.stateService.isSwissRegion$.pipe(takeWhile(() => this.alive)).subscribe((isSwiss) =>{
+        if(isSwiss){
+          this.showFavoritesTakeoff$ = of(false);
+        }
+      });
+    }
 
-  ngOnInit() {
+  ngOnInit() {    
+  }
+
+  ngOnDestroy(){
+    this.alive = false;
   }
 
   onTakeoffToolbarSearch() {
