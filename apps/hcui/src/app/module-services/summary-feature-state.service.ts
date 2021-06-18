@@ -20,34 +20,35 @@ import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-aut
 @Injectable({ providedIn: 'root' })
 export class SummaryFeatureStateService extends StateService implements SummaryStateServiceDataAccess{
   allDrawings$: Observable<Drawing[]>;
-  sessionToken$: Observable<SessionToken>;
+  alterActionContactStatus$: Observable<boolean>;
+  contacts$: Observable<Contact[]>;
   contentViewType$: Observable<ContentViewType>;
-  datePriceUpdateAvailable$: Observable<Date>;
-  isPriceUpdateAvailable$: Observable<boolean>;
-  selectedEstimateId$: Observable<string>;
-  userId$: Observable<string>;
-  userName$: Observable<string>;
-  userEmail$: Observable<string>;
   currency$: Observable<Currency>;
   currencySymbol$: Observable<string>;
-  isUKLicense$: Observable<boolean>;
-  luckinsDatePriceUpdateAvailable$: Observable<Date>;
-  isLuckinsPriceUpdateAvailable$: Observable<boolean>;
-  isLuckinsPriceUpdateSuccess$: Observable<boolean>;
-  isLuckinsPriceUpdateFailed$: Observable<boolean>;
-  isLuckinsPriceUpdatePending$: Observable<boolean>;
-  isLuckinsPriceUpdateUndefined$: Observable<boolean>;
-  isEUContent$: Observable<boolean>;
-  isCHLicense$: Observable<boolean>;
+  datePriceUpdateAvailable$: Observable<Date>;
+  drawings$: Observable<Drawing>;
+  featureNewApplicationNavigation$: Observable<boolean>;
   hideSystems$: Observable<boolean>;
-  isFeatureWbs$: Observable<boolean>;
-  contacts$: Observable<Contact[]>;
+  isCHLicense$: Observable<boolean>;
   isContactsPanelVisible$: Observable<boolean>;
   isContactsSpinnerVisible$: Observable<boolean>;
-  alterActionContactStatus$: Observable<boolean>;
-  selectedEstimate$: Observable<Estimate>;
-  drawings$: Observable<Drawing>;
+  isEUContent$: Observable<boolean>;
+  isFeatureWbs$: Observable<boolean>;
+  isLuckinsPriceUpdateAvailable$: Observable<boolean>;
+  isLuckinsPriceUpdateFailed$: Observable<boolean>;
+  isLuckinsPriceUpdatePending$: Observable<boolean>;
+  isLuckinsPriceUpdateSuccess$: Observable<boolean>;
+  isLuckinsPriceUpdateUndefined$: Observable<boolean>;
+  isPriceUpdateAvailable$: Observable<boolean>;
+  isUKLicense$: Observable<boolean>;
+  luckinsDatePriceUpdateAvailable$: Observable<Date>;
   selectedCustomer$: Observable<Customer>;
+  selectedEstimate$: Observable<Estimate>;
+  selectedEstimateId$: Observable<string>;
+  sessionToken$: Observable<SessionToken>;
+  userEmail$: Observable<string>;
+  userId$: Observable<string>;
+  userName$: Observable<string>;
 
   constructor(
     estimatesFacade: EstimatesFacade,
@@ -84,6 +85,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     this.isLuckinsPriceUpdateUndefined$ = luckinsFacade.isPriceUpdateUndefined$;
     this.isLuckinsPriceUpdatePending$ = luckinsFacade.isPriceUpdatePending$;
     this.allDrawings$ = this.drawingFacade.allDrawings$
+    this.featureNewApplicationNavigation$ = licenseFacade.featureNewApplicationNavigation$;
     this.datePriceUpdateAvailable$ = estimatesFacade.selectedEstimate$.pipe(
       take(1),
       map((e) => e.datePriceUpdateAvailable)

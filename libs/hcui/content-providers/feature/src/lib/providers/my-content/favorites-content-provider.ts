@@ -53,14 +53,10 @@ export class FavoritesContentProvider implements ContentProvider {
   }
 
   getTranslatedFavoriteSource = (cellText: string) => {
-    switch (cellText) {
-      case Catalog.Assemblies:
-        return this.translocoService.translate('source.Assemblies');
-      case Catalog.ItemLibrary:
-        return this.translocoService.translate('source.ItemLibrary');
-      default:
-        return cellText;
+    if ( cellText in Catalog ) {
+      return this.translocoService.translate(`source.${cellText}`);
     }
+    return cellText;
   }
 
   private getGridColumns(isUKLicence, isCHLicense, selectedEstimateIndustry) {

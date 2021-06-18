@@ -20,13 +20,11 @@ export class EstimationSettings {
 
 export class EUSettings extends RegionalSettings {
   luckinsIdentifier: string;
-  contractManagementEnabled: boolean;
 }
 
 export class CHSettings extends RegionalSettings {
   FRCH: { luckinsIdentifier: string };
   DECH: { luckinsIdentifier: string };
-  contractManagementEnabled: boolean;
 }
 
 export class USSettings extends RegionalSettings {}
