@@ -51,6 +51,7 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   wordWrapEnabled: true,
   columnResizingMode: 'widget',
   keyboardNavigation: createKeyboardNavigationOptions(),
+  columnMinWidth:16
 };
 
 /**
