@@ -12,11 +12,14 @@ describe('FavouritesGridColumnDefinition', () => {
 
   describe('configure custom item columns', () => {
     const cases = [
+      {propertyName: 'catalogNumber',  expected: { dataField: 'catalogNumber', cssClass: 'read-only-cell', minWidth: 100,width: "15%"  } },
       {propertyName: 'itemDescription',  expected: { dataField: 'description', cssClass: 'read-only-cell', minWidth: 100,width: "20%"  } },
-      {propertyName: 'manufacturer', expected: { dataField: 'manufacturer', cssClass: 'read-only-cell', minWidth: 100,width: "20%"  }},
-      {propertyName: 'catalogNumber', expected: { dataField: 'catalogNumber',  cssClass: 'read-only-cell', minWidth: 100,width: "20%"  }},
-      {propertyName: 'size', expected: { dataField: 'size', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,width: "20%"  }},
+      {propertyName: 'size', expected: { dataField: 'size', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,width: "15%"  }},
       {propertyName: 'itemType', expected: { dataField: 'itemType',  cssClass: 'read-only-cell', minWidth: 100,width: "20%"  }},
+      {propertyName: 'manufacturer', expected: { dataField: 'manufacturer', cssClass: 'read-only-cell', minWidth: 100,width: "15%"  }},
+      {propertyName: 'itemSource', expected: { dataField: 'source',  cssClass: 'read-only-cell', minWidth: 100,width: "15%"  }},
+     
+      
       {propertyName: 'sortOrder',  expected: { dataField: 'sortOrder',  cssClass: 'read-only-cell', visible: false, sortOrder: 'asc' } },   
     
     ];
@@ -33,6 +36,19 @@ describe('FavouritesGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
+    });
+  });
+
+  describe('Item Source calculateCellValue', () => {
+    it(`should set the item source based on the rowsdata`, () => {
+      const transloco = TestBed.inject(TranslocoService);
+        transloco.translate = (key) => {
+          return <any>'Item Library';
+        };
+
+      const definitions = TestBed.inject(FavoriteItemsGridColumnDefinition);
+     
+      expect(definitions['itemSource'].calculateCellValue({source: 'test'})).toEqual('Item Library');
     });
   });
 });

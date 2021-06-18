@@ -31,8 +31,7 @@ describe('ApplicationSettings Reducer', () => {
 
     it('should return the companySettings and set isCompanySettingsPending to false on CompanySettingsLoaded', () => {
       const euSettings: EUSettings = {
-        luckinsIdentifier: '123444444',
-        contractManagementEnabled: true,
+        luckinsIdentifier: '123444444'
       };
       const settings: CompanySettings = <any>{
         region: 'UK',
