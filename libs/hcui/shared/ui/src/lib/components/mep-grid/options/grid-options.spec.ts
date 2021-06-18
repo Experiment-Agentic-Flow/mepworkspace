@@ -45,6 +45,8 @@ describe('createGridOptions', () => {
     expect(options.columnResizingMode).toEqual('widget');
     expect(options.toolbarOptions).toEqual(defaultToolbarOptions);
     expect(options.keyboardNavigation).toEqual(defaultKeyboardNavigationOptions);
+    expect(options.columnMinWidth).toEqual(16);
+
   });
 
   it('should maintain configured column options over their defaults', () => {
@@ -73,7 +75,8 @@ describe('createGridOptions', () => {
       summary: {
         totalItems: [],
         groupItems: []
-      }
+      },
+      columnMinWidth:20
     });
 
     expect(options.dataSource).toEqual([{}]);
@@ -102,6 +105,8 @@ describe('createGridOptions', () => {
     expect(options.summary).toEqual({
       totalItems: [],
       groupItems: []
-    })
+    });
+    expect(options.columnMinWidth).toEqual(20);
+    
   });
 });
