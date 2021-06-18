@@ -22,6 +22,7 @@ import {
   TOOL_TYPE,
   WbsNode,
   TakeoffMode,
+  Catalog,
 } from '@hcworkspace/data-models/estimate-models';
 import {
   DxContextMenuDoubleComponent,
@@ -1936,6 +1937,52 @@ describe('GraphicalTakeoffComponent', () => {
       expect(createItemSpy).toHaveBeenCalledWith(mockCreationConfig);
     });
 
+    it('should use the sourceId if the searchItem is a favorite when search service emits searchItemAdded$ event', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const contentProviders = [
+        {
+          providerKey: 'assemblies',
+          getContentDetails() {
+            return EMPTY;
+          },
+          contentSearchConfig: <any>{},
+        },
+      ];
+      stateService.selectedEstimateId$ = of('estimate-1');
+      stateService.contentProviders$ = of(<any>contentProviders);
+
+      const contentSearchService = TestBed.inject(ContentSearchService);
+      const addItemSubject = new Subject();
+      spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
+
+      const createItemSpy = spyOn(stateService, 'createEstimateLineItem').and.callFake(() => {});
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.activeDrawing = {
+        id: 'mockDrawingId1', name: 'MockSVGDrawing'
+      };
+      fixture.detectChanges();
+      addItemSubject.next(
+        { 
+          providerKey: 'favorites', 
+          data: {
+            id: '1',
+            sourceId: "favoriteSourceid",
+            source: Catalog.Assemblies
+          } 
+        }
+      );
+      const mockCreationConfig: EstimateLineItemCreationConfig = {
+        itemId: 'favoriteSourceid',
+        estimateId: 'estimate-1',
+        contentProvider: contentProviders[0],
+        drawingId: 'mockDrawingId1',
+        drawingName: 'MockSVGDrawing',
+      };
+      expect(createItemSpy).toHaveBeenCalledWith(mockCreationConfig);
+    });
+
     it('should unbusy the add takeoff panel when a line item is loaded', () => {
       const stateService = TestBed.inject(StateService);
       const selectItemSubject = new Subject<EstimateLineItem>();
@@ -1980,7 +2027,7 @@ describe('GraphicalTakeoffComponent', () => {
       });
 
       // setupSaveAnnotations
-      it('should close the slider and open the bottom panel on saveAnnotationSuccess$ emit true', fakeAsync(() => {
+      it('should close the slider and open the bottom panel on saveAnnotationSuccess$ emit true and Takeoffmode is ContentSearch', fakeAsync(() => {
         const stateService: StateService = TestBed.inject(StateService);
         const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
         graphicalTakeoffFacade.saveAnnotationsSuccess$ = of(true);
@@ -1996,6 +2043,34 @@ describe('GraphicalTakeoffComponent', () => {
         spyOn(component, 'isItemValid').and.returnValue(true);
 
         component.takeoffMode = TakeoffMode.ContentSearch;
+
+        fixture.detectChanges();
+        flush();
+
+        expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
+        expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+        expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
+
+        expect(component.formCancelled).toBe(true);
+        expect(component.isBottomPanelOpen).toBe(true);
+      }));
+
+      it('should close the slider and open the bottom panel on saveAnnotationSuccess$ emit true and Takeoffmode is Favorites', fakeAsync(() => {
+        const stateService: StateService = TestBed.inject(StateService);
+        const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+        graphicalTakeoffFacade.saveAnnotationsSuccess$ = of(true);
+
+        spyOn(stateService, 'clearSelectedLineItem');
+        spyOn(stateService, 'cancelCurrentTakeoff');
+        spyOn(stateService, 'toggleAddTakeoffItemSlider');
+        spyOn(graphicalTakeoffFacade, 'saveAnnotations');
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+
+        spyOn(component, 'isItemValid').and.returnValue(true);
+
+        component.takeoffMode = TakeoffMode.Favorites;
 
         fixture.detectChanges();
         flush();
@@ -2195,37 +2270,33 @@ describe('GraphicalTakeoffComponent', () => {
     expect(expectedMeasureType).toEqual(component.newCustomItem.measureType);
   });
 
-  it('getItemId() should return custom item id if takeoff mode is new custom item', () => {
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    component.estimateLineItem = <any>{ id: 'estimate-item-id', measureType: 'count' };
-    component.newCustomItem = <any>{ id: 'custom-item-id', measureType: 'length' };
-    component.takeoffMode = TakeoffMode.NewCustomItem;
+  describe('getItemId', () => {
+      using.cases(
+        [TakeoffMode.ContentSearch],
+        [TakeoffMode.ExistingCustomItem],
+        [TakeoffMode.Favorites],       
+      ).it('should return the estimatelineItem id', (takeoffMode: TakeoffMode) => {
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        component.estimateLineItem = <any>{ id: 'estimate-item-id', measureType: 'count' };
+        component.newCustomItem = <any>{ id: 'custom-item-id', measureType: 'length' };
+        component.takeoffMode = takeoffMode;
+    
+        const expectedMeasureType = component.getItemId();
+        expect(expectedMeasureType).toEqual('estimate-item-id');
+      });
+  
 
-    const expectedMeasureType = component.getItemId();
-    expect(expectedMeasureType).toEqual(component.newCustomItem.id);
-  });
+    it('getItemId() should return customItem id if takeoff mode is new custom item', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.estimateLineItem = <any>{ id: 'estimate-item-id', measureType: 'count' };
+      component.newCustomItem = <any>{ id: 'custom-item-id', measureType: 'length' };
+      component.takeoffMode = TakeoffMode.NewCustomItem;
 
-  it('getItemId() should return estimate id if takeoff mode is existing custom item', () => {
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    component.estimateLineItem = <any>{ id: 'estimate-item-id', measureType: 'count' };
-    component.newCustomItem = <any>{ id: 'custom-item-id', measureType: 'length' };
-    component.takeoffMode = TakeoffMode.ExistingCustomItem;
-
-    const expectedMeasureType = component.getItemId();
-    expect(expectedMeasureType).toEqual(component.estimateLineItem.id);
-  });
-
-  it('getItemId() should return estimate id if takeoff mode is content search', () => {
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    component.estimateLineItem = <any>{ id: 'estimate-item-id', measureType: 'count' };
-    component.newCustomItem = <any>{ id: 'custom-item-id', measureType: 'length' };
-    component.takeoffMode = TakeoffMode.ContentSearch;
-
-    const expectedMeasureType = component.getItemId();
-    expect(expectedMeasureType).toEqual(component.estimateLineItem.id);
+      const expectedMeasureType = component.getItemId();
+      expect(expectedMeasureType).toEqual('custom-item-id');
+    });
   });
 
   it('isItemValid() should return true if the item has id, itemDescription, measureType and quantity defined', () => {
@@ -3125,4 +3196,56 @@ describe('GraphicalTakeoffComponent', () => {
       expect(deselectSpyOn).toHaveBeenCalledWith(true);
     });
   });
-});
+
+  describe('getContentProvider', () => {
+    
+    const contentProviders = [
+      {providerKey: 'assemblies', name: 'assemblies'},
+      {providerKey: 'building-data', name: 'building-data'},
+      {providerKey: 'item-library', name: 'item-library'},
+      {providerKey: 'luckins-uk', name: 'luckins-uk'},
+      {providerKey: 'luckins-igh', name: 'luckins-igh'},
+      {providerKey: 'topaz-electrical-us', name: 'topaz-electrical-us'}
+    ];
+   
+      using.cases(
+        ['assemblies', Catalog.Assemblies],
+        ['building-data', Catalog.BuildingData],
+        ['item-library', Catalog.ItemLibrary],
+        ['luckins-uk', Catalog.Luckins ],
+        ['luckins-igh', Catalog.LuckinsIGH ],
+        ['topaz-electrical-us', Catalog.TopazNaElectrical]
+      ).it('Should return the correct provider associated with the source Catalog if the provider key is Favorites ',
+         (providerName: string, source: Catalog) => {
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        
+        const contentProvider: any = fixture.componentInstance.getContentProvider({
+          providerKey: 'favorites',
+          data: {
+            source: source
+          }
+        },<any>contentProviders);
+
+        expect(contentProvider.name).toEqual(providerName)
+      });
+ 
+  
+    using.cases(
+          ['assemblies', Catalog.Assemblies],
+          ['building-data', Catalog.BuildingData],
+          ['item-library', Catalog.ItemLibrary],
+          ['luckins-uk', Catalog.Luckins ],
+          ['luckins-igh', Catalog.LuckinsIGH ],
+          ['topaz-electrical-us', Catalog.TopazNaElectrical]
+      ).it('Should return the correct provider associated with the the provider key if the providerkey is not favorites ',
+          (providerKey: string) => {
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        
+        const contentProvider: any = fixture.componentInstance.getContentProvider({providerKey: providerKey},<any>contentProviders);
+
+        expect(contentProvider.name).toEqual(providerKey)
+      });
+    });
+  });
+ 
+ 

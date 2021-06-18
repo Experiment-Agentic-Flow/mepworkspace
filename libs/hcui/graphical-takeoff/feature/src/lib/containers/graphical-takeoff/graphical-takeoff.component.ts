@@ -741,7 +741,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       case TakeoffMode.NewCustomItem: //When on the custom item, treat cancel as reset.
         this.onNewCustomItemFormCancelled();
         break;
-      case TakeoffMode.ContentSearch: // When on the content-search, hide the slider and bring back the bottom panel.
+      case TakeoffMode.ContentSearch: // When on the content-search or favourites, hide the slider and bring back the bottom panel.
+      case TakeoffMode.Favorites:
         this.stateService.toggleAddTakeoffItemSlider(false);
         this.stateService.clearSelectedLineItem();
         this.stateService.cancelCurrentTakeoff();
@@ -843,14 +844,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(_ => {
         switch (this.takeoffMode) {
           case TakeoffMode.Favorites:
-            this.stateService.clearSelectedLineItem();
-            this.stateService.cancelCurrentTakeoff();
-            this.isBottomPanelOpen = true;
-            this.estimateLineItem = null;
-            this.isAddTakeoffBusy = false;
-            this.stateService.toggleAddTakeoffItemSlider(false);
-            this.formCancelled = true;
-            break;
           case TakeoffMode.ContentSearch:
             this.stateService.clearSelectedLineItem();
             this.stateService.cancelCurrentTakeoff();
