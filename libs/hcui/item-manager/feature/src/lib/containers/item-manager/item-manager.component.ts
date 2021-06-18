@@ -86,14 +86,16 @@ export class ItemManagerComponent implements OnInit {
           identifier: 'item-library',
         },
       ];
-      if (flag) {
-        this.navDataItems.push({
-          path: 'favorites',
-          name: this.translocoService.translate('sidebar.favoriteLists'),
-          area: AreaType.FavoriteLists,
-          childElements: [],
-        });
-      }
+      this.stateService.isSwissRegion$.pipe(takeWhile(() => this.alive)).subscribe((isSwiss) => {
+        if (flag && !isSwiss) {
+          this.navDataItems.push({
+            path: 'favorites',
+            name: this.translocoService.translate('sidebar.favoriteLists'),
+            area: AreaType.FavoriteLists,
+            childElements: [],
+          });
+        }
+      });
     });
 
     this.selectedItemId$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
