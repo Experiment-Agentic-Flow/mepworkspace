@@ -53,7 +53,6 @@ import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AccessGuard } from './services/guards/access.guard';
 import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feature';
-import { directCostsRoutes } from '@hcworkspace/hcui/direct-costs/feature';
 import { CanvasFrameworkResolver } from '@hcworkspace/canvas';
 import { MenuType } from '@hcworkspace/data-models/estimate-models';
 
@@ -307,11 +306,6 @@ const appRoutes: Routes = [
     data :{
       menuType:MenuType.Home
     }
-  },
-  {
-    path: 'directcosts',
-    children: [...directCostsRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard],
   }
 ];
 
