@@ -336,7 +336,17 @@
       "noScaleSet": "No Scale Set"
     },
     "filterList": "Filter list",
-    "uploadYourDrawingsModalTitle": "Upload your drawings"
+    "uploadYourDrawingsModalTitle": "Upload your drawings",
+    "workspaceProperties": {
+      "createWorkspace": "Create Workspace",
+      "cancelButton": "Cancel",
+      "saveButton": "Save",
+      "nameLabel": "Name",
+      "namePlaceholder": "Enter name",
+      "nameRequired": "Name is required",
+      "scaleLabel": "Scale",
+      "doNotAskAgainThisSession": "Don't ask me again this session"
+    }
   },
   "takeoff":{
     "footer":{
