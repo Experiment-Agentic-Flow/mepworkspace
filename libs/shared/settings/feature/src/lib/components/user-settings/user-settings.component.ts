@@ -10,8 +10,6 @@ import { debounceTime, distinctUntilChanged } from "rxjs/operators";
 })
 export class UserSettingsComponent implements OnChanges {
 
-  tabs = [{ name: 'userSettings.userSettings', disabled: false }];
-  submitted: boolean;
   userSettingsForm: FormGroup;
 
   @Input() userSettingsViewModel: UserSettings;
@@ -30,7 +28,7 @@ export class UserSettingsComponent implements OnChanges {
     this.userSettingsForm = this.formBuilder.group({
       verticalLength: [this.userSettingsViewModel.value.canvasSettings.verticalLength, [Validators.required]],
       adderValue: [this.userSettingsViewModel.value.canvasSettings.adderValue, [Validators.required, Validators.pattern('^[0-9]*$'), Validators.max(50), Validators.min(0)]],
-      showOnDrawing: [this.userSettingsViewModel.value.canvasSettings.showOnDrawing, [Validators.requiredTrue]]
+      showOnCanvas: [this.userSettingsViewModel.value.canvasSettings.showOnCanvas, [Validators.requiredTrue]]
     });
   }
   

@@ -16,7 +16,7 @@ describe('UserSettingsComponent', () => {
       canvasSettings: {
         verticalLength: '',
         adderValue: 10,
-        showOnDrawing: true
+        showOnCanvas: true
       }
     }
   }

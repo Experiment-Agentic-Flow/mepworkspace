@@ -1,4 +1,9 @@
+  import { CanvasSettings } from './canvas-settings';
+  
   export interface UserSettings {
     id? : string;
-    value : any;
+    value :  {
+      canvasSettings?: CanvasSettings
+    };
   }
+

@@ -6,6 +6,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 describe('SharedSettingsStateService', () => {
   const applicationSettingsStub = <any>{
     userAppData$: of(),
+    userAppDataLoaded$: of(),
     loadUserAppSettings() { },
     saveUserAppSettings() { }
   };
