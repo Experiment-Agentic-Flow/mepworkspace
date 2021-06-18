@@ -138,7 +138,8 @@
       "@hcworkspace/hcui/old-takeoff/data-access": ["libs/hcui/old-takeoff/data-access/src/index.ts"],
       "@hcworkspace/hcui/shared/feature": ["libs/hcui/shared/feature/src/index.ts"],
       "@hcworkspace/teklamep/shared/filters": ["libs/teklamep/shared/filters/src/index.ts"],
-      "@hcworkspace/shared/annotations/feature": ["libs/shared/annotations/feature/src/index.ts"]
+      "@hcworkspace/shared/annotations/feature": ["libs/shared/annotations/feature/src/index.ts"],
+      "@hcworkspace/shared/storage/util": ["libs/shared/storage/util/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

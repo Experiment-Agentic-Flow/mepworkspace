@@ -5813,6 +5813,38 @@
           "style": "scss"
         }
       }
+    },
+    "shared-storage-util": {
+      "projectType": "library",
+      "root": "libs/shared/storage/util",
+      "sourceRoot": "libs/shared/storage/util/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/storage/util/tsconfig.lib.json",
+              "libs/shared/storage/util/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/storage/util/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/storage/util/src/test.ts",
+            "tsConfig": "libs/shared/storage/util/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/storage/util/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-storage-util"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
     }
   },
   "cli": {
