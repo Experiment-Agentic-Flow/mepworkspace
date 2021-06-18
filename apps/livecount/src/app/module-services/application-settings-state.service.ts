@@ -13,7 +13,7 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
   license$: Observable<TrimbleLicense>;
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
-  isSwissRegion$: Observable<boolean>;
+  isSwissRegion$ = of(false);
 
   constructor(
     private customerFacade: CustomerFacade,
@@ -26,7 +26,6 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
     this.license$ = this.licenseFacade.license$;
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
-    this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
   }
 
   createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string> {
