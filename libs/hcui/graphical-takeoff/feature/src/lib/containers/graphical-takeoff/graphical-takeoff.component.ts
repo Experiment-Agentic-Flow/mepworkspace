@@ -834,24 +834,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.graphicalTakeoffFacade.saveAnnotations();
   }
 
-  private calculateTakeoffMode(): TakeoffMode{
-    if(this.takeoffMode === TakeoffMode.Favorites){
-      switch (this.estimateLineItem.catalog) {
-        case Catalog.Assemblies: 
-        case Catalog.BuildingData: 
-        case Catalog.Luckins:
-        case Catalog.LuckinsIGH:  
-        case Catalog.TopazNaElectrical: 
-          return TakeoffMode.ContentSearch;
-        case Catalog.ItemLibrary: 
-          return TakeoffMode.ExistingCustomItem;
-      }
-    }
-    else{
-      return this.takeoffMode;
-    }
-  }
-
   setupSaveAnnotations() {
     // Success emission from state
     this.graphicalTakeoffFacade.saveAnnotationsSuccess$.pipe(
@@ -859,7 +841,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       filter(success => !!success) // Only listen to when emits true
     )
       .subscribe(_ => {
-       
         switch (this.takeoffMode) {
           case TakeoffMode.Favorites:
             this.stateService.clearSelectedLineItem();
