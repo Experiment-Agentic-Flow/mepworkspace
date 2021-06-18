@@ -24,6 +24,7 @@
       *transloco="let t; read: 'sites'"
       (ngSubmit)="onSubmit()"
       #submitSiteForm="ngForm"
+      (change)="onChange($event)"
     >
       <div class="form-group">
         <label class="theme-input-label theme-input-required-asterisk">{{ t('siteName') }}</label>
@@ -43,7 +44,7 @@
       </div>
 
       <!--Address-->
-      <mep-address-inputs [form]="siteForm" [selectedCountry]="selectedCountry"> </mep-address-inputs>
+      <mep-address-inputs [form]="siteForm" [selectedCountry]="selectedCountry" (selectedCountryChange)="onChange($event)"> </mep-address-inputs>
     </form>
   </ng-template>
 
