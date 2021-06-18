@@ -25,6 +25,7 @@ export abstract class StateService {
   abstract drawingsConvertURI: string;
   abstract estimateIndustry$: Observable<any>;
   abstract featureFavoriteListMgmt$: Observable<boolean>;
+  abstract featureNewApplicationNavigation$: Observable<boolean>;
   abstract isAddTakeoffItemSliderOpened$: Observable<boolean>;
   abstract isCanvasRefreshEnabled$: Observable<boolean>;
   abstract isCustomItemSpinnerVisible$: Observable<any>;

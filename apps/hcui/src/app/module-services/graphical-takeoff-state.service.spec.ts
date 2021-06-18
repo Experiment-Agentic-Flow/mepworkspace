@@ -468,4 +468,16 @@ describe('GraphicalTakeoffStateService', () => {
       })
     );
   });
+
+  it('should return featureNewApplicationNavigation$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureNewApplicationNavigation$ = of(true);
+
+    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    let result;
+    subject.featureNewApplicationNavigation$.subscribe((res) => (result = res));
+
+    expect(result).toEqual(true);
+  });
 });
