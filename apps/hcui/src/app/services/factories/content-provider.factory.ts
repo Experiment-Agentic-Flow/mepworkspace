@@ -88,7 +88,7 @@ export class ContentProviderFactory {
     }
 
     contentProviders.push(this.itemLibraryProvider);
-    contentProviders.push(this.favoritesProvider);
+    
     return contentProviders;
   }
 }
