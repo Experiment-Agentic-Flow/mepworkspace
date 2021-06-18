@@ -5836,7 +5836,8 @@
             "main": "libs/shared/settings/feature/src/test.ts",
             "tsConfig": "libs/shared/settings/feature/tsconfig.spec.json",
             "karmaConfig": "libs/shared/settings/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-annotations-feature"]
         }
       },
       "schematics": {
