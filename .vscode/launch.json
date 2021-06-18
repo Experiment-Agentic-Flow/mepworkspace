@@ -22,18 +22,7 @@
         "request": "launch",
         "sourceMaps": true,
         "url": "http://localhost:9876/debug.html",
-        "webRoot": "${workspaceFolder}",
-        "pathMapping": {
-          "/_karma_webpack_": "${workspaceFolder}"
-        },
-        "sourceMapPathOverrides": {
-          "webpack:/*": "${webRoot}/*",
-          "/./*": "${webRoot}/*",
-          "/src/*": "${webRoot}/*",
-          "./*": "${webRoot}/*",
-          "_karma_webpack_/*": "${webRoot}/*",
-          "/./~/*": "${workspaceFolder}/node_modules/*"
-        }
+        "webRoot": "${workspaceFolder}"
       },
       {
         "name": "ng e2e",
