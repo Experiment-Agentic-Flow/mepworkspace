@@ -9,6 +9,8 @@ import {
   EstimateLineItemCreationConfig,
   WbsNode,
   TakeoffMode,
+  ContentProvider,
+  Catalog,
 } from '@hcworkspace/data-models/estimate-models';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
@@ -29,6 +31,7 @@ import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
+import { ItemAddedEvent } from 'libs/shared/content-search/feature/src/lib/models/events/item-added-event';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -177,6 +180,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isManageWbsSliderOpened$: Observable<boolean>;
   isCanvasRefreshEnabled$ = this.stateService.isCanvasRefreshEnabled$;
   selectedWbsNode$: Observable<WbsNode>;
+  FAVORITES_PROVIDER_KEY = "favorites";
 
 
 
@@ -241,12 +245,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
+        const addedItemCasted = addedItem as any;
         this.isAddTakeoffBusy = true;
         this.stateService.toggleAddTakeoffItemSlider(true);
         const creationConfig: EstimateLineItemCreationConfig = {
-          itemId: addedItem.data.id,
+          itemId: addedItem.providerKey ===  this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
           estimateId: selectedEstimateId,
-          contentProvider: contentProviders.find((provider) => provider.providerKey === addedItem.providerKey),
+          contentProvider: this.getContentProvider(addedItem,contentProviders),
           drawingId: this.activeDrawing?.id,
           drawingName: this.activeDrawing?.name,
         };
@@ -266,7 +271,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.formSubmitted = false;
 
           // Close panel for Content Search but not when taking off custom item
-          if (this.takeoffMode == TakeoffMode.ContentSearch) {
+          if (this.takeoffMode == TakeoffMode.ContentSearch || this.takeoffMode === TakeoffMode.Favorites) {
             this.closeActiveBottomPanel();
           }
           // If this was from a custom item, open the add item slider
@@ -320,6 +325,28 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.clearActiveCommand(this.activeCommandId);
 
     this.setupSaveAnnotations();
+  }
+
+  getContentProvider(addedItem: any, contentProviders: ContentProvider[]): ContentProvider{
+    if (addedItem.providerKey ===  this.FAVORITES_PROVIDER_KEY){
+      switch (addedItem.data.source) {
+        case Catalog.Assemblies: 
+          return contentProviders.find((provider) => provider.providerKey === 'assemblies');
+        case Catalog.BuildingData: 
+          return contentProviders.find((provider) => provider.providerKey === 'building-data')
+        case Catalog.ItemLibrary: 
+            return contentProviders.find((provider) => provider.providerKey === 'item-library')
+        case Catalog.Luckins: 
+          return contentProviders.find((provider) => provider.providerKey === 'luckins-uk');
+        case Catalog.LuckinsIGH: 
+          return contentProviders.find((provider) => provider.providerKey === 'luckins-igh');
+        case Catalog.TopazNaElectrical: 
+            return contentProviders.find((provider) => provider.providerKey === 'topaz-electrical-us')
+      }
+    }
+    else{
+      return contentProviders.find((provider) => provider.providerKey === addedItem.providerKey);
+    }
   }
 
   onEnableCanvasRefresh() {
@@ -714,7 +741,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       case TakeoffMode.NewCustomItem: //When on the custom item, treat cancel as reset.
         this.onNewCustomItemFormCancelled();
         break;
-      case TakeoffMode.ContentSearch: // When on the content-search, hide the slider and bring back the bottom panel.
+      case TakeoffMode.ContentSearch: // When on the content-search or favourites, hide the slider and bring back the bottom panel.
+      case TakeoffMode.Favorites:
         this.stateService.toggleAddTakeoffItemSlider(false);
         this.stateService.clearSelectedLineItem();
         this.stateService.cancelCurrentTakeoff();
@@ -777,6 +805,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     switch (this.takeoffMode) {
       case TakeoffMode.ContentSearch:
       case TakeoffMode.ExistingCustomItem:
+      case TakeoffMode.Favorites:  
         return this.estimateLineItem?.id;
       case TakeoffMode.NewCustomItem:
         return this.newCustomItem?.id;
@@ -814,6 +843,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     )
       .subscribe(_ => {
         switch (this.takeoffMode) {
+          case TakeoffMode.Favorites:
           case TakeoffMode.ContentSearch:
             this.stateService.clearSelectedLineItem();
             this.stateService.cancelCurrentTakeoff();
