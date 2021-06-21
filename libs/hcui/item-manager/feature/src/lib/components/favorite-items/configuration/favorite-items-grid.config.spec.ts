@@ -23,7 +23,10 @@ describe('FavoriteItemsGridConfig', () => {
         }, 
           sortOrder:{
               dataField: 'sortOrder',
-        }
+        },
+        itemSource: {
+          dataField: 'source',
+        }, 
     };
 
 
@@ -43,11 +46,12 @@ describe('FavoriteItemsGridConfig', () => {
 
   it('should provide the right columns to CustomItem grid for Uk', () => {
     const dataFields = [
-      'description',
-      'manufacturer',
       'catalogNumber',
+      'description',
       'size',
       'itemType',
+      'manufacturer',
+      'source',
       'sortOrder'
     ];
     const config = TestBed.inject(FavoriteItemsGridConfig);

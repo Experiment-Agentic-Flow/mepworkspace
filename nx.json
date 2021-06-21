@@ -350,15 +350,6 @@
     "shared-canvas-framework-util": {
       "tags": ["scope:shared", "type:util"]
     },
-    "hcui-direct-costs-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
-    },
-    "hcui-direct-costs-feature": {
-      "tags": ["scope:hcui", "type:feature"]
-    },
-    "hcui-direct-costs-ui": {
-      "tags": ["scope:hcui", "type:ui"]
-    },
     "teklamep-shared-entity-details": {
       "tags": []
     },
@@ -394,6 +385,9 @@
     },
     "shared-annotations-util": {
       "tags": ["scope:shared", "type:util"]
+    },
+    "shared-settings-feature": {
+      "tags": ["scope:shared", "type:feature"]
     }
   }
 }
