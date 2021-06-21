@@ -76,29 +76,27 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   isItemListUrl = () => this.router.url.includes('/mycontent/lists/') || false;
 
   ngOnInit() {
-    this.stateService.featureFavoriteListMgmt$.pipe(takeWhile(() => this.alive)).subscribe((flag) => {
-      combineLatest([this.stateService.featureFavoriteListMgmt$, this.stateService.isSwissRegion$]).pipe(
-        takeWhile(() => this.alive)
-      )
-      .subscribe(([flag, isSwiss]) => {
-        this.navDataItems = [
-          {
-            path: '/mycontent',
-            name: this.translocoService.translate('sidebar.itemLibrary'),
-            area: AreaType.ItemLibrary,
-            childElements: [],
-            identifier: 'item-library',
-          },
-        ];
-        if (flag && !isSwiss) {
-          this.navDataItems.push({
-            path: 'favorites',
-            name: this.translocoService.translate('sidebar.favoriteLists'),
-            area: AreaType.FavoriteLists,
-            childElements: [],
-          });
-        }
-      });
+    combineLatest([this.stateService.featureFavoriteListMgmt$, this.stateService.isSwissRegion$]).pipe(
+      takeWhile(() => this.alive)
+    )
+    .subscribe(([flag, isSwiss]) => {
+      this.navDataItems = [
+        {
+          path: '/mycontent',
+          name: this.translocoService.translate('sidebar.itemLibrary'),
+          area: AreaType.ItemLibrary,
+          childElements: [],
+          identifier: 'item-library',
+        },
+      ];
+      if (flag && !isSwiss) {
+        this.navDataItems.push({
+          path: 'favorites',
+          name: this.translocoService.translate('sidebar.favoriteLists'),
+          area: AreaType.FavoriteLists,
+          childElements: [],
+        });
+      }
     });
     
     this.selectedItemId$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
