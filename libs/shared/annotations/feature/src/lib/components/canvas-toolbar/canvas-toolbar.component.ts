@@ -73,6 +73,11 @@ export class CanvasToolbarComponent implements OnInit {
     }
   }
 
+  resetPreviousScale(){
+    this.previousScale = null;
+    this.previousScaleId = "";
+  }
+
   public ngOnInit(): void {
     //setTimeout to circumvent the ExpressionChangedAfterItWasCheckedError
     setTimeout(() => {
