@@ -7,7 +7,7 @@ import {
   AnnotationObjectStyler,
 } from '@hcworkspace/shared/annotations/util';
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import ObjectFactory from 'libs/shared/canvas-framework/util/src/lib/core/object-factory';
+import { ObjectFactory } from '@hcworkspace/shared/canvas-framework/util';
 import { fabric } from 'fabric';
 
 @Injectable({
@@ -16,7 +16,10 @@ import { fabric } from 'fabric';
 export class AnnotationClipboard {
   private _clipboard: any;
 
-  constructor(private guard: ClipboardRulesService, private annotationObjectStyler: AnnotationObjectStyler) {}
+  constructor(
+    private clipboardRulesService: ClipboardRulesService,
+    private annotationObjectStyler: AnnotationObjectStyler
+  ) {}
 
   copy(canvasManager: IMEPCanvas) {
     let activeObject = canvasManager.getActiveCanvas().getActiveObject();
@@ -25,11 +28,11 @@ export class AnnotationClipboard {
       return;
     }
 
-    if (!this.guard.groupTypeAllowsCopy(activeObject).warn()) {
+    if (!this.clipboardRulesService.groupTypeAllowsCopy(activeObject).warn()) {
       return;
     }
 
-    if (!this.guard.objectsAllowCopy(activeObject).warn()) {
+    if (!this.clipboardRulesService.objectsAllowCopy(activeObject).warn()) {
       return;
     }
 
@@ -45,43 +48,31 @@ export class AnnotationClipboard {
       return;
     }
 
-    if (!this.guard.againstInvalidScale(canvasManager.getActiveDrawingScale()).warn()) {
+    if (!this.clipboardRulesService.againstInvalidScale(canvasManager.getActiveDrawingScale()).warn()) {
       return;
     }
 
-    //TODO
-    // if (permissionService.isReviewOnDrawingInProgress()) {
-    //   return;
-    // }
-
-    //TODO
-    // if (it.runInProgress) {
-    //   return;
-    // }
-
     const canvas = canvasManager.getActiveCanvas();
 
-    // // clone again, so you can do multiple copies
+    // clone again, so you can do multiple copies
     this._clipboard.clone((clonedObj) => {
       const clonedObjects = ObjectUtils.getObjectsOfObject(clonedObj);
 
       if (clonedObjects.length < 1) {
         return;
       }
-      if (!this.guard.scaleAllowsObjectsPasted(canvasManager.getActiveDrawingScale(), clonedObjects).warn()) {
+      if (
+        !this.clipboardRulesService
+          .scaleAllowsObjectsPasted(canvasManager.getActiveDrawingScale(), clonedObjects)
+          .warn()
+      ) {
         return;
       }
 
       canvas.discardActiveObject();
 
-      let coords = { x: clonedObj.left + 50, y: clonedObj.top + 50 }; //TODO: cursor.getLastCanvasPointer();
+      const coords = { x: clonedObj.left + 50, y: clonedObj.top + 50 }; //TODO: cursor.getLastCanvasPointer();
 
-      // if (clonedObj.originX === 'left') {
-      //   coords.x -= clonedObj.width / 2;
-      // }
-      // if (clonedObj.originY === 'top') {
-      //   coords.y -= clonedObj.height / 2;
-      // }
       clonedObj.set({
         left: coords.x,
         top: coords.y,
@@ -92,20 +83,18 @@ export class AnnotationClipboard {
         takeoffId: null,
         takeoffItem: null,
       });
-      clonedObjects.forEach((obj, i) => {
+      clonedObjects.forEach((obj: any) => {
         const properties = Object.assign({}, commonProperties, {
           id: ObjectUtils.generateGuid(),
         });
         obj.set(properties);
 
-        obj.x1 || obj.x1 === 0 ? (obj.x1 += coords.x) : true;
-        obj.x2 || obj.x2 === 0 ? (obj.x2 += coords.x) : true;
-        obj.y1 || obj.y1 === 0 ? (obj.y1 += coords.y) : true;
-        obj.y2 || obj.y2 === 0 ? (obj.y2 += coords.y) : true;
+        this.setAnnotationCoords(obj, coords);
 
         canvas.add(obj);
 
         this.annotationObjectStyler.setSpecialStyle(obj, { renderShadows: true });
+
         obj.setCoords();
       });
 
@@ -132,7 +121,7 @@ export class AnnotationClipboard {
 
       canvas.setActiveObject(target);
 
-      // recalculate all values before saving (event.object.js handles these events)
+      // recalculate all values before saving ("shared-canvas-framework-util -> events -> object" handles these events)
       canvas.fire('object:moving', { target });
       canvas.fire('object:modified', { target, skipSave: true });
 
@@ -203,6 +192,21 @@ export class AnnotationClipboard {
 
         break;
       }
+    }
+  }
+
+  private setAnnotationCoords(obj: any, coords: { x: number; y: number }) {
+    if (obj.x1 || obj.x1 === 0) {
+      obj.x1 += coords.x;
+    }
+    if (obj.x2 || obj.x1 === 0) {
+      obj.x2 += coords.x;
+    }
+    if (obj.y1 || obj.x1 === 0) {
+      obj.y1 += coords.x;
+    }
+    if (obj.y2 || obj.x1 === 0) {
+      obj.y2 += coords.x;
     }
   }
 }

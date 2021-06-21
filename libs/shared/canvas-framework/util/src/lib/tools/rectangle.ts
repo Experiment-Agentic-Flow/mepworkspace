@@ -5,7 +5,7 @@ import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
-import ObjectFactory from '../core/object-factory';
+import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 
 /** Rectangle Tool

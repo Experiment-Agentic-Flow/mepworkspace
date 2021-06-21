@@ -24,7 +24,7 @@ export class ClipboardRulesService {
     switch (objects[0].groupType) {
       case AnnotationsConstants.GROUP_TYPE.connectedLine:
       case AnnotationsConstants.GROUP_TYPE.highlighterLine: {
-        let canCopy = objects.filter((a: any) => a.type === AnnotationsConstants.GROUP_TYPE.circle).length > 1;
+        const canCopy = objects.filter((a: any) => a.type === AnnotationsConstants.GROUP_TYPE.circle).length > 1;
 
         if (!canCopy) {
           return this.guardResultFactory.failed(
@@ -32,7 +32,7 @@ export class ClipboardRulesService {
           );
         }
 
-        let hasMultiLink = objects.some((a) => a.multiDrawingLink);
+        const hasMultiLink = objects.some((a: { multiDrawingLink: any; }) => a.multiDrawingLink);
 
         if (hasMultiLink) {
           return this.guardResultFactory.failed(

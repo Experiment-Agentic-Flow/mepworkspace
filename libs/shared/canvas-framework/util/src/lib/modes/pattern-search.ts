@@ -4,7 +4,7 @@ import ActiveMode from '../+state/active-mode';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
-import ObjectFactory from '../core/object-factory';
+import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 
 export default class PatternSearchMode {

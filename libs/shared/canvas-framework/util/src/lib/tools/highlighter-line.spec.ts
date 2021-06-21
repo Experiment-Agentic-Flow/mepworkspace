@@ -5,7 +5,7 @@ import Constants from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
-import ObjectFactory from '../core/object-factory';
+import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import { DisconnectUtils } from '../core/utilities.disconnect';

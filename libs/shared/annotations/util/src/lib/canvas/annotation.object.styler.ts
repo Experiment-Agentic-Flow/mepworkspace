@@ -2,6 +2,7 @@ import { StyleConstants } from '../config/style-constants';
 import { AnnotationsConstants } from '../config/annotation-constants';
 import { AnnotationObjectInfo } from './annotation.object.info';
 import { Injectable } from '@angular/core';
+import { fabric } from 'fabric';
 
 @Injectable({
   providedIn: 'root',
@@ -49,7 +50,7 @@ export class AnnotationObjectStyler {
     const objectStyles = this.readObjectStyles(obj);
 
     if (options.renderShadows && objectStyles.isTakeoff && objectStyles.counted && !objectStyles.linked) {
-      obj.set('shadow', this.drawShadow(StyleConstants.UNLINKED_SHADOW));
+      obj.set('shadow', new fabric.Shadow(this.drawShadow(StyleConstants.UNLINKED_SHADOW)));
     } else {
       obj.set('shadow', null);
     }
