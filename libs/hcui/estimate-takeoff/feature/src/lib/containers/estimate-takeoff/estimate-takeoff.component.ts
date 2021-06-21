@@ -17,16 +17,16 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
 
   URL_ROOT = '/estimate-takeoff';
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
-  showFavoritesTakeoff$ = this.stateService.featureFavoriteListMgmt$; 
+  showFavoritesTakeoff$: Observable<boolean>; 
 
   constructor(private router: Router,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private stateService: StateService) {
-      this.showFavoritesTakeoff$ = this.stateService.isSwissRegion$.pipe(
-        takeWhile(() => this.alive),
-        withLatestFrom(this.stateService.featureFavoriteListMgmt$),
-        map(([isSwiss, flag]) => !isSwiss && flag)
-      );
+    this.showFavoritesTakeoff$ = this.stateService.isSwissRegion$.pipe(
+      takeWhile(() => this.alive),
+      withLatestFrom(this.stateService.featureFavoriteListMgmt$),
+      map(([isSwiss, flag]) => !isSwiss && flag)
+    );
     }
 
   ngOnInit() {    

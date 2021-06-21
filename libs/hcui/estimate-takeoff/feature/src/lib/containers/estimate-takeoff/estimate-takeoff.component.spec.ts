@@ -52,28 +52,26 @@ describe('EstimateTakeoffComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('showFavoritesTakeoff$ should be false if region IS Swiss', () => {
-    const stateServiceStub = <StateService>TestBed.inject(StateService);
-    stateServiceStub.featureFavoriteListMgmt$ = from([false, true]);
-    stateServiceStub.isSwissRegion$ = of(true);
-
-    const fixture = TestBed.createComponent(EstimateTakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.showFavoritesTakeoff$.subscribe(val => expect(val).toBe(false));
-  });
-
-  it('showFavoritesTakeoff$ should be set to featureFavoriteListMgmt$ if region IS NOT Swiss', () => {
-    const stateServiceStub = <StateService>TestBed.inject(StateService);
-    stateServiceStub.featureFavoriteListMgmt$ = from([false, true]);
-    stateServiceStub.isSwissRegion$ = of(false);
-
-    const fixture = TestBed.createComponent(EstimateTakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.showFavoritesTakeoff$.subscribe(val => expect(val).toBe(true));
+  describe('showFavoritesTakeoff$', () => { 
+    [
+      { hasFeature: true, isCH: false, expected: true },
+      { hasFeature: true, isCH: true, expected: false },
+      { hasFeature: false, isCH: true, expected: false },
+      { hasFeature: false, isCH: false, expected: false }
+    ]
+    .forEach( ( { hasFeature, isCH, expected } ) => {
+      it(`should be ${expected} when featureFavoriteListMgmt$ is ${hasFeature} and isSwissRegion$ is ${isCH}`, () => {
+        const stateServiceStub = <StateService>TestBed.inject(StateService);
+        stateServiceStub.featureFavoriteListMgmt$ = of(hasFeature);
+        stateServiceStub.isSwissRegion$ = of(isCH);
+    
+        const fixture = TestBed.createComponent(EstimateTakeoffComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+    
+        component.showFavoritesTakeoff$.subscribe(val => expect(val).toBe(expected));
+      })
+    })
   });
 
   describe('custom item side panel', () => {
