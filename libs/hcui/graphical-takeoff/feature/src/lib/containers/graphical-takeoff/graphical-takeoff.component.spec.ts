@@ -4,7 +4,7 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from 
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { AnnotationObjectInfo, CanvasModule, ToolsService } from '@hcworkspace/canvas';
+import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
 import {
   AuditTrailRecord,
   CANVAS_CALLBACK,
@@ -52,7 +52,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
-
+import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -231,7 +231,7 @@ describe('GraphicalTakeoffComponent', () => {
             isDigitalDrawing: true,
           },
         ]),
-        annotationGroups$: of([<any>{id:"2343"}]),
+        annotationGroups$: of([<any>{ id: '2343' }]),
         featureServerSideCalculations$: EMPTY,
         currentAnnotation$: of(),
         currencySymbol$: of(),
@@ -1612,8 +1612,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
     });
-
-   });
+  });
 
   describe('isActiveTakeoff$', () => {
     it('should set isActiveTakeoff to true if currentAnnotation group has annotations', fakeAsync(() => {
@@ -2531,7 +2530,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(popup.display).toHaveBeenCalledWith({ workspace: { id: 'workspaceId' } });
       });
-    })
+    });
   });
 
   describe('extractRawShapes()', () => {
