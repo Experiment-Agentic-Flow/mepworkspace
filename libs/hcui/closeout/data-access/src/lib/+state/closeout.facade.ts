@@ -24,7 +24,8 @@ import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGener
   LoadTotalLaborUsingLineItemData,
   LoadTotalLaborFromLineItem,
   LoadLaborDetailFromLineItem,
-  LoadTotalPriceFromLineItem
+  LoadTotalPriceFromLineItem,
+  LoadFinalPricingUsingLineItemData
   } from './closeout.actions';
 import { BehaviorSubject } from 'rxjs';
 import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel,
@@ -174,6 +175,10 @@ export class CloseoutFacade {
   //BEGIN FINAL PRICING
   loadFinalPricing() {
     this.store.dispatch(new LoadFinalPricing());
+  }
+
+  loadFinalPricingUsingLineItemData(eliPayload: BreakdownsPayload) {
+    this.store.dispatch( new LoadFinalPricingUsingLineItemData(eliPayload));
   }
 
   resetFinalPricing() {
