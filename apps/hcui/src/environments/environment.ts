@@ -72,10 +72,6 @@ export const environment: IEnvironment = {
     return "https://dev-services.trimbleplatform.ninja/contacts/contact";
     //return "http://localhost:49791/contacts/contact";
   },
-  get directCostURI() {
-    return "https://dev-services.trimbleplatform.ninja/directcosts";
-    //return "http://localhost:50649/directcosts";
-  },
   get drawingConvertURI() {
     return "https://dev-services.trimbleplatform.ninja/conversions";
   },
