@@ -85,12 +85,12 @@ export class BuildingDataContentProvider implements ContentProvider {
     );
   }
 
-  mapSize(itemDetails: BuildingDataItemDetailsViewModel) {
+  private mapSize(itemDetails: BuildingDataItemDetailsViewModel) {
     if(itemDetails.sizes.length === 1) {
       return itemDetails.sizes[0].nominalSize
     }
     else {
-      return '';
+      return undefined;
     }
   }
 

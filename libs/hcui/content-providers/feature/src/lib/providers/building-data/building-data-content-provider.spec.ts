@@ -490,7 +490,7 @@ describe('BuildingDataContentProvider', () => {
             () => {}
           );
   
-          expect(itemDetails.size).toEqual('');
+          expect(itemDetails.size).toBeUndefined();
         });
 
         it('should be empty when there are no sizes', () => {
@@ -512,7 +512,7 @@ describe('BuildingDataContentProvider', () => {
             () => {}
           );
   
-          expect(itemDetails.size).toEqual('');
+          expect(itemDetails.size).toBeUndefined();
         });
       });
 

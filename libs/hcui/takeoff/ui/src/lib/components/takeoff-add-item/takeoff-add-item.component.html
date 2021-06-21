@@ -30,12 +30,15 @@
       </div>
 
       <div class="takeoff-item-detail" id="sizeString">
-        <div class="takeoff-item-detail-title">{{ t('size') }}</div>
+        <div class="takeoff-item-detail-title">
+          {{ t('size') }}<span class="dx-field-item-required-mark">&nbsp;*</span>
+        </div>
         <div *ngIf="!!estimateLineItem && sizes?.length > 1; else nonMultipleSizes">
           <ng-select
             id="sizeSelect"
             [clearable]="false"
             [searchable]="false"
+            [placeholder]="t('sizePlaceHolder')"
             name="sizeString"
             [(ngModel)]="estimateLineItem.sizeString"
             (change)="onSizeChanged($event)"
