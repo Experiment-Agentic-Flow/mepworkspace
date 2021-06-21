@@ -8,9 +8,6 @@ export const graphicalTakeoffRoutes: Route[] = [
   {
     path: '',
     component: LiveCountGraphicalTakeoffComponent,
-    data: {
-      estimatesGuard: { redirectTo: 'estimates' }
-    }
   }
 ];
 
