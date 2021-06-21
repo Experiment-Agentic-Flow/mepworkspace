@@ -1,11 +1,11 @@
 import { Router } from '@angular/router';
 import { ItemManagerObject, BreadCrumb, AreaType, NavigationElement } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { Component, OnInit, HostListener } from '@angular/core';
+import { Component, OnInit, HostListener, OnDestroy } from '@angular/core';
 import { takeWhile, map, delay, filter } from 'rxjs/operators';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
-import { Observable, of } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 
@@ -14,7 +14,7 @@ import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
   templateUrl: './item-manager.component.html',
   styleUrls: ['./item-manager.component.scss'],
 })
-export class ItemManagerComponent implements OnInit {
+export class ItemManagerComponent implements OnInit, OnDestroy {
   alive = true;
   listIdFromRoute: string = null;
   folders: ItemManagerObject[];
@@ -76,7 +76,10 @@ export class ItemManagerComponent implements OnInit {
   isItemListUrl = () => this.router.url.includes('/mycontent/lists/') || false;
 
   ngOnInit() {
-    this.stateService.featureFavoriteListMgmt$.pipe(takeWhile(() => this.alive)).subscribe((flag) => {
+    combineLatest([this.stateService.featureFavoriteListMgmt$, this.stateService.isSwissRegion$]).pipe(
+      takeWhile(() => this.alive)
+    )
+    .subscribe(([flag, isSwiss]) => {
       this.navDataItems = [
         {
           path: '/mycontent',
@@ -86,7 +89,7 @@ export class ItemManagerComponent implements OnInit {
           identifier: 'item-library',
         },
       ];
-      if (flag) {
+      if (flag && !isSwiss) {
         this.navDataItems.push({
           path: 'favorites',
           name: this.translocoService.translate('sidebar.favoriteLists'),
@@ -95,7 +98,7 @@ export class ItemManagerComponent implements OnInit {
         });
       }
     });
-
+    
     this.selectedItemId$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
       this.isToolbarDisabled = !selectedItem;
     });
@@ -145,7 +148,7 @@ export class ItemManagerComponent implements OnInit {
     this.activeComponent = componentReference;
   }
 
-  ngOnDestroy() {
+  ngOnDestroy(): void {
     this.alive = false;
   }
 

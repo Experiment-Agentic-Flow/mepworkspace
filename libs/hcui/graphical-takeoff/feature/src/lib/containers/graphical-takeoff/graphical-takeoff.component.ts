@@ -21,8 +21,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
-import { distinctUntilChanged, filter, map, take, takeWhile } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
+import { distinctUntilChanged, filter, map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent, CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
 import * as _ from 'lodash';
@@ -139,7 +139,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     overflow: 'visible',
   };
   shouldDeselectCustomItemRow = new BehaviorSubject(false);
-  showFavoritesTakeoff$ = this.stateService.featureFavoriteListMgmt$.pipe(takeWhile((_) => this.alive));
+  showFavoritesTakeoff$: Observable<boolean>;
   styles = null;
   summaryRouterLink = '/summary';
   systems;
@@ -207,6 +207,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.annotationGroups$
       .pipe(takeWhile(() => this.alive))
       .subscribe((groups) => (this.annotationGroups = groups));
+
+    this.showFavoritesTakeoff$ = this.stateService.isSwissRegion$.pipe(
+      takeWhile(() => this.alive),
+      withLatestFrom(this.stateService.featureFavoriteListMgmt$),
+      map(([isSwiss, flag]) => !isSwiss && flag)
+    );
   }
 
   ngOnInit() {

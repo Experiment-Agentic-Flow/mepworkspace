@@ -47,7 +47,8 @@ import { HotkeysService } from 'angular2-hotkeys';
 import DataSource from 'devextreme/data/data_source';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, NEVER, Observable, of, Subject, throwError } from 'rxjs';
+import { EMPTY, NEVER, Observable, of, Subject, throwError, from } from 'rxjs';
+import { sequenceEqual, bufferCount } from 'rxjs/operators';
 import { CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
@@ -271,6 +272,7 @@ describe('GraphicalTakeoffComponent', () => {
         featureWBS$: EMPTY,
         lastUsedNode$: EMPTY,
         featureFavoriteListMgmt$: of(),
+        isSwissRegion$: of(false),
 
         addCanvasCommand(command: CanvasCommand) {},
         addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode) {},
@@ -496,6 +498,28 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set annotationGroups to the groups in state', () => {
       expect(component.annotationGroups).toEqual([<any>{ id: '2343' }]);
+    });
+
+    describe('showFavoritesTakeoff$', () => { 
+      [
+        { hasFeature: true, isCH: false, expected: true },
+        { hasFeature: true, isCH: true, expected: false },
+        { hasFeature: false, isCH: true, expected: false },
+        { hasFeature: false, isCH: false, expected: false }
+      ]
+      .forEach( ( { hasFeature, isCH, expected } ) => {
+        it(`should be ${expected} when featureFavoriteListMgmt$ is ${hasFeature} and isSwissRegion$ is ${isCH}`, () => {
+          const stateServiceStub = <StateService>TestBed.inject(StateService);
+          stateServiceStub.featureFavoriteListMgmt$ = of(hasFeature);
+          stateServiceStub.isSwissRegion$ = of(isCH);
+      
+          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+      
+          component.showFavoritesTakeoff$.subscribe(val => expect(val).toBe(expected));
+        })
+      })
     });
 
     it('should set measureType and call updateSelectedLineItemMeasureType on the state Service when onMeasureTypeChanged is called', () => {
