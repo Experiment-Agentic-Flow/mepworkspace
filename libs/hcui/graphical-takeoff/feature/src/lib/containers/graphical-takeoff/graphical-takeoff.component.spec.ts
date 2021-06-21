@@ -511,20 +511,28 @@ describe('GraphicalTakeoffComponent', () => {
       component.showFavoritesTakeoff$.subscribe(val => expect(val).toBe(false));
     });
 
-    it('showFavoritesTakeoff$ should be set to featureFavoriteListMgmt$ if region IS NOT Swiss', () => {
+    it('showFavoritesTakeoff$ should be true if featureFavoriteListMgmt$ is true and if region IS NOT Swiss', () => {
       const stateServiceStub = <StateService>TestBed.inject(StateService);
-      stateServiceStub.featureFavoriteListMgmt$ = from([false, true]);
+      stateServiceStub.featureFavoriteListMgmt$ = of(true)
       stateServiceStub.isSwissRegion$ = of(false);
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const matches = component.showFavoritesTakeoff$.pipe(
-        sequenceEqual(stateServiceStub.featureFavoriteListMgmt$)
-      );
+      component.showFavoritesTakeoff$.subscribe(val => expect(val).toBe(true));
+    });
 
-      matches.subscribe(val => expect(val).toBe(true));
+    it('showFavoritesTakeoff$ should be false if featureFavoriteListMgmt$ is false and if region IS NOT Swiss', () => {
+      const stateServiceStub = <StateService>TestBed.inject(StateService);
+      stateServiceStub.featureFavoriteListMgmt$ = of(false)
+      stateServiceStub.isSwissRegion$ = of(false);
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.showFavoritesTakeoff$.subscribe(val => expect(val).toBe(false));
     });
 
     it('should set measureType and call updateSelectedLineItemMeasureType on the state Service when onMeasureTypeChanged is called', () => {

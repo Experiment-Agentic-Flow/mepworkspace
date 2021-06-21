@@ -5,7 +5,7 @@ import { Component, OnInit, HostListener, OnDestroy } from '@angular/core';
 import { takeWhile, map, delay, filter } from 'rxjs/operators';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
-import { Observable, of } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 
@@ -77,16 +77,19 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.stateService.featureFavoriteListMgmt$.pipe(takeWhile(() => this.alive)).subscribe((flag) => {
-      this.navDataItems = [
-        {
-          path: '/mycontent',
-          name: this.translocoService.translate('sidebar.itemLibrary'),
-          area: AreaType.ItemLibrary,
-          childElements: [],
-          identifier: 'item-library',
-        },
-      ];
-      this.stateService.isSwissRegion$.pipe(takeWhile(() => this.alive)).subscribe((isSwiss) => {
+      combineLatest([this.stateService.featureFavoriteListMgmt$, this.stateService.isSwissRegion$]).pipe(
+        takeWhile(() => this.alive)
+      )
+      .subscribe(([flag, isSwiss]) => {
+        this.navDataItems = [
+          {
+            path: '/mycontent',
+            name: this.translocoService.translate('sidebar.itemLibrary'),
+            area: AreaType.ItemLibrary,
+            childElements: [],
+            identifier: 'item-library',
+          },
+        ];
         if (flag && !isSwiss) {
           this.navDataItems.push({
             path: 'favorites',
@@ -97,7 +100,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
         }
       });
     });
-
+    
     this.selectedItemId$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
       this.isToolbarDisabled = !selectedItem;
     });

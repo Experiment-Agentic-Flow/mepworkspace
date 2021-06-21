@@ -118,7 +118,7 @@ describe('ItemManagerComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should include the "Favorites" nav data item for users in other than the Swiss region with the feature flag', () => {
+    it('should include the "Favorites" nav data item for users in non-Swiss region with the feature flag', () => {
       const stateServiceStub = <StateService>TestBed.inject(StateService);
       stateServiceStub.featureFavoriteListMgmt$ = of(true);
       stateServiceStub.isSwissRegion$ = of(false);
@@ -133,7 +133,7 @@ describe('ItemManagerComponent', () => {
       expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(true);
     });
 
-    it('should NOT include the "Favorites" nav data item for users in other than the Swiss regions WITHOUT the feature flag', () => {
+    it('should NOT include the "Favorites" nav data item for users in non-Swiss regions WITHOUT the feature flag', () => {
       const stateServiceStub = <StateService>TestBed.inject(StateService);
       stateServiceStub.featureFavoriteListMgmt$ = of(false);
       stateServiceStub.isSwissRegion$ = of(false);
@@ -148,7 +148,7 @@ describe('ItemManagerComponent', () => {
       expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(false);
     });
 
-    it('should NOT include the "Favorites" nav data item for users in the Swiss region with the the feature flag', () => {
+    it('should NOT include the "Favorites" nav data item for users in the Swiss region with the feature flag', () => {
       const stateServiceStub = <StateService>TestBed.inject(StateService);
       stateServiceStub.featureFavoriteListMgmt$ = of(true);
       stateServiceStub.isSwissRegion$ = of(true);
@@ -156,6 +156,7 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.header$ = of('');
+      component.ngOnInit();
       fixture.detectChanges();
 
       expect(component.navDataItems.length).toEqual(1);
@@ -171,8 +172,9 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.header$ = of('');
+      component.ngOnInit();
       fixture.detectChanges();
-
+      
       expect(component.navDataItems.length).toEqual(1);
       expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
       expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(false);

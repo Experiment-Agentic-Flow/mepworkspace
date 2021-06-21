@@ -73,11 +73,7 @@ describe('EstimateTakeoffComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const matches = component.showFavoritesTakeoff$.pipe(
-      sequenceEqual(stateServiceStub.featureFavoriteListMgmt$)
-    );
-
-    matches.subscribe(val => expect(val).toBe(true));
+    component.showFavoritesTakeoff$.subscribe(val => expect(val).toBe(true));
   });
 
   describe('custom item side panel', () => {

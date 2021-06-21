@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { StateService } from '../../application-services/state.service';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, withLatestFrom, map } from 'rxjs/operators';
 import { of, Observable } from 'rxjs';
 
 @Component({
@@ -22,11 +22,11 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   constructor(private router: Router,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private stateService: StateService) {
-      this.stateService.isSwissRegion$.pipe(takeWhile(() => this.alive)).subscribe((isSwiss) =>{
-        if(isSwiss){
-          this.showFavoritesTakeoff$ = of(false);
-        }
-      });
+      this.showFavoritesTakeoff$ = this.stateService.isSwissRegion$.pipe(
+        takeWhile(() => this.alive),
+        withLatestFrom(this.stateService.featureFavoriteListMgmt$),
+        map(([isSwiss, flag]) => !isSwiss && flag)
+      );
     }
 
   ngOnInit() {    
