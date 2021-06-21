@@ -8,7 +8,7 @@ import ActiveTool from '../+state/active-tool';
 import Constants from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
-import ObjectFactory from '../core/object-factory';
+import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 

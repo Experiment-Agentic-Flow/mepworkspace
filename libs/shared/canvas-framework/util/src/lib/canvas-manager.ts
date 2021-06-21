@@ -13,7 +13,7 @@ import Connection from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
 import Filter from './core/filter';
-import ObjectFactory from './core/object-factory';
+import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
 import CursorEvents from './events/cursor';

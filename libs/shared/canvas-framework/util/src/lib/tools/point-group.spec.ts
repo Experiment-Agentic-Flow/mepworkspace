@@ -2,7 +2,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
 import CallbackHandler from '../core/callback-handler';
-import ObjectFactory from '../core/object-factory';
+import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import PointGroupTool from './point-group';
 

@@ -9,7 +9,7 @@ import {
 import { AnnotationClipboard } from './annotation.clipboard';
 import { ClipboardRulesService } from '@hcworkspace/shared/annotations/util';
 import { ToastService } from '@hcworkspace/utils-common';
-import ObjectFactory from 'libs/shared/canvas-framework/util/src/lib/core/object-factory';
+import { ObjectFactory } from '@hcworkspace/shared/canvas-framework/util';
 
 describe('AnnotationClipboard', () => {
   let annotationClipboard: AnnotationClipboard, fabricCanvasMock: fabric.Canvas, guardResultFactory: GuardResultFactory;

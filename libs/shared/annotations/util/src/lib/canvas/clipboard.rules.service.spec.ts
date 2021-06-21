@@ -78,7 +78,7 @@ describe('ClipboardRulesService', () => {
         AnnotationsConstants.GROUP_TYPE.stickyNote,
       ].forEach((groupType) => {
         it(`should return "failed" for groupType = '${groupType}'`, () => {
-          let annotation = AnnotationsHelper.generateAnnotationObject({ groupType });
+          const annotation = AnnotationsHelper.generateAnnotationObject({ groupType });
 
           spyResult.ObjectUtils.getObjectsOfObject = [annotation];
 
@@ -98,7 +98,7 @@ describe('ClipboardRulesService', () => {
         AnnotationsConstants.GROUP_TYPE.rectangle,
       ].forEach((groupType) => {
         it(`should return "passed" for groupType = '${groupType}'`, () => {
-          let annotation = AnnotationsHelper.generateAnnotationObject({ groupType });
+          const annotation = AnnotationsHelper.generateAnnotationObject({ groupType });
 
           spyResult.ObjectUtils.getObjectsOfObject = [annotation];
 

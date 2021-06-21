@@ -15,7 +15,6 @@ describe('AnnotationObjectStyler', () => {
 
   describe('setSpecialStyle', function () {
     [
-      { case: 'the object is undefine', obj: null },
       { case: 'the object.type = "text"', obj: { type: 'text' } },
       { case: 'the object has not groupType', obj: { groupType: null } },
     ].forEach((testCase: any) => {

@@ -15,7 +15,7 @@ import Utilities from './utilities';
  * Takes objects physical parameters (radius, points, width, height, etc.) and optional set of parameters
  * (has defaults if parameters are not supplied) and adjusts some parameters to fix visibilty issues.
  */
-export default class ObjectFactory {
+export class ObjectFactory {
   static getDefaults() {
     var defaults = {
       id: '',

@@ -19,17 +19,17 @@ describe('KeyboardEvents', () => {
     spyOn(Utilities, 'setCursors');
   });
 
-  describe('keydown event', () => {
+  describe('keyup event', () => {
     describe(`${Constants.CALLBACK.copyAnnotationsCallback}`, () => {
       it('should not invoke CallbackHandler if the Ctrl key is not pressed', () => {
-        const keydownEvent = new KeyboardEvent('keydown', <any>{ keyCode: Constants.KEY_CODES.C });
+        const keydownEvent = new KeyboardEvent('keyup', <any>{ keyCode: Constants.KEY_CODES.C });
 
         document.dispatchEvent(keydownEvent);
         expect(CallbackHandler.invoke).not.toHaveBeenCalled();
       });
 
       it('should not invoke CallbackHandler if the "C" key is not pressed', () => {
-        const keydownEvent = new KeyboardEvent('keydown', <any>{
+        const keydownEvent = new KeyboardEvent('keyup', <any>{
           ctrlKey: true,
           keyCode: Constants.KEY_CODES.spacebar,
         });
@@ -39,7 +39,7 @@ describe('KeyboardEvents', () => {
       });
 
       it(`should invoke CallbackHandler with name = "${Constants.CALLBACK.copyAnnotationsCallback}" when "Ctrl+C" is pressed`, () => {
-        const keydownEvent = new KeyboardEvent('keydown', <any>{ ctrlKey: true, keyCode: Constants.KEY_CODES.C });
+        const keydownEvent = new KeyboardEvent('keyup', <any>{ ctrlKey: true, keyCode: Constants.KEY_CODES.C });
 
         document.dispatchEvent(keydownEvent);
 
@@ -53,14 +53,14 @@ describe('KeyboardEvents', () => {
 
     describe(`${Constants.CALLBACK.pasteAnnotationsCallback}`, () => {
       it('should not invoke CallbackHandler if the Ctrl key is not pressed', () => {
-        const keydownEvent = new KeyboardEvent('keydown', <any>{ keyCode: Constants.KEY_CODES.V });
+        const keydownEvent = new KeyboardEvent('keyup', <any>{ keyCode: Constants.KEY_CODES.V });
 
         document.dispatchEvent(keydownEvent);
         expect(CallbackHandler.invoke).not.toHaveBeenCalled();
       });
 
       it('should not invoke CallbackHandler if the "V" key is not pressed', () => {
-        const keydownEvent = new KeyboardEvent('keydown', <any>{
+        const keydownEvent = new KeyboardEvent('keyup', <any>{
           ctrlKey: true,
           keyCode: Constants.KEY_CODES.spacebar,
         });
@@ -70,7 +70,7 @@ describe('KeyboardEvents', () => {
       });
 
       it(`should invoke CallbackHandler with name = "${Constants.CALLBACK.pasteAnnotationsCallback}" when "Ctrl+V" is pressed`, () => {
-        const keydownEvent = new KeyboardEvent('keydown', <any>{ ctrlKey: true, keyCode: Constants.KEY_CODES.V });
+        const keydownEvent = new KeyboardEvent('keyup', <any>{ ctrlKey: true, keyCode: Constants.KEY_CODES.V });
 
         document.dispatchEvent(keydownEvent);
 

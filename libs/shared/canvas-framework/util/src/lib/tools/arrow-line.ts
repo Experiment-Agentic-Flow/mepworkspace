@@ -6,7 +6,7 @@ import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
-import ObjectFactory from '../core/object-factory';
+import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 
 export default class ArrowLineTool {

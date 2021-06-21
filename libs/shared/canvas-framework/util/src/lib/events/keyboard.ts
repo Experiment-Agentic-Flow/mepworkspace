@@ -21,24 +21,6 @@ export default class KeyboardEvents {
     });
 
     $(document).keydown(function (e: any) {
-      if (e.ctrlKey) {
-        if (e.keyCode === Constants.KEY_CODES.C) {
-          CallbackHandler.invoke({
-            name: Constants.CALLBACK.copyAnnotationsCallback,
-            type: 'keyboard',
-            data: {},
-          });
-        }
-
-        if (e.keyCode === Constants.KEY_CODES.V) {
-          CallbackHandler.invoke({
-            name: Constants.CALLBACK.pasteAnnotationsCallback,
-            type: 'keyboard',
-            data: {},
-          });
-        }
-      }
-
       if (lastDownTarget === element && $(':focus').length === 0) {
         // monitor hot keys
         ActiveKeys.keys.pressedKeys[e.keyCode] = 1;
@@ -58,6 +40,24 @@ export default class KeyboardEvents {
     });
 
     $(document).keyup(function (e) {
+      if (e.ctrlKey) {
+        if (e.keyCode === Constants.KEY_CODES.C) {
+          CallbackHandler.invoke({
+            name: Constants.CALLBACK.copyAnnotationsCallback,
+            type: 'keyboard',
+            data: {},
+          });
+        }
+
+        if (e.keyCode === Constants.KEY_CODES.V) {
+          CallbackHandler.invoke({
+            name: Constants.CALLBACK.pasteAnnotationsCallback,
+            type: 'keyboard',
+            data: {},
+          });
+        }
+      }
+
       if (lastDownTarget === element && $(':focus').length === 0) {
         // turn off hotkeys.
         ActiveKeys.keys.pressedKeys[e.keyCode] = 0;

@@ -2,7 +2,7 @@ import ActiveTool from '../+state/active-tool';
 import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import Config from '../config/config';
 import Calculate from '../core/calculate';
-import ObjectFactory from '../core/object-factory';
+import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import RectangleWorkspaceTool from './rectangle-workspace';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
