@@ -251,7 +251,7 @@ describe('Search Filter Effects', () => {
         const mockProvider = getMockProvider();
         mockProvider.searchAdapter.loadFilterSubCategories.and.returnValue(of([]));
         providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
-        filterFacade.selectedFilterCategories$ = of(<any>[{ id: 'filter-id', areChildrenLoaded: false }]);
+        filterFacade.selectedFilterCategories$ = of(<any>[{ id: 'filter-id', areChildrenLoaded: false, hasChildren: true }]);
 
         const subject = TestBed.inject(SearchFilterEffects);
         subject.loadFilterSubcategories$.subscribe();
@@ -279,7 +279,7 @@ describe('Search Filter Effects', () => {
         const mockProvider = getMockProvider();
         mockProvider.searchAdapter.loadFilterSubCategories.and.returnValue(of([]));
         providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
-        filterFacade.selectedFilterCategories$ = of(<any>[{ id: 'filter-id', areChildrenLoaded: false }]);
+        filterFacade.selectedFilterCategories$ = of(<any>[{ id: 'filter-id', areChildrenLoaded: false, hasChildren: true }]);
 
         const subject = TestBed.inject(SearchFilterEffects);
         const emits = [];
@@ -294,7 +294,7 @@ describe('Search Filter Effects', () => {
         const mockProvider = getMockProvider();
         mockProvider.searchAdapter.loadFilterSubCategories.and.returnValue(of([{ id: 'sub-category' }]));
         providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
-        filterFacade.selectedFilterCategories$ = of(<any>[{ id: 'filter-id', areChildrenLoaded: false }]);
+        filterFacade.selectedFilterCategories$ = of(<any>[{ id: 'filter-id', areChildrenLoaded: false, hasChildren: true }]);
 
         const subject = TestBed.inject(SearchFilterEffects);
         const emits = [];
@@ -314,7 +314,7 @@ describe('Search Filter Effects', () => {
         const mockProvider = getMockProvider();
         mockProvider.searchAdapter.loadFilterSubCategories.and.returnValue(throwError('error'));
         providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
-        filterFacade.selectedFilterCategories$ = of(<any>[{ id: 'filter-id', areChildrenLoaded: false }]);
+        filterFacade.selectedFilterCategories$ = of(<any>[{ id: 'filter-id', areChildrenLoaded: false, hasChildren: true }]);
 
         const subject = TestBed.inject(SearchFilterEffects);
         const emits = [];
@@ -329,7 +329,7 @@ describe('Search Filter Effects', () => {
         const mockProvider = getMockProvider();
         mockProvider.searchAdapter.loadFilterSubCategories.and.returnValue(of([]).pipe(delay(100)));
         providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
-        filterFacade.selectedFilterCategories$ = of(<any>[{ id: 'filter-id', areChildrenLoaded: false }]);
+        filterFacade.selectedFilterCategories$ = of(<any>[{ id: 'filter-id', areChildrenLoaded: false, hasChildren: true }]);
 
         const subject = TestBed.inject(SearchFilterEffects);
         const emits = [];
@@ -341,6 +341,21 @@ describe('Search Filter Effects', () => {
 
         expect(emits[1]).toEqual(SearchActions.cancelSearch());
       }));
+
+      it('should not emit anything if hasChildren of the filter is false', () => {
+        const { providerFacade, filterFacade } = getDependencies();
+        const mockProvider = getMockProvider();
+        mockProvider.searchAdapter.loadFilterSubCategories.and.returnValue(of([{ id: 'sub-category' }]));
+        providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
+        filterFacade.selectedFilterCategories$ = of(<any>[{ id: 'filter-id', areChildrenLoaded: false, hasChildren: false }]);
+
+        const subject = TestBed.inject(SearchFilterEffects);
+        const emits = [];
+        subject.loadFilterSubcategories$.subscribe((action) => emits.push(action));
+        actions$.next(selectAction);
+
+        expect(emits.length).toEqual(0);
+      });
     });
   });
 });
