@@ -6,7 +6,7 @@ import { SummaryHeaderComponent } from '../components/summary-header/summary-hea
 import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { EstimateLineItemSummaryService, MantaEmailRequestModel, QuoteCreateRequestModel, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
-import { combineLatest } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { PriceUpdateService } from '../services/price-update.service';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -18,14 +18,16 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./summary-new.component.scss'],
 })
 export class SummaryNewComponent implements OnInit, OnDestroy {
+
   @Output() canDeactivateChanged = new EventEmitter<any>();
   @ViewChild(SummaryGridComponent, { static: true }) summaryGrid: SummaryGridComponent;
   @ViewChild(SummaryHeaderComponent, { static: true }) header: SummaryHeaderComponent;
 
-  selectedItemIds: string[][] = [];
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
+  private isAlive = true;
   public isQuotePanelVisible = false;
   public newQuoteModel: MantaEmailRequestModel;
-  private isAlive = true;
+  selectedItemIds: string[][] = [];
   
   constructor(
     private summaryFacade: SummaryFacade,
@@ -55,6 +57,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
 
         this.priceUpdateService.checkForPriceUpdate(selectedEstimateId, catalogs);
       });
+      this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   onEmptyValueChange(property: keyof EstimateLineItem) {

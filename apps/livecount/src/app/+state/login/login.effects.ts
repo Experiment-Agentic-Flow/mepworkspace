@@ -7,12 +7,15 @@ import { ToastService } from '@hcworkspace/utils-common';
 
 // TODO: these libraries shared with hcui are not in a shared scope
 import {
+  CheckoutLicense,
   ClearCustomerState,
   ClearLicenseState,
   CustomerActionTypes,
+  CustomerFacade,
   CustomerSelected,
   LicenseActionTypes,
   NewCustomerSelection,
+  RequestInitialFeatureFlags,
 } from '@hcworkspace/shared/mep-license/data-access';
 import { ROUTE_PATHS } from './../../app.constants';
 import { EstimatesActionTypes } from '@hcworkspace/hcui/estimates/data-access';
@@ -26,8 +29,9 @@ export class LoginEffects {
     private window$: Window,
     private router: Router,
     private mepCredentialService: MepCredentialService,
-    private toastService: ToastService,
     private drawingFacade: DrawingsFacade,
+    private customerFacade: CustomerFacade,
+    private toastService: ToastService
   ) { }
 
   @Effect({ dispatch: false })
@@ -64,10 +68,22 @@ export class LoginEffects {
     tap(() => this.navigateToEstimates())
   );
 
-  //NOTE: These effects can be moved to orchestration(as new state handlers)
-  @Effect({ dispatch: false })
-  customerClaimAdded$ = this.actions$.pipe(
+  @Effect()
+  checkoutLicense$ = this.actions$.pipe(
     ofType(LicenseActionTypes.CustomerClaimAdded),
+    withLatestFrom(this.customerFacade.sku$),
+    map(([_, sku]) => new CheckoutLicense(sku))
+  );
+
+  @Effect()
+  fetchFlags$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.LicenseCheckedOut),
+    map(() => new RequestInitialFeatureFlags())
+  );
+
+  @Effect({ dispatch: false })
+  navigateToEstimates$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
     tap(() => this.navigateToEstimates())
   );
 

@@ -7,6 +7,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { DrawingsStateService } from './drawings-state.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -19,6 +20,7 @@ export class SharedAnnotationStateService extends StateService {
   accessToken$: Observable<string>;
   selectedEstimateId$: Observable<string>;
   userId$: Observable<string>;
+  featureFlagData$: Observable<FeatureToggleData>;
   addCanvasCommand$: Observable<any>
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   drawingsConvertURI =  this.config.drawingsConvertURI;
@@ -39,6 +41,7 @@ export class SharedAnnotationStateService extends StateService {
     private licenseFacade:LicenseFacade,
     ) {
     super();
+    this.featureFlagData$ = this.licenseFacade.featureFlagData$;
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.allScales$ = this.drawingsFacade.allScales$;

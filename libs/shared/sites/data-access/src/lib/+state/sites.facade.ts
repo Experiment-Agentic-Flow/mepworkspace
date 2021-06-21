@@ -14,6 +14,7 @@ export class SitesFacade {
   loadedSitesStatus$ = this.store.select(sitesQuery.getLoadedSitesStatus);
   isBusy$ = this.store.select(sitesQuery.getStatus);
   isPanelOpen$ =  this.store.select(sitesQuery.getStatusPanel);
+  siteFormAlteredStatus$ = this.store.select(sitesQuery.getSiteFormAlteredStatus);
 
   loadSites() {
     this.store.dispatch(loadSites());

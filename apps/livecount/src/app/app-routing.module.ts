@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { RouterModule, Routes } from '@angular/router';
+import { Route, RouterModule, Routes } from '@angular/router';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 // TODO: these libraries shared with hcui are not in a shared scope
@@ -9,7 +9,22 @@ import { EstimatesGuard, estimatesRoutes } from '@hcworkspace/hcui/estimates/fea
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/hcui/drawings/feature';
 import { CustomerGuard } from './services/guards/customer.guard';
 import { ROUTE_PATHS } from './app.constants';
+import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/annotations/feature';
+import { settingsRoutes } from '@hcworkspace/shared/settings/feature'
+import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { CanvasFrameworkResolver } from '@hcworkspace/canvas';
+
+const graphicalTakeofRoutes: Route[] = [
+  {
+    path: '',
+    component: DrawingsCanvasBaseComponent,
+    canActivate: [MepAuthenticateGuard, EstimatesGuard],
+    data: {
+      estimatesGuard: { redirectTo: ROUTE_PATHS.ESTIMATES }
+    }
+  }
+];
+
 
 const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.ESTIMATES, pathMatch: 'full' },
@@ -30,7 +45,7 @@ const routes: Routes = [
     },
   },
   {
-    path: ROUTE_PATHS.GRAPHICAL_TAKEOFF,    
+    path: ROUTE_PATHS.GRAPHICAL_TAKEOFF,
     loadChildren: () =>
       import('@hcworkspace/livecount/graphical-takeoff/feature').then((m) => m.LivecountGraphicalTakeoffFeatureModule),
     resolve: { DrawingsResolver, canvasFramework: CanvasFrameworkResolver },
@@ -38,6 +53,12 @@ const routes: Routes = [
     data: {
       estimatesGuard: { redirectTo: ROUTE_PATHS.ESTIMATES },
     },
+  },
+  {
+    path: 'graphicaltakeoff/settings',
+    children: [ ...settingsRoutes ],
+    data: { featureFlagGuard: { name: 'TruEst_LC_Settings',redirectTo: ROUTE_PATHS.ESTIMATES } },
+    canActivate: [ MepAuthenticateGuard, FeatureFlagGuard ]
   },
   { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },

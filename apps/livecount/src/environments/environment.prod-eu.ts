@@ -1,3 +1,4 @@
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -28,4 +29,8 @@ export const environment: IEnvironment = {
     notificationsURI: 'https://livecount.trimble.co.uk/notifications',
     notificationsHubName: 'NotificationHub',
   },
+  featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
+  systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
+  applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 };
