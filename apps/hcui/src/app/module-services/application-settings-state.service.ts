@@ -34,8 +34,4 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
   createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string> {
     return this.luckinsSetupService.createCustomer(name, region);
   }
-
-  createContractManagementDb(name: string, region: Region): Observable<boolean> {
-    return this.luckinsSetupService.createContractManagementDb(name, region);
-  }
 }
