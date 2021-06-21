@@ -1577,5 +1577,21 @@
     "myContent":"My Content",
     "contacts":"Contacts",
     "sites":"Sites"
+  },
+  "userSettings":{
+    "title":"Settings",
+    "userSettings":"User Settings",
+    "verticalLength": "Vertical Length",
+    "elevation":"Elevation",
+    "adder":"Adder",
+    "adderValue":"Adder Value",
+    "showOnCanvas":"Show On Drawing",
+    "enterOnlyNumber":"Enter only numbers",
+    "verticalLengthRequired": "Vertical Length is required",
+    "adderValueRequired": "Adder Value is required",
+    "showOnCanvasRequired": "Show On Drawing is required",
+    "minValueForAdderValue":"Minimum value should be 0",
+    "maxValueForAdderValue":"Maximum value should be 50",
+    "userSettingssavedSuccess":"saved successfully"
   }
 }
