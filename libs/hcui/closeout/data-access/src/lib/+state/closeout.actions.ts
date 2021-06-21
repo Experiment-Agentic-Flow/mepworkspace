@@ -68,13 +68,14 @@ export enum CloseoutActionTypes {
   FinalPricingTotalsUpdated = "[Closeout] FinalPricingTotalsUpdated",
   LoadTotalLabor = "[Closeout] LoadTotalLabor",
   TotalLaborLoaded = "[Closeout] TotalLaborLoaded",
-  LoadTotalLaborUsingLineItemData = "[Closeout] LoadTotalLaborUsingLineItemData",
+  LoadTotalLaborUsingLineItemData = "[Closeout] LoadTotalLabor Using Line Item Data",
   LoadTotalLaborFromLineItem = "[Closeout] Load Total Labor From Line Item",
   LoadTotalLaborFromLineItemSuccess = "[Closeout] Load Total Labor From Line Item Success",
   LoadLaborDetailFromLineItem = "[Closeout] Load Labor Detail From Line Item",
   LoadLaborDetailFromLineItemSuccess = "[Closeout] Load Labor Detail From Line Item Success",
   LoadTotalPriceFromLineItem = "[Closeout] Load Total Price From Line Item",
   LoadTotalPriceFromLineItemSuccess = "[Closeout] Load Total Price From Line Item Success",
+  LoadFinalPricingUsingLineItemData = "[Closeout] Load Final Pricing Using Line Item Data",
   LoadLineItemError = "[Closeout] Load Line Item Error"
 }
 
@@ -252,6 +253,11 @@ export class CreateSubPayloadModelSaved implements Action {
 //BEGIN FINAL PRICING
 export class LoadFinalPricing implements Action {
   readonly type = CloseoutActionTypes.LoadFinalPricing;
+}
+
+export class LoadFinalPricingUsingLineItemData implements Action {
+  readonly type = CloseoutActionTypes.LoadFinalPricingUsingLineItemData;
+  constructor(public lineItemPayload: BreakdownsPayload) { }
 }
 
 export class FinalPricingLoaded implements Action {
@@ -477,6 +483,7 @@ export type CloseoutAction =
   UpdateQuoteSubPayloadModel |
 
   LoadFinalPricing |
+  LoadFinalPricingUsingLineItemData |
   FinalPricingLoaded |
   FinalPricingLoadError |
   CreateFinalPricingPayloadModel |
@@ -563,6 +570,7 @@ export const fromCloseoutActions = {
 
 
   LoadFinalPricing,
+  LoadFinalPricingUsingLineItemData,
   FinalPricingLoaded,
   FinalPricingLoadError,
   CreateFinalPricingPayloadModel,
