@@ -16,27 +16,20 @@
     margin: auto;
   }
 
-  .item-details {
-    margin-top: 6px;
-    margin-bottom: 8px;
-
-    .item-description-title,
-    .size-title,
-    .catalog-number-title {
+  .takeoff-item-detail {
+    padding: 0px 15px 8px 15px;
+    &#itemDescription {
+      padding-top: 6px;
+    }
+    .takeoff-item-detail-title {
       font-size: 10px;
+      line-height: 15px;
+      color: $col_gray_8;
     }
-
-    .item-description,
-    .size,
-    .catalog-number {
+    .takeoff-item-detail-content {
+      font-size: 14px;
       font-weight: bold;
-    }
-
-    .size-title,
-    .size,
-    .catalog-number-title,
-    .catalog-number {
-      text-align: right;
+      line-height: 21px;
     }
   }
 

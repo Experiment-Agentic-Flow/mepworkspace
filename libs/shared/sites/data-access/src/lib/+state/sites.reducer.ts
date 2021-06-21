@@ -20,6 +20,7 @@ export interface SitesState {
   loadedSitesStatus: boolean;
   isBusy: boolean; // used for busy spinner
   isPanelOpen: boolean;
+  siteFormAlteredStatus: boolean;
 }
 
 export const initialSitesState: SitesState = {
@@ -27,6 +28,7 @@ export const initialSitesState: SitesState = {
   loadedSitesStatus: false,
   isBusy: false,
   isPanelOpen: false,
+  siteFormAlteredStatus: false,
 };
 
 export const reducer = createReducer(
@@ -35,15 +37,18 @@ export const reducer = createReducer(
     ...state,
     sites: action.payload,
     loadedSitesStatus: true,
+    siteFormAlteredStatus: false,
   })),
   on(loadSitesFailure, (state) => ({
     ...state,
     loadedSitesStatus: false,
+    siteFormAlteredStatus: false,
   })),
   on(saveSite, (state) => ({
     ...state,
     isBusy: true,
     isPanelOpen: true,
+    siteFormAlteredStatus: false,
   })),
   on(saveSiteSuccess, (state, action) => {
     let updatesSites: Site[];
@@ -57,36 +62,43 @@ export const reducer = createReducer(
       sites: updatesSites,
       isBusy: false,
       isPanelOpen: false,
+      siteFormAlteredStatus: true,
     };
   }),
   on(saveSiteFailure, (state) => ({
     ...state,
     isBusy: false,
     isPanelOpen: true,
+    siteFormAlteredStatus: false,
   })),
   on(deleteSite, (state) => ({
     ...state,
     isBusy: true,
     isPanelOpen: true,
+    siteFormAlteredStatus: false,
   })),
   on(deleteSiteSuccess, (state, action) => ({
     ...state,
     sites: state.sites.filter((s) => s.id !== action.payload),
     isBusy: false,
     isPanelOpen: false,
+    siteFormAlteredStatus: true,
   })),
   on(deleteSiteFailure, (state) => ({
     ...state,
     isBusy: false,
     isPanelOpen: true,
+    siteFormAlteredStatus: false,
   })),
   on(openPanel, (state) => ({
     ...state,
     isPanelOpen: true,
+    siteFormAlteredStatus: false,
   })),
   on(closePanel, (state) => ({
     ...state,
     isPanelOpen: false,
+    siteFormAlteredStatus: false,
   }))
 );
 

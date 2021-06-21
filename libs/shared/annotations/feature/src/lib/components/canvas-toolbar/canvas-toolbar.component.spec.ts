@@ -12,10 +12,14 @@ import { HotkeysService } from 'angular2-hotkeys';
 import { of } from 'rxjs';
 import { CanvasToolbarComponent } from './canvas-toolbar.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { StateService as applicationStateService } from '../../application-services/state.service';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 const takeoffStateServiceStub = <any>{
   selectedEstimateId$: of(),
+}
+const stateServiceStub = <any>{
+   featureFlagData$: of(),
 }
 
 describe('CanvasToolbarComponent', () => {
@@ -74,6 +78,7 @@ describe('CanvasToolbarComponent', () => {
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: StateService, useFactory: () => takeoffStateServiceStub },
+        { provide: applicationStateService, useFactory: () => stateServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServceStub }
       ]
     })

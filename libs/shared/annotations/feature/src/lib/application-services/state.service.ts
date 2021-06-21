@@ -1,5 +1,6 @@
 import { Drawing, Scale } from "@hcworkspace/shared/drawings/data-access";
 import { Observable } from "rxjs";
+import { FeatureToggleData } from "@hcworkspace/data-models/estimate-models";
 
 export abstract class StateService {
     abstract lcFeatures$: Observable<boolean>;
@@ -11,6 +12,7 @@ export abstract class StateService {
     abstract accessToken$: Observable<string>;
     abstract selectedEstimateId$: Observable<string>;
     abstract userId$: Observable<string>;
+    abstract featureFlagData$: Observable<FeatureToggleData>;
     abstract activeDrawingScale$: Observable<Scale>;
     abstract currentDrawingScale$:Observable<any>;
     abstract clearSession();
