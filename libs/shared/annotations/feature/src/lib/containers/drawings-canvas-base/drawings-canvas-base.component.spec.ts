@@ -1,16 +1,16 @@
 import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
-import { By} from '@angular/platform-browser';
-import { DxPopupTestDoubleComponent} from '@hcworkspace/devextreme-test-doubles';
-import {Annotation, AnnotationsFacade} from '@hcworkspace/shared/annotations/data-access';
+import { By } from '@angular/platform-browser';
+import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { Annotation, AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-import { MockComponent, MockService} from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
-import { Drawing, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing, Scale } from '@hcworkspace/shared/drawings/data-access';
 import {
   CANVAS_CALLBACK, CANVAS_CALLBACK_TYPE,
   CanvasCommand,
@@ -19,7 +19,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE
 } from '@hcworkspace/data-models/estimate-models';
-import {AnnotationObjectInfo, ToolsService} from '@hcworkspace/canvas';
+import { AnnotationObjectInfo, ToolsService } from '@hcworkspace/canvas';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
@@ -28,7 +28,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let stateServiceStub: StateService;
   let annotationsFacadeStub: AnnotationsFacade;
 
-  @Directive({ selector: '[dxTemplate]'})
+  @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
@@ -60,28 +60,29 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
     @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
     @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
-    @Output() rotationChangedEvent: EventEmitter<any>= new EventEmitter<any>();
-    public openScaleSelector(){};
+    @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
+    public openScaleSelector() { };
+    public resetPreviousScale() { };
   }
   let annotationObjectInfo: AnnotationObjectInfo;
 
-  @Component({ selector: 'mep-canvas', template:''})
-  class MockMepCanvasComponent{
-     @Input() activeDrawing: any;
-     @Input() isListExpanded: any;
-     @Input() userSettings: any;
-     @Input() canvasCommand: any;
-     @Input() runValid: any;
-     @Input() activeAnnotations: any;
-     @Input() rotationChange: any;
-     @Input() notifyOnDelete: any;
-     @Input() isCanvasRefreshEnabled: any;
-     @Output() notificationEvent: EventEmitter<any> = new EventEmitter<any>();
-     @Output() dataChangedEvent: EventEmitter<any> = new EventEmitter<any>();
-     @Output() toggleCanvasRefresh: EventEmitter<any> = new EventEmitter<any>();
+  @Component({ selector: 'mep-canvas', template: '' })
+  class MockMepCanvasComponent {
+    @Input() activeDrawing: any;
+    @Input() isListExpanded: any;
+    @Input() userSettings: any;
+    @Input() canvasCommand: any;
+    @Input() runValid: any;
+    @Input() activeAnnotations: any;
+    @Input() rotationChange: any;
+    @Input() notifyOnDelete: any;
+    @Input() isCanvasRefreshEnabled: any;
+    @Output() notificationEvent: EventEmitter<any> = new EventEmitter<any>();
+    @Output() dataChangedEvent: EventEmitter<any> = new EventEmitter<any>();
+    @Output() toggleCanvasRefresh: EventEmitter<any> = new EventEmitter<any>();
   }
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
 
     const toolsServiceStub = <any>{
@@ -196,7 +197,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         },
       ]),
       drawingsConvertURI: EMPTY,
-      editDrawingScale(){},
+      editDrawingScale() { },
       clearSession() { },
       convertDrawing() { },
       canDeleteDrawing() { },
@@ -206,45 +207,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       loadAnnotationsForDrawing(drawingId: string) { },
       loadAllScales() { },
       setScaleOnDrawing(scale, drawing) { },
-      saveCalibratedDrawingScale(){},
+      saveCalibratedDrawingScale() { },
       toggleManageWbsSlider() { },
-    };
-
-    const drawingFacadeStub = <any>{
-      loaded$: of([]),
-      loadAll() { },
-      allDrawingScales$: of([]),
-      activeDrawingScale$: of({}),
-      selectedDrawing$: of({
-        id: 'mockDrawingId1',
-        name: 'MockSVGDrawing',
-        src: '../../assets/testDrawings/testPlan.svg',
-        scale: {
-          id: 'scale1',
-          name: "1' = 10 feet",
-          screenLength: 1.0,
-          scaleType: 'Engineering',
-          screenUoM: {
-            id: '5786b056abcf3357ba547080',
-            name: 'Inches',
-            abbreviation: 'In',
-            isMetric: false,
-          },
-          drawingLength: 10.0,
-          drawingUoM: {
-            id: '57868145abcf3357ba547073',
-            name: 'Feet',
-            abbreviation: 'ft',
-            isMetric: false,
-          },
-          order: 200,
-        },
-      }),
-      selectedScale$: of({}),
-      suggestedScale$: of({}),
-      allDrawings$: of(),
-      loadAllScales() { },
-      deleteDrawing() { },
     };
 
     annotationsFacadeStub = <any>{
@@ -253,33 +217,32 @@ describe('DrawingsCanvasBaseComponent', () => {
       takeoffActive$: of(),
       currentAnnotation$: of(),
       isCanvasRefreshEnabled$: of(),
-      deleteAnnotationGroupById(){},
+      deleteAnnotationGroupById() { },
       toggleCanvasRefresh() { },
-      activeCanvasCommand$:of(),
+      activeCanvasCommand$: of(),
       loadAnnotationsForDrawing(drawingId: string) { },
-      setActiveCanvasCommand(command: any) {},
-      updateCurrentAnnotationGroup(){},
-      saveNonTakeoffAnnotations(){},
+      setActiveCanvasCommand(command: any) { },
+      updateCurrentAnnotationGroup() { },
+      saveNonTakeoffAnnotations() { },
     };
     await TestBed.configureTestingModule({
       declarations: [
-          DrawingsCanvasBaseComponent,
-          MockMepCanvasComponent,
-          MockDrawingTabComponent,
-          MockCanvasToolbarComponent,
-          DxPopupTestDoubleComponent,
-          DxTemplateStubDirective,
-          MockComponent(CreateWorkspacePopupComponent)
-        ],
-      imports:[TranslocoTestingModule],
+        DrawingsCanvasBaseComponent,
+        MockMepCanvasComponent,
+        MockDrawingTabComponent,
+        MockCanvasToolbarComponent,
+        DxPopupTestDoubleComponent,
+        DxTemplateStubDirective,
+        MockComponent(CreateWorkspacePopupComponent)
+      ],
+      imports: [TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
         { provide: ToolsService, useFactory: () => toolsServiceStub },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
-        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub }
       ]
     }).compileComponents();
   });
@@ -372,13 +335,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.selectedEstimateId).toEqual('Estimate123');
     });
 
-    it('should set the currentScale when currentDrawingScale$ emits a value on ngOnInit',() =>{
+    it('should set the currentScale when currentDrawingScale$ emits a value on ngOnInit', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.currentDrawingScale$ = of(<any>{ id:'test-scale-1'});
+      stateService.currentDrawingScale$ = of(<any>{ id: 'test-scale-1' });
       component.currentScale = null;
       component.ngOnInit();
       fixture.detectChanges();
-      expect(component.currentScale).toEqual({ id:'test-scale-1'});
+      expect(component.currentScale).toEqual({ id: 'test-scale-1' });
     });
 
   });
@@ -845,9 +808,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.onCalibrateComplete();
 
         expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(
-            jasmine.objectContaining({
-              name: '10.00cm = 1.00m',
-            })
+          jasmine.objectContaining({
+            name: '10.00cm = 1.00m',
+          })
         );
         expect(stateService.editDrawingScale).toHaveBeenCalled();
         expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
@@ -878,9 +841,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.onCalibrateComplete();
 
         expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(
-            jasmine.objectContaining({
-              name: '10.00" = 1\'',
-            })
+          jasmine.objectContaining({
+            name: '10.00" = 1\'',
+          })
         );
         expect(stateService.editDrawingScale).toHaveBeenCalled();
         expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
@@ -1142,53 +1105,53 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
 
         it('should emit canvasAnnotationsUpdated ' +
-            'if there are annotations passed in' +
-            ' and the takeoff id corresponds to the itemId in the annotationGroups collection', () => {
+          'if there are annotations passed in' +
+          ' and the takeoff id corresponds to the itemId in the annotationGroups collection', () => {
 
-          const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-          const component = fixture.componentInstance;
-          const canvasAnnotationsUpdatedSpy =  spyOn(component.canvasAnnotationsUpdated, 'emit');
-          const annotationObjectInfo = TestBed.inject(AnnotationObjectInfo);
-          spyOn(component, 'extractRawShapes').and.returnValue(<any>[
-            { id: '1', takeoffId: 'est1234' },
-            { id: '2', takeoffId: 'est1234' },
-            { id: '3', takeoffId: 'est1234' },
-          ]);
-
-          spyOn(annotationObjectInfo, 'isTakeoffType').and.returnValue(true);
-
-          component.annotationGroups = <any>[{ estimateLineItemId: 'est1234' }];
-          const data = {
-            objects: [
+            const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+            const component = fixture.componentInstance;
+            const canvasAnnotationsUpdatedSpy = spyOn(component.canvasAnnotationsUpdated, 'emit');
+            const annotationObjectInfo = TestBed.inject(AnnotationObjectInfo);
+            spyOn(component, 'extractRawShapes').and.returnValue(<any>[
               { id: '1', takeoffId: 'est1234' },
               { id: '2', takeoffId: 'est1234' },
               { id: '3', takeoffId: 'est1234' },
-            ],
-            groupCount: { countedLength: 456.25 },
-            options: { runEnded: false, isNew: false }
-          };
+            ]);
 
-          const expectedResult = {
-            estimateLineItemId: 'est1234',
-            annotations: [
-              { id: '1', takeoffId: 'est1234' },
-              { id: '2', takeoffId: 'est1234' },
-              { id: '3', takeoffId: 'est1234' },
-            ],
-          };
-          const fakeEvent = {
-            action: 'save',
-            data,
-          };
-          component.onDataChanged(fakeEvent);
+            spyOn(annotationObjectInfo, 'isTakeoffType').and.returnValue(true);
 
-          expect(canvasAnnotationsUpdatedSpy).toHaveBeenCalledWith({ annotationGroup: expectedResult, quantity: 456.25 });
-        });
+            component.annotationGroups = <any>[{ estimateLineItemId: 'est1234' }];
+            const data = {
+              objects: [
+                { id: '1', takeoffId: 'est1234' },
+                { id: '2', takeoffId: 'est1234' },
+                { id: '3', takeoffId: 'est1234' },
+              ],
+              groupCount: { countedLength: 456.25 },
+              options: { runEnded: false, isNew: false }
+            };
+
+            const expectedResult = {
+              estimateLineItemId: 'est1234',
+              annotations: [
+                { id: '1', takeoffId: 'est1234' },
+                { id: '2', takeoffId: 'est1234' },
+                { id: '3', takeoffId: 'est1234' },
+              ],
+            };
+            const fakeEvent = {
+              action: 'save',
+              data,
+            };
+            component.onDataChanged(fakeEvent);
+
+            expect(canvasAnnotationsUpdatedSpy).toHaveBeenCalledWith({ annotationGroup: expectedResult, quantity: 456.25 });
+          });
 
         it('should not emit canvasAnnotationsUpdated if there are no annotations passed in ', () => {
           const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
           const component = fixture.componentInstance;
-          const canvasAnnotationsUpdatedSpy =  spyOn(component.canvasAnnotationsUpdated, 'emit');
+          const canvasAnnotationsUpdatedSpy = spyOn(component.canvasAnnotationsUpdated, 'emit');
           spyOn(component, 'extractRawShapes').and.returnValue(<any>[
             { id: '1', takeoffId: 'est1234' },
             { id: '2', takeoffId: 'est1234' },
@@ -1213,7 +1176,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         it('should NOT emit canvasAnnotationsUpdated if there are no annotations passed but runEnded is true', () => {
           const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
           const component = fixture.componentInstance;
-          const canvasAnnotationsUpdatedSpy =  spyOn(component.canvasAnnotationsUpdated, 'emit');
+          const canvasAnnotationsUpdatedSpy = spyOn(component.canvasAnnotationsUpdated, 'emit');
           spyOn(component, 'extractRawShapes').and.returnValue(<any>[
             { id: '1', takeoffId: 'est1234' },
             { id: '2', takeoffId: 'est1234' },
@@ -1238,7 +1201,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         it('should emit canvasAnnotationsUpdated if there are annotations passed in but the takeoff id doesnt correspond to itemId in the annotationGroups collection', () => {
           const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
           const component = fixture.componentInstance;
-          const canvasAnnotationsUpdatedSpy =  spyOn(component.canvasAnnotationsUpdated, 'emit');
+          const canvasAnnotationsUpdatedSpy = spyOn(component.canvasAnnotationsUpdated, 'emit');
           spyOn(component, 'extractRawShapes').and.returnValue(<any>[
             { id: '1', takeoffId: 'est1234' },
             { id: '2', takeoffId: 'est1234' },
@@ -1305,7 +1268,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           };
           component.onDataChanged(fakeEvent);
 
-          expect(component.canvasAnnotationsUpdated.emit).toHaveBeenCalledWith({ annotationGroup: expectedResult,quantity:  8});
+          expect(component.canvasAnnotationsUpdated.emit).toHaveBeenCalledWith({ annotationGroup: expectedResult, quantity: 8 });
         });
       });
     });
@@ -1317,7 +1280,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const component = fixture.componentInstance;
         fixture.detectChanges();
         const popup: CreateWorkspacePopupComponent = fixture.debugElement.query(
-            By.directive(CreateWorkspacePopupComponent)
+          By.directive(CreateWorkspacePopupComponent)
         ).componentInstance;
 
         spyOn(popup, 'display');
@@ -1341,9 +1304,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       const mockObject = <any>{
         id: 'a1',
         rawShape:
-            '{"str":"str", "num":-42.42, "bit":false, "obj":{"key":"val"}, "groupType":"rectangle", "groupId":"g1"}',
+          '{"str":"str", "num":-42.42, "bit":false, "obj":{"key":"val"}, "groupType":"rectangle", "groupId":"g1"}',
       };
-      const mockCanvasObjects = [mockObject, {...mockObject, id: 'a2'}, {...mockObject, id: 'a3'}];
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'a2' }, { ...mockObject, id: 'a3' }];
 
       const result = <any>component.extractRawShapes(mockCanvasObjects, true);
 
@@ -1395,7 +1358,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   it('clearActiveCommand() should set the activeCommandId and activeCommand to null', () => {
     component.activeCommandId = '123';
-    component.activeCommand = <any>{ id: '123'};
+    component.activeCommand = <any>{ id: '123' };
     component.clearActiveCommand('123');
     fixture.detectChanges();
     expect(component.activeCommand).toBeFalsy();
@@ -1418,6 +1381,39 @@ describe('DrawingsCanvasBaseComponent', () => {
     component.endRun();
     fixture.detectChanges();
     expect(component.runEnded.emit).toHaveBeenCalled();
+  });
+
+
+  describe('onSelectedDrawingChanged', () => {
+    it('should call resetPreviousScale() when onSelectedDrawingChanged() is triggered', fakeAsync(() => {
+      const selectedDrawing = {
+        id: 'mockDrawingId1',
+        name: 'MockSVGDrawing',
+        scale: {
+          id: 'Not Set'
+        },
+        scaleId: null,
+      };
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'selectDrawing');
+      spyOn(stateService, 'loadAllScales');
+
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationsFacade, 'loadAnnotationsForDrawing');
+
+      spyOn(component.canvasToolbar, 'resetPreviousScale');
+      spyOn(component.canvasToolbar, 'openScaleSelector');
+
+
+      component.onSelectedDrawingChanged(selectedDrawing);
+      flush();
+
+      expect(component.canvasToolbar.resetPreviousScale).toHaveBeenCalled();
+      expect(stateService.selectDrawing).toHaveBeenCalled();
+      expect(stateService.loadAllScales).toHaveBeenCalled();
+      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalled();
+      expect(component.canvasToolbar.openScaleSelector).toHaveBeenCalled();
+    }));
   });
 
 });

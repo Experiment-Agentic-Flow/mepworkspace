@@ -119,9 +119,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     public annotationsFacade: AnnotationsFacade,
     private toolsService: ToolsService,
-    private translocoService: TranslocoService,
-    private drawingsFacade:DrawingsFacade
-
+    private translocoService: TranslocoService  
   ) {
     this.scales$ = stateService.allScales$;
     this.tools = this.toolsService.getCanvasTools();
@@ -250,11 +248,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     2. When the scale is not set on the selected drawing and it isn't a 'No Drawing' then it should open the scale selector
   */
   onSelectedDrawingChanged = (selectedDrawing) => {
-    this.drawingsFacade.selectDrawing(selectedDrawing.id);
+    this.stateService.selectDrawing(selectedDrawing.id);
+    this.canvasToolbar.resetPreviousScale();
     this.activeAnnotations = null;
     this.annotationsFacade.loadAnnotationsForDrawing(selectedDrawing.id);
 
-    this.drawingsFacade.loadAllScales();
+    this.stateService.loadAllScales();
     this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== 'Not Set';
     //If the scale is not set on the drawing you have selected, then open the scale selector dropdown.
     if (!this.isScaleSet){
