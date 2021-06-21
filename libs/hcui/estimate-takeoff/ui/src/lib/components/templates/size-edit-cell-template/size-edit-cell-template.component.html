@@ -1,0 +1,39 @@
+<div
+  id="sizeEditCellTemplate"
+  *dxTemplate="let cell of 'sizeEditCellTemplate'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
+  <div class="edit-size-div">
+    <input
+      class="edit-size-input"
+      type="text"
+      [(ngModel)]="cell.data.sizes[0]"
+      (ngModelChange)="changeSizeValue(cell)"
+      (keydown)="onKeyDown($event, 0)"
+      (focus)="onFocus($event)"
+    />
+  </div>
+  <div class="edit-size-div">
+    x
+    <input
+      class="edit-size-input"
+      type="text"
+      [(ngModel)]="cell.data.sizes[1]"
+      (ngModelChange)="changeSizeValue(cell)"
+      (keydown)="onKeyDown($event, 1)"
+      (focus)="onFocus($event)"
+    />
+  </div>
+  <div class="edit-size-div">
+    x
+    <input
+      class="edit-size-input"
+      type="text"
+      [(ngModel)]="cell.data.sizes[2]"
+      (ngModelChange)="changeSizeValue(cell)"
+      (keydown)="onKeyDown($event, 2)"
+      (focus)="onFocus($event)"
+    />
+  </div>
+</div>

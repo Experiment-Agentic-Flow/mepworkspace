@@ -18,25 +18,16 @@ export class ProductSetupService {
   constructor(@Inject(DOCUMENT) private document: HTMLDocument, private titleService: Title) {}
 
   setFavicon(product: string) {
-    if (product === this.truEst) {
+    if (product === this.truEst || product === this.trimmet) {
       this.titleService.setTitle('Estimation MEP');
       this.setFaviconByProduct([this.trimbleProduct, this.trimmetProduct], this.truEstProduct);
-    }
-    if (product === this.trimmet) {
-      this.titleService.setTitle('Estimation');
-      this.setFaviconByProduct([this.trimbleProduct, this.truEstProduct], this.trimmetProduct);
     }
   }
 
   getHeaderIcon(product: string, isMenuHidden: boolean): string {
     let logo = './assets/images/trimbleLogo.svg';
-    if (product === this.truEst) {
+    if (product === this.truEst || product === this.trimmet) {
       logo = isMenuHidden ? './assets/images/Estimation-MEP-logo.svg' : '../assets/images/blueMidBkg_logoOnly.svg';
-    }
-    if (product === this.trimmet) {
-      logo = isMenuHidden
-        ? './assets/images/Logo-Metrics-MEP-RGB-1C-White-Horizontal.svg'
-        : './assets/images/trimmetLogoOnly.svg';
     }
     return logo;
   }

@@ -1,0 +1,53 @@
+<div class="user-settings" *transloco="let t">
+  <div *ngIf="!userSettingsViewModel">
+    <img id="userSettingsSpinner" src="assets/images/yellowSpinner.gif" />
+  </div>
+  <form [formGroup]="userSettingsForm" novalidate class="settings-form" *ngIf="userSettingsForm">
+
+    <div class="form-group">
+      <label>{{ t('userSettings.verticalLength')}}<span class="text-danger" *ngIf="userSettingsForm.get('verticalLength').errors && 
+                          userSettingsForm.get('verticalLength').hasError('required')">*</span></label>
+      <div>
+        <input type="radio" class=" vertical-length" value="Elevation" formControlName="verticalLength"
+          [ngClass]="{ 'is-invalid': !userSettingsForm.pristine && userSettingsForm.get('verticalLength').errors?.required}">
+        <span class="label-text">{{ t('userSettings.elevation') }}</span>
+        <div class="margin-top">
+          <input type="radio" class="vertical-length" value="Adder" formControlName="verticalLength"
+            [ngClass]="{ 'is-invalid': !userSettingsForm.pristine && userSettingsForm.get('verticalLength').errors?.required}">
+          <span class="label-text">{{ t('userSettings.adder') }}</span>
+        </div>
+      </div>
+      <div *ngIf="!userSettingsForm.pristine && userSettingsForm.get('verticalLength').errors" class="invalid">
+        {{ t('userSettings.verticalLengthRequired') }}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>{{ t('userSettings.adderValue') }} <span class="text-danger" *ngIf="userSettingsForm.get('adderValue').errors && 
+                              userSettingsForm.get('adderValue').hasError('required')">*</span></label>
+      <input type="text" id="AdderValue" class="form-control" formControlName="adderValue"
+        [ngClass]="{ 'is-invalid':  !userSettingsForm.pristine && userSettingsForm.get('adderValue').errors }">
+      <div *ngIf=" !userSettingsForm.pristine && userSettingsForm.get('adderValue').errors" class="invalid-feedback">
+        <div *ngIf="userSettingsForm.get('adderValue').errors.required">{{ t('userSettings.adderValueRequired') }}</div>
+        <div *ngIf="userSettingsForm.get('adderValue').errors.pattern">{{ t('userSettings.enterOnlyNumber')}}</div>
+        <div *ngIf="userSettingsForm.get('adderValue').errors.max">{{ t('userSettings.maxValueForAdderValue') }}</div>
+        <div *ngIf="userSettingsForm.get('adderValue').errors.min">{{ t('userSettings.minValueForAdderValue') }}</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>{{ t('userSettings.showOnCanvas') }} <span class="text-danger" *ngIf="userSettingsForm.get('showOnCanvas').errors && 
+                              userSettingsForm.get('showOnCanvas').hasError('required')">*</span></label>
+      <div>
+        <input type="checkbox" id="show-on-drawing" class="form-control show-on-drawing" formControlName="showOnCanvas"
+          [ngClass]="{ 'is-invalid': !userSettingsForm.pristine &&  userSettingsForm.get('showOnCanvas').errors }">
+        <div *ngIf="!userSettingsForm.pristine && userSettingsForm.get('showOnCanvas').errors"
+          class="invalid-feedback">
+          <div *ngIf="userSettingsForm.get('showOnCanvas').errors.required"> {{ t('userSettings.showOnCanvasRequired')
+            }}</div>
+        </div>
+
+      </div>
+    </div>
+  </form>
+</div>

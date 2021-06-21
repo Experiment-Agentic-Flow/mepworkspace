@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { CanvasCommand, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-canvas-toolbar',
@@ -43,8 +44,8 @@ export class CanvasToolbarComponent implements OnInit {
   @ViewChild('scaleSelector', { static: false }) scaleSelector;
   previousScaleId = "";
   previousScale: Scale;
-
-  constructor() { }
+  featureFlagData$ = this.stateService.featureFlagData$;
+  constructor(private stateService:StateService) { }
 
   onToolSelected($event) {
     this.toolSelected.emit($event);
