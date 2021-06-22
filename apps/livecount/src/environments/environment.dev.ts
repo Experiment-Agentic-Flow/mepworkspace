@@ -1,3 +1,4 @@
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -36,4 +37,8 @@ export const environment: IEnvironment = {
     notificationsURI: 'https://dev-portal.mepdevelopment.com/notifications',
     notificationsHubName: 'NotificationHub',
   },
+  featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
+  systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
+  applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 };

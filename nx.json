@@ -382,6 +382,9 @@
     },
     "teklamep-shared-filters": {
       "tags": []
+    },
+    "shared-settings-feature": {
+      "tags": ["scope:shared", "type:feature"]
     }
   }
 }
