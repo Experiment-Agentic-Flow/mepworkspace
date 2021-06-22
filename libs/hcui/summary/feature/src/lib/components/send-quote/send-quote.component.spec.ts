@@ -36,7 +36,7 @@ describe('SendQuoteComponent', () => {
   let fixture: ComponentFixture<SendQuoteComponent>;
 
   const translocoServiceStub: TranslocoService = <any>{
-    translate() { },
+    translate() {},
     getActiveLang() {
       return '';
     },
@@ -49,7 +49,7 @@ describe('SendQuoteComponent', () => {
   };
 
   const summaryFacadeStub = <any>{
-    loadContacts() { },
+    loadContacts() {},
   };
 
   @Component({ selector: 'mep-contact-select', template: '' })
@@ -80,7 +80,7 @@ describe('SendQuoteComponent', () => {
     selectedCustomer$: of({}),
     openContactsPanel() {},
     closeContactsPanel() {},
-    saveContact(contact) {}
+    saveContact(contact) {},
   };
 
   beforeEach(async(() => {
@@ -325,7 +325,6 @@ describe('SendQuoteComponent', () => {
     expect(component.sendQuoteModel.vendors).toEqual(vendors);
   });
 
-  
   it('should reset contact panel when alter action succeed', () => {
     spyOnProperty(stateServiceStub, 'alterActionContactStatus$').and.returnValue(of(true));
 
@@ -339,7 +338,7 @@ describe('SendQuoteComponent', () => {
   it('should emit contactsPanelFormChanged event when call onFormContactChanged', () => {
     const contactsPanelFormChangedSpy = spyOn(component.contactsPanelFormChanged, 'emit');
 
-    component.onFormContactChanged({ isChangedForm: true});
+    component.onFormContactChanged({ isChangedForm: true });
 
     expect(contactsPanelFormChangedSpy).toHaveBeenCalledWith(true);
   });
@@ -489,31 +488,13 @@ describe('SendQuoteComponent', () => {
     expect(component.editingSubject).toEqual(true);
   });
 
-  it('endEditSubject should change editingSubject to false if it is not empty', () => {
+  it('endEditSubject should change editingSubject to false', () => {
     component.editingSubject = true;
     component.sendQuoteModel.subject = 'Test Subject';
 
     component.endEditSubject();
 
     expect(component.editingSubject).toEqual(false);
-  });
-
-  it('endEditSubject should NOT change editingSubject to false if it is empty', () => {
-    component.editingSubject = true;
-    component.sendQuoteModel.subject = '';
-
-    component.endEditSubject();
-
-    expect(component.editingSubject).toEqual(true);
-  });
-
-  it('endEditSubject should NOT change editingSubject to false if it contains only whitespace', () => {
-    component.editingSubject = true;
-    component.sendQuoteModel.subject = '   ';
-
-    component.endEditSubject();
-
-    expect(component.editingSubject).toEqual(true);
   });
 
   describe('submitForm', () => {

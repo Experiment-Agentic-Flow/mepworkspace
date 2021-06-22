@@ -39,7 +39,7 @@ describe('CustomItemGridNaMechanicalConfig', () => {
     const dataFields = [
       'catalogNumber',
       'itemDescription',
-      'sizeString',
+      'sizes',
       'material',
       'itemType',
       'manufacturer',
