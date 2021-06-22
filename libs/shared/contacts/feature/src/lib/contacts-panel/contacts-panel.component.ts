@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormGroup, FormBuilder, AbstractControl, Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-contacts-panel',
@@ -18,6 +19,8 @@ export class ContactsPanelComponent implements OnInit {
   @Output() public deleteContact = new EventEmitter<string>();
   @Output() public contactChanged = new EventEmitter<any>();
 
+  selectedCountry: { code: string; name: any };
+
   @Input('selectedContact') set selectedContact(value: Contact) {
     this.currentSelectedContact = value;
 
@@ -33,15 +36,32 @@ export class ContactsPanelComponent implements OnInit {
   isOnSubmit: boolean;
   isEdit = false;
 
-  constructor(private formBuilder: FormBuilder, private confirmationDialog: ConfirmationDialog) {}
+  constructor(
+    private formBuilder: FormBuilder,
+    private confirmationDialog: ConfirmationDialog,
+    private transloco: TranslocoService
+  ) {}
 
   ngOnInit(): void {
     this.initForm();
   }
 
-  //Happens when you change any field on the form.
+  //Happens when you change any field on the form, except the country select.
   public onChange($event) {
     this.updateChangedObject(true);
+  }
+
+  //Happens when a change is made in the country select.
+  public onCountryChange(event) {
+    this.updateChangedObject(true);
+    if (Object.keys(this.transloco.translateObject('countries')).includes(event)) {
+      this.selectedCountry = {
+        code: event,
+        name: this.transloco.translate('countries.' + event),
+      };
+    } else {
+      this.selectedCountry = null;
+    }
   }
 
   closePanel() {
@@ -93,10 +113,19 @@ export class ContactsPanelComponent implements OnInit {
   private resetAndPatch() {
     this.reset();
     this.contactForm.patchValue(this.currentSelectedContact);
+    if (Object.keys(this.transloco.translateObject('countries')).includes(this.currentSelectedContact.country)) {
+      this.selectedCountry = {
+        code: this.selectedContact.country,
+        name: this.transloco.translate('countries.' + this.selectedContact.country),
+      };
+    } else {
+      this.selectedCountry = null;
+    }
   }
 
   reset() {
     this.isOnSubmit = false;
+    this.selectedCountry = null;
     this.contactForm.reset();
     this.updateChangedObject(false);
   }
