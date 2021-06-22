@@ -35,6 +35,6 @@ export default class FabricCanvasMock {
       canvas._objects.push(obj);
     });
     canvas.getObjects.and.callFake(() => canvas._objects);
-    return (canvas as any) as fabric.Canvas;
+    return (canvas as any) as fabric.AnnotationCanvas;
   }
 }
