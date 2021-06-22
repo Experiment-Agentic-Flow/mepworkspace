@@ -224,7 +224,7 @@ export class SelectUnitOfMeasurement implements Action {
 }
 
 
-///Conversion Serverless PoC
+// Conversion Serverless
 export class RequestUploadDrawingBatch implements Action {
   readonly type = DrawingsActionTypes.RequestUploadDrawingBatch;
   constructor(public requests: UploadRequest) { }
@@ -290,7 +290,7 @@ export type DrawingsAction =
   | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded
   | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError
-  //Conversion Serverless PoC
+  // Conversion Serverless
   | RequestUploadDrawingBatch | RequestUploadDrawingBatchError
   | UploadDrawing | UploadDrawingError | UploadDrawingSuccess
   | QueryUploadedDrawings | QueryUploadedDrawingsError | QueryUploadedDrawingsSuccess
@@ -338,7 +338,7 @@ export const fromDrawingsActions = {
   UnitsOfMeasurementLoadError,
   SelectUnitOfMeasurement,
 
-  //Conversion Serverless PoC
+  // Conversion Serverless
   RequestUploadDrawingBatch,
   RequestUploadDrawingBatchError,
 
