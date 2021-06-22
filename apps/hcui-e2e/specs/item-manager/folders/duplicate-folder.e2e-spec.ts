@@ -34,6 +34,12 @@ describe('Duplicate Folder Name', () => {
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
+  afterAll(async () => {
+    await browser.sleep(3000);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
+  });
+
   describe('Create a duplicate folder name for United States companies', () => {
     it('should create a duplicate folder name for US Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);

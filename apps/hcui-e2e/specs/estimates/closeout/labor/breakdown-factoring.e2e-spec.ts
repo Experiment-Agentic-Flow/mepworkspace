@@ -32,11 +32,20 @@ describe('Breakdown Factoring', () => {
 
   afterEach(async () => {
     await _itemManagerHelper.Cleanup();
+    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
+  });
+
+  afterAll(async () => {
+    await browser.sleep(3000);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
   });
 
   describe('Drawing Breakdown', () => {
     it('Initial Values', async () => {
+      await _navigationHelper.DirectlyTo(PagesResources.Customers);
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
@@ -236,7 +245,7 @@ describe('Breakdown Factoring', () => {
       );
 
       // Drawing Breakdown section
-      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Blank);      
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Blank);
       expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
         DrawingBreakdownResources.SixPointZeroZeroZero
       );

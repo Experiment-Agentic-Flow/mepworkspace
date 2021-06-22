@@ -2,6 +2,7 @@ import { browser } from 'protractor/built';
 import { LogonHelper } from '../../common/helpers/authentication/logon.helper';
 import { NavigationHelper } from '../../common/helpers/common/navigation.helper';
 import * as ValidLogonResources from '../../common/resources/authentication/valid-logon.resources.json';
+import * as PagesResources from '../../common/resources/pages/pages.resources.json';
 
 describe('NextGen Estimating Logon Page', () => {
   const _logonHelper = new LogonHelper();
@@ -15,6 +16,12 @@ describe('NextGen Estimating Logon Page', () => {
     } else {
       await _navigationHelper.Logon();
     }
+  });
+
+  afterAll(async () => {
+    await browser.sleep(3000);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
   });
 
   it('Valid credentials', async () => {

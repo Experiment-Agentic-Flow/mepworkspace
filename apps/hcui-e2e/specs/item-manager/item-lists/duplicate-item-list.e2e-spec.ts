@@ -23,15 +23,23 @@ describe('Duplicate Item List Name', () => {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
+      await browser.sleep(3000);
     }
   });
 
   afterEach(async () => {
     await new ModalPage().ClickCancelButton();
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await _itemManagerHelper.DeleteFirstItemListDisplayed();
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
+  });
+
+  afterAll(async () => {    
+    await browser.sleep(3000);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
   });
 
   describe('Create a duplicate item list name for United States companies', () => {
