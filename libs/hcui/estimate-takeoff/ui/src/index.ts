@@ -7,3 +7,5 @@ export * from './lib/components/templates/work-breakdown-cell-template.component
 export * from './lib/components/templates/quantity-cell-template.component';
 export * from './lib/components/templates/source-cell-template.component';
 export * from './lib/components/templates/work-breakdown-edit-cell-template.component';
+export * from './lib/components/templates/size-cell-template/size-cell-template.component';
+export * from './lib/components/templates/size-edit-cell-template/size-edit-cell-template.component';

@@ -5,6 +5,8 @@ import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcwor
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { DrawingsStateService } from './drawings-state.service';
+import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -18,6 +20,7 @@ export class SharedAnnotationStateService extends StateService {
   selectedEstimateId$: Observable<string>;
   userId$: Observable<string>;
   drawingsConvertURI =  this.config.drawingsConvertURI;
+  featureFlagData$: Observable<FeatureToggleData>;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing  = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
@@ -31,9 +34,11 @@ export class SharedAnnotationStateService extends StateService {
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private config: DrawingsDataAccessConfig,
     private drawingsStateService: DrawingsStateService,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: EstimatesFacade,
+    private licenseFacade: LicenseFacade,
     ) {
     super();
+    this.featureFlagData$ = this.licenseFacade.featureFlagData$;
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.allScales$ = this.drawingsFacade.allScales$;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
