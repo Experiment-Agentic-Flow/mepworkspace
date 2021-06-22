@@ -4,6 +4,7 @@
   "Customers": "/customers",
   "Estimates": "/estimates",
   "EstimateSetup": "/estimate-setup",
+  "FavoritesList": "/mycontent/favorites",
   "ItemManager": "/mycontent",
   "NewGraphicalTakeoff": "/graphical-takeoff",
   "Region": "/region",  
