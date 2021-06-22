@@ -28,6 +28,13 @@ describe('LuckinsSearchAdapter', () => {
     expect(subject).toBeDefined();
   });
 
+  describe('Keyword Search', () => {
+    it('should be configured to support keyword search', () => {
+      const subject = TestBed.inject(LuckinsSearchAdapter);
+      expect(subject.keywordSearchSupported).toEqual(true);
+    });
+  });
+
   describe('Paged Search', () => {
     describe('First Page search', () => {
       it('should perform a keyword search using the specified page size', () => {
