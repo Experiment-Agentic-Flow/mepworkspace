@@ -96,13 +96,13 @@ const getSelectedDrawingIds = createSelector(getDrawingsState, (state: DrawingsS
 
 
 // Conversion Serverless
-const getPendingConversions = createSelector(getDrawingsState, (state: DrawingsState) => {
-  return state.pendingConversions;
-});
+const getPendingConversions = createSelector(getDrawingsState, (state: DrawingsState) =>
+  state.pendingConversions
+);
 
-const getConversionResults = createSelector(getDrawingsState, (state: DrawingsState) => {
-  return state.conversionResults;
-});
+const getConversionResults = createSelector(getDrawingsState, (state: DrawingsState) =>
+  state.conversionResults
+);
 
 
 export const drawingsQuery = {

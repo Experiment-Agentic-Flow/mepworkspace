@@ -294,7 +294,7 @@ describe('Drawings Reducer', () => {
       expect(result.selectedDrawingIds.length).toBe(2);
     });
 
-    it('RequestUploadDrawingBatch - should set pendingConversions & conversionResultsas null', () => {
+    it('RequestUploadDrawingBatch - should set pendingConversions & conversionResults as null', () => {
       const uploadRequest = {
         convertTo: "png",
         files: [new File([], "dummy-filename")],
