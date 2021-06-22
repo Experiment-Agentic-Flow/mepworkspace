@@ -719,6 +719,7 @@
       "cancel": "Annuler",
       "itemDescription": "Description de l'article",
       "size": "Dimension",
+      "sizePlaceHolder": "Sélectionner la taille",
       "catalogNumber": "Référence catalogue",
       "noAssemblyItems": "Aucun article d'assemblage trouvé",
       "itemIs": "L'article est basé sur",

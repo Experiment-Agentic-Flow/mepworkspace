@@ -719,6 +719,7 @@
       "cancel": "Cancel",
       "itemDescription": "Item Description",
       "size": "Size",
+      "sizePlaceHolder": "Select size",
       "catalogNumber": "Catalog Number",
       "noAssemblyItems": "No assembly items found",
       "itemIs": "Item Is",
