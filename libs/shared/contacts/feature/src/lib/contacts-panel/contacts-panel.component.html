@@ -94,7 +94,7 @@
       </div>
 
       <!--Address-->
-      <mep-address-inputs [form]="contactForm" (selectedCountryChange)="onChange($event)"> </mep-address-inputs>
+      <mep-address-inputs [form]="contactForm" (selectedCountryChange)="onCountryChange($event)" [selectedCountry]="selectedCountry"> </mep-address-inputs>
     </form>
   </ng-template>
   <ng-template #panelFooter *transloco="let t; read: 'contacts.contactsPanel'">
