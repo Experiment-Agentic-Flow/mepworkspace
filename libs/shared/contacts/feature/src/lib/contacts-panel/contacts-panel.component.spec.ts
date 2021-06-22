@@ -9,6 +9,7 @@ import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
 import * as dialog from 'devextreme/ui/dialog';
+import { debug } from 'console';
 
 describe('ContactsPanelComponent', () => {
   let component: ContactsPanelComponent;
@@ -181,7 +182,14 @@ describe('ContactsPanelComponent', () => {
     expect(component.contactForm.get('firstName').value).toBeNull();
     expect(component.contactForm.get('lastName').value).toBeNull();
     expect(component.contactForm.get('email').value).toBeNull();
+    expect(component.contactForm.get('phoneNumber').value).toBeNull();
     expect(component.contactForm.get('company').value).toBeNull();
+    expect(component.contactForm.get('addressLine1').value).toBeNull();
+    expect(component.contactForm.get('addressLine2').value).toBeNull();
+    expect(component.contactForm.get('city').value).toBeNull();
+    expect(component.contactForm.get('stateProvince').value).toBeNull();
+    expect(component.contactForm.get('postalCode').value).toBeNull();
+    expect(component.contactForm.get('country').value).toBeNull();
     expect(component.isOnSubmit).toBeFalsy();
   });
 
@@ -198,13 +206,11 @@ describe('ContactsPanelComponent', () => {
         expect(component.reset).toHaveBeenCalledTimes(1);
       });
 
-    it('should switch contact on panel when the form is changed and the dialog result is true', fakeAsync(() => {
+    it('should set the selectedCountry when the form is changed and the dialog result is true', fakeAsync(() => {
       component.contactForm.markAsDirty();
       component.contactForm.markAsTouched();
       component.selectedContact = testContactWithId;
-      component.selectedContact.country = "DE";
-
-      spyOn<any>(component, 'resetAndPatch').and.callThrough();
+      component.selectedContact.country = 'DE';
 
       const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
         show() {
@@ -220,9 +226,121 @@ describe('ContactsPanelComponent', () => {
       tick(1000);
 
       expect(confirmSpy).toHaveBeenCalled();
-      expect(component['resetAndPatch']).toHaveBeenCalledTimes(1);
       expect(component.selectedCountry).toEqual(expectedCountry);
       expect(translationSpy).toHaveBeenCalled();
+    }));
+
+    using.cases(['France'], [''], [undefined], [null]).it(
+      'onOpenPanel should set the selectedCountry to null when the country value is invalid',
+      fakeAsync((invalidCountry) => {
+        component.selectedContact = testContactWithId;
+        component.selectedContact.country = invalidCountry;
+
+        const translocoService = TestBed.inject(TranslocoService);
+        const translationSpy = spyOn(translocoService, 'translate').and.returnValue('Germany');
+
+        component.onOpenPanel();
+        fixture.detectChanges();
+        tick(1000);
+
+        expect(component.selectedCountry).toBeNull();
+        expect(translationSpy).toHaveBeenCalledTimes(0);
+      })
+    );
+
+    it('onOpenPanel should reset the form when selectedContact is null', fakeAsync(() => {
+      component.selectedContact = null;
+
+      component.onOpenPanel();
+      fixture.detectChanges();
+      tick(1000);
+
+      expect(component.selectedCountry).toBeNull();
+      expect(component.contactForm.get('id').value).toBeNull();
+      expect(component.contactForm.get('firstName').value).toBeNull();
+      expect(component.contactForm.get('lastName').value).toBeNull();
+      expect(component.contactForm.get('email').value).toBeNull();
+      expect(component.contactForm.get('phoneNumber').value).toBeNull();
+      expect(component.contactForm.get('company').value).toBeNull();
+      expect(component.contactForm.get('addressLine1').value).toBeNull();
+      expect(component.contactForm.get('addressLine2').value).toBeNull();
+      expect(component.contactForm.get('city').value).toBeNull();
+      expect(component.contactForm.get('stateProvince').value).toBeNull();
+      expect(component.contactForm.get('postalCode').value).toBeNull();
+      expect(component.contactForm.get('country').value).toBeNull();
+    }));
+
+    using.cases([''], [undefined], [null]).it(
+      'onOpenPanel should reset the form when selectedContact has invalid id',
+      fakeAsync((invalidId) => {
+        component.selectedContact = {
+          id: invalidId,
+          firstName: 'John',
+          lastName: 'Smith',
+          email: 'email@email.com',
+          phoneNumber: '074751',
+          company: 'Trimble',
+          addressLine1: 'tesrse',
+          addressLine2: 'tersli',
+          city: 'Potrea',
+          stateProvince: 'Voea',
+          postalCode: '2058',
+          country: 'DE',
+        };
+
+        component.onOpenPanel();
+        fixture.detectChanges();
+        tick(1000);
+
+        expect(component.selectedCountry).toBeNull();
+        expect(component.contactForm.get('id').value).toBeNull();
+        expect(component.contactForm.get('firstName').value).toBeNull();
+        expect(component.contactForm.get('lastName').value).toBeNull();
+        expect(component.contactForm.get('email').value).toBeNull();
+        expect(component.contactForm.get('phoneNumber').value).toBeNull();
+        expect(component.contactForm.get('company').value).toBeNull();
+        expect(component.contactForm.get('addressLine1').value).toBeNull();
+        expect(component.contactForm.get('addressLine2').value).toBeNull();
+        expect(component.contactForm.get('city').value).toBeNull();
+        expect(component.contactForm.get('stateProvince').value).toBeNull();
+        expect(component.contactForm.get('postalCode').value).toBeNull();
+        expect(component.contactForm.get('country').value).toBeNull();
+      })
+    );
+
+    it('onOpenPanel should set the data in the form when selectedContact is valid', fakeAsync(() => {
+      const testContact: Contact = {
+        id: '555',
+        firstName: 'John',
+        lastName: 'Smith',
+        email: 'email@email.com',
+        phoneNumber: '074751',
+        company: 'Trimble',
+        addressLine1: 'tesrse',
+        addressLine2: 'tersli',
+        city: 'Potrea',
+        stateProvince: 'Voea',
+        postalCode: '2058',
+        country: 'DE',
+      };
+      component.selectedContact = testContact;
+
+      component.onOpenPanel();
+      fixture.detectChanges();
+      tick(1000);
+
+      expect(component.contactForm.get('id').value).toEqual('555');
+      expect(component.contactForm.get('firstName').value).toEqual('John');
+      expect(component.contactForm.get('lastName').value).toEqual('Smith');
+      expect(component.contactForm.get('email').value).toEqual('email@email.com');
+      expect(component.contactForm.get('phoneNumber').value).toEqual('074751');
+      expect(component.contactForm.get('company').value).toEqual('Trimble');
+      expect(component.contactForm.get('addressLine1').value).toEqual('tesrse');
+      expect(component.contactForm.get('addressLine2').value).toEqual('tersli');
+      expect(component.contactForm.get('city').value).toEqual('Potrea');
+      expect(component.contactForm.get('stateProvince').value).toEqual('Voea');
+      expect(component.contactForm.get('postalCode').value).toEqual('2058');
+      expect(component.contactForm.get('country').value).toEqual('DE');
     }));
 
     using.cases([emptyContact], [null], [undefined]).it(
@@ -298,6 +416,7 @@ describe('ContactsPanelComponent', () => {
         component.selectedContact = test.contact;
         const formContact = testContact;
         formContact.id = '2';
+        formContact.country = 'DE';
         component.contactForm.patchValue(formContact);
         component.contactForm.markAsDirty();
         component.contactForm.markAsTouched();
@@ -379,7 +498,7 @@ describe('ContactsPanelComponent', () => {
   using
     .cases([''], [' '], [null], [undefined])
     .it(
-      'should show warning when last name is empty, empty with space, null or undefined and create button is pressed',
+      'get() lastName should show warning when last name is empty, empty with space, null or undefined and create button is pressed',
       (lastName) => {
         component.lastName.setValue(lastName);
         component.isOnSubmit = true;
@@ -392,7 +511,7 @@ describe('ContactsPanelComponent', () => {
   using
     .cases([''], [' '], [null], [undefined])
     .it(
-      'should not show warning when last name is empty, empty with sapce, null or undefined and create button is not pressed',
+      'get() lastName should not show warning when last name is empty, empty with space, null or undefined and create button is not pressed',
       (lastName) => {
         component.lastName.setValue(lastName);
 
@@ -401,7 +520,7 @@ describe('ContactsPanelComponent', () => {
       }
     );
 
-  it('should not show warning when last name is valid and button create is pressed', () => {
+  it('get() lastName should not show warning when last name is valid and button create is pressed', () => {
     component.lastName.setValue('lastName');
     component.isOnSubmit = true;
 
@@ -409,7 +528,7 @@ describe('ContactsPanelComponent', () => {
     expect(component.showWarningForInvalidLastName).toBe(false);
   });
 
-  it('should show warning when email is not valid and create button is pressed', () => {
+  it('get() email should show warning when email is not valid and create button is pressed', () => {
     component.email.setValue('kevinmark');
     component.isOnSubmit = true;
 
@@ -417,7 +536,7 @@ describe('ContactsPanelComponent', () => {
     expect(component.showWarningForInvalidEmail).toBe(true);
   });
 
-  it('should not show warning when email is valid and create button is pressed', () => {
+  it('get() email should not show warning when email is valid and create button is pressed', () => {
     component.email.setValue('kevinmark@gmail.com');
     component.isOnSubmit = true;
 
@@ -425,7 +544,7 @@ describe('ContactsPanelComponent', () => {
     expect(component.showWarningForInvalidEmail).toBe(false);
   });
 
-  it('should not show warning when email is not valid and create button is not pressed', () => {
+  it('get() email should not show warning when email is not valid and create button is not pressed', () => {
     component.email.setValue('kevinmark');
 
     expect(component.email.errors).toBeDefined();
