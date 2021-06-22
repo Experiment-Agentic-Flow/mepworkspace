@@ -2,17 +2,20 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { LogoutSuccess, MepAuthenticateActionTypes, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Actions, Effect, ofType } from '@ngrx/effects';
-import { map, mergeMap, tap } from 'rxjs/operators';
+import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/utils-common';
 
 // TODO: these libraries shared with hcui are not in a shared scope
 import {
+  CheckoutLicense,
   ClearCustomerState,
   ClearLicenseState,
   CustomerActionTypes,
+  CustomerFacade,
   CustomerSelected,
   LicenseActionTypes,
   NewCustomerSelection,
+  RequestInitialFeatureFlags,
 } from '@hcworkspace/shared/mep-license/data-access';
 import { ROUTE_PATHS } from './../../app.constants';
 import { EstimatesActionTypes } from '@hcworkspace/hcui/estimates/data-access';
@@ -24,6 +27,7 @@ export class LoginEffects {
     private window$: Window,
     private router: Router,
     private mepCredentialService: MepCredentialService,
+    private customerFacade: CustomerFacade,
     private toastService: ToastService
   ) { }
 
@@ -61,9 +65,22 @@ export class LoginEffects {
     tap(() => this.navigateToEstimates())
   );
 
-  @Effect({ dispatch: false })
-  customerClaimAdded$ = this.actions$.pipe(
+  @Effect()
+  checkoutLicense$ = this.actions$.pipe(
     ofType(LicenseActionTypes.CustomerClaimAdded),
+    withLatestFrom(this.customerFacade.sku$),
+    map(([_, sku]) => new CheckoutLicense(sku))    
+  );
+  
+  @Effect()
+  fetchFlags$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.LicenseCheckedOut),
+    map(() => new RequestInitialFeatureFlags())
+  ); 
+
+  @Effect({ dispatch: false })
+  navigateToEstimates$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
     tap(() => this.navigateToEstimates())
   );
 
