@@ -20,6 +20,7 @@ describe('Custom item in graphical takeoff', () => {
   const _customerHelper = new CustomerHelper();
   const _estimate = new Estimate();
   const _itemManagerHelper = new ItemManagerHelper();
+  const _laborPage = new LaborPage();
   const _navigationHelper = new NavigationHelper();
   const _newGraphicalTakeoffHelper = new NewGraphicalTakeoffHelper();
   const _screenshotHandler = new ScreenshotHandler();
@@ -42,12 +43,21 @@ describe('Custom item in graphical takeoff', () => {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
+      await browser.sleep(3000);
     }
   });
 
   afterEach(async () => {
     await _itemManagerHelper.Cleanup();
+    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
+  });
+
+  afterAll(async () => {    
+    await browser.sleep(3000);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
   });
 
   describe('Create custom item in graphical takeoff for United States companies', () => {
@@ -64,17 +74,17 @@ describe('Custom item in graphical takeoff', () => {
       });
 
       // Total Hours
-      expect(await new LaborPage().ReturnTotalHoursInFooterValue()).toBe(CustomItemListsResources.USMG_TotalHours);
+      expect(await _laborPage.ReturnTotalHoursInFooterValue()).toBe(CustomItemListsResources.USMG_TotalHours);
       // Total Labor Cost
-      expect(await new LaborPage().ReturnTotalLaborCostInFooterValue()).toBe(
+      expect(await _laborPage.ReturnTotalLaborCostInFooterValue()).toBe(
         CustomItemListsResources.USMG_TotalLaborCost
       );
       // Total Labor Hours
-      expect(await new LaborPage().ReturnTotalLaborHoursInFooterValue()).toBe(
+      expect(await _laborPage.ReturnTotalLaborHoursInFooterValue()).toBe(
         CustomItemListsResources.USMG_TotalLaborHours
       );
       // Project Total
-      expect(await new LaborPage().ReturnProjectTotalInFooterValue()).toBe(CustomItemListsResources.USMG_ProjectTotal);
+      expect(await _laborPage.ReturnProjectTotalInFooterValue()).toBe(CustomItemListsResources.USMG_ProjectTotal);
     });
 
     it('should create custom item in graphical takeoff for US Electrical company', async () => {
@@ -129,17 +139,17 @@ describe('Custom item in graphical takeoff', () => {
       });
 
       // Total Hours
-      expect(await new LaborPage().ReturnTotalHoursInFooterValue()).toBe(CustomItemListsResources.CAMG_TotalHours);
+      expect(await _laborPage.ReturnTotalHoursInFooterValue()).toBe(CustomItemListsResources.CAMG_TotalHours);
       // Total Labor Cost
-      expect(await new LaborPage().ReturnTotalLaborCostInFooterValue()).toBe(
+      expect(await _laborPage.ReturnTotalLaborCostInFooterValue()).toBe(
         CustomItemListsResources.CAMG_TotalLaborCost
       );
       // Total Labor Hours
-      expect(await new LaborPage().ReturnTotalLaborHoursInFooterValue()).toBe(
+      expect(await _laborPage.ReturnTotalLaborHoursInFooterValue()).toBe(
         CustomItemListsResources.CAMG_TotalLaborHours
       );
       // Project Total
-      expect(await new LaborPage().ReturnProjectTotalInFooterValue()).toBe(CustomItemListsResources.CAMG_ProjectTotal);
+      expect(await _laborPage.ReturnProjectTotalInFooterValue()).toBe(CustomItemListsResources.CAMG_ProjectTotal);
     });
 
     it('should create custom item in graphical takeoff for Canada Electrical company', async () => {
