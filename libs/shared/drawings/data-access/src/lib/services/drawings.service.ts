@@ -78,7 +78,7 @@ export class DrawingsService {
   }
 
   requestUploadDrawings(request: UploadRequest) {
-    var body = [];
+    const body = [];
     for (let index = 0; index < request.files.length; index++) {
       const filename = request.files[index].name;
       body.push(filename);
@@ -88,11 +88,11 @@ export class DrawingsService {
 
   uploadDrawings(response: UploadRequestResponse[], files: File[]) {
 
-    var requests = new Array<Observable<HttpEvent<any>>>();
+    const requests = new Array<Observable<HttpEvent<any>>>();
 
-    for (var prop in response) {
+    for (const prop in response) {
       if (Object.prototype.hasOwnProperty.call(response, prop)) {
-        var secureUrl = response[prop].sharedUploadUrl
+        const secureUrl = response[prop].sharedUploadUrl
         const headers = new HttpHeaders({
           'skipIntercept': 'true',
           'x-ms-blob-type': 'BlockBlob',
@@ -104,7 +104,7 @@ export class DrawingsService {
             headers: headers
           });
 
-        var executeReq = this.httpClient.request<File>(req);
+        const executeReq = this.httpClient.request<File>(req);
         requests.push(executeReq);
 
       }

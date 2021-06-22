@@ -36,6 +36,7 @@ export const environment: IEnvironment = {
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
   contactsURI: 'https://euservices.trimbleplatform.com/contacts/contact',
   directCostURI: 'https://euservices.trimbleplatform.com/directcosts',
+  drawingConvertServerlessURI: "https://dev-mepplatform.azure-api.net/conversionserverless",
   drawingConvertURI: 'https://euservices.trimbleplatform.com/conversions',
   drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',
   drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
@@ -68,6 +69,5 @@ export const environment: IEnvironment = {
   topazURI: 'https://prod-topaz.trimbleplatform.net/consumer/v3',
   trimbleEcom:
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com',
-  wbsReferenceDataURI: 'https://euservices.trimbleplatform.com/wbsreferencedata',
-  drawingConvertServerlessURI: "https://dev-mepplatform.azure-api.net/conversionserverless"
+  wbsReferenceDataURI: 'https://euservices.trimbleplatform.com/wbsreferencedata'
 };

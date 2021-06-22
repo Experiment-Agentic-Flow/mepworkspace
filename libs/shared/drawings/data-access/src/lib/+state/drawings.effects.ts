@@ -95,7 +95,7 @@ export class DrawingsEffects {
         .pipe(
           withLatestFrom(this.stateService.selectedEstimateId$),
           mergeMap(([convertResult, estimateId]) => {
-            if (estimateId == action.estimateId) { // only reload drawings if we are still on the same estimate
+            if (estimateId === action.estimateId) { // only reload drawings if we are still on the same estimate
               return [new LoadDrawings(action.estimateId), new ConvertDrawingSuccess(action.convertId)]
             }
             else {

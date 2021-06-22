@@ -92,7 +92,7 @@ describe('DrawingComponent', () => {
     const stateServiceStub = {
       selectedEstimateId$: EMPTY,
       clearToken: () => { },
-      selectedEstimate$ :of({}),
+      selectedEstimate$: of({}),
       accessToken$: of('accessToken'),
       enableMultiselection: of(true),
       enableReordering: of(true),
@@ -122,9 +122,9 @@ describe('DrawingComponent', () => {
             allDrawings$: of(),
             convertingDrawings$: of(),
             selectedDrawingIds$: of(),
-            clearSelectedDrawingIds: () => { return of() },
-            uploadDrawingBatch: () => { return of() },
-            queryDrawings: () => { return of() }
+            clearSelectedDrawingIds: () => of(),
+            uploadDrawingBatch: () => of(),
+            queryDrawings: () => of()
           }
         },
         //these are referenced in MepFeatureService which inject MepFeatureConfigService
@@ -265,10 +265,10 @@ describe('DrawingComponent', () => {
     it('should call uploadDrawingBatch on facade', () => {
       const fixture = TestBed.createComponent(DrawingComponent);
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      let uploadDrawingBatchSpy = spyOn(drawingsFacade, "uploadDrawingBatch");
+      const uploadDrawingBatchSpy = spyOn(drawingsFacade, "uploadDrawingBatch");
       fixture.detectChanges();
 
-      let eventUploadRequest = {
+      const eventUploadRequest = {
         convertTo: "pdf",
         files: [],
         estimateId: "dummy-estimate-id"
@@ -281,10 +281,10 @@ describe('DrawingComponent', () => {
     it('should call queryDrawings on facade', () => {
       const fixture = TestBed.createComponent(DrawingComponent);
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      let queryDrawingsSpy = spyOn(drawingsFacade, "queryDrawings");
+      const queryDrawingsSpy = spyOn(drawingsFacade, "queryDrawings");
       fixture.detectChanges();
 
-      let event = {
+      const event = {
         conversionId: "dummy-conversion-id",
         estimateId: "dummy-estimate-id"
       };

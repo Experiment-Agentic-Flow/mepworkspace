@@ -21,7 +21,7 @@ export class SharedDrawingsDataAccessModule {
       ngModule: SharedDrawingsDataAccessModule,
       providers: [
         { provide: DrawingsDataAccessConfig, useValue: config },
-        { provide: AzureSignalRService }
+        AzureSignalRService
       ]
     };
   }

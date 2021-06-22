@@ -245,14 +245,14 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
 
     case DrawingsActionTypes.UploadDrawingSuccess: {
-      var results = action.uploadedList;
-      var updatedConversions: UploadRequestResponse[] = [];
+      const results = action.uploadedList;
+      const updatedConversions: UploadRequestResponse[] = [];
 
       results.forEach(file => {
-        for (var prop in state.pendingConversions) {
+        for (const prop in state.pendingConversions) {
           if (Object.prototype.hasOwnProperty.call(state.pendingConversions, prop)) {
             if (state.pendingConversions[prop].sharedUploadUrl === file.url) {
-              var updated = state.pendingConversions[prop];
+              const updated = state.pendingConversions[prop];
               if (file.ok) {
                 updated.uploaded = true;
                 updatedConversions.push(updated);
@@ -277,18 +277,18 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         return state;
       }
 
-      let page = pages[0];
-      let conversionId = page.conversionId;
+      const page = pages[0];
+      const conversionId = page.conversionId;
 
       if (!state.conversionResults) {
         state.conversionResults = [];
       }
 
-      let isConversionDone = pages.length === page.expectedPages;
-      let conversionDoneTime = isConversionDone ? getConversionFinishedTime(pages) : undefined;
-      let totalConversionSeconds = isConversionDone ? getTotalTimeSeconds(new Date(page.uploaded), new Date(conversionDoneTime)) : -1;
+      const isConversionDone = pages.length === page.expectedPages;
+      const conversionDoneTime = isConversionDone ? getConversionFinishedTime(pages) : undefined;
+      const totalConversionSeconds = isConversionDone ? getTotalTimeSeconds(new Date(page.uploaded), new Date(conversionDoneTime)) : -1;
 
-      let conversionResult: ConversionResult = {
+      const conversionResult: ConversionResult = {
         conversionId: page.conversionId,
         converted: isConversionDone,
         drawingId: page.drawingId,
@@ -324,7 +324,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
 }
 
 function getConversionFinishedTime(pages: Page[]) {
-  return pages.sort((page1, page2) => { return new Date(page2.modified).getTime() - new Date(page1.modified).getTime() })[0].modified;
+  return pages.map(x => x.modified).sort((m1, m2) => m1 < m2 ? 1 : -1)[0];
 }
 
 function sortPagesByPageNumber(pages: Page[]) {

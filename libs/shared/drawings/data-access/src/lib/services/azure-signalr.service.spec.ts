@@ -33,7 +33,7 @@ describe('AzureSignalrService', () => {
         .build();
 
       (subject as any).hubConnection = dummyHubConnection;
-      let hubConnection = await subject.initializeHubConnection();
+      const hubConnection = await subject.initializeHubConnection();
       expect(JSON.stringify(hubConnection)).toEqual(JSON.stringify(dummyHubConnection));
     })
 

@@ -1,11 +1,8 @@
-import { Component, Output, EventEmitter, Input, ChangeDetectorRef, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Output, EventEmitter, Input, ChangeDetectorRef } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { HubConnectionState } from '@aspnet/signalr';
 import _ from 'lodash';
-import { AzureSignalRService } from 'libs/shared/drawings/data-access/src/lib/services/azure-signalr.service';
-import { ConversionResult, Page } from 'libs/shared/drawings/data-access/src/lib/models/conversion-result';
-import { UploadRequest } from 'libs/shared/drawings/data-access/src/lib/models/upload-request';
-import { UploadRequestResponse } from 'libs/shared/drawings/data-access/src/lib/models/upload-request-response';
+import { ConversionResult, Page, UploadRequest, UploadRequestResponse, AzureSignalRService } from '@hcworkspace/shared/drawings/data-access';
+
 @Component({
   selector: 'mep-file-upload-serverless',
   templateUrl: './file-upload-serverless.component.html'
@@ -56,10 +53,6 @@ export class FileUploadServerlessComponent {
   private setPendingConversions() {
     this.selectedConversionId.next(this.pendingConversions[0].conversionId);
 
-    if (!this.isHubConnectionInitialized) {
-      return;
-    }
-
     this._pendingConversions.forEach(uploadResponse => {
       if (!this.conversionResults) {
         this.conversionResults = [];
@@ -87,15 +80,15 @@ export class FileUploadServerlessComponent {
         this.conversionResults.push(conversionResult);
       }
 
-      let connectionId = this.azureSignalRService.connectTo(uploadResponse.conversionId);
-      let connection = this.azureSignalRService.messagesReceived.get(connectionId);
+      const connectionId = this.azureSignalRService.connectTo(uploadResponse.conversionId);
+      const connection = this.azureSignalRService.messagesReceived.get(connectionId);
 
       connection.subscribe(data => {
-        let page: Page = _.mapKeys(data, (v, k) => _.camelCase(k));
+        const page: Page = _.mapKeys(data, (v, k) => _.camelCase(k));
 
-        page.pageNumber = parseInt(data.PageNumber);
-        page.expectedPages = parseInt(data.ExpectedPages);
-        let conversionResult = this.conversionResults.find(x => x.conversionId === page.conversionId);
+        page.pageNumber = Number(data.PageNumber);
+        page.expectedPages = Number(data.ExpectedPages);
+        const conversionResult = this.conversionResults.find(x => x.conversionId === page.conversionId);
 
         if (!conversionResult && !conversionResult.pages) {
           return;
@@ -138,7 +131,7 @@ export class FileUploadServerlessComponent {
 
   requestNewUpload() {
     if (this.filesToUpload !== null && this.filesToUpload.length > 0 && !!this.estimateId && !!this.selectedConvertType) {
-      var uploadRequest: UploadRequest = {
+      const uploadRequest: UploadRequest = {
         files: this.filesToUpload,
         estimateId: this.estimateId,
         convertTo: this.selectedConvertType
@@ -149,7 +142,7 @@ export class FileUploadServerlessComponent {
 
   queryUploadedDrawing(conversionId: string) {
     if (!!conversionId) {
-      var queryUploadRequest = {
+      const queryUploadRequest = {
         conversionId: conversionId,
         estimateId: this.estimateId
       }
