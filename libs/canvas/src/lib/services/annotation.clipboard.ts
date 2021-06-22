@@ -48,7 +48,7 @@ export class AnnotationClipboard {
       return;
     }
 
-    if (!this.clipboardRulesService.againstInvalidScale(canvasManager.getActiveDrawingScale()).warn()) {
+    if (!this.clipboardRulesService.isValidScale(canvasManager.getActiveDrawingScale()).warn()) {
       return;
     }
 

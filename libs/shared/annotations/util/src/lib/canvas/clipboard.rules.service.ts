@@ -11,7 +11,7 @@ import { ObjectUtils } from './../utilities.object';
 export class ClipboardRulesService {
   constructor(private guardResultFactory: GuardResultFactory, private translocoService: TranslocoService) {}
 
-  againstFalsy(any: any): GuardResult {
+  isValidObject(any: any): GuardResult {
     if (!any) {
       return this.guardResultFactory.failed();
     }
@@ -68,7 +68,7 @@ export class ClipboardRulesService {
     return this.guardResultFactory.success();
   }
 
-  againstInvalidScale(scale: any): GuardResult {
+  isValidScale(scale: any): GuardResult {
     if (!ObjectValidator.isValidScale(scale)) {
       return this.guardResultFactory.failed(
         this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.cannotPasteOnDrawingWithInvalidScale')
