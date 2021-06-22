@@ -21,10 +21,6 @@ export class CountrySelectComponent implements OnInit {
     }));
   }
 
-  trackByFn(item: { code: string; name: any }) {
-    return item.code;
-  }
-
   onSelectionChanged(event) {
     if (event) {
       this.selectedCountryChange.emit(event.code);
