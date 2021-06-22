@@ -122,6 +122,21 @@ export class ItemManagerEffects {
     })
   ));
 
+  deleteFavoriteList$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.deleteFavoriteList.type),
+    concatMap(action => {
+      return this.itemManagerService.deleteFavoriteList(action.payload).pipe(
+        map(result => {
+          return ItemManagerActions.deleteFavoriteListSuccess(action.payload);
+        }),
+        catchError(_ => {
+          console.error(_);
+          return of(ItemManagerActions.deleteFavoriteListFailed(null));
+        })
+      );
+    })
+  ));
+
   addFavoriteList$ = createEffect(() => this.actions$.pipe(
       ofType(ItemManagerActions.addFavoriteList),
       concatMap((action) => this.itemManagerService.saveFavoriteList(action.payload)),

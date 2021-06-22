@@ -1,4 +1,3 @@
-import { DirectCostsStateService } from './module-services/direct-costs-state.service';
 import { WbsStateApiService } from './module-services/wbs-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
@@ -46,8 +45,8 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { IpaddressModule } from '@hcworkspace/ipaddress';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
 import { MepFeatureApi, MepfeatureModule, MepFeatureAuthApi } from '@hcworkspace/mepfeature';
-import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
-import { MepFeatureAuthService } from './module-services/MepFeatureAuthService';
+import { MepFeatureApiService } from './module-services/mep-feature-api.service';
+import { MepFeatureAuthService } from './module-services/mep-feature-auth.service';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
 import { GainsightModule } from '@hcworkspace/gainsight';
@@ -131,7 +130,6 @@ import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcwork
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
-import { directCostsConfig } from './module-configs/direct-costs.config';
 import { ItemManagerStateService } from './module-services/item-manager-state.service';
 import { HcuiContentProvidersMyContentDataAccessModule } from '@hcworkspace/hcui/content-providers/my-content/data-access';
 import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotations/data-access';
@@ -150,8 +148,6 @@ import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworksp
 import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
 import { wbsConfig } from './module-configs/wbs.config';
 import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
-import { HcuiContractsFeatureModule } from '@hcworkspace/hcui/contracts/feature';
-import { HcuiContractsDataAccessModule } from '@hcworkspace/hcui/contracts/data-access';
 import { EstimateExportStateService as EstimateExportStateServiceInterface } from './module-services/estimate-export-state.service';
 import { StateService as EstimateExportStateService } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
@@ -168,20 +164,16 @@ import { WrapperAppComponent } from './wrapper-app/wrapper-app.component';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { TopNavigationComponent } from './top-navigation/top-navigation.component';
 import { LeftNavigationComponent } from './left-navigation/left-navigation.component';
-import { HcuiDirectCostsDataAccessModule } from '@hcworkspace/hcui/direct-costs/data-access';
-import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/feature';
 import { HcuiGraphicalTakeoffDataAccessModule } from '@hcworkspace/hcui/graphical-takeoff/data-access';
-import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/hcui/direct-costs/feature';
-import { contractsConfig } from './module-configs/contracts-data-access-config';
 import { StateService as PicklistStateServiceInterface } from '@hcworkspace/hcui/picklist/data-access';
 import { PickListStateService } from './module-services/picklist-state.service';
 import { sharedFeatureConfig } from './module-configs/shared-feature.config';
 import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
-import { StateService as ContractsStateServiceInterface } from '@hcworkspace/hcui/contracts/feature';
-import { ContractsStateService } from './module-services/contracts-state.service';
 import { MenuConfigFactory } from './menu/menu-config-factory';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { AppMenuComponent } from './app-menu/app-menu.component';
+import { SharedSettingsStateService } from './module-services/shared-settings-state.service';
+import { StateService as SharedSettingsStateServiceInterface } from '@hcworkspace/shared/settings/feature';
 
 @NgModule({
   declarations: [
@@ -221,6 +213,7 @@ import { AppMenuComponent } from './app-menu/app-menu.component';
     { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnonationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
+    { provide: SharedSettingsStateServiceInterface, useExisting: SharedSettingsStateService },
     {
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService,
@@ -256,16 +249,8 @@ import { AppMenuComponent } from './app-menu/app-menu.component';
       useExisting: WbsStateApiService,
     },
     {
-      provide: DirectCostsStateServiceInterface,
-      useExisting: DirectCostsStateService,
-    },
-    {
       provide: CanvasStateServiceInterface,
       useExisting: CanvasStateService,
-    },
-    {
-      provide: ContractsStateServiceInterface,
-      useExisting: ContractsStateService,
     },
     OrchestrationFacade,
     MenuConfigFactory
@@ -339,10 +324,6 @@ import { AppMenuComponent } from './app-menu/app-menu.component';
     HcuiWbsDataAccessModule.forRoot(wbsConfig),
     HcuiGraphicalTakeoffDataAccessModule,
     HcuiEstimateExportDataAccessModule,
-    HcuiContractsFeatureModule,
-    HcuiContractsDataAccessModule.forRoot(contractsConfig),
-    HcuiDirectCostsDataAccessModule.forRoot(directCostsConfig),
-    HcuiDirectCostsFeatureModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),

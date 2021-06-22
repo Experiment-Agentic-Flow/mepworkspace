@@ -91,8 +91,7 @@
     "myContent": "Meine Kataloge",
     "menu": "Menü",
     "estimateSetup": "Offerte einrichten",
-    "scheduleItems": "Zeitplanelemente",
-    "contracts": "Aufträge"
+    "scheduleItems": "Zeitplanelemente"
   },
   "summary": {
     "hrs": "Std",
@@ -355,8 +354,7 @@
     "myContent": "Meine Kataloge",
     "companySettings": "Unternehmenseinstellungen",
     "contacts": "Kontakte",
-    "sites": "Standorte",
-    "directCosts": "Einzelkosten"
+    "sites": "Standorte"
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
@@ -647,6 +645,14 @@
     },
     "upload": "Hochladen",
     "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen",
+    "workspaceProperties": {
+      "createWorkspace": "[Create Workspace]",
+      "cancelButton": "Abbrechen",
+      "saveButton": "Speichern",
+      "nameLabel": "Name",
+      "namePlaceholder": "Name eingeben",
+      "nameRequired": "Name ist erforderlich"
+    },
     "deleteTakeoff": {
       "title": "Artikel löschen",
       "deleteButton": "Löschen",
@@ -660,10 +666,13 @@
     "discountMultiplierGreater": "Der Rabattfaktor muss eine Zahl grösser oder gleich 0 sein",
     "discountMultiplierARequiredValue": "Der Rabattfaktor ist ein erforderlicher Wert",
     "netPrice": "Der Nettopreis muss zwischen 0.00 und 99999.00 liegen",
-    "laborGreater": "Die Arbeit muss einen Wert von 0.0 oder höher haben",
+    "laborGreater": "Die Arbeit muss einen Wert von 0.000 oder höher haben",
     "quantityMessage": "Die Menge muss eine Zahl zwischen -9999999999.999 und 9999999999.999 liegen",
     "linkedAnnotation": "Dieser Wert ist mit einer Anmerkung verknüpft und kann nur in der Zeichnung bearbeitet werden.",
     "assemblyQuantityMessage": "Die Menge kan niet 0 zijn",
+    "itemDescriptionRequired": "Die Bezeichnung ist erforderlich",
+    "priceValidationMessage": "Der Preis muss eine Zahl zwischen 0.00 und 99999.00 sein",
+    "priceLaborValidationMessage": "Die Preis / Arbeitseinheit muss eine Zahl grösser als 0 sein",
     "grid": {
       "source": "Quelle",
       "catalogueNumber": "Katalognummer",
@@ -711,6 +720,7 @@
       "cancel": "Abbrechen",
       "itemDescription": "Artikel Bezeichnung",
       "size": "Abmessung",
+      "sizePlaceHolder": "Abmessung auswählen",
       "catalogNumber": "Katalognummer",
       "noAssemblyItems": "Keine Baugruppenelemente gefunden",
       "itemIs": "Artikel ist",
@@ -742,7 +752,7 @@
     }
   },
   "source": {
-    "ItemLibrary": "Artikelbibliothek",
+    "ItemLibrary": "Elementebibliothek",
     "Assemblies": "Baugruppe",
     "BuildingData": "Trade Service",
     "Custom": "Benutzerdefiniert",
@@ -964,7 +974,7 @@
     "noFavoriteItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel hinzufügen“, um Ihr erstes Artikel in diese Liste einzutragen."
   },
   "itemList": {
-    "description": "Artikel Bezeichnung",
+    "description": "Artikelbeschreibung",
     "material": "Material",
     "itemType": "Artikeltyp",
     "sizeString": "Abmessung",
@@ -974,6 +984,7 @@
     "pricePer": "Preis / Arbeitseinheit",
     "quantityIs": "Menge ist",
     "catalogNumber": "Katalognummer",
+    "itemSource": "Quelle",
     "noItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel erstellen“, um Ihr erstes Artikel in diese Artikelliste einzutragen."
   },
   "sidebar": {
@@ -1494,40 +1505,6 @@
     "laborValidationRangeMessage": "Die Arbeit muss einen Wert von 0,0 oder höher haben",
     "priceLaborValidationRangeMessage": "Dieser Wert muss eine Zahl grösser als 0 sein"
   },
-  "contracts": {
-    "overview": {
-      "contractsTitle": "Aufträge",
-      "createNewContract":"Auftrag erstellen"
-    },
-    "contractsPanel": {
-      "createContractTitle": "Auftrag erstellen",
-      "contractId": "ID",
-      "name":"Name",
-      "description":"Bezeichnung",
-      "status":"Status",
-      "contractIdPlaceholder":"ID eingeben",
-      "contractNamePlaceholder":"Name eingeben",
-      "contractDescriptionPlaceholder":"Beschreibung eingeben",
-      "create":"Erstellen",
-      "cancel":"Abbrechen",
-      "idIsRequired": "ID ist erforderlich",
-      "pleaseEnterUniqueId": "Geben Sie bitte eine eindeutige ID ein"
-    },
-    "contractStatuses": {
-      "inProgress": "In Bearbeitung",
-      "onHold": "In der Warteschleife",
-      "complete": "Abgeschlossen"
-    },
-    "list": {
-      "id": "ID",
-      "name": "Name",
-      "description": "Bezeichnung",
-      "creationDate": "Erstellungsdatum",
-      "status": "Status"
-    },
-    "failedLoadContracts": "Fehler beim Laden der Aufträge",
-    "failedCreateContract": "Fehler beim Speichern des Auftrags"
-  },
   "estimateExport": {
     "finalPricing": {
       "finalPricingSheet": "Endgültige Preisgestaltung",
@@ -1581,52 +1558,6 @@
       "hrs": "Std"
     }
   },
-  "directCosts": {
-    "createCost": "Kosten erstellen",
-    "directCostsPanel": {
-      "panelTitleCreate": "Kosten erstellen",
-      "cancelButton": "Abbrechen",
-      "createButton": "Erstellen",
-      "category": "Kategorie",
-      "categoryPlaceholder": "Kategorie auswählen",
-      "categoryRequired": "Die Kategorie ist erforderlich",
-      "quantityRequired": "Die Menge ist erforderlich",
-      "costRequired": "Die Kosten erforderlich",
-      "description": "Bezeichnung",
-      "descriptionPlaceholder": "Bezeichnung eingeben",
-      "descriptionRequired": "Die Bezeichnung ist erforderlich",
-      "status": "Status",
-      "pricing": "Preisgestaltung",
-      "quantity": "Menge",
-      "quantityPlaceholder": "Menge eingeben",
-      "cost": "Kosten",
-      "costPlaceholder": "Kosten eingeben",
-      "total": "Total"
-    },
-    "categories": {
-      "generalExpenses": "Allgemeine Kosten",
-      "labor": "Arbeit",
-      "material": "Material",
-      "rentalEquipment": "Mietausrüstung",
-      "subContractors": "Subunternehmer"
-    },
-    "statuses": {
-      "approved": "Angenommen",
-      "nonApproved": "Nicht angenommen"
-    },
-    "failedSaveDirectCost": "Einzelkosten konnten nicht gespeichert werden",
-    "failedLoadDirectCosts": "Fehler beim Laden der Liste der Einzelkosten",
-    "grid": {
-      "category": "Kategorie",
-      "description": "Bezeichnung",
-      "status": "Status",
-      "creationDate": "Erstellungsdatum",
-      "approvedDate": "Annahmedatum",
-      "total": "Total",
-      "noData": "Keine Daten",
-      "noDataText": "Hier gibt es keine Kosten! Tippen Sie auf „Kosten erstellen“, um Ihre ersten Kosten in diese Liste einzutragen."
-    }
-  },
   "toolbarTemplates": {
     "editItemTooltip": "Artikel bearbeiten",
     "deleteItemTooltip": "Artikel löschen",
@@ -1634,7 +1565,6 @@
   },
   "leftNavigation":{
     "estimates": "Offerten",
-    "contracts": "Aufträge",
     "drawings": "Zeichnungen",
     "systems": "Systeme",
     "takeoff": "Stückliste",

@@ -91,7 +91,7 @@
         <mep-pricing-labor
           #pricingLabor
           [(priceLaborQuantity)]="priceLaborQuantity"
-          [currencySymbol]="currencySymbol"
+          [currencySymbol]="currencySymbol$ | async"
           [editable]="true"
         ></mep-pricing-labor>
       </div>

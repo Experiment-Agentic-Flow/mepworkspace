@@ -118,32 +118,44 @@ describe('ItemManagerComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should include the "Favorites" nav data item for users with the feature flag', () => {
-      const stateServiceStub = <StateService>TestBed.inject(StateService);
-      stateServiceStub.featureFavoriteListMgmt$ = of(true);
 
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.header$ = of('');
-      fixture.detectChanges();
+    describe('"Favorites" sidebar link', () => { 
+      it('should be shown when featureFavoriteListMgmt$ is true and isSwissRegion$ is false', () => {
+        const stateServiceStub = <StateService>TestBed.inject(StateService);
+        stateServiceStub.featureFavoriteListMgmt$ = of(true);
+        stateServiceStub.isSwissRegion$ = of(false);
+  
+        const fixture = TestBed.createComponent(ItemManagerComponent);
+        const component = fixture.componentInstance;
+        component.header$ = of('');
+        fixture.detectChanges();
+  
+        expect(component.navDataItems.length).toEqual(2);
+        expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
+        expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(true);
+      });
 
-      expect(component.navDataItems.length).toEqual(2);
-      expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
-      expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(true);
-    });
-
-    it('should NOT include the "Favorites" nav data item for users without the feature flag', () => {
-      const stateServiceStub = <StateService>TestBed.inject(StateService);
-      stateServiceStub.featureFavoriteListMgmt$ = of(false);
-
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.header$ = of('');
-      fixture.detectChanges();
-
-      expect(component.navDataItems.length).toEqual(1);
-      expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
-      expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(false);
+      [
+        { hasFeature: true, isCH: true },
+        { hasFeature: false, isCH: true },
+        { hasFeature: false, isCH: false }
+      ]
+      .forEach( ( { hasFeature, isCH } ) => {
+        it(`should not be shown when featureFavoriteListMgmt$ is ${hasFeature} and isSwissRegion$ is ${isCH}`, () => {
+          const stateServiceStub = <StateService>TestBed.inject(StateService);
+          stateServiceStub.featureFavoriteListMgmt$ = of(hasFeature);
+          stateServiceStub.isSwissRegion$ = of(isCH);
+    
+          const fixture = TestBed.createComponent(ItemManagerComponent);
+          const component = fixture.componentInstance;
+          component.header$ = of('');
+          fixture.detectChanges();
+    
+          expect(component.navDataItems.length).toEqual(1);
+          expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
+          expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(false);
+        })
+      })
     });
 
     it('should set isToolbarDisabled to false if selectedItemId$ is not null', () => {
@@ -514,6 +526,16 @@ describe('ItemManagerComponent', () => {
       component.onActionItemClicked('edit');
 
       expect(editSpy).toHaveBeenCalled();
+    });
+
+    it('should call deleteButtonClick() if action is delete', () =>{
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      const deleteSpy = spyOn(component, 'deleteButtonClick');
+
+      component.onActionItemClicked('delete');
+
+      expect(deleteSpy).toHaveBeenCalled();
     });
 
   })

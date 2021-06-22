@@ -23,9 +23,6 @@ export interface IEnvironment {
     readonly connectEcomURI: string;
     readonly consumerURI: string;
     readonly contactsURI: string;
-    readonly contractManagementURI: string;
-    readonly contractsURI: string;
-    readonly directCostURI: string;
     readonly drawingConvertURI: string;
     readonly drawingScalesURI: string;
     readonly drawingsURI: string;
@@ -86,9 +83,6 @@ export class IEnvironmentTest implements IEnvironment {
     connectEcomURI = null;
     consumerURI = null;
     contactsURI = null;
-    contractManagementURI = null;
-    contractsURI = null;
-    directCostURI = null;
     drawingConvertURI = null;
     drawingScalesURI = null;
     drawingsURI = null;
@@ -109,7 +103,7 @@ export class IEnvironmentTest implements IEnvironment {
     mcaaWebLemURI = null;
     organizerURI = null;
     picklistURI = null;
-    pricingUpdateURI = null;    
+    pricingUpdateURI = null;
     scheduleItemsURI = null;
     sitesURI = null;
     summaryV2_URI = null;
