@@ -87,7 +87,8 @@ describe('DrawingComponent', () => {
       selectedEstimate$ :of({}),
       accessToken$: of('accessToken'),
       enableMultiselection: of(true),
-      enableReordering: of(true)
+      enableReordering: of(true),
+      featureNewApplicationNavigation$: EMPTY
     };
 
     TestBed.configureTestingModule({

@@ -1,5 +1,5 @@
 import { createAction, props, union } from '@ngrx/store';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { ContentItemSize, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 
@@ -71,6 +71,16 @@ export const updateLineItemQuantity = createAction(
 
 export const updateLineItemQuantitySuccess = createAction('[EstimateTakeoff] Update Line Item Quantity Success');
 
+export const setAvailableLineItemSizes = createAction(
+  '[EstimateTakeoff] Set Available Line Item Sizes',
+  props<{ sizes: ContentItemSize[] }>()
+);
+
+export const setSelectedLineItemSize = createAction(
+  '[EstimateTakeoff] Select Estimate Line Item Size',
+  props<{ size: string }>()
+);
+
 const estimateTakeoffActions = union({
   assemblyQuantityChangedCalculationSuccess,
   assemblyQuantityChangedCalculationFailed,
@@ -90,6 +100,9 @@ const estimateTakeoffActions = union({
   updateSelectedLineItemQuantity,
   updateLineItemQuantity,
   updateLineItemQuantitySuccess,
+  setAvailableLineItemSizes,
+  setSelectedLineItemSize,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
+

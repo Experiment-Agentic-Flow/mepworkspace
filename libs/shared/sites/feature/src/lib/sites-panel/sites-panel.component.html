@@ -24,6 +24,7 @@
       *transloco="let t; read: 'sites'"
       (ngSubmit)="onSubmit()"
       #submitSiteForm="ngForm"
+      (change)="onChange($event)"
     >
       <div class="form-group">
         <label class="theme-input-label theme-input-required-asterisk">{{ t('siteName') }}</label>

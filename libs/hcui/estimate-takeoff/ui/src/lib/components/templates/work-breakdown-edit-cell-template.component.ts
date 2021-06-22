@@ -13,6 +13,7 @@ export class WorkBreakdownEditCellTemplateComponent extends BaseCellTemplateComp
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
   wbsNodes: WbsNode[];
+  deletedWbsNodes: WbsNode[];
   isAlive = true;
   workBreakDownForm: FormGroup;
 
@@ -23,6 +24,9 @@ export class WorkBreakdownEditCellTemplateComponent extends BaseCellTemplateComp
   ngOnInit(): void {
     this.wbsFacade.customerWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((customerWbsNodes) => {
       this.wbsNodes = customerWbsNodes;
+    });
+    this.wbsFacade.deletedWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((deletedWbsNodes) => {
+      this.deletedWbsNodes = deletedWbsNodes;
     });
     this.workBreakDownForm = new FormGroup({
       workBreakdown: new FormControl(''),
@@ -49,7 +53,11 @@ export class WorkBreakdownEditCellTemplateComponent extends BaseCellTemplateComp
   }
 
   setSelectedItem(nodeName: string) {
-    const selectedNode = this.wbsNodes.find((item) => item.nodeName === nodeName);
+    let selectedNode = this.wbsNodes.find((item) => item.nodeName === nodeName);
+    if(selectedNode === undefined) {
+      selectedNode = this.deletedWbsNodes.find((item) => item.nodeName === nodeName);
+    }
+    this.workBreakDownForm.value.workBreakdown = selectedNode;
     return selectedNode;
   }
 }

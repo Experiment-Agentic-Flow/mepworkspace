@@ -1,4 +1,5 @@
 CODEOWNERS.destination_branch_pattern develop
+CODEOWNERS.destination_branch_pattern release/*
 
 @@@OwnersGroup            adela_duna@trimble.com roxana_ailoaie@trimble.com matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com stephen_rice@trimble.com stuart_darby@trimble.com william_peck@trimble.com william_thomas@trimble.com raluca_lapusneanu@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com sergiu_solomon@trimble.com emanuela_fenechiu@trimble.com
 @@@DaVinci                adela_duna@trimble.com roxana_ailoaie@trimble.com andrei_dos@trimble.com catalinmihai_ezaru@trimble.com mihai_costescu@trimble.com
@@ -45,7 +46,6 @@ libs/gainsight/                                                   @@EstimationGr
 libs/hcui/	                                                      @@EstimationGroup
 libs/hcui/closeout/	                                              @@EstimationGroup
 libs/hcui/content-providers/	                                    @@Willow
-libs/hcui/contracts/	                                            @@Willow
 libs/hcui/drawings/	                                              @@EstimationGroup
 libs/hcui/estimate-export/	                                      @@Quantum
 libs/hcui/estimate-takeoff/	                                      @@Quantum @@Beethoven

@@ -325,7 +325,6 @@ describe('RestEstimateService', () => {
         region: 'US',
         industry: DiscriminatorIndustry.Mechanical,
         status: draft,
-        isFinalPricingLoaded: false,
         contentLanguage: 'en'
       };
 
@@ -367,7 +366,6 @@ describe('RestEstimateService', () => {
         region: 'US',
         industry: DiscriminatorIndustry.Mechanical,
         status: draft,
-        isFinalPricingLoaded: false,
         contentLanguage: 'en'
       };
 

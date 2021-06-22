@@ -23,11 +23,12 @@ import {
   CreateBreakdownPayloadModel, CreateBreakdownPayloadModelSaved, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel, UpdateDrawingsBreakdownsModel,
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LaborLoadError,
   CreateFinalPricingPayloadModelSaveError, CreateEquipmentPayloadModelSaveError, LaborStartedError, EquipmentLoadError, GeneralExpenseLoadError,
-  CreateGeneralExpensePayloadModelSaveError, CreateSubPayloadModelSaveError, SubLoadError, FinalPricingLoadError, CreateBreakdownPayloadModelSaveError, UpdateWbsBreakdownsModel
+  CreateGeneralExpensePayloadModelSaveError, CreateSubPayloadModelSaveError, SubLoadError, FinalPricingLoadError, CreateBreakdownPayloadModelSaveError, UpdateWbsBreakdownsModel, LoadTotalLaborUsingLineItemData, LoadTotalLaborFromLineItem, LoadTotalLaborFromLineItemSuccess, LoadLineItemError, LoadTotalPriceFromLineItem, LoadTotalPriceFromLineItemSuccess, LoadLaborDetailFromLineItem, LoadLaborDetailFromLineItemSuccess
 } from './closeout.actions';
 import {
   FinalPricingPayloadModel, RentalEquipmentPricingModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, MaterialPricingModel, LaborPricingModel,
-  AllLaborPayloadModel
+  AllLaborPayloadModel,
+  BreakdownsPayload
 } from '../models';
 import { LaborSection } from './closeout.reducer';
 import { CloseoutFacade } from './closeout.facade';
@@ -100,6 +101,18 @@ describe('CloseoutEffects', () => {
       return of();
     },
     saveBreakdown() {
+      return of();
+    },
+    getTotalLaborUsingLineItemData() {
+      return of();
+    },
+    getTotalLaborFromLineItem() {
+      return of();
+    },
+    getTotalPriceFromLineItem() {
+      return of();
+    },
+    getLaborDetailFromLineItem() {
       return of();
     }
   };
@@ -181,6 +194,69 @@ describe('CloseoutEffects', () => {
       actions = hot('-a-|', { a: new LoadLabor() });
 
       expect(effects.loadLabor$).toBeObservable(hot('-a-|', { a: new LaborLoadError('error') }));
+    });
+  });
+
+  describe('loadTotalLaborFromLineItem$', () => {
+    it('should call getTotalLaborFromLineItem() method and dispatch loadTotalLaborFromLineItemSuccess() action when service result is valid', () => {
+      const closeoutService = TestBed.inject(CloseoutService) as jasmine.SpyObj<CloseoutService>;
+      const serviceSpy = spyOn(closeoutService, 'getTotalLaborFromLineItem').and.returnValue(of(0));
+
+      actions = hot('-a-|', { a: new LoadTotalLaborFromLineItem("test") });
+
+      expect(effects.loadTotalLaborFromLineItem$).toBeObservable(hot('-a-|', { a: new LoadTotalLaborFromLineItemSuccess(0) }));
+      expect(serviceSpy).toHaveBeenCalledWith('test');
+    });
+
+    it('should dispatch loadLineItemError action when there is an error thrown by closeoutService.loadTotalLaborFromLineItem()', () => {
+      const closeoutService = TestBed.inject(CloseoutService);
+      closeoutService.getTotalLaborFromLineItem = () => throwError('error');
+
+      actions = hot('-a-|', { a: new LoadTotalLaborFromLineItem("test") });
+
+      expect(effects.loadTotalLaborFromLineItem$).toBeObservable(hot('-a-|', { a: new LoadLineItemError('error') }));
+    });
+  });
+
+  describe('loadTotalPriceFromLineItem$', () => {
+    it('should call getTotalPriceFromLineItem() method and dispatch loadTotalPriceFromLineItemSuccess() action when service result is valid', () => {
+      const closeoutService = TestBed.inject(CloseoutService) as jasmine.SpyObj<CloseoutService>;
+      const serviceSpy = spyOn(closeoutService, 'getTotalPriceFromLineItem').and.returnValue(of(0));
+
+      actions = hot('-a-|', { a: new LoadTotalPriceFromLineItem("test") });
+
+      expect(effects.loadTotalPriceFromLineItem$).toBeObservable(hot('-a-|', { a: new LoadTotalPriceFromLineItemSuccess(0) }));
+      expect(serviceSpy).toHaveBeenCalledWith('test');
+    });
+
+    it('should dispatch loadLineItemError action when there is an error thrown by closeoutService.getTotalPriceFromLineItem()', () => {
+      const closeoutService = TestBed.inject(CloseoutService);
+      closeoutService.getTotalPriceFromLineItem = () => throwError('error');
+
+      actions = hot('-a-|', { a: new LoadTotalPriceFromLineItem("test") });
+
+      expect(effects.loadTotalPriceFromLineItem$).toBeObservable(hot('-a-|', { a: new LoadLineItemError('error') }));
+    });
+  });
+
+  describe('loadLaborDetailFromLineItem$', () => {
+    it('should call getLaborDetailFromLineItem() method and dispatch loadLaborDetailFromLineItemSuccess() action when service result is valid', () => {
+      const closeoutService = TestBed.inject(CloseoutService) as jasmine.SpyObj<CloseoutService>;
+      const serviceSpy = spyOn(closeoutService, 'getLaborDetailFromLineItem').and.returnValue(of({item1: [], item2: []}));
+
+      actions = hot('-a-|', { a: new LoadLaborDetailFromLineItem("test") });
+
+      expect(effects.loadLaborDetailFromLineItem$).toBeObservable(hot('-a-|', { a: new LoadLaborDetailFromLineItemSuccess({drawingBreakdowns: [], wbsBreakdowns: []}) }));
+      expect(serviceSpy).toHaveBeenCalledWith('test');
+    });
+
+    it('should dispatch loadLineItemError action when there is an error thrown by closeoutService.getLaborDetailFromEstimateLineItem()', () => {
+      const closeoutService = TestBed.inject(CloseoutService);
+      closeoutService.getLaborDetailFromLineItem = () => throwError('error');
+
+      actions = hot('-a-|', { a: new LoadLaborDetailFromLineItem("test") });
+
+      expect(effects.loadLaborDetailFromLineItem$).toBeObservable(hot('-a-|', { a: new LoadLineItemError('error') }));
     });
   });
 
@@ -325,6 +401,40 @@ describe('CloseoutEffects', () => {
       actions = hot('-a-|', { a: new LoadTotalLabor() });
 
       expect(effects.loadTotalLabor$).toBeObservable(hot('-a-|', { a: new LaborLoadError('error') }));
+    });
+
+    it('should load total labor using line item data', () => {
+      const response: AllLaborPayloadModel = <any>{};
+      const closeoutService = TestBed.inject(CloseoutService);
+      spyOn(closeoutService, 'getTotalLaborUsingLineItemData').and.returnValue(of(response));
+
+      const payload: BreakdownsPayload = {
+        wbsBreakdowns: [],
+        drawingBreakdowns: [],
+        systemBreakdowns: [],
+        totalLabor: 0,
+        totalPrice: 0
+      }
+
+      actions = hot('-a-|', { a: new LoadTotalLaborUsingLineItemData(payload) });
+      expect(effects.loadTotalLaborUsingLineItemData$).toBeObservable(hot('-a-|', { a: new TotalLaborLoaded(response) }));
+    });
+
+    it('should handle load total labor using estimate line item error', () => {
+      const closeoutService = TestBed.inject(CloseoutService);
+      closeoutService.getTotalLaborUsingLineItemData = () => throwError('error');
+
+      const payload: BreakdownsPayload = {
+        wbsBreakdowns: [],
+        drawingBreakdowns: [],
+        systemBreakdowns: [],
+        totalLabor: 0,
+        totalPrice: 0
+      }
+
+      actions = hot('-a-|', { a: new LoadTotalLaborUsingLineItemData(payload) });
+
+      expect(effects.loadTotalLaborUsingLineItemData$).toBeObservable(hot('-a-|', { a: new LaborLoadError('error') }));
     });
 
     it('should save labor', () => {
