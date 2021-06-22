@@ -1,24 +1,24 @@
-<div *transloco="let t; read:'ticksheet'">
-<div class="content-container">
-
-  <div class="title-drawings">{{t('projectDrawings')}}</div>
-
-  <mep-takeoff-ticksheet [activeDrawing]="activeDrawing$ | async" [activeAuditTrail]="activeAuditTrail" [selectedEstimateId]="selectedEstimateId$ | async"
-    [enableOST]="false" [activeCommand]="activeCommand | async" (takeoffTicksheetCanvasEvent)="onTicksheetCanvasEvent($event)"
-    (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [currencySymbol$]="currencySymbol$" [currency$]="currency$"
-    [showTakeoffInstructions]="showTakeoffInstructions$ | async"
-    [showScaleInstructions]="showScaleInstructions$ | async"
-    [mepBusy]="(loadTickSheetBusy$  | async) === false || (takeoffSaving$  | async) || (takeoffDeleting$ | async)
-    || (isCreatingJobItem$ | async)"
-    mepBusySize="large" mepBusyPosition="centre">
-  </mep-takeoff-ticksheet>
-</div>
-
-<div class="footer">
-  <div class="pricing-button">
-    <mep-ticksheet-totals [fullScreenTicksheet]="true" [currencySymbol$]="currency$" [align]="'horizontal'"></mep-ticksheet-totals>
-    <button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()">{{t('footer.nextSummary')}}
-    </button>
+<div
+  [class.content-container-new-navigation]="isNewApplicationNavigationEnabled$ | async"
+  *transloco="let t; read: 'ticksheet'"
+>
+  <div [class.content-container]="!(isNewApplicationNavigationEnabled$ | async)">
+    <div class="title-drawings">{{t('projectDrawings')}}</div>
+    <mep-takeoff-ticksheet [activeDrawing]="activeDrawing$ | async" [activeAuditTrail]="activeAuditTrail" [selectedEstimateId]="selectedEstimateId$ | async"
+      [enableOST]="false" [activeCommand]="activeCommand | async" (takeoffTicksheetCanvasEvent)="onTicksheetCanvasEvent($event)"
+      (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [currencySymbol$]="currencySymbol$" [currency$]="currency$"
+      [showTakeoffInstructions]="showTakeoffInstructions$ | async"
+      [showScaleInstructions]="showScaleInstructions$ | async"
+      [mepBusy]="(loadTickSheetBusy$  | async) === false || (takeoffSaving$  | async) || (takeoffDeleting$ | async)
+      || (isCreatingJobItem$ | async)"
+      mepBusySize="large" mepBusyPosition="centre">
+    </mep-takeoff-ticksheet>
   </div>
-</div>
+  <div *ngIf="!(isNewApplicationNavigationEnabled$ | async)" class="footer">
+    <div class="pricing-button">
+      <mep-ticksheet-totals [fullScreenTicksheet]="true" [currencySymbol$]="currency$" [align]="'horizontal'"></mep-ticksheet-totals>
+      <button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()">{{t('footer.nextSummary')}}
+      </button>
+    </div>
+  </div>
 </div>
