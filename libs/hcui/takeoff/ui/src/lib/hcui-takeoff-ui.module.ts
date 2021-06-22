@@ -9,7 +9,7 @@ import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
   imports: [
@@ -20,6 +20,7 @@ import { FormsModule } from '@angular/forms';
     HcuiSharedUiModule,
     HcuiSharedFeatureModule,
     NgSelectModule,
+    ReactiveFormsModule
   ],
   declarations: [AssemblyDetailsComponent, TakeoffAddCustomItemComponent, TakeoffAddItemComponent],
   exports: [AssemblyDetailsComponent, TakeoffAddCustomItemComponent, TakeoffAddItemComponent],
