@@ -64,11 +64,11 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
           catalog: 'Custom',
         };
         const requestOptions: RequestOptions = {
+          authorizationToken: accessToken,
           filterOptions: filter,
         };
-        this.itemsDataSource = this.stateService.estimateItemServiceLoadItems(
+        this.itemsDataSource = this.stateService.estimateItemServiceGetConfiguration(
           this.itemsDataSource,
-          accessToken,
           requestOptions
         );
         this.selectedEstimateId = selectedEstimateId;
