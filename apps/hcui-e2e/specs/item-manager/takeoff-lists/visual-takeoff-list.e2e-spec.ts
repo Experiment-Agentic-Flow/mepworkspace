@@ -5,18 +5,18 @@ import { ModalValidation } from '../../../common/validation/item-manager/modal.v
 import { HeaderPage } from '../../../page-models/common/header.page';
 
 xdescribe('Visual Elements: Add New Takeoff List Modal', () => {
-  const _navigationHelper = new NavigationHelper();
+  // const _navigationHelper = new NavigationHelper();
 
-  beforeAll(async () => {
-    if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
-      await _navigationHelper.ItemManager();
-    } else {
-      await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
-    }
-    await new ItemManagerHelper().DisplayAddNewTakeoffListModal();
-  });
+  // beforeAll(async () => {
+  //   if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
+  //     await _navigationHelper.ItemManager();
+  //   } else {
+  //     await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+  //   }
+  //   await new ItemManagerHelper().DisplayAddNewTakeoffListModal();
+  // });
 
-  it('Test01 Modal window contains all visual elements', async () => {
-    await new ModalValidation().IsAddNewTakeoffListModalComplete();
-  });
+  // it('Test01 Modal window contains all visual elements', async () => {
+  //   await new ModalValidation().IsAddNewTakeoffListModalComplete();
+  // });
 });

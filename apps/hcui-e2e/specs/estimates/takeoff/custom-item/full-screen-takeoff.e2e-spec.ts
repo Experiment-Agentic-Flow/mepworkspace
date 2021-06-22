@@ -19,6 +19,7 @@ describe('Custom item in full screen takeoff', () => {
   const _estimate = new Estimate();
   const _headerPage = new HeaderPage();
   const _itemManagerHelper = new ItemManagerHelper();
+  const _laborPage = new LaborPage();
   const _navigationHelper = new NavigationHelper();
   const _newFullScreenTakeoffHelper = new NewFullScreenTakeoffHelper();
   const _screenshotHandler = new ScreenshotHandler();
@@ -28,16 +29,25 @@ describe('Custom item in full screen takeoff', () => {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
+      await browser.sleep(3000);
     }
   });
 
   afterEach(async () => {
     await _itemManagerHelper.Cleanup();
+    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
+  });
+
+  afterAll(async () => {    
+    await browser.sleep(3000);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
   });
 
   describe('Create custom item in full screen takeoff for United States companies', () => {
-    it('should create custom item in full screen takeoff for US Mechanical company', async () => {
+    it('should create custom item in full screen takeoff for United States Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.FullScreenTakeoffWithCustomItems(
@@ -50,17 +60,17 @@ describe('Custom item in full screen takeoff', () => {
       });
 
       // Total Hours
-      expect(await new LaborPage().ReturnTotalHoursInFooterValue()).toBe(CustomItemListsResources.USMF_TotalHours);
+      expect(await _laborPage.ReturnTotalHoursInFooterValue()).toBe(CustomItemListsResources.USMF_TotalHours);
       // Total Labor Cost
-      expect(await new LaborPage().ReturnTotalLaborCostInFooterValue()).toBe(
+      expect(await _laborPage.ReturnTotalLaborCostInFooterValue()).toBe(
         CustomItemListsResources.USMF_TotalLaborCost
       );
       // Total Labor Hours
-      expect(await new LaborPage().ReturnTotalLaborHoursInFooterValue()).toBe(
+      expect(await _laborPage.ReturnTotalLaborHoursInFooterValue()).toBe(
         CustomItemListsResources.USMF_TotalLaborHours
       );
       // Project Total
-      expect(await new LaborPage().ReturnProjectTotalInFooterValue()).toBe(CustomItemListsResources.USMF_ProjectTotal);
+      expect(await _laborPage.ReturnProjectTotalInFooterValue()).toBe(CustomItemListsResources.USMF_ProjectTotal);
     });
 
     it('should create custom item in full screen takeoff for US Electrical company', async () => {
@@ -99,7 +109,7 @@ describe('Custom item in full screen takeoff', () => {
   });
 
   describe('Create custom item in full screen takeoff for Canada companies', () => {
-    it('should create custom item in full screen takeoff for Canada Mechanical company', async () => {
+    it('should create custom item in full screen takeoff for CA Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.FullScreenTakeoffWithCustomItems(
@@ -112,17 +122,17 @@ describe('Custom item in full screen takeoff', () => {
       });
 
       // Total Hours
-      expect(await new LaborPage().ReturnTotalHoursInFooterValue()).toBe(CustomItemListsResources.CAMF_TotalHours);
+      expect(await _laborPage.ReturnTotalHoursInFooterValue()).toBe(CustomItemListsResources.CAMF_TotalHours);
       // Total Labor Cost
-      expect(await new LaborPage().ReturnTotalLaborCostInFooterValue()).toBe(
+      expect(await _laborPage.ReturnTotalLaborCostInFooterValue()).toBe(
         CustomItemListsResources.CAMF_TotalLaborCost
       );
       // Total Labor Hours
-      expect(await new LaborPage().ReturnTotalLaborHoursInFooterValue()).toBe(
+      expect(await _laborPage.ReturnTotalLaborHoursInFooterValue()).toBe(
         CustomItemListsResources.CAMF_TotalLaborHours
       );
       // Project Total
-      expect(await new LaborPage().ReturnProjectTotalInFooterValue()).toBe(CustomItemListsResources.CAMF_ProjectTotal);
+      expect(await _laborPage.ReturnProjectTotalInFooterValue()).toBe(CustomItemListsResources.CAMF_ProjectTotal);
     });
 
     it('should create custom item in full screen takeoff for Canada Electrical company', async () => {
