@@ -39,7 +39,7 @@ export class GuardResultFactory {
   }
 
   result(passed: boolean, reason: string): GuardResult {
-    let guard = new GuardResult(this.toastService);
+    const guard = new GuardResult(this.toastService);
     guard.passed = passed;
     guard.reason = reason;
 

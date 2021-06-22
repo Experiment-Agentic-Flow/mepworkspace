@@ -45,13 +45,13 @@ describe('ClipboardRulesService', () => {
     expect(annotationClipboardGuard).toBeTruthy();
   });
 
-  describe('againstFalsy', () => {
+  describe('isValidObject', () => {
     [
       { object: null, message: 'failed' },
       { object: {}, message: 'passed' },
     ].forEach((item) => {
       it(`should return ${item.message} if the argument is ${JSON.stringify(item.object)}`, () => {
-        expect(JSON.stringify(annotationClipboardGuard.againstFalsy(item.object))).toEqual(
+        expect(JSON.stringify(annotationClipboardGuard.isValidObject(item.object))).toEqual(
           JSON.stringify(item.message === 'passed' ? guardResultFactory.success() : guardResultFactory.failed())
         );
       });
@@ -173,7 +173,7 @@ describe('ClipboardRulesService', () => {
   });
 
   describe('paste', () => {
-    describe('againstInvalidScale', () => {
+    describe('isValidScale', () => {
       [true, false].forEach((isValidScale) => {
         it(`should return ${isValidScale ? 'passed' : 'failed'} if the scale is ${
           isValidScale ? 'valid' : 'invalid'
@@ -181,7 +181,7 @@ describe('ClipboardRulesService', () => {
           spyResult.ObjectValidator.isValidScale = isValidScale;
           const scale = {};
 
-          expect(JSON.stringify(annotationClipboardGuard.againstInvalidScale(scale))).toEqual(
+          expect(JSON.stringify(annotationClipboardGuard.isValidScale(scale))).toEqual(
             JSON.stringify(
               isValidScale
                 ? guardResultFactory.success()
