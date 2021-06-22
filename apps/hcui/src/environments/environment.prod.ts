@@ -43,7 +43,6 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://services.trimbleplatform.com/estimates/consumer',
   contactsURI: 'https://services.trimbleplatform.com/contacts/contact',
-  directCostURI: 'https://services.trimbleplatform.com/directcosts',
   drawingConvertServerlessURI: "https://dev-mepplatform.azure-api.net/conversionserverless",
   drawingConvertURI: 'https://services.trimbleplatform.com/conversions',
   drawingScalesURI: 'https://services.trimbleplatform.com/canvasutilities',
