@@ -1,6 +1,7 @@
 import { browser, by, element } from 'protractor/built';
-import { NavigationHelper } from '../../utilities/NavigationHelper.util';
+import { LogonHelper } from '../../specHelperFiles/logon.helper';
 import { EstimatesPage } from '../../page-models/estimates.page';
+import { HeaderPage } from '../../page-models/header.page';
 
 export var _estimatesPage : EstimatesPage = new EstimatesPage();
 
@@ -8,9 +9,9 @@ describe('Logon to LC Next and verify Estimates page is displayed', () => {
     
     beforeAll(async() => {
 
-        await new NavigationHelper().logonToSite('lccprotractor@mailinator.com', 'P@ssw0rd');
-        
-        await _estimatesPage.clickUserAccountButton(); 
+        await new LogonHelper().logonToSite('lccprotractor@mailinator.com', 'P@ssw0rd');
+        await browser.sleep(10000)
+        await new HeaderPage().clickUserSettingsButton(); 
      });
      
 

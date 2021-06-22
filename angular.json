@@ -5355,8 +5355,7 @@
         "e2e": {
           "builder": "@angular-devkit/build-angular:protractor",
           "options": {
-            "protractorConfig": "apps/livecount-e2e/protractor.conf.js",
-            "devServerTarget": "livecount:serve"
+            "protractorConfig": "apps/livecount-e2e/protractor.conf.js"
           },
           "configurations": {
             "production": {
