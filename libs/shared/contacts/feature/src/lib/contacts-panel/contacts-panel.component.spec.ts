@@ -202,8 +202,9 @@ describe('ContactsPanelComponent', () => {
       component.contactForm.markAsDirty();
       component.contactForm.markAsTouched();
       component.selectedContact = testContactWithId;
+      component.selectedContact.country = "DE";
 
-      spyOn<any>(component, 'resetAndPatch');
+      spyOn<any>(component, 'resetAndPatch').and.callThrough();
 
       const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
         show() {
@@ -211,7 +212,6 @@ describe('ContactsPanelComponent', () => {
         },
       });
       const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translateObject = () => <any>{ DE: 'DE' };
       const translationSpy = spyOn(translocoService, 'translate').and.returnValue('Germany');
 
       const expectedCountry = { code: 'DE', name: 'Germany' };
@@ -222,7 +222,7 @@ describe('ContactsPanelComponent', () => {
       expect(confirmSpy).toHaveBeenCalled();
       expect(component['resetAndPatch']).toHaveBeenCalledTimes(1);
       expect(component.selectedCountry).toEqual(expectedCountry);
-      expect(translationSpy).toHaveBeenCalledTimes(1);
+      expect(translationSpy).toHaveBeenCalled();
     }));
 
     using.cases([emptyContact], [null], [undefined]).it(
