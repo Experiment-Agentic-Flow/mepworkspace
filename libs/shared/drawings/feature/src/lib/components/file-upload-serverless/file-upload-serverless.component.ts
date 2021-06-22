@@ -8,6 +8,13 @@ import { ConversionResult, Page, UploadRequest, UploadRequestResponse, AzureSign
   templateUrl: './file-upload-serverless.component.html'
 })
 export class FileUploadServerlessComponent {
+  fileArray = [];
+  selectedConvertType = 'PNG';
+  filesToUpload: File[] = null;
+  isHubConnectionInitialized = false;
+
+  selectedConversionId: BehaviorSubject<string> = new BehaviorSubject<string>("");
+
   @Input() httpHeaders: { [name: string]: string };
   @Output() uploaded = new EventEmitter<FileUploadedEvent<any>>();
 
@@ -21,17 +28,6 @@ export class FileUploadServerlessComponent {
   get pendingConversions(): UploadRequestResponse[] {
     return this._pendingConversions;
   }
-
-  fileArray = [];
-  selectedConvertType = 'PNG';
-  filesToUpload: File[] = null;
-  isHubConnectionInitialized = false;
-
-  selectedConversionId: BehaviorSubject<string> = new BehaviorSubject<string>("");
-
-  constructor(
-    private azureSignalRService: AzureSignalRService,
-    private changeDetectorRef: ChangeDetectorRef) { }
 
   @Input() set pendingConversions(value: UploadRequestResponse[]) {
     this._pendingConversions = value;
@@ -49,6 +45,10 @@ export class FileUploadServerlessComponent {
       this.setPendingConversions();
     }
   }
+
+  constructor(
+    private azureSignalRService: AzureSignalRService,
+    private changeDetectorRef: ChangeDetectorRef) { }
 
   private setPendingConversions() {
     this.selectedConversionId.next(this.pendingConversions[0].conversionId);
