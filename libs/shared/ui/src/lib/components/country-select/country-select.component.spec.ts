@@ -16,7 +16,7 @@ describe('CountrySelectComponent', () => {
     { code: 'AF', name: 'test' },
     { code: 'AX', name: 'test' },
     { code: 'AL', name: 'test' },
-    { code: 'RO', name: 'Romania' }
+    { code: 'RO', name: 'Romania' },
   ];
 
   const translocoServiceStub: TranslocoService = <any>{
@@ -30,21 +30,23 @@ describe('CountrySelectComponent', () => {
     config: {
       availableLangs: ['ro-ro'],
       defaultLang: 'ro-ro',
-      reRenderOnLangChange: false
+      reRenderOnLangChange: false,
     },
-    langChanges$: of()
+    langChanges$: of(),
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [NgSelectModule, NgOptionHighlightModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
-      declarations: [CountrySelectComponent],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
-      ]
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [NgSelectModule, NgOptionHighlightModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
+        declarations: [CountrySelectComponent],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        ],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CountrySelectComponent);
@@ -60,6 +62,17 @@ describe('CountrySelectComponent', () => {
   it('should emit selected country', () => {
     const country = { code: 'DK', name: 'Denmark' };
     const expectedValue = 'DK';
+    const spyCountryChanged = spyOn(component.selectedCountryChange, 'emit');
+
+    component.onSelectionChanged(country);
+
+    expect(spyCountryChanged).toHaveBeenCalledWith(expectedValue);
+    expect(component.currentCountry).toEqual(country);
+  });
+
+  it('should emit null when clear selection', () => {
+    const country = null;
+    const expectedValue = '';
     const spyCountryChanged = spyOn(component.selectedCountryChange, 'emit');
 
     component.onSelectionChanged(country);
