@@ -221,7 +221,7 @@ export class CanvasManager implements IMEPCanvas {
       return;
     }
 
-    ActiveCanvas.canvas = new fabric.Canvas(options.canvasId, {
+    ActiveCanvas.canvas = new fabric.AnnotationCanvas(options.canvasId, {
       renderOnAddRemove: false,
       enableRetinaScaling: false,
       skipOffscreen: true,
@@ -552,10 +552,11 @@ export class CanvasManager implements IMEPCanvas {
 
   loadAnnotationsWithoutRefresh(annotations, defaultSelectedId) {
     if (annotations) {
-      const canvasSnapshot: any = ActiveCanvas.canvas; // loadFromJSON() will call "clear()" so we need to preserve the backgroundImage first
-      canvasSnapshot.objects = annotations.objects;
+      ActiveCanvas.canvas.remove(...ActiveCanvas.canvas.getObjects());
+      const enlivenedObjects = this.enlivenObjects(annotations);
+      ActiveCanvas.canvas.add(...enlivenedObjects);
+
       ActiveCanvas.processEvent.select = false;
-      ActiveCanvas.canvas.loadFromJSON(canvasSnapshot, undefined);
       this.updateAnnotationVersion();
       ActiveCanvas.processEvent.select = true;
       ActiveCanvas.activeSelectionGroupId = null;
@@ -574,6 +575,36 @@ export class CanvasManager implements IMEPCanvas {
         this.disableByGroupType('linkedView', false);
       }
     }
+  }
+
+  /**
+   * Converts json annotation objects into fabric objects
+   */
+  enlivenObjects(annotations: { objects: any[] }) {
+    const enlivenedObjects = [];
+    annotations.objects.forEach((obj) => {
+      try {
+        if (!obj || !obj.type) {
+          throw new Error('The type of the object to be enlivened is falsy.');
+        }
+
+        const klass = (fabric.util as any).getKlass(obj.type);
+        klass.fromObject(obj, function (enlivened, error) {
+          if (error) {
+            throw error;
+          }
+          if (!enlivened) {
+            throw new Error('Enlivened object is falsy.');
+          }
+
+          enlivenedObjects.push(enlivened);
+        });
+      } catch (err) {
+        console.error('Failed to enliven deserialized annotation object.', err);
+      }
+    });
+
+    return enlivenedObjects;
   }
 
   rotateDrawing(drawing: any) {

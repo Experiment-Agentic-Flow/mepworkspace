@@ -6,11 +6,13 @@ import Config from '../config/config';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
+import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
 import CircleTool from './circle';
 
 describe('Circle Tool', () => {
   beforeEach(() => {
-    ActiveCanvas.canvas = new fabric.Canvas('');
+    FabricExtensionsAnnotationCanvas.initialize(true);
+    ActiveCanvas.canvas = new fabric.AnnotationCanvas('');
     spyOn(ActiveCanvas.canvas, 'requestRenderAll');
     ActiveTool.tool.name = 'circle';
     CircleTool.bindToolCircle();
