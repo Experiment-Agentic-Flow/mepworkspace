@@ -6,7 +6,7 @@
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
     (calibrateClickedEvent)="onCalibrateClicked($event)"
-    >
+  >
   </mep-drawings-canvas-base>
 </div>
 
@@ -107,7 +107,7 @@
       [showNextButton]="true"
       [nextButtonText]="t('nextSummary')"
       [nextButtonRouterLink]="summaryRouterLink"
-      [showFavoritesTakeoff]="(showFavoritesTakeoff$ | async)"
+      [showFavoritesTakeoff]="showFavoritesTakeoff$ | async"
       (searchClicked)="onTakeOffToolbarSearch()"
       (favoritesTakeoffClicked)="onTakeOffToolbarFavoritesTakeoff()"
       (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
@@ -164,7 +164,7 @@
   [wbsNodes]="wbsNodes$ | async"
   [featureWbs]="featureWbs"
   [takeoffMode]="takeoffMode"
-  [isServerSideCalculationsEnabled] = "isServerSideCalculationsFeatureFlagEnabled$ | async"
+  [isServerSideCalculationsEnabled]="isServerSideCalculationsFeatureFlagEnabled$ | async"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
   (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
@@ -172,6 +172,8 @@
   [isBaseManageWbsEnabled$]="isBaseManageWbsEnabled$"
   (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
   [userId]="userId"
+  [sizes]="sizes$ | async"
+  (sizeChanged)="onSizeChanged($event)"
 ></mep-takeoff-add-item>
 
 <mep-manage-work-breakdowns

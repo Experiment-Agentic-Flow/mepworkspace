@@ -1,4 +1,4 @@
-import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ContentItemSize, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
@@ -11,6 +11,7 @@ export interface EstimateTakeoffState {
   isEstimateItemQuantityUpdated: boolean;
   isEstimateItemDeleted: boolean;
   isEstimateItemError: boolean;
+  availableLineItemSizes: ContentItemSize[];
 }
 
 export interface EstimateTakeoffPartialState {
@@ -26,6 +27,7 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemQuantityUpdated: false,
   isEstimateItemDeleted: false,
   isEstimateItemError: false,
+  availableLineItemSizes: [],
 };
 
 export function estimatesTakeoffReducer(
@@ -58,6 +60,7 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
+        availableLineItemSizes: [],
       };
       break;
     }
@@ -83,6 +86,7 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
+        availableLineItemSizes: [],
         isAddTakeoffSliderOpened: false,
         isEstimateItemCreated: true,
       };
@@ -160,6 +164,26 @@ export function estimatesTakeoffReducer(
           ...state.selectedEstimateLineItem,
           priceTotal: action.priceLaborQuantity.totalPrice,
           laborTotal: action.priceLaborQuantity.totalLabor,
+        },
+      };
+      break;
+    }
+    case EstimateTakeoffActions.setAvailableLineItemSizes.type: {
+      state = {
+        ...state,
+        availableLineItemSizes: action.sizes,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.setSelectedLineItemSize.type: {
+      const size = state.availableLineItemSizes.find((size) => size.size === action.size);
+      state = {
+        ...state,
+        selectedEstimateLineItem: {
+          ...state.selectedEstimateLineItem,
+          sizeString: size.size,
+          labor: size.laborHours,
+          unitPrice: size.unitPrice,
         },
       };
       break;
