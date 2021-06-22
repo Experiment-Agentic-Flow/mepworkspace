@@ -86,7 +86,6 @@ export class IEnvironmentTest implements IEnvironment {
     connectEcomURI = null;
     consumerURI = null;
     contactsURI = null;
-    directCostURI = null;
     drawingConvertServerlessURI = null;
     drawingConvertURI = null;
     drawingScalesURI = null;
