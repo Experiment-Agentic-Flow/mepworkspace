@@ -33,9 +33,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
           estimateId: selectedEstimateId,
         };
         const requestOptions: RequestOptions = {
+          authorizationToken: accessToken,
           filterOptions: this.filter,
         };
-        this.auditTrail = this.estimateLineItemService.loadItems(this.auditTrail, accessToken, requestOptions);
+        this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);
       });
   }
 
