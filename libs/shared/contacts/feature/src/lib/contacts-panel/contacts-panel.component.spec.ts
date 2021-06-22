@@ -1,14 +1,14 @@
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { ContactsPanelComponent } from './contacts-panel.component';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
+import { of } from 'rxjs';
 import * as dialog from 'devextreme/ui/dialog';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 describe('ContactsPanelComponent', () => {
   let component: ContactsPanelComponent;
@@ -61,11 +61,37 @@ describe('ContactsPanelComponent', () => {
     @Input() mepBusySize = 'medium';
   }
 
+  const mockedTranslationMap = {
+    Countryity: 'Test',
+    DE: 'Test',
+  };
+
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {
+      return 'Countryity';
+    },
+    translateObject() {
+      return mockedTranslationMap;
+    },
+    getActiveLang() {
+      return '';
+    },
+    config: {
+      availableLangs: ['ro-ro'],
+      defaultLang: 'ro-ro',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ContactsPanelComponent, SliderPanelStub],
       imports: [TranslocoTestingModule, ReactiveFormsModule, RouterTestingModule],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+      ],
     }).compileComponents();
   });
 
@@ -184,12 +210,19 @@ describe('ContactsPanelComponent', () => {
           return Promise.resolve(true);
         },
       });
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translateObject = () => <any>{ DE: 'DE' };
+      const translationSpy = spyOn(translocoService, 'translate').and.returnValue('Germany');
+
+      const expectedCountry = { code: 'DE', name: 'Germany' };
 
       component.onOpenPanel();
       tick(1000);
 
       expect(confirmSpy).toHaveBeenCalled();
       expect(component['resetAndPatch']).toHaveBeenCalledTimes(1);
+      expect(component.selectedCountry).toEqual(expectedCountry);
+      expect(translationSpy).toHaveBeenCalledTimes(1);
     }));
 
     using.cases([emptyContact], [null], [undefined]).it(
@@ -565,5 +598,29 @@ describe('ContactsPanelComponent', () => {
       expect(confirmSpy).toHaveBeenCalled();
       expect(component.deleteContact.emit).toHaveBeenCalledWith(testContactWithId.id);
     }));
+  });
+
+  it('onCountryChange should set the selectedCountry with all detail when country code exist on accepted list', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+    translocoService.translateObject = () => <any>{ DE: 'DE' };
+    const translationSpy = spyOn(translocoService, 'translate').and.returnValue('Germany');
+
+    const expectedCountry = { code: 'DE', name: 'Germany' };
+
+    component.onCountryChange('DE');
+    fixture.detectChanges();
+
+    expect(component.selectedCountry).toEqual(expectedCountry);
+    expect(translationSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('onCountryChange should set the selectedCountry to null when country is not exist on accepted list', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+    translocoService.translateObject = () => <any>{ DE: 'DE' };
+
+    component.onCountryChange('IMPOSIBLE');
+    fixture.detectChanges();
+
+    expect(component.selectedCountry).toBeNull();
   });
 });
