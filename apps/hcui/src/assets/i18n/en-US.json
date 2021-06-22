@@ -723,7 +723,8 @@
       "catalogNumber": "Catalog Number",
       "noAssemblyItems": "No assembly items found",
       "itemIs": "Item Is",
-      "assemblyIs": "Assembly Is"
+      "assemblyIs": "Assembly Is",
+      "sizeRequired": "Size is required"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
