@@ -1,13 +1,16 @@
+import { ɵNullViewportScroller } from '@angular/common';
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormBuilder } from '@angular/forms';
+import { ControlContainer, FormBuilder, FormControl } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType, ItemQuantityComponent, SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { BusyDirective } from '@hcworkspace/utils-common';
+import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { using } from 'jasmine-test-cases';
 import { MockComponent, MockDirective, MockPipe } from 'ng-mocks';
 import { AssemblyDetailsComponent } from '../assembly-details/assembly-details.component';
 import { TakeoffAddItemComponent } from './takeoff-add-item.component';
@@ -65,6 +68,7 @@ describe('TakeoffAddItemComponent', () => {
         MockDirective(SpinnerDirective),
         MockComponent(ItemQuantityComponent),
         MockComponent(AssemblyDetailsComponent),
+        MockComponent(NgSelectComponent),
         MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
       ],
       providers: [
@@ -352,6 +356,86 @@ describe('TakeoffAddItemComponent', () => {
     expect(component.manageWbsOptionClicked.emit).toHaveBeenCalled();
   });
 
+  describe('onTakeoffItemSubmitted', () => {
+    it('should not complete function if form is invalid', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.itemForm.controls['selectedSizeFormControl'].setErrors({ required: true });
+
+      component.onTakeoffItemSubmitted(3);
+
+      expect(component.isFormSubmitted).toBe(true);
+    });
+    
+    it('should complete function if form is invalid', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = estimateLineItem;
+      component.ngOnChanges();
+      fixture.detectChanges();
+
+      spyOn(component.estimateLineItemSubmitted, 'emit');
+     
+      component.onTakeoffItemSubmitted(3);
+
+      expect(component.estimateLineItemSubmitted.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('Sizes', () => {
+    it('should show the dropdown to select size from multiple sizes for an item', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{ itemId: 'Item Id' };
+      component.sizes = ['size 1', 'size 2'];
+      component.isSliderOpened = true;
+      fixture.detectChanges();
+
+      const sizeDropdown = fixture.debugElement.query(By.directive(NgSelectComponent));
+      expect(sizeDropdown).toBeDefined();
+    });
+
+    it('should not show the size dropdown if estimate line item is undefined', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.sizes = ['size 1', 'size 2'];
+      component.isSliderOpened = true;
+      fixture.detectChanges();
+
+      const sizeDropdown = fixture.debugElement.query(By.directive(NgSelectComponent));
+      expect(sizeDropdown).toBeNull();
+    });
+
+    it('should not show the size dropdown if one/empty size for an item', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{ itemId: 'Item Id' };
+      component.sizes = ['size 1'];
+      component.isSliderOpened = true;
+      fixture.detectChanges();
+
+      const sizeDropdown = fixture.debugElement.query(By.directive(NgSelectComponent));
+      expect(sizeDropdown).toBeNull();
+    });
+
+    it('should set size details to selected estimate line item if you select a size from dropdown', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{ itemId: 'Item Id' };
+      component.sizes = ['size 1', 'size 2'];
+      component.isSliderOpened = true;
+      fixture.detectChanges();
+
+      spyOn(component.sizeChanged, 'emit');
+
+      const sizeDropdown = fixture.debugElement.query(By.directive(NgSelectComponent)).injector.get(NgSelectComponent);
+      sizeDropdown.changeEvent.emit('size 1');
+
+      expect(component.sizeChanged.emit).toHaveBeenCalledWith('size 1');
+    });
+  });
+
   describe('SizeString', () => {
     it('should show default non size string text if customer region is swiss', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
@@ -403,7 +487,7 @@ describe('TakeoffAddItemComponent', () => {
       expect(sizeString.innerText).toEqual('--');
     });
 
-    it("should show default non size string text if estimate line item's size string is \'No Size\'", () => {
+    it("should show default non size string text if estimate line item's size string is 'No Size'", () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       fixture.componentInstance.viewType = ContentViewType.UK;
       fixture.componentInstance.estimateLineItem = <any>{ sizeString: 'No Size' };
@@ -416,7 +500,7 @@ describe('TakeoffAddItemComponent', () => {
       expect(sizeString.innerText).toEqual('--');
     });
 
-    it("should show appropriate size string", () => {
+    it('should show appropriate size string', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       fixture.componentInstance.viewType = ContentViewType.UK;
       fixture.componentInstance.estimateLineItem = <any>{ sizeString: '1*1*1' };
@@ -439,8 +523,9 @@ describe('TakeoffAddItemComponent', () => {
 
       fixture.detectChanges();
 
-      const catalogNumber = fixture.debugElement.query(By.css('#catalogNumber')).query(By.css('.takeoff-item-detail-content'))
-        .nativeElement as HTMLDivElement;
+      const catalogNumber = fixture.debugElement
+        .query(By.css('#catalogNumber'))
+        .query(By.css('.takeoff-item-detail-content')).nativeElement as HTMLDivElement;
       expect(catalogNumber.innerText).toEqual('--');
     });
 
@@ -451,8 +536,9 @@ describe('TakeoffAddItemComponent', () => {
 
       fixture.detectChanges();
 
-      const catalogNumber = fixture.debugElement.query(By.css('#catalogNumber')).query(By.css('.takeoff-item-detail-content'))
-        .nativeElement as HTMLDivElement;
+      const catalogNumber = fixture.debugElement
+        .query(By.css('#catalogNumber'))
+        .query(By.css('.takeoff-item-detail-content')).nativeElement as HTMLDivElement;
       expect(catalogNumber.innerText).toEqual('--');
     });
 
@@ -464,12 +550,13 @@ describe('TakeoffAddItemComponent', () => {
 
       fixture.detectChanges();
 
-      const catalogNumber = fixture.debugElement.query(By.css('#catalogNumber')).query(By.css('.takeoff-item-detail-content'))
-        .nativeElement as HTMLDivElement;
+      const catalogNumber = fixture.debugElement
+        .query(By.css('#catalogNumber'))
+        .query(By.css('.takeoff-item-detail-content')).nativeElement as HTMLDivElement;
       expect(catalogNumber.innerText).toEqual('--');
     });
 
-    it("should show appropriate catalogNumber", () => {
+    it('should show appropriate catalogNumber', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       fixture.componentInstance.viewType = ContentViewType.UK;
       fixture.componentInstance.estimateLineItem = <any>{ catalogNumber: 'Catalog Number' };
@@ -477,9 +564,32 @@ describe('TakeoffAddItemComponent', () => {
 
       fixture.detectChanges();
 
-      const catalogNumber = fixture.debugElement.query(By.css('#catalogNumber')).query(By.css('.takeoff-item-detail-content'))
-        .nativeElement as HTMLDivElement;
+      const catalogNumber = fixture.debugElement
+        .query(By.css('#catalogNumber'))
+        .query(By.css('.takeoff-item-detail-content')).nativeElement as HTMLDivElement;
       expect(catalogNumber.innerText).toEqual('Catalog Number');
     });
   });
-}); 
+
+  describe('sizeRequiredValidator', () => {
+    it('should return required error on control having no value', () => {
+      const control = new FormControl(null);
+      component.sizes = ['size1', 'size2'];
+
+      const result = component.sizeRequiredValidator(control);
+
+      expect(result).toEqual({ required: true });
+    });
+
+    using
+      .cases([[null]], [['size']])
+      .it('should not display required error without many sizes that require a dropdown', (sizesArray) => {
+        const control = new FormControl(null);
+        component.sizes = sizesArray;
+
+        const result = component.sizeRequiredValidator(control);
+
+        expect(result).toEqual(null);
+      });
+  });
+});

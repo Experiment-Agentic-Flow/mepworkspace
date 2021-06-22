@@ -152,25 +152,67 @@ describe('ItemQuantityComponent', () => {
     expect(quantityEditedSpy).toHaveBeenCalledWith(0);
   });
 
-  it('should change quantityNumericRepresentation and quantityInput when event value is null and previous value is not null', () => {
-    const event = { value: null, previousValue: 123 };
-    const emitValueSpy = spyOn(component, 'emitValue');
+  describe('onValueChanged', () => {
+    it('should change quantityNumericRepresentation and quantityInput when event value is null and previous value is not null', () => {
+      const event = { value: null, previousValue: 123 };
+      const emitValueSpy = spyOn(component, 'emitValue');
+  
+      component.onValueChanged(event);
+  
+      expect(component.quantityNumericRepresentation).toEqual(event.value);
+      expect(emitValueSpy).toHaveBeenCalled();
+    });
+  
+    it('should change quantityNumericRepresentation and call emitValue when input value changed', () => {
+      const event = { value: 123 };
+      const emitValueSpy = spyOn(component, 'emitValue');
+  
+      component.onValueChanged(event);
+  
+      expect(component.quantityNumericRepresentation).toEqual(event.value);
+      expect(emitValueSpy).toHaveBeenCalled();
+    });
+  
+    
+    using.cases(
+      [null, undefined],
+      [undefined, null],
+      ["", undefined],
+      [undefined,"" ],
+      [null, ""],
+      ["", null]
+    ).it('should not call emitValue when current value and previous value are falsy', 
+    (currentValue: string, previousValue: string)  => {
+      const event = { value: currentValue, previousValue: previousValue };
+      const emitValueSpy = spyOn(component, 'emitValue');
+  
+      component.onValueChanged(event);
+  
+      expect(emitValueSpy).not.toHaveBeenCalled();
+    });
+ 
 
-    component.onValueChanged(event);
+    using.cases(
+      [null, '123'],
+      [undefined, "123"],
+      ["123", undefined],
+      [undefined,"123" ],
+      [null, "123"],
+      ["123", null],
+      ["123","123"]
+    ).it('should call emitValue when current value or previous value is truthy', 
+    (currentValue: string, previousValue: string)  => {
+      const event = { value: currentValue, previousValue: previousValue };
+      const emitValueSpy = spyOn(component, 'emitValue');
 
-    expect(component.quantityNumericRepresentation).toEqual(event.value);
-    expect(emitValueSpy).toHaveBeenCalled();
+      component.onValueChanged(event);
+
+      expect(emitValueSpy).toHaveBeenCalled();
+    });
   });
 
-  it('should change quantityNumericRepresentation and call emitValue when input value changed', () => {
-    const event = { value: 123 };
-    const emitValueSpy = spyOn(component, 'emitValue');
 
-    component.onValueChanged(event);
-
-    expect(component.quantityNumericRepresentation).toEqual(event.value);
-    expect(emitValueSpy).toHaveBeenCalled();
-  });
+ 
 
   it('should emit a form canceled event', () => {
     const cancelFormSpy = spyOn(component.cancelFormEvent, 'emit');

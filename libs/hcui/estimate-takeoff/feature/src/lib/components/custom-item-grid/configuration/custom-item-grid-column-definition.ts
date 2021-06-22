@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { PriceLaborUnitCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { createColumnOptions, createRangeRule, createRequiredRule, MEPColumnOptions } from '@hcworkspace/hcui/shared/ui';
+import { PriceLaborUnitCellTemplateComponent, SizeCellTemplateComponent, SizeEditCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { createColumnOptions, MEPColumnOptions, createRangeRule, createRequiredRule } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
@@ -56,8 +56,18 @@ export class CustomItemGridColumnDefinition {
 
   get size(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'sizeString',
+      dataField: 'sizes',
       caption: this.translocoService.translate('estimateTakeoff.grid.size'),
+      allowEditing: this.allowEditing,
+      minWidth: 170,
+      customCellTemplate: {
+        templateName: 'sizeCellTemplate',
+        component: SizeCellTemplateComponent,
+      },
+      customEditCellTemplate: {
+        templateName: 'sizeEditCellTemplate',
+        component: SizeEditCellTemplateComponent,
+      },
     });
   }
 

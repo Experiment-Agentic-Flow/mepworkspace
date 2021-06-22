@@ -16,6 +16,7 @@ import { FavoriteItemViewModel, FavoriteViewModel } from "@hcworkspace/data-mode
 export class FavoritesSearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'client';
   filterCategoriesSupported = true;
+  keywordSearchSupported = false;
 
   constructor(
     private favoritesSearchService: FavoritesSearchService,
