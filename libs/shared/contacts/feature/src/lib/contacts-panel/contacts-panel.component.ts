@@ -52,12 +52,12 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   //Happens when a change is made in the country select.
-  public onCountryChange(event) {
+  public onCountryChange(countryCode: string) {
     this.updateChangedObject(true);
-    if (Object.keys(this.transloco.translateObject('countries')).includes(event)) {
+    if (Object.keys(this.transloco.translateObject('countries')).includes(countryCode)) {
       this.selectedCountry = {
-        code: event,
-        name: this.transloco.translate('countries.' + event),
+        code: countryCode,
+        name: this.transloco.translate('countries.' + countryCode),
       };
     } else {
       this.selectedCountry = null;

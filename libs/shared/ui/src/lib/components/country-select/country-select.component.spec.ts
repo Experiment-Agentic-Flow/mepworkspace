@@ -59,7 +59,7 @@ describe('CountrySelectComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit selected country', () => {
+  it('onSelectionChanged should emit selected country when a country is selected', () => {
     const country = { code: 'DK', name: 'Denmark' };
     const expectedValue = 'DK';
     const spyCountryChanged = spyOn(component.selectedCountryChange, 'emit');
@@ -70,7 +70,7 @@ describe('CountrySelectComponent', () => {
     expect(component.currentCountry).toEqual(country);
   });
 
-  it('should emit null when clear selection', () => {
+  it('onSelectionChanged should emit null when the selection is cleared', () => {
     const country = null;
     const expectedValue = '';
     const spyCountryChanged = spyOn(component.selectedCountryChange, 'emit');
@@ -81,7 +81,7 @@ describe('CountrySelectComponent', () => {
     expect(component.currentCountry).toEqual(country);
   });
 
-  it('should reset selected country when search term is empty', () => {
+  it('onSearch should reset selected country when search term is empty', () => {
     const expectedCountryCode = '';
     const searchTerm = { term: '' };
     const spyCountryChanged = spyOn(component.selectedCountryChange, 'emit');
@@ -92,7 +92,7 @@ describe('CountrySelectComponent', () => {
     expect(spyCountryChanged).toHaveBeenCalledWith(expectedCountryCode);
   });
 
-  it('should not reset selected country when search term is not empty', () => {
+  it('onSearch should not reset selected country when search term is not empty', () => {
     const selectedCountry = { code: 'RO', name: 'Romania' };
     const searchTerm = { term: 'Rom' };
     component.currentCountry = selectedCountry;

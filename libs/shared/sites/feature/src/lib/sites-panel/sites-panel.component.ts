@@ -177,14 +177,14 @@ export class SitesPanelComponent implements OnInit {
       this.selectedCountry = null;
     }
   }
-  
+
   //Happens when you change the country select.
-  onSelectedCountryChanged(event: string) {
-  	this.updateChangedObject(true);
-    if (Object.keys(this.transloco.translateObject('countries')).includes(event)) {
+  onSelectedCountryChanged(countryCode: string) {
+    this.updateChangedObject(true);
+    if (Object.keys(this.transloco.translateObject('countries')).includes(countryCode)) {
       this.selectedCountry = {
-        code: event,
-        name: this.transloco.translate('countries.' + event),
+        code: countryCode,
+        name: this.transloco.translate('countries.' + countryCode),
       };
     } else {
       this.selectedCountry = null;
