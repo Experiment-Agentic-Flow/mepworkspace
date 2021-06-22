@@ -222,8 +222,8 @@ describe('DrawingService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
 
-      let files = [new File([], "dummy-file-name1.pdf"), new File([], "dummy-file-name-2.pdf")];
-      let request = {
+      const files = [new File([], "dummy-file-name1.pdf"), new File([], "dummy-file-name-2.pdf")];
+      const request = {
         convertTo: "dummy-convert-type",
         files: files,
         estimateId: "dummy-estimate-id"
@@ -243,8 +243,8 @@ describe('DrawingService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
 
-      let files = [new File([], "dummy-file-name1.pdf"), new File([], "dummy-file-name-2.pdf")];
-      let conversionUploadFileResponse1 = {
+      const files = [new File([], "dummy-file-name1.pdf"), new File([], "dummy-file-name-2.pdf")];
+      const conversionUploadFileResponse1 = {
         conversionId: "dummy-conversion-id-1",
         metadata: null,
         sharedUploadUrl: "dummy-conversion-id-1",
@@ -252,7 +252,7 @@ describe('DrawingService', () => {
         converted: false
       };
 
-      let conversionUploadFileResponse2 = {
+      const conversionUploadFileResponse2 = {
         conversionId: "dummy-conversion-id-2",
         metadata: {},
         sharedUploadUrl: "dummy-conversion-id-2",
@@ -260,7 +260,7 @@ describe('DrawingService', () => {
         converted: false
       };
 
-      let conversionUploadResponse = [conversionUploadFileResponse1, conversionUploadFileResponse2]
+      const conversionUploadResponse = [conversionUploadFileResponse1, conversionUploadFileResponse2]
 
       subject.uploadDrawings(conversionUploadResponse, files).subscribe(uploadResponse => { });
 
@@ -288,8 +288,8 @@ describe('DrawingService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
 
-      let conversionId = "dummy-conversion-Id";
-      let estimateId = "dummy-estimate-Id";
+      const conversionId = "dummy-conversion-Id";
+      const estimateId = "dummy-estimate-Id";
       subject.queryUploadedDrawing(conversionId, estimateId).subscribe(uploadResponse => { });
 
       const req = httpTestingController.expectOne(`${serverlessUrl}/GetConversionRecords/?estimate-id=${estimateId}&conversion-id=${conversionId}`);

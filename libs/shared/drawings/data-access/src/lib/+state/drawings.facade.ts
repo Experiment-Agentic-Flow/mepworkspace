@@ -137,6 +137,7 @@ export class DrawingsFacade {
   queryDrawings(conversionId: string, estimateId: string) {
     this.store.dispatch(new QueryUploadedDrawings(conversionId, estimateId));
   }
+  
   setSelectedDrawingIds(drawingIds: string[]) {
     this.store.dispatch(new SelectDrawingIds(drawingIds));
   }

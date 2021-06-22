@@ -9,7 +9,9 @@ export interface SignalRConnectionInfo {
   accessToken: string
 }
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class AzureSignalRService {
 
   private hubConnection: HubConnection;
@@ -26,7 +28,7 @@ export class AzureSignalRService {
     }
 
     return this.getConnectionInfo().then(async info => {
-      let options = {
+      const options = {
         accessTokenFactory: () => info.accessToken,
         httpClient: this.getSignalRHttpClient()
       }
@@ -51,7 +53,7 @@ export class AzureSignalRService {
     this.messagesReceived.set(id, new Subject<any>());
     this.hubConnection.on(id, (data) => {
 
-      let subject = this.messagesReceived.get(id);
+      const subject = this.messagesReceived.get(id);
       if (subject == null) {
         console.log(`No listener active for id: ${id}`);
         return;
@@ -83,7 +85,7 @@ export class AzureSignalRService {
       },
 
       post: (url, httpOptions: HttpRequestSignalR) => {
-        var httpHeaders: HttpHeaders = new HttpHeaders();
+        let httpHeaders: HttpHeaders = new HttpHeaders();
         if (httpOptions.headers && httpOptions.headers !== undefined) {
           Object.entries(httpOptions.headers).forEach(itm => {
             httpHeaders = httpHeaders.append(itm[0], itm[1])

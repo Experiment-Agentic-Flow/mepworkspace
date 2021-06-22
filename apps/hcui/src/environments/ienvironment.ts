@@ -25,6 +25,7 @@ export interface IEnvironment {
     readonly consumerURI: string;
     readonly contactsURI: string;
     readonly directCostURI: string;
+    readonly drawingConvertServerlessURI: string;
     readonly drawingConvertURI: string;
     readonly drawingScalesURI: string;
     readonly drawingsURI: string;
@@ -57,7 +58,6 @@ export interface IEnvironment {
     readonly topazURI: string;
     readonly trimbleEcom: string;
     readonly wbsReferenceDataURI: string;
-    readonly drawingConvertServerlessURI: string;
 
 }
 
@@ -88,6 +88,7 @@ export class IEnvironmentTest implements IEnvironment {
     consumerURI = null;
     contactsURI = null;
     directCostURI = null;
+    drawingConvertServerlessURI = null;
     drawingConvertURI = null;
     drawingScalesURI = null;
     drawingsURI = null;
@@ -120,5 +121,4 @@ export class IEnvironmentTest implements IEnvironment {
     topazURI = null;
     trimbleEcom = null;
     wbsReferenceDataURI = null;
-    drawingConvertServerlessURI = null;
 }

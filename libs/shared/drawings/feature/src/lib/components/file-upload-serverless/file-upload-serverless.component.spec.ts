@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { FileUploadServerlessComponent } from './file-upload-serverless.component';
 import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -18,7 +18,7 @@ describe('UploadServerlessComponent', () => {
     disconnectFrom: (id: string) => { }
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [FileUploadServerlessComponent],
       providers: [
@@ -42,8 +42,8 @@ describe('UploadServerlessComponent', () => {
     it('should update selected conversion in the onConversionSelected event', () => {
       subject.selectedConversionId.next("dummy");
 
-      let selectedConversionIdSpy = spyOn(subject.selectedConversionId, "next").and.callThrough();
-      let conversionId = "dummyConversionId";
+      const selectedConversionIdSpy = spyOn(subject.selectedConversionId, "next").and.callThrough();
+      const conversionId = "dummyConversionId";
 
       subject.onConversionSelected(conversionId);
 
@@ -60,7 +60,7 @@ describe('UploadServerlessComponent', () => {
       subject.selectedConvertType = "png";
       subject.requestNewUpload();
 
-      let expectedUploadRequest = {
+      const expectedUploadRequest = {
         files: [new File([], "dummy-filename")],
         estimateId: "dummy-estimate-id",
         convertTo: "png"
@@ -69,7 +69,7 @@ describe('UploadServerlessComponent', () => {
       expect(uploadRequestEmitSpy).toHaveBeenCalledWith(expectedUploadRequest);
     })
 
-    let testCases =
+    const testCases =
       [
         { scenario: "filesToUpload is null", filesToUpload: null, estimateId: "dummy-estimate-id", selectedConvertType: "png" },
         { scenario: "filesToUpload length is 0", filesToUpload: [], estimateId: "dummy-estimate-id", selectedConvertType: "png" },
@@ -101,7 +101,7 @@ describe('UploadServerlessComponent', () => {
       subject.estimateId = "dummy-estimate-id";
       const conversionId = "dummy-conversion-id";
 
-      var queryUploadRequest = {
+      const queryUploadRequest = {
         conversionId: conversionId,
         estimateId: "dummy-estimate-id"
       }
@@ -111,7 +111,7 @@ describe('UploadServerlessComponent', () => {
       expect(queryUploadEmitSpy).toHaveBeenCalledWith(queryUploadRequest);
     })
 
-    let testCases =
+    const testCases =
       [
         { scenario: "conversionId is null", conversionId: null },
         { scenario: "conversionId is undefined", conversionId: undefined },
@@ -130,7 +130,7 @@ describe('UploadServerlessComponent', () => {
 
   describe('handleFileInput', () => {
     it('should set the filesToUpload property', () => {
-      let files = [new File([], "dummy-file-name")];
+      const files = [new File([], "dummy-file-name")];
       subject.handleFileInput(files);
 
       expect(subject.filesToUpload).toEqual(files);
@@ -200,7 +200,7 @@ describe('UploadServerlessComponent', () => {
       converted: false
     };
 
-    let testCases =
+    const testCases =
       [
         { scenario: "pendingConversions is null", pendingConversions: null },
         { scenario: "pendingConversions length is zero", pendingConversions: [] },
@@ -252,12 +252,12 @@ describe('UploadServerlessComponent', () => {
 
       const azureSignalRService = TestBed.inject(AzureSignalRService);
       subject.isHubConnectionInitialized = true;
-      const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => { return conversion.conversionId; });
+      const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => conversion.conversionId);
 
-      let messageReceivedSubject = new Subject<any>();
+      const messageReceivedSubject = new Subject<any>();
 
       const messageReceivedSubjectSubscribeSpy = spyOn(messageReceivedSubject, "subscribe").and.callThrough();
-      const azureSignalRServiceMessageReceivedSpy = spyOn(azureSignalRService.messagesReceived, "get").and.callFake((_) => { return messageReceivedSubject });
+      const azureSignalRServiceMessageReceivedSpy = spyOn(azureSignalRService.messagesReceived, "get").and.callFake((_) => messageReceivedSubject);
 
       subject.conversionResults = null;
       subject.pendingConversions = pendingConversions;
@@ -279,12 +279,12 @@ describe('UploadServerlessComponent', () => {
 
       const azureSignalRService = TestBed.inject(AzureSignalRService);
       subject.isHubConnectionInitialized = true;
-      const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => { return conversion.conversionId; });
+      const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => conversion.conversionId);
 
-      let messageReceivedSubject = new Subject<any>();
+      const messageReceivedSubject = new Subject<any>();
 
       const messageReceivedSubjectSubscribeSpy = spyOn(messageReceivedSubject, "subscribe").and.callThrough();
-      const azureSignalRServiceMessageReceivedSpy = spyOn(azureSignalRService.messagesReceived, "get").and.callFake((_) => { return messageReceivedSubject });
+      const azureSignalRServiceMessageReceivedSpy = spyOn(azureSignalRService.messagesReceived, "get").and.callFake((_) => messageReceivedSubject);
 
       subject.pendingConversions = [conversion];
 
@@ -298,12 +298,12 @@ describe('UploadServerlessComponent', () => {
     it(`should handle new signalR message received`, async () => {
       const azureSignalRService = TestBed.inject(AzureSignalRService);
       subject.isHubConnectionInitialized = true;
-      const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => { return conversion.conversionId; });
+      const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => conversion.conversionId);
 
-      let messageReceivedSubject = new Subject<any>();
+      const messageReceivedSubject = new Subject<any>();
 
       const messageReceivedSubjectSubscribeSpy = spyOn(messageReceivedSubject, "subscribe").and.callThrough();
-      const azureSignalRServiceMessageReceivedSpy = spyOn(azureSignalRService.messagesReceived, "get").and.callFake((_) => { return messageReceivedSubject });
+      const azureSignalRServiceMessageReceivedSpy = spyOn(azureSignalRService.messagesReceived, "get").and.callFake((_) => messageReceivedSubject);
 
       subject.pendingConversions = [conversion];
 

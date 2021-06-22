@@ -99,6 +99,7 @@ const getSelectedDrawingIds = createSelector(getDrawingsState, (state: DrawingsS
 const getPendingConversions = createSelector(getDrawingsState, (state: DrawingsState) => {
   return state.pendingConversions;
 });
+
 const getConversionResults = createSelector(getDrawingsState, (state: DrawingsState) => {
   return state.conversionResults;
 });

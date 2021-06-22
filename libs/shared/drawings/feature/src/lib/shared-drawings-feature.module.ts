@@ -14,6 +14,7 @@ import { DrawingListComponent } from './components/drawing-list/drawing-list.com
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
 import { UniqueDrawingNameValidatorDirective } from './components/drawing-list-item/unique-drawing-name.directive';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
 
 
 @NgModule({
@@ -34,7 +35,8 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
     DxCheckBoxModule,
     DxButtonModule,
     NgSelectModule,
-    UtilsCommonModule
+    UtilsCommonModule,
+    SharedDrawingsDataAccessModule
   ],
   declarations: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, FileUploadServerlessComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingListItemComponent],
   exports: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, FileUploadServerlessComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent],
