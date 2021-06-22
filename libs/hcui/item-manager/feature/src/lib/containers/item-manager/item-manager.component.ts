@@ -38,6 +38,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   toolbarItems: MEPToolbarItem[];
   isToolbarDisabled = false;
   private activeArea$: Observable<{ id: string; isItemList: boolean; type: AreaType }>;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -71,6 +72,8 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
     this.itemManagerFacade.createCustomItemModalState$
       .pipe(takeWhile(() => this.alive))
       .subscribe((state) => (this.sidePanelOpen = state));
+
+    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   isItemListUrl = () => this.router.url.includes('/mycontent/lists/') || false;
