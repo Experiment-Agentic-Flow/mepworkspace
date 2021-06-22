@@ -5,12 +5,12 @@ export const SearchItemUK = {
   Size: '4.5x25.5mm',
   WorkBreakdown: '',
   Quantity: '5.00',
-  Price: '16.62',
+  Price: '17.62',
   DiscountMultiplier: '1.000',
-  NetPrice: '16.62',
+  NetPrice: '17.62',
   Labor: '0.000',
   PriceLaborUnit: '100',
-  TotalPrice: '0.83', //price * quantity
+  TotalPrice: '0.88', //price * quantity
   TotalLabor: '0.000',
   PriceTabPricePerLaborUnit: '100',
   LaborTabPricePerLaborUnit: '100'
@@ -111,6 +111,8 @@ export const searchData = {
     "invalidKeyword": "testaaa",
   },
   "defaultTextMessages": {
-    "noResultsText": "No results found"
+    "noResultsText": "No results found",
+    "beginYourSearchTitle": "Begin Your Search",
+    "beginYourSearchMessage": "Use category drilldowns or a keyword to begin searching"
   },
 }

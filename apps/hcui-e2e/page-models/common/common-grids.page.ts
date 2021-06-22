@@ -195,7 +195,7 @@ export class CommonGridsPage {
         const keys = Object.keys(this.columns);
         for (let i = 0; i <= keys.length - 1; i++) {
             await browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowNumber, this.columns[keys[i]]));
-            const cellValue = await this.getGridCell(rowNumber, this.columns[keys[i]]).getAttribute('value');
+            const cellValue = await this.getGridCell(rowNumber, this.columns[keys[i]]).getText();
             allCellValues.push(cellValue);
         }
         return allCellValues;
