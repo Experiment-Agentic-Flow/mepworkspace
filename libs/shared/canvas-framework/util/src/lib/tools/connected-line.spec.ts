@@ -9,6 +9,7 @@ import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
+import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
 import ConnectedLineTool from './connected-line';
 
 describe('Connected Line Tool', () => {
@@ -21,7 +22,8 @@ describe('Connected Line Tool', () => {
       },
     };
 
-    ActiveCanvas.canvas = new fabric.Canvas('');
+    FabricExtensionsAnnotationCanvas.initialize(true);
+    ActiveCanvas.canvas = new fabric.AnnotationCanvas('');
     spyOn(ActiveCanvas.canvas, 'requestRenderAll');
     ActiveTool.tool.name = 'connectedLine';
     ConnectedLineTool.bindToolConnectedLine();
