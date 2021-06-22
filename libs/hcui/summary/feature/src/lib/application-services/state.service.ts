@@ -7,37 +7,38 @@ import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 
 export abstract class StateService {
-  abstract userId$: Observable<string>;
-  abstract sessionToken$: Observable<SessionToken>;
 
-  abstract isPriceUpdateAvailable$: Observable<boolean>;
-  abstract datePriceUpdateAvailable$: Observable<Date>;
+  abstract alterActionContactStatus$: Observable<boolean>;
+  abstract contacts$: Observable<Contact[]>;
+  abstract contentViewType$: Observable<ContentViewType>;
   abstract currency$: Observable<Currency>;
   abstract currencySymbol$: Observable<string>;
-  abstract isUKLicense$: Observable<boolean>;
-  abstract luckinsDatePriceUpdateAvailable$: Observable<Date>;
-  abstract isLuckinsPriceUpdateAvailable$: Observable<boolean>;
-  abstract isLuckinsPriceUpdateSuccess$: Observable<boolean>;
-  abstract isLuckinsPriceUpdateFailed$: Observable<boolean>;
-  abstract isLuckinsPriceUpdatePending$: Observable<boolean>;
-  abstract isLuckinsPriceUpdateUndefined$: Observable<boolean>;
-  abstract isEUContent$: Observable<boolean>;
-  abstract isCHLicense$: Observable<boolean>;
+  abstract datePriceUpdateAvailable$: Observable<Date>;
+  abstract featureNewApplicationNavigation$: Observable<boolean>;
   abstract hideSystems$: Observable<boolean>;
-  abstract contacts$: Observable<Contact[]>;
+  abstract isCHLicense$: Observable<boolean>;
   abstract isContactsPanelVisible$: Observable<boolean>;
   abstract isContactsSpinnerVisible$: Observable<boolean>;
-  abstract alterActionContactStatus$: Observable<boolean>;
-  abstract contentViewType$: Observable<ContentViewType>;
+  abstract isEUContent$: Observable<boolean>;
+  abstract isFeatureWbs$: Observable<boolean>;
+  abstract isLuckinsPriceUpdateAvailable$: Observable<boolean>;
+  abstract isLuckinsPriceUpdateFailed$: Observable<boolean>;
+  abstract isLuckinsPriceUpdatePending$: Observable<boolean>;
+  abstract isLuckinsPriceUpdateSuccess$: Observable<boolean>;
+  abstract isLuckinsPriceUpdateUndefined$: Observable<boolean>;
+  abstract isPriceUpdateAvailable$: Observable<boolean>;
+  abstract isUKLicense$: Observable<boolean>;
+  abstract luckinsDatePriceUpdateAvailable$: Observable<Date>;
+  abstract selectedCustomer$: Observable<Customer>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimateId$: Observable<string>;
-  abstract selectedCustomer$: Observable<Customer>;
-  abstract isFeatureWbs$: Observable<boolean>;
-
-  abstract luckinsCheckForPriceUpdate();
-  abstract luckinsCancelCheckForPriceUpdate();
+  abstract sessionToken$: Observable<SessionToken>;
+  abstract userId$: Observable<string>;
+  
   abstract applyPriceUpdateForLuckinsItems();
-  abstract openContactsPanel();
   abstract closeContactsPanel();
+  abstract luckinsCancelCheckForPriceUpdate();
+  abstract luckinsCheckForPriceUpdate();
+  abstract openContactsPanel();
   abstract saveContact(contact);
 }

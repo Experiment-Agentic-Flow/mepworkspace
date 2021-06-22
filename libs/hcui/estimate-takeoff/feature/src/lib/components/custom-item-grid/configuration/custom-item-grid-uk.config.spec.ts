@@ -39,7 +39,7 @@ describe('CustomItemGridUkConfig', () => {
     const dataFields = [
       'catalogNumber',
       'itemDescription',
-      'sizeString',
+      'sizes',
       'itemType',
       'manufacturer',
       'unitPrice',
