@@ -24,15 +24,35 @@
         </div>
         <div class="takeoff-item-detail-content">{{ estimateLineItem?.itemDescription }}</div>
       </div>
-
       <div class="takeoff-item-detail" id="catalogNumber">
         <div class="takeoff-item-detail-title">{{ t('catalogNumber') }}</div>
         <div class="takeoff-item-detail-content">{{ catalogNumber }}</div>
       </div>
 
       <div class="takeoff-item-detail" id="sizeString">
-        <div class="takeoff-item-detail-title">{{ t('size') }}</div>
-        <div class="takeoff-item-detail-content">{{ sizeString }}</div>
+        <div class="takeoff-item-detail-title">
+          {{ t('size') }}<span class="dx-field-item-required-mark">&nbsp;*</span>
+        </div>
+        <div *ngIf="!!estimateLineItem && sizes?.length > 1; else nonMultipleSizes">
+          <ng-select
+            id="sizeSelect"
+            [clearable]="false"
+            [searchable]="false"
+            [placeholder]="t('sizePlaceHolder')"
+            name="sizeString"
+            [(ngModel)]="estimateLineItem.sizeString"
+            (change)="onSizeChanged($event)"
+          >
+            <ng-option *ngFor="let size of sizes" [value]="size">
+              {{ size }}
+            </ng-option>
+          </ng-select>
+        </div>
+        <ng-template #nonMultipleSizes>
+          <div class="takeoff-item-detail-content">
+            {{ sizeString }}
+          </div>
+        </ng-template>
       </div>
 
       <div class="quantity-form-container">

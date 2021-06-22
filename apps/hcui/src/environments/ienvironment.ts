@@ -24,8 +24,11 @@ export interface IEnvironment {
     readonly connectEcomURI: string;
     readonly consumerURI: string;
     readonly contactsURI: string;
+<<<<<<< HEAD
     readonly directCostURI: string;
     readonly drawingConvertServerlessURI: string;
+=======
+>>>>>>> develop
     readonly drawingConvertURI: string;
     readonly drawingScalesURI: string;
     readonly drawingsURI: string;
@@ -87,8 +90,11 @@ export class IEnvironmentTest implements IEnvironment {
     connectEcomURI = null;
     consumerURI = null;
     contactsURI = null;
+<<<<<<< HEAD
     directCostURI = null;
     drawingConvertServerlessURI = null;
+=======
+>>>>>>> develop
     drawingConvertURI = null;
     drawingScalesURI = null;
     drawingsURI = null;

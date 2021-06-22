@@ -8,6 +8,15 @@
 }
 
 .item-manager {
+  height: calc(100% - 56px);
+  width: 100%;
+  position: fixed;
+  top: 48px;
+  left: 0;
+  background-color: $col_white;
+}
+
+.item-manager-new-application-navigation {
   height: calc(100vh - 50px);
   background-color: $col_white;
   margin: 0 -24px;
