@@ -42,3 +42,8 @@
     margin-bottom: 22px;
   }
 }
+
+:host #addTakeoffItemSlider ::ng-deep .ng-select .ng-select-container .ng-value-container .ng-placeholder {
+  font-style: italic;
+  color: $col_gray_5;
+}
