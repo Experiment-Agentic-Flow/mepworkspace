@@ -24,8 +24,8 @@ export class FavoriteItemsGridConfig {
   }
 
   private getGridColumns() {
-    const { itemDescription, manufacturer, catalogNumber,size,itemType, sortOrder } = this.columnDefinitions;
+    const { catalogNumber,itemDescription, size, itemType,manufacturer ,itemSource,sortOrder } = this.columnDefinitions;
     
-    return [itemDescription, manufacturer, catalogNumber,size,itemType, sortOrder];
+    return [catalogNumber,itemDescription, size, itemType,manufacturer ,itemSource,sortOrder];
   }
 }
