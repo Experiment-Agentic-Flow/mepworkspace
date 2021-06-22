@@ -77,7 +77,7 @@ export class DrawingComponent implements OnInit, OnDestroy {
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
-  //Conversion Serverless PoC
+  // Conversion Serverless
   requestUpload(event: UploadRequest){
     this.drawingsFacade.uploadDrawingBatch(event);
   }

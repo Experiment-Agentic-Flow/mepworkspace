@@ -206,7 +206,7 @@ export class DrawingsEffects {
     }
   });
 
-  //Conversion Serverless PoC
+  // Conversion Serverless
   @Effect()
   requestUploadDrawingBatch$ = this.dataPersistence.fetch(DrawingsActionTypes.RequestUploadDrawingBatch, {
     run: (action: RequestUploadDrawingBatch, state: DrawingsState) => {
