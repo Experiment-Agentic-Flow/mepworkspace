@@ -3,6 +3,12 @@
     margin-bottom: 96px;
 }
 
+.content-container-new-navigation {
+    height: 100%;
+    width: calc(100% + 48px);
+    margin: 0 -24px;
+}
+
 .drawing-select-holder {
     width: 200px;
 }
