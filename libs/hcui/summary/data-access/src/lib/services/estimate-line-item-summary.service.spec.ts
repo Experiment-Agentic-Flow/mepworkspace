@@ -260,7 +260,7 @@ describe('Estimate Line Item Summary Service', () => {
       createStoreSpy.calls.first().args[0].onBeforeSend('load', beforeSendOptions);
 
       expect(beforeSendOptions.url).toEqual(
-        `${config.estimateLineItemURI}?rollUpKeys=${JSON.stringify(['itemId'])}`
+        `${config.estimateLineItemURI}?rollUpKeys=${JSON.stringify(['itemId', 'sizeString'])}`
       );
     });
 
@@ -283,6 +283,7 @@ describe('Estimate Line Item Summary Service', () => {
       expect(beforeSendOptions.url).toEqual(
         `${config.estimateLineItemURI}?rollUpKeys=${JSON.stringify([
           'itemId',
+          'sizeString',
           'manufacturer',
           'material',
         ])}`
@@ -355,9 +356,9 @@ describe('Estimate Line Item Summary Service', () => {
   });
 
   describe('getSummary()', () => {
-    it('should get a list of estimates line item grouped by itemId', () => {
+    it('should get a list of estimates line item grouped by itemId and sizeString', () => {
       const estimateId = 'estimateId';
-      const rollUpKeys = ['itemId'];
+      const rollUpKeys = ['itemId', 'sizeString'];
 
       const configStub: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
       configStub.estimateLineItemURI = 'http://estimate-line-item';
