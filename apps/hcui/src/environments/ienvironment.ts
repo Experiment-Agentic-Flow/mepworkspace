@@ -24,7 +24,6 @@ export interface IEnvironment {
     readonly connectEcomURI: string;
     readonly consumerURI: string;
     readonly contactsURI: string;
-    readonly directCostURI: string;
     readonly drawingConvertServerlessURI: string;
     readonly drawingConvertURI: string;
     readonly drawingScalesURI: string;
