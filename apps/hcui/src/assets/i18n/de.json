@@ -720,6 +720,7 @@
       "cancel": "Abbrechen",
       "itemDescription": "Artikel Bezeichnung",
       "size": "Abmessung",
+      "sizePlaceHolder": "Abmessung auswählen",
       "catalogNumber": "Katalognummer",
       "noAssemblyItems": "Keine Baugruppenelemente gefunden",
       "itemIs": "Artikel ist",
