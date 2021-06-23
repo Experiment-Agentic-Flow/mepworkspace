@@ -9,7 +9,6 @@ import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
 import * as dialog from 'devextreme/ui/dialog';
-import { debug } from 'console';
 
 describe('ContactsPanelComponent', () => {
   let component: ContactsPanelComponent;
@@ -237,7 +236,7 @@ describe('ContactsPanelComponent', () => {
         component.selectedContact.country = invalidCountry;
 
         const translocoService = TestBed.inject(TranslocoService);
-        const translationSpy = spyOn(translocoService, 'translate').and.returnValue('Germany');
+        const translationSpy = spyOn(translocoService, 'translate');
 
         component.onOpenPanel();
         fixture.detectChanges();
