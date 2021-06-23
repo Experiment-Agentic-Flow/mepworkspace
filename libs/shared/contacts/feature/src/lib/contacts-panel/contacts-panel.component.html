@@ -2,7 +2,7 @@
   id="contactsPanel"
   [panelWidth]="width"
   [panelTopPosition]="'48px'"
-  [panelHeight]="'calc(100% - 48px)'"
+  [panelHeight]="'calc(100% - 95px)'"
   direction="right"
   [canTrapFocus]="true"
   [isOpen]="isPanelOpen"
@@ -94,8 +94,9 @@
       </div>
 
       <!--Address-->
-      <mep-address-inputs [form]="contactForm" (selectedCountryChange)="onChange($event)"> </mep-address-inputs>
+      <mep-address-inputs [form]="contactForm" (selectedCountryChange)="onCountryChange($event)" [selectedCountry]="selectedCountry"> </mep-address-inputs>
     </form>
+    <div class="panel-bottom-spacing"></div>
   </ng-template>
   <ng-template #panelFooter *transloco="let t; read: 'contacts.contactsPanel'">
       <div class="panel-footer-left">
