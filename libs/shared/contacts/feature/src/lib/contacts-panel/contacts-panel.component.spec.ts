@@ -34,11 +34,11 @@ describe('ContactsPanelComponent', () => {
 
   const emptyContact: Contact = {
     id: '',
-    firstName: null,
-    lastName: null,
-    email: null,
-    phoneNumber: null,
-    company: null,
+    firstName: '',
+    lastName: '',
+    email: '',
+    phoneNumber: '',
+    company: '',
     addressLine1: '',
     addressLine2: '',
     city: '',
@@ -178,7 +178,7 @@ describe('ContactsPanelComponent', () => {
   it('reset() should clear form', () => {
     component.reset();
 
-    expectNullValueOnForm(component);
+    expect(component['getContactFromForm']()).toEqual(emptyContact);
     expect(component.isOnSubmit).toBeFalsy();
   });
 
@@ -245,7 +245,7 @@ describe('ContactsPanelComponent', () => {
       tick(1000);
 
       expect(component.selectedCountry).toBeNull();
-      expectNullValueOnForm(component);
+      expect(component['getContactFromForm']()).toEqual(emptyContact);
     }));
 
     using.cases([''], [undefined], [null]).it(
@@ -271,7 +271,7 @@ describe('ContactsPanelComponent', () => {
         tick(1000);
 
         expect(component.selectedCountry).toBeNull();
-        expectNullValueOnForm(component);
+        expect(component['getContactFromForm']()).toEqual(emptyContact);
       })
     );
 
@@ -699,18 +699,3 @@ describe('ContactsPanelComponent', () => {
     expect(component.selectedCountry).toBeNull();
   });
 });
-
-function expectNullValueOnForm(component: ContactsPanelComponent) {
-  expect(component.contactForm.get('id').value).toBeNull();
-  expect(component.contactForm.get('firstName').value).toBeNull();
-  expect(component.contactForm.get('lastName').value).toBeNull();
-  expect(component.contactForm.get('email').value).toBeNull();
-  expect(component.contactForm.get('phoneNumber').value).toBeNull();
-  expect(component.contactForm.get('company').value).toBeNull();
-  expect(component.contactForm.get('addressLine1').value).toBeNull();
-  expect(component.contactForm.get('addressLine2').value).toBeNull();
-  expect(component.contactForm.get('city').value).toBeNull();
-  expect(component.contactForm.get('stateProvince').value).toBeNull();
-  expect(component.contactForm.get('postalCode').value).toBeNull();
-  expect(component.contactForm.get('country').value).toBeNull();
-}
