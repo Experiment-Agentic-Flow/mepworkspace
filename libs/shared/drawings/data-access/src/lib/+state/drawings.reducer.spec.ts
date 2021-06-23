@@ -294,7 +294,7 @@ describe('Drawings Reducer', () => {
       expect(result.selectedDrawingIds.length).toBe(2);
     });
 
-    it('RequestUploadDrawingBatch - should set pendingConversions & conversionResults as null', () => {
+    it('RequestUploadDrawingBatch - should set pendingConversions & conversionResultsas null', () => {
       const uploadRequest = {
         convertTo: "png",
         files: [new File([], "dummy-filename")],
@@ -434,6 +434,52 @@ describe('Drawings Reducer', () => {
     })
 
     describe("QueryUploadedDrawingsSuccess", () => {
+      const page1: Page = {
+        conversionId: "dummy-conversionId",
+        converted: true,
+        drawingId: "",
+        estimateId: "dummy-estimateId",
+        expectedPages: 2,
+        id: "",
+        uploaded: new Date(Date.now()),
+        modified: new Date(Date.now() + 5 * 1000),
+        pageNumber: 1,
+        storageName: "",
+        userId: "",
+        fileName: ""
+      };
+
+      const page2: Page = {
+        conversionId: "dummy-conversionId",
+        converted: true,
+        drawingId: "",
+        estimateId: "dummy-estimateId",
+        expectedPages: 2,
+        id: "",
+        uploaded: new Date(Date.now()),
+        modified: new Date(Date.now() + 5 * 1000),
+        pageNumber: 2,
+        storageName: "",
+        userId: "",
+        fileName: ""
+      };
+
+      const expectedConversionResultPages = {
+        conversionId: page1.conversionId,
+        converted: true,
+        drawingId: page1.drawingId,
+        estimateId: page1.estimateId,
+        expectedPageCount: page1.expectedPages,
+        fileName: page1.fileName,
+        id: page1.conversionId,
+        modified: page1.modified,
+        pageCount: 2,
+        pages: [page1, page2],
+        started: page1.uploaded,
+        storageName: page1.storageName,
+        totalConversionSeconds: 5,
+        userId: page1.userId
+      };
 
       it('QueryUploadedDrawingsSuccess - should exit if the action response is null', () => {
         const state = {
@@ -460,36 +506,21 @@ describe('Drawings Reducer', () => {
       });
 
       it('QueryUploadedDrawingsSuccess - should update conversionResults with the response - pages partially converted', () => {
-        const page: Page = {
-          conversionId: "dummy-conversionId",
-          converted: true,
-          drawingId: "",
-          estimateId: "dummy-estimateId",
-          expectedPages: 2,
-          id: "",
-          uploaded: new Date(),
-          modified: new Date(),
-          pageNumber: 1,
-          storageName: "",
-          userId: "",
-          fileName: ""
-        }
-
         const expected = [{
-          conversionId: page.conversionId,
+          conversionId: page1.conversionId,
           converted: false,
-          drawingId: page.drawingId,
-          estimateId: page.estimateId,
-          expectedPageCount: page.expectedPages,
-          fileName: page.fileName,
-          id: page.conversionId,
+          drawingId: page1.drawingId,
+          estimateId: page1.estimateId,
+          expectedPageCount: page1.expectedPages,
+          fileName: page1.fileName,
+          id: page1.conversionId,
           modified: undefined,
           pageCount: 1,
-          pages: [page],
-          started: page.uploaded,
-          storageName: page.storageName,
+          pages: [page1],
+          started: page1.uploaded,
+          storageName: page1.storageName,
           totalConversionSeconds: -1,
-          userId: page.userId
+          userId: page1.userId
         }]
 
         const state = {
@@ -497,110 +528,50 @@ describe('Drawings Reducer', () => {
           conversionResults: null,
         };
 
-        const action = new QueryUploadedDrawingsSuccess([page]);
+        const action = new QueryUploadedDrawingsSuccess([page1]);
         const result: DrawingsState = drawingsReducer(<any>state, action);
 
         expect(result.conversionResults).toEqual(expected);
       });
 
       it('QueryUploadedDrawingsSuccess - should update conversionResults with the response - all pages converted', () => {
-        const page: Page = {
-          conversionId: "dummy-conversionId",
-          converted: true,
-          drawingId: "",
-          estimateId: "dummy-estimateId",
-          expectedPages: 1,
-          id: "",
-          uploaded: new Date(Date.now()),
-          modified: new Date(Date.now() + 5 * 1000),
-          pageNumber: 1,
-          storageName: "",
-          userId: "",
-          fileName: ""
-        }
-
-        const expected = [{
-          conversionId: page.conversionId,
-          converted: true,
-          drawingId: page.drawingId,
-          estimateId: page.estimateId,
-          expectedPageCount: page.expectedPages,
-          fileName: page.fileName,
-          id: page.conversionId,
-          modified: page.modified,
-          pageCount: 1,
-          pages: [page],
-          started: page.uploaded,
-          storageName: page.storageName,
-          totalConversionSeconds: 5,
-          userId: page.userId
-        }]
+        const expected = [expectedConversionResultPages];
 
         const state = {
           pendingConversions: [],
           conversionResults: [],
         };
 
-        const action = new QueryUploadedDrawingsSuccess([page]);
+        const action = new QueryUploadedDrawingsSuccess([page1, page2]);
         const result: DrawingsState = drawingsReducer(<any>state, action);
 
         expect(result.conversionResults).toEqual(expected);
       });
 
       it('QueryUploadedDrawingsSuccess - should update conversionResults with the response by updating existing record', () => {
-        const page: Page = {
-          conversionId: "dummy-conversionId",
-          converted: true,
-          drawingId: "",
-          estimateId: "dummy-estimateId",
-          expectedPages: 1,
-          id: "",
-          uploaded: new Date(Date.now()),
-          modified: new Date(Date.now() + 5 * 1000),
-          pageNumber: 1,
-          storageName: "",
-          userId: "",
-          fileName: ""
-        }
-
-        const expected = [{
-          conversionId: page.conversionId,
-          converted: true,
-          drawingId: page.drawingId,
-          estimateId: page.estimateId,
-          expectedPageCount: page.expectedPages,
-          fileName: page.fileName,
-          id: page.conversionId,
-          modified: page.modified,
-          pageCount: 1,
-          pages: [page],
-          started: page.uploaded,
-          storageName: page.storageName,
-          totalConversionSeconds: 5,
-          userId: page.userId
-        }]
+        const expected = [expectedConversionResultPages];
 
         const state = {
           pendingConversions: [],
           conversionResults: [{
-            conversionId: page.conversionId,
+            conversionId: page1.conversionId,
             converted: false,
-            drawingId: page.drawingId,
-            estimateId: page.estimateId,
-            expectedPageCount: page.expectedPages,
-            fileName: page.fileName,
-            id: page.conversionId,
-            modified: page.modified,
+            drawingId: page1.drawingId,
+            estimateId: page1.estimateId,
+            expectedPageCount: page1.expectedPages,
+            fileName: page1.fileName,
+            id: page1.conversionId,
+            modified: page1.modified,
             pageCount: 1,
-            pages: [page],
-            started: page.uploaded,
-            storageName: page.storageName,
+            pages: [page1, page2],
+            started: page1.uploaded,
+            storageName: page1.storageName,
             totalConversionSeconds: -1,
-            userId: page.userId
+            userId: page1.userId
           }],
         };
 
-        const action = new QueryUploadedDrawingsSuccess([page]);
+        const action = new QueryUploadedDrawingsSuccess([page2, page1]);
         const result: DrawingsState = drawingsReducer(<any>state, action);
 
         expect(result.conversionResults).toEqual(expected);
