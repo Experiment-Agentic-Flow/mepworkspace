@@ -183,6 +183,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         .subscribe(drawing => {
           this.annotationsFacade.toggleCanvasRefresh(true);
           this.activeDrawing = drawing;
+          
+          this.resetAnnotations(drawing.id);
+
           this.isScaleSet = !!drawing?.scaleId && drawing.scaleId !== 'Not Set'; //Todo: tech debt to remove magic strings.
 
           this.canvasDrawingChanged.emit({
@@ -249,9 +252,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   */
   onSelectedDrawingChanged = (selectedDrawing) => {
     this.stateService.selectDrawing(selectedDrawing.id);
-    this.canvasToolbar.resetPreviousScale();
-    this.activeAnnotations = null;
-    this.annotationsFacade.loadAnnotationsForDrawing(selectedDrawing.id);
+
+    this.resetAnnotations(selectedDrawing.id);
 
     this.stateService.loadAllScales();
     this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== 'Not Set';
@@ -263,6 +265,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
 
   };
+
+  private resetAnnotations(drawingId: string) {
+    this.canvasToolbar?.resetPreviousScale();
+    this.activeAnnotations = null;
+    this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
+  }
 
   //Required on the template by the canvas toolbar.
   get isNoDrawing() {

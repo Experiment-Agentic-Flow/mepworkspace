@@ -611,6 +611,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
 //Happens when a drawing is changed from within the drawings-canvas-base component.
   onHandleOnCanvasDrawingChanged( { drawingId, isScaleSet, isDigitalDrawing }){
+    if(this.activeDrawing.id === drawingId && this.isScaleSet === isScaleSet){
+      return;
+    }
+
     this.stateService.toggleAddTakeoffItemSlider(false);
     this.activeDrawing.id = drawingId;
     this.activeDrawing.isDigitalDrawing = isDigitalDrawing;
