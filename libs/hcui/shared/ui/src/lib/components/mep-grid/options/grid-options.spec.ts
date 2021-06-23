@@ -15,14 +15,14 @@ describe('createGridOptions', () => {
 
   it('should provide default grid options', () => {
     const options = createGridOptions({
-      columns: <any>[{}]
+      columns: <any>[{}],
     });
     expect(options.dataSource).toEqual([]);
     expect(options.allowColumnReordering).toEqual(true);
     expect(options.allowColumnResizing).toEqual(true);
     expect(options.columnAutoWidth).toEqual(true);
     expect(options.columns).toEqual(<any>[{}]);
-    expect(options.editing).toEqual(defaultEditingOptions), 
+    expect(options.editing).toEqual(defaultEditingOptions);
     expect(options.height).toEqual('100%');
     expect(options.filterRow).toBeUndefined();
     expect(options.hoverStateEnabled).toEqual(true);
@@ -36,7 +36,7 @@ describe('createGridOptions', () => {
     expect(options.sorting).toEqual({ mode: 'none' });
     expect(options.visible).toEqual(true);
     expect(options.onContentReady).toEqual(undefined);
-    expect(options.stateStoring).toEqual(defaultStateStoreOptions)
+    expect(options.stateStoring).toEqual(defaultStateStoreOptions);
     expect(options.extensionMethods).toEqual(undefined);
     expect(options.onContentReady).toBeUndefined();
     expect(options.onEditorPreparing).toBeUndefined();
@@ -45,11 +45,12 @@ describe('createGridOptions', () => {
     expect(options.columnResizingMode).toEqual('widget');
     expect(options.toolbarOptions).toEqual(defaultToolbarOptions);
     expect(options.keyboardNavigation).toEqual(defaultKeyboardNavigationOptions);
+    expect(options.columnMinWidth).toEqual(16);
   });
 
   it('should maintain configured column options over their defaults', () => {
-    const onContentReady = event => { };
-    const onEditorPreparing = event => { };
+    const onContentReady = (event) => {};
+    const onEditorPreparing = (event) => {};
 
     const options = createGridOptions({
       dataSource: [{}],
@@ -72,8 +73,9 @@ describe('createGridOptions', () => {
       columnResizingMode: 'widget',
       summary: {
         totalItems: [],
-        groupItems: []
-      }
+        groupItems: [],
+      },
+      columnMinWidth: 20,
     });
 
     expect(options.dataSource).toEqual([{}]);
@@ -95,13 +97,14 @@ describe('createGridOptions', () => {
     expect(options.sorting).toEqual(null);
     expect(options.visible).toEqual(false);
     expect(options.onContentReady).toEqual(onContentReady);
-    expect(options.stateStoring).toEqual(defaultStateStoreOptions)
+    expect(options.stateStoring).toEqual(defaultStateStoreOptions);
     expect(options.onEditorPreparing).toEqual(onEditorPreparing);
     expect(options.wordWrapEnabled).toEqual(true);
     expect(options.columnResizingMode).toEqual('widget');
     expect(options.summary).toEqual({
       totalItems: [],
       groupItems: []
-    })
+    });
+    expect(options.columnMinWidth).toEqual(20);
   });
 });
