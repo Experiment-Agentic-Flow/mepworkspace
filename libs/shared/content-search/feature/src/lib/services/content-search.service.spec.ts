@@ -27,6 +27,7 @@ class MockContentSearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'server';
   pageSize = 7;
   filterCategoriesSupported = true;
+  keywordSearchSupported = true;
 }
 
 class MockSearchBarComponent implements ISearchPanelComponent {
@@ -157,7 +158,7 @@ describe('ContentSearchService', () => {
       const searchProviderStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
       searchProviderStub.selectSearchProvider = jasmine.createSpy('selectSearchProvider');
-      
+
       const providerConfigA = new MockProviderConfig();
       providerConfigA.providerName = 'mock-provider';
       providerConfigA.providerKey = 'key';

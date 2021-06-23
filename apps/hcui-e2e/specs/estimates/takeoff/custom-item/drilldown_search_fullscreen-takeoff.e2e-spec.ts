@@ -15,18 +15,28 @@ describe('Item Manager drilldown search for custom item in fullscreen takeoff', 
   const _itemManagerHelper = new ItemManagerHelper();
   const _navigationHelper = new NavigationHelper();
   const _screenshotHandler = new ScreenshotHandler();
+  const _searchPage = new SearchPage();
 
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
+      await browser.sleep(3000);
     }
   });
 
   afterEach(async () => {
     await _itemManagerHelper.Cleanup();
+    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
+  });
+
+  afterAll(async () => {    
+    await browser.sleep(3000);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
   });
 
   describe('Create custom item and drill down to search for it in fullscreen takeoff for United States companies', () => {
@@ -43,13 +53,13 @@ describe('Item Manager drilldown search for custom item in fullscreen takeoff', 
       });
 
       // first breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyInactiveBreadcrumb('Folder5')).toBe('Folder5');
+      expect(await _searchPage.ReturnNameOfAnyInactiveBreadcrumb('Folder5')).toBe('Folder5');
       // second breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyInactiveBreadcrumb('F5L1Folder1')).toBe('F5L1Folder1');
+      expect(await _searchPage.ReturnNameOfAnyInactiveBreadcrumb('F5L1Folder1')).toBe('F5L1Folder1');
       // third breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyActiveBreadcrumb()).toBe('F5F1L2List3');
+      expect(await _searchPage.ReturnNameOfAnyActiveBreadcrumb()).toBe('F5F1L2List3');
       // Item Description
-      expect(await new SearchPage().ReturnItemDescription()).toBe('Custom Item1F5F1L2List3');
+      expect(await _searchPage.ReturnItemDescription()).toBe('Custom Item1F5F1L2List3');
     });
 
     it('should create custom item and drill down to search for it in fullscreen takeoff for US Electrical company', async () => {
@@ -65,13 +75,13 @@ describe('Item Manager drilldown search for custom item in fullscreen takeoff', 
       });
 
       // first breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyInactiveBreadcrumb('Folder5')).toBe('Folder5');
+      expect(await _searchPage.ReturnNameOfAnyInactiveBreadcrumb('Folder5')).toBe('Folder5');
       // second breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyInactiveBreadcrumb('F5L1Folder1')).toBe('F5L1Folder1');
+      expect(await _searchPage.ReturnNameOfAnyInactiveBreadcrumb('F5L1Folder1')).toBe('F5L1Folder1');
       // third breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyActiveBreadcrumb()).toBe('F5F1L2List3');
+      expect(await _searchPage.ReturnNameOfAnyActiveBreadcrumb()).toBe('F5F1L2List3');
       // Item Description
-      expect(await new SearchPage().ReturnItemDescription()).toBe('Custom Item1F5F1L2List3');
+      expect(await _searchPage.ReturnItemDescription()).toBe('Custom Item1F5F1L2List3');
     });
   });
 
@@ -89,13 +99,13 @@ describe('Item Manager drilldown search for custom item in fullscreen takeoff', 
       });
 
       // first breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyInactiveBreadcrumb('Folder5')).toBe('Folder5');
+      expect(await _searchPage.ReturnNameOfAnyInactiveBreadcrumb('Folder5')).toBe('Folder5');
       // second breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyInactiveBreadcrumb('F5L1Folder1')).toBe('F5L1Folder1');
+      expect(await _searchPage.ReturnNameOfAnyInactiveBreadcrumb('F5L1Folder1')).toBe('F5L1Folder1');
       // third breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyActiveBreadcrumb()).toBe('F5F1L2List3');
+      expect(await _searchPage.ReturnNameOfAnyActiveBreadcrumb()).toBe('F5F1L2List3');
       // Item Description
-      expect(await new SearchPage().ReturnItemDescription()).toBe('Custom Item1F5F1L2List3');
+      expect(await _searchPage.ReturnItemDescription()).toBe('Custom Item1F5F1L2List3');
     });
 
     it('should create custom item and drill down to search for it in fullscreen takeoff for Canada Electrical company', async () => {
@@ -111,13 +121,13 @@ describe('Item Manager drilldown search for custom item in fullscreen takeoff', 
       });
 
       // first breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyInactiveBreadcrumb('Folder5')).toBe('Folder5');
+      expect(await _searchPage.ReturnNameOfAnyInactiveBreadcrumb('Folder5')).toBe('Folder5');
       // second breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyInactiveBreadcrumb('F5L1Folder1')).toBe('F5L1Folder1');
+      expect(await _searchPage.ReturnNameOfAnyInactiveBreadcrumb('F5L1Folder1')).toBe('F5L1Folder1');
       // third breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyActiveBreadcrumb()).toBe('F5F1L2List3');
+      expect(await _searchPage.ReturnNameOfAnyActiveBreadcrumb()).toBe('F5F1L2List3');
       // Item Description
-      expect(await new SearchPage().ReturnItemDescription()).toBe('Custom Item1F5F1L2List3');
+      expect(await _searchPage.ReturnItemDescription()).toBe('Custom Item1F5F1L2List3');
     });
   });
 
@@ -135,13 +145,13 @@ describe('Item Manager drilldown search for custom item in fullscreen takeoff', 
       });
 
       // first breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyInactiveBreadcrumb('Folder5')).toBe('Folder5');
+      expect(await _searchPage.ReturnNameOfAnyInactiveBreadcrumb('Folder5')).toBe('Folder5');
       // second breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyInactiveBreadcrumb('F5L1Folder1')).toBe('F5L1Folder1');
+      expect(await _searchPage.ReturnNameOfAnyInactiveBreadcrumb('F5L1Folder1')).toBe('F5L1Folder1');
       // third breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyActiveBreadcrumb()).toBe('F5F1L2List3');
+      expect(await _searchPage.ReturnNameOfAnyActiveBreadcrumb()).toBe('F5F1L2List3');
       // Item Description
-      expect(await new SearchPage().ReturnItemDescription()).toBe('Custom Item1F5F1L2List3');
+      expect(await _searchPage.ReturnItemDescription()).toBe('Custom Item1F5F1L2List3');
     });
 
     it('should create custom item and drill down to search for it in fullscreen takeoff for United Kingdom Electrical company', async () => {
@@ -157,13 +167,13 @@ describe('Item Manager drilldown search for custom item in fullscreen takeoff', 
       });
 
       // first breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyInactiveBreadcrumb('Folder5')).toBe('Folder5');
+      expect(await _searchPage.ReturnNameOfAnyInactiveBreadcrumb('Folder5')).toBe('Folder5');
       // second breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyInactiveBreadcrumb('F5L1Folder1')).toBe('F5L1Folder1');
+      expect(await _searchPage.ReturnNameOfAnyInactiveBreadcrumb('F5L1Folder1')).toBe('F5L1Folder1');
       // third breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyActiveBreadcrumb()).toBe('F5F1L2List3');
+      expect(await _searchPage.ReturnNameOfAnyActiveBreadcrumb()).toBe('F5F1L2List3');
       // Item Description
-      expect(await new SearchPage().ReturnItemDescription()).toBe('Custom Item1F5F1L2List3');
+      expect(await _searchPage.ReturnItemDescription()).toBe('Custom Item1F5F1L2List3');
     });
   });
 
@@ -181,13 +191,13 @@ describe('Item Manager drilldown search for custom item in fullscreen takeoff', 
       });
 
       // first breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyInactiveBreadcrumb('Folder5')).toBe('Folder5');
+      expect(await _searchPage.ReturnNameOfAnyInactiveBreadcrumb('Folder5')).toBe('Folder5');
       // second breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyInactiveBreadcrumb('F5L1Folder1')).toBe('F5L1Folder1');
+      expect(await _searchPage.ReturnNameOfAnyInactiveBreadcrumb('F5L1Folder1')).toBe('F5L1Folder1');
       // third breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyActiveBreadcrumb()).toBe('F5F1L2List3');
+      expect(await _searchPage.ReturnNameOfAnyActiveBreadcrumb()).toBe('F5F1L2List3');
       // Item Description
-      expect(await new SearchPage().ReturnItemDescription()).toBe('Custom Item1F5F1L2List3');
+      expect(await _searchPage.ReturnItemDescription()).toBe('Custom Item1F5F1L2List3');
     });
 
     it('should create custom item and drill down to search for it in fullscreen takeoff for Switzerland Electrical company', async () => {
@@ -203,13 +213,13 @@ describe('Item Manager drilldown search for custom item in fullscreen takeoff', 
       });
 
       // first breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyInactiveBreadcrumb('Folder5')).toBe('Folder5');
+      expect(await _searchPage.ReturnNameOfAnyInactiveBreadcrumb('Folder5')).toBe('Folder5');
       // second breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyInactiveBreadcrumb('F5L1Folder1')).toBe('F5L1Folder1');
+      expect(await _searchPage.ReturnNameOfAnyInactiveBreadcrumb('F5L1Folder1')).toBe('F5L1Folder1');
       // third breadbrumb
-      expect(await new SearchPage().ReturnNameOfAnyActiveBreadcrumb()).toBe('F5F1L2List3');
+      expect(await _searchPage.ReturnNameOfAnyActiveBreadcrumb()).toBe('F5F1L2List3');
       // Item Description
-      expect(await new SearchPage().ReturnItemDescription()).toBe('Custom Item1F5F1L2List3');
+      expect(await _searchPage.ReturnItemDescription()).toBe('Custom Item1F5F1L2List3');
     });
   });
 });
