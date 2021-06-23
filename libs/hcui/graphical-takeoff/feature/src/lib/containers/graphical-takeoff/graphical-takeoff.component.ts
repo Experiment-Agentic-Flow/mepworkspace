@@ -7,6 +7,8 @@ import {
   EstimateLineItemCreationConfig,
   WbsNode,
   TakeoffMode,
+  ContentProvider,
+  Catalog,
 } from '@hcworkspace/data-models/estimate-models';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -15,8 +17,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
-import { distinctUntilChanged, filter, take, takeWhile } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
+import { distinctUntilChanged, filter, map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent, CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -39,9 +41,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
   @ViewChild(TakeoffAddItemComponent) takeoffAddItemComponent: TakeoffAddItemComponent;
 
-  //All needed to for the custom item panel.
-  //Still need to initialise in later story
-  //////////////
   private customItemSubmittedSource = new BehaviorSubject(false);
   private customItemSpinnerSource = new BehaviorSubject(false);
 
@@ -73,6 +72,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isDeleteTakeoffDialogVisible;
   isEUContent: boolean;
   isMetric = false;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
   isRemoveDialogVisible = false;
   isScaleSet = false;
   isAddTakeoffBusy = false;
@@ -84,9 +84,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedEstimateId = null;
   selectedObject = null;
   shouldDeselectCustomItemRow = new BehaviorSubject(false);
-  showFavoritesTakeoff$ = this.stateService.featureFavoriteListMgmt$.pipe(
-    takeWhile(_ => this.alive)
-  );
+  showFavoritesTakeoff$: Observable<boolean>;
   styles = null;
   summaryRouterLink = '/summary';
   systems;
@@ -114,7 +112,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
   TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
   isManageWbsSliderOpened$: Observable<boolean>;
+  isCanvasRefreshEnabled$ = this.stateService.isCanvasRefreshEnabled$;
   selectedWbsNode$: Observable<WbsNode>;
+  sizes$ = this.stateService.sizes$;
+  FAVORITES_PROVIDER_KEY = 'favorites';
 
   emptyNewCustomItemObject = () => ({
     id: Guid.create().toString(),
@@ -137,7 +138,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
 
-    this.isServerSideCalculationsFeatureFlagEnabled$ =  this.stateService.featureServerSideCalculations$;
+    this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
+
+    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
+
+    this.showFavoritesTakeoff$ = this.stateService.isSwissRegion$.pipe(
+      takeWhile(() => this.alive),
+      withLatestFrom(this.stateService.featureFavoriteListMgmt$),
+      map(([isSwiss, flag]) => !isSwiss && flag)
+    );
   }
 
   ngOnInit() {
@@ -155,12 +164,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
+        const addedItemCasted = addedItem as any;
         this.isAddTakeoffBusy = true;
         this.stateService.toggleAddTakeoffItemSlider(true);
         const creationConfig: EstimateLineItemCreationConfig = {
-          itemId: addedItem.data.id,
+          itemId:
+            addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
           estimateId: selectedEstimateId,
-          contentProvider: contentProviders.find((provider) => provider.providerKey === addedItem.providerKey),
+          contentProvider: this.getContentProvider(addedItem, contentProviders),
           drawingId: this.activeDrawing?.id,
           drawingName: this.activeDrawing?.name,
         };
@@ -168,14 +179,20 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stateService.createEstimateLineItem(creationConfig);
       });
 
-    this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive),
-      filter((selectedItem) => !!selectedItem)
-    )
+    this.selectedEstimateLineItem$
+      .pipe(
+        takeWhile(() => this.alive),
+        filter((selectedItem) => !!selectedItem)
+      )
       .subscribe((selectedItem) => {
         // Data coming from state should be treated as an immutable object, meaning we will have a new reference when
         // any property on that object is changed.
         // Added check to verify if we are still dealing with the a new item.
-        if (selectedItem && (selectedItem.id !== this.estimateLineItem?.id || selectedItem.measureType !== this.estimateLineItem?.measureType)) {
+        if (
+          selectedItem &&
+          (selectedItem.id !== this.estimateLineItem?.id ||
+            selectedItem.measureType !== this.estimateLineItem?.measureType)
+        ) {
           this.formCancelled = false;
           this.formSubmitted = false;
 
@@ -201,21 +218,23 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           }
         }
 
-        this.estimateLineItem = { ...selectedItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name };        
+        this.estimateLineItem = { ...selectedItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name };
         this.cdRef.detectChanges();
       });
 
-    this.currentLineItemQuantity$.pipe(
-      takeWhile(() => this.alive),
-      filter(quantity => quantity !== undefined),
-      distinctUntilChanged()
-    ).subscribe(quantity => {
-      this.stateService.updateSelectedLineItemQuantity(quantity);
-      if (this.takeoffMode === TakeoffMode.NewCustomItem && this.newCustomItem) {
-        this.newCustomItem.quantity = quantity;
-      }
-      this.customItemQuantity = quantity;
-    });
+    this.currentLineItemQuantity$
+      .pipe(
+        takeWhile(() => this.alive),
+        filter((quantity) => quantity !== undefined),
+        distinctUntilChanged()
+      )
+      .subscribe((quantity) => {
+        this.stateService.updateSelectedLineItemQuantity(quantity);
+        if (this.takeoffMode === TakeoffMode.NewCustomItem && this.newCustomItem) {
+          this.newCustomItem.quantity = quantity;
+        }
+        this.customItemQuantity = quantity;
+      });
 
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
@@ -231,6 +250,26 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.setupSaveAnnotations();
   }
 
+  getContentProvider(addedItem: any, contentProviders: ContentProvider[]): ContentProvider {
+    if (addedItem.providerKey === this.FAVORITES_PROVIDER_KEY) {
+      switch (addedItem.data.source) {
+        case Catalog.Assemblies:
+          return contentProviders.find((provider) => provider.providerKey === 'assemblies');
+        case Catalog.BuildingData:
+          return contentProviders.find((provider) => provider.providerKey === 'building-data');
+        case Catalog.ItemLibrary:
+          return contentProviders.find((provider) => provider.providerKey === 'item-library');
+        case Catalog.Luckins:
+          return contentProviders.find((provider) => provider.providerKey === 'luckins-uk');
+        case Catalog.LuckinsIGH:
+          return contentProviders.find((provider) => provider.providerKey === 'luckins-igh');
+        case Catalog.TopazNaElectrical:
+          return contentProviders.find((provider) => provider.providerKey === 'topaz-electrical-us');
+      }
+    } else {
+      return contentProviders.find((provider) => provider.providerKey === addedItem.providerKey);
+    }
+  }
 
   updateAnnotationGroup({ annotationGroup, quantity }) {
     this.graphicalTakeoffFacade.updateAnnotationGroup(annotationGroup, quantity);
@@ -272,7 +311,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.updateSelectedLineItemMeasureType(this.measureType);
   }
 
-  onScaleChanged = (scaleData) => this.updateAnnotationsAndEstimateItemsForScaleChange(scaleData.previousScale, scaleData.newScale, this.activeDrawing?.id);
+  onScaleChanged = (scaleData) =>
+    this.updateAnnotationsAndEstimateItemsForScaleChange(
+      scaleData.previousScale,
+      scaleData.newScale,
+      this.activeDrawing?.id
+    );
   updateAnnotationsAndEstimateItemsForScaleChange(oldScale, newScale, drawingId) {
     const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
     //Only update if the scale has 'actually' changed so it requires a quantity and length update on the estimate line item and the annotations respectively.
@@ -318,12 +362,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
 
     if (this.takeoffMode === TakeoffMode.ContentSearch) {
-      this.stateService.contentProviders$.pipe(take(1)).subscribe(providers => {
-        this.contentSearchService.addSearchProviders(providers.map(p => p.contentSearchConfig));
+      this.stateService.contentProviders$.pipe(take(1)).subscribe((providers) => {
+        this.contentSearchService.addSearchProviders(providers.map((p) => p.contentSearchConfig));
       });
     }
     if (this.takeoffMode === TakeoffMode.Favorites) {
-      this.stateService.favoritesContentProviders$.pipe(take(1)).subscribe(providers => {
+      this.stateService.favoritesContentProviders$.pipe(take(1)).subscribe((providers) => {
         this.contentSearchService.addSearchProviders(providers.map((p) => p.contentSearchConfig));
       });
     }
@@ -386,7 +430,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       case TakeoffMode.NewCustomItem: //When on the custom item, treat cancel as reset.
         this.onNewCustomItemFormCancelled();
         break;
-      case TakeoffMode.ContentSearch: // When on the content-search, hide the slider and bring back the bottom panel.
+      case TakeoffMode.ContentSearch: // When on the content-search or favourites, hide the slider and bring back the bottom panel.
+      case TakeoffMode.Favorites:
         this.stateService.toggleAddTakeoffItemSlider(false);
         this.stateService.clearSelectedLineItem();
         this.stateService.cancelCurrentTakeoff();
@@ -405,7 +450,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
     }
   }
-
 
   // When you clear the quantity on the estimate line item form - from content search.
   public handleEstimateLineItemQuantityCleared() {
@@ -512,7 +556,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
             this.formCancelled = true;
             this.takeoffMode = TakeoffMode.NewCustomItem;
             break;
-        }        
+        }
       });
 
     // Failure emission from state
@@ -637,6 +681,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.formCancelled = true;
     this.newCustomItem = this.emptyNewCustomItemObject();
     this.shouldDeselectCustomItemRow.next(true);
+  }
+
+  onSizeChanged(sizeId: string) {
+    this.stateService.setSelectedLineItemSize(sizeId);
   }
 
   onCalibrateComplete({ currentScale, calculatedScale, activeDrawing }) {

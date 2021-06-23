@@ -30,6 +30,13 @@ describe('BuildingDataSearchAdapter', () => {
   });
 
   describe('Keyword Search', () => {
+    it('should be configured to support keyword search', () => {
+      const subject = TestBed.inject(BuildingDataSearchAdapter);
+      expect(subject.keywordSearchSupported).toEqual(true);
+    });
+  });
+
+  describe('Keyword Search', () => {
     it('should perform a building data search for the specified keyword', () => {
       const searchService = TestBed.inject(BuildingDataSearchService);
       const searchSpy = spyOn(searchService, 'search').and.returnValue(of());
