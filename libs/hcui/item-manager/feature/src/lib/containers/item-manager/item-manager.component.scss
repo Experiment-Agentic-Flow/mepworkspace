@@ -8,6 +8,15 @@
 }
 
 .item-manager {
+  height: calc(100% - 56px);
+  width: 100%;
+  position: fixed;
+  top: 48px;
+  left: 0;
+  background-color: $col_white;
+}
+
+.item-manager-new-application-navigation {
   height: calc(100vh - 50px);
   background-color: $col_white;
   margin: 0 -24px;
@@ -112,12 +121,17 @@
 
 .item-header {
   top: 0;
+  width: 100%;
   text-align: center;
   font-weight: bold;
   font-size: 20px;
   padding-top: 14px;
   position: absolute;
   z-index: -1;
+}
+
+.item-header-new-application-navigation {
+  width: 0;
 }
 
 #actionToolBar{

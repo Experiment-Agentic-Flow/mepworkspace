@@ -719,10 +719,12 @@
       "cancel": "Cancel",
       "itemDescription": "Item Description",
       "size": "Size",
+      "sizePlaceHolder": "Select size",
       "catalogNumber": "Catalog Number",
       "noAssemblyItems": "No assembly items found",
       "itemIs": "Item Is",
-      "assemblyIs": "Assembly Is"
+      "assemblyIs": "Assembly Is",
+      "sizeRequired": "Size is required"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",

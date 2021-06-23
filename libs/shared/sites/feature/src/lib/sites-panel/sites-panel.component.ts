@@ -124,7 +124,7 @@ export class SitesPanelComponent implements OnInit {
     this.siteChanged.emit(changedObject);
   }
 
-  //Happens when you change any field on the form.
+  //Happens when you change any field on the form, except the country select.
   onChange($event) {
     this.updateChangedObject(true);
   }
@@ -172,6 +172,19 @@ export class SitesPanelComponent implements OnInit {
       this.selectedCountry = {
         code: this.selectedSite.country,
         name: this.transloco.translate('countries.' + this.selectedSite.country),
+      };
+    } else {
+      this.selectedCountry = null;
+    }
+  }
+
+  //Happens when you change the country select.
+  onSelectedCountryChanged(countryCode: string) {
+    this.updateChangedObject(true);
+    if (Object.keys(this.transloco.translateObject('countries')).includes(countryCode)) {
+      this.selectedCountry = {
+        code: countryCode,
+        name: this.transloco.translate('countries.' + countryCode),
       };
     } else {
       this.selectedCountry = null;
