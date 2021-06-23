@@ -42,7 +42,7 @@ export class DrawingsStateService extends StateService {
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.featureScheduleItems$ = this.licenseFacade.featureScheduleItems$;
     this.featureNewApplicationNavigation$ = of(false);
-    this.featureServerlessConversion$ = of(false);
+    this.featureServerlessConversion$ = this.licenseFacade.featureServerlessConversion$;
   }
 
   clearToken() {
