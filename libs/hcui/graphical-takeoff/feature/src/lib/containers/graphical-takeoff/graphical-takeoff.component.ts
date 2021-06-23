@@ -488,6 +488,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     switch (this.takeoffMode) {
       case TakeoffMode.ContentSearch:
       case TakeoffMode.ExistingCustomItem:
+      case TakeoffMode.Favorites:
         return this.estimateLineItem?.id;
       case TakeoffMode.NewCustomItem:
         return this.newCustomItem?.id;
@@ -525,6 +526,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     )
       .subscribe(_ => {
         switch (this.takeoffMode) {
+          case TakeoffMode.Favorites:
           case TakeoffMode.ContentSearch:
             this.stateService.clearSelectedLineItem();
             this.stateService.cancelCurrentTakeoff();
