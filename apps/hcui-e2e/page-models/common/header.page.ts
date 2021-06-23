@@ -17,7 +17,7 @@ export class HeaderPage {
   SignOutButton = element(by.id('settingsLogout'));
   SignOutPopupButton = element(by.css('[aria-label="Sign Out"]'));
   UserName = element(by.css('[class="user-name"]'));
-  UserSettings = element(by.id('settings-cog'));
+  UserSettings = element(by.id('userSettings'));
   ContantactsLink = element(by.id('contactsMenuLink'));
   SitesLink = element(by.id('sitesMenuLink'));
   settingsCog = element(by.id('settings-cog'));
@@ -33,7 +33,7 @@ export class HeaderPage {
   }
 
   public async ClickUserSettings() {
-    await this.EventHandler.Click(this.UserSettings);
+    await this.EventHandler.Click(this.settingsCog);
   }
 
   public async ClickItemManagerLink() {

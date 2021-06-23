@@ -4,6 +4,7 @@ interface Pages {
   Customers: string;
   Estimates: string;
   EstimateSetup: string;
+  FavoritesList: string;
   ItemManager: string;
   NewGraphicalTakeoff: string;
   Region: string;
