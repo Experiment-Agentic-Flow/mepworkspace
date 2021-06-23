@@ -3,7 +3,7 @@ import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { DrawingsState } from './drawings.reducer';
 import { concatMap, skip, catchError, mergeMap, mapTo, map, take, switchMap, withLatestFrom } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { combineLatest, of } from 'rxjs';
 import {
   LoadDrawings,
   DrawingsLoaded,
@@ -34,6 +34,7 @@ import { ScalesService } from '../services/scales.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { Store } from '@ngrx/store';
 import { StateService } from '../application-services/state.service';
+import { IsometricScalesService } from '../services/isometric-scales.service';
 
 @Injectable({
   providedIn: 'root'
@@ -47,7 +48,8 @@ export class DrawingsEffects {
     private scalesService: ScalesService,
     private translocoService: TranslocoService,
     private store: Store<any>,
-    private stateService: StateService
+    private stateService: StateService,
+    private isometricScaleService: IsometricScalesService
   ) {}
 
   @Effect()
@@ -177,8 +179,20 @@ export class DrawingsEffects {
     run: (action: LoadDrawingScales, state: any) => {
       const isMetric: boolean = state.estimates.estimateList.find(x => x.id === state.estimates.selectedId).measurementSystem.startsWith("Metric");
       const selectedDrawingId = state.drawings.selectedId;
-        return this.scalesService.getScalesForTenant(isMetric, selectedDrawingId)
-          .pipe(map(data => new DrawingScalesLoaded(data)));
+        return combineLatest([ this.scalesService.getScalesForTenant(isMetric, selectedDrawingId), this.stateService.isometricScale$])
+          .pipe(map(([data, isometricScale]) => {
+
+            if(isometricScale){
+              if(isMetric){
+                data.push(this.isometricScaleService.getIsoMetricScale());
+              }
+              else{
+                data.push(this.isometricScaleService.getIsoScale());
+              }
+            }
+
+           return new DrawingScalesLoaded(data);
+          }));
     },
     onError: (action: LoadDrawingScales, error) => {
       return new DrawingScalesLoadError(error);
