@@ -44,12 +44,12 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
-  azureSignalRConnectionInfoURI: "https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection",
+  azureSignalRConnectionInfoURI: "", // no stg url yet
   closeoutURI: 'https://stg-services.trimbleplatform.ninja/closeouts',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://stg-services.trimbleplatform.ninja/estimates/consumer',
   contactsURI: 'https://stg-services.trimbleplatform.ninja/contacts/contact',
-  drawingConvertServerlessURI: "https://dev-mepplatform.azure-api.net/conversionserverless",
+  drawingConvertServerlessURI: "", // no stg url yet
   drawingConvertURI: 'https://stg-services.trimbleplatform.ninja/conversions',
   drawingScalesURI: 'https://stg-services.trimbleplatform.ninja/canvasutilities',
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
