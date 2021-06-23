@@ -178,17 +178,7 @@ describe('ContactsPanelComponent', () => {
   it('reset() should clear form', () => {
     component.reset();
 
-    expect(component.contactForm.get('firstName').value).toBeNull();
-    expect(component.contactForm.get('lastName').value).toBeNull();
-    expect(component.contactForm.get('email').value).toBeNull();
-    expect(component.contactForm.get('phoneNumber').value).toBeNull();
-    expect(component.contactForm.get('company').value).toBeNull();
-    expect(component.contactForm.get('addressLine1').value).toBeNull();
-    expect(component.contactForm.get('addressLine2').value).toBeNull();
-    expect(component.contactForm.get('city').value).toBeNull();
-    expect(component.contactForm.get('stateProvince').value).toBeNull();
-    expect(component.contactForm.get('postalCode').value).toBeNull();
-    expect(component.contactForm.get('country').value).toBeNull();
+    expectNullValueOnForm(component);
     expect(component.isOnSubmit).toBeFalsy();
   });
 
@@ -255,18 +245,7 @@ describe('ContactsPanelComponent', () => {
       tick(1000);
 
       expect(component.selectedCountry).toBeNull();
-      expect(component.contactForm.get('id').value).toBeNull();
-      expect(component.contactForm.get('firstName').value).toBeNull();
-      expect(component.contactForm.get('lastName').value).toBeNull();
-      expect(component.contactForm.get('email').value).toBeNull();
-      expect(component.contactForm.get('phoneNumber').value).toBeNull();
-      expect(component.contactForm.get('company').value).toBeNull();
-      expect(component.contactForm.get('addressLine1').value).toBeNull();
-      expect(component.contactForm.get('addressLine2').value).toBeNull();
-      expect(component.contactForm.get('city').value).toBeNull();
-      expect(component.contactForm.get('stateProvince').value).toBeNull();
-      expect(component.contactForm.get('postalCode').value).toBeNull();
-      expect(component.contactForm.get('country').value).toBeNull();
+      expectNullValueOnForm(component);
     }));
 
     using.cases([''], [undefined], [null]).it(
@@ -292,18 +271,7 @@ describe('ContactsPanelComponent', () => {
         tick(1000);
 
         expect(component.selectedCountry).toBeNull();
-        expect(component.contactForm.get('id').value).toBeNull();
-        expect(component.contactForm.get('firstName').value).toBeNull();
-        expect(component.contactForm.get('lastName').value).toBeNull();
-        expect(component.contactForm.get('email').value).toBeNull();
-        expect(component.contactForm.get('phoneNumber').value).toBeNull();
-        expect(component.contactForm.get('company').value).toBeNull();
-        expect(component.contactForm.get('addressLine1').value).toBeNull();
-        expect(component.contactForm.get('addressLine2').value).toBeNull();
-        expect(component.contactForm.get('city').value).toBeNull();
-        expect(component.contactForm.get('stateProvince').value).toBeNull();
-        expect(component.contactForm.get('postalCode').value).toBeNull();
-        expect(component.contactForm.get('country').value).toBeNull();
+        expectNullValueOnForm(component);
       })
     );
 
@@ -328,18 +296,7 @@ describe('ContactsPanelComponent', () => {
       fixture.detectChanges();
       tick(1000);
 
-      expect(component.contactForm.get('id').value).toEqual('555');
-      expect(component.contactForm.get('firstName').value).toEqual('John');
-      expect(component.contactForm.get('lastName').value).toEqual('Smith');
-      expect(component.contactForm.get('email').value).toEqual('email@email.com');
-      expect(component.contactForm.get('phoneNumber').value).toEqual('074751');
-      expect(component.contactForm.get('company').value).toEqual('Trimble');
-      expect(component.contactForm.get('addressLine1').value).toEqual('tesrse');
-      expect(component.contactForm.get('addressLine2').value).toEqual('tersli');
-      expect(component.contactForm.get('city').value).toEqual('Potrea');
-      expect(component.contactForm.get('stateProvince').value).toEqual('Voea');
-      expect(component.contactForm.get('postalCode').value).toEqual('2058');
-      expect(component.contactForm.get('country').value).toEqual('DE');
+      expect(component['getContactFromForm']()).toEqual(testContact);
     }));
 
     using.cases([emptyContact], [null], [undefined]).it(
@@ -742,3 +699,18 @@ describe('ContactsPanelComponent', () => {
     expect(component.selectedCountry).toBeNull();
   });
 });
+
+function expectNullValueOnForm(component: ContactsPanelComponent) {
+  expect(component.contactForm.get('id').value).toBeNull();
+  expect(component.contactForm.get('firstName').value).toBeNull();
+  expect(component.contactForm.get('lastName').value).toBeNull();
+  expect(component.contactForm.get('email').value).toBeNull();
+  expect(component.contactForm.get('phoneNumber').value).toBeNull();
+  expect(component.contactForm.get('company').value).toBeNull();
+  expect(component.contactForm.get('addressLine1').value).toBeNull();
+  expect(component.contactForm.get('addressLine2').value).toBeNull();
+  expect(component.contactForm.get('city').value).toBeNull();
+  expect(component.contactForm.get('stateProvince').value).toBeNull();
+  expect(component.contactForm.get('postalCode').value).toBeNull();
+  expect(component.contactForm.get('country').value).toBeNull();
+}
