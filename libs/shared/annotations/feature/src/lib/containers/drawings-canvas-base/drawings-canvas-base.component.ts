@@ -28,7 +28,7 @@ import { CreateWorkspacePopupComponent } from '../../components/create-workspace
 })
 export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
-
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
   alive = true;
   drawings$: Observable<any>;
   activeDrawing$: Observable<any> = this.stateService.selectedDrawing$;
@@ -119,7 +119,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     public annotationsFacade: AnnotationsFacade,
     private toolsService: ToolsService,
-    private translocoService: TranslocoService  
+    private translocoService: TranslocoService
   ) {
     this.scales$ = stateService.allScales$;
     this.tools = this.toolsService.getCanvasTools();
@@ -167,6 +167,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           return [...allDrawings.filter((d) => d.isDigitalDrawing), ...convertingDrawings];
         })
     );
+
+    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   startSubscriptions() {
@@ -183,7 +185,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         .subscribe(drawing => {
           this.annotationsFacade.toggleCanvasRefresh(true);
           this.activeDrawing = drawing;
-          
+
           this.resetAnnotations(drawing.id);
 
           this.isScaleSet = !!drawing?.scaleId && drawing.scaleId !== 'Not Set'; //Todo: tech debt to remove magic strings.

@@ -1,7 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import {
-  CANVAS_CALLBACK,
-  CanvasCallback,
   COMMAND,
   EstimateLineItem,
   EstimateLineItemCreationConfig,
@@ -25,7 +23,6 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { ChangeDetectorRef } from '@angular/core';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -130,7 +127,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private contentSearchService: ContentSearchService,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
-    private cdRef: ChangeDetectorRef
   ) {
 
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
@@ -219,7 +215,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
 
         this.estimateLineItem = { ...selectedItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name };
-        this.cdRef.detectChanges();
       });
 
     this.currentLineItemQuantity$
