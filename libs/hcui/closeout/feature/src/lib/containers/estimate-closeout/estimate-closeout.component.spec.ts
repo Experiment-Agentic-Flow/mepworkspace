@@ -107,8 +107,8 @@ describe('EstimateCloseoutComponent', () => {
   });
 
   it('should get finalPricingPayloadModel', () => {
-    let model = { id: '1', footerTax: 0, footerProjectTotal: undefined } as FinalPricingPayloadModel;
-    let changedModel = { id: '2', footerTax: 0, footerProjectTotal: 1 } as FinalPricingPayloadModel;
+    const model = { id: '1', footerTax: 0, footerProjectTotal: undefined } as FinalPricingPayloadModel;
+    const changedModel = { id: '2', footerTax: 0, footerProjectTotal: 1 } as FinalPricingPayloadModel;
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
     const component = fixture.componentInstance;
 
@@ -132,7 +132,7 @@ describe('EstimateCloseoutComponent', () => {
   });
 
   it('should update finalPricingState on ngOnInit', () => {
-    let model = { id: '1', footerTax: 0, footerProjectTotal: undefined } as FinalPricingPayloadModel;
+    const model = { id: '1', footerTax: 0, footerProjectTotal: undefined } as FinalPricingPayloadModel;
 
     const closeoutFacade = TestBed.inject(CloseoutFacade);
     spyOnProperty(closeoutFacade, 'finalPricing$').and.returnValue(of(model));
@@ -210,16 +210,16 @@ describe('EstimateCloseoutComponent', () => {
   });
 
   it('should call aptrinsicHandleDataChange and updateTotals on onDataChange', () => {
-    let model = { id: '1', footerTax: 0, footerProjectTotal: undefined } as FinalPricingPayloadModel;
+    const model = { id: '1', footerTax: 0, footerProjectTotal: undefined } as FinalPricingPayloadModel;
 
     const closeoutFacade = TestBed.inject(CloseoutFacade);
-    let totalsSpy = spyOn(closeoutFacade, 'updateTotals').and.callFake(() => {});
+    const totalsSpy = spyOn(closeoutFacade, 'updateTotals').and.callFake(() => {});
 
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
     const component = fixture.componentInstance;
     component.finalPricingPayloadModel = model;
 
-    let aptrinsicSpy = spyOn(component, 'aptriniscHandleDataChange').and.callFake(() => {});
+    const aptrinsicSpy = spyOn(component, 'aptriniscHandleDataChange').and.callFake(() => {});
     fixture.detectChanges();
 
     component.onDataChange(null);
@@ -250,19 +250,19 @@ describe('EstimateCloseoutComponent', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutComponent);
       const component = fixture.componentInstance;
 
-      let model = { id: '1', footerTax: 0 } as FinalPricingPayloadModel;
+      const model = { id: '1', footerTax: 0 } as FinalPricingPayloadModel;
       component.finalPricingPayloadModel = model;
       component.ngOnInit();
 
-      let state = { id: '1', footerTax: 9 } as FinalPricingPayloadModel;
+      const state = { id: '1', footerTax: 9 } as FinalPricingPayloadModel;
       component.finalPricingState = state;
 
       fixture.detectChanges();
 
-      let testObj = { previousValue: 0 };
-      let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
+      const testObj = { previousValue: 0 };
+      const aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.aptriniscHandleDataChange(testObj);
-      let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
+      const args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
       expect(aptrinsicSpy).toHaveBeenCalled();
       //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
       expect(args[1]['Is Change']).toBe(false);
@@ -272,19 +272,19 @@ describe('EstimateCloseoutComponent', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutComponent);
       const component = fixture.componentInstance;
 
-      let model = { id: '1', footerTax: 0 } as FinalPricingPayloadModel;
+      const model = { id: '1', footerTax: 0 } as FinalPricingPayloadModel;
       component.finalPricingPayloadModel = model;
       component.ngOnInit();
 
-      let state = { id: '1', footerTax: 9 } as FinalPricingPayloadModel;
+      const state = { id: '1', footerTax: 9 } as FinalPricingPayloadModel;
       component.finalPricingState = state;
 
       fixture.detectChanges();
 
-      let testObj = { previousValue: 1 };
-      let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
+      const testObj = { previousValue: 1 };
+      const aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.aptriniscHandleDataChange(testObj);
-      let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
+      const args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
       expect(aptrinsicSpy).toHaveBeenCalled();
       //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
       expect(args[1]['Is Change']).toBe(true);
@@ -294,19 +294,19 @@ describe('EstimateCloseoutComponent', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutComponent);
       const component = fixture.componentInstance;
 
-      let model = { id: '1', footerOverhead: 0 } as FinalPricingPayloadModel;
+      const model = { id: '1', footerOverhead: 0 } as FinalPricingPayloadModel;
       component.finalPricingPayloadModel = model;
       component.ngOnInit();
 
-      let state = { id: '1', footerOverhead: 9 } as FinalPricingPayloadModel;
+      const state = { id: '1', footerOverhead: 9 } as FinalPricingPayloadModel;
       component.finalPricingState = state;
 
       fixture.detectChanges();
 
-      let testObj = { previousValue: 1 };
-      let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
+      const testObj = { previousValue: 1 };
+      const aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.aptriniscHandleDataChange(testObj);
-      let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
+      const args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
       expect(aptrinsicSpy).toHaveBeenCalled();
       //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
       expect(args[1]['Is Change']).toBe(true);
@@ -316,19 +316,19 @@ describe('EstimateCloseoutComponent', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutComponent);
       const component = fixture.componentInstance;
 
-      let model = { id: '1', footerMarkup: 0 } as FinalPricingPayloadModel;
+      const model = { id: '1', footerMarkup: 0 } as FinalPricingPayloadModel;
       component.finalPricingPayloadModel = model;
       component.ngOnInit();
 
-      let state = { id: '1', footerMarkup: 9 } as FinalPricingPayloadModel;
+      const state = { id: '1', footerMarkup: 9 } as FinalPricingPayloadModel;
       component.finalPricingState = state;
 
       fixture.detectChanges();
 
-      let testObj = { previousValue: 1 };
-      let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
+      const testObj = { previousValue: 1 };
+      const aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.aptriniscHandleDataChange(testObj);
-      let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
+      const args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
       expect(aptrinsicSpy).toHaveBeenCalled();
       //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
       expect(args[1]['Is Change']).toBe(true);
