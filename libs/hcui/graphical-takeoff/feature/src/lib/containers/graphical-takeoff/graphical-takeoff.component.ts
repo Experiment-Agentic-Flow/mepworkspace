@@ -109,6 +109,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isDeleteTakeoffDialogVisible;
   isEUContent: boolean;
   isMetric = false;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
   isNoDrawing = false;
   isRemoveDialogVisible = false;
   isScaleSet = false;
@@ -207,6 +208,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.annotationGroups$
       .pipe(takeWhile(() => this.alive))
       .subscribe((groups) => (this.annotationGroups = groups));
+    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
 
     this.showFavoritesTakeoff$ = this.stateService.isSwissRegion$.pipe(
       takeWhile(() => this.alive),

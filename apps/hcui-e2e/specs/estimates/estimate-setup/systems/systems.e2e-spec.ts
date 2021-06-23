@@ -38,11 +38,17 @@ describe('Systems', () => {
       await browser.sleep(3000);
     }
   });
-
-  afterEach(async () => {
-    await _itemManagerHelper.Cleanup();
+  
+  beforeEach(async () => {
     await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
+  });
+
+  afterAll(async () => {    
+    await browser.sleep(3000);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
   });
 
   describe('Canada', () => {
