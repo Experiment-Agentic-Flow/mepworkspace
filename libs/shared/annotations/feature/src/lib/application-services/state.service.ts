@@ -15,6 +15,7 @@ export abstract class StateService {
     abstract featureFlagData$: Observable<FeatureToggleData>;
     abstract activeDrawingScale$: Observable<Scale>;
     abstract currentDrawingScale$:Observable<any>;
+    abstract featureNewApplicationNavigation$:Observable<boolean>;
     abstract clearSession();
     abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
     abstract canDeleteDrawing(id: string): Observable<boolean>;
