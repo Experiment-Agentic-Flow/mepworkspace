@@ -9,6 +9,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 
 @Injectable({ providedIn: 'root' })
 export class DrawingsStateService extends StateService {
+  featureServerlessConversion$: Observable<boolean>;
   enableMultiSelection$: Observable<boolean> = of(true);
   enableReordering$: Observable<boolean> = of(true);
   physicalDrawings$: Observable<PhysicalDrawing[]>;
@@ -41,6 +42,7 @@ export class DrawingsStateService extends StateService {
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.featureScheduleItems$ = this.licenseFacade.featureScheduleItems$;
     this.featureNewApplicationNavigation$ = of(false);
+    this.featureServerlessConversion$ = of(false);
   }
 
   clearToken() {
