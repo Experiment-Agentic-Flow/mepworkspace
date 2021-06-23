@@ -344,6 +344,7 @@ export class ItemManagerHelper {
     await this.ItemManagerPage.ClickAddNewButton();
     await browser.sleep(3000);
     await this.ItemManagerPage.ClickAddNewFolderButton();
+    await browser.sleep(3000);
   }
 
   public async DisplayAddNewItemListModal() {

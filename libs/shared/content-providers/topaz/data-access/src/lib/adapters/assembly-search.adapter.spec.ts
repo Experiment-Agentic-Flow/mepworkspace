@@ -33,6 +33,13 @@ describe('AssemblySearchAdapter', () => {
     expect(subject.paginationMode).toEqual('server');
   });
 
+  describe('Keyword Search', () => {
+    it('should be configured to support keyword search', () => {
+      const subject = TestBed.inject(AssemblySearchAdapter);
+      expect(subject.keywordSearchSupported).toEqual(true);
+    });
+  });
+
   describe('search', () => {
     it('should execute a paged search using the specified search paramaters', () => {
       const subject = TestBed.inject(AssemblySearchAdapter);
