@@ -688,7 +688,8 @@ describe('CloseoutEffects', () => {
     });
 
     it('should load final pricin using line item data', () => {
-      const payload: BreakdownsPayload = {
+      const selectedEstimateId = 'test';
+      const lineItemPayload: BreakdownsPayload = {
         wbsBreakdowns: [],
         drawingBreakdowns: [],
         systemBreakdowns: [],
@@ -699,14 +700,15 @@ describe('CloseoutEffects', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       spyOn(closeoutService, 'getFinalPricingUsingLineItemData').and.returnValue(of(response));
 
-      actions = hot('-a', { a: new LoadFinalPricingUsingLineItemData(payload) });
+      actions = hot('-a', { a: new LoadFinalPricingUsingLineItemData({selectedEstimateId, lineItemPayload}) });
 
       expect(effects.loadFinalPricingUsingLineItemData$).toBeObservable(hot('-a', { a: new FinalPricingLoaded(response) }));
     });
 
 
     it('should handle load final pricing using line item data error', () => {
-      const payload: BreakdownsPayload = {
+      const selectedEstimateId = 'test';
+      const lineItemPayload: BreakdownsPayload = {
         wbsBreakdowns: [],
         drawingBreakdowns: [],
         systemBreakdowns: [],
@@ -716,7 +718,7 @@ describe('CloseoutEffects', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.getFinalPricingUsingLineItemData = () => throwError('error');
 
-      actions = hot('-a-|', { a: new LoadFinalPricingUsingLineItemData(payload) });
+      actions = hot('-a-|', { a: new LoadFinalPricingUsingLineItemData({selectedEstimateId, lineItemPayload}) });
 
       expect(effects.loadFinalPricingUsingLineItemData$).toBeObservable(hot('-a-|', { a: new FinalPricingLoadError('error') }));
     });
