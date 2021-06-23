@@ -1,8 +1,5 @@
-<div
-  [class.content-container-new-navigation]="isNewApplicationNavigationEnabled$ | async"
-  *transloco="let t; read: 'ticksheet'"
->
-  <div [class.content-container]="!(isNewApplicationNavigationEnabled$ | async)">
+<ng-container *transloco="let t; read: 'ticksheet'">
+  <div class="content-container" [class.new-navigation]="isNewApplicationNavigationEnabled$ | async">
     <div class="title-drawings">{{t('projectDrawings')}}</div>
     <mep-takeoff-ticksheet [activeDrawing]="activeDrawing$ | async" [activeAuditTrail]="activeAuditTrail" [selectedEstimateId]="selectedEstimateId$ | async"
       [enableOST]="false" [activeCommand]="activeCommand | async" (takeoffTicksheetCanvasEvent)="onTicksheetCanvasEvent($event)"
@@ -21,4 +18,4 @@
       </button>
     </div>
   </div>
-</div>
+</ng-container>
