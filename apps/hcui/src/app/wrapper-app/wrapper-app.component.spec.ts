@@ -85,4 +85,15 @@ describe('WrapperAppComponent', () => {
 
     expect(document.body.style.height).toEqual("calc(100% - 164px)");
   });
+
+  it('ngOnDestroy() should set isAlive to false', () => {
+    fixture = TestBed.createComponent(WrapperAppComponent);
+    component = fixture.componentInstance;
+
+    expect(component.isAlive).toBeTruthy();
+
+    component.ngOnDestroy();
+
+    expect(component.isAlive).toBeFalsy();
+  });
 });
