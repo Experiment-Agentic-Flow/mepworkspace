@@ -60,6 +60,7 @@ describe('GraphicalTakeoffComponent', () => {
   class MockDrawingsCanvasBaseComponent {
     @Input() disableCanvasToolbar;
     @Input() selectedItemId;
+    @Input() canvasContextMenuCommands;
     @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
     @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
     @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
@@ -1421,6 +1422,8 @@ describe('GraphicalTakeoffComponent', () => {
         component.takeoffMode = TakeoffMode.ContentSearch;
 
         fixture.detectChanges();
+        component.ngOnInit();
+
         flush();
 
         expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
@@ -1448,7 +1451,9 @@ describe('GraphicalTakeoffComponent', () => {
 
         component.takeoffMode = TakeoffMode.Favorites;
 
+        component.ngOnInit();
         fixture.detectChanges();
+
         flush();
 
         expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
