@@ -178,7 +178,8 @@ describe('CloseoutFacade', () => {
   });
 
   it('loadFinalPricingUsingLineItemData() should dispatch LoadFinalPricingUsingLineItemData', () => {
-    const payload: BreakdownsPayload = {
+    const selectedEstimateId = 'test';
+    const lineItemPayload: BreakdownsPayload = {
       wbsBreakdowns: [],
       drawingBreakdowns: [],
       systemBreakdowns: [],
@@ -187,8 +188,8 @@ describe('CloseoutFacade', () => {
     }
     const spy = spyOn(store, 'dispatch');
 
-    facade.loadFinalPricingUsingLineItemData(payload);
-    expect(spy).toHaveBeenCalledWith(new LoadFinalPricingUsingLineItemData(payload));
+    facade.loadFinalPricingUsingLineItemData(selectedEstimateId, lineItemPayload);
+    expect(spy).toHaveBeenCalledWith(new LoadFinalPricingUsingLineItemData({selectedEstimateId, lineItemPayload}));
   });
 
   it('resetFinalPricing() should dispatch ResetFinalPricing', () => {

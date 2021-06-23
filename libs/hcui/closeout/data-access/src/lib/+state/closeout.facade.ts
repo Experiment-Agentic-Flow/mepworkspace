@@ -177,8 +177,8 @@ export class CloseoutFacade {
     this.store.dispatch(new LoadFinalPricing());
   }
 
-  loadFinalPricingUsingLineItemData(eliPayload: BreakdownsPayload) {
-    this.store.dispatch( new LoadFinalPricingUsingLineItemData(eliPayload));
+  loadFinalPricingUsingLineItemData(selectedEstimateId: string, eliPayload: BreakdownsPayload) {
+    this.store.dispatch( new LoadFinalPricingUsingLineItemData({selectedEstimateId, lineItemPayload: eliPayload}));
   }
 
   resetFinalPricing() {

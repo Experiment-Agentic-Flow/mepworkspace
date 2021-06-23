@@ -22,14 +22,15 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   currency$ = this.stateService.currency$;
 
   alive = true;
+  finalPricingState: FinalPricingPayloadModel;
   isOnFinalPricing = false;
   selectedEstimate: Estimate;
-  finalPricingState: FinalPricingPayloadModel;
+  selectedEstimateId: string;
 
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
   set finalPricingPayloadModel(value: FinalPricingPayloadModel) {
-    if (!this._finalPricingPayloadModel || this._finalPricingPayloadModel == undefined) {
+    if (!this._finalPricingPayloadModel || this._finalPricingPayloadModel === undefined) {
       this._finalPricingPayloadModel = value;
     } else {
       if (this._finalPricingPayloadModel) {
@@ -60,6 +61,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
       });
 
     this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimateId) => {
+      this.selectedEstimateId = selectedEstimateId;
       this.closeoutFacade.loadTotalLaborFromLineItem(selectedEstimateId);
       this.closeoutFacade.loadTotalPriceFromLineItem(selectedEstimateId);
       this.closeoutFacade.loadLaborDetailFromLineItem(selectedEstimateId);
@@ -78,7 +80,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
         drawingBreakdowns = drawingBreakdowns ?? [];
         wbsBreakdowns = wbsBreakdowns ?? [];
 
-        const eliPayload: BreakdownsPayload = {
+        const lineItemPayload: BreakdownsPayload = {
           drawingBreakdowns: drawingBreakdowns,
           systemBreakdowns: [],
           totalLabor: totalLabor,
@@ -86,8 +88,8 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
           wbsBreakdowns: wbsBreakdowns,
         };
 
-        this.closeoutFacade.loadTotalLaborUsingLineItemData(eliPayload);
-        this.closeoutFacade.loadFinalPricingUsingLineItemData(eliPayload);
+        this.closeoutFacade.loadTotalLaborUsingLineItemData(lineItemPayload);
+        this.closeoutFacade.loadFinalPricingUsingLineItemData(this.selectedEstimateId, lineItemPayload);
       });
 
     // general expenses
@@ -142,8 +144,8 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
       changed = false;
     }
 
-    var ekp = diff(this.finalPricingState, this.finalPricingPayloadModel);
-    var keys = Object.keys(ekp);
+    const ekp = diff(this.finalPricingState, this.finalPricingPayloadModel);
+    const keys = Object.keys(ekp);
 
     if (keys[0] === 'footerTax') {
       this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {

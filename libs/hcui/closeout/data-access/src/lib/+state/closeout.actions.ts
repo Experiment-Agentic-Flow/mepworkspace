@@ -257,7 +257,7 @@ export class LoadFinalPricing implements Action {
 
 export class LoadFinalPricingUsingLineItemData implements Action {
   readonly type = CloseoutActionTypes.LoadFinalPricingUsingLineItemData;
-  constructor(public lineItemPayload: BreakdownsPayload) { }
+  constructor(public payload: {selectedEstimateId: string, lineItemPayload: BreakdownsPayload} ) { }
 }
 
 export class FinalPricingLoaded implements Action {
