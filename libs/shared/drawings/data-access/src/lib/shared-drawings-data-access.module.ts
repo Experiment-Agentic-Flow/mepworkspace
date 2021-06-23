@@ -5,7 +5,6 @@ import { StoreModule } from '@ngrx/store';
 import { drawingsReducer, DRAWINGS_FEATURE_KEY, initialState as drawingsInitialState } from './+state/drawings.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { DrawingsEffects } from './+state/drawings.effects';
-import { AzureSignalRService } from './services/azure-signalr.service';
 
 
 @NgModule({
@@ -20,8 +19,7 @@ export class SharedDrawingsDataAccessModule {
     return {
       ngModule: SharedDrawingsDataAccessModule,
       providers: [
-        { provide: DrawingsDataAccessConfig, useValue: config },
-        AzureSignalRService
+        { provide: DrawingsDataAccessConfig, useValue: config }
       ]
     };
   }
