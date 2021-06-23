@@ -6,7 +6,7 @@
       <mep-navigation-breadcrumbs [breadcrumbList]="breadCrumbs$ | async"></mep-navigation-breadcrumbs>
     </div>
 
-    <div class="item-header">
+    <div [ngClass]="(isNewApplicationNavigationEnabled$ | async) ? 'item-header-new-application-navigation' : 'item-header'">
       {{selectedFilter}} {{(header$ | async)== selectedFilter ? "" : header$ | async}}
     </div>
 
