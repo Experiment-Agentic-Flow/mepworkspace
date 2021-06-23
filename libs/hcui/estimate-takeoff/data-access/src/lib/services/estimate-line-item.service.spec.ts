@@ -389,6 +389,37 @@ describe('EstimateLineItemService', () => {
     expect(() => estimateLineItemSummaryService.getDataSourceConfiguration(null, requestOptions)).toThrow();
   });
 
+  it('should validate that an estimate id has been specified', () => {
+    const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemService);
+    const getStore = (options: AspNetData.Options) => {
+      const store = new CustomStore(options);
+      const deferred = $.Deferred();
+      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
+        deferred.resolve(value)
+      );
+      store.load = (): any => {
+        return deferred.promise();
+      };
+      return store;
+    };
+    const options: AspNetData.Options = {
+      key: 'id',
+      onBeforeSend: (method: any, options: any) => {},
+      loadUrl: `summaryURI`,
+      errorHandler: (error) => {},
+    };
+
+    spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+    const requestOptions: RequestOptions = {
+      authorizationToken: 'accessToken',
+      filterOptions: <FilterOptions>{
+        catalog: 'Custom',
+        estimateId: '',
+      },
+    };
+    expect(() => estimateLineItemSummaryService.getDataSourceConfiguration(null, requestOptions)).toThrow();
+  });
+
   it('getDataSourceConfiguration should check the value of the data source', () => {
     const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
 

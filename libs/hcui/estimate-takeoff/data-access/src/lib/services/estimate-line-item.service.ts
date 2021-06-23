@@ -100,7 +100,8 @@ export class EstimateLineItemService {
   }
 
   getDataSourceConfiguration(datasource: DataSource, requestOptions: RequestOptions) {
-    if (!requestOptions.authorizationToken) throw new Error('invalid options: authorization token not provided');
+    if (!requestOptions.authorizationToken) throw new Error('Invalid options provided: authorization token was not provided!');
+    if (!requestOptions.filterOptions.estimateId) throw new Error('Invalid options provided: estimate id was not provided!');
 
     let loadUrl = `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`;
 
