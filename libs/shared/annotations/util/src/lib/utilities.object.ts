@@ -16,7 +16,7 @@ export class ObjectUtils {
 
   /**
    * @param obj
-   * @returns 
+   * @returns
    */
   static getObjectsOfObject(obj: any) {
     if (!obj) {
@@ -35,7 +35,7 @@ export class ObjectUtils {
   }
 
   static generateGuid() {
-     const guid = Guid.create.toString();
+    const guid = Guid.create().toString();
 
     return guid;
   }

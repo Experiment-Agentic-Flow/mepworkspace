@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { ToastService } from '@hcworkspace/utils-common';
-import { GuardResultFactory, GuardResult } from './guard-result';
+import { RuleResultFactory, RuleResult } from './rule-result';
 
-describe('GuardResultFactory', () => {
-  let guardResultFactory: GuardResultFactory;
+describe('RuleResultFactory', () => {
+  let ruleResultFactory: RuleResultFactory;
 
   const toastServiceStub: ToastService = <any>{
     warning: () => {},
@@ -14,7 +14,7 @@ describe('GuardResultFactory', () => {
       providers: [{ provide: ToastService, useFactory: () => toastServiceStub }],
     });
 
-    guardResultFactory = TestBed.inject(GuardResultFactory);
+    ruleResultFactory = TestBed.inject(RuleResultFactory);
   });
 
   beforeEach(() => {
@@ -22,13 +22,13 @@ describe('GuardResultFactory', () => {
   });
 
   it('should create an instance', () => {
-    expect(guardResultFactory).toBeTruthy();
+    expect(ruleResultFactory).toBeTruthy();
   });
 
   describe('failed()', () => {
     [{ reason: null }, { reason: 'failed reason' }].forEach((scenario) => {
-      it(`should have a failed guard result with the reason = '${scenario.reason}'`, () => {
-        const result = guardResultFactory.failed(scenario.reason);
+      it(`should have a failed rule result with the reason = '${scenario.reason}'`, () => {
+        const result = ruleResultFactory.failed(scenario.reason);
 
         expect(result.passed).toBeFalsy();
         expect(result.reason).toBe(scenario.reason);
@@ -37,8 +37,8 @@ describe('GuardResultFactory', () => {
   });
 
   describe('success()', () => {
-    it('should have a passed guard result', () => {
-      const result = guardResultFactory.success();
+    it('should have a passed rule result', () => {
+      const result = ruleResultFactory.success();
 
       expect(result.passed).toBeTruthy();
       expect(result.reason).toBe(null);
@@ -46,13 +46,13 @@ describe('GuardResultFactory', () => {
   });
 
   describe('result()', () => {
-    it('should have defined a guard result', () => {
+    it('should have defined a rule result', () => {
       [
         { passed: true, reason: null },
         { passed: false, reason: null },
         { passed: false, reason: 'reason' },
       ].forEach((scenario) => {
-        const result = guardResultFactory.result(scenario.passed, scenario.reason);
+        const result = ruleResultFactory.result(scenario.passed, scenario.reason);
 
         expect(result.passed).toBe(scenario.passed);
         expect(result.reason).toBe(scenario.reason);
@@ -60,18 +60,19 @@ describe('GuardResultFactory', () => {
     });
   });
 
-  describe('GuardResult', () => {
-    let guardResult: GuardResult;
+  describe('RuleResult', () => {
+    let ruleResult: RuleResult;
+
     beforeEach(() => {
-      guardResult = guardResultFactory.success();
+      ruleResult = ruleResultFactory.success();
     });
 
     describe('warn()', () => {
       describe('passed: true', () => {
         it('should not dislay the reason into toaster', () => {
-          guardResult.reason = 'reason';
+          ruleResult.reason = 'reason';
 
-          expect(guardResult.warn()).toBeTruthy();
+          expect(ruleResult.warn()).toBeTruthy();
           expect(toastServiceStub.warning).not.toHaveBeenCalled();
         });
       });
@@ -81,10 +82,10 @@ describe('GuardResultFactory', () => {
           it(`should ${reason ? '' : 'not '} dislay the reason into toaster when it is ${
             reason ? 'defined' : 'undefined'
           }`, () => {
-            guardResult.passed = false;
-            guardResult.reason = reason;
+            ruleResult.passed = false;
+            ruleResult.reason = reason;
 
-            expect(guardResult.warn()).toBeFalsy();
+            expect(ruleResult.warn()).toBeFalsy();
 
             if (reason) {
               expect(toastServiceStub.warning).toHaveBeenCalledWith(reason);

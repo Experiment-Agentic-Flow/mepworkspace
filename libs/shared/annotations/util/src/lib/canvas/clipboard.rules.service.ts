@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { AnnotationsConstants } from './../config/annotation-constants';
-import { GuardResult, GuardResultFactory } from './../guard-result';
+import { RuleResult, RuleResultFactory } from './../rule-result';
 import ObjectValidator from './../object.validator';
 import { ObjectUtils } from './../utilities.object';
 
@@ -9,16 +9,16 @@ import { ObjectUtils } from './../utilities.object';
   providedIn: 'root',
 })
 export class ClipboardRulesService {
-  constructor(private guardResultFactory: GuardResultFactory, private translocoService: TranslocoService) {}
+  constructor(private ruleResultFactory: RuleResultFactory, private translocoService: TranslocoService) {}
 
-  isValidObject(any: any): GuardResult {
+  isValidObject(any: any): RuleResult {
     if (!any) {
-      return this.guardResultFactory.failed();
+      return this.ruleResultFactory.failed();
     }
-    return this.guardResultFactory.success();
+    return this.ruleResultFactory.success();
   }
 
-  objectsAllowCopy(activeObject: any): GuardResult {
+  objectsAllowCopy(activeObject: any): RuleResult {
     const objects = ObjectUtils.getObjectsOfObject(activeObject);
 
     switch (objects[0].groupType) {
@@ -27,7 +27,7 @@ export class ClipboardRulesService {
         const canCopy = objects.filter((a: any) => a.type === AnnotationsConstants.GROUP_TYPE.circle).length > 1;
 
         if (!canCopy) {
-          return this.guardResultFactory.failed(
+          return this.ruleResultFactory.failed(
             this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.selectMinimumTwoPoints')
           );
         }
@@ -35,7 +35,7 @@ export class ClipboardRulesService {
         const hasMultiLink = objects.some((a: { multiDrawingLink: any; }) => a.multiDrawingLink);
 
         if (hasMultiLink) {
-          return this.guardResultFactory.failed(
+          return this.ruleResultFactory.failed(
             this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.notSelectMultiPagePoints')
           );
         }
@@ -43,10 +43,10 @@ export class ClipboardRulesService {
       }
     }
 
-    return this.guardResultFactory.success();
+    return this.ruleResultFactory.success();
   }
 
-  groupTypeAllowsCopy(objectGroup: any): GuardResult {
+  groupTypeAllowsCopy(objectGroup: any): RuleResult {
     const objects = ObjectUtils.getObjectsOfObject(objectGroup);
 
     //const canCopy = objects.every((obj: any) => obj.groupType && !['legend', 'linkedView'].includes(obj.groupType));
@@ -61,23 +61,23 @@ export class ClipboardRulesService {
     );
 
     if (!canCopy) {
-      return this.guardResultFactory.failed(
+      return this.ruleResultFactory.failed(
         this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.copyNotSupportedForSelectedAnnotations')
       );
     }
-    return this.guardResultFactory.success();
+    return this.ruleResultFactory.success();
   }
 
-  isValidScale(scale: any): GuardResult {
+  isValidScale(scale: any): RuleResult {
     if (!ObjectValidator.isValidScale(scale)) {
-      return this.guardResultFactory.failed(
+      return this.ruleResultFactory.failed(
         this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.cannotPasteOnDrawingWithInvalidScale')
       );
     }
-    return this.guardResultFactory.success();
+    return this.ruleResultFactory.success();
   }
 
-  scaleAllowsObjectsPasted(scale: any, objects: Array<any>): GuardResult {
+  scaleAllowsObjectsPasted(scale: any, objects: Array<any>): RuleResult {
     let reason: string;
 
     const canPaste = objects.every((obj) => {
@@ -95,8 +95,8 @@ export class ClipboardRulesService {
       return true;
     });
     if (!canPaste) {
-      return this.guardResultFactory.failed(reason);
+      return this.ruleResultFactory.failed(reason);
     }
-    return this.guardResultFactory.success();
+    return this.ruleResultFactory.success();
   }
 }

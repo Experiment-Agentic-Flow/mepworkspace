@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ToastService } from '@hcworkspace/utils-common';
 
-export class GuardResult {
+export class RuleResult {
   passed: boolean;
   reason: string;
 
@@ -27,22 +27,22 @@ export class GuardResult {
 @Injectable({
   providedIn: 'root',
 })
-export class GuardResultFactory {
+export class RuleResultFactory {
   constructor(private toastService: ToastService) {}
 
-  failed(reason: string = null): GuardResult {
+  failed(reason: string = null): RuleResult {
     return this.result(false, reason);
   }
 
-  success(): GuardResult {
+  success(): RuleResult {
     return this.result(true, null);
   }
 
-  result(passed: boolean, reason: string): GuardResult {
-    const guard = new GuardResult(this.toastService);
-    guard.passed = passed;
-    guard.reason = reason;
+  result(passed: boolean, reason: string): RuleResult {
+    const result = new RuleResult(this.toastService);
+    result.passed = passed;
+    result.reason = reason;
 
-    return guard;
+    return result;
   }
 }
