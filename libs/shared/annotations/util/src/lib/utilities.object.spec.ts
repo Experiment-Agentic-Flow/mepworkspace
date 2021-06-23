@@ -103,7 +103,15 @@ describe('ObjectUtils', () => {
 
   describe('generateGuid()', () => {
     it('should have a new guid', () => {
-      expect(ObjectUtils.generateGuid()).toBeDefined();
+      const guid = ObjectUtils.generateGuid();
+      expect(guid).toBeDefined();
+      expect(guid.length).toEqual(36);
+
+      const guid2 = ObjectUtils.generateGuid();
+      expect(guid2).toBeDefined();
+      expect(guid2.length).toEqual(36);
+
+      expect(guid).not.toEqual(guid2);
     });
   });
 });

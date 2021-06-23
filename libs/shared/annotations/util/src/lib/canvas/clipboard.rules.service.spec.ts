@@ -3,12 +3,12 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import AnnotationsHelper from '../../../test/helpers/annotations/annotations-helper.spec';
 import { ClipboardRulesService } from './clipboard.rules.service';
 import { AnnotationsConstants } from './../config/annotation-constants';
-import { GuardResultFactory } from './../guard-result';
+import { RuleResultFactory } from './../rule-result';
 import ObjectValidator from './../object.validator';
 import { ObjectUtils } from './../utilities.object';
 
 describe('ClipboardRulesService', () => {
-  let annotationClipboardGuard: ClipboardRulesService, guardResultFactory: GuardResultFactory;
+  let clipboardRulesService: ClipboardRulesService, ruleResultFactory: RuleResultFactory;
 
   const translocoServiceStub: TranslocoService = <any>{
     translate: () => {},
@@ -20,8 +20,8 @@ describe('ClipboardRulesService', () => {
       providers: [{ provide: TranslocoService, useFactory: () => translocoServiceStub }],
     });
 
-    guardResultFactory = TestBed.inject(GuardResultFactory);
-    annotationClipboardGuard = TestBed.inject(ClipboardRulesService);
+    ruleResultFactory = TestBed.inject(RuleResultFactory);
+    clipboardRulesService = TestBed.inject(ClipboardRulesService);
   });
 
   let spyResult: any;
@@ -42,7 +42,7 @@ describe('ClipboardRulesService', () => {
   });
 
   it('should create an instance', () => {
-    expect(annotationClipboardGuard).toBeTruthy();
+    expect(clipboardRulesService).toBeTruthy();
   });
 
   describe('isValidObject', () => {
@@ -51,8 +51,8 @@ describe('ClipboardRulesService', () => {
       { object: {}, message: 'passed' },
     ].forEach((item) => {
       it(`should return ${item.message} if the argument is ${JSON.stringify(item.object)}`, () => {
-        expect(JSON.stringify(annotationClipboardGuard.isValidObject(item.object))).toEqual(
-          JSON.stringify(item.message === 'passed' ? guardResultFactory.success() : guardResultFactory.failed())
+        expect(JSON.stringify(clipboardRulesService.isValidObject(item.object))).toEqual(
+          JSON.stringify(item.message === 'passed' ? ruleResultFactory.success() : ruleResultFactory.failed())
         );
       });
     });
@@ -82,9 +82,9 @@ describe('ClipboardRulesService', () => {
 
           spyResult.ObjectUtils.getObjectsOfObject = [annotation];
 
-          expect(JSON.stringify(annotationClipboardGuard.groupTypeAllowsCopy(annotation))).toEqual(
+          expect(JSON.stringify(clipboardRulesService.groupTypeAllowsCopy(annotation))).toEqual(
             JSON.stringify(
-              guardResultFactory.failed('canvas.copy-paste.rulesWarningMessages.copyNotSupportedForSelectedAnnotations')
+              ruleResultFactory.failed('canvas.copy-paste.rulesWarningMessages.copyNotSupportedForSelectedAnnotations')
             )
           );
 
@@ -102,8 +102,8 @@ describe('ClipboardRulesService', () => {
 
           spyResult.ObjectUtils.getObjectsOfObject = [annotation];
 
-          expect(JSON.stringify(annotationClipboardGuard.groupTypeAllowsCopy(annotation))).toEqual(
-            JSON.stringify(guardResultFactory.success())
+          expect(JSON.stringify(clipboardRulesService.groupTypeAllowsCopy(annotation))).toEqual(
+            JSON.stringify(ruleResultFactory.success())
           );
 
           expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(annotation);
@@ -119,8 +119,8 @@ describe('ClipboardRulesService', () => {
 
             spyResult.ObjectUtils.getObjectsOfObject = annotations;
 
-            expect(JSON.stringify(annotationClipboardGuard.objectsAllowCopy(annotations[0]))).toEqual(
-              JSON.stringify(guardResultFactory.failed('canvas.copy-paste.rulesWarningMessages.selectMinimumTwoPoints'))
+            expect(JSON.stringify(clipboardRulesService.objectsAllowCopy(annotations[0]))).toEqual(
+              JSON.stringify(ruleResultFactory.failed('canvas.copy-paste.rulesWarningMessages.selectMinimumTwoPoints'))
             );
 
             expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(annotations[0]);
@@ -139,9 +139,9 @@ describe('ClipboardRulesService', () => {
 
             spyResult.ObjectUtils.getObjectsOfObject = annotations;
 
-            expect(JSON.stringify(annotationClipboardGuard.objectsAllowCopy(annotations[0]))).toEqual(
+            expect(JSON.stringify(clipboardRulesService.objectsAllowCopy(annotations[0]))).toEqual(
               JSON.stringify(
-                guardResultFactory.failed('canvas.copy-paste.rulesWarningMessages.notSelectMultiPagePoints')
+                ruleResultFactory.failed('canvas.copy-paste.rulesWarningMessages.notSelectMultiPagePoints')
               )
             );
 
@@ -161,8 +161,8 @@ describe('ClipboardRulesService', () => {
 
             spyResult.ObjectUtils.getObjectsOfObject = annotations;
 
-            expect(JSON.stringify(annotationClipboardGuard.objectsAllowCopy(annotations[0]))).toEqual(
-              JSON.stringify(guardResultFactory.success())
+            expect(JSON.stringify(clipboardRulesService.objectsAllowCopy(annotations[0]))).toEqual(
+              JSON.stringify(ruleResultFactory.success())
             );
 
             expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(annotations[0]);
@@ -181,11 +181,11 @@ describe('ClipboardRulesService', () => {
           spyResult.ObjectValidator.isValidScale = isValidScale;
           const scale = {};
 
-          expect(JSON.stringify(annotationClipboardGuard.isValidScale(scale))).toEqual(
+          expect(JSON.stringify(clipboardRulesService.isValidScale(scale))).toEqual(
             JSON.stringify(
               isValidScale
-                ? guardResultFactory.success()
-                : guardResultFactory.failed(
+                ? ruleResultFactory.success()
+                : ruleResultFactory.failed(
                     'canvas.copy-paste.rulesWarningMessages.cannotPasteOnDrawingWithInvalidScale'
                   )
             )
@@ -201,9 +201,9 @@ describe('ClipboardRulesService', () => {
         const scale = { scaleType: 'NoScale' };
         const annotation = AnnotationsHelper.generateAnnotationObject();
 
-        expect(JSON.stringify(annotationClipboardGuard.scaleAllowsObjectsPasted(scale, [annotation]))).toEqual(
+        expect(JSON.stringify(clipboardRulesService.scaleAllowsObjectsPasted(scale, [annotation]))).toEqual(
           JSON.stringify(
-            guardResultFactory.failed('canvas.copy-paste.rulesWarningMessages.cannotPasteOnDrawingWithIsometricScale')
+            ruleResultFactory.failed('canvas.copy-paste.rulesWarningMessages.cannotPasteOnDrawingWithIsometricScale')
           )
         );
       });
@@ -213,9 +213,9 @@ describe('ClipboardRulesService', () => {
         const annotation: any = AnnotationsHelper.generateAnnotationObject();
         annotation.isIsometric = true;
 
-        expect(JSON.stringify(annotationClipboardGuard.scaleAllowsObjectsPasted(scale, [annotation]))).toEqual(
+        expect(JSON.stringify(clipboardRulesService.scaleAllowsObjectsPasted(scale, [annotation]))).toEqual(
           JSON.stringify(
-            guardResultFactory.failed(
+            ruleResultFactory.failed(
               'canvas.copy-paste.rulesWarningMessages.cannotPasteIsometricAnnotationOnScaledDrawing'
             )
           )
@@ -226,8 +226,8 @@ describe('ClipboardRulesService', () => {
         const scale = { scaleType: 'Scaled' };
         const annotation = AnnotationsHelper.generateAnnotationObject();
 
-        expect(JSON.stringify(annotationClipboardGuard.scaleAllowsObjectsPasted(scale, [annotation]))).toEqual(
-          JSON.stringify(guardResultFactory.success())
+        expect(JSON.stringify(clipboardRulesService.scaleAllowsObjectsPasted(scale, [annotation]))).toEqual(
+          JSON.stringify(ruleResultFactory.success())
         );
       });
 
@@ -236,8 +236,8 @@ describe('ClipboardRulesService', () => {
         const annotation: any = AnnotationsHelper.generateAnnotationObject();
         annotation.isIsometric = true;
 
-        expect(JSON.stringify(annotationClipboardGuard.scaleAllowsObjectsPasted(scale, [annotation]))).toEqual(
-          JSON.stringify(guardResultFactory.success())
+        expect(JSON.stringify(clipboardRulesService.scaleAllowsObjectsPasted(scale, [annotation]))).toEqual(
+          JSON.stringify(ruleResultFactory.success())
         );
       });
     });
