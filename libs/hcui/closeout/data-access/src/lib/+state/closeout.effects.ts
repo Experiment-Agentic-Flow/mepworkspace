@@ -376,23 +376,6 @@ export class CloseoutEffects {
     }
   });
 
-  // @Effect()
-  // loadFinalPricingUsingLineItemData$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadFinalPricingUsingLineItemData, {
-  //   run: (action: LoadFinalPricingUsingLineItemData, state: any) => {
-  //     const stateEstimate = { ...state[ESTIMATE_FEATURE_KEY] };
-  //     return this.closeoutService.getFinalPricingUsingLineItemData(stateEstimate.selectedId, action.lineItemPayload).pipe(
-  //       map(data => {
-  //         return new FinalPricingLoaded(data);
-  //       })
-  //     )
-  //   },
-  //   onError: (action: LoadFinalPricingUsingLineItemData, error) => {
-  //     console.error('Error', error);
-  //     this.apiErrorRaise(error, 'LoadFinalPricingUsingLineItemData');
-  //     return new FinalPricingLoadError(error);
-  //   }
-  // });
-
   loadFinalPricingUsingLineItemData$ = createEffect(() =>
   this.actions$.pipe(
     ofType(CloseoutActionTypes.LoadFinalPricingUsingLineItemData),
