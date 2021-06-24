@@ -6,7 +6,12 @@ import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { Catalog, EstimateLineItem, WbsNode, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
+import {
+  Catalog,
+  EstimateLineItem,
+  WbsNode,
+  EstimateLineItemCreationConfig,
+} from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -51,8 +56,8 @@ describe('TakeoffSearchComponent', () => {
         addSearchItem: {},
       },
     },
-    addSearchProviders() { },
-    addSearchProvider() { },
+    addSearchProviders() {},
+    addSearchProvider() {},
   };
 
   const estimateTakeoffStateServiceStub = <any>{
@@ -77,32 +82,35 @@ describe('TakeoffSearchComponent', () => {
   const estimateTakeoffFacadeStub = <any>{
     isAddTakeoffItemSliderOpened$: of(),
     selectedLineItem$: of(estimateLineItem),
-    toggleAddTakeoffItemSlider() { },
-    clearSelectedLineItem() { },
-    createLineItem() { },
+    toggleAddTakeoffItemSlider() {},
+    clearSelectedLineItem() {},
+    createLineItem() {},
+    setSelectedLineItemSize() {},
   };
 
   const estimateLineItemServiceStub = <any>{
-    createEstimateLineItemFromCatalog() { },
+    createEstimateLineItemFromCatalog() {},
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [HcuiEstimateTakeoffUiModule.forRoot(), TranslocoTestingModule],
-      declarations: [
-        TakeoffSearchComponent,
-        MockComponent(ContentSearchComponent),
-        MockComponent(TakeoffAddItemComponent),
-      ],
-      providers: [
-        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
-        { provide: StateService, useFactory: () => estimateTakeoffStateServiceStub },
-        { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ],
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [HcuiEstimateTakeoffUiModule.forRoot(), TranslocoTestingModule],
+        declarations: [
+          TakeoffSearchComponent,
+          MockComponent(ContentSearchComponent),
+          MockComponent(TakeoffAddItemComponent),
+        ],
+        providers: [
+          { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+          { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
+          { provide: StateService, useFactory: () => estimateTakeoffStateServiceStub },
+          { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        ],
+      }).compileComponents();
+    })
+  );
 
   it('should create', () => {
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
@@ -120,7 +128,7 @@ describe('TakeoffSearchComponent', () => {
     );
 
     const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
-    const addSearchProvidersSpy = spyOn(contentSearchService, 'addSearchProviders').and.callFake(() => { });
+    const addSearchProvidersSpy = spyOn(contentSearchService, 'addSearchProviders').and.callFake(() => {});
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     fixture.detectChanges();
@@ -144,8 +152,8 @@ describe('TakeoffSearchComponent', () => {
 
   it('should close the slider when the form is canceled', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => { });
-    const resetSpy = spyOn(estimateTakeoffFacade, 'clearSelectedLineItem').and.callFake(() => { });
+    const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => {});
+    const resetSpy = spyOn(estimateTakeoffFacade, 'clearSelectedLineItem').and.callFake(() => {});
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
@@ -165,7 +173,7 @@ describe('TakeoffSearchComponent', () => {
         getContentDetails() {
           return EMPTY;
         },
-        contentSearchConfig: <any>{}
+        contentSearchConfig: <any>{},
       },
     ];
     spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
@@ -176,7 +184,7 @@ describe('TakeoffSearchComponent', () => {
     spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => { });
+    const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => {});
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     fixture.detectChanges();
@@ -186,8 +194,8 @@ describe('TakeoffSearchComponent', () => {
     const expectedCreationConfig: EstimateLineItemCreationConfig = {
       itemId: '1',
       estimateId: 'estimate-1',
-      contentProvider: contentProviders[0]
-    }
+      contentProvider: contentProviders[0],
+    };
     expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
   });
 
@@ -309,7 +317,7 @@ describe('TakeoffSearchComponent', () => {
 
   it('should set selectedWbsNode$ with lastUsedNode$ when featureWBS is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    const wbsNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' }
+    const wbsNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
     stateService.lastUsedNode$ = of(<WbsNode>wbsNode);
     stateService.featureWBS$ = of(true);
 
@@ -442,21 +450,44 @@ describe('TakeoffSearchComponent', () => {
     });
   });
 
-  using
-  .cases([true, false])
-  .it(
-    "should open or hide the manage wbs slider",
-    (isOpened: boolean) => {
-      const stateService: StateService = TestBed.inject(StateService);
-      const toggleManageWbsSliderSpy = spyOn(stateService, 'toggleManageWbsSlider');
+  using.cases([true, false]).it('should open or hide the manage wbs slider', (isOpened: boolean) => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const toggleManageWbsSliderSpy = spyOn(stateService, 'toggleManageWbsSlider');
 
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.toggleManageWbsSlider(isOpened);
+
+    expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
+  });
+
+  describe('Sizes', () => {
+    it('should show sizes to choose one size for an item', () => {
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
-      const component = fixture.componentInstance;
+      fixture.componentInstance.sizes$ = of(['size 1', 'size 2']);
       fixture.detectChanges();
 
-      component.toggleManageWbsSlider(isOpened);
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
 
-      expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
-      }
-  );
+      expect(takeoffAddItemComponent.sizes).toEqual(['size 1', 'size 2']);
+    });
+
+    it('should set size details for a selected estimate line item', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      spyOn(estimateTakeoffFacade, 'setSelectedLineItemSize');
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      fixture.detectChanges();
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+        takeoffAddItemComponent.sizeChanged.emit('size 1');
+
+      expect(estimateTakeoffFacade.setSelectedLineItemSize).toHaveBeenCalledWith('size 1');
+    });
+  });
 });

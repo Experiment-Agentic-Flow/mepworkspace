@@ -354,8 +354,7 @@
     "myContent": "Mes catalogues",
     "companySettings": "Paramètres de l'enterprise",
     "contacts": "Contacts",
-    "sites": "Sites",
-    "directCosts": "Coûts directs"
+    "sites": "Sites"
   },
   "systems": {
     "title": "Définir vos systèmes",
@@ -667,9 +666,12 @@
     "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
     "discountMultiplierARequiredValue": "Le facteur de réduction est une valeur requise",
     "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
-    "laborGreater": "La main d'œuvre doit être une valeur égale à 0,0 ou plus",
+    "laborGreater": "La main d'œuvre doit être une valeur égale à 0.000 ou plus",
     "quantityMessage": "La quantité doit être un nombre compris entre -9999999999,999 et 9999999999,999",
     "assemblyQuantityMessage": "Quantité ne peut pas être égale à 0",
+    "itemDescriptionRequired": "La description est requise",
+    "priceValidationMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
+    "priceLaborValidationMessage": "L'Unité Main d'œuvre / Prix doit être un nombre supérieur à 0",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Référence catalogue",
@@ -717,10 +719,12 @@
       "cancel": "Annuler",
       "itemDescription": "Description de l'article",
       "size": "Dimension",
+      "sizePlaceHolder": "Sélectionner la taille",
       "catalogNumber": "Référence catalogue",
       "noAssemblyItems": "Aucun article d'assemblage trouvé",
       "itemIs": "L'article est basé sur",
-      "assemblyIs": "L'assemblage est"
+      "assemblyIs": "L'assemblage est",
+      "sizeRequired": "La dimension est requise"
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
@@ -1553,52 +1557,6 @@
       "totalPrice": "Prix total",
       "totalLabor": "Total de la main d'œuvre",
       "hrs": "hrs"
-    }
-  },
-  "directCosts": {
-    "createCost": "Créer un coût",
-    "directCostsPanel": {
-      "panelTitleCreate": "Créer un coût",
-      "cancelButton": "Annuler",
-      "createButton": "Créer",
-      "category": "Catégorie",
-      "categoryPlaceholder": "Sélectionner une catégorie",
-      "categoryRequired": "La catégorie est requise",
-      "quantityRequired": "La quantité est requise",
-      "costRequired": "Le coût est requise",
-      "description": "Description",
-      "descriptionPlaceholder": "Entrer une description",
-      "descriptionRequired": "La description est requise",
-      "status": "Statut",
-      "pricing": "Prix",
-      "quantity": "Quantité",
-      "quantityPlaceholder": "Entrer une quantité",
-      "cost": "Coût",
-      "costPlaceholder": "Entrer un coût",
-      "total": "Total"
-    },
-    "categories": {
-      "generalExpenses": "Frais généraux",
-      "labor": "Main d'œuvre",
-      "material": "Matériel",
-      "rentalEquipment": "Matériel de location",
-      "subContractors": "Sous-traitants"
-    },
-    "statuses": {
-      "approved": "Approuvé",
-      "nonApproved": "Non approuvé"
-    },
-    "failedSaveDirectCost": "Erreur lors de l'enregistrement des coûts directs",
-    "failedLoadDirectCosts": "Erreur lors du chargement de la liste des coûts directs",
-    "grid": {
-      "category": "Catégorie",
-      "description": "Description",
-      "status": "Statut",
-      "creationDate": "Date de création",
-      "approvedDate": "Date approuvée",
-      "total": "Total",
-      "noData": "No data",
-      "noDataText": "Il n'y a aucun coût ici. Cliquez sur «Créer un coût» pour ajouter votre premier coût dans cette liste."
     }
   },
   "toolbarTemplates": {

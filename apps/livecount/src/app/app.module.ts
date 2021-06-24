@@ -21,7 +21,7 @@ import { SharedDrawingsStateService } from './module-services/shared-drawings-st
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { NavigationService } from './services/navigation.service';
 
-import { MepfeatureModule } from '@hcworkspace/mepfeature';
+import { MepfeatureModule, MepFeatureApi, MepFeatureAuthApi} from '@hcworkspace/mepfeature';
 import { LoggerModule } from '@hcworkspace/logger';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -53,12 +53,24 @@ import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcwork
 import { StateService as SharedDrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/feature';
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
-import { SharedAnnotationsFeatureModule, StateService as SharedAnnonationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
+import { StateService as SharedAnnonationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
 import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotations/data-access';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { StateService as CanvasStateServiceInterface } from '@hcworkspace/canvas';
 import { CanvasStateService } from './module-services/canvas-state.service';
 import { HotkeyModule } from 'angular2-hotkeys';
+import { mepFeatureConfig } from './module-configs/mep-feature.config';
+import { MepFeatureApiService } from './module-services/mep-feature-api.service';
+import { MepFeatureAuthService } from './module-services/mep-feature-auth.service';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { UtilsCommonStateService } from './module-services/utils-common-state.service';
+import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/utils-common';
+import { SharedSettingsStateService } from './module-services/shared-settings-state.service';
+import { StateService as SharedSettingsStateServiceInterface } from '@hcworkspace/shared/settings/feature';
+import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
+import { applicationSettingsConfig } from './module-configs/application-settings.config';
+import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
+import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -78,14 +90,15 @@ import { HotkeyModule } from 'angular2-hotkeys';
     EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule,
+    FeatureToggleModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
-    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
+    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),   
     HotkeyModule.forRoot(),
-    SharedAnnotationsFeatureModule,
+    // LivecountGraphicalTakeoffFeatureModule,
     GainsightModule.forRoot({} as any), // TODO: add config
-    MepfeatureModule.forRoot({} as any), //TODO: add config
+    MepfeatureModule.forRoot(mepFeatureConfig), //TODO: add config
     LoggerModule.forRoot({} as any), //TODO: add config
     TranslocoModule,
     AppRoutingModule,
@@ -93,6 +106,7 @@ import { HotkeyModule } from 'angular2-hotkeys';
     StoreRouterConnectingModule.forRoot(),
     // initilize DevTools -> Redux
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
+    ApplicationSettingsModule.forRoot(applicationSettingsConfig)
   ],
   providers: [
     EstimatesGuard,
@@ -114,6 +128,11 @@ import { HotkeyModule } from 'angular2-hotkeys';
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnonationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: CanvasStateServiceInterface, useExisting: CanvasStateService },
+    { provide: MepFeatureApi, useExisting: MepFeatureApiService },
+    { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
+    { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
+    { provide: SharedSettingsStateServiceInterface, useExisting: SharedSettingsStateService },
+    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     NotificationsFacade,
   ],
   bootstrap: [AppComponent],

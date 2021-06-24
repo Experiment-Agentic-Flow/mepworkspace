@@ -73,4 +73,51 @@ describe('BuildingDataSearchService', () => {
       expect(result).toEqual([{}]);
     });
   });
+
+  describe('getItemDetails', () => {
+    it('should make a request to the Building Data API for items based on the provided item-id and labor units', () => {
+      const config = TestBed.inject(BuildingDataDataAccessConfig);
+      config.buildingDataURI = 'https://buildingdata/consumer';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(BuildingDataSearchService);
+
+      // Act
+      subject
+        .getItemDetails('item-id', 'labor-unit')
+        .subscribe();
+
+      // Assert
+      httpTestingController.expectOne({
+        method: 'GET',
+        url: `https://buildingdata/consumer/buildingdataitemdetails/${'item-id'}/${'labor-unit'}`
+      });
+
+      httpTestingController.verify();
+    });
+
+    it('should return the item details', () => {
+      const config = TestBed.inject(BuildingDataDataAccessConfig);
+      config.buildingDataURI = 'https://buildingdata/consumer';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(BuildingDataSearchService);
+
+      // Act
+      let result;
+      subject
+        .getItemDetails('item-id', 'labor-unit')
+        .subscribe(response => result = response);
+
+      // Assert
+      httpTestingController.expectOne({
+        method: 'GET',
+        url: `https://buildingdata/consumer/buildingdataitemdetails/${'item-id'}/${'labor-unit'}`
+      }).flush({ id: 'item-id'});
+
+      expect(result).toEqual({ id: 'item-id'});
+    });
+  });
 });

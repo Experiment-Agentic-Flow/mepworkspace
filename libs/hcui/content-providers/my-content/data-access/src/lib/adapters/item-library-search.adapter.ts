@@ -15,16 +15,17 @@ import { FolderViewModel } from "../models/folder-view.model";
 export class ItemLibrarySearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'client';
   filterCategoriesSupported = true;
+  keywordSearchSupported = true;
 
   constructor(private itemLibrarySearchService: ItemLibrarySearchService) { }
 
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {
     let filterKey = null;
-    
+
     if (searchParams?.filters?.length > 0){
       filterKey = searchParams.filters[searchParams.filters.length - 1].filterKey;
     }
-   
+
     return this.itemLibrarySearchService.search(searchParams.searchTerm,filterKey).pipe(
         mergeMap(r => r),
         toArray(),

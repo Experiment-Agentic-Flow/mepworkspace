@@ -7,6 +7,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { DrawingsStateService } from './drawings-state.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -14,28 +15,35 @@ export class SharedAnnotationStateService extends StateService {
   allDrawings$: Observable<Drawing[]>;
   allScales$: Observable<Scale[]>;
   selectedDrawing$: any;
-  lcFeatures$ :Observable<boolean>;
+  lcFeatures$: Observable<boolean>;
   convertingDrawings$: Observable<Drawing[]>;
   accessToken$: Observable<string>;
   selectedEstimateId$: Observable<string>;
   userId$: Observable<string>;
+  featureFlagData$: Observable<FeatureToggleData>;
+  addCanvasCommand$: Observable<any>
+  currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   drawingsConvertURI =  this.config.drawingsConvertURI;
+  featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
+
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing  = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
-
+  saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
+  editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) => this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
    constructor(
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private config: DrawingsDataAccessConfig,
     private drawingsStateService: DrawingsStateService,
-    private licenseFacade:LicenseFacade
+    private licenseFacade:LicenseFacade,
     ) {
     super();
+    this.featureFlagData$ = this.licenseFacade.featureFlagData$;
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.allScales$ = this.drawingsFacade.allScales$;
@@ -46,7 +54,7 @@ export class SharedAnnotationStateService extends StateService {
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
      }
-  public setScale(scale, activeDrawing): void {
+  public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {
       this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
     }
