@@ -1,1 +1,9 @@
-<p>estimate-closeout-general-expenses works!</p>
+<div class="row" class="equipment-container text-center" *ngIf="updatedGeneralExpensePayload">
+  <mep-getab
+    [currencySymbol$]="currencySymbol$"
+    [currency$]="currency$"
+    (save)="onSaveGeneralExpense($event)"
+    [payloadModel]="updatedGeneralExpensePayload"
+  >
+  </mep-getab>
+</div>
