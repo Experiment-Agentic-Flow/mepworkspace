@@ -9,13 +9,21 @@ import { TakeoffIdentifier } from '../../models/takeoff-identifier';
   styleUrls: ['./item-quantity.component.scss'],
 })
 export class ItemQuantityComponent implements OnInit {
-  quantityForm: FormGroup;
+  @Input()
+  set quantityForm(value: FormGroup) {
+    this._quantityForm = value;
+  }
+  get quantityForm(): FormGroup {
+    return this._quantityForm;
+  }
+  private _quantityForm: FormGroup;
+
   quantityNumericRepresentation: number;
   @ViewChild('quantityInput') quantityInput: ElementRef;
 
   @Input() set value(value: number) {
     // HON-9107 Graphical takeoff with existing custom item: allow set/emit quantity for add-takeoff form (existing item) but not add-custom-item (new item) 
-    const isIncorrectTakeoffForm = ( this.takeoffMode === TakeoffMode.ExistingCustomItem && this.parentId !== TakeoffIdentifier.AddItem );
+    const isIncorrectTakeoffForm = (this.takeoffMode === TakeoffMode.ExistingCustomItem && this.parentId !== TakeoffIdentifier.AddItem);
     if (value === 0 || isIncorrectTakeoffForm) return;
     this.quantityNumericRepresentation = value;
     this.quantity?.setValue(value);
@@ -38,7 +46,7 @@ export class ItemQuantityComponent implements OnInit {
   @Output() quantityCleared = new EventEmitter();
   @Output() measureTypeChanged = new EventEmitter();
 
-  constructor(private formBuilder: FormBuilder) {}
+  constructor(private formBuilder: FormBuilder) { }
 
   ngOnInit() {
     this.quantityForm = this.formBuilder.group({
@@ -77,8 +85,8 @@ export class ItemQuantityComponent implements OnInit {
     }
     this.quantityNumericRepresentation = event.value;
 
-    //This if is to stop expression changed error
-    if (event.value || event.previousValue){
+    // This is to stop expression changed error
+    if (event.value || event.previousValue) {
       this.emitValue();
     }
   }

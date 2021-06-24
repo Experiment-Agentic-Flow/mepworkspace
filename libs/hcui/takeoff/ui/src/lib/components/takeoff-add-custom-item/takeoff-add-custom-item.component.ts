@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
@@ -24,10 +24,12 @@ import {
   templateUrl: './takeoff-add-custom-item.component.html',
   styleUrls: ['./takeoff-add-custom-item.component.scss'],
 })
-export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
+export class TakeoffAddCustomItemComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
   @ViewChild('itemDetails') itemDetails;
-  @ViewChild('itemQuantity') itemQuantity: ItemQuantityComponent;
+
+  itemQuantity: ItemQuantityComponent;
+  @ViewChildren(ItemQuantityComponent) itemQuantityComponents: QueryList<ItemQuantityComponent>;
 
   @Output() customItemQuantityCleared = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
@@ -63,14 +65,19 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     }
   }
   @Input() isServerSideCalculationsEnabled: boolean;
-  _quantity;
+  private _quantity;
+
+  public get quantityControl() {
+    return this.itemQuantity?.quantityForm?.get('quantity') || undefined;
+  }
+
   itemForm: FormGroup;
   isFormSubmitted: boolean;
   priceLaborQuantity: PriceLaborQuantity;
   takeoffIdentifier = TakeoffIdentifier;
   alive = true;
 
-  constructor(private formBuilder: FormBuilder) {}
+  constructor(private formBuilder: FormBuilder) { }
 
   ngOnInit() {
     this.initPriceLaborQuantity();
@@ -89,6 +96,10 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         this.clearForm();
       }
     });
+  }
+
+  ngAfterViewInit() {
+    this.itemQuantity = this.itemQuantityComponents.first;
   }
 
   initPriceLaborQuantity() {
@@ -124,7 +135,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
   onMeasureTypeChanged(measureType: string) {
     this.itemForm.get('measureType').setValue(measureType);
-    if(this.itemQuantity) {
+    if (this.itemQuantity) {
       this.itemQuantity.measureType = measureType;
     }
     this.formUpdated.emit(this.mapToEstimateItem());
@@ -229,14 +240,17 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   }
 
   clearForm() {
+    if (this.itemQuantity) {
+      this.itemQuantity.quantityForm.reset();
+    }
     if (this.featureWbs) {
       this.itemForm.reset({
         workBreakdown: this.selectedWbsNode,
-        measureType: this.itemForm.get('measureType').value
+        measureType: this.itemForm.get('measureType').value,
       });
     } else {
       this.itemForm.reset({
-        measureType: this.itemForm.get('measureType').value
+        measureType: this.itemForm.get('measureType').value,
       });
     }
     this.initPriceLaborQuantity();
