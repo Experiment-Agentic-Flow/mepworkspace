@@ -1,4 +1,30 @@
-import { DrawingsLoaded, EditDrawingName, EditDrawingNameError, ConvertDrawing, ConvertDrawingSuccess, DeleteDrawing, LoadDrawings, EffectsInit, EditDrawingOrder, EditDrawingOrderError, ConvertDrawingError, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingRotationError, EditDrawingScale, EditDrawingScaleError, DrawingScalesLoaded, SelectDrawingScale, SetCalibratedDrawingScale, CalibratedScaleSaved, UnitsOfMeasurementLoaded, SelectDrawingIds, ClearSelectedDrawingIds } from './drawings.actions';
+import {
+  DrawingsLoaded,
+  EditDrawingName,
+  EditDrawingNameError,
+  ConvertDrawing,
+  ConvertDrawingSuccess,
+  DeleteDrawing,
+  LoadDrawings,
+  EffectsInit,
+  EditDrawingOrder,
+  EditDrawingOrderError,
+  ConvertDrawingError,
+  SelectDrawing,
+  ClearSelectedDrawing,
+  EditDrawingRotation,
+  EditDrawingRotationError,
+  EditDrawingScale,
+  EditDrawingScaleError,
+  DrawingScalesLoaded,
+  SelectDrawingScale,
+  SetCalibratedDrawingScale,
+  CalibratedScaleSaved,
+  UnitsOfMeasurementLoaded,
+  SelectDrawingIds,
+  ClearSelectedDrawingIds,
+  DeleteDrawingSuccess
+} from './drawings.actions';
 import {
   DrawingsState,
   initialState,
@@ -70,7 +96,7 @@ describe('Drawings Reducer', () => {
       expect(result.loaded).toBe(true);
     });
 
-    it('DeleteDrawing - should delete the drawing from state', () => {
+    it('DeleteDrawingSuccess - should delete the drawing from state', () => {
 
       const drawings = [
         createDrawings('drawing-1'),
@@ -79,7 +105,7 @@ describe('Drawings Reducer', () => {
       ];
 
       const state: DrawingsState = <DrawingsState>{ drawingsList: drawings };
-      const action = new DeleteDrawing('drawing-2');
+      const action = new DeleteDrawingSuccess('drawing-2');
       const result: DrawingsState = drawingsReducer(state, action);
       expect(result.drawingsList.filter(d => d.id === 'drawing-2')).toEqual([]);
     });

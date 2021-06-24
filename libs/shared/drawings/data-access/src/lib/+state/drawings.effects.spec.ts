@@ -209,6 +209,18 @@ describe('DrawingsEffects', () => {
       );
     });
 
+    it('should only emit ConvertDrawingSuccess action with the payload if estimateId is not the same from action.estimateId ', () => {
+      actions$ = hot('-a', { a: new ConvertDrawing('convert-id', 'filename', 'estimate-id-1', 'user-id') });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('-b|', { b: 'estimate-id-2' }));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.convertDrawing$).toBeObservable(
+          hot('--(a)', { a: new ConvertDrawingSuccess('convert-id') })
+      );
+    });
+
     it('should provide a message to the user when an error occurs', () => {
       actions$ = hot('a', { a: new ConvertDrawing('convert-id', 'filename.pdf', 'estimate-id', 'user-id') });
 
@@ -260,7 +272,7 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsServiceStub, 'deleteDrawing').and.returnValue(cold('a|', {}));
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.deleteDrawing$).toBeObservable(hot('a', { a: new DeleteDrawingSuccess() }));
+      expect(subject.deleteDrawing$).toBeObservable(hot('a', { a: new DeleteDrawingSuccess('drawing-id') }));
     });
 
     it('should call the toast service on failure', () => {
