@@ -1,14 +1,14 @@
 import { NavigationHelper } from '../../common/helpers/common/navigation.helper';
 import { HeaderPage } from '../../page-models/common/header.page';
 
-describe('Visual Elements: Create Estimate', () => {
-  let _navigationHelper = new NavigationHelper();
+xdescribe('Visual Elements: Create Estimate', () => {
+  // let _navigationHelper = new NavigationHelper();
 
-  beforeAll(async () => {
-    if (await new HeaderPage().IsUserSettingsDisplayed()) {
-      await _navigationHelper.Logout();
-    }
-  });
+  // beforeAll(async () => {
+  //   if (await new HeaderPage().IsUserSettingsDisplayed()) {
+  //     await _navigationHelper.Logout();
+  //   }
+  // });
 
   // describe('Visual Elements', () => {
   //   it('Create Estimate window contains all visual elements (Region: United States)', async () => {

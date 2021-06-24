@@ -32,6 +32,12 @@ describe('Add Item List', () => {
     await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
   });
 
+  afterAll(async () => {
+    await browser.sleep(3000);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
+  });
+
   describe('Modal Window - Element Requirements Scenarios', () => {
     it('Item List Name textbox character length', async () => {
       expect(await _modalPage.GetTextboxLength()).toBe(itemManagerResources.ModalTextboxMaxLength);
@@ -39,12 +45,12 @@ describe('Add Item List', () => {
 
     it('Cancel button is enabled', async () => {
       await _modalPage.ClickCancelButton();
-      expect(_modalPage.IsNewItemListModalDisplayed()).toBe(false);
+      expect(await _modalPage.IsNewItemListModalDisplayed()).toBe(false);
     });
 
     it('Add Item List button is disabled', async () => {
       await _modalPage.ClickSubmitButton();
-      expect(_modalPage.IsNewItemListModalDisplayed()).toBe(true);
+      expect(await _modalPage.IsNewItemListModalDisplayed()).toBe(true);
     });
   });
 

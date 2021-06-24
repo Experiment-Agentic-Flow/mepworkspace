@@ -1,104 +1,17 @@
-<div>
   <mep-drawings-canvas-base
-    (selectedDrawingChanged)="onselectedDrawingChanged($event)"
-    [disabledCanvasToolbar]="isNoDrawing"
+    [selectedItemId]="this.getItemId()"
+    [canvasContextMenuCommands]="takeoffCanvasContextMenuCommands"
     (scaleChanged)="onScaleChanged($event)"
-    (rotationChangedEvent)="onRotationChangedEvent($event)"
     (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
-    (calibrateClickedEvent)="onCalibrateClicked($event)"
+    (afterCalibrationComplete)="onCalibrateComplete($event)"
+    (runEnded)="endRun()"
+    (canvasAnnotationsUpdated)="updateAnnotationGroup($event)"
+    (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
+    (canvasContextMenuItemClicked)="processCanvasContextMenuCommandRequest($event)"
   >
-  </mep-drawings-canvas-base>
-</div>
+</mep-drawings-canvas-base>
 
-<div id="calibrationContainer" *transloco="let d; read: 'drawings.calibrate'">
-  <mep-calibrate-drawing-pane
-    #calibratePane
-    *ngIf="isCalibratePaneVisible"
-    [titleText]="d('title')"
-    [messageText]="d('message')"
-    [inputLabelText]="isMetric ? d('labelMetric') : d('labelUS')"
-    [inputPlaceholderText]="d('placeholder')"
-    [secondaryButtonText]="'cancel' | transloco"
-    [primaryButtonText]="d('setScale')"
-    [isInputRequired]="true"
-    [disablePrimaryButton]="!isCalibrationSet"
-    (secondaryButtonClicked)="onCalibrateCancel($event)"
-    (primaryButtonClicked)="onCalibrateComplete($event)"
-    (inputChanged)="onCalibrateInputChanged($event)"
-  >
-  </mep-calibrate-drawing-pane>
-</div>
-
-<div id="takeoffMasterContainer">
-  <!-- Delete Dialog -->
-  <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'graphicalTakeoff.deleteTakeoff'">
-    <dx-popup
-      id="deleteTakeoffItemDialog"
-      #deleteTakeoffDialog
-      class="delete-dialog graphical-takeoff-dialog"
-      [height]="'auto'"
-      [width]="'auto'"
-      [showTitle]="true"
-      title="{{ d('title') }}"
-      [dragEnabled]="false"
-      [shading]="true"
-      [closeOnOutsideClick]="true"
-      [showCloseButton]="false"
-      [(visible)]="isDeleteTakeoffDialogVisible"
-      (onHidden)="onDeleteTakeoffDialogHidden($event)"
-    >
-      <div *dxTemplate="let data of 'content'">
-        <div id="deleteDialogMessage" class="dialog-message">
-          {{ d('deleteMessage') }}
-        </div>
-        <div id="deleteDialogButtons" class="dialog-buttons">
-          <button id="button-cancel" class="t-button secondary-color" (click)="onDeleteTakeoffDialogHidden($event)">
-            {{ 'cancel' | transloco }}
-          </button>
-          <button id="button-delete" class="t-button danger-button" (click)="deleteTakeoff(takeoffIdToDelete, null)">
-            {{ d('deleteButton') }}
-          </button>
-        </div>
-      </div>
-    </dx-popup>
-  </div>
-  <mep-create-workspace-popup></mep-create-workspace-popup>
-  <!-- Canvas -->
-  <mep-canvas
-    id="canvas"
-    [activeDrawing]="activeDrawing$ | async"
-    [appSettings]="appSettings"
-    [isListExpanded]="false"
-    [userSettings]="activeUserSettings"
-    [canvasCommand]="activeCommand"
-    [runValid]="true"
-    [activeAnnotations]="activeAnnotations"
-    (notificationEvent)="onNotifyUser($event)"
-    [rotationChange]="currentRotation"
-    [notifyOnDelete]="true"
-    (dataChangedEvent)="onDataChanged($event)"
-    (inputRequiredEvent)="onCanvasInputRequiredEvent($event)"
-    [isCanvasRefreshEnabled]="isCanvasRefreshEnabled$ | async"
-    (toggleCanvasRefresh)="onEnableCanvasRefresh()"
-  >
-  </mep-canvas>
-
-  <dx-context-menu
-    [elementAttr]="{ id: 'context-menu' }"
-    [dataSource]="takeoffCanvasContextMenuCommands"
-    [width]="128"
-    target="#canvas"
-    (onItemClick)="onItemClick($event)"
-    (onShowing)="onShowing($event)"
-  >
-    <div *dxTemplate="let e of 'item'">
-      <div class="menu-item">
-        <span id="{{ e.id }}">{{ e.text }}</span>
-      </div>
-    </div>
-  </dx-context-menu>
-</div>
-<div id="takeoffBottom" [class.bottom-open]="(isBottomPanelOpen && isScaleSet) || isNoDrawing">
+<div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
   <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
     <mep-takeoff-toolbar
       #takeofftoolbar
@@ -116,7 +29,7 @@
     ></mep-takeoff-toolbar>
   </div>
   <takeoff-bottom-panel
-    [isPanelOpen]="(isBottomPanelOpen && (isScaleSet || activeBottomPanel === 'auditTrail')) || isNoDrawing"
+    [isPanelOpen]="isBottomPanelOpen"
     [activePanel]="activeBottomPanel"
     [customItemsDataSource]="customItemsDataSource"
     [customItemQuantity]="customItemQuantity"

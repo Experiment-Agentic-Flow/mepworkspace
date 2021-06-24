@@ -385,6 +385,9 @@
     },
     "shared-settings-feature": {
       "tags": ["scope:shared", "type:feature"]
+    },
+    "livecount-graphical-takeoff-feature": {
+      "tags": ["scope:livecount", "type:feature"]
     }
   }
 }
