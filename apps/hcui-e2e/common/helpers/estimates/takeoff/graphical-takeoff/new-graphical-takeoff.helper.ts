@@ -59,7 +59,7 @@ export class NewGraphicalTakeoffHelper {
     await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickTakeoffButton();
     await browser.sleep(3000);
-  
+
     if (measureType === 'Length Based') {
       await this.NewGraphicalTakeoffPage.ClickMeasureType();
       await this.NewGraphicalTakeoffPage.ClickItemIsToSelect(measureType);
@@ -96,6 +96,8 @@ export class NewGraphicalTakeoffHelper {
     await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickCustomItemButton();
     await browser.sleep(3000);
+    await this.NewGraphicalTakeoffPage.ClickCreateItemButton();
+    await browser.sleep(3000);
     await this.CustomItemPage.EnterValueInItemDescriptionTextbox(customItems[0]);
     await browser.sleep(3000);
     await this.CustomItemPage.EnterValueInCatalogNumber(customItems[1]);
@@ -122,7 +124,7 @@ export class NewGraphicalTakeoffHelper {
       default:
         break;
     }
-
+    
     await this.CustomItemPage.EnterValueInManufacturerGraphicalTextbox(customItems[6]);
     await browser.sleep(3000);
     await this.CustomItemPage.EnterValueInPriceGraphicalTextbox(customItems[7]);
@@ -168,7 +170,9 @@ export class NewGraphicalTakeoffHelper {
 
   public async SearchForManufacturersAndFilter(scale, takeoffList, itemToSearch) {
     await this.SearchForManufacturers(scale, takeoffList, itemToSearch);
+    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickManufacturerFilterIcon();
+    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(90000);
   }
 } // end NewGraphicalTakeoffHelper

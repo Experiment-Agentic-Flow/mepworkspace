@@ -49,6 +49,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   currencySymbol$: Observable<string>;
   drawingsConvertURI = this.config.drawingsConvertURI;
   featureFavoriteListMgmt$ = this.licenseFacade.featureFavoriteListMgmt$;
+  featureNewApplicationNavigation$: Observable<boolean>;
   isAddTakeoffItemSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   isBusy$: Observable<boolean>;
   isCanvasRefreshEnabled$ = this.annotationsFacade.isCanvasRefreshEnabled$;
@@ -161,59 +162,13 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.isManageWbsSliderOpened$ = this.wbsFacade.isManageWbsSliderOpened$;
     this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
+    this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
   }
 
   public setScale(scale, activeDrawing): void {
     if (scale && activeDrawing) {
       this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
     }
-  }
-
-  ngOnDestroy() {
-    this.alive = false;
-  }
-
-  getDefaultKeybindings() {
-    const bindings = {};
-    bindings[KEY_BINDING_ACTION.pan] = 'p';
-    bindings[KEY_BINDING_ACTION.select] = 's';
-    bindings[KEY_BINDING_ACTION.count] = 'c';
-    bindings[KEY_BINDING_ACTION.length] = 'l';
-    bindings[KEY_BINDING_ACTION.polygon] = 'a';
-    bindings[KEY_BINDING_ACTION.search] = 'f';
-    bindings[KEY_BINDING_ACTION.disconnect] = 'g';
-    bindings[KEY_BINDING_ACTION.uncount] = 'Shift';
-    bindings[KEY_BINDING_ACTION.adder] = 'Space';
-    bindings[KEY_BINDING_ACTION.polar] = 'Control';
-    return bindings;
-  }
-
-  getDefaultUserSettings(userId) {
-    const userSettings = {
-      userId: userId,
-      activeIndustry: 0,
-      activeJobid: '',
-      activeDrawingid: '',
-      activeLayerId: '',
-      activeStyleId: '',
-      drawingPosition: '',
-      shadowsEnabled: false,
-      adderValue: 0,
-      showOnDrawing: true,
-      keybindings: this.getDefaultKeybindings(),
-      snapAngles: this.getSnapAngles(45),
-    };
-
-    return userSettings;
-  }
-
-  getSnapAngles(interval) {
-    const snapAngles = [];
-    for (let i = 0; i <= 360; i += interval) {
-      snapAngles.push(i);
-    }
-
-    return snapAngles;
   }
 
   reloadAuditTrail() {
@@ -223,4 +178,9 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   toggleManageWbsSlider(isOpened: boolean) {
     this.wbsFacade.toggleManageWbsSlider(isOpened);
   }
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
+
 }

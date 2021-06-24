@@ -178,6 +178,8 @@ export class BreakdownFactoringHelper {
 
     if (newFullScreen) {
       await browser.sleep(3000);
+      await this.NewGraphicalTakeoffPage.ClickSearchIcon();
+      await browser.sleep(3000);
       await this.NewGraphicalTakeoffPage.ClickContentSource();
       await browser.sleep(3000);
       await this.NewGraphicalTakeoffPage.ClickContentSourceToSelect(BranchWiringResources.TradeService);

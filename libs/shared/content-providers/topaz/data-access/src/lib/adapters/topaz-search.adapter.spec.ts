@@ -39,6 +39,13 @@ describe('TopazSearchAdapter', () => {
     expect(subject.paginationMode).toEqual('client');
   });
 
+  describe('Keyword Search', () => {
+    it('should be configured to support keyword search', () => {
+      const subject = TestBed.inject(TopazSearchAdapter);
+      expect(subject.keywordSearchSupported).toEqual(true);
+    });
+  });
+
 
   describe('runSearchQuery()', () => {
     it('should perform a keyword search', () => {

@@ -136,6 +136,7 @@
       "@hcworkspace/hcui/shared/feature": ["libs/hcui/shared/feature/src/index.ts"],
       "@hcworkspace/teklamep/shared/filters": ["libs/teklamep/shared/filters/src/index.ts"],
       "@hcworkspace/shared/annotations/feature": ["libs/shared/annotations/feature/src/index.ts"],
+      "@hcworkspace/livecount/graphical-takeoff/feature": ["libs/livecount/graphical-takeoff/feature/src/index.ts"],
       "@hcworkspace/shared/settings/feature": ["libs/shared/settings/feature/src/index.ts"]
     }
   },

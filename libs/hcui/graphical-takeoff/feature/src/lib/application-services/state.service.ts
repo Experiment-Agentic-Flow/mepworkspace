@@ -32,6 +32,7 @@ export abstract class StateService {
   abstract drawingsConvertURI: string;
   abstract estimateIndustry$: Observable<any>;
   abstract featureFavoriteListMgmt$: Observable<boolean>;
+  abstract featureNewApplicationNavigation$: Observable<boolean>;
   abstract isAddTakeoffItemSliderOpened$: Observable<boolean>;
   abstract isCanvasRefreshEnabled$: Observable<boolean>;
   abstract isCustomItemSpinnerVisible$: Observable<any>;
@@ -66,7 +67,6 @@ export abstract class StateService {
   abstract deleteDrawing(drawingId: string);
   abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
   abstract estimateItemServiceGetConfiguration(datasource: DataSource, requestOptions: RequestOptions);
-  abstract getDefaultUserSettings(userId: string);
   abstract loadAllScales();
   abstract loadAnnotationsForDrawing(drawingId: string);
   abstract reloadAuditTrail();
