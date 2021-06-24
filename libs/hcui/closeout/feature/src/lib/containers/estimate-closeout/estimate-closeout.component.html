@@ -8,11 +8,16 @@
   <div class="row flex-x1-nowrap h-90 w-80 white-bg footer-margin-bottom closeout-container" id="estimateCloseout">
     <div class="col">
       <div class="row">
-        <div class="col-1 py-2"></div>
-        <div class="col-10 py-2">
+        <ng-container *ngIf="isOnFinalPricing; else regularCloseoutPageLayout">
+          <div class="col-1 py-2"></div>
+          <div class="col-10 py-2">
+            <router-outlet></router-outlet>
+          </div>
+          <div class="col-1 py-2"></div>
+        </ng-container>
+        <ng-template #regularCloseoutPageLayout>
           <router-outlet></router-outlet>
-        </div>
-        <div class="col-1 py-2"></div>
+        </ng-template>
       </div>
     </div>
   </div>
