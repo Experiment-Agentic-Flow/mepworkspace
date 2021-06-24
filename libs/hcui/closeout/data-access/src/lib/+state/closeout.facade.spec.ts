@@ -14,12 +14,13 @@ import { LaborLoaded, ResetFinalPricing, LoadTotalLabor, LoadLabor, StartLabor, 
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LoadFinalPricing, CreateFinalPricingPayloadModel, UpdateTotals,
   UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel,
   UpdateSubContractorsPricingModel, LoadBreakdown, CreateBreakdownPayloadModel, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel,
-  UpdateDrawingsBreakdownsModel, ApiErrorCloseout, UpdateWbsBreakdownsModel, LoadTotalLaborUsingLineItemData, LoadTotalLaborFromLineItem, LoadLaborDetailFromLineItem, LoadTotalPriceFromLineItem } from './closeout.actions';
+  UpdateDrawingsBreakdownsModel, ApiErrorCloseout, UpdateWbsBreakdownsModel, LoadTotalLaborUsingLineItemData, LoadTotalLaborFromLineItem, LoadLaborDetailFromLineItem, LoadTotalPriceFromLineItem, LoadFinalPricingUsingLineItemData } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
 import { CloseoutService } from '../services/closeout.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { closeoutQuery } from './closeout.selectors';
 import { EMPTY, of } from 'rxjs';
+import { BreakdownsPayload } from '../models';
 
 interface TestSchema {
   closeouts: CloseoutState;
@@ -174,6 +175,21 @@ describe('CloseoutFacade', () => {
     const spy = spyOn(store, 'dispatch');
     facade.loadFinalPricing();
     expect(spy).toHaveBeenCalledWith(new LoadFinalPricing());
+  });
+
+  it('loadFinalPricingUsingLineItemData() should dispatch LoadFinalPricingUsingLineItemData', () => {
+    const selectedEstimateId = 'test';
+    const lineItemPayload: BreakdownsPayload = {
+      wbsBreakdowns: [],
+      drawingBreakdowns: [],
+      systemBreakdowns: [],
+      totalLabor: 0,
+      totalPrice: 0
+    }
+    const spy = spyOn(store, 'dispatch');
+
+    facade.loadFinalPricingUsingLineItemData(selectedEstimateId, lineItemPayload);
+    expect(spy).toHaveBeenCalledWith(new LoadFinalPricingUsingLineItemData({selectedEstimateId, lineItemPayload}));
   });
 
   it('resetFinalPricing() should dispatch ResetFinalPricing', () => {

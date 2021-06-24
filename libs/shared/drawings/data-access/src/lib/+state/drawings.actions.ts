@@ -101,7 +101,7 @@ export class DeleteDrawing implements Action {
 
 export class DeleteDrawingSuccess implements Action {
   readonly type= DrawingsActionTypes.DeleteDrawingSuccess;
-
+  constructor(public drawingId: string) {}
 }
 
 export class EditDrawingName implements Action {

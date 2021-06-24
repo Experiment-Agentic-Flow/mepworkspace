@@ -107,6 +107,16 @@ describe('TakeoffStateService', () => {
     expect(emits[0]).toEqual(true);
   });
 
+  it('should set "featureNewApplicationNavigation$" to value of "featureNewApplicationNavigation$" flag from the license facade', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureNewApplicationNavigation$ = of(true);
+
+    const emits = [];
+    const subject = TestBed.inject(TakeoffStateService);
+    subject.featureNewApplicationNavigation$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
+  });
 
   it('should provide "contentProvider$"', () => {
     const providerFactory = TestBed.inject(ContentProviderFactory);
