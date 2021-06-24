@@ -40,8 +40,9 @@ describe('Full screen takeoff, Edit assemblies tests', () => {
             await new EstimateTakeoffPage().clickSearchButton();
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
             await new EstimateTakeoffPage().clickAuditTrailButton();
-            await browser.sleep(3000);
+            await browser.sleep(2000);
             await new AuditTrailPage().gridUSElectrical.enterNewValueInGridCell(1,AuditTrailGridUSElectricalColumns.Quantity, '5.00', protractor.Key.ENTER);
+            await browser.sleep(3000);
         })
 
         it('should display correct column values in audit trail grid when assembly quantity is changed', async () => {
