@@ -103,32 +103,6 @@ describe('Favorites Provider Config', () => {
       mockStateService = TestBed.inject(StateService);
     });
 
-    it('should not return \'itemType\' and \'size\' columns if licence is Swiss', () => {
-      mockStateService.featureFlagData$ = of({
-        TruEst_UKLicense: false,
-        TruEst_SwissLicense: true
-      });
-
-      const subject = TestBed.inject(FavoritesContentProvider);
-      const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;
-
-      const columns = columnDefs.filter(col => ['itemType', 'size'].includes(col.dataField));
-      expect(columns.length).toEqual(0);
-    });
-
-    it('should not return and \'itemType\' if licence is UK', () => {
-      mockStateService.featureFlagData$ = of({
-        TruEst_UKLicense: true,
-        TruEst_SwissLicense: false
-      });
-
-      const subject = TestBed.inject(FavoritesContentProvider);
-      const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;
-
-      const columns = columnDefs.filter(col => ['itemType'].includes(col.dataField));
-      expect(columns.length).toEqual(0);
-    });
-
     it('should return all the columns', () => {
       const subject = TestBed.inject(FavoritesContentProvider);
       const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;
