@@ -22,10 +22,12 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   }
   tabs = [
     { name: 'userSettings.userSettings',
-      disabled: false
+      disabled: false,
+      template: 'userSettings'
     },
     { name: 'userSettings.scales',
-      disabled: false
+      disabled: false,
+      template: 'scaleSettings'
     }
   ];
 
