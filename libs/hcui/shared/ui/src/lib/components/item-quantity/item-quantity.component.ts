@@ -76,7 +76,11 @@ export class ItemQuantityComponent implements OnInit {
       this.quantity.setValue(undefined);
     }
     this.quantityNumericRepresentation = event.value;
-    this.emitValue();
+
+    //This if is to stop expression changed error
+    if (event.value || event.previousValue){
+      this.emitValue();
+    }
   }
 
   cancelForm() {

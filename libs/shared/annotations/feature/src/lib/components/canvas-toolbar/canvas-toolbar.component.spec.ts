@@ -12,10 +12,14 @@ import { HotkeysService } from 'angular2-hotkeys';
 import { of } from 'rxjs';
 import { CanvasToolbarComponent } from './canvas-toolbar.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { StateService as applicationStateService } from '../../application-services/state.service';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 const takeoffStateServiceStub = <any>{
   selectedEstimateId$: of(),
+}
+const stateServiceStub = <any>{
+  featureFlagData$: of(),
 }
 
 describe('CanvasToolbarComponent', () => {
@@ -24,7 +28,7 @@ describe('CanvasToolbarComponent', () => {
 
   const drawingFacadeStub = <any>{
     loaded$: of([]),
-    loadAll() {},
+    loadAll() { },
     allDrawingScales$: of([]),
     activeDrawingScale$: of({}),
     selectedDrawing$: of({
@@ -55,8 +59,8 @@ describe('CanvasToolbarComponent', () => {
     selectedScale$: of({}),
     suggestedScale$: of({}),
     allDrawings$: of(),
-    loadAllScales() {},
-    editDrawingScale() {}
+    loadAllScales() { },
+    editDrawingScale() { }
   };
   const translocoServceStub = {
     translateObject() { },
@@ -67,17 +71,18 @@ describe('CanvasToolbarComponent', () => {
   };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [ CanvasModule, HcuiDrawingsFeatureModule, FormsModule, NgSelectModule, UiCommonModule,TranslocoLocaleModule,TranslocoTestingModule ],
-      declarations: [ CanvasToolbarComponent, ToolbarComponent, DrawingRotationComponent ],
+      imports: [CanvasModule, HcuiDrawingsFeatureModule, FormsModule, NgSelectModule, UiCommonModule, TranslocoLocaleModule, TranslocoTestingModule],
+      declarations: [CanvasToolbarComponent, ToolbarComponent, DrawingRotationComponent],
       providers: [
         { provide: HotkeysService, useFactory: () => ({ add: () => { } }) },
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: StateService, useFactory: () => takeoffStateServiceStub },
+        { provide: applicationStateService, useFactory: () => stateServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServceStub }
       ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -107,7 +112,7 @@ describe('CanvasToolbarComponent', () => {
     component.previousScaleId = null;
     component.previousScale = null;
     component.availableScales = [];
-    component.selectedScale = { };
+    component.selectedScale = {};
 
     fixture.detectChanges();
 
@@ -125,7 +130,7 @@ describe('CanvasToolbarComponent', () => {
 
     expect(component._selectedScaleId).toEqual('test-scale-2');
     expect(component.previousScale).toEqual({ id: 'test-scale-1' });
-    expect(component.previousScaleId).toEqual('test-scale-1' );
+    expect(component.previousScaleId).toEqual('test-scale-1');
   });
 
   it('should emit toolSelected event when onToolSelected() is called', () => {
@@ -150,6 +155,16 @@ describe('CanvasToolbarComponent', () => {
     fixture.detectChanges();
 
     expect(scaleChangedSpy).toHaveBeenCalled();
+  });
+  
+  it('should reset previousScale when resetPreviousScale() is called', () => {
+    component.previousScale = { id: 'test-scale-1' };
+    component.previousScaleId = "5";
+
+    component.resetPreviousScale();
+
+    expect(component.previousScale).toBeNull();
+    expect(component.previousScaleId).toEqual("");
   });
 
   it('should open the scale dropdown by default when the scale is not set', fakeAsync(() => {
