@@ -5112,6 +5112,9 @@
               "apps/livecount/src/styles.scss"
             ],
             "scripts": ["node_modules/jquery/dist/jquery.js"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/livecount/src/styles"]
+            },
             "allowedCommonJsDependencies": ["devextreme", "flat"]
           },
           "configurations": {
@@ -5676,7 +5679,10 @@
           "options": {
             "main": "libs/shared/annotations/feature/src/test.ts",
             "tsConfig": "libs/shared/annotations/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/shared/annotations/feature/karma.conf.js"
+            "karmaConfig": "libs/shared/annotations/feature/karma.conf.js",
+            "stylePreprocessorOptions": {
+              "includePaths": ["trimbleThemes/hcui"]
+            }
           },
           "outputs": ["testreports/shared-annotations-feature"]
         }
