@@ -101,7 +101,5 @@ export class CreateEstimatePage {
         await this.EventHandler.Click(this.createEstimateButton);
         await browser.sleep(1000);
       };
-
-
-
+      
 }; // end CreateEstimatePage
