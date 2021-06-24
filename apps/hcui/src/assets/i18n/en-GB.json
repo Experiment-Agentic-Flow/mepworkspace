@@ -1596,6 +1596,7 @@
     "showOnCanvasRequired": "Show On Drawing is required",
     "minValueForAdderValue":"Minimum value should be 0",
     "maxValueForAdderValue":"Maximum value should be 50",
-    "userSettingssavedSuccess":"saved successfully"
+    "userSettingssavedSuccess":"saved successfully",
+    "scales": "Scales"
   }
 }
