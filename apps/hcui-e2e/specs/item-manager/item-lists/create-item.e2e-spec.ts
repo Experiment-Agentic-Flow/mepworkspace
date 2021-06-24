@@ -29,19 +29,31 @@ describe('Create new item', () => {
       );
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
+      await browser.sleep(3000);
     }
   });
 
   afterEach(async () => {
     await _itemManagerHelper.Cleanup();
+    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
+  });
+
+  afterAll(async () => {    
+    await browser.sleep(3000);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
   });
 
   describe('Create new item for United States companies', () => {
     it('should create new item under item list for US Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
+      await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
+      await browser.sleep(3000);
       await _headerPage.ClickUserSettings();
+      await browser.sleep(3000);
       await _headerPage.ClickItemManagerLink();
       await browser.sleep(3000);
       await _itemManagerHelper.DisplayAddNewItemListModal();
@@ -63,7 +75,7 @@ describe('Create new item', () => {
         CustomItemListsResources.LengthBased
       );
       await browser.sleep(3000);
-
+      
       await browser.takeScreenshot().then(png => {
         _screenshotHandler.writeScreenShot(png);
       });

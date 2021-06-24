@@ -8,9 +8,20 @@ import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
-  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule.init(), HcuiSharedUiModule, HcuiSharedFeatureModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init(),
+    HcuiSharedUiModule,
+    HcuiSharedFeatureModule,
+    NgSelectModule,
+    ReactiveFormsModule
+  ],
   declarations: [AssemblyDetailsComponent, TakeoffAddCustomItemComponent, TakeoffAddItemComponent],
   exports: [AssemblyDetailsComponent, TakeoffAddCustomItemComponent, TakeoffAddItemComponent],
 })

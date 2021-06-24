@@ -1,6 +1,6 @@
-import { Component, Input, OnChanges, Output, EventEmitter, ViewChild } from '@angular/core';
+import { Component, Input, OnChanges, Output, EventEmitter, ViewChild, OnInit } from '@angular/core';
 import { EstimateLineItem, TakeoffMode, WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Observable } from 'rxjs';
 import {
   ContentViewType,
@@ -14,7 +14,7 @@ import {
   templateUrl: './takeoff-add-item.component.html',
   styleUrls: ['./takeoff-add-item.component.scss'],
 })
-export class TakeoffAddItemComponent implements OnChanges {
+export class TakeoffAddItemComponent implements OnChanges, OnInit {
   @ViewChild('itemQuantity', { static: false }) itemQuantity: ItemQuantityComponent;
 
   @Input() estimateLineItem: EstimateLineItem;
@@ -34,6 +34,8 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Input() isBaseManageWbsEnabled$: Observable<boolean>;
   @Input() userId: string = undefined;
   @Input() isServerSideCalculationsEnabled: boolean;
+  @Input() sizes: string[] = [];
+  @Input() isFormSubmitted: boolean = false;
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
@@ -41,6 +43,7 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Output() estimateLineItemQuantityChanged = new EventEmitter<number>();
   @Output() measureTypeChanged = new EventEmitter();
   @Output() manageWbsOptionClicked = new EventEmitter();
+  @Output() sizeChanged = new EventEmitter<string>();
 
   priceLaborQuantity: PriceLaborQuantity;
   itemForm: FormGroup;
@@ -49,11 +52,20 @@ export class TakeoffAddItemComponent implements OnChanges {
   constructor(private formBuilder: FormBuilder) {}
 
   ngOnInit() {
-    this.itemForm = this.formBuilder.group({});
+    this.itemForm = this.formBuilder.group({
+      selectedSizeFormControl: new FormControl(null, [this.sizeRequiredValidator.bind(this)]),
+    });
 
     if (this.featureWbs) {
       this.itemForm.addControl('workBreakdown', new FormControl(null));
     }
+  }
+
+  sizeRequiredValidator(control: AbstractControl) {
+    if (this.sizes?.length > 1 && !this.itemForm?.controls['selectedSizeFormControl']?.value) {
+      return { required: true };
+    }
+    return null;
   }
 
   ngOnChanges() {
@@ -65,6 +77,12 @@ export class TakeoffAddItemComponent implements OnChanges {
   }
 
   onTakeoffItemSubmitted(quantity: number) {
+    this.isFormSubmitted = true;
+
+    if (!this.itemForm?.valid) {
+      return;
+    }
+
     this.estimateLineItem.quantity = quantity;
     this.updateEstimateLineItemPriceLabor();
 
@@ -76,6 +94,7 @@ export class TakeoffAddItemComponent implements OnChanges {
     };
 
     this.estimateLineItemSubmitted.emit({ estimateItem: this.estimateLineItem, node: selectedNode });
+    this.isFormSubmitted = false;
   }
 
   onQuantityCleared() {
@@ -84,6 +103,7 @@ export class TakeoffAddItemComponent implements OnChanges {
 
   onCancelForm() {
     this.formCanceled.emit();
+    this.isFormSubmitted = false;
   }
 
   onManageWbsClicked() {
@@ -127,6 +147,10 @@ export class TakeoffAddItemComponent implements OnChanges {
     this.estimateLineItem.priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
   }
 
+  onSizeChanged(sizeId: string){
+    this.sizeChanged.emit(sizeId);
+  }
+  
   get sizeString(): string {
     if (
       this.viewType === ContentViewType.Swiss ||

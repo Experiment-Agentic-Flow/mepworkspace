@@ -26,10 +26,12 @@ describe('Add Folder', () => {
 
   beforeEach(async () => {
     await new ItemManagerHelper().DisplayAddNewFolderModal();
-  });
+  });  
 
-  afterEach(async () => {
-    await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+  afterAll(async () => {
+    await browser.sleep(3000);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
   });
 
   describe('Modal Window - Element Requirements Scenarios', () => {
@@ -39,12 +41,12 @@ describe('Add Folder', () => {
 
     it('Cancel button is enabled', async () => {
       await _modalPage.ClickCancelButton();
-      expect(_modalPage.IsNewFolderModalDisplayed()).toBe(false);
+      expect(await _modalPage.IsNewFolderModalDisplayed()).toBe(false);
     });
 
     it('Add Folder button is disabled', async () => {
       await _modalPage.ClickSubmitButton();
-      expect(_modalPage.IsNewFolderModalDisplayed()).toBe(true);
+      expect(await _modalPage.IsNewFolderModalDisplayed()).toBe(true);
     });
   });
 
