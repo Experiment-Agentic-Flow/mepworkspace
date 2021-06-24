@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, ChangeDetectorRef } from '@angular/core';
+import { Component, Output, EventEmitter, Input, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import _ from 'lodash';
 import { ConversionResult, Page, UploadRequest, UploadRequestResponse, AzureSignalRService } from '@hcworkspace/shared/drawings/data-access';
@@ -7,7 +7,7 @@ import { ConversionResult, Page, UploadRequest, UploadRequestResponse, AzureSign
   selector: 'mep-file-upload-serverless',
   templateUrl: './file-upload-serverless.component.html'
 })
-export class FileUploadServerlessComponent {
+export class FileUploadServerlessComponent implements OnDestroy {
   fileArray = [];
   selectedConvertType = 'PNG';
   filesToUpload: File[] = null;
@@ -49,6 +49,12 @@ export class FileUploadServerlessComponent {
   constructor(
     private azureSignalRService: AzureSignalRService,
     private changeDetectorRef: ChangeDetectorRef) { }
+
+  ngOnDestroy(): void {
+    this._pendingConversions?.forEach(x => {
+      this.azureSignalRService.disconnectFrom(x.conversionId);
+    });
+  }
 
   private setPendingConversions() {
     this.selectedConversionId.next(this.pendingConversions[0].conversionId);
@@ -94,7 +100,7 @@ export class FileUploadServerlessComponent {
           return;
         }
 
-        if (conversionResult?.pages?.findIndex(x => x.pageNumber === page.pageNumber) != -1) {
+        if (conversionResult?.pages?.findIndex(x => x.pageNumber === page.pageNumber) !== -1) {
           return;
         }
 
@@ -108,7 +114,7 @@ export class FileUploadServerlessComponent {
         }
 
         if (conversionResult.pages.length === conversionResult.expectedPageCount) {
-          this._pendingConversions.find(x => x.conversionId == conversionResult.conversionId).converted = true;
+          this._pendingConversions.find(x => x.conversionId === conversionResult.conversionId).converted = true;
           conversionResult.converted = true;
 
           const lastModified = conversionResult.pages.map(x => x.modified).sort((m1, m2) => m1 < m2 ? 1 : -1)[0];

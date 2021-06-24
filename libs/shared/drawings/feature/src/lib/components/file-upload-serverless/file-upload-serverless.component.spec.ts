@@ -345,5 +345,30 @@ describe('UploadServerlessComponent', () => {
       expect(subject.conversionResults[0].pageCount).toEqual(1);
       expect(subject.conversionResults[0].started).toEqual(new Date(page.uploaded));
     });
+    
+    fit(`should disconnect all pending conversions signalR connections on destroy`, () => {
+      const conversion2 = {
+        conversionId: "dummy-conversion-id-2",
+        metadata: metadata,
+        sharedUploadUrl: "dummy-shared-upload-url-2",
+        uploaded: true,
+        converted: false
+      };
+
+      const pendingConversions = [conversion, conversion2];
+
+      subject.isHubConnectionInitialized = false;
+      subject.conversionResults = null;
+
+      const azureServiceSpy = spyOn(azureSignalRService, "disconnectFrom").and.callFake((() => new Promise((resolve, _) => { })))
+      subject.pendingConversions = pendingConversions;
+
+      subject.ngOnDestroy();
+
+      expect(azureServiceSpy).toHaveBeenCalledTimes(2);
+      expect(azureServiceSpy).toHaveBeenCalledWith(conversion.conversionId);
+      expect(azureServiceSpy).toHaveBeenCalledWith(conversion2.conversionId);
+    });
+
   })
 })
