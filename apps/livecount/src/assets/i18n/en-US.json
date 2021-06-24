@@ -320,6 +320,14 @@
     "ZM": "Zambia",
     "ZW": "Zimbabwe"
   },
+  "canvas": {
+    "endRun": "End Run",
+    "cancelRun": "Cancel Run",
+    "perimeter": "Perimeter",
+    "area": "Area",
+    "rectangleWorkspaceLabel": "Workspace",
+    "stickyNoteText": "Enter your note"
+  },
   "graphicalTakeoff" :{
     "upload": "Upload",
     "deleteTakeoff": {
@@ -330,7 +338,6 @@
     },
     "footer": {
       "scale": "Scale"
-
     },
     "drawingScale": {
       "noScaleSet": "No Scale Set"
@@ -358,6 +365,7 @@
       "zoomOut": "Zoom Out",
       "polygon": "Polygon",
       "dimension": "Dimension",
+      "rectangleWorkspace": "Rectangular Workspace",
       "highlighter": "Highlighter"
     },
     "drawingScale": {
