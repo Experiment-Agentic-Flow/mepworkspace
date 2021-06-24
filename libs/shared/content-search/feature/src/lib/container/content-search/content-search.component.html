@@ -1,6 +1,6 @@
 <div id="content-search-view">
   <div id="header-container">
-    <div id="search-panel">
+    <div id="search-panel" *ngIf="showSearchPanel$ | async">
       <mep-content-search-search-panel></mep-content-search-search-panel>
     </div>
     <div id="action-panel">

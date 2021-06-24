@@ -14,6 +14,7 @@ import { SharedContentProvidersTopazDataAccessModule } from "../shared-content-p
 export class TopazSearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'client';
   filterCategoriesSupported = false;
+  keywordSearchSupported = true;
 
   constructor(private topazSearchService: TopazSearchService) { }
 

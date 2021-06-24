@@ -799,4 +799,27 @@ describe('SitesPanelComponent', () => {
       expect(component.isEdit).toEqual(isEditStatus);
     })
   );
+  
+  it('onSelectedCountryChanged should set the selectedCountry with all detail when country code exist on accepted list', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+    translocoService.translateObject = () => <any>{ DE: 'DE' };
+    const translationSpy = spyOn(translocoService, 'translate').and.returnValue('Germany');
+
+    const expectedCountry = { code: 'DE', name: 'Germany' };
+
+    component.onSelectedCountryChanged('DE');
+    fixture.detectChanges();
+
+    expect(component.selectedCountry).toEqual(expectedCountry);
+  });
+
+  it('onSelectedCountryChanged should set the selectedCountry to null when country is not exist on accepted list', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+    translocoService.translateObject = () => <any>{ DE: 'DE' };
+
+    component.onSelectedCountryChanged('IMPOSIBLE');
+    fixture.detectChanges();
+
+    expect(component.selectedCountry).toBeNull();
+  });
 });

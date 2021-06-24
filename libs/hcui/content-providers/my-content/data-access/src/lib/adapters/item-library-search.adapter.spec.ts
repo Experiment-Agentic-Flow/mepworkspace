@@ -41,6 +41,13 @@ describe('ItemLibrarySearchAdapter', () => {
     expect(subject.paginationMode).toEqual('client');
   });
 
+  describe('Keyword Search', () => {
+    it('should be configured to support keyword search', () => {
+      const subject = TestBed.inject(ItemLibrarySearchAdapter);
+      expect(subject.keywordSearchSupported).toEqual(true);
+    });
+  });
+
 
   describe('Search', () => {
     it('should set the filterKey to the value of the last filter in the list then perform a keyword search', () => {
