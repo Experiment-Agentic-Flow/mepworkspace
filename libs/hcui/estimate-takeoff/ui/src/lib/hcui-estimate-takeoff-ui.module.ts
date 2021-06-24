@@ -16,6 +16,8 @@ import { FormsModule } from '@angular/forms';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { WorkBreakdownEditCellTemplateComponent } from './components/templates/work-breakdown-edit-cell-template.component';
 import { SourceCellTemplateComponent } from './components/templates/source-cell-template.component';
+import { SizeEditCellTemplateComponent } from './components/templates/size-edit-cell-template/size-edit-cell-template.component';
+import { SizeCellTemplateComponent } from './components/templates/size-cell-template/size-cell-template.component';
 
 @NgModule({
   imports: [
@@ -39,7 +41,9 @@ import { SourceCellTemplateComponent } from './components/templates/source-cell-
     WorkBreakdownCellTemplateComponent,
     WorkBreakdownEditCellTemplateComponent,
     QuantityCellTemplateComponent,
-    SourceCellTemplateComponent
+    SourceCellTemplateComponent,
+    SizeEditCellTemplateComponent,
+    SizeCellTemplateComponent
   ],
   exports: [
     TakeoffToolbarComponent,

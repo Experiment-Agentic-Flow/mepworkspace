@@ -6,6 +6,7 @@ import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/dr
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { DrawingsStateService } from './drawings-state.service';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('SharedAnnotationStateService', () => {
  const mockDrawingConfig = <any>{
@@ -14,6 +15,10 @@ describe('SharedAnnotationStateService', () => {
 
   const estimatesFacadeStub = {
     selectedEstimateId$: of('id')
+  }
+  
+  const licenseFacadeStub = <any>{
+    featureFlagData$: of()
   }
 
   beforeEach(() => {
@@ -24,6 +29,7 @@ describe('SharedAnnotationStateService', () => {
       providers: [
         SharedAnnotationStateService,
         { provide: DrawingsFacade, useValue: {} },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
@@ -36,8 +42,8 @@ describe('SharedAnnotationStateService', () => {
     const subject = TestBed.inject(SharedAnnotationStateService);
     expect(subject).toBeTruthy();
   });
-  
-   describe('SetScale', () => {
+
+   describe('setScaleOnDrawing', () => {
     it('Should call drawingsFacade.editDrawingScale if scale and active drawing are truthy', () => {
       const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
       drawingFacadeStub.editDrawingScale = () => {};
@@ -45,7 +51,7 @@ describe('SharedAnnotationStateService', () => {
       const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
-      subject.setScale({ id: 'ScaleId' }, { id: 'activeDrawId', scaleId: 'activeDrawScaleId' });
+      subject.setScaleOnDrawing({ id: 'ScaleId' }, { id: 'activeDrawId', scaleId: 'activeDrawScaleId' });
 
       expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' }, 'activeDrawScaleId');
     });
@@ -57,7 +63,7 @@ describe('SharedAnnotationStateService', () => {
       const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
-      subject.setScale('', { id: 'activeDrawId' });
+      subject.setScaleOnDrawing('', { id: 'activeDrawId' });
 
       expect(editDrawingScaleSpy).not.toHaveBeenCalled();
     });

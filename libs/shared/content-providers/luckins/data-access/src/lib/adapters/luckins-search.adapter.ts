@@ -19,7 +19,8 @@ import { TSIUniqueIdentifierPair } from '../models/luckins-identifier-pair.model
 export class LuckinsSearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'server';
   filterCategoriesSupported = true;
-  
+  keywordSearchSupported = true;
+
   private filterSearchKeys = [CategoryFilterKeys.minorRange.toString()];
   private searchResults = [];
 
