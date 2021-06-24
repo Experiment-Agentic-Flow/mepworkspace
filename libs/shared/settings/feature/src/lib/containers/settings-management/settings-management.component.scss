@@ -4,7 +4,7 @@
     font-weight: 700;
 }
 
-::ng-deep .user-settings-conatiner .dx-tabpanel > .dx-tabpanel-tabs .dx-tabs {
+::ng-deep .user-settings-container .dx-tabpanel > .dx-tabpanel-tabs .dx-tabs {
     background-color: $col_trimble_blue_mid;
     color: $col_trimble_blue_mid;
 }
@@ -15,23 +15,23 @@
     font-size: 16px;
 }
 
-::ng-deep .user-settings-conatiner .dx-tab {
+::ng-deep .user-settings-container .dx-tab {
     background-color: $col_trimble_blue_mid;
 }
-::ng-deep .user-settings-conatiner .dx-tabpanel > .dx-tabpanel-tabs .dx-tabs .dx-tab {
+::ng-deep .user-settings-container .dx-tabpanel > .dx-tabpanel-tabs .dx-tabs .dx-tab {
     color: $col_trimble_blue_mid;
 }
-::ng-deep .user-settings-conatiner .dx-tab.dx-tab-selected {
+::ng-deep .user-settings-container .dx-tab.dx-tab-selected {
    background-color:$col_white;
     color: #333;
 }
-::ng-deep .user-settings-conatiner .dx-tabpanel > .dx-tabpanel-tabs .dx-tabs .dx-tab .dx-tab-content {
+::ng-deep .user-settings-container .dx-tabpanel > .dx-tabpanel-tabs .dx-tabs .dx-tab .dx-tab-content {
     color: $col_white;
 }
-::ng-deep .user-settings-conatiner .dx-tabpanel > .dx-tabpanel-tabs .dx-tab.dx-tab-active .dx-tab-content,
+::ng-deep .user-settings-container .dx-tabpanel > .dx-tabpanel-tabs .dx-tab.dx-tab-active .dx-tab-content,
 .dx-tabpanel > .dx-tabpanel-tabs .dx-tab.dx-tab-selected .dx-tab-content {
     color: $col_trimble_blue_mid;
 }
-::ng-deep .user-settings-conatiner .dx-tab.dx-tab-selected .dx-tab-content .label-weight {
+::ng-deep .user-settings-container .dx-tab.dx-tab-selected .dx-tab-content .label-weight {
     color: $col_trimble_blue_mid;
 }
