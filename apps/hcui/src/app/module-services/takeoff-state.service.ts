@@ -9,13 +9,14 @@ import { PicklistsFacade, TakeoffPartView } from '@hcworkspace/hcui/picklist/dat
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffStateService extends StateService {
-  isUkLicense$: Observable<boolean>;
-  featureFlagData$: Observable<FeatureToggleData>;
-  isEUContent$: Observable<boolean>;
-  isCHLicense$: Observable<boolean>;
   contentProviders$: Observable<ContentProvider[]>;
   customItem$: Observable<TakeoffPartView>;
+  featureFlagData$: Observable<FeatureToggleData>;
+  featureNewApplicationNavigation$: Observable<boolean>;
   hideSystems$: Observable<boolean>;
+  isCHLicense$: Observable<boolean>;
+  isEUContent$: Observable<boolean>;
+  isUkLicense$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -32,5 +33,6 @@ export class TakeoffStateService extends StateService {
     this.customItem$ = this.picklistFacade.customItem$;
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.customItem$ = this.picklistFacade.customItem$;
+    this.featureNewApplicationNavigation$ = licenseFacade.featureNewApplicationNavigation$;
   }
 }

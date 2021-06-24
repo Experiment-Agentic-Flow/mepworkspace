@@ -113,7 +113,7 @@ export class DrawingsEffects {
   @Effect()
   deleteDrawing$ = this.actions$.pipe(
     ofType<EditDrawingName>(DrawingsActionTypes.DeleteDrawing),
-    concatMap((action) => this.drawingService.deleteDrawing(action.drawingId).pipe(mapTo(new DeleteDrawingSuccess()))),
+    concatMap((action) =>this.drawingService.deleteDrawing(action.drawingId).pipe(mapTo(new DeleteDrawingSuccess(action.drawingId)))),
     catchError(err => {
       this.toastService.error(this.translocoService.translate('drawings.deleteDrawingError'));
       return this.stateService.selectedEstimateId$.pipe(

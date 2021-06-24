@@ -5,7 +5,7 @@ import { of, EMPTY } from 'rxjs';
 import { Store, StoreModule } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
 import { Scale } from '../models/scale-model';
-import { TestBed } from '@angular/core/testing';
+import {fakeAsync, flush, TestBed} from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { StateService } from '../application-services/state.service';
 
@@ -75,19 +75,17 @@ describe('DrawingsFacade', () => {
       expect(converted).toEqual(<any>[{ estimateId: 'estimate-id-1' }]);
     });
 
-    it('should set an empty list of drawings for the current estimate if conversions is null', () => {
+    it('should return an empty list of drawings being converted for the current estimate if not available', fakeAsync(() => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(
-        drawingsQuery.getConvertingDrawings,
-        null
-      );
+      store.overrideSelector(drawingsQuery.getConvertingDrawings,null);
 
       const subject = TestBed.inject(DrawingsFacade);
 
       let converted;
       subject.convertingDrawings$.subscribe(drawings => converted = drawings);
-      expect(converted).toEqual([]);
-    });
+      flush();
+      expect(converted).toEqual(<any>[]);
+    }));
   });
 
   describe('allDrawings$', () => {
@@ -315,15 +313,15 @@ describe('DrawingsFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new SelectDrawingIds(['drawing-id-1', 'drawing-id-2']));
     });
-    
+
     describe('clearSelectedDrawingIds', () => {
       it('should dispatch a clearSelectedDrawingIds action', () => {
         const mockStore = TestBed.inject(Store);
         mockStore.dispatch = jasmine.createSpy('dispatch');
         const subject = TestBed.inject(DrawingsFacade);
-  
+
         subject.clearSelectedDrawingIds();
-  
+
         expect(mockStore.dispatch).toHaveBeenCalledWith(new ClearSelectedDrawingIds());
       });
     });
@@ -331,7 +329,7 @@ describe('DrawingsFacade', () => {
     it('should provide all drawing Ids', () => {
       const drawingIds: string[] = new Array<string>();
       drawingIds.push('drawing-id-1');
-      
+
       const store = TestBed.inject(MockStore)
 
       store.overrideSelector(

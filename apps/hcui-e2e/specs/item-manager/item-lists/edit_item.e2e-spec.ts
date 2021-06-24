@@ -64,6 +64,16 @@ describe('Edit an existing custom item', () => {
     await browser.sleep(1000);
     await _itemManagerPage.ClickDeleteButtonPopup();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    
+    await browser.sleep(3000);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
+  });
+
+  afterAll(async () => {    
+    await browser.sleep(3000);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
   });
 
   describe('Edit an existing custom item for United States companies', () => {

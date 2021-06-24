@@ -29,27 +29,25 @@ import { InstructionsService } from '../../services/instructions.service';
 //devnote: this component is in play only when the canvas is not present
 export class DetachedTicksheetComponent implements OnInit, OnDestroy {
   activeAuditTrail: AuditTrailRecord[] = null;
-
+  activeCommand = null;
   activeDrawing = null;
   activeDrawing$;
-
   activeEstimate = null;
-  activeCommand = null;
   alive = true;
-  currencySymbol$: Observable<string>;
   currency$ = this.estimatesFacade.currency$;
-  isEUContent: boolean;
-
-  showTakeoffInstructions$ = this.ticksheetService.showTakeoffInstructions$();
-  showScaleInstructions$ = this.ticksheetService.showScaleInstructions$(false);
-  loadTickSheetBusy$ = this.takeoffFacade.loaded$;
-  takeoffSaving$ = this.takeoffFacade.takeoffSaving$;
-  takeoffDeleting$ = this.takeoffFacade.takeoffDeleting$;
+  currencySymbol$: Observable<string>;
   isCreatingJobItem$ = this.picklistFacade.isCreatingJobItem$;
+  isEUContent: boolean;
   isGettingPricing$ = this.picklistFacade.isGettingPricing$;
-  selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
+  loadTickSheetBusy$ = this.takeoffFacade.loaded$;
   selectedEstimateId = '';
+  selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+  showScaleInstructions$ = this.ticksheetService.showScaleInstructions$(false);
+  showTakeoffInstructions$ = this.ticksheetService.showTakeoffInstructions$();
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
+  takeoffDeleting$ = this.takeoffFacade.takeoffDeleting$;
+  takeoffSaving$ = this.takeoffFacade.takeoffSaving$;
 
   constructor(
     private takeoffFacade: TakeoffFacade,
@@ -74,6 +72,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
         return selectedDrawing;
       })
     );
+    this.isNewApplicationNavigationEnabled$ = this.takeoffStateService.featureNewApplicationNavigation$;
   }
 
   ngOnInit() {
@@ -83,7 +82,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
         return getCurrencySymbol(data.toString(), 'narrow');
       })
     );
-
+      
     this.activeEstimate = this.estimatesFacade.selectedEstimate$;
     this.activeCommand = this.takeoffFacade.activeCommand$;
 

@@ -35,7 +35,7 @@ describe('ScalesService', () => {
     expect(service).toBeTruthy();
   }));
 
-  it('should call httpClient get with correct URL.', () => {
+  it('getScalesForTenant() should call httpClient get with correct URL.', () => {
     const service: ScalesService = TestBed.inject(ScalesService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
@@ -50,64 +50,23 @@ describe('ScalesService', () => {
     expect(testRequest.request.url).toEqual(url);
   });
 
-
-  it('should call httpClient get with correct URL and handle error', () => {
+  it('saveScale() should call httpClient put with correct URL.', () => {
     const service: ScalesService = TestBed.inject(ScalesService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingsFacade.allDrawingScales$ =  of();
     drawingConfig.drawingScalesURI = 'https://dev-canvasUtilities';
     const isMetric = false;
-    const selectedDrawingId = '1234';
-    const consoleSpy = spyOn(console, "error").and.callThrough()
-
-    service.getScalesForTenant(false, "1234").subscribe();
-    const url = `${drawingConfig.drawingScalesURI}/scale/list/${isMetric}/${selectedDrawingId}`;
-    const testRequest = httpTestingController.expectOne(url);
-
-    testRequest.error(new ErrorEvent("error!"));
-
-    expect(consoleSpy).toHaveBeenCalled();
-  });
-
-  it('should call httpClient put with correct URL.', () => {
-    const service: ScalesService = TestBed.inject(ScalesService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    drawingConfig.drawingScalesURI = 'https://dev-canvasUtilities';
-
-    const scale = {
-      id: "",
-      identifier: {},
-      drawingId: "",
-      name: "",
-      screenLength: 1,
-      screenUoM: null,
-      drawingLength: 1,
-      drawingUoM: null,
-      order: 1,
-      scaleType: {}
+    const scaleToSave = <any>{
+      id: '1234',
+      name: 'scale'
     };
 
-    service.saveScale(scale).subscribe();
+    service.saveScale(scaleToSave).subscribe();
     const url = `${drawingConfig.drawingScalesURI}/scale/`;
     const testRequest = httpTestingController.expectOne(url);
     expect(testRequest.request.method).toEqual('PUT');
     expect(testRequest.request.url).toEqual(url);
-    expect(testRequest.request.body).toEqual(scale);
   });
 
-
-  it('should call httpClient put with correct URL and handle error', () => {
-    const service: ScalesService = TestBed.inject(ScalesService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    drawingConfig.drawingScalesURI = 'https://dev-canvasUtilities';
-
-    const consoleSpy = spyOn(console, "error").and.callThrough()
-    service.saveScale(null).subscribe();
-
-    const url = `${drawingConfig.drawingScalesURI}/scale/`;
-    const testRequest = httpTestingController.expectOne(url);
-
-    testRequest.error(new ErrorEvent("error!"));
-
-    expect(consoleSpy).toHaveBeenCalled();
-  });
 });

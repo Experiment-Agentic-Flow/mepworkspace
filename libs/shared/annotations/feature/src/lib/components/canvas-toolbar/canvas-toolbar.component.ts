@@ -23,7 +23,7 @@ export class CanvasToolbarComponent implements OnInit {
   activeCommandId: string = null;
 
   @Input() tools: Array<CanvasCommand> = [];
-  @Input() activeDrawing: any;
+  @Input() activeDrawing: any; //Required as input to the mep-drawing-rotation component.
   @Input() availableScales: Scale[];
   @Input() isScaleSelectorDisabled = false;
   @Input() scaleDropDownPlaceholderText: string;
@@ -31,7 +31,7 @@ export class CanvasToolbarComponent implements OnInit {
   @Input() canRotate;
   @Input() set selectedScale(scale: any) {
     this.previousScaleId = this._selectedScaleId;
-    this.previousScale = this.availableScales.find(x => x.id == this.previousScaleId);
+    this.previousScale = this.availableScales.find(x => x.id === this.previousScaleId);
     this._selectedScaleId = scale?.id || '';
   }
   @Input() disabled = false;
@@ -71,6 +71,11 @@ export class CanvasToolbarComponent implements OnInit {
     if(!this.isScaleSelectorDisabled) {
       this.scaleSelector.open();
     }
+  }
+
+  resetPreviousScale(){
+    this.previousScale = null;
+    this.previousScaleId = "";
   }
 
   public ngOnInit(): void {
