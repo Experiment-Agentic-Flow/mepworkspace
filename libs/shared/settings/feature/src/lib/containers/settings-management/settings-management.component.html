@@ -5,11 +5,12 @@
       <div *dxTemplate="let tab of 'title'" id="tab-title">
         <span class="label-weight">{{t(tab.name)}}</span>
       </div>
-  
+
       <div *dxTemplate="let tab of 'item'">
-        <mep-user-settings [userSettingsViewModel]="userSettingsViewModel" (userSettingSavedEvent)="onUserSettingSaved($event)"></mep-user-settings> 
+        <mep-user-settings [userSettingsViewModel]="userSettingsViewModel" (userSettingSavedEvent)="onUserSettingSaved($event)"></mep-user-settings>
       </div>
-  
+
+      <
     </dx-tab-panel>
-  
+
   </div>
