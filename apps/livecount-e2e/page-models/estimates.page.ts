@@ -38,4 +38,8 @@ export class EstimatesPage {
         return await this.EventHandler.GetElementText(this.userAccountUserName);
     };
 
+    public async clickCreateEstimateButton() : Promise <any> {
+        return await this.EventHandler.GetElementText(this.createEstimateButton);
+    };
+
 }; // end EstimatesPage
