@@ -23,7 +23,6 @@ import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { HcuiTakeoffUiModule } from '@hcworkspace/hcui/takeoff/ui';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/annotations/feature';
-import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 export const graphicalTakeoffRoutes: Route[] = [
   {
     path: '',
@@ -58,6 +57,6 @@ export const graphicalTakeoffRoutes: Route[] = [
     SharedDrawingsFeatureModule,
     SharedAnnotationsFeatureModule,
   ],
-  declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent, GraphicalTakeoffCustomItemsOverviewComponent, CreateWorkspacePopupComponent]
+  declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent, GraphicalTakeoffCustomItemsOverviewComponent]
 })
 export class HcuiGraphicalTakeoffFeatureModule { }
