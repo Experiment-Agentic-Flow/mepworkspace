@@ -54,16 +54,13 @@ describe('EstimateTakeoffComponent', () => {
 
   describe('showFavoritesTakeoff$', () => { 
     [
-      { hasFeature: true, isCH: false, expected: true },
-      { hasFeature: true, isCH: true, expected: false },
-      { hasFeature: false, isCH: true, expected: false },
-      { hasFeature: false, isCH: false, expected: false }
+      { hasFeature: true, expected: true },
+      { hasFeature: false, expected: false },
     ]
-    .forEach( ( { hasFeature, isCH, expected } ) => {
-      it(`should be ${expected} when featureFavoriteListMgmt$ is ${hasFeature} and isSwissRegion$ is ${isCH}`, () => {
+    .forEach( ( { hasFeature, expected } ) => {
+      it(`should be ${expected} when featureFavoriteListMgmt$ is ${hasFeature}`, () => {
         const stateServiceStub = <StateService>TestBed.inject(StateService);
         stateServiceStub.featureFavoriteListMgmt$ = of(hasFeature);
-        stateServiceStub.isSwissRegion$ = of(isCH);
     
         const fixture = TestBed.createComponent(EstimateTakeoffComponent);
         const component = fixture.componentInstance;
