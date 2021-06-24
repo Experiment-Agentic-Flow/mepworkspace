@@ -121,12 +121,17 @@
 
 .item-header {
   top: 0;
+  width: 100%;
   text-align: center;
   font-weight: bold;
   font-size: 20px;
   padding-top: 14px;
   position: absolute;
   z-index: -1;
+}
+
+.item-header-new-application-navigation {
+  width: 0;
 }
 
 #actionToolBar{
