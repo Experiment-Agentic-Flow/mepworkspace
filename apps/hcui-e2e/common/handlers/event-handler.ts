@@ -1,5 +1,5 @@
 import { isThisHour } from 'date-fns';
-import { browser, protractor, ElementFinder } from 'protractor/built';
+import { browser, protractor, ElementFinder, element } from 'protractor/built';
 import { BrowserWaitHelper } from '../helpers/common/browser-wait.helper';
 import * as CommonResources from '../resources/common.resources.json';
 
@@ -31,6 +31,19 @@ export class EventHandler {
 
   public async CountOfElements(element: any) {
     return await element.count();
+  }
+
+  public async DoubleClick(element) {
+    await browser
+      .actions()
+      .mouseMove(element)
+      .perform()
+      .then(async function(x) {
+        await browser
+          .actions()
+          .doubleClick(protractor.Button.LEFT)
+          .perform();
+      });
   }
 
   public async GetElementAttribute(element: any, attribute: string, index?: number) {

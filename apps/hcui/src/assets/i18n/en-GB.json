@@ -353,8 +353,7 @@
     "myContent": "My Content",
     "companySettings": "Company Settings",
     "contacts": "Contacts",
-    "sites": "Sites",
-    "directCosts": "Direct Costs"
+    "sites": "Sites"
   },
   "systems": {
     "title": "Define your systems",
@@ -722,10 +721,12 @@
       "cancel": "Cancel",
       "itemDescription": "Item Description",
       "size": "Size",
+      "sizePlaceHolder": "Select size",
       "catalogNumber": "Catalogue Number",
       "noAssemblyItems": "No assembly items found",
       "itemIs": "Item Is",
-      "assemblyIs": "Assembly Is"
+      "assemblyIs": "Assembly Is",
+      "sizeRequired": "Size is required"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
@@ -1561,52 +1562,6 @@
       "hrs": "Hrs"
     }
   },
-  "directCosts": {
-    "createCost": "Create Cost",
-    "directCostsPanel": {
-      "panelTitleCreate": "Create Cost",
-      "cancelButton": "Cancel",
-      "createButton": "Create",
-      "category": "Category",
-      "categoryPlaceholder": "Select category",
-      "categoryRequired": "Category is required",
-      "quantityRequired": "Quantity is required",
-      "costRequired": "Cost is required",
-      "description": "Description",
-      "descriptionPlaceholder": "Enter description",
-      "descriptionRequired": "Description is required",
-      "status": "Status",
-      "pricing": "Pricing",
-      "quantity": "Quantity",
-      "quantityPlaceholder": "Enter quantity",
-      "cost": "Cost",
-      "costPlaceholder": "Enter cost",
-      "total": "Total"
-    },
-    "categories": {
-      "generalExpenses": "Overheads",
-      "labor": "Labour",
-      "material": "Material",
-      "rentalEquipment": "Prelims",
-      "subContractors": "Sub-contractors"
-    },
-    "statuses": {
-      "approved": "Approved",
-      "nonApproved": "Non approved"
-    },
-    "failedSaveDirectCost": "Failed to save direct cost",
-    "failedLoadDirectCosts": "Failed to load direct costs",
-    "grid": {
-      "category": "Category",
-      "description": "Description",
-      "status": "Status",
-      "creationDate": "Creation Date",
-      "approvedDate": "Approved Date",
-      "total": "Total",
-      "noData": "No data",
-      "noDataText": "There are no costs here! Click \"Create Cost\" to add your first cost to this list."
-    }
-  },
   "toolbarTemplates": {
     "editItemTooltip": "Edit Item",
     "deleteItemTooltip": "Delete Item",
@@ -1627,5 +1582,21 @@
     "myContent":"My Content",
     "contacts":"Contacts",
     "sites":"Sites"
+  },
+  "userSettings":{
+    "title":"Settings",
+    "userSettings":"User Settings",
+    "verticalLength": "Vertical Length",
+    "elevation":"Elevation",
+    "adder":"Adder",
+    "adderValue":"Adder Value",
+    "showOnCanvas":"Show On Drawing",
+    "enterOnlyNumber":"Enter only numbers",
+    "verticalLengthRequired": "Vertical Length is required",
+    "adderValueRequired": "Adder Value is required",
+    "showOnCanvasRequired": "Show On Drawing is required",
+    "minValueForAdderValue":"Minimum value should be 0",
+    "maxValueForAdderValue":"Maximum value should be 50",
+    "userSettingssavedSuccess":"saved successfully"
   }
 }

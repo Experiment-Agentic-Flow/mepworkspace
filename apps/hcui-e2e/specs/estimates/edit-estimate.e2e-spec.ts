@@ -13,6 +13,7 @@ import * as PagesResources from '../../common/resources/pages/pages.resources.js
 import { HeaderPage } from '../../page-models/common/header.page';
 import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.page';
 import { ItemManagerHelper } from '../../common/helpers/item-manager/item-manager.helper';
+import { browser } from 'protractor';
 
 describe('Edit Estimate', () => {
   const _dateHandler = new DateHandler();
@@ -38,6 +39,9 @@ describe('Edit Estimate', () => {
 
   afterAll(async () => {
     await _estimatesHelper.DeleteEstimate(_estimate.EstimateName);
+    await browser.sleep(3000);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
   });
 
   describe('Estimate Name', () => {

@@ -7,7 +7,8 @@ import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/
 import { Router } from '@angular/router';
 import { TranslocoModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
-import { of } from 'rxjs';
+import { of, from } from 'rxjs';
+import { sequenceEqual } from 'rxjs/operators';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 
@@ -21,7 +22,8 @@ describe('EstimateTakeoffComponent', () => {
     };
 
     const stateStub = <any> {
-      featureFavoriteListMgmt$: of(true)
+      featureFavoriteListMgmt$: of(true),
+      isSwissRegion$: of(false)
     };
 
     TestBed.configureTestingModule({
@@ -48,6 +50,28 @@ describe('EstimateTakeoffComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('showFavoritesTakeoff$', () => { 
+    [
+      { hasFeature: true, isCH: false, expected: true },
+      { hasFeature: true, isCH: true, expected: false },
+      { hasFeature: false, isCH: true, expected: false },
+      { hasFeature: false, isCH: false, expected: false }
+    ]
+    .forEach( ( { hasFeature, isCH, expected } ) => {
+      it(`should be ${expected} when featureFavoriteListMgmt$ is ${hasFeature} and isSwissRegion$ is ${isCH}`, () => {
+        const stateServiceStub = <StateService>TestBed.inject(StateService);
+        stateServiceStub.featureFavoriteListMgmt$ = of(hasFeature);
+        stateServiceStub.isSwissRegion$ = of(isCH);
+    
+        const fixture = TestBed.createComponent(EstimateTakeoffComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+    
+        component.showFavoritesTakeoff$.subscribe(val => expect(val).toBe(expected));
+      })
+    })
   });
 
   describe('custom item side panel', () => {
