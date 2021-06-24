@@ -8,64 +8,107 @@ import { DataPersistence } from '@nrwl/angular';
 import { hot, cold, getTestScheduler } from '@nrwl/angular/testing';
 import { DrawingsEffects } from './drawings.effects';
 import {
-  LoadDrawings, DrawingsLoaded, ConvertDrawing, ConvertDrawingError, DrawingsLoadError, EditDrawingName, EditDrawingNameError,
-  ConvertDrawingSuccess, DeleteDrawing, DeleteDrawingSuccess, EditDrawingOrder, EditDrawingOrderError, LoadDrawingScales, DrawingScalesLoadError, EditDrawingScale, EditDrawingScaleError, EditDrawingRotation, EditDrawingRotationError, SaveCalibratedDrawingScaleError, SaveCalibratedDrawingScale
+  LoadDrawings,
+  DrawingsLoaded,
+  ConvertDrawing,
+  ConvertDrawingError,
+  DrawingsLoadError,
+  EditDrawingName,
+  EditDrawingNameError,
+  ConvertDrawingSuccess,
+  DeleteDrawing,
+  DeleteDrawingSuccess,
+  EditDrawingOrder,
+  EditDrawingOrderError,
+  LoadDrawingScales,
+  DrawingScalesLoadError,
+  EditDrawingScale,
+  EditDrawingScaleError,
+  EditDrawingRotation,
+  EditDrawingRotationError,
+  SaveCalibratedDrawingScaleError,
+  SaveCalibratedDrawingScale,
 } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 import { ScalesService } from '../services/scales.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { Scale } from '../models/scale-model';
+import { Scale, SCALE_TYPE } from '../models/scale-model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { StateService } from '../application-services/state.service';
+import { IsometricScalesService } from '../services/isometric-scales.service';
 
 describe('DrawingsEffects', () => {
   let actions$: Observable<any>;
+
+  let mockStateService: StateService, isometricScaleServiceStub: IsometricScalesService;
+
+  let spyResult: any;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
 
     const scalesServiceStub = <any>{
-      getScalesForTenant() { },
-      saveScale() {}
+      getScalesForTenant() {},
+      saveScale() {},
     };
 
-    const mockStateService: StateService = {
-      selectedEstimateId$: of('estimate-id')
+    mockStateService = {
+      selectedEstimateId$: of('estimate-id'),
+      isometricScale$: of(false),
     };
 
     const drawingsServiceStub = <any>{
-      getDrawingsForEstimate(id: string) {  },
-      convertDrawing() { },
-      deleteDrawing(drawingId: string) {  },
-      updateDrawingName() {  },
-      updateDrawingOrder() {  },
-      updateDrawingScale() {  },
-      updateDrawingRotation() {  }
+      getDrawingsForEstimate(id: string) {},
+      convertDrawing() {},
+      deleteDrawing(drawingId: string) {},
+      updateDrawingName() {},
+      updateDrawingOrder() {},
+      updateDrawingScale() {},
+      updateDrawingRotation() {},
     };
 
     const toastServiceStub = <any>{
-      error(message: string) { }
-    }
+      error(message: string) {},
+    };
 
     const translocoServiceStub: TranslocoService = <any>{
-      translate(key) {return key},
+      translate(key) {
+        return key;
+      },
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
-        reRenderOnLangChange: false
+        reRenderOnLangChange: false,
       },
-      langChanges$: of()
+      langChanges$: of(),
     };
 
+    isometricScaleServiceStub = <any>{
+      getIsoScale() {},
+      getIsoMetricScale() {},
+    };
+
+    spyResult = {
+      IsometricScaleService: {
+        getIsoScale: <Scale>{ name: 'isoScaleName', drawingLength: 0, screenLength: 0, scaleType: SCALE_TYPE.NoScale },
+        getIsoMetricScale: <Scale>{
+          name: 'isometricScaleName',
+          drawingLength: 0,
+          screenLength: 0,
+          scaleType: SCALE_TYPE.NoScale,
+        },
+      },
+    };
+
+    spyOn(isometricScaleServiceStub, 'getIsoScale').and.callFake(() => spyResult.IsometricScaleService.getIsoScale);
+    spyOn(isometricScaleServiceStub, 'getIsoMetricScale').and.callFake(
+      () => spyResult.IsometricScaleService.getIsoMetricScale
+    );
+
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-        NxModule.forRoot(),
-        StoreModule.forRoot({}),
-        EffectsModule.forRoot([])
-      ],
+      imports: [HttpClientTestingModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         DrawingsEffects,
         DataPersistence,
@@ -75,8 +118,9 @@ describe('DrawingsEffects', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => mockStateService },
         provideMockStore(),
-        provideMockActions(() => actions$)
-      ]
+        provideMockActions(() => actions$),
+        { provide: IsometricScalesService, useFactory: () => isometricScaleServiceStub },
+      ],
     });
   });
 
@@ -90,15 +134,22 @@ describe('DrawingsEffects', () => {
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       const emissions = [];
-      subject.loadDrawings$.subscribe(v => emissions.push(v));
+      subject.loadDrawings$.subscribe((v) => emissions.push(v));
 
-      expect(emissions).toEqual([new DrawingsLoaded(<any>jasmine.arrayContaining([{ id: 'A', isDigitalDrawing: true }, { id: 'B', isDigitalDrawing: true }]))]);
+      expect(emissions).toEqual([
+        new DrawingsLoaded(
+          <any>jasmine.arrayContaining([
+            { id: 'A', isDigitalDrawing: true },
+            { id: 'B', isDigitalDrawing: true },
+          ])
+        ),
+      ]);
     });
 
     it('should append the no drawing placeholder', () => {
       actions$ = of(new LoadDrawings('estimate-id'));
       const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-      const spy = spyOn(translocoService, 'translate')
+      const spy = spyOn(translocoService, 'translate');
 
       const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
@@ -106,19 +157,23 @@ describe('DrawingsEffects', () => {
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       const emissions = [];
-      subject.loadDrawings$.subscribe(v => emissions.push(v));
+      subject.loadDrawings$.subscribe((v) => emissions.push(v));
 
       expect(spy).toHaveBeenCalled();
       expect(emissions).toEqual([
-        new DrawingsLoaded(<any>jasmine.arrayContaining([{
-          id: 'estimate-id',
-          estimateId: 'estimate-id',
-          name: translocoService.translate('ticksheet.noDrawing'),
-          imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
-          isDigitalDrawing: false,
+        new DrawingsLoaded(
+          <any>jasmine.arrayContaining([
+            {
+              id: 'estimate-id',
+              estimateId: 'estimate-id',
+              name: translocoService.translate('ticksheet.noDrawing'),
+              imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
+              isDigitalDrawing: false,
 
-          order: 1000000
-        }]))
+              order: 1000000,
+            },
+          ])
+        ),
       ]);
     });
 
@@ -135,9 +190,7 @@ describe('DrawingsEffects', () => {
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.loadDrawings$).toBeObservable(
-        hot('a', { a: new DrawingsLoadError('error loading drawings') })
-      );
+      expect(subject.loadDrawings$).toBeObservable(hot('a', { a: new DrawingsLoadError('error loading drawings') }));
       expect(toastSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
@@ -169,9 +222,7 @@ describe('DrawingsEffects', () => {
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.convertDrawing$).toBeObservable(
-        hot('a', { a: new ConvertDrawingError('error!', 'convert-id') })
-      );
+      expect(subject.convertDrawing$).toBeObservable(hot('a', { a: new ConvertDrawingError('error!', 'convert-id') }));
 
       expect(toastSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
@@ -184,15 +235,12 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'error!'));
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.convertDrawing$).toBeObservable(
-        hot('a', { a: new ConvertDrawingError('error!', 'convert-id') })
-      );
+      expect(subject.convertDrawing$).toBeObservable(hot('a', { a: new ConvertDrawingError('error!', 'convert-id') }));
     });
   });
 
   describe('deleteDrawing', () => {
     it('should call the service to delete the drawing', () => {
-
       actions$ = hot('a', { a: new DeleteDrawing('drawing-id') });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
@@ -203,11 +251,9 @@ describe('DrawingsEffects', () => {
       getTestScheduler().flush();
 
       expect(drawingServiceSpy).toHaveBeenCalledWith('drawing-id');
-
     });
 
     it('should emit a DeleteDrawingSuccess action on success', () => {
-
       actions$ = hot('a', { a: new DeleteDrawing('drawing-id') });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
@@ -218,7 +264,7 @@ describe('DrawingsEffects', () => {
     });
 
     it('should call the toast service on failure', () => {
-      const store = TestBed.inject(MockStore)
+      const store = TestBed.inject(MockStore);
       store.setState({ drawings: { activeEstimateId: 'estimate-id' } });
 
       actions$ = of(new DeleteDrawing('drawing-id'));
@@ -233,15 +279,18 @@ describe('DrawingsEffects', () => {
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.deleteDrawing$.subscribe(()=>{}, ()=>{});
+      subject.deleteDrawing$.subscribe(
+        () => {},
+        () => {}
+      );
       getTestScheduler().flush();
-      
+
       expect(toastServiceSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should reload drawings for the active estimate on failure', () => {
-      const store = TestBed.inject(MockStore)
+      const store = TestBed.inject(MockStore);
       store.setState({ drawings: { activeEstimateId: 'estimate-id' } });
 
       actions$ = of(new DeleteDrawing('drawing-id'));
@@ -250,8 +299,11 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       const emits = [];
-      subject.deleteDrawing$.subscribe(result => emits.push(result), ()=>{});
-      
+      subject.deleteDrawing$.subscribe(
+        (result) => emits.push(result),
+        () => {}
+      );
+
       expect(emits[0]).toEqual(new LoadDrawings('estimate-id'));
     });
   });
@@ -277,7 +329,9 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsServiceStub, 'updateDrawingName').and.returnValue(cold('#|', 'error'));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(subject.editDrawingName$).toBeObservable(hot('a', { a: new EditDrawingNameError('drawingId', 'old name') }));
+      expect(subject.editDrawingName$).toBeObservable(
+        hot('a', { a: new EditDrawingNameError('drawingId', 'old name') })
+      );
     });
 
     it('should call the toast service on failure', () => {
@@ -293,7 +347,10 @@ describe('DrawingsEffects', () => {
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.editDrawingName$.subscribe(()=>{}, ()=>{});
+      subject.editDrawingName$.subscribe(
+        () => {},
+        () => {}
+      );
 
       getTestScheduler().flush();
 
@@ -336,18 +393,18 @@ describe('DrawingsEffects', () => {
 
   describe('editDrawingScale$', () => {
     it('it should call the drawings service to update the scale with the correct values', () => {
-      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', {id:"2"}, "1") });
+      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', { id: '2' }, '1') });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingScale').and.returnValue(cold('a|', {}));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.editDrawingScale$).toBeObservable(hot('-'));
-      expect(updateSpy).toHaveBeenCalledWith('drawing-a', "2");
+      expect(updateSpy).toHaveBeenCalledWith('drawing-a', '2');
     });
 
     it('it should call the toast service when an error occurs and emit an error action with the drawing id and previous value', () => {
-      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', {id: "2", name: "new scale"}, "1") });
+      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', { id: '2', name: 'new scale' }, '1') });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'updateDrawingScale').and.returnValue(cold('#', {}));
@@ -359,24 +416,23 @@ describe('DrawingsEffects', () => {
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleError('drawing-a', "1") }));
+      expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleError('drawing-a', '1') }));
       expect(toastSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
 
     it('it should show a toast error when an error occurs. The error should include the scale name', () => {
-      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', {id: "2", name: "new scale"}, "1") });
+      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', { id: '2', name: 'new scale' }, '1') });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'updateDrawingScale').and.returnValue(cold('#', {}));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');      
+      const toastSpy = spyOn(toastServiceStub, 'error');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleError('drawing-a', "1") }));
-      expect(toastSpy).toHaveBeenCalledWith("drawings.editDrawingScalenew scale");
-      
+      expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleError('drawing-a', '1') }));
+      expect(toastSpy).toHaveBeenCalledWith('drawings.editDrawingScalenew scale');
     });
   });
 
@@ -405,26 +461,27 @@ describe('DrawingsEffects', () => {
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.editDrawingRotation$).toBeObservable(hot('a', { a: new EditDrawingRotationError('drawing-a', 1) }));
+      expect(subject.editDrawingRotation$).toBeObservable(
+        hot('a', { a: new EditDrawingRotationError('drawing-a', 1) })
+      );
       expect(toastSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
 
-
   describe('loadScales$', () => {
     it('should call load metric drawing scales when the selected estimate is set to use metric measurements', () => {
-      const store = TestBed.inject(MockStore)
-      
+      const store = TestBed.inject(MockStore);
+
       const initialState = {
         estimates: {
           estimateList: [<any>{ id: 'estimate-id', status: 'Pending', measurementSystem: 'Metric' }],
-          selectedId: 'estimate-id'
+          selectedId: 'estimate-id',
         },
         drawings: {
-          selectedId: 'drawing-id'
-        }
-      }
+          selectedId: 'drawing-id',
+        },
+      };
 
       store.setState(initialState);
 
@@ -433,24 +490,27 @@ describe('DrawingsEffects', () => {
       actions$ = of(new LoadDrawingScales());
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.loadDrawingScales$.subscribe(() =>{}, ()=>{});
+      subject.loadDrawingScales$.subscribe(
+        () => {},
+        () => {}
+      );
       getTestScheduler().flush();
 
       expect(scalesService.getScalesForTenant).toHaveBeenCalledWith(true, 'drawing-id');
     });
 
     it('should call load imperial drawing scales when the selected estimate is set to use imperial measurements', () => {
-      const store = TestBed.inject(MockStore)
-      
+      const store = TestBed.inject(MockStore);
+
       const initialState = {
         estimates: {
           estimateList: [<any>{ id: 'estimate-id', status: 'Pending', measurementSystem: 'US' }],
-          selectedId: 'estimate-id'
+          selectedId: 'estimate-id',
         },
         drawings: {
-          selectedId: 'drawing-id'
-        }
-      }
+          selectedId: 'drawing-id',
+        },
+      };
 
       store.setState(initialState);
 
@@ -459,23 +519,139 @@ describe('DrawingsEffects', () => {
       actions$ = of(new LoadDrawingScales());
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.loadDrawingScales$.subscribe(() =>{}, ()=>{});
+      subject.loadDrawingScales$.subscribe(
+        () => {},
+        () => {}
+      );
       getTestScheduler().flush();
 
       expect(scalesService.getScalesForTenant).toHaveBeenCalledWith(false, 'drawing-id');
     });
 
+    it('should not add the iso scale into scales list if the isometricScale$ flag is not set', (done) => {
+      const store = TestBed.inject(MockStore);
+
+      const initialState = {
+        estimates: {
+          estimateList: [<any>{ id: 'estimate-id', status: 'Pending', measurementSystem: 'US' }],
+          selectedId: 'estimate-id',
+        },
+        drawings: {
+          selectedId: 'drawing-id',
+        },
+      };
+
+      store.setState(initialState);
+
+      const scalesList = [{ id: 'scaleId' }];
+
+      const scalesService: ScalesService = TestBed.inject(ScalesService);
+      scalesService.getScalesForTenant = jasmine.createSpy('getScalesForTenant').and.returnValue(of([...scalesList]));
+      actions$ = of(new LoadDrawingScales());
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.loadDrawingScales$.subscribe(
+        (data: any) => {
+          expect(data.payload).toEqual(scalesList);
+
+          expect(isometricScaleServiceStub.getIsoScale).not.toHaveBeenCalled();
+          expect(isometricScaleServiceStub.getIsoMetricScale).not.toHaveBeenCalled();
+
+          done();
+        },
+        () => {}
+      );
+    });
+
+    it('should add the iso scale into scales list if the isometricScale$ flag is set and selectedEstimate.measurementSystem = UsScale', (done) => {
+      const store = TestBed.inject(MockStore);
+
+      const initialState = {
+        estimates: {
+          estimateList: [<any>{ id: 'estimate-id', status: 'Pending', measurementSystem: 'US' }],
+          selectedId: 'estimate-id',
+        },
+        drawings: {
+          selectedId: 'drawing-id',
+        },
+      };
+
+      store.setState(initialState);
+
+      const scalesList = [{ id: 'scaleId' }];
+
+      const scalesService: ScalesService = TestBed.inject(ScalesService);
+      scalesService.getScalesForTenant = jasmine.createSpy('getScalesForTenant').and.returnValue(of([...scalesList]));
+      actions$ = of(new LoadDrawingScales());
+
+      mockStateService.isometricScale$ = of(true);
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.loadDrawingScales$.subscribe(
+        (data: any) => {
+          expect(data.payload.length).toEqual(2);
+          expect(data.payload[0]).toEqual(scalesList[0]);
+          expect(data.payload[1]).toEqual(spyResult.IsometricScaleService.getIsoScale);
+
+          expect(isometricScaleServiceStub.getIsoScale).toHaveBeenCalled();
+          expect(isometricScaleServiceStub.getIsoMetricScale).not.toHaveBeenCalled();
+
+          done();
+        },
+        () => {}
+      );
+    });
+
+    it('should add the isoMetric scale into scales list if the isometricScale$ flag is set and selectedEstimate.measurementSystem = Metric', (done) => {
+      const store = TestBed.inject(MockStore);
+
+      const initialState = {
+        estimates: {
+          estimateList: [<any>{ id: 'estimate-id', status: 'Pending', measurementSystem: 'Metric' }],
+          selectedId: 'estimate-id',
+        },
+        drawings: {
+          selectedId: 'drawing-id',
+        },
+      };
+
+      store.setState(initialState);
+
+      const scalesList = [{ id: 'scaleId' }];
+
+      const scalesService: ScalesService = TestBed.inject(ScalesService);
+      scalesService.getScalesForTenant = jasmine.createSpy('getScalesForTenant').and.returnValue(of([...scalesList]));
+      actions$ = of(new LoadDrawingScales());
+
+      mockStateService.isometricScale$ = of(true);
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.loadDrawingScales$.subscribe(
+        (data: any) => {
+          expect(data.payload.length).toEqual(2);
+          expect(data.payload[0]).toEqual(scalesList[0]);
+          expect(data.payload[1]).toEqual(spyResult.IsometricScaleService.getIsoMetricScale);
+
+          expect(isometricScaleServiceStub.getIsoScale).not.toHaveBeenCalled();
+          expect(isometricScaleServiceStub.getIsoMetricScale).toHaveBeenCalled();
+
+          done();
+        },
+        () => {}
+      );
+    });
+
     it('should handle errors by returning a DrawingScalesLoadError action and notify the user', () => {
-      const store = TestBed.inject(MockStore)
-      
+      const store = TestBed.inject(MockStore);
+
       const initialState = {
         estimates: {
           estimateList: [<any>{ id: 'id112', status: 'Pending', measurementSystem: 'US' }],
-          selectedId: 'id112'
+          selectedId: 'id112',
         },
-  
-        drawings: [{ selectedId: '123' }]
-      }
+
+        drawings: [{ selectedId: '123' }],
+      };
 
       store.setState(initialState);
 
@@ -511,7 +687,7 @@ describe('DrawingsEffects', () => {
       const expected = 'error saving drawing scales';
       scalesService.saveScale = () => throwError(expected);
 
-      actions$ = hot('a', { a: new SaveCalibratedDrawingScale(scaleStub)});
+      actions$ = hot('a', { a: new SaveCalibratedDrawingScale(scaleStub) });
 
       expect(subject.saveCalibratedDrawingScales$).toBeObservable(
         hot('a', { a: new SaveCalibratedDrawingScaleError(expected) })
