@@ -6,17 +6,19 @@
   [panelHeight]="panelHeight"
   [panelTopPosition]="panelTopPosition"
   [isOpen]="isSliderOpen"
-  [showCloseBtn]="false"
+  [showCloseBtn]="true"
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
   [showMepBusy]="isSpinnerVisible$ | async"
   [mepBusySize]="'medium'"
   (open)="onOpen()"
+  (close)="onCancelForm()"
   *transloco="let t; read: 'estimateTakeoff.customItem'"
 >
   <ng-template #headerTitleTemplate>
     <h2 class="title">{{ t('customItemTitle') }}</h2>
   </ng-template>
+
   <ng-template #panelContent>
     <form autocomplete="off" [class.submitted]="isFormSubmitted" (ngSubmit)="onFormSubmit()" (change)="onFormChange()">
       <mep-item-catalog-description
@@ -96,5 +98,27 @@
         ></mep-pricing-labor>
       </div>
     </form>
+
+    <div class="panel-bottom-spacing"></div>
+  </ng-template>
+
+  <ng-template #panelFooter>
+    <button
+      id="cancelButton"
+      type="button"
+      class="theme-button-secondary"
+      (click)="onCancelForm()"
+    >
+      {{ t('cancel') }}
+    </button>
+    <button
+      id="submitButton"
+      type="button"
+      class="theme-button-primary"
+      (click)="onFormSubmit()"
+      [disabled]="!quantityControl || (!quantityControl.value && quantityControl.value !== 0) || quantityControl.invalid || quantityControl.errors"
+    >
+      {{ t('commit') }}
+    </button>
   </ng-template>
 </mep-slider-panel>

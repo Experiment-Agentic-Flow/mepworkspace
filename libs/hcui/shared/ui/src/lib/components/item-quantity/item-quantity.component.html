@@ -46,26 +46,4 @@
       </div>
     </div>
   </div>
-  <div class="row quantity-form-controls">
-    <div class="col-12 text-right">
-      <button
-        *ngIf="showCancelButton"
-        id="cancelQuantityForm{{ parentId }}"
-        type="button"
-        class="btn btn-secondary cancel-quantity-form"
-        (click)="cancelForm()"
-      >
-        {{ cancelButtonText }}
-      </button>
-      <button
-        id="submitQuantityForm{{ parentId }}"
-        type="button"
-        class="btn btn-primary submit-quantity-form"
-        (click)="onFormSubmit()"
-        [disabled]="(!quantity.value && quantity.value !== 0) || quantity.invalid || quantity.errors"
-      >
-        {{ submitButtonText }}
-      </button>
-    </div>
-  </div>
 </form>
