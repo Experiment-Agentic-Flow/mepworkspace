@@ -571,24 +571,22 @@ describe('DrawingsEffects', () => {
       };
 
       actions$ = hot('-a', { a: new RequestUploadDrawingBatch(uploadRequest) });
-
+      
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      spyOn(drawingsServiceStub, 'requestUploadDrawings').and.returnValue(cold('#', {}, 'error!'));
-
+      spyOn(drawingsServiceStub, 'requestUploadDrawings').and.returnValue(cold('#|', 'error'));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => { });
+      const toastServiceSpy = spyOn(toastServiceStub, 'error').and.callThrough();
 
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.requestUploadDrawingBatch$.subscribe(() => { }, () => { });
 
-      expect(subject.requestUploadDrawingBatch$).toBeObservable(
-        hot('-a', { a: new RequestUploadDrawingBatchError('error!') })
-      );
+      getTestScheduler().flush();
 
-      expect(toastSpy).toHaveBeenCalled();
+      expect(toastServiceSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
@@ -627,28 +625,25 @@ describe('DrawingsEffects', () => {
       const files = [new File([], "dummy-filename")];
 
       actions$ = hot('-a', { a: new UploadDrawing([response], files) });
-
+      
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      spyOn(drawingsServiceStub, 'uploadDrawings').and.returnValue(cold('#', {}, 'error!'));
-
+      spyOn(drawingsServiceStub, 'uploadDrawings').and.returnValue(cold('#|', 'error'));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => { });
+      const toastServiceSpy = spyOn(toastServiceStub, 'error').and.callThrough();
 
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.uploadDrawing$.subscribe(() => { }, () => { });
 
-      expect(subject.uploadDrawing$).toBeObservable(
-        hot('-a', { a: new UploadDrawingError('error!') })
-      );
+      getTestScheduler().flush();
 
-      expect(toastSpy).toHaveBeenCalled();
+      expect(toastServiceSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
-
 
   describe('queryUploadedDrawings$', () => {
     it('should emit the QueryUploadedDrawingsSuccess action with the payload of the query uploaded drawings response', () => {
@@ -684,25 +679,24 @@ describe('DrawingsEffects', () => {
     it('should provide a message to the user when an error occurs', () => {
       const conversionId = "dummy-conversionId";
       const estimateId = "dummy-estimateId";
-
+     
       actions$ = hot('-a', { a: new QueryUploadedDrawings(conversionId, estimateId) });
       
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      spyOn(drawingsServiceStub, 'queryUploadedDrawing').and.returnValue(cold('#', {}, 'error!'));
+      spyOn(drawingsServiceStub, 'queryUploadedDrawing').and.returnValue(cold('#|', 'error'));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => { });
+      const toastServiceSpy = spyOn(toastServiceStub, 'error').and.callThrough();
 
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.queryUploadedDrawings$.subscribe(() => { }, () => { });
 
-      expect(subject.queryUploadedDrawings$).toBeObservable(
-        hot('-a', { a: new QueryUploadedDrawingsError('error!') })
-      );
+      getTestScheduler().flush();
 
-      expect(toastSpy).toHaveBeenCalled();
+      expect(toastServiceSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });

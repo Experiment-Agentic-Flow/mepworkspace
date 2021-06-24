@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { DrawingsState } from './drawings.reducer';
-import { concatMap, skip, catchError, mergeMap, mapTo, map, take, switchMap, withLatestFrom } from 'rxjs/operators';
+import { concatMap, skip, catchError, mergeMap, mapTo, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import {
   LoadDrawings,
@@ -113,7 +113,7 @@ export class DrawingsEffects {
   @Effect()
   deleteDrawing$ = this.actions$.pipe(
     ofType<EditDrawingName>(DrawingsActionTypes.DeleteDrawing),
-    concatMap((action) =>this.drawingService.deleteDrawing(action.drawingId).pipe(mapTo(new DeleteDrawingSuccess(action.drawingId)))),
+    concatMap((action) => this.drawingService.deleteDrawing(action.drawingId).pipe(mapTo(new DeleteDrawingSuccess(action.drawingId)))),
     catchError(err => {
       this.toastService.error(this.translocoService.translate('drawings.deleteDrawingError'));
       return this.stateService.selectedEstimateId$.pipe(
@@ -208,39 +208,41 @@ export class DrawingsEffects {
 
   // Conversion Serverless
   @Effect()
-  requestUploadDrawingBatch$ = this.dataPersistence.fetch(DrawingsActionTypes.RequestUploadDrawingBatch, {
-    run: (action: RequestUploadDrawingBatch, state: DrawingsState) => {
-      return this.drawingService.requestUploadDrawings(action.requests)
-        .pipe(map(data => new UploadDrawing(data, action.requests.files)))
-    },
-    onError: (action: RequestUploadDrawingBatch, error) => {
-      this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
-      return new RequestUploadDrawingBatchError(error);
-    }
-  });
+  requestUploadDrawingBatch$ = this.actions$.pipe(
+    ofType<RequestUploadDrawingBatch>(DrawingsActionTypes.RequestUploadDrawingBatch),
+    concatMap((action) => this.drawingService.requestUploadDrawings(action.requests)
+      .pipe(
+        map(data => new UploadDrawing(data, action.requests.files)),
+        catchError(error => {
+          this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+          return of(new RequestUploadDrawingBatchError(error));
+        })))
+  );
 
   @Effect()
-  uploadDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.UploadDrawing, {
-    run: (action: UploadDrawing, state: DrawingsState) => {
-      return this.drawingService.uploadDrawings(action.response, action.files)
-        .pipe(map(data => new UploadDrawingSuccess(data)))
-    },
-    onError: (action: UploadDrawing, error) => {
-      this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
-      return new UploadDrawingError(error);
-    }
-  });
+  uploadDrawing$ = this.actions$.pipe(
+    ofType<UploadDrawing>(DrawingsActionTypes.UploadDrawing),
+    concatMap((action) => this.drawingService.uploadDrawings(action.response, action.files)
+      .pipe(map(data => new UploadDrawingSuccess(data)),
+        catchError(error => {
+          this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+          return of(new UploadDrawingError(error));
+        })))
+  );
 
   @Effect()
-  queryUploadedDrawings$ = this.dataPersistence.fetch(DrawingsActionTypes.QueryUploadedDrawings, {
-    run: (action: QueryUploadedDrawings, state: DrawingsState) => {
-      return this.drawingService.queryUploadedDrawing(action.conversionId, action.estimateId)
-        .pipe(map((data: Page[]) => new QueryUploadedDrawingsSuccess(data)))
-    },
-    onError: (action: QueryUploadedDrawings, error) => {
-      this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
-      return new QueryUploadedDrawingsError(error);
-    }
-  });
-
+  queryUploadedDrawings$ = this.actions$.pipe(
+    ofType<QueryUploadedDrawings>(DrawingsActionTypes.QueryUploadedDrawings),
+    concatMap((action) => {
+      return this.drawingService
+        .queryUploadedDrawing(action.conversionId, action.estimateId)
+        .pipe(
+          map((data: Page[]) => new QueryUploadedDrawingsSuccess(data)),
+          catchError(error => {
+            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+            return of(new QueryUploadedDrawingsError(error));
+          })
+        );
+    })
+  );
 }
