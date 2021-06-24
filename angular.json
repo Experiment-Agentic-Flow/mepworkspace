@@ -5241,6 +5241,9 @@
             "karmaConfig": "apps/livecount/karma.conf.js",
             "styles": [],
             "scripts": ["node_modules/jquery/dist/jquery.js"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/livecount/src/styles"]
+            },
             "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"]
           },
           "outputs": ["testreports/livecount"]
