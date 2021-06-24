@@ -17,7 +17,7 @@
   </ng-template>
 
   <ng-template #panelContent>
-    <form autocomplete="off" (ngSubmit)="onTakeoffItemSubmitted($event)">
+    <form autocomplete="off" (ngSubmit)="onTakeoffItemSubmitted($event)" [formGroup]="itemForm">
       <div class="takeoff-item-detail" id="itemDescription">
         <div class="takeoff-item-detail-title">
           {{ t(estimateLineItem?.isAssembly ? 'assemblyDescription' : 'itemDescription') }}
@@ -30,12 +30,12 @@
       </div>
 
       <div class="takeoff-item-detail" id="sizeString">
-        <div class="takeoff-item-detail-title">
-          {{ t('size') }}<span class="dx-field-item-required-mark">&nbsp;*</span>
-        </div>
         <div *ngIf="!!estimateLineItem && sizes?.length > 1; else nonMultipleSizes">
+          <label class="quantity-label" for="selectSize">{{ t('size') }} <span
+            class="dx-field-item-required-mark">&nbsp;*</span></label>
           <ng-select
             id="sizeSelect"
+            formControlName="selectedSizeFormControl"
             [clearable]="false"
             [searchable]="false"
             [placeholder]="t('sizePlaceHolder')"
@@ -47,8 +47,15 @@
               {{ size }}
             </ng-option>
           </ng-select>
+          <div>
+            <label *ngIf="isFormSubmitted && itemForm?.get('selectedSizeFormControl').errors?.required"
+              class="t-input-error-message">
+              {{ t('sizeRequired') }}
+            </label>
+          </div>
         </div>
         <ng-template #nonMultipleSizes>
+          <div class="takeoff-item-detail-title">{{ t('size') }}</div>
           <div class="takeoff-item-detail-content">
             {{ sizeString }}
           </div>

@@ -651,7 +651,8 @@
       "saveButton": "Enregistrer",
       "nameLabel": "Nom",
       "namePlaceholder": "Entrer un nom",
-      "nameRequired": "Le nom est requis"
+      "nameRequired": "Le nom est requis",
+      "scaleLabel": "Échelle"
     },
     "deleteTakeoff": {
       "title": "Supprimer la sélection",
@@ -723,7 +724,8 @@
       "catalogNumber": "Référence catalogue",
       "noAssemblyItems": "Aucun article d'assemblage trouvé",
       "itemIs": "L'article est basé sur",
-      "assemblyIs": "L'assemblage est"
+      "assemblyIs": "L'assemblage est",
+      "sizeRequired": "La dimension est requise"
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
