@@ -97,7 +97,7 @@ export class SearchFilterEffects {
       ),
       filter(([, selectedFilters]) => {
         const lastSelectedFilter = [...selectedFilters].pop();
-        return lastSelectedFilter && !lastSelectedFilter.areChildrenLoaded;
+        return lastSelectedFilter && !lastSelectedFilter.areChildrenLoaded && lastSelectedFilter.hasChildren;
       }),
       switchMap(([, selectedFilters, selectedProvider]) => {
         const lastSelectedFilter = selectedFilters[selectedFilters.length - 1];

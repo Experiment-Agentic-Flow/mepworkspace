@@ -22,3 +22,8 @@
     }
   }
 }
+
+::ng-deep .quantity-floating-tooltip {
+  z-index: 1503;
+  top: -50px !important;
+}

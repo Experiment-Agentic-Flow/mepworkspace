@@ -80,12 +80,44 @@ describe('ContentSearchComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should display the search panel', () => {
-    const searchPanelComponent = fixture.debugElement
-      .query(By.directive(SearchPanelComponent))
-      .injector.get(SearchPanelComponent);
+  describe('showSearchPanel', () => {
+    it('should display the search panel when the option is turned on', () => {
+      const contentSearchConfigurationService = TestBed.inject(
+        ContentSearchConfigurationService
+      ) as ContentSearchConfigurationService;
+      spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
+        showSearchPanel: true
+      });
 
-    expect(searchPanelComponent).not.toBe(null);
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { keywordSearchSupported: true } });
+
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const searchPanelComponent = testFixture.debugElement.query(By.directive(SearchPanelComponent));
+      expect(searchPanelComponent).not.toBe(null);
+    });
+
+    it('should NOT display the search panel when the option is turned off', () => {
+      const contentSearchConfigurationService = TestBed.inject(
+        ContentSearchConfigurationService
+      ) as ContentSearchConfigurationService;
+      spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
+        showSearchPanel: false
+      });
+
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { keywordSearchSupported: false } });
+
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const searchPanelComponent = testFixture.debugElement.query(By.directive(SearchPanelComponent));
+      expect(searchPanelComponent).toBe(null);
+    });
   });
 
   it('should display the filter panel when the option is turned on and provider supports filtering', () => {

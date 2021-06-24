@@ -43,6 +43,9 @@ describe('Create Subsequent Estimate', () => {
 
   afterAll(async () => {
     await _estimatesHelper.DeleteEstimate(_firstEstimate.EstimateName);
+    await browser.sleep(3000);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
   });
 
   describe('Estimate Name', () => {

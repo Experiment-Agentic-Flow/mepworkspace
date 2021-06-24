@@ -468,4 +468,25 @@ describe('GraphicalTakeoffStateService', () => {
       })
     );
   });
+
+  it('should update the selected estimate line item size', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.setSelectedLineItemSize = jasmine.createSpy('setSelectedLineItemSize');
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    service.setSelectedLineItemSize('size');
+
+    expect(estimateTakeoffFacade.setSelectedLineItemSize).toHaveBeenCalledWith('size');
+  });
+
+  it('should return featureNewApplicationNavigation$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureNewApplicationNavigation$ = of(true);
+
+    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    let result;
+    subject.featureNewApplicationNavigation$.subscribe((res) => (result = res));
+
+    expect(result).toEqual(true);
+  });
 });

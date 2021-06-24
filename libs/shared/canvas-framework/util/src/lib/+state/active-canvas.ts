@@ -1,8 +1,8 @@
 import { fabric } from 'fabric';
-import { Canvas } from 'fabric/fabric-impl';
+import { AnnotationCanvas } from 'fabric/fabric-impl';
 
 export default class ActiveCanvas {
-  static canvas: Canvas;
+  static canvas: AnnotationCanvas;
 
   static viewport: any;
   static canvasSettings: any;

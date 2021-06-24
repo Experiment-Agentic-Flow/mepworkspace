@@ -10,6 +10,7 @@ import Utilities from './core/utilities';
 import CursorEvents from './events/cursor';
 import KeyboardEvents from './events/keyboard';
 import ObjectEvents from './events/object';
+import { FabricExtensionsAnnotationCanvas } from './extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import CrosshairMode from './modes/crosshair';
 import PanMode from './modes/pan';
@@ -36,7 +37,8 @@ describe('Canvas Manager', () => {
   beforeEach(() => {
     canvasManager = new CanvasManager();
 
-    ActiveCanvas.canvas = new fabric.Canvas('');
+    FabricExtensionsAnnotationCanvas.initialize(true);
+    ActiveCanvas.canvas = new fabric.AnnotationCanvas('');
     spyOn(ActiveCanvas.canvas, 'bringForward');
     spyOn(ActiveCanvas.canvas, 'bringToFront');
     spyOn(ActiveCanvas.canvas, 'sendBackwards');
@@ -74,6 +76,7 @@ describe('Canvas Manager', () => {
   });
 
   let spyResults;
+  let spies;
   beforeEach(() => {
     spyResults = {
       Selector: {
@@ -85,7 +88,43 @@ describe('Canvas Manager', () => {
 
     spyOn(Selector, 'getGroupByObject').and.callFake(() => spyResults.Selector.getGroupByObject);
     spyOn(Selector, 'getObjectGroup');
+
+    spies = {
+      fabric: {
+        util: {
+          getKlass: {},
+        },
+      },
+    };
+
+    spyOn(fabric.util, 'getKlass').and.callFake((type) => {
+      if (!spies.fabric.util.getKlass[type]) {
+        spies.fabric.util.getKlass[type] = {};
+      }
+      if (!spies.fabric.util.getKlass[type].fromObject) {
+        spies.fabric.util.getKlass[type].fromObject = jasmine
+          .createSpy(`[${type}]fromObject`)
+          .and.callFake((o, cb) => cb(Object.assign({ type, enlivened: true }, o)));
+      }
+
+      return { fromObject: spies.fabric.util.getKlass[type].fromObject };
+    });
   });
+
+  function buildDocs(length) {
+    const annotationDocuments = [
+      { type: 'circle', id: 0 },
+      { type: 'line', id: 1 },
+      { type: 'circle', id: 2 },
+      { type: 'line', id: 3 },
+      { type: 'circle', id: 4 },
+      { type: 'line', id: 5 },
+    ];
+    if (length) {
+      annotationDocuments.length = length;
+    }
+    return annotationDocuments;
+  }
 
   describe('constructor', () => {
     it('should initialize fabric extensions', () => {
@@ -218,6 +257,26 @@ describe('Canvas Manager', () => {
       expect(ActiveCanvas.canvas.sendBackwards).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.bringToFront).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.sendToBack).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('enlivenObjects', () => {
+    it('it should enliven annotation objects', () => {
+      const annotationObject = { objects: buildDocs(2) };
+      const result = canvasManager.enlivenObjects(annotationObject);
+
+      const fromObject0 = spies.fabric.util.getKlass[buildDocs(2)[0].type].fromObject.calls.all();
+      expect(
+        fromObject0.some((call) => {
+          return call.args[0].id === buildDocs(2)[0].id;
+        })
+      ).toBe(true);
+
+      const expected = buildDocs(2).map((x: any) => {
+        x.enlivened = true;
+        return x;
+      });
+      expect(result).toEqual(expected);
     });
   });
 });
