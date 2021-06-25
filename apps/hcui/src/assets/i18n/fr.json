@@ -26,6 +26,7 @@
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Tout",
+  "noDrawing": "Aucun dessin",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",

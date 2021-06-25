@@ -4,8 +4,9 @@ import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcu
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, EMPTY, Observable } from 'rxjs';
-import { filter, take, takeWhile } from 'rxjs/operators';
+import { distinctUntilChanged, filter, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 
 @Component({
   selector: 'hcworkspace-takeoff-search',
@@ -29,6 +30,8 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   userId: string = undefined;
   isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
   sizes$ = this.estimateTakeoffFacade.availableLineItemSizes$;
+  noDrawingName: string;
+  activeDrawing: Drawing;
 
   constructor(
     private contentSearchService: ContentSearchService,
@@ -42,6 +45,14 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.noDrawingName = this.translocoService.translate('noDrawing');
+    this.stateService.selectedDrawing$
+    .pipe(
+      takeWhile(() => this.alive),
+      distinctUntilChanged()
+    )
+    .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
+
     const options = this.contentSearchService.options;
     options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
     // Load search configuration for the content providers (this is necessary to render the search bar)
@@ -62,6 +73,8 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
           itemId: addedItem.data.id,
           estimateId: selectedEstimateId,
           contentProvider: contentProviders.find((provider) => provider.providerKey === addedItem.providerKey),
+          drawingId: this.activeDrawing === undefined ? selectedEstimateId : this.activeDrawing.id,
+          drawingName: this.activeDrawing === undefined ? this.noDrawingName : this.activeDrawing.name
         };
         this.estimateLineItemService.createEstimateLineItemFromCatalog(creationConfig);
       });
