@@ -28,10 +28,15 @@ import {
   addFavoriteListItemSuccess,
   loadFavoriteSuccess,
   deleteFavoriteListSuccess,
-  clearSelectedFavorite
+  clearSelectedFavorite,
+  saveSeedDataSuccess,
+  saveSeedDataFailed,
+  setIsFavoriteDataLoaded
+  
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { getFavoriteListsLoaded } from './item-manager.selectors';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
 
@@ -353,6 +358,32 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
         ...state,
         selectedFavorite: null        
+      };
+      break;
+    }
+
+    case saveSeedDataSuccess.type: {
+      const included = state.favoriteLists.filter(x => !action.payload.includes(x.id));
+      state = {
+        ...state,
+        favoriteListsLoaded: true,
+        favoriteLists: [...included, ...action.payload]
+        
+      };
+      break;
+    }
+
+    case saveSeedDataFailed.type: {
+      state = {
+        ...state,
+        favoriteListsLoaded: true
+      };
+      break;
+    }
+    case setIsFavoriteDataLoaded.type: {
+      state = {
+        ...state,
+        favoriteListsLoaded: action.payload
       };
       break;
     }

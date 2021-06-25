@@ -107,6 +107,21 @@ export const addFavoriteListFailed = createAction (
     (payload: any) => ({payload})
 );
 
+export const saveSeedData = createAction (
+  '[Item Manager] Save Seed Data',
+  (payload: FavoriteViewModel[]) => ({payload})
+);
+
+export const saveSeedDataSuccess = createAction (
+  '[Item Manager] Save Seed Data Success',
+  (payload: any) => ({payload})
+);
+
+export const saveSeedDataFailed = createAction (
+  '[Item Manager] Save Seed Data Failed',
+  (payload: any) => ({payload})
+);
+
 export const setActiveArea = createAction(
     '[Item Manager] Set Active Area',
     (payload: ActiveArea) => ({payload})
@@ -303,6 +318,11 @@ export const  clearSelectedFavorite = createAction(
   '[Item Manager] Clear Selected Favorite'
 );
 
+export const  setIsFavoriteDataLoaded = createAction(
+  '[Item Manager] Is Favorites Data loaded',
+  (payload: boolean) => ({payload})
+);
+
 const allItemManagerActions = union({
   loadFolder,
   loadFolderSuccess,
@@ -364,7 +384,11 @@ const allItemManagerActions = union({
   deleteFavoriteList,
   deleteFavoriteListSuccess,
   deleteFavoriteListFailed,
-  clearSelectedFavorite
+  clearSelectedFavorite,
+  saveSeedDataSuccess,
+  saveSeedData,
+  saveSeedDataFailed,
+  setIsFavoriteDataLoaded
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;
