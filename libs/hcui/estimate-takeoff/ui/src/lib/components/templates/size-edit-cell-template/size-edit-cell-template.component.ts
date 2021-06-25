@@ -9,10 +9,10 @@ export class SizeEditCellTemplateComponent {
   private sizeFirstIndex = 0;
   private sizeLastIndex = 2;
 
-  constructor() { }
+  constructor() {}
 
   changeSizeValue(cellInfo) {
-    cellInfo.data.sizeString=cellInfo.data.sizes.filter(x => x != '').join('x'); 
+    cellInfo.data.sizeString = cellInfo.data.sizes.filter((x) => x !== '' && x !== null).join('x');
     cellInfo.setValue(cellInfo.data.sizes);
   }
 
