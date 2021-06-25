@@ -9,7 +9,6 @@ import { SettingsManagementComponent } from './containers/settings-management/se
 import { UserSettingsComponent } from './components/user-settings/user-settings.component';
 import { ScaleSettingsComponent } from './components/scale-settings/scale-settings.component';
 
-
 export const settingsRoutes: Route[] = [
   {
     path: '', component: SettingsManagementComponent,
@@ -28,7 +27,7 @@ export const settingsRoutes: Route[] = [
     TranslocoModule
   ],
   declarations: [SettingsManagementComponent, UserSettingsComponent, ScaleSettingsComponent],
-  exports: [SettingsManagementComponent, RouterModule],
+  exports: [SettingsManagementComponent, ScaleSettingsComponent, RouterModule],
   providers: [SettingsResolverService]
 })
 export class SharedSettingsFeatureModule { }
