@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutFacade, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { of } from 'rxjs';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { EstimateCloseoutSubContractorsComponent } from './estimate-closeout-sub-contractors.component';
@@ -46,9 +46,9 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const emits = [];
-    component.currencySymbol$.subscribe((symbol) => emits.push(symbol));
-    expect(emits[0]).toEqual('$');
+    let result;
+    component.currencySymbol$.subscribe((symbol) => result = symbol);
+    expect(result).toEqual('$');
   });
 
   it('should set subcontractor groups with what is coming from the state', () => {
@@ -62,8 +62,8 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const emits = [];
-    component.subGroups$.subscribe((group) => emits.push(group));
-    expect(emits[0]).toEqual({});
+    let result;
+    component.subGroups$.subscribe((group) => result = group);
+    expect(result).toEqual({});
   });
 });
