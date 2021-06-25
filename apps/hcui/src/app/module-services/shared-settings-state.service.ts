@@ -19,7 +19,9 @@ export class SharedSettingsStateService extends StateService {
     this.userAppData$ = this.applicationSettingsFacade.userAppData$;
     this.userAppDataLoaded$ = this.applicationSettingsFacade.userAppDataLoaded$;
     this.isScalesLoading$ = this.sharedSettingsFacade.isScalesLoading$;
+    this.scales$ = this.sharedSettingsFacade.allScales$;
   }
+
   loadUserAppSettings(){
     this.applicationSettingsFacade.loadUserAppSettings();
   }

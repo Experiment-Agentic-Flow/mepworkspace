@@ -11,7 +11,7 @@ export class SharedSettingsFacade {
   constructor(private store: Store<SharedSettingsPartialState>) {}
 
   isScalesLoading$ = this.store.select(sharedSettingsQuery.isScalesLoading);
-
+  allScales$ = this.store.select(sharedSettingsQuery.allScales);
   dispatch(action: Action) {
     this.store.dispatch(action);
   }

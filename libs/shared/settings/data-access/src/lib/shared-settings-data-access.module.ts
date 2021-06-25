@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import {SharedDrawingsDataAccessModule} from '@hcworkspace/shared/drawings/data-access';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import * as fromSharedSettingsDataAccess from './+state/shared-settings.reducer';
@@ -14,6 +15,7 @@ import { SharedSettingsFacade } from './+state/shared-settings.facade';
       fromSharedSettingsDataAccess.reducer
     ),
     EffectsModule.forFeature([SharedSettingsEffects]),
+    SharedDrawingsDataAccessModule
   ],
   providers: [SharedSettingsFacade],
 })
