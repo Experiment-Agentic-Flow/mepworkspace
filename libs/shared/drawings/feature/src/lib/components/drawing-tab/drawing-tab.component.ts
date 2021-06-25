@@ -2,8 +2,6 @@ import { Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angul
 import { DrawingListModel} from '@hcworkspace/shared/drawings/feature';
 import { FileUploadedEvent, FileUploadErrorEvent} from '@hcworkspace/shared/drawings/feature';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { take } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-drawing-tab',
@@ -19,6 +17,7 @@ export class DrawingTabComponent implements OnInit {
   @Input() uploadHeaders;
   @Input() uploadUrl;
   @Input() isDisabled = false;
+  @Input() lcFeatures;
   @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
@@ -29,13 +28,11 @@ export class DrawingTabComponent implements OnInit {
   isUploadDrawingModalVisible = false;
   showLiveCountFeatures = false;
 
-  constructor(private stateService: StateService) {}
+  constructor() {}
 
   ngOnInit() {
-    this.stateService.lcFeatures$.pipe(take(1)).subscribe((lcFeatures) => {
-      this.showLiveCountFeatures = lcFeatures;
-    });
-  }
+    this.showLiveCountFeatures = this.lcFeatures;
+   }
 
   getScaleStringById(scaleId) {
     let foundScale = this.allScales.find(x => x.id == scaleId);

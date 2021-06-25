@@ -10,7 +10,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { DrawingTabComponent } from './drawing-tab.component';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
-import { By } from '@angular/platform-browser';
+
 
 @Component({ selector: 'mep-file-upload', template: '' })
 class FileUploadStubComponent {
@@ -194,28 +194,4 @@ describe('DrawingTabComponent', () => {
     expect(searchSpy).toHaveBeenCalledWith(expected);
   });
 
-  it('should add lcFeatures configuration from the feature flag data', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.lcFeatures$ = of(true);
-    
-    fixture = TestBed.createComponent(DrawingTabComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.showLiveCountFeatures).toBe(true);
-    expect(fixture.debugElement.query(By.css('.drawing-option-newTab'))).toBeDefined();
-  });
-
-  it('should not load new tab button if lcFeatures feature flag is turned off', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.lcFeatures$ = of(false);
-    
-    fixture = TestBed.createComponent(DrawingTabComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.showLiveCountFeatures).toBe(false);
-    expect(fixture.debugElement.query(By.css('.drawing-option-newTab'))).toBeFalsy();
-  });
-  
-});
+ });

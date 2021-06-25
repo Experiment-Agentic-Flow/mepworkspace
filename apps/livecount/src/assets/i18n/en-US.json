@@ -328,6 +328,13 @@
       "cancelButton": "Cancel",
       "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
     },
+    "workspaceProperties": {
+      "createWorkspace": "Create Workspace",
+      "cancelButton": "Cancel",
+      "saveButton": "Save",
+      "nameLabel": "Name",
+      "namePlaceholder": "Enter name"
+    },
     "footer": {
       "scale": "Scale"
 
@@ -348,13 +355,20 @@
       "zoomOut": "Zoom Out",
       "polygon": "Polygon",
       "dimension": "Dimension",
-      "highlighter": "Highlighter"
+      "highlighter": "Highlighter",
+      "rectangleWorkspace": "Rectangular Workspace"
     },
     "drawingScale": {
       "noScale": "No Scale",
       "noScaleSet": "No Scale Set",
       "calibrateDrawing": "Calibrate Drawing"
     }
+  },
+  "canvas": {
+    "perimeter": "Perimeter",
+    "area": "Area",
+    "rectangleWorkspaceLabel": "Workspace",
+    "stickyNoteText": "Enter your note"
   },
   "userSettings":{
     "title":"Settings",
