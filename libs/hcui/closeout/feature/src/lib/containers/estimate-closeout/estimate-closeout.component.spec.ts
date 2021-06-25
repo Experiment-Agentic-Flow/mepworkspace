@@ -164,7 +164,7 @@ describe('EstimateCloseoutComponent', () => {
     expect(laborDetailSpy).toHaveBeenCalledWith('test');
   });
 
-  it('should load total labor and final pricing using estimate line item data when required fields have values', () => {
+  it('should load closeout related data using estimate line item data when required fields have values', () => {
     const createdModel: BreakdownsPayload = {
       drawingBreakdowns: [{ name: 'drawings', summaryLaborHours: 1.66 }],
       systemBreakdowns: [],
@@ -187,6 +187,7 @@ describe('EstimateCloseoutComponent', () => {
     );
     const loadLaborSpy = spyOn(closeoutFacade, 'loadTotalLaborUsingLineItemData').and.callFake(() => {});
     const finalPricingSpy = spyOn(closeoutFacade, 'loadFinalPricingUsingLineItemData').and.callFake(() => {});
+    const subcontractorSpy = spyOn(closeoutFacade, 'loadSub').and.callFake(() => {});
 
     const component = fixture.componentInstance;
     component.selectedEstimateId = 'test';
@@ -194,6 +195,7 @@ describe('EstimateCloseoutComponent', () => {
 
     expect(loadLaborSpy).toHaveBeenCalledWith(createdModel);
     expect(finalPricingSpy).toHaveBeenCalledWith('test', createdModel);
+    expect(subcontractorSpy).toHaveBeenCalled();
   });
 
   it('exportEstimate method from CloseoutStateService service should be called on exportButton button click', () => {
