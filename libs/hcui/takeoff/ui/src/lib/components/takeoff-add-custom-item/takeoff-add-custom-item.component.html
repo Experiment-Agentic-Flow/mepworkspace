@@ -34,12 +34,8 @@
           *ngIf="!forGraphicalTakeoff"
           [measureTypeTitle]="t('itemIs')"
           [parentId]="takeoffIdentifier.AddCustomItemNonGraphical"
-          [submitButtonText]="t('commit')"
-          [cancelButtonText]="t('cancel')"
           [takeoffMode]="takeoffMode"
-          (cancelFormEvent)="onCancelForm()"
           (quantityEdited)="onQuantityEdited($event)"
-          (quantitySubmitted)="onFormSubmit()"
           (measureTypeChanged)="onMeasureTypeChanged($event)"
         ></mep-item-quantity>
         <mep-item-quantity
@@ -47,15 +43,11 @@
           #itemQuantity
           [measureTypeTitle]="t('itemIs')"
           [parentId]="takeoffIdentifier.AddCustomItemGraphical"
-          [submitButtonText]="t('commit')"
-          [cancelButtonText]="t('cancel')"
           [forceReadonly]="forceQuantityReadonly"
           [value]="_quantity"
           [alwaysShowClearButton]="true"
           [takeoffMode]="takeoffMode"
-          (cancelFormEvent)="onCancelForm()"
           (quantityEdited)="onQuantityEdited($event)"
-          (quantitySubmitted)="onFormSubmit()"
           (quantityCleared)="onQuantityCleared()"
           (measureTypeChanged)="onMeasureTypeChanged($event)"
         ></mep-item-quantity>

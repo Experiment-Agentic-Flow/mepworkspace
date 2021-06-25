@@ -19,6 +19,7 @@ export class ItemQuantityComponent implements OnInit {
   private _quantityForm: FormGroup;
 
   quantityNumericRepresentation: number;
+
   @ViewChild('quantityInput') quantityInput: ElementRef;
 
   @Input() set value(value: number) {
@@ -29,22 +30,21 @@ export class ItemQuantityComponent implements OnInit {
     this.quantity?.setValue(value);
   }
 
-  @Input() submitButtonText: string;
-  @Input() cancelButtonText: string;
   @Input() measureTypeTitle: string;
   @Input() parentId: TakeoffIdentifier;
   @Input() forceReadonly = false;
   @Input() measureTypeDisabled = false;
-  @Input() showCancelButton = true;
   @Input() alwaysShowClearButton = false;
   @Input() measureType = null;
   @Input() takeoffMode: TakeoffMode;
 
-  @Output() quantitySubmitted = new EventEmitter();
   @Output() quantityEdited = new EventEmitter();
-  @Output() cancelFormEvent = new EventEmitter();
   @Output() quantityCleared = new EventEmitter();
   @Output() measureTypeChanged = new EventEmitter();
+
+  public get quantity() {
+    return this.quantityForm?.get('quantity') || undefined;
+  }
 
   constructor(private formBuilder: FormBuilder) { }
 
@@ -56,17 +56,6 @@ export class ItemQuantityComponent implements OnInit {
 
   onMeasureTypeChanged(measureType) {
     this.measureTypeChanged.emit(measureType);
-  }
-
-  onFormSubmit() {
-    this.quantity.setValue(this.quantityNumericRepresentation);
-
-    if (this.quantityForm.valid) {
-      this.quantitySubmitted.emit(this.quantityForm.value.quantity);
-      this.quantityForm.reset();
-      this.quantityNumericRepresentation = undefined;
-      this.quantity.setValue(this.quantityNumericRepresentation);
-    }
   }
 
   emitValue() {
@@ -90,11 +79,10 @@ export class ItemQuantityComponent implements OnInit {
       this.emitValue();
     }
   }
-
-  cancelForm() {
+  
+  resetForm() {
     this.quantityForm.reset();
     this.quantityNumericRepresentation = undefined;
-    this.cancelFormEvent.emit();
   }
 
   clearQuantityInput(emitClearEvent = true) {
@@ -104,9 +92,5 @@ export class ItemQuantityComponent implements OnInit {
       this.quantityCleared.emit();
     }
     this.quantityNumericRepresentation = undefined;
-  }
-
-  public get quantity() {
-    return this.quantityForm?.get('quantity') || undefined;
   }
 }

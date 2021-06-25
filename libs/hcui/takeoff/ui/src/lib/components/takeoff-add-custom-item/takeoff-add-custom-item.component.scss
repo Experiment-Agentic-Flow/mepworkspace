@@ -14,7 +14,11 @@
 
   .header {
     background-color: $col_gray_light;
-    height: 44px;
+    height: 48px;
+  }
+
+  .quantity-form-container {
+    margin-bottom: 22px;
   }
 
   #closePanel {

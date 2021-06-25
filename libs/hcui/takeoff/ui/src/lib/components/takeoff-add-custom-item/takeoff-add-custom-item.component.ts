@@ -150,7 +150,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, AfterViewInit, OnD
   onFormSubmit() {
     this.isFormSubmitted = true;
 
-    if (this.itemForm.valid) {
+    if (this.itemForm.valid && this.itemQuantity.quantityForm.valid) {
       const estimateItem = this.mapToEstimateItem();
       const selectedNode: WbsNode = this.itemForm.value.workBreakdown
         ? this.itemForm.value.workBreakdown
@@ -217,7 +217,9 @@ export class TakeoffAddCustomItemComponent implements OnInit, AfterViewInit, OnD
   }
 
   onCancelForm() {
+    this.itemQuantity.resetForm();
     this.formCanceled.emit();
+    this.isFormSubmitted = false;
   }
 
   onQuantityCleared() {
