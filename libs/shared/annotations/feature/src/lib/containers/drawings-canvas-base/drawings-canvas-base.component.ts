@@ -37,7 +37,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawingsAndConversions$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject("");
   drawingSearchText$ = this.drawingSearchText.asObservable();
-
+  lcFeatures:boolean;
   isActiveTakeoff: boolean;
   isActiveTakeoff$: Observable<boolean> = this.annotationsFacade.takeoffActive$;
 
@@ -127,6 +127,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.stateService.lcFeatures$.pipe(take(1)).subscribe((lcFeatures) => {
+        this.lcFeatures = lcFeatures;
+      });
     this.startSubscriptions();
     this.defineObservables();
     if (this.activeDrawing?.id && !this.isNoDrawing) {
