@@ -390,7 +390,7 @@
       "tags": ["scope:livecount", "type:feature"]
     },
     "shared-settings-data-access": {
-      "tags": []
+      "tags": ["scope:shared", "type:data-access"]
     }
   }
 }

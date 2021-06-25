@@ -1,6 +1,6 @@
-import { SharedSettingsDataAccessEntity } from './shared-settings-data-access.models';
-import * as SharedSettingsDataAccessActions from './shared-settings-data-access.actions';
-import { State, initialState, reducer } from './shared-settings-data-access.reducer';
+import { SharedSettingsDataAccessEntity } from './shared-settings.models';
+import * as SharedSettingsDataAccessActions from './shared-settings.actions';
+import { State, initialState, reducer } from './shared-settings.reducer';
 
 describe('SharedSettingsDataAccess Reducer', () => {
   const createSharedSettingsDataAccessEntity = (id: string, name = '') =>

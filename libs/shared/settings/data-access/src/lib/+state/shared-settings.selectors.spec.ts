@@ -1,6 +1,6 @@
-import { SharedSettingsDataAccessEntity } from './shared-settings-data-access.models';
-import { State, sharedSettingsDataAccessAdapter, initialState } from './shared-settings-data-access.reducer';
-import * as SharedSettingsDataAccessSelectors from './shared-settings-data-access.selectors';
+import { SharedSettingsDataAccessEntity } from './shared-settings.models';
+import { State, sharedSettingsDataAccessAdapter, initialState } from './shared-settings.reducer';
+import * as SharedSettingsDataAccessSelectors from './shared-settings.selectors';
 
 describe('SharedSettingsDataAccess Selectors', () => {
   const ERROR_MSG = 'No Error Available';
