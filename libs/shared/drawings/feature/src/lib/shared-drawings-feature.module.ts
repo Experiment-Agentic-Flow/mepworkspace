@@ -37,8 +37,8 @@ import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
     NgSelectModule,
     UtilsCommonModule
   ],
-  declarations: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingListItemComponent,DrawingTabComponent],
-  exports: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent,DrawingTabComponent],
+  declarations: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingListItemComponent, DrawingTabComponent],
+  exports: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingTabComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

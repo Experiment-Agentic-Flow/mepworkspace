@@ -6,7 +6,7 @@ import { Annotation, AnnotationsFacade } from '@hcworkspace/shared/annotations/d
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
@@ -332,8 +332,10 @@ describe('DrawingsCanvasBaseComponent', () => {
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-  
-      expect(component.lcFeatures).toBe(true);
+      
+      component.lcFeatures$.subscribe((lcFeatures) => {
+        expect(lcFeatures).toBe(true);
+      });
       expect(fixture.debugElement.query(By.css('.drawing-option-newTab'))).toBeDefined();
     });
   
@@ -345,7 +347,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
   
-      expect(component.lcFeatures).toBe(false);
+      component.lcFeatures$.subscribe((lcFeatures) => {
+        expect(lcFeatures).toBe(false);
+      });
       expect(fixture.debugElement.query(By.css('.drawing-option-newTab'))).toBeFalsy();
     });
     

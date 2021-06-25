@@ -8,7 +8,7 @@
     [uploadHeaders]="headers$ | async"
     [uploadUrl]="uploadUrl"
     [isDisabled]="isActiveTakeoff"
-    [lcFeatures]="lcFeatures"
+    [showLiveCountFeatures]="lcFeatures$  | async"
     (fileUploadComplete)="onDrawingUploadComplete($event)"
     (fileUploadError)="onDrawingUploadFailed($event)"
     (drawingSearchChanged)="onDrawingSearchChanged($event)"
