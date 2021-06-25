@@ -23,6 +23,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -51,7 +52,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   featureWbs;
   customItemsDataSource: DataSource;
   activeBottomPanel: string;
-  activeDrawing: any = { }; //Needed here
+  activeDrawing: Drawing;
+  activeDrawing$: Observable<Drawing>;
   alive = true;
   calculatedScale = null;
   contextInfo = null;
@@ -143,6 +145,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       withLatestFrom(this.stateService.featureFavoriteListMgmt$),
       map(([isSwiss, flag]) => !isSwiss && flag)
     );
+    this.activeDrawing$ = this.stateService.selectedDrawing$
+    .pipe(
+      takeWhile(() => this.alive),
+      distinctUntilChanged()
+    )
+    .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
   }
 
   ngOnInit() {
