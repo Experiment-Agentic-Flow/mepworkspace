@@ -1,1 +1,8 @@
-<p>estimate-closeout-rental-equipment works!</p>
+<div class="row" class="equipment-container text-center" *ngIf="updatedEquipmentPayload">
+  <mep-equipmenttab
+    [currencySymbol$]="currencySymbol$"
+    [currency$]="currency$"
+    (save)="onSaveEquipment($event)"
+    [payloadModel]="updatedEquipmentPayload"
+  ></mep-equipmenttab>
+</div>
