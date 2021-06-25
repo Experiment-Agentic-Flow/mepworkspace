@@ -107,21 +107,6 @@ export const addFavoriteListFailed = createAction (
     (payload: any) => ({payload})
 );
 
-export const saveSeedData = createAction (
-  '[Item Manager] Save Seed Data',
-  (payload: FavoriteViewModel[]) => ({payload})
-);
-
-export const saveSeedDataSuccess = createAction (
-  '[Item Manager] Save Seed Data Success',
-  (payload: any) => ({payload})
-);
-
-export const saveSeedDataFailed = createAction (
-  '[Item Manager] Save Seed Data Failed',
-  (payload: any) => ({payload})
-);
-
 export const setActiveArea = createAction(
     '[Item Manager] Set Active Area',
     (payload: ActiveArea) => ({payload})
@@ -316,6 +301,21 @@ export const deleteFavoriteListFailed = createAction(
 
 export const  clearSelectedFavorite = createAction(
   '[Item Manager] Clear Selected Favorite'
+);
+
+export const saveSeedData = createAction (
+  '[Item Manager] Save Seed Data',
+  (payload: FavoriteViewModel[]) => ({payload})
+);
+
+export const saveSeedDataSuccess = createAction (
+  '[Item Manager] Save Seed Data Success',
+  (payload: any) => ({payload})
+);
+
+export const saveSeedDataFailed = createAction (
+  '[Item Manager] Save Seed Data Failed',
+  (payload: any) => ({payload})
 );
 
 export const  setIsFavoriteDataLoaded = createAction(
