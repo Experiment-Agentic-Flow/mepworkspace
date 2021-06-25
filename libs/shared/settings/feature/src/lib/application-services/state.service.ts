@@ -8,5 +8,4 @@ export abstract class StateService {
   abstract loadUserAppSettings();
   abstract saveUserAppSettings(UserSettings);
   abstract loadScales();
-
 }

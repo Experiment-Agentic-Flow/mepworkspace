@@ -1,4 +1,7 @@
 import { Injectable } from '@angular/core';
+import {catchError, tap} from 'node_modules/rxjs/operators';
+import {of} from 'rxjs/internal/observable/of';
+import {debounceTime, switchMap} from 'rxjs/operators';
 import { SharedSettingsFacade } from './shared-settings.facade';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { fetch } from '@nrwl/angular';
@@ -12,16 +15,12 @@ export class SharedSettingsEffects {
   loadSharedSettingsDataAccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SharedSettingsDataAccessActions.loadAllScales),
-      fetch({
-        run: (action) => {
-          // Your custom service 'load' logic goes here. For now just return a success action...
-          //this.stateService.loadScales();
-          console.log('scale service called');
-        },
-
-        onError: (action, error) => {
-          console.error('Error', error);
-        },
+      tap(x => console.log('<Fake> calling service')),
+      debounceTime(3000),
+      switchMap(() => of(SharedSettingsDataAccessActions.loadAllScalesSuccess())),
+      catchError((error) => {
+        console.error('Error', error);
+        return of(SharedSettingsDataAccessActions.loadAllScalesFailed())
       })
     )
   );
