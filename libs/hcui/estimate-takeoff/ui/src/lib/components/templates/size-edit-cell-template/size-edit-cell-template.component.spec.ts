@@ -93,4 +93,19 @@ describe('SizeEditTemplateComponent', () => {
     expect(sizeInput.selectionStart).toEqual(3);
     expect(sizeInput.selectionEnd).toEqual(3);
   });
+
+  it('changeSizeValue() should set sizeString value', () => {
+    const fixture = TestBed.createComponent(SizeEditCellTemplateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const cellInfo: any = { value: ["1", "2", "3"], data: { sizes: ["1", "2"] }, setValue: () => { } };
+
+    const setSpy = spyOn(cellInfo, 'setValue');
+
+    component.changeSizeValue(cellInfo);
+
+    expect(setSpy).toHaveBeenCalled();
+    expect(cellInfo.data.sizeString).toEqual("1x2");
+  });
 });
