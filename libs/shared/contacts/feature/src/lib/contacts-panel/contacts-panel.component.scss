@@ -3,7 +3,7 @@
 :host ::ng-deep #contactsPanel {
   .side-panel-right.open {
     height: calc(100% - 95px);
-    margin-top: 48px;
+    margin-top: 40px;
   }
   #sidePanel .title {
     font-size: 18px;
@@ -26,7 +26,6 @@
   .panel-footer {
     display: flex;
     height: 48px;
-    min-height: 48px;
     margin-left: -1px;
     padding: 0px;
     background-color: $col_white;
