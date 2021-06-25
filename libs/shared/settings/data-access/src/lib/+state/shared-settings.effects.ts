@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
 import {catchError, tap} from 'node_modules/rxjs/operators';
+import {concat, forkJoin} from 'rxjs';
 import {of} from 'rxjs/internal/observable/of';
-import {debounceTime, switchMap} from 'rxjs/operators';
+import {debounceTime, map, switchMap} from 'rxjs/operators';
+import { ScalesService } from '@hcworkspace/shared/drawings/data-access';
 import { SharedSettingsFacade } from './shared-settings.facade';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { fetch } from '@nrwl/angular';
@@ -16,8 +18,34 @@ export class SharedSettingsEffects {
     this.actions$.pipe(
       ofType(SharedSettingsDataAccessActions.loadAllScales),
       tap(x => console.log('<Fake> calling service')),
-      debounceTime(3000),
-      switchMap(() => of(SharedSettingsDataAccessActions.loadAllScalesSuccess())),
+      // debounceTime(2000),
+      // mergeMap(this.scaleService.getScalesForTenant(true, null),
+      //     this.scaleService.getScalesForTenant(false, null))
+      //   switchMap(() => {
+      //   const bothScales = concat(
+      //
+      //
+      //   return bothScales.pipe(
+      //       map( response => of(SharedSettingsDataAccessActions.loadAllScalesSuccess()))
+      //   )
+      // })),
+      switchMap(() => {
+        return forkJoin(
+              [
+                this.scaleService.getScalesForTenant(true, null),
+                this.scaleService.getScalesForTenant(false, null)
+              ]
+        ).pipe(
+            tap((x) => console.log('both responses concated', x)),
+            map((x) => SharedSettingsDataAccessActions.loadAllScalesSuccess({
+              scales:
+                {
+                  metric: x[0],
+                  imperial: x[1]
+                }
+            }))
+        );
+      }),
       catchError((error) => {
         console.error('Error', error);
         return of(SharedSettingsDataAccessActions.loadAllScalesFailed())
@@ -25,5 +53,5 @@ export class SharedSettingsEffects {
     )
   );
 
-  constructor(private actions$: Actions, private stateService: SharedSettingsFacade) {}
+  constructor(private actions$: Actions, private scaleService: ScalesService) {}
 }

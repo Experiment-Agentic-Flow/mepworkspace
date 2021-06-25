@@ -10,7 +10,9 @@ import {
 const getSharedSettingsState = createFeatureSelector<UserSettingsState>(SHARED_SETTINGS_FEATURE_KEY);
 
 const isScalesLoading = createSelector(getSharedSettingsState, (state) => state.scalesLoading);
+const allScales = createSelector(getSharedSettingsState, state => state.scales);
 
 export const sharedSettingsQuery ={
-  isScalesLoading
+  isScalesLoading,
+  allScales
 }
