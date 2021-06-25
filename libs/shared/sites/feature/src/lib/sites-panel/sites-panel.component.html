@@ -44,8 +44,14 @@
       </div>
 
       <!--Address-->
-      <mep-address-inputs [form]="siteForm" [selectedCountry]="selectedCountry" (selectedCountryChange)="onChange($event)"> </mep-address-inputs>
+      <mep-address-inputs
+        [form]="siteForm"
+        (selectedCountryChange)="onSelectedCountryChanged($event)"
+        [selectedCountry]="selectedCountry"
+      >
+      </mep-address-inputs>
     </form>
+    <div class="panel-bottom-spacing"></div>
   </ng-template>
 
   <ng-template #panelFooter *transloco="let t; read: 'sites.sitesPanel'">

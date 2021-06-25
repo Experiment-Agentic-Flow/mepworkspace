@@ -35,6 +35,12 @@ describe('Rename an existing folder', () => {
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
+  afterAll(async () => {
+    await browser.sleep(3000);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
+  });
+
   describe('Rename an existing folder for United States companies', () => {
     it('should rename an existing folder for US Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);

@@ -21,6 +21,7 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
   showFilterPanel$: Observable<boolean>;
   showBreadcrumb$: Observable<boolean>;
   hasSearched$: Observable<boolean>;
+  showSearchPanel$: Observable<boolean>;
 
   constructor(
     private searchFacade: SearchFacade,
@@ -28,9 +29,12 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
     searchProviderFacade: SearchProviderFacade,
     private eventPublisherService: EventPublisherService,
     private configurationService: ContentSearchConfigurationService,
-    
   ) {
     this.contentSearchOptions = this.configurationService.options;
+
+    this.showSearchPanel$ = searchProviderFacade.selectedSearchProvider$.pipe(
+      map((provider) => provider.searchAdapter.keywordSearchSupported)
+    );
 
     this.showFilterPanel$ = searchProviderFacade.selectedSearchProvider$.pipe(
       map((provider) => {
