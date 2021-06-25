@@ -455,4 +455,8 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
   clearSelectedItem() {
     this.resetActiveElement(true);
   }
+
+  importFiles(){
+    throw new Error('Method not implemented.');
+  }
 }

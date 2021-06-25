@@ -1,9 +1,9 @@
-import { Component, OnInit, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, EventEmitter, ViewChild, OnDestroy, ElementRef } from '@angular/core';
 import { AreaType, ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import {
   createToolbarItem,
@@ -33,6 +33,7 @@ import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit, OnDestroy {
   @ViewChild('ItemManagerModal') modal: DxPopupComponent;
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @ViewChild('importFilePicker') importFilePicker: ElementRef<HTMLInputElement>;
 
   disableToolbarItem$: Observable<boolean>;
   companyIndustry = '';
@@ -50,6 +51,10 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   isDataLoaded = false;
   toolbarItems = [];
   companyRegion: Region;
+  jsonFiles: FavoriteViewModel[];
+  numberOfFiles = 0;
+  filesLoadCompleted$ = new BehaviorSubject<FavoriteViewModel[]>([]);
+
 
   constructor(
     private translocoService: TranslocoService,
@@ -81,6 +86,8 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.populateNavItems();
     this.configureGridOptions();
     this.setToolbarItems();
+
+    this.filesLoadCompleted$.subscribe((files) => this.itemManagerFacade.addFavoriteList(files[0]));
   }
 
   private configureGridOptions() {
@@ -115,8 +122,10 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       if (importFavourites) {
         this.toolbarItems.splice(2, 0, {
           location: 'after',
-          template: 'importListAction',
+          template: 'secondaryButtonAction',
           text: this.translocoService.translate('toolbarTemplates.importList'),
+          id: 'importListButton',
+          actionName: 'importList'
         });
       }
       this.itemManagerFacade.setToolbarItems(this.toolbarItems);
@@ -282,9 +291,47 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     favorite.industry = DiscriminatorIndustry[industry];
     favorite.companyId = this.companyId;
     favorite.region = this.companyRegion;
-    favorite.isSeed = false;
+    favorite.isSeedData = false;
     return favorite;
   }
+
+  importFiles(){
+    this.importFilePicker.nativeElement.click();
+  }
+
+  onFilesSelected(event){
+    this.jsonFiles = new Array();
+    this.numberOfFiles = event?.target?.files?.length;
+    this.isDataLoaded = false;
+
+    for (var i = 0; i < event?.target?.files?.length; i++) {
+      const file:File = event.target.files[i];
+
+      if (file) {
+        let fileReader = new FileReader();
+        fileReader.onload = (e) => {
+          const favourite = JSON.parse(<any>e.target.result); 
+          favourite.seedId = favourite._id.$oid;
+          const favoriteViewModel = favourite as FavoriteViewModel;
+          
+          this.jsonFiles.push(favoriteViewModel);
+
+          if (this.jsonFiles.length >= this.numberOfFiles){
+            this.filesLoadCompleted$.next(this.jsonFiles);
+          }
+          
+        }
+
+        fileReader.onabort = (e) => this.numberOfFiles--;
+        fileReader.onerror = (e) => this.numberOfFiles--;
+   
+        fileReader.readAsText(file);
+      }
+    }
+    //reset the file picker before choosing another file
+    this.importFilePicker.nativeElement.value = null;
+  }
+
 
   onFavouriteListSelected(favoriteList: FavoriteViewModel[]) {
     if (favoriteList?.length > 0) {

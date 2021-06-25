@@ -141,6 +141,10 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
         this.deleteButtonClick();
         break;
       }
+      case 'importList': {
+        this.activeComponent.importFiles();
+        break;
+      }
       default: {
         break;
       }
