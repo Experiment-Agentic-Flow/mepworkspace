@@ -30,8 +30,7 @@ describe('DrawingTabComponent', () => {
       providers: [
         {provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         {provide: StateService, useValue: {
-            lcFeatures$: of(false),
-            clearSession() {},
+              clearSession() {},
           },
         },
       ]

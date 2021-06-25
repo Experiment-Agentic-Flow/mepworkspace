@@ -10,28 +10,28 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 })
 export class DrawingTabComponent implements OnInit {
   @ViewChild(NgSelectComponent) drawingsSelect: NgSelectComponent;
+  @Input() allScales: any[] = [];
   @Input() drawings: any[];
   @Input() drawingsAndConversions: any[];
-  @Input() allScales: any[] = [];
-  @Input() selectedDrawing: any;
   @Input() uploadHeaders;
   @Input() uploadUrl;
   @Input() isDisabled = false;
-  @Input() lcFeatures;
+  @Input() selectedDrawing: any;
+  @Input() showLiveCountFeatures: boolean;
+  @Output() drawingSearchChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() deleteDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();
   @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-  @Output() drawingSearchChanged: EventEmitter<any> = new EventEmitter<any>();
-  @Output() deleteDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();
+ 
 
   drawingSearchText;
   isUploadDrawingModalVisible = false;
-  showLiveCountFeatures = false;
-
+ 
   constructor() {}
 
   ngOnInit() {
-    this.showLiveCountFeatures = this.lcFeatures;
+    
    }
 
   getScaleStringById(scaleId) {
