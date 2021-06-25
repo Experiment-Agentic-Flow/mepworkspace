@@ -5,9 +5,12 @@
 <div class="row" *transloco="let t; read: 'closeout'">
   <div class="col-4 grey-border-right">
     <div>
-      <div class="final-pricing-title"> {{ t('header.subContractors') }}<br>
+      <div *ngIf="!(isNewApplicationNavigationEnabled$ | async)" class="final-pricing-title"> {{ t('header.subContractors') }}<br>
           <span class="clickable-text view-button" (click)="onViewSubcontractor()" style="padding: 0px;">({{ t('finalPricingTab.view') }})</span>
       </div>
+      <div *ngIf="isNewApplicationNavigationEnabled$ | async" class="final-pricing-title"> {{ t('header.subContractors') }}<br>
+        <span class="clickable-text view-button" [routerLink]="['/estimate-closeout/sub-contractors']" style="padding: 0px;">({{ t('finalPricingTab.view') }})</span>
+    </div>
     </div>
   </div>
 
