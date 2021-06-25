@@ -11,7 +11,7 @@ export class ScaleSettingsComponent implements OnInit {
   isScalesLoading$: Observable<boolean>;
   scales$: Observable<any>;
 
-  constructor(private stateService: StateService) { }
+  constructor(public stateService: StateService) { }
 
   ngOnInit(): void {
     this.stateService.loadScales();

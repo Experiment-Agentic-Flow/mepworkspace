@@ -1,6 +1,6 @@
-<div id="scales-container">
-<span> Scale settings work</span>
-  <p>
-    Blah! blah ! blah!
-  </p>
+<div id="scales-container" [mepBusy]="isScalesLoading$ | async" [mepBusySize]="'large'">
+  <button id="refresh-button" class="btn btn-primary" (click)="this.stateService.loadScales()"><i class="ticons ticons-autorenew"></i></button>
+  <span> BUSY: {{ isScalesLoading$ | async }}</span>
+  LOADED scales will be shown below.
+
 </div>

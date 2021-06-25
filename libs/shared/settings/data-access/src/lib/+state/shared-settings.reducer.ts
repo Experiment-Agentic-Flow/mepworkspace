@@ -8,7 +8,7 @@ export interface UserSettingsState {
   symbolPointsLoaded: boolean;
   symbolPointsError: boolean;
   scales: any;
-  scaledLoading: boolean;
+  scalesLoading: boolean;
   scalesError: boolean;
 }
 
@@ -22,25 +22,25 @@ export const initialState: UserSettingsState = {
   symbolPointsLoaded: null,
   symbolPointsError: null,
   scales: null,
-  scaledLoading: null,
+  scalesLoading: null,
   scalesError: null,
 };
 
 const sharedSettingsReducer = createReducer(
   initialState,
-  on(SharedSettingsActions.loadAllScales, (state) => ({
+  on(SharedSettingsActions.loadAllScales, (state: UserSettingsState) => ({
     ...state,
-    scaledLoading: true
+    scalesLoading: true
   })),
 
-  on(SharedSettingsActions.loadAllScalesSuccess, (state) => ({
+  on(SharedSettingsActions.loadAllScalesSuccess, (state: UserSettingsState) => ({
     ...state,
-    scaledLoading: false
+    scalesLoading: false
   })),
 
-  on(SharedSettingsActions.loadAllScalesFailed, (state) => ({
+  on(SharedSettingsActions.loadAllScalesFailed, (state: UserSettingsState) => ({
     ...state,
-    scaledLoading: false,
+    scalesLoading: false,
     scalesError: true
   })),
 );

@@ -7,6 +7,10 @@ import {
 } from './shared-settings.reducer';
 
 // Lookup the 'SharedSettingsDataAccess' feature state managed by NgRx
-export const getSharedSettingsState = createFeatureSelector<SharedSettingsPartialState, UserSettingsState>(
-  SHARED_SETTINGS_FEATURE_KEY
-);
+const getSharedSettingsState = createFeatureSelector<UserSettingsState>(SHARED_SETTINGS_FEATURE_KEY);
+
+const isScalesLoading = createSelector(getSharedSettingsState, (state) => state.scalesLoading);
+
+export const sharedSettingsQuery ={
+  isScalesLoading
+}
