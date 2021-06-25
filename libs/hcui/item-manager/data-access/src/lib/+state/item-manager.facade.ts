@@ -89,6 +89,10 @@ export class ItemManagerFacade {
     this.store.dispatch(ItemManagerActions.addFavoriteList(favorite));
   }
 
+  saveSeedData(seedData: FavoriteViewModel[]) {
+    this.store.dispatch(ItemManagerActions.saveSeedData(seedData));
+  }
+
   openCreateCustomItemModal() {
     this.store.dispatch(ItemManagerActions.openCreateCustomItemModal());
   }
@@ -143,5 +147,9 @@ export class ItemManagerFacade {
 
   clearSelectedFavorite() {
     this.store.dispatch(ItemManagerActions.clearSelectedFavorite());
+  }
+
+  setIsFavoriteDataLoaded(isLoaded:boolean) {
+    this.store.dispatch(ItemManagerActions.setIsFavoriteDataLoaded(isLoaded));
   }
 }

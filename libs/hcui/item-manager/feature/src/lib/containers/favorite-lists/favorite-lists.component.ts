@@ -3,7 +3,7 @@ import { AreaType, ItemManagerChildComponent } from '@hcworkspace/hcui/item-mana
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import {
   createToolbarItem,
@@ -68,7 +68,11 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.FavoriteLists });
     this.itemManagerFacade.loadFavoriteLists();
     this.favouriteLists$ = this.itemManagerFacade.favoriteLists$.pipe(takeWhile(() => this.isAlive));
-    this.favouriteListsLoaded$ = this.itemManagerFacade.favoriteListsLoaded$;
+    this.favouriteListsLoaded$ = this.itemManagerFacade.favoriteListsLoaded$.pipe(takeWhile(() => this.isAlive));
+
+    this.favouriteListsLoaded$.subscribe((isLoaded) => {
+      this.isDataLoaded = isLoaded;
+    });
 
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
 
@@ -87,7 +91,14 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.configureGridOptions();
     this.setToolbarItems();
 
-    this.filesLoadCompleted$.subscribe((files) => this.itemManagerFacade.addFavoriteList(files[0]));
+    this.filesLoadCompleted$.subscribe((files) => {
+      if (files?.length > 0){
+        this.itemManagerFacade.saveSeedData(files);
+      }
+      else{
+        this.itemManagerFacade.setIsFavoriteDataLoaded(true);
+      }
+    });
   }
 
   private configureGridOptions() {
@@ -143,7 +154,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
 
       // set translated values for display in grid but do not modify original objects
       const i18nList = list?.map((item) => {
-        const i18nIndustry = this.translocoService.translate(`region.${item.industry.toLowerCase()}`);
+        const i18nIndustry = this.translocoService.translate(`region.${item?.industry?.toLowerCase()}`);
         return { ...item, industry: i18nIndustry };
       });
 
@@ -302,7 +313,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   onFilesSelected(event){
     this.jsonFiles = new Array();
     this.numberOfFiles = event?.target?.files?.length;
-    this.isDataLoaded = false;
+    this.itemManagerFacade.setIsFavoriteDataLoaded(false);
 
     for (var i = 0; i < event?.target?.files?.length; i++) {
       const file:File = event.target.files[i];
@@ -310,16 +321,19 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       if (file) {
         let fileReader = new FileReader();
         fileReader.onload = (e) => {
-          const favourite = JSON.parse(<any>e.target.result); 
-          favourite.seedId = favourite._id.$oid;
-          const favoriteViewModel = favourite as FavoriteViewModel;
           
-          this.jsonFiles.push(favoriteViewModel);
+          const favoriteViewModel = this.validateSeedDataJson(e.target.result);
+
+          if (favoriteViewModel){
+            this.jsonFiles.push(favoriteViewModel);
+          }
+          else{
+            this.numberOfFiles--;
+          }
 
           if (this.jsonFiles.length >= this.numberOfFiles){
             this.filesLoadCompleted$.next(this.jsonFiles);
           }
-          
         }
 
         fileReader.onabort = (e) => this.numberOfFiles--;
@@ -332,6 +346,32 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.importFilePicker.nativeElement.value = null;
   }
 
+  //validates the Json data and returns as FavoriteViewModel
+  validateSeedDataJson(seedDataAsString: any): FavoriteViewModel {
+    
+    try {
+      const favourite = JSON.parse(seedDataAsString); 
+
+      if (!favourite.name && !favourite.Name)  throw "Seed data must have a name";
+
+      const seedDataName = favourite.name || favourite.Name;
+
+      if (!favourite._id.$oid)  throw `Seed data (${seedDataName}):  doesnt contain a unique id to identify it by, $oid cant be empty`;
+      if (!favourite.industry && !favourite.Industry)  throw `Seed data (${seedDataName}):  Industry cannot be null`;
+
+      const favoriteViewModel = favourite as FavoriteViewModel;
+      
+      favoriteViewModel.seedId = favourite._id.$oid;
+      favoriteViewModel.isSeedData = true;
+      
+      return favoriteViewModel;
+      
+    }
+    catch (error) {
+      console.error(error);
+      return null
+    }
+  }
 
   onFavouriteListSelected(favoriteList: FavoriteViewModel[]) {
     if (favoriteList?.length > 0) {
