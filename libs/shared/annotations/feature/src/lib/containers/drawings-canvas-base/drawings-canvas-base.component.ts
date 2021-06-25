@@ -54,8 +54,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   ];
   isScaleSet = false;
   isMetric = false;
-  activeCommandId:string;
-  knownLength : any = defaultKnownLength;
+  activeCommandId: string;
+  knownLength: any = defaultKnownLength;
   activeDrawing = null;
   currentRotation = 0;
   activeCommand: CanvasCommand = null;
@@ -69,22 +69,22 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   userSettings$: Observable<any> = of(  /* this.stateService.myUserSettings$; */
     {
-        userId: this.userId,
-        activeIndustry: 0,
-        activeJobid: '',
-        activeDrawingid: '',
-        activeLayerId: '',
-        activeStyleId: '',
-        drawingPosition: '',
-        shadowsEnabled: false,
-        adderValue: 0,
-        showOnDrawing: true,
-        keybindings: this.getDefaultKeybindings(),
-        snapAngles: this.getSnapAngles(45)
-      }
+      userId: this.userId,
+      activeIndustry: 0,
+      activeJobid: '',
+      activeDrawingid: '',
+      activeLayerId: '',
+      activeStyleId: '',
+      drawingPosition: '',
+      shadowsEnabled: false,
+      adderValue: 0,
+      showOnDrawing: true,
+      keybindings: this.getDefaultKeybindings(),
+      snapAngles: this.getSnapAngles(45)
+    }
   )
 
-  @Input() calculatedScale:any;
+  @Input() calculatedScale: any;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
@@ -99,13 +99,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   tools: Array<CanvasCommand>;
 
-/*Canvas*/
+  /*Canvas*/
   @Output() runEnded: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasContextMenuItemClicked: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
-  @Input() canvasContextMenuCommands: {id: string, text: string, command: COMMAND}[];
+  @Input() canvasContextMenuCommands: { id: string, text: string, command: COMMAND }[];
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete = null;
@@ -128,6 +128,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.startSubscriptions();
+
     this.defineObservables();
     if (this.activeDrawing?.id && !this.isNoDrawing) {
       this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
@@ -137,35 +138,35 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   defineObservables() {
     // List of drawings for the ng select dropdown
     this.drawings$ = combineLatest([this.stateService.selectedDrawing$, this.stateService.allDrawings$, this.drawingSearchText$]).pipe(
-        map(([selectedDrawing, allDrawings, searchText]) => {
-          let sortedFiltered = [];
-          if (allDrawings && allDrawings.length > 0) {
-            if (searchText === "") {
-              sortedFiltered = allDrawings;
-            }
-            else {
-              sortedFiltered = allDrawings.filter(drawing => drawing.name.toLowerCase().includes(searchText.toLowerCase()));
-            }
-            sortedFiltered = sortedFiltered.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
-            // Now manually reorder "No Drawing" to the head/top of the list
-            const ndIndex = sortedFiltered.findIndex(drawing => drawing.order === 1000000);
-            if (ndIndex > -1) {
-              sortedFiltered.unshift(sortedFiltered[ndIndex]);
-              sortedFiltered.splice(ndIndex + 1, 1);
-            }
+      map(([selectedDrawing, allDrawings, searchText]) => {
+        let sortedFiltered = [];
+        if (allDrawings && allDrawings.length > 0) {
+          if (searchText === "") {
+            sortedFiltered = allDrawings;
           }
-          return sortedFiltered;
-        }));
+          else {
+            sortedFiltered = allDrawings.filter(drawing => drawing.name.toLowerCase().includes(searchText.toLowerCase()));
+          }
+          sortedFiltered = sortedFiltered.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
+          // Now manually reorder "No Drawing" to the head/top of the list
+          const ndIndex = sortedFiltered.findIndex(drawing => drawing.order === 1000000);
+          if (ndIndex > -1) {
+            sortedFiltered.unshift(sortedFiltered[ndIndex]);
+            sortedFiltered.splice(ndIndex + 1, 1);
+          }
+        }
+        return sortedFiltered;
+      }));
 
     // List of drawings for upload drawings dialog, needs to include "conversions" list to show converting progress
     this.drawingsAndConversions$ = combineLatest([
       this.stateService.allDrawings$,
       this.stateService.convertingDrawings$,
     ]).pipe(
-        map(([allDrawings, convertingDrawings]) => {
-          allDrawings = allDrawings && allDrawings.length > 0 ? allDrawings : [];
-          return [...allDrawings.filter((d) => d.isDigitalDrawing), ...convertingDrawings];
-        })
+      map(([allDrawings, convertingDrawings]) => {
+        allDrawings = allDrawings && allDrawings.length > 0 ? allDrawings : [];
+        return [...allDrawings.filter((d) => d.isDigitalDrawing), ...convertingDrawings];
+      })
     );
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
@@ -176,45 +177,46 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.streamActiveScale();
 
     this.scales$.pipe(take(1))
-        .subscribe((data) => {
-          this.isMetric = data[0]?.drawingUoM.isMetric;
-          this.knownLength.uom = data[0]?.drawingUoM;
-        });
+      .subscribe((data) => {
+        this.isMetric = data[0]?.drawingUoM.isMetric;
+        this.knownLength.uom = data[0]?.drawingUoM;
+      });
 
     this.activeDrawing$.pipe(takeWhile(() => this.alive))
-        .subscribe(drawing => {
-          this.annotationsFacade.toggleCanvasRefresh(true);
-          this.activeDrawing = drawing;
+      .subscribe(drawing => {
+        this.annotationsFacade.toggleCanvasRefresh(true);
+        this.activeDrawing = drawing;
 
-          this.resetAnnotations(drawing.id);
+        this.resetAnnotations(drawing.id);
 
-          this.isScaleSet = !!drawing?.scaleId && drawing.scaleId !== 'Not Set'; //Todo: tech debt to remove magic strings.
+        this.isScaleSet = !!drawing?.scaleId && drawing.scaleId !== 'Not Set'; //Todo: tech debt to remove magic strings.
 
-          this.canvasDrawingChanged.emit({
-            drawingId: drawing.id,
-            isScaleSet: this.isScaleSet,
-            isDigitalDrawing: drawing.isDigitalDrawing
-          });
+        this.canvasDrawingChanged.emit({
+          drawingId: drawing.id,
+          isScaleSet: this.isScaleSet,
+          isDigitalDrawing: drawing.isDigitalDrawing
         });
+      });
 
     this.stateService.selectedEstimateId$?.pipe(takeWhile(() => this.alive))
-        .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
+      .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
     this.isActiveTakeoff$?.pipe(takeWhile(() => this.alive))
-        .subscribe(isActive => this.isActiveTakeoff = isActive);
+      // setTimeout is to prevent "Expression has changed after it was checked" error
+      .subscribe(isActive => setTimeout(() => this.isActiveTakeoff = isActive ));
 
     this.annotationsFacade.flattenedAnnotations$?.pipe(takeWhile(() => this.alive))
-        .subscribe(da => this.activeAnnotations = { ...da });
+      .subscribe(da => this.activeAnnotations = { ...da });
 
     //scale may be null for the first time.
     this.stateService.currentDrawingScale$?.pipe(takeWhile(() => this.alive))
-        .subscribe((scale) => (this.currentScale = scale));
+      .subscribe((scale) => (this.currentScale = scale));
 
     this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive))
-        .subscribe(annotationGroups => this.annotationGroups = annotationGroups);
+      .subscribe(annotationGroups => this.annotationGroups = annotationGroups);
 
     this.annotationsFacade.isCanvasRefreshEnabled$.pipe(takeWhile(() => this.alive))
-        .subscribe( isCanvasRefreshEnabled => this.canvasRefreshEnabled = isCanvasRefreshEnabled);
+      .subscribe(isCanvasRefreshEnabled => this.canvasRefreshEnabled = isCanvasRefreshEnabled);
   }
 
   streamActiveScale() {
@@ -260,7 +262,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.loadAllScales();
     this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== 'Not Set';
     //If the scale is not set on the drawing you have selected, then open the scale selector dropdown.
-    if (!this.isScaleSet){
+    if (!this.isScaleSet) {
       setTimeout(() => {
         this.canvasToolbar.openScaleSelector();
       }, 5);
@@ -320,7 +322,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(command);
   }
 
-  onRotationChangedEvent = (event) =>    this.currentRotation = this.activeDrawing.rotation;
+  onRotationChangedEvent = (event) => this.currentRotation = this.activeDrawing.rotation;
 
   setScaleOnCanvas(scale: Scale) {
     this.activeScale = scale;
@@ -530,11 +532,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
               // Avoid canvas refresh when annotationGroups.annotationGroup.annotations is updated. Use a new object, avoids ngOnChanges in canvas.
               const annotationGroupsCopy = _.cloneDeep(this.annotationGroups);
               const annotationGroup = annotationGroupsCopy.find(
-                  (group) => group.estimateLineItemId === event.data.objects[0].takeoffId
+                (group) => group.estimateLineItemId === event.data.objects[0].takeoffId
               );
               const quantity = event.data.groupCount.countedLength === 0
-                  ? event.data.groupCount.countedCount
-                  : event.data.groupCount.countedLength;
+                ? event.data.groupCount.countedCount
+                : event.data.groupCount.countedLength;
 
               if (annotationGroup) {
                 annotationGroup.annotations = <any>this.extractRawShapes(event.data.objects, true, true);
@@ -618,7 +620,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.onDeleteTakeoffDialogHidden();
   }
 
-  toggleCanvasRefresh(){
+  toggleCanvasRefresh() {
     this.annotationsFacade.toggleCanvasRefresh(true);
   }
 

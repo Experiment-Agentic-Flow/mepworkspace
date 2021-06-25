@@ -15,7 +15,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
+import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent, CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
@@ -51,7 +51,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   featureWbs;
   customItemsDataSource: DataSource;
   activeBottomPanel: string;
-  activeDrawing: any = { }; //Needed here
+  activeDrawing: any = {}; //Needed here
   alive = true;
   calculatedScale = null;
   contextInfo = null;
@@ -140,7 +140,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-
     this.stateService.selectedEstimateId$
       .pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
@@ -208,7 +207,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           }
         }
 
-        this.estimateLineItem = { ...selectedItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name };
+        // setTimeout is to prevent "Expression has changed after it was checked" error
+        setTimeout(() => this.estimateLineItem = { ...selectedItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name });
       });
 
     this.currentLineItemQuantity$
@@ -273,10 +273,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       case COMMAND.cancelRun:
         if (this.takeoffMode === TakeoffMode.NewCustomItem) {
-          this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity.cancelForm();
+          this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.onCancelForm();
         } else {
           // Resets values in add takeoff form which then emits + calls onCancelForm()
-          this.takeoffAddItemComponent.itemQuantity.cancelForm();
+          this.takeoffAddItemComponent.onCancelForm();
         }
         break;
     }
@@ -491,9 +491,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   endRun() {
     if (this.takeoffMode === TakeoffMode.NewCustomItem) {
-      this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity.onFormSubmit();
+      this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.onFormSubmit();
     } else {
-      this.takeoffAddItemComponent.itemQuantity.onFormSubmit();
+      this.takeoffAddItemComponent.onFormSubmit();
     }
   }
 
@@ -644,9 +644,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     return !this.activeDrawing.isDigitalDrawing;
   }
 
-//Happens when a drawing is changed from within the drawings-canvas-base component.
-  onHandleOnCanvasDrawingChanged( { drawingId, isScaleSet, isDigitalDrawing }){
-    if(this.activeDrawing.id === drawingId && this.isScaleSet === isScaleSet){
+  //Happens when a drawing is changed from within the drawings-canvas-base component.
+  onHandleOnCanvasDrawingChanged({ drawingId, isScaleSet, isDigitalDrawing }) {
+    if (this.activeDrawing.id === drawingId && this.isScaleSet === isScaleSet) {
       return;
     }
 
@@ -682,7 +682,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.updateAnnotationsAndEstimateItemsForScaleChange(currentScale, calculatedScale, activeDrawing.id);
   }
 
-  public onCanvasAnnotationsDeleted({ itemId, itemDescription }){
+  public onCanvasAnnotationsDeleted({ itemId, itemDescription }) {
     this.deleteTakeoff(itemId, itemDescription || null);
   }
 }
