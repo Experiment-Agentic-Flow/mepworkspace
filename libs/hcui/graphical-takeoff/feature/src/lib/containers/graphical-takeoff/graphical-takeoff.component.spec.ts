@@ -699,8 +699,8 @@ describe('GraphicalTakeoffComponent', () => {
           .query(By.directive(TakeoffAddItemComponent))
           .injector.get(TakeoffAddItemComponent);
 
-      expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 48px)');
-      expect(takeoffAddItemComponent.panelTopPosition).toEqual('48px');
+      expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 40px)');
+      expect(takeoffAddItemComponent.panelTopPosition).toEqual('40px');
     });
 
     describe('deleteTakeoff', () => {
