@@ -13,7 +13,7 @@ import { CloseoutConfig } from '../config/closeoutConfig';
   providedIn: 'root'
 })
 export class CloseoutService {
-
+  
   constructor(@Inject(CloseoutConfig) private config: CloseoutConfig, private httpClient: HttpClient) { }
 
   duplicateCloseoutData(originalId: string, targetId: string) {
@@ -84,6 +84,14 @@ export class CloseoutService {
   //BEGIN FINAL PRICING
   getFinalPricing(estimateId): Observable<FinalPricingPayloadModel> {
     return this.httpClient.get<FinalPricingPayloadModel>(this.config.closeoutURI + '/finalpricing/' + estimateId);
+  }
+
+  getFinalPricingUsingLineItemData(estimateId: string, lineItemPayload: BreakdownsPayload): Observable<FinalPricingPayloadModel> {
+    return this.httpClient.post<FinalPricingPayloadModel>(
+      this.config.closeoutURI +
+        '/v2/finalpricing/' +
+        estimateId, lineItemPayload
+    );
   }
 
   saveFinalPricing(finalPricingPayloadModel: FinalPricingPayloadModel): Observable<FinalPricingPayloadModel> {

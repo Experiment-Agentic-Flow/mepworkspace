@@ -651,7 +651,8 @@
       "saveButton": "Speichern",
       "nameLabel": "Name",
       "namePlaceholder": "Name eingeben",
-      "nameRequired": "Name ist erforderlich"
+      "nameRequired": "Name ist erforderlich",
+      "scaleLabel": "Masstab"
     },
     "deleteTakeoff": {
       "title": "Artikel löschen",
@@ -724,7 +725,8 @@
       "catalogNumber": "Katalognummer",
       "noAssemblyItems": "Keine Baugruppenelemente gefunden",
       "itemIs": "Artikel ist",
-      "assemblyIs": "Baugruppe ist"
+      "assemblyIs": "Baugruppe ist",
+      "sizeRequired": "Abmessung ist erforderlich"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",

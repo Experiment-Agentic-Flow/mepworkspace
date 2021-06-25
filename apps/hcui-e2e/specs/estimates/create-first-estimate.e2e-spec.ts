@@ -39,6 +39,12 @@ describe('Create First Estimate', () => {
     await _navigationHelper.DirectlyTo(PagesResources.Estimates);
   });
 
+  afterAll(async () => {
+    await browser.sleep(3000);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
+  });
+
   describe('Estimate Name', () => {
     it('Empty string', async () => {
       const estimate = new Estimate(_estimate);

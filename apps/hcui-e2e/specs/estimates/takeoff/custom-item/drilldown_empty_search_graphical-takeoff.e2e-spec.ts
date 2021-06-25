@@ -16,18 +16,29 @@ describe('Item Manager drilldown search for empty custom item in graphical takeo
   const _itemManagerHelper = new ItemManagerHelper();
   const _navigationHelper = new NavigationHelper();
   const _screenshotHandler = new ScreenshotHandler();
+  const _searchPage = new SearchPage();
 
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
+      await browser.sleep(3000);
     }
   });
 
   afterEach(async () => {
     await _itemManagerHelper.Cleanup();
+    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
+  });
+
+  afterAll(async () => {
+    await _itemManagerHelper.Cleanup();
+    await browser.sleep(3000);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
   });
 
   describe('Create custom item and drill down to empty search for it in graphical takeoff for United States companies', () => {
@@ -44,9 +55,9 @@ describe('Item Manager drilldown search for empty custom item in graphical takeo
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await new SearchPage().ReturnCategoryFilterText()).toBe('');
-      expect(await new SearchPage().ReturnBeginSearchTitle()).toBe('Begin Your Search');
-      expect(await new SearchPage().ReturnBeginYourSearchMessage()).toBe('Use a keyword to begin searching');
+      expect(await _searchPage.ReturnCategoryFilterText()).toBe('');
+      expect(await _searchPage.ReturnBeginSearchTitle()).toBe('Begin Your Search');
+      expect(await _searchPage.ReturnBeginYourSearchMessage()).toBe('Use a keyword to begin searching');
     });
 
     it('should create custom item and drill down to empty search for it in graphical takeoff for US Electrical company', async () => {
@@ -62,9 +73,9 @@ describe('Item Manager drilldown search for empty custom item in graphical takeo
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await new SearchPage().ReturnCategoryFilterText()).toBe('');
-      expect(await new SearchPage().ReturnBeginSearchTitle()).toBe('Begin Your Search');
-      expect(await new SearchPage().ReturnBeginYourSearchMessage()).toBe('Use a keyword to begin searching');
+      expect(await _searchPage.ReturnCategoryFilterText()).toBe('');
+      expect(await _searchPage.ReturnBeginSearchTitle()).toBe('Begin Your Search');
+      expect(await _searchPage.ReturnBeginYourSearchMessage()).toBe('Use a keyword to begin searching');
     });
   });
 
@@ -82,9 +93,9 @@ describe('Item Manager drilldown search for empty custom item in graphical takeo
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await new SearchPage().ReturnCategoryFilterText()).toBe('');
-      expect(await new SearchPage().ReturnBeginSearchTitle()).toBe('Begin Your Search');
-      expect(await new SearchPage().ReturnBeginYourSearchMessage()).toBe('Use a keyword to begin searching');
+      expect(await _searchPage.ReturnCategoryFilterText()).toBe('');
+      expect(await _searchPage.ReturnBeginSearchTitle()).toBe('Begin Your Search');
+      expect(await _searchPage.ReturnBeginYourSearchMessage()).toBe('Use a keyword to begin searching');
     });
 
     it('should create custom item and drill down to empty search for it in graphical takeoff for Canada Electrical company', async () => {
@@ -100,9 +111,9 @@ describe('Item Manager drilldown search for empty custom item in graphical takeo
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await new SearchPage().ReturnCategoryFilterText()).toBe('');
-      expect(await new SearchPage().ReturnBeginSearchTitle()).toBe('Begin Your Search');
-      expect(await new SearchPage().ReturnBeginYourSearchMessage()).toBe('Use a keyword to begin searching');
+      expect(await _searchPage.ReturnCategoryFilterText()).toBe('');
+      expect(await _searchPage.ReturnBeginSearchTitle()).toBe('Begin Your Search');
+      expect(await _searchPage.ReturnBeginYourSearchMessage()).toBe('Use a keyword to begin searching');
     });
   });
 
@@ -120,9 +131,9 @@ describe('Item Manager drilldown search for empty custom item in graphical takeo
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await new SearchPage().ReturnCategoryFilterText()).toBe('');
-      expect(await new SearchPage().ReturnBeginSearchTitle()).toBe('Begin Your Search');
-      expect(await new SearchPage().ReturnBeginYourSearchMessage()).toBe('Use a keyword to begin searching');
+      expect(await _searchPage.ReturnCategoryFilterText()).toBe('');
+      expect(await _searchPage.ReturnBeginSearchTitle()).toBe('Begin Your Search');
+      expect(await _searchPage.ReturnBeginYourSearchMessage()).toBe('Use a keyword to begin searching');
     });
 
     it('should create custom item and drill down to empty search for it in graphical takeoff for United Kingdom Electrical company', async () => {
@@ -138,9 +149,9 @@ describe('Item Manager drilldown search for empty custom item in graphical takeo
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await new SearchPage().ReturnCategoryFilterText()).toBe('');
-      expect(await new SearchPage().ReturnBeginSearchTitle()).toBe('Begin Your Search');
-      expect(await new SearchPage().ReturnBeginYourSearchMessage()).toBe('Use a keyword to begin searching');
+      expect(await _searchPage.ReturnCategoryFilterText()).toBe('');
+      expect(await _searchPage.ReturnBeginSearchTitle()).toBe('Begin Your Search');
+      expect(await _searchPage.ReturnBeginYourSearchMessage()).toBe('Use a keyword to begin searching');
     });
   });
 
@@ -158,9 +169,9 @@ describe('Item Manager drilldown search for empty custom item in graphical takeo
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await new SearchPage().ReturnCategoryFilterText()).toBe('');
-      expect(await new SearchPage().ReturnBeginSearchTitle()).toBe('Begin Your Search');
-      expect(await new SearchPage().ReturnBeginYourSearchMessage()).toBe('Use a keyword to begin searching');
+      expect(await _searchPage.ReturnCategoryFilterText()).toBe('');
+      expect(await _searchPage.ReturnBeginSearchTitle()).toBe('Begin Your Search');
+      expect(await _searchPage.ReturnBeginYourSearchMessage()).toBe('Use a keyword to begin searching');
     });
 
     it('should create custom item and drill down to empty search for it in graphical takeoff for Switzerland Electrical company', async () => {
@@ -176,9 +187,9 @@ describe('Item Manager drilldown search for empty custom item in graphical takeo
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await new SearchPage().ReturnCategoryFilterText()).toBe('');
-      expect(await new SearchPage().ReturnBeginSearchTitle()).toBe('Begin Your Search');
-      expect(await new SearchPage().ReturnBeginYourSearchMessage()).toBe('Use a keyword to begin searching');
+      expect(await _searchPage.ReturnCategoryFilterText()).toBe('');
+      expect(await _searchPage.ReturnBeginSearchTitle()).toBe('Begin Your Search');
+      expect(await _searchPage.ReturnBeginYourSearchMessage()).toBe('Use a keyword to begin searching');
     });
   });
 });
