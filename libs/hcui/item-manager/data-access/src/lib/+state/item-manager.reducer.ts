@@ -363,7 +363,7 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     }
 
     case saveSeedDataSuccess.type: {
-      const included = state.favoriteLists.filter(x => !action.payload.includes(x.id));
+      const included = state.favoriteLists.filter(x => action.payload.some(y => y.id !== x.id));
       state = {
         ...state,
         favoriteListsLoaded: true,

@@ -793,6 +793,56 @@ describe('Item Manager Effects', () => {
     });
   });
 
+  describe('saveSeedData$', () => {
+    it('should make an API request to save the the seed data list', () => {
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+        
+      service.saveSeedData = jasmine.createSpy('saveSeedData').and.returnValue(of(["123456","78946"]));
+
+      let result;
+      subject.saveSeedData$.subscribe(action => result = action);
+      // Act
+      actions$.next(ItemManagerActions.saveSeedData(
+        <any>[
+          {
+            seedId: "123456",
+            isSeedData: false
+          }
+      ]));
+      // Assert
+      expect(service.saveSeedData).toHaveBeenCalledWith(<any>[
+          {
+            seedId: "123456",
+            isSeedData: false
+          }
+      ]);
+      expect(result).toEqual(ItemManagerActions.saveSeedDataSuccess(<any>["123456","78946"]));
+     
+    });
+
+    it('should dispatch the action saveSeedDataFailed when saving seed data fails', () => {
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);    
+
+      service.saveSeedData = jasmine.createSpy('saveSeedData').and.returnValue(throwError('save item failed'));
+
+      let result;
+      subject.saveSeedData$.subscribe(action => result = action);
+      // Act
+      actions$.next(ItemManagerActions.saveSeedData(
+        <any>[
+          {
+            seedId: "123456",
+            isSeedData: false
+          }
+      ]));
+
+      const expectedResult = ItemManagerActions.saveSeedDataFailed({message: "save item failed"});
+
+      expect(service.saveSeedData).toHaveBeenCalled();
+      expect(result).toEqual(expectedResult);    
+    });
+  });
+
 });
 
 
