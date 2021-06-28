@@ -18,6 +18,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 
 describe('CustomItemsOverviewComponent', () => {
   const stateService: StateService = <any>{
@@ -40,6 +41,9 @@ describe('CustomItemsOverviewComponent', () => {
     addEstimateItem() {},
     toggleManageWbsSlider() {},
     featureServerSideCalculations$: EMPTY,
+    get selectedDrawing$() {
+      return EMPTY;
+    },
   };
 
   const estimateLineItemServiceStub: EstimateLineItemService = <any>{
@@ -120,6 +124,9 @@ describe('CustomItemsOverviewComponent', () => {
 
   it('onAddTakeoffItemSubmitted should set isCustomFormSubmitted on false and submit proper model when an item is submitted', () => {
     const stateService: StateService = TestBed.inject(StateService);
+    const estimateId = '88877434532432';
+    stateService.selectedEstimateId$ = of(estimateId);
+
     const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
@@ -152,6 +159,8 @@ describe('CustomItemsOverviewComponent', () => {
       wbsMetadata: {},
       catalogNumber: '',
       measureType: null,
+      drawingId: estimateId,
+      drawingName: 'en.noDrawing'
     };
     const eventOject = { estimateItem: estimateLineItem, node: selectedNode };
 
@@ -389,5 +398,164 @@ describe('CustomItemsOverviewComponent', () => {
       .query(By.directive(TakeoffAddCustomItemComponent))
       .injector.get(TakeoffAddCustomItemComponent);
     expect(addCustomItemSlider.isSliderOpen).toBeTruthy();
+  });
+
+  it('onCustomItemFormSubmit should call addEstimateItem with activeDrawing details', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
+    const estimateItem = <EstimateLineItem>{};
+    const eventOject = { estimateItem: estimateItem, node: selectedNode };
+    const drawing: Drawing = {
+      id: 'id',
+      createdDate: 'createdDate',
+      drawingStatus: 'drawingStatus',
+      estimateId: 'estimateId',
+      imagePath: '',
+      isConverting: false,
+      isDigitalDrawing: false,
+      isNoDrawing: true,
+      name: 'name',
+      order: 0,
+      originalFileName: 'originalFileName',
+      pageNumber: 0,
+      rotation: 0,
+      scale: null,
+      scaleId: 'scaleId',
+      thumbnailPath: 'thumbnailPath',
+      userId: 'userId',
+    };
+    spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
+    const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+
+    const newEstimateItem = <EstimateLineItem>{
+      drawingId: drawing.id,
+      drawingName: drawing.name,
+    };
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onCustomItemFormSubmit(eventOject);
+
+    expect(addEstimateItemSpy).toHaveBeenCalledWith(newEstimateItem, selectedNode);
+  });
+
+  it('onAddTakeoffItemSubmitted should call addEstimateItem with activeDrawing details', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
+    const estimateItem = <EstimateLineItem>{
+      id: null,
+      catalog: null,
+      catalogNumber: null,
+      itemDescription: null,
+      discountMultiplier: null,
+      estimateId: null,
+      itemId: null,
+      itemType: null,
+      labor: null,
+      laborTotal: null,
+      manufacturer: null,
+      material: null,
+      measureType: null,
+      netPrice: null,
+      priceLaborUnit: null,
+      priceLaborUnitDisplayValue: null,
+      priceTotal: null,
+      sizeString: null,
+      sizes: null,
+      unitPrice: null,
+      quantity: null,
+      wbsMetadata: null,
+      isAssembly: false,
+    };
+    const eventOject = { estimateItem: estimateItem, node: selectedNode };
+    const drawing: Drawing = {
+      id: 'id',
+      createdDate: 'createdDate',
+      drawingStatus: 'drawingStatus',
+      estimateId: 'estimateId',
+      imagePath: '',
+      isConverting: false,
+      isDigitalDrawing: false,
+      isNoDrawing: true,
+      name: 'name',
+      order: 0,
+      originalFileName: 'originalFileName',
+      pageNumber: 0,
+      rotation: 0,
+      scale: null,
+      scaleId: 'scaleId',
+      thumbnailPath: 'thumbnailPath',
+      userId: 'userId',
+    };
+    spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
+    const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+
+    const newEstimateItem = <EstimateLineItem>{
+      id: null,
+      catalog: null,
+      catalogNumber: null,
+      itemDescription: null,
+      discountMultiplier: null,
+      estimateId: null,
+      itemId: null,
+      itemType: null,
+      labor: null,
+      laborTotal: null,
+      manufacturer: null,
+      material: null,
+      measureType: null,
+      netPrice: null,
+      priceLaborUnit: null,
+      priceLaborUnitDisplayValue: null,
+      priceTotal: null,
+      sizeString: null,
+      sizes: null,
+      unitPrice: null,
+      quantity: null,
+      wbsMetadata: null,
+      isAssembly: false,
+      drawingId: drawing.id,
+      drawingName: drawing.name,
+    };
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onAddTakeoffItemSubmitted(eventOject);
+
+    expect(addEstimateItemSpy).toHaveBeenCalledWith(newEstimateItem, selectedNode);
+  });
+
+  it('should set activeDrawing', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const drawing: Drawing = {
+      id: 'id',
+      createdDate: 'createdDate',
+      drawingStatus: 'drawingStatus',
+      estimateId: 'estimateId',
+      imagePath: '',
+      isConverting: false,
+      isDigitalDrawing: false,
+      isNoDrawing: true,
+      name: 'name',
+      order: 0,
+      originalFileName: 'originalFileName',
+      pageNumber: 0,
+      rotation: 0,
+      scale: null,
+      scaleId: 'scaleId',
+      thumbnailPath: 'thumbnailPath',
+      userId: 'userId'
+    };
+    spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.activeDrawing).toEqual(drawing);
   });
 });

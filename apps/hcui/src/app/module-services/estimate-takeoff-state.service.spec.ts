@@ -9,11 +9,16 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
 import { EstimateItemHelper } from '../services/estimate-item-helper.service';
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { ScalesService } from 'libs/shared/drawings/data-access/src/lib/services/scales.service';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{};
-  const drawingFacadeStub=<any>{};
+  const drawingFacadeStub=<any>{
+    get selectedDrawing$() {
+      return EMPTY;
+    },
+  };
   const licenseFacadeStub = <any>{
     get featureWBS$() {
       return EMPTY;
@@ -246,5 +251,35 @@ describe('EstimateTakeoffStateService', () => {
     subject.featureServerSideCalculations$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
+  });
+
+  it('should set selectedDrawing$ with the selectedDrawing$ from DrawingsFacade', () => {
+    const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+    const expected: Drawing = {
+      id: 'id',
+      createdDate: 'createdDate',
+      drawingStatus: 'drawingStatus',
+      estimateId: 'estimateId',
+      imagePath: '',
+      isConverting: false,
+      isDigitalDrawing: false,
+      isNoDrawing: true,
+      name: 'name',
+      order: 0,
+      originalFileName: 'originalFileName',
+      pageNumber: 0,
+      rotation: 0,
+      scale: null,
+      scaleId: 'scaleId',
+      thumbnailPath: 'thumbnailPath',
+      userId: 'userId'
+    };
+    spyOnProperty(drawingsFacade, 'selectedDrawing$').and.returnValue(of(expected));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.selectedDrawing$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expected);
   });
 });
