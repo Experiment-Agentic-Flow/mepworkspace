@@ -118,12 +118,10 @@ describe('ItemManagerComponent', () => {
   });
 
   describe('ngOnInit', () => {
-
     describe('"Favorites" sidebar link', () => { 
-      it('should be shown when featureFavoriteListMgmt$ is true and isSwissRegion$ is false', () => {
+      it('should be shown when featureFavoriteListMgmt$ is true', () => {
         const stateServiceStub = <StateService>TestBed.inject(StateService);
         stateServiceStub.featureFavoriteListMgmt$ = of(true);
-        stateServiceStub.isSwissRegion$ = of(false);
   
         const fixture = TestBed.createComponent(ItemManagerComponent);
         const component = fixture.componentInstance;
@@ -133,29 +131,21 @@ describe('ItemManagerComponent', () => {
         expect(component.navDataItems.length).toEqual(2);
         expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
         expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(true);
-      });
+      });  
 
-      [
-        { hasFeature: true, isCH: true },
-        { hasFeature: false, isCH: true },
-        { hasFeature: false, isCH: false }
-      ]
-      .forEach( ( { hasFeature, isCH } ) => {
-        it(`should not be shown when featureFavoriteListMgmt$ is ${hasFeature} and isSwissRegion$ is ${isCH}`, () => {
-          const stateServiceStub = <StateService>TestBed.inject(StateService);
-          stateServiceStub.featureFavoriteListMgmt$ = of(hasFeature);
-          stateServiceStub.isSwissRegion$ = of(isCH);
-    
-          const fixture = TestBed.createComponent(ItemManagerComponent);
-          const component = fixture.componentInstance;
-          component.header$ = of('');
-          fixture.detectChanges();
-    
-          expect(component.navDataItems.length).toEqual(1);
-          expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
-          expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(false);
-        })
-      })
+      it('should not be shown when featureFavoriteListMgmt$ is false', () => {
+        const stateServiceStub = <StateService>TestBed.inject(StateService);
+        stateServiceStub.featureFavoriteListMgmt$ = of(false);
+  
+        const fixture = TestBed.createComponent(ItemManagerComponent);
+        const component = fixture.componentInstance;
+        component.header$ = of('');
+        fixture.detectChanges();
+  
+        expect(component.navDataItems.length).toEqual(1);
+        expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
+        expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(false);
+      });    
     });
 
     it('should set isToolbarDisabled to false if selectedItemId$ is not null', () => {

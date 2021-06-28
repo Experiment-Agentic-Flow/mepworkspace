@@ -17,7 +17,7 @@ export interface TakeoffGridColumns {
 
 export const TakeoffGridCommonColumns: TakeoffGridColumns = {
     ItemDescription: 'itemDescription',
-    Size: 'sizeString',
+    Size: 'sizes',
     Manufacturer: 'manufacturer',
     Quantity: 'quantity',
     Price: 'unitPrice',
@@ -37,7 +37,7 @@ export const TakeoffGridSwissColumns: TakeoffGridColumns = {
 export const TakeoffGridUKColumns: TakeoffGridColumns = {
     ItemDescription: 'itemDescription',
     CatalogNumber: 'catalogNumber',
-    Size: 'sizeString',
+    Size: 'sizes',
     ItemType: 'itemType',
     Manufacturer: 'manufacturer',
     Price: 'unitPrice',
@@ -48,7 +48,7 @@ export const TakeoffGridUKColumns: TakeoffGridColumns = {
 export const TakeoffGridUSElectricalColumns: TakeoffGridColumns = {
     ItemDescription: 'itemDescription',
     CatalogNumber: 'catalogNumber',
-    Size: 'sizeString',
+    Size: 'sizes',
     ItemType: 'itemType',
     Manufacturer: 'manufacturer',
     Price: 'unitPrice',
