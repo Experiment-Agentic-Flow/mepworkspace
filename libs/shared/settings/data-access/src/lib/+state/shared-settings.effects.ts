@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import {catchError, tap} from 'node_modules/rxjs/operators';
 import {concat, forkJoin} from 'rxjs';
 import {of} from 'rxjs/internal/observable/of';
-import {debounceTime, map, switchMap} from 'rxjs/operators';
+import {debounceTime, map, pluck, switchMap} from 'rxjs/operators';
 import { ScalesService } from '@hcworkspace/shared/drawings/data-access';
 import { SharedSettingsFacade } from './shared-settings.facade';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
@@ -32,17 +32,25 @@ export class SharedSettingsEffects {
       switchMap(() => {
         return forkJoin(
               [
-                this.scaleService.getScalesForTenant(true, null),
+                this.scaleService.getScalesForTenant(true, null)
+                  .pipe(
+                      map(scales => scales.map(x => {
+                        const { id, name, screenLength, drawingLength } = x;
+                        return { id, name,  screenLength, drawingLength, category: 'metric'}
+                      }))
+                  ),
                 this.scaleService.getScalesForTenant(false, null)
+                  .pipe(
+                      map(scales => scales.map(x => {
+                        const { id, name, screenLength, drawingLength } = x;
+                        return { id, name,  screenLength, drawingLength, category: 'imperial'}
+                      }))
+                      )
               ]
         ).pipe(
             tap((x) => console.log('both responses concated', x)),
             map((x) => SharedSettingsDataAccessActions.loadAllScalesSuccess({
-              scales:
-                {
-                  metric: x[0],
-                  imperial: x[1]
-                }
+              scales: [...x[0], ...x[1]]
             }))
         );
       }),
