@@ -324,7 +324,7 @@ describe('Drawings Reducer', () => {
       expect(result.selectedDrawingIds.length).toBe(2);
     });
 
-    it('RequestUploadDrawingBatch - should set pendingConversions & conversionResultsas null', () => {
+    it('RequestUploadDrawingBatch - should set pendingConversions & conversionResults as empty', () => {
       const uploadRequest = {
         convertTo: "png",
         files: [new File([], "dummy-filename")],
@@ -337,8 +337,8 @@ describe('Drawings Reducer', () => {
       };
 
       const result = drawingsReducer(<any>state, new RequestUploadDrawingBatch(uploadRequest));
-      expect(result.pendingConversions).toEqual(null);
-      expect(result.conversionResults).toEqual(null);
+      expect(result.pendingConversions).toEqual([]);
+      expect(result.conversionResults).toEqual([]);
     });
 
     it('UploadDrawing - should set pendingConversions as the response', () => {
@@ -555,7 +555,7 @@ describe('Drawings Reducer', () => {
 
         const state = {
           pendingConversions: [],
-          conversionResults: null,
+          conversionResults: [],
         };
 
         const action = new QueryUploadedDrawingsSuccess([page1]);
