@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Effect } from '@ngrx/effects';
+import { Actions, createEffect, Effect, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY, LaborSection } from './closeout.reducer';
 import {
@@ -69,16 +69,20 @@ import {
   LoadLaborDetailFromLineItem,
   LoadLaborDetailFromLineItemSuccess,
   LoadLineItemError,
+  LoadFinalPricingUsingLineItemData,
 } from './closeout.actions';
 import { CloseoutService } from '../services/closeout.service';
-import { map, concatMap } from 'rxjs/operators';
+import { map, concatMap, catchError } from 'rxjs/operators';
 import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CloseoutFacade } from './closeout.facade';
+import { of } from 'rxjs';
 
 @Injectable()
 export class CloseoutEffects {
-  constructor(private closeoutFacade: CloseoutFacade,
+  constructor(
+    private actions$: Actions,
+    private closeoutFacade: CloseoutFacade,
     private dataPersistence: DataPersistence<CloseoutPartialState>,
     private closeoutService: CloseoutService
   ) { }
@@ -371,6 +375,24 @@ export class CloseoutEffects {
       return new FinalPricingLoadError(error);
     }
   });
+
+  loadFinalPricingUsingLineItemData$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(CloseoutActionTypes.LoadFinalPricingUsingLineItemData),
+    concatMap((action: LoadFinalPricingUsingLineItemData) =>
+       this.closeoutService.getFinalPricingUsingLineItemData(action.payload.selectedEstimateId, action.payload.lineItemPayload).pipe(
+        map((data) => {
+          return new FinalPricingLoaded(data);
+        }),
+        catchError((error) => {
+          console.error('Error', error);
+          this.apiErrorRaise(error, 'LoadFinalPricingUsingLineItemData');
+          return of(new FinalPricingLoadError(error));
+        })
+      )
+    )
+  )
+);
 
   @Effect()
   updateFinalPricing$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateFinalPricingPayloadModel, {
