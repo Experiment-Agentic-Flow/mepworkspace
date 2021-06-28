@@ -24,8 +24,8 @@ describe('FavoriteItemsComponent', () => {
       setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
       setSelectedArea() {},
       setSelectedItem(item: any) {},
-      loadFavorite(favoriteId){}
-
+      loadFavorite(favoriteId){},
+      setBreadcrumbs(crumbs){}
     };
 
     const favoritesServiceMock = <any>{
@@ -300,6 +300,31 @@ describe('FavoriteItemsComponent', () => {
       const facadeSpy = spyOn(facadeStub, 'setSelectedItem');
       component.clearSelectedItem();
       expect(facadeSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('populateNavItems', () => {
+    it('should build correct breadcrumbs list and call itemManagerFacade ', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const facadeSpy = spyOn(facadeStub, 'setBreadcrumbs');
+      component.selectedFavorite = <any>{
+        name: "Test List",
+        id: "test_id"
+      };
+      component.populateNavItems();
+
+      const expectedCrumbs = [
+        { 
+          name: 'itemManager.favoriteLists',
+          path: '/mycontent/favorites'
+        },
+        { 
+          name: 'Test List',
+          path: '/mycontent/favorites/test_id'
+        }
+      ];
+
+      expect(facadeSpy).toHaveBeenCalledWith(expectedCrumbs);
     });
   });
 });
