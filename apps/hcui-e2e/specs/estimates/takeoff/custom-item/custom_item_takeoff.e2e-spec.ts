@@ -69,7 +69,7 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _createAndAddTakeoffItemPage.laborGridCell.isDisplayed()).toBeTruthy();
     });
 
-    it('004 verify placeholder texts of Create and Takeoff Item side pane', async () => {
+    it('verify placeholder texts of Create and Takeoff Item side pane', async () => {
       expect(await _createAndAddTakeoffItemPage.itemDescriptionInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.ItemDescription
       );
@@ -126,10 +126,10 @@ describe('Custom item in full screen takeoff', () => {
 
     it('verify able to create a custom item and add it to audit trail and custom item grid', async () => {
       await _createCustomItemHelper.createAndTakeoffCustomItem(SwissCustomItem1);
-      await browser.sleep(5000);
+      await browser.sleep(2500);
       await _estimateTakeoffPage.clickAuditTrailButton();
       await _estimateTakeoffPage.clickCustomItemButton();
-      await browser.sleep(5000);
+      await browser.sleep(2500);
       expect(await _estimateTakeoffPage.gridSwiss.getNumberOfAllDataRows()).toEqual(2);
       const cellValuesForCustomItemRow = await _estimateTakeoffPage.gridSwiss.getAllCellValuesForRow(1);
       expect(cellValuesForCustomItemRow).toEqual([
@@ -164,7 +164,7 @@ describe('Custom item in full screen takeoff', () => {
       await _estimateTakeoffPage.clickAuditTrailButton();
       await browser.sleep(2000);
       await _estimateTakeoffPage.clickCustomItemButton();
-      await browser.sleep(5000);
+      await browser.sleep(2500);
       await _createAndAddTakeoffItemPage.clickCreateItemButton();
       expect(await _createAndAddTakeoffItemPage.itemDescriptionInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.ItemDescription
@@ -182,7 +182,7 @@ describe('Custom item in full screen takeoff', () => {
       await _estimateTakeoffPage.clickSearchButton();
       await browser.sleep(2000);
       await _estimateTakeoffPage.clickCustomItemButton();
-      await browser.sleep(5000);
+      await browser.sleep(2500);
       await _createAndAddTakeoffItemPage.clickCreateItemButton();
       expect(await _createAndAddTakeoffItemPage.itemDescriptionInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.ItemDescription
@@ -197,14 +197,15 @@ describe('Custom item in full screen takeoff', () => {
     });
 
     it('verify existing custom item in the grid can be added to the audit trail', async () => {
-      expect(await _estimateTakeoffPage.gridSwiss.getNumberOfAllDataRows()).toEqual(2);
-      await _estimateTakeoffPage.gridSwiss.selectRow(1);
+      await _estimateTakeoffPage.clickCustomItemButton();
       await browser.sleep(2000);
+      await _estimateTakeoffPage.gridSwiss.clickSpecificRow(1);
+      await browser.sleep(1000);
       await _createCustomItemHelper.takeoffItem(SwissCustomItemTakeoff1);
-      await browser.sleep(5000);
+      await browser.sleep(2500);
       await _estimateTakeoffPage.clickAuditTrailButton();
       await _estimateTakeoffPage.clickCustomItemButton();
-      await browser.sleep(5000);
+      await browser.sleep(2500);
       expect(await _estimateTakeoffPage.gridSwiss.getNumberOfAllDataRows()).toEqual(2);
       const cellValuesForCustomItemRow = await _estimateTakeoffPage.gridSwiss.getAllCellValuesForRow(1);
       expect(cellValuesForCustomItemRow).toEqual([
@@ -237,16 +238,18 @@ describe('Custom item in full screen takeoff', () => {
 
     it('verify Quantity validation message in Takeoff Item side pane', async () => {
       await _estimateTakeoffPage.clickCustomItemButton();
-      await browser.sleep(2500);
-      await _estimateTakeoffPage.gridSwiss.selectRow(1);
+      await browser.sleep(2000);
+      await _estimateTakeoffPage.gridSwiss.clickSpecificRow(1);
       await browser.sleep(2000);
       await _createAndAddTakeoffItemPage.clickTakeoffButton();
+      await browser.sleep(1000);
       await _createAndAddTakeoffItemPage.enterTakeOffItemQuantity(validationTexts.invalidQuantity);
       expect(await _createAndAddTakeoffItemPage.getTakeoffQuantityWarningMessage()).toEqual(
         validationTexts.QuantityWarningMessage
       );
       await _createAndAddTakeoffItemPage.clickTakeoffItemQuantityClearButton();
     });
+
 
     afterAll(async () => {
       await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
@@ -342,7 +345,7 @@ describe('Custom item in full screen takeoff', () => {
 
     it('verify Item Description, Catalogue Number and Size fields in Create and Takeoff Item side pane accepts alphanumeric values', async () => {
       await _createCustomItemHelper.createAndTakeoffCustomItem(UKAlphaNumericTexts);
-      await browser.sleep(5000);
+      await browser.sleep(2500);
       expect(await _estimateTakeoffPage.gridUK.getNumberOfAllDataRows()).toEqual(1);
       const cellValuesForRow = await _estimateTakeoffPage.gridUK.getAllCellValuesForRow(0);
       expect(cellValuesForRow).toEqual([
@@ -359,10 +362,10 @@ describe('Custom item in full screen takeoff', () => {
 
     it('verify able to create a custom item and add it to audit trail and custom item grid', async () => {
       await _createCustomItemHelper.createAndTakeoffCustomItem(UKCustomItem1);
-      await browser.sleep(5000);
+      await browser.sleep(2500);
       await _estimateTakeoffPage.clickAuditTrailButton();
       await _estimateTakeoffPage.clickCustomItemButton();
-      await browser.sleep(5000);
+      await browser.sleep(2500);
       expect(await _estimateTakeoffPage.gridUK.getNumberOfAllDataRows()).toEqual(2);
       const cellValuesForCustomItemRow = await _estimateTakeoffPage.gridUK.getAllCellValuesForRow(1);
       expect(cellValuesForCustomItemRow).toEqual([
@@ -400,7 +403,7 @@ describe('Custom item in full screen takeoff', () => {
       await _estimateTakeoffPage.clickAuditTrailButton();
       await browser.sleep(2000);
       await _estimateTakeoffPage.clickCustomItemButton();
-      await browser.sleep(5000);
+      await browser.sleep(2500);
       await _createAndAddTakeoffItemPage.clickCreateItemButton();
       expect(await _createAndAddTakeoffItemPage.itemDescriptionInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.ItemDescription
@@ -418,7 +421,7 @@ describe('Custom item in full screen takeoff', () => {
       await _estimateTakeoffPage.clickSearchButton();
       await browser.sleep(2000);
       await _estimateTakeoffPage.clickCustomItemButton();
-      await browser.sleep(5000);
+      await browser.sleep(2500);
       await _createAndAddTakeoffItemPage.clickCreateItemButton();
       expect(await _createAndAddTakeoffItemPage.itemDescriptionInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.ItemDescription
@@ -433,14 +436,15 @@ describe('Custom item in full screen takeoff', () => {
     });
 
     it('verify existing custom item in the grid can be added to the audit trail', async () => {
-      expect(await _estimateTakeoffPage.gridUK.getNumberOfAllDataRows()).toEqual(2);
-      await _estimateTakeoffPage.gridUK.selectRow(1);
+      await _estimateTakeoffPage.clickCustomItemButton();
       await browser.sleep(2000);
+      await _estimateTakeoffPage.gridSwiss.clickSpecificRow(1);
+      await browser.sleep(1000);
       await _createCustomItemHelper.takeoffItem(UKCustomItemTakeoff1);
-      await browser.sleep(5000);
+      await browser.sleep(2500);
       await _estimateTakeoffPage.clickAuditTrailButton();
       await _estimateTakeoffPage.clickCustomItemButton();
-      await browser.sleep(5000);
+      await browser.sleep(2500);
       expect(await _estimateTakeoffPage.gridUK.getNumberOfAllDataRows()).toEqual(2);
       const cellValuesForCustomItemRow = await _estimateTakeoffPage.gridUK.getAllCellValuesForRow(1);
       expect(cellValuesForCustomItemRow).toEqual([
@@ -476,9 +480,11 @@ describe('Custom item in full screen takeoff', () => {
 
     it('verify Quantity validation message in Takeoff Item side pane', async () => {
       await _estimateTakeoffPage.clickCustomItemButton();
-      await browser.sleep(2500);
-      await _estimateTakeoffPage.gridUK.selectRow(1);
       await browser.sleep(2000);
+      await _estimateTakeoffPage.gridUK.clickSpecificRow(1);
+      await browser.sleep(2000);
+      await _createAndAddTakeoffItemPage.clickTakeoffButton();
+      await browser.sleep(1000);
       await _createAndAddTakeoffItemPage.enterTakeOffItemQuantity(validationTexts.invalidQuantity);
       expect(await _createAndAddTakeoffItemPage.getTakeoffQuantityWarningMessage()).toEqual(
         validationTexts.QuantityWarningMessage
@@ -581,7 +587,7 @@ describe('Custom item in full screen takeoff', () => {
 
     it('verify Item Description, Catalogue Number and Size fields in Create and Takeoff Item side pane accepts alphanumeric values', async () => {
       await _createCustomItemHelper.createAndTakeoffCustomItem(USAlphaNumericTexts);
-      await browser.sleep(5000);
+      await browser.sleep(2500);
       expect(await _estimateTakeoffPage.gridUSElectrical.getNumberOfAllDataRows()).toEqual(1);
       const cellValuesForRow = await _estimateTakeoffPage.gridUSElectrical.getAllCellValuesForRow(0);
       expect(cellValuesForRow).toEqual([
@@ -598,10 +604,10 @@ describe('Custom item in full screen takeoff', () => {
 
     it('verify able to create a custom item and add it to audit trail and custom item grid', async () => {
       await _createCustomItemHelper.createAndTakeoffCustomItem(USCustomItem1);
-      await browser.sleep(5000);
+      await browser.sleep(2500);
       await _estimateTakeoffPage.clickAuditTrailButton();
       await _estimateTakeoffPage.clickCustomItemButton();
-      await browser.sleep(5000);
+      await browser.sleep(2500);
       expect(await _estimateTakeoffPage.gridUSElectrical.getNumberOfAllDataRows()).toEqual(2);
       const cellValuesForCustomItemRow = await _estimateTakeoffPage.gridUSElectrical.getAllCellValuesForRow(1);
       expect(cellValuesForCustomItemRow).toEqual([
@@ -639,7 +645,7 @@ describe('Custom item in full screen takeoff', () => {
       await _estimateTakeoffPage.clickAuditTrailButton();
       await browser.sleep(2000);
       await _estimateTakeoffPage.clickCustomItemButton();
-      await browser.sleep(5000);
+      await browser.sleep(2500);
       await _createAndAddTakeoffItemPage.clickCreateItemButton();
       expect(await _createAndAddTakeoffItemPage.itemDescriptionInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.ItemDescription
@@ -657,7 +663,7 @@ describe('Custom item in full screen takeoff', () => {
       await _estimateTakeoffPage.clickSearchButton();
       await browser.sleep(2000);
       await _estimateTakeoffPage.clickCustomItemButton();
-      await browser.sleep(5000);
+      await browser.sleep(2500);
       await _createAndAddTakeoffItemPage.clickCreateItemButton();
       expect(await _createAndAddTakeoffItemPage.itemDescriptionInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.ItemDescription
@@ -672,14 +678,15 @@ describe('Custom item in full screen takeoff', () => {
     });
 
     it('verify existing custom item in the grid can be added to the audit trail', async () => {
-      expect(await _estimateTakeoffPage.gridUSElectrical.getNumberOfAllDataRows()).toEqual(2);
-      await _estimateTakeoffPage.gridUSElectrical.selectRow(1);
+      await _estimateTakeoffPage.clickCustomItemButton();
       await browser.sleep(2000);
+      await _estimateTakeoffPage.gridSwiss.clickSpecificRow(1);
+      await browser.sleep(1000);
       await _createCustomItemHelper.takeoffItem(USCustomItemTakeoff1);
-      await browser.sleep(5000);
+      await browser.sleep(2500);
       await _estimateTakeoffPage.clickAuditTrailButton();
       await _estimateTakeoffPage.clickCustomItemButton();
-      await browser.sleep(5000);
+      await browser.sleep(2500);
       expect(await _estimateTakeoffPage.gridUSElectrical.getNumberOfAllDataRows()).toEqual(2);
       const cellValuesForCustomItemRow = await _estimateTakeoffPage.gridUSElectrical.getAllCellValuesForRow(1);
       expect(cellValuesForCustomItemRow).toEqual([
@@ -715,9 +722,11 @@ describe('Custom item in full screen takeoff', () => {
 
     it('verify Quantity validation message in Takeoff Item side pane', async () => {
       await _estimateTakeoffPage.clickCustomItemButton();
-      await browser.sleep(2500);
-      await _estimateTakeoffPage.gridUSElectrical.selectRow(1);
       await browser.sleep(2000);
+      await _estimateTakeoffPage.gridUSElectrical.clickSpecificRow(1);
+      await browser.sleep(2000);
+      await _createAndAddTakeoffItemPage.clickTakeoffButton();
+      await browser.sleep(1000);
       await _createAndAddTakeoffItemPage.enterTakeOffItemQuantity(validationTexts.invalidQuantity);
       expect(await _createAndAddTakeoffItemPage.getTakeoffQuantityWarningMessage()).toEqual(
         validationTexts.QuantityWarningMessage
