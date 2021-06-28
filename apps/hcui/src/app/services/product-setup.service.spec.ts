@@ -28,7 +28,7 @@ describe('ProductSetupService', () => {
     const className = 'appIcon';
     let dummyElement = document.createElement('link');
     dummyElement.className = className;
-    dummyElement.href = 'assets/favicons/trimbleFavicon.png';
+    dummyElement.href = 'assets/favicons/estimationMEP.png';
     document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([dummyElement]);
 
     const title: Title = TestBed.inject(Title);
@@ -40,14 +40,14 @@ describe('ProductSetupService', () => {
     expect(document.getElementsByClassName(className).length).toEqual(1);
 
     const link: HTMLLinkElement = <any>document.getElementsByClassName(className)[0];
-    expect(link.href.indexOf('truestFavicon.png')).not.toEqual(-1);
+    expect(link.href.indexOf('estimationMEP.png')).not.toEqual(-1);
   });
 
-  it('should set "Estimation MEP" title and truest favicon when product is TRIMMET on setFavicon', () => {
+  it('should set "Estimation MEP" title and estimationMEP favicon when product is TRIMMET on setFavicon', () => {
     const className = 'appIcon';
     let dummyElement = document.createElement('link');
     dummyElement.className = className;
-    dummyElement.href = 'assets/favicons/truestFavicon.png';
+    dummyElement.href = 'assets/favicons/estimationMEP.png';
     document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([dummyElement]);
 
     const title: Title = TestBed.inject(Title);
@@ -59,14 +59,14 @@ describe('ProductSetupService', () => {
     expect(document.getElementsByClassName(className).length).toEqual(1);
 
     const link: HTMLLinkElement = <any>document.getElementsByClassName(className)[0];
-    expect(link.href.indexOf('truestFavicon.png')).not.toEqual(-1);
+    expect(link.href.indexOf('estimationMEP.png')).not.toEqual(-1);
   });
 
-  it('should set "Estimation MEP" title and trimble favicon on setGenericPage', () => {
+  it('should set "Estimation MEP" title and estimationMEP favicon on setGenericPage', () => {
     const className = 'appIcon';
     let dummyElement = document.createElement('link');
     dummyElement.className = className;
-    dummyElement.href = 'assets/favicons/truestFavicon.png';
+    dummyElement.href = 'assets/favicons/estimationMEP.png';
     document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([dummyElement]);
 
     const title: Title = TestBed.inject(Title);
@@ -78,14 +78,14 @@ describe('ProductSetupService', () => {
     expect(document.getElementsByClassName(className).length).toEqual(1);
 
     const link = <any>document.getElementsByClassName(className)[0];
-    expect(link.href.indexOf('truestFavicon.png')).not.toEqual(-1);
+    expect(link.href.indexOf('estimationMEP.png')).not.toEqual(-1);
   });
 
-  it('should set truest favicon on setFaviconByProduct', () => {
+  it('should set estimationMEP favicon on setFaviconByProduct', () => {
     const className = 'appIcon';
     let dummyElement = document.createElement('link');
     dummyElement.className = className;
-    dummyElement.href = 'assets/favicons/trimbleFavicon.png';
+    dummyElement.href = 'assets/favicons/estimationMEP.png';
     document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([dummyElement]);
 
     service.setFaviconByProduct(['trimble'], 'truest');
@@ -93,14 +93,14 @@ describe('ProductSetupService', () => {
     expect(document.getElementsByClassName(className).length).toEqual(1);
 
     const link = <any>document.getElementsByClassName(className)[0];
-    expect(link.href.indexOf('truestFavicon.png')).not.toEqual(-1);
+    expect(link.href.indexOf('estimationMEP.png')).not.toEqual(-1);
   });
 
-  it('should not set truest favicon on setFaviconByProduct if the favicon is already the truest one', () => {
+  it('should not set estimationMEP favicon on setFaviconByProduct if the favicon is already the estimationMEP one', () => {
     const className = 'appIcon';
     let dummyElement = document.createElement('link');
     dummyElement.className = className;
-    dummyElement.href = 'assets/favicons/truestFavicon.png';
+    dummyElement.href = 'assets/favicons/estimationMEP.png';
     document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([dummyElement]);
 
     service.setFaviconByProduct(['trimble'], 'truest');
@@ -111,7 +111,7 @@ describe('ProductSetupService', () => {
     expect(link.href).toEqual(dummyElement.href);
   });
 
-  it('should return TruEst logo when product is TRUEST and isMenuHidden is false', () => {
+  it('should return estimationMEP logo when product is TRUEST and isMenuHidden is false', () => {
     const logo = service.getHeaderIcon('TRUEST', false);
 
     expect(logo).toEqual('../assets/images/blueMidBkg_logoOnly.svg');
