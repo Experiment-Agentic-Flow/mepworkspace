@@ -201,7 +201,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
             nodeName: nodeName,
             forestId: this.customerForestId,
             treeId: this.regionIndustryReferenceTreeId,
-            deleted: false
+            deleted: false,
           };
         }
         this.nodesToBeAdded.push(newNode);
@@ -276,11 +276,6 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
       this.wbsFacade.bulkUpdateNodes(this.nodesToBeUpdated, this.customerForestId, this.regionIndustryReferenceTreeId);
       this.resetNodesList();
     }
-  }
-
-  @HostListener('window:unload')
-  unloadHandler() {
-    this.wbsFacade.toggleManageWbsSlider(false);
   }
   ngOnDestroy() {
     this.isAlive = false;
