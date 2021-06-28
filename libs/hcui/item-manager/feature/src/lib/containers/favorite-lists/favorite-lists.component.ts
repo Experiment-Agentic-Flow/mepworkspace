@@ -99,11 +99,11 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.toolbarItems = [
       createToolbarItem({
         ...defaultDeleteToolbarItem,
-        tooltipText: this.translocoService.translate('toolbarTemplates.deleteItemTooltip'),
+        tooltipText: this.getDeleteItemTooltip(),
       }),
       createToolbarItem({
         ...defaultEditToolbarItem,
-        tooltipText: this.translocoService.translate('toolbarTemplates.editItemTooltip'),
+        tooltipText: this.getEditItemTooltip(),
       }),
       createToolbarItem({
         ...defaultCreateToolbarItem,
@@ -121,6 +121,20 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       }
       this.itemManagerFacade.setToolbarItems(this.toolbarItems);
     });
+  }
+
+  getEditItemTooltip(): string {
+    if(this.selectedFavoriteList?.isSeedData) {
+      return this.translocoService.translate('itemManager.favorites.seed.editItemTooltip');
+    }
+    return this.translocoService.translate('toolbarTemplates.editItemTooltip');
+  }
+
+  getDeleteItemTooltip(): string {
+    if(this.selectedFavoriteList?.isSeedData) {
+      return this.translocoService.translate('itemManager.favorites.seed.deleteItemTooltip');
+    }
+    return this.translocoService.translate('toolbarTemplates.deleteItemTooltip');
   }
 
   ngOnInit() {

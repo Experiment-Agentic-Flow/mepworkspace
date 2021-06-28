@@ -958,7 +958,12 @@
       "addToListButton": "Ajouter dans la liste",
       "createList": "Créer une liste",
       "editList": "Modifier la liste",
-      "duplicateNameMessage": "Veuillez entrer un nom de répertoire préféré unique."
+      "duplicateNameMessage": "Veuillez entrer un nom de répertoire préféré unique.",
+      "seed": {
+        "editItemTooltip": "Trimble-provided lists cannot be edited",
+        "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
+        "disabledButton": "Trimble-provided lists cannot be updated"
+      }
     },
     "deleteFolderDialog": {
       "title": "Supprimer le dossier?",

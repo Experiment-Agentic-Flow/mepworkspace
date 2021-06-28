@@ -103,6 +103,13 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
     this.itemManagerFacade.setToolbarItems(toolbarItems);
   }
 
+  getDeleteItemTooltip(): string {
+    if(this.selectedFavorite?.isSeedData) {
+      return this.translocoService.translate('itemManager.favorites.seed.disabledButton');
+    }
+    return this.translocoService.translate('toolbarTemplates.deleteItemTooltip');
+  }
+
   closePanel() {
     this.isAddItemPanelVisible = false;
     this.close.emit(true);
