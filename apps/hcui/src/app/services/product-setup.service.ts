@@ -53,7 +53,7 @@ export class ProductSetupService {
       const element = <HTMLElement>items[index];
       let path = element.getAttribute('href');
       searchProduct.forEach((product) => {
-        if (product && path.indexOf(product) !== -1) {
+        if (product && path && path.indexOf(product) !== -1) {
           path = path.replace(product, replaceProduct);
           element.setAttribute('href', path);
         }
