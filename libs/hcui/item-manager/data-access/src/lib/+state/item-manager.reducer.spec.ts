@@ -1235,6 +1235,22 @@ describe('Item Manager Reducer', () => {
     })
   });
 
+  describe('saveSeedDataSuccess', () => {
+    it('should update any seed data that has been updated and set favoriteListsLoaded to true', () => {
+      let initialState: ItemManagerState = <any>{
+        favoriteLists: [{ name: 'Fave1', id: '1111' }, { name: 'Fave2', id: '2222' }],
+        favoriteListsLoaded: false
+      };
+      const initialAction = ItemManagerActions.saveSeedDataSuccess([{ name: 'Fave3', id: '1111' }]);
+      const newState: ItemManagerState = itemManagerReducer(initialState, initialAction);
+
+      // Assert
+      expect(newState.favoriteLists.length).toBe(2);
+      expect(newState.favoriteLists).toEqual(<any>[ { name: 'Fave2', id: '2222' }, { name: 'Fave3', id: '1111' }])
+      expect(newState.favoriteListsLoaded).toEqual(true);
+    });
+  });
+
 
 });
 

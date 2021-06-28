@@ -296,4 +296,28 @@ describe('ItemManagerFacade', () => {
     });
   });
 
+  describe('setIsFavoriteDataLoaded', () => {
+    it('should dispatch an action to set the isFavoriteLoaded flag', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(ItemManagerFacade);
+      
+      subject.setIsFavoriteDataLoaded(true);
+      
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setIsFavoriteDataLoaded(true));
+    });
+  });
+
+  describe('saveSeedData', () => {
+    it('should dispatch an action to set the isFavoriteLoaded flag', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(ItemManagerFacade);
+      
+      subject.saveSeedData(<any>["123456"]);
+      
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.saveSeedData(<any>["123456"]));
+    });
+  });
+
 });
