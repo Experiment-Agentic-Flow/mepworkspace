@@ -9,6 +9,7 @@ import Connection, { ObjectConnection } from './connection';
 import Decoration from './decoration';
 import ActiveCanvas from '../+state/active-canvas';
 import Selector from './selector';
+import { AnnotationsConstants, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import Constants from '../config/constants';
 import ActiveRun from '../+state/active-run';
 
@@ -36,13 +37,13 @@ export default class Utilities {
 
     if (object.specialType === 'crossPoint' || object.specialType) object.selectable = false;
 
-    var selectStyle = Config.SELECT_STYLE.unlinked;
+    var selectStyle = StyleConstants.SELECT_STYLE.unlinked;
 
     if (object.takeoffId) {
-      selectStyle = Config.SELECT_STYLE.linked;
+      selectStyle = StyleConstants.SELECT_STYLE.linked;
     }
     if (object.apprentice) {
-      selectStyle = Config.SELECT_STYLE.apprentice;
+      selectStyle = StyleConstants.SELECT_STYLE.apprentice;
     }
 
     object.set({
@@ -64,7 +65,7 @@ export default class Utilities {
           object.groupType !== 'dimensionLine' &&
           object.groupType !== 'pointGroup' &&
           object.groupType !== 'searchResults' &&
-          object.groupType !== Constants.GROUP_TYPE.highlighterLine
+          object.groupType !== AnnotationsConstants.GROUP_TYPE.highlighterLine
         ) {
           object.hasControls = object.hasBorders = true;
           object.lockScalingX = false;
@@ -161,7 +162,7 @@ export default class Utilities {
       obj.decorations = null;
     }
 
-    if ([Constants.GROUP_TYPE.highlighterLine, 'arrow'].includes(obj.groupType)) {
+    if ([AnnotationsConstants.GROUP_TYPE.highlighterLine, 'arrow'].includes(obj.groupType)) {
       return;
     }
 
@@ -345,16 +346,6 @@ export default class Utilities {
     ActiveCanvas.canvas.hoverCursor = hoverCursor;
   }
 
-  static generateGuid() {
-    var d = new Date().getTime();
-    var uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
-      var r = (d + Math.random() * 16) % 16 | 0;
-      d = Math.floor(d / 16);
-      return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
-    });
-    return uuid;
-  }
-
   static drawShadow(options: any) {
     return {
       color: options.color || 'rgba(0,0,0,0.8)',
@@ -420,11 +411,11 @@ export default class Utilities {
     if (objectStyles.isTakeoff && !objectStyles.counted) {
       //disconnected (uncounted) takeoff object
       objectStyles.stroke = this.convertHexToRGBA(objectStyles.stroke, 0.01);
-      objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, Config.STYLE_OPTIONS.fillOpacity);
+      objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.fillOpacity);
     } else if (objectStyles.isTakeoff && !objectStyles.linked) {
       //unlinked takeoff object
-      objectStyles.stroke = this.convertHexToRGBA(objectStyles.stroke, Config.STYLE_OPTIONS.unlinkedOpacity);
-      objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, Config.STYLE_OPTIONS.unlinkedOpacity);
+      objectStyles.stroke = this.convertHexToRGBA(objectStyles.stroke, StyleConstants.STYLE_OPTIONS.unlinkedOpacity);
+      objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.unlinkedOpacity);
     }
 
     // non take off objects
@@ -436,7 +427,7 @@ export default class Utilities {
         object.type === 'polygon' ||
         object.groupType === 'searchBox')
     ) {
-      objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, Config.STYLE_OPTIONS.fillOpacity);
+      objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.fillOpacity);
     }
 
     object.set({
