@@ -10,12 +10,12 @@ import { ContentSearchEventKeys } from '../../../models/events/content-search-ev
   styleUrls: ['./action-panel.component.scss']
 })
 export class ActionPanelComponent {
-  showAddSearchItemButton$;
+  enableAddSearchItemButton$;
   @Input() actionOptions: ActionsOptions;
   @Output() actionClicked = new EventEmitter<any>();
 
   constructor(private searchFacade: SearchFacade, private searchProviderFacade: SearchProviderFacade) {
-    this.showAddSearchItemButton$ = searchFacade.selectedSearchResults$.pipe(
+    this.enableAddSearchItemButton$ = searchFacade.selectedSearchResults$.pipe(
       map(selected => selected.length === 1)
     );
   }
