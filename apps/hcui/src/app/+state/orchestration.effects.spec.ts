@@ -417,7 +417,7 @@ describe('Orchestration effects', () => {
     expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction() }));
   });
 
-  describe('hideTakeoffItemSliderAndTakeoffButton$', () => {
+  describe('hideOpenedSlidersAndTakeoffButton$', () => {
     using
       .cases(
         '/estimate-takeoff/audit-trail',
@@ -426,7 +426,7 @@ describe('Orchestration effects', () => {
         '/graphical-takeoff'
       )
       .it(
-        'should dispatch clearSelectedLineItem, toggleAddTakeoffItemSlider, toggleAddTakeoffItemSlider and clearSearchResultsKeys when navigating to',
+        'should dispatch clearSelectedLineItem, toggleAddTakeoffItemSlider, toggleManageWbsSlider and clearSearchResultsKeys when navigating to another page',
         (urlValue) => {
           const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
           const routerNavigatedAction = {
