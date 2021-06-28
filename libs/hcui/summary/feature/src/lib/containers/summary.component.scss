@@ -1,0 +1,11 @@
+:host ::ng-deep .summary-container-new-navigation {
+  #priced-items-container-wrapper {
+    position: relative;
+    padding: 60px 15px 88px 15px;
+    height: calc(100vh - 45px);
+  }
+}
+
+:host ::ng-deep .summary-container-new-navigation .footer {
+  position: absolute;
+}

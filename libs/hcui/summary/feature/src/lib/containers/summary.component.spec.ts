@@ -13,11 +13,11 @@ import { PricedItemsComponent } from '../components/priced-items/priced-items.co
 describe('SummaryComponent', () => {
   const stateServiceStub = {
     selectedEstimate$: EMPTY,
-    closeContactsPanel() {}
+    closeContactsPanel() {},
   };
 
   const translocoServiceStub: TranslocoService = <any>{
-    translate() { },
+    translate() {},
     getActiveLang() {
       return '';
     },
@@ -29,19 +29,14 @@ describe('SummaryComponent', () => {
     langChanges$: of(),
   };
 
-  
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        declarations: [
-          SummaryComponent,
-          MockComponent(SummaryNewComponent),
-          MockComponent(PricedItemsComponent)
-        ],
+        declarations: [SummaryComponent, MockComponent(SummaryNewComponent), MockComponent(PricedItemsComponent)],
         providers: [
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: TranslocoService, useFactory: () => translocoServiceStub }
+          { provide: TranslocoService, useFactory: () => translocoServiceStub },
         ],
         imports: [RouterTestingModule],
       }).compileComponents();
@@ -87,7 +82,7 @@ describe('SummaryComponent', () => {
 
     fixture.destroy();
 
-    selectedEstimateSubject.next({version: undefined});
+    selectedEstimateSubject.next({ version: undefined });
     fixture.detectChanges();
 
     expect(emits.length).toEqual(1);
@@ -101,7 +96,7 @@ describe('SummaryComponent', () => {
     component.onCanDeactivateChanged(true);
 
     expect(component.cannotDeactivate).toEqual(true);
-  })
+  });
 
   describe('canDeactivate', () => {
     it('should return true if cannotDeactivate flag is false', fakeAsync(() => {
@@ -112,7 +107,7 @@ describe('SummaryComponent', () => {
       fixture.detectChanges();
 
       const result = component.canDeactivate();
-      
+
       expect(result).toEqual(true);
     }));
 
@@ -122,7 +117,7 @@ describe('SummaryComponent', () => {
       const cannotDeactivate = true;
       component.onCanDeactivateChanged(cannotDeactivate);
       fixture.detectChanges();
-      
+
       const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
         show() {
           return Promise.resolve(true);
@@ -133,12 +128,11 @@ describe('SummaryComponent', () => {
       tick(1000);
 
       expect(confirmSpy).toHaveBeenCalled();
-        result$.subscribe((result) => {
-          fixture.detectChanges();
-          expect(result).toBeTruthy();
-        });
-      })
-    );
+      result$.subscribe((result) => {
+        fixture.detectChanges();
+        expect(result).toBeTruthy();
+      });
+    }));
 
     it('should return false if cannotDeactivate flag is true and cancel changes confirmation button is pressed', fakeAsync(() => {
       const fixture = TestBed.createComponent(SummaryComponent);
@@ -146,21 +140,37 @@ describe('SummaryComponent', () => {
       const cannotDeactivate = true;
       component.onCanDeactivateChanged(cannotDeactivate);
       fixture.detectChanges();
-        const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-          show() {
-            return Promise.resolve(false);
-          },
+      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+        show() {
+          return Promise.resolve(false);
+        },
       });
 
       const result$ = component.canDeactivate() as Observable<boolean>;
       tick(1000);
 
       expect(confirmSpy).toHaveBeenCalled();
-        result$.subscribe((result) => {
-          fixture.detectChanges();
-          expect(result).toBeFalsy();
-        });
-      })
-    );
+      result$.subscribe((result) => {
+        fixture.detectChanges();
+        expect(result).toBeFalsy();
+      });
+    }));
+  });
+
+  it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureNewApplicationNavigation$ = of(true);
+    const newNavigationValues = [];
+
+    const fixture = TestBed.createComponent(SummaryComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
+      newNavigationValues.push(value);
+      done();
+    });
+
+    expect(newNavigationValues.length).toBe(1);
+    expect(newNavigationValues[0]).toEqual(true);
   });
 });
