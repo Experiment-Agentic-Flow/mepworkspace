@@ -83,7 +83,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedEstimateId = null;
   selectedObject = null;
   shouldDeselectCustomItemRow = new BehaviorSubject(false);
-  showFavoritesTakeoff$: Observable<boolean>;
+  showFavoritesTakeoff$ = this.stateService.featureFavoriteListMgmt$;
   styles = null;
   summaryRouterLink = '/summary';
   systems;
