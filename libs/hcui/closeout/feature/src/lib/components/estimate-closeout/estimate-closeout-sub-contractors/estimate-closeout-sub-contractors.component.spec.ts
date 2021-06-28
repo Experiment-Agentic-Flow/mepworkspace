@@ -46,9 +46,9 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    let result;
-    component.currencySymbol$.subscribe((symbol) => result = symbol);
-    expect(result).toEqual('$');
+    const emits = [];
+    component.currencySymbol$.subscribe((symbol) => emits.push(symbol));
+    expect(emits[0]).toEqual('$');
   });
 
   it('should set subcontractor groups with what is coming from the state', () => {
@@ -62,8 +62,8 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    let result;
-    component.subGroups$.subscribe((group) => result = group);
-    expect(result).toEqual({});
+    const emits = [];
+    component.subGroups$.subscribe((group) => emits.push(group));
+    expect(emits[0]).toEqual({});
   });
 });
