@@ -1,30 +1,49 @@
-import { SharedSettingsDataAccessEntity } from './shared-settings.models';
-import * as SharedSettingsDataAccessActions from './shared-settings.actions';
-import { State, initialState, reducer } from './shared-settings.reducer';
+
+import * as sharedSettingsActions from '../+state/shared-settings.actions';
+
+import { UserSettingsState, initialState, reducer } from './shared-settings.reducer';
 
 describe('SharedSettingsDataAccess Reducer', () => {
-  const createSharedSettingsDataAccessEntity = (id: string, name = '') =>
-    ({
-      id,
-      name: name || `name-${id}`,
-    } as SharedSettingsDataAccessEntity);
 
   beforeEach(() => {});
 
-  describe('valid SharedSettingsDataAccess actions', () => {
-    it('loadSharedSettingsDataAccessSuccess should return set the list of known SharedSettingsDataAccess', () => {
-      const sharedSettingsDataAccess = [
-        createSharedSettingsDataAccessEntity('PRODUCT-AAA'),
-        createSharedSettingsDataAccessEntity('PRODUCT-zzz'),
-      ];
-      const action = SharedSettingsDataAccessActions.loadSharedSettingsDataAccessSuccess({ sharedSettingsDataAccess });
+  describe('default', () => {
+    it('should return init state', () => {
+      const action = {} as any;
+      const newState: UserSettingsState = reducer(undefined, action);
 
-      const result: State = reducer(initialState, action);
-
-      expect(result.loaded).toBe(true);
-      expect(result.ids.length).toBe(2);
+      expect(newState).toEqual(initialState);
     });
   });
+
+  describe('loadAllScales', () => {
+    it('should set scalesLoading to true', () => {
+      const action = sharedSettingsActions.loadAllScales();
+      const result: UserSettingsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.scalesLoading).toEqual(true);
+    });
+  });
+
+  describe('loadAllScalesFailed', () => {
+    it('should set scalesLoading to false', () => {
+      const action = sharedSettingsActions.loadAllScalesFailed();
+      const result: UserSettingsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.scalesLoading).toEqual(false);
+    });
+  });
+
+  describe('loadAllScalesSuccess', () => {
+    it('should set scales and scalesLoading to false', () => {
+      const mockPayload = [{name:'scale1'}, {name: 'scale2'}];
+      const action = sharedSettingsActions.loadAllScalesSuccess({ scales: mockPayload});
+      const result: UserSettingsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.scales).toEqual(mockPayload);
+    });
+  });
+
 
   describe('unknown action', () => {
     it('should return the previous state', () => {

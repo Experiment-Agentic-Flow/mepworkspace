@@ -3,6 +3,7 @@ import { SharedSettingsFacade } from '@hcworkspace/shared/settings/data-access';
 import { Observable } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { StateService } from '@hcworkspace/shared/settings/feature';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -11,6 +12,8 @@ export class SharedSettingsStateService extends StateService {
   userAppDataLoaded$: Observable<boolean>;
   isScalesLoading$: Observable<boolean>;
   scales$;
+  allCategories$;
+
   constructor(
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private sharedSettingsFacade: SharedSettingsFacade
@@ -20,6 +23,7 @@ export class SharedSettingsStateService extends StateService {
     this.userAppDataLoaded$ = this.applicationSettingsFacade.userAppDataLoaded$;
     this.isScalesLoading$ = this.sharedSettingsFacade.isScalesLoading$;
     this.scales$ = this.sharedSettingsFacade.allScales$;
+    this.allCategories$ = this.sharedSettingsFacade.allScaleCategories$;
   }
 
   loadUserAppSettings(){
@@ -30,7 +34,6 @@ export class SharedSettingsStateService extends StateService {
   }
 
   public loadScales(){
-    console.log('Load Scales');
     this.sharedSettingsFacade.loadScalesSettings();
   }
 
