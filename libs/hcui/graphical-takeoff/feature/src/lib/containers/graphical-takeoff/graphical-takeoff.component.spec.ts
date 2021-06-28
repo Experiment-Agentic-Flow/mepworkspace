@@ -29,7 +29,7 @@ import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/devextreme-test-doubles';
-import { DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimateTakeoffConfig, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -1109,7 +1109,7 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(stateService, 'resetCurrentTakeoff');
       spyOn(stateService, 'createAnnotationGroup');
 
-      component.activeDrawing = { id: 'test-drawing-id' };
+      component.activeDrawing = <any>{ id: 'test-drawing-id' };
       component.selectedEstimateId = 'test-estimate-id';
       component.estimateLineItem = <EstimateLineItem>{
         measureType: 'count',
@@ -1143,7 +1143,7 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(stateService, 'resetCurrentTakeoff');
       spyOn(stateService, 'createAnnotationGroup');
 
-      component.activeDrawing = { id: 'test-drawing-id' };
+      component.activeDrawing = <any>{ id: 'test-drawing-id' };
       component.selectedEstimateId = 'test-estimate-id';
       component.estimateLineItem = <EstimateLineItem>{
         measureType: 'count',
@@ -1178,7 +1178,7 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(stateService, 'resetCurrentTakeoff');
       spyOn(stateService, 'createAnnotationGroup');
 
-      component.activeDrawing = { id: 'test-drawing-id' };
+      component.activeDrawing = <any>{ id: 'test-drawing-id' };
       component.selectedEstimateId = 'test-estimate-id';
       component.estimateLineItem = <EstimateLineItem>{
         measureType: 'count',
@@ -1202,7 +1202,7 @@ describe('GraphicalTakeoffComponent', () => {
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'createAnnotationGroup');
       component.estimateLineItem = <any>{ id: 'line-item-id', measureType: 'count' };
-      component.activeDrawing = { isDigitalDrawing: true };
+      component.activeDrawing = <any>{ isDigitalDrawing: true };
       component.selectedEstimateLineItem$ = of(<any>{
         id: 'line-item-id',
         itemId: 'item-id',
@@ -1231,7 +1231,7 @@ describe('GraphicalTakeoffComponent', () => {
         measureType: 'count',
       });
 
-      component.activeDrawing = { id:'drawingId', isDigitalDrawing: true };
+      component.activeDrawing = <any>{ id:'drawingId', isDigitalDrawing: true };
       component.estimateLineItem = <any>{ id: '', measureType: null };
       component.ngOnInit();
       fixture.detectChanges(); // runs ngOnInit after setting up spies
@@ -1299,7 +1299,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      component.activeDrawing = {
+      component.activeDrawing = <any>{
         id: 'mockDrawingId1',
         name: 'MockSVGDrawing',
       };
@@ -1337,7 +1337,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      component.activeDrawing = {
+      component.activeDrawing = <any>{
         id: 'mockDrawingId1',
         name: 'MockSVGDrawing',
       };
@@ -1897,7 +1897,7 @@ describe('GraphicalTakeoffComponent', () => {
       const onMeasureTypeChangedSpy = spyOn(component, 'onMeasureTypeChanged');
 
       component.selectedEstimateId = 'estimate-id';
-      component.activeDrawing = { id: 'drawing-id' };
+      component.activeDrawing = <any>{ id: 'drawing-id' };
       component.newCustomItem = <any>{ id: 'custom-item-id' };
 
       component.handleCustomItemChanged(mockCustomItem);
@@ -1926,7 +1926,7 @@ describe('GraphicalTakeoffComponent', () => {
       const onMeasureTypeChangedSpy = spyOn(component, 'onMeasureTypeChanged');
 
       component.selectedEstimateId = 'estimate-id';
-      component.activeDrawing = { id: 'drawing-id' };
+      component.activeDrawing = <any>{ id: 'drawing-id' };
       component.newCustomItem = <any>{ id: 'custom-item-id', measureType: 'count' };
 
       component.handleCustomItemChanged(mockCustomItem);
@@ -2364,5 +2364,35 @@ describe('GraphicalTakeoffComponent', () => {
           expect(contentProvider.name).toEqual(providerKey);
         }
       );
+  });
+
+  it('should set activeDrawing', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const drawing: Drawing = {
+      id: 'id',
+      createdDate: 'createdDate',
+      drawingStatus: 'drawingStatus',
+      estimateId: 'estimateId',
+      imagePath: '',
+      isConverting: false,
+      isDigitalDrawing: false,
+      isNoDrawing: true,
+      name: 'name',
+      order: 0,
+      originalFileName: 'originalFileName',
+      pageNumber: 0,
+      rotation: 0,
+      scale: null,
+      scaleId: 'scaleId',
+      thumbnailPath: 'thumbnailPath',
+      userId: 'userId'
+    };
+    stateService.selectedDrawing$ = of(drawing);
+
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.activeDrawing).toEqual(drawing);
   });
 });
