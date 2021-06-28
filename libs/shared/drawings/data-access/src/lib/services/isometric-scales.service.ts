@@ -10,6 +10,7 @@ export class IsometricScalesService {
 
   getIsoScale(): Scale {
     const isoScale = {
+      // do not change the id value: it is match with drawing.scale for old LiveCount drawings
       id: 'e069df0a16734ac69cdf3f6551949',
       name: this.translocoService.translate('graphicalTakeoff.drawingScale.isometricScaleName'),
       screenLength: 0,
@@ -35,6 +36,7 @@ export class IsometricScalesService {
 
   getIsoMetricScale(): Scale {
     const isoMetricScale = {
+      // do not change the id value: it is match with drawing.scale for old LiveCount drawings
       id: 'e069df0a16734ac69cdf3f6551940',
       name: this.translocoService.translate('graphicalTakeoff.drawingScale.isometricScaleName'),
       screenLength: 0,
