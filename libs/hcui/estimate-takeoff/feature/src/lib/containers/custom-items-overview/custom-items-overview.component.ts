@@ -43,6 +43,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   selectedWbsNode$: Observable<WbsNode>;
   isBaseManageWbsEnabled$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   constructor(
     private stateService: StateService,
@@ -108,6 +109,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
+    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
