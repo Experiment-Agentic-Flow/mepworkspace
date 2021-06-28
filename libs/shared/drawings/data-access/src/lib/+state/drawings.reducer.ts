@@ -24,7 +24,7 @@ export interface DrawingsState {
   error?: any; // last none error (if any)
 
   // Conversion Serverless
-  pendingConversions: UploadRequestResponse[],
+  pendingConversions: UploadRequestResponse[];
   conversionResults: ConversionResult[];
   selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
 }
@@ -39,8 +39,8 @@ export const initialState: DrawingsState = {
   uomsLoaded: false,
 
   // Conversion Serverless
-  pendingConversions: null,
-  conversionResults: null,
+  pendingConversions: [],
+  conversionResults: [],
   selectedDrawingIds: []
 };
 
@@ -244,8 +244,8 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.RequestUploadDrawingBatch: {
       state = {
         ...state,
-        pendingConversions: null,
-        conversionResults: null
+        pendingConversions: [],
+        conversionResults: []
       };
       break;
     }
@@ -294,10 +294,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       const page = pages[0];
       const conversionId = page.conversionId;
 
-      if (!state.conversionResults) {
-        state.conversionResults = [];
-      }
-
       const isConversionDone = pages.length === page.expectedPages;
       const conversionDoneTime = isConversionDone ? getConversionFinishedTime(pages) : undefined;
       const totalConversionSeconds = isConversionDone ? getTotalTimeSeconds(new Date(page.uploaded), new Date(conversionDoneTime)) : -1;
@@ -319,7 +315,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         userId: page.userId
       };
 
-      const index = state.conversionResults.findIndex((c) => c.conversionId === conversionId);
+      const index = state.conversionResults?.findIndex((c) => c.conversionId === conversionId);
       if (index === -1) {
         state.conversionResults.push(conversionResult);
       } else {
