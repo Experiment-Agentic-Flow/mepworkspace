@@ -1,6 +1,6 @@
 import { combineLatest, from, Observable } from 'rxjs';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { Component, Input, OnInit, OnChanges, ViewChild, OnDestroy} from '@angular/core';
+import { Component, Input, OnInit, OnChanges, ViewChild, OnDestroy } from '@angular/core';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';

@@ -164,7 +164,7 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  hideTakeoffItemSliderAndTakeoffButton$ = this.actions$.pipe(
+  hideOpenedSlidersAndTakeoffButton$ = this.actions$.pipe(
     ofType(ROUTER_NAVIGATED),
     map((r: RouterNavigationAction) => ({
       url: r.payload.routerState.url,
@@ -175,7 +175,7 @@ export class OrchestrationEffects {
     mergeMap(() => [
       EstimateTakeoffActions.clearSelectedLineItem(),
       EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
-      WbsActions.toggleManageWbsSlider({isOpened: false}),
+      WbsActions.toggleManageWbsSlider({ isOpened: false }),
       SearchActions.clearSearchResultsKeys(),
     ])
   );

@@ -426,7 +426,7 @@ describe('Orchestration effects', () => {
         '/graphical-takeoff'
       )
       .it(
-        'should dispatch clearSelectedLineItem, toggleAddTakeoffItemSlider and clearSearchResultsKeys when navigating to',
+        'should dispatch clearSelectedLineItem, toggleAddTakeoffItemSlider, toggleAddTakeoffItemSlider and clearSearchResultsKeys when navigating to',
         (urlValue) => {
           const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
           const routerNavigatedAction = {
@@ -438,11 +438,11 @@ describe('Orchestration effects', () => {
             },
           };
           actions$ = hot('-a', { a: routerNavigatedAction });
-          expect(subject.hideTakeoffItemSliderAndTakeoffButton$).toBeObservable(
+          expect(subject.hideOpenedSlidersAndTakeoffButton$).toBeObservable(
             hot('-(abcd)', {
               a: EstimateTakeoffActions.clearSelectedLineItem(),
               b: EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
-              c: WbsActions.toggleManageWbsSlider({isOpened: false}),
+              c: WbsActions.toggleManageWbsSlider({ isOpened: false }),
               d: SearchActions.clearSearchResultsKeys(),
             })
           );
