@@ -66,6 +66,8 @@ export class HttpinterceptService implements HttpInterceptor {
     if(skipIntercept){
       finalRequest = request.clone({ headers: request.headers.delete('skipIntercept','true') });
     }
+    // Raised HON-9862 sorrounding the removal of the license header on each request.
+    // We can deal with the below and any other code cleanup as part of that ticket.
     else if (this.license && this.token && !skipLicense && !isConnectRequest) {
       finalRequest = request.clone({
         setHeaders: {
