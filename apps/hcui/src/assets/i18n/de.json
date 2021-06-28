@@ -628,7 +628,10 @@
       "cancel": "Abbrechen"
     },
     "drawingScale": {
-      "noScaleSet": "Kein Massstab gesetzt"
+      "noScaleSet": "Kein Massstab gesetzt",
+      "isometricScaleName":"[Not To Scale / Isometric]",
+      "meters": "Meter",
+      "feet": "Füße"
     },
     "filterList": "Liste filtern",
     "footer": {
