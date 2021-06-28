@@ -1249,6 +1249,23 @@ describe('Item Manager Reducer', () => {
       expect(newState.favoriteLists).toEqual(<any>[ { name: 'Fave2', id: '2222' }, { name: 'Fave3', id: '1111' }])
       expect(newState.favoriteListsLoaded).toEqual(true);
     });
+
+    it('should sort the returned data by sortOrder and then name favoriteListsLoaded to true', () => {
+      let initialState: ItemManagerState = <any>{
+        favoriteLists: [{ name: 'Fave3', id: '1111', sortOrder: 3 }, { name: 'Fave2', id: '2222' , sortOrder: 5}, { name: 'Fave3', id: '33333', sortOrder: 1 }],
+        favoriteListsLoaded: false
+      };
+      const initialAction = ItemManagerActions.saveSeedDataSuccess([{ name: 'ZZZZ', id: '8901', sortOrder: null },{name: "AAAA", sortOrder:10}]);
+      const newState: ItemManagerState = itemManagerReducer(initialState, initialAction);
+
+      // Assert
+      expect(newState.favoriteLists.length).toBe(5);
+      expect(newState.favoriteLists[0]).toEqual(<any> { name: 'ZZZZ', id: '8901', sortOrder: null });
+      expect(newState.favoriteLists[1]).toEqual(<any> { name: 'Fave3', id: '33333', sortOrder: 1 });
+      expect(newState.favoriteLists[2]).toEqual(<any> { name: 'Fave3', id: '1111', sortOrder: 3 });
+      expect(newState.favoriteLists[3]).toEqual(<any> { name: 'Fave2', id: '2222' , sortOrder: 5});
+      expect(newState.favoriteLists[4]).toEqual(<any> {name: "AAAA", sortOrder:10});
+    });
   });
 
 
