@@ -62,7 +62,7 @@ describe('ProductSetupService', () => {
     expect(link.href.indexOf('truestFavicon.png')).not.toEqual(-1);
   });
 
-  it('should set "Trimble" title and trimble favicon on setGenericPage', () => {
+  it('should set "Estimation MEP" title and trimble favicon on setGenericPage', () => {
     const className = 'appIcon';
     let dummyElement = document.createElement('link');
     dummyElement.className = className;
@@ -74,11 +74,11 @@ describe('ProductSetupService', () => {
 
     service.setGenericPage();
 
-    expect(titleServiceSpy).toHaveBeenCalledWith('Trimble');
+    expect(titleServiceSpy).toHaveBeenCalledWith('Estimation MEP');
     expect(document.getElementsByClassName(className).length).toEqual(1);
 
     const link = <any>document.getElementsByClassName(className)[0];
-    expect(link.href.indexOf('trimbleFavicon.png')).not.toEqual(-1);
+    expect(link.href.indexOf('truestFavicon.png')).not.toEqual(-1);
   });
 
   it('should set truest favicon on setFaviconByProduct', () => {
