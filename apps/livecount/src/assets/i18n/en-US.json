@@ -332,7 +332,10 @@
       "scale": "Scale"
     },
     "drawingScale": {
-      "noScaleSet": "No Scale Set"
+      "noScaleSet": "No Scale Set",
+      "isometricScaleName":"Not To Scale / Isometric",
+      "meters": "Meter",
+      "feet": "Feet"
     },
     "filterList": "Filter list",
     "uploadYourDrawingsModalTitle": "Upload your drawings"
