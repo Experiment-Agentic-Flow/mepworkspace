@@ -1,5 +1,6 @@
 import * as SearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
@@ -174,6 +175,7 @@ export class OrchestrationEffects {
     mergeMap(() => [
       EstimateTakeoffActions.clearSelectedLineItem(),
       EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
+      WbsActions.toggleManageWbsSlider({isOpened: false}),
       SearchActions.clearSearchResultsKeys(),
     ])
   );
