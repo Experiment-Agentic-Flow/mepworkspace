@@ -70,7 +70,11 @@ exports.config = {
 
     //V2 estimates
     Summary: './specs/**/summary/*.e2e-spec.ts',
-    Assemblies: './specs/**/assemblies/*.e2e-spec.ts'
+    Assemblies: './specs/**/assemblies/*.e2e-spec.ts',
+    CustomItem:'./specs/estimates/takeoff/custom-item/custom*.e2e-spec.ts',
+    FullscreenSearch:'./specs/estimates/takeoff/search/full*.e2e-spec.ts',
+    AuditTrail: './specs/estimates/takeoff/audit-trail/audit*.e2e-spec.ts',
+    WorkBreakdownStructure: './specs/estimates/takeoff/work-breakdown/work*.e2e-spec.ts',
   },
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
