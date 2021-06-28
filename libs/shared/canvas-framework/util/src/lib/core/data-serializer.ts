@@ -5,7 +5,7 @@ import Constants from '../config/constants';
 import CallbackHandler from './callback-handler';
 import Selector from './selector';
 import Utilities from './utilities';
-import { ObjectUtils } from './utilities.object';
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 
 /**
  * data persistence functions
@@ -17,7 +17,7 @@ export default class DataSerializer {
 
   static serializeObject(objectToSerialize: any) {
     if (objectToSerialize.id === undefined) {
-      objectToSerialize.id = Utilities.generateGuid();
+      objectToSerialize.id = ObjectUtils.generateGuid();
     }
 
     return {
@@ -121,7 +121,7 @@ export default class DataSerializer {
           hasShadow = true;
         }
         if (objectsToSave[obj].groupId === undefined) {
-          objectsToSave[obj].groupId = Utilities.generateGuid();
+          objectsToSave[obj].groupId = ObjectUtils.generateGuid();
         }
 
         if (options.recalcOrdinal) {
