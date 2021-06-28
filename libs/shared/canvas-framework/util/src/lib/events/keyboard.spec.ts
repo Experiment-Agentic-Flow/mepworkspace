@@ -8,69 +8,80 @@ import KeyboardEvents from './keyboard';
 describe('KeyboardEvents', () => {
   let element: HTMLElement = <any>{};
 
-  beforeEach(() => {
+  beforeAll(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
+    // we should add a method to unbind at events (becose subscribe more times when open the canvas page)
     KeyboardEvents.bindKeyboardEvents();
+  });
 
+  beforeEach(() => {
     spyOn(document, 'getElementsByClassName').and.callFake(() => <any>[element]);
 
     spyOn(CallbackHandler, 'invoke');
     spyOn(Utilities, 'setCursors');
+
+    spyOn(window, 'setTimeout');
   });
 
-  describe('keyup event', () => {
+  describe('keydown event', () => {
     describe(`${Constants.CALLBACK.copyAnnotationsCallback}`, () => {
       it('should not invoke CallbackHandler if the Ctrl key is not pressed', () => {
-        const keydownEvent = new KeyboardEvent('keyup', <any>{ keyCode: Constants.KEY_CODES.C });
+        const keydownEvent = new KeyboardEvent('keydown', <any>{ keyCode: Constants.KEY_CODES.C });
 
         document.dispatchEvent(keydownEvent);
         expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+        expect(window.setTimeout).not.toHaveBeenCalled();
       });
 
       it('should not invoke CallbackHandler if the "C" key is not pressed', () => {
-        const keydownEvent = new KeyboardEvent('keyup', <any>{
+        const keydownEvent = new KeyboardEvent('keydown', <any>{
           ctrlKey: true,
           keyCode: Constants.KEY_CODES.spacebar,
         });
 
         document.dispatchEvent(keydownEvent);
         expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+        expect(window.setTimeout).not.toHaveBeenCalled();
       });
 
       it(`should invoke CallbackHandler with name = "${Constants.CALLBACK.copyAnnotationsCallback}" when "Ctrl+C" is pressed`, () => {
-        const keydownEvent = new KeyboardEvent('keyup', <any>{ ctrlKey: true, keyCode: Constants.KEY_CODES.C });
+        const keydownEvent = new KeyboardEvent('keydown', <any>{ ctrlKey: true, keyCode: Constants.KEY_CODES.C });
 
         document.dispatchEvent(keydownEvent);
-
+        
         expect(CallbackHandler.invoke).toHaveBeenCalledWith({
           name: Constants.CALLBACK.copyAnnotationsCallback,
           type: 'keyboard',
           data: {},
         });
+
+        expect(window.setTimeout).toHaveBeenCalledTimes(1);
       });
     });
 
     describe(`${Constants.CALLBACK.pasteAnnotationsCallback}`, () => {
       it('should not invoke CallbackHandler if the Ctrl key is not pressed', () => {
-        const keydownEvent = new KeyboardEvent('keyup', <any>{ keyCode: Constants.KEY_CODES.V });
+        const keydownEvent = new KeyboardEvent('keydown', <any>{ keyCode: Constants.KEY_CODES.V });
 
         document.dispatchEvent(keydownEvent);
         expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+        expect(window.setTimeout).not.toHaveBeenCalled();
       });
 
       it('should not invoke CallbackHandler if the "V" key is not pressed', () => {
-        const keydownEvent = new KeyboardEvent('keyup', <any>{
+        const keydownEvent = new KeyboardEvent('keydown', <any>{
           ctrlKey: true,
           keyCode: Constants.KEY_CODES.spacebar,
         });
 
         document.dispatchEvent(keydownEvent);
         expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+        expect(window.setTimeout).not.toHaveBeenCalled();
       });
 
       it(`should invoke CallbackHandler with name = "${Constants.CALLBACK.pasteAnnotationsCallback}" when "Ctrl+V" is pressed`, () => {
-        const keydownEvent = new KeyboardEvent('keyup', <any>{ ctrlKey: true, keyCode: Constants.KEY_CODES.V });
+        const keydownEvent = new KeyboardEvent('keydown', <any>{ ctrlKey: true, keyCode: Constants.KEY_CODES.V });
 
         document.dispatchEvent(keydownEvent);
 
@@ -79,6 +90,8 @@ describe('KeyboardEvents', () => {
           type: 'keyboard',
           data: {},
         });
+
+        expect(window.setTimeout).toHaveBeenCalledTimes(1);
       });
     });
   });

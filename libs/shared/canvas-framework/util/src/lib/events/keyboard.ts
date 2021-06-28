@@ -9,6 +9,8 @@ export default class KeyboardEvents {
   static bindKeyboardEvents() {
     var lastDownTarget: any;
     var element = document.getElementsByClassName('upper-canvas')[0] as HTMLElement;
+    let pasteInProgres: boolean = false;
+    let copyInProgres: boolean = false;
 
     $(document).mousedown(function (e: any) {
       if (lastDownTarget) {
@@ -21,6 +23,40 @@ export default class KeyboardEvents {
     });
 
     $(document).keydown(function (e: any) {
+      if (e.ctrlKey) {
+        if (e.keyCode === Constants.KEY_CODES.C) {
+          if (!copyInProgres) {
+            copyInProgres = true;
+
+            CallbackHandler.invoke({
+              name: Constants.CALLBACK.copyAnnotationsCallback,
+              type: 'keyboard',
+              data: {},
+            });
+
+            window.setTimeout(() => {
+              copyInProgres = false;
+            }, 500);
+          }
+        }
+
+        if (e.keyCode === Constants.KEY_CODES.V) {
+          if (!pasteInProgres) {
+            pasteInProgres = true;
+
+            CallbackHandler.invoke({
+              name: Constants.CALLBACK.pasteAnnotationsCallback,
+              type: 'keyboard',
+              data: {},
+            });
+
+            window.setTimeout(() => {
+              pasteInProgres = false;
+            }, 500);
+          }
+        }
+      }
+
       if (lastDownTarget === element && $(':focus').length === 0) {
         // monitor hot keys
         ActiveKeys.keys.pressedKeys[e.keyCode] = 1;
@@ -40,24 +76,6 @@ export default class KeyboardEvents {
     });
 
     $(document).keyup(function (e) {
-      if (e.ctrlKey) {
-        if (e.keyCode === Constants.KEY_CODES.C) {
-          CallbackHandler.invoke({
-            name: Constants.CALLBACK.copyAnnotationsCallback,
-            type: 'keyboard',
-            data: {},
-          });
-        }
-
-        if (e.keyCode === Constants.KEY_CODES.V) {
-          CallbackHandler.invoke({
-            name: Constants.CALLBACK.pasteAnnotationsCallback,
-            type: 'keyboard',
-            data: {},
-          });
-        }
-      }
-
       if (lastDownTarget === element && $(':focus').length === 0) {
         // turn off hotkeys.
         ActiveKeys.keys.pressedKeys[e.keyCode] = 0;
