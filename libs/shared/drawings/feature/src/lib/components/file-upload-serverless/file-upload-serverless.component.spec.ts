@@ -346,7 +346,7 @@ describe('UploadServerlessComponent', () => {
       expect(subject.conversionResults[0].started).toEqual(new Date(page.uploaded));
     });
     
-    fit(`should disconnect all pending conversions signalR connections on destroy`, () => {
+    it(`should disconnect all pending conversions signalR connections on destroy`, () => {
       const conversion2 = {
         conversionId: "dummy-conversion-id-2",
         metadata: metadata,
