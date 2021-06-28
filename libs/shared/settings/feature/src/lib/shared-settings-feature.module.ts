@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Route, RouterModule } from '@angular/router';
 import {UtilsCommonModule} from '@hcworkspace/utils-common';
+import {NgSelectModule} from '@ng-select/ng-select';
 import { TranslocoModule } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SettingsResolverService } from './services/settings-resolver.service';
@@ -27,7 +28,8 @@ export const settingsRoutes: Route[] = [
     ReactiveFormsModule,
     TranslocoModule,
     UtilsCommonModule,
-    DxDataGridModule
+    DxDataGridModule,
+    NgSelectModule
   ],
   declarations: [SettingsManagementComponent, UserSettingsComponent, ScaleSettingsComponent],
   exports: [SettingsManagementComponent, ScaleSettingsComponent, RouterModule],

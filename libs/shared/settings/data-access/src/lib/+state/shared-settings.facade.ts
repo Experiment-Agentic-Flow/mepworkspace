@@ -12,11 +12,9 @@ export class SharedSettingsFacade {
 
   isScalesLoading$ = this.store.select(sharedSettingsQuery.isScalesLoading);
   allScales$ = this.store.select(sharedSettingsQuery.allScales);
-  dispatch(action: Action) {
-    this.store.dispatch(action);
-  }
+  allScaleCategories$ = this.store.select(sharedSettingsQuery.allScaleCategories);
 
   public loadScalesSettings() {
-    this.dispatch(sharedSettingsActions.loadAllScales());
+    this.store.dispatch(sharedSettingsActions.loadAllScales());
   }
 }

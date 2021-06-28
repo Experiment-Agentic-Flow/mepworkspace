@@ -9,7 +9,15 @@
   background-color: $col_white;
   padding: 25px;
 }
-#refresh-button {
-  width: 5%;
-  font-size: 20px;
+
+.scale-categories{
+  display: flex;
+  justify-content: flex-end;
+
+  #scaleCategoryFilter{
+    width: 200px;
+    padding: 10px;
+  }
 }
+
+
