@@ -276,6 +276,36 @@ describe('FavoriteItemsComponent', () => {
       component.setToolbarItems();
       expect(facadeSpy).toHaveBeenCalled();
     });
+
+    xit('should get the seed tooltip for delete if isSeedData is true', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      component.selectedFavorite = {isSeedData: true} as any;
+
+      component.setToolbarItems();
+
+      expect(translateSpy).toHaveBeenCalledWith('itemManager.favorites.seed.disabledButton');
+    });
+
+    xit('should get the non-seed tooltip for delete if isSeedData is false', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      component.selectedFavorite = {isSeedData: false} as any;
+
+      component.setToolbarItems();
+
+      expect(translateSpy).toHaveBeenCalledWith('itemManager.favorites.seed.deleteItemTooltip');
+    });
+
+    xit('should set add and delete to disabled on the toolbar if isSeedData is true', () => {
+      // TODO
+    });
+
+    xit('should set add and delete to enabled on the toolbar if isSeedData is false', () => {
+      // TODO
+    });
   });
 
   describe('onSliderPanelClicked', () => {

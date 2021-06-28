@@ -294,6 +294,58 @@ describe('FavoriteListsComponent', () => {
       component.setToolbarItems();
       expect(component.toolbarItems.length == 4 && component.toolbarItems[2].template == 'importListAction').toBe(true);
     });
+
+    it('should get the seed tooltip for edit if isSeedData is true', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      component.selectedFavoriteList = {isSeedData: true} as any;
+
+      component.setToolbarItems();
+
+      expect(translateSpy).toHaveBeenCalledWith('itemManager.favorites.seed.editItemTooltip');
+    });
+
+    it('should get the non-seed tooltip for edit if isSeedData is false', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      component.selectedFavoriteList = {isSeedData: false} as any;
+
+      component.setToolbarItems();
+
+      expect(translateSpy).toHaveBeenCalledWith('toolbarTemplates.editItemTooltip');
+    });
+
+    it('should get the seed tooltip for delete if isSeedData is true', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      component.selectedFavoriteList = {isSeedData: true} as any;
+
+      component.setToolbarItems();
+
+      expect(translateSpy).toHaveBeenCalledWith('itemManager.favorites.seed.deleteItemTooltip');
+    });
+
+    it('should get the non-seed tooltip for delete if isSeedData is false', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      component.selectedFavoriteList = {isSeedData: false} as any;
+
+      component.setToolbarItems();
+
+      expect(translateSpy).toHaveBeenCalledWith('toolbarTemplates.deleteItemTooltip');
+    });
+
+    xit('should set edit and delete to disabled on the toolbar if isSeedData is true', () => {
+      // TODO
+    });
+
+    xit('should set edit and delete to enabled on the toolbar if isSeedData is false', () => {
+      // TODO
+    });
   });
 
   describe('ngOnDestroy', () => {
