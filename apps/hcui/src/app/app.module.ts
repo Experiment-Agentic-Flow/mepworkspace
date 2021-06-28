@@ -174,6 +174,8 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { AppMenuComponent } from './app-menu/app-menu.component';
 import { SharedSettingsStateService } from './module-services/shared-settings-state.service';
 import { StateService as SharedSettingsStateServiceInterface } from '@hcworkspace/shared/settings/feature';
+import { StateService as SitesStateServiceInterface } from '@hcworkspace/shared/sites/feature';
+import { SitesStateService } from './module-services/sites-state.service';
 
 @NgModule({
   declarations: [
@@ -214,6 +216,7 @@ import { StateService as SharedSettingsStateServiceInterface } from '@hcworkspac
     { provide: SharedAnnonationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
     { provide: SharedSettingsStateServiceInterface, useExisting: SharedSettingsStateService },
+    { provide: SitesStateServiceInterface, useExisting: SitesStateService },
     {
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService,
