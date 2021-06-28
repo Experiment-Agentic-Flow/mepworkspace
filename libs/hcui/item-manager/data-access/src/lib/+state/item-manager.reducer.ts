@@ -363,12 +363,12 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     }
 
     case saveSeedDataSuccess.type: {
-      const included = state.favoriteLists.filter(x => action.payload.some(y => y.id !== x.id));
+      const included = state.favoriteLists.filter(x => !action.payload.some(y => y.id === x.id));  
+      //merge the two arrays and resort
       state = {
         ...state,
         favoriteListsLoaded: true,
-        favoriteLists: [...included, ...action.payload]
-        
+        favoriteLists: [...action.payload, ...included].sort((x,y) => x.sortOrder - y.sortOrder || x.name.localeCompare(y.name))
       };
       break;
     }
