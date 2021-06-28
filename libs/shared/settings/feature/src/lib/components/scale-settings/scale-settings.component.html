@@ -3,4 +3,15 @@
   <span> BUSY: {{ isScalesLoading$ | async }}</span>
   LOADED scales will be shown below.
 
+  <dx-data-grid
+
+    id="gridContainer"
+    [dataSource]="scales$ | async"
+    [columns]="['name', 'screenLength', 'drawingLength', 'category']"
+    [showBorders]="true"
+
+  >
+    <dxo-filter-row [visible]="true"></dxo-filter-row>
+  </dx-data-grid>
+
 </div>

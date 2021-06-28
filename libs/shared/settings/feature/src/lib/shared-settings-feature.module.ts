@@ -5,7 +5,7 @@ import {UtilsCommonModule} from '@hcworkspace/utils-common';
 import { TranslocoModule } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SettingsResolverService } from './services/settings-resolver.service';
-import { DxTabPanelModule } from 'devextreme-angular';
+import {DxDataGridModule, DxTabPanelModule} from 'devextreme-angular';
 import { SettingsManagementComponent } from './containers/settings-management/settings-management.component';
 import { UserSettingsComponent } from './components/user-settings/user-settings.component';
 import { ScaleSettingsComponent } from './components/scale-settings/scale-settings.component';
@@ -26,7 +26,8 @@ export const settingsRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     TranslocoModule,
-    UtilsCommonModule
+    UtilsCommonModule,
+    DxDataGridModule
   ],
   declarations: [SettingsManagementComponent, UserSettingsComponent, ScaleSettingsComponent],
   exports: [SettingsManagementComponent, ScaleSettingsComponent, RouterModule],
