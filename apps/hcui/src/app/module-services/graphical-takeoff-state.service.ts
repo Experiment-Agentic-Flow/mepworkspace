@@ -94,7 +94,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) => this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
   toggleCanvasRefresh = (isCanvasRefreshEnabled: boolean) => this.annotationsFacade.toggleCanvasRefresh(isCanvasRefreshEnabled);
-  estimateItemServiceGetConfiguration = (datasource: DataSource, requestOptions: RequestOptions) => this.estimateLineItemService.getDataSourceConfiguration(datasource, requestOptions)
+  estimateItemServiceGetConfiguration = (datasource: DataSource, requestOptions: RequestOptions) => this.estimateLineItemService.getDataSourceConfiguration(datasource, requestOptions);
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();

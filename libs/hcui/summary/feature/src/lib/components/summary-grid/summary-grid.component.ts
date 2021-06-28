@@ -97,7 +97,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.sessionToken$])
       .pipe(
         takeWhile(() => this.isAlive),
-        filter(([selectedEstimateId, accessToken]) => !!selectedEstimateId && !!accessToken)
+        filter(([selectedEstimateId, accessToken]) => !(selectedEstimateId == null) && !(accessToken == null))
       )
       .subscribe(([selectedEstimateId, sessionToken]) => {
         this.requestOptions.estimateId = selectedEstimateId;

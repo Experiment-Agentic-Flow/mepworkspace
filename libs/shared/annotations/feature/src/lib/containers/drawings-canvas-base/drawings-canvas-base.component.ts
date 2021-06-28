@@ -39,7 +39,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawingSearchText$ = this.drawingSearchText.asObservable();
 
   isActiveTakeoff: boolean;
-  isActiveTakeoff$: Observable<boolean> = this.annotationsFacade.takeoffActive$;
 
   selectedEstimateId = null;
   userId = null;
@@ -200,8 +199,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.selectedEstimateId$?.pipe(takeWhile(() => this.alive))
         .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
-    this.isActiveTakeoff$?.pipe(takeWhile(() => this.alive), delay(0))
-        .subscribe(isActive => this.isActiveTakeoff = isActive);
+    this.annotationsFacade.takeoffActive$?.pipe(takeWhile(() => this.alive))
+        .subscribe(isActive => {this.isActiveTakeoff = isActive});
 
     this.annotationsFacade.flattenedAnnotations$?.pipe(takeWhile(() => this.alive))
         .subscribe(da => this.activeAnnotations = { ...da });

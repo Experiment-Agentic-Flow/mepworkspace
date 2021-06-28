@@ -59,7 +59,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
     combineLatest([this.selectedEstimateId$, this.accessToken$])
       .pipe(
         takeWhile(() => this.isAlive),
-        filter(([selectedEstimateId, accessToken]) => !!selectedEstimateId && !!accessToken)
+        filter(([selectedEstimateId, accessToken]) => !(selectedEstimateId == null) && !(accessToken == null))
       )
       .subscribe(([selectedEstimateId, accessToken]) => {
         const filter: FilterOptions = {

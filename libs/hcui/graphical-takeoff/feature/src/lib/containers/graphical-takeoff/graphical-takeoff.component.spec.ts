@@ -1201,14 +1201,15 @@ describe('GraphicalTakeoffComponent', () => {
 
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'createAnnotationGroup');
-      component.estimateLineItem = <any>{ id: 'line-item-id', measureType: 'count' };
-      component.activeDrawing = { isDigitalDrawing: true };
-      component.selectedEstimateLineItem$ = of(<any>{
+      stateService.selectedLineItem$ = of(<any>{
         id: 'line-item-id',
         itemId: 'item-id',
         name: 'newItem',
         measureType: 'length',
       });
+
+      component.estimateLineItem = <any>{ id: 'line-item-id', measureType: 'count' };
+      component.activeDrawing = { isDigitalDrawing: true };
 
       component.ngOnInit();
       fixture.detectChanges(); // runs ngOnInit after setting up spies
@@ -1223,8 +1224,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'createAnnotationGroup');
-
-      component.selectedEstimateLineItem$ = of(<any>{
+      stateService.selectedLineItem$ = of(<any>{
         id: 'line-item-id',
         itemId: 'item-id',
         name: 'newItem',
@@ -1246,8 +1246,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'createAnnotationGroup');
-
-      component.selectedEstimateLineItem$ = of(<any>{
+      stateService.selectedLineItem$ = of(<any>{
         id: 'line-item-id',
         itemId: 'item-id',
         name: 'newItem',
@@ -1267,9 +1266,13 @@ describe('GraphicalTakeoffComponent', () => {
 
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'toggleAddTakeoffItemSlider');
+      stateService.selectedLineItem$ = of(<any>{
+        id: 'line-item-id',
+        itemId: 'item-id',
+        name: 'newItem',
+      });
 
       component.takeoffMode = TakeoffMode.ExistingCustomItem;
-      component.selectedEstimateLineItem$ = of(<any>{ id: 'line-item-id', itemId: 'item-id', name: 'newItem' });
 
       component.ngOnInit();
       fixture.detectChanges(); // runs ngOnInit after setting up spies

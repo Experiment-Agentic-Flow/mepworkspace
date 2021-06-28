@@ -105,7 +105,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   viewType$ = this.stateService.contentViewType$;
   currencySymbol$ = this.stateService.currencySymbol$;
   isSliderOpened$ = this.stateService.isAddTakeoffItemSliderOpened$;
-  selectedEstimateLineItem$ = this.stateService.selectedLineItem$;
   currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
   TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
   isManageWbsSliderOpened$: Observable<boolean>;
@@ -175,10 +174,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stateService.createEstimateLineItem(creationConfig);
       });
 
-    this.selectedEstimateLineItem$
+    this.stateService.selectedLineItem$
       .pipe(
         takeWhile(() => this.alive),
-        delay(0),
         filter((selectedItem) => !!selectedItem)
       )
       .subscribe((selectedItem) => {
