@@ -16,7 +16,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
-import { distinctUntilChanged, filter, map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { delay, distinctUntilChanged, filter, map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent, CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -178,6 +178,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.selectedEstimateLineItem$
       .pipe(
         takeWhile(() => this.alive),
+        delay(0),
         filter((selectedItem) => !!selectedItem)
       )
       .subscribe((selectedItem) => {

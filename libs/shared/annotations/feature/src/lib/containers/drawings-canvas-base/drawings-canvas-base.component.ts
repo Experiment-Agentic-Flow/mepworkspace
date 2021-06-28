@@ -13,7 +13,7 @@ import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcwo
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { delay, map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { defaultKnownLength } from '../../utils/constants/default-known-length.model';
@@ -200,7 +200,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.selectedEstimateId$?.pipe(takeWhile(() => this.alive))
         .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
-    this.isActiveTakeoff$?.pipe(takeWhile(() => this.alive))
+    this.isActiveTakeoff$?.pipe(takeWhile(() => this.alive), delay(0))
         .subscribe(isActive => this.isActiveTakeoff = isActive);
 
     this.annotationsFacade.flattenedAnnotations$?.pipe(takeWhile(() => this.alive))

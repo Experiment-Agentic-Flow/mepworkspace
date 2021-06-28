@@ -1798,6 +1798,7 @@ describe('GraphicalTakeoffComponent', () => {
       component.commitTakeoff();
 
       fixture.detectChanges();
+      tick();
 
       flush();
 

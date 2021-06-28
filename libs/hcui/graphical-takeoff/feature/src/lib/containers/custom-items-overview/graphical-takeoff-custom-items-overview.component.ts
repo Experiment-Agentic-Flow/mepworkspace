@@ -1,10 +1,10 @@
-import { Component, OnInit, Output, EventEmitter, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, ViewChild, OnDestroy } from '@angular/core';
 import { EstimateLineItem, WbsNode, TakeoffMode } from '@hcworkspace/data-models/estimate-models';
 import { FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
-import { take, takeWhile } from 'rxjs/operators';
+import { filter, take, takeWhile } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
 import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/takeoff/ui';
@@ -14,7 +14,7 @@ import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/takeoff/ui';
   templateUrl: './graphical-takeoff-custom-items-overview.component.html',
   styleUrls: ['./graphical-takeoff-custom-items-overview.component.scss'],
 })
-export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
+export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffAddCustomItemComponent) takeoffAddCustomItem: TakeoffAddCustomItemComponent;
 
   itemsDataSource: DataSource;
@@ -57,7 +57,10 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
 
   ngOnInit() {
     combineLatest([this.selectedEstimateId$, this.accessToken$])
-      .pipe(takeWhile(() => this.isAlive))
+      .pipe(
+        takeWhile(() => this.isAlive),
+        filter(([selectedEstimateId, accessToken]) => !!selectedEstimateId && !!accessToken)
+      )
       .subscribe(([selectedEstimateId, accessToken]) => {
         const filter: FilterOptions = {
           estimateId: selectedEstimateId,
