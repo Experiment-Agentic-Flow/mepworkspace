@@ -20,6 +20,7 @@ import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/
 import { ROUTER_NAVIGATED, ROUTER_NAVIGATION, ROUTER_REQUEST } from '@ngrx/router-store';
 import * as SearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   ApplyPricingUpdateSuccess,
@@ -438,10 +439,11 @@ describe('Orchestration effects', () => {
           };
           actions$ = hot('-a', { a: routerNavigatedAction });
           expect(subject.hideTakeoffItemSliderAndTakeoffButton$).toBeObservable(
-            hot('-(abc)', {
+            hot('-(abcd)', {
               a: EstimateTakeoffActions.clearSelectedLineItem(),
               b: EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
-              c: SearchActions.clearSearchResultsKeys(),
+              c: WbsActions.toggleManageWbsSlider({isOpened: false}),
+              d: SearchActions.clearSearchResultsKeys(),
             })
           );
         }

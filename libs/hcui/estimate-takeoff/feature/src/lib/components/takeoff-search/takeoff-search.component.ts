@@ -49,8 +49,6 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
       this.contentSearchService.addSearchProviders(providers.map((p) => p.contentSearchConfig));
     });
 
-    this.logObserverValue(this.isManageWbsSliderOpened$);
-
     combineLatest([
       this.stateService.selectedEstimateId$,
       this.stateService.contentProviders$,
@@ -117,10 +115,5 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.alive = false;
-  }
-  logObserverValue(param){
-    param.subscribe(value =>{
-      console.log(value);
-    })
   }
 }
