@@ -50,6 +50,12 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
     return this.itemQuantity?.quantityForm?.get('quantity') || undefined;
   }
 
+  public get submitDisabled() {
+    return !this.quantityControl ||
+      (!this.quantityControl.value && this.quantityControl.value !== 0) ||
+      this.quantityControl.invalid || this.quantityControl.errors;
+  }
+
   priceLaborQuantity: PriceLaborQuantity;
   itemForm: FormGroup;
   takeoffIdentifier = TakeoffIdentifier;
@@ -90,7 +96,7 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   onFormSubmit() {
     this.isFormSubmitted = true;
 
-    if (!this.itemForm?.valid) {
+    if (!this.itemForm?.valid || !this.itemQuantity.quantityForm.valid) {
       return;
     }
 
