@@ -12,7 +12,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE, CanvasObject } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToolsService } from '../../services/tools.service';
-import { AnnotationObjectInfo } from '../../services/annotation.object.info';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 
 describe('EditObjectComponent', () => {
   let component: EditObjectComponent;

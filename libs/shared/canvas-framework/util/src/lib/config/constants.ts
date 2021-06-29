@@ -7,23 +7,8 @@ export default class Constants {
     Delete: 46,
     Escape: 27,
     spacebar: 32,
-  };
-
-  static GROUP_TYPE = {
-    arrow: 'arrow',
-    calibrationLine: 'calibrationLine',
-    circle: 'circle',
-    connectedLine: 'connectedLine',
-    connectedPolygon: 'connectedPolygon',
-    dimensionLine: 'dimensionLine',
-    highlighter: 'highlighter',
-    highlighterLine: 'highlighterLine',
-    linkedView: 'linkedView',
-    pointGroup: 'pointGroup',
-    rectangle: 'rectangle',
-    rectangleWorkspace: 'rectangleWorkspace',
-    searchBox: 'searchBox',
-    stickyNote: 'stickyNote',
+    C: 67,
+    V: 86,
   };
 
   static CALLBACK = {
@@ -57,6 +42,8 @@ export default class Constants {
     svgExportedCallback: 'svgExportedCallback',
     annotationsExtracted: 'annotationsExtracted',
     createWorkspaceCallback: 'createWorkspaceCallback',
+    copyAnnotationsCallback: 'copyAnnotationsCallback',
+    pasteAnnotationsCallback: 'pasteAnnotationsCallback',
   };
 
   static EVENTS = {
