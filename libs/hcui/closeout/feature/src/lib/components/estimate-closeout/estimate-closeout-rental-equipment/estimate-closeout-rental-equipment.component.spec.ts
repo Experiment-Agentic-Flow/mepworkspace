@@ -32,6 +32,7 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
 
   const closeoutFacadeStub: CloseoutFacade = <any>{
     saveEquipment() {},
+    loadEquipment() {},
     get equipment$() {
       return of();
     },
@@ -87,6 +88,17 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
     expect(component).toBeTruthy();
+  });
+
+  it('should load rental equipment', () => {
+    const fixture = TestBed.createComponent(EstimateCloseoutRentalEquipmentComponent);
+
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+    const loadSpy = spyOn(closeoutFacade, 'loadEquipment').and.callFake(() => {});
+
+    fixture.detectChanges();
+
+    expect(loadSpy).toHaveBeenCalled();
   });
 
   it('should set rental equipment model with what is coming from the state', () => {
