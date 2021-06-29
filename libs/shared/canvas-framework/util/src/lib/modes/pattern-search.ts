@@ -1,9 +1,10 @@
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
-import ObjectFactory from '../core/object-factory';
+import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 
 export default class PatternSearchMode {
@@ -30,7 +31,7 @@ export default class PatternSearchMode {
         mouseStartCoord = ActiveCanvas.canvas.getPointer(event.e);
         mouseState = 'down';
         ActiveCanvas.canvas.selection = false;
-        options.groupId = Utilities.generateGuid();
+        options.groupId = ObjectUtils.generateGuid();
         rectangle = ObjectFactory.buildRectangle(options, mouseStartCoord.y, mouseStartCoord.x, 0, 0);
         Utilities.setObjectSpecialStyle(rectangle);
         rectangle.setCoords();
