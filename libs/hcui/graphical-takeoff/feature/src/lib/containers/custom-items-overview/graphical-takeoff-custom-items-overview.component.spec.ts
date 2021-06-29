@@ -321,7 +321,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       .query(By.directive(TakeoffAddCustomItemComponent))
       .injector.get(TakeoffAddCustomItemComponent);
 
-    expect(takeoffAddCustomItemComponent.panelHeight).toEqual('calc(100% - 48px)');
+    expect(takeoffAddCustomItemComponent.panelHeight).toEqual('calc(100% - 96px)');
     expect(takeoffAddCustomItemComponent.panelTopPosition).toEqual('48px');
     done();
   });

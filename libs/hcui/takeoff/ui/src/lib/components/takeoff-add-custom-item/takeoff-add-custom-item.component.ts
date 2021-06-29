@@ -58,17 +58,25 @@ export class TakeoffAddCustomItemComponent implements OnInit, AfterViewInit, OnD
   @Input() takeoffMode: TakeoffMode;
 
   @Input() forGraphicalTakeoff: boolean = false;
+
   @Input() set quantity(value: number) {
     this._quantity = value;
     if (this.priceLaborQuantity) {
       this.priceLaborQuantity.quantity = this._quantity || 0;
     }
   }
+  _quantity;
+
   @Input() isServerSideCalculationsEnabled: boolean;
-  private _quantity;
 
   public get quantityControl() {
     return this.itemQuantity?.quantityForm?.get('quantity') || undefined;
+  }
+
+  public get submitDisabled() {
+    return !this.quantityControl ||
+      (!this.quantityControl.value && this.quantityControl.value !== 0) ||
+      this.quantityControl.invalid || this.quantityControl.errors;
   }
 
   itemForm: FormGroup;
@@ -243,7 +251,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, AfterViewInit, OnD
 
   clearForm() {
     if (this.itemQuantity) {
-      this.itemQuantity.quantityForm.reset();
+      this.itemQuantity.resetForm();
     }
     if (this.featureWbs) {
       this.itemForm.reset({

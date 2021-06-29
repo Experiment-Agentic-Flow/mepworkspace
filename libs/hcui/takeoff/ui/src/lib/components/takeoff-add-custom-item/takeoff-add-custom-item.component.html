@@ -96,20 +96,14 @@
 
   <ng-template #panelFooter>
     <button
-      id="cancelButton"
-      type="button"
-      class="theme-button-secondary"
-      (click)="onCancelForm()"
-    >
+      id="cancelButton" type="button" class="theme-button-secondary cancel-button"
+      (click)="onCancelForm()">
       {{ t('cancel') }}
     </button>
     <button
-      id="submitButton"
-      type="button"
-      class="theme-button-primary"
+      id="submitButton" type="button" class="theme-button-primary submit-button"
       (click)="onFormSubmit()"
-      [disabled]="!quantityControl || (!quantityControl.value && quantityControl.value !== 0) || quantityControl.invalid || quantityControl.errors"
-    >
+      [disabled]="submitDisabled">
       {{ t('commit') }}
     </button>
   </ng-template>
