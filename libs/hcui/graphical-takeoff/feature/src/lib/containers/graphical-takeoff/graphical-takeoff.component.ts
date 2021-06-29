@@ -81,7 +81,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedEstimateId = null;
   selectedObject = null;
   shouldDeselectCustomItemRow = new BehaviorSubject(false);
-  showFavoritesTakeoff$: Observable<boolean>;
+  showFavoritesTakeoff$ = this.stateService.featureFavoriteListMgmt$;
   styles = null;
   summaryRouterLink = '/summary';
   systems;
@@ -136,12 +136,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
-
-    this.showFavoritesTakeoff$ = this.stateService.isSwissRegion$.pipe(
-      takeWhile(() => this.alive),
-      withLatestFrom(this.stateService.featureFavoriteListMgmt$),
-      map(([isSwiss, flag]) => !isSwiss && flag)
-    );
   }
 
   ngOnInit() {

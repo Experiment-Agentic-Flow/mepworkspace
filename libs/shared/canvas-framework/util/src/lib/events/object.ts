@@ -5,6 +5,7 @@ import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import ActiveUser from '../+state/active-user';
 import Config from '../config/config';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
@@ -103,7 +104,7 @@ export default class ObjectEvents {
         object.groupType === 'dimensionLine' ||
         object.groupType === 'pointGroup' ||
         object.groupType === 'searchResults' ||
-        object.groupType === Constants.GROUP_TYPE.highlighterLine ||
+        object.groupType === AnnotationsConstants.GROUP_TYPE.highlighterLine ||
         object.groupType === 'arrow'
       ) {
         Selector.getObjectGroup(object.groupId).forEach((objToSave) => {
@@ -273,7 +274,7 @@ export default class ObjectEvents {
         let group = null;
         if (
           ActiveCanvas.groupMode === true &&
-          !(selObject.groupType === Constants.GROUP_TYPE.highlighterLine && selObject.type === 'circle')
+          !(selObject.groupType === AnnotationsConstants.GROUP_TYPE.highlighterLine && selObject.type === 'circle')
         ) {
           let groupId = '';
           if (selObject.groupId === undefined) {
@@ -356,7 +357,7 @@ export default class ObjectEvents {
             p.showDecorations(true);
           }
           if (p.connections) {
-            p.updateConnections(p.groupType === Constants.GROUP_TYPE.highlighterLine);
+            p.updateConnections(p.groupType === AnnotationsConstants.GROUP_TYPE.highlighterLine);
           }
           if (p.arrow !== undefined && p.line2 !== undefined) {
             const angle = Calculate.lineAngle(p.line2.x1, p.line2.y1, p.line2.x2, p.line2.y2);
