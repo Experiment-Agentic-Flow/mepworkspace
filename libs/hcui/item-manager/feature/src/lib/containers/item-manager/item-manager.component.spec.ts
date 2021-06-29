@@ -538,5 +538,17 @@ describe('ItemManagerComponent', () => {
       expect(deleteSpy).toHaveBeenCalled();
     });
 
+    it('should call importFiles in the activecomponent  if action is importList', () =>{
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{ importFiles() { } }
+      const importSpy = spyOn(component.activeComponent, 'importFiles');
+
+      component.onActionItemClicked('importList');
+
+      expect(importSpy).toHaveBeenCalled();
+    });
+
+
   })
 });
