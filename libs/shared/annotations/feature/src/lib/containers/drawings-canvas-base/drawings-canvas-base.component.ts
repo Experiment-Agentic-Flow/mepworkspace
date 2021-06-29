@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { AnnotationObjectInfo, ToolsService } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/canvas';
 import {
   CANVAS_CALLBACK,
   CanvasCallback,
@@ -20,6 +20,7 @@ import { defaultKnownLength } from '../../utils/constants/default-known-length.m
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import * as _ from 'lodash';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 
 @Component({
   selector: 'mep-drawings-canvas-base',

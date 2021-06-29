@@ -3,19 +3,29 @@ import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { CreateWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
+import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { of } from 'rxjs';
 
 import { CreateWorkspacePopupComponent } from './create-workspace-popup.component';
+import { StateService } from '../../application-services/state.service';
 
 describe('CreateWorkspacePopupComponent', () => {
   let component: CreateWorkspacePopupComponent;
   let fixture: ComponentFixture<CreateWorkspacePopupComponent>;
 
+  let stateService: Partial<StateService>;
+
   beforeEach(async () => {
+    stateService = {
+      allScales$: of([{ id: 'test' }]),
+    } as Partial<StateService>;
+
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
+      imports: [TranslocoTestingModule, NgSelectModule, FormsModule, ReactiveFormsModule],
       declarations: [DxPopupTestDoubleComponent, CreateWorkspacePopupComponent],
-      providers: [FormBuilder],
+      providers: [{ provide: StateService, useFactory: () => stateService }, FormBuilder],
     }).compileComponents();
   });
 
@@ -40,6 +50,55 @@ describe('CreateWorkspacePopupComponent', () => {
       const dxPopupElement = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent)).componentInstance;
       expect(dxPopupElement.visible).toBeTruthy();
     });
+
+    it('should set form label value', () => {
+      component.display({
+        workspace: { label: 'testValue' },
+      } as CreateWorkspaceCallbackData);
+
+      expect(component.label.value).toBe('testValue');
+    });
+
+    it('should set form detailScale value if found among scales', () => {
+      const scales = [
+        { id: 'testScaleId0', name: 'Scale 0' },
+        { name: 'Scale Without Id' },
+        null,
+        { id: 'testScaleId1', name: 'Scale 1' },
+        { id: 'testScaleId2', name: 'Scale 2' },
+      ] as Scale[];
+      component.scales$ = of(scales);
+
+      component.display({
+        workspace: { detailScale: { id: 'testScaleId1' } },
+      } as CreateWorkspaceCallbackData);
+
+      expect(component.detailScale.value).toBe(scales[3]);
+    });
+
+    it('should NOT set form detailScale value if NOT found among scales', () => {
+      component.display({
+        workspace: { detailScale: { id: 'notAnIdThatExists' } },
+      } as CreateWorkspaceCallbackData);
+
+      expect(component.detailScale.value).toBe(null);
+    });
+
+    it('should NOT set form detailScale value if workspace does NOT have detailScale id', () => {
+      component.display({
+        workspace: { detailScale: {} },
+      } as CreateWorkspaceCallbackData);
+
+      expect(component.detailScale.value).toBe(null);
+    });
+
+    it('should NOT set form detailScale value if workspace does NOT have detailScale', () => {
+      component.display({
+        workspace: { detailScale: null },
+      } as CreateWorkspaceCallbackData);
+
+      expect(component.detailScale.value).toBe(null);
+    });
   });
 
   describe('save()', () => {
@@ -55,6 +114,7 @@ describe('CreateWorkspacePopupComponent', () => {
         component.display({
           workspace: {
             label: 'testLabel',
+            detailScale: { id: 'test' },
             set: () => {},
           },
           saveCallback,
@@ -71,6 +131,7 @@ describe('CreateWorkspacePopupComponent', () => {
         component.display({
           workspace: {
             label: 'testLabel',
+            detailScale: { id: 'test' },
             set: () => {},
           },
           saveCallback,
@@ -93,6 +154,7 @@ describe('CreateWorkspacePopupComponent', () => {
         beforeEach(() => {
           workspace = {
             label: 'testLabel',
+            detailScale: { id: 'test' },
             set(args) {
               Object.assign(this, args);
             },
@@ -136,6 +198,24 @@ describe('CreateWorkspacePopupComponent', () => {
             component.save();
 
             expect(workspace.label).toBe('updatedLabel');
+          });
+        });
+
+        describe('detailScale', () => {
+          it('should be retained if it was NOT changed', () => {
+            component.display(callbackData);
+            component.save();
+            expect(workspace.detailScale).toEqual({ id: 'test' });
+          });
+
+          it('should be changed if it was changed', () => {
+            component.display(callbackData);
+            const changedScale = { id: 'changedId' };
+
+            component.detailScale.setValue(changedScale);
+            component.save();
+
+            expect(workspace.detailScale).toBe(changedScale);
           });
         });
       });
