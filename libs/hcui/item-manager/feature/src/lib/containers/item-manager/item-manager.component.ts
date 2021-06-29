@@ -79,10 +79,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   isItemListUrl = () => this.router.url.includes('/mycontent/lists/') || false;
 
   ngOnInit() {
-    combineLatest([this.stateService.featureFavoriteListMgmt$, this.stateService.isSwissRegion$]).pipe(
-      takeWhile(() => this.alive)
-    )
-    .subscribe(([flag, isSwiss]) => {
+    this.stateService.featureFavoriteListMgmt$.pipe(takeWhile(() => this.alive)).subscribe((flag) => {
       this.navDataItems = [
         {
           path: '/mycontent',
@@ -92,7 +89,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
           identifier: 'item-library',
         },
       ];
-      if (flag && !isSwiss) {
+      if (flag) {
         this.navDataItems.push({
           path: 'favorites',
           name: this.translocoService.translate('sidebar.favoriteLists'),
