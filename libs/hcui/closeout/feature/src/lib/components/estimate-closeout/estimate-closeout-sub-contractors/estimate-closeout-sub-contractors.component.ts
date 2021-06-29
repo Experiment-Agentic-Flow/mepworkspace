@@ -1,5 +1,5 @@
 import { getCurrencySymbol } from '@angular/common';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -18,6 +18,8 @@ export class EstimateCloseoutSubContractorsComponent implements OnInit {
   constructor(private stateService: CloseoutStateService, private closeoutFacade: CloseoutFacade) {}
 
   ngOnInit(): void {
+    this.closeoutFacade.loadSubcontractors();
+
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
       map((data) => {

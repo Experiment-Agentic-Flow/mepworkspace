@@ -61,8 +61,6 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
         this.isOnFinalPricing = navEvent.url.includes('final-pricing');
       });
 
-    this.closeoutFacade.loadSub();
-
     this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimateId) => {
       this.selectedEstimateId = selectedEstimateId;
       this.closeoutFacade.loadTotalLaborFromLineItem(selectedEstimateId);
