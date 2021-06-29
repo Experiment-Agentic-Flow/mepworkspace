@@ -320,7 +320,7 @@
     "ZM": "Zambia",
     "ZW": "Zimbabwe"
   },
-  "graphicalTakeoff" :{
+  "graphicalTakeoff": {
     "upload": "Upload",
     "deleteTakeoff": {
       "title": "Delete Takeoff",
@@ -338,16 +338,18 @@
     },
     "footer": {
       "scale": "Scale"
-
     },
     "drawingScale": {
-      "noScaleSet": "No Scale Set"
+      "noScaleSet": "No Scale Set",
+      "isometricScaleName":"Not To Scale / Isometric",
+      "meters": "Meter",
+      "feet": "Feet"
     },
     "filterList": "Filter list",
     "uploadYourDrawingsModalTitle": "Upload your drawings"
   },
-  "takeoff":{
-    "footer":{
+  "takeoff": {
+    "footer": {
       "rectangle": "Rectangle",
       "circle": "Circle",
       "note": "Note",
@@ -369,7 +371,17 @@
     "perimeter": "Perimeter",
     "area": "Area",
     "rectangleWorkspaceLabel": "Workspace",
-    "stickyNoteText": "Enter your note"
+    "stickyNoteText": "Enter your note",
+    "copy-paste": {
+      "rulesWarningMessages": {
+        "selectMinimumTwoPoints": "You should select minimum 2 points.",
+        "notSelectMultiPagePoints": "You should not include in selection the multi-page run points.",
+        "copyNotSupportedForSelectedAnnotations": "Copy is not supported for the selected annotation(s).",
+        "cannotPasteOnDrawingWithInvalidScale": "Cannot paste on a drawing with an invalid scale.",
+        "cannotPasteOnDrawingWithIsometricScale": "Cannot paste this annotation on a drawing with an isometric scale / not to scale.",
+        "cannotPasteIsometricAnnotationOnScaledDrawing": "Cannot paste this annotation on a scaled drawing."
+      }
+    }
   },
   "userSettings":{
     "title":"Settings",
@@ -387,5 +399,4 @@
     "maxValueForAdderValue":"Maximum value should be 50",
     "userSettingssavedSuccess":"saved successfully"
   }
-
 }

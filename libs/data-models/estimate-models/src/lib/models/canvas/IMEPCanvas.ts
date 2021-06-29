@@ -1,4 +1,5 @@
 import { InjectionToken, ValueProvider } from '@angular/core';
+import { Canvas } from 'fabric/fabric-impl';
 
 interface IMEPCanvas {
   clearSelection: () => void;
@@ -30,6 +31,10 @@ interface IMEPCanvas {
    * @fires CANVAS_CALLBACK.svgExported
    */
   svgExport: () => void;
+  getActiveCanvas: () => Canvas;
+  getActiveDrawingScale: () => any;
+  bindObjectDecorations: (objectsToBind?: Array<any>) => void;
+  saveObjects: (objectsToSave: any[], options:any) => void;
 }
 
 const MEPCanvas: InjectionToken<IMEPCanvas> = new InjectionToken<IMEPCanvas>('MEPCanvas');
