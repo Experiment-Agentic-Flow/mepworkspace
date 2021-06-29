@@ -29,13 +29,19 @@ describe('SessionStorageService', () => {
       expect(result).toEqual({ testKey: 'testValue' });
     });
 
-    ['', 'undefined', undefined].forEach((value) =>
-      it(`should return undefined if value (${JSON.stringify(value)}) cannot be parsed`, () => {
-        (storage.getItem as jasmine.Spy).and.returnValue(value);
-        const result = subject.get('something');
-        expect(result).toBe(undefined);
-      })
-    );
+    it('should return undefined if value is an empty string', () => {
+      (storage.getItem as jasmine.Spy).and.returnValue('');
+      const result = subject.get('something');
+      expect(result).toBe(undefined);
+    });
+
+    it('should return undefined if value is the string "undefined"', () => {
+      // window.sessionStorage returns "undefined" if undefined is stored
+
+      (storage.getItem as jasmine.Spy).and.returnValue('undefined');
+      const result = subject.get('something');
+      expect(result).toBe(undefined);
+    });
 
     it('should return null if value is null', () => {
       (storage.getItem as jasmine.Spy).and.returnValue(null);
