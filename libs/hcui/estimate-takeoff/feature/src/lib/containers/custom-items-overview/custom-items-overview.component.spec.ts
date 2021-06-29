@@ -43,7 +43,7 @@ describe('CustomItemsOverviewComponent', () => {
   };
 
   const estimateLineItemServiceStub: EstimateLineItemService = <any>{
-    loadItems() {},
+    getDataSourceConfiguration() {},
     updateCustomItemSubmittedSource() {},
     updateCustomItemSpinnerSource() {},
   };
@@ -193,7 +193,7 @@ describe('CustomItemsOverviewComponent', () => {
     expect(component.isTakeoffItemSliderOpened).toBe(false);
   });
 
-  it('loadItems() should be called with catalog="Custom"', () => {
+  it('getDataSourceConfiguration() should be called with catalog="Custom"', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const estimateId = '88877434532432';
     const accessToken = '979659659-23131-2313';
@@ -205,7 +205,7 @@ describe('CustomItemsOverviewComponent', () => {
       store() {},
       reload() {},
     };
-    const loadItemsSpy = spyOn(estimateLineItemService, 'loadItems').and.returnValue(dataSource);
+    const getDataSourceConfigurationSpy = spyOn(estimateLineItemService, 'getDataSourceConfiguration').and.returnValue(dataSource);
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
@@ -213,13 +213,14 @@ describe('CustomItemsOverviewComponent', () => {
     fixture.detectChanges();
 
     const expectedRequestOptions = <RequestOptions>{
+      authorizationToken: accessToken,
       filterOptions: <FilterOptions>{
         estimateId: estimateId,
         catalog: 'Custom',
       },
     };
 
-    expect(loadItemsSpy).toHaveBeenCalledWith(dataSource, accessToken, expectedRequestOptions);
+    expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(dataSource, expectedRequestOptions);
   });
 
   it('should set wbsNodes$ with customerWbsNodes$ when featureWBS$ is true', () => {
@@ -262,7 +263,7 @@ describe('CustomItemsOverviewComponent', () => {
       store() {},
       reload() {},
     };
-    spyOn(estimateItemService, 'loadItems').and.returnValue(dataSource);
+    spyOn(estimateItemService, 'getDataSourceConfiguration').and.returnValue(dataSource);
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
@@ -286,7 +287,7 @@ describe('CustomItemsOverviewComponent', () => {
       store() {},
       reload() {},
     };
-    spyOn(estimateItemService, 'loadItems').and.returnValue(dataSource);
+    spyOn(estimateItemService, 'getDataSourceConfiguration').and.returnValue(dataSource);
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
