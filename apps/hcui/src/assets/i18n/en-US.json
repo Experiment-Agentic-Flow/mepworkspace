@@ -1576,6 +1576,7 @@
   "toolbarTemplates": {
     "editItemTooltip": "Edit Item",
     "deleteItemTooltip": "Delete Item",
+    "removeItemTooltip": "Remove Item",
     "importList": "Import List"
   },
   "leftNavigation":{
