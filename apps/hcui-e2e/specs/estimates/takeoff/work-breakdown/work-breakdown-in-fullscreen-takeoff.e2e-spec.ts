@@ -287,7 +287,6 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).not.toContain(SearchItemCH_WithWBS.WorkBreakdown);
       await _manageWbs.clickManageWorkBreakdown();
       expect(await _manageWbs.getAllWbsNodesInManageWbs()).not.toContain(SearchItemCH_WithWBS.WorkBreakdown);
-      await _manageWbs.clickCancelButton();
     });
 
     afterAll(async () => {
@@ -516,7 +515,6 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).not.toContain(SearchItemUK_WithWBS.WorkBreakdown);
       await _manageWbs.clickManageWorkBreakdown();
       expect(await _manageWbs.getAllWbsNodesInManageWbs()).not.toContain(SearchItemUK_WithWBS.WorkBreakdown);
-      await _manageWbs.clickCancelButton();
     });
 
     afterAll(async () => {
@@ -796,7 +794,6 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).not.toContain(SearchItemUSElectrical_WithWBS.WorkBreakdown);
       await _manageWbs.clickManageWorkBreakdown();
       expect(await _manageWbs.getAllWbsNodesInManageWbs()).not.toContain(SearchItemUSElectrical_WithWBS.WorkBreakdown);
-      await _manageWbs.clickCancelButton();
     });
 
     afterAll(async () => {
