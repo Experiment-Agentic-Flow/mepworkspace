@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import {catchError, tap} from 'node_modules/rxjs/operators';
-import {concat, forkJoin} from 'rxjs';
+import {concat, forkJoin, throwError} from 'rxjs';
 import {of} from 'rxjs/internal/observable/of';
 import {debounceTime, map, pluck, switchMap} from 'rxjs/operators';
 import { ScalesService } from '@hcworkspace/shared/drawings/data-access';
@@ -17,18 +17,6 @@ export class SharedSettingsEffects {
   loadSharedSettingsDataAccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SharedSettingsDataAccessActions.loadAllScales),
-      tap(x => console.log('<Fake> calling service')),
-      // debounceTime(2000),
-      // mergeMap(this.scaleService.getScalesForTenant(true, null),
-      //     this.scaleService.getScalesForTenant(false, null))
-      //   switchMap(() => {
-      //   const bothScales = concat(
-      //
-      //
-      //   return bothScales.pipe(
-      //       map( response => of(SharedSettingsDataAccessActions.loadAllScalesSuccess()))
-      //   )
-      // })),
       switchMap(() => {
         return forkJoin(
               [
@@ -36,27 +24,23 @@ export class SharedSettingsEffects {
                   .pipe(
                       map(scales => scales.map(x => {
                         const { id, name, screenLength, drawingLength } = x;
-                        return { id, name,  screenLength, drawingLength, category: 'metric'}
+                        return { id, name,  screenLength, drawingLength, category: 'Metric'}
                       }))
                   ),
                 this.scaleService.getScalesForTenant(false, null)
                   .pipe(
                       map(scales => scales.map(x => {
                         const { id, name, screenLength, drawingLength } = x;
-                        return { id, name,  screenLength, drawingLength, category: 'imperial'}
+                        return { id, name,  screenLength, drawingLength, category: 'Imperial'}
                       }))
                       )
               ]
         ).pipe(
-            tap((x) => console.log('both responses concated', x)),
             map((x) => SharedSettingsDataAccessActions.loadAllScalesSuccess({
               scales: [...x[0], ...x[1]]
-            }))
+            })),
+            catchError(_ => of(SharedSettingsDataAccessActions.loadAllScalesFailed()))
         );
-      }),
-      catchError((error) => {
-        console.error('Error', error);
-        return of(SharedSettingsDataAccessActions.loadAllScalesFailed())
       })
     )
   );
