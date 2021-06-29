@@ -14,7 +14,7 @@ import { CustomRule, RequiredRule } from 'devextreme/ui/validation_engine';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { Directive, Input } from '@angular/core';
 
-fdescribe('ManageWorkBreakdownsComponent', () => {
+describe('ManageWorkBreakdownsComponent', () => {
   @Directive({ selector: '[cdkTrapFocus]' })
   class CdkTrapFocusStubDirective {
     @Input() cdkTrapFocus;
