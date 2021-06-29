@@ -175,7 +175,6 @@ describe('EstimateCloseoutComponent', () => {
 
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
 
-
     const closeoutFacade = TestBed.inject(CloseoutFacade);
     spyOnProperty(closeoutFacade, 'lineItemTotalLabor$').and.returnValue(of(1.66));
     spyOnProperty(closeoutFacade, 'lineItemTotalPrice$').and.returnValue(of(28));
@@ -187,7 +186,6 @@ describe('EstimateCloseoutComponent', () => {
     );
     const loadLaborSpy = spyOn(closeoutFacade, 'loadTotalLaborUsingLineItemData').and.callFake(() => {});
     const finalPricingSpy = spyOn(closeoutFacade, 'loadFinalPricingUsingLineItemData').and.callFake(() => {});
-    const subcontractorSpy = spyOn(closeoutFacade, 'loadSub').and.callFake(() => {});
 
     const component = fixture.componentInstance;
     component.selectedEstimateId = 'test';
@@ -195,7 +193,6 @@ describe('EstimateCloseoutComponent', () => {
 
     expect(loadLaborSpy).toHaveBeenCalledWith(createdModel);
     expect(finalPricingSpy).toHaveBeenCalledWith('test', createdModel);
-    expect(subcontractorSpy).toHaveBeenCalled();
   });
 
   it('exportEstimate method from CloseoutStateService service should be called on exportButton button click', () => {

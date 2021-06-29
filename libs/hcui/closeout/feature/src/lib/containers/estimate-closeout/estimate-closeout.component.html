@@ -5,21 +5,8 @@
   class="container-fluid h-100"
   *transloco="let t; read: 'closeout.header'"
 >
-  <div class="row flex-x1-nowrap h-90 w-80 white-bg footer-margin-bottom closeout-container" id="estimateCloseout">
-    <div class="col">
-      <div class="row">
-        <ng-container *ngIf="isOnFinalPricing; else regularCloseoutPageLayout">
-          <div class="col-1 py-2"></div>
-          <div class="col-10 py-2">
-            <router-outlet></router-outlet>
-          </div>
-          <div class="col-1 py-2"></div>
-        </ng-container>
-        <ng-template #regularCloseoutPageLayout>
-          <router-outlet></router-outlet>
-        </ng-template>
-      </div>
-    </div>
+  <div class="closeout-container" id="estimateCloseout">
+    <router-outlet></router-outlet>
   </div>
 </div>
 

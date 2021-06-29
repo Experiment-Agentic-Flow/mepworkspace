@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CloseoutFacade, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { of } from 'rxjs';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { EstimateCloseoutSubContractorsComponent } from './estimate-closeout-sub-contractors.component';
@@ -9,6 +9,7 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
     get subGroups$() {
       return of();
     },
+    loadSubcontractors() {},
   };
 
   const closeoutStateServiceStub: CloseoutStateService = <any>{
@@ -65,5 +66,15 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
     const emits = [];
     component.subGroups$.subscribe((group) => emits.push(group));
     expect(emits[0]).toEqual({});
+  });
+
+  it('should load subcontractors', () => {
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+    const loadSpy = spyOn(closeoutFacade, 'loadSubcontractors').and.callFake(() => {});
+
+    const fixture = TestBed.createComponent(EstimateCloseoutSubContractorsComponent);
+    fixture.detectChanges();
+
+    expect(loadSpy).toHaveBeenCalled();
   });
 });
