@@ -20,6 +20,7 @@ import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/
 import { ROUTER_NAVIGATED, ROUTER_NAVIGATION, ROUTER_REQUEST } from '@ngrx/router-store';
 import * as SearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   ApplyPricingUpdateSuccess,
@@ -416,7 +417,7 @@ describe('Orchestration effects', () => {
     expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction() }));
   });
 
-  describe('hideTakeoffItemSliderAndTakeoffButton$', () => {
+  describe('hideOpenedSlidersAndTakeoffButton$', () => {
     using
       .cases(
         '/estimate-takeoff/audit-trail',
@@ -425,7 +426,7 @@ describe('Orchestration effects', () => {
         '/graphical-takeoff'
       )
       .it(
-        'should dispatch clearSelectedLineItem, toggleAddTakeoffItemSlider and clearSearchResultsKeys when navigating to',
+        'should dispatch clearSelectedLineItem, toggleAddTakeoffItemSlider, toggleManageWbsSlider and clearSearchResultsKeys when navigating to another page',
         (urlValue) => {
           const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
           const routerNavigatedAction = {
@@ -437,11 +438,12 @@ describe('Orchestration effects', () => {
             },
           };
           actions$ = hot('-a', { a: routerNavigatedAction });
-          expect(subject.hideTakeoffItemSliderAndTakeoffButton$).toBeObservable(
-            hot('-(abc)', {
+          expect(subject.hideOpenedSlidersAndTakeoffButton$).toBeObservable(
+            hot('-(abcd)', {
               a: EstimateTakeoffActions.clearSelectedLineItem(),
               b: EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
-              c: SearchActions.clearSearchResultsKeys(),
+              c: WbsActions.toggleManageWbsSlider({ isOpened: false }),
+              d: SearchActions.clearSearchResultsKeys(),
             })
           );
         }
