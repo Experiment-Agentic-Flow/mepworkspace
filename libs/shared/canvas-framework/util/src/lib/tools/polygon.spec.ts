@@ -5,7 +5,7 @@ import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
-import ObjectFactory from '../core/object-factory';
+import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import { FabricExtensionsPolyVertex } from '../extensions/fabric.extensions.poly-vertex';

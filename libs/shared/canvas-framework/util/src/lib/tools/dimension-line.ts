@@ -8,10 +8,11 @@ import CallbackHandler from '../core/callback-handler';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
-import ObjectFactory from '../core/object-factory';
+import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import { AnnotationTool } from './tool.annotation';
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 
 /** DimensionLine Tool
  *  Tool that measures between 2 points
@@ -43,7 +44,7 @@ export default class DimensionLineTool extends AnnotationTool {
     this.runStarted = true;
 
     const pointer = this.canvas.getPointer(event.e);
-    this.options.groupId = Utilities.generateGuid();
+    this.options.groupId = ObjectUtils.generateGuid();
 
     this.line = ObjectFactory.buildLine(this.options, [pointer.x, pointer.y, pointer.x, pointer.y]);
     const lengthText = Decoration.drawLengthText('');
