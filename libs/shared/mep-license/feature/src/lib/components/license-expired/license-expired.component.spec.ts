@@ -8,24 +8,26 @@ import { LicenseExpiredComponent } from './license-expired.component';
 describe('LicenseExpiredComponent', () => {
   const configStub: MepLicenseConfig = <any>{
     trialproductSKUs: [],
-    trimbleEcom: ''
+    trimbleEcom: '',
   };
 
   const licenseFacade = <any>{
-    trialExpired$ : EMPTY
+    trialExpired$: EMPTY,
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [LicenseExpiredComponent],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
-        { provide: MepLicenseConfigService, useFactory: () => configStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacade }
-      ]
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule],
+        declarations: [LicenseExpiredComponent],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: MepLicenseConfigService, useFactory: () => configStub },
+          { provide: LicenseFacade, useFactory: () => licenseFacade },
+        ],
+      }).compileComponents();
+    })
+  );
 
   describe('TrailTranslationStrings', () => {
     it('shoud set the trust expiration strings when account is truest trial', () => {
@@ -43,7 +45,7 @@ describe('LicenseExpiredComponent', () => {
       expect(component.subscribeButtonLocKey).toEqual('subscribeTruEstMessage');
     });
 
-    it('shoud set the metrics expiration strings when account is metrics trial', () => {
+    it('shoud set the estimation expiration strings when account is estimation trial', () => {
       const mepLicenseConfigService: MepLicenseConfig = TestBed.inject(MepLicenseConfigService);
       mepLicenseConfigService.trialproductSKUs = [<any>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET' }];
 
@@ -54,8 +56,8 @@ describe('LicenseExpiredComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.messageLocKey).toEqual('trialExpiredMetricsMessage');
-      expect(component.subscribeButtonLocKey).toEqual('subscribeMetricsMessage');
+      expect(component.messageLocKey).toEqual('trialExpiredEstimationMessage');
+      expect(component.subscribeButtonLocKey).toEqual('subscribeEstimationMessage');
     });
   });
 
@@ -77,5 +79,5 @@ describe('LicenseExpiredComponent', () => {
     fixture.detectChanges();
 
     expect(window.open).toHaveBeenCalledWith('trimbleEcom', '_self');
-  })
+  });
 });

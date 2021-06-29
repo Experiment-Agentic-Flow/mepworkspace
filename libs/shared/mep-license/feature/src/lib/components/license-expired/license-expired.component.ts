@@ -4,7 +4,7 @@ import { LicenseFacade, MepLicenseConfig, MepLicenseConfigService } from '@hcwor
 @Component({
   selector: 'mep-license-expired',
   templateUrl: './license-expired.component.html',
-  styleUrls: ['./license-expired.component.scss']
+  styleUrls: ['./license-expired.component.scss'],
 })
 export class LicenseExpiredComponent implements OnInit {
   trialExpired$ = this.licenseFacade.trialExpired$;
@@ -29,8 +29,8 @@ export class LicenseExpiredComponent implements OnInit {
     this.messageLocKey = 'trialExpiredTruEstMessage';
     this.subscribeButtonLocKey = 'subscribeTruEstMessage';
     if (this.trialProductSku === this.trimmet) {
-      this.messageLocKey = 'trialExpiredMetricsMessage';
-      this.subscribeButtonLocKey = 'subscribeMetricsMessage';
+      this.messageLocKey = 'trialExpiredEstimationMessage';
+      this.subscribeButtonLocKey = 'subscribeEstimationMessage';
     }
   }
 

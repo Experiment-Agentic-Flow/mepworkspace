@@ -1006,9 +1006,9 @@
     "trialExpiredLn2": "Vous devez peut-être désactiver le bloqueur de pop-up pour voir le nouvel onglet.",
     "trialExpiredHeaderMessage": "Nous détesterions vous voir partir!",
     "trialExpiredTruEstMessage": "Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez Estimation MEP! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel.",
-    "trialExpiredMetricsMessage": "Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez Metrics MEP! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel à Metrics MEP.",
+    "trialExpiredEstimationMessage": "Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez Estimation MEP! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel à Estimation MEP.",
     "subscribeTruEstMessage": "S'abonner à Estimation MEP",
-    "subscribeMetricsMessage": "S'abonner à Metrics MEP"
+    "subscribeEstimationMessage": "S'abonner à Estimation MEP"
   },
   "customer": {
     "customerSelected": "Client sélectionné",
