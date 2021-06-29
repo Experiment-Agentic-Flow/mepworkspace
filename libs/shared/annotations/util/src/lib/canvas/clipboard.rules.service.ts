@@ -1,0 +1,102 @@
+import { Injectable } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
+import { AnnotationsConstants } from './../config/annotation-constants';
+import { RuleResult, RuleResultFactory } from './../rule-result';
+import ObjectValidator from './../object.validator';
+import { ObjectUtils } from './../utilities.object';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ClipboardRulesService {
+  constructor(private ruleResultFactory: RuleResultFactory, private translocoService: TranslocoService) {}
+
+  isValidObject(any: any): RuleResult {
+    if (!any) {
+      return this.ruleResultFactory.failed();
+    }
+    return this.ruleResultFactory.success();
+  }
+
+  objectsAllowCopy(activeObject: any): RuleResult {
+    const objects = ObjectUtils.getObjectsOfObject(activeObject);
+
+    switch (objects[0].groupType) {
+      case AnnotationsConstants.GROUP_TYPE.connectedLine:
+      case AnnotationsConstants.GROUP_TYPE.highlighterLine: {
+        const canCopy = objects.filter((a: any) => a.type === AnnotationsConstants.GROUP_TYPE.circle).length > 1;
+
+        if (!canCopy) {
+          return this.ruleResultFactory.failed(
+            this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.selectMinimumTwoPoints')
+          );
+        }
+
+        const hasMultiLink = objects.some((a: { multiDrawingLink: any; }) => a.multiDrawingLink);
+
+        if (hasMultiLink) {
+          return this.ruleResultFactory.failed(
+            this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.notSelectMultiPagePoints')
+          );
+        }
+        break;
+      }
+    }
+
+    return this.ruleResultFactory.success();
+  }
+
+  groupTypeAllowsCopy(objectGroup: any): RuleResult {
+    const objects = ObjectUtils.getObjectsOfObject(objectGroup);
+
+    //const canCopy = objects.every((obj: any) => obj.groupType && !['legend', 'linkedView'].includes(obj.groupType));
+    const canCopy = objects.every(
+      (obj: any) =>
+        obj.groupType &&
+        [
+          AnnotationsConstants.GROUP_TYPE.polygonCircle,
+          AnnotationsConstants.GROUP_TYPE.circle,
+          AnnotationsConstants.GROUP_TYPE.rectangle,
+        ].includes(obj.groupType)
+    );
+
+    if (!canCopy) {
+      return this.ruleResultFactory.failed(
+        this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.copyNotSupportedForSelectedAnnotations')
+      );
+    }
+    return this.ruleResultFactory.success();
+  }
+
+  isValidScale(scale: any): RuleResult {
+    if (!ObjectValidator.isValidScale(scale)) {
+      return this.ruleResultFactory.failed(
+        this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.cannotPasteOnDrawingWithInvalidScale')
+      );
+    }
+    return this.ruleResultFactory.success();
+  }
+
+  scaleAllowsObjectsPasted(scale: any, objects: Array<any>): RuleResult {
+    let reason: string;
+
+    const canPaste = objects.every((obj) => {
+      if (scale.scaleType === 'NoScale') {
+        if (!obj.isIsometric) {
+          reason = this.translocoService.translate(
+            'canvas.copy-paste.rulesWarningMessages.cannotPasteOnDrawingWithIsometricScale'
+          );
+          return false;
+        }
+      } else if (obj.isIsometric) {
+        reason = this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.cannotPasteIsometricAnnotationOnScaledDrawing');
+        return false;
+      }
+      return true;
+    });
+    if (!canPaste) {
+      return this.ruleResultFactory.failed(reason);
+    }
+    return this.ruleResultFactory.success();
+  }
+}
