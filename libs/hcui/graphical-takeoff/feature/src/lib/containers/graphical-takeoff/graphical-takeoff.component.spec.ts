@@ -2333,6 +2333,7 @@ describe('GraphicalTakeoffComponent', () => {
       { providerKey: 'luckins-uk', name: 'luckins-uk' },
       { providerKey: 'luckins-igh', name: 'luckins-igh' },
       { providerKey: 'topaz-electrical-us', name: 'topaz-electrical-us' },
+      { providerKey: 'topaz-electrical-ca', name: 'topaz-electrical-ca' },
     ];
 
     using
@@ -2385,5 +2386,30 @@ describe('GraphicalTakeoffComponent', () => {
           expect(contentProvider.name).toEqual(providerKey);
         }
       );
+
+    it('Should return topaz-electrical-ca provider for TopazNaElectrical', () => {
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      
+      const contentProviders = [
+        { providerKey: 'assemblies', name: 'assemblies' },
+        { providerKey: 'building-data', name: 'building-data' },
+        { providerKey: 'item-library', name: 'item-library' },
+        { providerKey: 'luckins-uk', name: 'luckins-uk' },
+        { providerKey: 'luckins-igh', name: 'luckins-igh' },
+        { providerKey: 'topaz-electrical-ca', name: 'topaz-electrical-ca' },
+      ];
+
+      const contentProvider: any = fixture.componentInstance.getContentProvider(
+        {
+          providerKey: 'favorites',
+          data: {
+            source: Catalog.TopazNaElectrical,
+          },
+        },
+        <any>contentProviders
+      );
+
+      expect(contentProvider.name).toEqual('topaz-electrical-ca');
+    })
   });
 });
