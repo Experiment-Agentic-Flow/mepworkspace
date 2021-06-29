@@ -252,7 +252,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         case Catalog.LuckinsIGH:
           return contentProviders.find((provider) => provider.providerKey === 'luckins-igh');
         case Catalog.TopazNaElectrical:
-          return contentProviders.find((provider) => provider.providerKey === 'topaz-electrical-us');
+          return contentProviders.find((provider) => provider.providerKey === 'topaz-electrical-us' || provider.providerKey === 'topaz-electrical-ca');
       }
     } else {
       return contentProviders.find((provider) => provider.providerKey === addedItem.providerKey);
