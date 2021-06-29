@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { AnnotationObjectInfo, ToolsService } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/canvas';
 import {
   CANVAS_CALLBACK,
   CanvasCallback,
@@ -8,7 +8,7 @@ import {
   KEY_BINDING_ACTION
 } from '@hcworkspace/data-models/estimate-models';
 import { Annotation, AnnotationGroup, AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
+import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -20,6 +20,7 @@ import { defaultKnownLength } from '../../utils/constants/default-known-length.m
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import * as _ from 'lodash';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -39,7 +40,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawingSearchText$ = this.drawingSearchText.asObservable();
 
   isActiveTakeoff: boolean;
-  isActiveTakeoff$: Observable<boolean> = this.annotationsFacade.takeoffActive$;
 
   selectedEstimateId = null;
   userId = null;
@@ -200,8 +200,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.selectedEstimateId$?.pipe(takeWhile(() => this.alive))
         .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
-    this.isActiveTakeoff$?.pipe(takeWhile(() => this.alive))
-        .subscribe(isActive => this.isActiveTakeoff = isActive);
+    this.annotationsFacade.takeoffActive$?.pipe(takeWhile(() => this.alive))
+        .subscribe(isActive => {this.isActiveTakeoff = isActive});
 
     this.annotationsFacade.flattenedAnnotations$?.pipe(takeWhile(() => this.alive))
         .subscribe(da => this.activeAnnotations = { ...da });

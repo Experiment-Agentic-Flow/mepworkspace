@@ -13,7 +13,8 @@ describe('DrawingsFacade', () => {
   beforeEach(() => {
 
     const mockStateService: StateService = {
-      selectedEstimateId$: of('estimate-id-1')
+      selectedEstimateId$: of('estimate-id-1'),
+      isometricScale$: of(false)
     };
 
     TestBed.configureTestingModule({
