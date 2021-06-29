@@ -247,4 +247,17 @@ describe('EstimateTakeoffStateService', () => {
 
     expect(emit[0]).toEqual(true);
   });
+
+  it('should return featureCustomizeAssembly$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureCustomizeAssembly$ = of(true);
+
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.isCustomizeAssemblyEnabled$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+  
 });

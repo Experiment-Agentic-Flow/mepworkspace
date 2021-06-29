@@ -459,7 +459,6 @@ describe('GraphicalTakeoffComponent', () => {
           DxContextMenuDoubleComponent,
           DxPopupTestDoubleComponent,
           MockTakeoffAddCustomItemComponent,
-
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -498,9 +497,8 @@ describe('GraphicalTakeoffComponent', () => {
     describe('showFavoritesTakeoff$', () => {
       [
         { hasFeature: true, expected: true },
-        { hasFeature: false, expected: false }
-      ]
-      .forEach( ( { hasFeature, expected } ) => {
+        { hasFeature: false, expected: false },
+      ].forEach(({ hasFeature, expected }) => {
         it(`should be ${expected} when featureFavoriteListMgmt$ is ${hasFeature}`, () => {
           const stateServiceStub = <StateService>TestBed.inject(StateService);
           stateServiceStub.featureFavoriteListMgmt$ = of(hasFeature);
@@ -509,9 +507,9 @@ describe('GraphicalTakeoffComponent', () => {
           const component = fixture.componentInstance;
           fixture.detectChanges();
 
-          component.showFavoritesTakeoff$.subscribe(val => expect(val).toBe(expected));
-        })
-      })
+          component.showFavoritesTakeoff$.subscribe((val) => expect(val).toBe(expected));
+        });
+      });
     });
 
     it('should set measureType and call updateSelectedLineItemMeasureType on the state Service when onMeasureTypeChanged is called', () => {
@@ -524,7 +522,6 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.measureType).toBe('test');
       expect(stateService.updateSelectedLineItemMeasureType).toHaveBeenCalled();
     });
-
 
     it('should set activeBottomPanel to search on onTakeOffToolbarSearch call and set addCustomItemSliderOpen to false', () => {
       component.activeBottomPanel = null;
@@ -624,8 +621,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set isBottomPanelOpen to false on closeActiveBottomPanel call', () => {
       component.toolbar = <any>{
-        resetActiveElement(){
-        },
+        resetActiveElement() {},
       };
 
       component.isBottomPanelOpen = true;
@@ -637,8 +633,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should call toolbar.resetActiveElement on closeActiveBottomPanel call', () => {
       component.toolbar = <any>{
-        resetActiveElement(){
-        },
+        resetActiveElement() {},
       };
       const toolbarSpy = spyOn(component.toolbar, 'resetActiveElement');
 
@@ -669,7 +664,7 @@ describe('GraphicalTakeoffComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.updateSelectedLineItemQuantity = jasmine.createSpy('updateSelectedLineItemQuantity');
 
-      component.estimateLineItem = <EstimateLineItem>{quantity: 0};
+      component.estimateLineItem = <EstimateLineItem>{ quantity: 0 };
       component.currentLineItemQuantity$ = of(3);
       component.customItemQuantity = 0;
 
@@ -681,7 +676,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('currentLineItemQuantity$ from state service should set the quantity field on the new custom item object when the takeoff mode is new custom item', () => {
-      component.newCustomItem = <any>{quantity: 0};
+      component.newCustomItem = <any>{ quantity: 0 };
       component.takeoffMode = TakeoffMode.NewCustomItem;
       component.currentLineItemQuantity$ = of(3);
 
@@ -693,8 +688,8 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set the top position and height of add takeoff item slider panel', () => {
       const takeoffAddItemComponent = fixture.debugElement
-          .query(By.directive(TakeoffAddItemComponent))
-          .injector.get(TakeoffAddItemComponent);
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
 
       expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 48px)');
       expect(takeoffAddItemComponent.panelTopPosition).toEqual('48px');
@@ -729,14 +724,13 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('onCanvasAnnotationsDeleted() should call deleteTakeoff with the estimateLIneItemId when delete is clicked', () => {
-      const mockItemIdDelete = {itemId: '123456', itemDescription: null};
+      const mockItemIdDelete = { itemId: '123456', itemDescription: null };
 
       spyOn(component, 'deleteTakeoff');
 
       component.onCanvasAnnotationsDeleted(mockItemIdDelete);
       fixture.detectChanges();
       expect(component.deleteTakeoff).toHaveBeenCalledWith(mockItemIdDelete.itemId, mockItemIdDelete.itemDescription);
-
     });
 
     describe('canvas toolbar', () => {
@@ -795,7 +789,7 @@ describe('GraphicalTakeoffComponent', () => {
         const mockScale = <any>{ previousScale: { id: 'test-scale-1' }, newScale: { id: 'test-scale-2' } };
 
         spyOn(component, 'calculateScaleMultiplierRatio').and.returnValue(0.5);
-       // component.activeAnnotations = mockActiveAnnotations;
+        // component.activeAnnotations = mockActiveAnnotations;
         component.activeDrawing = <any>{ id: mockDrawingId };
         component.onScaleChanged(mockScale);
         expect(updateScaleSpy).toHaveBeenCalledWith(mockDrawingId, 0.5);
@@ -1028,7 +1022,7 @@ describe('GraphicalTakeoffComponent', () => {
     const mockDrawingChangedEvent = {
       drawingId: 'selectedDrawingId_1234',
       isScaleSet: true,
-      isDigitalDrawing: true
+      isDigitalDrawing: true,
     };
 
     it('should hide the takeoff item slider', () => {
@@ -1050,7 +1044,7 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
       expect(component.onTakeOffToolbarAuditTrail).toHaveBeenCalled();
     });
-   });
+  });
 
   describe('estimateLineItem form', () => {
     it('onCancelForm should call State Service and cancel current takeoff and re-open the bottom panel when takeoff mode is content search', () => {
@@ -1228,7 +1222,7 @@ describe('GraphicalTakeoffComponent', () => {
         measureType: 'count',
       });
 
-      component.activeDrawing = { id:'drawingId', isDigitalDrawing: true };
+      component.activeDrawing = { id: 'drawingId', isDigitalDrawing: true };
       component.estimateLineItem = <any>{ id: '', measureType: null };
       component.ngOnInit();
       fixture.detectChanges(); // runs ngOnInit after setting up spies
@@ -1722,15 +1716,19 @@ describe('GraphicalTakeoffComponent', () => {
     const component = fixture.componentInstance;
     spyOn(component, 'updateAnnotationsAndEstimateItemsForScaleChange');
     const mockObject = {
-      currentScale: {id: '1'},
-      calculatedScale: {id: '2'},
+      currentScale: { id: '1' },
+      calculatedScale: { id: '2' },
       activeDrawing: {
-        id: 'drawingid'
-      }
+        id: 'drawingid',
+      },
     };
-    component.onCalibrateComplete((mockObject));
+    component.onCalibrateComplete(mockObject);
     fixture.detectChanges();
-    expect(component.updateAnnotationsAndEstimateItemsForScaleChange).toHaveBeenCalledWith(mockObject.currentScale, mockObject.calculatedScale, mockObject.activeDrawing.id);
+    expect(component.updateAnnotationsAndEstimateItemsForScaleChange).toHaveBeenCalledWith(
+      mockObject.currentScale,
+      mockObject.calculatedScale,
+      mockObject.activeDrawing.id
+    );
   });
   describe('commitTakeoff', () => {
     it('should call updateCustomItemSpinnerSource on the state service when the takeoff mode is custom item', () => {
@@ -1880,8 +1878,6 @@ describe('GraphicalTakeoffComponent', () => {
       expect(addTakeoffPanel.showBusy).toBeFalsy();
     });
   });
-
-
 
   describe('custom item', () => {
     it('should create an empty annotation group when the custom item is changed', () => {
@@ -2089,16 +2085,16 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   it('updateAnnotationGroup should call updateAnnotationGroup on the graphicalTakeoffFacade', () => {
-      const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-      const updateAnnotationGroupSpy = spyOn(graphicalTakeoffFacade, 'updateAnnotationGroup');
+    const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+    const updateAnnotationGroupSpy = spyOn(graphicalTakeoffFacade, 'updateAnnotationGroup');
 
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
 
-      const mockEventData = { annotationGroup: {}, quantity: 3 };
-      component.updateAnnotationGroup(mockEventData);
-      expect(updateAnnotationGroupSpy).toHaveBeenCalledWith(mockEventData.annotationGroup, mockEventData.quantity);
-    });
+    const mockEventData = { annotationGroup: {}, quantity: 3 };
+    component.updateAnnotationGroup(mockEventData);
+    expect(updateAnnotationGroupSpy).toHaveBeenCalledWith(mockEventData.annotationGroup, mockEventData.quantity);
+  });
 
   describe('toggleManageWbsSlider', () => {
     it('should call toggleManageWbsSlider with false on onTakeOffToolbarSearch', () => {
@@ -2361,5 +2357,27 @@ describe('GraphicalTakeoffComponent', () => {
           expect(contentProvider.name).toEqual(providerKey);
         }
       );
+  });
+
+  describe('Assembly Details change', () => {
+    it('should call the updateSelectedLineItemAssemblyDetails state service when the assembly details is changed', () => {
+     
+      const stateService = TestBed.inject(StateService);
+      stateService.updateSelectedLineItemAssemblyDetails = jasmine.createSpy('updateSelectedLineItemAssemblyDetails');
+  
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+  
+      var estimationItem = { id: '123', children: [] } as EstimateLineItem;
+      component.estimateLineItem = estimationItem;
+      
+      const assemblyItem = [{ quantity: 1 }, { quantity: 2 }] as EstimateLineItem[];
+
+      component.onAssemblyItemChanged(assemblyItem);
+      fixture.detectChanges();
+  
+      expect(stateService.updateSelectedLineItemAssemblyDetails).toHaveBeenCalledWith(assemblyItem);
+      expect(component.estimateLineItem.children).toEqual(assemblyItem);
+    });
   });
 });

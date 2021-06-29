@@ -31,8 +31,9 @@
 
       <div class="takeoff-item-detail" id="sizeString">
         <div *ngIf="!!estimateLineItem && sizes?.length > 1; else nonMultipleSizes">
-          <label class="quantity-label" for="selectSize">{{ t('size') }} <span
-            class="dx-field-item-required-mark">&nbsp;*</span></label>
+          <label class="quantity-label" for="selectSize"
+            >{{ t('size') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label
+          >
           <ng-select
             id="sizeSelect"
             formControlName="selectedSizeFormControl"
@@ -48,8 +49,10 @@
             </ng-option>
           </ng-select>
           <div>
-            <label *ngIf="isFormSubmitted && itemForm?.get('selectedSizeFormControl').errors?.required"
-              class="t-input-error-message">
+            <label
+              *ngIf="isFormSubmitted && itemForm?.get('selectedSizeFormControl').errors?.required"
+              class="t-input-error-message"
+            >
               {{ t('sizeRequired') }}
             </label>
           </div>
@@ -99,6 +102,8 @@
           [assemblyItems]="estimateLineItem?.children"
           [assemblyQuantity]="priceLaborQuantity?.quantity"
           [userId]="userId"
+          (assemblyItemChanged)="onAssemblyItemChanged($event)"
+          [isCustomizeAssemblyEnabled]="isCustomizeAssemblyEnabled"
         ></mep-assembly-details>
       </div>
 

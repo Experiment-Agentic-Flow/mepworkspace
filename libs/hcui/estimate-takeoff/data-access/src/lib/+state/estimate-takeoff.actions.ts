@@ -81,6 +81,19 @@ export const setSelectedLineItemSize = createAction(
   props<{ size: string }>()
 );
 
+export const updateSelectedLineItemAssemblyDetails = createAction(
+  '[EstimateTakeoff]  Update Line Item Assembly Details',
+  props<{ assemblyItems: EstimateLineItem[] }>()
+);
+
+export const updateSelectedLineItemAssemblyDetailsCalculationSuccess = createAction(
+  '[EstimateTakeoff] Update Line Item Assembly Details Calculation Success',
+  props<{ calculated: AssemblyPriceLabor }>()
+);
+
+export const updateSelectedLineItemAssemblyDetailsCalculationFailed = createAction(
+  '[EstimateTakeoff] Update Line Item Assembly Details Calculation Failed'
+);
 const estimateTakeoffActions = union({
   assemblyQuantityChangedCalculationSuccess,
   assemblyQuantityChangedCalculationFailed,
@@ -102,7 +115,9 @@ const estimateTakeoffActions = union({
   updateLineItemQuantitySuccess,
   setAvailableLineItemSizes,
   setSelectedLineItemSize,
+  updateSelectedLineItemAssemblyDetails,
+  updateSelectedLineItemAssemblyDetailsCalculationSuccess,
+  updateSelectedLineItemAssemblyDetailsCalculationFailed
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
-

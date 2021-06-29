@@ -43,6 +43,7 @@ export class LicenseFacade {
   featureServerSideCalculations$ = this.featureFlagData$.pipe(map(data => data.TruEst_ServerSideCalculations));
   featureEditCustomItems$ = this.featureFlagData$.pipe(map(data => data.TruEst_Dev_EditCustomItems));
   featureTruEstLcSettings$ = this.featureFlagData$.pipe(map(data => data.TruEst_LC_Settings));
+  featureCustomizeAssembly$ = this.featureFlagData$.pipe(map(data => data.TruEst_CustomizeAssembly));
 
   constructor(private store: Store<{ license: LicenseState }>) { }
 

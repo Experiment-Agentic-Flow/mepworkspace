@@ -188,6 +188,33 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
+    case EstimateTakeoffActions.updateSelectedLineItemAssemblyDetails.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: {
+          ...state.selectedEstimateLineItem,
+          children: action.assemblyItems,
+        },
+      };
+      if (action.assemblyItems.length === 0) {
+        state.selectedEstimateLineItem.priceTotal = 0;
+        state.selectedEstimateLineItem.laborTotal = 0;
+      }
+      break;
+    }
+    case EstimateTakeoffActions.updateSelectedLineItemAssemblyDetailsCalculationSuccess.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: {
+          ...state.selectedEstimateLineItem,
+          unitPrice: action.calculated.unitPrice,
+          labor: action.calculated.unitLabor,
+          priceTotal: action.calculated.totalPrice,
+          laborTotal: action.calculated.totalLabor,
+        },
+      };
+      break;
+    }
   }
   return state;
 }
