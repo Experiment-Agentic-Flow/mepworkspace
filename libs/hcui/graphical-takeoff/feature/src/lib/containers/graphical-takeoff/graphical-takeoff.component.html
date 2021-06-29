@@ -87,6 +87,8 @@
   [userId]="userId"
   [sizes]="sizes$ | async"
   (sizeChanged)="onSizeChanged($event)"
+  (assemblyItemChanged)="onAssemblyItemChanged($event)"
+  [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ |async"
 ></mep-takeoff-add-item>
 
 <mep-manage-work-breakdowns

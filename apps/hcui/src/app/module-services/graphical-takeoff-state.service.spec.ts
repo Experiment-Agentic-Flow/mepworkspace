@@ -489,4 +489,26 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(result).toEqual(true);
   });
+
+  it('should return isCustomizeAssemblyEnabled$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureCustomizeAssembly$ = of(true);
+
+    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    let result;
+    subject.isCustomizeAssemblyEnabled$.subscribe((res) => (result = res));
+
+    expect(result).toEqual(true);
+  });
+
+  it('should call updateSelectedLineItemAssemblyDetails', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.updateSelectedLineItemAssemblyDetails = jasmine.createSpy('updateSelectedLineItemAssemblyDetails');
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const assemblyChanged = [{ quantity: 1 }, { quantity: 2 }] as EstimateLineItem[];
+    service.updateSelectedLineItemAssemblyDetails(assemblyChanged);
+
+    expect(estimateTakeoffFacade.updateSelectedLineItemAssemblyDetails).toHaveBeenCalledWith(assemblyChanged);
+  });
 });

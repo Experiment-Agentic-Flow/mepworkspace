@@ -1,4 +1,5 @@
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 describe('EstimateTakeoff Actions', () => {
@@ -33,6 +34,24 @@ describe('EstimateTakeoff Actions', () => {
   it('should return clearSelectedLineItem action', () => {
     expect(EstimateTakeoffActions.clearSelectedLineItem().type).toBe(
       '[EstimateTakeoff] Clear Selected Line Item'
+    );
+  });
+
+  it('should return updateSelectedLineItemAssemblyDetails action', () => {
+    expect(EstimateTakeoffActions.updateSelectedLineItemAssemblyDetails({ assemblyItems: <EstimateLineItem[]>{} }).type).toBe(
+      '[EstimateTakeoff]  Update Line Item Assembly Details'
+    );
+  });
+
+  it('should return updateSelectedLineItemAssemblyDetailsCalculationSuccess action', () => {
+    expect(EstimateTakeoffActions.updateSelectedLineItemAssemblyDetailsCalculationSuccess({ calculated: <AssemblyPriceLabor>{} }).type).toBe(
+      '[EstimateTakeoff] Update Line Item Assembly Details Calculation Success'
+    );
+  });
+
+  it('should return updateSelectedLineItemAssemblyDetailsCalculationFailed action', () => {
+    expect(EstimateTakeoffActions.updateSelectedLineItemAssemblyDetailsCalculationFailed().type).toBe(
+      '[EstimateTakeoff] Update Line Item Assembly Details Calculation Failed'
     );
   });
 });

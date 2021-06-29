@@ -66,6 +66,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   isManageWbsSliderOpened$: Observable<boolean>;
   featureServerSideCalculations$: Observable<boolean>;
   lcFeatures$: Observable<boolean>;
+  isCustomizeAssemblyEnabled$: Observable<boolean>;
 
   isCustomItemSpinnerVisible$: Observable<any> = this.estimateLineItemService.isCustomItemSpinnerVisible$;
   isCustomItemSubmitted$: Observable<any> = this.estimateLineItemService.isCustomItemSubmitted$;
@@ -119,7 +120,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   updateSelectedLineItemMeasureType = (measureType: string) =>
     this.estimateTakeoffFacade.setSelectedLineItemMeasureType(measureType);
   setSelectedLineItemSize = (size: string) => this.estimateTakeoffFacade.setSelectedLineItemSize(size);
-
+  updateSelectedLineItemAssemblyDetails = (assemblyItems: EstimateLineItem[]) =>
+  this.estimateTakeoffFacade.updateSelectedLineItemAssemblyDetails(assemblyItems);
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private config: DrawingsDataAccessConfig,
@@ -166,6 +168,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
+    this.isCustomizeAssemblyEnabled$ = this.licenseFacade.featureCustomizeAssembly$;
   }
 
   public setScale(scale, activeDrawing): void {

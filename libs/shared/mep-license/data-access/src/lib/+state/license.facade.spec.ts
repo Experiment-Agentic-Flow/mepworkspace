@@ -418,4 +418,20 @@ describe('LicenseFacade', () => {
 
     expect(emits).toEqual([true]);
   });
+
+  it('featureCustomizeAssembly$ should return whether the current user has the TruEst_CustomizeAssembly feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_CustomizeAssembly: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureCustomizeAssembly$.subscribe((data) => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
+  
 });

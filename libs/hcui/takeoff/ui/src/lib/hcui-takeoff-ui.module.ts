@@ -10,6 +10,9 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AssemblyQuantityCellTemplate } from './components/assembly-details/templates/assembly-quantity-cell-template';
+import { DxDataGridModule } from 'devextreme-angular';
+
 
 @NgModule({
   imports: [
@@ -20,9 +23,10 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
     HcuiSharedUiModule,
     HcuiSharedFeatureModule,
     NgSelectModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    DxDataGridModule
   ],
-  declarations: [AssemblyDetailsComponent, TakeoffAddCustomItemComponent, TakeoffAddItemComponent],
-  exports: [AssemblyDetailsComponent, TakeoffAddCustomItemComponent, TakeoffAddItemComponent],
+  declarations: [AssemblyDetailsComponent, TakeoffAddCustomItemComponent, TakeoffAddItemComponent,AssemblyQuantityCellTemplate],
+  exports: [AssemblyDetailsComponent, TakeoffAddCustomItemComponent, TakeoffAddItemComponent,AssemblyQuantityCellTemplate],
 })
 export class HcuiTakeoffUiModule {}

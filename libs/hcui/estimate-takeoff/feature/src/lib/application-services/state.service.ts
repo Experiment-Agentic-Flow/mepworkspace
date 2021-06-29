@@ -31,4 +31,6 @@ export abstract class StateService {
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode);
   abstract toggleManageWbsSlider(isOpened: boolean);
+  abstract isCustomizeAssemblyEnabled$: Observable<boolean>;
+
 }

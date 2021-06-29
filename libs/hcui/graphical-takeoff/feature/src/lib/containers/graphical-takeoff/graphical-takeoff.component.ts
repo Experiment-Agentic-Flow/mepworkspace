@@ -120,6 +120,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     itemDescription: null,
     quantity: null,
   });
+  isCustomizeAssemblyFeatureFlagEnabled$ :Observable<boolean>;
 
 
   constructor(
@@ -235,7 +236,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.selectedWbsNode$ = EMPTY;
       }
     });
-
+    this.isCustomizeAssemblyFeatureFlagEnabled$=this.stateService.isCustomizeAssemblyEnabled$;
     this.setupSaveAnnotations();
   }
 
@@ -684,5 +685,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   public onCanvasAnnotationsDeleted({ itemId, itemDescription }){
     this.deleteTakeoff(itemId, itemDescription || null);
+  }
+
+  onAssemblyItemChanged(assemblyItems:EstimateLineItem[]) {
+    this.estimateLineItem.children=assemblyItems;
+    this.stateService.updateSelectedLineItemAssemblyDetails(assemblyItems);
   }
 }

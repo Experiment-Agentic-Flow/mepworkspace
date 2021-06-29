@@ -592,4 +592,17 @@ describe('TakeoffAddItemComponent', () => {
         expect(result).toEqual(null);
       });
   });
+
+  describe('assemblyDetailsChange', () => {
+    it('should emit asseblyChanged event while onAssemblyItemChanged', () => {
+      const subject = TestBed.createComponent(TakeoffAddItemComponent).componentInstance;
+  
+      const spyItemChanged = spyOn(subject.assemblyItemChanged, 'emit');
+
+      const assemblyItem = [{ quantity: 1 }, { quantity: 2 }] as EstimateLineItem[];
+
+      subject.onAssemblyItemChanged(assemblyItem);
+      expect(spyItemChanged).toHaveBeenCalledWith(assemblyItem);
+    });
+  });
 });

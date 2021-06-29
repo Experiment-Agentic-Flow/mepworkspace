@@ -350,4 +350,58 @@ describe('EstimateTakeoff Reducer', () => {
       expect(updatedState.selectedEstimateLineItem.labor).toEqual(1);
     });
   });
+
+  describe('assemblyItemschanged', () => {
+    it('should update children with assembly changes on the currently selected line item', () => {
+      const action = EstimateTakeoffActions.updateSelectedLineItemAssemblyDetails({
+        assemblyItems: <EstimateLineItem[]>[{ quantity: 1 }, { quantity: 2 }],
+      });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+      const expected = [{ quantity: 1 }, { quantity: 2 }] as EstimateLineItem[];
+      expect(updatedState.selectedEstimateLineItem.children).toBeDefined();
+      expect(updatedState.selectedEstimateLineItem.children).toEqual(expected);
+    });
+
+    it('should clear the price/labor information when assembly items empty', () => {
+      const localInitialState: EstimateTakeoffState = <any>{
+        ...initialState,
+        selectedEstimateLineItem: {
+          quantity: 1,
+          unitPrice: 1,
+          labor: 1,
+          priceTotal: 1,
+          laborTotal: 1,
+          children:[{qunatity:1}]
+        },
+      };
+
+      const action = EstimateTakeoffActions.updateSelectedLineItemAssemblyDetails({
+        assemblyItems: <EstimateLineItem[]>[],
+      });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(localInitialState, action);
+      
+      expect(updatedState.selectedEstimateLineItem.children).toEqual([]);
+      expect(updatedState.selectedEstimateLineItem.priceTotal).toEqual(0);
+      expect(updatedState.selectedEstimateLineItem.laborTotal).toEqual(0);
+    });
+  });
+
+  describe('updateSelectedLineItemAssemblyDetailsCalculationSuccess', () => {
+    it('should update the price/labor information with the new values', () => {
+      const payload: AssemblyPriceLabor = {
+        unitPrice: 1,
+        unitLabor: 2,
+        totalPrice: 3,
+        totalLabor: 4,
+      };
+
+      const action = EstimateTakeoffActions.updateSelectedLineItemAssemblyDetailsCalculationSuccess({ calculated: payload });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.selectedEstimateLineItem.unitPrice).toEqual(1);
+      expect(updatedState.selectedEstimateLineItem.labor).toEqual(2);
+      expect(updatedState.selectedEstimateLineItem.priceTotal).toEqual(3);
+      expect(updatedState.selectedEstimateLineItem.laborTotal).toEqual(4);
+    });
+  });
 });
