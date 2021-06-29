@@ -53,7 +53,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   customItemsDataSource: DataSource;
   activeBottomPanel: string;
   activeDrawing: Drawing;
-  activeDrawing$: Observable<Drawing>;
   alive = true;
   calculatedScale = null;
   contextInfo = null;
@@ -145,12 +144,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       withLatestFrom(this.stateService.featureFavoriteListMgmt$),
       map(([isSwiss, flag]) => !isSwiss && flag)
     );
-    this.activeDrawing$ = this.stateService.selectedDrawing$
-    .pipe(
-      takeWhile(() => this.alive),
-      distinctUntilChanged()
-    )
-    .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
+    this.stateService.selectedDrawing$
+      .pipe(
+        takeWhile(() => this.alive),
+        distinctUntilChanged()
+      )
+      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
   }
 
   ngOnInit() {

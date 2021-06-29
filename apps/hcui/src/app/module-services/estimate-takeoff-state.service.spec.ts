@@ -10,7 +10,6 @@ import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
 import { EstimateItemHelper } from '../services/estimate-item-helper.service';
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { ScalesService } from 'libs/shared/drawings/data-access/src/lib/services/scales.service';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{};

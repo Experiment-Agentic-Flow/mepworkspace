@@ -4,7 +4,7 @@ import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcu
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, EMPTY, Observable } from 'rxjs';
-import { distinctUntilChanged, filter, take, takeWhile } from 'rxjs/operators';
+import { filter, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 
@@ -46,12 +46,6 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.noDrawingName = this.translocoService.translate('noDrawing');
-    this.stateService.selectedDrawing$
-    .pipe(
-      takeWhile(() => this.alive),
-      distinctUntilChanged()
-    )
-    .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
 
     const options = this.contentSearchService.options;
     options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
@@ -64,9 +58,11 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
       this.stateService.selectedEstimateId$,
       this.stateService.contentProviders$,
       this.contentSearchService.events.searchItemAdded$,
+      this.stateService.selectedDrawing$
     ])
       .pipe(takeWhile(() => this.alive))
-      .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
+      .subscribe(([selectedEstimateId, contentProviders, addedItem, selectedDrawing]) => {
+        this.activeDrawing = selectedDrawing;
         this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
         this.isAddTakeoffBusy = true;
         const creationConfig: EstimateLineItemCreationConfig = {

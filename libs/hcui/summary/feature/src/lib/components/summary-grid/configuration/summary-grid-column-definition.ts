@@ -55,6 +55,17 @@ export class SummaryGridColumnDefinition {
     });
   }
 
+  get drawingName(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'drawingId',
+      caption: this.translocoService.translate('summary.grouping.drawing'),
+      visible: false,
+      allowFiltering: true,
+      allowGrouping: true,
+      calculateDisplayValue: 'drawingName'
+    });
+  }
+
   get itemDescription(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'itemDescription',
@@ -239,16 +250,6 @@ export class SummaryGridColumnDefinition {
       visible: false,
       allowFiltering: true,
       allowGrouping: this.isFeatureWbs
-    });
-  }
-
-  get drawingName(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'drawingName',
-      caption: this.translocoService.translate('summary.grouping.drawing'),
-      visible: false,
-      allowFiltering: true,
-      allowGrouping: true
     });
   }
 
