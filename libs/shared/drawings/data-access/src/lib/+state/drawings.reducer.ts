@@ -315,16 +315,18 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         userId: page.userId
       };
 
-      const index = state.conversionResults?.findIndex((c) => c.conversionId === conversionId);
+      const conversionResults = state.conversionResults;
+      const index = conversionResults?.findIndex((c) => c.conversionId === conversionId);
+
       if (index === -1) {
-        state.conversionResults.push(conversionResult);
+        conversionResults.push(conversionResult);
       } else {
-        state.conversionResults[index] = conversionResult;
+        conversionResults[index] = conversionResult;
       }
 
       state = {
         ...state,
-        conversionResults: state.conversionResults
+        conversionResults: conversionResults
       };
       break;
     }
