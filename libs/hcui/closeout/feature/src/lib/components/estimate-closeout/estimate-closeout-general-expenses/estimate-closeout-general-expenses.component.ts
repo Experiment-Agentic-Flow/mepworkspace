@@ -33,6 +33,8 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
   ) {}
 
   ngOnInit() {
+    this.closeoutFacade.loadGeneralExpense();
+
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
       map((data) => {
