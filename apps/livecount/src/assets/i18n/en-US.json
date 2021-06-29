@@ -320,15 +320,7 @@
     "ZM": "Zambia",
     "ZW": "Zimbabwe"
   },
-  "canvas": {
-    "endRun": "End Run",
-    "cancelRun": "Cancel Run",
-    "perimeter": "Perimeter",
-    "area": "Area",
-    "rectangleWorkspaceLabel": "Workspace",
-    "stickyNoteText": "Enter your note"
-  },
-  "graphicalTakeoff" :{
+  "graphicalTakeoff": {
     "upload": "Upload",
     "deleteTakeoff": {
       "title": "Delete Takeoff",
@@ -340,7 +332,10 @@
       "scale": "Scale"
     },
     "drawingScale": {
-      "noScaleSet": "No Scale Set"
+      "noScaleSet": "No Scale Set",
+      "isometricScaleName":"Not To Scale / Isometric",
+      "meters": "Meter",
+      "feet": "Feet"
     },
     "filterList": "Filter list",
     "uploadYourDrawingsModalTitle": "Upload your drawings",
@@ -355,8 +350,8 @@
       "doNotAskAgainThisSession": "Don't ask me again this session"
     }
   },
-  "takeoff":{
-    "footer":{
+  "takeoff": {
+    "footer": {
       "rectangle": "Rectangle",
       "circle": "Circle",
       "note": "Note",
@@ -372,6 +367,24 @@
       "noScale": "No Scale",
       "noScaleSet": "No Scale Set",
       "calibrateDrawing": "Calibrate Drawing"
+    }
+  },
+  "canvas": {
+    "endRun": "End Run",
+    "cancelRun": "Cancel Run",
+    "perimeter": "Perimeter",
+    "area": "Area",
+    "rectangleWorkspaceLabel": "Workspace",
+    "stickyNoteText": "Enter your note",
+    "copy-paste": {
+      "rulesWarningMessages": {
+        "selectMinimumTwoPoints": "You should select minimum 2 points.",
+        "notSelectMultiPagePoints": "You should not include in selection the multi-page run points.",
+        "copyNotSupportedForSelectedAnnotations": "Copy is not supported for the selected annotation(s).",
+        "cannotPasteOnDrawingWithInvalidScale": "Cannot paste on a drawing with an invalid scale.",
+        "cannotPasteOnDrawingWithIsometricScale": "Cannot paste this annotation on a drawing with an isometric scale / not to scale.",
+        "cannotPasteIsometricAnnotationOnScaledDrawing": "Cannot paste this annotation on a scaled drawing."
+      }
     }
   },
   "userSettings":{
@@ -390,5 +403,4 @@
     "maxValueForAdderValue":"Maximum value should be 50",
     "userSettingssavedSuccess":"saved successfully"
   }
-
 }
