@@ -8,12 +8,12 @@ import {
   KEY_BINDING_ACTION
 } from '@hcworkspace/data-models/estimate-models';
 import { Annotation, AnnotationGroup, AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
+import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
-import { delay, map, take, takeWhile } from 'rxjs/operators';
+import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { defaultKnownLength } from '../../utils/constants/default-known-length.model';

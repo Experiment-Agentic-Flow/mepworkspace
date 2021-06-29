@@ -29,7 +29,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(
         takeWhile(() => this.alive),
-        filter(([selectedEstimateId, accessToken]) => !(selectedEstimateId == null) && !(accessToken == null))
+        filter(([selectedEstimateId, accessToken]) => (selectedEstimateId != null) && (accessToken != null))
       )
       .subscribe(([selectedEstimateId, accessToken]) => {
         this.filter = {
