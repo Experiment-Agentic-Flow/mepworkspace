@@ -18,9 +18,15 @@ describe('SharedSettingsDataAccess Selectors', () => {
     expect(result).toEqual(true );
   });
 
-  it("allScaleCategories() should return the true when loading", () => {
+  it("allScaleCategories() should return unique categories when scales list is available", () => {
     const result = sharedSettingsQuery.allScaleCategories(storeState);
     expect(result).toEqual(['All', 'cat1', 'cat2']);
+  });
+
+  it("allScaleCategories() should return empty when scale list is not available", () => {
+    storeState.userSettings.scales = null;
+    const result = sharedSettingsQuery.allScaleCategories(storeState);
+    expect(result).toEqual(['All']);
   });
 
   it("allScales() should return all scales", () => {
