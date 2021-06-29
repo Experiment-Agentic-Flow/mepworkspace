@@ -30,6 +30,7 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
 
   const closeoutFacadeStub: CloseoutFacade = <any>{
     saveGeneralExpense() {},
+    loadGeneralExpense() {},
     get generalExpense$() {
       return of();
     },
@@ -86,6 +87,16 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
+  });
+
+  it('should load general expenses', () => {
+    const fixture = TestBed.createComponent(EstimateCloseoutGeneralExpensesComponent);
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+    const loadSpy = spyOn(closeoutFacade, 'loadGeneralExpense').and.callFake(() => {});
+
+    fixture.detectChanges();
+
+    expect(loadSpy).toHaveBeenCalled();
   });
 
   it('should set general expenses model with what is coming from the state', () => {
