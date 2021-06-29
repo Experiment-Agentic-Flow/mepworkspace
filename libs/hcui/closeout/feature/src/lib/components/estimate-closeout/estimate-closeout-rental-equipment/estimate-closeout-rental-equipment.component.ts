@@ -34,6 +34,8 @@ export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestr
   ) {}
 
   ngOnInit(): void {
+    this.closeoutFacade.loadEquipment();
+
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
       map((data) => {

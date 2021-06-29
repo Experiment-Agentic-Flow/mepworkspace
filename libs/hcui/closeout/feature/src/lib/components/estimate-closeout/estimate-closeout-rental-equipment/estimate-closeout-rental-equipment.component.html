@@ -1,8 +1,14 @@
-<div class="row" class="equipment-container text-center" *ngIf="updatedEquipmentPayload">
-  <mep-equipmenttab
-    [currencySymbol$]="currencySymbol$"
-    [currency$]="currency$"
-    (save)="onSaveEquipment($event)"
-    [payloadModel]="updatedEquipmentPayload"
-  ></mep-equipmenttab>
+<div class="row flex-x1-nowrap h-90 w-80 white-bg footer-margin-bottom">
+  <div class="col">
+    <div class="row equipment-container text-center" *ngIf="updatedEquipmentPayload">
+      <div class="col">
+        <mep-equipmenttab
+          [currencySymbol$]="currencySymbol$"
+          [currency$]="currency$"
+          (save)="onSaveEquipment($event)"
+          [payloadModel]="updatedEquipmentPayload"
+        ></mep-equipmenttab>
+      </div>
+    </div>
+  </div>
 </div>

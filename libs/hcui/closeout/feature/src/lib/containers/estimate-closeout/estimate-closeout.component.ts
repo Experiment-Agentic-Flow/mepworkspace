@@ -4,7 +4,7 @@ import { CloseoutFacade, BreakdownsPayload, FinalPricingPayloadModel } from '@hc
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { combineLatest } from 'rxjs';
-import { NavigationEnd, NavigationStart, Router } from '@angular/router';
+import { NavigationStart, Router } from '@angular/router';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import * as _ from 'lodash';
 import { diff } from 'deep-object-diff';
@@ -60,8 +60,6 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
       .subscribe((navEvent: NavigationStart) => {
         this.isOnFinalPricing = navEvent.url.includes('final-pricing');
       });
-
-    this.closeoutFacade.loadEquipment();
 
     this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimateId) => {
       this.selectedEstimateId = selectedEstimateId;
