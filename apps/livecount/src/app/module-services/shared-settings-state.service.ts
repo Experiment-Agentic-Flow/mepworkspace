@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import {SharedSettingsFacade} from '@hcworkspace/shared/settings/data-access';
 import { Observable } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { StateService } from '@hcworkspace/shared/settings/feature';
@@ -8,9 +9,13 @@ import { StateService } from '@hcworkspace/shared/settings/feature';
 export class SharedSettingsStateService extends StateService {
   userAppData$: Observable<any>;
   userAppDataLoaded$: Observable<any>;
+  isScalesLoading$: Observable<boolean>;
+  scales$;
+  allCategories$;
 
   constructor(
-    private applicationSettingsFacade: ApplicationSettingsFacade
+    private applicationSettingsFacade: ApplicationSettingsFacade,
+    private sharedSettingsFacade: SharedSettingsFacade
   ) {
     super();
     this.userAppData$ = this.applicationSettingsFacade.userAppData$;
@@ -22,5 +27,9 @@ export class SharedSettingsStateService extends StateService {
   saveUserAppSettings(UserSettings){
     this.applicationSettingsFacade.saveUserAppSettings(UserSettings);
   }
-  
+
+  public loadScales(){
+    this.sharedSettingsFacade.loadScalesSettings();
+  }
+
 }
