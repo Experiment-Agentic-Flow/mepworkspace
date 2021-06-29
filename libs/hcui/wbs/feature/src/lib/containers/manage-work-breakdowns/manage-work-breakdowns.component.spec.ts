@@ -763,7 +763,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       expect(deleteSpy).toHaveBeenCalled();
     });
 
-    it('should call deleteButtonClick() if action is undefined', () =>{
+    it('should not call deleteSelectedNode() or onAddNode() if action is undefined', () =>{
       const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
       const component = fixture.componentInstance;
       const addSpy = spyOn(component, 'onAddNode');
