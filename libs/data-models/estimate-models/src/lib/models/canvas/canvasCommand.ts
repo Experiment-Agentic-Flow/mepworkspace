@@ -143,11 +143,14 @@ export enum CANVAS_CALLBACK {
   svgExportedCallback = 'svgExportedCallback',
   deleteAnnotationCallBack ='deleteAnnotationCallBack',
   createWorkspaceCallback = 'createWorkspaceCallback',
+  copyAnnotationsCallback = 'copyAnnotationsCallback',
+  pasteAnnotationsCallback = 'pasteAnnotationsCallback',
 }
 
 export enum CANVAS_CALLBACK_TYPE {
   data = 'data',
   input = 'input',
   notify = 'notify',
+  keyboard = 'keyboard',
   other = 'other'
 }

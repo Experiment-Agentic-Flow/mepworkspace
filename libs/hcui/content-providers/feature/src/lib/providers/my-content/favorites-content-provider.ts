@@ -91,13 +91,6 @@ export class FavoritesContentProvider implements ContentProvider {
       },
     ];
 
-    if (isCHLicense) {
-      return allColumns.filter((col) => !['itemType', 'size'].includes(col.dataField));
-    } 
-    else if (isUKLicence) {
-      return allColumns.filter((col) => !['itemType'].includes(col.dataField));
-    } 
-
     return allColumns;
   }
 }
