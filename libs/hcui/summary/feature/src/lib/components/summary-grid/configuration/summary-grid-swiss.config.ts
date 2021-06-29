@@ -32,6 +32,7 @@ export class SummaryGridSwissConfig {
     return [
       this.columnDefinitions.itemId,
       this.columnDefinitions.catalogNumber,
+      this.columnDefinitions.drawingName,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.manufacturer,
       this.columnDefinitions.supplier,
@@ -44,8 +45,7 @@ export class SummaryGridSwissConfig {
       this.columnDefinitions.priceLaborUnit,
       this.columnDefinitions.priceTotal,
       this.columnDefinitions.laborTotal,
-      this.columnDefinitions.workBreakdown,
-      this.columnDefinitions.drawingName
+      this.columnDefinitions.workBreakdown
     ];
   }
 }

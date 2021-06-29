@@ -43,6 +43,7 @@ describe('SummaryGridSwissConfig', () => {
     const dataFields = [
       'itemId',
       'catalogNumber',
+      'drawingName',
       'itemDescription',
       'manufacturer',
       'supplier',
@@ -55,8 +56,7 @@ describe('SummaryGridSwissConfig', () => {
       'priceLaborUnitDisplayValue',
       'priceTotal',
       'laborTotal',
-      'workBreakdown1',
-      'drawingName'
+      'workBreakdown1'
     ];
     const config = TestBed.inject(SummaryGridSwissConfig);
 
