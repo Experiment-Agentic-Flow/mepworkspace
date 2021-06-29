@@ -3,7 +3,7 @@ import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { DrawingsState } from './drawings.reducer';
 import { concatMap, skip, catchError, mergeMap, mapTo, map, switchMap, withLatestFrom } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { combineLatest, of } from 'rxjs';
 import {
   LoadDrawings,
   DrawingsLoaded,
