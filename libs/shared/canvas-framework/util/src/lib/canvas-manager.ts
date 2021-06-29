@@ -13,7 +13,7 @@ import Connection from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
 import Filter from './core/filter';
-import ObjectFactory from './core/object-factory';
+import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
 import CursorEvents from './events/cursor';
@@ -38,9 +38,10 @@ import StickyNoteTool from './tools/sticky-note';
 import PointGroupTool from './tools/point-group';
 import PolygonTool from './tools/polygon';
 import HighlighterLineTool from './tools/highlighter-line';
-
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationToolsHandler } from './tools/tools.handler';
+import { Canvas } from 'fabric/fabric-impl';
 
 /** Core Annotation Manager functions including "public" API
  *  DOES WAY TOO MUCH!!!
@@ -68,8 +69,8 @@ export class CanvasManager implements IMEPCanvas {
     Connection.bindConnectedObjects(objects);
   }
 
-  bindObjectDecorations() {
-    var objects = ActiveCanvas.canvas.getObjects() as any;
+  bindObjectDecorations(objectsToBind: Array<any> = null) {
+    var objects = objectsToBind || (ActiveCanvas.canvas.getObjects() as any);
     objects = _.sortBy(objects, ['groupId', 'ordinal']);
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
@@ -78,7 +79,7 @@ export class CanvasManager implements IMEPCanvas {
       }
     }
 
-    objects = ActiveCanvas.canvas.getObjects();
+    objects = objectsToBind || ActiveCanvas.canvas.getObjects();
 
     objects = _.sortBy(objects, ['groupId', 'ordinal']);
     var currentElevation = 0;
@@ -238,6 +239,7 @@ export class CanvasManager implements IMEPCanvas {
     ActiveCanvas.drawingName = options.drawingName;
     ActiveCanvas.jobId = options.jobId;
     ActiveCanvas.jobName = options.jobName;
+    ActiveCanvas.subJobId = options.subJobId;
     ActiveUser.user.id = options.activeUser;
     ActiveCanvas.activeLayer = options.activeLayer;
     ActiveCanvas.activeIndustry = options.activeIndustry;
@@ -1371,7 +1373,7 @@ export class CanvasManager implements IMEPCanvas {
 
   drawSearchResults(results: any, shape: any, options: any, searchId: string) {
     options.searchId = searchId;
-    options.groupId = Utilities.generateGuid();
+    options.groupId = ObjectUtils.generateGuid();
     options.groupType = 'searchResults';
     options.baseFill = options.fill;
     options.baseStroke = options.stroke;
@@ -1520,5 +1522,17 @@ export class CanvasManager implements IMEPCanvas {
         data: { svg },
       });
     });
+  }
+
+  getActiveCanvas(): Canvas {
+    return ActiveCanvas.canvas;
+  }
+
+  getActiveDrawingScale(): any {
+    return Config.DRAWINGSCALE;
+  }
+
+  saveObjects(objectsToSave: any[], options: any) {
+    DataSerializer.saveObjects(objectsToSave, options);
   }
 }

@@ -1,10 +1,11 @@
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
-import ObjectFactory from '../core/object-factory';
+import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 
 /** Circle Tool
@@ -40,7 +41,7 @@ export default class CircleTool {
       if (isCircle()) {
         mouseStartCoord = ActiveCanvas.canvas.getPointer(event.e);
         mouseState = 'down';
-        options.groupId = Utilities.generateGuid();
+        options.groupId = ObjectUtils.generateGuid();
         ActiveCanvas.canvas.selection = false;
         circle = ObjectFactory.buildCircle(options, mouseStartCoord.x, mouseStartCoord.y);
         Utilities.setObjectSpecialStyle(circle);
