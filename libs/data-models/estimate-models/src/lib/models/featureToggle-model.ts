@@ -23,6 +23,7 @@ export interface IFeatureToggle {
   TruEst_LC_Settings: boolean;
   TruEst_LC_Features: boolean;
   TruEst_ImportFavourites: boolean;
+  TruEst_LC_IsometricScale: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -54,6 +55,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_Settings: boolean;
   TruEst_LC_Features: boolean;
   TruEst_ImportFavourites: boolean;
+  TruEst_LC_IsometricScale: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -84,5 +86,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Dev_EditCustomItems: false,
   TruEst_LC_Settings: false,
   TruEst_LC_Features: false,
-  TruEst_ImportFavourites: false
+  TruEst_ImportFavourites: false,
+  TruEst_LC_IsometricScale : false
 };
