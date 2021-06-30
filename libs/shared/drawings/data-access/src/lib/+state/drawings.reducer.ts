@@ -315,7 +315,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         userId: page.userId
       };
 
-      const conversionResults = state.conversionResults;
+      const conversionResults = state.conversionResults.map(x => Object.assign({}, x));
       const index = conversionResults?.findIndex((c) => c.conversionId === conversionId);
 
       if (index === -1) {
