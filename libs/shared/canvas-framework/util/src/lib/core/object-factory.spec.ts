@@ -1,7 +1,7 @@
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
-import ObjectFactory from './object-factory';
+import { ObjectFactory } from './object-factory';
 
 describe('ObjectFactory', () => {
   beforeEach(function () {

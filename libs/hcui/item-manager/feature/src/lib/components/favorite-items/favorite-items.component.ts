@@ -51,9 +51,10 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
       this.selectedFavorite = favorite;
       this.gridOptions.dataSource = favorite?.items;
       this.hasFavoriteItems = favorite?.items?.length > 0;
+      if(favorite){
+        this.populateNavItems();
+      }
     })
-
-
   }
 
   ngOnInit(): void {
@@ -128,5 +129,18 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
 
   onFavoriteListSelected(e){
     //not implemented yet
+  }
+
+  populateNavItems() {
+    let crumbs = [];
+    crumbs.push({
+      name: this.translocoService.translate('itemManager.favoriteLists'),
+      path: '/mycontent/favorites',
+    });
+    crumbs.push({
+      name: this.selectedFavorite.name,
+      path: '/mycontent/favorites/' + this.selectedFavorite.id,
+    });
+    this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
 }
