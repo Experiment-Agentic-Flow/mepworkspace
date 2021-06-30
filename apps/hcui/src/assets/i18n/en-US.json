@@ -340,7 +340,7 @@
       "title": "Calibrate Drawing",
       "message": "Click on the drawing to draw the distance between two known points.",
       "labelUS": "Distance In Feet",
-      "labelMetric": "Distance In Metres",
+      "labelMetric": "Distance In Meters",
       "placeholder": "Enter Distance",
       "setScale": "Set Scale"
     }
