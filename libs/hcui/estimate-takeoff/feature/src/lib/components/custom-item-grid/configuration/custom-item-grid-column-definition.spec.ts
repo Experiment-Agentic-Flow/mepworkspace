@@ -1,5 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { PriceLaborUnitCellTemplateComponent, SizeCellTemplateComponent, SizeEditCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import {
+  PriceLaborUnitCellTemplateComponent,
+  SizeCellTemplateComponent,
+  SizeEditCellTemplateComponent,
+} from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Subject } from 'rxjs';
@@ -26,22 +30,24 @@ describe('CustomItemGridColumnDefinition', () => {
       },
       {
         propertyName: 'itemDescription',
-        expected: { 
-        dataField: 'itemDescription', 
-        alignment: 'left',
-        validationRules:[
-          {
-            type: 'required',
-            message: 'caption'
-          },
-        ]
-       },
+        expected: {
+          dataField: 'itemDescription',
+          alignment: 'left',
+          validationRules: [
+            {
+              type: 'required',
+              message: 'caption',
+            },
+          ],
+        },
       },
       { propertyName: 'material', expected: { dataField: 'material', alignment: 'left' } },
       { propertyName: 'itemType', expected: { dataField: 'itemType', alignment: 'left' } },
       {
-        propertyName: 'size', expected: {
-          dataField: 'sizes', alignment: 'left',
+        propertyName: 'size',
+        expected: {
+          dataField: 'sizes',
+          alignment: 'left',
           minWidth: 170,
           customCellTemplate: {
             templateName: 'sizeCellTemplate',
@@ -50,8 +56,8 @@ describe('CustomItemGridColumnDefinition', () => {
           customEditCellTemplate: {
             templateName: 'sizeEditCellTemplate',
             component: SizeEditCellTemplateComponent,
-          }
-        }
+          },
+        },
       },
       { propertyName: 'manufacturer', expected: { dataField: 'manufacturer', alignment: 'left' } },
       {
@@ -64,27 +70,27 @@ describe('CustomItemGridColumnDefinition', () => {
           validationRules: [
             {
               type: 'range',
-              min: 0.00,
-              max: 99999.00,
+              min: 0.0,
+              max: 99999.0,
               message: 'caption',
-            }
-          ]
+            },
+          ],
         },
       },
       {
         propertyName: 'labor',
-        expected: 
-        { dataField: 'labor', 
-        alignment: 'right',
-         cellTemplate: 'precisionThreeCell',
-         validationRules:[
-           {
-             type:'range',
-             min: 0.000,
-             message: 'caption',
-           }
-         ]
-         },
+        expected: {
+          dataField: 'labor',
+          alignment: 'right',
+          cellTemplate: 'precisionThreeCell',
+          validationRules: [
+            {
+              type: 'range',
+              min: 0.0,
+              message: 'caption',
+            },
+          ],
+        },
       },
       {
         propertyName: 'priceLaborUnit',
@@ -95,13 +101,13 @@ describe('CustomItemGridColumnDefinition', () => {
             templateName: 'priceLaborUnitTemplate',
             component: PriceLaborUnitCellTemplateComponent,
           },
-          validationRules:[
+          validationRules: [
             {
-              type:'range',
-              min:0,
+              type: 'range',
+              min: 1,
               message: 'caption',
-            }
-          ]
+            },
+          ],
         },
       },
     ];
@@ -131,7 +137,7 @@ describe('CustomItemGridColumnDefinition', () => {
       'price',
       'labor',
       'priceLaborUnit',
-      'size'
+      'size',
     ];
     cases.forEach((testData) => {
       it(`should enable allow editing ${testData} column based on feature flag`, () => {

@@ -2,14 +2,15 @@ import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants from '../config/constants';
+import { AnnotationsConstants, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import CallbackHandler from '../core/callback-handler';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
-import ObjectFactory from '../core/object-factory';
-import Utilities from '../core/utilities';
+import { ObjectFactory } from '../core/object-factory';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
 import { AnnotationTool } from './tool.annotation';
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 
 export default class HighlighterLineTool extends AnnotationTool {
   private runStarted = false;
@@ -24,7 +25,7 @@ export default class HighlighterLineTool extends AnnotationTool {
     this.runStarted = true;
 
     if (this.options.groupId === '') {
-      this.options.groupId = Utilities.generateGuid();
+      this.options.groupId = ObjectUtils.generateGuid();
     }
 
     const coords = this.getNextPointCoords(event);
@@ -118,7 +119,7 @@ export default class HighlighterLineTool extends AnnotationTool {
 
     this.options.ordinal++;
     this.options.stroke = color;
-    this.options.opacity = Config.STYLE_OPTIONS.highlighterOpacity;
+    this.options.opacity = StyleConstants.STYLE_OPTIONS.highlighterOpacity;
 
     const line = ObjectFactory.buildLine(this.options, [x, y, x, y]) as any;
 
@@ -166,7 +167,7 @@ export default class HighlighterLineTool extends AnnotationTool {
   protected getDefaultOptions() {
     return {
       groupId: '',
-      groupType: Constants.GROUP_TYPE.highlighterLine,
+      groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
       lockScalingX: false,
       lockScalingY: false,
       ordinal: 0,
@@ -177,6 +178,6 @@ export default class HighlighterLineTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return ActiveTool.tool.name === Constants.GROUP_TYPE.highlighterLine;
+    return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.highlighterLine;
   }
 }
