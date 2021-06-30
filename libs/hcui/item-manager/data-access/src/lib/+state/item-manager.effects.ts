@@ -298,4 +298,20 @@ export class ItemManagerEffects {
       )
     })
   ));
+
+  saveSeedData$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.saveSeedData),
+    concatMap(action => {
+      return this.itemManagerService.saveSeedData(action.payload).pipe(
+        map(seedData => {
+          return ItemManagerActions.saveSeedDataSuccess(seedData);
+        }),
+        catchError((err) => {
+          return of(ItemManagerActions.saveSeedDataFailed({message: err}));       
+        })
+      )
+    })
+  ));
+
+
 }
