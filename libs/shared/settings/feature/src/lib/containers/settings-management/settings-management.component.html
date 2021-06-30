@@ -1,15 +1,29 @@
-<div class="user-settings-conatiner" *transloco="let t">
+<div class="user-settings-container" *transloco="let t">
     <div class="settings-header">{{ t('userSettings.title') }}</div>
-    <dx-tab-panel #tabPanel class="tab-panel" [dataSource]="tabs" [selectedIndex]="0" [loop]="false"
-      [animationEnabled]="false" [swipeEnabled]="false">
+    <dx-tab-panel
+      #tabPanel
+      class="tab-panel"
+      [dataSource]="tabs"
+      [selectedIndex]="0"
+      [loop]="false"
+      [animationEnabled]="false"
+      [swipeEnabled]="false"
+    >
       <div *dxTemplate="let tab of 'title'" id="tab-title">
         <span class="label-weight">{{t(tab.name)}}</span>
       </div>
-  
-      <div *dxTemplate="let tab of 'item'">
-        <mep-user-settings [userSettingsViewModel]="userSettingsViewModel" (userSettingSavedEvent)="onUserSettingSaved($event)"></mep-user-settings> 
+
+      <div *dxTemplate="let tab of 'userSettings'">
+        <mep-user-settings
+          [userSettingsViewModel]="userSettingsViewModel"
+          (userSettingSavedEvent)="onUserSettingSaved($event)"
+        ></mep-user-settings>
       </div>
-  
+
+      <div *dxTemplate="let tab of 'scaleSettings'">
+        <mep-scale-settings></mep-scale-settings>
+      </div>
+
     </dx-tab-panel>
-  
+
   </div>
