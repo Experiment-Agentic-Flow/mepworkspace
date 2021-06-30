@@ -107,7 +107,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     if(this.selectedFavorite?.isSeedData) {
       return this.translocoService.translate('itemManager.favorites.seed.disabledButton');
     }
-    return this.translocoService.translate('toolbarTemplates.deleteItemTooltip');
+    return this.translocoService.translate('toolbarTemplates.removeItemTooltip');
   }
 
   closePanel() {
