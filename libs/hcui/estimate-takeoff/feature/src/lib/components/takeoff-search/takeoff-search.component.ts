@@ -69,6 +69,9 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
           itemId: addedItem.data.id,
           estimateId: selectedEstimateId,
           contentProvider: contentProviders.find((provider) => provider.providerKey === addedItem.providerKey),
+
+          // If activeDrawing it's undefined it means that the current drawing is "No drawing"
+          // "No drawing" drawing has the same id with the estimate id (check loadDrawings$ effect)
           drawingId: this.activeDrawing === undefined ? selectedEstimateId : this.activeDrawing.id,
           drawingName: this.activeDrawing === undefined ? this.noDrawingName : this.activeDrawing.name
         };
