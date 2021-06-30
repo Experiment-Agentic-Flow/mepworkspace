@@ -315,11 +315,11 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.numberOfFiles = event?.target?.files?.length;
     this.itemManagerFacade.setIsFavoriteDataLoaded(false);
 
-    for (var i = 0; i < event?.target?.files?.length; i++) {
+    for (let i = 0; i < event?.target?.files?.length; i++) {
       const file:File = event.target.files[i];
 
       if (file) {
-        let fileReader = new FileReader();
+        const fileReader = new FileReader();
         fileReader.onload = (e) => {
           
           const favoriteViewModel = this.validateSeedDataJson(e.target.result);
