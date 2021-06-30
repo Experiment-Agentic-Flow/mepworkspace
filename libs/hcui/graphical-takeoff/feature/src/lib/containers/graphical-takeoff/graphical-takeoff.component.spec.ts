@@ -269,6 +269,7 @@ describe('GraphicalTakeoffComponent', () => {
         lastUsedNode$: EMPTY,
         featureFavoriteListMgmt$: of(),
         isSwissRegion$: of(false),
+        featureNewApplicationNavigation$: of(false),
 
         addCanvasCommand(command: CanvasCommand) {},
         addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode) {},
@@ -688,13 +689,31 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.newCustomItem.quantity).toEqual(3);
     });
 
-    it('should set the top position and height of add takeoff item slider panel', () => {
+    it('should set the top position and height of add takeoff item slider panel to old values when not using new navigation', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureNewApplicationNavigation$ = of(false);
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      fixture.detectChanges();
       const takeoffAddItemComponent = fixture.debugElement
-          .query(By.directive(TakeoffAddItemComponent))
-          .injector.get(TakeoffAddItemComponent);
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
 
       expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 96px)');
       expect(takeoffAddItemComponent.panelTopPosition).toEqual('48px');
+    });
+
+    it('should set the top position and height of add takeoff item slider panel to new values when using new navigation', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureNewApplicationNavigation$ = of(true);
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      fixture.detectChanges();
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+
+      expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 88px)');
+      expect(takeoffAddItemComponent.panelTopPosition).toEqual('40px');
     });
 
     describe('deleteTakeoff', () => {
@@ -1195,14 +1214,15 @@ describe('GraphicalTakeoffComponent', () => {
 
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'createAnnotationGroup');
-      component.estimateLineItem = <any>{ id: 'line-item-id', measureType: 'count' };
-      component.activeDrawing = { isDigitalDrawing: true };
-      component.selectedEstimateLineItem$ = of(<any>{
+      stateService.selectedLineItem$ = of(<any>{
         id: 'line-item-id',
         itemId: 'item-id',
         name: 'newItem',
         measureType: 'length',
       });
+
+      component.estimateLineItem = <any>{ id: 'line-item-id', measureType: 'count' };
+      component.activeDrawing = { isDigitalDrawing: true };
 
       component.ngOnInit();
       fixture.detectChanges(); // runs ngOnInit after setting up spies
@@ -1217,8 +1237,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'createAnnotationGroup');
-
-      component.selectedEstimateLineItem$ = of(<any>{
+      stateService.selectedLineItem$ = of(<any>{
         id: 'line-item-id',
         itemId: 'item-id',
         name: 'newItem',
@@ -1240,8 +1259,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'createAnnotationGroup');
-
-      component.selectedEstimateLineItem$ = of(<any>{
+      stateService.selectedLineItem$ = of(<any>{
         id: 'line-item-id',
         itemId: 'item-id',
         name: 'newItem',
@@ -1261,9 +1279,13 @@ describe('GraphicalTakeoffComponent', () => {
 
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'toggleAddTakeoffItemSlider');
+      stateService.selectedLineItem$ = of(<any>{
+        id: 'line-item-id',
+        itemId: 'item-id',
+        name: 'newItem',
+      });
 
       component.takeoffMode = TakeoffMode.ExistingCustomItem;
-      component.selectedEstimateLineItem$ = of(<any>{ id: 'line-item-id', itemId: 'item-id', name: 'newItem' });
 
       component.ngOnInit();
       fixture.detectChanges(); // runs ngOnInit after setting up spies
@@ -1792,6 +1814,7 @@ describe('GraphicalTakeoffComponent', () => {
       component.commitTakeoff();
 
       fixture.detectChanges();
+      tick();
 
       flush();
 
@@ -2306,6 +2329,7 @@ describe('GraphicalTakeoffComponent', () => {
       { providerKey: 'luckins-uk', name: 'luckins-uk' },
       { providerKey: 'luckins-igh', name: 'luckins-igh' },
       { providerKey: 'topaz-electrical-us', name: 'topaz-electrical-us' },
+      { providerKey: 'topaz-electrical-ca', name: 'topaz-electrical-ca' },
     ];
 
     using
@@ -2358,5 +2382,30 @@ describe('GraphicalTakeoffComponent', () => {
           expect(contentProvider.name).toEqual(providerKey);
         }
       );
+
+    it('Should return topaz-electrical-ca provider for TopazNaElectrical', () => {
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      
+      const contentProviders = [
+        { providerKey: 'assemblies', name: 'assemblies' },
+        { providerKey: 'building-data', name: 'building-data' },
+        { providerKey: 'item-library', name: 'item-library' },
+        { providerKey: 'luckins-uk', name: 'luckins-uk' },
+        { providerKey: 'luckins-igh', name: 'luckins-igh' },
+        { providerKey: 'topaz-electrical-ca', name: 'topaz-electrical-ca' },
+      ];
+
+      const contentProvider: any = fixture.componentInstance.getContentProvider(
+        {
+          providerKey: 'favorites',
+          data: {
+            source: Catalog.TopazNaElectrical,
+          },
+        },
+        <any>contentProviders
+      );
+
+      expect(contentProvider.name).toEqual('topaz-electrical-ca');
+    })
   });
 });
