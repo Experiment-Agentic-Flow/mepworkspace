@@ -23,7 +23,7 @@ import {
   CreateBreakdownPayloadModel, CreateBreakdownPayloadModelSaved, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel, UpdateDrawingsBreakdownsModel,
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LaborLoadError,
   CreateFinalPricingPayloadModelSaveError, CreateEquipmentPayloadModelSaveError, LaborStartedError, EquipmentLoadError, GeneralExpenseLoadError,
-  CreateGeneralExpensePayloadModelSaveError, CreateSubPayloadModelSaveError, SubLoadError, FinalPricingLoadError, CreateBreakdownPayloadModelSaveError, UpdateWbsBreakdownsModel, LoadTotalLaborUsingLineItemData, LoadTotalLaborFromLineItem, LoadTotalLaborFromLineItemSuccess, LoadLineItemError, LoadTotalPriceFromLineItem, LoadTotalPriceFromLineItemSuccess, LoadLaborDetailFromLineItem, LoadLaborDetailFromLineItemSuccess
+  CreateGeneralExpensePayloadModelSaveError, CreateSubPayloadModelSaveError, SubLoadError, FinalPricingLoadError, CreateBreakdownPayloadModelSaveError, UpdateWbsBreakdownsModel, LoadTotalLaborUsingLineItemData, LoadTotalLaborFromLineItem, LoadTotalLaborFromLineItemSuccess, LoadLineItemError, LoadTotalPriceFromLineItem, LoadTotalPriceFromLineItemSuccess, LoadLaborDetailFromLineItem, LoadLaborDetailFromLineItemSuccess, LoadFinalPricingUsingLineItemData
 } from './closeout.actions';
 import {
   FinalPricingPayloadModel, RentalEquipmentPricingModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, MaterialPricingModel, LaborPricingModel,
@@ -92,6 +92,9 @@ describe('CloseoutEffects', () => {
       return of();
     },
     getFinalPricing() {
+      return of();
+    },
+    getFinalPricingUsingLineItemData() {
       return of();
     },
     saveFinalPricing() {
@@ -682,6 +685,42 @@ describe('CloseoutEffects', () => {
       actions = hot('-a-|', { a: new LoadFinalPricing() });
 
       expect(effects.loadFinalPricing$).toBeObservable(hot('-a-|', { a: new FinalPricingLoadError('error') }));
+    });
+
+    it('should load final pricin using line item data', () => {
+      const selectedEstimateId = 'test';
+      const lineItemPayload: BreakdownsPayload = {
+        wbsBreakdowns: [],
+        drawingBreakdowns: [],
+        systemBreakdowns: [],
+        totalLabor: 0,
+        totalPrice: 0
+      }
+      const response = <any>{};
+      const closeoutService = TestBed.inject(CloseoutService);
+      spyOn(closeoutService, 'getFinalPricingUsingLineItemData').and.returnValue(of(response));
+
+      actions = hot('-a', { a: new LoadFinalPricingUsingLineItemData({selectedEstimateId, lineItemPayload}) });
+
+      expect(effects.loadFinalPricingUsingLineItemData$).toBeObservable(hot('-a', { a: new FinalPricingLoaded(response) }));
+    });
+
+
+    it('should handle load final pricing using line item data error', () => {
+      const selectedEstimateId = 'test';
+      const lineItemPayload: BreakdownsPayload = {
+        wbsBreakdowns: [],
+        drawingBreakdowns: [],
+        systemBreakdowns: [],
+        totalLabor: 0,
+        totalPrice: 0
+      }
+      const closeoutService = TestBed.inject(CloseoutService);
+      closeoutService.getFinalPricingUsingLineItemData = () => throwError('error');
+
+      actions = hot('-a-|', { a: new LoadFinalPricingUsingLineItemData({selectedEstimateId, lineItemPayload}) });
+
+      expect(effects.loadFinalPricingUsingLineItemData$).toBeObservable(hot('-a-|', { a: new FinalPricingLoadError('error') }));
     });
 
     it('should update final pricing', () => {

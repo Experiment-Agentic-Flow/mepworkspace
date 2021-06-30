@@ -9,6 +9,8 @@ import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-acce
 
 @Injectable({ providedIn: 'root' })
 export class CloseoutStateApiService extends CloseoutStateService {
+  allEstimates$: Observable<Estimate[]>;
+  currency$: Observable<string>;
   featureFlagData$: Observable<FeatureToggleData>;
   featureWbs$: Observable<boolean>;
   hideSystems$: Observable<boolean>;
@@ -19,9 +21,11 @@ export class CloseoutStateApiService extends CloseoutStateService {
     private estimateExportFacade: EstimateExportFacade,
     private estimateFacade: EstimatesFacade,
     private hideSystemsService: HideSystemsService,
-    private licenseFacade: LicenseFacade,
+    private licenseFacade: LicenseFacade
   ) {
     super();
+    this.allEstimates$ = this.estimateFacade.allEstimates$;
+    this.currency$ = this.estimateFacade.currency$;
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
     this.featureWbs$ = this.licenseFacade.featureWBS$;
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
