@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { FavoritesService, ItemManagerFacade, itemManagerReducer, loadFavoriteSuccess } from '@hcworkspace/hcui/item-manager/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
@@ -24,8 +24,9 @@ describe('FavoriteItemsComponent', () => {
       setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
       setSelectedArea() {},
       setSelectedItem(item: any) {},
-      loadFavorite(favoriteId){}
-
+      loadFavorite(favoriteId){},
+      setBreadcrumbs(crumbs){},
+      deleteFavoriteItem(favoriteId, favoriteItemId){}
     };
 
     const favoritesServiceMock = <any>{
@@ -325,11 +326,128 @@ describe('FavoriteItemsComponent', () => {
   });
 
   describe('clearSelectedItem', () => {
-    it('should call itemManagerFacade.setSelectedItem', () => {
+    it('should set selectedFavoriteItem to null', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      spyOn(facadeStub, 'setSelectedItem');
+      spyOn(component, 'setToolbarItems');
+      component.selectedFavoriteItem = <any>{};
+
+      component.clearSelectedItem(true);
+
+      expect(component.selectedFavoriteItem).toBeNull();
+    });
+
+    it('should deselect rows in the grid', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      spyOn(facadeStub, 'setSelectedItem');
+      spyOn(component, 'setToolbarItems');
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: { deselectAll(){} }
+        }
+      }
+      const gridSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+
+      component.clearSelectedItem(true);
+
+      expect(gridSpy).toHaveBeenCalled();
+    });
+
+
+    it('should call itemManagerFacade.setSelectedItem()', () => {
       const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const facadeSpy = spyOn(facadeStub, 'setSelectedItem');
-      component.clearSelectedItem();
+      spyOn(component, 'setToolbarItems');
+
+      component.clearSelectedItem(true);
+
       expect(facadeSpy).toHaveBeenCalled();
+    });
+
+    it('should not call itemManagerFacade.setSelectedItem() if called from another component', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const facadeSpy = spyOn(facadeStub, 'setSelectedItem');
+      spyOn(component, 'setToolbarItems');
+
+      component.clearSelectedItem();
+
+      expect(facadeSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call setToolbarItems()', fakeAsync(() => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      spyOn(facadeStub, 'setSelectedItem');
+      const setToolbarSpy = spyOn(component, 'setToolbarItems');
+
+      component.clearSelectedItem(true);
+      flush();
+
+      expect(setToolbarSpy).toHaveBeenCalled();
+    }));
+  });
+
+  describe('editItem', () => {
+    it('should throw not implemented error', () => {
+      const fixture = TestBed.createComponent(FavoriteItemsComponent);
+      const component = fixture.componentInstance;
+
+      expect(component.editItem).toThrowError("Method not implemented.")
+    });
+  });
+
+  describe('deleteItem', () => {
+    it('should call itemManagerFacade.deleteFavoriteitem(), and clearSelectedItem()', () => {
+      component.selectedFavorite = <any>{id: 'asdf'};
+      component.selectedFavoriteItem = <any>{id: 'qwerty'};
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const facadeSpy = spyOn(facadeStub, 'deleteFavoriteItem');
+      const clearSpy = spyOn(component, 'clearSelectedItem');
+
+      component.deleteItem();
+
+      expect(facadeSpy).toHaveBeenCalledWith('asdf', 'qwerty');
+      expect(clearSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onFavoriteItemSelected', () => {
+    it('should call itemManagerFacade.setSelectedItem(), setToolbarItems(), and set selectedFavoriteItem', () => {
+      const mockSelection = <any>[{id: 'qwerty42'},{id: 'qwerty41'}];
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const facadeSpy = spyOn(facadeStub, 'setSelectedItem');
+      const setToolbarSpy = spyOn(component, 'setToolbarItems');
+      component.selectedFavoriteItem = null;
+
+      component.onFavoriteItemSelected(mockSelection);
+
+      expect(facadeSpy).toHaveBeenCalledWith('qwerty42');
+      expect(component.selectedFavoriteItem.id).toEqual('qwerty42')
+      expect(setToolbarSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('populateNavItems', () => {
+    it('should build correct breadcrumbs list and call itemManagerFacade ', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const facadeSpy = spyOn(facadeStub, 'setBreadcrumbs');
+      component.selectedFavorite = <any>{
+        name: "Test List",
+        id: "test_id"
+      };
+      component.populateNavItems();
+
+      const expectedCrumbs = [
+        { 
+          name: 'itemManager.favoriteLists',
+          path: '/mycontent/favorites'
+        },
+        { 
+          name: 'Test List',
+          path: '/mycontent/favorites/test_id'
+        }
+      ];
+
+      expect(facadeSpy).toHaveBeenCalledWith(expectedCrumbs);
     });
   });
 });
