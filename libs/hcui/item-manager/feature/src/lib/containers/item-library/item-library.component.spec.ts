@@ -1461,4 +1461,14 @@ describe('ItemLibraryComponent', () => {
       ]);
     }));
   });
+
+  describe('importFiles', () => {
+    it('should throw not implemented error', () => {
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+     
+      expect(component.importFiles).toThrowError("Method not implemented.")
+
+    });
+  });
 });
