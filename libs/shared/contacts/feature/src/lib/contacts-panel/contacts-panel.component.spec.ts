@@ -9,6 +9,7 @@ import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
 import * as dialog from 'devextreme/ui/dialog';
+import { StateService } from '../application-services/state.service';
 
 describe('ContactsPanelComponent', () => {
   let component: ContactsPanelComponent;
@@ -47,6 +48,10 @@ describe('ContactsPanelComponent', () => {
     country: '',
   };
 
+  const stateService: StateService = <any>{
+    featureNewApplicationNavigation$: of(false),
+  };
+
   @Component({ selector: 'mep-slider-panel', template: '' })
   class SliderPanelStub {
     @Input() canTrapFocus = true;
@@ -55,8 +60,8 @@ describe('ContactsPanelComponent', () => {
     @Input() isHeaderHidden = false;
     @Input() showCloseBtn = true;
     @Input() panelWidth = 320;
-    @Input() panelTopPosition = 48;
-    @Input() panelHeight = 'calc(100% - 48px)';
+    @Input() panelTopPosition: string = null;
+    @Input() panelHeight: string = null;
     @Input() showMepBusy = true;
     @Input() mepBusySize = 'medium';
   }
@@ -89,6 +94,7 @@ describe('ContactsPanelComponent', () => {
       declarations: [ContactsPanelComponent, SliderPanelStub],
       imports: [TranslocoTestingModule, ReactiveFormsModule, RouterTestingModule],
       providers: [
+        { provide: StateService, useFactory: () => stateService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ],
@@ -697,5 +703,22 @@ describe('ContactsPanelComponent', () => {
     fixture.detectChanges();
 
     expect(component.selectedCountry).toBeNull();
+  });
+
+  it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureNewApplicationNavigation$ = of(true);
+    const newNavigationValues = [];
+
+    const fixture = TestBed.createComponent(ContactsPanelComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
+      newNavigationValues.push(value);
+      done();
+    });
+
+    expect(newNavigationValues.length).toBe(1);
+    expect(newNavigationValues[0]).toEqual(true);
   });
 });

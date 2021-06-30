@@ -25,7 +25,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     get estimateIndustry$() {
       return of();
     },
-    estimateItemServiceLoadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions) {},
+    estimateItemServiceGetConfiguration(datasource: DataSource, requestOptions: RequestOptions) {},
     isEstimateItemCreated$: EMPTY,
     isEstimateItemError$: EMPTY,
     get isEUContent$() {
@@ -43,7 +43,8 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     isBaseManageWbsEnabled$: EMPTY,
     isManageWbsSliderOpened$: EMPTY,
     toggleManageWbsSlider() {},
-    featureServerSideCalculations$: EMPTY
+    featureServerSideCalculations$: EMPTY,
+    featureNewApplicationNavigation$: of(false),
   };
 
   const config: EstimateTakeoffConfig = <any>{
@@ -136,7 +137,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     expect(component.customItemFormSubmitted.emit).toHaveBeenCalled();
   });
 
-  it('estimateItemServiceLoadItems() should be called with catalog="Custom"', () => {
+  it('estimateItemServiceGetConfiguration() should be called with catalog="Custom"', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const estimateId = '88877434532432';
     const accessToken = '979659659-23131-2313';
@@ -145,7 +146,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       store() {},
       reload() {},
     };
-    const loadItemsSpy = spyOn(stateService, 'estimateItemServiceLoadItems').and.returnValue(dataSource);
+    const getDataSourceConfigurationSpy = spyOn(stateService, 'estimateItemServiceGetConfiguration').and.returnValue(dataSource);
 
     const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
     const component = fixture.componentInstance;
@@ -161,14 +162,15 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     fixture.detectChanges();
 
     const expectedRequestOptions = <RequestOptions>{
+      authorizationToken: accessToken,
       filterOptions: <FilterOptions>{
         estimateId: estimateId,
         catalog: 'Custom',
       },
     };
 
-    expect(loadItemsSpy).toHaveBeenCalledTimes(1);
-    expect(loadItemsSpy).toHaveBeenCalledWith(dataSource, accessToken, expectedRequestOptions);
+    expect(getDataSourceConfigurationSpy).toHaveBeenCalledTimes(1);
+    expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(dataSource, expectedRequestOptions);
   });
 
   it('should set wbsNodes$ and selectedWbsNode$ when featureWBS$ is true', () => {
@@ -226,7 +228,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       reload() {},
     };
 
-    spyOn(stateService, 'estimateItemServiceLoadItems').and.returnValue(dataSource);
+    spyOn(stateService, 'estimateItemServiceGetConfiguration').and.returnValue(dataSource);
 
     const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
     const component = fixture.componentInstance;
@@ -255,7 +257,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       store() {},
       reload() {},
     };
-    spyOn(stateService, 'estimateItemServiceLoadItems').and.returnValue(dataSource);
+    spyOn(stateService, 'estimateItemServiceGetConfiguration').and.returnValue(dataSource);
 
     const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
     const component = fixture.componentInstance;
@@ -316,13 +318,54 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
   });
 
-  it('should set the top position and height of add takeoff item slider panel', (done) => {
-    const takeoffAddCustomItemComponent = fixture.debugElement
+  it('should set the top position and height of add takeoff item slider panel to old values when not using new navigation', (done) => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureNewApplicationNavigation$ = of(false);
+    const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
+
+    //These are the inputs to the component
+    const component = fixture.componentInstance;
+    component.selectedEstimateId$ = of('123');
+    component.accessToken$ = of('1234567890');
+    component.isCustomFormSubmitted = true;
+    component.isEstimateItemCreated$ = of(false);
+    component.isEstimateItemError$ = of(true);
+    component.featureWBS$ = of(false);
+    component.isCustomItemSubmitted$ = of();
+
+    fixture.detectChanges();
+    const takeoffAddItemComponent = fixture.debugElement
       .query(By.directive(TakeoffAddCustomItemComponent))
       .injector.get(TakeoffAddCustomItemComponent);
 
-    expect(takeoffAddCustomItemComponent.panelHeight).toEqual('calc(100% - 48px)');
-    expect(takeoffAddCustomItemComponent.panelTopPosition).toEqual('48px');
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 48px)');
+    expect(takeoffAddItemComponent.panelTopPosition).toEqual('48px');
+    done();
+  });
+
+  it('should set the top position and height of add takeoff item slider panel to new values when using new navigation', (done) => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureNewApplicationNavigation$ = of(true);
+    const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
+
+    //These are the inputs to the component
+    const component = fixture.componentInstance;
+    component.selectedEstimateId$ = of('123');
+    component.accessToken$ = of('1234567890');
+    component.isCustomFormSubmitted = true;
+    component.isEstimateItemCreated$ = of(false);
+    component.isEstimateItemError$ = of(true);
+    component.featureWBS$ = of(false);
+    component.isCustomItemSubmitted$ = of();
+
+    fixture.detectChanges();
+
+    const takeoffAddItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddCustomItemComponent))
+      .injector.get(TakeoffAddCustomItemComponent);
+
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 40px)');
+    expect(takeoffAddItemComponent.panelTopPosition).toEqual('40px');
     done();
   });
 

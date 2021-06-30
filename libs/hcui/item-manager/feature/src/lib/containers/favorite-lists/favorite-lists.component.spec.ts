@@ -1,7 +1,7 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { FavoriteListsComponent } from './favorite-lists.component';
-import { AreaType, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { AreaType, ItemManagerFacade, setToolbarItems } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_LOADER } from '@ngneat/transloco';
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { DxPopupModule } from 'devextreme-angular';
@@ -677,12 +677,20 @@ describe('FavoriteListsComponent', () => {
   });
 
   describe('clearSelectedItem', () => {
-    it('should set the selected item to undefined and deselect all rows on the grid', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
+    it('should set selectedFavoriteList to null', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      spyOn(facadeStub, 'setSelectedItem');
+      component.selectedFavoriteList = <any>{};
 
-      const fixture = TestBed.createComponent(FavoriteListsComponent);
-      const component = fixture.componentInstance;
+      component.clearSelectedItem(true);
+
+      expect(component.selectedFavoriteList).toBeNull();
+    });
+
+    it('should deselect rows in the grid', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      spyOn(facadeStub, 'setSelectedItem');
+
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
@@ -690,14 +698,43 @@ describe('FavoriteListsComponent', () => {
           }
         }
       }
+      const gridSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
-      component.mepGrid.dxGrid.instance.deselectAll = jasmine.createSpy('deselectAll');
+      component.clearSelectedItem(true);
+
+      expect(gridSpy).toHaveBeenCalled();
+    });
+
+
+    it('should call itemManagerFacade.setSelectedItem()', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const facadeSpy = spyOn(facadeStub, 'setSelectedItem');
+
+      component.clearSelectedItem(true);
+
+      expect(facadeSpy).toHaveBeenCalled();
+    });
+
+    it('should not call itemManagerFacade.setSelectedItem() if called from another component', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const facadeSpy = spyOn(facadeStub, 'setSelectedItem');
 
       component.clearSelectedItem();
 
-      expect(itemManagerFacadeStub.setSelectedItem).toHaveBeenCalledWith(undefined);
-      expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
+      expect(facadeSpy).not.toHaveBeenCalled();
     });
+
+    it('should call setToolbarItems()', fakeAsync(() => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      spyOn(facadeStub, 'setSelectedItem');
+      const setToolbarSpy = spyOn(component, 'setToolbarItems');
+
+      component.clearSelectedItem(true);
+      flush();
+
+      expect(setToolbarSpy).toHaveBeenCalled();
+    }));
+
   });
 
   describe('onRowDblClick()', () => {
