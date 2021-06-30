@@ -16,7 +16,7 @@
 
   }
   .sidebar-collapsed ::ng-deep .menu-icon-children {
-      padding-left: 14px;
+    padding-left: 14px;
   }
   .sidebar-collapsed ::ng-deep .menu-item-content {
     padding-left: 0px;
@@ -45,8 +45,9 @@
     position: fixed;
     width: 230px;
     z-index: 1000;
-    margin-left: 5px;
+    margin-left: 3px;
     margin-top: -40px;
+    height: 40px;
     a {
       width: 100%;
       background: $col_trimble_blue_dark;
@@ -58,8 +59,11 @@
   }
   .sidebar-collapsed ::ng-deep #left-sidebar {
     ::ng-deep .menu-toggle-arrow {
-      margin: 14px 0 0 0;
+      margin: 13px 0 0 0;
     }
+  }
+  .sidebar-collapsed ::ng-deep .menu-active .menu-icon-children {
+    padding-left: 11px;
   }
 }
 
