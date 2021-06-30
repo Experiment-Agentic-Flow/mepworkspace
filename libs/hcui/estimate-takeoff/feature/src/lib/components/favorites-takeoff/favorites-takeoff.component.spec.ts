@@ -538,6 +538,48 @@ describe('FavoritesTakeoffComponent', () => {
             }
             expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
       });
+
+      it('Should return topaz-electrical-ca provider for TopazNaElectrical', () => {
+        const contentProviders = [
+          { providerKey: 'assemblies', name: 'assemblies' },
+          { providerKey: 'building-data', name: 'building-data' },
+          { providerKey: 'item-library', name: 'item-library' },
+          { providerKey: 'luckins-uk', name: 'luckins-uk' },
+          { providerKey: 'luckins-igh', name: 'luckins-igh' },
+          { providerKey: 'topaz-electrical-ca', name: 'topaz-electrical-ca' },
+        ];
+    
+        const stateService: StateService = TestBed.inject(StateService);
+         
+        spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
+        spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
+    
+        const contentSearchService = TestBed.inject(ContentSearchService);
+        const addItemSubject = new Subject();
+        spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
+    
+        const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+        const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => { });
+    
+        const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+        fixture.detectChanges();
+        addItemSubject.next({
+          providerKey: 'favorites',
+          data: {
+            source: Catalog.TopazNaElectrical,
+            sourceId: "123456"
+          }
+        });
+        fixture.detectChanges();
+    
+        const expectedCreationConfig: EstimateLineItemCreationConfig = {
+          itemId: '123456',
+          estimateId: 'estimate-1',
+          contentProvider: <any>{providerKey: 'topaz-electrical-ca', name: 'topaz-electrical-ca'}
+        }
+        expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
+      })
+
     });
 
   using

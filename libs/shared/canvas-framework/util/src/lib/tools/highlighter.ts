@@ -1,3 +1,4 @@
+import { ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -6,7 +7,7 @@ import Config from '../config/config';
 import Constants from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
-import ObjectFactory from '../core/object-factory';
+import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 
 /** Highlighter Tool
@@ -52,7 +53,7 @@ export default class HighlighterTool {
       if (isHighlighter()) {
         if (ActiveCanvas.canvas.isDrawingMode === false) {
           ActiveCanvas.canvas.isDrawingMode = true;
-          const color = Utilities.convertHexToRGBA(ActiveTool.properties.stroke, Config.STYLE_OPTIONS.highlighterOpacity);
+          const color = Utilities.convertHexToRGBA(ActiveTool.properties.stroke, StyleConstants.STYLE_OPTIONS.highlighterOpacity);
           ActiveCanvas.canvas.freeDrawingBrush.color = color;
           var width = ActiveTool.properties.strokeWidth < 10 ? 10 : ActiveTool.properties.strokeWidth;
           ActiveCanvas.canvas.freeDrawingBrush.width = width;
@@ -66,7 +67,7 @@ export default class HighlighterTool {
       }
 
       if (!options.groupId) {
-        options.groupId = Utilities.generateGuid();
+        options.groupId = ObjectUtils.generateGuid();
       }
 
       const path = ObjectFactory.buildHighlighterPath(event.path, options);
