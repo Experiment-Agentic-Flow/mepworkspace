@@ -1,13 +1,13 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, takeWhile } from 'rxjs/operators';
-import { FavoritesService, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { MEPGridOptions, MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
+import { FavoritesService, ItemManagerChildComponent, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { createToolbarItem, defaultCreateToolbarItem, defaultDeleteToolbarItem, MEPGridComponent, MEPGridOptions, MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 import { FavoriteItemsGridConfig } from './configuration/favorite-items-grid.config';
 import { ActivatedRoute } from '@angular/router';
-import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteItemViewModel, FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 
 
 
@@ -16,7 +16,9 @@ import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
   templateUrl: './favorite-items.component.html',
   styleUrls: ['./favorite-items.component.scss'],
 })
-export class FavoriteItemsComponent implements OnInit, OnDestroy {
+export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChildComponent {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+
   itemSelected: EventEmitter<any>;
   @Output() close = new EventEmitter<boolean>();
 
@@ -26,6 +28,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
   isAddItemPanelVisible;
   gridOptions: MEPGridOptions;
   selectedFavorite: FavoriteViewModel;
+  selectedFavoriteItem: FavoriteItemViewModel;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -38,7 +41,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
   ) {
 
     this.configureGridOptions();
-    this.setToolbarItems();
+    this.clearSelectedItem(true);
     
     this.route.paramMap.subscribe(pMap => {
       const favoriteId = pMap.get('id') || "";
@@ -51,14 +54,14 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
       this.selectedFavorite = favorite;
       this.gridOptions.dataSource = favorite?.items;
       this.hasFavoriteItems = favorite?.items?.length > 0;
+      if(favorite){
+        this.populateNavItems();
+      }
+      this.isDataLoaded = true;
     })
-
-
   }
 
   ngOnInit(): void {
-    // TODO: set these after loading/processing favorite items
-    this.isDataLoaded = true;
     this.isAddItemPanelVisible = false;
 
     const options = this.contentSearchService.options;
@@ -84,21 +87,18 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.hoverStateEnabled = true;
-
-    this.gridOptions.onRowDblClick = this.onRowDblClick;
   }
-
-  onRowDblClick = (e) => {
-    //this.router.navigateByUrl(`/mycontent/favorites/${e.data.id}`);
-  };
 
   setToolbarItems() {
     const toolbarItems = [
-      {
-        location: "after",
-        template: "createAction",
-        text: this.translocoService.translate('itemManager.favorites.addItemsButton')
-      }
+      createToolbarItem({
+        ...defaultDeleteToolbarItem,
+        tooltipText: this.translocoService.translate('toolbarTemplates.removeItemTooltip'),
+      }),
+      createToolbarItem({
+        ...defaultCreateToolbarItem,
+        text: this.translocoService.translate('itemManager.favorites.addItemsButton'),
+      })
     ] as MEPToolbarItem[];
     this.itemManagerFacade.setToolbarItems(toolbarItems);
   }
@@ -119,21 +119,55 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
     this.isAddItemPanelVisible = true;
   }
 
+  editItem() {
+    throw new Error('Method not implemented.');
+  }
+
+  deleteItem() {
+    this.itemManagerFacade.deleteFavoriteItem(this.selectedFavorite.id, this.selectedFavoriteItem.id);
+    this.clearSelectedItem(true);
+  }
+
   onSliderPanelClicked($event) {
     if ($event.target.id == "favoriteItemsSearch") {
       this.closePanel();
     }
   }
 
-  clearSelectedItem() {
-    this.itemManagerFacade.setSelectedItem(undefined);
+  clearSelectedItem(internalCall = false) {
+    // ItemManager component calls clearSelectedItem from a hostlistener (click add button, etc), 
+    // check for this to avoid duplicate calls to setSelectedItem()
+    if ( internalCall ) {
+      this.itemManagerFacade.setSelectedItem(undefined);
+    }
+    this.mepGrid?.dxGrid?.instance?.deselectAll();
+    this.selectedFavoriteItem = null;
+    // ensure add button is clickable and buttons are enabled/disabled
+    setTimeout(() => {
+      this.setToolbarItems();
+    }, 100);
   }
 
   ngOnDestroy(): void {
     this.isAlive = false;
   }
 
-  onFavoriteListSelected(e){
-    //not implemented yet
+  onFavoriteItemSelected(selection){
+    this.itemManagerFacade.setSelectedItem(selection[0].id);
+    this.selectedFavoriteItem = selection[0];
+    this.setToolbarItems();
+  }
+
+  populateNavItems() {
+    let crumbs = [];
+    crumbs.push({
+      name: this.translocoService.translate('itemManager.favoriteLists'),
+      path: '/mycontent/favorites',
+    });
+    crumbs.push({
+      name: this.selectedFavorite.name,
+      path: '/mycontent/favorites/' + this.selectedFavorite.id,
+    });
+    this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
 }
