@@ -2,13 +2,14 @@ import { Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angul
 import { DrawingListModel} from '@hcworkspace/shared/drawings/feature';
 import { FileUploadedEvent, FileUploadErrorEvent} from '@hcworkspace/shared/drawings/feature';
 import { NgSelectComponent } from '@ng-select/ng-select';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-drawing-tab',
   templateUrl: './drawing-tab.component.html',
   styleUrls: ['./drawing-tab.component.scss']
 })
-export class DrawingTabComponent implements OnInit {
+export class DrawingTabComponent {
   @ViewChild(NgSelectComponent) drawingsSelect: NgSelectComponent;
   @Input() allScales: any[] = [];
   @Input() drawings: any[];
@@ -24,22 +25,18 @@ export class DrawingTabComponent implements OnInit {
   @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
  
-
   drawingSearchText;
   isUploadDrawingModalVisible = false;
  
-  constructor() {}
-
-  ngOnInit() {
-    
-   }
+  constructor( private translocoService: TranslocoService){
+  }
 
   getScaleStringById(scaleId) {
     let foundScale = this.allScales.find(x => x.id == scaleId);
     if(foundScale) {
       return foundScale.name;
     }
-    return "No Scale";
+    return this.translocoService.translate('takeoff.drawingScale.noScale');
   }
 
   onDeleteClicked(item, $event){
