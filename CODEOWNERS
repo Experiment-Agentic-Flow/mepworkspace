@@ -22,6 +22,8 @@ CODEOWNERS.destination_branch_pattern release/*
 CODEOWNERS               @@OwnersGroup
 *               			   @@OwnersGroup
 
+apps/contentbrowser/		   @@DaVinci
+apps/contentbrowser-e2e/	   @@DaVinci
 apps/elementselector/		   @@DaVinci
 apps/elementselector-e2e/	   @@DaVinci
 apps/productselector/		   @@DaVinci
