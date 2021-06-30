@@ -1,0 +1,23 @@
+@import 'libs/ui-common/src/lib/styles/colors.scss';
+#scales-container {
+  width: 100%;
+  height: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  background-color: $col_white;
+  padding: 25px;
+}
+
+.scale-categories{
+  display: flex;
+  justify-content: flex-end;
+
+  #scaleCategoryFilter{
+    width: 200px;
+    padding: 10px;
+  }
+}
+
+

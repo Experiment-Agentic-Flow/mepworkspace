@@ -20,7 +20,17 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       }
     }
   }
-  tabs = [{ name: 'userSettings.userSettings', disabled: false }];
+  tabs = [
+    { name: 'userSettings.userSettings',
+      disabled: false,
+      template: 'userSettings'
+    },
+    { name: 'userSettings.scales',
+      disabled: false,
+      template: 'scaleSettings'
+    }
+  ];
+
   userSettingsViewModel: UserSettings;
 
   constructor(private stateService: StateService) {}
