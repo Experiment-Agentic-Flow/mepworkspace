@@ -22,7 +22,7 @@ describe('TakeoffAuditTrailComponent', () => {
   };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
-    loadItems() {},
+    getDataSourceConfiguration() {},
   };
 
   beforeEach(() => {
@@ -57,7 +57,7 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(component.alive).toBeFalsy();
   });
 
-  it('should call loadItems on ngOnInit() with specified filterOptions', () => {
+  it('should call getDataSourceConfiguration on ngOnInit() with specified filterOptions', () => {
     const stateService: StateService = TestBed.inject(StateService);
 
     const estimateId = '12231-544324';
@@ -66,19 +66,20 @@ describe('TakeoffAuditTrailComponent', () => {
     spyOnProperty(stateService, 'accessToken$').and.returnValue(of(accessToken));
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const loadItemsSpy = spyOn(estimateLineItemService, 'loadItems');
+    const getDataSourceConfigurationSpy = spyOn(estimateLineItemService, 'getDataSourceConfiguration');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     fixture.detectChanges();
 
-    expect(loadItemsSpy).toHaveBeenCalledTimes(1);
+    expect(getDataSourceConfigurationSpy).toHaveBeenCalledTimes(1);
 
     const expectedRequestOptions = {
+      authorizationToken: accessToken,
       filterOptions: {
         estimateId: estimateId,
       },
     };
-    expect(loadItemsSpy).toHaveBeenCalledWith(component.auditTrail, accessToken, expectedRequestOptions);
+    expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(component.auditTrail, expectedRequestOptions);
   });
 
   describe('onRemoveRow', () => {

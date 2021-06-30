@@ -59,9 +59,10 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
           catalog: Catalog.Custom,
         };
         const requestOptions: RequestOptions = {
+          authorizationToken: accessToken,
           filterOptions: filter,
         };
-        this.itemsDataSource = this.estimateItemService.loadItems(this.itemsDataSource, accessToken, requestOptions);
+        this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(this.itemsDataSource, requestOptions);
         this.selectedEstimateId = selectedEstimateId;
       });
 
