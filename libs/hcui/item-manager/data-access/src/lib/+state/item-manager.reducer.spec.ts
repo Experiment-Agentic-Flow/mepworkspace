@@ -1253,7 +1253,7 @@ describe('Item Manager Reducer', () => {
 
   describe('saveSeedDataSuccess', () => {
     it('should update any seed data that has been updated and set favoriteListsLoaded to true', () => {
-      let initialState: ItemManagerState = <any>{
+      const initialState: ItemManagerState = <any>{
         favoriteLists: [{ name: 'Fave1', id: '1111' }, { name: 'Fave2', id: '2222' }],
         favoriteListsLoaded: false
       };
