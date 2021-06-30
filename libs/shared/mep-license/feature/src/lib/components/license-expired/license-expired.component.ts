@@ -6,34 +6,14 @@ import { LicenseFacade, MepLicenseConfig, MepLicenseConfigService } from '@hcwor
   templateUrl: './license-expired.component.html',
   styleUrls: ['./license-expired.component.scss'],
 })
-export class LicenseExpiredComponent implements OnInit {
+export class LicenseExpiredComponent {
   trialExpired$ = this.licenseFacade.trialExpired$;
-  truEst = 'SOF-TRUEST-TRIAL';
-  trimmet = 'SOF-TRIMMET-BR-TRIAL';
 
-  messageLocKey: string;
-  subscribeButtonLocKey: string;
-
-  trialProductSku: string;
   eComLink: string;
 
   constructor(@Inject(MepLicenseConfigService) private env: MepLicenseConfig, private licenseFacade: LicenseFacade) {
-    this.trialProductSku = this.env.trialproductSKUs[0].sku;
     this.eComLink = this.env.trimbleEcom;
   }
-
-  ngOnInit() {
-    this.updateLocText();
-  }
-  updateLocText() {
-    this.messageLocKey = 'trialExpiredTruEstMessage';
-    this.subscribeButtonLocKey = 'subscribeTruEstMessage';
-    if (this.trialProductSku === this.trimmet) {
-      this.messageLocKey = 'trialExpiredEstimationMessage';
-      this.subscribeButtonLocKey = 'subscribeEstimationMessage';
-    }
-  }
-
   onSubscribeSubmit(e) {
     e.stopPropagation();
     e.preventDefault();
