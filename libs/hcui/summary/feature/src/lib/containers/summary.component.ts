@@ -7,14 +7,16 @@ import { StateService } from '../application-services/state.service';
 @Component({
   selector: 'mep-summary',
   templateUrl: './summary.component.html',
+  styleUrls: ['./summary.component.scss'],
 })
 export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   isNewSummary$: Observable<boolean>;
   isAlive = true;
   cannotDeactivate = false;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   constructor(
-    stateService: StateService,
+    private stateService: StateService,
     private confirmationDialog: ConfirmationDialog) {
     //Checking new summary feature flag removed. Estimate version only need
     //Summary is aggregation of takeoff items. Estimate version 2 represents new takeoff and new estimate line item api
@@ -26,6 +28,7 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
         return selectedEstimate.version === 2;
       })
     );
+    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {

@@ -383,6 +383,9 @@
     "teklamep-shared-filters": {
       "tags": []
     },
+    "shared-annotations-util": {
+      "tags": ["scope:shared", "type:util"]
+    },
     "shared-settings-feature": {
       "tags": ["scope:shared", "type:feature"]
     },

@@ -144,4 +144,9 @@ export class ItemManagerFacade {
   clearSelectedFavorite() {
     this.store.dispatch(ItemManagerActions.clearSelectedFavorite());
   }
+
+  deleteFavoriteItem(favoriteId, favoriteItemId) {
+    this.store.dispatch(ItemManagerActions.deleteFavoriteItem(favoriteId, favoriteItemId));
+  }
+
 }

@@ -30,6 +30,7 @@ export default class ActiveCanvas {
 
   static jobId: string;
   static jobName: string;
+  static subJobId: string;
   static industry: string;
   static activeIndustry: string;
 
