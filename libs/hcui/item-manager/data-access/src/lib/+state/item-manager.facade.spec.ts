@@ -296,4 +296,14 @@ describe('ItemManagerFacade', () => {
     });
   });
 
+  describe('deleteFavoriteItem', () => {
+    it('should dispatch an action to delete a favorite item', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(ItemManagerFacade);
+      subject.deleteFavoriteItem('faveId', 'faveItemId');
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.deleteFavoriteItem('faveId', 'faveItemId'));
+    });
+  });
+
 });

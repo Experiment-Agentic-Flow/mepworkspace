@@ -1577,6 +1577,7 @@
   "toolbarTemplates": {
     "editItemTooltip": "Modifier l'article ",
     "deleteItemTooltip": "Supprimer l'article",
+    "removeItemTooltip": "Supprimer un article",
     "importList": "Liste d'importation"
   },
   "leftNavigation":{
