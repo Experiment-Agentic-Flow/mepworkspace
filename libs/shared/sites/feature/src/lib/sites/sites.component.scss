@@ -19,7 +19,14 @@
 
 :host ::ng-deep #gridSites {
   margin: 16px 0;
-  max-height: calc(100vh - 118px);
+
+  &.sites-new-navigation {
+    max-height: calc(100vh - 118px);
+  }
+
+  &.sites-old-navigation {
+    max-height: calc(100vh - 128px);
+  }
 }
 
 :host ::ng-deep #gridSites .dx-datagrid .dx-row > td {

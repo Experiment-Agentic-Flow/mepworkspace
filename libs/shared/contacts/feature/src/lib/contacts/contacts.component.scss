@@ -18,8 +18,15 @@
 
 :host ::ng-deep #gridContacts {
   margin: 16px 0;
-  max-height: calc(100vh - 118px);
   width: 100%;
+
+  &.contacts-new-navigation {
+    max-height: calc(100vh - 118px);
+  }
+
+  &.contacts-old-navigation {
+    max-height: calc(100vh - 128px);
+  }
 }
 
 :host ::ng-deep #gridContacts .dx-datagrid .dx-row > td {
