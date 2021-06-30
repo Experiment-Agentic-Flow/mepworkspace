@@ -33,6 +33,7 @@
       "setScale": "Set Scale",
       "or": "- OR -",
       "drawScale": "Draw Scale",
+      "noScale": "No Scale",
       "dimension": "Dimension",
       "unitOfMeasurement": "Unit of Measurement"
     }

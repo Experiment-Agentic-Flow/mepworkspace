@@ -9,7 +9,7 @@ import { MockComponent } from 'ng-mocks';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { DrawingTabComponent } from './drawing-tab.component';
 import { StateService } from '../../application-services/state.service';
-import { of } from 'rxjs';
+import { By } from '@angular/platform-browser';
 
 
 @Component({ selector: 'mep-file-upload', template: '' })
@@ -192,5 +192,20 @@ describe('DrawingTabComponent', () => {
     expect(component.drawingSearchText).toEqual(expected);
     expect(searchSpy).toHaveBeenCalledWith(expected);
   });
+ 
+  it('should add lcFeatures configuration from the feature flag data', () => {
+    component.showLiveCountFeatures=true;
+    
+    expect(component.showLiveCountFeatures).toBe(true);
+    expect(fixture.debugElement.query(By.css('.drawing-option-newTab'))).toBeDefined();
+  });
+
+  it('should not load new tab button if lcFeatures feature flag is turned off', () => {
+    component.showLiveCountFeatures=false;
+    
+    expect(component.showLiveCountFeatures).toBe(false);
+    expect(fixture.debugElement.query(By.css('.drawing-option-newTab'))).toBeFalsy();
+  });
 
  });
+ 

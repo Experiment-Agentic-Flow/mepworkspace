@@ -326,34 +326,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component).toBeTruthy();
     });
-    it('should add lcFeatures configuration from the feature flag data', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.lcFeatures$ = of(true);
-      
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      
-      component.lcFeatures$.subscribe((lcFeatures) => {
-        expect(lcFeatures).toBe(true);
-      });
-      expect(fixture.debugElement.query(By.css('.drawing-option-newTab'))).toBeDefined();
-    });
-  
-    it('should not load new tab button if lcFeatures feature flag is turned off', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.lcFeatures$ = of(false);
-      
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-  
-      component.lcFeatures$.subscribe((lcFeatures) => {
-        expect(lcFeatures).toBe(false);
-      });
-      expect(fixture.debugElement.query(By.css('.drawing-option-newTab'))).toBeFalsy();
-    });
-    
+   
     it('should set the selected estimate id on ngOnInit', () => {
       const stateService = TestBed.inject(StateService);
       stateService.selectedEstimateId$ = of('Estimate123');
