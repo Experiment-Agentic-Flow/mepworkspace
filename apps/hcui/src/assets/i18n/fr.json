@@ -26,6 +26,7 @@
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Tout",
+  "add": "Ajouter",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
@@ -1576,6 +1577,7 @@
   "toolbarTemplates": {
     "editItemTooltip": "Modifier l'article ",
     "deleteItemTooltip": "Supprimer l'article",
+    "removeItemTooltip": "Supprimer un article",
     "importList": "Liste d'importation"
   },
   "leftNavigation":{

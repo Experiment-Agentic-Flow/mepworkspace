@@ -8,7 +8,7 @@ import {
   KEY_BINDING_ACTION
 } from '@hcworkspace/data-models/estimate-models';
 import { Annotation, AnnotationGroup, AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
+import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -40,7 +40,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawingSearchText$ = this.drawingSearchText.asObservable();
 
   isActiveTakeoff: boolean;
-  isActiveTakeoff$: Observable<boolean> = this.annotationsFacade.takeoffActive$;
 
   selectedEstimateId = null;
   userId = null;
@@ -202,7 +201,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.selectedEstimateId$?.pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
-    this.isActiveTakeoff$?.pipe(takeWhile(() => this.alive))
+    this.annotationsFacade.takeoffActive$?.pipe(takeWhile(() => this.alive))
       // setTimeout is to prevent "Expression has changed after it was checked" error
       .subscribe(isActive => setTimeout(() => this.isActiveTakeoff = isActive ));
 

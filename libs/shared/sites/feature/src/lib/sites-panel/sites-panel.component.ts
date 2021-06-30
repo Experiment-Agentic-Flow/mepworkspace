@@ -3,6 +3,8 @@ import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { Site } from '@hcworkspace/data-models/estimate-models';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
+import { Observable } from 'rxjs';
+import { StateService } from '../application-services/state.service';
 
 @Component({
   selector: 'mep-sites-panel',
@@ -10,6 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./sites-panel.component.scss'],
 })
 export class SitesPanelComponent implements OnInit {
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
   private currentSelectedSite: Site;
   @Input() isPanelOpen: boolean;
   @Input() isSpinnerVisible: boolean;
@@ -37,8 +40,11 @@ export class SitesPanelComponent implements OnInit {
   constructor(
     private formBuilder: FormBuilder,
     private confirmationDialog: ConfirmationDialog,
-    private transloco: TranslocoService
-  ) {}
+    private transloco: TranslocoService,
+    private sitesStateService: StateService
+  ) {
+    this.isNewApplicationNavigationEnabled$ = this.sitesStateService.featureNewApplicationNavigation$;
+  }
 
   ngOnInit(): void {
     this.initForm();
