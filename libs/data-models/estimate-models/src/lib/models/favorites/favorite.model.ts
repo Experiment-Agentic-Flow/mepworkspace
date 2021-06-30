@@ -8,7 +8,7 @@ export class FavoriteViewModel {
   name: string;
   industry: DiscriminatorIndustry;
   region?: Region;
-  isSeed?: boolean;
+  isSeedData?: boolean;
   companyId?: string;
   sortOrder?: number;
   items?: FavoriteItemViewModel[];

@@ -115,6 +115,46 @@ describe('FavoritesSearchAdapter', () => {
       expect(emits[1].filterKey).toEqual('def456');
     });
 
+    it('should sort the favorite list by non seed data and then by sort order', () => {
+      const mockFavoriteList = <any>[
+        { id: 'h', isSeedData: true, sortOrder: null, industry: 'Electrical' },
+        { id: 'g', isSeedData: true, sortOrder: 1, industry: 'Electrical' },
+        { id: 'f', isSeedData: false,  sortOrder: 1, industry: 'Electrical' },
+        { id: 'e', isSeedData: false,  sortOrder: 2, industry: 'Electrical' },
+        { id: 'd', isSeedData: true,  sortOrder: 2, industry: 'Electrical' },
+        { id: 'c', isSeedData: false, sortOrder: null, industry: 'Electrical' },
+        { id: 'b', isSeedData: true,  sortOrder:4 , industry: 'Electrical' },
+        { id: 'a', isSeedData: false, sortOrder: 3, industry: 'Electrical' },
+
+      ]
+
+     
+      const mockSelectedEstimate = <any>{ industry: 'Electrical' };
+
+      const favoriteServiceStub = TestBed.inject(FavoritesSearchService);
+      const listsSpy = spyOn(favoriteServiceStub, 'loadFavoriteLists').and.returnValue(of(mockFavoriteList));
+
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.selectedEstimate$ = of(mockSelectedEstimate);
+
+      const subject = TestBed.inject(FavoritesSearchAdapter);
+
+      let emits = [];
+
+      subject.loadFilterCategories().subscribe(results => emits = results);
+      
+      expect(emits.length).toEqual(8);
+      expect(emits[0].filterKey).toEqual('c');
+      expect(emits[1].filterKey).toEqual('f');
+      expect(emits[2].filterKey).toEqual('e');
+      expect(emits[3].filterKey).toEqual('a');
+      expect(emits[4].filterKey).toEqual('h');
+      expect(emits[5].filterKey).toEqual('g');
+      expect(emits[6].filterKey).toEqual('d');
+      expect(emits[7].filterKey).toEqual('b');
+
+    });
+
     it('should return an empty list if there is no selected estimate', () => {
       const mockFavorite = <any>{ id: 'abc123', name: 'favetyfave', industry: 'Electrical' };
       const mockFavorite2 = <any>{ id: 'def456', name: 'flavetyflave', industry: 'Electrical' };

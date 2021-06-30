@@ -284,7 +284,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     favorite.industry = DiscriminatorIndustry[industry];
     favorite.companyId = this.companyId;
     favorite.region = this.companyRegion;
-    favorite.isSeed = false;
+    favorite.isSeedData = false;
     return favorite;
   }
 
