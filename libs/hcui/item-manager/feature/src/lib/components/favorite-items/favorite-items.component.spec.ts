@@ -297,7 +297,7 @@ describe('FavoriteItemsComponent', () => {
 
       component.setToolbarItems();
 
-      expect(translateSpy).toHaveBeenCalledWith('itemManager.favorites.seed.deleteItemTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('itemManager.favorites.seed.removeItemTooltip');
     });
 
     xit('should set add and delete to disabled on the toolbar if isSeedData is true', () => {
