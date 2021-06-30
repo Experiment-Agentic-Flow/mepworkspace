@@ -62,7 +62,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             await _estimateTakeoffPage.clickCustomItemButton();
             await _createCustomItemHelper.createAndTakeoffCustomItem(SwissCustomItem1);
             await browser.sleep(5000);
-            await _estimateTakeoffPage.gridSwiss.selectRow(1);
+            await _estimateTakeoffPage.gridSwiss.clickSpecificRow(1);
             await _createCustomItemHelper.takeoffItem(SwissCustomItemTakeoff1);
             await browser.sleep(5000);
             await _estimateTakeoffPage.clickAuditTrailButton();
@@ -148,7 +148,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             await _estimateTakeoffPage.clickCustomItemButton();
             await _createCustomItemHelper.createAndTakeoffCustomItem(UKCustomItem1);
             await browser.sleep(5000);
-            await _estimateTakeoffPage.gridUK.selectRow(1);
+            await _estimateTakeoffPage.gridUK.clickSpecificRow(1);
             await _createCustomItemHelper.takeoffItem(UKCustomItemTakeoff1);
             await browser.sleep(5000);
             await _estimateTakeoffPage.clickAuditTrailButton();
@@ -235,7 +235,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             await _estimateTakeoffPage.clickCustomItemButton();
             await _createCustomItemHelper.createAndTakeoffCustomItem(USCustomItem1);
             await browser.sleep(5000);
-            await _estimateTakeoffPage.gridUSElectrical.selectRow(1);
+            await _estimateTakeoffPage.gridUSElectrical.clickSpecificRow(1);
             await _createCustomItemHelper.takeoffItem(USCustomItemTakeoff1);
             await browser.sleep(5000);
             await _estimateTakeoffPage.clickAuditTrailButton();
