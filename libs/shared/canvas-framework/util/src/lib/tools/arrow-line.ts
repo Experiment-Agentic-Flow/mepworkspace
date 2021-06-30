@@ -1,3 +1,4 @@
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
@@ -5,7 +6,7 @@ import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
-import ObjectFactory from '../core/object-factory';
+import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 
 export default class ArrowLineTool {
@@ -37,7 +38,7 @@ export default class ArrowLineTool {
         } else {
           runStarted = true;
           var pointer = ActiveCanvas.canvas.getPointer(event.e);
-          options.groupId = Utilities.generateGuid();
+          options.groupId = ObjectUtils.generateGuid();
 
           line = ObjectFactory.buildLine(options, [pointer.x, pointer.y, pointer.x, pointer.y]);
           arrow = ObjectFactory.buildTriangle(options, -45, 20, 20);

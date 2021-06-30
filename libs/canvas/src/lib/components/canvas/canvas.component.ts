@@ -14,6 +14,7 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK, TOOL_TYPE, COMMAND, CANVAS_CALLBACK_TYPE, MEPCanvas, IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
+import { AnnotationClipboard } from '../../services/annotation.clipboard';
 
 
 @Component({
@@ -26,11 +27,13 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   constructor(
     @Inject(MEPCanvas) public MEPCanvas: IMEPCanvas,
     private translocoService: TranslocoService,
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
+    private annotationClipboard: AnnotationClipboard
   ) {
     const canvasFramework = this.activatedRoute.snapshot.data.canvasFramework;
     if (canvasFramework) {
       this.MEPCanvas = canvasFramework;
+      this.useCanvasFramework = true;
     }
   }
 
@@ -57,6 +60,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   options = null;
   currentViewport = null;
   masterContainerElement;
+
+  private useCanvasFramework: boolean;
 
   // This was being used to get canvas/viewport size however at one point we were getting erroneous height values on resize
   // Now using 'takeoffMasterContainer' div which seems to always have correct dimensions of the canvas
@@ -291,6 +296,17 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
           }
           if (callbackEvent.name === CANVAS_CALLBACK.drawingLoadedCallback) {
             this.MEPCanvas.setViewport(this.currentViewport, this.isListExpanded, true); // now need to set canvas to size of viewport, center drawing, and set zoom
+          }
+          break;
+        case CANVAS_CALLBACK_TYPE.keyboard:
+          if (this.useCanvasFramework) {
+            if (callbackEvent.name === CANVAS_CALLBACK.copyAnnotationsCallback) {
+              this.annotationClipboard.copy(this.MEPCanvas);
+            }
+
+            if (callbackEvent.name === CANVAS_CALLBACK.pasteAnnotationsCallback) {
+              this.annotationClipboard.paste(this.MEPCanvas);
+            }
           }
           break;
         default:
