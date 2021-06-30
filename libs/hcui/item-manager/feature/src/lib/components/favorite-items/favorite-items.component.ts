@@ -170,4 +170,8 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     });
     this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
+
+  importFiles(){
+    throw new Error('Method not implemented.');
+  }
 }
