@@ -196,6 +196,28 @@ describe('CloseoutService', () => {
     });
   });
 
+  describe('getFinalPricingUsingLineItemData()', () => {
+    it('should get final pricing using line item data', () => {
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.getFinalPricingUsingLineItemData('est1', {}).subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/v2/finalpricing/est1");
+      expect(req.request.method).toEqual('POST');
+    });
+
+    it('should error on final pricing', () => {
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.getFinalPricingUsingLineItemData('est1', {}).subscribe((success) => { }, (error) => { });
+
+      const req = httpTestingController.expectOne("http://service/closeouts/v2/finalpricing/est1").error(new ErrorEvent('network error'))
+      expect(req).toBeFalsy();
+    });
+  });
+
   describe('saveFinalPricing()', () => {
     it('should save final pricing', () => {
       const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);

@@ -12,3 +12,7 @@
     color: $col_red;
   }
 }
+
+::ng-deep .createWorkspaceSelect.ng-dropdown-panel {
+  z-index: 10100; /* in front of .dx-overlay-wrapper */
+}

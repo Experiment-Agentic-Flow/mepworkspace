@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { CloseoutStateApiService } from './closeout-state.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('CloseoutStateService', () => {
   beforeEach(() => {
@@ -20,11 +21,21 @@ describe('CloseoutStateService', () => {
       featureFlagData$: EMPTY,
     };
 
+    const estimateFacadeStub: EstimatesFacade = <any>{
+      get allEstimates$() {
+        return EMPTY;
+      },
+      get currency$() {
+        return EMPTY;
+      },
+    };
+
     TestBed.configureTestingModule({
       providers: [
         CloseoutStateApiService,
         { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         EstimateExportFacade,
         provideMockStore(),
       ],
@@ -68,5 +79,27 @@ describe('CloseoutStateService', () => {
     subject.featureWbs$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(true);
+  });
+
+  it('should set allEstimates$ to value of allEstimates$ from the estimateFacade', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+
+    const emits = [];
+    const subject = TestBed.inject(CloseoutStateApiService);
+    subject.allEstimates$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual([]);
+  });
+
+  it('should set currency$ to value of currency$ from the estimateFacade', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of('USD'));
+
+    const emits = [];
+    const subject = TestBed.inject(CloseoutStateApiService);
+    subject.currency$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual('USD');
   });
 });
