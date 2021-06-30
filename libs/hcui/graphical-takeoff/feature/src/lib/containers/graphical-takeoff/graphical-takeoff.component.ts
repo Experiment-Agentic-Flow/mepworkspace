@@ -139,11 +139,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
 
-    this.showFavoritesTakeoff$ = this.stateService.isSwissRegion$.pipe(
-      takeWhile(() => this.alive),
-      withLatestFrom(this.stateService.featureFavoriteListMgmt$),
-      map(([isSwiss, flag]) => !isSwiss && flag)
-    );
     this.stateService.selectedDrawing$
       .pipe(
         takeWhile(() => this.alive),
