@@ -1223,7 +1223,23 @@ describe('Item Manager Reducer', () => {
       expect(newState.selectedFavorite).toBeNull();
     });
   });
-  
+
+  describe('Delete Favorite Item', () => {
+    it('should remove a favorite item from the list of favorite items', () => {
+      const initialAction = ItemManagerActions.deleteFavoriteItemSuccess('8675309');
+      const initialState: ItemManagerState = <any>{
+        selectedFavorite: {
+          items: [{id: '56123'},{id: '8675309'},{id: 'qwerty42'}]
+        }
+      };
+
+      const newState: ItemManagerState = itemManagerReducer(initialState, initialAction);
+
+      expect(newState.selectedFavorite.items.length).toBe(2);
+      expect(newState.selectedFavorite.items.some(f => f.id === '8675309')).toEqual(false);
+    });
+  });
+
   describe('clearSelectedFavorite', () => {
     it('should set the selected Favorite to null', () =>{
       const initialState: ItemManagerState = <any> { };

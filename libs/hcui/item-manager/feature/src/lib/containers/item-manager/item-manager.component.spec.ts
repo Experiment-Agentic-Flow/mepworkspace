@@ -1,6 +1,6 @@
-import { async, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { async, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { getValue, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { ItemManagerComponent } from './item-manager.component';
@@ -30,9 +30,11 @@ import { StateService } from '../../application-services/state.service';
 import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 
 describe('ItemManagerComponent', () => {
+  let toolbarItems: MEPToolbarItem[];
+
   beforeEach(async(() => {
 
-    const toolbarItems = [
+    toolbarItems = [
       {
         location: "after",
         template: "deleteAction",
@@ -118,12 +120,10 @@ describe('ItemManagerComponent', () => {
   });
 
   describe('ngOnInit', () => {
-
     describe('"Favorites" sidebar link', () => { 
-      it('should be shown when featureFavoriteListMgmt$ is true and isSwissRegion$ is false', () => {
+      it('should be shown when featureFavoriteListMgmt$ is true', () => {
         const stateServiceStub = <StateService>TestBed.inject(StateService);
         stateServiceStub.featureFavoriteListMgmt$ = of(true);
-        stateServiceStub.isSwissRegion$ = of(false);
   
         const fixture = TestBed.createComponent(ItemManagerComponent);
         const component = fixture.componentInstance;
@@ -133,65 +133,105 @@ describe('ItemManagerComponent', () => {
         expect(component.navDataItems.length).toEqual(2);
         expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
         expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(true);
+      });  
+
+      it('should not be shown when featureFavoriteListMgmt$ is false', () => {
+        const stateServiceStub = <StateService>TestBed.inject(StateService);
+        stateServiceStub.featureFavoriteListMgmt$ = of(false);
+  
+        const fixture = TestBed.createComponent(ItemManagerComponent);
+        const component = fixture.componentInstance;
+        component.header$ = of('');
+        fixture.detectChanges();
+  
+        expect(component.navDataItems.length).toEqual(1);
+        expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
+        expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(false);
+      });    
+    });
+    
+    describe('Toolbar Item Configuration', () => {
+      it('should set the toolbar items', (done) => {
+        // Arrange
+        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+        itemManagerFacadeStub.selectedItemId$ = of('selected42');
+        const mockToolbarItems = [ toolbarItems[0], toolbarItems[1] ];
+        mockToolbarItems[0].template = 'manamana';
+        itemManagerFacadeStub.toolbarItems$ = of(mockToolbarItems);
+
+        // Act
+        const fixture = TestBed.createComponent(ItemManagerComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        // Assert
+        fixture.whenStable().then(() => {
+          expect(component.toolbarItems.length).toEqual(2);
+          expect(component.toolbarItems.some(i=>i.template === 'manamana'));
+          done();
+        });
       });
 
-      [
-        { hasFeature: true, isCH: true },
-        { hasFeature: false, isCH: true },
-        { hasFeature: false, isCH: false }
-      ]
-      .forEach( ( { hasFeature, isCH } ) => {
-        it(`should not be shown when featureFavoriteListMgmt$ is ${hasFeature} and isSwissRegion$ is ${isCH}`, () => {
-          const stateServiceStub = <StateService>TestBed.inject(StateService);
-          stateServiceStub.featureFavoriteListMgmt$ = of(hasFeature);
-          stateServiceStub.isSwissRegion$ = of(isCH);
-    
-          const fixture = TestBed.createComponent(ItemManagerComponent);
-          const component = fixture.componentInstance;
-          component.header$ = of('');
-          fixture.detectChanges();
-    
-          expect(component.navDataItems.length).toEqual(1);
-          expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
-          expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(false);
-        })
-      })
+      it('should enable buttons if there is a selected item', (done) => {
+        // Arrange
+        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+        itemManagerFacadeStub.selectedItemId$ = of('selected42');
+        const mockToolbarItems = [...toolbarItems];
+        mockToolbarItems.forEach(item => {
+          if (item.template === 'editAction' || item.template === 'deleteAction') {
+            item.disableItem$ = of(true);
+          }
+        });
+        itemManagerFacadeStub.toolbarItems$ = of(mockToolbarItems);
+
+        // Act
+        const fixture = TestBed.createComponent(ItemManagerComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        // Assert
+        fixture.whenStable().then(() => {
+          component.toolbarItems.forEach(item => {
+            if (item.template === 'editAction' || item.template === 'deleteAction') {
+              let btnStatus;
+              item.disableItem$.subscribe(status => btnStatus = status);
+              expect(btnStatus).withContext(`'${item.template}' button should be enabled`).toEqual(false);
+            }
+          });
+          done();
+        });
+      });
+
+      it('should disable buttons if there is no selected item', (done) => {
+        // Arrange
+        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+        itemManagerFacadeStub.selectedItemId$ = of(undefined);
+        const mockToolbarItems = [...toolbarItems];
+        mockToolbarItems.forEach(item => {
+          if (item.template === 'editAction' || item.template === 'deleteAction') {
+            item.disableItem$ = of(false);
+          }
+        });
+        itemManagerFacadeStub.toolbarItems$ = of(mockToolbarItems);
+
+        // Act
+        const fixture = TestBed.createComponent(ItemManagerComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        // Assert
+        fixture.whenStable().then(() => {
+          component.toolbarItems.forEach(item => {
+            if (item.template === 'editAction' || item.template === 'deleteAction') {
+              let btnStatus;
+              item.disableItem$.subscribe(status => btnStatus = status);
+              expect(btnStatus).withContext(`'${item.template}' button should be disabled`).toEqual(true);
+            }
+          });
+          done();
+        });
+      });
     });
-
-    it('should set isToolbarDisabled to false if selectedItemId$ is not null', () => {
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.selectedItemId$ = of('test');
-      component.isToolbarDisabled = true;
-      component.alive = true;
-
-      fixture.detectChanges();
-
-      expect(component.isToolbarDisabled).toBe(false);
-    });
-
-    it('should set isToolbarDisabled to true if selectedItemId$ is null', () => {
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.selectedItemId$ = of(null);
-      component.isToolbarDisabled = false;
-      component.alive = true;
-
-      fixture.detectChanges();
-
-      expect(component.isToolbarDisabled).toBe(true);
-    });
-
-    it('should configure the toolbar items', fakeAsync(() => {
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-
-      fixture.detectChanges();
-
-      tick(6);
-
-      expect(component.toolbarItems.length).toEqual(3);
-    }));
   });
 
   describe('Add New Button', () => {

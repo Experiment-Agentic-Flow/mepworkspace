@@ -43,8 +43,8 @@ export class ProductSetupService {
   }
 
   setGenericPage() {
-    this.titleService.setTitle('Trimble');
-    this.setFaviconByProduct([this.truEstProduct, this.trimmetProduct], this.trimbleProduct);
+    this.titleService.setTitle('Estimation MEP');
+    this.setFaviconByProduct([], this.trimbleProduct);
   }
 
   setFaviconByProduct(searchProduct: string[], replaceProduct: string) {
@@ -53,7 +53,7 @@ export class ProductSetupService {
       const element = <HTMLElement>items[index];
       let path = element.getAttribute('href');
       searchProduct.forEach((product) => {
-        if (path.indexOf(product) !== -1) {
+        if (product && path && path.indexOf(product) !== -1) {
           path = path.replace(product, replaceProduct);
           element.setAttribute('href', path);
         }

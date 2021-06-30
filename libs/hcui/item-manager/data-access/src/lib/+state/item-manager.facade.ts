@@ -152,5 +152,8 @@ export class ItemManagerFacade {
   saveSeedData(seedData: FavoriteViewModel[]) {
     this.store.dispatch(ItemManagerActions.saveSeedData(seedData));
   }
+  deleteFavoriteItem(favoriteId, favoriteItemId) {
+    this.store.dispatch(ItemManagerActions.deleteFavoriteItem(favoriteId, favoriteItemId));
+  }
 
 }
