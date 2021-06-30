@@ -1,9 +1,12 @@
 <ng-template #newSummary [ngIf]="isNewSummary$ | async" [ngIfElse]="oldSummary">
-  <mep-summary-new  (canDeactivateChanged)="onCanDeactivateChanged($event)">
-  </mep-summary-new>  
+  <mep-summary-new (canDeactivateChanged)="onCanDeactivateChanged($event)"> </mep-summary-new>
 </ng-template>
 
 <ng-template #oldSummary>
-  <mep-priced-items (canDeactivateChanged)="onCanDeactivateChanged($event)">
-  </mep-priced-items>
+  <div
+    class="old-summary"
+    [ngClass]="(isNewApplicationNavigationEnabled$ | async) ? 'summary-container-new-navigation' : ''"
+  >
+    <mep-priced-items (canDeactivateChanged)="onCanDeactivateChanged($event)"> </mep-priced-items>
+  </div>
 </ng-template>
