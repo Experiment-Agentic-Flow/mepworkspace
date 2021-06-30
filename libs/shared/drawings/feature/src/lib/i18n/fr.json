@@ -33,8 +33,8 @@
       "setScale": "Configurer l'échelle",
       "or": "- OU -",
       "drawScale": "Dessiner une échelle",
-      "noScale": "Aucune échelle",
       "dimension": "Dimension",
+      "noScale": "Aucune échelle",
       "unitOfMeasurement": "Unité de mesure"
     }
   }
