@@ -49,7 +49,7 @@ export class FavoritesSearchAdapter implements ContentSearchAdapter {
       withLatestFrom(this.stateService.selectedEstimate$.pipe(filter((estimate) => !!estimate))),
       map(([favoriteLists, estimate]) => {
         const filtered = favoriteLists.filter(favoriteList => favoriteList.industry === estimate.industry); 
-        filtered.sort((a,b) => this.compareValues(a.isSeed,b.isSeed) - this.compareValues(a.sortOrder,b.sortOrder));
+        filtered.sort((a,b) => this.compareValues(a.isSeedData,b.isSeedData) || this.compareValues(a.sortOrder,b.sortOrder));
         const mapped = filtered.map(favoriteList => this.mapFavoriteListToFilterCategory(favoriteList));
         return mapped;
       })
@@ -61,18 +61,18 @@ export class FavoritesSearchAdapter implements ContentSearchAdapter {
     return of([]);
   }
   
-  private convertToInt(value?: boolean){
+  private convertToInt(value?: number) : number{
     return value ? value : 0;
   }
 
   private compareValues(valueA, valueB){
-    valueA = this.convertToInt(valueA);
-    valueB = this.convertToInt(valueB);
+    const valueAAsInt = this.convertToInt(valueA);
+    const valueBAsInt = this.convertToInt(valueB);
    
-    if(valueA < valueB){
+    if(valueAAsInt < valueBAsInt){
       return -1
     }
-    if (valueB > valueA){
+    if (valueAAsInt > valueBAsInt){
       return 1
     }
 
