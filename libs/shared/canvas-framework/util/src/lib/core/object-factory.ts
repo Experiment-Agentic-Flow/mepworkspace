@@ -1,5 +1,6 @@
 import { fabric } from 'fabric';
-import { Object } from 'fabric/fabric-impl';
+import { Object as FabricObject } from 'fabric/fabric-impl';
+import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import * as $ from 'jquery';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
@@ -14,12 +15,10 @@ import Utilities from './utilities';
  * Takes objects physical parameters (radius, points, width, height, etc.) and optional set of parameters
  * (has defaults if parameters are not supplied) and adjusts some parameters to fix visibilty issues.
  */
-export default class ObjectFactory {
+export class ObjectFactory {
   static getDefaults() {
     var defaults = {
       id: '',
-      userId: ActiveUser.user.id,
-      userName: ActiveUser.user.name,
       groupId: '',
       groupType: '',
       takeoffId: ActiveTool.tool.takeoffId,
@@ -27,9 +26,6 @@ export default class ObjectFactory {
       systemId: ActiveTool.tool.takeoffItem ? ActiveTool.tool.takeoffItem.configuredSystemId : '',
       picklistId: ActiveTool.tool.takeoffItem ? ActiveTool.tool.takeoffItem.picklistId : '',
       ordinal: 0,
-      drawingId: ActiveCanvas.drawingId,
-      jobId: ActiveCanvas.jobId,
-      jobName: ActiveCanvas.jobName,
       left: 0,
       top: 0,
       fill: ActiveTool.properties.fill,
@@ -48,7 +44,6 @@ export default class ObjectFactory {
       elevation: ActiveTool.properties.elevation,
       length: 0,
       rawLength: 0,
-      isIsometric: ActiveCanvas.isIsoMode,
       isoLength: 0,
       detailScale: ActiveTool.properties.detailScale,
       linePattern: ActiveTool.properties.linePattern,
@@ -62,7 +57,19 @@ export default class ObjectFactory {
       version: ActiveCanvas.annotationVersion,
       supportHover: false,
     };
-    return defaults;
+    return Object.assign(ObjectFactory.getActiveProperties(), defaults);
+  }
+
+  static getActiveProperties() {
+    return {
+      userId: ActiveUser.user.id,
+      userName: ActiveUser.user.name,
+      drawingId: ActiveCanvas.drawingId,
+      isIsometric: Boolean(ActiveCanvas.isIsoMode),
+      jobId: ActiveCanvas.jobId,
+      jobName: ActiveCanvas.jobName,
+      subJobId: ActiveCanvas.subJobId,
+    };
   }
 
   //standard circle with optional connections
@@ -151,7 +158,7 @@ export default class ObjectFactory {
     properties.left = left;
     properties.stroke = properties.vertexStroke;
     properties.baseStroke = properties.vertexStroke;
-    properties.label = this.getWorkspaceIndexedLabel(properties.label, Constants.GROUP_TYPE.rectangleWorkspace);
+    properties.label = this.getWorkspaceIndexedLabel(properties.label, AnnotationsConstants.GROUP_TYPE.rectangleWorkspace);
 
     const rectangle = new fabric.RectangleWorkspace(properties);
     return rectangle;
@@ -213,7 +220,7 @@ export default class ObjectFactory {
   }
 
   // path group for SVGs
-  static buildPathGroup(options: any, objects: Object[], points: any) {
+  static buildPathGroup(options: any, objects: FabricObject[], points: any) {
     const properties = this.buildProperties(options);
 
     properties.left = points.x;
@@ -229,7 +236,7 @@ export default class ObjectFactory {
   static buildHighlighterPath(pathObj: any, options: any) {
     pathObj = this.buildPath(pathObj, options);
 
-    const color = Utilities.convertHexToRGBA(pathObj.stroke, Config.STYLE_OPTIONS.highlighterOpacity);
+    const color = Utilities.convertHexToRGBA(pathObj.stroke, StyleConstants.STYLE_OPTIONS.highlighterOpacity);
     pathObj.stroke = color;
     pathObj.baseStroke = color;
 
@@ -293,7 +300,7 @@ export default class ObjectFactory {
     // defaults are stored in a function so they won't be executed at load time and cause an error if utils hasn't loaded yet
     const properties = $.extend({}, this.getDefaults(), options);
     if (properties.id === '') {
-      properties.id = Utilities.generateGuid();
+      properties.id = ObjectUtils.generateGuid();
     }
     return properties;
   }
