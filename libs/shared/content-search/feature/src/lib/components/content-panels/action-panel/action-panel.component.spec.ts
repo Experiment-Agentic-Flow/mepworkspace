@@ -42,7 +42,7 @@ describe('ActionPanelComponent', () => {
       expect(addSelectedButton).not.toBeNull();
     });
 
-    it('should hide the action when no search result is selected', () => {
+    it('should disable the action when no search result is selected', () => {
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.selectedSearchResults$ = EMPTY;
       const fixture = TestBed.createComponent(ActionPanelComponent);
@@ -50,10 +50,11 @@ describe('ActionPanelComponent', () => {
 
       const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
 
-      expect(addSelectedButton).toBeNull();
+      expect(addSelectedButton).not.toBeNull();
+      expect(addSelectedButton.properties.disabled).toBeTruthy();
     });
 
-    it('should hide the action when more than one search result is selected', () => {
+    it('should disable the action when more than one search result is selected', () => {
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.selectedSearchResults$ = of(<any>[{}, {}]);
       const fixture = TestBed.createComponent(ActionPanelComponent);
@@ -61,7 +62,8 @@ describe('ActionPanelComponent', () => {
 
       const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
 
-      expect(addSelectedButton).toBeNull();
+      expect(addSelectedButton).not.toBeNull();
+      expect(addSelectedButton.properties.disabled).toBeTruthy();
     });
 
     it('should display default action text', () => {
