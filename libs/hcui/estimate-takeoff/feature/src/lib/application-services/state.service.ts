@@ -11,6 +11,7 @@ export abstract class StateService {
   abstract accessToken$: Observable<string>;
   abstract contentViewType$: Observable<ContentViewType>;
   abstract isEUContent$: Observable<boolean>;
+  abstract featureNewApplicationNavigation$: Observable<boolean>;
   abstract estimateIndustry$: Observable<DiscriminatorIndustry>;
   abstract featureFavoriteListMgmt$: Observable<boolean>;
   abstract isSwissRegion$: Observable<boolean>;

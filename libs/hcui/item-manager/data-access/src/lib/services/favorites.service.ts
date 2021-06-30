@@ -45,7 +45,6 @@ export class FavoritesService {
 
   private createBuildingDataFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number ) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
-        id: Guid.create().toString(),
         sourceId: searchItemData.fittingEntryID,
         source: Catalog.BuildingData,
         sortOrder: sortOrder,
@@ -61,7 +60,6 @@ export class FavoritesService {
 
   private createLuckinsUkFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
-        id: Guid.create().toString(),
         sourceId: searchItemData.tsiItemCode,
         source: Catalog.Luckins,
         sortOrder: sortOrder,
@@ -77,7 +75,6 @@ export class FavoritesService {
 
   private createLuckinsIGHFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
-        id: Guid.create().toString(),
         sourceId: searchItemData.tsiItemCode,
         source: Catalog.LuckinsIGH,
         sortOrder: sortOrder,
@@ -93,7 +90,6 @@ export class FavoritesService {
 
   private createTopazUsFavoriteItem(favoriteId: string, searchItemData: any,sortOrder: number ) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
-        id: Guid.create().toString(),
         sourceId: searchItemData.fittingEntryID,
         source: Catalog.TopazNaElectrical,
         sortOrder: sortOrder,
@@ -109,7 +105,6 @@ export class FavoritesService {
 
   private createTopazCaFavoriteItem(favoriteId: string, searchItemData: any,sortOrder: number ) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
-        id: Guid.create().toString(),
         sourceId: searchItemData.fittingEntryID,
         source: Catalog.TopazNaElectrical,
         sortOrder: sortOrder,
@@ -126,7 +121,6 @@ export class FavoritesService {
 
   private createItemLibraryFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number ) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
-      id: Guid.create().toString(),
       sourceId: searchItemData.id,
       source: Catalog.ItemLibrary,
       sortOrder: sortOrder,
@@ -142,7 +136,6 @@ export class FavoritesService {
 
   private createAssembliesFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number ) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
-        id: Guid.create().toString(),
         sourceId: searchItemData.assemblyId,
         source: Catalog.Assemblies,
         sortOrder: sortOrder,
