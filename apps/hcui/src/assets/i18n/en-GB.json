@@ -655,7 +655,8 @@
       "nameLabel": "Name",
       "namePlaceholder": "Enter name",
       "nameRequired": "Name is required",
-      "scaleLabel": "Scale"
+      "scaleLabel": "Scale",
+      "doNotAskAgainThisSession": "Don't ask me again this session"
     },
     "deleteTakeoff": {
       "title": "Delete Takeoff",
