@@ -23,7 +23,6 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -52,7 +51,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   featureWbs;
   customItemsDataSource: DataSource;
   activeBottomPanel: string;
-  activeDrawing: Drawing;
+  activeDrawing: any = { }; //Needed here
   alive = true;
   calculatedScale = null;
   contextInfo = null;

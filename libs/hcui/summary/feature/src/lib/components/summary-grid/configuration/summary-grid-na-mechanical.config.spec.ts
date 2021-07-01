@@ -44,7 +44,7 @@ describe('SummaryGridNaMechanicalConfig', () => {
       'itemId',
       'itemType',
       'catalogNumber',
-      'drawingName',
+      'drawingId',
       'itemDescription',
       'sizeString',
       'manufacturer',

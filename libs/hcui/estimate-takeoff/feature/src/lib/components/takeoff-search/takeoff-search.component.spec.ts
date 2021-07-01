@@ -183,6 +183,7 @@ describe('TakeoffSearchComponent', () => {
     ];
     spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
     spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
+    spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(undefined));
 
     const contentSearchService = TestBed.inject(ContentSearchService);
     const addItemSubject = new Subject();
@@ -201,7 +202,7 @@ describe('TakeoffSearchComponent', () => {
       estimateId: 'estimate-1',
       contentProvider: contentProviders[0],
       drawingId: 'estimate-1',
-      drawingName: 'en.noDrawing'
+      drawingName: undefined
     };
     expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
   });
@@ -404,6 +405,7 @@ describe('TakeoffSearchComponent', () => {
         of([{ providerKey: 'key-1' }, { providerKey: 'key-2' }])
       );
       spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
+      spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(undefined));
       spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider');
 
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
@@ -436,6 +438,7 @@ describe('TakeoffSearchComponent', () => {
       const addItemSubject = new Subject();
 
       spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('Estimate_Id'));
+      spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(<Drawing>{}));
       spyOnProperty(stateService, 'contentProviders$').and.returnValue(
         of([{ providerKey: 'key-1' }, { providerKey: 'key-2' }])
       );
@@ -514,36 +517,6 @@ describe('TakeoffSearchComponent', () => {
     });
   });
 
-  it('should set activeDrawing', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const drawing: Drawing = {
-      id: 'id',
-      createdDate: 'createdDate',
-      drawingStatus: 'drawingStatus',
-      estimateId: 'estimateId',
-      imagePath: '',
-      isConverting: false,
-      isDigitalDrawing: false,
-      isNoDrawing: true,
-      name: 'name',
-      order: 0,
-      originalFileName: 'originalFileName',
-      pageNumber: 0,
-      rotation: 0,
-      scale: null,
-      scaleId: 'scaleId',
-      thumbnailPath: 'thumbnailPath',
-      userId: 'userId'
-    };
-    spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
-
-    const fixture = TestBed.createComponent(TakeoffSearchComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.activeDrawing).toEqual(drawing);
-  });
-
   it('should call createEstimateLineItemFromCatalog with activeDrawing details', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const contentProviders = [
@@ -555,24 +528,9 @@ describe('TakeoffSearchComponent', () => {
         contentSearchConfig: <any>{},
       },
     ];
-    const drawing: Drawing = {
+    const drawing: Drawing = <any>{
       id: 'id',
-      createdDate: 'createdDate',
-      drawingStatus: 'drawingStatus',
-      estimateId: 'estimateId',
-      imagePath: '',
-      isConverting: false,
-      isDigitalDrawing: false,
-      isNoDrawing: true,
       name: 'name',
-      order: 0,
-      originalFileName: 'originalFileName',
-      pageNumber: 0,
-      rotation: 0,
-      scale: null,
-      scaleId: 'scaleId',
-      thumbnailPath: 'thumbnailPath',
-      userId: 'userId'
     };
     spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
 
@@ -590,6 +548,7 @@ describe('TakeoffSearchComponent', () => {
     fixture.detectChanges();
     addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
     fixture.detectChanges();
+    const component = fixture.componentInstance;
 
     const expectedCreationConfig: EstimateLineItemCreationConfig = {
       itemId: '1',
@@ -599,5 +558,6 @@ describe('TakeoffSearchComponent', () => {
       drawingName: drawing.name
     };
     expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
+    expect(component.activeDrawing).toEqual(drawing);
   });
 });

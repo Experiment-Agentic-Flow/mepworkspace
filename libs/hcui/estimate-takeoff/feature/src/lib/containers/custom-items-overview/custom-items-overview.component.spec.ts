@@ -127,6 +127,11 @@ describe('CustomItemsOverviewComponent', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const estimateId = '88877434532432';
     stateService.selectedEstimateId$ = of(estimateId);
+    const drawing: Drawing = <any>{
+      id: 'id',
+      name: 'name',
+    };
+    spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
 
     const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
 
@@ -160,8 +165,8 @@ describe('CustomItemsOverviewComponent', () => {
       wbsMetadata: {},
       catalogNumber: '',
       measureType: null,
-      drawingId: estimateId,
-      drawingName: 'en.noDrawing'
+      drawingId: drawing.id,
+      drawingName: drawing.name
     };
     const eventOject = { estimateItem: estimateLineItem, node: selectedNode };
 
@@ -478,78 +483,39 @@ describe('CustomItemsOverviewComponent', () => {
   it('onAddTakeoffItemSubmitted should call addEstimateItem with activeDrawing details', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
-    const estimateItem = <EstimateLineItem>{
-      id: null,
-      catalog: null,
-      catalogNumber: null,
-      itemDescription: null,
-      discountMultiplier: null,
-      estimateId: null,
-      itemId: null,
-      itemType: null,
-      labor: null,
-      laborTotal: null,
-      manufacturer: null,
-      material: null,
-      measureType: null,
-      netPrice: null,
-      priceLaborUnit: null,
-      priceLaborUnitDisplayValue: null,
-      priceTotal: null,
-      sizeString: null,
-      sizes: null,
-      unitPrice: null,
-      quantity: null,
-      wbsMetadata: null,
-      isAssembly: false,
-    };
+    const estimateItem = <EstimateLineItem>{};
     const eventOject = { estimateItem: estimateItem, node: selectedNode };
-    const drawing: Drawing = {
+    const drawing: Drawing = <any>{
       id: 'id',
-      createdDate: 'createdDate',
-      drawingStatus: 'drawingStatus',
-      estimateId: 'estimateId',
-      imagePath: '',
-      isConverting: false,
-      isDigitalDrawing: false,
-      isNoDrawing: true,
-      name: 'name',
-      order: 0,
-      originalFileName: 'originalFileName',
-      pageNumber: 0,
-      rotation: 0,
-      scale: null,
-      scaleId: 'scaleId',
-      thumbnailPath: 'thumbnailPath',
-      userId: 'userId',
+      name: 'name'
     };
     spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
     const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
 
     const newEstimateItem = <EstimateLineItem>{
       id: null,
-      catalog: null,
-      catalogNumber: null,
-      itemDescription: null,
-      discountMultiplier: null,
-      estimateId: null,
-      itemId: null,
-      itemType: null,
-      labor: null,
-      laborTotal: null,
-      manufacturer: null,
-      material: null,
-      measureType: null,
-      netPrice: null,
-      priceLaborUnit: null,
-      priceLaborUnitDisplayValue: null,
-      priceTotal: null,
-      sizeString: null,
-      sizes: null,
-      unitPrice: null,
-      quantity: null,
-      wbsMetadata: null,
-      isAssembly: false,
+      catalog: undefined,
+      catalogNumber: undefined,
+      itemDescription: undefined,
+      discountMultiplier: undefined,
+      estimateId: undefined,
+      itemId: undefined,
+      itemType: undefined,
+      labor: undefined,
+      laborTotal: undefined,
+      manufacturer: undefined,
+      material: undefined,
+      measureType: undefined,
+      netPrice: undefined,
+      priceLaborUnit: undefined,
+      priceLaborUnitDisplayValue: undefined,
+      priceTotal: undefined,
+      sizeString: undefined,
+      sizes: undefined,
+      unitPrice: undefined,
+      quantity: undefined,
+      wbsMetadata: undefined,
+      isAssembly: undefined,
       drawingId: drawing.id,
       drawingName: drawing.name,
     };
@@ -565,24 +531,9 @@ describe('CustomItemsOverviewComponent', () => {
 
   it('should set activeDrawing', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    const drawing: Drawing = {
+    const drawing: Drawing = <any>{
       id: 'id',
-      createdDate: 'createdDate',
-      drawingStatus: 'drawingStatus',
-      estimateId: 'estimateId',
-      imagePath: '',
-      isConverting: false,
-      isDigitalDrawing: false,
-      isNoDrawing: true,
-      name: 'name',
-      order: 0,
-      originalFileName: 'originalFileName',
-      pageNumber: 0,
-      rotation: 0,
-      scale: null,
-      scaleId: 'scaleId',
-      thumbnailPath: 'thumbnailPath',
-      userId: 'userId'
+      name: 'name'
     };
     spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
 

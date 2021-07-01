@@ -262,12 +262,13 @@ describe('SummaryGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'drawingName',
+        propertyName: 'drawing',
         expected: {
-          dataField: 'drawingName',
+          dataField: 'drawingId',
           visible: false,
           allowFiltering: true,
-          allowGrouping: true
+          allowGrouping: true,
+          calculateDisplayValue: 'drawingName'
         },
       },
     ];

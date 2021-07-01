@@ -55,13 +55,14 @@ export class SummaryGridColumnDefinition {
     });
   }
 
-  get drawingName(): MEPColumnOptions {
+  get drawing(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'drawingId',
       caption: this.translocoService.translate('summary.grouping.drawing'),
       visible: false,
       allowFiltering: true,
       allowGrouping: true,
+      // This is used because we want to display the drawingName, even if the grouping is done by drawingId
       calculateDisplayValue: 'drawingName'
     });
   }
