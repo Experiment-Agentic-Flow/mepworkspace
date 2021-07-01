@@ -18,6 +18,8 @@ import { RequestOptions } from '../models/request-options';
 import { map, tap } from 'rxjs/operators';
 import { CalculateAssemblyPriceLaborRequest } from '../models/calculate-assembly-price-labor-request.model';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
+import {LogsFacade } from '@hcworkspace/logger';
+import { translate, TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
   providedIn: 'root',
@@ -36,7 +38,9 @@ export class EstimateLineItemService {
     @Inject(EstimateTakeoffConfig) private takeoffConfig: EstimateTakeoffConfig,
     private auditTrailLoadService: AuditTrailLoadService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private httpClient: HttpClient
+    private httpClient: HttpClient,
+    private logsFacade: LogsFacade,
+    private translocoService: TranslocoService,
   ) {
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
     this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
@@ -112,6 +116,7 @@ export class EstimateLineItemService {
       loadUrl: loadUrl,
       deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
       updateUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
+      errorHandler: (error) => this.onErrorHandler(error),
     };
 
     options.loadParams = {
@@ -230,6 +235,9 @@ export class EstimateLineItemService {
     };
 
     return options;
+  }
+  private onErrorHandler(error: Error){
+  this.logsFacade.saveLog(this.translocoService.translate("estimateTakeoff.changeNotSavedMessage")+`${error.message}`, 'error');
   }
 
   private buildFilter(filterOptions: FilterOptions) {

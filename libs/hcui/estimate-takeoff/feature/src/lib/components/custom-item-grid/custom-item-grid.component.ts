@@ -83,6 +83,10 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
       this.selectedRows.next(e.selectedRowsData);
     };
+    this.gridOptions.errorRowEnabled = false;
+    this.gridOptions.onDataErrorOccurred =(grid)=>{
+      grid.component.cancelEditData();
+    }
   }
 
   ngOnDestroy(): void {

@@ -18,6 +18,8 @@ import * as $ from 'jquery';
 import { RequestOptions } from '../models/request-options';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
+import { LogsFacade } from '@hcworkspace/logger';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('EstimateLineItemService', () => {
   const config: EstimateTakeoffConfig = <any>{};
@@ -27,14 +29,19 @@ describe('EstimateLineItemService', () => {
     const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
       getLoadFunction() {},
     };
+    const logsFacadeStub = <any>{
+      saveLog() {}
+    };
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [HttpClientTestingModule, TranslocoTestingModule],
+
       providers: [
         EstimateLineItemService,
         { provide: EstimateTakeoffConfig, useFactory: () => config },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub },
+        { provide: LogsFacade, useFactory: () => logsFacadeStub },
       ],
     });
   });
@@ -703,10 +710,36 @@ describe('EstimateLineItemService', () => {
     };
 
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    service.loadItems(null, 'test', requestOptions);
+    service.loadItems(null, 'test', requestOptions); 
 
     expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual(
       `${config.estimateLineItemURI}/estimatelineitem/records/custom-items`
     );
   });
+  
+  fit('should handle the error request',()=>{
+    const getStore = (options: AspNetData.Options) => {
+      const store = new CustomStore(options);
+     
+      store.load = (): any => {
+        return deferred.promise();
+      };
+      return store;
+    };
+    const options: AspNetData.Options = {
+      errorHandler: (error) => {},
+    };
+    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const logsFacade = TestBed.inject(LogsFacade);
+    const translocoService = TestBed.inject(TranslocoService);
+    
+    const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+    spyOn(logsFacade, 'saveLog');
+    spyOn(translocoService, 'translate').and.returnValue('changeNotSavedMessage');
+
+    createStoreSpy.calls.first().args[0].errorHandler(<any>{ message: 'error' });
+    estimateLineItemService.loadItems()
+
+    expect(logsFacade.saveLog).toHaveBeenCalledWith('changeNotSavedMessage', 'error');
+  })
 });
