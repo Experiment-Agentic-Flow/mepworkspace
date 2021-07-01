@@ -804,6 +804,18 @@ describe('GraphicalTakeoffComponent', () => {
         expect(updateScaleSpy).toHaveBeenCalledWith(mockDrawingId, 0.5);
       });
 
+      it('updateAnnotationsAndEstimateItemsForScaleChange() should not update scale if ScaleMultiplierRatio = NaN ', () => {
+        const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+        const updateScaleSpy = spyOn(graphicalTakeoffFacade, 'updateScale');
+        const mockDrawingId = '1234';
+        const mockScale = <any>{ previousScale: { id: 'test-scale-1' }, newScale: { id: 'test-scale-2' } };
+
+        spyOn(component, 'calculateScaleMultiplierRatio').and.returnValue(NaN);
+        component.activeDrawing = <any>{ id: mockDrawingId };
+        component.onScaleChanged(mockScale);
+        expect(updateScaleSpy).not.toHaveBeenCalled();
+      });
+
       it('calculateScaleMultiplierRatio should get the scale multipliers and return the ratio', () => {
         //returns '1' when getScaleMultiplier is called the first time, and returns '2' when called the second time.
         spyOn(component, 'getScaleMultiplier').and.returnValues(1, 2);
@@ -842,6 +854,18 @@ describe('GraphicalTakeoffComponent', () => {
         const result = component.getScaleMultiplier(mockScale);
 
         expect(result).toEqual((1000 / 500 / 96) * 2.54);
+      });
+
+      it('getScaleMultiplier should return NaN if scale is iso', () => {
+        const mockIsoScale = {
+          id: 'test-scale-1',
+          drawingLength: 0,
+          screenLength: 0,
+        };
+
+        const result = component.getScaleMultiplier(mockIsoScale);
+
+        expect(result).toEqual(NaN);
       });
 
       // it('onRotationChanged sets the current rotation', () => {
