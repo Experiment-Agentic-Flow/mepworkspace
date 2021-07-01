@@ -98,7 +98,7 @@ describe('AppMenuComponent', () => {
   describe('setActiveElement', () => {
     it('should change active element from EstimateTakeoff to Summary', () => {
       const menuTopItems: Menu[] = [];
-      let menuEstimates = new Menu();
+      const menuEstimates = new Menu();
       menuEstimates.text = 'leftNavigation.estimates';
       menuEstimates.link = '/estimates';
       menuEstimates.icon = 'icon-estimates.svg';
@@ -106,7 +106,7 @@ describe('AppMenuComponent', () => {
       menuEstimates.id = 'menuEstimates';
       menuTopItems.push(menuEstimates);
 
-      let menuSummary = new Menu();
+      const menuSummary = new Menu();
       menuSummary.text = 'leftNavigation.Summary';
       menuSummary.link = '/Summary';
       menuSummary.icon = 'icon-Summary.svg';
@@ -134,7 +134,7 @@ describe('AppMenuComponent', () => {
 
     it('search should stay active if currently active on estimate takeoff', () => {
       const menuTopItems: Menu[] = [];
-      let menuEstimates = new Menu();
+      const menuEstimates = new Menu();
       menuEstimates.text = 'leftNavigation.estimates';
       menuEstimates.link = '/estimates';
       menuEstimates.icon = 'icon-estimates.svg';
@@ -142,7 +142,7 @@ describe('AppMenuComponent', () => {
       menuEstimates.id = 'menuEstimates';
       menuTopItems.push(menuEstimates);
 
-      let menuSummary = new Menu();
+      const menuSummary = new Menu();
       menuSummary.text = 'leftNavigation.Summary';
       menuSummary.link = '/Summary';
       menuSummary.icon = 'icon-Summary.svg';
