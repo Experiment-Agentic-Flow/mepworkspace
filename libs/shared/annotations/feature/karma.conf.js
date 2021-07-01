@@ -17,7 +17,6 @@ module.exports = function (config) {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../../../testreports/shared-annotations-feature/coverage'),
       thresholds: {
-        emitWarning: true,
         global: {
           statements: 95,
           branches: 85,
