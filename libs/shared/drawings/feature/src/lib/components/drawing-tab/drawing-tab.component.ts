@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild} from '@angular/core';
 import { DrawingListModel} from '@hcworkspace/shared/drawings/feature';
 import { FileUploadedEvent, FileUploadErrorEvent} from '@hcworkspace/shared/drawings/feature';
 import { NgSelectComponent } from '@ng-select/ng-select';

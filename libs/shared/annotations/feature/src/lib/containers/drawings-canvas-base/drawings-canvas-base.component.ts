@@ -127,7 +127,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.lcFeatures$=this.stateService.lcFeatures$;
     this.startSubscriptions();
     this.defineObservables();
     if (this.activeDrawing?.id && !this.isNoDrawing) {
@@ -170,6 +169,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     );
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
+    this.lcFeatures$ = this.stateService.lcFeatures$;
   }
 
   startSubscriptions() {
