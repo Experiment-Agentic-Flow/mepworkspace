@@ -3,9 +3,8 @@ import { Scale } from '../models/scale-model';
 import { Drawing } from '../models/drawing-model';
 import { UnitOfMeasure } from '../models/uom-model';
 import { ConversionResult, Page } from '../models/conversion-result';
-import { UploadRequest } from '../models/upload-request';
 import { UploadRequestResponse } from '../models/upload-request-response';
-import { findIndex } from 'rxjs/operators';
+import * as _ from 'lodash';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
@@ -315,7 +314,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         userId: page.userId
       };
 
-      const conversionResults = state.conversionResults.map(x => Object.assign({}, x));
+      const conversionResults =  _.cloneDeep(state.conversionResults);
       const index = conversionResults?.findIndex((c) => c.conversionId === conversionId);
 
       if (index === -1) {
