@@ -193,7 +193,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.canvasDrawingChanged.emit({
             drawingId: drawing.id,
             isScaleSet: this.isScaleSet,
-            isDigitalDrawing: drawing.isDigitalDrawing
+            isDigitalDrawing: drawing.isDigitalDrawing,
+            drawingName: drawing.name
           });
         });
 
