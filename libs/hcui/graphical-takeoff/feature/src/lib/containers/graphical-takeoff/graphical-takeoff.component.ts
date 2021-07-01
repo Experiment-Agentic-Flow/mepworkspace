@@ -318,7 +318,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     // if the scaleMultiplier is 1 then we don't needs to update because the e.g old quantity = 10 then new-quantity = quantity * multiplier = 10
     // same applies to to annotations, Length will remain the same if multiplied by 1.
     //Any other value means you need to trigger an update.
-    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
+    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity && !isNaN(scaleMultiplier)) {
       this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplier);
     }
   }
