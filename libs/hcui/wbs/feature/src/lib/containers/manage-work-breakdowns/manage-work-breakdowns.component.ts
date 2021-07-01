@@ -86,6 +86,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     this.gridOptions.editing.mode = 'row';
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.paging.enabled = true;
+    this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.onRowRemoved = () => this.onRowRemoved();
     this.gridOptions.onRowValidating = (event: { isValid: boolean }) => this.onRowValidating(event);
