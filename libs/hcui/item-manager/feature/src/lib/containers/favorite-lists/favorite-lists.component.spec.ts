@@ -315,6 +315,34 @@ describe('FavoriteListsComponent', () => {
       expect(component.isDataLoaded).toBe(true);
       expect(component.gridOptions.dataSource).toEqual(<any>[{id: "12346", industry: "region.electrical"}]);
     });
+
+    it('Should set gridOptions datasource to include seed lists with matching companyRegion', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.favoriteLists$ = of(<any>[{id: "12346", industry: "Electrical", region: "UK", isSeedData: true}]);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      component.companyRegion = 'UK';
+      component.hasFavourites = false;
+
+      fixture.detectChanges();
+
+      expect(component.isDataLoaded).toBe(true);
+      expect(component.gridOptions.dataSource).toEqual(<any>[{id: "12346", industry: "region.electrical", region: "UK", isSeedData: true}]);
+    });
+
+    it('Should set gridOptions datasource to exclude seed lists without matching companyRegion', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.favoriteLists$ = of(<any>[{id: "12346", industry: "Electrical", region: "US", isSeedData: true}]);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      component.companyRegion = 'UK';
+      component.hasFavourites = false;
+
+      fixture.detectChanges();
+
+      expect(component.isDataLoaded).toBe(true);
+      expect(component.gridOptions.dataSource).toEqual(<any>[]);
+    });
   });
 
   describe('setToolbarItems', () => {
