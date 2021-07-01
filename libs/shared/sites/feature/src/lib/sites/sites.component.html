@@ -24,6 +24,7 @@
     <dx-data-grid
       #gridContainerSites
       id="gridSites"
+      [ngClass]="(isNewApplicationNavigationEnabled$ | async) ? 'sites-new-navigation' : 'sites-old-navigation'"
       noDataText="{{ t('noSite') }}"
       [dataSource]="sites$ | async"
       [showColumnLines]="false"
