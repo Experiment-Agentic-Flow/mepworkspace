@@ -383,11 +383,17 @@
     "teklamep-shared-filters": {
       "tags": []
     },
+    "shared-annotations-util": {
+      "tags": ["scope:shared", "type:util"]
+    },
     "shared-settings-feature": {
       "tags": ["scope:shared", "type:feature"]
     },
     "livecount-graphical-takeoff-feature": {
       "tags": ["scope:livecount", "type:feature"]
+    },
+    "shared-storage-util": {
+      "tags": ["scope:shared", "type:util"]
     }
   }
 }

@@ -125,7 +125,7 @@ export class CustomItemGridColumnDefinition {
       allowEditing: this.allowEditing,
       validationRules:[
         createRangeRule({
-          min: 0,
+          min: 1,
           message: this.translocoService.translate('estimateTakeoff.priceLaborValidationMessage'),
         })
       ]

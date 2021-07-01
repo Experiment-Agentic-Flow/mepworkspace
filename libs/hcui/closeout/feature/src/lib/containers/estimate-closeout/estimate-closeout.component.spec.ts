@@ -176,7 +176,6 @@ describe('EstimateCloseoutComponent', () => {
 
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
 
-
     const closeoutFacade = TestBed.inject(CloseoutFacade);
     spyOnProperty(closeoutFacade, 'lineItemTotalLabor$').and.returnValue(of(1.66));
     spyOnProperty(closeoutFacade, 'lineItemTotalPrice$').and.returnValue(of(28));
