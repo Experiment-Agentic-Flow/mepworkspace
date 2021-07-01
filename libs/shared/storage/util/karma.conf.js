@@ -17,7 +17,6 @@ module.exports = function(config) {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../../../testreports/shared-storage-util/coverage'),
       thresholds: {
-        emitWarning: true,
         global: {
           statements: 100,
           branches: 100,
