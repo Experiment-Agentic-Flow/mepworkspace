@@ -87,15 +87,31 @@ describe('FavoritesSearchAdapter', () => {
       expect(favoriteServiceStub.loadFavoriteItems).not.toHaveBeenCalled();
       expect(emits.length).toEqual(0);
     });
+
+    it('should return an empty list if search params are null', () => {
+      const favoriteServiceStub = TestBed.inject(FavoritesSearchService);
+      favoriteServiceStub.loadFavoriteItems = jasmine.createSpy('loadFavoriteItems');
+      const subject = TestBed.inject(FavoritesSearchAdapter);
+
+      let emits = [];
+      subject.runSearchQuery(null)
+      .subscribe(results => emits = results.data);
+
+      expect(favoriteServiceStub.loadFavoriteItems).not.toHaveBeenCalled();
+      expect(emits.length).toEqual(0);
+    });
   });
 
   describe('loadFilterCategories()', () => {
-    using.cases('Electrical', 'Mechanical')
-    .it('should return favorite lists that match the industry of the selected estimate', (industry) => {
-      const mockFavorite = <any>{ id: 'abc123', name: 'favetyfave', industry: industry };
-      const mockFavorite2 = <any>{ id: 'def456', name: 'flavetyflave', industry: industry };
+    using.cases(
+      ['Electrical', 'Mechanical'],
+      ['US','CH']
+    )
+    .it('should return favorite lists that match the industry and region of the selected estimate', (industry,region) => {
+      const mockFavorite = <any>{ id: 'abc123', name: 'favetyfave', industry: industry, region: region };
+      const mockFavorite2 = <any>{ id: 'def456', name: 'flavetyflave', industry: industry, region: region };
       const mockFavoriteList = [mockFavorite, mockFavorite2];
-      const mockSelectedEstimate = <any>{ industry: industry };
+      const mockSelectedEstimate = <any>{ industry: industry, region:region };
 
       const favoriteServiceStub = TestBed.inject(FavoritesSearchService);
       const listsSpy = spyOn(favoriteServiceStub, 'loadFavoriteLists').and.returnValue(of(mockFavoriteList));
@@ -113,6 +129,77 @@ describe('FavoritesSearchAdapter', () => {
       expect(emits.length).toEqual(2);
       expect(emits[0].filterKey).toEqual('abc123');
       expect(emits[1].filterKey).toEqual('def456');
+    });
+
+    it('should not return favorite lists that dont match the industry  of the selected estimate', () => {
+      const mockFavorite = <any>{ id: 'abc123', name: 'favetyfave', industry: "Electrical", region: "US" };
+      const mockFavorite2 = <any>{ id: 'def456', name: 'flavetyflave', industry: "Electrical", region: "CA" };
+      const mockFavoriteList = [mockFavorite, mockFavorite2];
+      const mockSelectedEstimate = <any>{ industry: "Mechanical", region:"US" };
+
+      const favoriteServiceStub = TestBed.inject(FavoritesSearchService);
+      const listsSpy = spyOn(favoriteServiceStub, 'loadFavoriteLists').and.returnValue(of(mockFavoriteList));
+
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.selectedEstimate$ = of(mockSelectedEstimate);
+
+      const subject = TestBed.inject(FavoritesSearchAdapter);
+
+      let emits = [];
+
+      subject.loadFilterCategories().subscribe(results => emits = results);
+
+      expect(listsSpy).toHaveBeenCalled();
+      expect(emits.length).toEqual(0);
+
+    });
+
+    it('should not return favorite lists that  match the industry but not the region of the selected estimate', () => {
+      const mockFavorite = <any>{ id: 'abc123', name: 'favetyfave', industry: "Electrical", region: "US" };
+      const mockFavorite2 = <any>{ id: 'def456', name: 'flavetyflave', industry: "Electrical", region: "CA" };
+      const mockFavoriteList = [mockFavorite, mockFavorite2];
+      const mockSelectedEstimate = <any>{ industry: "Electrical", region:"US" };
+
+      const favoriteServiceStub = TestBed.inject(FavoritesSearchService);
+      const listsSpy = spyOn(favoriteServiceStub, 'loadFavoriteLists').and.returnValue(of(mockFavoriteList));
+
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.selectedEstimate$ = of(mockSelectedEstimate);
+
+      const subject = TestBed.inject(FavoritesSearchAdapter);
+
+      let emits = [];
+
+      subject.loadFilterCategories().subscribe(results => emits = results);
+
+      expect(listsSpy).toHaveBeenCalled();
+      expect(emits.length).toEqual(1);
+      expect(emits[0].filterKey).toEqual('abc123');
+
+    });
+
+    it('should return favorite lists that  match the industry of the estimate but the favorite region is falsy ', () => {
+      const mockFavorite = <any>{ id: 'abc123', name: 'favetyfave', industry: "Electrical", region: "" };
+      const mockFavorite2 = <any>{ id: 'def456', name: 'flavetyflave', industry: "Electrical", region: "CA" };
+      const mockFavoriteList = [mockFavorite, mockFavorite2];
+      const mockSelectedEstimate = <any>{ industry: "Electrical", region:"US" };
+
+      const favoriteServiceStub = TestBed.inject(FavoritesSearchService);
+      const listsSpy = spyOn(favoriteServiceStub, 'loadFavoriteLists').and.returnValue(of(mockFavoriteList));
+
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.selectedEstimate$ = of(mockSelectedEstimate);
+
+      const subject = TestBed.inject(FavoritesSearchAdapter);
+
+      let emits = [];
+
+      subject.loadFilterCategories().subscribe(results => emits = results);
+
+      expect(listsSpy).toHaveBeenCalled();
+      expect(emits.length).toEqual(1);
+      expect(emits[0].filterKey).toEqual('abc123');
+
     });
 
     it('should sort the favorite list by non seed data and then by sort order', () => {
