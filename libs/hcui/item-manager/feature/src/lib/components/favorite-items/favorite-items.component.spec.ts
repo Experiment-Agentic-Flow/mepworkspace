@@ -420,4 +420,11 @@ describe('FavoriteItemsComponent', () => {
       expect(facadeSpy).toHaveBeenCalledWith(expectedCrumbs);
     });
   });
+
+  describe('importFiles', () => {
+    it('should throw not implemented error', () => {
+      expect(component.importFiles).toThrowError("Method not implemented.")
+
+    });
+  });
 });
