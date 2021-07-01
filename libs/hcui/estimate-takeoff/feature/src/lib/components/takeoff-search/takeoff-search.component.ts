@@ -16,6 +16,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   alive = true;
   isAddTakeoffBusy = false;
   estimateLineItem: EstimateLineItem;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   viewType$ = this.stateService.contentViewType$;
   currencySymbol$ = this.stateService.currencySymbol$;
@@ -89,6 +90,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => (this.userId = userId));
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
+    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   onEstimateLineItemQuantityChanged(quantity: number) {

@@ -26,6 +26,7 @@
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Tout",
+  "add": "Ajouter",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
@@ -655,7 +656,8 @@
       "nameLabel": "Nom",
       "namePlaceholder": "Entrer un nom",
       "nameRequired": "Le nom est requis",
-      "scaleLabel": "Échelle"
+      "scaleLabel": "Échelle",
+      "doNotAskAgainThisSession": "[Don't ask me again this session]"
     },
     "deleteTakeoff": {
       "title": "Supprimer la sélection",
@@ -1576,6 +1578,7 @@
   "toolbarTemplates": {
     "editItemTooltip": "Modifier l'article ",
     "deleteItemTooltip": "Supprimer l'article",
+    "removeItemTooltip": "Supprimer un article",
     "importList": "Liste d'importation"
   },
   "leftNavigation":{
