@@ -26,6 +26,7 @@
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Tout",
+  "add": "Ajouter",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
@@ -628,7 +629,10 @@
       "cancel": "Annuler"
     },
     "drawingScale": {
-      "noScaleSet": "Aucune échelle définie"
+      "noScaleSet": "Aucune échelle définie",
+      "isometricScaleName":"[Not To Scale / Isometric]",
+      "meters": "Mètres",
+      "feet": "Pieds"
     },
     "filterList": "Filtrer la liste",
     "footer": {
@@ -1573,6 +1577,7 @@
   "toolbarTemplates": {
     "editItemTooltip": "Modifier l'article ",
     "deleteItemTooltip": "Supprimer l'article",
+    "removeItemTooltip": "Supprimer un article",
     "importList": "Liste d'importation"
   },
   "leftNavigation":{

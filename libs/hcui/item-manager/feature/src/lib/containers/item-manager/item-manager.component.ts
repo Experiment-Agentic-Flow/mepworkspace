@@ -36,7 +36,6 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   sidePanelOpen = false;
   browserLang: string;
   toolbarItems: MEPToolbarItem[];
-  isToolbarDisabled = false;
   private activeArea$: Observable<{ id: string; isItemList: boolean; type: AreaType }>;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
 
@@ -99,21 +98,18 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
       }
     });
     
-    this.selectedItemId$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
-      this.isToolbarDisabled = !selectedItem;
-    });
-
     // delay to avoid eventchanged error - essentially waiting to update the value until it's already set
-    this.itemManagerFacade.toolbarItems$
+    combineLatest([this.itemManagerFacade.toolbarItems$, this.selectedItemId$])
       .pipe(
         takeWhile(() => this.alive),
         delay(5)
       )
-      .subscribe((items) => {
-        this.toolbarItems = items;
+      .subscribe(([toolbarItems, selectedId]) => {
+        this.toolbarItems = toolbarItems;
+        const isToolbarDisabled = !selectedId;
         this.toolbarItems?.forEach((value) => {
           if (value.template == 'editAction' || value.template == 'deleteAction') {
-            value.disableItem$ = of(this.isToolbarDisabled);
+            value.disableItem$ = of(isToolbarDisabled);
           }
         });
       });
@@ -136,6 +132,10 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
       }
       case 'delete': {
         this.deleteButtonClick();
+        break;
+      }
+      case 'importList': {
+        this.activeComponent.importFiles();
         break;
       }
       default: {
