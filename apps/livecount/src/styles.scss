@@ -1,7 +1,7 @@
-/* You can add global styles to this file, and also import other style files */
-@import './styles/variables.scss';
-@import './styles/bootstrap-overrides.scss';
-@import './styles/devextreme-overrides.scss';
+@import './styles/variables';
+@import './styles/bootstrap-overrides';
+@import './styles/devextreme-overrides';
+@import './styles/ngselect-overrides';
 @import './assets/icons/trimble-icons.css';
 
 @import '../../../trimbleStyles/ng-bootstrap-overrides/_tooltips.scss';
@@ -36,6 +36,7 @@ body {
   background-color: $honey_bg;
   font-family: $primary-font;
   font-size: $font-size-regular;
+  position: relative;
 }
 
 input {

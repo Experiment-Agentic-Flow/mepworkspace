@@ -26,6 +26,7 @@
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Alle",
+  "add": "Hinzufügen",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -628,7 +629,10 @@
       "cancel": "Abbrechen"
     },
     "drawingScale": {
-      "noScaleSet": "Kein Massstab gesetzt"
+      "noScaleSet": "Kein Massstab gesetzt",
+      "isometricScaleName":"[Not To Scale / Isometric]",
+      "meters": "Meter",
+      "feet": "Füße"
     },
     "filterList": "Liste filtern",
     "footer": {
@@ -652,7 +656,8 @@
       "nameLabel": "Name",
       "namePlaceholder": "Name eingeben",
       "nameRequired": "Name ist erforderlich",
-      "scaleLabel": "Masstab"
+      "scaleLabel": "Masstab",
+      "doNotAskAgainThisSession": "[Don't ask me again this session]"
     },
     "deleteTakeoff": {
       "title": "Artikel löschen",
@@ -1024,7 +1029,17 @@
     "perimeter": "Umfang",
     "area": "Bereich",
     "rectangleWorkspaceLabel": "[Workspace]",
-    "stickyNoteText": "Ihr Hinweis eingeben"
+    "stickyNoteText": "Ihr Hinweis eingeben",
+    "copy-paste": {
+      "rulesWarningMessages": {
+        "selectMinimumTwoPoints": "[You should select minimum 2 points.]",
+        "notSelectMultiPagePoints": "[You should not include in selection the multi-page run points.]",
+        "copyNotSupportedForSelectedAnnotations": "[Copy is not supported for the selected annotation(s).]",
+        "cannotPasteOnDrawingWithInvalidScale": "[Cannot paste on a drawing with an invalid scale.]]",
+        "cannotPasteOnDrawingWithIsometricScale": "[Cannot paste this annotation on a drawing with an isometric scale / not to scale.]",
+        "cannotPasteIsometricAnnotationOnScaledDrawing": "[Cannot paste this annotation on a scaled drawing.]"
+      }
+    }
   },
   "contacts": {
     "title": "Kontakte",
@@ -1563,6 +1578,7 @@
   "toolbarTemplates": {
     "editItemTooltip": "Artikel bearbeiten",
     "deleteItemTooltip": "Artikel löschen",
+    "removeItemTooltip": "Artikel entfernen",
     "importList": "Liste importieren"
   },
   "leftNavigation":{

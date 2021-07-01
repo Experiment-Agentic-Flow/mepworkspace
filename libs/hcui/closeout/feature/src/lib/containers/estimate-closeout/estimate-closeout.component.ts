@@ -93,8 +93,6 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
         this.closeoutFacade.loadFinalPricingUsingLineItemData(this.selectedEstimateId, lineItemPayload);
       });
 
-    this.closeoutFacade.loadSub();
-
     combineLatest([this.stateService.allEstimates$, this.closeoutFacade.finalPricing$])
       .pipe(
         takeWhile(() => this.alive),
