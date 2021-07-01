@@ -4,8 +4,8 @@ import * as sharedSettingsActions from '../+state/shared-settings.actions';
 import { UserSettingsState, initialState, reducer } from './shared-settings.reducer';
 
 describe('SharedSettingsDataAccess Reducer', () => {
-
-  beforeEach(() => {});
+  const userData = { 'id': 'test', 'value': { 'canvasSettings': { 'verticalLength': 'Elevation', 'adderValue': '50', 'showOnCanvas': true, 'polarSettings': { 'polarCountEnabled': true, 'angleInterval': 45 } } } };
+  beforeEach(() => { });
 
   describe('default', () => {
     it('should return init state', () => {
@@ -36,8 +36,8 @@ describe('SharedSettingsDataAccess Reducer', () => {
 
   describe('loadAllScalesSuccess', () => {
     it('should set scales and scalesLoading to false', () => {
-      const mockPayload = [{name:'scale1'}, {name: 'scale2'}];
-      const action = sharedSettingsActions.loadAllScalesSuccess({ scales: mockPayload});
+      const mockPayload = [{ name: 'scale1' }, { name: 'scale2' }];
+      const action = sharedSettingsActions.loadAllScalesSuccess({ scales: mockPayload });
       const result: UserSettingsState = reducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.scales).toEqual(mockPayload);
@@ -52,6 +52,26 @@ describe('SharedSettingsDataAccess Reducer', () => {
       const result = reducer(initialState, action);
 
       expect(result).toBe(initialState);
+    });
+  });
+
+  describe('UserSettingsLoaded', () => {
+    it('should call UserSettingsLoaded', () => {
+      const mockPayload = userData;
+      const action = sharedSettingsActions.UserSettingsLoaded({ payload: mockPayload });
+      const result: UserSettingsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.userSettings).toEqual(mockPayload);
+    });
+  });
+
+  describe('UserSettingsSaved', () => {
+    it('should call UserSettingsSaved', () => {
+      const mockPayload = userData;
+      const action = sharedSettingsActions.UserSettingsSaved({ payload: mockPayload });
+      const result: UserSettingsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.userSettings).toEqual(mockPayload);
     });
   });
 });

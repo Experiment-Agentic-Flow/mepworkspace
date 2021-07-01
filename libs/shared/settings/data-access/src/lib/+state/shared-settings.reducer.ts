@@ -1,15 +1,18 @@
 import { createReducer, on, Action } from '@ngrx/store';
 import * as SharedSettingsActions from './shared-settings.actions';
+import { UserSettings } from '@hcworkspace/data-models/estimate-models';
 
-export const SHARED_SETTINGS_FEATURE_KEY = 'userSettings';
+export const SHARED_SETTINGS_FEATURE_KEY = 'settings';
 
 export interface UserSettingsState {
   symbolPoints: any;
   symbolPointsLoaded: boolean;
   symbolPointsError: boolean;
-  scales: any [];
+  scales: any[];
   scalesLoading: boolean;
   scalesError: boolean;
+  userSettingsLoaded: boolean;
+  userSettings: UserSettings;
 }
 
 export interface SharedSettingsPartialState {
@@ -24,6 +27,8 @@ export const initialState: UserSettingsState = {
   scales: null,
   scalesLoading: null,
   scalesError: null,
+  userSettingsLoaded: false,
+  userSettings: <UserSettings>{ value: null }
 };
 
 const sharedSettingsReducer = createReducer(
@@ -43,6 +48,18 @@ const sharedSettingsReducer = createReducer(
     ...state,
     scalesLoading: false,
     scalesError: true
+  })),
+
+  on(SharedSettingsActions.UserSettingsSaved, (state: UserSettingsState, action) => ({
+    ...state,
+    userSettings: action.payload,
+    userSettingsLoaded: true
+  })),
+
+  on(SharedSettingsActions.UserSettingsLoaded, (state: UserSettingsState, action) => ({
+    ...state,
+    userSettings: action.payload,
+    userSettingsLoaded: true
   })),
 );
 

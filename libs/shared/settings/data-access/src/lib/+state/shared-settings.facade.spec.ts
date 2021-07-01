@@ -84,4 +84,23 @@ describe('SharedSettingsDataAccessFacade', () => {
     subject.loadScalesSettings();
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
+
+  it('loadUserSettings should dispatch the action LoadUserSettings', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
+    const action = sharedSettingsActions.LoadUserSettings();
+    const subject = TestBed.inject(SharedSettingsFacade);
+    subject.loadUserSettings();
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+  });
+
+  it('should dispatch a SaveUserSettings action', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(SharedSettingsFacade);
+
+    subject.saveUserSettings({ canvasSettings: null });
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(sharedSettingsActions.SaveUserSettings({ payload:{canvasSettings: null}  }));
+  });
 });

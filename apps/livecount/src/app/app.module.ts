@@ -71,6 +71,7 @@ import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
+import { SharedSettingsDataAccessModule } from '@hcworkspace/shared/settings/data-access';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -106,7 +107,8 @@ import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hc
     StoreRouterConnectingModule.forRoot(),
     // initilize DevTools -> Redux
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
-    ApplicationSettingsModule.forRoot(applicationSettingsConfig)
+    ApplicationSettingsModule.forRoot(applicationSettingsConfig),
+    SharedSettingsDataAccessModule
   ],
   providers: [
     EstimatesGuard,

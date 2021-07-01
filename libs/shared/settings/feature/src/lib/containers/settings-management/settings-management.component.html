@@ -1,5 +1,5 @@
 <div class="user-settings-container" *transloco="let t">
-    <div class="settings-header">{{ t('userSettings.title') }}</div>
+    <div class="settings-header">{{ t('canvasSettings.title') }}</div>
     <dx-tab-panel
       #tabPanel
       class="tab-panel"
@@ -13,11 +13,17 @@
         <span class="label-weight">{{t(tab.name)}}</span>
       </div>
 
-      <div *dxTemplate="let tab of 'userSettings'">
-        <mep-user-settings
-          [userSettingsViewModel]="userSettingsViewModel"
-          (userSettingSavedEvent)="onUserSettingSaved($event)"
-        ></mep-user-settings>
+      <div *dxTemplate="let tab of 'canvasSettings'" class="settings-body">
+        <div class="row">
+          <div class="col-md-3 col-lg-2">
+            <mep-canvas-settings [canvasSettingsViewModel]="canvasSettingsData"
+              (canvasSettingsChanged)="onCanvasSettingsChanged($event)"></mep-canvas-settings>
+          </div>
+          <div class="offset-md-2 col-md-6">
+            <mep-polar-settings [polarSettingsViewModel]="polarSettingsData"
+              (polarSettingsChanged)="onPolarSettingsChanged($event)"> </mep-polar-settings>
+          </div>
+          </div>
       </div>
 
       <div *dxTemplate="let tab of 'scaleSettings'">
