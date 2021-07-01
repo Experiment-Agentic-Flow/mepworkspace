@@ -840,6 +840,16 @@ describe('ItemManagerListComponent', () => {
     });
   });
 
+  describe('importFiles', () => {
+    it('should throw not implemented error', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+
+      expect(component.importFiles).toThrowError("Method not implemented.")
+
+    });
+  });
+
   describe('calculateQuantityIsValue', () => {
     it('should return length based if quantity is greater than 0', () => {
 

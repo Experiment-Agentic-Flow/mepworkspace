@@ -26,6 +26,7 @@
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "All",
+  "add": "Add",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -627,7 +628,10 @@
       "cancel": "Cancel"
     },
     "drawingScale": {
-      "noScaleSet": "No Scale Set"
+      "noScaleSet": "No Scale Set",
+      "isometricScaleName":"Not To Scale / Isometric",
+      "meters": "Meter",
+      "feet": "Feet"
     },
     "filterList": "Filter list",
     "footer": {
@@ -1574,6 +1578,7 @@
   "toolbarTemplates": {
     "editItemTooltip": "Edit Item",
     "deleteItemTooltip": "Delete Item",
+    "removeItemTooltip": "Remove Item",
     "importList": "Import List"
   },
   "leftNavigation":{
