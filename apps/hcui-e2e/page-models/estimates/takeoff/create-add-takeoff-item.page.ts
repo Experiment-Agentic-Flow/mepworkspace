@@ -88,9 +88,9 @@ export class CreateAndAddTakeoffItemPage {
     priceLaborUnitLaborTabInputBox = element(by.id('tbPriceLaborUnit')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.tagName('input'));
     priceLaborPanel = element(by.id('priceLaborPanel')).element(by.css('div[class="panel-body"]'));
 
-    quantityWarningMessage = element(by.id('customItemSidePanel')).element(by.id('quantityForm-takeoff-add-custom-item-nongraphical')).element(by.css('div[class="t-input-error-message"]'));
-    takeoffQuantityWarningMessage = element(by.id('addTakeoffItemSlider')).element(by.id('quantityForm-takeoff-add-item')).element(by.css('div[class="t-input-error-message"]'));
-    itemDescriptionWarningMessage = element(by.id('item-catalog-description')).element(by.css('div[class="t-input-error-message"]'));
+    quantityWarningMessage = element(by.id('customItemSidePanel')).element(by.id('quantityForm-takeoff-add-custom-item-nongraphical')).element(by.css('div[class="theme-input-error-message"]'));
+    takeoffQuantityWarningMessage = element(by.id('addTakeoffItemSlider')).element(by.id('quantityForm-takeoff-add-item')).element(by.css('div[class="theme-input-error-message"]'));
+    itemDescriptionWarningMessage = element(by.id('item-catalog-description')).element(by.css('div[class="theme-input-error-message"]'));
 
     createItemButton = element(by.id('commonButtonContainer')).element(by.css('.action-button.btn.btn-secondary'));
     cancelButton = element(by.id('cancelQuantityForm-takeoff-add-custom-item-nongraphical'));
