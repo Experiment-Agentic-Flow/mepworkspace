@@ -8,8 +8,9 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SettingsResolverService } from './services/settings-resolver.service';
 import {DxDataGridModule, DxTabPanelModule} from 'devextreme-angular';
 import { SettingsManagementComponent } from './containers/settings-management/settings-management.component';
-import { UserSettingsComponent } from './components/user-settings/user-settings.component';
+import { CanvasSettingsComponent } from './components/canvas-settings/canvas-settings.component';
 import { ScaleSettingsComponent } from './components/scale-settings/scale-settings.component';
+import { PolarSettingsComponent } from './components/polar-settings/polar-settings.component';
 
 export const settingsRoutes: Route[] = [
   {
@@ -31,7 +32,7 @@ export const settingsRoutes: Route[] = [
     DxDataGridModule,
     NgSelectModule
   ],
-  declarations: [SettingsManagementComponent, UserSettingsComponent, ScaleSettingsComponent],
+  declarations: [SettingsManagementComponent, CanvasSettingsComponent, ScaleSettingsComponent, PolarSettingsComponent],
   exports: [SettingsManagementComponent, ScaleSettingsComponent, RouterModule],
   providers: [SettingsResolverService]
 })

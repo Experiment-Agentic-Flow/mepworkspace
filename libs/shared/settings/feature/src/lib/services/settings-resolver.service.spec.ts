@@ -1,17 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
+// import { StateService } from '../application-services/state.service';
 import { SettingsResolverService } from './settings-resolver.service';
+import { SharedSettingsFacade} from '../../../../data-access/src/lib/+state/shared-settings.facade';
+
 
 describe('SettingsResolverService', () => {
-  const stateServiceStub = <any> {
-    loadUserAppSettings() {},
+  const sharedSettingsFacadeStub = <any> {
+    loadUserSettings() {},
     userAppDataLoaded$: of()
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        { provide: StateService, useFactory: () => stateServiceStub }
+        { provide: SharedSettingsFacade, useFactory: () => sharedSettingsFacadeStub }
       ]
     }).compileComponents();
   });
