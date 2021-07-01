@@ -7,16 +7,22 @@ import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxDataGridModule } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
-import { Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { SitesComponent } from './sites.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import * as dialog from 'devextreme/ui/dialog';
+import { StateService } from '../application-services/state.service';
 
 describe('SitesComponent', () => {
   let component: SitesComponent;
   let fixture: ComponentFixture<SitesComponent>;
   let sitesFacadeStub: SitesFacade;
-
+  let sitesStateServiceStub: StateService;
+  
+  sitesStateServiceStub = <any> {
+    featureNewApplicationNavigation$: EMPTY
+  };
+  
   const testSite: Site = {
     id: '123',
     name: 'test',
@@ -102,6 +108,7 @@ describe('SitesComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SitesFacade, useValue: sitesFacadeStub },
+        { provide: StateService, useValue: sitesStateServiceStub },
       ],
     }).compileComponents();
   }));
@@ -116,6 +123,22 @@ describe('SitesComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureNewApplicationNavigation$ = of(true);
+    const newNavigationValues = [];
+
+    const fixture = TestBed.createComponent(SitesComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
+      newNavigationValues.push(value);
+      done();
+    });
+    expect(newNavigationValues.length).toBe(1);
+    expect(newNavigationValues[0]).toEqual(true);
+  });
+  
   it('should load all sites', async(() => {
     fixture.whenStable().then(() => {
       let emits: Site[];
