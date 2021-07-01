@@ -19,6 +19,7 @@ describe('AnnotationClipboard', () => {
     getActiveDrawingScale: () => {},
     bindObjectDecorations: () => {},
     saveObjects: () => {},
+    getLastCanvasPointer: () => {},
   };
 
   const clipboardRulesServiceStub: ClipboardRulesService = <any>{
@@ -77,6 +78,7 @@ describe('AnnotationClipboard', () => {
       },
       CanvasManager: {
         getActiveDrawingScale: {},
+        getLastCanvasPointer: { x: 1, y: 2 },
       },
       ObjectFactory: {
         getActiveProperties: {
@@ -120,9 +122,10 @@ describe('AnnotationClipboard', () => {
     );
     spyOn(annotationObjectStylerStub, 'setSpecialStyle');
 
+    spyOn(canvasManagerStub, 'bindObjectDecorations');
     spyOn(canvasManagerStub, 'getActiveCanvas').and.callFake(() => fabricCanvasMock);
     spyOn(canvasManagerStub, 'getActiveDrawingScale').and.callFake(() => spyResult.CanvasManager.getActiveDrawingScale);
-    spyOn(canvasManagerStub, 'bindObjectDecorations');
+    spyOn(canvasManagerStub, 'getLastCanvasPointer').and.callFake(() => spyResult.CanvasManager.getLastCanvasPointer);
     spyOn(canvasManagerStub, 'saveObjects');
 
     spyOn(ObjectUtils, 'getObjectsOfObject').and.callFake(() => spyResult.ObjectUtils.getObjectsOfObject);
@@ -319,10 +322,10 @@ describe('AnnotationClipboard', () => {
       expect(cloneObj.id).toBeDefined();
       expect(cloneObj.id).not.toEqual(initialActiveObject.id);
 
-      expect(spyResult.activeObject.x1).toEqual(initialActiveObject.x1 + initialActiveObject.left + 50);
-      expect(spyResult.activeObject.x2).toEqual(initialActiveObject.x2 + initialActiveObject.left + 50);
-      expect(spyResult.activeObject.y1).toEqual(initialActiveObject.y1 + initialActiveObject.top + 50);
-      expect(spyResult.activeObject.y2).toEqual(initialActiveObject.y2 + initialActiveObject.top + 50);
+      expect(spyResult.activeObject.x1).toEqual(initialActiveObject.x1 + spyResult.CanvasManager.getLastCanvasPointer.x);
+      expect(spyResult.activeObject.x2).toEqual(initialActiveObject.x2 + spyResult.CanvasManager.getLastCanvasPointer.x);
+      expect(spyResult.activeObject.y1).toEqual(initialActiveObject.y1 + spyResult.CanvasManager.getLastCanvasPointer.y);
+      expect(spyResult.activeObject.y2).toEqual(initialActiveObject.y2 + spyResult.CanvasManager.getLastCanvasPointer.y);
     });
 
     it('should save objects', () => {
