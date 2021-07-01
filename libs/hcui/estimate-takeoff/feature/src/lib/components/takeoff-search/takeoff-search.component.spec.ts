@@ -81,6 +81,7 @@ describe('TakeoffSearchComponent', () => {
     get selectedDrawing$() {
       return EMPTY;
     },
+    featureNewApplicationNavigation$: EMPTY,
   };
 
   const estimateTakeoffFacadeStub = <any>{
@@ -363,7 +364,9 @@ describe('TakeoffSearchComponent', () => {
     expect(estimateTakeoffFacade.updateSelectedLineItemQuantity).toHaveBeenCalledWith(100);
   });
 
-  it('should set the top position and height of add takeoff item slider panel', () => {
+  it('should set the top position and height of add takeoff item slider panel when the new application navigation is not enabled', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureNewApplicationNavigation$ = of(false);
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     fixture.detectChanges();
 
@@ -373,6 +376,20 @@ describe('TakeoffSearchComponent', () => {
 
     expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 95px)');
     expect(takeoffAddItemComponent.panelTopPosition).toEqual('95px');
+  });
+
+  it('should set the top position and height of add takeoff item slider panel when the new application navigation is enabled', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureNewApplicationNavigation$ = of(true);
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    fixture.detectChanges();
+
+    const takeoffAddItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 85px)');
+    expect(takeoffAddItemComponent.panelTopPosition).toEqual('85px');
   });
 
   describe('Show add item slider', () => {
@@ -491,7 +508,7 @@ describe('TakeoffSearchComponent', () => {
       const takeoffAddItemComponent = fixture.debugElement
         .query(By.directive(TakeoffAddItemComponent))
         .injector.get(TakeoffAddItemComponent);
-        takeoffAddItemComponent.sizeChanged.emit('size 1');
+      takeoffAddItemComponent.sizeChanged.emit('size 1');
 
       expect(estimateTakeoffFacade.setSelectedLineItemSize).toHaveBeenCalledWith('size 1');
     });

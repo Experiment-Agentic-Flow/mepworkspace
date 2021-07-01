@@ -44,6 +44,7 @@ describe('CustomItemsOverviewComponent', () => {
     get selectedDrawing$() {
       return EMPTY;
     },
+    featureNewApplicationNavigation$: EMPTY,
   };
 
   const estimateLineItemServiceStub: EstimateLineItemService = <any>{
@@ -348,7 +349,9 @@ describe('CustomItemsOverviewComponent', () => {
     expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
   });
 
-  it('should set the top position and height of selected custom item slider panel', () => {
+  it('should set the top position and height of selected custom item slider panel when the new application navigation is not enabled', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureNewApplicationNavigation$ = of(false);
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     fixture.detectChanges();
 
@@ -360,7 +363,23 @@ describe('CustomItemsOverviewComponent', () => {
     expect(takeoffAddItemComponent.panelTopPosition).toEqual('95px');
   });
 
-  it('should set the top position and height of create custom item slider panel', () => {
+  it('should set the top position and height of selected custom item slider panel when the new application navigation is enabled', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureNewApplicationNavigation$ = of(true);
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    fixture.detectChanges();
+
+    const takeoffAddItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 85px)');
+    expect(takeoffAddItemComponent.panelTopPosition).toEqual('85px');
+  });
+
+  it('should set the top position and height of add takeoff item slider panel when the new application navigation is not enabled', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureNewApplicationNavigation$ = of(false);
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     fixture.detectChanges();
 
@@ -370,6 +389,20 @@ describe('CustomItemsOverviewComponent', () => {
 
     expect(takeoffAddCustomItemComponent.panelHeight).toEqual('calc(100% - 95px)');
     expect(takeoffAddCustomItemComponent.panelTopPosition).toEqual('95px');
+  });
+
+  it('should set the top position and height of add takeoff item slider panel when the new application navigation is enabled', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureNewApplicationNavigation$ = of(true);
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    fixture.detectChanges();
+
+    const takeoffAddItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 85px)');
+    expect(takeoffAddItemComponent.panelTopPosition).toEqual('85px');
   });
 
   it('should call toggleManageWbsSlider with false on ngOnDestroy', () => {
