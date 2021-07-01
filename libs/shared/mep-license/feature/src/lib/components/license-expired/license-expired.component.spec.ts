@@ -1,64 +1,90 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { LicenseFacade, MepLicenseConfig, MepLicenseConfigService } from '@hcworkspace/shared/mep-license/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
 import { LicenseExpiredComponent } from './license-expired.component';
 
 describe('LicenseExpiredComponent', () => {
   const configStub: MepLicenseConfig = <any>{
     trialproductSKUs: [],
-    trimbleEcom: ''
+    trimbleEcom: '',
   };
 
   const licenseFacade = <any>{
-    trialExpired$ : EMPTY
+    trialExpired$: EMPTY,
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [LicenseExpiredComponent],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
-        { provide: MepLicenseConfigService, useFactory: () => configStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacade }
-      ]
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule],
+        declarations: [LicenseExpiredComponent],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: MepLicenseConfigService, useFactory: () => configStub },
+          { provide: LicenseFacade, useFactory: () => licenseFacade },
+        ],
+      }).compileComponents();
+    })
+  );
 
-  describe('TrailTranslationStrings', () => {
-    it('shoud set the trust expiration strings when account is truest trial', () => {
-      const mepLicenseConfigService: MepLicenseConfig = TestBed.inject(MepLicenseConfigService);
-      mepLicenseConfigService.trialproductSKUs = [<any>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST' }];
-
+  describe('TranslationStrings', () => {
+    it('The header text should be "We would hate to see you go!"', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.trialExpired$ = of(true);
 
       const fixture = TestBed.createComponent(LicenseExpiredComponent);
-      const component = fixture.componentInstance;
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translatedProperty = 'We would hate to see you go!';
+      spyOn(translocoService, 'translate').and.returnValue(translatedProperty);
+
+      fixture.detectChanges();
+      const selectedElement = fixture.debugElement.query(By.css('h1')).nativeElement;
+      const translationForSelectedElement = selectedElement.innerHTML;
       fixture.detectChanges();
 
-      expect(component.messageLocKey).toEqual('trialExpiredTruEstMessage');
-      expect(component.subscribeButtonLocKey).toEqual('subscribeTruEstMessage');
+      expect(translationForSelectedElement).toEqual(translatedProperty);
     });
 
-    it('shoud set the metrics expiration strings when account is metrics trial', () => {
-      const mepLicenseConfigService: MepLicenseConfig = TestBed.inject(MepLicenseConfigService);
-      mepLicenseConfigService.trialproductSKUs = [<any>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET' }];
-
+    it('The license expired message should be "Your free trial has expired..."', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.trialExpired$ = of(true);
 
       const fixture = TestBed.createComponent(LicenseExpiredComponent);
-      const component = fixture.componentInstance;
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translatedProperty =
+        "Your free trial has expired, but don't let your time with Estimation MEP come to an end! Click the button below to get an annual subscription.";
+      spyOn(translocoService, 'translate').and.returnValue(translatedProperty);
+
+      fixture.detectChanges();
+      const selectedElement = fixture.debugElement.query(By.css('.license-expired-message')).nativeElement;
+      const translationForSelectedElement = selectedElement.innerHTML;
       fixture.detectChanges();
 
-      expect(component.messageLocKey).toEqual('trialExpiredMetricsMessage');
-      expect(component.subscribeButtonLocKey).toEqual('subscribeMetricsMessage');
+      expect(translationForSelectedElement).toEqual(translatedProperty);
+    });
+
+    it('The submit button text should be "Subscribe to Estimation MEP"', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.trialExpired$ = of(true);
+
+      const fixture = TestBed.createComponent(LicenseExpiredComponent);
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translatedProperty = 'Subscribe to Estimation MEP';
+      spyOn(translocoService, 'translate').and.returnValue(translatedProperty);
+
+      fixture.detectChanges();
+      const selectedElement = fixture.debugElement.query(By.css('.submitButton')).nativeElement;
+      const translationForSelectedElement = selectedElement.innerHTML;
+      fixture.detectChanges();
+
+      expect(translationForSelectedElement).toEqual(translatedProperty);
     });
   });
-
   it('should open license subscription page in blank window', () => {
     const mepLicenseConfigService: MepLicenseConfig = TestBed.inject(MepLicenseConfigService);
     mepLicenseConfigService.trialproductSKUs = [<any>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET' }];
@@ -77,5 +103,5 @@ describe('LicenseExpiredComponent', () => {
     fixture.detectChanges();
 
     expect(window.open).toHaveBeenCalledWith('trimbleEcom', '_self');
-  })
+  });
 });

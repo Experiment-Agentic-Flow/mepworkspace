@@ -821,6 +821,18 @@ describe('GraphicalTakeoffComponent', () => {
         expect(updateScaleSpy).toHaveBeenCalledWith(mockDrawingId, 0.5);
       });
 
+      it('updateAnnotationsAndEstimateItemsForScaleChange() should not update scale if ScaleMultiplierRatio = NaN ', () => {
+        const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+        const updateScaleSpy = spyOn(graphicalTakeoffFacade, 'updateScale');
+        const mockDrawingId = '1234';
+        const mockScale = <any>{ previousScale: { id: 'test-scale-1' }, newScale: { id: 'test-scale-2' } };
+
+        spyOn(component, 'calculateScaleMultiplierRatio').and.returnValue(NaN);
+        component.activeDrawing = <any>{ id: mockDrawingId };
+        component.onScaleChanged(mockScale);
+        expect(updateScaleSpy).not.toHaveBeenCalled();
+      });
+
       it('calculateScaleMultiplierRatio should get the scale multipliers and return the ratio', () => {
         //returns '1' when getScaleMultiplier is called the first time, and returns '2' when called the second time.
         spyOn(component, 'getScaleMultiplier').and.returnValues(1, 2);
@@ -861,6 +873,18 @@ describe('GraphicalTakeoffComponent', () => {
         expect(result).toEqual((1000 / 500 / 96) * 2.54);
       });
 
+      it('getScaleMultiplier should return NaN if scale is iso', () => {
+        const mockIsoScale = {
+          id: 'test-scale-1',
+          drawingLength: 0,
+          screenLength: 0,
+        };
+
+        const result = component.getScaleMultiplier(mockIsoScale);
+
+        expect(result).toEqual(NaN);
+      });
+
       // it('onRotationChanged sets the current rotation', () => {
       //   component.currentRotation = -1;
       //   component.activeDrawing.rotation = 3;
@@ -876,7 +900,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
-        const canvasDrawingChanged = { drawingId: 'selectedDrawingId_1234', isScaleSet: true, isDigitalDrawing: true };
+        const canvasDrawingChanged = { drawingId: 'selectedDrawingId_1234', isScaleSet: true, isDigitalDrawing: true, drawingName: 'selectedDrawingName_5678' };
         component.onHandleOnCanvasDrawingChanged(canvasDrawingChanged);
 
         expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
@@ -888,7 +912,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
-        const canvasDrawingChanged = { drawingId: 'selectedDrawingId_1234', isScaleSet: true, isDigitalDrawing: false };
+        const canvasDrawingChanged = { drawingId: 'selectedDrawingId_1234', isScaleSet: true, isDigitalDrawing: false, drawingName: 'selectedDrawingName_5678' };
         component.onHandleOnCanvasDrawingChanged(canvasDrawingChanged);
 
         expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
@@ -1048,7 +1072,8 @@ describe('GraphicalTakeoffComponent', () => {
     const mockDrawingChangedEvent = {
       drawingId: 'selectedDrawingId_1234',
       isScaleSet: true,
-      isDigitalDrawing: true
+      isDigitalDrawing: true,
+      drawingName: 'selectedDrawingName_5678',
     };
 
     it('should hide the takeoff item slider', () => {
