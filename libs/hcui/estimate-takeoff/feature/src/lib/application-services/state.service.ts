@@ -33,5 +33,4 @@ export abstract class StateService {
   abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode);
   abstract toggleManageWbsSlider(isOpened: boolean);
   abstract isCustomizeAssemblyEnabled$: Observable<boolean>;
-
 }

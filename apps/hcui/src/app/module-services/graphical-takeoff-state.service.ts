@@ -93,9 +93,12 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   createEstimateLineItem = (estimateLineItemCreationConfig: EstimateLineItemCreationConfig) =>
     this.estimateLineItemService.createEstimateLineItemFromCatalog(estimateLineItemCreationConfig);
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
-  editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) => this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
-  toggleCanvasRefresh = (isCanvasRefreshEnabled: boolean) => this.annotationsFacade.toggleCanvasRefresh(isCanvasRefreshEnabled);
-  estimateItemServiceGetConfiguration = (datasource: DataSource, requestOptions: RequestOptions) => this.estimateLineItemService.getDataSourceConfiguration(datasource, requestOptions);
+  editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) =>
+    this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
+  toggleCanvasRefresh = (isCanvasRefreshEnabled: boolean) =>
+    this.annotationsFacade.toggleCanvasRefresh(isCanvasRefreshEnabled);
+  estimateItemServiceGetConfiguration = (datasource: DataSource, requestOptions: RequestOptions) =>
+    this.estimateLineItemService.getDataSourceConfiguration(datasource, requestOptions);
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
@@ -118,7 +121,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.estimateTakeoffFacade.setSelectedLineItemMeasureType(measureType);
   setSelectedLineItemSize = (size: string) => this.estimateTakeoffFacade.setSelectedLineItemSize(size);
   updateSelectedLineItemAssemblyDetails = (assemblyItems: EstimateLineItem[]) =>
-  this.estimateTakeoffFacade.updateSelectedLineItemAssemblyDetails(assemblyItems);
+    this.estimateTakeoffFacade.updateSelectedLineItemAssemblyDetails(assemblyItems);
+
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private config: DrawingsDataAccessConfig,
@@ -185,5 +189,4 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   ngOnDestroy() {
     this.alive = false;
   }
-
 }

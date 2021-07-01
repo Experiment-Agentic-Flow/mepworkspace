@@ -38,7 +38,6 @@ export class TakeoffAddItemComponent implements OnChanges, OnInit {
   @Input() isFormSubmitted: boolean = false;
   @Input() isCustomizeAssemblyEnabled: boolean;
 
-
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
   @Output() estimateLineItemQuantityCleared = new EventEmitter();
@@ -78,9 +77,11 @@ export class TakeoffAddItemComponent implements OnChanges, OnInit {
   onQuantityEdited(quantity: number) {
     this.estimateLineItemQuantityChanged.emit(quantity);
   }
-  onAssemblyItemChanged(assemblyItems:EstimateLineItem[]) {
+
+  onAssemblyItemChanged(assemblyItems: EstimateLineItem[]) {
     this.assemblyItemChanged.emit(assemblyItems);
   }
+  
   onTakeoffItemSubmitted(quantity: number) {
     this.isFormSubmitted = true;
 
@@ -152,10 +153,10 @@ export class TakeoffAddItemComponent implements OnChanges, OnInit {
     this.estimateLineItem.priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
   }
 
-  onSizeChanged(sizeId: string){
+  onSizeChanged(sizeId: string) {
     this.sizeChanged.emit(sizeId);
   }
-  
+
   get sizeString(): string {
     if (
       this.viewType === ContentViewType.Swiss ||

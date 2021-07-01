@@ -371,7 +371,7 @@ describe('EstimateTakeoff Reducer', () => {
           labor: 1,
           priceTotal: 1,
           laborTotal: 1,
-          children:[{qunatity:1}]
+          children: [{ qunatity: 1 }],
         },
       };
 
@@ -379,7 +379,7 @@ describe('EstimateTakeoff Reducer', () => {
         assemblyItems: <EstimateLineItem[]>[],
       });
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(localInitialState, action);
-      
+
       expect(updatedState.selectedEstimateLineItem.children).toEqual([]);
       expect(updatedState.selectedEstimateLineItem.priceTotal).toEqual(0);
       expect(updatedState.selectedEstimateLineItem.laborTotal).toEqual(0);
@@ -395,7 +395,9 @@ describe('EstimateTakeoff Reducer', () => {
         totalLabor: 4,
       };
 
-      const action = EstimateTakeoffActions.updateSelectedLineItemAssemblyDetailsCalculationSuccess({ calculated: payload });
+      const action = EstimateTakeoffActions.updateSelectedLineItemAssemblyDetailsCalculationSuccess({
+        calculated: payload,
+      });
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
 
       expect(updatedState.selectedEstimateLineItem.unitPrice).toEqual(1);

@@ -10,6 +10,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import { MockService } from 'ng-mocks';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
+import { assemblyQuantityChangedCalculationFailed } from './estimate-takeoff.actions';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -17,18 +18,22 @@ describe('EstimateTakeoffEffects', () => {
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     let estimateItemService: EstimateLineItemService = <any>{
-      addItem() { },
-      createLuckinsItemWithPrice() { },
-      createEstimateLineItem() { },
-      deleteEstimateLineItem() { },
-      calculateAssemblyPriceLabor() {return of()},
-      updateEstimateLineItemQuantity(){return of()},
-      reloadItems() {}
+      addItem() {},
+      createLuckinsItemWithPrice() {},
+      createEstimateLineItem() {},
+      deleteEstimateLineItem() {},
+      calculateAssemblyPriceLabor() {
+        return of();
+      },
+      updateEstimateLineItemQuantity() {
+        return of();
+      },
+      reloadItems() {},
     };
 
     let toastServiceStub: ToastService = <any>{
-      success(): any { },
-      error(message: string) { },
+      success(): any {},
+      error(message: string) {},
     };
 
     TestBed.configureTestingModule({
@@ -62,7 +67,7 @@ describe('EstimateTakeoffEffects', () => {
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
       const emits = [];
-      effect.createEstimateLineItem$.subscribe(action => emits.push(action));
+      effect.createEstimateLineItem$.subscribe((action) => emits.push(action));
       expect(emits[0]).toEqual(EstimateTakeoffActions.createLineItemSuccess({ item: estimateItem }));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -93,7 +98,9 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
-      estimateItemService.calculateAssemblyPriceLabor = jasmine.createSpy('calculateAssemblyPriceLabor').and.returnValue(of({}));
+      estimateItemService.calculateAssemblyPriceLabor = jasmine
+        .createSpy('calculateAssemblyPriceLabor')
+        .and.returnValue(of({}));
       lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: true });
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
@@ -107,7 +114,9 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
-      estimateItemService.calculateAssemblyPriceLabor = jasmine.createSpy('calculateAssemblyPriceLabor').and.returnValue(of({}));
+      estimateItemService.calculateAssemblyPriceLabor = jasmine
+        .createSpy('calculateAssemblyPriceLabor')
+        .and.returnValue(of({}));
       lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: false });
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
@@ -135,16 +144,20 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
-      estimateItemService.calculateAssemblyPriceLabor = jasmine.createSpy('calculateAssemblyPriceLabor').and.returnValue(of({}));
+      estimateItemService.calculateAssemblyPriceLabor = jasmine
+        .createSpy('calculateAssemblyPriceLabor')
+        .and.returnValue(of({}));
       lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: true });
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
       actions$.next(EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 3 }));
 
       const emits = [];
-      effect.takeoffAssemblyQuantityChanged$.subscribe(action => emits.push(action));
+      effect.takeoffAssemblyQuantityChanged$.subscribe((action) => emits.push(action));
 
-      expect(emits[0]).toEqual(EstimateTakeoffActions.assemblyQuantityChangedCalculationSuccess(<any>{ calculated: <any>{} }));
+      expect(emits[0]).toEqual(
+        EstimateTakeoffActions.assemblyQuantityChangedCalculationSuccess(<any>{ calculated: <any>{} })
+      );
     });
 
     it('should provide a notification when the calculation failed', () => {
@@ -152,7 +165,9 @@ describe('EstimateTakeoffEffects', () => {
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
       const errorMessage = { message: 'Server error' };
-      estimateItemService.calculateAssemblyPriceLabor = jasmine.createSpy('calculateAssemblyPriceLabor').and.returnValue(throwError(errorMessage));
+      estimateItemService.calculateAssemblyPriceLabor = jasmine
+        .createSpy('calculateAssemblyPriceLabor')
+        .and.returnValue(throwError(errorMessage));
       lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: true });
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
@@ -161,7 +176,7 @@ describe('EstimateTakeoffEffects', () => {
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');
 
-      effect.takeoffAssemblyQuantityChanged$.subscribe(action => {
+      effect.takeoffAssemblyQuantityChanged$.subscribe((action) => {
         expect(createToastSpy).toHaveBeenCalledTimes(1);
         expect(action).toEqual(EstimateTakeoffActions.assemblyQuantityChangedCalculationFailed());
       });
@@ -172,14 +187,16 @@ describe('EstimateTakeoffEffects', () => {
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
       const errorMessage = { message: 'Server error' };
-      estimateItemService.calculateAssemblyPriceLabor = jasmine.createSpy('calculateAssemblyPriceLabor').and.returnValue(throwError(errorMessage));
+      estimateItemService.calculateAssemblyPriceLabor = jasmine
+        .createSpy('calculateAssemblyPriceLabor')
+        .and.returnValue(throwError(errorMessage));
       lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: true });
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
       actions$.next(EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 3 }));
 
       const emits = [];
-      effect.takeoffAssemblyQuantityChanged$.subscribe(action => emits.push(action));
+      effect.takeoffAssemblyQuantityChanged$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.assemblyQuantityChangedCalculationFailed());
     });
@@ -194,14 +211,14 @@ describe('EstimateTakeoffEffects', () => {
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'success');
 
-      actions$.next(EstimateTakeoffActions.deleteLineItem({ itemId: "12345" }));
+      actions$.next(EstimateTakeoffActions.deleteLineItem({ itemId: '12345' }));
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
       const emits = [];
-      effect.deleteEstimateLineItem$.subscribe(action => emits.push(action));
+      effect.deleteEstimateLineItem$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemSuccess());
-      expect(serviceSpy).toHaveBeenCalledWith("12345")
+      expect(serviceSpy).toHaveBeenCalledWith('12345');
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.deleteEstimateLineItem()', () => {
@@ -210,13 +227,15 @@ describe('EstimateTakeoffEffects', () => {
       const createToastSpy = spyOn(toastServiceStub, 'error');
 
       const errorMessage = { message: 'Server error' };
-      estimateItemService.deleteEstimateLineItem = jasmine.createSpy('deleteEstimateLineItem').and.returnValue(throwError(errorMessage));
+      estimateItemService.deleteEstimateLineItem = jasmine
+        .createSpy('deleteEstimateLineItem')
+        .and.returnValue(throwError(errorMessage));
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
-      actions$.next(EstimateTakeoffActions.deleteLineItem({ itemId: "12345" }));
+      actions$.next(EstimateTakeoffActions.deleteLineItem({ itemId: '12345' }));
 
       const emits = [];
-      effect.deleteEstimateLineItem$.subscribe(action => emits.push(action));
+      effect.deleteEstimateLineItem$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       expect(createToastSpy).toHaveBeenCalled();
@@ -232,7 +251,7 @@ describe('EstimateTakeoffEffects', () => {
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
       const emits = [];
-      effect.deleteEstimateLineItemSuccess$.subscribe(action => emits.push(action));
+      effect.deleteEstimateLineItemSuccess$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemReloadSuccess());
       expect(serviceSpy).toHaveBeenCalled();
@@ -248,14 +267,14 @@ describe('EstimateTakeoffEffects', () => {
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'success');
 
-      actions$.next(EstimateTakeoffActions.updateLineItemQuantity({ itemId: "12345", quantity: 789 }));
+      actions$.next(EstimateTakeoffActions.updateLineItemQuantity({ itemId: '12345', quantity: 789 }));
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
       const emits = [];
-      effect.updateEstimateLineItemQuantity$.subscribe(action => emits.push(action));
+      effect.updateEstimateLineItemQuantity$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.updateLineItemQuantitySuccess());
-      expect(serviceSpy).toHaveBeenCalledWith("12345",789)
+      expect(serviceSpy).toHaveBeenCalledWith('12345', 789);
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.updateEstimateLineItemQuantity()', () => {
@@ -264,13 +283,15 @@ describe('EstimateTakeoffEffects', () => {
       const createToastSpy = spyOn(toastServiceStub, 'error');
 
       const errorMessage = { message: 'Server error' };
-      estimateItemService.updateEstimateLineItemQuantity = jasmine.createSpy('updateLineItemQuantity').and.returnValue(throwError(errorMessage));
+      estimateItemService.updateEstimateLineItemQuantity = jasmine
+        .createSpy('updateLineItemQuantity')
+        .and.returnValue(throwError(errorMessage));
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
-      actions$.next(EstimateTakeoffActions.updateLineItemQuantity({ itemId: "12345", quantity: 789 }));
+      actions$.next(EstimateTakeoffActions.updateLineItemQuantity({ itemId: '12345', quantity: 789 }));
 
       const emits = [];
-      effect.updateEstimateLineItemQuantity$.subscribe(action => emits.push(action));
+      effect.updateEstimateLineItemQuantity$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       expect(createToastSpy).toHaveBeenCalled();
@@ -282,26 +303,87 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
-      estimateItemService.calculateAssemblyPriceLabor = jasmine.createSpy('calculateAssemblyPriceLabor').and.returnValue(of({}));
-      lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: true,quantity:3,children:[] });
+      estimateItemService.calculateAssemblyPriceLabor = jasmine
+        .createSpy('calculateAssemblyPriceLabor')
+        .and.returnValue(of({}));
+      lineItemfacade.selectedLineItem$ = of(<any>{
+        isAssembly: true,
+        quantity: 3,
+        children: [{ quantity: 1 }, { quantity: 2 }],
+      });
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
       effect.takeoffAssemblyItemsChanged$.subscribe();
-      actions$.next(EstimateTakeoffActions.updateSelectedLineItemAssemblyDetails({ assemblyItems: <EstimateLineItem[]>{} }));
 
-      expect(estimateItemService.calculateAssemblyPriceLabor).toHaveBeenCalledWith(3, { isAssembly: true,quantity:3,children:[] });
+      actions$.next(
+        EstimateTakeoffActions.updateSelectedLineItemAssemblyDetails({ assemblyItems: <EstimateLineItem[]>{} })
+      );
+
+      expect(estimateItemService.calculateAssemblyPriceLabor).toHaveBeenCalledWith(3, {
+        isAssembly: true,
+        quantity: 3,
+        children: [{ quantity: 1 }, { quantity: 2 }],
+      });
     });
 
-     it('should NOT calculate assembly price/labor information when the children is not there', () => {
+    it('should NOT calculate assembly price/labor information when the assembly items are empty', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
-      estimateItemService.calculateAssemblyPriceLabor = jasmine.createSpy('calculateAssemblyPriceLabor').and.returnValue(of({}));
-      lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: true,quantity:3 });
+      estimateItemService.calculateAssemblyPriceLabor = jasmine
+        .createSpy('calculateAssemblyPriceLabor')
+        .and.returnValue(of({}));
+      lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: true, quantity: 3, children: [] });
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
       effect.takeoffAssemblyItemsChanged$.subscribe();
-      actions$.next(EstimateTakeoffActions.updateSelectedLineItemAssemblyDetails({ assemblyItems: <EstimateLineItem[]>{} }));
+      actions$.next(
+        EstimateTakeoffActions.updateSelectedLineItemAssemblyDetails({ assemblyItems: <EstimateLineItem[]>{} })
+      );
+
+      expect(estimateItemService.calculateAssemblyPriceLabor).not.toHaveBeenCalled();
+    });
+
+    it('should NOT calculate assembly price/labor information when the quantity is not greter than zero', () => {
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
+
+      estimateItemService.calculateAssemblyPriceLabor = jasmine
+        .createSpy('calculateAssemblyPriceLabor')
+        .and.returnValue(of({}));
+      lineItemfacade.selectedLineItem$ = of(<any>{
+        isAssembly: true,
+        quantity: 0,
+        children: [{ quantity: 1 }, { quantity: 2 }],
+      });
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+      effect.takeoffAssemblyItemsChanged$.subscribe();
+      actions$.next(
+        EstimateTakeoffActions.updateSelectedLineItemAssemblyDetails({ assemblyItems: <EstimateLineItem[]>{} })
+      );
+
+      expect(estimateItemService.calculateAssemblyPriceLabor).not.toHaveBeenCalled();
+    });
+
+    it('should NOT calculate assembly price/labor information when the selected line item is not an assembly', () => {
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
+
+      estimateItemService.calculateAssemblyPriceLabor = jasmine
+        .createSpy('calculateAssemblyPriceLabor')
+        .and.returnValue(of({}));
+      lineItemfacade.selectedLineItem$ = of(<any>{
+        isAssembly: false,
+        quantity: 3,
+        children: [{ quantity: 1 }, { quantity: 2 }],
+      });
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+      effect.takeoffAssemblyItemsChanged$.subscribe();
+      actions$.next(
+        EstimateTakeoffActions.updateSelectedLineItemAssemblyDetails({ assemblyItems: <EstimateLineItem[]>{} })
+      );
 
       expect(estimateItemService.calculateAssemblyPriceLabor).not.toHaveBeenCalled();
     });
@@ -310,38 +392,76 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
-      estimateItemService.calculateAssemblyPriceLabor = jasmine.createSpy('calculateAssemblyPriceLabor').and.returnValue(of({}));
-      lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: true,quantity:3,children:{} });
-
+      estimateItemService.calculateAssemblyPriceLabor = jasmine
+        .createSpy('calculateAssemblyPriceLabor')
+        .and.returnValue(of({}));
+      lineItemfacade.selectedLineItem$ = of(<any>{
+        isAssembly: true,
+        quantity: 3,
+        children: [{ quantity: 1 }, { quantity: 2 }],
+      });
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
-      actions$.next(EstimateTakeoffActions.updateSelectedLineItemAssemblyDetails({ assemblyItems: <EstimateLineItem[]>{} }));
+      actions$.next(
+        EstimateTakeoffActions.updateSelectedLineItemAssemblyDetails({ assemblyItems: <EstimateLineItem[]>{} })
+      );
 
       const emits = [];
-      effect.takeoffAssemblyItemsChanged$.subscribe(action => emits.push(action));
+      effect.takeoffAssemblyItemsChanged$.subscribe((action) => emits.push(action));
 
-      expect(emits[0]).toEqual(EstimateTakeoffActions.updateSelectedLineItemAssemblyDetailsCalculationSuccess(<any>{ calculated: <any>{} }));
+      expect(emits[0]).toEqual(
+        EstimateTakeoffActions.updateSelectedLineItemAssemblyDetailsCalculationSuccess(<any>{ calculated: <any>{} })
+      );
     });
 
-    it('should show a notification and failed action should dispatch when the calculation failed', () => {
+    it('should show a notification and failed action should dispatch when the calculation failed with updateSelectedLineItemAssemblyDetails', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
       const errorMessage = { message: 'Server error' };
-      estimateItemService.calculateAssemblyPriceLabor = jasmine.createSpy('calculateAssemblyPriceLabor').and.returnValue(throwError(errorMessage));
-      lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: true,quantity:3,children:[] });
 
+      lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: true, quantity: 3, children: [] });
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
-      actions$.next(EstimateTakeoffActions.updateSelectedLineItemAssemblyDetails({ assemblyItems: <EstimateLineItem[]>{} }));
+      actions$.next(
+        EstimateTakeoffActions.updateSelectedLineItemAssemblyDetails({ assemblyItems: <EstimateLineItem[]>{} })
+      );
 
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');
 
-      effect.takeoffAssemblyItemsChanged$.subscribe(action => {
+      const emits = [];
+
+      effect.takeoffAssemblyItemsChanged$.subscribe((action) => {
         expect(createToastSpy).toHaveBeenCalledTimes(1);
         expect(action).toEqual(EstimateTakeoffActions.updateSelectedLineItemAssemblyDetailsCalculationFailed());
+        emits.push(action);
       });
+    });
+
+    it('should dispatch a failure action assemblyQuantityChangedCalculationFailed when the calculation failed', () => {
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
+
+      const errorMessage = { message: 'Server error' };
+      estimateItemService.calculateAssemblyPriceLabor = jasmine
+        .createSpy('calculateAssemblyPriceLabor')
+        .and.returnValue(throwError(errorMessage));
+      lineItemfacade.selectedLineItem$ = of(<any>{
+        isAssembly: true,
+        quantity: 3,
+        children: [{ quantity: 1 }, { quantity: 2 }],
+      });
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+      actions$.next(
+        EstimateTakeoffActions.updateSelectedLineItemAssemblyDetails({ assemblyItems: <EstimateLineItem[]>{} })
+      );
+
+      const emits = [];
+      effect.takeoffAssemblyItemsChanged$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.updateSelectedLineItemAssemblyDetailsCalculationFailed());
     });
   });
 });

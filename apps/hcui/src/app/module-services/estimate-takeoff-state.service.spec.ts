@@ -13,7 +13,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{};
-  const drawingFacadeStub=<any>{};
+  const drawingFacadeStub = <any>{};
   const licenseFacadeStub = <any>{
     get featureWBS$() {
       return EMPTY;
@@ -259,5 +259,4 @@ describe('EstimateTakeoffStateService', () => {
 
     expect(emit[0]).toEqual(true);
   });
-  
 });

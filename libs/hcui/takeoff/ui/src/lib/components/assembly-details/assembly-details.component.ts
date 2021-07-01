@@ -1,4 +1,13 @@
-import { Component, Input, OnInit, OnChanges, SimpleChanges, ChangeDetectionStrategy, Output, EventEmitter } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnInit,
+  OnChanges,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+  Output,
+  EventEmitter,
+} from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
@@ -36,9 +45,8 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     }).calculateCellValue = (data) => {
       return data.quantity * (data.assemblyQuantity || 0);
     };
-  
-    this.gridOptions.onRowUpdated = this.onRowUpdated;
 
+    this.gridOptions.onRowUpdated = this.onRowUpdated;
   }
 
   ngOnInit() {
@@ -46,7 +54,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
       this.assemblyDetailsStorageKey = 'assembly-details-accordion-' + this.userId;
     }
     this.assemblyDetailsHeading = this.translocoService.translate('estimateTakeoff.addItem.assemblyDetails');
-    
+
     this.gridOptions.columns.find((column) => {
       return column.dataField === this.columnDefinitions.quantity.dataField;
     }).allowEditing = this.isCustomizeAssemblyEnabled;
@@ -74,9 +82,8 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     ];
   }
 
-   onRowUpdated = (event) => {
-    event.data.quantityManuallyChanged=true;
+  onRowUpdated = (event) => {
+    event.data.quantityManuallyChanged = true;
     this.assemblyItemChanged.emit(<any[]>this.gridOptions.dataSource);
-    
   };
 }

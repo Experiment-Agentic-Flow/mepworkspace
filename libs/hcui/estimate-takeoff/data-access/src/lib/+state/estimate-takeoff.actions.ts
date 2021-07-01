@@ -94,6 +94,7 @@ export const updateSelectedLineItemAssemblyDetailsCalculationSuccess = createAct
 export const updateSelectedLineItemAssemblyDetailsCalculationFailed = createAction(
   '[EstimateTakeoff] Update Line Item Assembly Details Calculation Failed'
 );
+
 const estimateTakeoffActions = union({
   assemblyQuantityChangedCalculationSuccess,
   assemblyQuantityChangedCalculationFailed,
@@ -117,7 +118,7 @@ const estimateTakeoffActions = union({
   setSelectedLineItemSize,
   updateSelectedLineItemAssemblyDetails,
   updateSelectedLineItemAssemblyDetailsCalculationSuccess,
-  updateSelectedLineItemAssemblyDetailsCalculationFailed
+  updateSelectedLineItemAssemblyDetailsCalculationFailed,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
