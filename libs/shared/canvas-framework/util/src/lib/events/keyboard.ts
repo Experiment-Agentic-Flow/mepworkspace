@@ -2,12 +2,15 @@ import ActiveCanvas from '../+state/active-canvas';
 import { ActiveKeys } from '../+state/active-keys';
 import ActiveRun from '../+state/active-run';
 import Constants from '../config/constants';
+import CallbackHandler from '../core/callback-handler';
 import Utilities from '../core/utilities';
 
 export default class KeyboardEvents {
   static bindKeyboardEvents() {
     var lastDownTarget: any;
     var element = document.getElementsByClassName('upper-canvas')[0] as HTMLElement;
+    let pasteInProgres: boolean = false;
+    let copyInProgres: boolean = false;
 
     $(document).mousedown(function (e: any) {
       if (lastDownTarget) {
@@ -20,6 +23,40 @@ export default class KeyboardEvents {
     });
 
     $(document).keydown(function (e: any) {
+      if (e.ctrlKey) {
+        if (e.keyCode === Constants.KEY_CODES.C) {
+          if (!copyInProgres) {
+            copyInProgres = true;
+
+            CallbackHandler.invoke({
+              name: Constants.CALLBACK.copyAnnotationsCallback,
+              type: 'keyboard',
+              data: {},
+            });
+
+            window.setTimeout(() => {
+              copyInProgres = false;
+            }, 500);
+          }
+        }
+
+        if (e.keyCode === Constants.KEY_CODES.V) {
+          if (!pasteInProgres) {
+            pasteInProgres = true;
+
+            CallbackHandler.invoke({
+              name: Constants.CALLBACK.pasteAnnotationsCallback,
+              type: 'keyboard',
+              data: {},
+            });
+
+            window.setTimeout(() => {
+              pasteInProgres = false;
+            }, 500);
+          }
+        }
+      }
+
       if (lastDownTarget === element && $(':focus').length === 0) {
         // monitor hot keys
         ActiveKeys.keys.pressedKeys[e.keyCode] = 1;
@@ -31,6 +68,7 @@ export default class KeyboardEvents {
         if (ActiveKeys.keys.activeCode === Constants.KEY_CODES.spacebar) {
           Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.hover);
         }
+
         ActiveCanvas.canvas.fire('key:down', e);
 
         return true;
