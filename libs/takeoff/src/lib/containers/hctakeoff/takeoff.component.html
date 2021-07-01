@@ -1,9 +1,12 @@
 <div id="takeoffMasterContainer" class="container-fluid takeoff-holder"
+  [ngClass]="{ 'takeoff-new-navigation-master-container': (isNewApplicationNavigationEnabled$ | async) }"
   [mepBusy]="(loadTickSheetBusy$  | async) === false || (takeoffDeleting$ | async)
   || (isCreatingJobItem$ | async)" mepBusySize="large" mepBusyPosition="centre" style="overflow:hidden;">
   <div class="row flex-x1-nowrap h-100">
-    <div class="col" style="padding-right: 0px;">
-
+    <div
+    [ngClass]="{ col: !(isNewApplicationNavigationEnabled$ | async) }"
+    [style.padding-right]="!(isNewApplicationNavigationEnabled$ | async) ? '0px' : ''"
+    >
       <!-- Pending command queue -->
       <div *ngIf="pendingCommands?.length > 1" class="card shadow fixed-top-right">
         <div class="card-body p-2">
@@ -11,9 +14,17 @@
           </canvas-toolbar>
         </div>
       </div>
-
       <!-- z-index: 300011 one less than nav.row.fixed-top-->
-      <div class="card fixed-left-panel" [ngClass]="{ 'expanded-left-panel' : collapseVisible }" id="pnlTicksheet">
+      <div class="card"
+        [ngClass]="[
+          (isNewApplicationNavigationEnabled$ | async)
+            ? 'takeoff-panel-new-navigation'
+            : 'fixed-left-panel',
+          collapseVisible && !(isNewApplicationNavigationEnabled$ | async) ? 'expanded-left-panel' : ''
+        ]"
+        [style.height]="(isNewApplicationNavigationEnabled$ | async) && collapseVisible ? '100%' : ''"
+        id="pnlTicksheet"
+      >
         <!-- Ticksheet -->
         <mep-takeoff-ticksheet [activeDrawing]="activeDrawing" [activeAuditTrail]="activeAuditTrail"
           [activeCommand]="activeCommand" [enableOST]="true" [activeRun]="activeRun"
@@ -51,12 +62,14 @@
         </div>
       </div>
       <!-- Canvas -->
-      <mep-canvas [canvasCommand]="activeCommand" [runValid]="runValid$ | async" [userSettings]="activeUserSettings" [appSettings]="appSettings"
-        [activeAnnotations]="activeAnnotations" [activeDrawing]="activeDrawing" [rotationChange]="currentRotation"
-        (dataChangedEvent)="onDataChanged($event)" (inputRequiredEvent)="onInputRequired($event)"
-        (notificationEvent)="onNotifyUser($event)" [tempAnnotations]="(allTakeoffs$ | async)"
-        [isListExpanded]="collapseVisible">
-      </mep-canvas>
+      <div [ngClass]="{'drawings-expanded-panel-new-navigation' : (isNewApplicationNavigationEnabled$ | async) && collapseVisible, 'drawings-collapsed-panel-new-navigation' : (isNewApplicationNavigationEnabled$ | async) && !collapseVisible}">
+        <mep-canvas [canvasCommand]="activeCommand" [runValid]="runValid$ | async" [userSettings]="activeUserSettings" [appSettings]="appSettings"
+          [activeAnnotations]="activeAnnotations" [activeDrawing]="activeDrawing" [rotationChange]="currentRotation"
+          (dataChangedEvent)="onDataChanged($event)" (inputRequiredEvent)="onInputRequired($event)"
+          (notificationEvent)="onNotifyUser($event)" [tempAnnotations]="(allTakeoffs$ | async)"
+          [isListExpanded]="collapseVisible">
+        </mep-canvas>
+      </div>
       <!-- <mep-canvas-rendering [canvasCommand]="activeCommand" [runValid]="runValid$ | async" [userSettings]="activeUserSettings" [appSettings]="appSettings"
         [activeAnnotations]="activeAnnotations" [activeDrawing]="activeDrawing" [rotationChange]="currentRotation"
         (dataChangedEvent)="onDataChanged($event)" (inputRequiredEvent)="onInputRequired($event)"
@@ -106,7 +119,7 @@
 </div>
 
 
-<div class="footer" *transloco="let t; read: 'takeoff.footer'">
+<div class="footer" *transloco="let t; read: 'takeoff.footer'" [ngClass]="{'footer-new-navigation' : (isNewApplicationNavigationEnabled$ | async)}">
   <div class="ticksheet-footer-controls">
     <div class="control-section section-totals">
       <mep-ticksheet-totals [fullScreenTicksheet]="false" [currencySymbol$]="currency$" [align]="'horizontal'"></mep-ticksheet-totals>
