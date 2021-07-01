@@ -20,21 +20,14 @@
 
   <ng-template #panelContent>
     <div class="manage-wbs-grid-container mep-grid mep-grid-compact">
+      <mep-toolbar
+          id="manageWbsActionToolBar"
+          [toolbarItems]="toolbarItems"
+          [toolbarHeight]= "35"
+          (actionItemClicked)="onActionItemClicked($event)"
+        >
+        </mep-toolbar>
       <mep-grid id="manageWbsGrid" [gridOptions]="gridOptions">
-        <div *mepTemplate="let data of 'editButtonsTemplate'">
-          <dx-button 
-          id="btnAdd" 
-          class="toolbar-button ticons ticons-add"
-          (click)="onAddNode()">
-          </dx-button>
-          <dx-button
-            id="btnDelete"
-            class="toolbar-button ticons ticons-trash_outline"
-            [disabled]="!(isEnableDeleteButton$ | async)"
-            (click)="deleteSelectedNode()"
-          >
-          </dx-button>
-        </div>
       </mep-grid>
     </div>
   </ng-template>
