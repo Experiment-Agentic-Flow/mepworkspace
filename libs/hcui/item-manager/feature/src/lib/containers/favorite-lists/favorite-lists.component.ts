@@ -171,7 +171,12 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       this.hasFavourites = list?.length > 0;
 
       // set translated values for display in grid but do not modify original objects
-      const i18nList = list?.map((item) => {
+      const i18nList = list?.filter((item) => {
+        if(item.isSeedData) {
+          return item.region == this.companyRegion;
+        }
+        return true;
+      }).map((item) => {
         const i18nIndustry = this.translocoService.translate(`region.${item?.industry?.toLowerCase()}`);
         return { ...item, industry: i18nIndustry };
       });
