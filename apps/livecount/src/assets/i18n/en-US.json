@@ -328,14 +328,6 @@
       "cancelButton": "Cancel",
       "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
     },
-    "workspaceProperties": {
-      "createWorkspace": "Create Workspace",
-      "cancelButton": "Cancel",
-      "saveButton": "Save",
-      "nameLabel": "Name",
-      "namePlaceholder": "Enter name",
-      "scaleLabel": "Scale"
-    },
     "footer": {
       "scale": "Scale"
     },
@@ -346,7 +338,17 @@
       "feet": "Feet"
     },
     "filterList": "Filter list",
-    "uploadYourDrawingsModalTitle": "Upload your drawings"
+    "uploadYourDrawingsModalTitle": "Upload your drawings",
+    "workspaceProperties": {
+      "createWorkspace": "Create Workspace",
+      "cancelButton": "Cancel",
+      "saveButton": "Save",
+      "nameLabel": "Name",
+      "namePlaceholder": "Enter name",
+      "nameRequired": "Name is required",
+      "scaleLabel": "Scale",
+      "doNotAskAgainThisSession": "Don't ask me again this session"
+    }
   },
   "takeoff": {
     "footer": {
@@ -358,8 +360,8 @@
       "zoomOut": "Zoom Out",
       "polygon": "Polygon",
       "dimension": "Dimension",
-      "highlighter": "Highlighter",
-      "rectangleWorkspace": "Rectangular Workspace"
+      "rectangleWorkspace": "Rectangular Workspace",
+      "highlighter": "Highlighter"
     },
     "drawingScale": {
       "noScale": "No Scale",
@@ -368,6 +370,8 @@
     }
   },
   "canvas": {
+    "endRun": "End Run",
+    "cancelRun": "Cancel Run",
     "perimeter": "Perimeter",
     "area": "Area",
     "rectangleWorkspaceLabel": "Workspace",

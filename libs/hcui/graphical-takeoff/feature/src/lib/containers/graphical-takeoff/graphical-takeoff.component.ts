@@ -16,7 +16,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
-import { distinctUntilChanged, filter, map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { delay, distinctUntilChanged, filter, map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent, CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -105,7 +105,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   viewType$ = this.stateService.contentViewType$;
   currencySymbol$ = this.stateService.currencySymbol$;
   isSliderOpened$ = this.stateService.isAddTakeoffItemSliderOpened$;
-  selectedEstimateLineItem$ = this.stateService.selectedLineItem$;
   currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
   TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
   isManageWbsSliderOpened$: Observable<boolean>;
@@ -169,7 +168,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stateService.createEstimateLineItem(creationConfig);
       });
 
-    this.selectedEstimateLineItem$
+    this.stateService.selectedLineItem$
       .pipe(
         takeWhile(() => this.alive),
         filter((selectedItem) => !!selectedItem)
@@ -253,7 +252,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         case Catalog.LuckinsIGH:
           return contentProviders.find((provider) => provider.providerKey === 'luckins-igh');
         case Catalog.TopazNaElectrical:
-          return contentProviders.find((provider) => provider.providerKey === 'topaz-electrical-us');
+          return contentProviders.find((provider) => provider.providerKey === 'topaz-electrical-us' || provider.providerKey === 'topaz-electrical-ca');
       }
     } else {
       return contentProviders.find((provider) => provider.providerKey === addedItem.providerKey);
@@ -312,7 +311,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     // if the scaleMultiplier is 1 then we don't needs to update because the e.g old quantity = 10 then new-quantity = quantity * multiplier = 10
     // same applies to to annotations, Length will remain the same if multiplied by 1.
     //Any other value means you need to trigger an update.
-    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
+    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity && !isNaN(scaleMultiplier)) {
       this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplier);
     }
   }
