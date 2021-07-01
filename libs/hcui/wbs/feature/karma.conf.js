@@ -17,7 +17,6 @@ module.exports = function(config) {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../../../testreports/hcui-wbs-feature/coverage'),
       thresholds: {
-        emitWarning: true,
         global: {
           statements: 100,
           branches: 100,
