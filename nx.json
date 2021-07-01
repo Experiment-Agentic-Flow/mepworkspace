@@ -391,6 +391,9 @@
     },
     "livecount-graphical-takeoff-feature": {
       "tags": ["scope:livecount", "type:feature"]
+    },
+    "shared-storage-util": {
+      "tags": ["scope:shared", "type:util"]
     }
   }
 }
