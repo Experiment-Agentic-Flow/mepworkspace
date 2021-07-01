@@ -8,9 +8,7 @@ import { AssemblyQuantityCellTemplate } from '../templates/assembly-quantity-cel
   providedIn: 'root',
 })
 export class AssemblyItemsGridDefinition {
-  constructor(private translocoService: TranslocoService,
-    private translocoLocaleService: TranslocoLocaleService
-    ) { }
+  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
 
   itemDescription = createColumnOptions({
     alignment: 'left',
@@ -44,10 +42,10 @@ export class AssemblyItemsGridDefinition {
     editorOptions: { format: '#0.00', step: 0 },
     validationRules: [
       createRangeRule({
-        min: 0.0
+        min: 0.0,
       }),
     ],
-    customizeText: (cellInfo: {value:number}) => this.localizeNumber(cellInfo.value, 2, 2),
+    customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
   });
 
   total = createColumnOptions({
@@ -59,6 +57,10 @@ export class AssemblyItemsGridDefinition {
     dataField: 'total',
     width: '20%',
   });
-  localizeNumber = (value:number, minimumFractionDigits: number, maximumFractionDigits:number) =>
-  this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {minimumFractionDigits, maximumFractionDigits})
+  
+  localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
+    this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
+      minimumFractionDigits,
+      maximumFractionDigits,
+    });
 }

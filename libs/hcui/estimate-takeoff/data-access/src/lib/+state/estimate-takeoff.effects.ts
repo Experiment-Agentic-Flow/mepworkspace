@@ -1,4 +1,4 @@
-import { concatMap, filter, withLatestFrom, switchMap } from 'rxjs/operators';
+import { concatMap, filter, withLatestFrom, switchMap, count } from 'rxjs/operators';
 import { catchError, map } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -104,21 +104,31 @@ export class EstimateTakeoffEffects {
   );
 
   takeoffAssemblyItemsChanged$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(EstimateTakeoffActions.updateSelectedLineItemAssemblyDetails),
-    withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$),
-    filter(([action, selectedEstimateLineItem]) => selectedEstimateLineItem.children && selectedEstimateLineItem.isAssembly),
-    switchMap(([action, selectedEstimateLineItem]) => {
-      return this.estimateItemService.calculateAssemblyPriceLabor(selectedEstimateLineItem.quantity, selectedEstimateLineItem).pipe(
-        map((response) => {
-          return EstimateTakeoffActions.updateSelectedLineItemAssemblyDetailsCalculationSuccess({ calculated: response });
-        }),
-        catchError(() => {
-          this.toastService.error('Assembly price and labor information could not be calculated');
-          return of(EstimateTakeoffActions.updateSelectedLineItemAssemblyDetailsCalculationFailed());
-        })
-      );
-    })
-  )
-);
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.updateSelectedLineItemAssemblyDetails),
+      withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$),
+      filter(
+        ([action, selectedEstimateLineItem]) =>
+          selectedEstimateLineItem &&
+          selectedEstimateLineItem.isAssembly &&
+          selectedEstimateLineItem.quantity > 0 &&
+          selectedEstimateLineItem.children.length > 0
+      ),
+      switchMap(([action, selectedEstimateLineItem]) => {
+        return this.estimateItemService
+          .calculateAssemblyPriceLabor(selectedEstimateLineItem.quantity, selectedEstimateLineItem)
+          .pipe(
+            map((response) => {
+              return EstimateTakeoffActions.updateSelectedLineItemAssemblyDetailsCalculationSuccess({
+                calculated: response,
+              });
+            }),
+            catchError(() => {
+              this.toastService.error('Assembly price and labor information could not be calculated');
+              return of(EstimateTakeoffActions.updateSelectedLineItemAssemblyDetailsCalculationFailed());
+            })
+          );
+      })
+    )
+  );
 }

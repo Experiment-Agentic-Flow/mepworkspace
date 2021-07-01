@@ -2385,7 +2385,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('Should return topaz-electrical-ca provider for TopazNaElectrical', () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      
+
       const contentProviders = [
         { providerKey: 'assemblies', name: 'assemblies' },
         { providerKey: 'building-data', name: 'building-data' },
@@ -2406,26 +2406,25 @@ describe('GraphicalTakeoffComponent', () => {
       );
 
       expect(contentProvider.name).toEqual('topaz-electrical-ca');
-    })
+    });
   });
 
   describe('Assembly Details change', () => {
     it('should call the updateSelectedLineItemAssemblyDetails state service when the assembly details is changed', () => {
-     
       const stateService = TestBed.inject(StateService);
       stateService.updateSelectedLineItemAssemblyDetails = jasmine.createSpy('updateSelectedLineItemAssemblyDetails');
-  
+
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-  
-      var estimationItem = { id: '123', children: [] } as EstimateLineItem;
+
+      let estimationItem = { id: '123', children: [] } as EstimateLineItem;
       component.estimateLineItem = estimationItem;
-      
+
       const assemblyItem = [{ quantity: 1 }, { quantity: 2 }] as EstimateLineItem[];
 
       component.onAssemblyItemChanged(assemblyItem);
       fixture.detectChanges();
-  
+
       expect(stateService.updateSelectedLineItemAssemblyDetails).toHaveBeenCalledWith(assemblyItem);
       expect(component.estimateLineItem.children).toEqual(assemblyItem);
     });

@@ -367,7 +367,7 @@ describe('TakeoffAddItemComponent', () => {
 
       expect(component.isFormSubmitted).toBe(true);
     });
-    
+
     it('should complete function if form is invalid', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
@@ -376,7 +376,7 @@ describe('TakeoffAddItemComponent', () => {
       fixture.detectChanges();
 
       spyOn(component.estimateLineItemSubmitted, 'emit');
-     
+
       component.onTakeoffItemSubmitted(3);
 
       expect(component.estimateLineItemSubmitted.emit).toHaveBeenCalled();
@@ -596,7 +596,7 @@ describe('TakeoffAddItemComponent', () => {
   describe('assemblyDetailsChange', () => {
     it('should emit asseblyChanged event while onAssemblyItemChanged', () => {
       const subject = TestBed.createComponent(TakeoffAddItemComponent).componentInstance;
-  
+
       const spyItemChanged = spyOn(subject.assemblyItemChanged, 'emit');
 
       const assemblyItem = [{ quantity: 1 }, { quantity: 2 }] as EstimateLineItem[];

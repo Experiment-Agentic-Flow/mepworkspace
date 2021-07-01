@@ -7,9 +7,11 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 describe('AssemblyItemsGridDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule,TranslocoLocaleModule.init()],
-      providers: [AssemblyItemsGridDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      providers: [
+        AssemblyItemsGridDefinition,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     });
   });
 

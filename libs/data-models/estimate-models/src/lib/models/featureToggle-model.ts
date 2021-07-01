@@ -88,5 +88,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_Features: false,
   TruEst_ImportFavourites: false,
   TruEst_CustomizeAssembly: false,
-  TruEst_LC_IsometricScale : false
+  TruEst_LC_IsometricScale: false
 };

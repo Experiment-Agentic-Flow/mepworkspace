@@ -13,7 +13,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AssemblyQuantityCellTemplate } from './components/assembly-details/templates/assembly-quantity-cell-template';
 import { DxDataGridModule } from 'devextreme-angular';
 
-
 @NgModule({
   imports: [
     CommonModule,
@@ -24,9 +23,19 @@ import { DxDataGridModule } from 'devextreme-angular';
     HcuiSharedFeatureModule,
     NgSelectModule,
     ReactiveFormsModule,
-    DxDataGridModule
+    DxDataGridModule,
   ],
-  declarations: [AssemblyDetailsComponent, TakeoffAddCustomItemComponent, TakeoffAddItemComponent,AssemblyQuantityCellTemplate],
-  exports: [AssemblyDetailsComponent, TakeoffAddCustomItemComponent, TakeoffAddItemComponent,AssemblyQuantityCellTemplate],
+  declarations: [
+    AssemblyDetailsComponent,
+    TakeoffAddCustomItemComponent,
+    TakeoffAddItemComponent,
+    AssemblyQuantityCellTemplate,
+  ],
+  exports: [
+    AssemblyDetailsComponent,
+    TakeoffAddCustomItemComponent,
+    TakeoffAddItemComponent,
+    AssemblyQuantityCellTemplate,
+  ],
 })
 export class HcuiTakeoffUiModule {}

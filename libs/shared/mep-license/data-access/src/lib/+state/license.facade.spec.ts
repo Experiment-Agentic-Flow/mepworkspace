@@ -8,7 +8,7 @@ import {
   ValidateLicense,
   RequestTrial,
   SameCustomerSelection,
-  NewCustomerSelection
+  NewCustomerSelection,
 } from './license.actions';
 import { licenseQuery } from './license.selectors';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
@@ -306,7 +306,7 @@ describe('LicenseFacade', () => {
 
     it('featureServerSideCalculations$ should return whether the current user has the TruEst_ServerSideCalculations feature flag', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
+      spyOn(mockStore, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.featureFlagData) {
           return of(<FeatureToggleData>{ TruEst_ServerSideCalculations: true });
         }
@@ -314,7 +314,7 @@ describe('LicenseFacade', () => {
       const facade: LicenseFacade = TestBed.inject(LicenseFacade);
 
       const emits = [];
-      facade.featureServerSideCalculations$.subscribe(data => emits.push(data));
+      facade.featureServerSideCalculations$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([true]);
     });
@@ -433,5 +433,4 @@ describe('LicenseFacade', () => {
 
     expect(emits).toEqual([true]);
   });
-  
 });

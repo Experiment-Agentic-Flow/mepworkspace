@@ -81,7 +81,7 @@ describe('GraphicalTakeoffStateService', () => {
       updateEstimateLineItemQuantity(itemId: string, quantity: number) {},
     };
 
-    const licenseFacadeStub = <any> {
+    const licenseFacadeStub = <any>{
       featureWBS$: of(false),
       featureBaseManageWBS$: of(false),
       featureFlagData$: of(),
@@ -504,7 +504,9 @@ describe('GraphicalTakeoffStateService', () => {
 
   it('should call updateSelectedLineItemAssemblyDetails', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.updateSelectedLineItemAssemblyDetails = jasmine.createSpy('updateSelectedLineItemAssemblyDetails');
+    estimateTakeoffFacade.updateSelectedLineItemAssemblyDetails = jasmine.createSpy(
+      'updateSelectedLineItemAssemblyDetails'
+    );
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
     const assemblyChanged = [{ quantity: 1 }, { quantity: 2 }] as EstimateLineItem[];
     service.updateSelectedLineItemAssemblyDetails(assemblyChanged);
