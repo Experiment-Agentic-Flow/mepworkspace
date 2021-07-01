@@ -6,7 +6,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, EMPTY, Observable } from 'rxjs';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 
 @Component({
   selector: 'hcworkspace-takeoff-search',
@@ -31,8 +30,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   userId: string = undefined;
   isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
   sizes$ = this.estimateTakeoffFacade.availableLineItemSizes$;
-  noDrawingName: string;
-  activeDrawing: Drawing;
+  activeDrawing = null;
 
   constructor(
     private contentSearchService: ContentSearchService,
@@ -46,8 +44,6 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.noDrawingName = this.translocoService.translate('noDrawing');
-
     const options = this.contentSearchService.options;
     options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
     // Load search configuration for the content providers (this is necessary to render the search bar)
@@ -73,8 +69,8 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
           // If activeDrawing it's undefined it means that the current drawing is "No drawing"
           // "No drawing" drawing has the same id with the estimate id (check loadDrawings$ effect)
-          drawingId: this.activeDrawing === undefined ? selectedEstimateId : this.activeDrawing.id,
-          drawingName: this.activeDrawing === undefined ? this.noDrawingName : this.activeDrawing.name
+          drawingId: this.activeDrawing == undefined ? selectedEstimateId : this.activeDrawing.id,
+          drawingName: this.activeDrawing?.name
         };
         this.estimateLineItemService.createEstimateLineItemFromCatalog(creationConfig);
       });

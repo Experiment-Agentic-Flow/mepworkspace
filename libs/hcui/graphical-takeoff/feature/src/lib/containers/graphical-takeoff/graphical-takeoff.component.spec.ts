@@ -1150,7 +1150,7 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(stateService, 'resetCurrentTakeoff');
       spyOn(stateService, 'createAnnotationGroup');
 
-      component.activeDrawing = <any>{ id: 'test-drawing-id' };
+      component.activeDrawing = { id: 'test-drawing-id' };
       component.selectedEstimateId = 'test-estimate-id';
       component.estimateLineItem = <EstimateLineItem>{
         measureType: 'count',
@@ -1184,7 +1184,7 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(stateService, 'resetCurrentTakeoff');
       spyOn(stateService, 'createAnnotationGroup');
 
-      component.activeDrawing = <any>{ id: 'test-drawing-id' };
+      component.activeDrawing = { id: 'test-drawing-id' };
       component.selectedEstimateId = 'test-estimate-id';
       component.estimateLineItem = <EstimateLineItem>{
         measureType: 'count',
@@ -1219,7 +1219,7 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(stateService, 'resetCurrentTakeoff');
       spyOn(stateService, 'createAnnotationGroup');
 
-      component.activeDrawing = <any>{ id: 'test-drawing-id' };
+      component.activeDrawing = { id: 'test-drawing-id' };
       component.selectedEstimateId = 'test-estimate-id';
       component.estimateLineItem = <EstimateLineItem>{
         measureType: 'count',
@@ -1250,7 +1250,7 @@ describe('GraphicalTakeoffComponent', () => {
       });
 
       component.estimateLineItem = <any>{ id: 'line-item-id', measureType: 'count' };
-      component.activeDrawing = <any>{ isDigitalDrawing: true };
+      component.activeDrawing = { isDigitalDrawing: true };
 
       component.ngOnInit();
       fixture.detectChanges(); // runs ngOnInit after setting up spies
@@ -1272,7 +1272,7 @@ describe('GraphicalTakeoffComponent', () => {
         measureType: 'count',
       });
 
-      component.activeDrawing = <any>{ id:'drawingId', isDigitalDrawing: true };
+      component.activeDrawing = { id:'drawingId', isDigitalDrawing: true };
       component.estimateLineItem = <any>{ id: '', measureType: null };
       component.ngOnInit();
       fixture.detectChanges(); // runs ngOnInit after setting up spies
@@ -1343,7 +1343,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      component.activeDrawing = <any>{
+      component.activeDrawing = {
         id: 'mockDrawingId1',
         name: 'MockSVGDrawing',
       };
@@ -1381,7 +1381,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      component.activeDrawing = <any>{
+      component.activeDrawing = {
         id: 'mockDrawingId1',
         name: 'MockSVGDrawing',
       };
@@ -1942,7 +1942,7 @@ describe('GraphicalTakeoffComponent', () => {
       const onMeasureTypeChangedSpy = spyOn(component, 'onMeasureTypeChanged');
 
       component.selectedEstimateId = 'estimate-id';
-      component.activeDrawing = <any>{ id: 'drawing-id' };
+      component.activeDrawing = { id: 'drawing-id' };
       component.newCustomItem = <any>{ id: 'custom-item-id' };
 
       component.handleCustomItemChanged(mockCustomItem);
@@ -1971,7 +1971,7 @@ describe('GraphicalTakeoffComponent', () => {
       const onMeasureTypeChangedSpy = spyOn(component, 'onMeasureTypeChanged');
 
       component.selectedEstimateId = 'estimate-id';
-      component.activeDrawing = <any>{ id: 'drawing-id' };
+      component.activeDrawing = { id: 'drawing-id' };
       component.newCustomItem = <any>{ id: 'custom-item-id', measureType: 'count' };
 
       component.handleCustomItemChanged(mockCustomItem);
@@ -2439,24 +2439,10 @@ describe('GraphicalTakeoffComponent', () => {
 
   it('should set activeDrawing', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    const drawing: Drawing = {
+    const drawing: Drawing = <any>{
       id: 'id',
-      createdDate: 'createdDate',
-      drawingStatus: 'drawingStatus',
-      estimateId: 'estimateId',
-      imagePath: '',
-      isConverting: false,
       isDigitalDrawing: false,
-      isNoDrawing: true,
-      name: 'name',
-      order: 0,
-      originalFileName: 'originalFileName',
-      pageNumber: 0,
-      rotation: 0,
-      scale: null,
-      scaleId: 'scaleId',
-      thumbnailPath: 'thumbnailPath',
-      userId: 'userId'
+      name: 'name'
     };
     stateService.selectedDrawing$ = of(drawing);
 

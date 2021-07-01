@@ -10,11 +10,10 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { combineLatest } from 'rxjs';
-import { distinctUntilChanged, take, takeWhile } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 
 @Component({
   selector: 'mep-custom-items-overview',
@@ -45,8 +44,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   selectedWbsNode$: Observable<WbsNode>;
   isBaseManageWbsEnabled$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
-  noDrawingName: string;
-  activeDrawing: Drawing;
+  activeDrawing = null;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   constructor(
@@ -57,7 +55,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.noDrawingName = this.translocoService.translate('noDrawing');
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(([selectedEstimateId, accessToken]) => {
@@ -117,19 +114,17 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
     this.stateService.selectedDrawing$
-    .pipe(
-      takeWhile(() => this.isAlive),
-      distinctUntilChanged()
-    )
-    .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.estimateItemService.updateCustomItemSpinnerSource(true);
-    eventObject.estimateItem.drawingId = this.activeDrawing === undefined ? this.selectedEstimateId : this.activeDrawing.id;
-    eventObject.estimateItem.drawingName = this.activeDrawing === undefined ? this.noDrawingName : this.activeDrawing.name;
-    this.stateService.addEstimateItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
+    let estimateLineItem: EstimateLineItem = eventObject.estimateItem as EstimateLineItem;
+    estimateLineItem.drawingId = this.activeDrawing == undefined ? this.selectedEstimateId : this.activeDrawing.id;
+    estimateLineItem.drawingName = this.activeDrawing?.name;
+    this.stateService.addEstimateItem(estimateLineItem, eventObject.node as WbsNode);
     this.isCustomFormSubmitted = true;
   }
 
@@ -168,8 +163,8 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     Object.keys(estimateTakeoffItem).forEach((key) => (estimateTakeoffItem[key] = estimateLineItem[key]));
     //id must be reset for the newly created custom-item
     estimateTakeoffItem.id = null;
-    estimateTakeoffItem.drawingId = this.activeDrawing === undefined ? this.selectedEstimateId : this.activeDrawing.id;
-    estimateTakeoffItem.drawingName = this.activeDrawing === undefined ? this.noDrawingName : this.activeDrawing.name;
+    estimateTakeoffItem.drawingId = this.activeDrawing == undefined ? this.selectedEstimateId : this.activeDrawing.id;
+    estimateTakeoffItem.drawingName = this.activeDrawing?.name;
 
     this.stateService.addEstimateItem(estimateTakeoffItem, node);
   }

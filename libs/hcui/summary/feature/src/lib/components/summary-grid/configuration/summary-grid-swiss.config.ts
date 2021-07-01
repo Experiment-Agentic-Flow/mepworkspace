@@ -32,7 +32,7 @@ export class SummaryGridSwissConfig {
     return [
       this.columnDefinitions.itemId,
       this.columnDefinitions.catalogNumber,
-      this.columnDefinitions.drawingName,
+      this.columnDefinitions.drawing,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.manufacturer,
       this.columnDefinitions.supplier,
