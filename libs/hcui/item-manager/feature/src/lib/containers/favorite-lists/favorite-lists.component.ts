@@ -229,7 +229,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
         if (dialogResult) {
           this.itemManagerFacade.deleteFavoriteList(this.selectedFavoriteList.id);
           this.setToolbarItems(); // clear toolbar selected button state
-          this.clearSelectedItem();
+          this.clearSelectedItem(true);
         }
       });
     }
@@ -244,7 +244,9 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     }
     this.itemManagerFacade.addFavoriteList(favorite);
     this.modal.instance.hide();
-    this.clearSelectedItem();
+    // new item should be selected but isn't, clearSelectedItem() here to disable the toolbar until we fix HON-10389
+    this.setToolbarItems();
+    this.clearSelectedItem(true); 
   }
 
   modalHide(data) {
@@ -292,15 +294,20 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       this.selectedFavoriteList = favoriteList[0];
       this.setToolbarItems();
     } else {
-      this.clearSelectedItem();
+      this.clearSelectedItem(true);
     }
   }
 
-  clearSelectedItem(): void {
-    this.itemManagerFacade.setSelectedItem(undefined);
-    this.mepGrid.dxGrid.instance.deselectAll();
+  clearSelectedItem(internalCall = false): void {
+    // ItemManager component calls clearSelectedItem from a hostlistener (click add button, etc), 
+    // check for this to avoid duplicate calls to setSelectedItem()
+    if ( internalCall ) {
+      this.itemManagerFacade.setSelectedItem(undefined);
+    }
+
+    this.mepGrid?.dxGrid?.instance?.deselectAll();
     this.selectedFavoriteList = null;
-    // this is so there is time for the modal to open before the click target is lost by resetting the toolbar
+    // ensure create button is clickable and buttons are enabled/disabled
     setTimeout(() => {
       this.setToolbarItems();
     }, 100);
