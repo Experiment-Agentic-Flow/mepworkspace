@@ -213,11 +213,11 @@ describe('FavoriteListsComponent', () => {
       })
     });
 
-    it('should set isDataLoaded', () => {     
+    it('should set isDataLoaded', () => {
       expect(component.isDataLoaded).toBe(true);
     });
 
-    it('filesLoadCompleted$: should call saveSeedData on the itemManager facade if the files array has items', () => {     
+    it('filesLoadCompleted$: should call saveSeedData on the itemManager facade if the files array has items', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       spyOn(itemManagerFacade,'saveSeedData');
 
@@ -227,7 +227,7 @@ describe('FavoriteListsComponent', () => {
       expect(itemManagerFacade.saveSeedData).toHaveBeenCalledWith(<any>["file1", "file2", "file3"]);
     });
 
-    it('filesLoadCompleted$: call setIsFavoriteDataLoaded on the itemManager facade if the files array is  empty', () => {     
+    it('filesLoadCompleted$: call setIsFavoriteDataLoaded on the itemManager facade if the files array is  empty', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       spyOn(itemManagerFacade,'saveSeedData');
       spyOn(itemManagerFacade,'setIsFavoriteDataLoaded')
@@ -238,7 +238,7 @@ describe('FavoriteListsComponent', () => {
       expect(itemManagerFacade.setIsFavoriteDataLoaded).toHaveBeenCalledWith(true);
     });
 
-     it('filesLoadCompleted$: call setIsFavoriteDataLoaded on the itemManager facade if the files array is  null', () => {     
+     it('filesLoadCompleted$: call setIsFavoriteDataLoaded on the itemManager facade if the files array is  null', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       spyOn(itemManagerFacade,'saveSeedData');
       spyOn(itemManagerFacade,'setIsFavoriteDataLoaded')
@@ -387,12 +387,22 @@ describe('FavoriteListsComponent', () => {
       expect(translateSpy).toHaveBeenCalledWith('toolbarTemplates.deleteItemTooltip');
     });
 
-    xit('should set edit and delete to disabled on the toolbar if isSeedData is true', () => {
-      // TODO
+    it('should set isSeedData to true on edit and delete templates if isSeedData is true', () => {
+      component.selectedFavoriteList = {isSeedData: true} as any;
+
+      component.setToolbarItems();
+
+      expect(component.toolbarItems[0].options.isSeedData).toBeTruthy();
+      expect(component.toolbarItems[1].options.isSeedData).toBeTruthy();
     });
 
-    xit('should set edit and delete to enabled on the toolbar if isSeedData is false', () => {
-      // TODO
+    it('should set isSeedData to false on edit and delete templates if isSeedData is false', () => {
+      component.selectedFavoriteList = {isSeedData: false} as any;
+
+      component.setToolbarItems();
+
+      expect(component.toolbarItems[0].options?.isSeedData).toBeFalsy();
+      expect(component.toolbarItems[1].options?.isSeedData).toBeFalsy();
     });
   });
 
@@ -841,7 +851,7 @@ describe('FavoriteListsComponent', () => {
     it('should clear the current selected favourite and then navigate to the favorite items component with the selected favorite list ID', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.clearSelectedFavorite = jasmine.createSpy('clearSelectedFavourite');
-      
+
       const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       const routerStub = <Router>TestBed.inject(Router);
@@ -897,8 +907,8 @@ describe('FavoriteListsComponent', () => {
       }
       const clickSpy = spyOn(component.importFilePicker.nativeElement,"click");
 
-      component.importFiles();   
-      
+      component.importFiles();
+
       expect(clickSpy).toHaveBeenCalled();
     });
   });
@@ -937,7 +947,7 @@ describe('FavoriteListsComponent', () => {
       const returnObj = {
         seedId: '60ccc3c34135482edccc4f03',
         Name: 'Malleable Iron, Black, 150#, Thread',
-        Industry: DiscriminatorIndustry.Mechanical,      
+        Industry: DiscriminatorIndustry.Mechanical,
         isSeedData: true,
         Items: [
           {
@@ -955,7 +965,7 @@ describe('FavoriteListsComponent', () => {
       file1["lastModifiedDate"] = "";
       file1["name"] = "filename";
       const fakeFile1 = <File>file1;
-           
+
 
       component.filesLoadCompleted$.pipe(skip(1)).subscribe(result => {
         expect(result[0]).toEqual(jasmine.objectContaining(returnObj));
@@ -968,8 +978,8 @@ describe('FavoriteListsComponent', () => {
           files: [fakeFile1]
         }
       });
-      
-     
+
+
     });
 
     it('should only emit valid items', (done) => {
@@ -984,14 +994,14 @@ describe('FavoriteListsComponent', () => {
         '_id': {
           '$oid': '60ccc3c34135482edccc4f03'
         },
-        'Name': ''  
+        'Name': ''
       }
 
       const file1 = new Blob([JSON.stringify(obj,null,2)], {type : 'application/json'});
       file1["lastModifiedDate"] = "";
       file1["name"] = "filename";
       const fakeFile1 = <File>file1;
-           
+
 
       component.filesLoadCompleted$.pipe(skip(1)).subscribe(result => {
         expect(result).toEqual([]);
@@ -1004,14 +1014,14 @@ describe('FavoriteListsComponent', () => {
           files: [fakeFile1]
         }
       });
-      
-     
+
+
     });
   });
 
   describe('validateSeedDataJson()', () => {
 
-   
+
     it('should return the string as a favoriteViewModel if valid and set isSeedData to true and seedId to the _id value', () => {
       const obj = {
         '_id': {
@@ -1040,7 +1050,7 @@ describe('FavoriteListsComponent', () => {
       const returnObj = {
         seedId: '60ccc3c34135482edccc4f03',
         Name: 'Malleable Iron, Black, 150#, Thread',
-        Industry: DiscriminatorIndustry.Mechanical,      
+        Industry: DiscriminatorIndustry.Mechanical,
         isSeedData: true,
         Items: [
           {
@@ -1060,12 +1070,12 @@ describe('FavoriteListsComponent', () => {
     });
 
     it('should return null and error to the console if the string errors while parsing', () => {
-      
+
       spyOn(console,'error');
 
       expect(component.validateSeedDataJson("")).toEqual(null);
       expect(console.error).toHaveBeenCalled();
-      
+
     });
 
 
@@ -1101,12 +1111,12 @@ describe('FavoriteListsComponent', () => {
       expect(console.error).toHaveBeenCalledWith("Seed data must have a name");
 
 
-      
+
     });
 
     it('should return null and error to the console if the _id is not set', () => {
       const obj = {
-      
+
         'Name': 'test',
         'name': 'test',
         'Industry': 'Mechanical',
@@ -1134,7 +1144,7 @@ describe('FavoriteListsComponent', () => {
       expect(console.error).toHaveBeenCalledWith(`Seed data (test):  doesnt contain a unique id to identify it by, $oid cant be empty`);
 
 
-      
+
     });
 
     it('should return null and error to the console if the industry is falsy', () => {
