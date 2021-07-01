@@ -17,7 +17,6 @@ module.exports = function(config) {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../testreports/ipaddress/coverage'),
       thresholds: {
-        emitWarning: true,
         global: {
           branches: 100,
           functions: 93,
