@@ -896,7 +896,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
-        const canvasDrawingChanged = { drawingId: 'selectedDrawingId_1234', isScaleSet: true, isDigitalDrawing: true };
+        const canvasDrawingChanged = { drawingId: 'selectedDrawingId_1234', isScaleSet: true, isDigitalDrawing: true, drawingName: 'selectedDrawingName_5678' };
         component.onHandleOnCanvasDrawingChanged(canvasDrawingChanged);
 
         expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
@@ -908,7 +908,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
-        const canvasDrawingChanged = { drawingId: 'selectedDrawingId_1234', isScaleSet: true, isDigitalDrawing: false };
+        const canvasDrawingChanged = { drawingId: 'selectedDrawingId_1234', isScaleSet: true, isDigitalDrawing: false, drawingName: 'selectedDrawingName_5678' };
         component.onHandleOnCanvasDrawingChanged(canvasDrawingChanged);
 
         expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
@@ -1068,7 +1068,8 @@ describe('GraphicalTakeoffComponent', () => {
     const mockDrawingChangedEvent = {
       drawingId: 'selectedDrawingId_1234',
       isScaleSet: true,
-      isDigitalDrawing: true
+      isDigitalDrawing: true,
+      drawingName: 'selectedDrawingName_5678',
     };
 
     it('should hide the takeoff item slider', () => {
