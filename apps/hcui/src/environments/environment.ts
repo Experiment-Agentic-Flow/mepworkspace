@@ -93,7 +93,7 @@ export const environment: IEnvironment = {
   },
   get favoriteURI() {
     return "https://dev-services.trimbleplatform.ninja/inventories/favorite";
-    // return "http://localhost:5025/inventories/favorite";
+   //return "http://localhost:5025/inventories/favorite";
   },
   get featureFlagURI() {
     return "https://dev-services.trimbleplatform.ninja/featureflags";

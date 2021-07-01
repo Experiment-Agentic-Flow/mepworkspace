@@ -47,6 +47,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   isManageWbsSliderOpened$: Observable<boolean>;
   noDrawingName: string;
   activeDrawing: Drawing;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   constructor(
     private stateService: StateService,
@@ -121,6 +122,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       distinctUntilChanged()
     )
     .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
+    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
