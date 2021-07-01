@@ -274,7 +274,8 @@ describe('TakeoffComponent', () => {
     bindObjectDecorations: () => null,
     getActiveCanvas: () => <Canvas>{ },
     getActiveDrawingScale: () => {},
-    saveObjects: () => null
+    saveObjects: () => null,
+    getLastCanvasPointer: () => {},
   };
 
   mockDrawings = [
