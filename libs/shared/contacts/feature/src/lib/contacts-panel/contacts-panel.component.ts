@@ -3,6 +3,8 @@ import { FormGroup, FormBuilder, AbstractControl, Validators } from '@angular/fo
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
+import { StateService } from '../application-services/state.service';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-contacts-panel',
@@ -20,6 +22,7 @@ export class ContactsPanelComponent implements OnInit {
   @Output() public contactChanged = new EventEmitter<any>();
 
   selectedCountry: { code: string; name: any };
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   @Input('selectedContact') set selectedContact(value: Contact) {
     this.currentSelectedContact = value;
@@ -39,10 +42,12 @@ export class ContactsPanelComponent implements OnInit {
   constructor(
     private formBuilder: FormBuilder,
     private confirmationDialog: ConfirmationDialog,
-    private transloco: TranslocoService
+    private transloco: TranslocoService,
+    private stateService: StateService
   ) {}
 
   ngOnInit(): void {
+    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
     this.initForm();
   }
 
