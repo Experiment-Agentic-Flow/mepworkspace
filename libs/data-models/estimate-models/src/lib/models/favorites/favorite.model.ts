@@ -5,6 +5,7 @@ import { Region } from "../settings-models/company-settings.model";
 
 export class FavoriteViewModel {
   id: string;
+  seedId?: string;
   name: string;
   industry: DiscriminatorIndustry;
   region?: Region;

@@ -154,7 +154,7 @@ export class CloseoutFacade {
 
 
   //BEGIN SUBCONTRACTORS
-  loadSub() {
+  loadSubcontractors() {
     this.store.dispatch(new LoadSub());
   }
 
