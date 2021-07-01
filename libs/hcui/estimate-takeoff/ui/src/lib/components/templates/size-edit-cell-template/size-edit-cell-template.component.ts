@@ -12,7 +12,7 @@ export class SizeEditCellTemplateComponent {
   constructor() {}
 
   changeSizeValue(cellInfo) {
-    cellInfo.data.sizeString = cellInfo.data.sizes.filter((x) => x !== '' && x !== null).join('x');
+    cellInfo.data.sizeString = cellInfo.data.sizes.filter((x) => !!x?.trim()).join('x');
     cellInfo.setValue(cellInfo.data.sizes);
   }
 
