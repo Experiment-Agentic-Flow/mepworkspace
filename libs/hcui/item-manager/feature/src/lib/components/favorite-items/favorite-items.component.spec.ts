@@ -115,7 +115,7 @@ describe('FavoriteItemsComponent', () => {
         { provide: FavoriteItemsGridConfig, useFactory: () => favoriteItemsGridConfigMock },
         { provide: ActivatedRoute, useFactory: () => activatedRouteMock },
         { provide: FavoritesService, useFactory: () => favoritesServiceMock },
-      
+
       ],
     }).compileComponents();
   });
@@ -178,13 +178,13 @@ describe('FavoriteItemsComponent', () => {
     });
 
     it('should set the selected favourite and grid datasource', () => {
-   
+
       expect(component.selectedFavorite).toEqual(<any>{
         id: "123456",
         items:[{id: "test"}]
       });
 
-      expect(component.gridOptions.dataSource).toEqual(<any>[{id: "test"}]);      
+      expect(component.gridOptions.dataSource).toEqual(<any>[{id: "test"}]);
     });
 
     it('should set hasFavoritesItems to true if the selectedFavorite has items', () => {
@@ -223,7 +223,7 @@ describe('FavoriteItemsComponent', () => {
 
       const addfavoriteItemSpy = spyOn(favoritesService, 'addFavoriteListItemFromContentSearch').and.callFake(() => {});
 
-      const searchItemAdded = { 
+      const searchItemAdded = {
         providerKey: '',
           data: {
             id: 'id',
@@ -242,7 +242,7 @@ describe('FavoriteItemsComponent', () => {
     it('should set isAlive to false', () => {
      component.isAlive = true;
      component.ngOnDestroy();
-     
+
       expect(component.isAlive).toEqual(false);
 
     });
@@ -278,7 +278,7 @@ describe('FavoriteItemsComponent', () => {
       expect(facadeSpy).toHaveBeenCalled();
     });
 
-    xit('should get the seed tooltip for delete if isSeedData is true', () => {
+    it('should get the seed tooltip for delete if isSeedData is true', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
 
@@ -289,7 +289,7 @@ describe('FavoriteItemsComponent', () => {
       expect(translateSpy).toHaveBeenCalledWith('itemManager.favorites.seed.disabledButton');
     });
 
-    xit('should get the non-seed tooltip for delete if isSeedData is false', () => {
+    it('should get the non-seed tooltip for delete if isSeedData is false', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
 
@@ -297,15 +297,25 @@ describe('FavoriteItemsComponent', () => {
 
       component.setToolbarItems();
 
-      expect(translateSpy).toHaveBeenCalledWith('itemManager.favorites.seed.removeItemTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('toolbarTemplates.removeItemTooltip');
     });
 
-    xit('should set add and delete to disabled on the toolbar if isSeedData is true', () => {
-      // TODO
+    it('should set isSeedData to true on add and remove templates if isSeedData is true', () => {
+      component.selectedFavorite = {isSeedData: true} as any;
+
+      component.setToolbarItems();
+
+      expect(component.toolbarItems[0].options.isSeedData).toBeTruthy();
+      expect(component.toolbarItems[1].options.isSeedData).toBeTruthy();
     });
 
-    xit('should set add and delete to enabled on the toolbar if isSeedData is false', () => {
-      // TODO
+    it('should set isSeedData to false on add and remove templates if isSeedData is false', () => {
+      component.selectedFavorite = {isSeedData: false} as any;
+
+      component.setToolbarItems();
+
+      expect(component.toolbarItems[0].options?.isSeedData).toBeFalsy();
+      expect(component.toolbarItems[1].options?.isSeedData).toBeFalsy();
     });
   });
 
@@ -437,11 +447,11 @@ describe('FavoriteItemsComponent', () => {
       component.populateNavItems();
 
       const expectedCrumbs = [
-        { 
+        {
           name: 'itemManager.favoriteLists',
           path: '/mycontent/favorites'
         },
-        { 
+        {
           name: 'Test List',
           path: '/mycontent/favorites/test_id'
         }

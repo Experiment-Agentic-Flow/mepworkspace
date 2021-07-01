@@ -116,10 +116,16 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       createToolbarItem({
         ...defaultDeleteToolbarItem,
         tooltipText: this.getDeleteItemTooltip(),
+        options: {
+          isSeedData: this.selectedFavoriteList?.isSeedData
+        }
       }),
       createToolbarItem({
         ...defaultEditToolbarItem,
         tooltipText: this.getEditItemTooltip(),
+        options: {
+          isSeedData: this.selectedFavoriteList?.isSeedData
+        }
       }),
       createToolbarItem({
         ...defaultCreateToolbarItem,
@@ -278,7 +284,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.modal.instance.hide();
     // new item should be selected but isn't, clearSelectedItem() here to disable the toolbar until we fix HON-10389
     this.setToolbarItems();
-    this.clearSelectedItem(true); 
+    this.clearSelectedItem(true);
   }
 
   modalHide(data) {
@@ -335,7 +341,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       if (file) {
         const fileReader = new FileReader();
         fileReader.onload = (e) => {
-          
+
           const favoriteViewModel = this.validateSeedDataJson(e.target.result);
 
           if (favoriteViewModel){
@@ -352,7 +358,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
 
         fileReader.onabort = (e) => this.numberOfFiles--;
         fileReader.onerror = (e) => this.numberOfFiles--;
-   
+
         fileReader.readAsText(file);
       }
     }
@@ -362,9 +368,9 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
 
   //validates the Json data and returns as FavoriteViewModel
   validateSeedDataJson(seedDataAsString: any): FavoriteViewModel {
-    
+
     try {
-      const favourite = JSON.parse(seedDataAsString); 
+      const favourite = JSON.parse(seedDataAsString);
 
       //if the json parses, favourite will never be null
       if (!favourite.name && !favourite.Name)  throw "Seed data must have a name";
@@ -375,12 +381,12 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       if (!favourite.industry && !favourite.Industry)  throw `Seed data (${seedDataName}):  Industry cannot be null`;
 
       const favoriteViewModel = favourite as FavoriteViewModel;
-      
+
       favoriteViewModel.seedId = favourite._id.$oid;
       favoriteViewModel.isSeedData = true;
-      
+
       return favoriteViewModel;
-      
+
     }
     catch (error) {
       console.error(error);
@@ -399,7 +405,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   }
 
   clearSelectedItem(internalCall = false): void {
-    // ItemManager component calls clearSelectedItem from a hostlistener (click add button, etc), 
+    // ItemManager component calls clearSelectedItem from a hostlistener (click add button, etc),
     // check for this to avoid duplicate calls to setSelectedItem()
     if ( internalCall ) {
       this.itemManagerFacade.setSelectedItem(undefined);
