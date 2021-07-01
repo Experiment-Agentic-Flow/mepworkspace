@@ -4,7 +4,7 @@
       <span class="menu-icon menu-icon-children"
         ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menuTop.icon }}"></svg-icon>
       </span>
-      <span class="expanded">
+      <span class="expanded-container" [ngClass]="expanded ? 'menu-expanded' : ''">
         <span class="menu-text">{{ menuTop.text }} </span>
         <i class="menu-toggle-arrow center" [ngClass]="!expanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_up'"></i>
         <ul class="menu-children">

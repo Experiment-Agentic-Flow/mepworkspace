@@ -15,7 +15,7 @@
         [ngClass]="{ active: activeToolbarButton === 'itemGroupingBtn' && toolbarPopupVisible }"
         (click)="onToolbarButtonClicked($event, 'itemGroupingBtn')"
       >
-        <i class="ticons ticons-solid_view_list small-icon"></i>
+        <img src="assets/images/grouping.svg" id="groupingIcon">
       </button>
     </div>
 
@@ -26,7 +26,7 @@
         [ngClass]="{ active: activeToolbarButton === 'notificationsBtn' && toolbarPopupVisible }"
         (click)="onToolbarButtonClicked($event, 'notificationsBtn')"
       >
-        <i class="ticons ticons-solid_alert small-icon"></i>
+        <img src="assets/images/warning.svg" id="warningIcon">
       </button>
     </div>
 

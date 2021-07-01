@@ -2,6 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import { GeneralExpensePricingModel } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
   selector: 'mep-finalgeneralexpense',
@@ -14,7 +15,9 @@ export class FinalgeneralexpenseComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;
   @Output() generalExpenseChanged: EventEmitter<GeneralExpensePricingModel> = new EventEmitter();
 
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
+
+  constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService) { }
 
   ngOnInit() {
   }

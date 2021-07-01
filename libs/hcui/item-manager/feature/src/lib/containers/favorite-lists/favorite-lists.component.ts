@@ -1,9 +1,9 @@
-import { Component, OnInit, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, EventEmitter, ViewChild, OnDestroy, ElementRef } from '@angular/core';
 import { AreaType, ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import {
   createToolbarItem,
@@ -21,8 +21,6 @@ import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { Router } from '@angular/router';
-import { custom } from 'devextreme/ui/dialog';
-import { dxButtonOptions } from 'devextreme/ui/button';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 @Component({
@@ -33,6 +31,7 @@ import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit, OnDestroy {
   @ViewChild('ItemManagerModal') modal: DxPopupComponent;
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @ViewChild('importFilePicker') importFilePicker: ElementRef<HTMLInputElement>;
 
   disableToolbarItem$: Observable<boolean>;
   companyIndustry = '';
@@ -50,6 +49,10 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   isDataLoaded = false;
   toolbarItems = [];
   companyRegion: Region;
+  jsonFiles: FavoriteViewModel[];
+  numberOfFiles = 0;
+  filesLoadCompleted$ = new BehaviorSubject<FavoriteViewModel[]>([]);
+
 
   constructor(
     private translocoService: TranslocoService,
@@ -63,7 +66,11 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.FavoriteLists });
     this.itemManagerFacade.loadFavoriteLists();
     this.favouriteLists$ = this.itemManagerFacade.favoriteLists$.pipe(takeWhile(() => this.isAlive));
-    this.favouriteListsLoaded$ = this.itemManagerFacade.favoriteListsLoaded$;
+    this.favouriteListsLoaded$ = this.itemManagerFacade.favoriteListsLoaded$.pipe(takeWhile(() => this.isAlive));
+
+    this.favouriteListsLoaded$.subscribe((isLoaded) => {
+      this.isDataLoaded = isLoaded;
+    });
 
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
 
@@ -81,6 +88,15 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.populateNavItems();
     this.configureGridOptions();
     this.setToolbarItems();
+
+    this.filesLoadCompleted$.subscribe((files) => {
+      if (files?.length > 0){
+        this.itemManagerFacade.saveSeedData(files);
+      }
+      else{
+        this.itemManagerFacade.setIsFavoriteDataLoaded(true);
+      }
+    });
   }
 
   private configureGridOptions() {
@@ -115,8 +131,10 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       if (importFavourites) {
         this.toolbarItems.splice(2, 0, {
           location: 'after',
-          template: 'importListAction',
+          template: 'secondaryButtonAction',
           text: this.translocoService.translate('toolbarTemplates.importList'),
+          id: 'importListButton',
+          actionName: 'importList'
         });
       }
       this.itemManagerFacade.setToolbarItems(this.toolbarItems);
@@ -134,7 +152,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
 
       // set translated values for display in grid but do not modify original objects
       const i18nList = list?.map((item) => {
-        const i18nIndustry = this.translocoService.translate(`region.${item.industry.toLowerCase()}`);
+        const i18nIndustry = this.translocoService.translate(`region.${item?.industry?.toLowerCase()}`);
         return { ...item, industry: i18nIndustry };
       });
 
@@ -229,7 +247,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
         if (dialogResult) {
           this.itemManagerFacade.deleteFavoriteList(this.selectedFavoriteList.id);
           this.setToolbarItems(); // clear toolbar selected button state
-          this.clearSelectedItem();
+          this.clearSelectedItem(true);
         }
       });
     }
@@ -244,7 +262,9 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     }
     this.itemManagerFacade.addFavoriteList(favorite);
     this.modal.instance.hide();
-    this.clearSelectedItem();
+    // new item should be selected but isn't, clearSelectedItem() here to disable the toolbar until we fix HON-10389
+    this.setToolbarItems();
+    this.clearSelectedItem(true); 
   }
 
   modalHide(data) {
@@ -282,8 +302,76 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     favorite.industry = DiscriminatorIndustry[industry];
     favorite.companyId = this.companyId;
     favorite.region = this.companyRegion;
-    favorite.isSeed = false;
+    favorite.isSeedData = false;
     return favorite;
+  }
+
+  importFiles(){
+    this.importFilePicker.nativeElement.click();
+  }
+
+  onFilesSelected(event){
+    this.jsonFiles = new Array();
+    this.numberOfFiles = event?.target?.files?.length;
+    this.itemManagerFacade.setIsFavoriteDataLoaded(false);
+
+    for (let i = 0; i < event?.target?.files?.length; i++) {
+      const file:File = event.target.files[i];
+
+      if (file) {
+        const fileReader = new FileReader();
+        fileReader.onload = (e) => {
+          
+          const favoriteViewModel = this.validateSeedDataJson(e.target.result);
+
+          if (favoriteViewModel){
+            this.jsonFiles.push(favoriteViewModel);
+          }
+          else{
+            this.numberOfFiles--;
+          }
+
+          if (this.jsonFiles.length >= this.numberOfFiles){
+            this.filesLoadCompleted$.next(this.jsonFiles);
+          }
+        }
+
+        fileReader.onabort = (e) => this.numberOfFiles--;
+        fileReader.onerror = (e) => this.numberOfFiles--;
+   
+        fileReader.readAsText(file);
+      }
+    }
+    //reset the file picker before choosing another file
+    this.importFilePicker.nativeElement.value = null;
+  }
+
+  //validates the Json data and returns as FavoriteViewModel
+  validateSeedDataJson(seedDataAsString: any): FavoriteViewModel {
+    
+    try {
+      const favourite = JSON.parse(seedDataAsString); 
+
+      //if the json parses, favourite will never be null
+      if (!favourite.name && !favourite.Name)  throw "Seed data must have a name";
+
+      const seedDataName = favourite.name || favourite.Name;
+
+      if (!favourite._id?.$oid)  throw `Seed data (${seedDataName}):  doesnt contain a unique id to identify it by, $oid cant be empty`;
+      if (!favourite.industry && !favourite.Industry)  throw `Seed data (${seedDataName}):  Industry cannot be null`;
+
+      const favoriteViewModel = favourite as FavoriteViewModel;
+      
+      favoriteViewModel.seedId = favourite._id.$oid;
+      favoriteViewModel.isSeedData = true;
+      
+      return favoriteViewModel;
+      
+    }
+    catch (error) {
+      console.error(error);
+      return null
+    }
   }
 
   onFavouriteListSelected(favoriteList: FavoriteViewModel[]) {
@@ -292,15 +380,20 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       this.selectedFavoriteList = favoriteList[0];
       this.setToolbarItems();
     } else {
-      this.clearSelectedItem();
+      this.clearSelectedItem(true);
     }
   }
 
-  clearSelectedItem(): void {
-    this.itemManagerFacade.setSelectedItem(undefined);
-    this.mepGrid.dxGrid.instance.deselectAll();
+  clearSelectedItem(internalCall = false): void {
+    // ItemManager component calls clearSelectedItem from a hostlistener (click add button, etc), 
+    // check for this to avoid duplicate calls to setSelectedItem()
+    if ( internalCall ) {
+      this.itemManagerFacade.setSelectedItem(undefined);
+    }
+
+    this.mepGrid?.dxGrid?.instance?.deselectAll();
     this.selectedFavoriteList = null;
-    // this is so there is time for the modal to open before the click target is lost by resetting the toolbar
+    // ensure create button is clickable and buttons are enabled/disabled
     setTimeout(() => {
       this.setToolbarItems();
     }, 100);

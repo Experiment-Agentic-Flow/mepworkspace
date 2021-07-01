@@ -1,8 +1,9 @@
+import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
-import ObjectFactory from '../core/object-factory';
+import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import WorkspaceTool from './workspace';
 
@@ -19,8 +20,8 @@ export default class RectangleWorkspaceTool extends WorkspaceTool {
   onMouseDown(event) {
     this.mouseState = 'down';
 
-    this.options.groupId = Utilities.generateGuid();
-    this.options.fill = Utilities.convertHexToRGBA(ActiveTool.properties.fill, Config.STYLE_OPTIONS.fillOpacity);
+    this.options.groupId = ObjectUtils.generateGuid();
+    this.options.fill = Utilities.convertHexToRGBA(ActiveTool.properties.fill, StyleConstants.STYLE_OPTIONS.fillOpacity);
 
     this.mouseStartCoord = this.canvas.getPointer(event.e);
 
@@ -89,13 +90,13 @@ export default class RectangleWorkspaceTool extends WorkspaceTool {
   protected getDefaultOptions() {
     return {
       groupId: '',
-      groupType: Constants.GROUP_TYPE.rectangleWorkspace,
+      groupType: AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
       label: 'Workspace',
       fontSize: '20',
     };
   }
 
   isActive(): boolean {
-    return ActiveTool.tool.name === Constants.GROUP_TYPE.rectangleWorkspace;
+    return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.rectangleWorkspace;
   }
 }

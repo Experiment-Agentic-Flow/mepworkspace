@@ -17,7 +17,6 @@ module.exports = function(config) {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../../../testreports/shared-contacts-ui/coverage'),
       thresholds: {
-        emitWarning: true,
         global: {
           functions: 99,
           statements: 99,

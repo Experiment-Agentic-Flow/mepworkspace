@@ -28,6 +28,10 @@ export class CommonGridsPage {
         return this.grid.all(by.css('[data-test-field="' + column + '"]')).get(rowIndex);
     }
 
+    getGridRow(rowNumber: number): ElementFinder {
+        return this.grid.all(by.css('[aria-colindex="1"]')).get(rowNumber);
+    }
+
     public getAllDataRowsInGrid(): ElementArrayFinder {
         return this.grid.all(by.css('tr[class^="dx-row dx-data-row"]'));
     }
@@ -79,6 +83,10 @@ export class CommonGridsPage {
     async clickGridCell(rowNumber: number, column): Promise<void> {
         //await this.eventHandler.Click(this.getGridCell(rowNumber, column));
         await this.getGridCell(rowNumber, column).click();
+    }
+
+    async clickSpecificRow(rowNumber: number): Promise<void> {
+        await this.getGridRow(rowNumber).click();
     }
 
     async enterNewValueInGridCell(rowNumber: number, column, value: string, keyToAccept?: string): Promise<void> {
@@ -195,7 +203,7 @@ export class CommonGridsPage {
         const keys = Object.keys(this.columns);
         for (let i = 0; i <= keys.length - 1; i++) {
             await browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowNumber, this.columns[keys[i]]));
-            const cellValue = await this.getGridCell(rowNumber, this.columns[keys[i]]).getAttribute('value');
+            const cellValue = await this.getGridCell(rowNumber, this.columns[keys[i]]).getText();
             allCellValues.push(cellValue);
         }
         return allCellValues;
