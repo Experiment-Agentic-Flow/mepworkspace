@@ -115,6 +115,11 @@ export const reducer = createReducer(
     ...state,
     lastUsedNode: null,
   })),
+
+  on(WbsActions.setLastCreatedWbsNode, (state, action) => ({
+    ...state,
+    lastCreatedNode: action.lastCreatedNode,
+  })),
   on(WbsActions.toggleManageWbsSlider, (state, action) => ({
     ...state,
     isManageWbsSliderOpened: action.isOpened,
