@@ -177,6 +177,8 @@ import { AppMenuComponent } from './app-menu/app-menu.component';
 import { SharedSettingsStateService } from './module-services/shared-settings-state.service';
 import { StateService as SharedSettingsStateServiceInterface } from '@hcworkspace/shared/settings/feature';
 import { SharedSettingsDataAccessModule } from '@hcworkspace/shared/settings/data-access';
+import { StateService as SitesStateServiceInterface } from '@hcworkspace/shared/sites/feature';
+import { SitesStateService } from './module-services/sites-state.service';
 
 @NgModule({
   declarations: [
@@ -218,6 +220,7 @@ import { SharedSettingsDataAccessModule } from '@hcworkspace/shared/settings/dat
     { provide: SharedContactsStateServiceInterface, useExisting: SharedContactsStateService },
     { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
     { provide: SharedSettingsStateServiceInterface, useExisting: SharedSettingsStateService },
+    { provide: SitesStateServiceInterface, useExisting: SitesStateService },
     {
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService,

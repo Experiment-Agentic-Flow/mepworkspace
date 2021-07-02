@@ -42,6 +42,10 @@ export class ItemManagerService {
     return this.httpClient.post<any>(this.config.favoriteURI, favorite);
   }
 
+  saveSeedData(seedData: FavoriteViewModel[]): Observable<any> {
+    return this.httpClient.post<any>(`${this.config.favoriteURI}/seeddata`, seedData);
+  }
+
   createCustomItem(customItem: CustomItemFormModel): Observable<PartViewModel> {
     return this.httpClient.post<PartViewModel>(this.config.itemManagerPartURI, customItem);
   }

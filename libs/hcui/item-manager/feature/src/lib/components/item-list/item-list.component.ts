@@ -299,6 +299,10 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     }
   }
 
+  importFiles(){
+    throw new Error('Method not implemented.');
+  }
+
   ngOnDestroy() {
     // for some reason the reset not running when navigating away from /mycontent to /estimates so we run it in constructor as well
     this.itemManagerFacade.resetFolderState();
