@@ -11,6 +11,7 @@ import { EstimateCloseoutComponent } from './estimate-closeout.component';
 describe('EstimateCloseoutComponent', () => {
   const closeoutFacade: CloseoutFacade = <any>{
     loadFinalPricingUsingLineItemData() {},
+    loadGeneralExpense() {},
     loadLaborDetailFromLineItem() {},
     loadSub() {},
     loadTotalLabor() {},
@@ -164,7 +165,7 @@ describe('EstimateCloseoutComponent', () => {
     expect(laborDetailSpy).toHaveBeenCalledWith('test');
   });
 
-  it('should load total labor and final pricing using estimate line item data when required fields have values', () => {
+  it('should load closeout related data using estimate line item data when required fields have values', () => {
     const createdModel: BreakdownsPayload = {
       drawingBreakdowns: [{ name: 'drawings', summaryLaborHours: 1.66 }],
       systemBreakdowns: [],
@@ -174,7 +175,6 @@ describe('EstimateCloseoutComponent', () => {
     };
 
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
-
 
     const closeoutFacade = TestBed.inject(CloseoutFacade);
     spyOnProperty(closeoutFacade, 'lineItemTotalLabor$').and.returnValue(of(1.66));
