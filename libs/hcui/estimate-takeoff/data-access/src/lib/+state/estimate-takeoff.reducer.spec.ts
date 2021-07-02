@@ -356,10 +356,14 @@ describe('EstimateTakeoff Reducer', () => {
       const action = EstimateTakeoffActions.updateAssemblyItem({
         assemblyItem: <EstimateLineItem>{id:'123',quantity: 1 }
       });
-      let  selectedLineItem = { quantity: 1 ,children:[{id:'123',quantity: 3 },{id:'1234',quantity: 3 }]} as EstimateLineItem;
-      let  expectedLineItem = { quantity: 1 ,children:[{id:'123',quantity: 1 },{id:'1234',quantity: 3}]} as EstimateLineItem;
+
+      const  selectedLineItem = { quantity: 1 ,children:[{id:'123',quantity: 3 },{id:'1234',quantity: 3 }]} as EstimateLineItem;
+      const  expectedLineItem = { quantity: 1 ,children:[{id:'123',quantity: 1 },{id:'1234',quantity: 3}]} as EstimateLineItem;
+     
       initialState.selectedEstimateLineItem=selectedLineItem;
+     
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+      
       expect(updatedState.selectedEstimateLineItem.children).toBeDefined();
       expect(updatedState.selectedEstimateLineItem).toEqual(expectedLineItem);
     });
