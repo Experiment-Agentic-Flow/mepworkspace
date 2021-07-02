@@ -593,13 +593,13 @@ describe('TakeoffAddItemComponent', () => {
       });
   });
 
-  describe('assemblyDetailsChange', () => {
-    it('should emit asseblyChanged event while onAssemblyItemChanged', () => {
+  describe('onAssemblyItemChanged', () => {
+    it('should emit assemblyItemChanged event while onAssemblyItemChanged', () => {
       const subject = TestBed.createComponent(TakeoffAddItemComponent).componentInstance;
 
       const spyItemChanged = spyOn(subject.assemblyItemChanged, 'emit');
 
-      const assemblyItem = [{ quantity: 1 }, { quantity: 2 }] as EstimateLineItem[];
+      const assemblyItem = { id: '1', quantity: 2 } as EstimateLineItem;
 
       subject.onAssemblyItemChanged(assemblyItem);
       expect(spyItemChanged).toHaveBeenCalledWith(assemblyItem);

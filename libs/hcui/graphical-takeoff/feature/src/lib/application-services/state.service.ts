@@ -88,5 +88,5 @@ export abstract class StateService {
   abstract updateSelectedLineItemQuantity(quantity: number);
   abstract toggleManageWbsSlider(isOpened: boolean);
   abstract setSelectedLineItemSize(sizeId: string);
-  abstract updateSelectedLineItemAssemblyDetails(assemblyItems: EstimateLineItem[]);
+  abstract updateAssemblyItem(assemblyItem: EstimateLineItem);
 }

@@ -118,11 +118,10 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     this.estimateTakeoffFacade.setSelectedLineItemSize(size);
   }
 
-  onAssemblyItemChanged(assemblyItems: EstimateLineItem[]) {
-    this.estimateLineItem.children = assemblyItems;
-    this.estimateTakeoffFacade.updateSelectedLineItemAssemblyDetails(assemblyItems);
+  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
+    this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
   }
-  
+
   ngOnDestroy(): void {
     this.alive = false;
   }

@@ -45,7 +45,7 @@ export class TakeoffAddItemComponent implements OnChanges, OnInit {
   @Output() measureTypeChanged = new EventEmitter();
   @Output() manageWbsOptionClicked = new EventEmitter();
   @Output() sizeChanged = new EventEmitter<string>();
-  @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem[]>();
+  @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem>();
 
   priceLaborQuantity: PriceLaborQuantity;
   itemForm: FormGroup;
@@ -78,8 +78,8 @@ export class TakeoffAddItemComponent implements OnChanges, OnInit {
     this.estimateLineItemQuantityChanged.emit(quantity);
   }
 
-  onAssemblyItemChanged(assemblyItems: EstimateLineItem[]) {
-    this.assemblyItemChanged.emit(assemblyItems);
+  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
+    this.assemblyItemChanged.emit(assemblyItem);
   }
   
   onTakeoffItemSubmitted(quantity: number) {

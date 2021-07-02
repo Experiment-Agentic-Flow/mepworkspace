@@ -120,8 +120,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   updateSelectedLineItemMeasureType = (measureType: string) =>
     this.estimateTakeoffFacade.setSelectedLineItemMeasureType(measureType);
   setSelectedLineItemSize = (size: string) => this.estimateTakeoffFacade.setSelectedLineItemSize(size);
-  updateSelectedLineItemAssemblyDetails = (assemblyItems: EstimateLineItem[]) =>
-    this.estimateTakeoffFacade.updateSelectedLineItemAssemblyDetails(assemblyItems);
+  updateAssemblyItem = (assemblyItem: EstimateLineItem) => this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
 
   constructor(
     private annotationsFacade: AnnotationsFacade,

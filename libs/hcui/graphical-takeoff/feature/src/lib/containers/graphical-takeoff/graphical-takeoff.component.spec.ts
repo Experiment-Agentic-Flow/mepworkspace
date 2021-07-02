@@ -894,7 +894,12 @@ describe('GraphicalTakeoffComponent', () => {
 
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
-        const canvasDrawingChanged = { drawingId: 'selectedDrawingId_1234', isScaleSet: true, isDigitalDrawing: true, drawingName: 'selectedDrawingName_5678' };
+        const canvasDrawingChanged = {
+          drawingId: 'selectedDrawingId_1234',
+          isScaleSet: true,
+          isDigitalDrawing: true,
+          drawingName: 'selectedDrawingName_5678',
+        };
         component.onHandleOnCanvasDrawingChanged(canvasDrawingChanged);
 
         expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
@@ -906,7 +911,12 @@ describe('GraphicalTakeoffComponent', () => {
 
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
-        const canvasDrawingChanged = { drawingId: 'selectedDrawingId_1234', isScaleSet: true, isDigitalDrawing: false, drawingName: 'selectedDrawingName_5678' };
+        const canvasDrawingChanged = {
+          drawingId: 'selectedDrawingId_1234',
+          isScaleSet: true,
+          isDigitalDrawing: false,
+          drawingName: 'selectedDrawingName_5678',
+        };
         component.onHandleOnCanvasDrawingChanged(canvasDrawingChanged);
 
         expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
@@ -2435,23 +2445,19 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('Assembly Details change', () => {
-    it('should call the updateSelectedLineItemAssemblyDetails state service when the assembly details is changed', () => {
+    it('should call the updateAssemblyItem state service when the assembly item is changed', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.updateSelectedLineItemAssemblyDetails = jasmine.createSpy('updateSelectedLineItemAssemblyDetails');
+      stateService.updateAssemblyItem = jasmine.createSpy('updateAssemblyItem');
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
 
-      let estimationItem = { id: '123', children: [] } as EstimateLineItem;
-      component.estimateLineItem = estimationItem;
-
-      const assemblyItem = [{ quantity: 1 }, { quantity: 2 }] as EstimateLineItem[];
+      const assemblyItem = { id: '1', quantity: 2 } as EstimateLineItem;
 
       component.onAssemblyItemChanged(assemblyItem);
       fixture.detectChanges();
 
-      expect(stateService.updateSelectedLineItemAssemblyDetails).toHaveBeenCalledWith(assemblyItem);
-      expect(component.estimateLineItem.children).toEqual(assemblyItem);
+      expect(stateService.updateAssemblyItem).toHaveBeenCalledWith(assemblyItem);
     });
   });
 });

@@ -502,15 +502,13 @@ describe('GraphicalTakeoffStateService', () => {
     expect(result).toEqual(true);
   });
 
-  it('should call updateSelectedLineItemAssemblyDetails', () => {
+  it('should call updateAssemblyItem', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.updateSelectedLineItemAssemblyDetails = jasmine.createSpy(
-      'updateSelectedLineItemAssemblyDetails'
-    );
+    estimateTakeoffFacade.updateAssemblyItem = jasmine.createSpy('updateAssemblyItem');
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-    const assemblyChanged = [{ quantity: 1 }, { quantity: 2 }] as EstimateLineItem[];
-    service.updateSelectedLineItemAssemblyDetails(assemblyChanged);
+    const assemblyChanged = { id: '1', quantity: 2 } as EstimateLineItem;
+    service.updateAssemblyItem(assemblyChanged);
 
-    expect(estimateTakeoffFacade.updateSelectedLineItemAssemblyDetails).toHaveBeenCalledWith(assemblyChanged);
+    expect(estimateTakeoffFacade.updateAssemblyItem).toHaveBeenCalledWith(assemblyChanged);
   });
 });

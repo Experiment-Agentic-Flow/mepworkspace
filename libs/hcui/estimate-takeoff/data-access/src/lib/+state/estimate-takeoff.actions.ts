@@ -3,12 +3,12 @@ import { ContentItemSize, EstimateLineItem } from '@hcworkspace/data-models/esti
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 
-export const assemblyQuantityChangedCalculationSuccess = createAction(
+export const calculateAssemblyPriceLaborSuccess = createAction(
   '[EstimateTakeoff] Assembly Quantity Changed Calculation Success',
   props<{ calculated: AssemblyPriceLabor }>()
 );
 
-export const assemblyQuantityChangedCalculationFailed = createAction(
+export const calculateAssemblyPriceLaborFailed = createAction(
   '[EstimateTakeoff] Assembly Quantity Changed Calculation Failed'
 );
 
@@ -81,23 +81,14 @@ export const setSelectedLineItemSize = createAction(
   props<{ size: string }>()
 );
 
-export const updateSelectedLineItemAssemblyDetails = createAction(
-  '[EstimateTakeoff]  Update Line Item Assembly Details',
-  props<{ assemblyItems: EstimateLineItem[] }>()
-);
-
-export const updateSelectedLineItemAssemblyDetailsCalculationSuccess = createAction(
-  '[EstimateTakeoff] Update Line Item Assembly Details Calculation Success',
-  props<{ calculated: AssemblyPriceLabor }>()
-);
-
-export const updateSelectedLineItemAssemblyDetailsCalculationFailed = createAction(
-  '[EstimateTakeoff] Update Line Item Assembly Details Calculation Failed'
+export const updateAssemblyItem = createAction(
+  '[EstimateTakeoff]  Updating an Assembly Item',
+  props<{ assemblyItem: EstimateLineItem }>()
 );
 
 const estimateTakeoffActions = union({
-  assemblyQuantityChangedCalculationSuccess,
-  assemblyQuantityChangedCalculationFailed,
+  calculateAssemblyPriceLaborSuccess,
+  calculateAssemblyPriceLaborFailed,
   clearSelectedLineItem,
   createLineItem,
   createLineItemSuccess,
@@ -116,9 +107,7 @@ const estimateTakeoffActions = union({
   updateLineItemQuantitySuccess,
   setAvailableLineItemSizes,
   setSelectedLineItemSize,
-  updateSelectedLineItemAssemblyDetails,
-  updateSelectedLineItemAssemblyDetailsCalculationSuccess,
-  updateSelectedLineItemAssemblyDetailsCalculationFailed,
+  updateAssemblyItem,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
