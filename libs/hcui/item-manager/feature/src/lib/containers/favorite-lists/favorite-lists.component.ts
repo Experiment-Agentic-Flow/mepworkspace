@@ -4,7 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, DiscriminatorIndustry, Region, ContentLanguage } from '@hcworkspace/data-models/estimate-models';
 import {
   createToolbarItem,
   defaultCreateToolbarItem,
@@ -35,6 +35,8 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
 
   disableToolbarItem$: Observable<boolean>;
   companyIndustry = '';
+  contentLanguages = [];
+  modalHeight = 225;
   favouriteLists$: Observable<FavoriteViewModel[]>;
   favouriteListsLoaded$: Observable<boolean>;
   companyId = '';
@@ -162,6 +164,11 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   }
 
   ngOnInit() {
+    this.contentLanguages = [
+      { language: ContentLanguage.FRCH, localisedLanguage: this.translocoService.translate('estimates.languageFrenchSwitzerland') },
+      { language: ContentLanguage.DECH, localisedLanguage: this.translocoService.translate('estimates.languageGermanSwitzerland') }
+    ];
+
     for (const industry in DiscriminatorIndustry) {
       const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
       this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
@@ -202,6 +209,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
 
   addItem(itemType) {
     this.modalParameters = null;
+    this.modalHeight = 225;
 
     this.modalParameters = {
       action: 'create',
@@ -219,6 +227,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
           localisedIndustry: this.translocoService.translate('region.' + this.companyIndustry.toLowerCase()),
         },
       },
+      language: this.setupContentLanguageSelection(null),
       cancel: this.translocoService.translate('cancel'),
       submit: this.translocoService.translate('create'),
       submitButtonIsEnabled: this.submitButtonIsEnabled,
@@ -228,11 +237,13 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       list$: this.favouriteLists$,
       duplicateNameErrorMessage: this.translocoService.translate('itemManager.favorites.duplicateNameMessage'),
     };
+
     this.setToolbarItems(); // clear toolbar selected button state
   }
 
   editItem() {
     this.modalParameters = null;
+    this.modalHeight = 225;
 
     // Map the currently selected favorite industry (localized) back to the original industry
     const industryLookup = this.industryList.find((i) => i.localisedIndustry === this.selectedFavoriteList.industry);
@@ -253,6 +264,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
           industry: industryLookup.industry,
         },
       },
+      language: this.setupContentLanguageSelection(this.selectedFavoriteList),
       cancel: this.translocoService.translate('cancel'),
       submit: this.translocoService.translate('save'),
       submitButtonIsEnabled: this.submitButtonIsEnabled,
@@ -263,6 +275,30 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       duplicateNameErrorMessage: this.translocoService.translate('itemManager.favorites.duplicateNameMessage'),
     };
     this.setToolbarItems(); // clear toolbar selected button state
+  }
+
+  setupContentLanguageSelection(selectedFavorite: FavoriteViewModel) {
+    if ( this.companyRegion !== 'CH' ) {
+      return null;
+    }
+
+    this.modalHeight = 291;
+    let language = !!selectedFavorite ? selectedFavorite.language.substring(0,2) : this.translocoService.getActiveLang();
+    language = language.substring(0,2);
+    let preselected;
+
+    if ( language === 'fr' ) {
+      preselected = this.contentLanguages[0];
+    }
+    if ( language === 'de' ) {
+      preselected = this.contentLanguages[1];
+    }
+
+    return {
+      label: this.translocoService.translate('itemManager.contentLanguage'),
+      placeholder: this.translocoService.translate('itemManager.select'),
+      value: !!preselected ? { ...preselected } : undefined
+    }
   }
 
   deleteItem() {
@@ -281,11 +317,11 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   modalCallback(data) {
     let favorite: FavoriteViewModel;
     if (data.action === 'edit') {
-      favorite = this.editFavorite(data.name.value, data.industry.value.industry);
+      favorite = this.editFavorite(data);
     } else {
-      favorite = this.createFavorite(data.name.value, data.industry.value.industry);
+      favorite = this.createFavorite(data);
     }
-    this.itemManagerFacade.addFavoriteList(favorite);
+    // this.itemManagerFacade.addFavoriteList(favorite);
     this.modal.instance.hide();
     // new item should be selected but isn't, clearSelectedItem() here to disable the toolbar until we fix HON-10389
     this.setToolbarItems();
@@ -317,17 +353,23 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     return this.translocoService.translate('itemManager.favoriteLists');
   }
 
-  editFavorite(name, industry): FavoriteViewModel {
-    return { ...this.selectedFavoriteList, name: name, industry: industry };
+  editFavorite(data): FavoriteViewModel {
+    return { 
+      ...this.selectedFavoriteList, 
+      name: data.name.value,
+      industry: data.industry.value.industry,
+      language: data.language?.value?.language || null
+    };
   }
 
-  createFavorite(description, industry): FavoriteViewModel {
+  createFavorite(data): FavoriteViewModel {
     const favorite = new FavoriteViewModel();
-    favorite.name = description;
-    favorite.industry = DiscriminatorIndustry[industry];
+    favorite.name = data.name.value;
+    favorite.industry = data.industry.value.industry;
     favorite.companyId = this.companyId;
     favorite.region = this.companyRegion;
     favorite.isSeedData = false;
+    favorite.language = data.language?.value?.language || null;
     return favorite;
   }
 
@@ -427,4 +469,5 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   ngOnDestroy(): void {
     this.isAlive = false;
   }
+
 }
