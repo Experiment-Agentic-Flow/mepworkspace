@@ -85,15 +85,15 @@ export const environment: IEnvironment = {
   },
   get estimateLineItemURI() {
     return "https://dev-services.trimbleplatform.ninja/estimatelineitem";
-    //return "http://localhost:50648/estimatelineitem";
+    // return "http://localhost:50648/estimatelineitem";
   },
   get estimateURI() {
     return "https://dev-services.trimbleplatform.ninja/estimates/estimate";
     //return 'http://localhost:50012/estimates/estimate';
   },
   get favoriteURI() {
-    //return "https://dev-services.trimbleplatform.ninja/inventories/favorite";
-   return "http://localhost:5025/inventories/favorite";
+    return "https://dev-services.trimbleplatform.ninja/inventories/favorite";
+   //return "http://localhost:5025/inventories/favorite";
   },
   get featureFlagURI() {
     return "https://dev-services.trimbleplatform.ninja/featureflags";

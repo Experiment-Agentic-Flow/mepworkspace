@@ -15,8 +15,8 @@ export class SubResolverService implements Resolve<any>  {
   resolve() {
 
     //devnote: our resolver here is holding off the rendering of the subparentlist component until this is loaded
-    this.closeoutFacade.loadSub();
-  
+    this.closeoutFacade.loadSubcontractors();
+
     const success$ = this.actions$.pipe(
       ofType(CloseoutActionTypes.SubLoaded),
       switchMapTo(this.closeoutFacade.loadedSub$),
