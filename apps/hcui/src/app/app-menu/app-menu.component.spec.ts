@@ -1,6 +1,10 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { using } from 'jasmine-test-cases';
+import { Menu } from '../menu/menu';
 
 import { AppMenuComponent } from './app-menu.component';
 
@@ -11,10 +15,9 @@ describe('AppMenuComponent', () => {
   beforeEach(async () => {
     routes = [];
     await TestBed.configureTestingModule({
-      imports:[RouterTestingModule.withRoutes(routes)],
-      declarations: [ AppMenuComponent ]
-    })
-    .compileComponents();
+      imports: [RouterTestingModule.withRoutes(routes), AngularSvgIconModule, HttpClientTestingModule],
+      declarations: [AppMenuComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -24,12 +27,144 @@ describe('AppMenuComponent', () => {
   });
 
   it('should create', () => {
+    const fixture = TestBed.createComponent(AppMenuComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
     expect(component).toBeTruthy();
   });
 
   it('should set expanded when call toggleExpanded method', () => {
+    const fixture = TestBed.createComponent(AppMenuComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
     expect(component.expanded).toBeFalsy();
     component.toggleExpanded();
     expect(component.expanded).toBeTruthy();
+  });
+
+  describe('setDefaultActiveElement', () => {
+    using
+      .cases('estimates', 'drawings', 'systems', 'takeoff', 'ticksheet', 'search', 'closeout')
+      .it('should call setActiveElement if activeItem has estimates value', (value) => {
+        const fixture = TestBed.createComponent(AppMenuComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.activeItem = value;
+        const setActiveSpy = spyOn(component, 'setActiveElement');
+
+        component.setDefaultActiveElement();
+
+        expect(setActiveSpy).toHaveBeenCalled();
+      });
+
+    using
+      .cases('graphical-takeoff', 'search', 'custom-item', 'favorites', 'audit-trail', 'summary', 'mycontent')
+      .it('should call setActiveElement if activeItem has estimates value', (value) => {
+        const fixture = TestBed.createComponent(AppMenuComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.activeItem = value;
+        const setActiveSpy = spyOn(component, 'setActiveElement');
+
+        component.setDefaultActiveElement();
+
+        expect(setActiveSpy).toHaveBeenCalled();
+      });
+
+    using
+      .cases('sites', 'contacts', 'labor', 'general-expenses', 'rental-equipment', 'sub-contractors', 'final-pricing')
+      .it('should call setActiveElement if activeItem has estimates value', (value) => {
+        const fixture = TestBed.createComponent(AppMenuComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.activeItem = value;
+        const setActiveSpy = spyOn(component, 'setActiveElement');
+
+        component.setDefaultActiveElement();
+
+        expect(setActiveSpy).toHaveBeenCalled();
+      });
+
+    it('should NOT call setActiveElement if activeItem is invalid', () => {
+      component.activeItem = 'invalid';
+      const setActiveSpy = spyOn(component, 'setActiveElement');
+
+      component.setDefaultActiveElement();
+
+      expect(setActiveSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('setActiveElement', () => {
+    it('should change active element from EstimateTakeoff to Summary', () => {
+      const menuTopItems: Menu[] = [];
+      const menuEstimates = new Menu();
+      menuEstimates.text = 'leftNavigation.estimates';
+      menuEstimates.link = '/estimates';
+      menuEstimates.icon = 'icon-estimates.svg';
+      menuEstimates.items = [];
+      menuEstimates.id = 'menuEstimates';
+      menuTopItems.push(menuEstimates);
+
+      const menuSummary = new Menu();
+      menuSummary.text = 'leftNavigation.Summary';
+      menuSummary.link = '/Summary';
+      menuSummary.icon = 'icon-Summary.svg';
+      menuSummary.items = [];
+      menuSummary.id = 'menuSummary';
+      menuTopItems.push(menuSummary);
+
+      const fixture = TestBed.createComponent(AppMenuComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.menu = menuTopItems;
+      fixture.detectChanges();
+      const menuEstimateTakeoffElement = document.getElementById('menuEstimates');
+      let menuSummaryElement = document.getElementById('menuSummary');
+
+      component.setActiveElement(menuEstimateTakeoffElement);
+      fixture.detectChanges();
+
+      component.setActiveElement(menuSummaryElement);
+      fixture.detectChanges();
+
+      menuSummaryElement = document.getElementById('menuSummary');
+      expect(menuSummaryElement.classList).toContain('menu-active');
+    });
+
+    it('search should stay active if currently active on estimate takeoff', () => {
+      const menuTopItems: Menu[] = [];
+      const menuEstimates = new Menu();
+      menuEstimates.text = 'leftNavigation.estimates';
+      menuEstimates.link = '/estimates';
+      menuEstimates.icon = 'icon-estimates.svg';
+      menuEstimates.items = [];
+      menuEstimates.id = 'menuEstimates';
+      menuTopItems.push(menuEstimates);
+
+      const menuSummary = new Menu();
+      menuSummary.text = 'leftNavigation.Summary';
+      menuSummary.link = '/Summary';
+      menuSummary.icon = 'icon-Summary.svg';
+      menuSummary.items = [];
+      menuSummary.id = 'menuSummary';
+      menuTopItems.push(menuSummary);
+
+      const fixture = TestBed.createComponent(AppMenuComponent);
+      const component = fixture.componentInstance;
+      component.menu = menuTopItems;
+      fixture.detectChanges();
+
+      let menuEstimateTakeoffElement = document.getElementById('menuEstimates');
+      component.setActiveElement(menuEstimateTakeoffElement);
+      fixture.detectChanges();
+      component.setActiveElement(menuEstimateTakeoffElement);
+      fixture.detectChanges();
+      component.setActiveElement(menuEstimateTakeoffElement);
+      fixture.detectChanges();
+
+      menuEstimateTakeoffElement = document.getElementById('menuEstimates');
+      expect(menuEstimateTakeoffElement.classList).toContain('menu-active');
+    });
   });
 });
