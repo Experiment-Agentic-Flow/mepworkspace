@@ -36,7 +36,7 @@ export class NewGraphicalTakeoffPage {
   EnterQuantityCustomItemGraphicalTextbox = element(by.id('quantityInput-takeoff-add-custom-item-graphical'));
   EnterQuantityCustomItemFullScreenTextbox = element(by.id('quantityInput-takeoff-add-custom-item-nongraphical'));
   FavoritesIcon = element(by.id('favoritesTakeoff'));
-  FavoritesChevonRightIcon = element.all(by.css('[class="category-toggle-arrow ticons ticons-chevron_right"]')).get(0);
+  FavoritesChevronRightIcon = element.all(by.css('[class="category-toggle-arrow ticons ticons-chevron_right"]')).get(0);
   FirstRecordReturnedFromSearch = element(by.id('contentSearchContainer')).all(by.css('[data-test-row="0"]')).get(0);
   MeasureType = element(by.id('measureTypeSelect'));
   MeasureTypeToSelect = element.all(by.css('[class="ng-option-label"]'));
@@ -85,8 +85,8 @@ export class NewGraphicalTakeoffPage {
     await this.EventHandler.Click(this.FavoritesIcon);
   }
 
-  public async ClickFavoritesChevonRightIcon() {
-    await this.EventHandler.Click(this.FavoritesChevonRightIcon);
+  public async ClickFavoritesChevronRightIcon() {
+    await this.EventHandler.Click(this.FavoritesChevronRightIcon);
   }
 
   public async ClickMeasureType() {
