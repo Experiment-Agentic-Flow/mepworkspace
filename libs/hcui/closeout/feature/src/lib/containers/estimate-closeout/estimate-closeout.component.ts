@@ -4,7 +4,7 @@ import { CloseoutFacade, BreakdownsPayload, FinalPricingPayloadModel } from '@hc
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { combineLatest } from 'rxjs';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationStart, Router } from '@angular/router';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import * as _ from 'lodash';
 import { diff } from 'deep-object-diff';
@@ -51,12 +51,13 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    //HON-10375 this is not triggering when navigating on any new closeout for the first time
     this.router.events
       .pipe(
         takeWhile(() => this.alive),
-        filter((event) => event instanceof NavigationEnd)
+        filter((event) => event instanceof NavigationStart)
       )
-      .subscribe((navEvent: NavigationEnd) => {
+      .subscribe((navEvent: NavigationStart) => {
         this.isOnFinalPricing = navEvent.url.includes('final-pricing');
       });
 
@@ -91,10 +92,6 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
         this.closeoutFacade.loadTotalLaborUsingLineItemData(lineItemPayload);
         this.closeoutFacade.loadFinalPricingUsingLineItemData(this.selectedEstimateId, lineItemPayload);
       });
-
-    // general expenses
-
-    this.closeoutFacade.loadSub();
 
     combineLatest([this.stateService.allEstimates$, this.closeoutFacade.finalPricing$])
       .pipe(

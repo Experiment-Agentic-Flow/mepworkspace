@@ -99,7 +99,10 @@ export class EstimateLineItemService {
     return this.httpClient.delete(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, httpOptions);
   }
 
-  loadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions) {
+  getDataSourceConfiguration(datasource: DataSource, requestOptions: RequestOptions) {
+    if (!requestOptions.authorizationToken) throw new Error('Invalid options provided: authorization token was not provided!');
+    if (!requestOptions.filterOptions.estimateId) throw new Error('Invalid options provided: estimate id was not provided!');
+
     let loadUrl = `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`;
 
     if (requestOptions.filterOptions.catalog === Catalog.Custom) {
@@ -108,7 +111,7 @@ export class EstimateLineItemService {
 
     const options: AspNetData.Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
+      onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
       loadUrl: loadUrl,
       deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
       updateUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
@@ -224,9 +227,9 @@ export class EstimateLineItemService {
     return estimateLineItem;
   }
 
-  private onBeforeSend(method: any, options: any, accessToken: string): any {
+  private onBeforeSend(method: any, options: any, requestOptions: RequestOptions): any {
     options.headers = {
-      Authorization: accessToken,
+      Authorization: requestOptions.authorizationToken,
     };
 
     return options;

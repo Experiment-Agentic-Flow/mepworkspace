@@ -332,10 +332,23 @@
       "scale": "Scale"
     },
     "drawingScale": {
-      "noScaleSet": "No Scale Set"
+      "noScaleSet": "No Scale Set",
+      "isometricScaleName":"Not To Scale / Isometric",
+      "meters": "Meter",
+      "feet": "Feet"
     },
     "filterList": "Filter list",
-    "uploadYourDrawingsModalTitle": "Upload your drawings"
+    "uploadYourDrawingsModalTitle": "Upload your drawings",
+    "workspaceProperties": {
+      "createWorkspace": "Create Workspace",
+      "cancelButton": "Cancel",
+      "saveButton": "Save",
+      "nameLabel": "Name",
+      "namePlaceholder": "Enter name",
+      "nameRequired": "Name is required",
+      "scaleLabel": "Scale",
+      "doNotAskAgainThisSession": "Don't ask me again this session"
+    }
   },
   "takeoff": {
     "footer": {
@@ -347,6 +360,7 @@
       "zoomOut": "Zoom Out",
       "polygon": "Polygon",
       "dimension": "Dimension",
+      "rectangleWorkspace": "Rectangular Workspace",
       "highlighter": "Highlighter"
     },
     "drawingScale": {
@@ -356,6 +370,12 @@
     }
   },
   "canvas": {
+    "endRun": "End Run",
+    "cancelRun": "Cancel Run",
+    "perimeter": "Perimeter",
+    "area": "Area",
+    "rectangleWorkspaceLabel": "Workspace",
+    "stickyNoteText": "Enter your note",
     "copy-paste": {
       "rulesWarningMessages": {
         "selectMinimumTwoPoints": "You should select minimum 2 points.",

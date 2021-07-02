@@ -4,16 +4,22 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { Site } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import * as dialog from 'devextreme/ui/dialog';
 
 import { SitesPanelComponent } from './sites-panel.component';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { StateService } from '../application-services/state.service';
 
 describe('SitesPanelComponent', () => {
   let component: SitesPanelComponent;
   let fixture: ComponentFixture<SitesPanelComponent>;
+  let sitesStateServiceStub: StateService;
 
+  sitesStateServiceStub = <any> {
+    featureNewApplicationNavigation$: EMPTY
+  };
+  
   @Component({ selector: 'mep-slider-panel', template: '' })
   class SliderPanelStub {
     @Input() canTrapFocus = true;
@@ -102,6 +108,7 @@ describe('SitesPanelComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: StateService, useValue: sitesStateServiceStub },
       ],
     }).compileComponents();
   });
@@ -114,6 +121,22 @@ describe('SitesPanelComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+  
+  it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureNewApplicationNavigation$ = of(true);
+    const newNavigationValues = [];
+
+    const fixture = TestBed.createComponent(SitesPanelComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
+      newNavigationValues.push(value);
+      done();
+    });
+    expect(newNavigationValues.length).toBe(1);
+    expect(newNavigationValues[0]).toEqual(true);
   });
 
   it('should have whitespace validator on name form control', () => {
