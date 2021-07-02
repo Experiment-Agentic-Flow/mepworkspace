@@ -717,8 +717,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.deleteTakeoff(itemId, itemDescription || null);
   }
 
-  onAssemblyItemChanged(assemblyItems: EstimateLineItem[]) {
-    this.estimateLineItem.children = assemblyItems;
-    this.stateService.updateSelectedLineItemAssemblyDetails(assemblyItems);
+  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
+    this.stateService.updateAssemblyItem(assemblyItem);
   }
 }

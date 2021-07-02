@@ -25,7 +25,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
   @Input() assemblyQuantity: number;
   @Input() isCustomizeAssemblyEnabled: boolean;
 
-  @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem[]>();
+  @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem>();
   gridOptions: MEPGridOptions;
   assemblyDetailsHeading = '';
   assemblyDetailsStorageKey: string = undefined;
@@ -84,6 +84,6 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
 
   onRowUpdated = (event) => {
     event.data.quantityManuallyChanged = true;
-    this.assemblyItemChanged.emit(<any[]>this.gridOptions.dataSource);
+    this.assemblyItemChanged.emit(event.data);
   };
 }

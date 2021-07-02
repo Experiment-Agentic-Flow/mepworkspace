@@ -192,10 +192,10 @@ describe('AssemblyDetailsComponent', () => {
     var rowUpdateArgs = {
       newData: { quantity: 10 },
       oldData: { quantity: 20 },
-      data: { quantityManuallyChanged: false },
+      data: { id: '1', quantity: 123, quantityManuallyChanged: false },
     };
     subject.onRowUpdated(rowUpdateArgs);
-    expect(spyItemChanged).toHaveBeenCalled();
+    expect(spyItemChanged).toHaveBeenCalledWith(rowUpdateArgs.data);
     expect(rowUpdateArgs.data.quantityManuallyChanged).toEqual(true);
   });
 });

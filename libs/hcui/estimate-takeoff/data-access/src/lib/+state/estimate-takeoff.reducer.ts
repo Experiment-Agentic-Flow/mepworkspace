@@ -144,7 +144,7 @@ export function estimatesTakeoffReducer(
       }
       break;
     }
-    case EstimateTakeoffActions.assemblyQuantityChangedCalculationSuccess.type: {
+    case EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess.type: {
       state = {
         ...state,
         selectedEstimateLineItem: {
@@ -188,29 +188,14 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.updateSelectedLineItemAssemblyDetails.type: {
+    case EstimateTakeoffActions.updateAssemblyItem.type: {
       state = {
         ...state,
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
-          children: action.assemblyItems,
-        },
-      };
-      if (action.assemblyItems.length === 0) {
-        state.selectedEstimateLineItem.priceTotal = 0;
-        state.selectedEstimateLineItem.laborTotal = 0;
-      }
-      break;
-    }
-    case EstimateTakeoffActions.updateSelectedLineItemAssemblyDetailsCalculationSuccess.type: {
-      state = {
-        ...state,
-        selectedEstimateLineItem: {
-          ...state.selectedEstimateLineItem,
-          unitPrice: action.calculated.unitPrice,
-          labor: action.calculated.unitLabor,
-          priceTotal: action.calculated.totalPrice,
-          laborTotal: action.calculated.totalLabor,
+          children: state.selectedEstimateLineItem.children.map((assemblyItem) =>
+          assemblyItem.id === action.assemblyItem.id ? { ...assemblyItem, quantity: action.assemblyItem.quantity } : assemblyItem
+          ),
         },
       };
       break;

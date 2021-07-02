@@ -36,22 +36,8 @@ describe('EstimateTakeoff Actions', () => {
   });
 
   it('should return updateSelectedLineItemAssemblyDetails action', () => {
-    expect(
-      EstimateTakeoffActions.updateSelectedLineItemAssemblyDetails({ assemblyItems: <EstimateLineItem[]>{} }).type
-    ).toBe('[EstimateTakeoff]  Update Line Item Assembly Details');
-  });
-
-  it('should return updateSelectedLineItemAssemblyDetailsCalculationSuccess action', () => {
-    expect(
-      EstimateTakeoffActions.updateSelectedLineItemAssemblyDetailsCalculationSuccess({
-        calculated: <AssemblyPriceLabor>{},
-      }).type
-    ).toBe('[EstimateTakeoff] Update Line Item Assembly Details Calculation Success');
-  });
-
-  it('should return updateSelectedLineItemAssemblyDetailsCalculationFailed action', () => {
-    expect(EstimateTakeoffActions.updateSelectedLineItemAssemblyDetailsCalculationFailed().type).toBe(
-      '[EstimateTakeoff] Update Line Item Assembly Details Calculation Failed'
+    expect(EstimateTakeoffActions.updateAssemblyItem({ assemblyItem: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff]  Updating an Assembly Item'
     );
   });
 });

@@ -510,25 +510,19 @@ describe('TakeoffSearchComponent', () => {
   });
 
   describe('AssemblyItems Changed', () => {
-    it('should call the updateSelectedLineItemAssemblyDetails of facade and children should set with assmbly items changed', () => {
+    it('should call the updateAssemblyItem of facade  with assmbly items changed', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.updateSelectedLineItemAssemblyDetails = jasmine.createSpy(
-        'updateSelectedLineItemAssemblyDetails'
-      );
+      estimateTakeoffFacade.updateAssemblyItem = jasmine.createSpy('updateAssemblyItem');
 
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       const component = fixture.componentInstance;
 
-      let estimationItem = { id: '123', children: [] } as EstimateLineItem;
-      component.estimateLineItem = estimationItem;
-
-      const assemblyItem = [{ quantity: 1 }, { quantity: 2 }] as EstimateLineItem[];
+      const assemblyItem = { id: '1', quantity: 2 } as EstimateLineItem;
 
       component.onAssemblyItemChanged(assemblyItem);
       fixture.detectChanges();
 
-      expect(estimateTakeoffFacade.updateSelectedLineItemAssemblyDetails).toHaveBeenCalledWith(assemblyItem);
-      expect(component.estimateLineItem.children).toEqual(assemblyItem);
+      expect(estimateTakeoffFacade.updateAssemblyItem).toHaveBeenCalledWith(assemblyItem);
     });
   });
 });
