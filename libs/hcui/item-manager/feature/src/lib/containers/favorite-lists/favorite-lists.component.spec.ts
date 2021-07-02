@@ -1,16 +1,16 @@
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { FavoriteListsComponent } from './favorite-lists.component';
-import { AreaType, ItemManagerFacade, setToolbarItems } from '@hcworkspace/hcui/item-manager/data-access';
+import { AreaType, ItemManagerFacade,  } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_LOADER } from '@ngneat/transloco';
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { DxPopupModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
-import { async, Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { StateService } from '../../application-services/state.service';
-import { DiscriminatorIndustry, FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import { Router } from '@angular/router';
@@ -18,6 +18,7 @@ import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 import * as dialog from 'devextreme/ui/dialog';
+import { skip } from 'rxjs/operators';
 
 
 describe('FavoriteListsComponent', () => {
@@ -65,7 +66,10 @@ describe('FavoriteListsComponent', () => {
       setHeader(header: string) {},
       setBreadcrumbs(breadcrumbs: string) {},
       setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
-      selectedItemId$: of(null)
+      selectedItemId$: of(null),
+      favoriteListsLoaded$: of(true),
+      setIsFavoriteDataLoaded(isLoaded){},
+      saveSeedData(files){}
 
     }
 
@@ -106,6 +110,7 @@ describe('FavoriteListsComponent', () => {
         ItemManagerModalComponent,
         MockComponent(MEPGridComponent),
         UniqueItemNameStubDirective
+
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -207,6 +212,45 @@ describe('FavoriteListsComponent', () => {
         onRowDblClick: component.onRowDblClick
       })
     });
+
+    it('should set isDataLoaded', () => {     
+      expect(component.isDataLoaded).toBe(true);
+    });
+
+    it('filesLoadCompleted$: should call saveSeedData on the itemManager facade if the files array has items', () => {     
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      spyOn(itemManagerFacade,'saveSeedData');
+
+      component.filesLoadCompleted$.next(<any>["file1", "file2", "file3"]);
+
+      fixture.detectChanges();
+      expect(itemManagerFacade.saveSeedData).toHaveBeenCalledWith(<any>["file1", "file2", "file3"]);
+    });
+
+    it('filesLoadCompleted$: call setIsFavoriteDataLoaded on the itemManager facade if the files array is  empty', () => {     
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      spyOn(itemManagerFacade,'saveSeedData');
+      spyOn(itemManagerFacade,'setIsFavoriteDataLoaded')
+
+      component.filesLoadCompleted$.next(<any>[]);
+
+      fixture.detectChanges();
+      expect(itemManagerFacade.setIsFavoriteDataLoaded).toHaveBeenCalledWith(true);
+    });
+
+     it('filesLoadCompleted$: call setIsFavoriteDataLoaded on the itemManager facade if the files array is  null', () => {     
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      spyOn(itemManagerFacade,'saveSeedData');
+      spyOn(itemManagerFacade,'setIsFavoriteDataLoaded')
+
+      component.filesLoadCompleted$.next(<any>[]);
+
+      fixture.detectChanges();
+      expect(itemManagerFacade.setIsFavoriteDataLoaded).toHaveBeenCalledWith(true);
+      expect(itemManagerFacade.saveSeedData).not.toHaveBeenCalled();
+    });
+
+
   });
 
   describe('ngOnInit', () => {
@@ -285,14 +329,18 @@ describe('FavoriteListsComponent', () => {
       itemManagerStateServiceStub.importFavourites$ = of(false);
       const component = fixture.componentInstance;
       component.setToolbarItems();
-      expect(component.toolbarItems.length == 3 ).toBe(true);
+      expect(component.toolbarItems.length).toBe(3);
     });
 
     it('should call itemManagerFacade.setToolbarItems with importListAction', () => {
       itemManagerStateServiceStub.importFavourites$ = of(true);
       const component = fixture.componentInstance;
       component.setToolbarItems();
-      expect(component.toolbarItems.length == 4 && component.toolbarItems[2].template == 'importListAction').toBe(true);
+      expect(component.toolbarItems.length).toBe(4)
+      expect(component.toolbarItems[2]).toEqual(jasmine.objectContaining({
+        template: 'secondaryButtonAction',
+        id: 'importListButton',
+        actionName: 'importList'}));
     });
   });
 
@@ -770,7 +818,7 @@ describe('FavoriteListsComponent', () => {
       expect(result.industry).toEqual(DiscriminatorIndustry.Mechanical);
       expect(result.companyId).toEqual('abc123');
       expect(result.region).toEqual('UK');
-      expect(result.isSeed).toEqual(false);
+      expect(result.isSeedData).toEqual(false);
     });
   });
 
@@ -785,6 +833,288 @@ describe('FavoriteListsComponent', () => {
       expect(result.name).toEqual('qwerty');
       expect(result.industry).toEqual('Electrical');
       expect(result.companyId).toEqual('abc42');
+    });
+  });
+
+  describe('importFiles()', () => {
+    it('should call the click method on the imprtFilePicker', () => {
+      component.importFilePicker = {
+        nativeElement:<any>{
+          click(){}
+        }
+      }
+      const clickSpy = spyOn(component.importFilePicker.nativeElement,"click");
+
+      component.importFiles();   
+      
+      expect(clickSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onFilesSelected()', () => {
+    it('should emit an array of FavoriteViewModels', (done) => {
+      component.importFilePicker = {
+        nativeElement:<any>{
+          click(){}
+        }
+      }
+      component.numberOfFiles = 0;
+
+      const obj = {
+        '_id': {
+          '$oid': '60ccc3c34135482edccc4f03'
+        },
+        'Name': 'Malleable Iron, Black, 150#, Thread',
+        'Industry': 'Mechanical',
+        'CompanyId': null,
+        'SortOrder': null,
+        'Discriminator': 'US',
+        'IsSeedData': true,
+        'Items': [
+          {
+            'SourceId': '10302',
+            'Source': 'BuildingData',
+            'SortOrder': 15,
+            'Description': 'Flush Bushing',
+            'Manufacturer': 'Anvil',
+            'ItemType': 'Bsh'
+          }
+        ]
+      }
+
+      const returnObj = {
+        seedId: '60ccc3c34135482edccc4f03',
+        Name: 'Malleable Iron, Black, 150#, Thread',
+        Industry: DiscriminatorIndustry.Mechanical,      
+        isSeedData: true,
+        Items: [
+          {
+            SourceId: '10302',
+            Source: 'BuildingData',
+            SortOrder: 15,
+            Description: 'Flush Bushing',
+            Manufacturer: 'Anvil',
+            ItemType: 'Bsh'
+          }
+        ]
+      }
+
+      const file1 = new Blob([JSON.stringify(obj,null,2)], {type : 'application/json'});
+      file1["lastModifiedDate"] = "";
+      file1["name"] = "filename";
+      const fakeFile1 = <File>file1;
+           
+
+      component.filesLoadCompleted$.pipe(skip(1)).subscribe(result => {
+        expect(result[0]).toEqual(jasmine.objectContaining(returnObj));
+        expect(component.numberOfFiles).toEqual(1);
+        done();
+      });
+
+      component.onFilesSelected({
+        target:{
+          files: [fakeFile1]
+        }
+      });
+      
+     
+    });
+
+    it('should only emit valid items', (done) => {
+      component.importFilePicker = {
+        nativeElement:<any>{
+          click(){}
+        }
+      }
+      component.numberOfFiles = 0;
+
+      const obj = {
+        '_id': {
+          '$oid': '60ccc3c34135482edccc4f03'
+        },
+        'Name': ''  
+      }
+
+      const file1 = new Blob([JSON.stringify(obj,null,2)], {type : 'application/json'});
+      file1["lastModifiedDate"] = "";
+      file1["name"] = "filename";
+      const fakeFile1 = <File>file1;
+           
+
+      component.filesLoadCompleted$.pipe(skip(1)).subscribe(result => {
+        expect(result).toEqual([]);
+        expect(component.numberOfFiles).toEqual(0);
+        done();
+      });
+
+      component.onFilesSelected({
+        target:{
+          files: [fakeFile1]
+        }
+      });
+      
+     
+    });
+  });
+
+  describe('validateSeedDataJson()', () => {
+
+   
+    it('should return the string as a favoriteViewModel if valid and set isSeedData to true and seedId to the _id value', () => {
+      const obj = {
+        '_id': {
+          '$oid': '60ccc3c34135482edccc4f03'
+        },
+        'Name': 'Malleable Iron, Black, 150#, Thread',
+        'Industry': 'Mechanical',
+        'CompanyId': null,
+        'SortOrder': null,
+        'Discriminator': 'US',
+        'IsSeedData': false,
+        'Items': [
+          {
+            'SourceId': '10302',
+            'Source': 'BuildingData',
+            'SortOrder': 15,
+            'Description': 'Flush Bushing',
+            'Manufacturer': 'Anvil',
+            'ItemType': 'Bsh'
+          }
+        ]
+      }
+
+      const objectAsString = JSON.stringify(obj);
+
+      const returnObj = {
+        seedId: '60ccc3c34135482edccc4f03',
+        Name: 'Malleable Iron, Black, 150#, Thread',
+        Industry: DiscriminatorIndustry.Mechanical,      
+        isSeedData: true,
+        Items: [
+          {
+            SourceId: '10302',
+            Source: 'BuildingData',
+            SortOrder: 15,
+            Description: 'Flush Bushing',
+            Manufacturer: 'Anvil',
+            ItemType: 'Bsh'
+          }
+        ]
+      }
+
+      const result = component.validateSeedDataJson(objectAsString);
+
+      expect(result).toEqual(jasmine.objectContaining(returnObj));
+    });
+
+    it('should return null and error to the console if the string errors while parsing', () => {
+      
+      spyOn(console,'error');
+
+      expect(component.validateSeedDataJson("")).toEqual(null);
+      expect(console.error).toHaveBeenCalled();
+      
+    });
+
+
+    it('should return null and error to the console if the name and  Name is falsy', () => {
+      const obj = {
+        '_id': {
+          '$oid': '60ccc3c34135482edccc4f03'
+        },
+        'Name': '',
+        'name': '',
+        'Industry': 'Mechanical',
+        'CompanyId': null,
+        'SortOrder': null,
+        'Discriminator': 'US',
+        'IsSeedData': false,
+        'Items': [
+          {
+            'SourceId': '10302',
+            'Source': 'BuildingData',
+            'SortOrder': 15,
+            'Description': 'Flush Bushing',
+            'Manufacturer': 'Anvil',
+            'ItemType': 'Bsh'
+          }
+        ]
+      }
+
+      const objectAsString = JSON.stringify(obj);
+
+      spyOn(console,'error');
+
+      expect(component.validateSeedDataJson(objectAsString)).toEqual(null);
+      expect(console.error).toHaveBeenCalledWith("Seed data must have a name");
+
+
+      
+    });
+
+    it('should return null and error to the console if the _id is not set', () => {
+      const obj = {
+      
+        'Name': 'test',
+        'name': 'test',
+        'Industry': 'Mechanical',
+        'CompanyId': null,
+        'SortOrder': null,
+        'Discriminator': 'US',
+        'IsSeedData': false,
+        'Items': [
+          {
+            'SourceId': '10302',
+            'Source': 'BuildingData',
+            'SortOrder': 15,
+            'Description': 'Flush Bushing',
+            'Manufacturer': 'Anvil',
+            'ItemType': 'Bsh'
+          }
+        ]
+      }
+
+      const objectAsString = JSON.stringify(obj);
+
+      spyOn(console,'error');
+
+      expect(component.validateSeedDataJson(objectAsString)).toEqual(null);
+      expect(console.error).toHaveBeenCalledWith(`Seed data (test):  doesnt contain a unique id to identify it by, $oid cant be empty`);
+
+
+      
+    });
+
+    it('should return null and error to the console if the industry is falsy', () => {
+      const obj = {
+        '_id': {
+          '$oid': '60ccc3c34135482edccc4f03'
+        },
+        'Name': 'test',
+        'name': 'test',
+        'Industry': '',
+        'CompanyId': null,
+        'SortOrder': null,
+        'Discriminator': 'US',
+        'IsSeedData': false,
+        'Items': [
+          {
+            'SourceId': '10302',
+            'Source': 'BuildingData',
+            'SortOrder': 15,
+            'Description': 'Flush Bushing',
+            'Manufacturer': 'Anvil',
+            'ItemType': 'Bsh'
+          }
+        ]
+      }
+
+      const objectAsString = JSON.stringify(obj);
+
+      spyOn(console,'error');
+
+      expect(component.validateSeedDataJson(objectAsString)).toEqual(null);
+      expect(console.error).toHaveBeenCalledWith(`Seed data (test):  Industry cannot be null`);
     });
   });
 

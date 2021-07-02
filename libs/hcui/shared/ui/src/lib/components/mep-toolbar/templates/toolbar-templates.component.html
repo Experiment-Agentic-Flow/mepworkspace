@@ -59,14 +59,14 @@
   </button>
 </div>
 
-<div *dxTemplate="let action of 'importListAction'" id="importList">
+<div *dxTemplate="let action of 'secondaryButtonAction'" id="secondaryButtonContainer">
   <button
-    id="importListButton"
+    id="{{ action.id}}"
     class="btn btn-secondary action-button"
     type="button"
     data-dismiss="selected"
     lang="{{ browserLang }}"
-    (click)="onItemClicked('importList')"
+    (click)="onItemClicked(action.actionName)"
   >
     {{ action.text }}
   </button>

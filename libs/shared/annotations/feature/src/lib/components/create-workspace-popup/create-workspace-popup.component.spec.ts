@@ -10,22 +10,32 @@ import { of } from 'rxjs';
 
 import { CreateWorkspacePopupComponent } from './create-workspace-popup.component';
 import { StateService } from '../../application-services/state.service';
+import { SessionStorageService } from '@hcworkspace/shared/storage/util';
 
 describe('CreateWorkspacePopupComponent', () => {
   let component: CreateWorkspacePopupComponent;
   let fixture: ComponentFixture<CreateWorkspacePopupComponent>;
 
   let stateService: Partial<StateService>;
+  let sessionStorageService: Partial<SessionStorageService>;
 
   beforeEach(async () => {
     stateService = {
       allScales$: of([{ id: 'test' }]),
     } as Partial<StateService>;
+    sessionStorageService = {
+      get: jasmine.createSpy('get'),
+      set: jasmine.createSpy('set'),
+    };
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, NgSelectModule, FormsModule, ReactiveFormsModule],
       declarations: [DxPopupTestDoubleComponent, CreateWorkspacePopupComponent],
-      providers: [{ provide: StateService, useFactory: () => stateService }, FormBuilder],
+      providers: [
+        FormBuilder,
+        { provide: StateService, useFactory: () => stateService },
+        { provide: SessionStorageService, useFactory: () => sessionStorageService },
+      ],
     }).compileComponents();
   });
 
@@ -99,6 +109,50 @@ describe('CreateWorkspacePopupComponent', () => {
 
       expect(component.detailScale.value).toBe(null);
     });
+
+    describe('if skipping', () => {
+      beforeEach(() => {
+        (sessionStorageService.get as jasmine.Spy).and.returnValue(true);
+      });
+
+      it('should save', () => {
+        spyOn(component, 'save');
+
+        component.display({
+          workspace: {
+            label: 'testLabel',
+            detailScale: { id: 'test' },
+            set: () => {},
+          },
+          saveCallback: () => {},
+          cancelCallback: () => {},
+        });
+
+        expect(component.save).toHaveBeenCalled();
+      });
+    });
+
+    describe('if NOT skipping', () => {
+      beforeEach(() => {
+        (sessionStorageService.get as jasmine.Spy).and.returnValue(false);
+      });
+
+      it('should NOT save', () => {
+        spyOn(component, 'save');
+
+        component.display({
+          workspace: {
+            label: 'testLabel',
+            detailScale: { id: 'test' },
+            set: () => {},
+          },
+          saveCallback: () => {},
+          cancelCallback: () => {},
+        });
+
+        expect(component.save).not.toHaveBeenCalled();
+      });
+    });
   });
 
   describe('save()', () => {
@@ -125,6 +179,25 @@ describe('CreateWorkspacePopupComponent', () => {
 
         expect(saveCallback).toHaveBeenCalled();
       });
+
+      [true, false].forEach((value) =>
+        it(`should set skip value (${value}) in session storage`, () => {
+          component.display({
+            workspace: {
+              label: 'testLabel',
+              detailScale: { id: 'test' },
+              set: () => {},
+            },
+            saveCallback: () => {},
+            cancelCallback: () => {},
+          });
+          component.skip.setValue(value);
+
+          component.save();
+
+          expect(sessionStorageService.set).toHaveBeenCalledWith('skipCreateWorkspacePopup', value);
+        })
+      );
 
       it('should reset', () => {
         const saveCallback = jasmine.createSpy('save');
@@ -278,6 +351,18 @@ describe('CreateWorkspacePopupComponent', () => {
 
         fixture.detectChanges();
         expect(cancelCallback).toHaveBeenCalled();
+      });
+
+      it(`should NOT set skip value in session storage`, () => {
+        component.display({
+          workspace: {},
+          saveCallback: () => {},
+          cancelCallback: () => {},
+        });
+
+        component.cancel();
+
+        expect(sessionStorageService.set).not.toHaveBeenCalled();
       });
     });
   });
