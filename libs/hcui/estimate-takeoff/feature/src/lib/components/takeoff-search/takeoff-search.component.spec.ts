@@ -368,7 +368,7 @@ describe('TakeoffSearchComponent', () => {
       .query(By.directive(TakeoffAddItemComponent))
       .injector.get(TakeoffAddItemComponent);
 
-    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 95px)');
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 143px)');
     expect(takeoffAddItemComponent.panelTopPosition).toEqual('95px');
   });
 
@@ -382,7 +382,7 @@ describe('TakeoffSearchComponent', () => {
       .query(By.directive(TakeoffAddItemComponent))
       .injector.get(TakeoffAddItemComponent);
 
-    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 85px)');
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 133px)');
     expect(takeoffAddItemComponent.panelTopPosition).toEqual('85px');
   });
 
