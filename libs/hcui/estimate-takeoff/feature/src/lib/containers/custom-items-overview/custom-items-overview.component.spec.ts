@@ -350,7 +350,7 @@ describe('CustomItemsOverviewComponent', () => {
       .query(By.directive(TakeoffAddItemComponent))
       .injector.get(TakeoffAddItemComponent);
 
-    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 95px)');
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 143px)');
     expect(takeoffAddItemComponent.panelTopPosition).toEqual('95px');
   });
 
@@ -364,7 +364,7 @@ describe('CustomItemsOverviewComponent', () => {
       .query(By.directive(TakeoffAddItemComponent))
       .injector.get(TakeoffAddItemComponent);
 
-    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 85px)');
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 133px)');
     expect(takeoffAddItemComponent.panelTopPosition).toEqual('85px');
   });
 
@@ -378,7 +378,7 @@ describe('CustomItemsOverviewComponent', () => {
       .query(By.directive(TakeoffAddCustomItemComponent))
       .injector.get(TakeoffAddCustomItemComponent);
 
-    expect(takeoffAddCustomItemComponent.panelHeight).toEqual('calc(100% - 95px)');
+    expect(takeoffAddCustomItemComponent.panelHeight).toEqual('calc(100% - 143px)');
     expect(takeoffAddCustomItemComponent.panelTopPosition).toEqual('95px');
   });
 
@@ -392,7 +392,7 @@ describe('CustomItemsOverviewComponent', () => {
       .query(By.directive(TakeoffAddItemComponent))
       .injector.get(TakeoffAddItemComponent);
 
-    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 85px)');
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 133px)');
     expect(takeoffAddItemComponent.panelTopPosition).toEqual('85px');
   });
 
