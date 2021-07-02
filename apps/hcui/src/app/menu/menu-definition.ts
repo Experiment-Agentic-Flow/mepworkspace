@@ -187,4 +187,16 @@ export class MenuDefinition {
 
     return menuCloseOut;
   }
+
+  oldCloseout() {
+    const menuOldCloseOut = new Menu();
+    menuOldCloseOut.text = this.translocoService.translate('leftNavigation.closeout');
+
+    menuOldCloseOut.link = '/closeout';
+    menuOldCloseOut.id = 'menuOldCloseout';
+    menuOldCloseOut.icon = 'icon-closeout.svg';
+    menuOldCloseOut.items = [];
+
+    return menuOldCloseOut;
+  }
 }
