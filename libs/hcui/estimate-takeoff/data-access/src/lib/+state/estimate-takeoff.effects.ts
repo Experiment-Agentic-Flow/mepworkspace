@@ -86,19 +86,21 @@ export class EstimateTakeoffEffects {
 
   calculateAssemblyPriceLabour$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.updateSelectedLineItemQuantity,EstimateTakeoffActions.updateAssemblyItem),
+      ofType(EstimateTakeoffActions.updateSelectedLineItemQuantity, EstimateTakeoffActions.updateAssemblyItem),
       withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$),
-      filter(([action, selectedEstimateLineItem]) =>  selectedEstimateLineItem.quantity && selectedEstimateLineItem.isAssembly),
+      filter(([action, selectedEstimateLineItem]) => selectedEstimateLineItem.isAssembly),
       switchMap(([action, selectedEstimateLineItem]) => {
-        return this.estimateItemService.calculateAssemblyPriceLabor(selectedEstimateLineItem.quantity, selectedEstimateLineItem).pipe(
-          map((response) => {
-            return EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess({ calculated: response });
-          }),
-          catchError(() => {
-            this.toastService.error('Assembly price and labor information could not be calculated');
-            return of(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
-          })
-        );
+        return this.estimateItemService
+          .calculateAssemblyPriceLabor(selectedEstimateLineItem.quantity, selectedEstimateLineItem)
+          .pipe(
+            map((response) => {
+              return EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess({ calculated: response });
+            }),
+            catchError(() => {
+              this.toastService.error('Assembly price and labor information could not be calculated');
+              return of(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
+            })
+          );
       })
     )
   );

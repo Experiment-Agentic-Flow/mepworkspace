@@ -127,7 +127,7 @@ describe('EstimateTakeoffEffects', () => {
       expect(estimateItemService.calculateAssemblyPriceLabor).not.toHaveBeenCalled();
     });
 
-    it('should NOT calculate assembly price/labor information when the quantity is 0', () => {
+    it('should  calculate assembly price/labor information when the quantity is 0', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
@@ -138,7 +138,7 @@ describe('EstimateTakeoffEffects', () => {
       effect.calculateAssemblyPriceLabour$.subscribe();
       actions$.next(EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 0 }));
 
-      expect(estimateItemService.calculateAssemblyPriceLabor).not.toHaveBeenCalled();
+      expect(estimateItemService.calculateAssemblyPriceLabor).toHaveBeenCalled();
     });
 
     it('should dispatch the calculated price/labor information when the calculation succeeded', () => {
@@ -306,7 +306,7 @@ describe('EstimateTakeoffEffects', () => {
         .createSpy('calculateAssemblyPriceLabor')
         .and.returnValue(of({}));
       lineItemfacade.selectedLineItem$ = of(<any>{
-        quantity:10,
+        quantity: 10,
         isAssembly: true,
         children: [
           { id: '123', quantity: 3 },
@@ -316,19 +316,41 @@ describe('EstimateTakeoffEffects', () => {
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
       effect.calculateAssemblyPriceLabour$.subscribe();
-      actions$.next(EstimateTakeoffActions.updateAssemblyItem({ assemblyItem: <EstimateLineItem> { id: '123', quantity: 3 } }));
+      actions$.next(
+        EstimateTakeoffActions.updateAssemblyItem({ assemblyItem: <EstimateLineItem>{ id: '123', quantity: 3 } })
+      );
 
-      expect(estimateItemService.calculateAssemblyPriceLabor).toHaveBeenCalledWith(
-        10,
-        {
-          quantity: 10,
-          isAssembly: true,
-          children: [
-            { id: '123', quantity: 3 },
-            { id: '1234', quantity: 5 },
-          ],
-        }
-      )
+      expect(estimateItemService.calculateAssemblyPriceLabor).toHaveBeenCalledWith(10, {
+        quantity: 10,
+        isAssembly: true,
+        children: [
+          { id: '123', quantity: 3 },
+          { id: '1234', quantity: 5 },
+        ],
+      });
+    });
+
+    it('should  calculate assembly price/labor information when Assembly quantity is 0', () => {
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
+
+      lineItemfacade.selectedLineItem$ = of(<any>{
+        quantity: 0,
+        isAssembly: true,
+        children: [
+          { id: '123', quantity: 3 },
+          { id: '1234', quantity: 5 },
+        ],
+      });
+      estimateItemService.calculateAssemblyPriceLabor = jasmine.createSpy('calculateAssemblyPriceLabor');
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+      effect.calculateAssemblyPriceLabour$.subscribe();
+      actions$.next(
+        EstimateTakeoffActions.updateAssemblyItem({ assemblyItem: <EstimateLineItem>{ id: '123', quantity: 3 } })
+      );
+
+      expect(estimateItemService.calculateAssemblyPriceLabor).toHaveBeenCalled();
     });
   });
 });
