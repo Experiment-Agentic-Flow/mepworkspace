@@ -587,7 +587,6 @@ describe('FavoritesTakeoffComponent', () => {
           }
         });
         fixture.detectChanges();
-
         const expectedCreationConfig: EstimateLineItemCreationConfig = {
           itemId: '123456',
           estimateId: 'estimate-1',
