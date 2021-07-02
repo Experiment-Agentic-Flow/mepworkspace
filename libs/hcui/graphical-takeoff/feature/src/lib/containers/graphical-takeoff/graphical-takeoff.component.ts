@@ -614,7 +614,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     return !this.activeDrawing.isDigitalDrawing;
   }
 
-//Happens when a drawing is changed from within the drawings-canvas-base component.
+  //Happens when a drawing is changed from within the drawings-canvas-base component.
   onHandleOnCanvasDrawingChanged( { drawingId, isScaleSet, isDigitalDrawing, drawingName }){
     if(this.activeDrawing.id === drawingId && this.isScaleSet === isScaleSet){
       return;
@@ -655,7 +655,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onScaleChanged = (scaleData) =>
     this.updateEstimateItemsForScaleChange(
-      scaleData.activeDrawing.id,
+      scaleData.activeDrawing?.id,
       scaleData.scaleMultiplier
     );
 

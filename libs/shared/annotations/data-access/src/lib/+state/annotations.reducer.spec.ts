@@ -443,5 +443,36 @@ describe('Annotations Reducer', () => {
       const result: AnnotationsState =  annotationsReducer(state, annotationsActions.clearActiveCanvasCommand());
       expect(result.activeCommand).toEqual(null);
     })
-  })
+  })  
+  
+  describe('updateAnnotationScale', () => {
+    it('should set isCanvasRefreshEnabled as false when updateAnnotationScale action is executed', () => {
+      const state = <any>{...initialState, isAnnotationScaleUpdated: true};
+      const action = annotationsActions.updateAnnotationScale('mock-id', 2);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.isAnnotationScaleUpdated).toBe(false);
+    });
+  });
+
+  describe('updateAnnotationScaleSuccess', () => {
+    it('should set isCanvasRefreshEnabled as true when updateAnnotationScaleSuccess action is executed', () => {
+      const state = <any>{...initialState, isAnnotationScaleUpdated: false};
+      const action = annotationsActions.updateAnnotationScaleSuccess('mock-id', 2);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.isAnnotationScaleUpdated).toBe(true);
+    });
+  });
+
+  describe('updateAnnotationScaleSuccess', () => {
+    it('should set isCanvasRefreshEnabled as true when updateAnnotationScaleSuccess action is executed', () => {
+      const state = <any>{...initialState, isAnnotationScaleUpdated: false};
+      const action = annotationsActions.updateAnnotationScaleSuccess('mock-id', 2);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.isAnnotationScaleUpdated).toBe(true);
+    });
+  });
+
 });
