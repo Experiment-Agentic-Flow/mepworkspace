@@ -4,4 +4,5 @@ export interface WbsNode {
   treeId: string;
   forestId: string;
   deleted?: boolean;
+  isDefaultNodeCopy?: boolean;
 }

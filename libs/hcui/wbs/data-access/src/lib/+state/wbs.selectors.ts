@@ -15,7 +15,12 @@ const getWbsByRegionIndustryName = createSelector(
       : null
 );
 
-const getActiveNodes = createSelector(getWbsState, (state) => state.activeNodes);
+const getActiveNodes = createSelector(getWbsState, (state) =>
+  state.activeNodes?.filter(
+    (node) =>
+      !state.defaultNodesCopies?.some((defaultNode) => defaultNode.id === node.id && defaultNode.deleted === true) //new selector?
+  )
+);
 
 const getLastCreatedNode = createSelector(getWbsState, (state) => state.lastCreatedNode);
 
@@ -36,6 +41,7 @@ const getLastUsedNode = createSelector(getWbsState, (state) => state.lastUsedNod
 const getIsManageWbsSliderOpened = createSelector(getWbsState, (state) => state.isManageWbsSliderOpened);
 const getIsWbsUpdateInProgress = createSelector(getWbsState, (state) => state.isWbsUpdateInProgress);
 const getDeletedNodes = createSelector(getWbsState, (state) => state.deletedNodes);
+const getDefaultNodesCopies = createSelector(getWbsState, (state) => state.defaultNodesCopies);
 
 export const wbsQuery = {
   getAllWbsReferenceData,
@@ -50,4 +56,5 @@ export const wbsQuery = {
   getIsManageWbsSliderOpened,
   getIsWbsUpdateInProgress,
   getDeletedNodes,
+  getDefaultNodesCopies,
 };
