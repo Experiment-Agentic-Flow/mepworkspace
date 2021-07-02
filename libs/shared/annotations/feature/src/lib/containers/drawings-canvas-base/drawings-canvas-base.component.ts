@@ -38,7 +38,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawingsAndConversions$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject("");
   drawingSearchText$ = this.drawingSearchText.asObservable();
-  lcFeatures$: Observable<boolean>;
   isActiveTakeoff: boolean;
 
   selectedEstimateId = null;
@@ -169,8 +168,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     );
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
-    this.lcFeatures$ = this.stateService.lcFeatures$;
-  }
+    }
 
   startSubscriptions() {
     this.streamActiveCanvasCommand();

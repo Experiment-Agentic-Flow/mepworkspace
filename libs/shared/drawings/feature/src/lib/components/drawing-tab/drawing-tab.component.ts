@@ -1,15 +1,17 @@
-import { Component, EventEmitter, Input, Output, ViewChild} from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
 import { DrawingListModel} from '@hcworkspace/shared/drawings/feature';
 import { FileUploadedEvent, FileUploadErrorEvent} from '@hcworkspace/shared/drawings/feature';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
+import { StateService } from '../../application-services/state.service';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-drawing-tab',
   templateUrl: './drawing-tab.component.html',
   styleUrls: ['./drawing-tab.component.scss']
 })
-export class DrawingTabComponent {
+export class DrawingTabComponent implements OnInit{
   @ViewChild(NgSelectComponent) drawingsSelect: NgSelectComponent;
   @Input() allScales: any[] = [];
   @Input() drawings: any[];
@@ -18,7 +20,6 @@ export class DrawingTabComponent {
   @Input() uploadUrl;
   @Input() isDisabled = false;
   @Input() selectedDrawing: any;
-  @Input() showLiveCountFeatures: boolean;
   @Output() drawingSearchChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() deleteDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();
   @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
@@ -27,8 +28,15 @@ export class DrawingTabComponent {
  
   drawingSearchText;
   isUploadDrawingModalVisible = false;
+  showLiveCountFeatures: boolean = false;
  
-  constructor( private translocoService: TranslocoService){
+  constructor( private translocoService: TranslocoService, private stateService: StateService){
+  }
+   
+  ngOnInit() {
+    this.stateService.lcFeatures$.pipe(take(1)).subscribe((lcFeatures) => {
+      this.showLiveCountFeatures = lcFeatures;
+    });
   }
 
   getScaleStringById(scaleId) {
