@@ -37,6 +37,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
   isMarginTopShown: boolean;
   routesWithMarginTop = ['/drawings', '/systems'];
   menuType: MenuType;
+  activeMenu :string;
 
   constructor(
     private ipAddressFacade: IpAddressFacade,
@@ -118,6 +119,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
       .subscribe((navEvent: NavigationEnd) => {
         this.isSidebarShown = !this.routesWithoutSidebar.includes(navEvent.url);
         this.isMarginTopShown = this.routesWithMarginTop.includes(navEvent.url);
+        this.activeMenu = this.router.url.split('/').pop();
       });
 
     const routeStarted$ = this.router.events.pipe(

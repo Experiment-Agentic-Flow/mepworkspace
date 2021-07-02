@@ -17,12 +17,11 @@ module.exports = function(config) {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../../../testreports/shared-annotations-data-access/coverage'),
       thresholds: {
-        emitWarning: true,
         global: {
-          statements: 100,
-          branches: 100,
+          statements: 99,
+          branches: 97,
           functions: 100,
-          lines: 100
+          lines: 99
         }
       }
     }
