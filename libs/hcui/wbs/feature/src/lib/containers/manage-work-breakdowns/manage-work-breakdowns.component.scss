@@ -29,6 +29,11 @@
 
   #btnSaveManageWbs {
     margin-left: 10px;
+    padding: 6px 16px;
+  }
+
+  #btnCancelManageWbs {
+    padding: 6px 16px;
   }
 
   .side-panel-right.open {
@@ -46,7 +51,7 @@
 }
 
 .manage-wbs-grid-container {
-  height: 100%;
+  height: calc(100% - 33px);
 
   ::ng-deep.dx-toolbar-before {
     right: 0 !important;
@@ -64,11 +69,20 @@
     }
   }
 
-  ::ng-deep.dx-datagrid.dx-gridbase-container div.dx-datagrid-headers {
-    border-left: none;
+  ::ng-deep.dx-datagrid.dx-gridbase-container {
+    div.dx-datagrid-headers, div.dx-datagrid-rowsview {
+      border-left: none;
+    }
+
+    ::ng-deep .dx-scrollable-scroll {
+      width: 4px !important;
+    }
   }
 
-  // ::ng-deep.dx-datagrid.dx-datagrid-borders {
-  //   border-left: none;
-  // }
+  ::ng-deep .dx-scrollbar-vertical.dx-scrollbar-hoverable.dx-scrollable-scrollbar-active,
+  ::ng-deep .dx-scrollbar-vertical.dx-scrollbar-hoverable.dx-scrollable-scrollbar-active .dx-scrollable-scroll,
+  ::ng-deep .dx-scrollbar-vertical.dx-scrollbar-hoverable.dx-state-hover,
+  ::ng-deep .dx-scrollbar-vertical.dx-scrollbar-hoverable.dx-state-hover .dx-scrollable-scroll {
+    width: 8px !important;
+  }
 }
