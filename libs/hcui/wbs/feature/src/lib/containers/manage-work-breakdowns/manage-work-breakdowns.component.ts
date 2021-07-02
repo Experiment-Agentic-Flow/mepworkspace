@@ -66,6 +66,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   deletedWbsNodes: WbsNode[];
   isNewRowValid = true;
   lastUsedNode: WbsNode;
+  defaultNodesCopies: WbsNode[];
 
   private isEnableDeleteButtonSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isEnableDeleteButton$ = this.isEnableDeleteButtonSource.asObservable();
@@ -114,6 +115,10 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     this.wbsFacade.lastUsedNode$.pipe(takeWhile(() => this.isAlive)).subscribe((lastUsedNode) => {
       this.lastUsedNode = lastUsedNode;
     });
+
+    this.wbsFacade.defaultNodesCopies$.pipe(takeWhile(() => this.isAlive)).subscribe((defaultNodesCopies) => {
+      this.defaultNodesCopies = cloneDeep(defaultNodesCopies);
+    });
   }
 
   ngOnChanges() {
@@ -130,9 +135,30 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     const newNodeIndex = this.nodesToBeAdded.findIndex((node) => node.nodeName === selectedNode.nodeName);
     if (newNodeIndex !== -1) {
       this.nodesToBeAdded.splice(newNodeIndex, 1);
-    } else {
+    } else if (selectedNode.forestId === this.customerForestId) {
       selectedNode.deleted = true;
       this.nodesToBeDeleted.push(selectedNode);
+    } else {
+      //if the forest of the selected node is different from the customer forest, the node deleted is the default one
+      let defaultNode: WbsNode;
+      const existingDefaultNode = this.defaultNodesCopies.find((node) => node.id === selectedNode.id);
+      if (existingDefaultNode != null) {
+        defaultNode = existingDefaultNode;
+        defaultNode.deleted = true;
+      } else {
+        //if the node doesn't exist, the node will be created first and then updated as a deleted node
+        //initially, the deleted property is set to false
+        defaultNode = {
+          id: selectedNode.id,
+          nodeName: selectedNode.nodeName,
+          forestId: this.customerForestId,
+          treeId: selectedNode.treeId,
+          deleted: false,
+          isDefaultNodeCopy: true,
+        };
+      }
+
+      this.nodesToBeDeleted.push(defaultNode);
     }
 
     dxGridInstance.deleteRow(selectedRowIndex);
@@ -191,7 +217,9 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
         this.nodesToBeDeleted.splice(nodeMarkedForDelete, 1);
       } else {
         let newNode: WbsNode;
-        const nodeForReactivation = this.deletedWbsNodes.find((node) => node.nodeName === nodeName);
+        const nodeForReactivation =
+          this.deletedWbsNodes.find((node) => node.nodeName === nodeName) ||
+          this.defaultNodesCopies.find((node) => node.nodeName === nodeName && node.deleted === true);
         if (nodeForReactivation != null) {
           newNode = nodeForReactivation;
           newNode.deleted = false;
@@ -201,7 +229,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
             nodeName: nodeName,
             forestId: this.customerForestId,
             treeId: this.regionIndustryReferenceTreeId,
-            deleted: false
+            deleted: false,
           };
         }
         this.nodesToBeAdded.push(newNode);
@@ -246,7 +274,11 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   validateExistingWbs(options: { data?: any; value: string }) {
     const nodeNameTrimed = options.value.replace(/\s{2,}/g, ' ').trim();
     //filter nodes which were deleted in the same session
-    const activeNodes = this.activeWbsNodes.filter((node) => !this.nodesToBeDeleted.includes(node));
+    let activeNodes = this.activeWbsNodes.filter((node) => !this.nodesToBeDeleted.includes(node));
+    //filter default nodes which were deleted in the same session (default deleted node is identified using the copy of the default node in the customer tree)
+    activeNodes = this.activeWbsNodes.filter(
+      (node) => !this.nodesToBeDeleted.some((deletedNode) => deletedNode.id === node.id)
+    );
     const availableNodeIndex = [...activeNodes, ...this.nodesToBeAdded].findIndex(
       (node) => node.nodeName === nodeNameTrimed
     );

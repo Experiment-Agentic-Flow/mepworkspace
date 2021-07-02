@@ -3,6 +3,7 @@ import { WbsReferenceData } from '../models/wbsReferenceData';
 import * as WbsActions from './wbs.actions';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { cloneDeep } from 'lodash';
 
 export const WBS_FEATURE_KEY = 'workBreakdownStructures';
 
@@ -18,6 +19,7 @@ export interface WbsState {
   lastUsedNode: WbsNode;
   isManageWbsSliderOpened: boolean;
   isWbsUpdateInProgress: boolean;
+  defaultNodesCopies: WbsNode[]; //this list contains both deleted and active default nodes copies
 }
 
 export interface WbsPartialState {
@@ -36,6 +38,7 @@ export const initialState: WbsState = {
   lastUsedNode: null,
   isManageWbsSliderOpened: false,
   isWbsUpdateInProgress: false,
+  defaultNodesCopies: [],
 };
 
 export const reducer = createReducer(
@@ -61,13 +64,18 @@ export const reducer = createReducer(
     deletedNodes: [],
   })),
   on(WbsActions.loadNodesSuccess, (state, action) => {
-    const activeNodes = action.payload.filter((node) => node.deleted == null || node.deleted === false);
-    const deletedNodes = action.payload.filter((node) => node.deleted === true);
+    const activeNodes = action.payload.filter(
+      (node) => (node.deleted == null || node.deleted === false) && node.isDefaultNodeCopy === false
+    );
+    const deletedNodes = action.payload.filter((node) => node.deleted === true && node.isDefaultNodeCopy === false);
+    const defaultNodesCopies = action.payload.filter((node) => node.isDefaultNodeCopy === true);
+
     return {
       ...state,
       nodesLoaded: true,
       activeNodes: activeNodes,
       deletedNodes: deletedNodes,
+      defaultNodesCopies: defaultNodesCopies,
     };
   }),
   on(WbsActions.prepareNodeCreation, (state) => ({
@@ -129,21 +137,34 @@ export const reducer = createReducer(
     ...state,
     isWbsUpdateInProgress: true,
   })),
-  on(WbsActions.bulkUpdateNodesSuccess, (state, action) => {
-    const oldActiveNodes = [...state.activeNodes];
-    const activatedNodes = action.nodes.filter((node) => node.deleted === false);
-    const actualActivatedNodes = oldActiveNodes.filter((node) => !action.nodes.some((updatedNode) => updatedNode.id === node.id));
+  on(WbsActions.bulkUpdateNodesSuccess, WbsActions.bulkUpdateDefaultNodesSuccess, (state, action) => {
+    const oldActiveNodes = cloneDeep(state.activeNodes);
+    const activatedNodes = action.nodes.filter((node) => node.deleted === false && node.isDefaultNodeCopy === false);
+    const actualActivatedNodes = oldActiveNodes.filter(
+      (node) =>
+        !action.nodes.some((updatedNode) => updatedNode.id === node.id && updatedNode.isDefaultNodeCopy === false)
+    );
     actualActivatedNodes.push(...activatedNodes);
 
-    const oldDeletedNodes = [...state.deletedNodes];
-    const deletedNodes = action.nodes.filter((node) => node.deleted === true);
-    const actualDeletedNodes = oldDeletedNodes.filter((node) => !action.nodes.some((updatedNode) => updatedNode.id === node.id));
+    const oldDeletedNodes = cloneDeep(state.deletedNodes);
+    const deletedNodes = action.nodes.filter((node) => node.deleted === true && node.isDefaultNodeCopy === false);
+    const actualDeletedNodes = oldDeletedNodes.filter(
+      (node) => !action.nodes.some((updatedNode) => updatedNode.id === node.id)
+    );
     actualDeletedNodes.push(...deletedNodes);
+
+    const oldDefaultNodesCopies = cloneDeep(state.defaultNodesCopies);
+    const defaultNodesCopies = action.nodes.filter((node) => node.isDefaultNodeCopy === true);
+    const actualDefaultNodesCopies = oldDefaultNodesCopies.filter(
+      (node) => !action.nodes.some((updatedNode) => updatedNode.id === node.id)
+    );
+    actualDefaultNodesCopies.push(...defaultNodesCopies);
 
     return {
       ...state,
       activeNodes: actualActivatedNodes,
       deletedNodes: actualDeletedNodes,
+      defaultNodesCopies: actualDefaultNodesCopies,
       isManageWbsSliderOpened: false,
       isWbsUpdateInProgress: false,
     };
