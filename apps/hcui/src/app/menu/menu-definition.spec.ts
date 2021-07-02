@@ -260,4 +260,18 @@ describe('Service: MenuDefinition', () => {
     expect(data.items.length).toEqual(5);
     expect(data.id).toEqual('menuCloseout');
   });
+
+  it(`should provide the oldCloseout menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.oldCloseout();
+    expect(data.link).toEqual('/closeout');
+    expect(data.icon).toEqual('icon-closeout.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuOldCloseout');
+  });
 });
