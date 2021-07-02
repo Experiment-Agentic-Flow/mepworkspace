@@ -32,7 +32,7 @@ export class SharedAnnotationStateService extends StateService {
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
-  //editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) => this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
+
   constructor(
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,

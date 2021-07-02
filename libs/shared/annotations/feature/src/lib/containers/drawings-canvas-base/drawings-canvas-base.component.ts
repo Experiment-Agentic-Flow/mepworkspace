@@ -218,11 +218,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.annotationsFacade.isCanvasRefreshEnabled$.pipe(takeWhile(() => this.alive))
       .subscribe(isCanvasRefreshEnabled => this.canvasRefreshEnabled = isCanvasRefreshEnabled);
 
-    // this.annotationsFacade.isAnnotationScaleUpdated$.pipe(
-    //   takeWhile(() => this.alive),
-    //   filter((data) => data !== undefined && data))
-    // .subscribe( isAnnotationScaleUpdated => console.log('Annotation scale Updated' + isAnnotationScaleUpdated));
-
     this.annotationsFacade.isAnnotationScaleUpdated$.pipe(
         takeWhile(() => this.alive),
         filter((updateStatus) => updateStatus !== undefined && updateStatus)
@@ -455,22 +450,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.calculatedScale.drawingId = this.activeDrawing.id;
 
       this.stateService.saveCalibratedDrawingScale(this.calculatedScale);
-      //this.stateService.editDrawingScale(this.activeDrawing.id, this.calculatedScale, this.activeDrawing.scaleId);
       this.stateService.setScaleOnDrawing(this.calculatedScale, this.activeDrawing);
 
       this.scaleMultiplier = this.calculateScaleMultiplierRatio(this.calculatedScale, this.currentScale);
       this.updateAnnotationsForScaleChange(this.activeDrawing.id, this.scaleMultiplier);
-
-      // //This can be listened and used if needed from consumer/container component side
-      // this.afterCalibrationComplete.emit({
-      //   currentScale: this.currentScale,
-      //   calculatedScale: this.calculatedScale,
-      //   activeDrawing: this.activeDrawing,
-      //   scaleMultiplier: this.scaleMultiplier,
-      // });
-
-      // We will need logic here to re-calculate annotations and estimate line item quantities based on scale changing
-      // (see takeoff.component.ts onScaleChangedEvent function)
 
       this.onCancelCalibrateScaleEvent();
     }
