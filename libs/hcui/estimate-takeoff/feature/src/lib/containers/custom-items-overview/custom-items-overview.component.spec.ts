@@ -444,31 +444,16 @@ describe('CustomItemsOverviewComponent', () => {
     const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
     const estimateItem = <EstimateLineItem>{};
     const eventOject = { estimateItem: estimateItem, node: selectedNode };
-    const drawing: Drawing = {
+    const drawing: Drawing = <any>{
       id: 'id',
-      createdDate: 'createdDate',
-      drawingStatus: 'drawingStatus',
-      estimateId: 'estimateId',
-      imagePath: '',
-      isConverting: false,
-      isDigitalDrawing: false,
-      isNoDrawing: true,
-      name: 'name',
-      order: 0,
-      originalFileName: 'originalFileName',
-      pageNumber: 0,
-      rotation: 0,
-      scale: null,
-      scaleId: 'scaleId',
-      thumbnailPath: 'thumbnailPath',
-      userId: 'userId',
+      name: 'name'
     };
     spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
     const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
 
     const newEstimateItem = <EstimateLineItem>{
       drawingId: drawing.id,
-      drawingName: drawing.name,
+      drawingName: drawing.name
     };
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);

@@ -121,7 +121,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.estimateItemService.updateCustomItemSpinnerSource(true);
-    let estimateLineItem: EstimateLineItem = eventObject.estimateItem as EstimateLineItem;
+    const estimateLineItem: EstimateLineItem = eventObject.estimateItem as EstimateLineItem;
     estimateLineItem.drawingId = this.activeDrawing == undefined ? this.selectedEstimateId : this.activeDrawing.id;
     estimateLineItem.drawingName = this.activeDrawing?.name;
     this.stateService.addEstimateItem(estimateLineItem, eventObject.node as WbsNode);
