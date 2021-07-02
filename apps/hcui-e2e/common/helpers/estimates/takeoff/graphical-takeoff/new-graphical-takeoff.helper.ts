@@ -112,7 +112,7 @@ export class NewGraphicalTakeoffHelper {
     
     await this.NewGraphicalTakeoffPage.ClickFavoritesIcon();
     await browser.sleep(3000);
-    await this.NewGraphicalTakeoffPage.ClickFavoritesChevonRightIcon();
+    await this.NewGraphicalTakeoffPage.ClickFavoritesChevronRightIcon();
     await browser.sleep(3000);
     await this.FavoritesListPage.ClickCatalogNumberDisplayed();
     await browser.sleep(3000);
