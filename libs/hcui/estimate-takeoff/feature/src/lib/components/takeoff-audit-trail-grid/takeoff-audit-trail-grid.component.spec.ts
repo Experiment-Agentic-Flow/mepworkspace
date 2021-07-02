@@ -494,14 +494,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
     });
 
-    it('should cancel quantity edit when it is attached to a drawing', () => {
+    it('should cancel quantity edit when it is attached to a annotation', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const editingEvent = <any>{
         dataField: 'quantity',
-        row: { data: { drawingId: 1 } },
+        row: { data: { annotationGroupId: 1 } },
         component: { cancelEditData() {} },
       };
       spyOn(editingEvent.component, 'cancelEditData');
@@ -511,14 +511,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
     });
 
-    it('should allow quantity edit when it is not attached to a drawing', () => {
+    it('should allow quantity edit when it is not attached to a annotation', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
-        row: { data: { drawingId: null } },
+        row: { data: { annotationGroupId: null } },
         component: { cancelEditData() {} },
       };
       spyOn(editingEvent.component, 'cancelEditData');

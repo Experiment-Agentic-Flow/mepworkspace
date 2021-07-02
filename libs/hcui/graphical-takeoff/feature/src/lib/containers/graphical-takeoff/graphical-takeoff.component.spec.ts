@@ -527,6 +527,24 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.updateSelectedLineItemMeasureType).toHaveBeenCalled();
     });
 
+    it('should set currentAnnotation with data coming from state service currentAnnotation$', () => {
+      const annotationMock = <any>{
+        id: 'annotationGroupId-test'
+      }
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const stateService = TestBed.inject(StateService);
+      stateService.currentAnnotation$ = of(annotationMock);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.currentAnnotation.id).toEqual(annotationMock.id);
+    });
+
 
     it('should set activeBottomPanel to search on onTakeOffToolbarSearch call and set addCustomItemSliderOpen to false', () => {
       component.activeBottomPanel = null;
@@ -2034,6 +2052,7 @@ describe('GraphicalTakeoffComponent', () => {
         component.newCustomItem = <any>{ id: 'estimate-item-id', measureType: 'count' };
         const commitTakeoffSpy = spyOn(component, 'commitTakeoff');
         component.newCustomItem = <any>{};
+        component.currentAnnotation = <any>{annotations: []};
 
         component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any>{} });
         fixture.detectChanges();
@@ -2061,10 +2080,12 @@ describe('GraphicalTakeoffComponent', () => {
           measureType: 'count',
           drawingId: 'draw-1',
           drawingName: 'test drawing',
+          annotationGroupId: 'current-annotation-group-id'
         };
 
         component.activeDrawing = <any>{ id: 'draw-1', name: 'test drawing' };
         component.newCustomItem = <any>{ id: 'estimate-item-id-custom', measureType: 'count' };
+        component.currentAnnotation = <any>{ id: 'current-annotation-group-id', annotations: [{id: 'annotation-id'}] };
 
         component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any>{} });
         fixture.detectChanges();
@@ -2116,6 +2137,7 @@ describe('GraphicalTakeoffComponent', () => {
         measureType: 'count',
         isAssembly: true,
         children: [<any>{ itemDescription: 'child item', drawingName: 'drawing' }],
+        annotationGroupId: 'current-annotation-group-id'
       };
       const mockWbsNode = <any>{
         id: 'nodeId',
@@ -2128,6 +2150,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       const commitTakeoffSpy = spyOn(component, 'commitTakeoff');
       const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+      component.currentAnnotation = <any>{ id: 'current-annotation-group-id', annotations: [{id: 'annotation-id'}] };
 
       component.handleEstimateLineItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: mockWbsNode });
 
@@ -2413,7 +2436,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('Should return topaz-electrical-ca provider for TopazNaElectrical', () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      
+
       const contentProviders = [
         { providerKey: 'assemblies', name: 'assemblies' },
         { providerKey: 'building-data', name: 'building-data' },
