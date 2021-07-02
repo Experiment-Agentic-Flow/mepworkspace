@@ -15,7 +15,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
+import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
 import { delay, distinctUntilChanged, filter, map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent, CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
@@ -51,7 +51,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   featureWbs;
   customItemsDataSource: DataSource;
   activeBottomPanel: string;
-  activeDrawing: any = { }; //Needed here
+  activeDrawing: any = {}; //Needed here
   alive = true;
   calculatedScale = null;
   contextInfo = null;
@@ -298,35 +298,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.measureType = $event;
     this.stateService.updateSelectedLineItemMeasureType(this.measureType);
   }
-
-  onScaleChanged = (scaleData) =>
-    this.updateAnnotationsAndEstimateItemsForScaleChange(
-      scaleData.previousScale,
-      scaleData.newScale,
-      this.activeDrawing?.id
-    );
-  updateAnnotationsAndEstimateItemsForScaleChange(oldScale, newScale, drawingId) {
-    const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
-    //Only update if the scale has 'actually' changed so it requires a quantity and length update on the estimate line item and the annotations respectively.
-    // if the scaleMultiplier is 1 then we don't needs to update because the e.g old quantity = 10 then new-quantity = quantity * multiplier = 10
-    // same applies to to annotations, Length will remain the same if multiplied by 1.
-    //Any other value means you need to trigger an update.
-    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity && !isNaN(scaleMultiplier)) {
-      this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplier);
-    }
-  }
-
-  calculateScaleMultiplierRatio = (newScale: Scale, oldScale: Scale) =>
-    this.getScaleMultiplier(newScale) / this.getScaleMultiplier(oldScale);
-
-  getScaleMultiplier(scale: Scale) {
-    if (!scale) {
-      return null;
-    }
-    const scaleMultiplier = scale.drawingLength / scale.screenLength / 96;
-    return scale.drawingUoM?.isMetric ? scaleMultiplier * 2.54 : scaleMultiplier;
-  }
-
 
   //Takeoff toolbar related
   onTakeOffToolbarSearch() {
@@ -678,11 +649,19 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.setSelectedLineItemSize(sizeId);
   }
 
-  onCalibrateComplete({ currentScale, calculatedScale, activeDrawing }) {
-    this.updateAnnotationsAndEstimateItemsForScaleChange(currentScale, calculatedScale, activeDrawing.id);
+  public onCanvasAnnotationsDeleted({ itemId, itemDescription }) {
+    this.deleteTakeoff(itemId, itemDescription || null);
   }
 
-  public onCanvasAnnotationsDeleted({ itemId, itemDescription }){
-    this.deleteTakeoff(itemId, itemDescription || null);
+  onScaleChanged = (scaleData) =>
+    this.updateEstimateItemsForScaleChange(
+      scaleData.activeDrawing.id,
+      scaleData.scaleMultiplier
+    );
+
+  updateEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
+    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
+      this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplier);
+    }
   }
 }

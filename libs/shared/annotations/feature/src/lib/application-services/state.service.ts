@@ -24,5 +24,5 @@ export abstract class StateService {
     abstract loadAllScales();
     abstract setScaleOnDrawing(scale, activeDrawing): void;
     abstract saveCalibratedDrawingScale(calibratedScale: Scale);
-    abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
+    //abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
 }
