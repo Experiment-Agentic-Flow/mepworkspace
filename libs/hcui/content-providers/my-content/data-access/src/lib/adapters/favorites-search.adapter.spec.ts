@@ -104,8 +104,10 @@ describe('FavoritesSearchAdapter', () => {
 
   describe('loadFilterCategories()', () => {
     using.cases(
-      ['Electrical', 'Mechanical'],
-      ['US','CH']
+      ['Electrical', 'US'],
+      ['Electrical','CH'],
+      ['Mechanical', 'US'],
+      ['Mechanical','CH']
     )
     .it('should return favorite lists that match the industry and region of the selected estimate', (industry,region) => {
       const mockFavorite = <any>{ id: 'abc123', name: 'favetyfave', industry: industry, region: region };

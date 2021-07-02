@@ -61,23 +61,16 @@ export class FavoritesSearchAdapter implements ContentSearchAdapter {
     // Do not show favorite items as subcategories
     return of([]);
   }
-  
-  private convertToInt(value?: number) : number{
-    return value ? value : 0;
-  }
 
-  private compareValues(valueA, valueB){
-    const valueAAsInt = this.convertToInt(valueA);
-    const valueBAsInt = this.convertToInt(valueB);
-   
-    if(valueAAsInt < valueBAsInt){
-      return -1
-    }
-    if (valueAAsInt > valueBAsInt){
-      return 1
+  private compareValues(a, b){
+    const intA = Number(a);
+    const intB = Number(b);
+
+    if ( intA === intB ) {
+      return 0;
     }
 
-    return 0;
+    return intA - intB;
   }
 
   private mapFavoriteListToFilterCategory(favoriteList: FavoriteViewModel): SearchFilterCategory {
