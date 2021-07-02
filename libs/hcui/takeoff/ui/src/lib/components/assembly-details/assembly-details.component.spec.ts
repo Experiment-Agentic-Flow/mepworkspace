@@ -189,12 +189,14 @@ describe('AssemblyDetailsComponent', () => {
 
     const spyItemChanged = spyOn(subject.assemblyItemChanged, 'emit');
 
-    var rowUpdateArgs = {
+    const rowUpdateArgs = {
       newData: { quantity: 10 },
       oldData: { quantity: 20 },
       data: { id: '1', quantity: 123, quantityManuallyChanged: false },
     };
+
     subject.onRowUpdated(rowUpdateArgs);
+    
     expect(spyItemChanged).toHaveBeenCalledWith(rowUpdateArgs.data);
     expect(rowUpdateArgs.data.quantityManuallyChanged).toEqual(true);
   });
