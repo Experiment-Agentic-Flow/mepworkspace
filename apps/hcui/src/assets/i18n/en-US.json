@@ -960,7 +960,12 @@
       "addToListButton": "Add To List",
       "createList": "Create List",
       "editList": "Edit List",
-      "duplicateNameMessage": "Please enter a unique favorite list name."
+      "duplicateNameMessage": "Please enter a unique favorite list name.",
+      "seed": {
+        "editItemTooltip": "Trimble-provided lists cannot be edited",
+        "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
+        "disabledButton": "Trimble-provided lists cannot be updated"
+      }
     },
     "deleteFolderDialog": {
       "title": "Delete Folder?",
