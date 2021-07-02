@@ -12,6 +12,7 @@ describe('EstimateCloseoutComponent', () => {
   const closeoutFacade: CloseoutFacade = <any>{
     loadEquipment() {},
     loadFinalPricingUsingLineItemData() {},
+    loadGeneralExpense() {},
     loadLaborDetailFromLineItem() {},
     loadSub() {},
     loadTotalLabor() {},
