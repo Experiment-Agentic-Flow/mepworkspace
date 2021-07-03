@@ -28,11 +28,6 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       name: 'canvasSettings.userSettings',
       disabled: false,
       template: 'canvasSettings'
-    },
-    {
-      name: 'canvasSettings.scales',
-      disabled: false,
-      template: 'scaleSettings'
     }
   ];
 
@@ -72,7 +67,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
         polarSettings: { ...this.polarSettingsData }
       }
     }
-    this.sharedSettingsFacade.saveUserSettings(objectToSave);
+    this.sharedSettingsFacade.saveUserAppSettings(objectToSave);
   }
 
   ngOnDestroy(): void {

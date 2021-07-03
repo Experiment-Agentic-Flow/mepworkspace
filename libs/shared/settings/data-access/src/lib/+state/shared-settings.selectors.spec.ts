@@ -6,10 +6,7 @@ describe('SharedSettingsDataAccess Selectors', () => {
 
   beforeEach(() => {
     storeState = {
-      settings: {
-        scales: <any>[{ category: 'cat1' }, { category: 'cat2' }],
-        scalesLoading: true,
-        scalesError: null,
+      sharedSettings: {
         userAppSettings: {
           canvasSettings: {
             verticalLength: '',
@@ -24,31 +21,10 @@ describe('SharedSettingsDataAccess Selectors', () => {
       }
     };
     storeStateNotLoaded = {
-      settings: {
-        userSettings: { canvasSettings: null }
+      sharedSettings: {
+        userAppSettings: null 
       }
     };
-  });
-
-  it("isScalesLoading() should return the true when loading", () => {
-    const result = sharedSettingsQuery.isScalesLoading(storeState);
-    expect(result).toEqual(true);
-  });
-
-  it("allScaleCategories() should return unique categories when scales list is available", () => {
-    const result = sharedSettingsQuery.allScaleCategories(storeState);
-    expect(result).toEqual(['All', 'cat1', 'cat2']);
-  });
-
-  it("allScaleCategories() should return empty when scale list is not available", () => {
-    storeState.settings.scales = null;
-    const result = sharedSettingsQuery.allScaleCategories(storeState);
-    expect(result).toEqual(['All']);
-  });
-
-  it("allScales() should return all scales", () => {
-    const result = sharedSettingsQuery.allScales(storeState);
-    expect(result).toEqual([{ category: 'cat1' }, { category: 'cat2' }]);
   });
 
   it('getUserAppDataLoaded should return the "userSettingsLoaded" status', () => {
@@ -63,7 +39,7 @@ describe('SharedSettingsDataAccess Selectors', () => {
 
   it('should call getCanvasSettings when user app settings is null or undefined', () => {
     const result = sharedSettingsQuery.getCanvasSettings(storeStateNotLoaded);
-    expect(result).toBeNull();
+    expect(result).toBeUndefined();
   });
 
   it('getPolarSettings should return the polarSettings data', () => {

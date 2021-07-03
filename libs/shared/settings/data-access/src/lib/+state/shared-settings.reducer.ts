@@ -1,68 +1,38 @@
 import { createReducer, on, Action } from '@ngrx/store';
 import * as SharedSettingsActions from './shared-settings.actions';
-import { UserSettings } from '@hcworkspace/data-models/estimate-models';
+import { UserAppData } from '@hcworkspace/data-models/estimate-models';
 
-export const SHARED_SETTINGS_FEATURE_KEY = 'settings';
+export const SHARED_SETTINGS_FEATURE_KEY = 'sharedSettings';
 
-export interface UserSettingsState {
-  symbolPoints: any;
-  symbolPointsLoaded: boolean;
-  symbolPointsError: boolean;
-  scales: any[];
-  scalesLoading: boolean;
-  scalesError: boolean;
-  userSettingsLoaded: boolean;
-  userSettings: UserSettings;
+export interface UserAppSettingsState {
+  userAppDataLoaded: boolean;
+  userAppSettings: UserAppData;
 }
 
 export interface SharedSettingsPartialState {
-  readonly [SHARED_SETTINGS_FEATURE_KEY]: UserSettingsState;
+  readonly [SHARED_SETTINGS_FEATURE_KEY]: UserAppSettingsState;
 }
 
 
-export const initialState: UserSettingsState = {
-  symbolPoints: null,
-  symbolPointsLoaded: null,
-  symbolPointsError: null,
-  scales: null,
-  scalesLoading: null,
-  scalesError: null,
-  userSettingsLoaded: false,
-  userSettings: <UserSettings>{ value: null }
+export const initialState: UserAppSettingsState = {
+  userAppDataLoaded: false,
+  userAppSettings: <UserAppData>{ }
 };
 
 const sharedSettingsReducer = createReducer(
   initialState,
-  on(SharedSettingsActions.loadAllScales, (state: UserSettingsState) => ({
+  on(SharedSettingsActions.UserAppSettingsSaved, (state: UserAppSettingsState, action) => ({
     ...state,
-    scalesLoading: true
+    userAppSettings: action.payload
   })),
 
-  on(SharedSettingsActions.loadAllScalesSuccess, (state: UserSettingsState, action) => ({
+  on(SharedSettingsActions.UserAppSettingsLoaded, (state: UserAppSettingsState, action) => ({
     ...state,
-    scales: action.scales,
-    scalesLoading: false
-  })),
-
-  on(SharedSettingsActions.loadAllScalesFailed, (state: UserSettingsState) => ({
-    ...state,
-    scalesLoading: false,
-    scalesError: true
-  })),
-
-  on(SharedSettingsActions.UserSettingsSaved, (state: UserSettingsState, action) => ({
-    ...state,
-    userSettings: action.payload,
-    userSettingsLoaded: true
-  })),
-
-  on(SharedSettingsActions.UserSettingsLoaded, (state: UserSettingsState, action) => ({
-    ...state,
-    userSettings: action.payload,
-    userSettingsLoaded: true
+    userAppSettings: action.payload,
+    userAppDataLoaded: true
   })),
 );
 
-export function reducer(state: UserSettingsState | undefined, action: Action) {
+export function reducer(state: UserAppSettingsState | undefined, action: Action) {
   return sharedSettingsReducer(state, action);
 }

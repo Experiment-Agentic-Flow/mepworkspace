@@ -31,7 +31,7 @@ describe('SettingsManagementComponent', () => {
     const sharedSettingsFacadeStub = <any>{
       canvasSettings$: of(''),
       polarSettings$: of(''),
-      saveUserSettings() { }
+      saveUserAppSettings() { }
     };
     await TestBed.configureTestingModule({
       imports: [
@@ -58,7 +58,7 @@ describe('SettingsManagementComponent', () => {
   });
 
   describe('user settings form changes', () => {
-    it('should call userSettings from application settings and get data', () => {
+    it('should call canvasSettings and get data', () => {
       component.canvasSettingsData = settingsData.canvasSettings;
 
       const sharedSettingsFacade = TestBed.inject(SharedSettingsFacade);
@@ -66,25 +66,17 @@ describe('SettingsManagementComponent', () => {
       expect(component. canvasSettingsData.showOnCanvas).toBe(true);
     });
 
-    it('should call userSettings from application settings and getting no data so  assign default values', waitForAsync(() => {
+    it('should call canvasSettings, getting no data and  assign default values', waitForAsync(() => {
       component.canvasSettingsData = null;
 
       const sharedSettingsFacade = TestBed.inject(SharedSettingsFacade);
-      sharedSettingsFacade.canvasSettings$ = of(null);
+      sharedSettingsFacade.canvasSettings$ = of(undefined);
       component.ngOnInit();
       expect(component.canvasSettingsData.showOnCanvas).toEqual(undefined);
+
     }));
 
-    it('should call polarSettings from application settings and getting no data so  assign default values', waitForAsync(() => {
-      component.polarSettingsData = settingsData.polarSettings;
-
-      const sharedSettingsFacade = TestBed.inject(SharedSettingsFacade);
-      sharedSettingsFacade.polarSettings$ = of(null);
-      component.ngOnInit();
-      expect(component.polarSettingsData.polarCountEnabled).toBeFalsy();
-    }));
-
-    it('should call onUserSettingsChanged', () => {
+    it('should call onCanvasSettingsChanged', () => {
       const event = { value: settingsData.canvasSettings };
      
       spyOn(component, 'saveSettings').and.callThrough();
@@ -100,7 +92,7 @@ describe('SettingsManagementComponent', () => {
       expect(component.saveSettings).toHaveBeenCalled();
     });
 
-    it('should call onUserSettingsChanged when no value', () => {
+    it('should call onCanvasSettingsChanged when no value', () => {
       const event = { value: null };
      
       spyOn(component, 'saveSettings').and.callThrough();

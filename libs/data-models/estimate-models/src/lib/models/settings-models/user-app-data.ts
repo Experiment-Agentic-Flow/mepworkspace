@@ -1,6 +1,5 @@
 import { CanvasSettings } from './canvas-settings';
 
-export interface UserSettings {
-  id?: string;
+export interface UserAppData {
   canvasSettings?: CanvasSettings;
 }
