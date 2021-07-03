@@ -55,14 +55,14 @@ describe('PolarSettingsComponent', () => {
       expect(component.createPolarSettingsForm).toHaveBeenCalled();
     });
 
-    it('should call createPollarSettingsForm when form have no data', () => {
+    it('should call createPolarSettingsForm when form have no data', () => {
       component.polarSettingsViewModel = null;
       spyOn(component, 'createPolarSettingsForm').and.callThrough();
       component.ngOnChanges({ polarSettingsViewModel1: new SimpleChange(true, '', undefined) });
       expect(component.createPolarSettingsForm).not.toHaveBeenCalled();
     });
 
-    it('should call polarFormValuesChanges when form is not valied', waitForAsync(() => {
+    it('should call polarFormValuesChanges when form is not valid', waitForAsync(() => {
       spyOn(component, 'polarFormValuesChanges').and.callThrough();
       component.ngOnChanges({ polarSettingsViewModel: new SimpleChange(true, polarSettings, undefined) });
       fixture.detectChanges();

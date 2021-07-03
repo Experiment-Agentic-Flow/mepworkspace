@@ -334,7 +334,7 @@ import { SitesStateService } from './module-services/sites-state.service';
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
-    SharedSettingsDataAccessModule,
+    SharedSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     HcuiSharedFeatureModule.forRoot(sharedFeatureConfig),
   ],
   bootstrap: [WrapperAppComponent],

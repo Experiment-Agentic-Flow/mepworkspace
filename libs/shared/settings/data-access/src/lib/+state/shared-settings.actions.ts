@@ -1,49 +1,42 @@
 import { createAction, props } from '@ngrx/store';
-import { UserSettings } from '@hcworkspace/data-models/estimate-models';
-
-export const loadAllScales = createAction('[User Settings] Load All Scales');
-export const loadAllScalesSuccess = createAction('[User Settings] Load All Scales Success',
-    props<any>()
-);
-export const loadAllScalesFailed = createAction('[User Settings] Load All Scales Failed');
-
+import { UserAppData } from '@hcworkspace/data-models/estimate-models';
 
 export enum UserSettingsActionTypes {
-    LoadUserSettings = '[User Settings] Load User Settings',
-    UserSettingsLoaded = '[User Settings] User Settings Loaded',
-    UserSettingsLoadError = '[User Settings] User Settings Load Error',
+    LoadUserAppSettings = '[User Settings] Load User App Settings',
+    UserAppSettingsLoaded = '[User Settings] User App Settings Loaded',
+    UserAppSettingsLoadError = '[User Settings] User App Settings Load Error',
     
-    SaveUserSettings = '[User Settings] Save User Settings',
-    UserSettingsSaved = '[User Settings] User Settings Saved',
-    UserSettingsSaveError = '[User Settings] User Settings Save Error',
+    SaveUserAppSettings = '[User Settings] Save User App Settings',
+    UserAppSettingsSaved = '[User Settings] User App Settings Saved',
+    UserAppSettingsSaveError = '[User Settings] User App Settings Save Error',
 }
 
-export const LoadUserSettings = createAction(
-    UserSettingsActionTypes.LoadUserSettings
+export const LoadUserAppSettings = createAction(
+    UserSettingsActionTypes.LoadUserAppSettings
   );
   
-  export const UserSettingsLoaded = createAction(
-    UserSettingsActionTypes.UserSettingsLoaded,
-    props<{ payload: UserSettings }>()
+  export const UserAppSettingsLoaded = createAction(
+    UserSettingsActionTypes.UserAppSettingsLoaded,
+    props<{ payload: UserAppData }>()
   );
   
-  export const UserSettingsLoadError = createAction(
-    UserSettingsActionTypes.UserSettingsLoadError,
+  export const UserAppSettingsLoadError = createAction(
+    UserSettingsActionTypes.UserAppSettingsLoadError,
     props<any>()
   );
   
-  export const SaveUserSettings = createAction(
-    UserSettingsActionTypes.SaveUserSettings,
-    props<{ payload: UserSettings}>()
+  export const SaveUserAppSettings = createAction(
+    UserSettingsActionTypes.SaveUserAppSettings,
+    props<{ payload: UserAppData}>()
   );
   
-  export const UserSettingsSaved = createAction(
-    UserSettingsActionTypes.UserSettingsSaved,
-    props<{payload: UserSettings}>()
+  export const UserAppSettingsSaved = createAction(
+    UserSettingsActionTypes.UserAppSettingsSaved,
+    props<{payload: UserAppData}>()
   );
   
-  export const UserSettingsSaveError = createAction(
-    UserSettingsActionTypes.UserSettingsSaveError,
+  export const UserAppSettingsSaveError = createAction(
+    UserSettingsActionTypes.UserAppSettingsSaveError,
     props<any>()
   );
 

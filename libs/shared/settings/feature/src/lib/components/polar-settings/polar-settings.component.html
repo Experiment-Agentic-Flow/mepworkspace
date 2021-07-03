@@ -1,4 +1,4 @@
-<div class="user-settings" *transloco="let t">
+<div id="polar-settings" *transloco="let t">
     <form [formGroup]="polarSettingsForm" novalidate *ngIf="polarSettingsForm">
       <div>
         <h3>{{ t('polarSettings.polarSettings')}} 
@@ -6,7 +6,7 @@
         </h3>
       </div>
       <div class="polar-heading">
-        <input type="checkbox" class="checkbox" [checked]="!polarCountEnabled" formControlName="polarCountEnabled"
+        <input type="checkbox" class="polar-count-enabled" [checked]="!polarCountEnabled" formControlName="polarCountEnabled"
         (change)="onCheckboxChange($event)">
         <span class="label-text">{{ t('polarSettings.polarCountEnabled')}} </span>
       </div>
@@ -18,7 +18,7 @@
       <div>
         <div class="radio" *ngFor="let polarOption of polarOptions">
           <div class="margin-top">
-            <input type="radio" class="radio-button" [value]="polarOption.value" formControlName="angleInterval">
+            <input type="radio" class="angle-interval" [value]="polarOption.value" formControlName="angleInterval">
             <span class="label-text"> {{polarOption.label}}</span>
           </div>
         </div>

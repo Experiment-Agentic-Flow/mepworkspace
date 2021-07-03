@@ -108,7 +108,7 @@ import { SharedSettingsDataAccessModule } from '@hcworkspace/shared/settings/dat
     // initilize DevTools -> Redux
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
-    SharedSettingsDataAccessModule
+    SharedSettingsDataAccessModule.forRoot(applicationSettingsConfig),
   ],
   providers: [
     EstimatesGuard,

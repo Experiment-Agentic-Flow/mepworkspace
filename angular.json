@@ -5874,7 +5874,8 @@
             "main": "libs/shared/settings/data-access/src/test.ts",
             "tsConfig": "libs/shared/settings/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/shared/settings/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-settings-data-access"]
         }
       },
       "schematics": {
