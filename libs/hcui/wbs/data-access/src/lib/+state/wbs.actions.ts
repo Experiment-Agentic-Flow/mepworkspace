@@ -82,8 +82,6 @@ export const additionalTreesForForestChecked = createAction('[Wbs] Additional Tr
 
 export const setLastUserWbsNode = createAction('[Wbs] Set Last User Wbs Node', props<{ lastUsedNode: WbsNode }>());
 
-export const setLastCreatedWbsNode = createAction('[Wbs] Set Last Created Wbs Node', props<{ lastCreatedNode: WbsNode }>());
-
 export const resetLastUserWbsNode = createAction('[Wbs] Reset Last User Wbs Node');
 
 export const toggleManageWbsSlider = createAction('[Wbs] Toggle Manage WBS Slider', props<{ isOpened: boolean }>());
