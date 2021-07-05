@@ -28,9 +28,9 @@ export abstract class StateService {
   abstract featureServerSideCalculations$: Observable<boolean>;
   abstract isEditCustomItemsEnabled$: Observable<boolean>;
   abstract allDrawings$: Observable<Drawing[]>;
+  abstract isCustomizeAssemblyEnabled$: Observable<boolean>;
   abstract prepareWbsNodeCreation(nodeName: string);
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode);
   abstract toggleManageWbsSlider(isOpened: boolean);
-  abstract isCustomizeAssemblyEnabled$: Observable<boolean>;
 }
