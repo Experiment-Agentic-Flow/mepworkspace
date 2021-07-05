@@ -2,35 +2,37 @@ import { Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angul
 import { DrawingListModel} from '@hcworkspace/shared/drawings/feature';
 import { FileUploadedEvent, FileUploadErrorEvent} from '@hcworkspace/shared/drawings/feature';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { take } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-drawing-tab',
   templateUrl: './drawing-tab.component.html',
   styleUrls: ['./drawing-tab.component.scss']
 })
-export class DrawingTabComponent implements OnInit {
+export class DrawingTabComponent implements OnInit{
   @ViewChild(NgSelectComponent) drawingsSelect: NgSelectComponent;
+  @Input() allScales: any[] = [];
   @Input() drawings: any[];
   @Input() drawingsAndConversions: any[];
-  @Input() allScales: any[] = [];
-  @Input() selectedDrawing: any;
   @Input() uploadHeaders;
   @Input() uploadUrl;
   @Input() isDisabled = false;
+  @Input() selectedDrawing: any;
+  @Output() drawingSearchChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() deleteDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();
   @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-  @Output() drawingSearchChanged: EventEmitter<any> = new EventEmitter<any>();
-  @Output() deleteDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();
-
+ 
   drawingSearchText;
   isUploadDrawingModalVisible = false;
-  showLiveCountFeatures = false;
-
-  constructor(private stateService: StateService) {}
-
+  showLiveCountFeatures: boolean = false;
+ 
+  constructor( private translocoService: TranslocoService, private stateService: StateService){
+  }
+   
   ngOnInit() {
     this.stateService.lcFeatures$.pipe(take(1)).subscribe((lcFeatures) => {
       this.showLiveCountFeatures = lcFeatures;
@@ -42,7 +44,7 @@ export class DrawingTabComponent implements OnInit {
     if(foundScale) {
       return foundScale.name;
     }
-    return "No Scale";
+    return this.translocoService.translate('takeoff.drawingScale.noScale');
   }
 
   onDeleteClicked(item, $event){
