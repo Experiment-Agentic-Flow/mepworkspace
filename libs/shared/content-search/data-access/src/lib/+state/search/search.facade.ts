@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { ContentSearchPartialState } from '../content-search.reducer';
+import { ScopedStore } from '../scope/scoped.store';
 import * as SearchActions from './search.actions';
 import * as SearchQuery from './search.selectors';
+import { SearchState } from './search.reducer';
+import { ContentSearchState } from '../content-search.reducer';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class SearchFacade {
   searchTerm$ = this.store.select(SearchQuery.getSearchTerm);
   pageSize$ = this.store.select(SearchQuery.getPageSize);
@@ -14,7 +15,8 @@ export class SearchFacade {
   totalResultsCount$ = this.store.select(SearchQuery.getTotalResultsCount);
   pageNumber$ = this.store.select(SearchQuery.getPageNumber);
  
-  constructor(private store: Store<ContentSearchPartialState>) { }
+  constructor(private store: ScopedStore) { 
+  }
 
   updateSearchTerm(searchTerm: string) {
     this.store.dispatch(SearchActions.searchTermUpdated({searchTerm}));

@@ -392,23 +392,6 @@ describe('Orchestration effects', () => {
     );
   });
 
-  it('should  not be starts with /estimate-takeoff to dispatch  ContentSearchActions.cancelSearch  on ROUTER_NAVIGATED action', () => {
-    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    spyOnProperty(estimateTakeoffFacade, 'isEstimateTakeoffActivated$').and.returnValue(of(true));
-
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-    const routerNavigatedAction = {
-      type: ROUTER_NAVIGATED,
-      payload: {
-        routerState: {
-          url: '/not/estimate-takeoff',
-        },
-      },
-    };
-    actions$ = hot('a', { a: routerNavigatedAction });
-    expect(subject.clearSearchContent$).toBeObservable(hot('a', { a: SearchActions.cancelSearch() }));
-  });
-
   it('should dispatch [Contacts] loadContacts action on [Summary] loadContacts action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
@@ -426,7 +409,7 @@ describe('Orchestration effects', () => {
         '/graphical-takeoff'
       )
       .it(
-        'should dispatch clearSelectedLineItem, toggleAddTakeoffItemSlider, toggleManageWbsSlider and clearSearchResultsKeys when navigating to another page',
+        'should dispatch clearSelectedLineItem, toggleAddTakeoffItemSlider, toggleManageWbsSlider when navigating to another page',
         (urlValue) => {
           const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
           const routerNavigatedAction = {
@@ -439,26 +422,14 @@ describe('Orchestration effects', () => {
           };
           actions$ = hot('-a', { a: routerNavigatedAction });
           expect(subject.hideOpenedSlidersAndTakeoffButton$).toBeObservable(
-            hot('-(abcd)', {
+            hot('-(abc)', {
               a: EstimateTakeoffActions.clearSelectedLineItem(),
               b: EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
               c: WbsActions.toggleManageWbsSlider({ isOpened: false }),
-              d: SearchActions.clearSearchResultsKeys(),
             })
           );
         }
       );
-  });
-
-  describe('clearSearchResultsKeys$', () => {
-    it('should dispatch clearSearchResultsKeys on createLineItemSuccess action', () => {
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      const estimateLineItem: EstimateLineItem = <any>{};
-
-      actions$ = hot('a', { a: EstimateTakeoffActions.createLineItemSuccess({ item: estimateLineItem }) });
-
-      expect(subject.clearSearchResultsKeys$).toBeObservable(hot('a', { a: SearchActions.clearSearchResultsKeys() }));
-    });
   });
 
   describe('graphicalQuantityChanged$', () => {

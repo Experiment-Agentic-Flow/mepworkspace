@@ -179,15 +179,10 @@ describe('ContentSearchService', () => {
       expect(searchProviderStub.selectSearchProvider).toHaveBeenCalledWith('1');
     });
 
-    it('should select the provider that is set in the contentSearchOptions as being selected by default', () => {
+    it('should set the provider as selected when specified', () => {
       const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
       const searchProviderStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderStub.addSearchProvider = () => '2';
-
-      const configService = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
-      spyOnProperty(configService, 'options', 'get').and.returnValue(<any>{
-        selectedProviderKey: 'key-2'
-      });
 
       const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
       searchProviderStub.selectSearchProvider = jasmine.createSpy('selectSearchProvider');
@@ -202,9 +197,8 @@ describe('ContentSearchService', () => {
       providerConfigB.providerKey = 'key-2';
       providerConfigB.searchAdapter = mockContentSearchAdapter;
 
-      subject.addSearchProviders([providerConfigA, providerConfigB]);
+      subject.addSearchProviders([providerConfigA, providerConfigB], 'key-2');
 
-      expect(configService.options.selectedProviderKey).toEqual(providerConfigB.providerKey);
       expect(searchProviderStub.selectSearchProvider).toHaveBeenCalledWith('2');
     });
 
@@ -360,16 +354,6 @@ describe('ContentSearchService', () => {
           { type: 'results-config' }
         ]);
       });
-    });
-  });
-
-  describe('Content Search Options', () => {
-    it('should expose the default content search options', () => {
-      const configService = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
-      spyOnProperty(configService, 'options').and.returnValue(new ContentSearchOptions());
-      const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
-
-      expect(subject.options).toEqual(new ContentSearchOptions());
     });
   });
 

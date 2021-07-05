@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
-import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions, ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, takeWhile } from 'rxjs/operators';
@@ -8,8 +8,6 @@ import { MEPGridOptions, MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 import { FavoriteItemsGridConfig } from './configuration/favorite-items-grid.config';
 import { ActivatedRoute } from '@angular/router';
 import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
-
-
 
 @Component({
   selector: 'mep-favorite-items',
@@ -26,54 +24,55 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
   isAddItemPanelVisible;
   gridOptions: MEPGridOptions;
   selectedFavorite: FavoriteViewModel;
+  contentSearchOptions = new ContentSearchOptions();
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
-    private contentSearchService: ContentSearchService,
     private stateService: StateService,
     private translocoService: TranslocoService,
     private favoriteItemsGridConfig: FavoriteItemsGridConfig,
     private route: ActivatedRoute,
     private favoritesService: FavoritesService
   ) {
-
     this.configureGridOptions();
     this.setToolbarItems();
-    
-    this.route.paramMap.subscribe(pMap => {
-      const favoriteId = pMap.get('id') || "";
+
+    this.route.paramMap.subscribe((pMap) => {
+      const favoriteId = pMap.get('id') || '';
       this.itemManagerFacade.loadFavorite(favoriteId);
     });
 
-    this.itemManagerFacade.selectedFavorite$.pipe(
-      takeWhile(() => this.isAlive),
-    ).subscribe((favorite) => {
+    this.itemManagerFacade.selectedFavorite$.pipe(takeWhile(() => this.isAlive)).subscribe((favorite) => {
       this.selectedFavorite = favorite;
       this.gridOptions.dataSource = favorite?.items;
       this.hasFavoriteItems = favorite?.items?.length > 0;
-      if(favorite){
+      if (favorite) {
         this.populateNavItems();
       }
-    })
+    });
   }
 
   ngOnInit(): void {
     // TODO: set these after loading/processing favorite items
     this.isDataLoaded = true;
     this.isAddItemPanelVisible = false;
-
-    const options = this.contentSearchService.options;
-    options.actions.addSearchItem.text = this.translocoService.translateObject('itemManager.favorites.addToListButton');
-
-    // Load search configuration for the content providers (this is necessary to render the search bar)
+    this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
+      'itemManager.favorites.addToListButton'
+    );
+    console.log('getting providers');
     this.stateService.favoriteItemsContentProviders$.pipe(take(1)).subscribe((providers) => {
-      this.contentSearchService.addSearchProviders(providers.map((p) => p.contentSearchConfig));
+      console.log('loaded providers', providers);
+      this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
+  }
 
-    this.contentSearchService.events.searchItemAdded$.pipe(
-      takeWhile(() => this.isAlive)
-    ).subscribe((item) => {      
-      this.favoritesService.addFavoriteListItemFromContentSearch(this.selectedFavorite.id, item, this.selectedFavorite.items.length);
+  onContentSearchReady(options: ContentSearchOptions) {
+    options.api.events.searchItemAdded$.pipe().subscribe((item) => {
+      this.favoritesService.addFavoriteListItemFromContentSearch(
+        this.selectedFavorite.id,
+        item,
+        this.selectedFavorite.items.length
+      );
     });
   }
 
@@ -96,10 +95,10 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
   setToolbarItems() {
     const toolbarItems = [
       {
-        location: "after",
-        template: "createAction",
-        text: this.translocoService.translate('itemManager.favorites.addItemsButton')
-      }
+        location: 'after',
+        template: 'createAction',
+        text: this.translocoService.translate('itemManager.favorites.addItemsButton'),
+      },
     ] as MEPToolbarItem[];
     this.itemManagerFacade.setToolbarItems(toolbarItems);
   }
@@ -114,7 +113,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
   }
 
   onSliderPanelClicked($event) {
-    if ($event.target.id == "favoriteItemsSearch") {
+    if ($event.target.id == 'favoriteItemsSearch') {
       this.closePanel();
     }
   }
@@ -127,7 +126,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy {
     this.isAlive = false;
   }
 
-  onFavoriteListSelected(e){
+  onFavoriteListSelected(e) {
     //not implemented yet
   }
 

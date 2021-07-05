@@ -7,8 +7,6 @@ import { ActivatedRoute } from '@angular/router';
 import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
 import {
   AuditTrailRecord,
-  CANVAS_CALLBACK,
-  CANVAS_CALLBACK_TYPE,
   CanvasCommand,
   CanvasObject,
   COMMAND,
@@ -38,7 +36,7 @@ import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { LoggerConfig, LoggerService, LogsFacade } from '@hcworkspace/logger';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
-import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
@@ -68,18 +66,6 @@ describe('GraphicalTakeoffComponent', () => {
     @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
     @Output() onCanvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
     @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
-  }
-
-  @Component({ selector: 'mep-takeoff-toolbar', template: '' })
-  class MockTakeoffToolbarComponent {
-    @Output() favoritesTakeoffClicked = new EventEmitter<any>();
-    @Output() searchClicked = new EventEmitter<any>();
-    @Output() addCustomItemClicked = new EventEmitter<any>();
-    @Output() auditTrailClicked = new EventEmitter<any>();
-
-    @Input() defaultActiveItem: string;
-
-    resetActiveElement() {}
   }
 
   @Component({ selector: 'mep-takeoff-add-custom-item', template: '' })
@@ -394,26 +380,6 @@ describe('GraphicalTakeoffComponent', () => {
       const mockDrawingConfig = <any>{
         drawingsConvertURI: 'test-url',
       };
-      const contentSearchServiceStub = {
-        options: {
-          persistSearchState: false,
-          actions: {
-            addSearchItem: {},
-          },
-        },
-        events: {
-          get searchItemAdded$() {
-            return of({
-              providerKey: '',
-              data: {
-                id: 'id',
-              },
-            });
-          },
-        },
-        addSearchProvider() {},
-        addSearchProviders() {},
-      };
 
       const mockGraphicalTakeoffFacade = <any>{
         saveAnnotationsSuccess$: of(false),
@@ -473,7 +439,6 @@ describe('GraphicalTakeoffComponent', () => {
           { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
           { provide: MEPCanvas, useFactory: () => MEPCanvasStub },
           { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
-          { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
           { provide: EstimateTakeoffConfig, useFactory: () => mockEstimateTakeoffConfig },
           { provide: GraphicalTakeoffFacade, useFactory: () => mockGraphicalTakeoffFacade },
           { provide: LicenseFacade, useFactory: () => mockLicenseFacade },
@@ -1297,7 +1262,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(true);
     });
 
-    it('should call estimateLineItemService when search service emits searchItemAdded$ event', () => {
+    it('should call estimateLineItemService when an item was added', () => {
       const stateService: StateService = TestBed.inject(StateService);
       const contentProviders = [
         {
@@ -1311,9 +1276,13 @@ describe('GraphicalTakeoffComponent', () => {
       stateService.selectedEstimateId$ = of('estimate-1');
       stateService.contentProviders$ = of(<any>contentProviders);
 
-      const contentSearchService = TestBed.inject(ContentSearchService);
       const addItemSubject = new Subject();
-      spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        events: {
+          searchItemAdded$: addItemSubject.asObservable()
+        }
+      };
 
       const createItemSpy = spyOn(stateService, 'createEstimateLineItem').and.callFake(() => {});
 
@@ -1323,8 +1292,11 @@ describe('GraphicalTakeoffComponent', () => {
         id: 'mockDrawingId1',
         name: 'MockSVGDrawing',
       };
-      fixture.detectChanges();
-      addItemSubject.next({ providerKey: 'graphicaltakeoffitemprovider', data: { id: '1' } });
+
+      fixture.componentInstance.onSearchReady(options);
+
+      addItemSubject.next(<any>{ providerKey: 'graphicaltakeoffitemprovider', data: { id: '1' } });
+
       const mockCreationConfig: EstimateLineItemCreationConfig = {
         itemId: '1',
         estimateId: 'estimate-1',
@@ -1332,6 +1304,7 @@ describe('GraphicalTakeoffComponent', () => {
         drawingId: 'mockDrawingId1',
         drawingName: 'MockSVGDrawing',
       };
+
       expect(createItemSpy).toHaveBeenCalledWith(mockCreationConfig);
     });
 
@@ -1349,19 +1322,28 @@ describe('GraphicalTakeoffComponent', () => {
       stateService.selectedEstimateId$ = of('estimate-1');
       stateService.contentProviders$ = of(<any>contentProviders);
 
-      const contentSearchService = TestBed.inject(ContentSearchService);
       const addItemSubject = new Subject();
-      spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        events: {
+          searchItemAdded$: addItemSubject.asObservable()
+        }
+      };
 
       const createItemSpy = spyOn(stateService, 'createEstimateLineItem').and.callFake(() => {});
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
+      component.contentSearchOptions = options;
       component.activeDrawing = {
         id: 'mockDrawingId1',
         name: 'MockSVGDrawing',
       };
       fixture.detectChanges();
+
+      component.onSearchReady(options);
+
+      // Act
       addItemSubject.next({
         providerKey: 'favorites',
         data: {
@@ -1832,16 +1814,23 @@ describe('GraphicalTakeoffComponent', () => {
   describe('Show add item slider', () => {
     it('should set add item slider open status as true when select the item from search results', () => {
       const stateService = TestBed.inject(StateService);
-      const contentSearchService = TestBed.inject(ContentSearchService);
-      const addItemSubject = new Subject();
 
       stateService.selectedEstimateId$ = of('Estimate_Id');
       stateService.contentProviders$ = of(<any>[{ providerKey: 'key-1' }, { providerKey: 'key-2' }]);
-      spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
       spyOn(stateService, 'toggleAddTakeoffItemSlider');
 
+      const addItemSubject = new Subject();
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        events: {
+          searchItemAdded$: addItemSubject.asObservable()
+        }
+      };
+      
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       fixture.detectChanges();
+
+      fixture.componentInstance.onSearchReady(options);
 
       addItemSubject.next({ providerKey: 'key-2', data: { id: 'id-2' } });
       fixture.detectChanges();
@@ -1866,15 +1855,22 @@ describe('GraphicalTakeoffComponent', () => {
   describe('Add item slider busy spinner', () => {
     it('should show busy spinner still get details of selected search result', () => {
       const stateService = TestBed.inject(StateService);
-      const contentSearchService = TestBed.inject(ContentSearchService);
-      const addItemSubject = new Subject();
+      
 
       stateService.selectedEstimateId$ = of('Estimate_Id');
       stateService.contentProviders$ = of(<any>[{ providerKey: 'key-1' }, { providerKey: 'key-2' }]);
-      spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
+      
+      const addItemSubject = new Subject();
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        events: {
+          searchItemAdded$: addItemSubject.asObservable()
+        }
+      };
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       fixture.detectChanges();
+      fixture.componentInstance.onSearchReady(options);
 
       addItemSubject.next({ providerKey: 'key-2', data: { id: 'id-2' } });
       fixture.detectChanges();
@@ -1904,8 +1900,6 @@ describe('GraphicalTakeoffComponent', () => {
       expect(addTakeoffPanel.showBusy).toBeFalsy();
     });
   });
-
-
 
   describe('custom item', () => {
     it('should create an empty annotation group when the custom item is changed', () => {
@@ -2204,23 +2198,18 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('initializeContentSearch()', () => {
+  describe('Configure Content Search', () => {
     it('should set text for takeoff button', () => {
-      const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
-      contentSearchService.options.actions.addSearchItem = { text: '' };
-
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       component.takeoffMode = undefined;
 
       component.initializeContentSearch();
 
-      expect(contentSearchService.options.actions.addSearchItem.text).toBeTruthy();
+      expect(component.contentSearchOptions.actions.addSearchItem.text).toBeTruthy();
     });
 
     it('should add the favorites content provider if takeoff mode is Favorites', () => {
-      const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
-      const addSpy = spyOn(contentSearchService, 'addSearchProviders');
       const stateService: StateService = TestBed.inject(StateService);
       const mockProvider = <any>{ id: 'abc123', contentSearchConfig: { providerKey: 'favorites' } };
       stateService.favoritesContentProviders$ = of([mockProvider]);
@@ -2231,12 +2220,10 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.initializeContentSearch();
 
-      expect(addSpy).toHaveBeenCalledWith([mockProvider.contentSearchConfig]);
+      expect(component.contentSearchOptions.providers).toEqual([mockProvider.contentSearchConfig]);
     });
 
     it('should add the "default" content providers if takeoff mode is ContentSearch', () => {
-      const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
-      const addSpy = spyOn(contentSearchService, 'addSearchProviders');
       const stateService: StateService = TestBed.inject(StateService);
       const mockProvider = <any>{ id: 'abc123', contentSearchConfig: { providerKey: 'tradeService' } };
       stateService.contentProviders$ = of([mockProvider]);
@@ -2247,7 +2234,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.initializeContentSearch();
 
-      expect(addSpy).toHaveBeenCalledWith([mockProvider.contentSearchConfig]);
+      expect(component.contentSearchOptions.providers).toEqual([mockProvider.contentSearchConfig]);
     });
   });
 

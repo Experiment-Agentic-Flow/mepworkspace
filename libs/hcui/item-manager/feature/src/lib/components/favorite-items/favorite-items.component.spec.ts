@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { FavoritesService, ItemManagerFacade, itemManagerReducer, loadFavoriteSuccess } from '@hcworkspace/hcui/item-manager/data-access';
-import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { FavoritesService, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { FavoriteItemsComponent } from './favorite-items.component';
 import { ActivatedRoute } from '@angular/router';
@@ -81,26 +81,6 @@ describe('FavoriteItemsComponent', () => {
         get(param) { return "123456";}
       })
     };
-    const contentSearchServiceStub = {
-      options: {
-        persistSearchState: false,
-        actions: {
-          addSearchItem: {},
-        },
-      },
-      addSearchProviders() {},
-      addSearchProvider() {},
-      events: {
-        get searchItemAdded$() {
-          return of({
-            providerKey: '',
-            data: {
-              id: 'id',
-            },
-          });
-        },
-      },
-    };
 
     await TestBed.configureTestingModule({
       imports: [FormsModule, TranslocoTestingModule],
@@ -110,7 +90,6 @@ describe('FavoriteItemsComponent', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: StateService, useFactory: () => itemManagerStateService },
-        { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
         { provide: FavoriteItemsGridConfig, useFactory: () => favoriteItemsGridConfigMock },
         { provide: ActivatedRoute, useFactory: () => activatedRouteMock },
         { provide: FavoritesService, useFactory: () => favoritesServiceMock },
@@ -138,13 +117,10 @@ describe('FavoriteItemsComponent', () => {
       ])
     );
 
-    const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
-    const addSearchProvidersSpy = spyOn(contentSearchService, 'addSearchProviders').and.callFake(() => {});
-
     const fixture = TestBed.createComponent(FavoriteItemsComponent);
     fixture.detectChanges();
 
-    expect(addSearchProvidersSpy).toHaveBeenCalledWith([{ providerKey: 'first' }, { providerKey: 'second' }]);
+    expect(fixture.componentInstance.contentSearchOptions.providers).toEqual(<any>[{ providerKey: 'first' }, { providerKey: 'second' }]);
   });
 
   describe('constructor', () => {
@@ -222,6 +198,14 @@ describe('FavoriteItemsComponent', () => {
 
       const addfavoriteItemSpy = spyOn(favoritesService, 'addFavoriteListItemFromContentSearch').and.callFake(() => {});
 
+      const addItemSubject = new Subject();
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        events: {
+          searchItemAdded$: addItemSubject.asObservable()
+        }
+      };
+
       const searchItemAdded = { 
         providerKey: '',
           data: {
@@ -230,10 +214,12 @@ describe('FavoriteItemsComponent', () => {
         };
 
       const fixture = TestBed.createComponent(FavoriteItemsComponent);
+      fixture.componentInstance.onContentSearchReady(options);
       fixture.detectChanges();
 
-      expect(addfavoriteItemSpy).toHaveBeenCalledWith("123456", searchItemAdded, 2)
+      addItemSubject.next(searchItemAdded)
 
+      expect(addfavoriteItemSpy).toHaveBeenCalledWith("123456", searchItemAdded, 2)
     });
   });
 
