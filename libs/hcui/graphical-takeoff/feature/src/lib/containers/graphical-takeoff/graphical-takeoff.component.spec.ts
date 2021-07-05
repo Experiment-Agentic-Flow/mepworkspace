@@ -27,7 +27,7 @@ import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/devextreme-test-doubles';
-import { DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimateTakeoffConfig, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -2410,7 +2410,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('Should return topaz-electrical-ca provider for TopazNaElectrical', () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      
+
       const contentProviders = [
         { providerKey: 'assemblies', name: 'assemblies' },
         { providerKey: 'building-data', name: 'building-data' },
@@ -2432,5 +2432,21 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(contentProvider.name).toEqual('topaz-electrical-ca');
     })
+  });
+
+  it('should set activeDrawing', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const drawing: Drawing = <any>{
+      id: 'id',
+      isDigitalDrawing: false,
+      name: 'name'
+    };
+    stateService.selectedDrawing$ = of(drawing);
+
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.activeDrawing).toEqual(drawing);
   });
 });
