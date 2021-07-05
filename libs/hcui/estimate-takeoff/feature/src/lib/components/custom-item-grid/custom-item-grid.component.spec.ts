@@ -7,6 +7,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { filterCategoriesAutoSelected } from 'libs/shared/content-search/data-access/src/lib/+state/filters/search-filter.actions';
 
 describe('CustomItemGridComponent', () => {
   beforeEach(() => {
@@ -20,6 +21,7 @@ describe('CustomItemGridComponent', () => {
         selection: {},
         toolbarOptions: {},
         stateStoring: {},
+        errorRowEnabled:{},
       };
     };
 
@@ -192,6 +194,33 @@ describe('CustomItemGridComponent', () => {
     expect(deselectSpy).toHaveBeenCalledTimes(1);
   });
 
+  fit('should hide the error row message on grid',()=>{
+    const stateservice = TestBed.inject(StateService);
+    stateservice.contentViewType$ = of(ContentViewType.UK);
+    const fixture = TestBed.createComponent(CustomItemGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource =<any>{};
+    component.deselectRow = of(false);
+
+    fixture.detectChanges();
+
+    expect(component.gridOptions.errorRowEnabled).toBeFalsy();
+
+  })
+  
+  fit('should change cell to previous value when error occurs',()=>{
+    const stateservice =TestBed.inject(StateService);
+    stateservice.contentViewType$ = of(ContentViewType.UK);
+    const fixture =TestBed.createComponent(CustomItemGridComponent);
+    const component =fixture.componentInstance;
+    component.dataSource = <any>{};
+    component.deselectRow = of(false);
+
+    fixture.detectChanges();
+    expect(component.gridOptions.onDataErrorOccurred).toBeDefined(component.gridOptions.onEditCanceled);
+   
+    
+  })
   describe('Grid toolbar items', () => {
     it('should create custom item on toolbar button click', () => {
       const stateservice = TestBed.inject(StateService);

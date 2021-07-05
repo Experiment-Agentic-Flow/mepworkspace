@@ -19,7 +19,7 @@ import { map, tap } from 'rxjs/operators';
 import { CalculateAssemblyPriceLaborRequest } from '../models/calculate-assembly-price-labor-request.model';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import {LogsFacade } from '@hcworkspace/logger';
-import { translate, TranslocoService } from '@ngneat/transloco';
+import {TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
   providedIn: 'root',
