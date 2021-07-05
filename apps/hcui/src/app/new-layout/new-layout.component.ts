@@ -1,4 +1,4 @@
-import { Component, Renderer2, OnInit, OnDestroy, Inject } from '@angular/core';
+import { Component, Renderer2, OnInit, OnDestroy, Inject, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
 
 import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom } from 'rxjs/operators';
@@ -25,6 +25,9 @@ import { MenuType } from '@hcworkspace/data-models/estimate-models';
   styleUrls: ['./new-layout.component.scss']
 })
 export class NewLayoutComponent implements OnInit, OnDestroy {
+  @Input() isGainsightIconHidden : boolean;
+  @Input() isSettingsCogHidden : boolean;
+  @Input() isMenuIconAndEstimateNameHidden : boolean;
   sidebarWidth = "229px";
   isSidebarExpanded = true;
   isSidebarShown = false;
@@ -33,7 +36,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
   userName: string;
   userEmail: string;
   isCollapseMenu = false;
-  routesWithoutSidebar = ['/customers', '/eula/download', '/eula'];
+  routesWithoutSidebar = ['/customers', '/eula/download', '/eula', '/companysettings', '/region'];
   isMarginTopShown: boolean;
   routesWithMarginTop = ['/drawings', '/systems'];
   menuType: MenuType;

@@ -52,7 +52,7 @@ describe('NewLayoutComponent', () => {
   let subject: NewLayoutComponent;
   let fixture: ComponentFixture<NewLayoutComponent>;
   let routes: Routes;
-  const routesWithoutSidebar = ['/customers', '/eula/download', '/eula'];
+  const routesWithoutSidebar = ['/customers', '/eula/download', '/eula', '/companysettings', '/region'];
   const routesWithMarginTop = ['/drawings', '/systems']
   const appSettingsConfig: ApplicationSettingsConfig = <any>{
     applicationSettingsURI: 'https://applicationsettingsTest',
@@ -70,6 +70,7 @@ describe('NewLayoutComponent', () => {
       { path: 'eula/download', component: StubComponent },
       { path: 'systems', component: StubComponent },
       { path: 'drawings', component: StubComponent },
+      { path: 'companysettings', component: StubComponent },
     ];
 
     const storeStub = {
