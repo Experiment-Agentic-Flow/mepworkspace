@@ -822,6 +822,6 @@ describe('EstimateLineItemService', () => {
     service.getDataSourceConfiguration(null, requestOptions);
     createStoreSpy.calls.first().args[0].errorHandler(<any>{ message: 'error' });
 
-    expect(logsFacade.saveLog).toHaveBeenCalledWith('changeNotSavedMessage', 'error');
+    expect(logsFacade.saveLog).toHaveBeenCalledWith('changeNotSavedMessageerror', 'error');
   });
 });
