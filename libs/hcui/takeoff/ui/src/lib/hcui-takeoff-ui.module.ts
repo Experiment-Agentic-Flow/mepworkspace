@@ -10,7 +10,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { AssemblyQuantityCellTemplate } from './components/assembly-details/templates/assembly-quantity-cell-template';
+import { AssemblyQuantityCellTemplateComponent } from './components/assembly-details/templates/assembly-quantity-cell-template.component';
 import { DxDataGridModule } from 'devextreme-angular';
 
 @NgModule({
@@ -29,13 +29,13 @@ import { DxDataGridModule } from 'devextreme-angular';
     AssemblyDetailsComponent,
     TakeoffAddCustomItemComponent,
     TakeoffAddItemComponent,
-    AssemblyQuantityCellTemplate,
+    AssemblyQuantityCellTemplateComponent,
   ],
   exports: [
     AssemblyDetailsComponent,
     TakeoffAddCustomItemComponent,
     TakeoffAddItemComponent,
-    AssemblyQuantityCellTemplate,
+    AssemblyQuantityCellTemplateComponent,
   ],
 })
 export class HcuiTakeoffUiModule {}
