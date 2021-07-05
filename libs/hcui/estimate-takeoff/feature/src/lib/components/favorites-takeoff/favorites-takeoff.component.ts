@@ -18,6 +18,7 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
   alive = true;
   isAddTakeoffBusy = false;
   estimateLineItem: EstimateLineItem;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   viewType$ = this.stateService.contentViewType$;
   currencySymbol$ = this.stateService.currencySymbol$;
@@ -60,7 +61,7 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
         const addedItemCasted = addedItem as any;
         this.isAddTakeoffBusy = true;
         this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
-        
+
         const creationConfig: EstimateLineItemCreationConfig = {
           itemId: addedItem.providerKey ===  this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
           estimateId: selectedEstimateId,
@@ -92,23 +93,24 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
 
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => (this.userId = userId));
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
+    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   private getContentProvider(addedItem: any, contentProviders: ContentProvider[]): ContentProvider{
     if (addedItem.providerKey ===  this.FAVORITES_PROVIDER_KEY){
       switch (addedItem.data.source) {
-        case Catalog.Assemblies: 
+        case Catalog.Assemblies:
           return contentProviders.find((provider) => provider.providerKey === 'assemblies');
-        case Catalog.BuildingData: 
+        case Catalog.BuildingData:
           return contentProviders.find((provider) => provider.providerKey === 'building-data')
-        case Catalog.ItemLibrary: 
+        case Catalog.ItemLibrary:
             return contentProviders.find((provider) => provider.providerKey === 'item-library')
-        case Catalog.Luckins: 
+        case Catalog.Luckins:
           return contentProviders.find((provider) => provider.providerKey === 'luckins-uk');
-        case Catalog.LuckinsIGH: 
+        case Catalog.LuckinsIGH:
           return contentProviders.find((provider) => provider.providerKey === 'luckins-igh');
-        case Catalog.TopazNaElectrical: 
-            return contentProviders.find((provider) => provider.providerKey === 'topaz-electrical-us')
+        case Catalog.TopazNaElectrical:
+            return contentProviders.find((provider) => provider.providerKey === 'topaz-electrical-us' || provider.providerKey === 'topaz-electrical-ca')
       }
     }
     else{

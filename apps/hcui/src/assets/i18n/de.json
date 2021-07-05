@@ -26,6 +26,7 @@
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Alle",
+  "add": "Hinzufügen",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -628,7 +629,10 @@
       "cancel": "Abbrechen"
     },
     "drawingScale": {
-      "noScaleSet": "Kein Massstab gesetzt"
+      "noScaleSet": "Kein Massstab gesetzt",
+      "isometricScaleName":"[Not To Scale / Isometric]",
+      "meters": "Meter",
+      "feet": "Füße"
     },
     "filterList": "Liste filtern",
     "footer": {
@@ -652,7 +656,8 @@
       "nameLabel": "Name",
       "namePlaceholder": "Name eingeben",
       "nameRequired": "Name ist erforderlich",
-      "scaleLabel": "Masstab"
+      "scaleLabel": "Masstab",
+      "doNotAskAgainThisSession": "[Don't ask me again this session]"
     },
     "deleteTakeoff": {
       "title": "Artikel löschen",
@@ -906,6 +911,8 @@
     "industryResetError": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
   },
   "itemManager": {
+    "contentLanguage": "Katalogsprache",
+    "select": "Wählen...",
     "namePlaceholder": "Name eingeben",
     "industry": "Branche",
     "addFavoriteListError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
@@ -956,7 +963,12 @@
       "addToListButton": "Zur Liste hinzufügen",
       "createList": "Liste erstellen",
       "editList": "Liste bearbeiten",
-      "duplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein."
+      "duplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein.",
+      "seed": {
+        "editItemTooltip": "Trimble-provided lists cannot be edited",
+        "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
+        "disabledButton": "Trimble-provided lists cannot be updated"
+      }
     },
     "deleteFolderDialog": {
       "title": "Verzeichnis löschen?",
@@ -1003,10 +1015,8 @@
     "trialExpiredLn1": "Ihre 60 Tage-Testversion ist abgelaufen. Wenn Sie die Software kaufen wollen, sehen Sie sich bitte die Angebote in der Registerkarte an, die wir für Sie geöffnet haben.",
     "trialExpiredLn2": "Eventuell müssen Sie Ihren Popup-Blocker deaktivieren, damit die neue Registerkarte angezeigt werden kann.",
     "trialExpiredHeaderMessage": "Es würde uns sehr leid tun, wenn Sie uns verlassen würden!",
-    "trialExpiredTruEstMessage": "Ihre kostenlose Testversion ist abgelaufen, aber Sie können Estimation MEP auch weiterhin nutzen! Klicken Sie auf die Schaltfläche unten und holen Sie sich Ihr Jahresabonnement.",
-    "trialExpiredMetricsMessage": "Ihre kostenlose Testversion ist abgelaufen, aber Sie können Metrics MEP auch weiterhin nutzen! Klicken Sie auf die Schaltfläche unten und holen Sie sich Ihr Jahresabonnement für Metrics MEP.",
-    "subscribeTruEstMessage": "Bei Estimation MEP anmelden",
-    "subscribeMetricsMessage": "Bei Metrics MEP anmelden"
+    "trialExpiredEstimationMessage": "Ihre kostenlose Testversion ist abgelaufen, aber Sie können Estimation MEP auch weiterhin nutzen! Klicken Sie auf die Schaltfläche unten und holen Sie sich Ihr Jahresabonnement.",
+    "subscribeEstimationMessage": "Bei Estimation MEP anmelden"
   },
   "customer": {
     "customerSelected": "Ausgewählter Kunde",
@@ -1025,7 +1035,17 @@
     "perimeter": "Umfang",
     "area": "Bereich",
     "rectangleWorkspaceLabel": "[Workspace]",
-    "stickyNoteText": "Ihr Hinweis eingeben"
+    "stickyNoteText": "Ihr Hinweis eingeben",
+    "copy-paste": {
+      "rulesWarningMessages": {
+        "selectMinimumTwoPoints": "[You should select minimum 2 points.]",
+        "notSelectMultiPagePoints": "[You should not include in selection the multi-page run points.]",
+        "copyNotSupportedForSelectedAnnotations": "[Copy is not supported for the selected annotation(s).]",
+        "cannotPasteOnDrawingWithInvalidScale": "[Cannot paste on a drawing with an invalid scale.]]",
+        "cannotPasteOnDrawingWithIsometricScale": "[Cannot paste this annotation on a drawing with an isometric scale / not to scale.]",
+        "cannotPasteIsometricAnnotationOnScaledDrawing": "[Cannot paste this annotation on a scaled drawing.]"
+      }
+    }
   },
   "contacts": {
     "title": "Kontakte",
@@ -1564,6 +1584,7 @@
   "toolbarTemplates": {
     "editItemTooltip": "Artikel bearbeiten",
     "deleteItemTooltip": "Artikel löschen",
+    "removeItemTooltip": "Artikel entfernen",
     "importList": "Liste importieren"
   },
   "leftNavigation":{
@@ -1581,5 +1602,28 @@
     "myContent":"Meine Kataloge",
     "contacts":"Kontakte",
     "sites":"Standorte"
+  },
+  "userSettings":{
+    "title":"Settings",
+    "userSettings":"User Settings",
+    "verticalLength": "Vertical Length",
+    "elevation":"Elevation",
+    "adder":"Adder",
+    "adderValue":"Adder Value",
+    "showOnCanvas":"Show On Drawing",
+    "enterOnlyNumber":"Enter only numbers",
+    "verticalLengthRequired": "Vertical Length is required",
+    "adderValueRequired": "Adder Value is required",
+    "showOnCanvasRequired": "Show On Drawing is required",
+    "minValueForAdderValue":"Minimum value should be 0",
+    "maxValueForAdderValue":"Maximum value should be 50",
+    "saveUserAppSettingsSuccess": "Saved successfully",
+    "saveUserAppSettingsError": "Failed to save user app settings"
+  },
+  "polarSettings": {
+    "polarSettings": "Polar Settings",
+    "polarAngles": "Polar Angles",
+    "polarCountEnabled": "Turn Polar Mode off while counting",
+    "polarAngleRequired": "Polar Angle is required"
   }
 }

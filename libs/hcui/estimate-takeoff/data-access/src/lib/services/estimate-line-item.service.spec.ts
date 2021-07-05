@@ -30,7 +30,7 @@ describe('EstimateLineItemService', () => {
       getLoadFunction() {},
     };
     const logsFacadeStub = <any>{
-      saveLog() {}
+      saveLog() {},
     };
 
     TestBed.configureTestingModule({
@@ -365,7 +365,69 @@ describe('EstimateLineItemService', () => {
     });
   });
 
-  it('loadItems should check the value of the data source', () => {
+  it('should validate that an authorization token has been specified', () => {
+    const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemService);
+    const getStore = (options: AspNetData.Options) => {
+      const store = new CustomStore(options);
+      const deferred = $.Deferred();
+      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
+        deferred.resolve(value)
+      );
+      store.load = (): any => {
+        return deferred.promise();
+      };
+      return store;
+    };
+    const options: AspNetData.Options = {
+      key: 'id',
+      onBeforeSend: (method: any, options: any) => {},
+      loadUrl: `summaryURI`,
+      errorHandler: (error) => {},
+    };
+
+    spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+    const requestOptions: RequestOptions = {
+      authorizationToken: '',
+      filterOptions: <FilterOptions>{
+        catalog: 'Custom',
+        estimateId: 'testEstimateId',
+      },
+    };
+    expect(() => estimateLineItemSummaryService.getDataSourceConfiguration(null, requestOptions)).toThrow();
+  });
+
+  it('should validate that an estimate id has been specified', () => {
+    const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemService);
+    const getStore = (options: AspNetData.Options) => {
+      const store = new CustomStore(options);
+      const deferred = $.Deferred();
+      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
+        deferred.resolve(value)
+      );
+      store.load = (): any => {
+        return deferred.promise();
+      };
+      return store;
+    };
+    const options: AspNetData.Options = {
+      key: 'id',
+      onBeforeSend: (method: any, options: any) => {},
+      loadUrl: `summaryURI`,
+      errorHandler: (error) => {},
+    };
+
+    spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+    const requestOptions: RequestOptions = {
+      authorizationToken: 'accessToken',
+      filterOptions: <FilterOptions>{
+        catalog: 'Custom',
+        estimateId: '',
+      },
+    };
+    expect(() => estimateLineItemSummaryService.getDataSourceConfiguration(null, requestOptions)).toThrow();
+  });
+
+  it('getDataSourceConfiguration should check the value of the data source', () => {
     const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
 
     spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
@@ -378,6 +440,7 @@ describe('EstimateLineItemService', () => {
     });
 
     const requestOptions: RequestOptions = {
+      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
         estimateId: 'testEstimateId',
@@ -385,19 +448,20 @@ describe('EstimateLineItemService', () => {
     };
 
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const result = service.loadItems(null, 'test', requestOptions);
+    const result = service.getDataSourceConfiguration(null, requestOptions);
 
     expect(result).toBeDefined();
     expect(result.key()).toEqual('id');
     result.load().done((result) => expect(result[0].id).toEqual(123));
   });
 
-  it('loadItems should not set loadFunction when is undefined', () => {
+  it('getDataSourceConfiguration should not set loadFunction when is undefined', () => {
     const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
 
     spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(undefined);
 
     const requestOptions: RequestOptions = {
+      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
         estimateId: '123',
@@ -405,14 +469,14 @@ describe('EstimateLineItemService', () => {
     };
 
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const result = service.loadItems(null, 'test', requestOptions);
+    const result = service.getDataSourceConfiguration(null, requestOptions);
 
     expect(result).toBeDefined();
 
     result.load().done((result) => expect(result).toBeUndefined());
   });
 
-  it('loadItems should set the filter with estimateId and catalog', () => {
+  it('getDataSourceConfiguration should set the filter with estimateId and catalog', () => {
     const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
 
     spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
@@ -425,6 +489,7 @@ describe('EstimateLineItemService', () => {
     });
 
     const requestOptions: RequestOptions = {
+      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
         estimateId: 'testEstimateId',
@@ -437,13 +502,13 @@ describe('EstimateLineItemService', () => {
     ];
 
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const result = service.loadItems(null, 'test', requestOptions);
+    const result = service.getDataSourceConfiguration(null, requestOptions);
 
     expect(result).toBeDefined();
     expect(result.filter()).toEqual(expectedFilterOptions);
   });
 
-  it('loadItems should set the filter only with estimateId when catalog is undefined', () => {
+  it('getDataSourceConfiguration should set the filter only with estimateId when catalog is undefined', () => {
     const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
 
     spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
@@ -456,6 +521,7 @@ describe('EstimateLineItemService', () => {
     });
 
     const requestOptions: RequestOptions = {
+      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: undefined,
         estimateId: 'testEstimateId',
@@ -465,13 +531,13 @@ describe('EstimateLineItemService', () => {
     const expectedFilterOptions = [['estimateId', '=', requestOptions.filterOptions.estimateId]];
 
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const result = service.loadItems(null, 'test', requestOptions);
+    const result = service.getDataSourceConfiguration(null, requestOptions);
 
     expect(result).toBeDefined();
     expect(result.filter()).toEqual(expectedFilterOptions);
   });
 
-  it('loadItems should set DataSource when requestOptions is defined', () => {
+  it('getDataSourceConfiguration should set DataSource when requestOptions is defined', () => {
     const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
 
     spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
@@ -484,6 +550,7 @@ describe('EstimateLineItemService', () => {
     });
 
     const requestOptions: RequestOptions = {
+      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
         estimateId: '5558-9666',
@@ -492,7 +559,7 @@ describe('EstimateLineItemService', () => {
     };
 
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const result = service.loadItems(null, 'test', requestOptions);
+    const result = service.getDataSourceConfiguration(null, requestOptions);
 
     expect(result).toBeDefined();
   });
@@ -703,6 +770,7 @@ describe('EstimateLineItemService', () => {
     };
     const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
     const requestOptions: RequestOptions = {
+      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: Catalog.Custom,
         estimateId: 'testEstimateId',
@@ -710,15 +778,14 @@ describe('EstimateLineItemService', () => {
     };
 
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    service.loadItems(null, 'test', requestOptions); 
+    service.getDataSourceConfiguration(null, requestOptions);
 
     expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual(
       `${config.estimateLineItemURI}/estimatelineitem/records/custom-items`
     );
   });
-  
-  fit('should handle the error request',()=>{
-    
+
+  it('should handle the error request', () => {
     const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
     config.estimateLineItemURI = 'http://estimatelineitem.service';
     const getStore = (options: AspNetData.Options) => {
@@ -740,22 +807,21 @@ describe('EstimateLineItemService', () => {
     };
     const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
     const requestOptions: RequestOptions = {
+      authorizationToken: 'authorizationToken',
       filterOptions: <FilterOptions>{
         catalog: Catalog.Custom,
         estimateId: 'testEstimateId',
       },
     };
-
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    service.getDataSourceConfiguration(null, requestOptions);
-
-
+    const logsFacade = TestBed.inject(LogsFacade);
+    const translocoService = TestBed.inject(TranslocoService);
     spyOn(logsFacade, 'saveLog');
     spyOn(translocoService, 'translate').and.returnValue('changeNotSavedMessage');
 
+    service.getDataSourceConfiguration(null, requestOptions);
     createStoreSpy.calls.first().args[0].errorHandler(<any>{ message: 'error' });
-    estimateLineItemService.loadItems()
 
     expect(logsFacade.saveLog).toHaveBeenCalledWith('changeNotSavedMessage', 'error');
-  })
+  });
 });

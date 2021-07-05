@@ -1,16 +1,16 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { FavoriteListsComponent } from './favorite-lists.component';
-import { AreaType, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { AreaType, ItemManagerFacade,  } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_LOADER } from '@ngneat/transloco';
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { DxPopupModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
-import { async, Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { StateService } from '../../application-services/state.service';
-import { DiscriminatorIndustry, FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { ContentLanguage, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import { Router } from '@angular/router';
@@ -18,6 +18,7 @@ import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 import * as dialog from 'devextreme/ui/dialog';
+import { skip } from 'rxjs/operators';
 
 
 describe('FavoriteListsComponent', () => {
@@ -65,7 +66,10 @@ describe('FavoriteListsComponent', () => {
       setHeader(header: string) {},
       setBreadcrumbs(breadcrumbs: string) {},
       setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
-      selectedItemId$: of(null)
+      selectedItemId$: of(null),
+      favoriteListsLoaded$: of(true),
+      setIsFavoriteDataLoaded(isLoaded){},
+      saveSeedData(files){}
 
     }
 
@@ -106,6 +110,7 @@ describe('FavoriteListsComponent', () => {
         ItemManagerModalComponent,
         MockComponent(MEPGridComponent),
         UniqueItemNameStubDirective
+
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -207,6 +212,45 @@ describe('FavoriteListsComponent', () => {
         onRowDblClick: component.onRowDblClick
       })
     });
+
+    it('should set isDataLoaded', () => {
+      expect(component.isDataLoaded).toBe(true);
+    });
+
+    it('filesLoadCompleted$: should call saveSeedData on the itemManager facade if the files array has items', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      spyOn(itemManagerFacade,'saveSeedData');
+
+      component.filesLoadCompleted$.next(<any>["file1", "file2", "file3"]);
+
+      fixture.detectChanges();
+      expect(itemManagerFacade.saveSeedData).toHaveBeenCalledWith(<any>["file1", "file2", "file3"]);
+    });
+
+    it('filesLoadCompleted$: call setIsFavoriteDataLoaded on the itemManager facade if the files array is  empty', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      spyOn(itemManagerFacade,'saveSeedData');
+      spyOn(itemManagerFacade,'setIsFavoriteDataLoaded')
+
+      component.filesLoadCompleted$.next(<any>[]);
+
+      fixture.detectChanges();
+      expect(itemManagerFacade.setIsFavoriteDataLoaded).toHaveBeenCalledWith(true);
+    });
+
+     it('filesLoadCompleted$: call setIsFavoriteDataLoaded on the itemManager facade if the files array is  null', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      spyOn(itemManagerFacade,'saveSeedData');
+      spyOn(itemManagerFacade,'setIsFavoriteDataLoaded')
+
+      component.filesLoadCompleted$.next(<any>[]);
+
+      fixture.detectChanges();
+      expect(itemManagerFacade.setIsFavoriteDataLoaded).toHaveBeenCalledWith(true);
+      expect(itemManagerFacade.saveSeedData).not.toHaveBeenCalled();
+    });
+
+
   });
 
   describe('ngOnInit', () => {
@@ -271,6 +315,34 @@ describe('FavoriteListsComponent', () => {
       expect(component.isDataLoaded).toBe(true);
       expect(component.gridOptions.dataSource).toEqual(<any>[{id: "12346", industry: "region.electrical"}]);
     });
+
+    it('Should set gridOptions datasource to include seed lists with matching companyRegion', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.favoriteLists$ = of(<any>[{id: "12346", industry: "Electrical", region: "UK", isSeedData: true}]);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      component.companyRegion = 'UK';
+      component.hasFavourites = false;
+
+      fixture.detectChanges();
+
+      expect(component.isDataLoaded).toBe(true);
+      expect(component.gridOptions.dataSource).toEqual(<any>[{id: "12346", industry: "region.electrical", region: "UK", isSeedData: true}]);
+    });
+
+    it('Should set gridOptions datasource to exclude seed lists without matching companyRegion', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.favoriteLists$ = of(<any>[{id: "12346", industry: "Electrical", region: "US", isSeedData: true}]);
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      component.companyRegion = 'UK';
+      component.hasFavourites = false;
+
+      fixture.detectChanges();
+
+      expect(component.isDataLoaded).toBe(true);
+      expect(component.gridOptions.dataSource).toEqual(<any>[]);
+    });
   });
 
   describe('setToolbarItems', () => {
@@ -285,14 +357,80 @@ describe('FavoriteListsComponent', () => {
       itemManagerStateServiceStub.importFavourites$ = of(false);
       const component = fixture.componentInstance;
       component.setToolbarItems();
-      expect(component.toolbarItems.length == 3 ).toBe(true);
+      expect(component.toolbarItems.length).toBe(3);
     });
 
     it('should call itemManagerFacade.setToolbarItems with importListAction', () => {
       itemManagerStateServiceStub.importFavourites$ = of(true);
       const component = fixture.componentInstance;
       component.setToolbarItems();
-      expect(component.toolbarItems.length == 4 && component.toolbarItems[2].template == 'importListAction').toBe(true);
+      expect(component.toolbarItems.length).toBe(4)
+      expect(component.toolbarItems[2]).toEqual(jasmine.objectContaining({
+        template: 'secondaryButtonAction',
+        id: 'importListButton',
+        actionName: 'importList'}));
+    });
+
+    it('should get the seed tooltip for edit if isSeedData is true', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      component.selectedFavoriteList = {isSeedData: true} as any;
+
+      component.setToolbarItems();
+
+      expect(translateSpy).toHaveBeenCalledWith('itemManager.favorites.seed.editItemTooltip');
+    });
+
+    it('should get the non-seed tooltip for edit if isSeedData is false', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      component.selectedFavoriteList = {isSeedData: false} as any;
+
+      component.setToolbarItems();
+
+      expect(translateSpy).toHaveBeenCalledWith('toolbarTemplates.editItemTooltip');
+    });
+
+    it('should get the seed tooltip for delete if isSeedData is true', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      component.selectedFavoriteList = {isSeedData: true} as any;
+
+      component.setToolbarItems();
+
+      expect(translateSpy).toHaveBeenCalledWith('itemManager.favorites.seed.deleteItemTooltip');
+    });
+
+    it('should get the non-seed tooltip for delete if isSeedData is false', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      component.selectedFavoriteList = {isSeedData: false} as any;
+
+      component.setToolbarItems();
+
+      expect(translateSpy).toHaveBeenCalledWith('toolbarTemplates.deleteItemTooltip');
+    });
+
+    it('should set isSeedData to true on edit and delete templates if isSeedData is true', () => {
+      component.selectedFavoriteList = {isSeedData: true} as any;
+
+      component.setToolbarItems();
+
+      expect(component.toolbarItems[0].options.isSeedData).toBeTruthy();
+      expect(component.toolbarItems[1].options.isSeedData).toBeTruthy();
+    });
+
+    it('should set isSeedData to false on edit and delete templates if isSeedData is false', () => {
+      component.selectedFavoriteList = {isSeedData: false} as any;
+
+      component.setToolbarItems();
+
+      expect(component.toolbarItems[0].options?.isSeedData).toBeFalsy();
+      expect(component.toolbarItems[1].options?.isSeedData).toBeFalsy();
     });
   });
 
@@ -337,6 +475,7 @@ describe('FavoriteListsComponent', () => {
       const component = fixture.componentInstance;
       component.companyIndustry = "Electrical";
       const setSpy = spyOn(component, 'setToolbarItems');
+      const languageSpy = spyOn(component, 'setupContentLanguageSelection');
 
       component.addItem('');
 
@@ -353,6 +492,8 @@ describe('FavoriteListsComponent', () => {
       expect(component.modalParameters.sender).toEqual(component);
       expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManager.favorites.duplicateNameMessage');
       expect(component.modalParameters.list$).toEqual(component.favouriteLists$); //Needs to be changed when favoriteLists$ is reimplemented
+      expect(component.modalHeight).toBeTruthy();
+      expect(languageSpy).toHaveBeenCalled();
       expect(setSpy).toHaveBeenCalled();
     });
   });
@@ -363,6 +504,7 @@ describe('FavoriteListsComponent', () => {
       const component = fixture.componentInstance;
       component.selectedFavoriteList = <any>{ industry: 'Électricité', name: 'Favorito' };
       const setSpy = spyOn(component, 'setToolbarItems');
+      const languageSpy = spyOn(component, 'setupContentLanguageSelection');
       component.industryList = [{ industry: 'Electrical', localisedIndustry: 'Électricité' }];
 
       component.editItem();
@@ -380,6 +522,8 @@ describe('FavoriteListsComponent', () => {
       expect(component.modalParameters.sender).toEqual(component);
       expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManager.favorites.duplicateNameMessage');
       expect(component.modalParameters.list$).toEqual(component.favouriteLists$);
+      expect(component.modalHeight).toBeTruthy();
+      expect(languageSpy).toHaveBeenCalled();
       expect(setSpy).toHaveBeenCalled();
     });
   });
@@ -403,7 +547,7 @@ describe('FavoriteListsComponent', () => {
 
       component.modalCallback(mockData);
 
-      expect(createSpy).toHaveBeenCalledWith('asdf', 'Electrical');
+      expect(createSpy).toHaveBeenCalledWith(mockData);
       expect(addFavoriteSpy).toHaveBeenCalledWith(mockFavorite);
       expect(hideSpy).toHaveBeenCalled();
       expect(clearSpy).toHaveBeenCalled();
@@ -429,7 +573,7 @@ describe('FavoriteListsComponent', () => {
 
       component.modalCallback(mockData);
 
-      expect(editSpy).toHaveBeenCalledWith('qwerty', 'Electrical');
+      expect(editSpy).toHaveBeenCalledWith(mockData);
       expect(addFavoriteSpy).toHaveBeenCalledWith(mockFavorite);
       expect(hideSpy).toHaveBeenCalled();
       expect(clearSpy).toHaveBeenCalled();
@@ -677,12 +821,20 @@ describe('FavoriteListsComponent', () => {
   });
 
   describe('clearSelectedItem', () => {
-    it('should set the selected item to undefined and deselect all rows on the grid', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
+    it('should set selectedFavoriteList to null', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      spyOn(facadeStub, 'setSelectedItem');
+      component.selectedFavoriteList = <any>{};
 
-      const fixture = TestBed.createComponent(FavoriteListsComponent);
-      const component = fixture.componentInstance;
+      component.clearSelectedItem(true);
+
+      expect(component.selectedFavoriteList).toBeNull();
+    });
+
+    it('should deselect rows in the grid', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      spyOn(facadeStub, 'setSelectedItem');
+
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
@@ -690,21 +842,50 @@ describe('FavoriteListsComponent', () => {
           }
         }
       }
+      const gridSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
-      component.mepGrid.dxGrid.instance.deselectAll = jasmine.createSpy('deselectAll');
+      component.clearSelectedItem(true);
+
+      expect(gridSpy).toHaveBeenCalled();
+    });
+
+
+    it('should call itemManagerFacade.setSelectedItem()', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const facadeSpy = spyOn(facadeStub, 'setSelectedItem');
+
+      component.clearSelectedItem(true);
+
+      expect(facadeSpy).toHaveBeenCalled();
+    });
+
+    it('should not call itemManagerFacade.setSelectedItem() if called from another component', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const facadeSpy = spyOn(facadeStub, 'setSelectedItem');
 
       component.clearSelectedItem();
 
-      expect(itemManagerFacadeStub.setSelectedItem).toHaveBeenCalledWith(undefined);
-      expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
+      expect(facadeSpy).not.toHaveBeenCalled();
     });
+
+    it('should call setToolbarItems()', fakeAsync(() => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      spyOn(facadeStub, 'setSelectedItem');
+      const setToolbarSpy = spyOn(component, 'setToolbarItems');
+
+      component.clearSelectedItem(true);
+      flush();
+
+      expect(setToolbarSpy).toHaveBeenCalled();
+    }));
+
   });
 
   describe('onRowDblClick()', () => {
     it('should clear the current selected favourite and then navigate to the favorite items component with the selected favorite list ID', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.clearSelectedFavorite = jasmine.createSpy('clearSelectedFavourite');
-      
+
       const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       const routerStub = <Router>TestBed.inject(Router);
@@ -727,13 +908,36 @@ describe('FavoriteListsComponent', () => {
       component.companyRegion = 'UK';
       component.companyId = 'abc123';
 
-      const result = component.createFavorite('Fave 42', 'Mechanical');
+      const mockData = { 
+        name: { value: 'Fave 42' },
+        industry: { value: { industry: 'Mechanical' } },
+        language: { value: { language: 'de-CH' } }
+      }
+  
+      const result = component.createFavorite(mockData);
 
       expect(result.name).toEqual('Fave 42');
       expect(result.industry).toEqual(DiscriminatorIndustry.Mechanical);
       expect(result.companyId).toEqual('abc123');
       expect(result.region).toEqual('UK');
-      expect(result.isSeed).toEqual(false);
+      expect(result.isSeedData).toEqual(false);
+      expect(result.language).toEqual('de-CH');
+    });
+
+    it('should set language to null on the favorite data if language not set on the modal', () => {
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      component.selectedFavoriteList = <any>{};
+
+      const mockData = { 
+        name: { value: 'qwerty' },
+        industry: { value: { industry: 'Electrical' } },
+        language: undefined
+      }
+
+      const result = component.editFavorite(mockData);
+
+      expect(result.language).toBeNull();
     });
   });
 
@@ -743,11 +947,429 @@ describe('FavoriteListsComponent', () => {
       const component = fixture.componentInstance;
       component.selectedFavoriteList = <any>{ name: 'asdf', industry: 'Électricité', companyId: 'abc42' };
 
-      const result = component.editFavorite('qwerty', 'Electrical');
+      const mockData = { 
+        name: { value: 'qwerty' },
+        industry: { value: { industry: 'Electrical' } },
+        language: { value: { language: 'fr-CH' } }
+      }
+
+      const result = component.editFavorite(mockData);
 
       expect(result.name).toEqual('qwerty');
       expect(result.industry).toEqual('Electrical');
+      expect(result.language).toEqual('fr-CH');
       expect(result.companyId).toEqual('abc42');
+    });
+
+    it('should set language to null on the favorite data if language not set on the modal', () => {
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+      component.selectedFavoriteList = <any>{};
+
+      const mockData = { 
+        name: { value: 'qwerty' },
+        industry: { value: { industry: 'Electrical' } },
+        language: undefined
+      }
+
+      const result = component.editFavorite(mockData);
+
+      expect(result.language).toBeNull();
+    });
+  });
+
+  describe('importFiles()', () => {
+    it('should call the click method on the imprtFilePicker', () => {
+      component.importFilePicker = {
+        nativeElement:<any>{
+          click(){}
+        }
+      }
+      const clickSpy = spyOn(component.importFilePicker.nativeElement,"click");
+
+      component.importFiles();
+
+      expect(clickSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onFilesSelected()', () => {
+    it('should emit an array of FavoriteViewModels', (done) => {
+      component.importFilePicker = {
+        nativeElement:<any>{
+          click(){}
+        }
+      }
+      component.numberOfFiles = 0;
+
+      const obj = {
+        '_id': {
+          '$oid': '60ccc3c34135482edccc4f03'
+        },
+        'Name': 'Malleable Iron, Black, 150#, Thread',
+        'Industry': 'Mechanical',
+        'CompanyId': null,
+        'SortOrder': null,
+        'Discriminator': 'US',
+        'IsSeedData': true,
+        'Items': [
+          {
+            'SourceId': '10302',
+            'Source': 'BuildingData',
+            'SortOrder': 15,
+            'Description': 'Flush Bushing',
+            'Manufacturer': 'Anvil',
+            'ItemType': 'Bsh'
+          }
+        ]
+      }
+
+      const returnObj = {
+        seedId: '60ccc3c34135482edccc4f03',
+        Name: 'Malleable Iron, Black, 150#, Thread',
+        Industry: DiscriminatorIndustry.Mechanical,
+        isSeedData: true,
+        Items: [
+          {
+            SourceId: '10302',
+            Source: 'BuildingData',
+            SortOrder: 15,
+            Description: 'Flush Bushing',
+            Manufacturer: 'Anvil',
+            ItemType: 'Bsh'
+          }
+        ]
+      }
+
+      const file1 = new Blob([JSON.stringify(obj,null,2)], {type : 'application/json'});
+      file1["lastModifiedDate"] = "";
+      file1["name"] = "filename";
+      const fakeFile1 = <File>file1;
+
+
+      component.filesLoadCompleted$.pipe(skip(1)).subscribe(result => {
+        expect(result[0]).toEqual(jasmine.objectContaining(returnObj));
+        expect(component.numberOfFiles).toEqual(1);
+        done();
+      });
+
+      component.onFilesSelected({
+        target:{
+          files: [fakeFile1]
+        }
+      });
+
+
+    });
+
+    it('should only emit valid items', (done) => {
+      component.importFilePicker = {
+        nativeElement:<any>{
+          click(){}
+        }
+      }
+      component.numberOfFiles = 0;
+
+      const obj = {
+        '_id': {
+          '$oid': '60ccc3c34135482edccc4f03'
+        },
+        'Name': ''
+      }
+
+      const file1 = new Blob([JSON.stringify(obj,null,2)], {type : 'application/json'});
+      file1["lastModifiedDate"] = "";
+      file1["name"] = "filename";
+      const fakeFile1 = <File>file1;
+
+
+      component.filesLoadCompleted$.pipe(skip(1)).subscribe(result => {
+        expect(result).toEqual([]);
+        expect(component.numberOfFiles).toEqual(0);
+        done();
+      });
+
+      component.onFilesSelected({
+        target:{
+          files: [fakeFile1]
+        }
+      });
+
+
+    });
+  });
+
+  describe('validateSeedDataJson()', () => {
+
+
+    it('should return the string as a favoriteViewModel if valid and set isSeedData to true and seedId to the _id value', () => {
+      const obj = {
+        '_id': {
+          '$oid': '60ccc3c34135482edccc4f03'
+        },
+        'Name': 'Malleable Iron, Black, 150#, Thread',
+        'Industry': 'Mechanical',
+        'CompanyId': null,
+        'SortOrder': null,
+        'Discriminator': 'US',
+        'IsSeedData': false,
+        'Items': [
+          {
+            'SourceId': '10302',
+            'Source': 'BuildingData',
+            'SortOrder': 15,
+            'Description': 'Flush Bushing',
+            'Manufacturer': 'Anvil',
+            'ItemType': 'Bsh'
+          }
+        ]
+      }
+
+      const objectAsString = JSON.stringify(obj);
+
+      const returnObj = {
+        seedId: '60ccc3c34135482edccc4f03',
+        Name: 'Malleable Iron, Black, 150#, Thread',
+        Industry: DiscriminatorIndustry.Mechanical,
+        isSeedData: true,
+        Items: [
+          {
+            SourceId: '10302',
+            Source: 'BuildingData',
+            SortOrder: 15,
+            Description: 'Flush Bushing',
+            Manufacturer: 'Anvil',
+            ItemType: 'Bsh'
+          }
+        ]
+      }
+
+      const result = component.validateSeedDataJson(objectAsString);
+
+      expect(result).toEqual(jasmine.objectContaining(returnObj));
+    });
+
+    it('should return null and error to the console if the string errors while parsing', () => {
+
+      spyOn(console,'error');
+
+      expect(component.validateSeedDataJson("")).toEqual(null);
+      expect(console.error).toHaveBeenCalled();
+
+    });
+
+
+    it('should return null and error to the console if the name and  Name is falsy', () => {
+      const obj = {
+        '_id': {
+          '$oid': '60ccc3c34135482edccc4f03'
+        },
+        'Name': '',
+        'name': '',
+        'Industry': 'Mechanical',
+        'CompanyId': null,
+        'SortOrder': null,
+        'Discriminator': 'US',
+        'IsSeedData': false,
+        'Items': [
+          {
+            'SourceId': '10302',
+            'Source': 'BuildingData',
+            'SortOrder': 15,
+            'Description': 'Flush Bushing',
+            'Manufacturer': 'Anvil',
+            'ItemType': 'Bsh'
+          }
+        ]
+      }
+
+      const objectAsString = JSON.stringify(obj);
+
+      spyOn(console,'error');
+
+      expect(component.validateSeedDataJson(objectAsString)).toEqual(null);
+      expect(console.error).toHaveBeenCalledWith("Seed data must have a name");
+
+
+
+    });
+
+    it('should return null and error to the console if the _id is not set', () => {
+      const obj = {
+
+        'Name': 'test',
+        'name': 'test',
+        'Industry': 'Mechanical',
+        'CompanyId': null,
+        'SortOrder': null,
+        'Discriminator': 'US',
+        'IsSeedData': false,
+        'Items': [
+          {
+            'SourceId': '10302',
+            'Source': 'BuildingData',
+            'SortOrder': 15,
+            'Description': 'Flush Bushing',
+            'Manufacturer': 'Anvil',
+            'ItemType': 'Bsh'
+          }
+        ]
+      }
+
+      const objectAsString = JSON.stringify(obj);
+
+      spyOn(console,'error');
+
+      expect(component.validateSeedDataJson(objectAsString)).toEqual(null);
+      expect(console.error).toHaveBeenCalledWith(`Seed data (test):  doesnt contain a unique id to identify it by, $oid cant be empty`);
+
+
+
+    });
+
+    it('should return null and error to the console if the industry is falsy', () => {
+      const obj = {
+        '_id': {
+          '$oid': '60ccc3c34135482edccc4f03'
+        },
+        'Name': 'test',
+        'name': 'test',
+        'Industry': '',
+        'CompanyId': null,
+        'SortOrder': null,
+        'Discriminator': 'US',
+        'IsSeedData': false,
+        'Items': [
+          {
+            'SourceId': '10302',
+            'Source': 'BuildingData',
+            'SortOrder': 15,
+            'Description': 'Flush Bushing',
+            'Manufacturer': 'Anvil',
+            'ItemType': 'Bsh'
+          }
+        ]
+      }
+
+      const objectAsString = JSON.stringify(obj);
+
+      spyOn(console,'error');
+
+      expect(component.validateSeedDataJson(objectAsString)).toEqual(null);
+      expect(console.error).toHaveBeenCalledWith(`Seed data (test):  Industry cannot be null`);
+    });
+  });
+
+  describe('setupContentLanguageSelection()', () => {
+    beforeEach(()=>{
+      fixture = TestBed.createComponent(FavoriteListsComponent);
+      component = fixture.componentInstance;
+      component.contentLanguages = <any>[ 
+        { language: ContentLanguage.FRCH, localisedLanguage: 'frfrfr' }, 
+        { language: ContentLanguage.DECH, localisedLanguage: 'dedede' } 
+      ];
+    })
+    
+    it('should return null if company region is not CH', () => {
+      component.companyRegion = 'US';
+      const result = component.setupContentLanguageSelection(null);
+      expect(result).toBeNull();
+    });
+
+
+    describe('create favorite', () => {
+      it('should return an object based on FR content language using browser language', () => {
+        const translocoStub = TestBed.inject(TranslocoService);
+        const activeLangSpy = spyOn(translocoStub,'getActiveLang').and.returnValue('fr');
+        const translateSpy = spyOn(translocoStub,'translate');
+        component.companyRegion = 'CH';
+        component.modalHeight = null;
+  
+        const result = component.setupContentLanguageSelection(null);
+  
+        expect(result.value).toEqual(component.contentLanguages[0]);
+        expect(component.modalHeight).toBeTruthy();
+        expect(activeLangSpy).toHaveBeenCalled();
+        expect(translateSpy).toHaveBeenCalledTimes(2);
+      });
+  
+      it('should return an object based on DE content language using browser language', () => {
+        const translocoStub = TestBed.inject(TranslocoService);
+        const activeLangSpy = spyOn(translocoStub,'getActiveLang').and.returnValue('de');
+        const translateSpy = spyOn(translocoStub,'translate');
+        component.companyRegion = 'CH';
+        component.modalHeight = null;
+  
+        const result = component.setupContentLanguageSelection(null);
+  
+        expect(result.value).toEqual(component.contentLanguages[1]);
+        expect(component.modalHeight).toBeTruthy();
+        expect(activeLangSpy).toHaveBeenCalled();
+        expect(translateSpy).toHaveBeenCalledTimes(2);
+      });
+
+      it('should return an object based on no content language if browser language is not FR or DE', () => {
+        const translocoStub = TestBed.inject(TranslocoService);
+        const activeLangSpy = spyOn(translocoStub,'getActiveLang').and.returnValue('en');
+        const translateSpy = spyOn(translocoStub,'translate');
+        component.companyRegion = 'CH';
+        component.modalHeight = null;
+  
+        const result = component.setupContentLanguageSelection(null);
+  
+        expect(result.value).toBeFalsy();
+        expect(component.modalHeight).toBeTruthy();
+        expect(activeLangSpy).toHaveBeenCalled();
+        expect(translateSpy).toHaveBeenCalledTimes(2);
+      });
+    });
+
+    describe('edit favorite', () => {
+      it('should return an object based on FR content language using selected favorite', () => {
+        const translocoStub = TestBed.inject(TranslocoService);
+        spyOn(translocoStub,'getActiveLang');
+        const translateSpy = spyOn(translocoStub,'translate');
+        component.companyRegion = 'CH';
+        component.modalHeight = null;
+        const mockFavoriteList = <any>{ language: ContentLanguage.FRCH };
+  
+        const result = component.setupContentLanguageSelection(mockFavoriteList);
+  
+        expect(result.value).toEqual(component.contentLanguages[0]);
+        expect(component.modalHeight).toBeTruthy();
+        expect(translateSpy).toHaveBeenCalledTimes(2);
+      });
+  
+      it('should return an object based on DE content language using selected favorite', () => {
+        const translocoStub = TestBed.inject(TranslocoService);
+        spyOn(translocoStub,'getActiveLang');
+        const translateSpy = spyOn(translocoStub,'translate');
+        component.companyRegion = 'CH';
+        component.modalHeight = null;
+        const mockFavoriteList = <any>{ language: ContentLanguage.DECH };
+  
+        const result = component.setupContentLanguageSelection(mockFavoriteList);
+  
+        expect(result.value).toEqual(component.contentLanguages[1]);
+        expect(component.modalHeight).toBeTruthy();
+        expect(translateSpy).toHaveBeenCalledTimes(2);
+      });
+
+      it('should return an object based on no content language if selected favorite language is not FR or DE', () => {
+        const translocoStub = TestBed.inject(TranslocoService);
+        spyOn(translocoStub,'getActiveLang').and.returnValue('en');
+        const translateSpy = spyOn(translocoStub,'translate');
+        component.companyRegion = 'CH';
+        component.modalHeight = null;
+        const mockFavoriteList = <any>{ language: 'en' };
+  
+        const result = component.setupContentLanguageSelection(mockFavoriteList);
+  
+        expect(result.value).toBeFalsy();
+        expect(component.modalHeight).toBeTruthy();
+        expect(translateSpy).toHaveBeenCalledTimes(2);
+      });
+
     });
   });
 
