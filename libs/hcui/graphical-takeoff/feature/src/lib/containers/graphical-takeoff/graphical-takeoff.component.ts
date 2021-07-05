@@ -16,7 +16,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
-import { delay, distinctUntilChanged, filter, map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent, CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -205,6 +205,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           }
         }
 
+        // setTimeout is to prevent "Expression has changed after it was checked" error
         this.estimateLineItem = {
           ...selectedItem,
           drawingId: this.activeDrawing?.id,
@@ -277,10 +278,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       case COMMAND.cancelRun:
         if (this.takeoffMode === TakeoffMode.NewCustomItem) {
-          this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity.cancelForm();
+          this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.onCancelForm();
         } else {
           // Resets values in add takeoff form which then emits + calls onCancelForm()
-          this.takeoffAddItemComponent.itemQuantity.cancelForm();
+          this.takeoffAddItemComponent.onCancelForm();
         }
         break;
     }
@@ -494,9 +495,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   endRun() {
     if (this.takeoffMode === TakeoffMode.NewCustomItem) {
-      this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity.onFormSubmit();
+      this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.onFormSubmit();
     } else {
-      this.takeoffAddItemComponent.itemQuantity.onFormSubmit();
+      this.takeoffAddItemComponent.onFormSubmit();
     }
   }
 

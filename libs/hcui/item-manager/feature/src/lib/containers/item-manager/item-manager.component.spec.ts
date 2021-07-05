@@ -120,36 +120,36 @@ describe('ItemManagerComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    describe('"Favorites" sidebar link', () => { 
+    describe('"Favorites" sidebar link', () => {
       it('should be shown when featureFavoriteListMgmt$ is true', () => {
         const stateServiceStub = <StateService>TestBed.inject(StateService);
         stateServiceStub.featureFavoriteListMgmt$ = of(true);
-  
+
         const fixture = TestBed.createComponent(ItemManagerComponent);
         const component = fixture.componentInstance;
         component.header$ = of('');
         fixture.detectChanges();
-  
+
         expect(component.navDataItems.length).toEqual(2);
         expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
         expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(true);
-      });  
+      });
 
       it('should not be shown when featureFavoriteListMgmt$ is false', () => {
         const stateServiceStub = <StateService>TestBed.inject(StateService);
         stateServiceStub.featureFavoriteListMgmt$ = of(false);
-  
+
         const fixture = TestBed.createComponent(ItemManagerComponent);
         const component = fixture.componentInstance;
         component.header$ = of('');
         fixture.detectChanges();
-  
+
         expect(component.navDataItems.length).toEqual(1);
         expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
         expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(false);
-      });    
+      });
     });
-    
+
     describe('Toolbar Item Configuration', () => {
       it('should set the toolbar items', (done) => {
         // Arrange
@@ -227,6 +227,58 @@ describe('ItemManagerComponent', () => {
               item.disableItem$.subscribe(status => btnStatus = status);
               expect(btnStatus).withContext(`'${item.template}' button should be disabled`).toEqual(true);
             }
+          });
+          done();
+        });
+      });
+
+      it('should disable buttons if isSeedData is true', (done) => {
+        // Arrange
+        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+        itemManagerFacadeStub.selectedItemId$ = of('selected42');
+        const mockToolbarItems = [...toolbarItems];
+        mockToolbarItems.forEach(item => {
+          item.options = {isSeedData: true}
+        });
+        itemManagerFacadeStub.toolbarItems$ = of(mockToolbarItems);
+
+        // Act
+        const fixture = TestBed.createComponent(ItemManagerComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        // Assert
+        fixture.whenStable().then(() => {
+          component.toolbarItems.forEach(item => {
+            let btnStatus;
+            item.disableItem$.subscribe(status => btnStatus = status);
+            expect(btnStatus).withContext(`'${item.template}' button with isSeedData of '${item.options.isSeedData}' should be disabled`).toEqual(true);
+          });
+          done();
+        });
+      });
+
+      it('should not disable buttons if isSeedData is undefined', (done) => {
+        // Arrange
+        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+        itemManagerFacadeStub.selectedItemId$ = of('selected42');
+        const mockToolbarItems = [...toolbarItems];
+        mockToolbarItems.forEach(item => {
+          item.disableItem$ = of(true);
+        });
+        itemManagerFacadeStub.toolbarItems$ = of(mockToolbarItems);
+
+        // Act
+        const fixture = TestBed.createComponent(ItemManagerComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        // Assert
+        fixture.whenStable().then(() => {
+          component.toolbarItems.forEach(item => {
+            let btnStatus;
+            item.disableItem$.subscribe(status => btnStatus = status);
+            expect(btnStatus).withContext(`'${item.template}' button with isSeedData of '${item.options?.isSeedData}' should be enabled`).toEqual(false);
           });
           done();
         });

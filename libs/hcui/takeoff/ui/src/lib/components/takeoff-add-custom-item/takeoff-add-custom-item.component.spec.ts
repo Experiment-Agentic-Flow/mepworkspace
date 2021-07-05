@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AbstractControl, FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { Catalog, EstimateLineItem, ItemMeasureType, WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
+import { ItemQuantityComponent, SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { MockComponent } from 'ng-mocks';
@@ -14,7 +15,7 @@ describe('TakeoffAddCustomItemComponent', () => {
 
   const mockTxtItemDescription = {
     nativeElement: {
-      focus: () => {},
+      focus: () => { },
     },
   };
 
@@ -23,12 +24,25 @@ describe('TakeoffAddCustomItemComponent', () => {
   };
 
   const mockItemDetailsComponent = {
-    setSizeFieldsDisabled() {},
+    setSizeFieldsDisabled() { },
+  };
+
+  const mockItemQuantityComponent = <any>{
+    clearQuantityInput() { },
+    resetForm() { },
+    quantityForm: {
+      get valid() { return false; },
+      reset() { },
+    },
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [TakeoffAddCustomItemComponent, MockComponent(SliderPanelComponent)],
+      declarations: [
+        TakeoffAddCustomItemComponent,
+        MockComponent(SliderPanelComponent),
+        MockComponent(ItemQuantityComponent),
+      ],
       imports: [ReactiveFormsModule, TranslocoTestingModule],
     }).compileComponents();
   });
@@ -44,6 +58,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
 
     fixture.detectChanges();
+    component.itemQuantity = mockItemQuantityComponent;
   });
 
   it('should create', () => {
@@ -78,7 +93,7 @@ describe('TakeoffAddCustomItemComponent', () => {
 
     fixture.detectChanges();
 
-    const clearSpy = spyOn(component, 'clearForm').and.callFake(() => {});
+    const clearSpy = spyOn(component, 'clearForm').and.callFake(() => { });
 
     component.onOpen();
 
@@ -135,6 +150,8 @@ describe('TakeoffAddCustomItemComponent', () => {
       measureType: expectedItem.measureType,
       workBreakdown: expectedNode,
     });
+
+    spyOnProperty(component.itemQuantity.quantityForm, 'valid').and.returnValue(true);
 
     component.onFormSubmit();
 
@@ -194,9 +211,62 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.initPriceLaborQuantity();
     component.itemForm = component.createFormObject();
 
+    spyOnProperty(component.itemQuantity.quantityForm, 'valid').and.returnValue(true);
+
     component.onFormSubmit();
 
     expect(component.isFormSubmitted).toBeTruthy();
+    expect(onFormSubmitEventSpy).not.toHaveBeenCalled();
+  });
+
+  it('onFormSubmit() should not emit an event when the quantity component is invalid', () => {
+    const onFormSubmitEventSpy = spyOn(component.formSubmitEvent, 'emit');
+    component.initPriceLaborQuantity();
+    component.selectedEstimateId = '1234';
+
+    const expectedItem: EstimateLineItem = {
+      catalog: Catalog.Custom,
+      catalogNumber: 'catalogNumber',
+      itemDescription: 'description',
+      discountMultiplier: 1.0,
+      estimateId: component.selectedEstimateId,
+      id: null,
+      itemId: null,
+      itemType: 'itemType',
+      labor: 0,
+      laborTotal: undefined,
+      manufacturer: 'manufacturerTest',
+      material: 'materialTest',
+      measureType: ItemMeasureType.Count,
+      netPrice: 0,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
+      priceTotal: undefined,
+      sizeString: '2x10x100',
+      sizes: ['2', '10', '100'],
+      unitPrice: 0,
+      quantity: 0,
+      wbsMetadata: {},
+      isAssembly: false,
+    };
+    spyOn(component, 'mapToEstimateItem').and.returnValue(expectedItem);
+
+    const expectedNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
+    component.itemForm = new FormBuilder().group({
+      description: expectedItem.itemDescription,
+      catalogNumber: expectedItem.catalogNumber,
+      sizeOne: '2',
+      sizeTwo: '10',
+      sizeThree: '100',
+      itemType: expectedItem.itemType,
+      manufacturer: expectedItem.manufacturer,
+      material: expectedItem.material,
+      measureType: expectedItem.measureType,
+      workBreakdown: expectedNode,
+    });
+
+    component.onFormSubmit();
+
     expect(onFormSubmitEventSpy).not.toHaveBeenCalled();
   });
 
@@ -204,7 +274,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
 
-    const clearSpy = spyOn(component, 'clearForm').and.callFake(() => {});
+    const clearSpy = spyOn(component, 'clearForm').and.callFake(() => { });
     const quantityEditedSpy = spyOn(component, 'onQuantityEdited');
     const measureTypeSpy = spyOn(component, 'onMeasureTypeChanged');
     component.isFormSubmitted$ = of(true);
@@ -379,6 +449,8 @@ describe('TakeoffAddCustomItemComponent', () => {
       workBreakdown: null,
     });
 
+    spyOnProperty(component.itemQuantity.quantityForm, 'valid').and.returnValue(true);
+
     component.onFormSubmit();
 
     expect(component.isFormSubmitted).toBeTruthy();
@@ -429,6 +501,8 @@ describe('TakeoffAddCustomItemComponent', () => {
       material: expectedItem.material,
       workBreakdown: null,
     });
+
+    spyOnProperty(component.itemQuantity.quantityForm, 'valid').and.returnValue(true);
 
     component.onFormSubmit();
 
@@ -481,6 +555,8 @@ describe('TakeoffAddCustomItemComponent', () => {
       workBreakdown: null,
     });
 
+    spyOnProperty(component.itemQuantity.quantityForm, 'valid').and.returnValue(true);
+
     component.onFormSubmit();
 
     expect(component.selectedWbsNode).toEqual(undefined);
@@ -521,7 +597,12 @@ describe('TakeoffAddCustomItemComponent', () => {
 
   describe('formatSizes', () => {
     using
-      .cases([null, null, null, null], ['1', null, null, '1'], ['1', '2', null, '1x2'], ['1', '2', '3', '1x2x3'])
+      .cases(
+        [null, null, null, null],
+        ['1', null, null, '1'],
+        ['1', '2', null, '1x2'],
+        ['1', '2', '3', '1x2x3']
+      )
       .it('formatSizes should return the sizes concatenated', (sizeOne, sizeTwo, sizeThree, expectedResult) => {
         const fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
         const component = fixture.componentInstance;
@@ -581,7 +662,7 @@ describe('TakeoffAddCustomItemComponent', () => {
       expect(component.priceLaborQuantity.quantity).toEqual(0);
     });
 
-    it('should not set value for priceLaborQuantity.quantity if priceLaborQuantity falsy ', () => {
+    it('should not set value for priceLaborQuantity.quantity if priceLaborQuantity falsy', () => {
       component.priceLaborQuantity = undefined;
       component.quantity = 123;
       expect(component.priceLaborQuantity).toBeUndefined();
@@ -643,6 +724,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     const component = fixture.componentInstance;
     component.isFormSubmitted$ = of(false);
     fixture.detectChanges();
+    component.itemQuantity = mockItemQuantityComponent;
 
     component.itemForm = new FormBuilder().group({
       description: '',
@@ -694,5 +776,25 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.onManageWbsClicked();
 
     expect(component.manageWbsOptionClicked.emit).toHaveBeenCalled();
+  });
+
+  describe('Submit button', () => {
+    using
+      .cases([null], [undefined])
+      .it('should check if submit button is disabled', (quantityValue) => {
+        spyOnProperty(component, 'quantityControl').and.returnValue({ value: quantityValue });
+
+        fixture.detectChanges();
+
+        expect(component.submitDisabled).toBeTruthy();
+      });
+
+    it('should check if submit button is enabled when quantity contains a value', () => {
+      spyOnProperty(component, 'quantityControl').and.returnValue({ value: 1 });
+
+      fixture.detectChanges();
+
+      expect(component.submitDisabled).toBeFalsy();
+    });
   });
 });
