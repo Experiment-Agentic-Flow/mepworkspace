@@ -58,6 +58,7 @@ describe('TopNavigationComponent', () => {
       { path: 'customers', component: StubComponent },
       { path: 'estimate-takeoff', component: StubComponent },
       { path: 'eula/download', component: StubComponent },
+      { path: 'companysettings', component: StubComponent },
     ];
 
     const storeStub = {
@@ -178,21 +179,19 @@ describe('TopNavigationComponent', () => {
   );
 
   ['/region', '/eula', '/customers'].forEach((route) => {
-    it(`should hide menu icon, estimate name, gainsight, and settings cog and call setGenericPage when route url is ${route}`, async (done) => {
+    it(`should call setGenericPage when route url is ${route}`, async (done) => {
       const router: Router = TestBed.inject(Router);
       const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
       const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
 
       router.navigate([route]).then(() => {
-        expect(subject.isMenuIconAndEstimateNameHidden).toBe(true);
-        expect(subject.isSettingsCogHidden).toBe(true);
-        expect(subject.isGainsightIconHidden).toBe(true);
         expect(productSetupServiceSpy).toHaveBeenCalledTimes(1);
         done();
       });
     });
   });
-  it('should show logo, gainsight, and settings cog and call setFavicon when route url is not /region, /eula or /customers', async (done) => {
+
+  it('should call setFavicon when route url is not /region, /eula or /customers', async (done) => {
     const router: Router = TestBed.inject(Router);
     const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
     const productSetupServiceSpy = spyOn(productSetupService, 'setFavicon');
@@ -204,21 +203,7 @@ describe('TopNavigationComponent', () => {
     fixture.detectChanges();
 
     router.navigate(['/takeoff']).then(() => {
-      expect(subject.isMenuIconAndEstimateNameHidden).toBe(false);
-      expect(subject.isSettingsCogHidden).toBe(false);
-      expect(subject.isGainsightIconHidden).toBe(false);
       expect(productSetupServiceSpy).toHaveBeenCalledWith(product);
-      done();
-    });
-  });
-
-  it('should hide menu icon, estimate name and display gainsight, settings cog when route url is /eula/download', async (done) => {
-    const router: Router = TestBed.inject(Router);
-
-    router.navigate(['/eula/download']).then(() => {
-      expect(subject.isMenuIconAndEstimateNameHidden).toBe(true);
-      expect(subject.isSettingsCogHidden).toBe(false);
-      expect(subject.isGainsightIconHidden).toBe(false);
       done();
     });
   });
