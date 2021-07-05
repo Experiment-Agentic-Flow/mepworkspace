@@ -176,6 +176,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { AppMenuComponent } from './app-menu/app-menu.component';
 import { SharedSettingsStateService } from './module-services/shared-settings-state.service';
 import { StateService as SharedSettingsStateServiceInterface } from '@hcworkspace/shared/settings/feature';
+import { SharedSettingsDataAccessModule } from '@hcworkspace/shared/settings/data-access';
 import { StateService as SitesStateServiceInterface } from '@hcworkspace/shared/sites/feature';
 import { SitesStateService } from './module-services/sites-state.service';
 
@@ -333,6 +334,7 @@ import { SitesStateService } from './module-services/sites-state.service';
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
+    SharedSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     HcuiSharedFeatureModule.forRoot(sharedFeatureConfig),
   ],
   bootstrap: [WrapperAppComponent],
