@@ -53,9 +53,6 @@ export class WbsFacade {
   setLastUserWbsNode(lastUsedNode: WbsNode) {
     this.store.dispatch(WbsActions.setLastUserWbsNode({ lastUsedNode: lastUsedNode }));
   }
-  setLastCreatedWbsNode(lastCreatedNode: WbsNode) {
-    this.store.dispatch(WbsActions.setLastCreatedWbsNode({ lastCreatedNode: lastCreatedNode }));
-  }
   resetLastUserWbsNode() {
     this.store.dispatch(WbsActions.resetLastUserWbsNode());
   }

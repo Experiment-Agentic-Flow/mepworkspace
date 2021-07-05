@@ -1,4 +1,4 @@
-import { combineLatest, EMPTY, Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { Component, Input, OnInit, OnChanges, ViewChild, OnDestroy } from '@angular/core';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
@@ -67,7 +67,6 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   deletedWbsNodes: WbsNode[];
   isNewRowValid = true;
   lastUsedNode: WbsNode;
-  lastCreatedNode: WbsNode;
   toolbarItems: MEPToolbarItem[];
   private isDeleteButtonEnabledSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isDeleteButtonEnabled$ = this.isDeleteButtonEnabledSource.asObservable();
@@ -120,13 +119,13 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
       {
         location: 'after',
         template: 'addAction',
-        tooltipText: this.translocoService.translate('add')
+        tooltipText: this.translocoService.translate('add'),
       },
       {
         location: 'after',
         template: 'deleteAction',
         tooltipText: this.translocoService.translate('deleteButton'),
-        disableItem$: this.isDeleteButtonEnabled$.pipe(map(isDeleteButtonEnabled => !isDeleteButtonEnabled))
+        disableItem$: this.isDeleteButtonEnabled$.pipe(map((isDeleteButtonEnabled) => !isDeleteButtonEnabled)),
       },
     ] as MEPToolbarItem[];
   }
@@ -236,7 +235,6 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
           };
         }
         this.nodesToBeAdded.push(newNode);
-        this.lastCreatedNode = newNode;
       }
     }
   }
@@ -299,7 +297,6 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
       }
       this.wbsFacade.bulkUpdateNodes(this.nodesToBeUpdated, this.customerForestId, this.regionIndustryReferenceTreeId);
       this.resetNodesList();
-      this.wbsFacade.setLastCreatedWbsNode(this.lastCreatedNode); 
     }
   }
   ngOnDestroy() {
