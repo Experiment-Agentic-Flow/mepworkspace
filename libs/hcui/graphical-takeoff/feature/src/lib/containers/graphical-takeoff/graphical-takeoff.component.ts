@@ -15,8 +15,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
-import { delay, distinctUntilChanged, filter, map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
+import { distinctUntilChanged, filter, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent, CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -133,6 +133,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
+
+    this.stateService.selectedDrawing$
+      .pipe(
+        takeWhile(() => this.alive),
+        distinctUntilChanged()
+      )
+      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
   }
 
   ngOnInit() {
@@ -180,6 +187,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           }
         }
 
+        // setTimeout is to prevent "Expression has changed after it was checked" error
         this.estimateLineItem = {
           ...selectedItem,
           drawingId: this.activeDrawing?.id,
@@ -248,7 +256,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         case Catalog.LuckinsIGH:
           return contentProviders.find((provider) => provider.providerKey === 'luckins-igh');
         case Catalog.TopazNaElectrical:
-          return contentProviders.find((provider) => provider.providerKey === 'topaz-electrical-us');
+          return contentProviders.find(
+            (provider) =>
+              provider.providerKey === 'topaz-electrical-us' || provider.providerKey === 'topaz-electrical-ca'
+          );
       }
     } else {
       return contentProviders.find((provider) => provider.providerKey === addedItem.providerKey);
@@ -268,10 +279,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       case COMMAND.cancelRun:
         if (this.takeoffMode === TakeoffMode.NewCustomItem) {
-          this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity.cancelForm();
+          this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.onCancelForm();
         } else {
           // Resets values in add takeoff form which then emits + calls onCancelForm()
-          this.takeoffAddItemComponent.itemQuantity.cancelForm();
+          this.takeoffAddItemComponent.onCancelForm();
         }
         break;
     }
@@ -307,7 +318,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     // if the scaleMultiplier is 1 then we don't needs to update because the e.g old quantity = 10 then new-quantity = quantity * multiplier = 10
     // same applies to to annotations, Length will remain the same if multiplied by 1.
     //Any other value means you need to trigger an update.
-    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
+    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity && !isNaN(scaleMultiplier)) {
       this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplier);
     }
   }
@@ -485,9 +496,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   endRun() {
     if (this.takeoffMode === TakeoffMode.NewCustomItem) {
-      this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity.onFormSubmit();
+      this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.onFormSubmit();
     } else {
-      this.takeoffAddItemComponent.itemQuantity.onFormSubmit();
+      this.takeoffAddItemComponent.onFormSubmit();
     }
   }
 
@@ -665,14 +676,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     return !this.activeDrawing.isDigitalDrawing;
   }
 
-  //Happens when a drawing is changed from within the drawings-canvas-base component.
-  onHandleOnCanvasDrawingChanged({ drawingId, isScaleSet, isDigitalDrawing }) {
-    if (this.activeDrawing.id === drawingId && this.isScaleSet === isScaleSet) {
+//Happens when a drawing is changed from within the drawings-canvas-base component.
+  onHandleOnCanvasDrawingChanged( { drawingId, isScaleSet, isDigitalDrawing, drawingName }){
+    if(this.activeDrawing.id === drawingId && this.isScaleSet === isScaleSet){
       return;
     }
 
     this.stateService.toggleAddTakeoffItemSlider(false);
     this.activeDrawing.id = drawingId;
+    this.activeDrawing.name = drawingName;
     this.activeDrawing.isDigitalDrawing = isDigitalDrawing;
     this.isScaleSet = isScaleSet;
     this.closeActiveBottomPanel();

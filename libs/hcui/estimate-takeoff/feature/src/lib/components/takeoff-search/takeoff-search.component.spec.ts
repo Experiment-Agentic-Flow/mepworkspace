@@ -17,6 +17,7 @@ import { By } from '@angular/platform-browser';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { using } from 'jasmine-test-cases';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 
 describe('TakeoffSearchComponent', () => {
   const estimateLineItem: EstimateLineItem = {
@@ -61,6 +62,10 @@ describe('TakeoffSearchComponent', () => {
     toggleManageWbsSlider() {},
     userId$: of(''),
     featureServerSideCalculations$: EMPTY,
+    get selectedDrawing$() {
+      return EMPTY;
+    },
+    featureNewApplicationNavigation$: EMPTY,
   };
 
   const estimateTakeoffFacadeStub = <any>{
@@ -162,6 +167,7 @@ describe('TakeoffSearchComponent', () => {
     ];
     spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
     spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
+    spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(undefined));
 
     const addItemSubject = new Subject();
     const options = new ContentSearchOptions();
@@ -189,6 +195,8 @@ describe('TakeoffSearchComponent', () => {
       itemId: '1',
       estimateId: 'estimate-1',
       contentProvider: contentProviders[0],
+      drawingId: 'estimate-1',
+      drawingName: undefined
     };
     expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
   });
@@ -362,7 +370,9 @@ describe('TakeoffSearchComponent', () => {
     expect(estimateTakeoffFacade.updateSelectedLineItemQuantity).toHaveBeenCalledWith(100);
   });
 
-  it('should set the top position and height of add takeoff item slider panel', () => {
+  it('should set the top position and height of add takeoff item slider panel when the new application navigation is not enabled', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureNewApplicationNavigation$ = of(false);
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     fixture.detectChanges();
 
@@ -370,8 +380,22 @@ describe('TakeoffSearchComponent', () => {
       .query(By.directive(TakeoffAddItemComponent))
       .injector.get(TakeoffAddItemComponent);
 
-    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 95px)');
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 143px)');
     expect(takeoffAddItemComponent.panelTopPosition).toEqual('95px');
+  });
+
+  it('should set the top position and height of add takeoff item slider panel when the new application navigation is enabled', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureNewApplicationNavigation$ = of(true);
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    fixture.detectChanges();
+
+    const takeoffAddItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 133px)');
+    expect(takeoffAddItemComponent.panelTopPosition).toEqual('85px');
   });
 
   describe('Show add item slider', () => {
@@ -390,6 +414,7 @@ describe('TakeoffSearchComponent', () => {
       spyOnProperty(stateService, 'contentProviders$').and.returnValue(
         of([{ providerKey: 'key-1' }, { providerKey: 'key-2' }])
       );
+      spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(undefined));
       spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider');
 
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
@@ -433,6 +458,7 @@ describe('TakeoffSearchComponent', () => {
       };
 
       spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('Estimate_Id'));
+      spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(<Drawing>{}));
       spyOnProperty(stateService, 'contentProviders$').and.returnValue(
         of([{ providerKey: 'key-1' }, { providerKey: 'key-2' }])
       );
@@ -510,9 +536,61 @@ describe('TakeoffSearchComponent', () => {
       const takeoffAddItemComponent = fixture.debugElement
         .query(By.directive(TakeoffAddItemComponent))
         .injector.get(TakeoffAddItemComponent);
-        takeoffAddItemComponent.sizeChanged.emit('size 1');
+      takeoffAddItemComponent.sizeChanged.emit('size 1');
 
       expect(estimateTakeoffFacade.setSelectedLineItemSize).toHaveBeenCalledWith('size 1');
     });
+  });
+
+  it('should call createEstimateLineItemFromCatalog with activeDrawing details', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const contentProviders = [
+      {
+        providerKey: 'estimatelineprovider',
+        getContentDetails() {
+          return EMPTY;
+        },
+        contentSearchConfig: <any>{},
+      },
+    ];
+    const drawing: Drawing = <any>{
+      id: 'id',
+      name: 'name',
+    };
+    spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
+
+    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
+    spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
+
+    const addItemSubject = new Subject();
+    const options = new ContentSearchOptions();
+    options.api = <any>{
+      events: {
+        searchItemAdded$: addItemSubject.asObservable()
+      } 
+    };
+
+    const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => {});
+
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    fixture.detectChanges();
+
+    const contentSearchComponent = fixture.debugElement
+      .query(By.directive(ContentSearchComponent))
+      .injector.get(ContentSearchComponent);
+    contentSearchComponent.searchReady.emit(options);
+
+    addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
+    fixture.detectChanges();
+
+    const expectedCreationConfig: EstimateLineItemCreationConfig = {
+      itemId: '1',
+      estimateId: 'estimate-1',
+      contentProvider: contentProviders[0],
+      drawingId: drawing.id,
+      drawingName: drawing.name
+    };
+    expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
   });
 });

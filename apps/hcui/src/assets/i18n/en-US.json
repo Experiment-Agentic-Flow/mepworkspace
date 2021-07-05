@@ -26,6 +26,7 @@
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "All",
+  "add": "Add",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -655,7 +656,8 @@
       "nameLabel": "Name",
       "namePlaceholder": "Enter name",
       "nameRequired": "Name is required",
-      "scaleLabel": "Scale"
+      "scaleLabel": "Scale",
+      "doNotAskAgainThisSession": "Don't ask me again this session"
     },
     "deleteTakeoff": {
       "title": "Delete Takeoff",
@@ -958,7 +960,12 @@
       "addToListButton": "Add To List",
       "createList": "Create List",
       "editList": "Edit List",
-      "duplicateNameMessage": "Please enter a unique favorite list name."
+      "duplicateNameMessage": "Please enter a unique favorite list name.",
+      "seed": {
+        "editItemTooltip": "Trimble-provided lists cannot be edited",
+        "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
+        "disabledButton": "Trimble-provided lists cannot be updated"
+      }
     },
     "deleteFolderDialog": {
       "title": "Delete Folder?",
@@ -1005,10 +1012,8 @@
     "trialExpiredLn1": "Your 60 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
     "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab.",
     "trialExpiredHeaderMessage": "We would hate to see you go!",
-    "trialExpiredTruEstMessage": "Your free trial has expired, but don't let your time with Estimation MEP come to an end! Click the button below to get an annual subscription.",
-    "trialExpiredMetricsMessage": "Your free trial has expired, but don't let your time with Metrics MEP come to an end! Click the button below to get an annual subscription to Metrics MEP.",
-    "subscribeTruEstMessage": "Subscribe to Estimation MEP",
-    "subscribeMetricsMessage": "Subscribe to Metrics MEP"
+    "trialExpiredEstimationMessage": "Your free trial has expired, but don't let your time with Estimation MEP come to an end! Click the button below to get an annual subscription.",
+    "subscribeEstimationMessage": "Subscribe to Estimation MEP"
   },
   "customer": {
     "customerSelected": "Customer Selected",
@@ -1576,6 +1581,7 @@
   "toolbarTemplates": {
     "editItemTooltip": "Edit Item",
     "deleteItemTooltip": "Delete Item",
+    "removeItemTooltip": "Remove Item",
     "importList": "Import List"
   },
   "leftNavigation":{
@@ -1594,20 +1600,27 @@
     "contacts":"Contacts",
     "sites":"Sites"
   },
-  "userSettings":{
+  "canvasSettings":{
     "title":"Settings",
     "userSettings":"User Settings",
     "verticalLength": "Vertical Length",
-    "elevation":"Elevation",
-    "adder":"Adder",
-    "adderValue":"Adder Value",
-    "showOnCanvas":"Show On Drawing",
-    "enterOnlyNumber":"Enter only numbers",
+    "elevation": "Elevation",
+    "adder": "Adder",
+    "adderValue": "Adder Value",
+    "showOnCanvas": "Show On Drawing",
+    "enterOnlyNumber": "Enter only numbers",
     "verticalLengthRequired": "Vertical Length is required",
     "adderValueRequired": "Adder Value is required",
     "showOnCanvasRequired": "Show On Drawing is required",
-    "minValueForAdderValue":"Minimum value should be 0",
-    "maxValueForAdderValue":"Maximum value should be 50",
-    "userSettingssavedSuccess":"saved successfully"
+    "minValueForAdderValue": "Minimum value should be 0",
+    "maxValueForAdderValue": "Maximum value should be 50",
+    "saveUserAppSettingsSuccess": "Saved successfully",
+    "saveUserAppSettingsError": "Failed to save user app settings"
+  },
+  "polarSettings": {
+    "polarSettings": "Polar Settings",
+    "polarAngles": "Polar Angles",
+    "polarCountEnabled": "Turn Polar Mode off while counting",
+    "polarAngleRequired": "Polar Angle is required"
   }
 }

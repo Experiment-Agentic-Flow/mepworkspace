@@ -1,9 +1,9 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Catalog, ContentProvider, EstimateLineItem, EstimateLineItemCreationConfig, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { ContentSearchOptions, ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, EMPTY, Observable } from 'rxjs';
+import { EMPTY, Observable } from 'rxjs';
 import { filter, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -18,6 +18,7 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
   alive = true;
   isAddTakeoffBusy = false;
   estimateLineItem: EstimateLineItem;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   viewType$ = this.stateService.contentViewType$;
   currencySymbol$ = this.stateService.currencySymbol$;
@@ -73,6 +74,7 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
 
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => (this.userId = userId));
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
+    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
@@ -96,18 +98,18 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
   private getContentProvider(addedItem: any, contentProviders: ContentProvider[]): ContentProvider{
     if (addedItem.providerKey ===  this.FAVORITES_PROVIDER_KEY){
       switch (addedItem.data.source) {
-        case Catalog.Assemblies: 
+        case Catalog.Assemblies:
           return contentProviders.find((provider) => provider.providerKey === 'assemblies');
-        case Catalog.BuildingData: 
+        case Catalog.BuildingData:
           return contentProviders.find((provider) => provider.providerKey === 'building-data')
-        case Catalog.ItemLibrary: 
+        case Catalog.ItemLibrary:
             return contentProviders.find((provider) => provider.providerKey === 'item-library')
-        case Catalog.Luckins: 
+        case Catalog.Luckins:
           return contentProviders.find((provider) => provider.providerKey === 'luckins-uk');
-        case Catalog.LuckinsIGH: 
+        case Catalog.LuckinsIGH:
           return contentProviders.find((provider) => provider.providerKey === 'luckins-igh');
-        case Catalog.TopazNaElectrical: 
-            return contentProviders.find((provider) => provider.providerKey === 'topaz-electrical-us')
+        case Catalog.TopazNaElectrical:
+            return contentProviders.find((provider) => provider.providerKey === 'topaz-electrical-us' || provider.providerKey === 'topaz-electrical-ca')
       }
     }
     else{
