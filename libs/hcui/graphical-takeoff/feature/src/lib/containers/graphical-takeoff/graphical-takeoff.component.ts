@@ -135,6 +135,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
+
+    this.stateService.selectedDrawing$
+      .pipe(
+        takeWhile(() => this.alive),
+        distinctUntilChanged()
+      )
+      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
   }
 
   ngOnInit() {

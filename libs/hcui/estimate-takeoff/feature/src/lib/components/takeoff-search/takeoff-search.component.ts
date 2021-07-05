@@ -31,6 +31,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
   sizes$ = this.estimateTakeoffFacade.availableLineItemSizes$;
   isCustomizeAssemblyFeatureFlagEnabled$: Observable<boolean>;
+  activeDrawing = null;
 
   constructor(
     private contentSearchService: ContentSearchService,
@@ -55,15 +56,22 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
       this.stateService.selectedEstimateId$,
       this.stateService.contentProviders$,
       this.contentSearchService.events.searchItemAdded$,
+      this.stateService.selectedDrawing$
     ])
       .pipe(takeWhile(() => this.alive))
-      .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
+      .subscribe(([selectedEstimateId, contentProviders, addedItem, selectedDrawing]) => {
+        this.activeDrawing = selectedDrawing;
         this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
         this.isAddTakeoffBusy = true;
         const creationConfig: EstimateLineItemCreationConfig = {
           itemId: addedItem.data.id,
           estimateId: selectedEstimateId,
           contentProvider: contentProviders.find((provider) => provider.providerKey === addedItem.providerKey),
+
+          // If activeDrawing it's undefined it means that the current drawing is "No drawing"
+          // "No drawing" drawing has the same id with the estimate id (check loadDrawings$ effect)
+          drawingId: this.activeDrawing == undefined ? selectedEstimateId : this.activeDrawing.id,
+          drawingName: this.activeDrawing?.name
         };
         this.estimateLineItemService.createEstimateLineItemFromCatalog(creationConfig);
       });

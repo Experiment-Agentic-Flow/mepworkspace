@@ -47,6 +47,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureServerSideCalculations$: Observable<boolean>;
   isEditCustomItemsEnabled$: Observable<boolean>;
   isCustomizeAssemblyEnabled$: Observable<boolean>;
+  selectedDrawing$: Observable<Drawing>;
   featureNewApplicationNavigation$: Observable<boolean>;
 
   constructor(
@@ -101,6 +102,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isEditCustomItemsEnabled$ = this.licenseFacade.featureEditCustomItems$;
     this.isCustomizeAssemblyEnabled$ = this.licenseFacade.featureCustomizeAssembly$;
 
+    this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
   }
 
