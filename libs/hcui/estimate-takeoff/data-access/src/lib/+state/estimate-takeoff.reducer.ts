@@ -12,6 +12,7 @@ export interface EstimateTakeoffState {
   isEstimateItemDeleted: boolean;
   isEstimateItemError: boolean;
   availableLineItemSizes: ContentItemSize[];
+  isLineItemDescriptionAlreadyExists:boolean;
 }
 
 export interface EstimateTakeoffPartialState {
@@ -28,6 +29,7 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemDeleted: false,
   isEstimateItemError: false,
   availableLineItemSizes: [],
+  isLineItemDescriptionAlreadyExists:false
 };
 
 export function estimatesTakeoffReducer(
@@ -89,6 +91,7 @@ export function estimatesTakeoffReducer(
         availableLineItemSizes: [],
         isAddTakeoffSliderOpened: false,
         isEstimateItemCreated: true,
+        isLineItemDescriptionAlreadyExists:true
       };
       break;
     }
@@ -127,6 +130,7 @@ export function estimatesTakeoffReducer(
         ...state,
         selectedEstimateLineItem: { ...state.selectedEstimateLineItem, quantity: undefined },
         isEstimateItemError: true,
+        isLineItemDescriptionAlreadyExists:true
       };
       break;
     }
@@ -185,6 +189,14 @@ export function estimatesTakeoffReducer(
           labor: size.laborHours,
           unitPrice: size.unitPrice,
         },
+      };
+      break;
+    }
+    case EstimateTakeoffActions.setItemDescriptionValidationError.type: {
+      state = {
+        ...state,
+        isLineItemDescriptionAlreadyExists:action.isError,
+        isEstimateItemError: action.isError,
       };
       break;
     }
