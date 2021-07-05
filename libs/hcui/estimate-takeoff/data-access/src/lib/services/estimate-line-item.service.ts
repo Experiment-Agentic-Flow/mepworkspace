@@ -18,8 +18,8 @@ import { RequestOptions } from '../models/request-options';
 import { map, tap } from 'rxjs/operators';
 import { CalculateAssemblyPriceLaborRequest } from '../models/calculate-assembly-price-labor-request.model';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
-import {LogsFacade } from '@hcworkspace/logger';
-import {TranslocoService } from '@ngneat/transloco';
+import { LogsFacade } from '@hcworkspace/logger';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
   providedIn: 'root',
@@ -40,7 +40,7 @@ export class EstimateLineItemService {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private httpClient: HttpClient,
     private logsFacade: LogsFacade,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
     this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
@@ -104,8 +104,10 @@ export class EstimateLineItemService {
   }
 
   getDataSourceConfiguration(datasource: DataSource, requestOptions: RequestOptions) {
-    if (!requestOptions.authorizationToken) throw new Error('Invalid options provided: authorization token was not provided!');
-    if (!requestOptions.filterOptions.estimateId) throw new Error('Invalid options provided: estimate id was not provided!');
+    if (!requestOptions.authorizationToken)
+      throw new Error('Invalid options provided: authorization token was not provided!');
+    if (!requestOptions.filterOptions.estimateId)
+      throw new Error('Invalid options provided: estimate id was not provided!');
 
     let loadUrl = `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`;
 
@@ -239,8 +241,12 @@ export class EstimateLineItemService {
 
     return options;
   }
-  private onErrorHandler(error: Error){
-  this.logsFacade.saveLog(this.translocoService.translate("estimateTakeoff.changeNotSavedMessage")+`${error.message}`, 'error');
+
+  private onErrorHandler(error: Error) {
+    this.logsFacade.saveLog(
+      `${this.translocoService.translate('estimateTakeoff.changeNotSavedMessage')}${error.message}`,
+      'error'
+    );
   }
 
   private buildFilter(filterOptions: FilterOptions) {
