@@ -7,20 +7,31 @@ import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
-import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguage } from '@hcworkspace/hcui/estimates/data-access';
+import {
+  Estimate,
+  draft,
+  EstimateViewModel,
+  LaborUnits,
+  MeasurementSystem,
+  ContentLanguage,
+} from '@hcworkspace/hcui/estimates/data-access';
 import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { locale } from 'devextreme/localization';
 import { StateService } from '../../application-services/state.service';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
-import { parse, toDate, isValid } from 'date-fns'
+import { parse, toDate, isValid } from 'date-fns';
 
-type dateFnsType = { isValid: Function, parse: Function, toDate: Function };
+interface DateFnsType {
+  isValid: Function;
+  parse: Function;
+  toDate: Function;
+}
 
 @Component({
   selector: 'mep-newestimate',
   templateUrl: './newestimate.component.html',
-  styleUrls: ['./newestimate.component.scss']
+  styleUrls: ['./newestimate.component.scss'],
 })
 export class NewestimateComponent implements OnInit, OnDestroy {
   @ViewChild(DxFormComponent) estimateForm: DxFormComponent;
@@ -38,7 +49,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   dateInvalidMessage: string;
 
-  laborUnits: Array<LaborUnits | { text: string, disabled: boolean }> = [...Object.values(LaborUnits)];
+  laborUnits: Array<LaborUnits | { text: string; disabled: boolean }> = [...Object.values(LaborUnits)];
   allowedLaborUnits$;
   showDisabledMcaaLabor$: Observable<boolean>;
   uoms: string[] = [...Object.values(MeasurementSystem)];
@@ -48,10 +59,16 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   isCHLicense: boolean;
 
   translationEstimates: any;
-  localizationLanguage = "en-US";
+  localizationLanguage = 'en-US';
 
-  frenchContentLanguage: ContentLanguage = { key: 'fr-CH', displayName: this.translocoService.translate('estimates.languageFrenchSwitzerland') };
-  germanContentLanguage: ContentLanguage = { key: 'de-CH', displayName: this.translocoService.translate('estimates.languageGermanSwitzerland') };
+  frenchContentLanguage: ContentLanguage = {
+    key: 'fr-CH',
+    displayName: this.translocoService.translate('estimates.languageFrenchSwitzerland'),
+  };
+  germanContentLanguage: ContentLanguage = {
+    key: 'de-CH',
+    displayName: this.translocoService.translate('estimates.languageGermanSwitzerland'),
+  };
   preselectedContentLanguage = 'en';
   contentLanguages: ContentLanguage[] = [this.frenchContentLanguage, this.germanContentLanguage];
   isContentLanguageSelectionDisabled = false;
@@ -60,16 +77,16 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   industry: DiscriminatorIndustry;
 
   measurementLookup = {
-    'US': MeasurementSystem.UsScale,
-    'UK': MeasurementSystem.MetricScale,
-    'CA': undefined,
-    'CH': MeasurementSystem.MetricScale
+    US: MeasurementSystem.UsScale,
+    UK: MeasurementSystem.MetricScale,
+    CA: undefined,
+    CH: MeasurementSystem.MetricScale,
   };
 
   featureScheduleItems = false;
   featureNewTakeoff = false;
   featureNewTakeoffNAMech = false;
-  dateFns: dateFnsType = {isValid, parse, toDate};
+  dateFns: DateFnsType = { isValid, parse, toDate };
 
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
@@ -77,18 +94,23 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   dateFormatter = {
     formatter: (date) => {
-      const options = { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" };
+      const options = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' };
       const value = new Intl.DateTimeFormat(this.localizationLanguage, options).format(date);
       return value;
     },
-    parser: value => {
+    parser: (value) => {
       const date = this.dateFns.parse(value, 'LL, kk:mm', new Date());
       return this.dateFns.isValid(date) ? this.dateFns.toDate(date) : '';
-    }
+    },
   };
 
-  constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade,
-    private estimateStateService: StateService, private dateUtilsService: DateutilsService, private translocoService: TranslocoService) {
+  constructor(
+    private estimateFacade: EstimatesFacade,
+    private logsFacade: LogsFacade,
+    private estimateStateService: StateService,
+    private dateUtilsService: DateutilsService,
+    private translocoService: TranslocoService
+  ) {
     this.translationEstimates = translocoService.translateObject('estimates');
     //devnote: needed so devextreme callback method can see the component properties
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
@@ -98,11 +120,9 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.mcaaAuthDetails$ = this.estimateStateService.mcaaAuthDetails$;
     this.mcaaLaborFeatureFlag$ = this.estimateStateService.featureMCAALabor$;
 
-    this.estimateStateService.isUkLicense$.pipe(
-      take(1)).subscribe((isUkLicense) => this.isUkLicense = isUkLicense);
+    this.estimateStateService.isUkLicense$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
 
-    this.estimateStateService.isCHLicense$.pipe(
-      take(1)).subscribe(result => this.isCHLicense = result);
+    this.estimateStateService.isCHLicense$.pipe(take(1)).subscribe((result) => (this.isCHLicense = result));
 
     this.estimateStateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
       this.region = companySettings.region;
@@ -112,15 +132,27 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;
 
     // show Mcaa Labor in list but disabled if the Mcaa feature flag is set, the user has expired authentication token and it is a new estimate (HON-1926)
-    this.showDisabledMcaaLabor$ = combineLatest([this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$]).pipe
-      (map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
-        if (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaTokenExpired && !this.isExistingEstimate && !this.isUkLicense && !this.isCHLicense) {
+    this.showDisabledMcaaLabor$ = combineLatest([this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$]).pipe(
+      map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
+        if (
+          mcaaLaborFeatureFlag &&
+          mcaaAuthDetails.mcaaTokenExpired &&
+          !this.isExistingEstimate &&
+          !this.isUkLicense &&
+          !this.isCHLicense
+        ) {
           return true;
         }
         return false;
-      }));
+      })
+    );
 
-    this.allowedLaborUnits$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$, this.showDisabledMcaaLabor$, of(this.laborUnits)).pipe(
+    this.allowedLaborUnits$ = combineLatest(
+      this.mcaaLaborFeatureFlag$,
+      this.mcaaAuthDetails$,
+      this.showDisabledMcaaLabor$,
+      of(this.laborUnits)
+    ).pipe(
       map(([mcaaLaborFeatureFlag, mcaaAuthDetails, disableMcaaLabor, laborUnits]) => {
         // Default new estimates to "Trimble Labor" (for US) and "UK Labour" (for UK) if "MCAA Labour" is unavailable
         if (!mcaaLaborFeatureFlag || !mcaaAuthDetails.mcaaToken || mcaaAuthDetails.mcaaTokenExpired) {
@@ -137,22 +169,30 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
         const showMcaaLaborUnits =
           (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaToken && !this.isExistingEstimate) || // new estimate and user has the feature flag and a token (expired or otherwise - expired token shows as disabled HON-1926)
-          (this.isExistingEstimate && this.estimateViewModel && this.estimateViewModel.laborUnits === LaborUnits.MCAALabor) || // existing estimate and estimate has McaaLabor already set
-          (this.isExistingEstimate && this.estimateViewModel && this.estimateViewModel.mcaaLaborChosen) ||  // existing estimate and Mcaa Labor had been chosen at some point for the estimate (HON-2111)
-          (mcaaLaborFeatureFlag && this.isExistingEstimate && mcaaAuthDetails.mcaaToken && mcaaAuthDetails.mcaaTokenExpired === false); // user has feature flag, it is an existing estimate and user has a valid mcaaToken
+          (this.isExistingEstimate &&
+            this.estimateViewModel &&
+            this.estimateViewModel.laborUnits === LaborUnits.MCAALabor) || // existing estimate and estimate has McaaLabor already set
+          (this.isExistingEstimate && this.estimateViewModel && this.estimateViewModel.mcaaLaborChosen) || // existing estimate and Mcaa Labor had been chosen at some point for the estimate (HON-2111)
+          (mcaaLaborFeatureFlag &&
+            this.isExistingEstimate &&
+            mcaaAuthDetails.mcaaToken &&
+            mcaaAuthDetails.mcaaTokenExpired === false); // user has feature flag, it is an existing estimate and user has a valid mcaaToken
 
-        return laborUnits.filter(laborUnit => {
-          if (laborUnit === LaborUnits.MCAALabor && !showMcaaLaborUnits) {
-            return false;
-          }
-          if (laborUnit === LaborUnits.UKLabour || laborUnit === LaborUnits.CHLabour) {
-            return false;
-          }
-          return true;
-        }).map((unit) => {
-          return unit === LaborUnits.MCAALabor && disableMcaaLabor ? { text: unit, disabled: true } : unit; // makes McaaLabor disabled in list
-        })
-      }));
+        return laborUnits
+          .filter((laborUnit) => {
+            if (laborUnit === LaborUnits.MCAALabor && !showMcaaLaborUnits) {
+              return false;
+            }
+            if (laborUnit === LaborUnits.UKLabour || laborUnit === LaborUnits.CHLabour) {
+              return false;
+            }
+            return true;
+          })
+          .map((unit) => {
+            return unit === LaborUnits.MCAALabor && disableMcaaLabor ? { text: unit, disabled: true } : unit; // makes McaaLabor disabled in list
+          });
+      })
+    );
 
     this.localizationLanguage = translocoService.getActiveLang();
     locale(this.localizationLanguage);
@@ -165,15 +205,11 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       ? this.translationEstimates.saveEstimateButton
       : this.translationEstimates.createEstimateButton;
 
-    this.estimateFacade.allEstimates$.pipe(
-      takeWhile(() => this.alive)
-    ).subscribe(data => {
+    this.estimateFacade.allEstimates$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
       this.estimates = data;
     });
 
-    this.estimateStateService.featureFlagData$.pipe(
-      takeWhile(() => this.alive)
-    ).subscribe(data => {
+    this.estimateStateService.featureFlagData$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
       this.featureScheduleItems = data.TruEst_Schedule_Items;
       this.featureNewTakeoff = data.TruEst_NewTakeoff;
       this.featureNewTakeoffNAMech = data.TruEst_Dev_NewTakeoffNAMech;
@@ -195,7 +231,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     // defoult the content language based on browser locale only when a new estimate is created
     if (!this.isExistingEstimate) {
-
       switch (this.localizationLanguage) {
         case 'de':
           this.preselectedContentLanguage = this.germanContentLanguage.key;
@@ -216,9 +251,11 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     e.isValid = true;
     if (e.value) {
       const selectedJobIndex = this.estimates.findIndex(
-        p => p.estimateid === e.value.trim() && p.id !== this.estimateViewModel.id
+        (p) => p.estimateid === e.value.trim() && p.id !== this.estimateViewModel.id
       );
-      if (selectedJobIndex !== -1 && e.value !== null) { e.isValid = false; }
+      if (selectedJobIndex !== -1 && e.value !== null) {
+        e.isValid = false;
+      }
     }
     return e.isValid;
   }
@@ -226,7 +263,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   validateCallBackEstimateNameNotTaken(e) {
     e.isValid = true;
     const selectedJobIndex = this.estimates.findIndex(
-      p => p.name.toLowerCase().trim() === e.value.toLowerCase().trim() && p.id !== this.estimateViewModel.id
+      (p) => p.name.toLowerCase().trim() === e.value.toLowerCase().trim() && p.id !== this.estimateViewModel.id
     );
     if (selectedJobIndex !== -1 && e.value !== null) {
       e.isValid = false;
@@ -248,17 +285,16 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         this.dateInvalidMessage = this.translationEstimates.invalidDateMessage;
       }
       //verify biddate not less than bid createDate if editing an estimate, can be equal
-      else if (this.estimateViewModel.id)//means we're editing an existing estimate
-      {
-
+      else if (this.estimateViewModel.id) {
+        //means we're editing an existing estimate
         if (this.dateUtilsService.compareDate(e.value, this.estimateViewModel.createdDate) === -1) {
           e.isValid = false;
           this.dateInvalidMessage = dateTooLittle;
         }
       }
       //verify biddate not less than minDate when creating an estimate
-      else if (this.dateUtilsService.compareDate(e.value, mindate) === -1) //means we're creating new estimate
-      {
+      else if (this.dateUtilsService.compareDate(e.value, mindate) === -1) {
+        //means we're creating new estimate
         e.isValid = false;
         this.dateInvalidMessage = dateTooLittle;
       }
@@ -289,7 +325,9 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       if (this.estimateViewModel.estimateid) {
         this.estimateViewModel.estimateid = this.estimateViewModel.estimateid.trim();
         // Convert empty string to null. Avoids dupe estimate ID bug where orig estimateid was empty string.
-        if (this.estimateViewModel.estimateid === "") { this.estimateViewModel.estimateid = null; }
+        if (this.estimateViewModel.estimateid === '') {
+          this.estimateViewModel.estimateid = null;
+        }
       }
       if (this.estimateViewModel.name) {
         this.estimateViewModel.name = this.estimateViewModel.name.trim();
@@ -306,8 +344,10 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         this.estimateViewModel.status = draft;
 
         // Flag new estimates as "Version 2" to allow access to new graphical-takeoff and new estimate-takeoff features
-        const isMechanicalNA = ['US','CA'].includes(this.estimateViewModel.region) && this.estimateViewModel.industry === DiscriminatorIndustry.Mechanical;
-        if ( (isMechanicalNA && this.featureNewTakeoffNAMech) || (!isMechanicalNA && this.featureNewTakeoff) ) {
+        const isMechanicalNA =
+          ['US', 'CA'].includes(this.estimateViewModel.region) &&
+          this.estimateViewModel.industry === DiscriminatorIndustry.Mechanical;
+        if ((isMechanicalNA && this.featureNewTakeoffNAMech) || (!isMechanicalNA && this.featureNewTakeoff)) {
           this.estimateViewModel.version = 2;
         }
 
@@ -324,29 +364,33 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   }
 
   spyCreateEstimatePopupVisible() {
-    this.estimateFacade.estimateCreatePopupVisibleStatus$.pipe(
-      watch('Create Estimate Popup Visible', 500),
-      takeWhile(() => this.alive)
-    ).subscribe(searchPopupVisible => {
-      if (searchPopupVisible) {
-        setTimeout(() => {
-          this.nameTextBoxInstance.instance.focus();
-        }, 1000);
-      }
-    })
+    this.estimateFacade.estimateCreatePopupVisibleStatus$
+      .pipe(
+        watch('Create Estimate Popup Visible', 500),
+        takeWhile(() => this.alive)
+      )
+      .subscribe((searchPopupVisible) => {
+        if (searchPopupVisible) {
+          setTimeout(() => {
+            this.nameTextBoxInstance.instance.focus();
+          }, 1000);
+        }
+      });
   }
 
   spyEditEstimatePopupVisible() {
-    this.estimateFacade.estimateEditPopupVisibleStatus$.pipe(
-      watch('Edit Estimate Popup Visible', 500),
-      takeWhile(() => this.alive)
-    ).subscribe(searchPopupVisible => {
-      if (searchPopupVisible) {
-        setTimeout(() => {
-          this.nameTextBoxInstance.instance.focus();
-        }, 1000);
-      }
-    })
+    this.estimateFacade.estimateEditPopupVisibleStatus$
+      .pipe(
+        watch('Edit Estimate Popup Visible', 500),
+        takeWhile(() => this.alive)
+      )
+      .subscribe((searchPopupVisible) => {
+        if (searchPopupVisible) {
+          setTimeout(() => {
+            this.nameTextBoxInstance.instance.focus();
+          }, 1000);
+        }
+      });
   }
 
   setEstimateBasedOnRegion() {
@@ -359,7 +403,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     } else {
       this.estimateViewModel.currency = Currency.USD;
     }
-    this.estimateViewModel.measurementSystem = this.estimateViewModel.measurementSystem || this.getMeasurementSystemFromRegion(this.region);
+    this.estimateViewModel.measurementSystem =
+      this.estimateViewModel.measurementSystem || this.getMeasurementSystemFromRegion(this.region);
   }
 
   getMeasurementSystemFromRegion = (region: string) => this.measurementLookup[region];
