@@ -21,7 +21,16 @@ describe('EstimateTakeoffEffects', () => {
       },
       updateEstimateLineItemQuantity() {
         return EMPTY;
-      }
+      },
+      createEstimateLineItem() {
+        return EMPTY;
+      },
+      deleteEstimateLineItem() {
+        return EMPTY;
+      },
+      updateEstimateItemsOnScaleChange() {
+        return EMPTY;
+      },
     });
 
     let toastServiceStub: ToastService = <any>{
