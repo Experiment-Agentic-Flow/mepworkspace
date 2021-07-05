@@ -259,7 +259,7 @@ describe('Item Manager Reducer', () => {
 
   describe('Favorite Lists', () => {
     it('should load favorite lists and set favoriteListsLoaded to true', () => {
-      let mockFavoriteLists: FavoriteViewModel[] = [
+      let mockFavoriteLists = <any>[
         {
           id: '1001',
           name: 'List1',
@@ -294,7 +294,7 @@ describe('Item Manager Reducer', () => {
         favoriteLists: []
       };
 
-      let mockFavoriteList: FavoriteViewModel = {
+      let mockFavoriteList = <any>{
         id: '1001',
         name: 'List1',
         industry: DiscriminatorIndustry.Electrical
@@ -313,7 +313,7 @@ describe('Item Manager Reducer', () => {
         ]
       };
 
-      let mockFavoriteList: FavoriteViewModel = {
+      let mockFavoriteList = <any>{
         id: 'abc123',
         name: 'fave42',
         industry: DiscriminatorIndustry.Electrical
