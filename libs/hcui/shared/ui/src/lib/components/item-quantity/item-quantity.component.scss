@@ -23,9 +23,10 @@
   }
 }
 
-:host .quantity-form ::ng-deep  .quantity-form-inputs .clear-button {
+:host .quantity-form ::ng-deep .quantity-form-inputs .clear-button {
   right: 20px;
 }
+
 :host .quantity-form ::ng-deep .quantity-input.dx-state-focused {
   border-bottom: 2px solid $col_trimble_blue;
 }
@@ -52,7 +53,7 @@
     height: $spacing-05;
     width: 100%;
     & input {
-      height:$spacing-05;
+      height: $spacing-05;
       min-height: $spacing-05;
       width: 100%;
       border-radius: 0px;

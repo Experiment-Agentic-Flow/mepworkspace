@@ -32,9 +32,24 @@
   </dx-tooltip>
 </div>
 
+<div *dxTemplate="let action of 'addAction'" id="addContainer">
+  <button
+    id="addButton"
+    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
+    class="t-input-icon ticons ticons-add action-icon"
+    (click)="onItemClicked('add')"
+  ></button>
+  <dx-tooltip target="#addContainer" showEvent="dxhoverstart" hideEvent="dxhoverend" (onShowing)="onShowing($event)">
+    <div *dxTemplate="let data of 'content'">
+      <span>{{ action.tooltipText }}</span>
+    </div>
+  </dx-tooltip>
+</div>
+
 <div *dxTemplate="let action of 'createAction'" id="createContainer">
   <button
     id="createButton"
+    [disabled]="action.disableItem$ | async"
     class="btn btn-primary action-button"
     type="button"
     data-dismiss="selected"
@@ -45,14 +60,14 @@
   </button>
 </div>
 
-<div *dxTemplate="let action of 'importListAction'" id="importList">
+<div *dxTemplate="let action of 'secondaryButtonAction'" id="secondaryButtonContainer">
   <button
-    id="importListButton"
+    id="{{ action.id}}"
     class="btn btn-secondary action-button"
     type="button"
     data-dismiss="selected"
     lang="{{ browserLang }}"
-    (click)="onItemClicked('importList')"
+    (click)="onItemClicked(action.actionName)"
   >
     {{ action.text }}
   </button>
