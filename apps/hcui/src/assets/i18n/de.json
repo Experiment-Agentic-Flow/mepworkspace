@@ -910,6 +910,8 @@
     "industryResetError": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
   },
   "itemManager": {
+    "contentLanguage": "Katalogsprache",
+    "select": "Wählen...",
     "namePlaceholder": "Name eingeben",
     "industry": "Branche",
     "addFavoriteListError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
