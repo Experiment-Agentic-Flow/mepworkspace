@@ -75,7 +75,7 @@
     }
 
     ::ng-deep .dx-scrollable-scroll {
-      width: 4px !important;
+      width: 8px !important;
     }
   }
 
@@ -83,6 +83,6 @@
   ::ng-deep .dx-scrollbar-vertical.dx-scrollbar-hoverable.dx-scrollable-scrollbar-active .dx-scrollable-scroll,
   ::ng-deep .dx-scrollbar-vertical.dx-scrollbar-hoverable.dx-state-hover,
   ::ng-deep .dx-scrollbar-vertical.dx-scrollbar-hoverable.dx-state-hover .dx-scrollable-scroll {
-    width: 8px !important;
+    width: 10px !important;
   }
 }
