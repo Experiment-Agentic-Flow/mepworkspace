@@ -7,8 +7,6 @@ import { ActivatedRoute } from '@angular/router';
 import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
 import {
   AuditTrailRecord,
-  CANVAS_CALLBACK,
-  CANVAS_CALLBACK_TYPE,
   CanvasCommand,
   CanvasObject,
   COMMAND,
@@ -29,7 +27,7 @@ import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/devextreme-test-doubles';
-import { DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimateTakeoffConfig, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -126,10 +124,8 @@ describe('GraphicalTakeoffComponent', () => {
 
   const mockGraphicalTakeoffCustomItemsOverview = <any>{
     takeoffAddCustomItem: {
-      itemQuantity: {
         onFormSubmit: () => {},
-        cancelForm: () => {},
-      },
+        onCancelForm: () => {},
     },
   };
 
@@ -702,7 +698,7 @@ describe('GraphicalTakeoffComponent', () => {
         .query(By.directive(TakeoffAddItemComponent))
         .injector.get(TakeoffAddItemComponent);
 
-      expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 48px)');
+      expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 96px)');
       expect(takeoffAddItemComponent.panelTopPosition).toEqual('48px');
     });
 
@@ -716,7 +712,7 @@ describe('GraphicalTakeoffComponent', () => {
         .query(By.directive(TakeoffAddItemComponent))
         .injector.get(TakeoffAddItemComponent);
 
-      expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 40px)');
+      expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 88px)');
       expect(takeoffAddItemComponent.panelTopPosition).toEqual('40px');
     });
 
@@ -939,10 +935,10 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('endRun', () => {
-      it('should call takeoffAddCustomItem.itemQuantity.onFormSubmit() when takeoff mode is new custom item', () => {
+      it('should call takeoffAddCustomItem.onFormSubmit() when takeoff mode is new custom item', () => {
         component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview = mockGraphicalTakeoffCustomItemsOverview;
         const submitSpy = spyOn(
-          component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity,
+          component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem,
           'onFormSubmit'
         );
         component.takeoffMode = TakeoffMode.NewCustomItem;
@@ -952,9 +948,9 @@ describe('GraphicalTakeoffComponent', () => {
         expect(submitSpy).toHaveBeenCalled();
       });
 
-      it('should call takeoffAddItemComponent.itemQuantity.onFormSubmit() when takeoff mode is existing custom item', () => {
-        component.takeoffAddItemComponent = <any>{ itemQuantity: { onFormSubmit: () => {} } };
-        const submitSpy = spyOn(component.takeoffAddItemComponent.itemQuantity, 'onFormSubmit');
+      it('should call takeoffAddItemComponent.onFormSubmit() when takeoff mode is existing custom item', () => {
+        component.takeoffAddItemComponent = <any>{ onFormSubmit: () => {} };
+        const submitSpy = spyOn(component.takeoffAddItemComponent, 'onFormSubmit');
         component.takeoffMode = TakeoffMode.ExistingCustomItem;
 
         component.processCanvasContextMenuCommandRequest(COMMAND.endRun);
@@ -962,9 +958,9 @@ describe('GraphicalTakeoffComponent', () => {
         expect(submitSpy).toHaveBeenCalled();
       });
 
-      it('should call takeoffAddItemComponent.itemQuantity.onFormSubmit() when takeoff mode is content search', () => {
-        component.takeoffAddItemComponent = <any>{ itemQuantity: { onFormSubmit: () => {} } };
-        const submitSpy = spyOn(component.takeoffAddItemComponent.itemQuantity, 'onFormSubmit');
+      it('should call takeoffAddItemComponent.onFormSubmit() when takeoff mode is content search', () => {
+        component.takeoffAddItemComponent = <any>{ onFormSubmit: () => {} };
+        const submitSpy = spyOn(component.takeoffAddItemComponent, 'onFormSubmit');
         component.takeoffMode = TakeoffMode.ContentSearch;
 
         component.processCanvasContextMenuCommandRequest(COMMAND.endRun);
@@ -974,11 +970,11 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('processCanvasContextMenuCommandRequest', () => {
-      it('should call this.onCancelForm() and takeoffAddCustomItem.itemQuantity.cancelForm() when command is cancelRun and takeoff mode is new custom item', () => {
+      it('should call this.onCancelForm() and takeoffAddCustomItem.onCancelForm() when command is cancelRun and takeoff mode is new custom item', () => {
         component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview = mockGraphicalTakeoffCustomItemsOverview;
         const clearItemSpy = spyOn(
-          component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity,
-          'cancelForm'
+          component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem,
+          'onCancelForm'
         );
         component.takeoffMode = TakeoffMode.NewCustomItem;
 
@@ -990,10 +986,10 @@ describe('GraphicalTakeoffComponent', () => {
       using
         .cases(TakeoffMode.ExistingCustomItem, TakeoffMode.ContentSearch)
         .it(
-          'should call takeoffAddItemComponent.itemQuantity.cancelForm() when command is cancelRun and takeoff mode is NOT new custom item',
+          'should call takeoffAddItemComponent.cancelForm() when command is cancelRun and takeoff mode is NOT new custom item',
           (takeoffMode) => {
-            component.takeoffAddItemComponent = <any>{ itemQuantity: { cancelForm: () => {} } };
-            const cancelSpy = spyOn(component.takeoffAddItemComponent.itemQuantity, 'cancelForm');
+            component.takeoffAddItemComponent = <any>{ onCancelForm: () => {} };
+            const cancelSpy = spyOn(component.takeoffAddItemComponent, 'onCancelForm');
             component.takeoffMode = takeoffMode;
 
             component.processCanvasContextMenuCommandRequest(COMMAND.cancelRun);
@@ -2414,7 +2410,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('Should return topaz-electrical-ca provider for TopazNaElectrical', () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      
+
       const contentProviders = [
         { providerKey: 'assemblies', name: 'assemblies' },
         { providerKey: 'building-data', name: 'building-data' },
@@ -2436,5 +2432,21 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(contentProvider.name).toEqual('topaz-electrical-ca');
     })
+  });
+
+  it('should set activeDrawing', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const drawing: Drawing = <any>{
+      id: 'id',
+      isDigitalDrawing: false,
+      name: 'name'
+    };
+    stateService.selectedDrawing$ = of(drawing);
+
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.activeDrawing).toEqual(drawing);
   });
 });
