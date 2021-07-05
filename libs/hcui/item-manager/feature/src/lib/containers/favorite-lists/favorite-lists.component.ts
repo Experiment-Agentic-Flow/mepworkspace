@@ -282,8 +282,8 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       return null;
     }
 
-    this.modalHeight = 291;
-    let language = !!selectedFavorite ? selectedFavorite.language.substring(0,2) : this.translocoService.getActiveLang();
+    this.modalHeight = 305;
+    let language = !!selectedFavorite.language ? selectedFavorite.language.substring(0,2) : this.translocoService.getActiveLang();
     language = language.substring(0,2);
     let preselected;
 
@@ -321,7 +321,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     } else {
       favorite = this.createFavorite(data);
     }
-    // this.itemManagerFacade.addFavoriteList(favorite);
+    this.itemManagerFacade.addFavoriteList(favorite);
     this.modal.instance.hide();
     // new item should be selected but isn't, clearSelectedItem() here to disable the toolbar until we fix HON-10389
     this.setToolbarItems();
