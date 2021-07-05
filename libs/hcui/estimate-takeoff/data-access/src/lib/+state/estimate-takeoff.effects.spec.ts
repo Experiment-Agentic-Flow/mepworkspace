@@ -1,6 +1,6 @@
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { TestBed } from '@angular/core/testing';
-import { of, ReplaySubject, throwError } from 'rxjs';
+import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
@@ -15,19 +15,14 @@ describe('EstimateTakeoffEffects', () => {
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
-    let estimateItemService: EstimateLineItemService = <any>{
-      addItem() {},
-      createLuckinsItemWithPrice() {},
-      createEstimateLineItem() {},
-      deleteEstimateLineItem() {},
+    const estimateItemServiceStub = MockService(EstimateLineItemService, {
       calculateAssemblyPriceLabor() {
-        return of();
+        return EMPTY;
       },
       updateEstimateLineItemQuantity() {
-        return of();
-      },
-      reloadItems() {},
-    };
+        return EMPTY;
+      }
+    });
 
     let toastServiceStub: ToastService = <any>{
       success(): any {},
@@ -38,7 +33,7 @@ describe('EstimateTakeoffEffects', () => {
       imports: [TranslocoTestingModule],
       providers: [
         EstimateTakeoffEffects,
-        { provide: EstimateLineItemService, useFactory: () => estimateItemService },
+        { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: EstimateTakeoffFacade, useValue: MockService(EstimateTakeoffFacade) },
