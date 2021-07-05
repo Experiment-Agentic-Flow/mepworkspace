@@ -4,7 +4,7 @@ import { MEPExtensionMethods } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
-import { AssemblyQuantityCellTemplate } from './assembly-quantity-cell-template';
+import { AssemblyQuantityCellTemplateComponent } from './assembly-quantity-cell-template.component';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -28,7 +28,7 @@ describe('Assemblyquantitycelltemplate', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
-        declarations: [WrapperComponent, AssemblyQuantityCellTemplate],
+        declarations: [WrapperComponent, AssemblyQuantityCellTemplateComponent],
       }).compileComponents();
     })
   );

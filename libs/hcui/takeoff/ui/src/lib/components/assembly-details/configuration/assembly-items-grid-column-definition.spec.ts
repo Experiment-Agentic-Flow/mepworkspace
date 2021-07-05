@@ -1,7 +1,7 @@
 import { AssemblyItemsGridDefinition } from './assembly-items-grid-column-definition';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { AssemblyQuantityCellTemplate } from '../templates/assembly-quantity-cell-template';
+import { AssemblyQuantityCellTemplateComponent } from '../templates/assembly-quantity-cell-template.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('AssemblyItemsGridDefinition', () => {
@@ -46,7 +46,7 @@ describe('AssemblyItemsGridDefinition', () => {
           allowResizing: false,
           customCellTemplate: {
             templateName: 'assemblyquantitycelltemplate',
-            component: AssemblyQuantityCellTemplate,
+            component: AssemblyQuantityCellTemplateComponent,
           },
           width: '20%',
           editorOptions: { format: '#0.00', step: 0 },

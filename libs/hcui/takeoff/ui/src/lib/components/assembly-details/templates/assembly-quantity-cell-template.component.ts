@@ -18,7 +18,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcu
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AssemblyQuantityCellTemplate extends BaseCellTemplateComponent {
+export class AssemblyQuantityCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 }

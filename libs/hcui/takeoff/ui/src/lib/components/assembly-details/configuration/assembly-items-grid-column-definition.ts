@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { createColumnOptions, createRangeRule } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { AssemblyQuantityCellTemplate } from '../templates/assembly-quantity-cell-template';
+import { AssemblyQuantityCellTemplateComponent } from '../templates/assembly-quantity-cell-template.component';
 
 @Injectable({
   providedIn: 'root',
@@ -36,7 +36,7 @@ export class AssemblyItemsGridDefinition {
     dataField: 'quantity',
     customCellTemplate: {
       templateName: 'assemblyquantitycelltemplate',
-      component: AssemblyQuantityCellTemplate,
+      component: AssemblyQuantityCellTemplateComponent,
     },
     width: '20%',
     editorOptions: { format: '#0.00', step: 0 },
