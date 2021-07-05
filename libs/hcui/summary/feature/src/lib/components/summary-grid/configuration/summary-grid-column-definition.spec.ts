@@ -261,6 +261,16 @@ describe('SummaryGridColumnDefinition', () => {
           allowGrouping: false
         },
       },
+      {
+        propertyName: 'drawing',
+        expected: {
+          dataField: 'drawingId',
+          visible: false,
+          allowFiltering: true,
+          allowGrouping: true,
+          calculateDisplayValue: 'drawingName'
+        },
+      },
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {

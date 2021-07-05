@@ -5,9 +5,9 @@
   </div>
 
   <div class="menu-top">
-    <mep-app-menu [menu]="(menuOptions$ | async)?.menuTop"></mep-app-menu>
+    <mep-app-menu [menu]="(menuOptions$ | async)?.menuTop" [activeMenuItem]="activeMenuItem"></mep-app-menu>
   </div>
   <div class="menu-bottom">
-    <mep-app-menu [menu]="(menuOptions$ | async)?.menuBottom"></mep-app-menu>
+    <mep-app-menu [menu]="(menuOptions$ | async)?.menuBottom" [activeMenuItem]="activeMenuItem"></mep-app-menu>
   </div>
 </div>
