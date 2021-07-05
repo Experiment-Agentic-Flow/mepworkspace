@@ -48,7 +48,9 @@ export class FavoritesSearchAdapter implements ContentSearchAdapter {
     .pipe(
       withLatestFrom(this.stateService.selectedEstimate$.pipe(filter((estimate) => !!estimate))),
       map(([favoriteLists, estimate]) => {
-        const filtered = favoriteLists.filter(favoriteList => favoriteList.industry === estimate.industry); 
+        const filtered = favoriteLists.filter(favoriteList => favoriteList.industry === estimate.industry 
+          && (!favoriteList.region || favoriteList.region === estimate.region)); 
+        filtered.sort((a,b) => this.compareValues(a.isSeedData,b.isSeedData) || this.compareValues(a.sortOrder,b.sortOrder));
         const mapped = filtered.map(favoriteList => this.mapFavoriteListToFilterCategory(favoriteList));
         return mapped;
       })
@@ -58,6 +60,17 @@ export class FavoritesSearchAdapter implements ContentSearchAdapter {
   loadFilterSubCategories(filterKey: string, filterValue: any): Observable<SearchFilterCategory[]> {
     // Do not show favorite items as subcategories
     return of([]);
+  }
+
+  private compareValues(a, b){
+    const intA = Number(a);
+    const intB = Number(b);
+
+    if ( intA === intB ) {
+      return 0;
+    }
+
+    return intA - intB;
   }
 
   private mapFavoriteListToFilterCategory(favoriteList: FavoriteViewModel): SearchFilterCategory {
