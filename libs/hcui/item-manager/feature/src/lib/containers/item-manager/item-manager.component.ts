@@ -97,7 +97,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
         });
       }
     });
-    
+
     // delay to avoid eventchanged error - essentially waiting to update the value until it's already set
     combineLatest([this.itemManagerFacade.toolbarItems$, this.selectedItemId$])
       .pipe(
@@ -107,9 +107,20 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
       .subscribe(([toolbarItems, selectedId]) => {
         this.toolbarItems = toolbarItems;
         const isToolbarDisabled = !selectedId;
+
         this.toolbarItems?.forEach((value) => {
-          if (value.template == 'editAction' || value.template == 'deleteAction') {
-            value.disableItem$ = of(isToolbarDisabled);
+        switch (value.template) {
+            case 'editAction':
+            case 'deleteAction':
+              value.disableItem$ = of(isToolbarDisabled || (value.options?.isSeedData ?? false));
+              break;
+
+            case 'createAction':
+              value.disableItem$ = of(value.options?.isSeedData ?? false);
+              break;
+
+            default:
+              break;
           }
         });
       });

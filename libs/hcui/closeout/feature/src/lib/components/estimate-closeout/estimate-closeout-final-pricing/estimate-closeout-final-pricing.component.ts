@@ -7,9 +7,9 @@ import { CloseoutStateService } from '../../../application-services/closeout-sta
   styleUrls: ['./estimate-closeout-final-pricing.component.scss'],
 })
 export class EstimateCloseoutFinalPricingComponent implements OnInit {
-  constructor(private stateService: CloseoutStateService) {}
-
   currency$ = this.stateService.currency$;
+
+  constructor(private stateService: CloseoutStateService) {}
 
   ngOnInit() {}
 }
