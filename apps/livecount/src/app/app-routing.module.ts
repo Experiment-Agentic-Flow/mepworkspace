@@ -55,7 +55,7 @@ const routes: Routes = [
     },
   },
   {
-    path: 'graphicaltakeoff/settings',
+    path: 'graphical-takeoff/settings',
     children: [ ...settingsRoutes ],
     data: { featureFlagGuard: { name: 'TruEst_LC_Settings',redirectTo: ROUTE_PATHS.ESTIMATES } },
     canActivate: [ MepAuthenticateGuard, FeatureFlagGuard ]
