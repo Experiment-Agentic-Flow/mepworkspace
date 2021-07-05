@@ -718,22 +718,38 @@ describe('EstimateLineItemService', () => {
   });
   
   fit('should handle the error request',()=>{
+    
+    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+    config.estimateLineItemURI = 'http://estimatelineitem.service';
     const getStore = (options: AspNetData.Options) => {
       const store = new CustomStore(options);
-     
+      const deferred = $.Deferred();
+      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
+        deferred.resolve(value)
+      );
       store.load = (): any => {
         return deferred.promise();
       };
       return store;
     };
     const options: AspNetData.Options = {
+      key: 'id',
+      onBeforeSend: (method: any, options: any) => {},
+      loadUrl: 'estimateLineItemURL',
       errorHandler: (error) => {},
     };
-    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const logsFacade = TestBed.inject(LogsFacade);
-    const translocoService = TestBed.inject(TranslocoService);
-    
     const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+    const requestOptions: RequestOptions = {
+      filterOptions: <FilterOptions>{
+        catalog: Catalog.Custom,
+        estimateId: 'testEstimateId',
+      },
+    };
+
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    service.getDataSourceConfiguration(null, requestOptions);
+
+
     spyOn(logsFacade, 'saveLog');
     spyOn(translocoService, 'translate').and.returnValue('changeNotSavedMessage');
 
