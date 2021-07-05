@@ -143,9 +143,9 @@ describe('CloseoutFacade', () => {
   });
 
   // Subcontractors
-  it('loadSub() should dispatch LoadSub', () => {
+  it('loadSubcontractors() should dispatch LoadSub', () => {
     const spy = spyOn(store, 'dispatch');
-    facade.loadSub();
+    facade.loadSubcontractors();
     expect(spy).toHaveBeenCalledWith(new LoadSub());
   });
 

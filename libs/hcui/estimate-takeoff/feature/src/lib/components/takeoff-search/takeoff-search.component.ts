@@ -1,10 +1,10 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimateLineItem, EstimateLineItemCreationConfig, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { ContentSearchOptions, ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions} from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, EMPTY, Observable } from 'rxjs';
-import { filter, take, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
+import { EMPTY, Observable } from 'rxjs';
+import { filter, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -16,6 +16,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   alive = true;
   isAddTakeoffBusy = false;
   estimateLineItem: EstimateLineItem;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   viewType$ = this.stateService.contentViewType$;
   currencySymbol$ = this.stateService.currencySymbol$;
@@ -43,14 +44,19 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemAdded$
-      .pipe(withLatestFrom(this.stateService.selectedEstimateId$, this.stateService.contentProviders$))
-      .subscribe(([addedItem, selectedEstimateId, contentProviders]) => {
+      .pipe(withLatestFrom(this.stateService.selectedEstimateId$, this.stateService.contentProviders$, this.stateService.selectedDrawing$))
+      .subscribe(([addedItem, selectedEstimateId, contentProviders, selectedDrawing]) => {
         this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
         this.isAddTakeoffBusy = true;
         const creationConfig: EstimateLineItemCreationConfig = {
           itemId: addedItem.data.id,
           estimateId: selectedEstimateId,
           contentProvider: contentProviders.find((provider) => provider.providerKey === addedItem.providerKey),
+
+          // If active / selected drawing is undefined it means that the current drawing is "No drawing"
+          // "No drawing" drawing has the same id with the estimate id (check loadDrawings$ effect)
+          drawingId: selectedDrawing == undefined ? selectedEstimateId : selectedDrawing.id,
+          drawingName: selectedDrawing?.name
         };
         this.estimateLineItemService.createEstimateLineItemFromCatalog(creationConfig);
       });
@@ -87,6 +93,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => (this.userId = userId));
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
+    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   onEstimateLineItemQuantityChanged(quantity: number) {

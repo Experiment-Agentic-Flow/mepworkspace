@@ -46,6 +46,7 @@ describe('SummaryGridUkConfig', () => {
       'itemId',
       'itemType',
       'catalogNumber',
+      'drawingId',
       'itemDescription',
       'sizeString',
       'manufacturer',

@@ -42,6 +42,10 @@ export class ItemManagerService {
     return this.httpClient.post<any>(this.config.favoriteURI, favorite);
   }
 
+  saveSeedData(seedData: FavoriteViewModel[]): Observable<any> {
+    return this.httpClient.post<any>(`${this.config.favoriteURI}/seeddata`, seedData);
+  }
+
   createCustomItem(customItem: CustomItemFormModel): Observable<PartViewModel> {
     return this.httpClient.post<PartViewModel>(this.config.itemManagerPartURI, customItem);
   }
@@ -86,7 +90,12 @@ export class ItemManagerService {
     return this.httpClient.delete(url, { headers: { "No-Toast-On-Error" : "true" }});
   }
 
-  saveFavoriteItems(favoriteId: string, favoriteListItem: FavoriteItemViewModel): Observable<any> {
+  deleteFavoriteItem(favoriteId: string, favoriteItemId: string): Observable<any> {
+    const url = `${this.config.favoriteURI}/${favoriteId}/items/${favoriteItemId}`;
+    return this.httpClient.delete(url, { headers: { "No-Toast-On-Error" : "true" }});
+  }
+
+  saveFavoriteItems(favoriteId: string, favoriteListItem: FavoriteItemViewModel): Observable<FavoriteItemViewModel[]> {
     const url = `${this.config.favoriteURI}/${favoriteId}/items`;
     return this.httpClient.post<any>(url, [favoriteListItem],{ headers: { "No-Toast-On-Error" : "true" }});
   }
