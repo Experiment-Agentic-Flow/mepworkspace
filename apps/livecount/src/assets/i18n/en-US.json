@@ -55,7 +55,15 @@
     "uploaded": "Uploaded",
     "deleteDrawing": "Delete drawing",
     "cannotDeleteHeader": "Unable to delete drawing",
-    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing."
+    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
+    "calibrate": {
+      "title": "Calibrate Drawing",
+      "message": "Click on the drawing to draw the distance between two known points.",
+      "labelUS": "Distance In Feet",
+      "labelMetric": "Distance In Meters",
+      "placeholder": "Enter Distance",
+      "setScale": "Set Scale"
+    }
   },
   "ticksheet": {
     "noDrawing": "No drawing"
@@ -338,7 +346,17 @@
       "feet": "Feet"
     },
     "filterList": "Filter list",
-    "uploadYourDrawingsModalTitle": "Upload your drawings"
+    "uploadYourDrawingsModalTitle": "Upload your drawings",
+    "workspaceProperties": {
+      "createWorkspace": "Create Workspace",
+      "cancelButton": "Cancel",
+      "saveButton": "Save",
+      "nameLabel": "Name",
+      "namePlaceholder": "Enter name",
+      "nameRequired": "Name is required",
+      "scaleLabel": "Scale",
+      "doNotAskAgainThisSession": "Don't ask me again this session"
+    }
   },
   "takeoff": {
     "footer": {
@@ -350,6 +368,7 @@
       "zoomOut": "Zoom Out",
       "polygon": "Polygon",
       "dimension": "Dimension",
+      "rectangleWorkspace": "Rectangular Workspace",
       "highlighter": "Highlighter"
     },
     "drawingScale": {
@@ -359,6 +378,12 @@
     }
   },
   "canvas": {
+    "endRun": "End Run",
+    "cancelRun": "Cancel Run",
+    "perimeter": "Perimeter",
+    "area": "Area",
+    "rectangleWorkspaceLabel": "Workspace",
+    "stickyNoteText": "Enter your note",
     "copy-paste": {
       "rulesWarningMessages": {
         "selectMinimumTwoPoints": "You should select minimum 2 points.",

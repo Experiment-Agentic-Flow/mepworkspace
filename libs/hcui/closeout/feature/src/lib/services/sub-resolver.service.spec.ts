@@ -12,7 +12,7 @@ describe('SubResolverService', () => {
   beforeEach(() => {
     actions$ = new Subject();
     const closeoutFacade: CloseoutFacade = <any>{
-      loadSub() { },
+      loadSubcontractors() { },
       loadedSub$: new BehaviorSubject(false)
     };
     const storeStub = {
@@ -37,11 +37,11 @@ describe('SubResolverService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should call loadSub()', () => {
+  it('should call loadSubcontractors()', () => {
     // Arrange
     const service = TestBed.inject(SubResolverService);
     const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
-    const loadSpy = spyOn(closeoutFacadeStub, 'loadSub');
+    const loadSpy = spyOn(closeoutFacadeStub, 'loadSubcontractors');
 
     // Act
     service.resolve();
