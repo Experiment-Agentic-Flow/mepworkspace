@@ -3,6 +3,11 @@
   height: 100%;
 }
 
+.closeout-wrapper {
+  position: relative;
+  padding-top: 24px;
+}
+
 .footer-title {
   padding-top: 4px;
   font-weight: bold;
@@ -60,23 +65,6 @@
   padding-bottom: 96px;
 }
 
-.menu-container {
-  display: flex;
-  align-items: stretch;
-  justify-content: center;
-}
-.menu-item.btn.btn-link {
-  height: auto;
-  padding-bottom: 8px;
-
-  &.active:hover {
-    padding-bottom: 8px;
-  }
-
-  &:hover {
-    padding-bottom: 6px;
-  }
-}
 
 :host ::ng-deep #export-button {
   height: 36px;
@@ -87,4 +75,11 @@
   display: flex;
   align-items: center;
   padding-left: 16px;
+}
+
+.footer {
+  position: absolute !important;
+  left: -24px;
+  right: -24px;
+  width: auto;
 }
