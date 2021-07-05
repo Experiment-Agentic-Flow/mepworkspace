@@ -68,7 +68,6 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   isNewRowValid = true;
   lastUsedNode: WbsNode;
   toolbarItems: MEPToolbarItem[];
-
   private isDeleteButtonEnabledSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isDeleteButtonEnabled$ = this.isDeleteButtonEnabledSource.asObservable();
 
@@ -120,13 +119,13 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
       {
         location: 'after',
         template: 'addAction',
-        tooltipText: this.translocoService.translate('add')
+        tooltipText: this.translocoService.translate('add'),
       },
       {
         location: 'after',
         template: 'deleteAction',
         tooltipText: this.translocoService.translate('deleteButton'),
-        disableItem$: this.isDeleteButtonEnabled$.pipe(map(isDeleteButtonEnabled => !isDeleteButtonEnabled))
+        disableItem$: this.isDeleteButtonEnabled$.pipe(map((isDeleteButtonEnabled) => !isDeleteButtonEnabled)),
       },
     ] as MEPToolbarItem[];
   }

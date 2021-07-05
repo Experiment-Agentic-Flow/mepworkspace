@@ -1601,5 +1601,28 @@
     "myContent":"Meine Kataloge",
     "contacts":"Kontakte",
     "sites":"Standorte"
+  },
+  "userSettings":{
+    "title":"Settings",
+    "userSettings":"User Settings",
+    "verticalLength": "Vertical Length",
+    "elevation":"Elevation",
+    "adder":"Adder",
+    "adderValue":"Adder Value",
+    "showOnCanvas":"Show On Drawing",
+    "enterOnlyNumber":"Enter only numbers",
+    "verticalLengthRequired": "Vertical Length is required",
+    "adderValueRequired": "Adder Value is required",
+    "showOnCanvasRequired": "Show On Drawing is required",
+    "minValueForAdderValue":"Minimum value should be 0",
+    "maxValueForAdderValue":"Maximum value should be 50",
+    "saveUserAppSettingsSuccess": "Saved successfully",
+    "saveUserAppSettingsError": "Failed to save user app settings"
+  },
+  "polarSettings": {
+    "polarSettings": "Polar Settings",
+    "polarAngles": "Polar Angles",
+    "polarCountEnabled": "Turn Polar Mode off while counting",
+    "polarAngleRequired": "Polar Angle is required"
   }
 }
