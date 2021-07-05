@@ -283,7 +283,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     }
 
     this.modalHeight = 305;
-    const language = !!selectedFavorite?.language ? selectedFavorite.language.substring(0,2) : this.translocoService.getActiveLang().substring(0,2);
+    const language = !!selectedFavorite?.language ? selectedFavorite.language.toString().substring(0,2) : this.translocoService.getActiveLang().substring(0,2);
     let preselected;
 
     if ( language === 'fr' ) {
