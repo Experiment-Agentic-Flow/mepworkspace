@@ -2,7 +2,7 @@ import DataSource from 'devextreme/data/data_source';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentViewType, MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/hcui/shared/ui';
-import { TranslocoService,  TranslocoTestingModule,  TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -15,7 +15,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   const stateServiceStub = {
     contentViewType$: of(ContentViewType.NAMechanical),
     get featureWBS$() {
-      return  of(true);
+      return of(true);
     },
     userId$: EMPTY
   };
@@ -48,7 +48,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   };
 
   const toastServiceStub: ToastService = <any>{
-    createToast(): any {}
+    createToast(): any { }
   };
 
   const gridConfigFactoryStub = {
@@ -238,7 +238,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const event: any = {
       fullName: 'columns[2].filterValue',
       component: {
-        deselectRows: keys => {},
+        deselectRows: keys => { },
         getSelectedRowKeys: () => {
           return selectedItemKeys;
         }
@@ -309,9 +309,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-
-
-
   describe('deleteSelectedRow()', () => {
     it('should hide the delete button and reset selectedItemKeys', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -362,7 +359,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           getRowIndexByKey: (key: string) => 1,
           deleteRow: jasmine.createSpy('deleteRow'),
           deselectAll: jasmine.createSpy('deselectAll'),
-          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{id: "123456"}])
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: "123456" }])
         }
       }
 
@@ -375,7 +372,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).toHaveBeenCalled();
       expect(component.mepGrid.dxGrid.instance.deleteRow).not.toHaveBeenCalledWith(1);
-      expect(removeRowSpy).toHaveBeenCalledWith({id: "123456"});
+      expect(removeRowSpy).toHaveBeenCalledWith({ id: "123456" });
     });
 
     it('should not get selected Rows Data and emit a removeRow event if hasGraphicalTakeoff is false', () => {
@@ -393,7 +390,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         instance: <any>{
           getRowIndexByKey: (key: string) => 1,
           deleteRow: jasmine.createSpy('deleteRow'),
-          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{id: "123456"}])
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: "123456" }])
         }
       }
 
@@ -409,8 +406,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(removeRowSpy).not.toHaveBeenCalled();
     });
   });
-
-
 
   describe('Window Resize', () => {
     it('should prepare no data text on window resize', fakeAsync(() => {
@@ -468,7 +463,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { unitPrice: 0 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -485,7 +480,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { price: 1 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -502,7 +497,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'quantity',
         row: { data: { drawingId: 1 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -519,7 +514,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { drawingId: null } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -536,7 +531,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
 
-    const dataGridStub = { dxGrid: {instance: { columnOption: jasmine.createSpy('columnOption') } } };
+    const dataGridStub = { dxGrid: { instance: { columnOption: jasmine.createSpy('columnOption') } } };
     Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => { } });
 
     fixture.detectChanges();

@@ -1,6 +1,6 @@
 <ul class="menu" id="menuNavigation" #menuNavigation>
   <li *ngFor="let menuTop of menu">
-    <div class="menu-item-content" [ngClass]="menuTop.items.length > 0 && !expanded? 'menu-children-container' : ''" *ngIf="menuTop.items.length > 0" (click)="toggleExpanded()" >
+    <div class="menu-item-content"  id="{{menuTop.id}}" [ngClass]="menuTop.items.length > 0 && !expanded? 'menu-children-container' : ''" *ngIf="menuTop.items.length > 0" (click)="toggleExpanded()" >
       <span class="menu-icon menu-icon-children"
         ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menuTop.icon }}"></svg-icon>
       </span>
