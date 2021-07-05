@@ -56,6 +56,7 @@ import { DrawingSelectComponent  } from '@hcworkspace/hcui/drawings/feature';;
 import {DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent } from '@hcworkspace/shared/drawings/feature';;
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { InstructionsService } from '../../services/instructions.service';
+import { Canvas } from 'fabric/fabric-impl';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -269,7 +270,11 @@ describe('TakeoffComponent', () => {
     loadDrawing: () => null,
     endRun: () => null,
     setRunValid: () => null,
-    svgExport: () => null
+    svgExport: () => null,
+    bindObjectDecorations: () => null,
+    getActiveCanvas: () => <Canvas>{ },
+    getActiveDrawingScale: () => {},
+    saveObjects: () => null
   };
 
   mockDrawings = [

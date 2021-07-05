@@ -6,7 +6,7 @@ import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
-import ObjectFactory from '../core/object-factory';
+import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
