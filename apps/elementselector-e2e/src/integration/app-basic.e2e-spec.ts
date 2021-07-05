@@ -124,8 +124,8 @@ describe('Element Selector Basic', async () => {
     expect(await page.getCancelButton().getAttribute(classAttribute)).toContain(dxStateFocused);
   });
 
-  // TREE VIEW
-  it('Test if selects an item when you have a perfect match', async () => {
+  // TREE VIEW - TBD
+  fit('Test if selects an item when you have a perfect match', async () => {
     const selectGenericProductLine = page.getGenericProductLine();
     await browserWaitHelper.waitForElementToBeClickable(selectGenericProductLine);
 
@@ -139,63 +139,6 @@ describe('Element Selector Basic', async () => {
     await browser.driver.sleep(sleepTime);
 
     expect(await page.getTreeViewItem().get(1).getAttribute(classAttribute)).toContain(selectedTreeItem);
-  });
-
-  it('Test if the value selected appears in the text box', async () => {
-    const selectSecondManufacturer = page.getManufacturer(1);
-    await browserWaitHelper.waitForElementToBeClickable(selectSecondManufacturer);
-
-    await selectSecondManufacturer.click();
-    await browser.driver.sleep(sleepTime);
-
-    const selectThirdManufacturer = page.getManufacturer(2);
-    await browserWaitHelper.waitForElementToBeClickable(selectThirdManufacturer);
-
-    await selectThirdManufacturer.click();
-    await browser.driver.sleep(sleepTime);
-
-    const selectionText = await page.getTreeViewItem().get(2).getText();
-
-    expect(await page.getProductLineSearchValue()).toEqual(selectionText);
-  });
-
-  // OK CANCEL BUTTONS
-  it('Test if the button Place is disabled on start and Cancel is enabled', async () => {
-    const okButtonClasses = await page.getOkButton().getAttribute(classAttribute);
-    const cancelButtonClasses = await page.getCancelButton().getAttribute(classAttribute);
-
-    expect(okButtonClasses).toContain(dxStateDisabled);
-    expect(cancelButtonClasses).not.toContain(dxStateDisabled);
-  });
-
-  it('Test if place button is enabled after selection', async () => {
-    await page.selectFirstItemOfEveryPickbox();
-    await browser.driver.sleep(sleepTime);
-
-    const okButtonClasses = await page.getOkButton().getAttribute(classAttribute);
-    expect(okButtonClasses).not.toContain(dxStateDisabled);
-  });
-
-  // FILTERS
-  it('Test if the fitting is changed', async () => {
-    const fittingsFilter = page.getFittingsFilter();
-    await browserWaitHelper.verifyElementPresence(fittingsFilter);
-    await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
-
-    await fittingsFilter.click();
-    await browser.driver.sleep(sleepTime);
-
-    const previousSelectedElement = await page.getSelectedFittingValue();
-
-    const selectSecondItem = page.getItem(1);
-    await browserWaitHelper.waitForElementToBeClickable(selectSecondItem);
-
-    await selectSecondItem.click();
-    await browser.driver.sleep(sleepTime);
-
-    const currentSelectedElement = await page.getSelectedFittingValue();
-
-    expect(currentSelectedElement).not.toEqual(previousSelectedElement);
   });
 
   // TOOLTIP
@@ -242,41 +185,4 @@ describe('Element Selector Basic', async () => {
   //   );
   //   await browser.driver.sleep(sleepTime);
   // });
-
-  it('Test if correct translates', async () => {
-    const disciplineLabel = page.getDisciplineLabel();
-    await browserWaitHelper.verifyElementTextPresence(disciplineLabel, 'Discipline');
-
-    const fittingsLabel = page.getFittingsLabel();
-    await browserWaitHelper.verifyElementTextPresence(fittingsLabel, 'Fittings');
-
-    const productlineLabel = page.getProductLineLabel();
-    await browserWaitHelper.verifyElementTextPresence(productlineLabel, 'Product line');
-
-    const typeLabel = page.getTypeLabel();
-    await browserWaitHelper.verifyElementTextPresence(typeLabel, 'Type');
-
-    const incomingLabel = page.getIncomingLabel();
-    await browserWaitHelper.verifyElementTextPresence(incomingLabel, 'Incoming Ø');
-
-    const outgoingLabel = page.getOutgoingLabel();
-    await browserWaitHelper.verifyElementTextPresence(outgoingLabel, 'Outgoing Ø');
-
-    const placeholderList = page.getPlaceholders();
-    for (let i = 0; i < (await placeholderList.count()); i++) {
-      expect(await placeholderList.get(i).getAttribute(dataPlaceholder)).toEqual('Search/select');
-    }
-
-    const emptyMessages = page.getEmptyMessages();
-    for (let i = 0; i < (await emptyMessages.count()); i++) {
-      const emptyMessage = emptyMessages.get(i);
-      await browserWaitHelper.verifyElementTextPresence(emptyMessage, 'No product line selected');
-    }
-
-    const okButtonAriaLabelAttribute = page.getOkButton();
-    await browserWaitHelper.verifyElementTextPresence(okButtonAriaLabelAttribute, 'Place');
-
-    const cancelButtonAriaLabelAttribute = page.getCancelButton();
-    await browserWaitHelper.verifyElementTextPresence(cancelButtonAriaLabelAttribute, 'Cancel');
-  });
 });
