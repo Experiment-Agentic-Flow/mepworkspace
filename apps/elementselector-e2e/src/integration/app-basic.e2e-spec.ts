@@ -124,8 +124,8 @@ describe('Element Selector Basic', async () => {
     expect(await page.getCancelButton().getAttribute(classAttribute)).toContain(dxStateFocused);
   });
 
-  // TREE VIEW - TBD
-  fit('Test if selects an item when you have a perfect match', async () => {
+  // TREE VIEW
+  it('Test if selects an item when you have a perfect match', async () => {
     const selectGenericProductLine = page.getGenericProductLine();
     await browserWaitHelper.waitForElementToBeClickable(selectGenericProductLine);
 
