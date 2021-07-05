@@ -80,6 +80,10 @@ export const setSelectedLineItemSize = createAction(
   '[EstimateTakeoff] Select Estimate Line Item Size',
   props<{ size: string }>()
 );
+export const setItemDescriptionValidationError = createAction(
+  '[EstimateTakeoff] Set Item Description Validation',
+  props<{ isError: boolean }>()
+);
 
 const estimateTakeoffActions = union({
   assemblyQuantityChangedCalculationSuccess,
@@ -102,6 +106,7 @@ const estimateTakeoffActions = union({
   updateLineItemQuantitySuccess,
   setAvailableLineItemSizes,
   setSelectedLineItemSize,
+  setItemDescriptionValidationError
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

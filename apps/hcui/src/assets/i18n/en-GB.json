@@ -677,7 +677,6 @@
     "itemDescriptionRequired": "Description is required",
     "priceValidationMessage": "Price must be a number between 0.00 and 99999.00",
     "priceLaborValidationMessage": "Price/Labour Unit must be a number greater than 0",
-
     "grid": {
       "source": "Source",
       "catalogueNumber": "Catalogue Number",
@@ -1209,7 +1208,8 @@
     "itemDescriptionPlaceholder": "Enter Description",
     "itemNameRequired": "Description is required",
     "catalogNumber": "Catalogue Number",
-    "catalogNumberPlaceholder": "Enter catalogue number"
+    "catalogNumberPlaceholder": "Enter catalogue number",
+    "itemDescriptionMustBeUnique": "Please enter a unique item description"
   },
   "itemDetails": {
     "detailsSectionHeader": "Details",

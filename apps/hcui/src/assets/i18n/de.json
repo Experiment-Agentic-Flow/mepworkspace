@@ -1208,7 +1208,8 @@
     "itemDescriptionPlaceholder": "Artikelbeschreibung eingeben",
     "itemNameRequired": "Die Bezeichnung ist erforderlich",
     "catalogNumber": "Katalognummer",
-    "catalogNumberPlaceholder": "Katalognummer eingeben"
+    "catalogNumberPlaceholder": "Katalognummer eingeben",
+    "itemDescriptionMustBeUnique": "Geben Sie bitte eine eindeutige Artikelbeschreibung ein"
   },
   "itemDetails": {
     "detailsSectionHeader": "Details",
