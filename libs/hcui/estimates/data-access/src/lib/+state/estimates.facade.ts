@@ -14,6 +14,7 @@ import {
   SelectPhysicalDrawing,
   FetchThumbNails,
   EditEstimateStatus,
+  ChangeLaborSavingStatus,
 } from './estimates.actions';
 import { Estimate, DuplicateEstimateViewModel } from '../models';
 import { BehaviorSubject } from 'rxjs';
@@ -84,7 +85,7 @@ export class EstimatesFacade {
     this.store.dispatch(new CreateEstimate(estimate, featureScheduleItems));
   }
 
-  editEstimate(estimate: Estimate, featureScheduleItems: boolean) {
+  editEstimate(estimate: Estimate, featureScheduleItems: boolean, changeLaborUnitsAfterEdit = true) {
     this.store.dispatch(new EditEstimate(estimate, featureScheduleItems));
   }
 
@@ -127,5 +128,9 @@ export class EstimatesFacade {
 
   editEstimateStatus(estimate: Estimate, featureScheduleItems: boolean) {
     this.store.dispatch(new EditEstimateStatus(estimate, featureScheduleItems));
+  }
+
+  changeLaborSavingStatus(status: boolean) {
+    this.store.dispatch(new ChangeLaborSavingStatus(status));
   }
 }

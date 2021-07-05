@@ -52,7 +52,7 @@ import { StateService } from '../application-services/state.service';
 describe('SummaryEffects', () => {
   let actions$: ReplaySubject<any>;
   const ERROR_MSG = 'No Error Available';
-  
+
   const createDrawings = (id: string, name = '', estimateId = ''): Drawing =>
     <any>{
       id: id,
@@ -171,7 +171,7 @@ describe('SummaryEffects', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
 
-      const stateService:StateService  = TestBed.inject(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.allDrawings$ = of([]);
 
       const summaryService = TestBed.inject(SummaryService);
@@ -190,7 +190,7 @@ describe('SummaryEffects', () => {
     it('should dispatch a SummaryLoaded action when summary was successfully retrieved', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
-      const stateService:StateService  = TestBed.inject(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.allDrawings$ = of([]);
 
       const pricedItem: PricedItem = <any>{
@@ -222,7 +222,7 @@ describe('SummaryEffects', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
 
-      const stateService:StateService  = TestBed.inject(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.allDrawings$ = of([]);
 
       const summaryService = TestBed.inject(SummaryService);
@@ -242,7 +242,7 @@ describe('SummaryEffects', () => {
     it('should call putSummaryWithDrawings with summary from state', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
-      const stateService:StateService  = TestBed.inject(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.allDrawings$ = of([]);
 
       const summaryService = TestBed.inject(SummaryService);
@@ -260,7 +260,7 @@ describe('SummaryEffects', () => {
     it('should call putSummary with summary from state and return undefined when the service does not return values', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
-      const stateService:StateService  = TestBed.inject(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.allDrawings$ = of([]);
 
       const summaryService = TestBed.inject(SummaryService);
@@ -281,7 +281,7 @@ describe('SummaryEffects', () => {
     it('should handle errors by returning a SummarySaveError action and notify the user', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
-      const stateService:StateService  = TestBed.inject(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.allDrawings$ = of([]);
 
       const summaryService = TestBed.inject(SummaryService);
@@ -307,7 +307,7 @@ describe('SummaryEffects', () => {
     it('should call putSummaryWithDrawings with summary from state on SaveAndRefreshPage', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
-      const stateService:StateService  = TestBed.inject(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.allDrawings$ = of([]);
 
       actions$.next(new SaveAndRefreshPage());
@@ -325,7 +325,7 @@ describe('SummaryEffects', () => {
     it('should handle errors by returning a SummarySaveError action and notify the user on SaveAndRefreshPage', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
-      const stateService:StateService  = TestBed.inject(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.allDrawings$ = of([]);
 
       const summaryService = TestBed.inject(SummaryService);
@@ -393,7 +393,7 @@ describe('SummaryEffects', () => {
     it('should call postVendorQuote on RequestVendorQuote and return RequestVendorQuoteSent action when the service returns values', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
-      const stateService:StateService  = TestBed.inject(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.allDrawings$ = of([]);
 
       actions$.next(new RequestVendorQuote(<any>{}));
@@ -414,8 +414,8 @@ describe('SummaryEffects', () => {
     it('should call postVendorQuote on RequestVendorQuote and return undefined data when the service does not return values', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
-         const stateService:StateService  = TestBed.inject(StateService);
-         stateService.allDrawings$ = of([]);
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.allDrawings$ = of([]);
 
       actions$.next(new RequestVendorQuote(<any>{}));
 
@@ -435,7 +435,7 @@ describe('SummaryEffects', () => {
     it('should handle errors by returning a RequestVendorQuoteError action and notify the user on RequestVendorQuote', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
-      const stateService:StateService  = TestBed.inject(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.allDrawings$ = of([]);
 
       actions$.next(new RequestVendorQuote(<any>{}));
@@ -506,6 +506,7 @@ describe('SummaryEffects', () => {
           unitPrice: 20,
           priceLaborUnit: 1,
           priceLaborUnitDisplayValue: '1',
+          sizeString: '1',
         },
       ];
       summaryFacade.priceUpdateEstimateLineItems$ = of(<any>update);
@@ -522,9 +523,9 @@ describe('SummaryEffects', () => {
       actions$.next(new ApplyPricingUpdateforEstimateLineItems());
 
       // Assert
-      expect(emits).toEqual(jasmine.arrayContaining([
-        new ApplyPricingUpdateforEstimateLineItemsSuccess('estimate-id'),
-      ]));
+      expect(emits).toEqual(
+        jasmine.arrayContaining([new ApplyPricingUpdateforEstimateLineItemsSuccess('estimate-id')])
+      );
     });
 
     it('should dispatch a LoadSummaryNotifications action when the price update was successfull', () => {
@@ -547,9 +548,7 @@ describe('SummaryEffects', () => {
       actions$.next(new ApplyPricingUpdateforEstimateLineItems());
 
       // Assert
-      expect(emits).toEqual(jasmine.arrayContaining([
-        new LoadSummaryNotification(),
-      ]));
+      expect(emits).toEqual(jasmine.arrayContaining([new LoadSummaryNotification()]));
     });
 
     it('should catch error while pricing update for estimate line items', () => {
@@ -565,6 +564,7 @@ describe('SummaryEffects', () => {
           unitPrice: 20,
           priceLaborUnit: 1,
           priceLaborUnitDisplayValue: '1',
+          sizeString: '1',
         },
       ];
       summaryFacade.priceUpdateEstimateLineItems$ = of(<any>update);

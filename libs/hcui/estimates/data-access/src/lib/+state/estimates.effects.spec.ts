@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Observable, of } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
-import { StoreModule } from '@ngrx/store';
+import { Store, StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/angular';
@@ -24,7 +24,6 @@ import {
   LoadEstimate,
   LoadEstimateError,
   LoadEstimateSuccess,
-  EstimateLaborUpdated,
   FetchThumbNails,
   ThumbNailsLoaded,
   EditEstimateStatus,
@@ -34,13 +33,17 @@ import {
   EstimateDelete,
   EstimateDeleteError,
   EstimateDuplicated,
+  LaborUnitsChanged,
+  ChangeLaborSavingStatus,
+  RevertEditedEstimateLaborUnits,
 } from './estimates.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { DuplicateEstimateViewModel, Estimate } from '../models'
+import { DuplicateEstimateViewModel, Estimate } from '../models';
 import { ToastService } from '@hcworkspace/utils-common';
-import { provideMockStore } from '@ngrx/store/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimatesFacade } from './estimates.facade';
+import { DiscriminatorIndustry, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -48,50 +51,46 @@ describe('EstimatesEffects', () => {
 
   beforeEach(() => {
     const restEstimateServiceStub: RestEstimateService = <any>{
-      createEstimate(estimate: Estimate) { },
-      getEstimate() { },
+      createEstimate(estimate: Estimate) {},
+      getEstimate() {},
       getThumbNails(a) {},
-      getEstimates() { },
-      getFirstDrawingForEstimate() { },
-      get loadEstimates$() {return;},
+      getEstimates() {},
+      getFirstDrawingForEstimate() {},
+      get loadEstimates$() {
+        return;
+      },
       duplicateEstimate(estimateViewModel: DuplicateEstimateViewModel) {},
-      deleteEstimate(estimateId: string) {}
+      deleteEstimate(estimateId: string) {},
     };
-
 
     const estimatesFacade: EstimatesFacade = <any>{
       setFinalPricingCheckInProgress: () => {},
-      raiseApiError : () => {}
-    }
+      raiseApiError: () => {},
+    };
 
     const toastServiceStub = <any>{
-      success() { },
-      error() { }
-    }
+      success() {},
+      error() {},
+    };
 
     const initialState = {
       estimates: {
-        estimateList: [<any>{ id: 'id112', status: 'Pending' }]
-      }
+        estimateList: [<any>{ id: 'id112', status: 'Pending' }],
+      },
     };
 
     const translocoServiceStub: TranslocoService = <any>{
-      translate() { },
+      translate() {},
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
-        reRenderOnLangChange: false
+        reRenderOnLangChange: false,
       },
-      langChanges$: of()
+      langChanges$: of(),
     };
 
     TestBed.configureTestingModule({
-      imports: [
-        NxModule.forRoot(),
-        StoreModule.forRoot({}),
-        EffectsModule.forRoot([]),
-        HttpClientTestingModule
-      ],
+      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
       providers: [
         { provide: RestEstimateService, useFactory: () => restEstimateServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
@@ -100,8 +99,8 @@ describe('EstimatesEffects', () => {
         EstimatesEffects,
         DataPersistence,
         provideMockActions(() => actions$),
-        provideMockStore({ initialState })
-      ]
+        provideMockStore({ initialState }),
+      ],
     });
 
     subject = TestBed.inject(EstimatesEffects);
@@ -123,7 +122,7 @@ describe('EstimatesEffects', () => {
       const data = [{ id: 'estimate-1' }, { id: 'estimate-2' }];
       const createdEstimateResponse = cold('a', { a: data });
 
-      spyOn(restEstimateServiceStub, 'getEstimates').and.returnValue( createdEstimateResponse );
+      spyOn(restEstimateServiceStub, 'getEstimates').and.returnValue(createdEstimateResponse);
 
       actions$ = hot('-a', { a: new LoadEstimates() });
 
@@ -151,13 +150,12 @@ describe('EstimatesEffects', () => {
       spyOn(restEstimateServiceStub, 'getThumbNails').and.returnValue(createdEstimateResponse);
 
       actions$ = hot('-a', { a: new FetchThumbNails(['a', 'b']) });
-      expect(subject.loadThumbNails$).toBeObservable(hot('-a', { a: new ThumbNailsLoaded( <any>data ) }));
-    })
+      expect(subject.loadThumbNails$).toBeObservable(hot('-a', { a: new ThumbNailsLoaded(<any>data) }));
+    });
   });
 
   describe('createEstimate$', () => {
     it('should emit actions for estimate created, with the payload of the created estimate', () => {
-
       const restEstimateServiceStub = TestBed.inject(RestEstimateService);
 
       const createdEstimateResponse = cold('a', { a: <any>{ id: 'estimate-id' } });
@@ -183,24 +181,239 @@ describe('EstimatesEffects', () => {
     });
   });
 
-
   describe('editEstimate$', () => {
-    it('should emit a success action after a successful update of an estimate ', () => {
+    it('should emit an action labor units changed when edit na mechanical v2 estimate success and labor units is changed', () => {
+      const store = TestBed.inject(Store) as MockStore;
+      store.setState({
+        estimates: {
+          estimateList: [
+            {
+              id: 'estimate-id-1',
+              laborUnits: LaborUnits.TrimbleLabor,
+            },
+          ],
+        },
+      });
       const restEstimateServiceStub = TestBed.inject(RestEstimateService);
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService,'success');
-
-      const translocoService = TestBed.inject(TranslocoService);
-      const translocoSpy = spyOn(translocoService, 'translate');
-
-      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(cold('-b|', { b: <any>{ id: 'estimate-id' } }));
-
-      const featureScheduleItems = false;
-      actions$ = hot('-a', { a: new EditEstimate(<any>{ id: 'estimate-id' }, featureScheduleItems) });
-      expect(subject.editEstimate$).toBeObservable(hot('--(ab)', { a: new EstimateEdited(<any>{ id: 'estimate-id' }), b: new EstimateLaborUpdated() })
+      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(
+        cold('-b|', { b: <any>{ id: 'estimate-id-1' } })
       );
-      expect(toastSpy).toHaveBeenCalled();
-      expect(translocoSpy).toHaveBeenCalledTimes(1);
+
+      actions$ = hot('-a', {
+        a: new EditEstimate(
+          <any>{
+            id: 'estimate-id-1',
+            laborUnits: LaborUnits.MCAALabor,
+            region: 'US',
+            industry: DiscriminatorIndustry.Mechanical,
+            version: 2,
+          },
+          false
+        ),
+      });
+
+      expect(subject.editEstimate$).toBeObservable(
+        hot('--(ab)', {
+          a: new EstimateEdited(<any>{
+            id: 'estimate-id-1',
+          }),
+          b: new LaborUnitsChanged(
+            <any>{
+              id: 'estimate-id-1',
+              laborUnits: LaborUnits.MCAALabor,
+              region: 'US',
+              industry: DiscriminatorIndustry.Mechanical,
+              version: 2,
+            },
+            LaborUnits.TrimbleLabor
+          ),
+        })
+      );
+    });
+
+    it('should change labor saving status true when edit na mechanical v2 estimate labor units is not changed', () => {
+      const store = TestBed.inject(Store) as MockStore;
+      store.setState({
+        estimates: {
+          estimateList: [
+            {
+              id: 'estimate-id-1',
+              laborUnits: LaborUnits.TrimbleLabor,
+            },
+          ],
+        },
+      });
+      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
+      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(
+        cold('-b|', { b: <any>{ id: 'estimate-id-1' } })
+      );
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'success');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimates.editEstimateStatus')
+        .and.returnValue('Estimate edited successfully.');
+
+      actions$ = hot('-a', {
+        a: new EditEstimate(
+          <any>{
+            id: 'estimate-id-1',
+            laborUnits: LaborUnits.TrimbleLabor,
+            region: 'US',
+            industry: DiscriminatorIndustry.Mechanical,
+            version: 2,
+          },
+          false
+        ),
+      });
+
+      expect(subject.editEstimate$).toBeObservable(
+        hot('--(ab)', {
+          a: new EstimateEdited(<any>{
+            id: 'estimate-id-1',
+          }),
+          b: new ChangeLaborSavingStatus(false),
+        })
+      );
+      expect(toastService.success).toHaveBeenCalledWith('Estimate edited successfully.');
+    });
+
+    it('should change labor saving status true when edit na mechanical v1 estimate', () => {
+      const store = TestBed.inject(Store) as MockStore;
+      store.setState({
+        estimates: {
+          estimateList: [
+            {
+              id: 'estimate-id-1',
+              laborUnits: LaborUnits.TrimbleLabor,
+            },
+          ],
+        },
+      });
+      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
+      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(
+        cold('-b|', { b: <any>{ id: 'estimate-id-1' } })
+      );
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'success');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimates.editEstimateStatus')
+        .and.returnValue('Estimate edited successfully.');
+
+      actions$ = hot('-a', {
+        a: new EditEstimate(
+          <any>{
+            id: 'estimate-id-1',
+            laborUnits: LaborUnits.MCAALabor,
+            region: 'US',
+            industry: DiscriminatorIndustry.Mechanical,
+            version: 1,
+          },
+          false
+        ),
+      });
+
+      expect(subject.editEstimate$).toBeObservable(
+        hot('--(ab)', {
+          a: new EstimateEdited(<any>{
+            id: 'estimate-id-1',
+          }),
+          b: new ChangeLaborSavingStatus(false),
+        })
+      );
+      expect(toastService.success).toHaveBeenCalledWith('Estimate edited successfully.');
+    });
+
+    it('should change labor saving status true when edit na electrical v2 estimate', () => {
+      const store = TestBed.inject(Store) as MockStore;
+      store.setState({
+        estimates: {
+          estimateList: [
+            {
+              id: 'estimate-id-1',
+              laborUnits: LaborUnits.TrimbleLabor,
+            },
+          ],
+        },
+      });
+      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
+      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(
+        cold('-b|', { b: <any>{ id: 'estimate-id-1' } })
+      );
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'success');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimates.editEstimateStatus')
+        .and.returnValue('Estimate edited successfully.');
+
+      actions$ = hot('-a', {
+        a: new EditEstimate(
+          <any>{
+            id: 'estimate-id-1',
+            laborUnits: LaborUnits.TrimbleLabor,
+            region: 'US',
+            industry: DiscriminatorIndustry.Electrical,
+            version: 2,
+          },
+          false
+        ),
+      });
+
+      expect(subject.editEstimate$).toBeObservable(
+        hot('--(ab)', {
+          a: new EstimateEdited(<any>{
+            id: 'estimate-id-1',
+          }),
+          b: new ChangeLaborSavingStatus(false),
+        })
+      );
+      expect(toastService.success).toHaveBeenCalledWith('Estimate edited successfully.');
+    });
+
+    it('should change labor saving status true when edit uk estimate', () => {
+      const store = TestBed.inject(Store) as MockStore;
+      store.setState({
+        estimates: {
+          estimateList: [
+            {
+              id: 'estimate-id-1',
+              laborUnits: LaborUnits.TrimbleLabor,
+            },
+          ],
+        },
+      });
+      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
+      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(
+        cold('-b|', { b: <any>{ id: 'estimate-id-1' } })
+      );
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'success');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimates.editEstimateStatus')
+        .and.returnValue('Estimate edited successfully.');
+
+      actions$ = hot('-a', {
+        a: new EditEstimate(
+          <any>{
+            id: 'estimate-id-1',
+            region: 'UK',
+          },
+          false
+        ),
+      });
+
+      expect(subject.editEstimate$).toBeObservable(
+        hot('--(ab)', {
+          a: new EstimateEdited(<any>{
+            id: 'estimate-id-1',
+          }),
+          b: new ChangeLaborSavingStatus(false),
+        })
+      );
+      expect(toastService.success).toHaveBeenCalledWith('Estimate edited successfully.');
     });
 
     it('should emit an error action when there has been error editing an estimate', () => {
@@ -216,20 +429,30 @@ describe('EstimatesEffects', () => {
     });
   });
 
-  // UT FIX TODO
-  // it('should emit an error action when there has been error updating an estimate', () => {
-  //   const restEstimateServiceStub = TestBed.inject(RestEstimateService);
+  describe('revertEditedEstimateLaborUnits$', () => {
+    it('should return edit success action when revert labor units changing success', () => {
+      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
+      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(cold('-b|', { b: <any>{ id: 'estimate-id' } }));
 
-  //   const createEstimateResponse = cold('#', null, 'error');
-  //   spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(createEstimateResponse);
+      const featureScheduleItems = false;
+      actions$ = hot('-a', { a: new RevertEditedEstimateLaborUnits(<any>{ id: 'estimate-id' }, featureScheduleItems) });
 
-  //   actions$ = hot('-a', { a: new EditEstimate(<any>{ id: 'estimate-id'}, 'estimate-id') });
+      expect(subject.revertEditedEstimateLaborUnits$).toBeObservable(hot('--(a)', { a: new EstimateEdited(<any>{ id: 'estimate-id' }) }));
+    });
 
-  //   expect(subject.editEstimate$).toBeObservable(hot('-a', { a: new EstimateEditedError('error') }));
-  // });
-  // });
+    it('should return edit error action when revert labor units changing failed', () => {
+      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
 
-  // deactivated. I'm seeing build errors in bamboo related to this test
+      const createEstimateResponse = cold('#', null, 'error');
+      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(createEstimateResponse);
+
+      const featureScheduleItems = false;
+      actions$ = hot('-a', { a: new RevertEditedEstimateLaborUnits(<any>{ id: 'estimate-id' }, featureScheduleItems) });
+
+      expect(subject.revertEditedEstimateLaborUnits$).toBeObservable(hot('-a', { a: new EditEstimateError('error') }));
+    });
+  });
+
   describe('loadEstimate$', () => {
     it('should emit an error action when there has been error retrieving estimate', () => {
       const restEstimateServiceStub = TestBed.inject(RestEstimateService);
@@ -247,9 +470,14 @@ describe('EstimatesEffects', () => {
 
       actions$ = hot('-a', { a: new LoadEstimate('estimate-id-1') });
       expect(subject.loadEstimate$).toBeObservable(
-        hot('--a', { a: new LoadEstimateSuccess(<any>{ id: 'estimate-1', firstDrawingThumbUri: 'thumb-url', firstDrawingRotation: undefined }) })
-      )
-
+        hot('--a', {
+          a: new LoadEstimateSuccess(<any>{
+            id: 'estimate-1',
+            firstDrawingThumbUri: 'thumb-url',
+            firstDrawingRotation: undefined,
+          }),
+        })
+      );
     });
   });
 
@@ -261,7 +489,7 @@ describe('EstimatesEffects', () => {
       spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(cold('a', { a: estimate }));
 
       const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService,'success');
+      const toastSpy = spyOn(toastService, 'success');
 
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
@@ -303,15 +531,16 @@ describe('EstimatesEffects', () => {
 
   describe('duplicateEstimate$', () => {
     it('should emit EstimateDuplicated action when estimate is duplicated successfully', () => {
-
       const restEstimateServiceStub = TestBed.inject(RestEstimateService);
 
       const duplicateEstimateResponse = cold('a', { a: <any>{ id: 'estimate-id' } });
       spyOn(restEstimateServiceStub, 'duplicateEstimate').and.returnValue(duplicateEstimateResponse);
 
-      actions$ = hot('-a', { a: new DuplicateEstimate(<any>{ id: 'estimate-id' })});
+      actions$ = hot('-a', { a: new DuplicateEstimate(<any>{ id: 'estimate-id' }) });
 
-      expect(subject.duplicateEstimate$).toBeObservable(hot('-a', { a: new EstimateDuplicated(<any>{ id: 'estimate-id' }, <any>{ id: 'estimate-id' }) }));
+      expect(subject.duplicateEstimate$).toBeObservable(
+        hot('-a', { a: new EstimateDuplicated(<any>{ id: 'estimate-id' }, <any>{ id: 'estimate-id' }) })
+      );
     });
 
     it('should emit an error action when there has been error duplicating an estimate', () => {
@@ -320,7 +549,7 @@ describe('EstimatesEffects', () => {
       const duplicateEstimateResponse = cold('#', null, 'error');
       spyOn(restEstimateServiceStub, 'duplicateEstimate').and.returnValue(duplicateEstimateResponse);
 
-      actions$ = hot('-a', { a: new DuplicateEstimate(new DuplicateEstimateViewModel('id1', 'username','en'))});
+      actions$ = hot('-a', { a: new DuplicateEstimate(new DuplicateEstimateViewModel('id1', 'username', 'en')) });
 
       expect(subject.duplicateEstimate$).toBeObservable(hot('-a', { a: new DuplicateEstimateError('error') }));
     });
