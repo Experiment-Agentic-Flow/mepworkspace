@@ -1,48 +1,60 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchPanelComponent } from './search-panel.component';
 import { ContentHostDirective } from '../../../directives/content-host.directive';
-import { of, EMPTY } from 'rxjs';
+import { of, EMPTY, BehaviorSubject } from 'rxjs';
 import { SearchProviderFacade, SearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { EventEmitter } from '@angular/core';
 import { ISearchPanelComponent } from '@hcworkspace/shared/content-search/ui';
+import { MockService } from 'ng-mocks';
 
 describe('SearchPanelComponent', () => {
   let component: SearchPanelComponent;
   let fixture: ComponentFixture<SearchPanelComponent>;
 
-  beforeEach(waitForAsync(() => {
-    const componentCreatorServiceStub = <any>{
-      loadComponent() {
-        return EMPTY;
-      }
-    };
+  const getMockSearchComponent = () => {
+    return {
+      searchTermChange: new EventEmitter<string>(),
+      clearSearch: new EventEmitter<void>(),
+      searchText: '',
+      searchProviders: null,
+      searchProviderChanged: new EventEmitter<string>(),
+    } as ISearchPanelComponent;
+  }
+  beforeEach(
+    waitForAsync(() => {
+      const componentCreatorServiceStub = MockService(ComponentCreatorService,{
+        loadComponent() {
+          return EMPTY;
+        },
+      });
 
-    const searchProviderFacadeStub = <any>{
-      selectedSearchProvider$: EMPTY,
-      searchProviders$: EMPTY,
-      selectSearchProvider() { }
-    };
+      const searchProviderFacadeStub = MockService(SearchProviderFacade, {
+        selectedSearchProvider$: EMPTY,
+        searchProviders$: EMPTY,
+        selectSearchProvider() {},
+      });
 
-    const searchFacadeStub = <any>{
-      updateSearchTerm() { },
-      cancelSearch() { },
-      searchTerm$: EMPTY
-    };
+      const searchFacadeStub = MockService(SearchFacade, {
+        updateSearchTerm() {},
+        cancelSearch() {},
+        searchTerm$: EMPTY,
+      });
 
-    TestBed.configureTestingModule({
-      declarations: [SearchPanelComponent, ContentHostDirective],
-      providers: [
-        { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
-        { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
-        { provide: SearchFacade, useFactory: () => searchFacadeStub }
-      ]
-    }).compileComponents();
+      TestBed.configureTestingModule({
+        declarations: [SearchPanelComponent, ContentHostDirective],
+        providers: [
+          { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
+          { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
+          { provide: SearchFacade, useFactory: () => searchFacadeStub },
+        ],
+      }).compileComponents();
 
-    fixture = TestBed.createComponent(SearchPanelComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  }));
+      fixture = TestBed.createComponent(SearchPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    })
+  );
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -71,13 +83,7 @@ describe('SearchPanelComponent', () => {
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
       searchFacade.searchTerm$ = of('Search Text');
 
-      const mockComponent = {
-        searchTermChange: new EventEmitter<string>(),
-        clearSearch: new EventEmitter<void>(),
-        searchText: '',
-        searchProviders: null,
-        searchProviderChanged: new EventEmitter<string>()
-      } as ISearchPanelComponent;
+      const mockComponent = getMockSearchComponent();
 
       componentCreatorService.loadComponent = () => of(mockComponent);
       component.ngOnInit();
@@ -94,13 +100,7 @@ describe('SearchPanelComponent', () => {
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
       searchFacade.updateSearchTerm = jasmine.createSpy('updateSearchTerm');
 
-      const mockComponent = {
-        searchTermChange: new EventEmitter<string>(),
-        clearSearch: new EventEmitter<void>(),
-        searchText: '',
-        searchProviders: null,
-        searchProviderChanged: new EventEmitter<string>()
-      } as ISearchPanelComponent;
+      const mockComponent = getMockSearchComponent();
 
       componentCreatorService.loadComponent = () => of(mockComponent);
       component.ngOnInit();
@@ -117,20 +117,59 @@ describe('SearchPanelComponent', () => {
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
       searchFacade.updateSearchTerm = jasmine.createSpy('updateSearchTerm');
 
-      const mockComponent = {
-        searchTermChange: new EventEmitter<string>(),
-        clearSearch: new EventEmitter<void>(),
-        searchText: '',
-        searchProviders: null,
-        searchProviderChanged: new EventEmitter<string>()
-      } as ISearchPanelComponent;
+      const mockComponent = getMockSearchComponent();
 
       componentCreatorService.loadComponent = () => of(mockComponent);
       component.ngOnInit();
 
       mockComponent.clearSearch.emit();
 
-      expect(searchFacade.updateSearchTerm).toHaveBeenCalledWith("");
+      expect(searchFacade.updateSearchTerm).toHaveBeenCalledWith('');
+    });
+  });
+
+  describe('Preconfigured Search', () => {
+    it('should automatically start a search when an initial search term was specified', () => {
+      const searchProviderService = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderService.selectedSearchProvider$ = of(<any>{ id: '1' });
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+
+      const mockComponent = getMockSearchComponent();
+      componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(mockComponent));
+
+      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+      searchFacade.updateSearchTerm = jasmine.createSpy('updateSearchTerm');
+
+      const testFixture = TestBed.createComponent(SearchPanelComponent);
+      component = testFixture.componentInstance;
+      component.options.searchTerm = 'search-term';
+
+      // Act
+      testFixture.detectChanges();
+
+      // Assert
+      expect(searchFacade.updateSearchTerm).toHaveBeenCalledWith('search-term');
+    });
+
+    it('should NOT automatically start a search when a search term was not specified', () => {
+      const searchProviderService = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderService.selectedSearchProvider$ = of(<any>{ id: '1' });
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+
+      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+      searchFacade.updateSearchTerm = jasmine.createSpy('updateSearchTerm');
+
+      const mockComponent = getMockSearchComponent();
+      componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(mockComponent));
+
+      const testFixture = TestBed.createComponent(SearchPanelComponent);
+      component = testFixture.componentInstance;
+
+      // Act
+      testFixture.detectChanges();
+
+      // Assert
+      expect(searchFacade.updateSearchTerm).not.toHaveBeenCalled();
     });
   });
 });

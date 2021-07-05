@@ -314,7 +314,6 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: StateService, useFactory: () => ticksheetStateServiceStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: CreateCustomItemService, useFactory: () => createCustomItemServiceStub },
-        { provide: ContentSearchService, useFactory: () => contentSearchServiceStub }
       ]
     }).compileComponents();
   }));
@@ -2693,117 +2692,117 @@ describe('TakeoffTicksheetComponent', () => {
 
   describe('Content Search', () => {
 
-    describe('New Search', () => {
-      it('should display the search dialog when the content search feature flag is enabled for ticksheet', () => {
+    it('should display the search dialog when the content search feature flag is enabled for ticksheet', () => {
 
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        fixture.componentInstance.tickSheetDataGrid = <any>{
-          instance: { height: 0, scrolling: undefined, columnOption: () => { } }
-        };
-        fixture.detectChanges();
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.componentInstance.tickSheetDataGrid = <any>{
+        instance: { height: 0, scrolling: undefined, columnOption: () => { } }
+      };
+      fixture.detectChanges();
 
-        // Act
-        const addTakeoffComponent = fixture.debugElement
-          .query(By.css('#addTakeoffTicksheet'))
-          .injector.get(AddTakeoffComponent);
-        addTakeoffComponent.onCreateCustomItem.emit({});
-        fixture.detectChanges();
+      // Act
+      const addTakeoffComponent = fixture.debugElement
+        .query(By.css('#addTakeoffTicksheet'))
+        .injector.get(AddTakeoffComponent);
+      addTakeoffComponent.onCreateCustomItem.emit({});
+      fixture.detectChanges();
 
-        // Assert
-        const searchDialog = fixture.debugElement
-          .query(By.directive(ContentSearchDialogComponent))
-          .injector.get(ContentSearchDialogComponent);
-        expect(searchDialog.visible).toBeTruthy();
-      });
+      // Assert
+      const searchDialog = fixture.debugElement
+        .query(By.directive(ContentSearchDialogComponent))
+        .injector.get(ContentSearchDialogComponent);
+      expect(searchDialog.visible).toBeTruthy();
+    });
 
-      it('should display the new content search for graphical takeoff', () => {
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        fixture.componentInstance.tickSheetDataGrid = <any>{
-          instance: { height: 0, scrolling: undefined, columnOption: () => { } }
-        };
-        fixture.componentInstance.enableOST = true;
-        fixture.detectChanges();
+    it('should display the new content search for graphical takeoff', () => {
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.componentInstance.tickSheetDataGrid = <any>{
+        instance: { height: 0, scrolling: undefined, columnOption: () => { } }
+      };
+      fixture.componentInstance.enableOST = true;
+      fixture.detectChanges();
 
-        // Act
-        const addTakeoffComponent = fixture.debugElement
-          .query(By.css('#addTakeoffGraphical'))
-          .injector.get(AddTakeoffComponent);
-        addTakeoffComponent.onCreateCustomItem.emit({});
-        fixture.detectChanges();
+      // Act
+      const addTakeoffComponent = fixture.debugElement
+        .query(By.css('#addTakeoffGraphical'))
+        .injector.get(AddTakeoffComponent);
+      addTakeoffComponent.onCreateCustomItem.emit({});
+      fixture.detectChanges();
 
-        // Assert
-        const searchDialog = fixture.debugElement
-          .query(By.directive(ContentSearchDialogComponent))
-          .injector.get(ContentSearchDialogComponent);
-        expect(searchDialog.visible).toBeTruthy();
-      });
+      // Assert
+      const searchDialog = fixture.debugElement
+        .query(By.directive(ContentSearchDialogComponent))
+        .injector.get(ContentSearchDialogComponent);
+      expect(searchDialog.visible).toBeTruthy();
+    });
 
-      it('should NOT display the search dialog until the user has requested to search for an item', () => {
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        fixture.componentInstance.tickSheetDataGrid = <any>{
-          instance: { height: 0, scrolling: undefined, columnOption: () => { } }
-        };
-        fixture.componentInstance.enableOST = true;
-        fixture.detectChanges();
+    it('should NOT display the search dialog until the user has requested to search for an item', () => {
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.componentInstance.tickSheetDataGrid = <any>{
+        instance: { height: 0, scrolling: undefined, columnOption: () => { } }
+      };
+      fixture.componentInstance.enableOST = true;
+      fixture.detectChanges();
 
-        const searchDialogInitial = fixture.debugElement
-          .query(By.directive(ContentSearchDialogComponent))
-          .injector.get(ContentSearchDialogComponent);
+      const searchDialogInitial = fixture.debugElement
+        .query(By.directive(ContentSearchDialogComponent))
+        .injector.get(ContentSearchDialogComponent);
 
-        expect(searchDialogInitial.visible).toBeFalsy();
+      expect(searchDialogInitial.visible).toBeFalsy();
 
-        // Act
-        const addTakeoffComponent = fixture.debugElement
-          .query(By.css('#addTakeoffGraphical'))
-          .injector.get(AddTakeoffComponent);
-        addTakeoffComponent.onCreateCustomItem.emit({});
-        fixture.detectChanges();
+      // Act
+      const addTakeoffComponent = fixture.debugElement
+        .query(By.css('#addTakeoffGraphical'))
+        .injector.get(AddTakeoffComponent);
+      addTakeoffComponent.onCreateCustomItem.emit({});
+      fixture.detectChanges();
 
-        // Assert
-        const searchDialogActioned = fixture.debugElement
-          .query(By.directive(ContentSearchDialogComponent))
-          .injector.get(ContentSearchDialogComponent);
+      // Assert
+      const searchDialogActioned = fixture.debugElement
+        .query(By.directive(ContentSearchDialogComponent))
+        .injector.get(ContentSearchDialogComponent);
 
-        expect(searchDialogActioned.visible).toBeTruthy();
-      });
+      expect(searchDialogActioned.visible).toBeTruthy();
+    });
 
-      it('should be pre-configured to search for the specified item', () => {
-        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
+    it('should be pre-configured to search for the specified item', () => {
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
 
-        const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
-        contentSearchService.options.searchTerm = '';
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.detectChanges();
 
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        fixture.detectChanges();
+       // Act
+       const addTakeoff = fixture.debugElement
+       .query(By.directive(AddTakeoffComponent))
+       .injector.get(AddTakeoffComponent);
+      addTakeoff.onCreateCustomItem.emit({ itemName: 'custom-item-name' });
 
-        // Act
-        const addTakeoff = fixture.debugElement
-          .query(By.directive(AddTakeoffComponent))
-          .injector.get(AddTakeoffComponent);
-        addTakeoff.onCreateCustomItem.emit({ itemName: 'custom-item-name' });
+      const searchDialog = fixture.debugElement
+        .query(By.directive(ContentSearchDialogComponent))
+        .injector.get(ContentSearchDialogComponent);
 
-        // Assert
-        expect(contentSearchService.options.searchTerm).toEqual('custom-item-name');
-      });
+      // Assert
+      expect(searchDialog.searchOptions.search.searchTerm).toEqual('custom-item-name');
+    });
 
-      it('should display the create new item dialog when the create new action is emitted from content search', () => {
+    it('should display the create new item dialog when the create new action is emitted from content search', () => {
 
-        const contentDataService = TestBed.inject(ContentDataService) as ContentDataService;
-        contentDataService.setJobItemStatus = jasmine.createSpy('setJobItemStatus');
+      const contentDataService = TestBed.inject(ContentDataService) as ContentDataService;
+      contentDataService.setJobItemStatus = jasmine.createSpy('setJobItemStatus');
 
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        fixture.detectChanges();
-        const searchDialog = fixture.debugElement
-          .query(By.directive(ContentSearchDialogComponent))
-          .injector.get(ContentSearchDialogComponent);
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.componentInstance.searchItem('', '');
+      fixture.detectChanges();
+      const searchDialog = fixture.debugElement
+        .query(By.directive(ContentSearchDialogComponent))
+        .injector.get(ContentSearchDialogComponent);
 
-        // Act
-        searchDialog.createNewItemClick.emit();
+      // Act
+      searchDialog.createNewItemClick.emit();
 
-        // Assert
-        expect(contentDataService.setJobItemStatus).toHaveBeenCalledWith(true);
-      });
+      // Assert
+      expect(contentDataService.setJobItemStatus).toHaveBeenCalledWith(true);
     });
   });
 

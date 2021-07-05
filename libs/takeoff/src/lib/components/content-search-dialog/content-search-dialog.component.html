@@ -16,7 +16,7 @@
     <div *dxTemplate="let data of 'content'">
       <div class="content-search-dialog-container">
         <div class="content-main">
-          <mep-content-search data-test="new-content-search">
+          <mep-content-search data-test="new-content-search" [options]="searchOptions" (searchReady)="onContentSearchReady($event)">
           </mep-content-search>
         </div>
         <div class="content-footer">

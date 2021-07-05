@@ -1,7 +1,7 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { TakeoffSearchComponent } from './takeoff-search.component';
 import { EMPTY, of, Subject } from 'rxjs';
-import { ContentSearchComponent, ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -42,22 +42,6 @@ describe('TakeoffSearchComponent', () => {
     quantity: 0,
     wbsMetadata: null,
     isAssembly: false,
-  };
-
-  const contentSearchServiceStub = {
-    events: {
-      get searchItemAdded$() {
-        return EMPTY;
-      },
-    },
-    options: {
-      persistSearchState: false,
-      actions: {
-        addSearchItem: {},
-      },
-    },
-    addSearchProviders() {},
-    addSearchProvider() {},
   };
 
   const estimateTakeoffStateServiceStub = <any>{
@@ -103,7 +87,6 @@ describe('TakeoffSearchComponent', () => {
         ],
         providers: [
           { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-          { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
           { provide: StateService, useFactory: () => estimateTakeoffStateServiceStub },
           { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -127,13 +110,14 @@ describe('TakeoffSearchComponent', () => {
       ])
     );
 
-    const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
-    const addSearchProvidersSpy = spyOn(contentSearchService, 'addSearchProviders').and.callFake(() => {});
-
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     fixture.detectChanges();
 
-    expect(addSearchProvidersSpy).toHaveBeenCalledWith([{ providerKey: 'first' }, { providerKey: 'second' }]);
+    const contentSearchComponent = fixture.debugElement
+      .query(By.directive(ContentSearchComponent))
+      .injector.get(ContentSearchComponent);
+
+    expect(contentSearchComponent.options.providers).toEqual(<any>[{ providerKey: 'first' }, { providerKey: 'second' }]);
   });
 
   it('should set the view type to show appropriate fields on add item slider', () => {
@@ -179,15 +163,25 @@ describe('TakeoffSearchComponent', () => {
     spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
     spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
 
-    const contentSearchService = TestBed.inject(ContentSearchService);
     const addItemSubject = new Subject();
-    spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
+    const options = new ContentSearchOptions();
+    options.api = <any>{
+      events: {
+        searchItemAdded$: addItemSubject.asObservable()
+      }
+    };
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => {});
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     fixture.detectChanges();
+
+    const contentSearchComponent = fixture.debugElement
+      .query(By.directive(ContentSearchComponent))
+      .injector.get(ContentSearchComponent);
+      contentSearchComponent.searchReady.emit(options);
+
     addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
     fixture.detectChanges();
 
@@ -212,9 +206,13 @@ describe('TakeoffSearchComponent', () => {
     spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
     spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
 
-    const contentSearchService = TestBed.inject(ContentSearchService);
     const addItemSubject = new Subject();
-    spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
+    const options = new ContentSearchOptions();
+    options.api = <any>{
+      events: {
+        searchItemAdded$: addItemSubject.asObservable()
+      }
+    };
 
     const facade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     facade.selectedLineItem$ = of(undefined);
@@ -222,6 +220,12 @@ describe('TakeoffSearchComponent', () => {
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
+
+    const contentSearchComponent = fixture.debugElement
+      .query(By.directive(ContentSearchComponent))
+      .injector.get(ContentSearchComponent);
+    contentSearchComponent.searchReady.emit(options);
+
     addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
     fixture.detectChanges();
 
@@ -242,13 +246,14 @@ describe('TakeoffSearchComponent', () => {
     const translocoService = TestBed.inject(TranslocoService);
     translocoService.translateObject = () => <any>'add-takeoff-button';
 
-    const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
-    contentSearchService.options.actions.addSearchItem = { text: '' };
-
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     fixture.detectChanges();
 
-    expect(contentSearchService.options.actions.addSearchItem.text).toEqual('add-takeoff-button');
+    const contentSearchComponent = fixture.debugElement
+      .query(By.directive(ContentSearchComponent))
+      .injector.get(ContentSearchComponent);
+
+    expect(contentSearchComponent.options.actions.addSearchItem.text).toEqual('add-takeoff-button');
   });
 
   it('should busy the add takeoff panel after a line item is submitted', () => {
@@ -372,19 +377,29 @@ describe('TakeoffSearchComponent', () => {
   describe('Show add item slider', () => {
     it('should set add item slider open status as true when select the item from search results', () => {
       const stateService = TestBed.inject(StateService);
-      const contentSearchService = TestBed.inject(ContentSearchService);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const addItemSubject = new Subject();
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        events: {
+          searchItemAdded$: addItemSubject.asObservable()
+        } 
+      };
 
       spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('Estimate_Id'));
       spyOnProperty(stateService, 'contentProviders$').and.returnValue(
         of([{ providerKey: 'key-1' }, { providerKey: 'key-2' }])
       );
-      spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
       spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider');
 
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       fixture.detectChanges();
+
+      const contentSearchComponent = fixture.debugElement
+      .query(By.directive(ContentSearchComponent))
+      .injector.get(ContentSearchComponent);
+      contentSearchComponent.searchReady.emit(options);
+
 
       addItemSubject.next({ providerKey: 'key-2', data: { id: 'id-2' } });
       fixture.detectChanges();
@@ -409,17 +424,26 @@ describe('TakeoffSearchComponent', () => {
   describe('Add item slider busy spinner', () => {
     it('should show busy spinner still get details of selected search result', () => {
       const stateService = TestBed.inject(StateService);
-      const contentSearchService = TestBed.inject(ContentSearchService);
       const addItemSubject = new Subject();
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        events: {
+          searchItemAdded$: addItemSubject.asObservable()
+        } 
+      };
 
       spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('Estimate_Id'));
       spyOnProperty(stateService, 'contentProviders$').and.returnValue(
         of([{ providerKey: 'key-1' }, { providerKey: 'key-2' }])
       );
-      spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
 
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       fixture.detectChanges();
+
+      const contentSearchComponent = fixture.debugElement
+      .query(By.directive(ContentSearchComponent))
+      .injector.get(ContentSearchComponent);
+      contentSearchComponent.searchReady.emit(options);
 
       addItemSubject.next({ providerKey: 'key-2', data: { id: 'id-2' } });
       fixture.detectChanges();
@@ -427,6 +451,7 @@ describe('TakeoffSearchComponent', () => {
       const takeoffAddItemComponent = fixture.debugElement
         .query(By.directive(TakeoffAddItemComponent))
         .injector.get(TakeoffAddItemComponent);
+      
       expect(takeoffAddItemComponent.showBusy).toEqual(true);
     });
 

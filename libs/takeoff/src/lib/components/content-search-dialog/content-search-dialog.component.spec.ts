@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule, DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { ContentSearchDialogComponent } from './content-search-dialog.component';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoPipe } from '@ngneat/transloco';
-import { ContentSearchComponent, ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchComponent, ContentSearchOptions, ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { MockComponent, MockPipe } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -114,12 +114,10 @@ describe('ContentSearchDialogComponent', () => {
     const translocoService = TestBed.inject(TranslocoService) as TranslocoService;
     translocoService.translateObject = () => <any>'add-takeoff-button';
 
-    const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
-    contentSearchService.options.actions.addSearchItem = { text: '' };
-
     const fixture = TestBed.createComponent(ContentSearchDialogComponent);
     const component = fixture.componentInstance;
     component.visible = true;
+    component.searchOptions = new ContentSearchOptions();
     fixture.detectChanges();
 
     // Act
@@ -129,16 +127,14 @@ describe('ContentSearchDialogComponent', () => {
     popup.onInitialized.emit();
 
     // Assert
-    expect(contentSearchService.options.actions.addSearchItem.text).toEqual('add-takeoff-button');
+    expect(component.searchOptions.actions.addSearchItem.text).toEqual('add-takeoff-button');
   });
 
   it('should configure content search to display the "Create New Item" button', () => {
-    const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
-    contentSearchService.options.actions.createNewItem.isVisible = false;
-
     const fixture = TestBed.createComponent(ContentSearchDialogComponent);
     const component = fixture.componentInstance;
     component.visible = true;
+    component.searchOptions = new ContentSearchOptions();
     fixture.detectChanges();
 
     // Act
@@ -148,16 +144,13 @@ describe('ContentSearchDialogComponent', () => {
     popup.onInitialized.emit();
 
     // Assert
-    expect(contentSearchService.options.actions.createNewItem.isVisible).toBeTruthy();
+    expect(component.searchOptions.actions.createNewItem.isVisible).toBeTruthy();
   });
 
   it('should configure content search with a provider', () => {
     const providerFactory = TestBed.inject(StateService) as StateService;
     providerFactory.contentProviders$ = of(<any>[{ contentSearchConfig: { providerName: 'search-provider-name' } }]);
 
-    const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
-    contentSearchService.addSearchProviders = jasmine.createSpy('addSearchProviders');
-
     const fixture = TestBed.createComponent(ContentSearchDialogComponent);
     const component = fixture.componentInstance;
     component.visible = true;
@@ -169,38 +162,43 @@ describe('ContentSearchDialogComponent', () => {
       .injector.get(DxPopupTestDoubleComponent);
     popup.onInitialized.emit();
 
+    const contentSearch = fixture.debugElement
+      .query(By.directive(ContentSearchComponent))
+      .injector.get(ContentSearchComponent);
+
     // Assert
-    expect(contentSearchService.addSearchProviders).toHaveBeenCalledWith([{ providerName: 'search-provider-name' }]);
+    expect(contentSearch.options.providers).toEqual(<any>[{ providerName: 'search-provider-name' }]);
   });
 
   it('should close the dialog when an item is added', () => {
-    const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
-    const addItemSubject = new Subject();
-    spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
-
     const fixture = TestBed.createComponent(ContentSearchDialogComponent);
     const component = fixture.componentInstance;
     component.visible = true;
     fixture.detectChanges();
+
     const popup = fixture.debugElement
       .query(By.directive(DxPopupTestDoubleComponent))
       .injector.get(DxPopupTestDoubleComponent);
     popup.onInitialized.emit();
+
+    let contentSearch = fixture.debugElement
+    .query(By.directive(ContentSearchComponent))
+    .injector.get(ContentSearchComponent);
+
+    const addItemSubject = new Subject();
+    const scopedSearchOptions = new ContentSearchOptions();
+    scopedSearchOptions.api = <any>{ events: { createNewItem$: EMPTY, searchItemAdded$: addItemSubject.asObservable() } }
+    contentSearch.searchReady.emit(scopedSearchOptions);
 
     // Act
     addItemSubject.next({ providerKey: '', data: {} });
     fixture.detectChanges();
 
     // Assert
-    const contentSearch = fixture.debugElement.query(By.directive(ContentSearchComponent));
-    expect(contentSearch).toBeNull();
+    expect(fixture.debugElement.query(By.directive(ContentSearchComponent))).toBeNull();
   });
 
   it('should request to create a custom item for the item that was selected in content search', () => {
-    const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
-    const addItemSubject = new Subject();
-    spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
-
     const createCustomItemService = TestBed.inject(CreateCustomItemService);
     createCustomItemService.createCustomItemFromCatalog = jasmine.createSpy('createCustomItemFromCatalog');
 
@@ -208,10 +206,20 @@ describe('ContentSearchDialogComponent', () => {
     const component = fixture.componentInstance;
     component.visible = true;
     fixture.detectChanges();
+
     const popup = fixture.debugElement
       .query(By.directive(DxPopupTestDoubleComponent))
       .injector.get(DxPopupTestDoubleComponent);
     popup.onInitialized.emit();
+
+    let contentSearch = fixture.debugElement
+    .query(By.directive(ContentSearchComponent))
+    .injector.get(ContentSearchComponent)
+
+    const addItemSubject = new Subject();
+    const scopedSearchOptions = new ContentSearchOptions();
+    scopedSearchOptions.api = <any>{ events: { createNewItem$: EMPTY, searchItemAdded$: addItemSubject.asObservable() } }
+    contentSearch.searchReady.emit(scopedSearchOptions);
 
     // Act
     addItemSubject.next({ providerKey: 'building-data', data: { id: '1' } });
@@ -222,26 +230,31 @@ describe('ContentSearchDialogComponent', () => {
   });
 
   it('should close the dialog when a new item is selected to be created.', () => {
-    const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
-    const createNewSubject = new Subject();
-    spyOnProperty(contentSearchService.events, 'createNewItem$').and.returnValue(createNewSubject.asObservable());
-
     const fixture = TestBed.createComponent(ContentSearchDialogComponent);
     const component = fixture.componentInstance;
     component.visible = true;
     fixture.detectChanges();
+    
     const popup = fixture.debugElement
       .query(By.directive(DxPopupTestDoubleComponent))
       .injector.get(DxPopupTestDoubleComponent);
     popup.onInitialized.emit();
 
+    let contentSearch = fixture.debugElement
+    .query(By.directive(ContentSearchComponent))
+    .injector.get(ContentSearchComponent);
+
+    const createNewItemSubject = new Subject();
+    const scopedSearchOptions = new ContentSearchOptions();
+    scopedSearchOptions.api = <any>{ events: { createNewItem$: createNewItemSubject.asObservable(), searchItemAdded$: EMPTY } }
+    contentSearch.searchReady.emit(scopedSearchOptions);
+
     // Act
-    createNewSubject.next();
+    createNewItemSubject.next();
     fixture.detectChanges();
 
     // Assert
-    const contentSearch = fixture.debugElement.query(By.directive(ContentSearchComponent));
-    expect(contentSearch).toBeNull();
+    expect(fixture.debugElement.query(By.directive(ContentSearchComponent))).toBeNull();
   });
 
   it('should close the dialog when the user decides to cancel', () => {
@@ -275,23 +288,31 @@ describe('ContentSearchDialogComponent', () => {
     expect(component.visible).toBeFalsy();
   });
 
-  it('should report that the create new button was clicked', () => {
-    const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
-    const createNewSubject = new Subject();
-    spyOnProperty(contentSearchService.events, 'createNewItem$').and.returnValue(createNewSubject.asObservable());
-
+  it('should report that the create new button was clicked', () => { 
     const fixture = TestBed.createComponent(ContentSearchDialogComponent);
     const component = fixture.componentInstance;
     component.visible = true;
+    component.searchOptions = new ContentSearchOptions();
     fixture.detectChanges();
+    
     const popup = fixture.debugElement
       .query(By.directive(DxPopupTestDoubleComponent))
       .injector.get(DxPopupTestDoubleComponent);
     popup.onInitialized.emit();
 
+    const contentSearch = fixture.debugElement
+      .query(By.directive(ContentSearchComponent))
+      .injector.get(ContentSearchComponent);
+
+    const createNewItemSubject = new Subject();
+    const scopedSearchOptions = new ContentSearchOptions();
+    scopedSearchOptions.api = <any>{ events: { createNewItem$: createNewItemSubject.asObservable(), searchItemAdded$: EMPTY } }
+    contentSearch.searchReady.emit(scopedSearchOptions);
+
     component.createNewItemClick.emit = jasmine.createSpy('emit');
+    
     // Act
-    createNewSubject.next();
+    createNewItemSubject.next();
     fixture.detectChanges();
 
     // Assert
@@ -299,9 +320,6 @@ describe('ContentSearchDialogComponent', () => {
   });
 
   it('should not be resizeable', () => {
-    const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
-    contentSearchService.options.actions.createNewItem.isVisible = false;
-
     const fixture = TestBed.createComponent(ContentSearchDialogComponent);
     const component = fixture.componentInstance;
     component.visible = true;
