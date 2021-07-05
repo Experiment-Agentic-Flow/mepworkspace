@@ -6,10 +6,12 @@
   [panelTopPosition]="panelTopPosition"
   direction="right"
   [isOpen]="isSliderOpened"
-  [showCloseBtn]="false"
+  [showCloseBtn]="true"
+  [isFooterHidden]="false"
   [isHeaderHidden]="false"
   [showMepBusy]="showBusy"
   mepBusySize="medium"
+  (close)="onCancelForm()"
   *transloco="let t; read: 'estimateTakeoff.addItem'"
 >
   <ng-template #headerTitleTemplate>
@@ -17,7 +19,7 @@
   </ng-template>
 
   <ng-template #panelContent>
-    <form autocomplete="off" (ngSubmit)="onTakeoffItemSubmitted($event)" [formGroup]="itemForm">
+    <form autocomplete="off" (ngSubmit)="onFormSubmit()" [formGroup]="itemForm">
       <div class="takeoff-item-detail" id="itemDescription">
         <div class="takeoff-item-detail-title">
           {{ t(estimateLineItem?.isAssembly ? 'assemblyDescription' : 'itemDescription') }}
@@ -72,12 +74,8 @@
           [measureTypeDisabled]="estimateLineItem?.isAssembly"
           [parentId]="takeoffIdentifier.AddItem"
           [takeoffMode]="takeoffMode"
-          [submitButtonText]="t('commit')"
-          [cancelButtonText]="t('cancel')"
           [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
-          (cancelFormEvent)="onCancelForm()"
           (quantityEdited)="onQuantityEdited($event)"
-          (quantitySubmitted)="onTakeoffItemSubmitted($event)"
           (quantityCleared)="onQuantityCleared()"
           (measureTypeChanged)="onMeasureTypeChanged($event)"
         ></mep-item-quantity>
@@ -122,5 +120,21 @@
         ></mep-pricing-labor>
       </div>
     </form>
+
+    <div class="panel-bottom-spacing"></div>
+  </ng-template>
+
+  <ng-template #panelFooter>
+    <button
+      id="cancelButton" type="button" class="theme-button-secondary cancel-button"
+      (click)="onCancelForm()">
+      {{ t('cancel') }}
+    </button>
+    <button
+      id="submitButton" type="button" class="theme-button-primary submit-button"
+      (click)="onFormSubmit()"
+      [disabled]="submitDisabled">
+      {{ t('commit') }}
+    </button>
   </ng-template>
 </mep-slider-panel>
