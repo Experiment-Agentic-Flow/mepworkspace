@@ -1,111 +1,89 @@
-<div
-  [mepSpinner]="isBusy$ | async"
-  mepSpinnerSize="medium"
-  mepSpinnerPosition="centre"
-  class="container-fluid h-100"
-  *transloco="let t; read: 'closeout.header'"
->
-  <div class="closeout-container" id="estimateCloseout">
-    <router-outlet></router-outlet>
-  </div>
-</div>
-
-<div class="footer" *transloco="let t; read: 'closeout'">
-  <div class="footer-export" *ngIf="isOnFinalPricing">
-    <button class="t-button outlined --small" type="button" id="exportButton" (click)="exportEstimate()">
-      {{ t('finalPricingTab.estimateExportButton') }}
-    </button>
-  </div>
-
-  <div class="footer-markups" *ngIf="isOnFinalPricing">
-    <div class="footer-title">{{ t('finalPricingTab.finalTotalMarkup') }}</div>
-    <div class="total-holder">
-      <div class="total-title">
-        {{ t('tax') }}
-      </div>
-      <div>
-        <dx-number-box
-          id="footerTax"
-          [(value)]="finalPricingPayloadModel.footerTax"
-          format="#0.##%"
-          (onValueChanged)="onDataChange($event)"
-          [step]="0"
-          (onFocusIn)="onFocusInAction($event)"
-          class="numberAlign"
-          valueChangeEvent="change"
-        >
-        </dx-number-box>
-      </div>
-    </div>
-
-    <div class="total-holder">
-      <div class="total-title">
-        {{ t('overhead') }}
-      </div>
-      <div>
-        <dx-number-box
-          id="footerOverhead"
-          [(value)]="finalPricingPayloadModel.footerOverhead"
-          format="#0.##%"
-          (onValueChanged)="onDataChange($event)"
-          [step]="0"
-          (onFocusIn)="onFocusInAction($event)"
-          class="numberAlign"
-          valueChangeEvent="change"
-        >
-        </dx-number-box>
-      </div>
-    </div>
-
-    <div class="total-holder">
-      <div class="total-title">
-        {{ t('markup') }}
-      </div>
-      <div>
-        <dx-number-box
-          id="footerMarkup"
-          [(value)]="finalPricingPayloadModel.footerMarkup"
-          format="#0.##%"
-          (onValueChanged)="onDataChange($event)"
-          [step]="0"
-          (onFocusIn)="onFocusInAction($event)"
-          class="numberAlign"
-          valueChangeEvent="change"
-        >
-        </dx-number-box>
+<div class="h-100 closeout-wrapper">
+  <div [mepSpinner]="isBusy$ | async" mepSpinnerSize="medium" mepSpinnerPosition="centre" class="container-fluid h-100"
+    *transloco="let t; read: 'closeout.header'">
+    <div class="row flex-x1-nowrap white-bg footer-margin-bottom closeout-container" id="estimateCloseout">
+      <div class="col p-3">
+        <router-outlet></router-outlet>
       </div>
     </div>
   </div>
 
-  <div class="pricing-button">
-    <div class="footer-totals">
+  <div class="footer" *transloco="let t; read: 'closeout'">
+    <div class="footer-export" *ngIf="isOnFinalPricing">
+      <button class="t-button outlined --small" type="button" id="exportButton" (click)="exportEstimate()">
+        {{ t('finalPricingTab.estimateExportButton') }}
+      </button>
+    </div>
+
+    <div class="footer-markups" *ngIf="isOnFinalPricing">
+      <div class="footer-title">{{ t('finalPricingTab.finalTotalMarkup') }}</div>
       <div class="total-holder">
         <div class="total-title">
-          {{ t('footer.totalLaborHours') }}
+          {{ t('tax') }}
         </div>
-        <div class="total-value">
-          <p>
-            {{
+        <div>
+          <dx-number-box id="footerTax" [(value)]="finalPricingPayloadModel.footerTax" format="#0.##%"
+            (onValueChanged)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign"
+            valueChangeEvent="change">
+          </dx-number-box>
+        </div>
+      </div>
+
+      <div class="total-holder">
+        <div class="total-title">
+          {{ t('overhead') }}
+        </div>
+        <div>
+          <dx-number-box id="footerOverhead" [(value)]="finalPricingPayloadModel.footerOverhead" format="#0.##%"
+            (onValueChanged)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign"
+            valueChangeEvent="change">
+          </dx-number-box>
+        </div>
+      </div>
+
+      <div class="total-holder">
+        <div class="total-title">
+          {{ t('markup') }}
+        </div>
+        <div>
+          <dx-number-box id="footerMarkup" [(value)]="finalPricingPayloadModel.footerMarkup" format="#0.##%"
+            (onValueChanged)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign"
+            valueChangeEvent="change">
+          </dx-number-box>
+        </div>
+      </div>
+    </div>
+
+    <div class="pricing-button">
+      <div class="footer-totals">
+        <div class="total-holder">
+          <div class="total-title">
+            {{ t('footer.totalLaborHours') }}
+          </div>
+          <div class="total-value">
+            <p>
+              {{
               (labor$ | async)?.directLaborTotalHours +
-                ((breakdown$ | async)?.totalLaborHours - (breakdown$ | async)?.unfactoredLaborHours) +
-                (labor$ | async)?.indirectLaborHoursTotal
-                | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }
-            }}
-          </p>
+              ((breakdown$ | async)?.totalLaborHours - (breakdown$ | async)?.unfactoredLaborHours) +
+              (labor$ | async)?.indirectLaborHoursTotal
+              | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }
+              }}
+            </p>
+          </div>
         </div>
-      </div>
 
-      <div class="total-holder">
-        <div class="total-title">
-          {{ t('footer.projectTotal') }}
-        </div>
-        <div class="total-value">
-          <p>
-            {{
+        <div class="total-holder">
+          <div class="total-title">
+            {{ t('footer.projectTotal') }}
+          </div>
+          <div class="total-value">
+            <p>
+              {{
               finalPricingPayloadModel?.footerProjectTotal
-                | translocoCurrency: 'symbol':{ minimumFractionDigits: 2, maximumFractionDigits: 2 }:(currency$ | async)
-            }}
-          </p>
+              | translocoCurrency: 'symbol':{ minimumFractionDigits: 2, maximumFractionDigits: 2 }:(currency$ | async)
+              }}
+            </p>
+          </div>
         </div>
       </div>
     </div>
