@@ -1,5 +1,6 @@
 import { browser, by, element } from 'protractor/built';
 import { EventHandler } from '../../../common/handlers/event-handler';
+import { ElectricalItemLists } from '../../../common/data-setup/estimates/estimate-setup/item-lists/electrical-item-lists';
 
 export class FavoritesListPage {
   constructor() {
@@ -17,6 +18,7 @@ export class FavoritesListPage {
   ElectricalIndustry = element.all(by.css('[class="ng-option-label"]')).get(1);
   FavoritesListsLink = element(by.id('Favorites Lists'));
   FavoritesListNameTextbox = element(by.id('favouriteNameInput'));
+  FavoritesTakeoffButton = element(by.id('favoritesTakeoffContainer')).element(by.id('add-search-item'));
   IndustryDropdown = element(by.id('favouriteIndustrySelect'));
   ItemDescriptionDisplayed = element.all(by.css('[data-test-field="description"]')).get(0);
   ItemSourceDisplayed = element.all(by.css('[data-test-field="source"]')).get(0);
@@ -24,7 +26,7 @@ export class FavoritesListPage {
   ManufacturerDisplayed = element.all(by.css('[data-test-field="manufacturer"]')).get(0);
   MechanicalIndustry = element.all(by.css('[class="ng-option-label"]')).get(0);
   SearchIcon = element(by.id('btnSearch'));
-  SizeDisplayed = element.all(by.css('[data-test-field="size"]')).get(0);
+  SizeDisplayed = element.all(by.css('[data-test-field="size"]')).get(0);  
   TrashCanIcon = element(by.id('deleteContainer'));
   TypeHereToSearchTextbox = element(by.id('contentSearchInput'));
   XButton = element(by.id('closePanel'));
@@ -32,6 +34,11 @@ export class FavoritesListPage {
   public async ClickAddItemsButton() {
     await this.EventHandler.Click(this.CreateListButton);
   }
+  
+  public async ClickCatalogNumberDisplayed() {
+    await this.EventHandler.Click(this.CatalogNumberDisplayed);
+  }
+
   public async ClickCreateButton() {
     await this.EventHandler.Click(this.CreateButton);
   }
@@ -54,6 +61,10 @@ export class FavoritesListPage {
 
   public async ClickFavoritesListsLink() {
     await this.EventHandler.Click(this.FavoritesListsLink);
+  }
+  
+  public async ClickFavoritesTakeoffButton() {
+    await this.EventHandler.Click(this.FavoritesTakeoffButton);
   }
 
   public async ClickIndustryDropdown() {

@@ -9,36 +9,44 @@ import { TakeoffIdentifier } from '../../models/takeoff-identifier';
   styleUrls: ['./item-quantity.component.scss'],
 })
 export class ItemQuantityComponent implements OnInit {
-  quantityForm: FormGroup;
+  @Input()
+  set quantityForm(value: FormGroup) {
+    this._quantityForm = value;
+  }
+  get quantityForm(): FormGroup {
+    return this._quantityForm;
+  }
+  private _quantityForm: FormGroup;
+
   quantityNumericRepresentation: number;
+
   @ViewChild('quantityInput') quantityInput: ElementRef;
 
   @Input() set value(value: number) {
     // HON-9107 Graphical takeoff with existing custom item: allow set/emit quantity for add-takeoff form (existing item) but not add-custom-item (new item) 
-    const isIncorrectTakeoffForm = ( this.takeoffMode === TakeoffMode.ExistingCustomItem && this.parentId !== TakeoffIdentifier.AddItem );
+    const isIncorrectTakeoffForm = (this.takeoffMode === TakeoffMode.ExistingCustomItem && this.parentId !== TakeoffIdentifier.AddItem);
     if (value === 0 || isIncorrectTakeoffForm) return;
     this.quantityNumericRepresentation = value;
     this.quantity?.setValue(value);
   }
 
-  @Input() submitButtonText: string;
-  @Input() cancelButtonText: string;
   @Input() measureTypeTitle: string;
   @Input() parentId: TakeoffIdentifier;
   @Input() forceReadonly = false;
   @Input() measureTypeDisabled = false;
-  @Input() showCancelButton = true;
   @Input() alwaysShowClearButton = false;
   @Input() measureType = null;
   @Input() takeoffMode: TakeoffMode;
 
-  @Output() quantitySubmitted = new EventEmitter();
   @Output() quantityEdited = new EventEmitter();
-  @Output() cancelFormEvent = new EventEmitter();
   @Output() quantityCleared = new EventEmitter();
   @Output() measureTypeChanged = new EventEmitter();
 
-  constructor(private formBuilder: FormBuilder) {}
+  public get quantity() {
+    return this.quantityForm?.get('quantity') || undefined;
+  }
+
+  constructor(private formBuilder: FormBuilder) { }
 
   ngOnInit() {
     this.quantityForm = this.formBuilder.group({
@@ -48,17 +56,6 @@ export class ItemQuantityComponent implements OnInit {
 
   onMeasureTypeChanged(measureType) {
     this.measureTypeChanged.emit(measureType);
-  }
-
-  onFormSubmit() {
-    this.quantity.setValue(this.quantityNumericRepresentation);
-
-    if (this.quantityForm.valid) {
-      this.quantitySubmitted.emit(this.quantityForm.value.quantity);
-      this.quantityForm.reset();
-      this.quantityNumericRepresentation = undefined;
-      this.quantity.setValue(this.quantityNumericRepresentation);
-    }
   }
 
   emitValue() {
@@ -77,16 +74,15 @@ export class ItemQuantityComponent implements OnInit {
     }
     this.quantityNumericRepresentation = event.value;
 
-    //This if is to stop expression changed error
-    if (event.value || event.previousValue){
+    // This is to stop expression changed error
+    if (event.value || event.previousValue) {
       this.emitValue();
     }
   }
-
-  cancelForm() {
+  
+  resetForm() {
     this.quantityForm.reset();
     this.quantityNumericRepresentation = undefined;
-    this.cancelFormEvent.emit();
   }
 
   clearQuantityInput(emitClearEvent = true) {
@@ -96,9 +92,5 @@ export class ItemQuantityComponent implements OnInit {
       this.quantityCleared.emit();
     }
     this.quantityNumericRepresentation = undefined;
-  }
-
-  public get quantity() {
-    return this.quantityForm?.get('quantity') || undefined;
   }
 }

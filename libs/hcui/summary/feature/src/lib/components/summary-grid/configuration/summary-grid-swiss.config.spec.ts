@@ -43,6 +43,7 @@ describe('SummaryGridSwissConfig', () => {
     const dataFields = [
       'itemId',
       'catalogNumber',
+      'drawingId',
       'itemDescription',
       'manufacturer',
       'supplier',

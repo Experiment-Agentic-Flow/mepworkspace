@@ -960,7 +960,12 @@
       "addToListButton": "Add To List",
       "createList": "Create List",
       "editList": "Edit List",
-      "duplicateNameMessage": "Please enter a unique favorite list name."
+      "duplicateNameMessage": "Please enter a unique favorite list name.",
+      "seed": {
+        "editItemTooltip": "Trimble-provided lists cannot be edited",
+        "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
+        "disabledButton": "Trimble-provided lists cannot be updated"
+      }
     },
     "deleteFolderDialog": {
       "title": "Delete Folder?",
@@ -1595,20 +1600,27 @@
     "contacts":"Contacts",
     "sites":"Sites"
   },
-  "userSettings":{
+  "canvasSettings":{
     "title":"Settings",
     "userSettings":"User Settings",
     "verticalLength": "Vertical Length",
-    "elevation":"Elevation",
-    "adder":"Adder",
-    "adderValue":"Adder Value",
-    "showOnCanvas":"Show On Drawing",
-    "enterOnlyNumber":"Enter only numbers",
+    "elevation": "Elevation",
+    "adder": "Adder",
+    "adderValue": "Adder Value",
+    "showOnCanvas": "Show On Drawing",
+    "enterOnlyNumber": "Enter only numbers",
     "verticalLengthRequired": "Vertical Length is required",
     "adderValueRequired": "Adder Value is required",
     "showOnCanvasRequired": "Show On Drawing is required",
-    "minValueForAdderValue":"Minimum value should be 0",
-    "maxValueForAdderValue":"Maximum value should be 50",
-    "userSettingssavedSuccess":"saved successfully"
+    "minValueForAdderValue": "Minimum value should be 0",
+    "maxValueForAdderValue": "Maximum value should be 50",
+    "saveUserAppSettingsSuccess": "Saved successfully",
+    "saveUserAppSettingsError": "Failed to save user app settings"
+  },
+  "polarSettings": {
+    "polarSettings": "Polar Settings",
+    "polarAngles": "Polar Angles",
+    "polarCountEnabled": "Turn Polar Mode off while counting",
+    "polarAngleRequired": "Polar Angle is required"
   }
 }
