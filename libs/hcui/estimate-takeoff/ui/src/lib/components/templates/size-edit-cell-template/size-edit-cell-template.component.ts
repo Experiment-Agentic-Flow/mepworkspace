@@ -16,7 +16,7 @@ export class SizeEditCellTemplateComponent {
     cellInfo.setValue(cellInfo.data.sizes);
   }
 
-  onKeyDown(e: KeyboardEvent, index: number) {
+  onKeyDown(e: KeyboardEvent, index: number, cellInfo) {
     if (e.key === 'Tab') {
       if (index === this.sizeLastIndex && !e.shiftKey) {
         e.cancelBubble = false;
@@ -25,6 +25,9 @@ export class SizeEditCellTemplateComponent {
       } else {
         e.cancelBubble = true;
       }
+    } else if (e.key === 'Escape') {
+      cellInfo.data.sizes = cellInfo.data.previousSize;
+      cellInfo.data.sizeString = cellInfo.data.previousSize.filter((x) => !!x?.trim()).join('x');
     }
   }
 

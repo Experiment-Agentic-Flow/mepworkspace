@@ -68,6 +68,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.keyboardNavigation.editOnKeyPress = true;
     this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.onEditingStart = this.onEditingStart;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultSecondaryButtonToolbarItem,
@@ -84,6 +85,12 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
       this.selectedRows.next(e.selectedRowsData);
     };
+  }
+
+  onEditingStart(event) {
+    if (event.column.dataField === 'sizes') {
+      event.data.previousSize=Object.assign([],  event.data.sizes);
+    }
   }
 
   ngOnDestroy(): void {

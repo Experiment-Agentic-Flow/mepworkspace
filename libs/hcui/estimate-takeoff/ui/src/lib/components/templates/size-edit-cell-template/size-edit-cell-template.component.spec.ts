@@ -35,8 +35,9 @@ describe('SizeEditTemplateComponent', () => {
     fixture.detectChanges();
 
     const event: any = { key: 'Tab', cancelBubble: true, shiftKey: false };
+    const cellInfo: any = {};
 
-    component.onKeyDown(event, 2);
+    component.onKeyDown(event, 2,cellInfo);
 
     expect(event.cancelBubble).toEqual(false);
   });
@@ -47,8 +48,9 @@ describe('SizeEditTemplateComponent', () => {
     fixture.detectChanges();
 
     const event: any = { key: 'Tab', cancelBubble: true, shiftKey: true };
+    const cellInfo: any = {};
 
-    component.onKeyDown(event, 0);
+    component.onKeyDown(event, 0,cellInfo);
 
     expect(event.cancelBubble).toEqual(false);
   });
@@ -59,8 +61,10 @@ describe('SizeEditTemplateComponent', () => {
     fixture.detectChanges();
 
     const event: any = { key: 'Tab', cancelBubble: true, shiftKey: true };
+    const cellInfo: any = {};
 
-    component.onKeyDown(event, 1);
+
+    component.onKeyDown(event, 1,cellInfo);
 
     expect(event.cancelBubble).toEqual(true);
   });
@@ -72,7 +76,9 @@ describe('SizeEditTemplateComponent', () => {
 
     const event: any = { key: 'Tab', cancelBubble: true, shiftKey: true };
 
-    component.onKeyDown(event, 1);
+    const cellInfo: any = {};
+
+    component.onKeyDown(event, 1,cellInfo);
 
     expect(event.cancelBubble).toEqual(true);
   });
@@ -107,5 +113,19 @@ describe('SizeEditTemplateComponent', () => {
 
     expect(setSpy).toHaveBeenCalled();
     expect(cellInfo.data.sizeString).toEqual("1x2");
+  });
+
+  it('onKeyDown() Escape should reset sizes and sizeString to previous value', () => {
+    const fixture = TestBed.createComponent(SizeEditCellTemplateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const event: any = { key: 'Escape', cancelBubble: true, shiftKey: false };
+    const cellInfo: any = { value: ["1", "2", "3"], data: { sizes: ["1", "2" ,"3"],previousSize: ["11", "12" ,"13"] }, setValue: () => { } };
+
+    component.onKeyDown(event, 2,cellInfo);
+
+    expect(cellInfo.data.sizes).toEqual(["11", "12" ,"13"]);
+    expect(cellInfo.data.sizeString).toEqual('11x12x13');
   });
 });
