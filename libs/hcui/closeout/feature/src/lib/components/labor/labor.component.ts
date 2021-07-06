@@ -15,6 +15,7 @@ export class LaborComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
   @Input() currency$: Observable<string>;
   @Input() subSection: string;
+  @Input() estimateVersion2: boolean = false;
   @Output() updateFooterNav: EventEmitter<string> = new EventEmitter();
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
   laborAsync = this.closeoutFacade.labor$;
@@ -35,6 +36,7 @@ export class LaborComponent implements OnInit, OnDestroy {
   alive = true;
   isUKLicense: boolean;
   isCHLicense: boolean;
+  returnToLaborVisible: boolean;
 
   constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService) {
     this.stateService.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
@@ -74,6 +76,8 @@ export class LaborComponent implements OnInit, OnDestroy {
 
         this.breakdownLaborMenuVisible = true;
         this.breakMasterVisible = false;
+
+        this.returnToLaborVisible = false;
       }
     });
     this.checkShowIndirectLaborTotals();
@@ -106,6 +110,8 @@ export class LaborComponent implements OnInit, OnDestroy {
 
         this.breakdownLaborMenuVisible = true;
         this.breakMasterVisible = false;
+
+        this.returnToLaborVisible = false;
       }
     });
   }
@@ -124,6 +130,8 @@ export class LaborComponent implements OnInit, OnDestroy {
           this.breakdownLaborMenuVisible = false;
           this.breakMasterVisible = false;
 
+          this.returnToLaborVisible = true;
+
           this.updateFooterNav.emit('mep-crewrate');
           this.closeoutFacade.sectionStarted(LaborSection.Direct);
           break;
@@ -138,6 +146,8 @@ export class LaborComponent implements OnInit, OnDestroy {
 
           this.breakdownLaborMenuVisible = false;
           this.breakMasterVisible = false;
+
+          this.returnToLaborVisible = true;
 
           this.updateFooterNav.emit('mep-indirectlabor');
           this.closeoutFacade.sectionStarted(LaborSection.Indirect);
@@ -154,8 +164,24 @@ export class LaborComponent implements OnInit, OnDestroy {
           this.breakdownLaborMenuVisible = false;
           this.breakMasterVisible = true;
 
+          this.returnToLaborVisible = true;
+
           this.updateFooterNav.emit('mep-breakmaster');
           this.closeoutFacade.sectionStarted(LaborSection.Breakdown);
+          break;
+        }
+      case 'mep-labor':
+        {
+          this.directLaborMenuVisible = true;
+          this.crewRateVisible = false;
+
+          this.indirectLaborMenuVisible = true;
+          this.indirectLaborVisible = false;
+
+          this.breakdownLaborMenuVisible = true;
+          this.breakMasterVisible = false;
+
+          this.returnToLaborVisible = false;
           break;
         }
     }

@@ -104,18 +104,34 @@ describe('LaborComponent', () => {
     expect(component.crewRateVisible).toBeTruthy();
     expect(component.indirectLaborVisible).toBeFalsy();
     expect(component.breakMasterVisible).toBeFalsy();
+    expect(component.returnToLaborVisible).toBeTruthy();
 
     component.setVisibility('mep-indirectlabor');
 
     expect(component.indirectLaborVisible).toBeTruthy();
     expect(component.crewRateVisible).toBeFalsy();
     expect(component.breakMasterVisible).toBeFalsy();
+    expect(component.returnToLaborVisible).toBeTruthy();
 
     component.setVisibility('mep-breakmaster');
 
     expect(component.breakMasterVisible).toBeTruthy();
     expect(component.indirectLaborVisible).toBeFalsy();
     expect(component.crewRateVisible).toBeFalsy();
+    expect(component.returnToLaborVisible).toBeTruthy();
+
+    component.setVisibility('mep-labor');
+
+    expect(component.breakMasterVisible).toBeFalsy();
+    expect(component.breakdownLaborMenuVisible).toBeTruthy();
+
+    expect(component.indirectLaborVisible).toBeFalsy();
+    expect(component.indirectLaborMenuVisible).toBeTruthy();
+
+    expect(component.crewRateVisible).toBeFalsy();
+    expect(component.directLaborMenuVisible).toBeTruthy();
+
+    expect(component.returnToLaborVisible).toBeFalsy();
   });
 
   describe('setVisibility() should be called correctly based on subSection', () => {
