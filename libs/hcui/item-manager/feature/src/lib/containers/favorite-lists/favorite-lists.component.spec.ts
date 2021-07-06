@@ -1382,7 +1382,7 @@ describe('FavoriteListsComponent', () => {
         expect(result.value).toEqual(component.contentLanguages[0]);
         expect(component.modalHeight).toBeTruthy();
         expect(activeLangSpy).toHaveBeenCalled();
-        expect(translateSpy).toHaveBeenCalledTimes(2);
+        expect(translateSpy).toHaveBeenCalledTimes(1);
       });
   
       it('should return an object based on DE content language using browser language', () => {
@@ -1397,10 +1397,10 @@ describe('FavoriteListsComponent', () => {
         expect(result.value).toEqual(component.contentLanguages[1]);
         expect(component.modalHeight).toBeTruthy();
         expect(activeLangSpy).toHaveBeenCalled();
-        expect(translateSpy).toHaveBeenCalledTimes(2);
+        expect(translateSpy).toHaveBeenCalledTimes(1);
       });
 
-      it('should return an object based on no content language if browser language is not FR or DE', () => {
+      it('should return an object based on DE content language if browser language is not FR or DE', () => {
         const translocoStub = TestBed.inject(TranslocoService);
         const activeLangSpy = spyOn(translocoStub,'getActiveLang').and.returnValue('en');
         const translateSpy = spyOn(translocoStub,'translate');
@@ -1409,10 +1409,10 @@ describe('FavoriteListsComponent', () => {
   
         const result = component.setupContentLanguageSelection(null);
   
-        expect(result.value).toBeFalsy();
+        expect(result.value).toEqual(component.contentLanguages[1]);
         expect(component.modalHeight).toBeTruthy();
         expect(activeLangSpy).toHaveBeenCalled();
-        expect(translateSpy).toHaveBeenCalledTimes(2);
+        expect(translateSpy).toHaveBeenCalledTimes(1);
       });
     });
 
@@ -1429,7 +1429,7 @@ describe('FavoriteListsComponent', () => {
   
         expect(result.value).toEqual(component.contentLanguages[0]);
         expect(component.modalHeight).toBeTruthy();
-        expect(translateSpy).toHaveBeenCalledTimes(2);
+        expect(translateSpy).toHaveBeenCalledTimes(1);
       });
   
       it('should return an object based on DE content language using selected favorite', () => {
@@ -1444,7 +1444,7 @@ describe('FavoriteListsComponent', () => {
   
         expect(result.value).toEqual(component.contentLanguages[1]);
         expect(component.modalHeight).toBeTruthy();
-        expect(translateSpy).toHaveBeenCalledTimes(2);
+        expect(translateSpy).toHaveBeenCalledTimes(1);
       });
 
       it('should return an object based on no content language if selected favorite language is not FR or DE', () => {
@@ -1457,9 +1457,9 @@ describe('FavoriteListsComponent', () => {
   
         const result = component.setupContentLanguageSelection(mockFavoriteList);
   
-        expect(result.value).toBeFalsy();
+        expect(result.value).toEqual(component.contentLanguages[1]);
         expect(component.modalHeight).toBeTruthy();
-        expect(translateSpy).toHaveBeenCalledTimes(2);
+        expect(translateSpy).toHaveBeenCalledTimes(1);
       });
 
     });

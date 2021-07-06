@@ -289,13 +289,14 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     if ( language === 'fr' ) {
       preselected = this.contentLanguages[0];
     }
-    if ( language === 'de' ) {
+    else {
+      //if no language pre-selected than select German
       preselected = this.contentLanguages[1];
     }
 
     return {
       label: this.translocoService.translate('itemManager.contentLanguage'),
-      placeholder: this.translocoService.translate('itemManager.select'),
+      //placeholder: this.translocoService.translate('itemManager.select'),
       value: !!preselected ? { ...preselected } : undefined
     }
   }
