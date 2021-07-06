@@ -457,7 +457,6 @@ describe('GraphicalTakeoffComponent', () => {
           DxContextMenuDoubleComponent,
           DxPopupTestDoubleComponent,
           MockTakeoffAddCustomItemComponent,
-
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -496,20 +495,19 @@ describe('GraphicalTakeoffComponent', () => {
     describe('showFavoritesTakeoff$', () => {
       [
         { hasFeature: true, expected: true },
-        { hasFeature: false, expected: false }
-      ]
-        .forEach(({ hasFeature, expected }) => {
-          it(`should be ${expected} when featureFavoriteListMgmt$ is ${hasFeature}`, () => {
-            const stateServiceStub = <StateService>TestBed.inject(StateService);
-            stateServiceStub.featureFavoriteListMgmt$ = of(hasFeature);
+        { hasFeature: false, expected: false },
+      ].forEach(({ hasFeature, expected }) => {
+        it(`should be ${expected} when featureFavoriteListMgmt$ is ${hasFeature}`, () => {
+          const stateServiceStub = <StateService>TestBed.inject(StateService);
+          stateServiceStub.featureFavoriteListMgmt$ = of(hasFeature);
 
             const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
             const component = fixture.componentInstance;
             fixture.detectChanges();
 
-            component.showFavoritesTakeoff$.subscribe(val => expect(val).toBe(expected));
-          })
-        })
+          component.showFavoritesTakeoff$.subscribe((val) => expect(val).toBe(expected));
+        });
+      });
     });
 
     it('should set measureType and call updateSelectedLineItemMeasureType on the state Service when onMeasureTypeChanged is called', () => {
@@ -522,7 +520,6 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.measureType).toBe('test');
       expect(stateService.updateSelectedLineItemMeasureType).toHaveBeenCalled();
     });
-
 
     it('should set activeBottomPanel to search on onTakeOffToolbarSearch call and set addCustomItemSliderOpen to false', () => {
       component.activeBottomPanel = null;
@@ -622,8 +619,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set isBottomPanelOpen to false on closeActiveBottomPanel call', () => {
       component.toolbar = <any>{
-        resetActiveElement() {
-        },
+        resetActiveElement() {},
       };
 
       component.isBottomPanelOpen = true;
@@ -635,8 +631,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should call toolbar.resetActiveElement on closeActiveBottomPanel call', () => {
       component.toolbar = <any>{
-        resetActiveElement() {
-        },
+        resetActiveElement() {},
       };
       const toolbarSpy = spyOn(component.toolbar, 'resetActiveElement');
 
@@ -752,7 +747,6 @@ describe('GraphicalTakeoffComponent', () => {
       component.onCanvasAnnotationsDeleted(mockItemIdDelete);
       fixture.detectChanges();
       expect(component.deleteTakeoff).toHaveBeenCalledWith(mockItemIdDelete.itemId, mockItemIdDelete.itemDescription);
-
     });
 
     describe('canvas toolbar', () => {
@@ -798,7 +792,12 @@ describe('GraphicalTakeoffComponent', () => {
 
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
-        const canvasDrawingChanged = { drawingId: 'selectedDrawingId_1234', isScaleSet: true, isDigitalDrawing: true, drawingName: 'selectedDrawingName_5678' };
+        const canvasDrawingChanged = {
+          drawingId: 'selectedDrawingId_1234',
+          isScaleSet: true,
+          isDigitalDrawing: true,
+          drawingName: 'selectedDrawingName_5678',
+        };
         component.onHandleOnCanvasDrawingChanged(canvasDrawingChanged);
 
         expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
@@ -810,7 +809,12 @@ describe('GraphicalTakeoffComponent', () => {
 
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
-        const canvasDrawingChanged = { drawingId: 'selectedDrawingId_1234', isScaleSet: true, isDigitalDrawing: false, drawingName: 'selectedDrawingName_5678' };
+        const canvasDrawingChanged = {
+          drawingId: 'selectedDrawingId_1234',
+          isScaleSet: true,
+          isDigitalDrawing: false,
+          drawingName: 'selectedDrawingName_5678',
+        };
         component.onHandleOnCanvasDrawingChanged(canvasDrawingChanged);
 
         expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
@@ -1784,8 +1788,6 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-
-
   describe('custom item', () => {
     it('should create an empty annotation group when the custom item is changed', () => {
       const mockCustomItem = { itemDescription: 'Item 1', measureType: 'count' };
@@ -2289,7 +2291,24 @@ describe('GraphicalTakeoffComponent', () => {
       );
 
       expect(contentProvider.name).toEqual('topaz-electrical-ca');
-    })
+    });
+  });
+
+  describe('Assembly Details change', () => {
+    it('should call the updateAssemblyItem state service when the assembly item is changed', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.updateAssemblyItem = jasmine.createSpy('updateAssemblyItem');
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      const assemblyItem = { id: '1', quantity: 2 } as EstimateLineItem;
+
+      component.onAssemblyItemChanged(assemblyItem);
+      fixture.detectChanges();
+
+      expect(stateService.updateAssemblyItem).toHaveBeenCalledWith(assemblyItem);
+    });
   });
 
   it('should set activeDrawing', () => {

@@ -420,19 +420,31 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
 
       //if the json parses, favourite will never be null
       if (!favourite.name && !favourite.Name)  throw "Seed data must have a name";
-
+      
+      //allow for the json to have the properties in upper or lowercase
       const seedDataName = favourite.name || favourite.Name;
 
       if (!favourite._id?.$oid)  throw `Seed data (${seedDataName}):  doesnt contain a unique id to identify it by, $oid cant be empty`;
       if (!favourite.industry && !favourite.Industry)  throw `Seed data (${seedDataName}):  Industry cannot be null`;
 
+      let errorsFound = false
+
+      const items = favourite.Items || favourite.items
+      items?.forEach(item => {
+        const itemDescription = item.Description || item.description;
+        if (!item.Source && !item.source){
+          console.error(`Seed data item (${itemDescription}):  Source cannot be null`);
+          errorsFound = true;
+        } 
+      });
+
       const favoriteViewModel = favourite as FavoriteViewModel;
 
       favoriteViewModel.seedId = favourite._id.$oid;
       favoriteViewModel.isSeedData = true;
-
-      return favoriteViewModel;
-
+      
+      return errorsFound === false ? favoriteViewModel : null;
+      
     }
     catch (error) {
       console.error(error);
