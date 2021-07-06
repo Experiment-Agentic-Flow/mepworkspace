@@ -679,7 +679,7 @@
     "itemDescriptionRequired": "Description is required",
     "priceValidationMessage": "Price must be a number between 0.00 and 99999.00",
     "priceLaborValidationMessage": "Price/Labor Unit must be a number greater than 0",
-    "changeNotSavedMessage":"Changes could not be saved: ",
+    "changeNotSavedMessage":"Changes could not be saved",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Catalog Number",

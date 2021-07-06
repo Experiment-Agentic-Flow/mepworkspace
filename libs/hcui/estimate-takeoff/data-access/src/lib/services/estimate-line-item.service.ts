@@ -248,7 +248,7 @@ export class EstimateLineItemService {
   private onErrorHandler(method, error: Error) {
     if (method === 'update') {
       this.logsFacade.saveLog(
-        `${this.translocoService.translate('estimateTakeoff.changeNotSavedMessage')}${error.message}`,
+        `${this.translocoService.translate('estimateTakeoff.changeNotSavedMessage')}`,
         'error'
       );
     }

@@ -820,7 +820,7 @@ describe('EstimateLineItemService', () => {
     configuredOptions.onBeforeSend('update', {});
     configuredOptions.errorHandler(<any>{ message: 'error' });
 
-    expect(logsFacade.saveLog).toHaveBeenCalledWith('changeNotSavedMessageerror', 'error');
+    expect(logsFacade.saveLog).toHaveBeenCalledWith('changeNotSavedMessage', 'error');
   });
 
   it('should notify with a failed message for non-update request failures', () => {
