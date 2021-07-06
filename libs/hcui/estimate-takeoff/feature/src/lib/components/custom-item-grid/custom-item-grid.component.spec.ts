@@ -175,6 +175,18 @@ describe('CustomItemGridComponent', () => {
 
       expect(component.gridOptions.stateStoring.storageKey).toEqual('custom-item-grid-user-state-user-id-1');
     });
+
+    it('should set grid editing refresh mode to repaint', () => {
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = <any>{};
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(component.gridOptions.editing.refreshMode).toEqual('repaint');
+    });
   });
 
   it('should deselect the row when deselectRow is true', () => {
@@ -254,6 +266,40 @@ describe('CustomItemGridComponent', () => {
       component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
 
       expect(component.takeoffSelectedCustomItem.emit).toHaveBeenCalledWith({ id: '1' });
+    });
+  });
+
+  describe('onEditingStart()', () => {
+    it('onEditingStart() of Sizes column should set sizes to  previousSize value', () => {
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = <any>{};
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      const event: any = { column: { dataField: 'sizes' }, data: { sizes: ['1', '2', '3'] } };
+
+      component.onEditingStart(event);
+
+      expect(event.data.previousSize).toEqual(['1', '2', '3']);
+    });
+
+    it('onEditingStart() of other than Sizes column should not set previousSize value', () => {
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = <any>{};
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      const event: any = { column: { dataField: 'differentColumn' }, data: { sizes: ['1', '2', '3'] } };
+
+      component.onEditingStart(event);
+
+      expect(event.data.previousSize).toBeUndefined();
     });
   });
 });

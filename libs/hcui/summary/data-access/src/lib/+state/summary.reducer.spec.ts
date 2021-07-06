@@ -620,6 +620,7 @@ describe('Summary Reducer', () => {
         {
           itemId: '1',
           catalog: 'luckins',
+          sizeString: '1',
           labor: 10,
           unitPrice: 20,
           priceLaborUnit: 1,
@@ -632,6 +633,7 @@ describe('Summary Reducer', () => {
         {
           itemId: '1',
           catalog: 'luckins',
+          sizeString: '1',
           labor: 10,
           unitPrice: 20,
           priceLaborUnit: 1,

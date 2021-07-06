@@ -15,6 +15,7 @@ import {
   FetchThumbNails,
   EditEstimateStatus,
   ClearSelectedEstimate,
+  ChangeLaborSavingStatus,
 } from './estimates.actions';
 import { Estimate, DuplicateEstimateViewModel } from '../models';
 import { BehaviorSubject } from 'rxjs';
@@ -132,5 +133,9 @@ export class EstimatesFacade {
 
   clearSelectedEstimate() {
     this.store.dispatch(new ClearSelectedEstimate());
+  }
+  
+  changeLaborSavingStatus(status: boolean) {
+    this.store.dispatch(new ChangeLaborSavingStatus(status));
   }
 }

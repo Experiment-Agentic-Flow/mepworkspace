@@ -38,6 +38,28 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.annotationsTemplate).toEqual(template);
     });
+
+    it('should set annotationsTemplate in state if loadAnnotationsTemplateSuccess action is executed', () => {
+      const template = <any>{
+        id: '',
+        linePattern: '',
+        stroke: '',
+        type: 'triangle',
+        version: '1',
+        originX: 'center',
+        originY: 'center',
+        left: '-240.67',
+        top: '-115.68',
+        width: 20,
+        height: 20,
+        fill: '#A51D25',
+      };
+
+      const action = annotationsActions.loadAnnotationsTemplateSuccess(template);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.annotationsTemplate).toEqual(template);
+    });
   });
 
   describe('createAnnotationGroup', () => {
@@ -57,20 +79,11 @@ describe('Annotations Reducer', () => {
       expect(result.currentAnnotation).toEqual(mockNewAnnotationGroup);
     });
 
-    it('should create a new annotation group in the state with a new id if none is provided', () => {
-      const mockNewAnnotationGroup: AnnotationGroup = {
-        id: null,
-        annotations:[],
-        drawingId:'222',
-        estimateId: '333',
-        estimateLineItemId: '999',
-        measureType: 'count'
-      }
-
-      const action = annotationsActions.createAnnotationGroup(mockNewAnnotationGroup);
+    it('should reset state to initial when loadAnnotationsTemplate dispatched', () => {
+      const action = annotationsActions.loadAnnotationsTemplate();
       const result: AnnotationsState = annotationsReducer(initialState, action);
       expect(result).toBeDefined();
-      expect(result.currentAnnotation.id).not.toBeNull();
+      expect(result).toEqual(initialState);
     });
   });
 
@@ -443,5 +456,36 @@ describe('Annotations Reducer', () => {
       const result: AnnotationsState =  annotationsReducer(state, annotationsActions.clearActiveCanvasCommand());
       expect(result.activeCommand).toEqual(null);
     })
-  })
+  })  
+  
+  describe('updateAnnotationScale', () => {
+    it('should set isAnnotationScaleUpdated as false when updateAnnotationScale action is executed', () => {
+      const state = <any>{...initialState, isAnnotationScaleUpdated: true};
+      const action = annotationsActions.updateAnnotationScale('mock-id', 2);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.isAnnotationScaleUpdated).toBe(false);
+    });
+  });
+
+  describe('updateAnnotationScaleSuccess', () => {
+    it('should set isAnnotationScaleUpdated as true when updateAnnotationScaleSuccess action is executed', () => {
+      const state = <any>{...initialState, isAnnotationScaleUpdated: false};
+      const action = annotationsActions.updateAnnotationScaleSuccess('mock-id', 2);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.isAnnotationScaleUpdated).toBe(true);
+    });
+  });
+
+  describe('updateAnnotationScaleFailure', () => {
+    it('should set isAnnotationScaleUpdated as true when updateAnnotationScaleFailure action is executed', () => {
+      const state = <any>{...initialState, isAnnotationScaleUpdated: true};
+      const action = annotationsActions.updateAnnotationScaleFailure(<any>{});
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.isAnnotationScaleUpdated).toBe(false);
+    });
+  });
+
 });
