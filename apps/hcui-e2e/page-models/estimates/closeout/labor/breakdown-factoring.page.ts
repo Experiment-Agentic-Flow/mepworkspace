@@ -26,7 +26,7 @@ export class BreakdownFactoringPage {
   }
 
   get drawingBreakdownGrid(): DrawingBreakdownGrid {
-    return new DrawingBreakdownGrid('gridContainerSystemBreakdown', DrawingBreakdownUSElectricalGridColumns);
+    return new DrawingBreakdownGrid('gridDrawingBreakdown', DrawingBreakdownUSElectricalGridColumns);
   }
 
   EventHandler: EventHandler;
