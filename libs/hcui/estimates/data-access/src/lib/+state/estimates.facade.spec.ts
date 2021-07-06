@@ -10,7 +10,7 @@ import {
   EstimateSelected,
   EstimateDelete,
   DuplicateEstimate,
-  LoadEstimates, ApiErrorEstimates
+  LoadEstimates, ApiErrorEstimates, ClearSelectedEstimate
 } from './estimates.actions';
 
 import { EstimatesState, EstimatePartialState } from './estimates.reducer';
@@ -416,5 +416,14 @@ describe('EstimatesFacade', () => {
       const action = dispatchSpy.calls.first().args[0];
 
       expect(action).toEqual(new ApiErrorEstimates('error'));
+    });
+
+    it('clearSelectedEstimate should dispatch a ClearSelectedEstimate action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.clearSelectedEstimate();
+
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(new ClearSelectedEstimate());
     });
 });

@@ -229,19 +229,29 @@ describe('Estimates Selectors', () => {
       expect(result).toBe(ERROR_MSG);
     });
 
-    it('getCurrency() should return the currency of the selected estimate', () => {
-      const results = estimatesQuery.getCurrency(storeState);
+    describe('getCurrency() ', () => {
+      it('should return the currency of the selected estimate', () => {
+        const results = estimatesQuery.getCurrency(storeState);
+  
+        expect(results).toBe(Currency.USD);
+      });
+  
+      it('should return undefined if isLoaded is false', () => {
+        storeState.estimates.loaded = false;
+        const results = estimatesQuery.getCurrency(storeState);
+  
+        expect(results).toBeUndefined();
+      });
 
-      expect(results).toBe(Currency.USD);
+      it('should return undefined if isLoaded is true but the estimate is null', () => {
+        storeState.estimates.selectedId = null;
+
+        const results = estimatesQuery.getCurrency(storeState);
+        console.log(results)
+        expect(results).toBe(undefined);
+      });
     });
-
-    it('getCurrency() should return undefined if isLoaded is false', () => {
-      storeState.estimates.loaded = false;
-      const results = estimatesQuery.getCurrency(storeState);
-
-      expect(results).toBeUndefined();
-    });
-
+    
     it('getCurrentStatus() should return the currentStatus', () => {
       const currentStatus = estimatesQuery.getCurrentStatus(storeState);
       const result = currentStatus('PRODUCT-AAA');

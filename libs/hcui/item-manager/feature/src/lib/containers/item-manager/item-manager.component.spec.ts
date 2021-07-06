@@ -72,7 +72,8 @@ describe('ItemManagerComponent', () => {
     };
 
     const stateServiceStub = <any>{
-      featureFavoriteListMgmt$: of()
+      featureFavoriteListMgmt$: of(),
+      clearSelectedEstimate(){}
     }
 
     const regionServiceStub = <any>{
@@ -118,6 +119,19 @@ describe('ItemManagerComponent', () => {
 
     expect(component).toBeTruthy();
   });
+
+  describe('Constructor', () => {
+    it('Should call clearSelectedEstimate', () => {
+      const stateService = TestBed.inject(StateService);
+      const stateServiceSpy = spyOn(stateService, 'clearSelectedEstimate');
+      
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+
+      expect(stateServiceSpy).toHaveBeenCalled();
+    });
+
+  })
 
   describe('ngOnInit', () => {
     describe('"Favorites" sidebar link', () => {
