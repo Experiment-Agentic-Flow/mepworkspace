@@ -34,7 +34,7 @@ export class EstimateTakeoffEffects {
           catchError((err) => {
             if(err.status===409)
             {
-              return of(EstimateTakeoffActions.setItemDescriptionValidationError({isError:true}));
+              return of(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({isError:true}));
             }
             else
             {

@@ -240,4 +240,14 @@ describe('EstimateTakeoffFacade', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.setSelectedLineItemSize({ size: 'size 1' }));
   });
+
+  it('setLineItemDescriptionAlreadyExists should dispatch an action to set the setIsLineItemDescriptionUniqueError for creating new custom item', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.setIsLineItemDescriptionUniqueError(true);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }));
+  });
 });

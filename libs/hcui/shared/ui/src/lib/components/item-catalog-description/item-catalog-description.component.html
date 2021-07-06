@@ -13,7 +13,7 @@
         maxlength="100"
         type="search"
         title="{{ description.value }}"
-        [class.invalid]="(description.errors && isFormSubmitted) || (isLineItemDescriptionAlreadyExists && !isFormSubmitted)"
+        [class.invalid]="(description.errors && isFormSubmitted) || (isLineItemDescriptionUniqueError && !isFormSubmitted)"
         clearButton
         (change)="handleItemDescriptionChanged($event)"
       />
@@ -21,7 +21,7 @@
     <div class="theme-input-error-message" *ngIf="description.errors && isFormSubmitted && description.errors.required">
       {{ t('itemNameRequired') }}
     </div>
-    <div class="theme-input-error-message" *ngIf="isLineItemDescriptionAlreadyExists && !isFormSubmitted">
+    <div class="theme-input-error-message" *ngIf="isLineItemDescriptionUniqueError && !isFormSubmitted">
       {{ t('itemDescriptionMustBeUnique') }}
     </div>
   </div>

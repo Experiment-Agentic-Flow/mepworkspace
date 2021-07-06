@@ -44,9 +44,9 @@ export const getAvailableLineItemSizes = createSelector(
   (state: EstimateTakeoffState) => state.availableLineItemSizes.map(size => size.size)
 );
 
-export const getIsLineItemDescriptionAlreadyExcists = createSelector(
+export const getIsLineItemDescriptionUniqueError = createSelector(
   getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.isLineItemDescriptionAlreadyExists
+  (state: EstimateTakeoffState) => state.isLineItemDescriptionUniqueError
 );
 
 export const estimateTakeoffQuery = {
@@ -58,5 +58,5 @@ export const estimateTakeoffQuery = {
   getIsLineItemDeleted,
   getIsLineItemError,
   getAvailableLineItemSizes,
-  getIsLineItemDescriptionAlreadyExcists
+  getIsLineItemDescriptionUniqueError
 };

@@ -44,7 +44,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   isBaseManageWbsEnabled$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
-  isLineItemDescriptionAlreadyExists=false;
+  isLineItemDescriptionUniqueError=false;
 
   constructor(
     private stateService: StateService,
@@ -102,8 +102,8 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.estimateTakeoffFacade.getIsLineItemDescriptionAlreadyExcists$.pipe(takeWhile(() => this.isAlive)).subscribe((isLineItemDescriptionAlreadyExists) => {
-      this.isLineItemDescriptionAlreadyExists=isLineItemDescriptionAlreadyExists;
+    this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$.pipe(takeWhile(() => this.isAlive)).subscribe((isLineItemDescriptionUniqueError) => {
+      this.isLineItemDescriptionUniqueError=isLineItemDescriptionUniqueError;
     });
 
     this.isCustomItemSubmitted$ = this.estimateItemService.isCustomItemSubmitted$;
@@ -185,7 +185,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   onCreateCustomItem() {
     this.isCreateCustomItemSliderOpened = true;
-    this.estimateTakeoffFacade.setItemDescriptionValidationError(false);
+    this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(false);
   }
 
   ngOnDestroy(): void {

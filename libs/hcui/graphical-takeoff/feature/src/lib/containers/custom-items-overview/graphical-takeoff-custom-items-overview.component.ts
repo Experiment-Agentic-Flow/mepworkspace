@@ -29,6 +29,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
   isCustomFormCleared = false;
   isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
+  isLineItemDescriptionUniqueError=false;
 
   @Input() takeoffMode: TakeoffMode;
   @Input() shouldDeselectRow: BehaviorSubject<boolean>;
@@ -106,6 +107,10 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
       }
     });
 
+    this.stateService.isLineItemDescriptionUniqueError$.pipe(takeWhile(() => this.isAlive)).subscribe((isLineItemDescriptionUniqueError) => {
+      this.isLineItemDescriptionUniqueError=isLineItemDescriptionUniqueError;
+    });
+
     this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
@@ -146,6 +151,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
 
   onCreateCustomItem() {
     this.isCustomItemSliderOpened = true;
+    this.stateService.setIsLineItemDescriptionUniqueError(false);
   }
 
   toggleManageWbsSlider(isOpened: boolean) {

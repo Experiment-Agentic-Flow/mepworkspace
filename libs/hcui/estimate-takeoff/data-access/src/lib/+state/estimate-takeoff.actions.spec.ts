@@ -35,4 +35,10 @@ describe('EstimateTakeoff Actions', () => {
       '[EstimateTakeoff] Clear Selected Line Item'
     );
   });
+
+  it('should return setLineItemDescriptionUniqueError action', () => {
+    expect(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({isError:true}).type).toBe(
+      '[EstimateTakeoff] Set Line Item Description Unique Error'
+    );
+  });
 });

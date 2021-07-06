@@ -12,7 +12,7 @@ export interface EstimateTakeoffState {
   isEstimateItemDeleted: boolean;
   isEstimateItemError: boolean;
   availableLineItemSizes: ContentItemSize[];
-  isLineItemDescriptionAlreadyExists:boolean;
+  isLineItemDescriptionUniqueError:boolean;
 }
 
 export interface EstimateTakeoffPartialState {
@@ -29,7 +29,7 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemDeleted: false,
   isEstimateItemError: false,
   availableLineItemSizes: [],
-  isLineItemDescriptionAlreadyExists:false
+  isLineItemDescriptionUniqueError:false
 };
 
 export function estimatesTakeoffReducer(
@@ -91,7 +91,7 @@ export function estimatesTakeoffReducer(
         availableLineItemSizes: [],
         isAddTakeoffSliderOpened: false,
         isEstimateItemCreated: true,
-        isLineItemDescriptionAlreadyExists:true
+        isLineItemDescriptionUniqueError:true
       };
       break;
     }
@@ -130,7 +130,8 @@ export function estimatesTakeoffReducer(
         ...state,
         selectedEstimateLineItem: { ...state.selectedEstimateLineItem, quantity: undefined },
         isEstimateItemError: true,
-        isLineItemDescriptionAlreadyExists:true
+        isLineItemDescriptionUniqueError:true,
+        isEstimateItemCreated:false
       };
       break;
     }
@@ -192,11 +193,12 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.setItemDescriptionValidationError.type: {
+    case EstimateTakeoffActions.setIsLineItemDescriptionUniqueError.type: {
       state = {
         ...state,
-        isLineItemDescriptionAlreadyExists:action.isError,
+        isLineItemDescriptionUniqueError:action.isError,
         isEstimateItemError: action.isError,
+        isEstimateItemCreated: false
       };
       break;
     }
