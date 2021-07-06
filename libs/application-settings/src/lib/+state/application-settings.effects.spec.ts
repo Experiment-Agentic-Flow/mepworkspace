@@ -10,12 +10,6 @@ import {
   CompanySettingsLoaded,
   BuildCompanySettings,
   ApplicationSettingsError,
-  LoadUserAppSettings,
-  UserAppSettingsLoaded,
-  UserAppSettingsLoadError,
-  SaveUserAppSettings,
-  UserAppSettingsSaved,
-  UserAppSettingsSaveError,
   SelectRegionForCompanySettings,
   SetDefaultIndustrySetting,
   SaveCompanySettings,
@@ -24,7 +18,7 @@ import {
   SaveCompanyWbsForestSuccess
 } from './application-settings.actions';
 import { CompanySettingsService } from '../services/company-settings.service';
-import { CompanySettings, EUSettings, UserData } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, EUSettings } from '@hcworkspace/data-models/estimate-models';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
@@ -319,66 +313,7 @@ describe('ApplicationSettings Effects', () => {
       expect(logsFacadeSpy).toHaveBeenCalledWith(`Building the Company settings failed: ${error.message}`, 'error');
     });
   });
-
-  describe('loadUserAppSettings$', () => {
-    it('should return a UserAppSettingsLoaded action with the payload result from the service', () => {
-      actions$ = of(new LoadUserAppSettings());
-
-      const userSettingsService = TestBed.inject(UserSettingsService);
-      const toReturnData: UserData = <any>{ value: 'mock user data' };
-      const serviceSpy = spyOn(userSettingsService, 'getUserAppData').and.returnValue(of(toReturnData));
-
-      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
-      let resultData: any = null;
-      subject.loadUserAppSettings$.subscribe(d => (resultData = d));
-
-      expect(resultData).toEqual(new UserAppSettingsLoaded(toReturnData));
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should emit a UserAppSettingsLoadError when an error happens', () => {
-      actions$ = hot('a', { a: new LoadUserAppSettings() });
-
-      const userSettingsService = TestBed.inject(UserSettingsService);
-      const error = 'error happened!';
-      spyOn(userSettingsService, 'getUserAppData').and.returnValue(cold('#', {}, error));
-      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
-
-      expect(subject.loadUserAppSettings$).toBeObservable(hot('a', { a: new UserAppSettingsLoadError(error) }));
-    });
-  });
-
-  describe('saveUserAppSettings$', () => {
-    const userAppData: UserData = {
-      id: '11',
-      value: 'mock user data'
-    };
-
-    it('should return a SaveUserAppSettings action with a SaveUserAppSettings payload', () => {
-      const userSettingsService = TestBed.inject(UserSettingsService);
-      const serviceSpy = spyOn(userSettingsService, 'saveUserAppData').and.returnValue(of(userAppData));
-
-      actions$ = of(new SaveUserAppSettings(userAppData));
-      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
-      let resultData = [];
-      subject.saveUserAppSettings$.subscribe(d => resultData.push(d));
-
-      expect(resultData[0]).toEqual(new UserAppSettingsSaved(userAppData));
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should catchError when an error happens', () => {
-      actions$ = hot('a', { a: new SaveUserAppSettings(userAppData) });
-
-      const userSettingsService = TestBed.inject(UserSettingsService);
-      const error = 'error!';
-      spyOn(userSettingsService, 'saveUserAppData').and.returnValue(cold('#', {}, error));
-      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
-
-      expect(subject.saveUserAppSettings$).toBeObservable(hot('a', { a: new UserAppSettingsSaveError(error) }));
-    });
-  });
-
+ 
   describe('updateIndustrySettings$', () => {
     it('should return SaveCompanySettings action with industry default to Mechanical', () => {
       const settings: CompanySettings = <any>{

@@ -281,4 +281,14 @@ describe('EstimateTakeoffStateService', () => {
 
     expect(result[0]).toEqual(expected);
   });
+
+  it('ngOnDestroy: should set alive to false ', () => {
+    
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.alive = true;
+
+    service.ngOnDestroy();
+
+    expect(service.alive).toEqual(false);
+  });
 });
