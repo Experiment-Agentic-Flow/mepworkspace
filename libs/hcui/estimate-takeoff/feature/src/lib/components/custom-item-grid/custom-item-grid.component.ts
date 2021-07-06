@@ -89,7 +89,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
 
   onEditingStart(event) {
     if (event.column.dataField === 'sizes') {
-      event.data.previousSize=Object.assign([],  event.data.sizes);
+      event.data.previousSize = Object.assign([], event.data.sizes);
     }
   }
 
