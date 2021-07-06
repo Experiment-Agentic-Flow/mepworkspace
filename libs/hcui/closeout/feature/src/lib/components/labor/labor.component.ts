@@ -31,6 +31,7 @@ export class LaborComponent implements OnInit, OnDestroy {
 
   isLaborLanded: boolean;
   showDirectLaborTotal: boolean;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
   alive = true;
   isUKLicense: boolean;
   isCHLicense: boolean;
@@ -90,6 +91,7 @@ export class LaborComponent implements OnInit, OnDestroy {
           break;
       }
     }
+    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   checkShowIndirectLaborTotals() {
