@@ -62,6 +62,7 @@ describe('TakeoffSearchComponent', () => {
     toggleManageWbsSlider() {},
     userId$: of(''),
     featureServerSideCalculations$: EMPTY,
+    featureCustomizeAssembly$: EMPTY,
     get selectedDrawing$() {
       return EMPTY;
     },
@@ -196,7 +197,7 @@ describe('TakeoffSearchComponent', () => {
       estimateId: 'estimate-1',
       contentProvider: contentProviders[0],
       drawingId: 'estimate-1',
-      drawingName: undefined
+      drawingName: undefined,
     };
     expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
   });
@@ -542,6 +543,23 @@ describe('TakeoffSearchComponent', () => {
     });
   });
 
+  describe('AssemblyItems Changed', () => {
+    it('should call the updateAssemblyItem of facade  with assmbly items changed', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.updateAssemblyItem = jasmine.createSpy('updateAssemblyItem');
+
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+
+      const assemblyItem = { id: '1', quantity: 2 } as EstimateLineItem;
+
+      component.onAssemblyItemChanged(assemblyItem);
+      fixture.detectChanges();
+
+      expect(estimateTakeoffFacade.updateAssemblyItem).toHaveBeenCalledWith(assemblyItem);
+    });
+  });
+  
   it('should call createEstimateLineItemFromCatalog with activeDrawing details', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const contentProviders = [
@@ -589,7 +607,7 @@ describe('TakeoffSearchComponent', () => {
       estimateId: 'estimate-1',
       contentProvider: contentProviders[0],
       drawingId: drawing.id,
-      drawingName: drawing.name
+      drawingName: drawing.name,
     };
     expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
   });

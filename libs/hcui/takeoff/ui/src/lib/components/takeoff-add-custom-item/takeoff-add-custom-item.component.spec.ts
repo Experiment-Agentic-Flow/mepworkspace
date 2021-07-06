@@ -67,7 +67,7 @@ describe('TakeoffAddCustomItemComponent', () => {
 
   describe('OnInit', () => {
     it('measureTypeChanged should be called and set to count', () => {
-      const measureTypeChangedSpy = spyOn(component.measureTypeChanged, "emit");
+      const measureTypeChangedSpy = spyOn(component.measureTypeChanged, 'emit');
       component.ngOnInit();
       expect(measureTypeChangedSpy).toHaveBeenCalledWith('count');
     });
@@ -297,7 +297,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.itemDetails = mockItemDetailsComponent;
     component.isFormSubmitted = true;
     component.itemForm = new FormBuilder().group({
-      measureType: 'count'
+      measureType: 'count',
     });
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
 
@@ -315,7 +315,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.itemDetails = mockItemDetailsComponent;
     component.isFormSubmitted = true;
     component.itemForm = new FormBuilder().group({
-      measureType: 'count'
+      measureType: 'count',
     });
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
     component.featureWbs = false;
@@ -347,7 +347,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.isFormSubmitted = true;
     component.itemForm = new FormBuilder().group({
       workBreakdown: null,
-      measureType: 'count'
+      measureType: 'count',
     });
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
     component.featureWbs = true;
@@ -486,7 +486,7 @@ describe('TakeoffAddCustomItemComponent', () => {
       quantity: 0,
       wbsMetadata: {},
       isAssembly: false,
-      measureType: undefined
+      measureType: undefined,
     };
 
     const expectedNode: WbsNode = { id: null, treeId: null, nodeName: null, forestId: null };
@@ -539,7 +539,7 @@ describe('TakeoffAddCustomItemComponent', () => {
       quantity: 0,
       wbsMetadata: {},
       isAssembly: false,
-      measureType: undefined
+      measureType: undefined,
     };
 
     const expectedNode: WbsNode = { id: null, treeId: null, nodeName: null, forestId: null };
@@ -569,13 +569,13 @@ describe('TakeoffAddCustomItemComponent', () => {
     spyOn(component, 'mapToEstimateItem').and.returnValue(<any>{ measureType: ItemMeasureType.Count });
 
     component.itemForm = new FormBuilder().group({
-      measureType: ''
+      measureType: '',
     });
 
     component.onMeasureTypeChanged('count');
 
     const expected = new FormBuilder().group({
-      measureType: ItemMeasureType.Count
+      measureType: ItemMeasureType.Count,
     });
 
     expect(component.itemForm.get('measureType').value).toEqual('count');
@@ -678,8 +678,8 @@ describe('TakeoffAddCustomItemComponent', () => {
         labor: { labor: 0 },
         quantity: 0,
         priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1'
-      }
+        priceLaborUnitDisplayValue: '1',
+      };
 
       component.initPriceLaborQuantity();
 
@@ -694,8 +694,8 @@ describe('TakeoffAddCustomItemComponent', () => {
         labor: { labor: 0 },
         quantity: 4242,
         priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1'
-      }
+        priceLaborUnitDisplayValue: '1',
+      };
 
       component.initPriceLaborQuantity();
 
@@ -710,8 +710,8 @@ describe('TakeoffAddCustomItemComponent', () => {
         labor: { labor: 0 },
         quantity: undefined,
         priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1'
-      }
+        priceLaborUnitDisplayValue: '1',
+      };
 
       component.initPriceLaborQuantity();
 
