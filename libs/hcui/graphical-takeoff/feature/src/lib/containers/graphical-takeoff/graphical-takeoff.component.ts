@@ -8,7 +8,6 @@ import {
   ContentProvider,
   Catalog,
 } from '@hcworkspace/data-models/estimate-models';
-import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
@@ -112,6 +111,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedWbsNode$: Observable<WbsNode>;
   sizes$ = this.stateService.sizes$;
   FAVORITES_PROVIDER_KEY = 'favorites';
+  isCustomizeAssemblyFeatureFlagEnabled$: Observable<boolean>;
 
   emptyNewCustomItemObject = () => ({
     id: Guid.create().toString(),
@@ -243,7 +243,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.selectedWbsNode$ = EMPTY;
       }
     });
-
+    this.isCustomizeAssemblyFeatureFlagEnabled$ = this.stateService.isCustomizeAssemblyEnabled$;
     this.setupSaveAnnotations();
   }
 
@@ -309,34 +309,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   onMeasureTypeChanged($event) {
     this.measureType = $event;
     this.stateService.updateSelectedLineItemMeasureType(this.measureType);
-  }
-
-  onScaleChanged = (scaleData) =>
-    this.updateAnnotationsAndEstimateItemsForScaleChange(
-      scaleData.previousScale,
-      scaleData.newScale,
-      this.activeDrawing?.id
-    );
-  updateAnnotationsAndEstimateItemsForScaleChange(oldScale, newScale, drawingId) {
-    const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
-    //Only update if the scale has 'actually' changed so it requires a quantity and length update on the estimate line item and the annotations respectively.
-    // if the scaleMultiplier is 1 then we don't needs to update because the e.g old quantity = 10 then new-quantity = quantity * multiplier = 10
-    // same applies to to annotations, Length will remain the same if multiplied by 1.
-    //Any other value means you need to trigger an update.
-    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity && !isNaN(scaleMultiplier)) {
-      this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplier);
-    }
-  }
-
-  calculateScaleMultiplierRatio = (newScale: Scale, oldScale: Scale) =>
-    this.getScaleMultiplier(newScale) / this.getScaleMultiplier(oldScale);
-
-  getScaleMultiplier(scale: Scale) {
-    if (!scale) {
-      return null;
-    }
-    const scaleMultiplier = scale.drawingLength / scale.screenLength / 96;
-    return scale.drawingUoM?.isMetric ? scaleMultiplier * 2.54 : scaleMultiplier;
   }
 
   //Takeoff toolbar related
@@ -681,9 +653,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     return !this.activeDrawing.isDigitalDrawing;
   }
 
-//Happens when a drawing is changed from within the drawings-canvas-base component.
-  onHandleOnCanvasDrawingChanged( { drawingId, isScaleSet, isDigitalDrawing, drawingName }){
-    if(this.activeDrawing.id === drawingId && this.isScaleSet === isScaleSet){
+  //Happens when a drawing is changed from within the drawings-canvas-base component.
+  onHandleOnCanvasDrawingChanged({ drawingId, isScaleSet, isDigitalDrawing, drawingName }) {
+    if (this.activeDrawing.id === drawingId && this.isScaleSet === isScaleSet) {
       return;
     }
 
@@ -716,11 +688,23 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.setSelectedLineItemSize(sizeId);
   }
 
-  onCalibrateComplete({ currentScale, calculatedScale, activeDrawing }) {
-    this.updateAnnotationsAndEstimateItemsForScaleChange(currentScale, calculatedScale, activeDrawing.id);
-  }
-
   public onCanvasAnnotationsDeleted({ itemId, itemDescription }) {
     this.deleteTakeoff(itemId, itemDescription || null);
+  }
+
+  onScaleChanged = (scaleData) =>
+    this.updateEstimateItemsForScaleChange(
+      scaleData.activeDrawing?.id,
+      scaleData.scaleMultiplier
+    );
+
+  updateEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
+    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
+      this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplier);
+    }
+  }
+  
+  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
+    this.stateService.updateAssemblyItem(assemblyItem);
   }
 }
