@@ -4,9 +4,8 @@ import { SizeEditCellTemplateComponent } from './size-edit-cell-template.compone
 describe('SizeEditTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SizeEditCellTemplateComponent]
-    })
-      .compileComponents();
+      declarations: [SizeEditCellTemplateComponent],
+    }).compileComponents();
   });
 
   it('should create', () => {
@@ -20,7 +19,7 @@ describe('SizeEditTemplateComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const cellInfo: any = { value: ["1", "2", "3"], data: { sizes: ["1", "2", "3"] }, setValue: () => { } };
+    const cellInfo: any = { value: ['1', '2', '3'], data: { sizes: ['1', '2', '3'] }, setValue: () => {} };
 
     const setSpy = spyOn(cellInfo, 'setValue');
 
@@ -37,7 +36,7 @@ describe('SizeEditTemplateComponent', () => {
     const event: any = { key: 'Tab', cancelBubble: true, shiftKey: false };
     const cellInfo: any = {};
 
-    component.onKeyDown(event, 2,cellInfo);
+    component.onKeyDown(event, 2, cellInfo);
 
     expect(event.cancelBubble).toEqual(false);
   });
@@ -50,7 +49,7 @@ describe('SizeEditTemplateComponent', () => {
     const event: any = { key: 'Tab', cancelBubble: true, shiftKey: true };
     const cellInfo: any = {};
 
-    component.onKeyDown(event, 0,cellInfo);
+    component.onKeyDown(event, 0, cellInfo);
 
     expect(event.cancelBubble).toEqual(false);
   });
@@ -63,8 +62,7 @@ describe('SizeEditTemplateComponent', () => {
     const event: any = { key: 'Tab', cancelBubble: true, shiftKey: true };
     const cellInfo: any = {};
 
-
-    component.onKeyDown(event, 1,cellInfo);
+    component.onKeyDown(event, 1, cellInfo);
 
     expect(event.cancelBubble).toEqual(true);
   });
@@ -78,7 +76,7 @@ describe('SizeEditTemplateComponent', () => {
 
     const cellInfo: any = {};
 
-    component.onKeyDown(event, 1,cellInfo);
+    component.onKeyDown(event, 1, cellInfo);
 
     expect(event.cancelBubble).toEqual(true);
   });
@@ -92,7 +90,7 @@ describe('SizeEditTemplateComponent', () => {
     sizeInput.value = '123';
     spyOn(sizeInput, 'select');
 
-    const e: any = { target: sizeInput }
+    const e: any = { target: sizeInput };
 
     component.onFocus(e);
 
@@ -105,14 +103,14 @@ describe('SizeEditTemplateComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const cellInfo: any = { value: ["1", "2", "3"], data: { sizes: ["1", "2"] }, setValue: () => { } };
+    const cellInfo: any = { value: ['1', '2', '3'], data: { sizes: ['1', '2'] }, setValue: () => {} };
 
     const setSpy = spyOn(cellInfo, 'setValue');
 
     component.changeSizeValue(cellInfo);
 
     expect(setSpy).toHaveBeenCalled();
-    expect(cellInfo.data.sizeString).toEqual("1x2");
+    expect(cellInfo.data.sizeString).toEqual('1x2');
   });
 
   it('onKeyDown() Escape should reset sizes and sizeString to previous value', () => {
@@ -121,11 +119,15 @@ describe('SizeEditTemplateComponent', () => {
     fixture.detectChanges();
 
     const event: any = { key: 'Escape', cancelBubble: true, shiftKey: false };
-    const cellInfo: any = { value: ["1", "2", "3"], data: { sizes: ["1", "2" ,"3"],previousSize: ["11", "12" ,"13"] }, setValue: () => { } };
+    const cellInfo: any = {
+      value: ['1', '2', '3'],
+      data: { sizes: ['1', '2', '3'], previousSize: ['11', '12', '13'] },
+      setValue: () => {},
+    };
 
-    component.onKeyDown(event, 2,cellInfo);
+    component.onKeyDown(event, 2, cellInfo);
 
-    expect(cellInfo.data.sizes).toEqual(["11", "12" ,"13"]);
+    expect(cellInfo.data.sizes).toEqual(['11', '12', '13']);
     expect(cellInfo.data.sizeString).toEqual('11x12x13');
   });
 });

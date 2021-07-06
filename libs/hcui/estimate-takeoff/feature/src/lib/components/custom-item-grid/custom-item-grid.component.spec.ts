@@ -268,7 +268,7 @@ describe('CustomItemGridComponent', () => {
       expect(component.takeoffSelectedCustomItem.emit).toHaveBeenCalledWith({ id: '1' });
     });
   });
-  
+
   describe('onEditingStart()', () => {
     it('onEditingStart() of Sizes column should set sizes to  previousSize value', () => {
       const stateservice = TestBed.inject(StateService);
@@ -295,7 +295,7 @@ describe('CustomItemGridComponent', () => {
       component.deselectRow = of(false);
       fixture.detectChanges();
 
-      const event: any = { column: { dataField: 'differentColumn' }, data: { sizes: ['1', '2', '3']} };
+      const event: any = { column: { dataField: 'differentColumn' }, data: { sizes: ['1', '2', '3'] } };
 
       component.onEditingStart(event);
 
