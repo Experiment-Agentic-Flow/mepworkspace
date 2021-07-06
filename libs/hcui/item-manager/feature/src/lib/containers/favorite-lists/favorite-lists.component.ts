@@ -36,7 +36,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   disableToolbarItem$: Observable<boolean>;
   companyIndustry = '';
   contentLanguages = [];
-  modalHeight = 225;
+  modalHeight = 232;
   favouriteLists$: Observable<FavoriteViewModel[]>;
   favouriteListsLoaded$: Observable<boolean>;
   companyId = '';
@@ -209,7 +209,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
 
   addItem(itemType) {
     this.modalParameters = null;
-    this.modalHeight = 225;
+    this.modalHeight = 232;
 
     this.modalParameters = {
       action: 'create',
@@ -243,7 +243,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
 
   editItem() {
     this.modalParameters = null;
-    this.modalHeight = 225;
+    this.modalHeight = 232;
 
     // Map the currently selected favorite industry (localized) back to the original industry
     const industryLookup = this.industryList.find((i) => i.localisedIndustry === this.selectedFavoriteList.industry);
@@ -282,20 +282,17 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       return null;
     }
 
-    this.modalHeight = 305;
+    this.modalHeight = 302;
     const language = !!selectedFavorite?.language ? selectedFavorite.language.toString().substring(0,2) : this.translocoService.getActiveLang().substring(0,2);
-    let preselected;
 
+    // HON-10525: Select german as default, whether it is german or not french
+    let preselected = this.contentLanguages[1];
     if ( language === 'fr' ) {
       preselected = this.contentLanguages[0];
-    }
-    if ( language === 'de' ) {
-      preselected = this.contentLanguages[1];
     }
 
     return {
       label: this.translocoService.translate('itemManager.contentLanguage'),
-      placeholder: this.translocoService.translate('itemManager.select'),
       value: !!preselected ? { ...preselected } : undefined
     }
   }
