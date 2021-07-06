@@ -679,7 +679,7 @@
     "itemDescriptionRequired": "La description est requise",
     "priceValidationMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
     "priceLaborValidationMessage": "L'Unité Main d'œuvre / Prix doit être un nombre supérieur à 0",
-    "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées: ",
+    "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Référence catalogue",
