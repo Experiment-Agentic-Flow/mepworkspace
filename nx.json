@@ -397,6 +397,9 @@
     },
     "shared-storage-util": {
       "tags": ["scope:shared", "type:util"]
+    },
+    "shared-symbol-points-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
     }
   }
 }
