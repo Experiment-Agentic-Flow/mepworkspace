@@ -23,6 +23,7 @@ import {
   Catalog,
 } from '@hcworkspace/data-models/estimate-models';
 import {
+  DevextremeTestDoublesModule,
   DxContextMenuDoubleComponent,
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
@@ -33,7 +34,7 @@ import { EstimateTakeoffConfig, RequestOptions } from '@hcworkspace/hcui/estimat
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
-import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
+import { TakeoffAddCustomItemComponent, TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { LoggerConfig, LoggerService, LogsFacade } from '@hcworkspace/logger';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
@@ -45,70 +46,16 @@ import { HotkeysService } from 'angular2-hotkeys';
 import DataSource from 'devextreme/data/data_source';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, Observable, of, Subject } from 'rxjs';
-import { CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
+import { EMPTY, Observable, of, ReplaySubject, Subject } from 'rxjs';
+import { CanvasToolbarComponent, DrawingsCanvasBaseComponent } from '@hcworkspace/shared/annotations/feature';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
+import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
-
-  @Component({ selector: 'mep-drawings-canvas-base', template: '' })
-  class MockDrawingsCanvasBaseComponent {
-    @Input() disableCanvasToolbar;
-    @Input() selectedItemId;
-    @Input() canvasContextMenuCommands;
-    @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-    @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
-    @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
-    @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
-    @Output() onCanvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-    @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
-  }
-
-  @Component({ selector: 'mep-takeoff-add-custom-item', template: '' })
-  class MockTakeoffAddCustomItemComponent {
-    @Output() formSubmitEvent = new EventEmitter();
-    @Output() measureTypeChanged = new EventEmitter();
-
-    @Input() isFormSubmitted$: Observable<boolean>;
-    @Input() isSpinnerVisible$: Observable<boolean>;
-    @Input() isSwissRegion$: Observable<boolean>;
-    @Input() isEUContent$: Observable<boolean>;
-    @Input() estimateIndustry$: Observable<any>;
-    @Input() currencySymbol$: Observable<string>;
-    @Input() featureWbs: boolean;
-    @Input() wbsNodes$: Observable<any[]>;
-    @Input() selectedEstimateId: string;
-    @Input() panelWidth: string;
-    @Input() isSliderOpen: boolean = true;
-    @Input() panelHeight: string = null;
-    @Input() panelTopPosition: string = null;
-  }
-
-  @Component({ selector: 'mep-slider-panel', template: '' })
-  class MockSliderPanelComponent {
-    @Input('isOpen') public isOpen;
-
-    @Input('isHeaderHidden') public isHeaderHidden;
-    @Input('isFooterHidden') public isFooterHidden;
-
-    @Input('canTrapFocus') public canTrapFocus;
-    @Input('direction') public slideDirection;
-    @Input('panelWidth') public panelWidth;
-    @Input('panelHeight') public panelHeight;
-    @Input('panelTopPosition') public panelTopPosition;
-    @Input('showCloseBtn') public showCloseBtn = true;
-
-    @Input() public showMepBusy = false;
-    @Input() public mepBusySize = 'small';
-    @Input() public mepBusyPosition = 'centre';
-
-    @Output() public open = new EventEmitter<boolean>();
-    @Output() public close = new EventEmitter<boolean>();
-  }
 
   const mockGraphicalTakeoffCustomItemsOverview = <any>{
     takeoffAddCustomItem: {
@@ -405,27 +352,23 @@ describe('GraphicalTakeoffComponent', () => {
       TestBed.configureTestingModule({
         imports: [
           TranslocoTestingModule,
-          CanvasModule,
           HttpClientTestingModule,
-          UiCommonModule,
           NgSelectModule,
           FormsModule,
         ],
         declarations: [
-          DxPopupTestDoubleComponent,
           GraphicalTakeoffComponent,
-          CanvasToolbarComponent,
-          DrawingRotationComponent,
-          MockDrawingsCanvasBaseComponent,
+          MockComponent(CanvasToolbarComponent),
+          MockComponent(DrawingRotationComponent),
+          MockComponent(DrawingsCanvasBaseComponent),
           MockComponent(TakeoffToolbarComponent),
           MockComponent(TakeoffAddItemComponent),
           MockComponent(TakeoffBottomPanelComponent),
-          MockSliderPanelComponent,
+          MockComponent(SliderPanelComponent),
+          MockComponent(TakeoffAddCustomItemComponent),
           DxTemplateTestDoubleDirective,
           DxContextMenuDoubleComponent,
           DxPopupTestDoubleComponent,
-          MockTakeoffAddCustomItemComponent,
-
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -2437,5 +2380,29 @@ describe('GraphicalTakeoffComponent', () => {
     fixture.detectChanges();
 
     expect(component.activeDrawing).toEqual(drawing);
+  });
+
+  it('should clear the selected results after the item has been taken off', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+      const contentProviders = [{}];
+      stateService.selectedEstimateId$ = of('estimate-1');
+      stateService.contentProviders$ = of(<any>contentProviders);
+      const sliderOpenSubject = new ReplaySubject<boolean>(1);
+      stateService.isAddTakeoffItemSliderOpened$ = sliderOpenSubject.asObservable();
+
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        clearSelectedResults: jasmine.createSpy('clearSelectedResults'),
+      };
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.contentSearchOptions = options;
+
+      component.ngOnInit();
+      sliderOpenSubject.next(true);
+      sliderOpenSubject.next(false);
+
+      expect(options.api.clearSelectedResults).toHaveBeenCalled();
   });
 });

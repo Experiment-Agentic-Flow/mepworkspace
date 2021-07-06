@@ -1,6 +1,6 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { TakeoffSearchComponent } from './takeoff-search.component';
-import { EMPTY, of, Subject } from 'rxjs';
+import { EMPTY, of, ReplaySubject, Subject } from 'rxjs';
 import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { MockComponent } from 'ng-mocks';
@@ -592,5 +592,33 @@ describe('TakeoffSearchComponent', () => {
       drawingName: drawing.name
     };
     expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
+  });
+
+  it('should clear the selected results after the item has been taken off', () => {
+    const stateService = TestBed.inject(StateService);
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        clearSelectedResults: jasmine.createSpy('clearSelectedResults'),
+        
+      };
+
+      spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('Estimate_Id'));
+      spyOnProperty(stateService, 'contentProviders$').and.returnValue(
+        of([{ providerKey: 'key-1' }, { providerKey: 'key-2' }])
+      );
+      spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(undefined));
+      const sliderSubject = new ReplaySubject<boolean>(1);
+      estimateTakeoffFacade.isAddTakeoffItemSliderOpened$ = sliderSubject.asObservable();
+
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      component.contentSearchOptions = options;
+      fixture.detectChanges();
+      
+      sliderSubject.next(true);
+      sliderSubject.next(false);
+
+      expect(options.api.clearSelectedResults).toHaveBeenCalled();
   });
 });

@@ -15,8 +15,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
-import { distinctUntilChanged, filter, take, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { BehaviorSubject, EMPTY, Observable, pairs } from 'rxjs';
+import { distinctUntilChanged, filter, pairwise, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent, CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -221,6 +221,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.setupSaveAnnotations();
+
+    this.isSliderOpened$.pipe(
+      takeWhile(() => this.alive),
+      pairwise(),
+      filter((wasOpen, isOpen) => wasOpen && !isOpen)
+    )
+    .subscribe(() => {
+      this.contentSearchOptions.api?.clearSelectedResults();
+    });
   }
 
   onSearchReady(options) {

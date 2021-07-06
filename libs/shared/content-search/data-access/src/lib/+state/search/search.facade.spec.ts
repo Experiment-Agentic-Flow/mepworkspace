@@ -193,4 +193,16 @@ describe('SearchFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(SearchActions.searchResultsSelected(['key-1', 'key-2']));
     });
   });
+
+  describe('clearSelectedSearchResults', () => {
+    it('should dispatch an action to clear the list of currently selected search result keys', () => {
+      const mockStore = TestBed.inject(ScopedStore);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = <SearchFacade>TestBed.inject(SearchFacade);
+
+      subject.clearSelectedSearchResults();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(SearchActions.clearSearchResultsKeys());
+    });
+  });
 });

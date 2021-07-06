@@ -4,7 +4,7 @@ import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcu
 import { ContentSearchOptions} from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { EMPTY, Observable } from 'rxjs';
-import { filter, take, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { filter, pairwise, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -94,6 +94,15 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => (this.userId = userId));
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
+
+    this.isSliderOpened$.pipe(
+      takeWhile(() => this.alive),
+      pairwise(),
+      filter((wasOpen, isOpen) => wasOpen && !isOpen)
+    )
+    .subscribe(() => {
+      this.contentSearchOptions.api?.clearSelectedResults();
+    });
   }
 
   onEstimateLineItemQuantityChanged(quantity: number) {

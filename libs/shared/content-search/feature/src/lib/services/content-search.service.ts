@@ -13,7 +13,7 @@ import { Observable } from 'rxjs';
 import { ContentSearchConfigurationService } from './content-search-configuration.service';
 import { ItemAddedEvent } from '../models/events/item-added-event';
 import { ContentSearchEventKeys } from '../models/events/content-search-event-keys';
-import { SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
+import { SearchFacade, SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 
 /**
  * Service that provides all interactions with Content Search
@@ -41,7 +41,8 @@ export class ContentSearchService {
     private eventPublisherService: EventPublisherService,
     private searchProviderFacade: SearchProviderFacade,
     private componentRegistrationService: ComponentRegistrationService,
-    private configurationService: ContentSearchConfigurationService
+    private configurationService: ContentSearchConfigurationService,
+    private searchFacade: SearchFacade,
   ) {}
 
   /**
@@ -62,6 +63,13 @@ export class ContentSearchService {
     });
 
     this.searchProviderFacade.selectSearchProvider(defaultSelectedProviderId);
+  }
+
+  /**
+   * Clears the currently selected item in the search results
+   **/
+  clearSelectedResults() {
+    this.searchFacade.clearSelectedSearchResults();
   }
 
   private addSearchProvider(searchProviderConfig: ContentSearchProviderConfig): string {
