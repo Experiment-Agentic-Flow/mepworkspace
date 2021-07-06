@@ -9,13 +9,13 @@ import {
   Catalog,
 } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions, ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
-import { distinctUntilChanged, filter, take, takeWhile } from 'rxjs/operators';
+import { BehaviorSubject, EMPTY, Observable, pairs } from 'rxjs';
+import { distinctUntilChanged, filter, pairwise, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent, CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -111,6 +111,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedWbsNode$: Observable<WbsNode>;
   sizes$ = this.stateService.sizes$;
   FAVORITES_PROVIDER_KEY = 'favorites';
+  contentSearchOptions = new ContentSearchOptions();
   isCustomizeAssemblyFeatureFlagEnabled$: Observable<boolean>;
 
   emptyNewCustomItemObject = () => ({
@@ -123,7 +124,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   constructor(
     public stateService: StateService,
     private translocoService: TranslocoService,
-    private contentSearchService: ContentSearchService,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade
   ) {
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
@@ -148,29 +148,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
     this.stateService.userId$.pipe(takeWhile(() => this.alive)).subscribe((userId) => (this.userId = userId));
-
-    // Hook up adding items from search
-    combineLatest([
-      this.stateService.selectedEstimateId$,
-      this.stateService.contentProviders$,
-      this.contentSearchService.events.searchItemAdded$,
-    ])
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
-        const addedItemCasted = addedItem as any;
-        this.isAddTakeoffBusy = true;
-        this.stateService.toggleAddTakeoffItemSlider(true);
-        const creationConfig: EstimateLineItemCreationConfig = {
-          itemId:
-            addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
-          estimateId: selectedEstimateId,
-          contentProvider: this.getContentProvider(addedItem, contentProviders),
-          drawingId: this.activeDrawing?.id,
-          drawingName: this.activeDrawing?.name,
-        };
-
-        this.stateService.createEstimateLineItem(creationConfig);
-      });
 
     this.stateService.selectedLineItem$
       .pipe(
@@ -245,6 +222,34 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
     this.isCustomizeAssemblyFeatureFlagEnabled$ = this.stateService.isCustomizeAssemblyEnabled$;
     this.setupSaveAnnotations();
+
+    this.isSliderOpened$.pipe(
+      takeWhile(() => this.alive),
+      pairwise(),
+      filter((wasOpen, isOpen) => wasOpen && !isOpen)
+    )
+    .subscribe(() => {
+      this.contentSearchOptions.api?.clearSelectedResults();
+    });
+  }
+
+  onSearchReady(options) {
+    options.api.events.searchItemAdded$
+      .pipe(withLatestFrom(this.stateService.selectedEstimateId$, this.stateService.contentProviders$))
+      .subscribe(([addedItem, selectedEstimateId, contentProviders]) => {
+        const addedItemCasted = addedItem as any;
+        this.isAddTakeoffBusy = true;
+        this.stateService.toggleAddTakeoffItemSlider(true);
+        const creationConfig: EstimateLineItemCreationConfig = {
+          itemId:
+            addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
+          estimateId: selectedEstimateId,
+          contentProvider: this.getContentProvider(addedItem, contentProviders),
+          drawingId: this.activeDrawing?.id,
+          drawingName: this.activeDrawing?.name,
+        };
+        this.stateService.createEstimateLineItem(creationConfig);
+      });
   }
 
   getContentProvider(addedItem: any, contentProviders: ContentProvider[]): ContentProvider {
@@ -329,17 +334,17 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   initializeContentSearch() {
-    const options = this.contentSearchService.options;
-    options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
+    this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
+      'takeoff.addTakeoffButton'
+    );
 
     if (this.takeoffMode === TakeoffMode.ContentSearch) {
       this.stateService.contentProviders$.pipe(take(1)).subscribe((providers) => {
-        this.contentSearchService.addSearchProviders(providers.map((p) => p.contentSearchConfig));
+        this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
       });
-    }
-    if (this.takeoffMode === TakeoffMode.Favorites) {
+    } else if (this.takeoffMode === TakeoffMode.Favorites) {
       this.stateService.favoritesContentProviders$.pipe(take(1)).subscribe((providers) => {
-        this.contentSearchService.addSearchProviders(providers.map((p) => p.contentSearchConfig));
+        this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
       });
     }
   }

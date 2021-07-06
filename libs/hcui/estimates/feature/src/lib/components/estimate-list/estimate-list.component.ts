@@ -19,7 +19,11 @@ import compareDesc from 'date-fns/compareDesc';
 import parseJSON from 'date-fns/parseJSON';
 import isValid from 'date-fns/isValid';
 
-type dateFnsType = { isValid: Function; parseJSON: Function; compareDesc: Function };
+interface DateFnsType {
+  isValid: Function;
+  parseJSON: Function;
+  compareDesc: Function;
+}
 
 @Component({
   selector: 'mep-estimate-list',
@@ -27,7 +31,7 @@ type dateFnsType = { isValid: Function; parseJSON: Function; compareDesc: Functi
   styleUrls: ['./estimate-list.component.scss'],
 })
 export class EstimateListComponent implements OnInit, OnDestroy {
-  dateFns: dateFnsType = { isValid, parseJSON, compareDesc };
+  dateFns: DateFnsType = { isValid, parseJSON, compareDesc };
 
   searchTerm = '';
   estimatesFilter: { name: string };
@@ -263,7 +267,7 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     return this.sortDates(data, this.dateFns);
   }
 
-  sortDates(data: any[], dateFns: dateFnsType) {
+  sortDates(data: any[], dateFns: DateFnsType) {
     const sortFn = (a, b) => {
       const date1 = dateFns.parseJSON(a.createdDate);
       const date2 = dateFns.parseJSON(b.createdDate);

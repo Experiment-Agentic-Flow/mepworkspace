@@ -4,7 +4,7 @@ import { HcuiEstimatesDataAccessModule } from './hcui-estimates-data-access.modu
 describe('HcuiEstimatesDataAccessModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [HcuiEstimatesDataAccessModule]
+      imports: [HcuiEstimatesDataAccessModule.forRoot(<any>{})]
     }).compileComponents();
   }));
 
