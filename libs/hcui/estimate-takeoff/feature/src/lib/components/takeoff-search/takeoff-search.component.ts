@@ -17,7 +17,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   isAddTakeoffBusy = false;
   estimateLineItem: EstimateLineItem;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
-
+  contentSearchOptions = new ContentSearchOptions();
   viewType$ = this.stateService.contentViewType$;
   currencySymbol$ = this.stateService.currencySymbol$;
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
@@ -30,7 +30,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   userId: string = undefined;
   isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
   sizes$ = this.estimateTakeoffFacade.availableLineItemSizes$;
-  contentSearchOptions = new ContentSearchOptions();
+  isCustomizeAssemblyFeatureFlagEnabled$: Observable<boolean>;
 
   constructor(
     private stateService: StateService,
@@ -93,6 +93,8 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => (this.userId = userId));
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
+    this.isCustomizeAssemblyFeatureFlagEnabled$ = this.stateService.isCustomizeAssemblyEnabled$;
+
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
 
     this.isSliderOpened$.pipe(
@@ -125,6 +127,10 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
   onSizeChanged(size: string) {
     this.estimateTakeoffFacade.setSelectedLineItemSize(size);
+  }
+
+  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
+    this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
   }
 
   ngOnDestroy(): void {
