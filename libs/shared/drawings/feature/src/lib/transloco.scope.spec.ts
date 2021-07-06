@@ -12,7 +12,7 @@ describe('Shared drawing feature transloco scope', () => {
     const takeoffKeys =  ["uploadNewDrawing", "drawingScaleMessage", "canBeginTakeoff", "annotateOnDrawingMessage", "customDrawingNotification", "footer", "drawingPopup", "drawingScale"];
     const footerKeys = ["unableToRotate", "rotateLeft", "rotateRight"];
     const drawingPopupKeys = ["uploadYourDrawings", "addDrawing", "drawingName", "drawingCode", "drawingNameRequired", "deleteDrawing", "noDrawing"];
-    const drawingScaleKeys = ["chooseAScale", "setScale", "or", "drawScale", "dimension", "unitOfMeasurement"];
+    const drawingScaleKeys = ["chooseAScale", "setScale", "or", "drawScale", "dimension", "noScale","unitOfMeasurement"];
 
     it('should check translation strings for en-US', async () => {
       const result = await scopeLoader['en-US']();
