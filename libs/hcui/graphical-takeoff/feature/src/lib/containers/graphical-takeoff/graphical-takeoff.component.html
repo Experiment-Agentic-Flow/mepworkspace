@@ -48,6 +48,7 @@
     [estimateIndustry$]="this.stateService.estimateIndustry$"
     [shouldDeselectRow]="shouldDeselectCustomItemRow"
     [takeoffMode]="takeoffMode"
+    [searchOptions]="contentSearchOptions"
     (close)="closeActiveBottomPanel()"
     (customItemChanged)="handleCustomItemChanged($event)"
     (customItemFormUpdated)="handleCustomItemFormUpdated($event)"
@@ -56,6 +57,7 @@
     (customItemSelected)="handleCustomItemSelected($event)"
     (customItemFormCancelled)="onCancelForm()"
     (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
+    (searchReady)="onSearchReady($event)"
   >
   </takeoff-bottom-panel>
 </div>
