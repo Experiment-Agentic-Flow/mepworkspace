@@ -2,12 +2,10 @@ import { Injectable } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import { ApplicationSettingsPartialState } from './application-settings.reducer';
 import { applicationSettingsQuery } from './application-settings.selector';
-import { CompanySettings, UserData } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import {
   LoadCompanySettings,
-  BuildCompanySettings,
-  SaveUserAppSettings,
-  LoadUserAppSettings
+  BuildCompanySettings
 } from './application-settings.actions';
 
 @Injectable({
@@ -21,8 +19,6 @@ export class ApplicationSettingsFacade {
   isCompanySettingsPending$ = this.store.select(applicationSettingsQuery.getCompanySettingsPending);
   region$ = this.store.select(applicationSettingsQuery.getRegion);
   isValidRegion$ = this.store.select(applicationSettingsQuery.getIsValidRegion);
-  userAppData$ = this.store.pipe(select(applicationSettingsQuery.getUserAppData));
-  userAppDataLoaded$ = this.store.pipe(select(applicationSettingsQuery.getUserAppDataLoaded));
   industry$ = this.store.select(applicationSettingsQuery.getIndustry);
   companyIndustry$ = this.store.pipe(select(applicationSettingsQuery.getIndustry));
 
@@ -34,11 +30,4 @@ export class ApplicationSettingsFacade {
     this.store.dispatch(new BuildCompanySettings(companySettings));
   }
 
-  loadUserAppSettings() {
-    this.store.dispatch(new LoadUserAppSettings());
-  }
-
-  saveUserAppSettings(data: UserData) {
-    this.store.dispatch(new SaveUserAppSettings(data));
-  }
 }

@@ -326,7 +326,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component).toBeTruthy();
     });
-
+   
     it('should set the selected estimate id on ngOnInit', () => {
       const stateService = TestBed.inject(StateService);
       stateService.selectedEstimateId$ = of('Estimate123');
