@@ -141,20 +141,6 @@ export class OrchestrationEffects {
     map(() => EstimateTakeoffActions.setActivateTakeoff({ activated: false }))
   );
 
-  @Effect()
-  clearSearchContent$ = this.actions$.pipe(
-    ofType(ROUTER_NAVIGATED),
-    map((r: RouterNavigationAction) => ({
-      url: r.payload.routerState.url,
-    })),
-    withLatestFrom(this.estimateTakeoffFacade.isEstimateTakeoffActivated$),
-    filter(([{ url }, activated]) => {
-      return !url.startsWith('/estimate-takeoff') && activated === true;
-    }),
-    map(() => {
-      return SearchActions.cancelSearch();
-    })
-  );
 
   loadContacts$ = createEffect(() =>
     this.actions$.pipe(
@@ -176,16 +162,7 @@ export class OrchestrationEffects {
       EstimateTakeoffActions.clearSelectedLineItem(),
       EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
       WbsActions.toggleManageWbsSlider({ isOpened: false }),
-      SearchActions.clearSearchResultsKeys(),
     ])
-  );
-
-  @Effect()
-  clearSearchResultsKeys$ = this.actions$.pipe(
-    ofType(EstimateTakeoffActions.createLineItemSuccess),
-    map(() => {
-      return SearchActions.clearSearchResultsKeys();
-    })
   );
 
   @Effect()
