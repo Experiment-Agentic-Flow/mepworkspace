@@ -12,6 +12,7 @@ import { MCAA_FEATURE_KEY } from '@hcworkspace/hcui/mcaa/data-access';
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/application-settings';
 import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/drawings/data-access';
+import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/symbol-points/data-access'
 import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/data-models/estimate-models';
 import { IPADDRESS_FEATURE_KEY } from '@hcworkspace/ipaddress';
 import { ITEMMANAGER_FEATURE_KEY } from '@hcworkspace/hcui/item-manager/data-access';
@@ -58,7 +59,8 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       WBS_FEATURE_KEY,
       ANNOTATIONS_FEATURE_KEY,
       ORCHESTRATION_FEATURE_KEY,
-      ESTIMATETAKEOFF_FEATURE_KEY
+      ESTIMATETAKEOFF_FEATURE_KEY,
+      SYMBOL_POINTS_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
