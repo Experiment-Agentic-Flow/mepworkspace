@@ -58,7 +58,8 @@ describe('SettingsMenuComponent', () => {
       featureMCAALabor$: of(true),
       featureFlagData$: of({
         TruEst_MCAA_Labor: true
-      })
+      }),
+      isNewApplicationNavigationEnabled$: of(true)
     };
 
     const mepAuthenticateFacadeStub = {
@@ -513,6 +514,22 @@ describe('SettingsMenuComponent', () => {
       expect(component.clickedInside).toBeFalsy();
       expect(component.userSettingsPopupVisible).toBeFalsy();
     });
+  });
+
+  it('should set new application navigation observable based on new application feature from license facade', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureNewApplicationNavigation$ = of(true);
+    const emits = [];
+
+    const fixture = TestBed.createComponent(SettingsMenuComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
+      emits.push(value);
+    });
+
+    expect(emits.length).toBe(1);
+    expect(emits[0]).toEqual(true);
   });
 });
 

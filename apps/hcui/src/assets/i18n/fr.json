@@ -910,6 +910,8 @@
     "industryResetError": "Un erreur s'est produite. Veuillez réessayer."
   },
   "itemManager": {
+    "contentLanguage": "Langue du catalogue",
+    "select": "Sélectionner...",
     "namePlaceholder": "Entrer un nom",
     "industry": "Secteur",
     "addFavoriteListError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
