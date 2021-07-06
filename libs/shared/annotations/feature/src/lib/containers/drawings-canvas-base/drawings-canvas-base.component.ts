@@ -229,20 +229,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe((isCanvasRefreshEnabled) => (this.canvasRefreshEnabled = isCanvasRefreshEnabled));
 
-      this.annotationsFacade.isAnnotationScaleUpdated$.pipe(
-        takeWhile(() => this.alive),
-        filter((updateStatus) => updateStatus !== undefined && updateStatus)
-      )
-      .subscribe((isAnnotationScaleUpdated) => {
-        if (this.scaleMultiplier != null && this.activeDrawing?.id !== null) {
-          console.log('Annotation scale Updated' + isAnnotationScaleUpdated + ' active drawing : ' + this.activeDrawing.id + ' scale multiplier : ' + this.scaleMultiplier);
-
-          this.scaleChanged.emit({
-            activeDrawing: this.activeDrawing,
-            scaleMultiplier: this.scaleMultiplier,
-          });
-        }
-      });
+    this.annotationsFacade.isAnnotationScaleUpdated$.pipe(
+      takeWhile(() => this.alive),
+      filter((updateStatus) => !!updateStatus)
+    )
+    .subscribe((isAnnotationScaleUpdated) => {
+      if (this.scaleMultiplier != null && this.activeDrawing?.id !== null) {
+        this.scaleChanged.emit({
+          activeDrawing: this.activeDrawing,
+          scaleMultiplier: this.scaleMultiplier,
+        });
+      }
+    });
   }
 
   streamActiveScale() {
