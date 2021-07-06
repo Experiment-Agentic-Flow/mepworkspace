@@ -76,6 +76,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   isEUContent$: Observable<boolean> = this.licenseFacade.isEUContent$;
   isSwissRegion$: Observable<boolean> = this.licenseFacade.isCHLicenseFlag$;
   sizes$ = this.estimateTakeoffFacade.availableLineItemSizes$;
+  isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
 
   addCanvasCommand = (command: CanvasCommand) => this.annotationsFacade.setActiveCanvasCommand(command);
   addEstimateItem = (estimateLineItem: EstimateLineItem, node: WbsNode) =>
@@ -92,9 +93,12 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   createEstimateLineItem = (estimateLineItemCreationConfig: EstimateLineItemCreationConfig) =>
     this.estimateLineItemService.createEstimateLineItemFromCatalog(estimateLineItemCreationConfig);
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
-  editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) => this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
-  toggleCanvasRefresh = (isCanvasRefreshEnabled: boolean) => this.annotationsFacade.toggleCanvasRefresh(isCanvasRefreshEnabled);
-  estimateItemServiceGetConfiguration = (datasource: DataSource, requestOptions: RequestOptions) => this.estimateLineItemService.getDataSourceConfiguration(datasource, requestOptions);
+  editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) =>
+    this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
+  toggleCanvasRefresh = (isCanvasRefreshEnabled: boolean) =>
+    this.annotationsFacade.toggleCanvasRefresh(isCanvasRefreshEnabled);
+  estimateItemServiceGetConfiguration = (datasource: DataSource, requestOptions: RequestOptions) =>
+    this.estimateLineItemService.getDataSourceConfiguration(datasource, requestOptions);
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
@@ -116,7 +120,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   updateSelectedLineItemMeasureType = (measureType: string) =>
     this.estimateTakeoffFacade.setSelectedLineItemMeasureType(measureType);
   setSelectedLineItemSize = (size: string) => this.estimateTakeoffFacade.setSelectedLineItemSize(size);
-
+  setIsLineItemDescriptionUniqueError = (isExists: boolean) =>
+    this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(isExists);
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private config: DrawingsDataAccessConfig,
@@ -182,5 +187,4 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   ngOnDestroy() {
     this.alive = false;
   }
-
 }

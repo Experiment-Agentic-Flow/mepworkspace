@@ -17,7 +17,7 @@ export class EstimateTakeoffFacade {
   isLineItemQuantityUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemQuantityUpdated);
   selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
   availableLineItemSizes$ = this.store.select(estimateTakeoffQuery.getAvailableLineItemSizes);
-  getIsLineItemDescriptionAlreadyExcists$ = this.store.select(estimateTakeoffQuery.getIsLineItemDescriptionAlreadyExcists);
+  isLineItemDescriptionUniqueError$ = this.store.select(estimateTakeoffQuery.getIsLineItemDescriptionUniqueError);
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
 
@@ -60,7 +60,7 @@ export class EstimateTakeoffFacade {
   setSelectedLineItemSize(size: string) {
     this.store.dispatch(EstimateTakeoffActions.setSelectedLineItemSize({ size }));
   }
-  setItemDescriptionValidationError(isError: boolean) {
-    this.store.dispatch(EstimateTakeoffActions.setItemDescriptionValidationError({ isError }));
+  setIsLineItemDescriptionUniqueError(isError: boolean) {
+    this.store.dispatch(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError }));
   }
 }

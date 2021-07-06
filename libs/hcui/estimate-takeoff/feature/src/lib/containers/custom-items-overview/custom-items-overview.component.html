@@ -27,7 +27,7 @@
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
   [isServerSideCalculationsEnabled]="isServerSideCalculationsFeatureFlagEnabled$ | async"
   [isSliderOpen]="isCreateCustomItemSliderOpened"
-  [isLineItemDescriptionAlreadyExists]="isLineItemDescriptionAlreadyExists"
+  [isLineItemDescriptionUniqueError]="isLineItemDescriptionUniqueError"
 ></mep-takeoff-add-custom-item>
 <mep-takeoff-add-item
   id="takeoffItemSlider"

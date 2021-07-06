@@ -489,4 +489,13 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(result).toEqual(true);
   });
+
+  it('should called setIsLineItemDescriptionUniqueError with value', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.setIsLineItemDescriptionUniqueError = jasmine.createSpy('setLineItemDescriptionAlreadyExists');
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    service.setIsLineItemDescriptionUniqueError(true);
+
+    expect(estimateTakeoffFacade.setIsLineItemDescriptionUniqueError).toHaveBeenCalledWith(true);
+  });
 });

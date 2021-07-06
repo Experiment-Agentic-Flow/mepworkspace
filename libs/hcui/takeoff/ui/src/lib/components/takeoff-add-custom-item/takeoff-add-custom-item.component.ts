@@ -56,7 +56,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, AfterViewInit, OnD
   @Input() selectedWbsNode: WbsNode;
   @Input() isBaseManageWbsEnabled$: Observable<boolean>;
   @Input() takeoffMode: TakeoffMode;
-  @Input() isLineItemDescriptionAlreadyExists: boolean = false;
+  @Input() isLineItemDescriptionUniqueError: boolean = false;
 
 
   @Input() forGraphicalTakeoff: boolean = false;

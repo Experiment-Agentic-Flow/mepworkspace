@@ -57,6 +57,7 @@ describe('CustomItemsOverviewComponent', () => {
     createEstimateLineItem() {},
     isLineItemCreated$: EMPTY,
     isLineItemError$: EMPTY,
+    isLineItemDescriptionUniqueError$: EMPTY,
   };
 
   let toastServiceStub: ToastService = <any>{
@@ -206,7 +207,9 @@ describe('CustomItemsOverviewComponent', () => {
       store() {},
       reload() {},
     };
-    const getDataSourceConfigurationSpy = spyOn(estimateLineItemService, 'getDataSourceConfiguration').and.returnValue(dataSource);
+    const getDataSourceConfigurationSpy = spyOn(estimateLineItemService, 'getDataSourceConfiguration').and.returnValue(
+      dataSource
+    );
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
@@ -423,5 +426,24 @@ describe('CustomItemsOverviewComponent', () => {
       .query(By.directive(TakeoffAddCustomItemComponent))
       .injector.get(TakeoffAddCustomItemComponent);
     expect(addCustomItemSlider.isSliderOpen).toBeTruthy();
+  });
+
+  it('should set isLineItemDescriptionUniqueError to true when isLineItemDescriptionUniqueError$  given with true', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.isLineItemDescriptionUniqueError$ = of(true);
+
+    const dataSource = <any>{
+      store() {},
+      reload() {},
+    };
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    component.isLineItemDescriptionUniqueError = false;
+    component.itemsDataSource = dataSource;
+    component.isCustomFormSubmitted = true;
+    fixture.detectChanges();
+
+    expect(component.isLineItemDescriptionUniqueError).toEqual(true);
   });
 });
