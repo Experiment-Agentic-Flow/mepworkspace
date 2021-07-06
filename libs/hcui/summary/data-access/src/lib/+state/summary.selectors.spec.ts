@@ -31,7 +31,7 @@ describe('Summary Selectors', () => {
         filterPricingUpdateItems: false,
         filterMissingPriceItems: false,
         filterMissingLaborItems: false,
-        summaryGridLoaded: false
+        summaryGridLoaded: false,
       },
     };
   });
@@ -162,6 +162,7 @@ describe('Summary Selectors', () => {
           priceUpdateEstimateLineItems: [
             {
               itemId: '1',
+              sizeString: '1',
               catalog: 'luckins',
               unitPrice: 10,
               labor: 20,
@@ -181,6 +182,7 @@ describe('Summary Selectors', () => {
           labor: 20,
           priceLaborUnit: 1,
           priceLaborUnitDisplayValue: '1',
+          sizeString: '1',
         },
       ]);
     });

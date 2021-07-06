@@ -60,6 +60,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.remoteOperations = true;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.editing.selectTextOnEditStart = true;
+    this.gridOptions.editing.refreshMode = 'repaint';
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
@@ -67,6 +68,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.keyboardNavigation.editOnKeyPress = true;
     this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.onEditingStart = this.onEditingStart;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultSecondaryButtonToolbarItem,
@@ -86,6 +88,12 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.errorRowEnabled = false;
     this.gridOptions.onDataErrorOccurred =(grid)=>{
       grid.component.cancelEditData();
+    }
+  }
+
+  onEditingStart(event) {
+    if (event.column.dataField === 'sizes') {
+      event.data.previousSize = Object.assign([], event.data.sizes);
     }
   }
 

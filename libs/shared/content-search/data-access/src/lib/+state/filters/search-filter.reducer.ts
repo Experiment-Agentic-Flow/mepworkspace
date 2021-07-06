@@ -16,7 +16,7 @@ export const initialFilterState: SearchFilterState = {
   selectedFilterKeys: []
 };
 
-const reducer = createReducer(
+const reducer = createReducer<SearchFilterState>(
   initialFilterState,
   on(SearchFilterActions.loadFilterCategoriesSuccess, (state, action) => {
     return {
