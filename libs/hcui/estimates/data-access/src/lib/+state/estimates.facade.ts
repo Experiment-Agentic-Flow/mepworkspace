@@ -85,7 +85,7 @@ export class EstimatesFacade {
     this.store.dispatch(new CreateEstimate(estimate, featureScheduleItems));
   }
 
-  editEstimate(estimate: Estimate, featureScheduleItems: boolean, changeLaborUnitsAfterEdit = true) {
+  editEstimate(estimate: Estimate, featureScheduleItems: boolean) {
     this.store.dispatch(new EditEstimate(estimate, featureScheduleItems));
   }
 
