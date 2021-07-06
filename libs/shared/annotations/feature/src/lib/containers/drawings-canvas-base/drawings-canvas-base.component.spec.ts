@@ -1403,6 +1403,13 @@ describe('DrawingsCanvasBaseComponent', () => {
     expect(component.runEnded.emit).toHaveBeenCalled();
   });
 
+  it('toggleCanvasRefresh() should invoke toggleCanvasRefresh(true) of annotationsFacade', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    spyOn(annotationsFacade, 'toggleCanvasRefresh');
+    fixture.detectChanges();
+    component.toggleCanvasRefresh();
+    expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
+  });
 
   describe('onSelectedDrawingChanged', () => {
     it('should call resetPreviousScale() when onSelectedDrawingChanged() is triggered', fakeAsync(() => {
