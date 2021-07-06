@@ -3,26 +3,30 @@ import { ActionPanelComponent } from './action-panel.component';
 import { SearchProviderFacade, SearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { By } from '@angular/platform-browser';
 import { of, EMPTY } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
 
 describe('ActionPanelComponent', () => {
-  beforeEach(waitForAsync(() => {
-    const searchFacadeStub = {
-      selectedSearchResults$: EMPTY
-    };
-    const searchProviderFacadeStub = {
-      selectedSearchProvider$: EMPTY
-    };
-    TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [ActionPanelComponent],
-      providers: [
-        { provide: SearchFacade, useValue: searchFacadeStub },
-        { provide: SearchProviderFacade, useValue: searchProviderFacadeStub }
-      ]
+  beforeEach(
+    waitForAsync(() => {
+      const searchFacadeStub = MockService(SearchFacade, {
+        selectedSearchResults$: EMPTY,
+      });
+      const searchProviderFacadeStub = MockService(SearchProviderFacade, {
+        selectedSearchProvider$: EMPTY,
+      });
+
+      TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule],
+        declarations: [ActionPanelComponent],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: SearchFacade, useValue: searchFacadeStub },
+          { provide: SearchProviderFacade, useValue: searchProviderFacadeStub },
+        ],
+      }).compileComponents();
     })
-      .compileComponents();
-  }));
+  );
 
   it('should create', () => {
     const fixture = TestBed.createComponent(ActionPanelComponent);
@@ -71,9 +75,9 @@ describe('ActionPanelComponent', () => {
       searchFacade.selectedSearchResults$ = of(<any>[{}]);
 
       const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.componentInstance.actionOptions = {
+      fixture.componentInstance.options = {
         addSearchItem: { text: undefined },
-        createNewItem: { isVisible: false }
+        createNewItem: { isVisible: false },
       };
 
       fixture.detectChanges();
@@ -88,9 +92,9 @@ describe('ActionPanelComponent', () => {
       searchFacade.selectedSearchResults$ = of(<any>[{}]);
 
       const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.componentInstance.actionOptions = {
+      fixture.componentInstance.options = {
         addSearchItem: { text: 'custom-action-text' },
-        createNewItem: { isVisible: false }
+        createNewItem: { isVisible: false },
       };
       fixture.detectChanges();
 
@@ -114,7 +118,7 @@ describe('ActionPanelComponent', () => {
       const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item')).nativeElement;
 
       let action;
-      subject.actionClicked.subscribe(actionInfo => action = actionInfo);
+      subject.actionClicked.subscribe((actionInfo) => (action = actionInfo));
 
       addSelectedButton.click();
 
@@ -126,9 +130,9 @@ describe('ActionPanelComponent', () => {
     it('should display the action when configured to be shown', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
       const subject = fixture.componentInstance;
-      fixture.componentInstance.actionOptions = {
+      fixture.componentInstance.options = {
         addSearchItem: { text: undefined },
-        createNewItem: { isVisible: true }
+        createNewItem: { isVisible: true },
       };
 
       fixture.detectChanges();
@@ -140,9 +144,9 @@ describe('ActionPanelComponent', () => {
 
     it('should NOT display the action when configured not to be shown', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.componentInstance.actionOptions = {
+      fixture.componentInstance.options = {
         addSearchItem: { text: undefined },
-        createNewItem: { isVisible: false }
+        createNewItem: { isVisible: false },
       };
 
       fixture.detectChanges();
@@ -155,9 +159,9 @@ describe('ActionPanelComponent', () => {
     it('should emit the action was clicked', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
       const subject = fixture.componentInstance;
-      fixture.componentInstance.actionOptions = {
+      fixture.componentInstance.options = {
         addSearchItem: { text: undefined },
-        createNewItem: { isVisible: true }
+        createNewItem: { isVisible: true },
       };
 
       fixture.detectChanges();
@@ -165,7 +169,7 @@ describe('ActionPanelComponent', () => {
       const createNewItemButton = fixture.debugElement.query(By.css('#create-new-item')).nativeElement;
 
       let action;
-      subject.actionClicked.subscribe(actionInfo => action = actionInfo);
+      subject.actionClicked.subscribe((actionInfo) => (action = actionInfo));
 
       createNewItemButton.click();
 

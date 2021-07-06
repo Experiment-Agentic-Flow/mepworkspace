@@ -252,6 +252,18 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(true);
   });
 
+  it('should return featureCustomizeAssembly$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureCustomizeAssembly$ = of(true);
+
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.isCustomizeAssemblyEnabled$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+  
   it('should set selectedDrawing$ with the selectedDrawing$ from DrawingsFacade', () => {
     const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
     const expected: Drawing = {
@@ -280,5 +292,15 @@ describe('EstimateTakeoffStateService', () => {
     service.selectedDrawing$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expected);
+  });
+
+  it('ngOnDestroy: should set alive to false ', () => {
+    
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.alive = true;
+
+    service.ngOnDestroy();
+
+    expect(service.alive).toEqual(false);
   });
 });
