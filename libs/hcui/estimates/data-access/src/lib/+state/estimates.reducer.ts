@@ -205,6 +205,15 @@ export function estimatesReducer(
       state.estimateList.splice(index, 1, action.payload);
       break;
     };
+
+    case EstimatesActionTypes.ClearSelectedEstimate: {      
+      state = {
+        ...state,
+        selectedId: null,
+        selectedEstimateLoaded: false        
+      };
+      break;
+    };
   }
   return state;
 }

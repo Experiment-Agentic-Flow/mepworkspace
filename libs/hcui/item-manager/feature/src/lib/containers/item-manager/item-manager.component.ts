@@ -73,6 +73,9 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
       .subscribe((state) => (this.sidePanelOpen = state));
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
+
+    //Clear the selected estimate when Item manager is opened,this will stop other functions trying to read the selected estimate instead of the selected favorite or custom item.
+    this.stateService.clearSelectedEstimate();
   }
 
   isItemListUrl = () => this.router.url.includes('/mycontent/lists/') || false;
