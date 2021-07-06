@@ -8,10 +8,14 @@ import { Component, Input, OnInit } from '@angular/core';
 export class FavoriteListModalComponent implements OnInit {
   @Input() formData: any;
   @Input() industryList: [];
+  @Input() contentLanguages: [];
+
+  showLanguageSelection;
   
   constructor() { }
 
   ngOnInit(): void {
+    this.showLanguageSelection = !!this.formData.language;
   }
 
 }
