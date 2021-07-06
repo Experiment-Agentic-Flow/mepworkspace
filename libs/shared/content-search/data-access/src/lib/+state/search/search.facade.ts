@@ -41,4 +41,8 @@ export class SearchFacade {
   updateSelectedSearchResults(itemKeys: any[]) {
     this.store.dispatch(SearchActions.searchResultsSelected(itemKeys));
   }
+
+  clearSelectedSearchResults() {
+    this.store.dispatch(SearchActions.clearSearchResultsKeys());
+  }
 }
