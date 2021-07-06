@@ -194,7 +194,7 @@ export function estimatesTakeoffReducer(
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
           children: state.selectedEstimateLineItem.children.map((assemblyItem) =>
-          assemblyItem.id === action.assemblyItem.id ? { ...assemblyItem, quantity: action.assemblyItem.quantity } : assemblyItem
+          assemblyItem.id === action.assemblyItem.id ? { ...assemblyItem, quantity: action.assemblyItem.quantity,quantityManuallyChanged:true } : assemblyItem
           ),
         },
       };

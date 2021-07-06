@@ -43,7 +43,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.columns.find((column) => {
       return column.dataField === this.columnDefinitions.total.dataField;
     }).calculateCellValue = (data) => {
-      return data.quantity * (data.assemblyQuantity || 0);
+      return data.quantity * (this.assemblyQuantity || 0);
     };
 
     this.gridOptions.onRowUpdated = this.onRowUpdated;
