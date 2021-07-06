@@ -112,6 +112,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedWbsNode$: Observable<WbsNode>;
   sizes$ = this.stateService.sizes$;
   FAVORITES_PROVIDER_KEY = 'favorites';
+  isCustomizeAssemblyFeatureFlagEnabled$: Observable<boolean>;
 
   emptyNewCustomItemObject = () => ({
     id: Guid.create().toString(),
@@ -243,7 +244,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.selectedWbsNode$ = EMPTY;
       }
     });
-
+    this.isCustomizeAssemblyFeatureFlagEnabled$ = this.stateService.isCustomizeAssemblyEnabled$;
     this.setupSaveAnnotations();
   }
 
@@ -681,9 +682,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     return !this.activeDrawing.isDigitalDrawing;
   }
 
-//Happens when a drawing is changed from within the drawings-canvas-base component.
-  onHandleOnCanvasDrawingChanged( { drawingId, isScaleSet, isDigitalDrawing, drawingName }){
-    if(this.activeDrawing.id === drawingId && this.isScaleSet === isScaleSet){
+  //Happens when a drawing is changed from within the drawings-canvas-base component.
+  onHandleOnCanvasDrawingChanged({ drawingId, isScaleSet, isDigitalDrawing, drawingName }) {
+    if (this.activeDrawing.id === drawingId && this.isScaleSet === isScaleSet) {
       return;
     }
 
@@ -722,5 +723,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   public onCanvasAnnotationsDeleted({ itemId, itemDescription }) {
     this.deleteTakeoff(itemId, itemDescription || null);
+  }
+
+  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
+    this.stateService.updateAssemblyItem(assemblyItem);
   }
 }

@@ -18,10 +18,11 @@ import * as $ from 'jquery';
 import { RequestOptions } from '../models/request-options';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
+import { MockService } from 'ng-mocks';
 
 describe('EstimateLineItemService', () => {
   const config: EstimateTakeoffConfig = <any>{};
-  const estimateTakeoffFacadeStub = { setSelectedEstimateLineItem() {}, clearSelectedLineItem() {} };
+  const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade);
 
   beforeEach(() => {
     const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{

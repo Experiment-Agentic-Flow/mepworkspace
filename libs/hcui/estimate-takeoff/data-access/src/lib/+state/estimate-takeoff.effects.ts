@@ -1,4 +1,4 @@
-import { concatMap, filter, withLatestFrom, switchMap } from 'rxjs/operators';
+import { concatMap, filter, withLatestFrom, switchMap, count } from 'rxjs/operators';
 import { catchError, map } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -84,21 +84,23 @@ export class EstimateTakeoffEffects {
     )
   );
 
-  takeoffAssemblyQuantityChanged$ = createEffect(() =>
+  calculateAssemblyPriceLabour$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.updateSelectedLineItemQuantity),
+      ofType(EstimateTakeoffActions.updateSelectedLineItemQuantity, EstimateTakeoffActions.updateAssemblyItem),
       withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$),
-      filter(([action, selectedEstimateLineItem]) => action.quantity && selectedEstimateLineItem.isAssembly),
+      filter(([action, selectedEstimateLineItem]) => selectedEstimateLineItem.isAssembly),
       switchMap(([action, selectedEstimateLineItem]) => {
-        return this.estimateItemService.calculateAssemblyPriceLabor(action.quantity, selectedEstimateLineItem).pipe(
-          map((response) => {
-            return EstimateTakeoffActions.assemblyQuantityChangedCalculationSuccess({ calculated: response });
-          }),
-          catchError(() => {
-            this.toastService.error('Assembly price and labor information could not be calculated');
-            return of(EstimateTakeoffActions.assemblyQuantityChangedCalculationFailed());
-          })
-        );
+        return this.estimateItemService
+          .calculateAssemblyPriceLabor(selectedEstimateLineItem.quantity, selectedEstimateLineItem)
+          .pipe(
+            map((response) => {
+              return EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess({ calculated: response });
+            }),
+            catchError(() => {
+              this.toastService.error('Assembly price and labor information could not be calculated');
+              return of(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
+            })
+          );
       })
     )
   );
