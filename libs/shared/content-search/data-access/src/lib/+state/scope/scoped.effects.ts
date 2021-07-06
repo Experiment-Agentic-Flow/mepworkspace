@@ -1,4 +1,4 @@
-import { OnDestroy } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { Actions, createEffect, OnIdentifyEffects, OnRunEffects } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
 import { Observable,  Subject } from 'rxjs';
@@ -6,6 +6,7 @@ import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { createActionWithScope, isScopeAction } from './scope.actions';
 import { ScopeService } from './scope.service';
 
+@Injectable()
 export abstract class ScopedEffects implements OnIdentifyEffects, OnRunEffects, OnDestroy {
   protected readonly scopeActions$: Actions<Action>;
   protected readonly unsubscribe = new Subject<void>();
