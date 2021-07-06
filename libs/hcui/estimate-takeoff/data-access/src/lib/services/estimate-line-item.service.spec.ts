@@ -785,27 +785,26 @@ describe('EstimateLineItemService', () => {
     );
   });
 
-  it('should handle the error request', () => {
+  it('should notify with an update failed message for update request failure', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+    const logsFacade = TestBed.inject(LogsFacade);
     const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
     config.estimateLineItemURI = 'http://estimatelineitem.service';
-    const getStore = (options: AspNetData.Options) => {
+
+    spyOn(logsFacade, 'saveLog');
+    translocoService.translate = jasmine.createSpy('translate').withArgs('estimateTakeoff.changeNotSavedMessage').and.returnValue('changeNotSavedMessage');
+
+    const getMockStore = (options: AspNetData.Options) => {
       const store = new CustomStore(options);
-      const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
-        deferred.resolve(value)
-      );
-      store.load = (): any => {
-        return deferred.promise();
-      };
       return store;
     };
-    const options: AspNetData.Options = {
-      key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
-      loadUrl: 'estimateLineItemURL',
-      errorHandler: (error) => {},
-    };
-    const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+    
+    let configuredOptions :AspNetData.Options;
+    spyOn(AspNetData, 'createStore').and.callFake((options) => {
+      configuredOptions = options;
+      return getMockStore(options);
+    });
+
     const requestOptions: RequestOptions = {
       authorizationToken: 'authorizationToken',
       filterOptions: <FilterOptions>{
@@ -814,14 +813,47 @@ describe('EstimateLineItemService', () => {
       },
     };
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const logsFacade = TestBed.inject(LogsFacade);
-    const translocoService = TestBed.inject(TranslocoService);
-    spyOn(logsFacade, 'saveLog');
-    spyOn(translocoService, 'translate').and.returnValue('changeNotSavedMessage');
-
     service.getDataSourceConfiguration(null, requestOptions);
-    createStoreSpy.calls.first().args[0].errorHandler(<any>{ message: 'error' });
+
+    // Act
+    configuredOptions.onBeforeSend('update', {});
+    configuredOptions.errorHandler(<any>{ message: 'error' });
 
     expect(logsFacade.saveLog).toHaveBeenCalledWith('changeNotSavedMessageerror', 'error');
+  });
+
+  it('should notify with a failed message for non-update request failures', () => {
+    const logsFacade = TestBed.inject(LogsFacade);
+    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+    config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+    spyOn(logsFacade, 'saveLog');
+
+    const getMockStore = (options: AspNetData.Options) => {
+      const store = new CustomStore(options);
+      return store;
+    };
+    
+    let configuredOptions :AspNetData.Options;
+    spyOn(AspNetData, 'createStore').and.callFake((options) => {
+      configuredOptions = options;
+      return getMockStore(options);
+    });
+
+    const requestOptions: RequestOptions = {
+      authorizationToken: 'authorizationToken',
+      filterOptions: <FilterOptions>{
+        catalog: Catalog.Custom,
+        estimateId: 'testEstimateId',
+      },
+    };
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    service.getDataSourceConfiguration(null, requestOptions);
+
+    // Act
+    configuredOptions.onBeforeSend('load', {});
+    configuredOptions.errorHandler(<any>{ message: 'load error' });
+
+    expect(logsFacade.saveLog).toHaveBeenCalledWith('load error', 'error');
   });
 });

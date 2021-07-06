@@ -115,20 +115,23 @@ export class EstimateLineItemService {
       loadUrl += '/custom-items';
     }
 
+    let errorHandlerWithMethod : (error) => void;
     const options: AspNetData.Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
+      onBeforeSend: (method: any, options: any) => {
+        errorHandlerWithMethod = (error) => this.onErrorHandler(method, error);
+        return this.onBeforeSend(method, options, requestOptions)
+      },
       loadUrl: loadUrl,
       deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
       updateUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
-      errorHandler: (error) => this.onErrorHandler(error),
+      errorHandler: (error) => errorHandlerWithMethod(error)
     };
 
     options.loadParams = {
       distinctBy: requestOptions.distinctBy,
       estimateId: requestOptions.filterOptions.estimateId,
     };
-
     const store = AspNetData.createStore(options);
     const loadFunction = this.auditTrailLoadService.getLoadFunction();
 
@@ -242,11 +245,16 @@ export class EstimateLineItemService {
     return options;
   }
 
-  private onErrorHandler(error: Error) {
-    this.logsFacade.saveLog(
-      `${this.translocoService.translate('estimateTakeoff.changeNotSavedMessage')}${error.message}`,
-      'error'
-    );
+  private onErrorHandler(method, error: Error) {
+    if (method === 'update') {
+      this.logsFacade.saveLog(
+        `${this.translocoService.translate('estimateTakeoff.changeNotSavedMessage')}${error.message}`,
+        'error'
+      );
+    }
+    else {
+      this.logsFacade.saveLog(error.message, 'error');
+    }
   }
 
   private buildFilter(filterOptions: FilterOptions) {
