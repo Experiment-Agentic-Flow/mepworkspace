@@ -36,6 +36,7 @@ export enum EstimatesActionTypes {
   FetchThumbNails = '[Estimates]  FetchThumbNails',
   ThumbNailsLoaded = '[Estimates] ThumbNailsLoaded',
   EditEstimateStatus = '[Estimates] EditEstimateStatus',
+  ClearSelectedEstimate = '[Estimates] Clear Selected Estimate'
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
@@ -183,6 +184,11 @@ export class EditEstimateStatus implements Action {
   constructor(public payload: Estimate, public featureScheduleItems: boolean) {}
 }
 
+export class ClearSelectedEstimate implements Action {
+  readonly type = EstimatesActionTypes.ClearSelectedEstimate;
+  constructor() {}
+}
+
 export type EstimatesAction =
   | ApiErrorEstimates
   | LoadEstimates
@@ -211,7 +217,8 @@ export type EstimatesAction =
   | SelectPhysicalDrawing
   | FetchThumbNails
   | ThumbNailsLoaded
-  | EditEstimateStatus;
+  | EditEstimateStatus
+  | ClearSelectedEstimate;
 
 export const fromEstimatesActions = {
   ApiErrorEstimates,
@@ -241,4 +248,5 @@ export const fromEstimatesActions = {
   FetchThumbNails,
   ThumbNailsLoaded,
   EditEstimateStatus,
+  ClearSelectedEstimate
 };
