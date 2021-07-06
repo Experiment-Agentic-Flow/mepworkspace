@@ -1,12 +1,14 @@
 import { Injectable } from '@angular/core';
-import { createColumnOptions } from '@hcworkspace/hcui/shared/ui';
+import { createColumnOptions, createRangeRule } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { AssemblyQuantityCellTemplateComponent } from '../templates/assembly-quantity-cell-template.component';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AssemblyItemsGridDefinition {
-  constructor(private translocoService: TranslocoService) { }
+  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
 
   itemDescription = createColumnOptions({
     alignment: 'left',
@@ -32,8 +34,18 @@ export class AssemblyItemsGridDefinition {
     allowResizing: false,
     caption: this.translocoService.translate('quantity'),
     dataField: 'quantity',
-    cellTemplate: 'precisionTwoCell',
+    customCellTemplate: {
+      templateName: 'assemblyquantitycelltemplate',
+      component: AssemblyQuantityCellTemplateComponent,
+    },
     width: '20%',
+    editorOptions: { format: '#0.00', step: 0 },
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+      }),
+    ],
+    customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
   });
 
   total = createColumnOptions({
@@ -45,4 +57,10 @@ export class AssemblyItemsGridDefinition {
     dataField: 'total',
     width: '20%',
   });
+  
+  localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
+    this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
+      minimumFractionDigits,
+      maximumFractionDigits,
+    });
 }
