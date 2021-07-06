@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 import { Estimate, DuplicateEstimateViewModel } from '../models';
-import { DrawingView } from '@hcworkspace/data-models/estimate-models';
+import { DrawingView, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 
 export enum EstimatesActionTypes {
   ApiErrorEstimates = 'API Error Estimates',
@@ -36,7 +36,10 @@ export enum EstimatesActionTypes {
   FetchThumbNails = '[Estimates]  FetchThumbNails',
   ThumbNailsLoaded = '[Estimates] ThumbNailsLoaded',
   EditEstimateStatus = '[Estimates] EditEstimateStatus',
-  ClearSelectedEstimate = '[Estimates] Clear Selected Estimate'
+  ClearSelectedEstimate = '[Estimates] Clear Selected Estimate',
+  ChangeLaborSavingStatus = '[Estimates] Change Labor Saving Status',
+  LaborUnitsChanged = '[Estimates] Labor Units Changed',
+  RevertEditedEstimateLaborUnits = '[Estimates] Revert Edited Estimate Labor Units',
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
@@ -55,10 +58,6 @@ export class FetchThumbNails implements Action {
 export class ThumbNailsLoaded implements Action {
   readonly type = EstimatesActionTypes.ThumbNailsLoaded;
   constructor(public payload: DrawingView[]) {}
-}
-
-export class EstimateLaborUpdated implements Action {
-  readonly type = EstimatesActionTypes.EstimateLaborUpdated;
 }
 
 export class EstimatesLoaded implements Action {
@@ -140,11 +139,6 @@ export class EstimateEdited implements Action {
   constructor(public payload: Estimate) {}
 }
 
-export class EstimateEditedError implements Action {
-  readonly type = EstimatesActionTypes.EstimateEditedError;
-  constructor(public payload: any) {}
-}
-
 export class DuplicateEstimate implements Action {
   readonly type = EstimatesActionTypes.DuplicateEstimate;
   constructor(public payload: DuplicateEstimateViewModel) {}
@@ -188,6 +182,20 @@ export class ClearSelectedEstimate implements Action {
   readonly type = EstimatesActionTypes.ClearSelectedEstimate;
   constructor() {}
 }
+export class ChangeLaborSavingStatus implements Action {
+  readonly type = EstimatesActionTypes.ChangeLaborSavingStatus;
+  constructor(public payload: boolean) {}
+}
+
+export class LaborUnitsChanged implements Action {
+  readonly type = EstimatesActionTypes.LaborUnitsChanged;
+  constructor(public payload: Estimate, public oldLaborUnits: LaborUnits) {}
+}
+
+export class RevertEditedEstimateLaborUnits implements Action {
+  readonly type = EstimatesActionTypes.RevertEditedEstimateLaborUnits;
+  constructor(public payload: Estimate, public featureScheduleItems: boolean) {}
+}
 
 export type EstimatesAction =
   | ApiErrorEstimates
@@ -208,17 +216,18 @@ export type EstimatesAction =
   | EditEstimate
   | EditEstimateError
   | EstimateEdited
-  | EstimateEditedError
   | DuplicateEstimate
   | DuplicateEstimateError
   | EstimateDuplicated
   | LoadEstimateSuccess
-  | EstimateLaborUpdated
   | SelectPhysicalDrawing
   | FetchThumbNails
   | ThumbNailsLoaded
   | EditEstimateStatus
-  | ClearSelectedEstimate;
+  | ClearSelectedEstimate
+  | ChangeLaborSavingStatus
+  | LaborUnitsChanged
+  | RevertEditedEstimateLaborUnits;
 
 export const fromEstimatesActions = {
   ApiErrorEstimates,
@@ -239,14 +248,15 @@ export const fromEstimatesActions = {
   EditEstimate,
   EditEstimateError,
   EstimateEdited,
-  EstimateEditedError,
   DuplicateEstimate,
   DuplicateEstimateError,
   EstimateDuplicated,
   LoadEstimateSuccess,
-  EstimateLaborUpdated,
   FetchThumbNails,
   ThumbNailsLoaded,
   EditEstimateStatus,
-  ClearSelectedEstimate
+  ClearSelectedEstimate,
+  ChangeLaborSavingStatus,
+  LaborUnitsChanged,
+  RevertEditedEstimateLaborUnits
 };

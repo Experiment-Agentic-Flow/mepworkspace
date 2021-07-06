@@ -16,6 +16,7 @@ import { MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import { Router } from '@angular/router';
 import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { using } from 'jasmine-test-cases';
 
 import * as dialog from 'devextreme/ui/dialog';
 import { skip } from 'rxjs/operators';
@@ -1257,6 +1258,97 @@ describe('FavoriteListsComponent', () => {
 
       expect(component.validateSeedDataJson(objectAsString)).toEqual(null);
       expect(console.error).toHaveBeenCalledWith(`Seed data (test):  Industry cannot be null`);
+    });
+
+    it('should return null and error to the console if any items source is not set', () => {
+      const obj = {
+        '_id': {
+          '$oid': '60ccc3c34135482edccc4f03'
+        },
+        'Name': 'test',
+        'name': 'test',
+        'Industry': 'Test',
+        'CompanyId': null,
+        'SortOrder': null,
+        'Discriminator': 'US',
+        'IsSeedData': false,
+        'Items': [
+          {
+            'SourceId': '10302',
+            'Source': 'BuildingData',
+            'SortOrder': 15,
+            'Description': 'Flush Bushing',
+            'Manufacturer': 'Anvil',
+            'ItemType': 'Bsh'
+          },
+          {
+            'SourceId': '10304',
+            'Source': '',
+            'SortOrder': 17,
+            'Description': 'Test data',
+            'Manufacturer': 'Anvil',
+            'ItemType': 'Bsh'
+          }
+        ]
+      }
+
+      const objectAsString = JSON.stringify(obj);
+
+      spyOn(console,'error');
+
+      expect(component.validateSeedDataJson(objectAsString)).toEqual(null);
+      expect(console.error).toHaveBeenCalledWith(`Seed data item (Test data):  Source cannot be null`);
+    });
+
+    using.cases(
+      ['source','items' ,'description'],
+      ['Source','Items' ,'Description']     
+      )
+    .it('should try both upper and lower case property names', (sourceString,itemsAsString,descriptionString) => {
+      const obj = {
+        '_id': {
+          '$oid': '60ccc3c34135482edccc4f03'
+        },
+        'Name': 'Malleable Iron, Black, 150#, Thread',
+        'Industry': 'Mechanical',
+        'CompanyId': null,
+        'SortOrder': null,
+        'Discriminator': 'US',
+        'IsSeedData': false,
+        itemsAsString: [
+          {
+            'SourceId': '10302',
+            sourceString: 'BuildingData',
+            'SortOrder': 15,
+            descriptionString: 'Flush Bushing',
+            'Manufacturer': 'Anvil',
+            'ItemType': 'Bsh'
+          }
+        ]
+      }
+
+      const objectAsString = JSON.stringify(obj);
+
+      const returnObj = {
+        seedId: '60ccc3c34135482edccc4f03',
+        Name: 'Malleable Iron, Black, 150#, Thread',
+        Industry: DiscriminatorIndustry.Mechanical,      
+        isSeedData: true,
+        itemsAsString: [
+          { 
+            SourceId: '10302',
+            sourceString: 'BuildingData',
+            SortOrder: 15,
+            descriptionString: 'Flush Bushing',
+            Manufacturer: 'Anvil',
+            ItemType: 'Bsh'
+          }
+        ]
+      }
+
+      const result = component.validateSeedDataJson(objectAsString);
+
+      expect(result).toEqual(jasmine.objectContaining(returnObj));
     });
   });
 

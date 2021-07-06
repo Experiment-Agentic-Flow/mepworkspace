@@ -225,6 +225,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       setActiveCanvasCommand(command: any) { },
       updateCurrentAnnotationGroup() { },
       saveNonTakeoffAnnotations() { },
+      isAnnotationScaleUpdated$: of(),
+      updateAnnotationsScale() { }
     };
     await TestBed.configureTestingModule({
       declarations: [
@@ -326,7 +328,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component).toBeTruthy();
     });
-
+   
     it('should set the selected estimate id on ngOnInit', () => {
       const stateService = TestBed.inject(StateService);
       stateService.selectedEstimateId$ = of('Estimate123');
@@ -678,6 +680,19 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.onScaleChanged(<any>{ id: 'test-scale' });
       expect(setScaleSpy).toHaveBeenCalled();
     });
+
+    it('should emit scaleChanged when isAnnotationScaleUpdated$ emits a value on ngOnInit', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const scaleChangedSpy = spyOn(component.scaleChanged, 'emit');
+      component.scaleMultiplier = 2;
+
+      annotationsFacade.isAnnotationScaleUpdated$ = of(true);
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(scaleChangedSpy).toHaveBeenCalled();
+    });
+
   });
 
   describe('Calibration', () => {
@@ -784,7 +799,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('onCalibrateComplete', () => {
-      it('should call saveCalibratedDrawingScale, editDrawingScale and updateAnnotationsAndEstimateItemsForScaleChange from stateService with metric scale', () => {
+      it('should call saveCalibratedDrawingScale, setScaleOnDrawing and updateAnnotationsForScaleChange from AnnotationsFacade with metric scale', () => {
         const stateService = TestBed.inject(StateService);
 
         component.activeDrawing = {
@@ -803,8 +818,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         };
 
         spyOn(stateService, 'saveCalibratedDrawingScale');
-        spyOn(stateService, 'editDrawingScale');
+        spyOn(stateService, 'setScaleOnDrawing');
         spyOn(component, 'onCancelCalibrateScaleEvent');
+        spyOn(component, 'updateAnnotationsForScaleChange');
 
         component.onCalibrateComplete();
 
@@ -813,11 +829,12 @@ describe('DrawingsCanvasBaseComponent', () => {
             name: '10.00cm = 1.00m',
           })
         );
-        expect(stateService.editDrawingScale).toHaveBeenCalled();
+        expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
         expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
+        expect(component.updateAnnotationsForScaleChange).toHaveBeenCalled();
       });
 
-      it('should call saveCalibratedDrawingScale and editDrawingScale from stateService with imperial scale', () => {
+      it('should call saveCalibratedDrawingScale, setScaleOnDrawing from stateService with imperial scale & updateAnnotationsForScaleChange', () => {
         const stateService = TestBed.inject(StateService);
 
         component.activeDrawing = {
@@ -836,8 +853,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         };
 
         spyOn(stateService, 'saveCalibratedDrawingScale');
-        spyOn(stateService, 'editDrawingScale');
+        spyOn(stateService, 'setScaleOnDrawing');
         spyOn(component, 'onCancelCalibrateScaleEvent');
+        spyOn(component, 'updateAnnotationsForScaleChange');
 
         component.onCalibrateComplete();
 
@@ -846,8 +864,9 @@ describe('DrawingsCanvasBaseComponent', () => {
             name: '10.00" = 1\'',
           })
         );
-        expect(stateService.editDrawingScale).toHaveBeenCalled();
+        expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
         expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
+        expect(component.updateAnnotationsForScaleChange).toHaveBeenCalled();
       });
 
       it('isCalibratePaneVisible should be set to false', () => {
@@ -1384,6 +1403,13 @@ describe('DrawingsCanvasBaseComponent', () => {
     expect(component.runEnded.emit).toHaveBeenCalled();
   });
 
+  it('toggleCanvasRefresh() should invoke toggleCanvasRefresh(true) of annotationsFacade', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    spyOn(annotationsFacade, 'toggleCanvasRefresh');
+    fixture.detectChanges();
+    component.toggleCanvasRefresh();
+    expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
+  });
 
   describe('onSelectedDrawingChanged', () => {
     it('should call resetPreviousScale() when onSelectedDrawingChanged() is triggered', fakeAsync(() => {
