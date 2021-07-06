@@ -6,32 +6,59 @@ import { SymbolPointsEntity } from './symbol-points.models';
 
 export const SYMBOL_POINTS_FEATURE_KEY = 'symbolPoints';
 
-export interface State extends EntityState<SymbolPointsEntity> {
-  selectedId?: string | number; // which SymbolPoints record has been selected
-  loaded: boolean; // has the SymbolPoints list been loaded
-  error?: string | null; // last known error (if any)
+
+export interface SymbolPointsState {
+  loaded: boolean,
+  symbolIDs: any[],
+  symbolPoints: any[],
+  IsSymbolPointsLoaded: boolean,
 }
 
+export const initialState: SymbolPointsState = {
+  loaded: false,
+  symbolIDs: [],
+  symbolPoints:[],
+  IsSymbolPointsLoaded: false
+}
 export interface SymbolPointsPartialState {
-  readonly [SYMBOL_POINTS_FEATURE_KEY]: State;
+  readonly [SYMBOL_POINTS_FEATURE_KEY]: SymbolPointsState;
 }
 
 export const symbolPointsAdapter: EntityAdapter<SymbolPointsEntity> = createEntityAdapter<SymbolPointsEntity>();
 
-export const initialState: State = symbolPointsAdapter.getInitialState({
-  // set initial required properties
-  loaded: false,
-});
 
 const symbolPointsReducer = createReducer(
   initialState,
   on(SymbolPointsActions.loadSymbolPoints, (state) => ({ ...state, loaded: false, error: null })),
-  on(SymbolPointsActions.loadSymbolPointsSuccess, (state, { symbolPoints }) =>
-    symbolPointsAdapter.setAll(symbolPoints, { ...state, loaded: true })
-  ),
-  on(SymbolPointsActions.loadSymbolPointsFailure, (state, { error }) => ({ ...state, error }))
+  
+  on(SymbolPointsActions.loadSymbolPointIDsSuccess, (state, action) => ({
+    ...state,
+    symbolIDs: action.payload,
+    loadedSymbolIDs: true,
+   
+  })),
+  on(SymbolPointsActions.loadSymbolPointIDsFailure, (state) => ({
+    ...state,
+    loadedSymbolIDs: false,
+  })),
+
+
+  on(SymbolPointsActions.loadSymbolPointsSuccess, (state, action) => {
+    return {
+      ...state,
+      symbolPoints: action.payload,
+      IsSymbolPointsLoaded: true
+    };
+  }),
+ 
+  on(SymbolPointsActions.loadSymbolPointsFailure, (state) => {
+    return {
+      ...state,
+      IsSymbolPointsLoaded: false
+    };
+  }),
 );
 
-export function reducer(state: State | undefined, action: Action) {
+export function reducer(state: SymbolPointsState | undefined, action: Action) {
   return symbolPointsReducer(state, action);
 }
