@@ -1,3 +1,9 @@
+<div  *ngIf="estimateVersion2 && returnToLaborVisible">
+  <button class="theme-button-primary" id="returnToLabor" (click)="setVisibility('mep-labor')">
+    Back To Labor
+  </button>
+</div>
+
 <div class="breakmaster-container" [ngClass]= "(isNewApplicationNavigationEnabled$ | async) ? 'breakmaster-container-new-navigation' : ''" *ngIf="breakMasterVisible">
   <mep-breakmaster></mep-breakmaster>
 </div>

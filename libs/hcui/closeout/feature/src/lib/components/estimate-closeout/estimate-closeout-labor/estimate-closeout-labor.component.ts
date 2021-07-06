@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { CloseoutStateService } from '@hcworkspace/hcui/closeout/feature';
+import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { Observable } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
