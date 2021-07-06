@@ -7,15 +7,8 @@ import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
-import {
-  Estimate,
-  draft,
-  EstimateViewModel,
-  LaborUnits,
-  MeasurementSystem,
-  ContentLanguage,
-} from '@hcworkspace/hcui/estimates/data-access';
-import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguage } from '@hcworkspace/hcui/estimates/data-access';
+import { Region, DiscriminatorIndustry, ContentLanguage as ContentLanguageEnum } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { locale } from 'devextreme/localization';
 import { StateService } from '../../application-services/state.service';
@@ -61,14 +54,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   translationEstimates: any;
   localizationLanguage = 'en-US';
 
-  frenchContentLanguage: ContentLanguage = {
-    key: 'fr-CH',
-    displayName: this.translocoService.translate('estimates.languageFrenchSwitzerland'),
-  };
-  germanContentLanguage: ContentLanguage = {
-    key: 'de-CH',
-    displayName: this.translocoService.translate('estimates.languageGermanSwitzerland'),
-  };
+  frenchContentLanguage: ContentLanguage = { key: ContentLanguageEnum.FRCH, displayName: this.translocoService.translate('estimates.languageFrenchSwitzerland') };
+  germanContentLanguage: ContentLanguage = { key: ContentLanguageEnum.DECH, displayName: this.translocoService.translate('estimates.languageGermanSwitzerland') };
   preselectedContentLanguage = 'en';
   contentLanguages: ContentLanguage[] = [this.frenchContentLanguage, this.germanContentLanguage];
   isContentLanguageSelectionDisabled = false;
