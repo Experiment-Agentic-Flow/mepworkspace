@@ -130,10 +130,12 @@ export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
       });
     }
   }
+  
   onSaveLabor(e: LaborPayloadModel) {
     this.aptrinsicHandleLaborChange(e);
     this.closeoutFacade.saveLabor(e);
   }
+
   ngOnDestroy(): void {
     this.alive = false;
   }
