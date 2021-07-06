@@ -7,7 +7,7 @@ import {
 } from './symbol-points.reducer';
 
 // Lookup the 'SymbolPoints' feature state managed by NgRx
-export const getSymbolPointsState = createFeatureSelector<SymbolPointsPartialState, State>(SYMBOLPOINTS_FEATURE_KEY);
+export const getSymbolPointsState = createFeatureSelector<SymbolPointsPartialState, State>(SYMBOL_POINTS_FEATURE_KEY);
 
 const { selectAll, selectEntities } = symbolPointsAdapter.getSelectors();
 
