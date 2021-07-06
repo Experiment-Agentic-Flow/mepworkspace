@@ -19,6 +19,7 @@ import { By } from '@angular/platform-browser';
 describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
   const stateService: StateService = <any>{
     accessToken$: EMPTY,
+    isLineItemDescriptionUniqueError$: EMPTY,
     addEstimateItem() {},
     createEstimateLineItem() {},
     currencySymbol$: of(),
@@ -396,5 +397,24 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       .query(By.directive(TakeoffAddCustomItemComponent))
       .injector.get(TakeoffAddCustomItemComponent);
     expect(addCustomItemSlider.isSliderOpen).toBeFalsy();
+  });
+
+  it('should set isLineItemDescriptionUniqueError to true when isLineItemDescriptionUniqueError$  given with true', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isLineItemDescriptionUniqueError$ = of(true);
+
+    const dataSource = <any>{
+      store() {},
+      reload() {},
+    };
+
+    const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    component.isLineItemDescriptionUniqueError = false;
+    component.itemsDataSource = dataSource;
+    component.isCustomFormSubmitted = true;
+    fixture.detectChanges();
+
+    expect(component.isLineItemDescriptionUniqueError).toEqual(true);
   });
 });
