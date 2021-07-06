@@ -1,4 +1,4 @@
-<div class="breakmaster-container" *ngIf="breakMasterVisible">
+<div class="breakmaster-container" [ngClass]= "(isNewApplicationNavigationEnabled$ | async) ? 'breakmaster-container-new-navigation' : ''" *ngIf="breakMasterVisible">
   <mep-breakmaster></mep-breakmaster>
 </div>
 
