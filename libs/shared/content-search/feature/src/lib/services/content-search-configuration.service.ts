@@ -5,13 +5,8 @@ import { ContentSearchOptions } from "../models/content-search-options";
 @Injectable({ providedIn: 'root' })
 export class ContentSearchConfigurationService {
 
-  private contentSearchOptions = new ContentSearchOptions();
-  public get options() {
-    return this.contentSearchOptions;
-  }
-
   constructor() {
-    this.contentSearchOptions = new ContentSearchOptions();
+    
   }
 
   validateProviderConfig(providerConfig: ContentSearchProviderConfig) {
@@ -25,14 +20,5 @@ export class ContentSearchConfigurationService {
     if (providerConfig.searchAdapter.paginationMode === 'server' && !providerConfig.searchAdapter.runPagedSearchQuery) {
       throw new Error('Invalid adapter configuration. Adapter implementation missing: runPagedSearchQuery');
     }
-  }
-
-  /**
-   * Resets content search options to their defaults. 
-   * 
-   * Called automatically when the component is destroyed.
-  */
-  resetContentSearchOptions() {
-    this.contentSearchOptions = new ContentSearchOptions();
   }
 }

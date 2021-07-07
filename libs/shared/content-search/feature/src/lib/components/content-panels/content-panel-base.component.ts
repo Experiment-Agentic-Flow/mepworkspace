@@ -8,7 +8,6 @@ import { ComponentCreatorService } from '../../services/component-creator.servic
   template: '<div></div>'
 })
 export abstract class ContentPanelBase<T>  {
-
   @ViewChild(ContentHostDirective, { static: true }) contentHost: ContentHostDirective;
 
   constructor(private componentCreator: ComponentCreatorService) { }
@@ -18,6 +17,7 @@ export abstract class ContentPanelBase<T>  {
       .subscribe(component => {
         this.bindComponentInputs(component);
         this.bindComponentOutputs(component);
+        this.componentReady();
       });
   }
 
@@ -26,4 +26,6 @@ export abstract class ContentPanelBase<T>  {
   abstract bindComponentInputs(component: T);
 
   abstract bindComponentOutputs(component: T);
+
+  abstract componentReady();
 }
