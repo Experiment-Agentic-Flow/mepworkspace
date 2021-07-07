@@ -6,6 +6,7 @@ import { CompanySettings, ContentProvider, DiscriminatorIndustry, FeatureToggleD
 import { StateService } from '@hcworkspace/hcui/item-manager/feature';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { map } from 'rxjs/operators';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Injectable({
   providedIn: 'root'
@@ -24,6 +25,7 @@ export class ItemManagerStateService extends StateService {
     private licenseFacade: LicenseFacade,
     private contentProviderFactory: ContentProviderFactory,
     private applicationSettingsFacade: ApplicationSettingsFacade,
+    private estimatesFacade: EstimatesFacade
   ) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -35,5 +37,9 @@ export class ItemManagerStateService extends StateService {
     this.companySettings$ = this.applicationSettingsFacade.companySettings$;
     this.importFavourites$ = featureFlagData$.pipe(map((data) => data.TruEst_ImportFavourites));
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
+  }
+
+  clearSelectedEstimate(){
+    this.estimatesFacade.clearSelectedEstimate();
   }
 }
