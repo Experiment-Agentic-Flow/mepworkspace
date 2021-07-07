@@ -20,6 +20,7 @@ describe('CustomItemGridComponent', () => {
         selection: {},
         toolbarOptions: {},
         stateStoring: {},
+        errorRowEnabled:{},
       };
     };
 
@@ -204,6 +205,34 @@ describe('CustomItemGridComponent', () => {
     expect(deselectSpy).toHaveBeenCalledTimes(1);
   });
 
+  it('should hide the error row message on grid',()=>{
+    const stateservice = TestBed.inject(StateService);
+    stateservice.contentViewType$ = of(ContentViewType.UK);
+    const fixture = TestBed.createComponent(CustomItemGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource =<any>{};
+    component.deselectRow = of(false);
+
+    fixture.detectChanges();
+
+    expect(component.gridOptions.errorRowEnabled).toBeFalsy();
+
+  })
+  
+  it('should change cell to previous value when error occurs',()=>{
+    const stateservice =TestBed.inject(StateService);
+    stateservice.contentViewType$ = of(ContentViewType.UK);
+    const fixture =TestBed.createComponent(CustomItemGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = <any>{};
+    component.deselectRow = of(false);
+
+    fixture.detectChanges();
+    const grid = { component: { cancelEditData: jasmine.createSpy('cancelEditData') } }
+    component.gridOptions.onDataErrorOccurred(<any>grid);
+    expect(grid.component.cancelEditData).toHaveBeenCalled();
+  })
+  
   describe('Grid toolbar items', () => {
     it('should create custom item on toolbar button click', () => {
       const stateservice = TestBed.inject(StateService);
