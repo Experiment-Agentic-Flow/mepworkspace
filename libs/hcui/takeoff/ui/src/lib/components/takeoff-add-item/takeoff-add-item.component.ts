@@ -37,6 +37,7 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   @Input() isServerSideCalculationsEnabled: boolean;
   @Input() sizes: string[] = [];
   @Input() isFormSubmitted: boolean = false;
+  @Input() isCustomizeAssemblyEnabled: boolean;
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
@@ -45,6 +46,7 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   @Output() measureTypeChanged = new EventEmitter();
   @Output() manageWbsOptionClicked = new EventEmitter();
   @Output() sizeChanged = new EventEmitter<string>();
+  @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem>();
 
   public get quantityControl() {
     return this.itemQuantity?.quantityForm?.get('quantity') || undefined;
@@ -93,7 +95,11 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
     this.estimateLineItemQuantityChanged.emit(quantity);
   }
 
-  onFormSubmit() {
+  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
+    this.assemblyItemChanged.emit(assemblyItem);
+  }
+  
+  onFormSubmit() { 
     this.isFormSubmitted = true;
 
     if (!this.itemForm?.valid || !this.itemQuantity.quantityForm.valid) {

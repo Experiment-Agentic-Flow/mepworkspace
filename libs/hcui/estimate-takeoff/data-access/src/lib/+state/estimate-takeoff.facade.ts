@@ -59,4 +59,8 @@ export class EstimateTakeoffFacade {
   setSelectedLineItemSize(size: string) {
     this.store.dispatch(EstimateTakeoffActions.setSelectedLineItemSize({ size }));
   }
+  
+  updateAssemblyItem(assemblyItem: EstimateLineItem) {
+    this.store.dispatch(EstimateTakeoffActions.updateAssemblyItem({ assemblyItem }));
+  }
 }

@@ -132,7 +132,7 @@ describe('ItemManagerService', () => {
 
   describe('Save Favorite Lists', () => {
     it('should emit the added favorite list', () =>{
-      let mockFavoriteList : FavoriteViewModel = {id: '100', name: 'favorite-list', industry: DiscriminatorIndustry.Electrical };
+      const mockFavoriteList = <any>{id: '100', name: 'favorite-list', industry: DiscriminatorIndustry.Electrical };
       const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
       config.favoriteURI = 'http://itemmanager.service/itemmanager';
 

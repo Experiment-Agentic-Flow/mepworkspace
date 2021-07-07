@@ -3,14 +3,21 @@ import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { of } from 'rxjs';
 import { TakeoffView, TakeoffDataModel } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffService } from '@hcworkspace/hcui/old-takeoff/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { hot } from 'jasmine-marbles/es6';
+
 
 describe('SharedDrawingsStateService', () => {
-
+  const licenseFacadeStub = <any>{
+    featureFlagData$: of()
+  }
+  
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         SharedDrawingsStateService,
         { provide: TakeoffService, useValue: {} },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ]
     });
   });
@@ -117,5 +124,16 @@ describe('SharedDrawingsStateService', () => {
       expect(result[0]).toEqual(false);
     });
   })
+
+  describe('lcFeatures$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Features: value } });
+        const subject = TestBed.inject(SharedDrawingsStateService);
+        expect(subject.lcFeatures$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
 
 });
