@@ -18,12 +18,16 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
     if (value) {
       this.currentTopBarElements = value;
     }
+    else {
+      this.currentTopBarElements = this.defaultTopBarElements;
+    }
   }
-  currentTopBarElements: TopBarElements = {
+  defaultTopBarElements: TopBarElements = {
     isGainsightIconHidden: false,
     isMenuIconAndEstimateNameHidden: false,
     isSettingsCogHidden: false,
   };
+  currentTopBarElements: TopBarElements;
   showTopNav = false;
   alive = true;
   menuItems$: Observable<{ text: string; link: string; dataTest: string }[]>;
@@ -41,6 +45,7 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
     private productSetup: ProductSetupService,
     public navigationService: NavigationService,
   ) {
+    this.topBarElements = this.defaultTopBarElements;
     this.router.events
       .pipe(
         takeWhile(() => this.alive),
