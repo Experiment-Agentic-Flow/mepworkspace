@@ -361,7 +361,8 @@
       "polygon": "Polygon",
       "dimension": "Dimension",
       "rectangleWorkspace": "Rectangular Workspace",
-      "highlighter": "Highlighter"
+      "highlighter": "Highlighter",
+      "count": "Count"
     },
     "drawingScale": {
       "noScale": "No Scale",
