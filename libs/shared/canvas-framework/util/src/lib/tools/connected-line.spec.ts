@@ -2,6 +2,7 @@ import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
@@ -23,8 +24,7 @@ describe('Connected Line Tool', () => {
     };
 
     FabricExtensionsAnnotationCanvas.initialize(true);
-    ActiveCanvas.canvas = new fabric.AnnotationCanvas('');
-    spyOn(ActiveCanvas.canvas, 'requestRenderAll');
+    ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveTool.tool.name = 'connectedLine';
     ConnectedLineTool.bindToolConnectedLine();
 
@@ -58,7 +58,7 @@ describe('Connected Line Tool', () => {
   }
 
   function fireCustomEndRun(args?) {
-    CanvasMocks.fireEndRun(ActiveCanvas.canvas, args);
+    CanvasMocks.fireEndRun(ActiveCanvas.canvas, args || {});
   }
 
   /**
@@ -101,6 +101,9 @@ describe('Connected Line Tool', () => {
       { propName: 'workspaceId', expected: '' },
     ].forEach((testCase) =>
       it(`should reset options.${testCase.propName} to ${testCase.expected}`, function () {
+        const initialGroupId = ActiveTool.tool.groupId;
+        const initialIsAddition = ActiveTool.tool.isAddition;
+
         ActiveTool.tool.groupId = 'testGroupId';
         ActiveTool.tool.isAddition = true;
 
@@ -114,6 +117,9 @@ describe('Connected Line Tool', () => {
 
         fireCustomEndRun();
         expect(options[testCase.propName]).toEqual(testCase.expected);
+
+        ActiveTool.tool.groupId = initialGroupId;
+        ActiveTool.tool.isAddition = initialIsAddition;
       })
     );
   });

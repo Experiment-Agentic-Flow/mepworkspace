@@ -94,6 +94,7 @@ describe('PointGroupTool', () => {
 
       it('should build cicles as takeoff', () => {
         const initialTakeoffId = ActiveTool.tool.takeoffId;
+        const initialTakeoffItem = ActiveTool.tool.takeoffItem;
 
         ActiveTool.tool.takeoffId = 'test_takeoffId';
 
@@ -108,7 +109,7 @@ describe('PointGroupTool', () => {
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
           ordinal: 1,
           decorationText: null,
-          takeoffItem: undefined,
+          takeoffItem: null,
           width: 25,
           height: 25,
         });
@@ -125,7 +126,7 @@ describe('PointGroupTool', () => {
           counted: true,
           takeoffId: 'test_takeoffId',
           decorationText: null,
-          takeoffItem: undefined,
+          takeoffItem: null,
           width: 25,
           height: 25,
           selectable: false,
@@ -135,6 +136,7 @@ describe('PointGroupTool', () => {
         expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalled();
 
         ActiveTool.tool.takeoffId = initialTakeoffId;
+        ActiveTool.tool.takeoffItem = initialTakeoffItem;
       });
 
       it('should build circles', () => {
@@ -155,17 +157,17 @@ describe('PointGroupTool', () => {
         const addedPoint = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0])[0];
 
         expect(addedPoint).toEqual({
-          groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
-          type: 'circle',
-          left: 2,
-          top: 3,
-          groupId: 'newTestGuid',
-          ordinal: 1,
           counted: true,
           decorationText: null,
-          width: 25,
+          groupId: 'newTestGuid',
+          groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
           height: 25,
+          left: 2,
+          ordinal: 1,
           selectable: false,
+          top: 3,
+          type: 'circle',
+          width: 25,
         });
 
         expect(PolarUtils.getPointerOrPolarCoords).not.toHaveBeenCalled();
