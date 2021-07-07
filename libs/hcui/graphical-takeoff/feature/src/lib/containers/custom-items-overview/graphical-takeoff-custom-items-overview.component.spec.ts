@@ -19,7 +19,6 @@ import { By } from '@angular/platform-browser';
 describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
   const stateService: StateService = <any>{
     accessToken$: EMPTY,
-    isLineItemDescriptionUniqueError$: EMPTY,
     addEstimateItem() {},
     createEstimateLineItem() {},
     currencySymbol$: of(),
@@ -46,6 +45,8 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     toggleManageWbsSlider() {},
     featureServerSideCalculations$: EMPTY,
     featureNewApplicationNavigation$: of(false),
+    isLineItemDescriptionUniqueError$ : of(true),
+    setIsLineItemDescriptionUniqueError(isExists: boolean){}
   };
 
   const config: EstimateTakeoffConfig = <any>{
@@ -400,21 +401,18 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
   });
 
   it('should set isLineItemDescriptionUniqueError to true when isLineItemDescriptionUniqueError$  given with true', () => {
-    const stateService = TestBed.inject(StateService);
     stateService.isLineItemDescriptionUniqueError$ = of(true);
-
-    const dataSource = <any>{
-      store() {},
-      reload() {},
-    };
-
-    const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
-    const component = fixture.componentInstance;
-    component.isLineItemDescriptionUniqueError = false;
-    component.itemsDataSource = dataSource;
-    component.isCustomFormSubmitted = true;
     fixture.detectChanges();
 
     expect(component.isLineItemDescriptionUniqueError).toEqual(true);
+  });
+
+  it('should call setIsLineItemDescriptionUniqueError with false on onCreateCustomItem', () => {
+    const setUniqueValidationSpy = spyOn(stateService, 'setIsLineItemDescriptionUniqueError');
+    fixture.detectChanges();
+    component.onCreateCustomItem();
+
+    expect(setUniqueValidationSpy).toHaveBeenCalledWith(false);
+
   });
 });

@@ -34,6 +34,7 @@ export class EstimateTakeoffEffects {
           catchError((err) => {
             if(err.status===409)
             {
+              this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
               return of(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({isError:true}));
             }
             else
