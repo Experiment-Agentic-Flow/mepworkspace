@@ -98,10 +98,12 @@ describe('EstimateTakeoffEffects', () => {
       spyOn(estimateItemService, 'createEstimateLineItem').and.returnValue(throwError(errorMessage));
 
       const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'error');
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
       effect.createEstimateLineItem$.subscribe((result) => {
+        expect(createToastSpy).toHaveBeenCalledTimes(1);
         expect(result).toEqual(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }));
       });
     });

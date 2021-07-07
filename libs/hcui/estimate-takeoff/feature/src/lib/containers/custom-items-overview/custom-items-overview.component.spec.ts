@@ -58,6 +58,7 @@ describe('CustomItemsOverviewComponent', () => {
     isLineItemCreated$: EMPTY,
     isLineItemError$: EMPTY,
     isLineItemDescriptionUniqueError$: EMPTY,
+    setIsLineItemDescriptionUniqueError(isExists: boolean){}
   };
 
   let toastServiceStub: ToastService = <any>{
@@ -445,5 +446,29 @@ describe('CustomItemsOverviewComponent', () => {
     fixture.detectChanges();
 
     expect(component.isLineItemDescriptionUniqueError).toEqual(true);
+  });
+
+  
+  it('should call setIsLineItemDescriptionUniqueError with false on onCreateCustomItem', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+
+    const dataSource = <any>{
+      store() {},
+      reload() {},
+    };
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    component.isLineItemDescriptionUniqueError = false;
+    component.itemsDataSource = dataSource;
+    component.isCustomFormSubmitted = true;
+    const spinnerSourceSpy = spyOn(estimateTakeoffFacade, 'setIsLineItemDescriptionUniqueError');
+
+    fixture.detectChanges();
+
+    component.onCreateCustomItem();
+    //expect(component.isCreateCustomItemSliderOpened).toEqual(true);
+    expect(spinnerSourceSpy).toHaveBeenCalledWith(false);
+
   });
 });
