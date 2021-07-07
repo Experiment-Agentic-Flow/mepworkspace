@@ -8,7 +8,9 @@ import { of, EMPTY } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('ItemManagerStateService', () => {
-  let licenseFacade: Partial<LicenseFacade>;
+  const licenseFacade = {
+    featureFlagData$: of()
+  }
 
   const appSettingsFacadeStub = {
     region$: EMPTY,
@@ -17,19 +19,17 @@ describe('ItemManagerStateService', () => {
     }
   };
 
-  const estimateFacadeSub = {
+  const estimateFacadeStub = {
     clearSelectedEstimate(){}
   }
 
   beforeEach(() => {
-    licenseFacade = {};
-
     TestBed.configureTestingModule({
       providers: [ItemManagerStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: ContentProviderFactory, useValue: {} },
         { provide: ApplicationSettingsFacade, useFactory: () =>  appSettingsFacadeStub },
-        { provide: EstimatesFacade, useFactory: () =>  estimateFacadeSub },
+        { provide: EstimatesFacade, useFactory: () =>  estimateFacadeStub },
       ],
     });
   });
@@ -46,11 +46,10 @@ describe('ItemManagerStateService', () => {
   
   describe('clearSelectedEstimate', () => {    
       it(`should call clearSelectedEstimate on the estimate facade`, () => {
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_ImportFavourites: true } });
         const subject = TestBed.inject(ItemManagerStateService);
-        const estimatesSub = TestBed.inject(EstimatesFacade);
+        const estimatesStub = TestBed.inject(EstimatesFacade);
 
-        const facadeSpy = spyOn(estimatesSub, 'clearSelectedEstimate');
+        const facadeSpy = spyOn(estimatesStub, 'clearSelectedEstimate');
 
         subject.clearSelectedEstimate();
         
