@@ -212,6 +212,15 @@ export function estimatesReducer(
       };
       break;
     }
+
+    case EstimatesActionTypes.ClearSelectedEstimate: {      
+      state = {
+        ...state,
+        selectedId: null,
+        selectedEstimateLoaded: false        
+      };
+      break;
+    };
   }
   return state;
 }

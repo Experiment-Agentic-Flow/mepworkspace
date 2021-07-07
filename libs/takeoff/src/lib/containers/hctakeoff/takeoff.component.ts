@@ -128,6 +128,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   collapseVisible = true;
   isUkLicense: boolean;
   isEUContent: boolean;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   constructor(
     private settingsService: SettingsService,
@@ -176,6 +177,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         this.collapsePanel();
       }
     });
+
+    this.isNewApplicationNavigationEnabled$ = this.takeoffStateService.featureNewApplicationNavigation$;
   }
 
   private streamActiveScale() {
