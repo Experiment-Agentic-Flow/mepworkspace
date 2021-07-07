@@ -1,7 +1,15 @@
 import {
   InitialFeatureFlagSuccess,
   FeatureFlagsByGroupSuccess,
-  NewCustomerSelection, LicenseSelected, LicenseCheckedOut, CustomerClaimAdded, ValidateLicense, LicenseValid, ValidationError, TrialRequestSuccess, TrialRequestError
+  NewCustomerSelection,
+  LicenseSelected,
+  LicenseCheckedOut,
+  CustomerClaimAdded,
+  ValidateLicense,
+  LicenseValid,
+  ValidationError,
+  TrialRequestSuccess,
+  TrialRequestError,
 } from './license.actions';
 import { LicenseState, initialStateLicense, licenseReducer } from './license.reducer';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
@@ -16,7 +24,7 @@ describe('License Reducer', () => {
       userId: uid,
       email: email,
       customerId: cid,
-      sku: sku
+      sku: sku,
     });
   });
 
@@ -206,9 +214,9 @@ describe('License Reducer', () => {
       flagsByGroupLoaded: true,
       featureData: <any>{
         IndirectLabor: true,
-        TruestEventLog: false
+        TruestEventLog: false,
       },
-      hasNewApplicationNavigation:false
+      hasNewApplicationNavigation: false,
     };
 
     const result: LicenseState = licenseReducer(currentState, action);

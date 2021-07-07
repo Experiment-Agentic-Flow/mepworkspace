@@ -18,6 +18,9 @@ describe('WrapperAppComponent', () => {
     const licenseFacadeStub: LicenseFacade = <any>{
       get featureNewApplicationNavigation$() {
         return EMPTY;
+      },
+      get flagsLoaded$() {
+        return EMPTY;
       }
     };
 
@@ -43,7 +46,7 @@ describe('WrapperAppComponent', () => {
   it('should set the newLayout parameter to true if the NewApplicationNavigation flag is present', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(true));
-
+    spyOnProperty(licenseFacade, 'flagsLoaded$').and.returnValue(of(true));
     fixture = TestBed.createComponent(WrapperAppComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -55,7 +58,7 @@ describe('WrapperAppComponent', () => {
   it('should set the newLayout parameter to false if the NewApplicationNavigation flag is not present', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(false));
-
+    spyOnProperty(licenseFacade, 'flagsLoaded$').and.returnValue(of(true));
     fixture = TestBed.createComponent(WrapperAppComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -67,7 +70,7 @@ describe('WrapperAppComponent', () => {
   it('should set the body height to 100% if the NewApplicationNavigation flag is present', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(true));
-
+    spyOnProperty(licenseFacade, 'flagsLoaded$').and.returnValue(of(true));
     fixture = TestBed.createComponent(WrapperAppComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
