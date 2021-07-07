@@ -20,6 +20,7 @@ class LaborMockComponent {
   @Input() currencySymbol$: Observable<string>;
   @Input() currency$: Observable<string>;
   @Input() subSection: string;
+  @Input() estimateVersion2: boolean;
 }
 @Component({ template: '', selector: 'mep-subgrouplist' })
 class SubgrouplistMockComponent {
