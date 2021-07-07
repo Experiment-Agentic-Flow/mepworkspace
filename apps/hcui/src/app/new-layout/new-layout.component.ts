@@ -17,7 +17,7 @@ import { AptrinsicService } from '@hcworkspace/gainsight';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AppState, Storage } from '../+state/app.reducer';
 import { DxLoadMessages } from '../dx-load-message.model';
-import { MenuType } from '@hcworkspace/data-models/estimate-models';
+import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-new-layout',
@@ -25,9 +25,6 @@ import { MenuType } from '@hcworkspace/data-models/estimate-models';
   styleUrls: ['./new-layout.component.scss']
 })
 export class NewLayoutComponent implements OnInit, OnDestroy {
-  @Input() isGainsightIconHidden : boolean;
-  @Input() isSettingsCogHidden : boolean;
-  @Input() isMenuIconAndEstimateNameHidden : boolean;
   sidebarWidth = "229px";
   isSidebarExpanded = true;
   isSidebarShown = false;
@@ -40,6 +37,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
   isMarginTopShown: boolean;
   routesWithMarginTop = ['/drawings', '/systems'];
   menuType: MenuType;
+  topBarElements: TopBarElements;
   activeMenu :string;
 
   constructor(
@@ -147,6 +145,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
     ).subscribe((event) => {
       if (event instanceof ActivationStart) {
         this.menuType = event.snapshot.data.menuType;
+        this.topBarElements = event.snapshot.data.topBarElements;
       }
     });
   }

@@ -10,7 +10,7 @@ import {
   ApplicationSettingsFacade,
   ApplicationSettingsConfigService,
 } from '@hcworkspace/application-settings';
-import { LocalesRecord, MenuType } from '@hcworkspace/data-models/estimate-models';
+import { LocalesRecord, MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -63,7 +63,17 @@ describe('NewLayoutComponent', () => {
     routes = [
       { path: 'takeoff', component: StubComponent },
       { path: 'ticksheet', component: StubComponent },
-      { path: 'eula', component: StubComponent },
+      {
+        path: 'eula',
+        component: StubComponent,
+        data: {
+          topBarElements: <TopBarElements>{
+            isGainsightIconHidden: true,
+            isSettingsCogHidden: true,
+            isMenuIconAndEstimateNameHidden: true,
+          },
+        },
+      },
       { path: 'region', component: StubComponent },
       { path: 'customers', component: StubComponent },
       { path: 'estimate-takeoff', component: StubComponent, data: { menuType: MenuType.Estimates } },
@@ -276,7 +286,7 @@ describe('NewLayoutComponent', () => {
     expect(subject.isSidebarExpanded).toEqual(true);
   });
 
-  it('should set menyType Estimates when route url is /estimates', async (done) => {
+  it('should set menuType Estimates when route url is /estimates', async (done) => {
     const router: Router = TestBed.inject(Router);
     const fixture = TestBed.createComponent(NewLayoutComponent);
     const subject = fixture.componentInstance;
@@ -284,6 +294,22 @@ describe('NewLayoutComponent', () => {
 
     router.navigate(['/estimate-takeoff']).then(() => {
       expect(subject.menuType).toBe(MenuType.Estimates);
+      done();
+    });
+  });
+
+  it('should set the specific topBarElements of the /eula route', async (done) => {
+    const router: Router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(NewLayoutComponent);
+    const subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    router.navigate(['/eula']).then(() => {
+      expect(subject.topBarElements).toEqual({
+        isGainsightIconHidden: true,
+        isSettingsCogHidden: true,
+        isMenuIconAndEstimateNameHidden: true,
+      });
       done();
     });
   });

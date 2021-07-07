@@ -1,5 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
+import { TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
@@ -13,9 +14,16 @@ import { ProductSetupService } from '../services/product-setup.service';
   styleUrls: ['./top-navigation.component.scss'],
 })
 export class TopNavigationComponent implements OnInit, OnDestroy {
-  @Input() isGainsightIconHidden : boolean;
-  @Input() isSettingsCogHidden : boolean;
-  @Input() isMenuIconAndEstimateNameHidden : boolean;
+  @Input('topBarElements') set topBarElements(value: TopBarElements) {
+    if (value) {
+      this.currentTopBarElements = value;
+    }
+  }
+  currentTopBarElements: TopBarElements = {
+    isGainsightIconHidden: false,
+    isMenuIconAndEstimateNameHidden: false,
+    isSettingsCogHidden: false,
+  };
   showTopNav = false;
   alive = true;
   menuItems$: Observable<{ text: string; link: string; dataTest: string }[]>;

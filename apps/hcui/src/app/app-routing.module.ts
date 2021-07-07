@@ -54,7 +54,7 @@ import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/sh
 import { AccessGuard } from './services/guards/access.guard';
 import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { CanvasFrameworkResolver } from '@hcworkspace/canvas';
-import { MenuType } from '@hcworkspace/data-models/estimate-models';
+import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { settingsRoutes } from '@hcworkspace/shared/settings/feature';
 
 
@@ -109,15 +109,51 @@ const appRoutes: Routes = [
     component: MepCustomerComponent,
     canActivate: [MepAuthenticateGuard],
     resolve: { CustomerResolverService },
+    data: {
+      topBarElements: <TopBarElements>{
+        isGainsightIconHidden: true,
+        isSettingsCogHidden: true,
+        isMenuIconAndEstimateNameHidden: true,
+      },
+    },
   },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   {
     path: 'eula',
     loadChildren: () =>
       import('@hcworkspace/shared/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
+    data: {
+      topBarElements: <TopBarElements>{
+        isGainsightIconHidden: true,
+        isSettingsCogHidden: true,
+        isMenuIconAndEstimateNameHidden: true,
+      },
+    },
   },
-  { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthenticateGuard] },
-  { path: 'companysettings', component: RegionSelectionComponent, canActivate: [MepAuthenticateGuard] },
+  {
+    path: 'region',
+    component: RegionSelectionComponent,
+    canActivate: [MepAuthenticateGuard],
+    data: {
+      topBarElements: <TopBarElements>{
+        isGainsightIconHidden: true,
+        isSettingsCogHidden: true,
+        isMenuIconAndEstimateNameHidden: true,
+      },
+    },
+  },
+  {
+    path: 'companysettings',
+    component: RegionSelectionComponent,
+    canActivate: [MepAuthenticateGuard],
+    data: {
+      topBarElements: <TopBarElements>{
+        isGainsightIconHidden: false,
+        isSettingsCogHidden: false,
+        isMenuIconAndEstimateNameHidden: true,
+      },
+    },
+  },
   {
     path: 'mcaaauthentication',
     component: McaaAuthenticationComponent,
