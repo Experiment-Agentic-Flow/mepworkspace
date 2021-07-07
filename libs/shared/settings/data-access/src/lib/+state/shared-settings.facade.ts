@@ -32,7 +32,6 @@ export class SharedSettingsFacade {
   }
 
   public loadSelectedSymbolPoints(){
-    debugger
     this.store.dispatch(sharedSettingsActions.LoadSelectedSymbolPoints());
   }
 
