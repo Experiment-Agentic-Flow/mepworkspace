@@ -7,10 +7,10 @@ import { Observable } from 'rxjs';
   styleUrls: ['./symbol-points.component.scss']
 })
 export class SymbolPointsComponent implements OnInit {
-  symbolPoints$: Observable<any[]>;
+  // symbolPoints$: Observable<any[]>;
   selectedSymbolPoints: any = [];
   symbolPoints:any = [];
-  selectedSymbolPoints$: Observable<any[]>;
+  // selectedSymbolPoints$: Observable<any[]>;
   constructor(
     // private settingsFacade: SharedSettingsFacade,
     private stateService: StateService
@@ -19,20 +19,33 @@ export class SymbolPointsComponent implements OnInit {
   ngOnInit() {
     // this.stateService.loadAllSymbolPoints();
     this.stateService.loadSelectedSymbolPoints();
-    this.symbolPoints$ = this.stateService.allSymbolPoints$
-    this.symbolPoints$.subscribe(symbolPoints => {
+    // this.symbolPoints$ = this.stateService.allSymbolPoints$
+    this.stateService.allSymbolPoints$.subscribe(symbolPoints => {
       this.symbolPoints = symbolPoints;
-      this.selectedSymbolPoints$ = this.stateService.selectedSymbolPoints$;
     });
-    this.selectedSymbolPoints$.subscribe(selectedSymbolPoints => {
+    // this.selectedSymbolPoints$ = this.stateService.selectedSymbolPoints$;
+    this.stateService.selectedSymbolPoints$.subscribe(selectedSymbolPoints => {
       this.selectedSymbolPoints = selectedSymbolPoints;
-    })
+      this.updateSymbolPointsSelection();
+    });
   };
   
   // for updating symbol points
   onUpdateSymbolPoints($event){
     this.stateService.updateSelectedSymbolPoints(this.selectedSymbolPoints);
   };
+
+  updateSymbolPointsSelection(){
+    if(this.symbolPoints.length){
+      this.symbolPoints.forEach((symbolPoint) => {
+        this.selectedSymbolPoints.forEach((selectedId: string) => {
+            if(selectedId == symbolPoint.id){
+              symbolPoint.isChecked = true;
+            }
+        });
+      });
+    }
+  }
 
   onCheckboxChange(symbolPoint){
     if(symbolPoint.isChecked){
