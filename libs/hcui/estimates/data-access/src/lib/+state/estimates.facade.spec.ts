@@ -10,8 +10,9 @@ import {
   EstimateSelected,
   EstimateDelete,
   DuplicateEstimate,
-  LoadEstimates,
-  ApiErrorEstimates,
+  LoadEstimates, 
+  ApiErrorEstimates, 
+  ClearSelectedEstimate, 
   ChangeLaborSavingStatus,
 } from './estimates.actions';
 
@@ -428,5 +429,14 @@ describe('EstimatesFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(new ChangeLaborSavingStatus(true));
+  });
+
+  it('clearSelectedEstimate should dispatch a ClearSelectedEstimate action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    facade.clearSelectedEstimate();
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(new ClearSelectedEstimate());
   });
 });

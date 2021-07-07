@@ -36,6 +36,7 @@ export enum EstimatesActionTypes {
   FetchThumbNails = '[Estimates]  FetchThumbNails',
   ThumbNailsLoaded = '[Estimates] ThumbNailsLoaded',
   EditEstimateStatus = '[Estimates] EditEstimateStatus',
+  ClearSelectedEstimate = '[Estimates] Clear Selected Estimate',
   ChangeLaborSavingStatus = '[Estimates] Change Labor Saving Status',
   LaborUnitsChanged = '[Estimates] Labor Units Changed',
   RevertEditedEstimateLaborUnits = '[Estimates] Revert Edited Estimate Labor Units',
@@ -177,6 +178,10 @@ export class EditEstimateStatus implements Action {
   constructor(public payload: Estimate, public featureScheduleItems: boolean) {}
 }
 
+export class ClearSelectedEstimate implements Action {
+  readonly type = EstimatesActionTypes.ClearSelectedEstimate;
+  constructor() {}
+}
 export class ChangeLaborSavingStatus implements Action {
   readonly type = EstimatesActionTypes.ChangeLaborSavingStatus;
   constructor(public payload: boolean) {}
@@ -219,6 +224,7 @@ export type EstimatesAction =
   | FetchThumbNails
   | ThumbNailsLoaded
   | EditEstimateStatus
+  | ClearSelectedEstimate
   | ChangeLaborSavingStatus
   | LaborUnitsChanged
   | RevertEditedEstimateLaborUnits;
@@ -249,6 +255,7 @@ export const fromEstimatesActions = {
   FetchThumbNails,
   ThumbNailsLoaded,
   EditEstimateStatus,
+  ClearSelectedEstimate,
   ChangeLaborSavingStatus,
   LaborUnitsChanged,
   RevertEditedEstimateLaborUnits

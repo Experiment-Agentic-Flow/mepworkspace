@@ -14,6 +14,7 @@ import {
   LoadEstimates,
   EstimateDeleted,
   ChangeLaborSavingStatus,
+  ClearSelectedEstimate 
 } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, draft } from '../models';
@@ -438,6 +439,18 @@ describe('Estimates Reducer', () => {
 
     expect(result.selectedId).toBeNull();
   });
+
+  it('should set selectedId to null and selectedEstimateLoaded to false on ClearSelectedEstimate ', () => {
+    const previousState = <any>{
+     selectedId: "123456",
+     selectedEstimateLoaded: true
+   };
+
+   const result = estimatesReducer(previousState, new ClearSelectedEstimate());
+
+   expect(result.selectedId).toEqual(null);
+   expect(result.selectedEstimateLoaded).toEqual(false);
+ });
 
   it('should set estimateLaborChangeSaving on ChangeLaborStatus action', () => {
     const state = {
