@@ -7,7 +7,6 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { filterCategoriesAutoSelected } from 'libs/shared/content-search/data-access/src/lib/+state/filters/search-filter.actions';
 
 describe('CustomItemGridComponent', () => {
   beforeEach(() => {

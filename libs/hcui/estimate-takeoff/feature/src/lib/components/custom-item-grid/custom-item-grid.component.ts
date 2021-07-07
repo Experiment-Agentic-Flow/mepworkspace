@@ -86,9 +86,9 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
       this.selectedRows.next(e.selectedRowsData);
     };
     this.gridOptions.errorRowEnabled = false;
-    this.gridOptions.onDataErrorOccurred =(grid)=>{
+    this.gridOptions.onDataErrorOccurred = (grid) => {
       grid.component.cancelEditData();
-    }
+    };
   }
 
   onEditingStart(event) {
