@@ -5,7 +5,7 @@
     "UKLengthBasedSearchItem": "EPB2615",
     "Luckins": "Luckins",
     "IGH": "IGH",
-    "isRightClickMenuCommitFalse" : "False",
-    "isRightClickMenuCommitTrue" : "True",
+    "isRightClickMenuCommitFalse" : false,
+    "isRightClickMenuCommitTrue" : true,
     "MeasureTypeLengthBased": "Length Based"
 }

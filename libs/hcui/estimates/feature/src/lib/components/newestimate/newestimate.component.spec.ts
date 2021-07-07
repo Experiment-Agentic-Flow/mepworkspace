@@ -12,14 +12,13 @@ import { hot, cold } from 'jasmine-marbles';
 import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
-import { DiscriminatorIndustry, LocalesRecord, Region } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, LocalesRecord, Region, ContentLanguage } from '@hcworkspace/data-models/estimate-models';
 import {
   Estimate,
   draft,
   EstimateViewModel,
   LaborUnits,
   MeasurementSystem,
-  ContentLanguages,
 } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { By } from '@angular/platform-browser';
@@ -1665,7 +1664,7 @@ describe('NewestimateComponent', () => {
 
       component.ngOnInit();
 
-      expect(ContentLanguages.DeChContentLanguage).toEqual(component.estimateViewModel.contentLanguage);
+      expect(ContentLanguage.DECH).toEqual(component.estimateViewModel.contentLanguage);
     });
 
     it('should set content language to fr when localization language is fr and CH Feature Flag is set on create estimate', () => {
@@ -1684,7 +1683,7 @@ describe('NewestimateComponent', () => {
 
       component.ngOnInit();
 
-      expect(ContentLanguages.FrChContentLanguage).toEqual(component.estimateViewModel.contentLanguage);
+      expect(ContentLanguage.FRCH).toEqual(component.estimateViewModel.contentLanguage);
     });
 
     it('should set content language to de when CH Feature Flag is disabled and region is CH on create estimate', () => {
@@ -1703,7 +1702,7 @@ describe('NewestimateComponent', () => {
 
       component.ngOnInit();
 
-      expect(ContentLanguages.DeChContentLanguage).toEqual(component.estimateViewModel.contentLanguage);
+      expect(ContentLanguage.DECH).toEqual(component.estimateViewModel.contentLanguage);
     });
 
     it('should set content language to en when region is US on create estimate', () => {
@@ -1719,7 +1718,7 @@ describe('NewestimateComponent', () => {
 
       component.ngOnInit();
 
-      expect(ContentLanguages.EnContentLanguage).toEqual(component.estimateViewModel.contentLanguage);
+      expect(ContentLanguage.EN).toEqual(component.estimateViewModel.contentLanguage);
     });
 
     it('should set content language to en when region is UK on create estimate', () => {
@@ -1735,7 +1734,7 @@ describe('NewestimateComponent', () => {
 
       component.ngOnInit();
 
-      expect(ContentLanguages.EnContentLanguage).toEqual(component.estimateViewModel.contentLanguage);
+      expect(ContentLanguage.EN).toEqual(component.estimateViewModel.contentLanguage);
     });
 
     it('should set content language to en when region is CA on create estimate', () => {
@@ -1751,7 +1750,7 @@ describe('NewestimateComponent', () => {
 
       component.ngOnInit();
 
-      expect(ContentLanguages.EnContentLanguage).toEqual(component.estimateViewModel.contentLanguage);
+      expect(ContentLanguage.EN).toEqual(component.estimateViewModel.contentLanguage);
     });
 
     it('should not show the "CH Labour" as an option when CH feature flag is disabled', () => {
