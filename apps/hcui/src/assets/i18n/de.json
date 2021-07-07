@@ -680,6 +680,7 @@
     "itemDescriptionRequired": "Die Bezeichnung ist erforderlich",
     "priceValidationMessage": "Der Preis muss eine Zahl zwischen 0.00 und 99999.00 sein",
     "priceLaborValidationMessage": "Die Preis / Arbeitseinheit muss eine Zahl grösser als 0 sein",
+    "changeNotSavedMessage":"Änderungen konnten nicht gespeichert werden",
     "grid": {
       "source": "Quelle",
       "catalogueNumber": "Katalognummer",
