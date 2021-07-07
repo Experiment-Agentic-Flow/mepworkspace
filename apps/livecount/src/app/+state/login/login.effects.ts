@@ -19,10 +19,9 @@ import {
 } from '@hcworkspace/shared/mep-license/data-access';
 import { ROUTE_PATHS } from './../../app.constants';
 import { EstimatesActionTypes } from '@hcworkspace/hcui/estimates/data-access';
-import { SymbolPointsActionTypes } from '@hcworkspace/shared/symbol-points/data-access';
-
 import { RouterNavigationAction, ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
+import { SymbolPointsActionTypes, RequestInitialsymbolPoints } from '@hcworkspace/shared/symbol-points/data-access';
 
 @Injectable()
 export class LoginEffects {
@@ -80,7 +79,7 @@ export class LoginEffects {
   @Effect()
   fetchFlags$ = this.actions$.pipe(
     ofType(LicenseActionTypes.LicenseCheckedOut),
-    map(() => new RequestInitialFeatureFlags())
+    mergeMap(() => [new RequestInitialFeatureFlags(), new RequestInitialsymbolPoints()])
   );
 
   @Effect({ dispatch: false })
@@ -94,14 +93,6 @@ export class LoginEffects {
     ofType(EstimatesActionTypes.EstimateSelected),
     tap(() => {
       this.router.navigate([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
-    })
-  );
-
-  @Effect({ dispatch: false })
-  loadSymbols$ = this.actions$.pipe(
-    ofType(SymbolPointsActionTypes.loadSymbolPointIDs),
-    tap(() => {
-      console.log("Here I am waiting");
     })
   );
 
