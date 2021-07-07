@@ -49,7 +49,7 @@ export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
       this.key = null;
       this.index = -1;
       // what's different
-      var ekp = diff(this.laborState, labor);
+      const ekp = diff(this.laborState, labor);
       this.iterate(ekp);
 
       let bothPopulated = false;
@@ -130,7 +130,7 @@ export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
       });
     }
   }
-  
+
   onSaveLabor(e: LaborPayloadModel) {
     this.aptrinsicHandleLaborChange(e);
     this.closeoutFacade.saveLabor(e);

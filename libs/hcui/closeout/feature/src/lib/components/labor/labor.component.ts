@@ -15,7 +15,7 @@ export class LaborComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
   @Input() currency$: Observable<string>;
   @Input() subSection: string;
-  @Input() estimateVersion2: boolean = false;
+  @Input() estimateVersion2 = false;
   @Output() updateFooterNav: EventEmitter<string> = new EventEmitter();
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
   laborAsync = this.closeoutFacade.labor$;
