@@ -207,7 +207,8 @@ describe('License Reducer', () => {
       featureData: <any>{
         IndirectLabor: true,
         TruestEventLog: false
-      }
+      },
+      hasNewApplicationNavigation:false
     };
 
     const result: LicenseState = licenseReducer(currentState, action);
