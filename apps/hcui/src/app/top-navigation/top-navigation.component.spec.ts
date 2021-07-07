@@ -149,6 +149,35 @@ describe('TopNavigationComponent', () => {
     expect(subject).toBeTruthy();
   });
 
+  it('should set currentTopBarElements to default value if topBarElements input value is undefined', () => {
+    fixture = TestBed.createComponent(TopNavigationComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    subject.topBarElements = undefined;
+
+    expect(subject.currentTopBarElements).toEqual({
+      isGainsightIconHidden: false,
+      isMenuIconAndEstimateNameHidden: false,
+      isSettingsCogHidden: false,
+    });
+  });
+
+  it('should set currentTopBarElements to topBarElements input value if is not undefined', () => {
+    fixture = TestBed.createComponent(TopNavigationComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+    const inputValue = {
+      isGainsightIconHidden: true,
+      isMenuIconAndEstimateNameHidden: false,
+      isSettingsCogHidden: false,
+    }
+
+    subject.topBarElements = inputValue;
+
+    expect(subject.currentTopBarElements).toEqual(inputValue);
+  });
+
   it('should set header icon based on sku', () => {
     const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
     const productSetupServiceSpy = spyOn(productSetupService, 'getHeaderIcon');

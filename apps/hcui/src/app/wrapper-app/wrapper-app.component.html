@@ -1,10 +1,6 @@
 <div class="h-100">
   <ng-container *ngIf="isNewLayout; else oldLayout" class="new-layout-container">
-    <mep-new-layout
-      [isGainsightIconHidden]="isGainsightIconHidden"
-      [isSettingsCogHidden]="isSettingsCogHidden"
-      [isMenuIconAndEstimateNameHidden]="isMenuIconAndEstimateNameHidden"
-    ></mep-new-layout>
+    <mep-new-layout></mep-new-layout>
   </ng-container>
 
   <ng-template #oldLayout>
