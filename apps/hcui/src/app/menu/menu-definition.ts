@@ -193,7 +193,7 @@ export class MenuDefinition {
     menuOldCloseOut.text = this.translocoService.translate('leftNavigation.closeout');
 
     menuOldCloseOut.link = '/closeout';
-    menuOldCloseOut.id = 'menuOldCloseout';
+    menuOldCloseOut.id = 'menuCloseout';
     menuOldCloseOut.icon = 'icon-closeout.svg';
     menuOldCloseOut.items = [];
 
