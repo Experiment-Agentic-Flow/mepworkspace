@@ -1,6 +1,6 @@
 import { Component, HostListener, Input } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
-import { BehaviorSubject, Subscription } from 'rxjs';
+import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { TranslocoService } from '@ngneat/transloco';
@@ -40,6 +40,7 @@ export class SettingsMenuComponent {
   ampURI = environment.ampURI;
   private isAlive = true;
   lmpURI = environment.lmpURI;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -63,6 +64,8 @@ export class SettingsMenuComponent {
     this.appSettingsFacade.companySettings$.pipe().subscribe((companySettings) => {
       this.industry = companySettings.industry;
     });
+
+    this.isNewApplicationNavigationEnabled$ = this.licenseFacade.featureNewApplicationNavigation$;
   }
 
   ngOnDestroy(): void {
