@@ -15,12 +15,7 @@ import { ProductSetupService } from '../services/product-setup.service';
 })
 export class TopNavigationComponent implements OnInit, OnDestroy {
   @Input('topBarElements') set topBarElements(value: TopBarElements) {
-    if (value) {
-      this.currentTopBarElements = value;
-    }
-    else {
-      this.currentTopBarElements = this.defaultTopBarElements;
-    }
+    this.currentTopBarElements = value ? value : this.defaultTopBarElements;
   }
   defaultTopBarElements: TopBarElements = {
     isGainsightIconHidden: false,
