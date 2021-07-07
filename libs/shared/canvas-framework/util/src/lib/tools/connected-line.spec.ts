@@ -25,6 +25,8 @@ describe('Connected Line Tool', () => {
 
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+
+    ActiveTool.setDefaultTool();
     ActiveTool.tool.name = 'connectedLine';
     ConnectedLineTool.bindToolConnectedLine();
 
@@ -101,9 +103,6 @@ describe('Connected Line Tool', () => {
       { propName: 'workspaceId', expected: '' },
     ].forEach((testCase) =>
       it(`should reset options.${testCase.propName} to ${testCase.expected}`, function () {
-        const initialGroupId = ActiveTool.tool.groupId;
-        const initialIsAddition = ActiveTool.tool.isAddition;
-
         ActiveTool.tool.groupId = 'testGroupId';
         ActiveTool.tool.isAddition = true;
 
@@ -117,9 +116,6 @@ describe('Connected Line Tool', () => {
 
         fireCustomEndRun();
         expect(options[testCase.propName]).toEqual(testCase.expected);
-
-        ActiveTool.tool.groupId = initialGroupId;
-        ActiveTool.tool.isAddition = initialIsAddition;
       })
     );
   });
