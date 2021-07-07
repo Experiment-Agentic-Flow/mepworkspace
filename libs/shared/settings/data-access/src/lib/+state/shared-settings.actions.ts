@@ -9,6 +9,14 @@ export enum UserSettingsActionTypes {
     SaveUserAppSettings = '[User Settings] Save User App Settings',
     UserAppSettingsSaved = '[User Settings] User App Settings Saved',
     UserAppSettingsSaveError = '[User Settings] User App Settings Save Error',
+
+    LoadSelectedSymbolPoints = '[User Settings] Load User Selected Symbol Points',
+    LoadSelectedSymbolPointsSuccess = '[User Settings] Load User Selected Symbol Points Success',
+    LoadSelectedSymbolPointsFailure = '[User Settings] Load User Selected Symbol Points Failure',
+  
+    LoadUpdatedSymbolPoints = '[User Settings] Load User Updated Symbol Points',
+    LoadUpdatedSymbolPointsSuccess = '[User Settings] Load User Updated Symbol Points Success',
+    LoadUpdatedSymbolPointsFailure = '[User Settings] Load User Updated Symbol Points Failure',
 }
 
 export const LoadUserAppSettings = createAction(
@@ -39,6 +47,33 @@ export const LoadUserAppSettings = createAction(
     UserSettingsActionTypes.UserAppSettingsSaveError,
     props<any>()
   );
+
+  export const LoadSelectedSymbolPoints = createAction(
+    UserSettingsActionTypes.LoadSelectedSymbolPoints
+  );
+  
+  export const LoadSelectedSymbolPointsSuccess = createAction(
+    UserSettingsActionTypes.LoadSelectedSymbolPointsSuccess,
+    props<{payload: any[]}>()
+  );
+  
+  export const LoadSelectedSymbolPointsFailure = createAction(
+    UserSettingsActionTypes.LoadSelectedSymbolPointsFailure
+  )
+  
+  export const LoadUpdatedSymbolPoints = createAction(
+    UserSettingsActionTypes.LoadUpdatedSymbolPoints,
+    props<{payload: any[]}>()
+  )
+  
+  export const LoadUpdatedSymbolPointsSuccess = createAction(
+    UserSettingsActionTypes.LoadUpdatedSymbolPointsSuccess,
+    props<{payload: any[]}>()
+  );
+  
+  export const LoadUpdatedSymbolPointsFailure = createAction(
+    UserSettingsActionTypes.LoadUpdatedSymbolPointsFailure
+  )
 
 
 

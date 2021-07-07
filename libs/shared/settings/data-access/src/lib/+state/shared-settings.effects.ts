@@ -42,6 +42,34 @@ export class SharedSettingsEffects {
       })
     )
   );
+
+  loadSelectedSymbolPoints$ = createEffect(() => this.actions$.pipe(
+    ofType(SharedSettingsDataAccessActions.UserSettingsActionTypes.LoadSelectedSymbolPoints),
+    switchMap(() => {
+      return this.userSettingsService.getSelectedSymbolPoints().pipe(
+        map((response: any) => SharedSettingsDataAccessActions.LoadSelectedSymbolPointsSuccess({ payload: response.data.chosenSymbolPointIds })),
+        catchError(() => {
+          return of(SharedSettingsDataAccessActions.LoadSelectedSymbolPointsFailure())
+        })
+      )
+    })
+  ));
+  
+  // update symbol points
+  saveSymbolPoints$ = createEffect(() => this.actions$.pipe(
+    ofType(SharedSettingsDataAccessActions.LoadUpdatedSymbolPoints),
+    switchMap((action: any) => {
+      return this.userSettingsService.saveSelectedSymbolPoints(action.payload).pipe(
+        map((updatedSymbolPoints: any) => {
+          this.toastService.success('symbol points updated');
+          return SharedSettingsDataAccessActions.LoadUpdatedSymbolPointsSuccess({ payload: updatedSymbolPoints.data.chosenSymbolPointIds})
+        }),
+        catchError(() => {            
+          return of(SharedSettingsDataAccessActions.LoadUpdatedSymbolPointsFailure());
+        })
+      );
+    })
+  ));
   constructor(private actions$: Actions,
     private userSettingsService: UserSettingsService, private toastService: ToastService,
     private translocoService: TranslocoService) { }

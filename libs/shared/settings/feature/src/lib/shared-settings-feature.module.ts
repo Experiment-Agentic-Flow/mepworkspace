@@ -10,6 +10,7 @@ import { DxDataGridModule, DxTabPanelModule } from 'devextreme-angular';
 import { SettingsManagementComponent } from './containers/settings-management/settings-management.component';
 import { CanvasSettingsComponent } from './components/canvas-settings/canvas-settings.component';
 import { PolarSettingsComponent } from './components/polar-settings/polar-settings.component';
+import { SymbolPointsComponent } from './components/symbol-points/symbol-points.component';
 
 export const settingsRoutes: Route[] = [
   {
@@ -31,7 +32,7 @@ export const settingsRoutes: Route[] = [
     DxDataGridModule,
     NgSelectModule
   ],
-  declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent],
+  declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent, SymbolPointsComponent],
   exports: [SettingsManagementComponent, RouterModule],
   providers: [SettingsResolverService]
 })

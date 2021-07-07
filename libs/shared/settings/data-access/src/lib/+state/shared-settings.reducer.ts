@@ -7,6 +7,9 @@ export const SHARED_SETTINGS_FEATURE_KEY = 'sharedSettings';
 export interface UserAppSettingsState {
   userAppDataLoaded: boolean;
   userAppSettings: UserAppData;
+  selectedSymbolPoints: any [],
+  loadedSelectedSymbolPoints: boolean,
+  loadedupdatedSymbolPoints:boolean
 }
 
 export interface SharedSettingsPartialState {
@@ -16,7 +19,10 @@ export interface SharedSettingsPartialState {
 
 export const initialState: UserAppSettingsState = {
   userAppDataLoaded: false,
-  userAppSettings: <UserAppData>{ }
+  userAppSettings: <UserAppData>{ },
+  selectedSymbolPoints: [],
+  loadedSelectedSymbolPoints: false,
+  loadedupdatedSymbolPoints:false
 };
 
 const sharedSettingsReducer = createReducer(
@@ -31,6 +37,57 @@ const sharedSettingsReducer = createReducer(
     userAppSettings: action.payload,
     userAppDataLoaded: true
   })),
+
+    // selected symbol points
+    on(SharedSettingsActions.LoadSelectedSymbolPoints, (state) => {
+      return {
+        ...state
+      }
+    }),
+  
+    on(SharedSettingsActions.LoadSelectedSymbolPointsSuccess, (state, action) => {
+      // state.symbolPoints.forEach(symbolPoint => {
+      //     action.payload.forEach(selectedPoint => {
+      //       if(selectedPoint == symbolPoint['id']){
+      //         symbolPoint['isChecked'] = true;
+      //       }
+      //     })
+      // });
+      return {
+        ...state,
+        selectedSymbolPoints: action.payload,
+        loadedSelectedSymbolPoints: true
+      }
+    }),
+  
+    on(SharedSettingsActions.LoadSelectedSymbolPointsFailure, (state) => {
+      return {
+        ...state,
+        loadedSelectedSymbolPoints: false
+      }
+    }),
+  
+    //updated symbol points
+    on(SharedSettingsActions.LoadUpdatedSymbolPoints,(state) => {
+      return {
+        ...state,
+      }
+    }),
+    
+    on(SharedSettingsActions.LoadUpdatedSymbolPointsSuccess, (state, action) => {
+      return {
+        ...state,
+        selectedSymbolPoints: action.payload,
+        loadedupdatedSymbolPoints: true
+      };
+    }),
+   
+    on(SharedSettingsActions.LoadUpdatedSymbolPointsFailure, (state) => {
+      return {
+        ...state,
+        loadedupdatedSymbolPoints: false
+      };
+    }),
 );
 
 export function reducer(state: UserAppSettingsState | undefined, action: Action) {
