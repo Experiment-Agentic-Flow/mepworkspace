@@ -14,6 +14,8 @@ export interface WbsState {
   activeNodes: WbsNode[];
   deletedNodes: WbsNode[];
   nodesLoaded: boolean;
+
+  //This property is populated only when an estimate line item is created
   lastCreatedNode: WbsNode;
   additionalTreesToCreate: string[];
   lastUsedNode: WbsNode;

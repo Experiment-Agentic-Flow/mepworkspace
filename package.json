@@ -133,6 +133,8 @@
     "@angular/cli": "10.2.0",
     "@angular/compiler-cli": "10.2.4",
     "@angular/language-service": "10.2.4",
+    "@ngrx/schematics": "10.0.0",
+    "@ngrx/store-devtools": "10.0.0",
     "@nrwl/cli": "10.4.7",
     "@nrwl/tao": "10.4.7",
     "@nrwl/workspace": "10.4.7",
