@@ -12,7 +12,7 @@ describe('AnnotationObjectInfo', () => {
     [
       { expected: true, groupType: 'areaAnnotation' },
       { expected: true, groupType: 'connectedLine' },
-      { expected: true, groupType: 'pointGroup' },
+      { expected: false, groupType: 'pointGroup' }, // temporary
       { expected: true, groupType: 'searchResults' },
 
       { expected: false, groupType: null },

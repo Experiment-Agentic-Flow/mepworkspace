@@ -274,28 +274,7 @@ export class ToolsService implements OnDestroy {
         hotkey: null,
         order: 5
       },
-      // {
-      //   // SVG Count Annotation Tool
-      //   id: '8',
-      //   type: TOOL_TYPE.annotationList,
-      //   command: COMMAND.drawAnnotation,
-      //   category: TOOL_CATEGORY.annotations,
-      //   name: 'Count',
-      //   tool: {
-      //     name: 'pointGroup',
-      //     isAddition: false,
-      //     groupId: '',
-      //     activeSymbolPath: ''
-      //     // symbols: symbolsService.getCustomSymbols()
-      //   },
-      //   cssIcon: 'fas fa-grip-horizontal',
-      //   svgIcon: null,
-      //   enabled: false,
-      //   active: false,
-      //   hotkey: KEY_BINDING_ACTION.count,
-      //   order: 9,
-      //   takeoff: true
-      // },
+
       // {
       //   // Length Annotation Tool
       //   id: '9',
@@ -788,7 +767,7 @@ export class ToolsService implements OnDestroy {
           active: false,
           order: 181,
         });
-        
+
         tools.push({
           id: 'canvasRectangleWorkspace',
           type: TOOL_TYPE.annotation,
@@ -806,6 +785,27 @@ export class ToolsService implements OnDestroy {
           enabled: true,
           active: false,
           order: 80,
+        });
+
+        tools.push({
+          id: 'canvasToolManualCount',
+          type: TOOL_TYPE.annotation,
+          command: COMMAND.drawAnnotation,
+          category: TOOL_CATEGORY.annotations,
+          executeImmediately: true,
+          name: 'Count',
+          tool: {
+            name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+            isAddition: false,
+            groupId: '',
+            activeSymbolPath: '',
+            // symbols: symbolsService.getCustomSymbols()
+          },
+          cssIcon: 'fas fa-grip-horizontal',
+          enabled: true,
+          active: false,
+          hotkey: KEY_BINDING_ACTION.count,
+          order: 9,
         });
       }
     }
