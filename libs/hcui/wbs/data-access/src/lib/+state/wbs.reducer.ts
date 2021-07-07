@@ -66,10 +66,15 @@ export const reducer = createReducer(
     deletedNodes: [],
   })),
   on(WbsActions.loadNodesSuccess, (state, action) => {
+    //activeNodes contains only customer nodes and default nodes that have not been copied and marked as deleted
     const activeNodes = action.payload.filter(
       (node) => (node.deleted == null || node.deleted === false) && node.isDefaultNodeCopy === false
     );
+
+    //deletedNodes contains only customer nodes and default nodes that have not been copied but marked as deleted
     const deletedNodes = action.payload.filter((node) => node.deleted === true && node.isDefaultNodeCopy === false);
+
+    //defaultNodesCopies contains only default nodes that have been copied (both deleted and active)
     const defaultNodesCopies = action.payload.filter((node) => node.isDefaultNodeCopy === true);
 
     return {
@@ -140,6 +145,8 @@ export const reducer = createReducer(
     isWbsUpdateInProgress: true,
   })),
   on(WbsActions.bulkUpdateNodesSuccess, WbsActions.bulkUpdateDefaultNodesSuccess, (state, action) => {
+    //replace the updated node that is an active node in state.activeNodes
+    //the node doesn't have to be a copy of a default node
     const oldActiveNodes = cloneDeep(state.activeNodes);
     const activatedNodes = action.nodes.filter(
       (node) => node.deleted === false && (node.isDefaultNodeCopy == null || node.isDefaultNodeCopy === false)
@@ -153,6 +160,8 @@ export const reducer = createReducer(
     );
     actualActivatedNodes.push(...activatedNodes);
 
+    //replace the updated node that is a deleted node in state.deletedNodes
+    //the node doesn't have to be a copy of a default node
     const oldDeletedNodes = cloneDeep(state.deletedNodes);
     const deletedNodes = action.nodes.filter(
       (node) => node.deleted === true && (node.isDefaultNodeCopy == null || node.isDefaultNodeCopy === false)
@@ -162,6 +171,7 @@ export const reducer = createReducer(
     );
     actualDeletedNodes.push(...deletedNodes);
 
+    //replace the updated node that is a copy of a default node in state.defaultNodesCopies
     const oldDefaultNodesCopies = cloneDeep(state.defaultNodesCopies);
     const defaultNodesCopies = action.nodes.filter((node) => node.isDefaultNodeCopy === true);
     const actualDefaultNodesCopies = oldDefaultNodesCopies.filter(
