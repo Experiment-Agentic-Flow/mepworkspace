@@ -84,15 +84,9 @@ export default class CanvasMocks {
     pointer.button = 0; // button 0 is for a left click event
     Object.assign(event, { e: pointer });
 
-    if (!CanvasMocks.currentCanvas.getPointer) {
-      CanvasMocks.currentCanvas.getPointer = jasmine
-        .createSpy('CanvasMock.getPointer')
-        .and.returnValue(() => Object.assign({}, pointer));
-    } else {
-      (CanvasMocks.currentCanvas.getPointer as jasmine.Spy).and.callFake(() => {
-        return Object.assign({}, pointer);
-      });
-    }
+    (CanvasMocks.currentCanvas.getPointer as jasmine.Spy).and.callFake(() => {
+      return Object.assign({}, pointer);
+    });
 
     CanvasMocks.currentCanvas.fire('mouse:up', event);
   }
@@ -112,15 +106,9 @@ export default class CanvasMocks {
     event.e = pointer;
     event.e.button = 0; // button 0 is for a left click event
 
-    if (!CanvasMocks.currentCanvas.getPointer) {
-      CanvasMocks.currentCanvas.getPointer = jasmine
-        .createSpy('CanvasMock.getPointer')
-        .and.returnValue(() => Object.assign({}, pointer));
-    } else {
-      (CanvasMocks.currentCanvas.getPointer as jasmine.Spy).and.callFake(() => {
-        return Object.assign({}, pointer);
-      });
-    }
+    (CanvasMocks.currentCanvas.getPointer as jasmine.Spy).and.callFake(() => {
+      return Object.assign({}, pointer);
+    });
 
     CanvasMocks.currentCanvas.fire('mouse:down', event);
   }
@@ -142,15 +130,9 @@ export default class CanvasMocks {
       Object.defineProperty(event, 'target', { value: receivedOptions.target, enumerable: true });
     }
 
-    if (!CanvasMocks.currentCanvas.getPointer) {
-      CanvasMocks.currentCanvas.getPointer = jasmine
-        .createSpy('CanvasMock.getPointer')
-        .and.returnValue(() => Object.assign({}, pointer));
-    } else {
-      (CanvasMocks.currentCanvas.getPointer as jasmine.Spy).and.callFake(() => {
-        return Object.assign({}, pointer);
-      });
-    }
+    (CanvasMocks.currentCanvas.getPointer as jasmine.Spy).and.callFake(() => {
+      return Object.assign({}, pointer);
+    });
 
     CanvasMocks.currentCanvas.fire('mouse:move', event);
   }
@@ -172,15 +154,9 @@ export default class CanvasMocks {
       Object.defineProperty(event, 'target', { value: receivedOptions.target, enumerable: true });
     }
 
-    if (!CanvasMocks.currentCanvas.getPointer) {
-      CanvasMocks.currentCanvas.getPointer = jasmine
-        .createSpy('CanvasMock.getPointer')
-        .and.returnValue(() => Object.assign({}, pointer));
-    } else {
-      (CanvasMocks.currentCanvas.getPointer as jasmine.Spy).and.callFake(() => {
-        return Object.assign({}, pointer);
-      });
-    }
+    (CanvasMocks.currentCanvas.getPointer as jasmine.Spy).and.callFake(() => {
+      return Object.assign({}, pointer);
+    });
 
     CanvasMocks.currentCanvas.fire('mouse:over', event);
   }
