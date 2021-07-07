@@ -40,12 +40,14 @@ const getDefaultNodesCopies = createSelector(getWbsState, (state) =>
   state.defaultNodesCopies ? state.defaultNodesCopies : []
 );
 
+//returns active nodes (default nodes and customer nodes) which are still active
+//a default node is not active if it is copied in defaultNodesCopies array and has the deleted property set to true
 const getFilteredActiveNodes = createSelector(
   getActiveNodes,
   getDefaultNodesCopies,
   (activeNodes, defaultNodesCopies) =>
     activeNodes.filter(
-      (node) => !defaultNodesCopies.some((defaultNode) => defaultNode.id === node.id && defaultNode.deleted === true) //new selector?
+      (node) => !defaultNodesCopies.some((defaultNode) => defaultNode.id === node.id && defaultNode.deleted === true)
     )
 );
 
