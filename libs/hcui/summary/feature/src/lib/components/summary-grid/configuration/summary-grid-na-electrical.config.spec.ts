@@ -44,6 +44,7 @@ describe('SummaryGridNaElectricalConfig', () => {
       'itemId',
       'itemType',
       'catalogNumber',
+      'drawingId',
       'itemDescription',
       'sizeString',
       'manufacturer',

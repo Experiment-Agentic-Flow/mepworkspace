@@ -9,7 +9,13 @@ import { TreeViewComponent } from './tree-view.component';
 import { DevextremeTestDoublesModule, DxTreeViewTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
-import { keyEvent, UtilsService, MeasureUnit, SelectableProperties } from '@hcworkspace/teklamep/elementselector/util';
+import {
+  keyEvent,
+  UtilsService,
+  MeasureUnit,
+  SelectableProperties,
+  SelectedItem,
+} from '@hcworkspace/teklamep/elementselector/util';
 import { TreeViewComponentMocks } from './tree-view.component.mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -23,9 +29,12 @@ import {
   SelectablePropertiesState,
   FiltersState,
   TrimbleIdState,
-  EditComponentState
+  EditComponentState,
+  SelectedItemState,
 } from '../+state/elementselector-shell.reducer';
 import { Property } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { By } from '@angular/platform-browser';
+import { DxTreeViewComponent } from 'devextreme-angular';
 
 describe('TreeViewComponent', () => {
   let store: MockStore<{
@@ -35,6 +44,7 @@ describe('TreeViewComponent', () => {
     Filters: FiltersState;
     TrimbleId: TrimbleIdState;
     EditComponent: EditComponentState;
+    SelectedItem: SelectedItemState;
   }>;
   let component: TreeViewComponent;
   let fixture: ComponentFixture<TreeViewComponent>;
@@ -50,8 +60,8 @@ describe('TreeViewComponent', () => {
       name: 'test_name',
       productLineList: [],
       categories: undefined,
-      disabled: false
-    }
+      disabled: false,
+    },
   ];
 
   const testSelectablePropContent: SelectableProperties = {
@@ -62,8 +72,8 @@ describe('TreeViewComponent', () => {
         measureUnit: MeasureUnit.none,
         sortingValue: 'sortingValue_Type',
         disabled: false,
-        softSelected: false
-      }
+        softSelected: false,
+      },
     ],
     d1: [
       {
@@ -72,54 +82,59 @@ describe('TreeViewComponent', () => {
         measureUnit: MeasureUnit.DN,
         sortingValue: 'sortingValue_D1',
         disabled: false,
-        softSelected: false
-      }
-    ]
+        softSelected: false,
+      },
+    ],
   };
 
   const testSelectablePropHeader: Property[] = [
     {
       propertyName: 'propertyName_1',
       sortingPropertyName: 'sortingPropertyName_1',
-      translationKey: 'translationKey_1'
+      translationKey: 'translationKey_1',
     },
     {
       propertyName: 'propertyName_2',
       sortingPropertyName: 'sortingPropertyName_2',
-      translationKey: 'translationKey_2'
-    }
+      translationKey: 'translationKey_2',
+    },
   ];
 
   const mockedState = {
     Error: {
       error: newValue,
-      warning: { name: newValue, type: newValue }
+      warning: { name: newValue, type: newValue },
     },
     TreeView: {
       manufacturers: testManufacturers,
       noContent: noDataWarning,
-      showTreeViewLoading: false
+      showTreeViewLoading: false,
     },
     SelectableProperties: {
       selectablePropertiesContent: testSelectablePropContent,
       selectablePropertiesHeader: testSelectablePropHeader,
       components: [],
       showSelectablePropertiesLoading: false,
-      noContent: false
+      noContent: false,
     },
     Filters: {
       discipline: 'test_discipline',
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
       fittingsList: ['test-fitting'],
-      areFiltersDisabled: false
+      areFiltersDisabled: false,
     },
     TrimbleId: {
-      trimbleId: 'test_trimbleId'
+      trimbleId: 'test_trimbleId',
     },
     EditComponent: {
-      editComponent: undefined
-    }
+      editComponent: undefined,
+    },
+    SelectedItem: {
+      manufacturerName: 'test_manufacturerName',
+      productLineName: 'test_productLineName',
+      properties: [],
+    },
   };
 
   beforeEach(() => {
@@ -130,7 +145,7 @@ describe('TreeViewComponent', () => {
         TeklamepSharedLoadingScreenModule,
         HttpClientTestingModule,
         DevextremeTestDoublesModule,
-        TranslocoTestingModule
+        TranslocoTestingModule,
       ],
       providers: [
         provideMockStore({ initialState: mockedState }),
@@ -140,10 +155,10 @@ describe('TreeViewComponent', () => {
           provide: TRANSLOCO_CONFIG,
           useValue: {
             prodMode: true,
-            missingHandler: { logMissingKey: false }
-          }
-        }
-      ]
+            missingHandler: { logMissingKey: false },
+          },
+        },
+      ],
     }).compileComponents();
     store = TestBed.inject<
       Store<{
@@ -153,6 +168,7 @@ describe('TreeViewComponent', () => {
         Filters: FiltersState;
         TrimbleId: TrimbleIdState;
         EditComponent: EditComponentState;
+        SelectedItem: SelectedItemState;
       }>
     >(Store) as MockStore<{
       Error: ErrorState;
@@ -161,6 +177,7 @@ describe('TreeViewComponent', () => {
       Filters: FiltersState;
       TrimbleId: TrimbleIdState;
       EditComponent: EditComponentState;
+      SelectedItem: SelectedItemState;
     }>;
     fixture = TestBed.createComponent(TreeViewComponent);
     component = fixture.componentInstance;
@@ -178,6 +195,25 @@ describe('TreeViewComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('Test if the value selected appears in the text box', () => {
+    const itemData = {
+      manufacturerId: 'test_manufacturerId',
+      id: 'test_id',
+      name: 'test_productLineTest123',
+    };
+
+    component.selectedProductLine = itemData;
+
+    fixture.detectChanges();
+
+    const getFilter = (filterText: string) =>
+      fixture.debugElement
+        .queryAll(By.css('.dx-list-select'))
+        .find((element) => element.nativeElement.getAttribute('ng-reflect-value') === filterText);
+
+    expect(getFilter(itemData.name)).not.toBe(undefined);
+  });
+
   using
     .cases(
       // deselect
@@ -187,10 +223,10 @@ describe('TreeViewComponent', () => {
         {
           itemData: {
             ...TreeViewComponentMocks.productLine,
-            productLineList: ['mock']
-          }
+            productLineList: ['mock'],
+          },
         },
-        TreeViewComponentMocks.clickOnManufacturerItem
+        TreeViewComponentMocks.clickOnManufacturerItem,
       ],
       // select
       [{ itemData: { ...TreeViewComponentMocks.productLine, id: '2' } }, TreeViewComponentMocks.selectItem]
@@ -206,8 +242,8 @@ describe('TreeViewComponent', () => {
           categories: undefined,
           disabled: undefined,
           tags: undefined,
-          productLineList: undefined
-        }
+          productLineList: undefined,
+        },
       ];
       component.searchValue = 'test';
       component.selectedProductLine = TreeViewComponentMocks.productLine;
@@ -219,18 +255,19 @@ describe('TreeViewComponent', () => {
       if (expectedResult.callTimes !== 0) {
         expect((component as any).filtersStore.dispatch).toHaveBeenCalledWith(
           fromESActions.changeProductLine({
-            newSelectedProductLine: event.itemData.id === TreeViewComponentMocks.productLine.id ? '' : event.itemData.id
+            newSelectedProductLine:
+              event.itemData.id === TreeViewComponentMocks.productLine.id ? '' : event.itemData.id,
           })
         );
 
         expect((component as any).selectedItemStore.dispatch).toHaveBeenCalledWith(
           fromESActions.changeSelectedItemManufacturer({
-            manufacturer: manufacturerName
+            manufacturer: manufacturerName,
           })
         );
         expect((component as any).selectedItemStore.dispatch).toHaveBeenCalledWith(
           fromESActions.changeSelectedItemProductLine({
-            productLine: event.itemData.name
+            productLine: event.itemData.name,
           })
         );
       }
@@ -304,11 +341,14 @@ describe('TreeViewComponent', () => {
       // event is invalid type
       [{ event: undefined }, { deselectionCalls: 0, passFocusCall: 0, searchValue: '' }],
       // deselect without focus pass
-      [{ event: { type: 'click' }, value: 'test' }, { deselectionCalls: 1, passFocusCall: 0, searchValue: 'test' }],
+      [
+        { event: { type: 'click' }, value: 'test' },
+        { deselectionCalls: 1, passFocusCall: 0, searchValue: 'test' },
+      ],
       // deselect with focus pass
       [
         { event: { type: keyEvent.KeyUp }, value: 'test' },
-        { deselectionCalls: 1, passFocusCall: 1, searchValue: 'test' }
+        { deselectionCalls: 1, passFocusCall: 1, searchValue: 'test' },
       ]
     )
     .it('text on remove event', (input, expectedResult) => {
@@ -333,7 +373,7 @@ describe('TreeViewComponent', () => {
         return dummyElement;
       },
 
-      length: 1
+      length: 1,
     };
 
     spyOn(document, 'getElementById').and.returnValue(dummyElement);
@@ -357,19 +397,19 @@ describe('TreeViewComponent', () => {
       //  no generic manufacturer in array
       [
         TreeViewComponentMocks.noGenericManufacturerInArray,
-        TreeViewComponentMocks.noGenericManufacturerInArrayExpected
+        TreeViewComponentMocks.noGenericManufacturerInArrayExpected,
       ],
       //  array contains generic manufacturer (array already sorted)
       [
         TreeViewComponentMocks.genericManufacturerInSortedArray,
-        TreeViewComponentMocks.genericManufacturerInSortedArrayExpected
+        TreeViewComponentMocks.genericManufacturerInSortedArrayExpected,
       ],
       // array contains generic manufacturer (array not sorted)
       [TreeViewComponentMocks.genericManufacturerInArray, TreeViewComponentMocks.genericManufacturerInArrayExpected],
       // array contains generic manufacturer with lower case (array not sorted)
       [
         TreeViewComponentMocks.genericManufacturerInArrayLowerCase,
-        TreeViewComponentMocks.genericManufacturerInArrayExpected
+        TreeViewComponentMocks.genericManufacturerInArrayExpected,
       ]
     )
     .it('test generic manufacturer placing', (manufacturers, expectedResult) => {
@@ -388,8 +428,8 @@ describe('TreeViewComponent', () => {
       TreeView: {
         ...mockedState.TreeView,
         manufacturers: TreeViewComponentMocks.storeData,
-        noContent: false
-      }
+        noContent: false,
+      },
     });
 
     expect(service.toggleWarning).toHaveBeenCalledTimes(1);
@@ -404,8 +444,8 @@ describe('TreeViewComponent', () => {
       TreeView: {
         ...mockedState.TreeView,
         manufacturers: [],
-        noContent: true
-      }
+        noContent: true,
+      },
     });
 
     expect(service.toggleWarning).toHaveBeenCalledTimes(1);
@@ -420,20 +460,20 @@ describe('TreeViewComponent', () => {
           {
             id: 'id',
             name: 'name',
-            productLineList: []
-          }
+            productLineList: [],
+          },
         ],
-        true
+        true,
       ],
       [
         [
           {
             id: 'id',
             name: 'name',
-            productLineList: [{ manufacturerId: 'id', id: 'plid', name: 'plname' }]
-          }
+            productLineList: [{ manufacturerId: 'id', id: 'plid', name: 'plname' }],
+          },
         ],
-        false
+        false,
       ]
     )
     .it('test No Product Lines', (manufacturers, expectedResult) => {
@@ -468,12 +508,12 @@ describe('TreeViewComponent', () => {
         // click on product line with no previous selected item
         [
           TreeViewComponentMocks.selectProductLineWithNoPreviousSelectedItem,
-          TreeViewComponentMocks.selectProductLineWithNoPreviousSelectedItemExpected
+          TreeViewComponentMocks.selectProductLineWithNoPreviousSelectedItemExpected,
         ],
         // select on product line with a previous selected item
         [
           TreeViewComponentMocks.selectProductLineWithPreviousSelectedItem,
-          TreeViewComponentMocks.selectProductLineWithPreviousSelectedItemExpected
+          TreeViewComponentMocks.selectProductLineWithPreviousSelectedItemExpected,
         ]
       )
       .it('test on item click event should select', (input, expectedResult) => {
@@ -494,7 +534,7 @@ describe('TreeViewComponent', () => {
         // click on product line with no previous selected item
         [
           TreeViewComponentMocks.selectProductLineWithNoPreviousSelectedItem,
-          TreeViewComponentMocks.selectProductLineWithNoPreviousSelectedItemExpected
+          TreeViewComponentMocks.selectProductLineWithNoPreviousSelectedItemExpected,
         ]
       )
       .it('test on item click event should select and remove previous selection', (input, expectedResult) => {
@@ -538,7 +578,7 @@ describe('TreeViewComponent', () => {
     using
       .cases([
         TreeViewComponentMocks.clickOnManufacturerNoHTMLElement,
-        TreeViewComponentMocks.clickOnManufacturerNoHTMLElementExpected
+        TreeViewComponentMocks.clickOnManufacturerNoHTMLElementExpected,
       ])
       .it('test on item click with no query elements', (input, expectedResult) => {
         component.selectedRowElement = input.selectedItem;
@@ -566,7 +606,7 @@ describe('TreeViewComponent', () => {
         [
           TreeViewComponentMocks.selectNonGenericManufacturer,
           TreeViewComponentMocks.nongenericManufacturerEvent,
-          TreeViewComponentMocks.nongenericManufacturerParameters
+          TreeViewComponentMocks.nongenericManufacturerParameters,
         ]
       )
       .it(
@@ -627,7 +667,7 @@ describe('TreeViewComponent', () => {
     component.selectLast();
 
     expect(component.selectedRowElement).toEqual({
-      itemElement: TreeViewComponentMocks.getCollectionMock.item()
+      itemElement: TreeViewComponentMocks.getCollectionMock.item(),
     });
   });
 
@@ -646,7 +686,7 @@ describe('TreeViewComponent', () => {
       component.selectedProductLine = {
         id: input.selectedItemId,
         manufacturerId: '',
-        name: ''
+        name: '',
       };
       (component as any).isSelection = true;
       spyOn(input.event.itemElement.classList, 'add');
@@ -674,7 +714,7 @@ describe('TreeViewComponent', () => {
         // deselection with event and parent
         TreeViewComponentMocks.deselectionWithEventAndParent
       )
-      .it('test deselect element with parent and selected item', input => {
+      .it('test deselect element with parent and selected item', (input) => {
         let eventSpy;
         let eventParentSpy;
 
@@ -694,7 +734,7 @@ describe('TreeViewComponent', () => {
         // deselection with event and no parent
         TreeViewComponentMocks.deselectionWithEventAndWithoutParent
       )
-      .it('test deselect with event and without parent', input => {
+      .it('test deselect with event and without parent', (input) => {
         let eventSpy;
         eventSpy = spyOn(input.event.itemElement.classList, 'remove');
 
@@ -711,7 +751,7 @@ describe('TreeViewComponent', () => {
         // deselection without event and with parent
         TreeViewComponentMocks.deselectionWithoutEventAndWithParent
       )
-      .it('test deselect without event and with parent', input => {
+      .it('test deselect without event and with parent', (input) => {
         let selectedItemSpy;
         let selectedItemParentSpy;
 
@@ -732,7 +772,7 @@ describe('TreeViewComponent', () => {
 
     using
       .cases(TreeViewComponentMocks.deselectionWithoutEventAndWithoutParent)
-      .it('test deselect without event and parent', input => {
+      .it('test deselect without event and parent', (input) => {
         let selectedItemSpy;
         selectedItemSpy = spyOn(input.selectedItem.itemElement.classList, 'remove');
         component.selectedRowElement = input.selectedItem;
@@ -748,7 +788,7 @@ describe('TreeViewComponent', () => {
         // deselection with no event and no selected item
         TreeViewComponentMocks.deselectionWithNoEventAndNoSelectedItem
       )
-      .it('test deselection with no selected element and no event', input => {
+      .it('test deselection with no selected element and no event', (input) => {
         component.selectedRowElement = input.selectedItem;
 
         component.deselectElement(input.event);
@@ -767,8 +807,8 @@ describe('TreeViewComponent', () => {
           component: {
             expandItem(param: string) {
               return param;
-            }
-          }
+            },
+          },
         };
 
         spyOn(event.component, 'expandItem').and.callThrough();
@@ -784,10 +824,10 @@ describe('TreeViewComponent', () => {
         [
           {
             attributeSets: {
-              item: { data: { manufacturer: 'invalid_manufacturer' } }
-            }
+              item: { data: { manufacturer: 'invalid_manufacturer' } },
+            },
           },
-          0
+          0,
         ],
         [
           {
@@ -795,22 +835,22 @@ describe('TreeViewComponent', () => {
               item: {
                 data: {
                   manufacturer: 'manufacturer_2',
-                  productLine: 'invalid_productline'
-                }
-              }
-            }
+                  productLine: 'invalid_productline',
+                },
+              },
+            },
           },
-          0
+          0,
         ],
         [
           {
             attributeSets: {
               item: {
-                data: { manufacturer: 'manufacturer_2', productLine: 'pls_3' }
-              }
-            }
+                data: { manufacturer: 'manufacturer_2', productLine: 'pls_3' },
+              },
+            },
           },
-          1
+          1,
         ]
       )
       .it('preselectProductLine', (editComponent, selectItemCalledTimes) => {

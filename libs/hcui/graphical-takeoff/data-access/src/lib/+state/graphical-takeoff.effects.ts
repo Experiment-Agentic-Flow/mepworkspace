@@ -35,7 +35,6 @@ export class GraphicalTakeoffEffects {
     private estimateLineItemService: EstimateLineItemService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private takeoffFacade: TakeoffFacade,
     private toolsService: ToolsService
   ) {}
 
@@ -70,7 +69,7 @@ export class GraphicalTakeoffEffects {
           })
         );
 
-        const result = lineItemCreated$.pipe(
+       const result = lineItemCreated$.pipe(
           concatMap((isLineItemCreateSuccess) => (isLineItemCreateSuccess ? saveAnnotation$ : throwError('line item creation failed'))),
           map((val) => GraphicalTakeoffActions.saveAnnotationsSuccess({ data: val })),
           catchError((x) => {
@@ -84,58 +83,33 @@ export class GraphicalTakeoffEffects {
     )
   );
 
-  updateAnnotationsAndItemsForScaleChange$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(GraphicalTakeoffActions.updateScale),
-      switchMap((action) => {
-        const drawingId = action.drawingId;
-        const scaleMultiplierRatio = action.scaleMultiplierRatio;
-        const inputs$ = of({ drawingId, scaleMultiplierRatio });
 
-        const updateAnnotation$ = inputs$.pipe(
-          take(1),
-          switchMap(({ drawingId, scaleMultiplierRatio }) =>
-            this.annotationsService.updateAnnotationsOnScaleChange(drawingId, scaleMultiplierRatio).pipe(
-              catchError((error) => {
-                this.toastService.error(
-                  this.translocoService.translate('graphicalTakeoff.takeoff.failedScaleChangeLengthUpdateOnAnnotations')
-                );
-                return throwError(error);
-              })
-            )
-          ),
-          retry(3)
-        );
+  updateLineItemsForScaleChange$ = createEffect(() => this.actions$.pipe(
+    ofType(GraphicalTakeoffActions.updateScale),
+    switchMap(action => {
+      const drawingId = action.drawingId
+      const scaleMultiplierRatio = action.scaleMultiplierRatio;
+      const inputs$ = of({ drawingId, scaleMultiplierRatio });
+      const updateEstimateLineItem$ = inputs$.pipe(
+        take(1),
+        switchMap(({ drawingId, scaleMultiplierRatio }) => this.estimateLineItemService.updateEstimateItemsOnScaleChange(drawingId, scaleMultiplierRatio).pipe(
+          catchError(error => {
+            this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedScaleChangeQuantityUpdateOnEstimateItems'));
+            return throwError(error)
+          }))),
+        retry(3),
+      );
 
-        const updateEstimateLineItem$ = inputs$.pipe(
-          take(1),
-          switchMap(({ drawingId, scaleMultiplierRatio }) =>
-            this.estimateLineItemService.updateEstimateItemsOnScaleChange(drawingId, scaleMultiplierRatio).pipe(
-              catchError((error) => {
-                this.toastService.error(
-                  this.translocoService.translate(
-                    'graphicalTakeoff.takeoff.failedScaleChangeQuantityUpdateOnEstimateItems'
-                  )
-                );
-                return throwError(error);
-              })
-            )
-          ),
-          retry(3)
-        );
-
-        return forkJoin([concat(updateAnnotation$, updateEstimateLineItem$)]).pipe(
-          switchMap((val, index) => {
-            return of(GraphicalTakeoffActions.updateScaleSuccess({ drawingId: action.drawingId }));
-          }),
-          catchError((x) => {
-            this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
-            return of(GraphicalTakeoffActions.updateScaleFailure({ message: null }));
-          })
-        );
-      })
-    )
-  );
+      return updateEstimateLineItem$.pipe(
+        map(_ => {
+          return GraphicalTakeoffActions.updateScaleSuccess({ drawingId: action.drawingId });
+        }),
+        catchError(_ => {
+          return of(GraphicalTakeoffActions.updateScaleFailure({ message: null }));
+        })
+      )
+    })
+  ));
 
   updateScaleSuccess$ = createEffect(() =>
     this.actions$.pipe(
@@ -143,7 +117,7 @@ export class GraphicalTakeoffEffects {
       switchMap((action) => {
         this.annotationsFacade.loadAnnotationsForDrawing(action.drawingId);
         this.estimateLineItemService.reloadItems();
-        return of(GraphicalTakeoffActions.auditTrailAndAnnotationsRefreshed());
+        return of(GraphicalTakeoffActions.auditTrailRefreshed())
       })
     )
   );

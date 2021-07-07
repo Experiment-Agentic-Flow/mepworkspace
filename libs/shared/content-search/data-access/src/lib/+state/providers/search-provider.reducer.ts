@@ -12,7 +12,7 @@ export const initialSearchProviderState: SearchProviderState = {
   selectedProviderId: '',
 };
 
-const reducer = createReducer(
+const reducer = createReducer<SearchProviderState>(
   initialSearchProviderState,
   on(SearchProviderActions.searchProviderAdded, (state, action) => {
     const isExisting = state.searchProviders.find((provider) => provider.name === action.provider.name);

@@ -54,6 +54,7 @@ export abstract class StateService {
   abstract lcFeatures$: Observable<boolean>;
   abstract sizes$: Observable<string[]>;
   abstract isLineItemDescriptionUniqueError$: Observable<boolean>;
+  abstract isCustomizeAssemblyEnabled$: Observable<boolean>;
 
   abstract addCanvasCommand(command: CanvasCommand);
   abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode);
@@ -89,4 +90,5 @@ export abstract class StateService {
   abstract toggleManageWbsSlider(isOpened: boolean);
   abstract setSelectedLineItemSize(sizeId: string);
   abstract setIsLineItemDescriptionUniqueError(isExists: boolean);
+  abstract updateAssemblyItem(assemblyItem: EstimateLineItem);
 }

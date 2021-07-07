@@ -274,7 +274,7 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
-  describe('assemblyQuantityChangedCalculationSuccess', () => {
+  describe('calculateAssemblyPriceLaborSuccess', () => {
     it('should update the price/labor information with the specified values', () => {
       const payload: AssemblyPriceLabor = {
         unitPrice: 1,
@@ -283,7 +283,7 @@ describe('EstimateTakeoff Reducer', () => {
         totalLabor: 4,
       };
 
-      const action = EstimateTakeoffActions.assemblyQuantityChangedCalculationSuccess({ calculated: payload });
+      const action = EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess({ calculated: payload });
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
 
       expect(updatedState.selectedEstimateLineItem.unitPrice).toEqual(1);
@@ -361,6 +361,36 @@ describe('EstimateTakeoff Reducer', () => {
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
 
       expect(updatedState.selectedEstimateLineItem.labor).toEqual(1);
+    });
+  });
+
+  describe('updateAssemblyItem', () => {
+    it('should update children with assembly item change on the currently selected line item', () => {
+      const action = EstimateTakeoffActions.updateAssemblyItem({
+        assemblyItem: <EstimateLineItem>{ id: '123', quantity: 1 },
+      });
+
+      const selectedLineItem = {
+        quantity: 1,
+        children: [
+          { id: '123', quantity: 3 },
+          { id: '1234', quantity: 3 },
+        ],
+      } as EstimateLineItem;
+      const expectedLineItem = {
+        quantity: 1,
+        children: [
+          { id: '123', quantity: 1, quantityManuallyChanged: true },
+          { id: '1234', quantity: 3 },
+        ],
+      } as EstimateLineItem;
+
+      initialState.selectedEstimateLineItem = selectedLineItem;
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.selectedEstimateLineItem.children).toBeDefined();
+      expect(updatedState.selectedEstimateLineItem).toEqual(expectedLineItem);
     });
   });
 });

@@ -12,7 +12,7 @@ export interface EstimateTakeoffState {
   isEstimateItemDeleted: boolean;
   isEstimateItemError: boolean;
   availableLineItemSizes: ContentItemSize[];
-  isLineItemDescriptionUniqueError:boolean;
+  isLineItemDescriptionUniqueError: boolean;
 }
 
 export interface EstimateTakeoffPartialState {
@@ -29,7 +29,7 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemDeleted: false,
   isEstimateItemError: false,
   availableLineItemSizes: [],
-  isLineItemDescriptionUniqueError:false
+  isLineItemDescriptionUniqueError: false,
 };
 
 export function estimatesTakeoffReducer(
@@ -91,7 +91,7 @@ export function estimatesTakeoffReducer(
         availableLineItemSizes: [],
         isAddTakeoffSliderOpened: false,
         isEstimateItemCreated: true,
-        isLineItemDescriptionUniqueError:true
+        isLineItemDescriptionUniqueError: false,
       };
       break;
     }
@@ -130,8 +130,7 @@ export function estimatesTakeoffReducer(
         ...state,
         selectedEstimateLineItem: { ...state.selectedEstimateLineItem, quantity: undefined },
         isEstimateItemError: true,
-        isLineItemDescriptionUniqueError:true,
-        isEstimateItemCreated:false
+        isEstimateItemCreated: false,
       };
       break;
     }
@@ -149,7 +148,7 @@ export function estimatesTakeoffReducer(
       }
       break;
     }
-    case EstimateTakeoffActions.assemblyQuantityChangedCalculationSuccess.type: {
+    case EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess.type: {
       state = {
         ...state,
         selectedEstimateLineItem: {
@@ -196,9 +195,24 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.setIsLineItemDescriptionUniqueError.type: {
       state = {
         ...state,
-        isLineItemDescriptionUniqueError:action.isError,
+        isLineItemDescriptionUniqueError: action.isError,
         isEstimateItemError: action.isError,
-        isEstimateItemCreated: false
+        isEstimateItemCreated: false,
+      };
+      break;
+    }
+    
+    case EstimateTakeoffActions.updateAssemblyItem.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: {
+          ...state.selectedEstimateLineItem,
+          children: state.selectedEstimateLineItem.children.map((assemblyItem) =>
+            assemblyItem.id === action.assemblyItem.id
+              ? { ...assemblyItem, quantity: action.assemblyItem.quantity, quantityManuallyChanged: true }
+              : assemblyItem
+          ),
+        },
       };
       break;
     }
