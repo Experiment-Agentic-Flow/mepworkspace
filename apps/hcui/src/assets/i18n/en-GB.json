@@ -80,7 +80,8 @@
     "estimateUpdated": "Estimate updated",
     "estimateCreated": "Estimate created",
     "languageGermanSwitzerland": "German (Switzerland)",
-    "languageFrenchSwitzerland": "French (Switzerland)"
+    "languageFrenchSwitzerland": "French (Switzerland)",
+    "laborUnitsUpdateError": "Failed to update the labour units"
   },
   "menu": {
     "drawings": "Drawings",
@@ -319,7 +320,7 @@
     "continue": "Continue",
     "searchByDrawingName": "Search by drawing name",
     "uploaded": "Uploaded",
-     "scheduleItems": "Next: Schedule Items",
+    "scheduleItems": "Next: Schedule Items",
     "selectSystems": "Next: Systems",
     "continueWithoutDrawings": "Continue without drawings",
     "deleteDrawing": "Delete drawing",
@@ -778,7 +779,7 @@
     "canBeginTakeoff": "can begin takeoff",
     "annotateOnDrawingMessage": "You may annotate on the drawing anytime, without needing to set your scale.",
     "customDrawingNotification": "Click to draw a distance on the drawing. Enter the dimension of the known length.",
-     "clickYellowButton": "Click the yellow \"Start Takeoff\" button",
+    "clickYellowButton": "Click the yellow \"Start Takeoff\" button",
     "toBeginTakeoff": " to begin taking off items.",
     "clickSummaryToReview": "After you are done with takeoff, click Summary to review a full bill of material.",
     "grid": {
@@ -809,7 +810,7 @@
       "zoomOut": "Zoom Out",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right"
-         },
+    },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
       "addDrawing": "Add a Drawing",
@@ -910,6 +911,8 @@
     "industryResetError": "An error occurred, please try again."
   },
   "itemManager": {
+    "contentLanguage": "Content language",
+    "select": "Select...",
     "namePlaceholder": "Enter name",
     "industry": "Industry",
     "addFavoriteListError": "An error occured while saving the favourite list. Please try again.",
@@ -1601,20 +1604,27 @@
     "contacts":"Contacts",
     "sites":"Sites"
   },
-  "userSettings":{
-    "title":"Settings",
-    "userSettings":"User Settings",
+  "canvasSettings": {
+    "title": "Settings",
+    "userSettings": "User Settings",
     "verticalLength": "Vertical Length",
-    "elevation":"Elevation",
-    "adder":"Adder",
-    "adderValue":"Adder Value",
-    "showOnCanvas":"Show On Drawing",
-    "enterOnlyNumber":"Enter only numbers",
+    "elevation": "Elevation",
+    "adder": "Adder",
+    "adderValue": "Adder Value",
+    "showOnCanvas": "Show On Drawing",
+    "enterOnlyNumber": "Enter only numbers",
     "verticalLengthRequired": "Vertical Length is required",
     "adderValueRequired": "Adder Value is required",
     "showOnCanvasRequired": "Show On Drawing is required",
-    "minValueForAdderValue":"Minimum value should be 0",
-    "maxValueForAdderValue":"Maximum value should be 50",
-    "userSettingssavedSuccess":"saved successfully"
+    "minValueForAdderValue": "Minimum value should be 0",
+    "maxValueForAdderValue": "Maximum value should be 50",
+    "saveUserAppSettingsSuccess": "Saved successfully",
+    "saveUserAppSettingsError": "Failed to save user app settings"
+  },
+  "polarSettings": {
+    "polarSettings": "Polar Settings",
+    "polarAngles": "Polar Angles",
+    "polarCountEnabled": "Turn Polar Mode off while counting",
+    "polarAngleRequired": "Polar Angle is required"
   }
 }

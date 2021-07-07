@@ -3,12 +3,12 @@ import { ContentItemSize, EstimateLineItem } from '@hcworkspace/data-models/esti
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 
-export const assemblyQuantityChangedCalculationSuccess = createAction(
+export const calculateAssemblyPriceLaborSuccess = createAction(
   '[EstimateTakeoff] Assembly Quantity Changed Calculation Success',
   props<{ calculated: AssemblyPriceLabor }>()
 );
 
-export const assemblyQuantityChangedCalculationFailed = createAction(
+export const calculateAssemblyPriceLaborFailed = createAction(
   '[EstimateTakeoff] Assembly Quantity Changed Calculation Failed'
 );
 
@@ -85,9 +85,14 @@ export const setIsLineItemDescriptionUniqueError = createAction(
   props<{ isError: boolean }>()
 );
 
+export const updateAssemblyItem = createAction(
+  '[EstimateTakeoff]  Updating an Assembly Item',
+  props<{ assemblyItem: EstimateLineItem }>()
+);
+
 const estimateTakeoffActions = union({
-  assemblyQuantityChangedCalculationSuccess,
-  assemblyQuantityChangedCalculationFailed,
+  calculateAssemblyPriceLaborSuccess,
+  calculateAssemblyPriceLaborFailed,
   clearSelectedLineItem,
   createLineItem,
   createLineItemSuccess,
@@ -106,8 +111,8 @@ const estimateTakeoffActions = union({
   updateLineItemQuantitySuccess,
   setAvailableLineItemSizes,
   setSelectedLineItemSize,
-  setIsLineItemDescriptionUniqueError
+  setIsLineItemDescriptionUniqueError,
+  updateAssemblyItem,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
-
