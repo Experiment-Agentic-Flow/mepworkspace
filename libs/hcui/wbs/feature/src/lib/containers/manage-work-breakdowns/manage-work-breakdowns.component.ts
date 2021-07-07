@@ -296,10 +296,8 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
 
   validateExistingWbs(options: { data?: any; value: string }) {
     const nodeNameTrimed = options.value.replace(/\s{2,}/g, ' ').trim();
-    //filter nodes which were deleted in the same session
-    let activeNodes = this.activeWbsNodes.filter((node) => !this.nodesToBeDeleted.includes(node));
-    //filter default nodes which were deleted in the same session (default deleted node is identified using the copy of the default node in the customer tree)
-    activeNodes = this.activeWbsNodes.filter(
+    //filter nodes which were deleted in the same session, inlcuding default nodes which were deleted in the same session (default deleted node is identified using the copy of the default node in the customer tree)
+    const activeNodes = this.activeWbsNodes.filter(
       (node) => !this.nodesToBeDeleted.some((deletedNode) => deletedNode.id === node.id)
     );
     const availableNodeIndex = [...activeNodes, ...this.nodesToBeAdded].findIndex(

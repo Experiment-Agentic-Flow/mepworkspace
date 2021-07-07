@@ -139,15 +139,22 @@ export const reducer = createReducer(
   })),
   on(WbsActions.bulkUpdateNodesSuccess, WbsActions.bulkUpdateDefaultNodesSuccess, (state, action) => {
     const oldActiveNodes = cloneDeep(state.activeNodes);
-    const activatedNodes = action.nodes.filter((node) => node.deleted === false && node.isDefaultNodeCopy === false);
+    const activatedNodes = action.nodes.filter(
+      (node) => node.deleted === false && (node.isDefaultNodeCopy == null || node.isDefaultNodeCopy === false)
+    );
     const actualActivatedNodes = oldActiveNodes.filter(
       (node) =>
-        !action.nodes.some((updatedNode) => updatedNode.id === node.id && updatedNode.isDefaultNodeCopy === false)
+        !action.nodes.some(
+          (updatedNode) =>
+            updatedNode.id === node.id && (node.isDefaultNodeCopy == null || updatedNode.isDefaultNodeCopy === false)
+        )
     );
     actualActivatedNodes.push(...activatedNodes);
 
     const oldDeletedNodes = cloneDeep(state.deletedNodes);
-    const deletedNodes = action.nodes.filter((node) => node.deleted === true && node.isDefaultNodeCopy === false);
+    const deletedNodes = action.nodes.filter(
+      (node) => node.deleted === true && (node.isDefaultNodeCopy == null || node.isDefaultNodeCopy === false)
+    );
     const actualDeletedNodes = oldDeletedNodes.filter(
       (node) => !action.nodes.some((updatedNode) => updatedNode.id === node.id)
     );

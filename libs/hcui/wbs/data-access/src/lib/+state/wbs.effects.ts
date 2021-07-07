@@ -223,7 +223,10 @@ export class WbsEffects {
                       nodeName: item.name,
                       treeId: item.treeId,
                       deleted: item.deleted,
-                      isDefaultNodeCopy: (item.metadata != null && item.metadata['isDefaultNodeCopy'] != null) ?? item.metadata['isDefaultNodeCopy'],
+                      isDefaultNodeCopy:
+                        item.metadata != null && item.metadata['isDefaultNodeCopy'] != null
+                          ? item.metadata['isDefaultNodeCopy']
+                          : false,
                     }
                 )
               );
@@ -458,7 +461,10 @@ export class WbsEffects {
                   forestId: node.forestId,
                   treeId: node.treeId,
                   nodeName: node.name,
-                  isDefaultNodeCopy: (node.metadata != null && node.metadata['isDefaultNodeCopy'] != null) ?? node.metadata['isDefaultNodeCopy']
+                  isDefaultNodeCopy:
+                    node.metadata != null && node.metadata['isDefaultNodeCopy'] != null
+                      ? node.metadata['isDefaultNodeCopy']
+                      : false,
                 };
                 nodeResult.deleted = node.deleted !== undefined ? node.deleted : false;
 
@@ -504,7 +510,7 @@ export class WbsEffects {
     )
   );
 
-  updateDefaultNodesForCustomer$ = createEffect(() =>
+  bulkUpdateDefaultNodes$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.bulkUpdateDefaultNodes),
       withLatestFrom(this.wbsFacade.customerForestId$),
@@ -527,19 +533,22 @@ export class WbsEffects {
           bulkUpdateNodesRequests.push(this.organizerService.bulkUpdateNodes(nodes, forestId, treeId));
         }
 
-        const resultNodes: WbsNode[] = [];
         return zip(...bulkUpdateNodesRequests).pipe(
           map((results) => {
+            let resultNodes: WbsNode[] = [];
             results.forEach((result) => {
               if (result.response.ok) {
-                resultNodes.concat(
+                resultNodes = resultNodes.concat(
                   result.data.nodes.map((node) => {
                     const nodeResult = <WbsNode>{
                       id: node.id,
                       forestId: node.forestId,
                       treeId: node.treeId,
                       nodeName: node.name,
-                      isDefaultNodeCopy: (node.metadata != null && node.metadata['isDefaultNodeCopy'] != null) ?? node?.metadata['isDefaultNodeCopy'],
+                      isDefaultNodeCopy:
+                        node.metadata != null && node.metadata['isDefaultNodeCopy'] != null
+                          ? node.metadata['isDefaultNodeCopy']
+                          : false,
                     };
                     nodeResult.deleted = node.deleted !== undefined ? node.deleted : false;
 
