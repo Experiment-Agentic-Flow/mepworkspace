@@ -18,9 +18,9 @@ import * as $ from 'jquery';
 import { RequestOptions } from '../models/request-options';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
-import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('EstimateLineItemService', () => {
   const config: EstimateTakeoffConfig = <any>{};
@@ -29,9 +29,6 @@ describe('EstimateLineItemService', () => {
   beforeEach(() => {
     const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
       getLoadFunction() {},
-    };
-    const logsFacadeStub = <any>{
-      saveLog() {},
     };
 
     TestBed.configureTestingModule({
@@ -42,7 +39,7 @@ describe('EstimateLineItemService', () => {
         { provide: EstimateTakeoffConfig, useFactory: () => config },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
+        { provide: ToastService, useFactory: () => MockService(ToastService) },
       ],
     });
   });
@@ -788,19 +785,22 @@ describe('EstimateLineItemService', () => {
 
   it('should notify with an update failed message for update request failure', () => {
     const translocoService = TestBed.inject(TranslocoService);
-    const logsFacade = TestBed.inject(LogsFacade);
+    const toastService = TestBed.inject(ToastService);
     const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
     config.estimateLineItemURI = 'http://estimatelineitem.service';
 
-    spyOn(logsFacade, 'saveLog');
-    translocoService.translate = jasmine.createSpy('translate').withArgs('estimateTakeoff.changeNotSavedMessage').and.returnValue('changeNotSavedMessage');
+    spyOn(toastService, 'error');
+    translocoService.translate = jasmine
+      .createSpy('translate')
+      .withArgs('estimateTakeoff.changeNotSavedMessage')
+      .and.returnValue('changeNotSavedMessage');
 
     const getMockStore = (options: AspNetData.Options) => {
       const store = new CustomStore(options);
       return store;
     };
-    
-    let configuredOptions :AspNetData.Options;
+
+    let configuredOptions: AspNetData.Options;
     spyOn(AspNetData, 'createStore').and.callFake((options) => {
       configuredOptions = options;
       return getMockStore(options);
@@ -820,22 +820,22 @@ describe('EstimateLineItemService', () => {
     configuredOptions.onBeforeSend('update', {});
     configuredOptions.errorHandler(<any>{ message: 'error' });
 
-    expect(logsFacade.saveLog).toHaveBeenCalledWith('changeNotSavedMessage', 'error');
+    expect(toastService.error).toHaveBeenCalledWith('changeNotSavedMessage');
   });
 
   it('should notify with a failed message for non-update request failures', () => {
-    const logsFacade = TestBed.inject(LogsFacade);
+    const toastService = TestBed.inject(ToastService);
     const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
     config.estimateLineItemURI = 'http://estimatelineitem.service';
 
-    spyOn(logsFacade, 'saveLog');
+    spyOn(toastService, 'error');
 
     const getMockStore = (options: AspNetData.Options) => {
       const store = new CustomStore(options);
       return store;
     };
-    
-    let configuredOptions :AspNetData.Options;
+
+    let configuredOptions: AspNetData.Options;
     spyOn(AspNetData, 'createStore').and.callFake((options) => {
       configuredOptions = options;
       return getMockStore(options);
@@ -855,6 +855,6 @@ describe('EstimateLineItemService', () => {
     configuredOptions.onBeforeSend('load', {});
     configuredOptions.errorHandler(<any>{ message: 'load error' });
 
-    expect(logsFacade.saveLog).toHaveBeenCalledWith('load error', 'error');
+    expect(toastService.error).toHaveBeenCalledWith('load error');
   });
 });

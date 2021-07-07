@@ -15,11 +15,11 @@ import { AuditTrailLoadService } from './audit-trail-load.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
 import { RequestOptions } from '../models/request-options';
-import { map, tap } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { CalculateAssemblyPriceLaborRequest } from '../models/calculate-assembly-price-labor-request.model';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
-import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoService } from '@ngneat/transloco';
+import { ToastService } from '@hcworkspace/utils-common';
 
 @Injectable({
   providedIn: 'root',
@@ -39,7 +39,7 @@ export class EstimateLineItemService {
     private auditTrailLoadService: AuditTrailLoadService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private httpClient: HttpClient,
-    private logsFacade: LogsFacade,
+    private toastService: ToastService,
     private translocoService: TranslocoService
   ) {
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
@@ -115,17 +115,17 @@ export class EstimateLineItemService {
       loadUrl += '/custom-items';
     }
 
-    let errorHandlerWithMethod : (error) => void;
+    let errorHandlerWithMethod: (error) => void;
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => {
         errorHandlerWithMethod = (error) => this.onErrorHandler(method, error);
-        return this.onBeforeSend(method, options, requestOptions)
+        return this.onBeforeSend(method, options, requestOptions);
       },
       loadUrl: loadUrl,
       deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
       updateUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
-      errorHandler: (error) => errorHandlerWithMethod(error)
+      errorHandler: (error) => errorHandlerWithMethod(error),
     };
 
     options.loadParams = {
@@ -247,13 +247,9 @@ export class EstimateLineItemService {
 
   private onErrorHandler(method, error: Error) {
     if (method === 'update') {
-      this.logsFacade.saveLog(
-        `${this.translocoService.translate('estimateTakeoff.changeNotSavedMessage')}`,
-        'error'
-      );
-    }
-    else {
-      this.logsFacade.saveLog(error.message, 'error');
+      this.toastService.error(`${this.translocoService.translate('estimateTakeoff.changeNotSavedMessage')}`);
+    } else {
+      this.toastService.error(error.message);
     }
   }
 
