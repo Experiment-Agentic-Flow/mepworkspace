@@ -46,7 +46,7 @@ import { OrchestrationFacade } from '../orchestration.facade';
 import * as OrchestrationActions from '../orchestration.actions';
 import jwt_decode from 'jwt-decode';
 import { cloneDeep } from 'lodash';
-import { SymbolPointsActionTypes, loadSymbolPointIDs } from '@hcworkspace/shared/symbol-points/data-access';
+import { SymbolPointsActionTypes, loadSymbolPointIDs, RequestInitialsymbolPoints } from '@hcworkspace/shared/symbol-points/data-access';
 
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
@@ -180,16 +180,13 @@ export class LoginOrchestrationEffects {
   @Effect()
   fetchFlags$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.SessionAcquired),
-    map(() => new RequestInitialFeatureFlags())
-  );
+    mergeMap(() => [new RequestInitialFeatureFlags(), new RequestInitialsymbolPoints()])
+  )
 
   @Effect()
   loadSettings$ = this.actions$.pipe(
     ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
-    mergeMap(() => [
-      new LoadCompanySettings(),
-      loadSymbolPointIDs()
-    ])
+    map(() => new LoadCompanySettings())    
   );
 
   @Effect({ dispatch: false })

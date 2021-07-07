@@ -14,6 +14,9 @@ export enum SymbolPointsActionTypes {
 export const loadSymbolPointIDs = createAction(
   SymbolPointsActionTypes.loadSymbolPointIDs
 );
+export class RequestInitialsymbolPoints implements Action {
+  readonly type = SymbolPointsActionTypes.loadSymbolPointIDs
+}
 
 export const loadSymbolPointIDsSuccess = createAction(
   SymbolPointsActionTypes.loadSymbolPointIDsSuccess,

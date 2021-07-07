@@ -43,6 +43,14 @@ export class UserSettingsService {
       .pipe(catchError(error => this.handleError('save User App Data', error)));
   }
 
+  getSelectedSymbolPoints(): Observable<any>{
+    return this.httpClient.get(this.env.symbolPointsURI + '/UserSetting?api-version=V3');
+  }
+
+  saveSelectedSymbolPoints(selectedIDs){
+    return this.httpClient.post(this.env.symbolPointsURI + '/UserSetting?api-version=V3', {chosenSymbolIds: selectedIDs})
+  }
+  
   private handleError(operation, error): Observable<any> {
     console.error(error);
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
