@@ -80,7 +80,8 @@
     "estimateUpdated": "Offerte aktualisiert",
     "estimateCreated": "Offerte erstellt",
     "languageGermanSwitzerland": "Deutsch (Schweiz)",
-    "languageFrenchSwitzerland": "Französisch (Schweiz)"
+    "languageFrenchSwitzerland": "Französisch (Schweiz)",
+    "laborUnitsUpdateError": "Fehler beim Aktualisieren der Arbeitseinheiten"
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -910,6 +911,8 @@
     "industryResetError": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
   },
   "itemManager": {
+    "contentLanguage": "Katalogsprache",
+    "select": "Wählen...",
     "namePlaceholder": "Name eingeben",
     "industry": "Branche",
     "addFavoriteListError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",

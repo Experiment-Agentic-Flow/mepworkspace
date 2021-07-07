@@ -7,10 +7,8 @@ import { ContentHostDirective } from '../../../directives/content-host.directive
 import { EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
-import { ContentSearchConfigurationService } from '../../../services/content-search-configuration.service';
 
 describe('ResultsPanelComponent', () => {
   let resultsComponentMock: ISearchResultsPanelComponent;
@@ -29,25 +27,17 @@ describe('ResultsPanelComponent', () => {
       enableColumnFilter: false
     };
 
-    const configurationServiceStub = {
-      get options() {
-        return new ContentSearchOptions();
-      },
-      resetContentSearchOptions() { },
-      validateProviderConfig() { }
-    };
-
-    const componentCreatorServiceStub = <any>{
+    const componentCreatorServiceStub = MockService(ComponentCreatorService, {
       loadComponent() {
         return EMPTY;
       }
-    };
+    });
 
-    const searchProviderFacadeStub = <any>{
+    const searchProviderFacadeStub = MockService(SearchProviderFacade,{
       selectedSearchProvider$: EMPTY
-    };
+    });
 
-    const searchFacadeStub = <any>{
+    const searchFacadeStub = MockService(SearchFacade, {
       updateSearchTerm() { },
       isSearching$: EMPTY,
       pageSize$: EMPTY,
@@ -56,14 +46,13 @@ describe('ResultsPanelComponent', () => {
       searchResults$: EMPTY,
       selectedSearchResults$: EMPTY,
       updatePageSize() { }
-    };
+    });
 
     TestBed.configureTestingModule({
       declarations: [ResultsPanelComponent, ContentHostDirective, MockComponent(SpinnerDirective)],
       providers: [
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
-        { provide: ContentSearchConfigurationService, useFactory: () => configurationServiceStub },
         { provide: SearchFacade, useFactory: () => searchFacadeStub }
       ]
     }).compileComponents();
@@ -181,7 +170,7 @@ describe('ResultsPanelComponent', () => {
       expect(resultsComponentMock.setPagedSearchResults).toHaveBeenCalledWith([], 1, 9);
     });
 
-    it('should provide the pagination mode', () => {
+    it('should set the pagination mode', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
@@ -197,6 +186,23 @@ describe('ResultsPanelComponent', () => {
       expect(resultsComponentMock.paginationMode).toBeDefined();
       expect(resultsComponentMock.paginationMode).toEqual('client');
     });
+
+    it('should set enableColumnFilter based on the configured options', () => {
+        const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+        searchProviderFacade.selectedSearchProvider$ = of(<any>{
+          id: '1',
+          searchAdapter: { paginationMode: '' }
+        });
+  
+        const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+        componentCreatorService.loadComponent = () => of(resultsComponentMock);
+  
+        const fixture = TestBed.createComponent(ResultsPanelComponent);
+        fixture.componentInstance.options.enableColumnFilter = true;
+        fixture.detectChanges();
+  
+        expect(resultsComponentMock.enableColumnFilter).toBeTruthy();
+      });
 
     it('should stop subscriptions after the panel is destroyed', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
@@ -227,37 +233,7 @@ describe('ResultsPanelComponent', () => {
       expect(resultsComponentMock.setSearchResults).toHaveBeenCalledWith([{ id: '1' }]);
     });
 
-    it('should set grid column filter visiblity option enabled', () => {
-      const contentSearchConfigurationService = TestBed.inject(
-        ContentSearchConfigurationService
-      ) as ContentSearchConfigurationService;
-      spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
-        searchResultComponent: {
-          enableColumnFilter: true,
-          pageSize: null
-        }
-      });
-
-      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-      componentCreatorService.loadComponent = () => of(resultsComponentMock);
-
-      const fixture = TestBed.createComponent(ResultsPanelComponent);
-      fixture.detectChanges();
-
-      expect(contentSearchConfigurationService.options).toBeTruthy();
-    });
-
-    it('should persist the page size from options', () => {
-      const contentSearchConfigurationService = TestBed.inject(
-        ContentSearchConfigurationService
-      ) as ContentSearchConfigurationService;
-      spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
-        searchResultComponent: {
-          enableColumnFilter: true,
-          pageSize: 2
-        }
-      });
-
+    it('should update state and the component with the page size from the configured options', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
@@ -272,23 +248,15 @@ describe('ResultsPanelComponent', () => {
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.componentInstance.options.enableColumnFilter = true;
+      fixture.componentInstance.options.pageSize = 2;
       fixture.detectChanges();
 
       expect(searchFacade.updatePageSize).toHaveBeenCalledWith(2);
       expect(resultsComponentMock.pageSize).toEqual(2);
     });
 
-    it('should set pagesize from persisted', () => {
-      const contentSearchConfigurationService = TestBed.inject(
-        ContentSearchConfigurationService
-      ) as ContentSearchConfigurationService;
-      spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
-        searchResultComponent: {
-          enableColumnFilter: true,
-          pageSize: 0
-        }
-      });
-
+    it('should set the pagesize from state', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
