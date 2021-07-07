@@ -272,6 +272,6 @@ describe('Service: MenuDefinition', () => {
     expect(data.link).toEqual('/closeout');
     expect(data.icon).toEqual('icon-closeout.svg');
     expect(data.items.length).toEqual(0);
-    expect(data.id).toEqual('menuOldCloseout');
+    expect(data.id).toEqual('menuCloseout');
   });
 });
