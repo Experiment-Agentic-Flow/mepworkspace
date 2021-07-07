@@ -247,7 +247,7 @@ describe('Estimates Selectors', () => {
         storeState.estimates.selectedId = null;
 
         const results = estimatesQuery.getCurrency(storeState);
-        console.log(results)
+        
         expect(results).toBe(undefined);
       });
     });
