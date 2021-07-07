@@ -13,6 +13,8 @@ export interface WbsState {
   activeNodes: WbsNode[];
   deletedNodes: WbsNode[];
   nodesLoaded: boolean;
+
+  //This property is populated only when an estimate line item is created
   lastCreatedNode: WbsNode;
   additionalTreesToCreate: string[];
   lastUsedNode: WbsNode;
@@ -132,12 +134,16 @@ export const reducer = createReducer(
   on(WbsActions.bulkUpdateNodesSuccess, (state, action) => {
     const oldActiveNodes = [...state.activeNodes];
     const activatedNodes = action.nodes.filter((node) => node.deleted === false);
-    const actualActivatedNodes = oldActiveNodes.filter((node) => !action.nodes.some((updatedNode) => updatedNode.id === node.id));
+    const actualActivatedNodes = oldActiveNodes.filter(
+      (node) => !action.nodes.some((updatedNode) => updatedNode.id === node.id)
+    );
     actualActivatedNodes.push(...activatedNodes);
 
     const oldDeletedNodes = [...state.deletedNodes];
     const deletedNodes = action.nodes.filter((node) => node.deleted === true);
-    const actualDeletedNodes = oldDeletedNodes.filter((node) => !action.nodes.some((updatedNode) => updatedNode.id === node.id));
+    const actualDeletedNodes = oldDeletedNodes.filter(
+      (node) => !action.nodes.some((updatedNode) => updatedNode.id === node.id)
+    );
     actualDeletedNodes.push(...deletedNodes);
 
     return {

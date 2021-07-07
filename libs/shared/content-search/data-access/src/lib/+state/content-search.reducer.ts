@@ -12,12 +12,13 @@ export interface ContentSearchState {
   providers: SearchProviderState,
   search: SearchState
 }
-export interface ContentSearchPartialState {
-  readonly [CONTENTSEARCH_FEATURE_KEY]: ContentSearchState;
+export interface ContentSearchScopedState {
+  [scopeKey: string]: ContentSearchState
 }
-export const getfeatureState = createFeatureSelector<ContentSearchState>(CONTENTSEARCH_FEATURE_KEY);
 
-export const contentSearchReducers = combineReducers({
+export const getFeatureState = createFeatureSelector<ContentSearchScopedState>(CONTENTSEARCH_FEATURE_KEY);
+
+export const contentSearchReducers = combineReducers<ContentSearchState>({
   filters: searchFilterReducer,
   providers: searchProviderReducer,
   search: searchReducer,

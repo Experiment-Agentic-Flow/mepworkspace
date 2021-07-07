@@ -10,6 +10,7 @@ import { EstimateCloseoutComponent } from './estimate-closeout.component';
 
 describe('EstimateCloseoutComponent', () => {
   const closeoutFacade: CloseoutFacade = <any>{
+    loadEquipment() {},
     loadFinalPricingUsingLineItemData() {},
     loadGeneralExpense() {},
     loadLaborDetailFromLineItem() {},
