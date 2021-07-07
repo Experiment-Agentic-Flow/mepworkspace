@@ -1,16 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { SearchProviderFacade } from './search-provider.facade';
-import { provideMockStore } from '@ngrx/store/testing';
 import * as SearchProviderActions from './search-provider.actions';
 import * as SearchProviderQuery from './search-provider.selectors';
-import { Store } from '@ngrx/store';
 import { of, EMPTY } from 'rxjs';
 import { tap } from 'rxjs/operators';
+import { MockService } from 'ng-mocks';
+import { ScopedStore } from '../scope/scoped.store';
 
 describe('SearchProviderFacade', () => {
   beforeEach(() => {
+    const scopedStoreStub = MockService(ScopedStore, { select: ()=> EMPTY });
     TestBed.configureTestingModule({
-      providers: [SearchProviderFacade, provideMockStore()],
+      providers: [SearchProviderFacade, { provide: ScopedStore, useFactory: () => scopedStoreStub }],
     });
   });
 
@@ -22,7 +23,7 @@ describe('SearchProviderFacade', () => {
   describe('searchProviders$', () => {
     it('should emit a list of the providers that have been added that includes the search adapter', () => {
       let providerId = '';
-      const mockStore = TestBed.inject(Store);
+      const mockStore = TestBed.inject(ScopedStore);
       mockStore.select = jasmine.createSpy('select').and.callFake((selector) => {
         if (selector === SearchProviderQuery.getSearchProviders) {
           return of([{ id: providerId, name: 'search-provider-name', key: 'search-provider-key' }]).pipe(
@@ -47,7 +48,7 @@ describe('SearchProviderFacade', () => {
 
   describe('selectedSearchProvider$', () => {
     it('should emit the currently selected provider', () => {
-      const mockStore = TestBed.inject(Store);
+      const mockStore = TestBed.inject(ScopedStore);
       mockStore.select = jasmine.createSpy('select').and.callFake((selector) => {
         if (selector === SearchProviderQuery.getSearchProviders) {
           return of([{ id: 'provider-id-1' }, { id: 'provider-id-2' }]);
@@ -68,7 +69,7 @@ describe('SearchProviderFacade', () => {
 
   describe('selectedSearchProviderId$', () => {
     it('should emit the currently selected provider Id', () => {
-      const mockStore = TestBed.inject(Store);
+      const mockStore = TestBed.inject(ScopedStore);
       mockStore.select = jasmine.createSpy('select').and.callFake((selector) => {
         if (selector === SearchProviderQuery.getSelectedProvider) {
           return of('provider-id-1');
@@ -86,24 +87,24 @@ describe('SearchProviderFacade', () => {
   });
 
   describe('addSearchProvider', () => {
-    xit('should dispatch an action to add the registering provider', () => {
-      const mockStore = TestBed.inject(Store);
+    it('should dispatch an action to add the registering provider', () => {
+      const mockStore = TestBed.inject(ScopedStore);
       mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = <SearchProviderFacade>TestBed.inject(SearchProviderFacade);
+      const subject = TestBed.inject(SearchProviderFacade);
 
       const providerId = subject.addSearchProvider('provider-name', 'provider-key', <any>{});
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        SearchProviderActions.searchProviderAdded(<any>{ id: providerId, name: 'provider-name', key: 'provider-key' })
+        SearchProviderActions.searchProviderAdded(<any>{ provider: { id: providerId, name: 'provider-name', key: 'provider-key' }})
       );
     });
   });
 
   describe('selectSearchProvider', () => {
     it('should dispatch an action to select the specified provider', () => {
-      const mockStore = TestBed.inject(Store);
+      const mockStore = TestBed.inject(ScopedStore);
       mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = <SearchProviderFacade>TestBed.inject(SearchProviderFacade);
+      const subject = TestBed.inject(SearchProviderFacade);
 
       subject.selectSearchProvider('provider-id');
 
@@ -115,10 +116,10 @@ describe('SearchProviderFacade', () => {
 
   describe('removeSearchProviders', () => {
     it('should dispatch an action to remove all providers', () => {
-      const mockStore = TestBed.inject(Store);
+      const mockStore = TestBed.inject(ScopedStore);
       mockStore.dispatch = jasmine.createSpy('dispatch');
 
-      const subject = <SearchProviderFacade>TestBed.inject(SearchProviderFacade);
+      const subject = TestBed.inject(SearchProviderFacade);
       subject.removeSearchProviders();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(SearchProviderActions.removeSearchProviders());

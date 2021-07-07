@@ -80,7 +80,8 @@
     "estimateUpdated": "Estimate updated",
     "estimateCreated": "Estimate created",
     "languageGermanSwitzerland": "German (Switzerland)",
-    "languageFrenchSwitzerland": "French (Switzerland)"
+    "languageFrenchSwitzerland": "French (Switzerland)",
+    "laborUnitsUpdateError": "Failed to update the labour units"
   },
   "menu": {
     "drawings": "Drawings",
@@ -911,6 +912,8 @@
     "industryResetError": "An error occurred, please try again."
   },
   "itemManager": {
+    "contentLanguage": "Content language",
+    "select": "Select...",
     "namePlaceholder": "Enter name",
     "industry": "Industry",
     "addFavoriteListError": "An error occured while saving the favourite list. Please try again.",

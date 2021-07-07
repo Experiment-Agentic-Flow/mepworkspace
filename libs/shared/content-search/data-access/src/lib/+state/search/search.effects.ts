@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { of, race } from 'rxjs';
-import { map, catchError, switchMap, withLatestFrom, filter, mapTo, tap } from 'rxjs/operators';
-import { Actions, ofType, createEffect } from '@ngrx/effects';
+import { map, catchError, switchMap, withLatestFrom, filter, mapTo } from 'rxjs/operators';
+import { Actions, ofType } from '@ngrx/effects';
 import * as SearchActions from './search.actions';
 import * as SearchFilterActions from '../filters/search-filter.actions';
 import * as SearchProviderActions from '../providers/search-provider.actions';
@@ -9,24 +9,29 @@ import { SearchProviderFacade } from '../providers/search-provider.facade';
 import { SearchFacade } from './search.facade';
 import { PagedSearchParams } from '../../models/search-params';
 import { SearchFilterFacade } from '../filters/search-filter.facade';
+import { ScopedEffects } from '../scope/scoped.effects';
+import { ScopeService } from '../scope/scope.service';
 
-@Injectable({ providedIn: 'root' })
-export class SearchEffects {
+@Injectable()
+export class SearchEffects extends ScopedEffects {
   constructor(
-    private actions$: Actions,
+    actions$: Actions,
     private searchFilterFacade: SearchFilterFacade,
     private searchProviderFacade: SearchProviderFacade,
-    private searchFacade: SearchFacade
-  ) {}
+    private searchFacade: SearchFacade,
+    scopeService: ScopeService
+  ) {
+    super(actions$, scopeService)
+  }
 
-  cancelSearch$ = this.actions$.pipe(
+  cancelSearch$ = this.scopeActions$.pipe(
     ofType(SearchActions.searchTermUpdated, SearchProviderActions.searchProviderSelected, SearchActions.clearState),
     filter((action) => action.type !== SearchActions.searchTermUpdated.type || !action.searchTerm),
     mapTo(SearchActions.cancelSearch())
   );
 
-  pagedSearch$ = createEffect(() =>
-    this.actions$
+  pagedSearch$ = this.createScopedEffect(() =>
+    this.scopeActions$
       .pipe(
         ofType(
           SearchActions.searchTermUpdated,
@@ -71,8 +76,8 @@ export class SearchEffects {
       )
   );
 
-  search$ = createEffect(() =>
-    this.actions$.pipe(
+  search$ = this.createScopedEffect(() =>
+    this.scopeActions$.pipe(
       ofType(SearchActions.searchTermUpdated, SearchFilterActions.filterSearch),
       filter((action) => action.type !== SearchActions.searchTermUpdated.type || !!action.searchTerm),
       withLatestFrom(

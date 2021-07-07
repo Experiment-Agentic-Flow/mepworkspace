@@ -2,8 +2,8 @@ import { EstimatesFacade } from './estimates.facade';
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
-import { combineLatest } from 'rxjs'
-import { map, mergeMap, mapTo, tap } from 'rxjs/operators'
+import { combineLatest } from 'rxjs';
+import { map, mergeMap, mapTo } from 'rxjs/operators';
 import { EstimatesState } from './estimates.reducer';
 import { RestEstimateService } from '../services/rest-estimate.service';
 
@@ -27,163 +27,171 @@ import {
   LoadEstimate,
   LoadEstimateSuccess,
   LoadEstimateError,
-  EstimateLaborUpdated,
   FetchThumbNails,
   ThumbNailsLoaded,
   EditEstimateStatus,
+  ChangeLaborSavingStatus,
+  LaborUnitsChanged,
+  RevertEditedEstimateLaborUnits,
 } from './estimates.actions';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Action } from '@ngrx/store';
 
 @Injectable()
 export class EstimatesEffects {
+  @Effect()
+  loadEstimates$ = this.dataPersistence.fetch(EstimatesActionTypes.LoadEstimates, {
+    run: (a: LoadEstimates, state: EstimatesState) => {
+      return this.restestimateService.getEstimates().pipe(
+        map((data) => {
+          return new EstimatesLoaded(data);
+        })
+      );
+    },
+    onError: (action: LoadEstimates, error) => {
+      console.error('Estimates Loaded Error', error);
+      this.apiErrorRaise(error, 'LoadEstimates');
+      return new EstimatesLoadError(error);
+    },
+  });
 
   @Effect()
-  loadEstimates$ = this.dataPersistence.fetch(
-    EstimatesActionTypes.LoadEstimates,
-    {
-      run:(a: LoadEstimates, state: EstimatesState) => {
-        return this.restestimateService.getEstimates().pipe(
-          map(data => {
-            return new EstimatesLoaded(data);
-          })
-        )
-      },
-      onError:(action: LoadEstimates, error) => {
-        console.error('Estimates Loaded Error', error);
-        this.apiErrorRaise(error, 'LoadEstimates');
-        return new EstimatesLoadError(error);
-      }
-    }
-  );
+  loadThumbNails$ = this.dataPersistence.fetch(EstimatesActionTypes.FetchThumbNails, {
+    run: (a: FetchThumbNails, state: EstimatesState) => {
+      return this.restestimateService.getThumbNails(a.payload).pipe(
+        map((data) => {
+          return new ThumbNailsLoaded(data);
+        })
+      );
+    },
+    onError: (action: FetchThumbNails, error) => {
+      console.error('Estimates ThumbNail Error', error);
+      this.apiErrorRaise(error, 'FetchThumbNails');
+      return new EstimatesLoadError(error);
+    },
+  });
 
   @Effect()
-  loadThumbNails$ = this.dataPersistence.fetch(
-    EstimatesActionTypes.FetchThumbNails,
-    {
-      run:(a:FetchThumbNails, state: EstimatesState) => {
-        return this.restestimateService.getThumbNails(a.payload).pipe(
-          map(data => {
-            return new ThumbNailsLoaded(data);
-          })
-        )
-
-      },
-      onError:(action: FetchThumbNails, error) => {
-        console.error('Estimates ThumbNail Error', error);
-        this.apiErrorRaise(error, 'FetchThumbNails');
-        return new EstimatesLoadError(error);
-      }
-
-    }
-  );
-
-  @Effect()
-  loadEstimate$ = this.dataPersistence.fetch(
-    EstimatesActionTypes.LoadEstimate,
-    {
-      run: (action: LoadEstimate, state: EstimatesState) => {
-        return combineLatest([this.restestimateService.getEstimate(action.payload), this.restestimateService.getFirstDrawingForEstimate(action.payload)]).pipe(
-          map(([estimate, drawingThumb]) => {
-            estimate.firstDrawingThumbUri = drawingThumb.thumbnailPath;
-            estimate.firstDrawingRotation = drawingThumb.rotation;
-            return new LoadEstimateSuccess(estimate);
-          })
-        )
-      },
-      onError: (action: LoadEstimate, error) => {
-        console.error('Estimates Load Error', error);
-        this.apiErrorRaise(error, 'LoadEstimate');
-        return new LoadEstimateError(error);
-      }
-    }
-  );
+  loadEstimate$ = this.dataPersistence.fetch(EstimatesActionTypes.LoadEstimate, {
+    run: (action: LoadEstimate, state: EstimatesState) => {
+      return combineLatest([
+        this.restestimateService.getEstimate(action.payload),
+        this.restestimateService.getFirstDrawingForEstimate(action.payload),
+      ]).pipe(
+        map(([estimate, drawingThumb]) => {
+          estimate.firstDrawingThumbUri = drawingThumb.thumbnailPath;
+          estimate.firstDrawingRotation = drawingThumb.rotation;
+          return new LoadEstimateSuccess(estimate);
+        })
+      );
+    },
+    onError: (action: LoadEstimate, error) => {
+      console.error('Estimates Load Error', error);
+      this.apiErrorRaise(error, 'LoadEstimate');
+      return new LoadEstimateError(error);
+    },
+  });
 
   @Effect()
-  createEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.CreateEstimate,
-    {
-      run: (action: CreateEstimate) => {
-        return this.restestimateService.createEstimate(action.payload, action.featureScheduleItems).pipe(
-          map(data => {
-            if (data) {
-              return new EstimateCreated(data)
-            }
-            else {
-              console.log("create estimates returned null for " + action.payload.name);
-            }
-          })
-        );
-      },
-      onError: (action: CreateEstimate, error) => {
-        console.error('Error', error);
-        this.apiErrorRaise(error, 'CreateEstimate');
-        return new EstimateCreateError(error);
-      }
-    }
-  );
-
+  createEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.CreateEstimate, {
+    run: (action: CreateEstimate) => {
+      return this.restestimateService.createEstimate(action.payload, action.featureScheduleItems).pipe(
+        map((data) => {
+          if (data) {
+            return new EstimateCreated(data);
+          } else {
+            console.log('create estimates returned null for ' + action.payload.name);
+          }
+        })
+      );
+    },
+    onError: (action: CreateEstimate, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'CreateEstimate');
+      return new EstimateCreateError(error);
+    },
+  });
 
   @Effect()
   editEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimate, {
-    run: (action: EditEstimate) => {
+    run: (action: EditEstimate, state: any) => {
       // devnote: createEstimate handles save and update
       return this.restestimateService.createEstimate(action.payload, action.featureScheduleItems).pipe(
-        tap(data => {
-          if (data) {
+        mergeMap((data) => {
+          const emits: Action[] = [new EstimateEdited(data)];
+          const estimate = state.estimates.estimateList.find((estimate) => estimate.id === action.payload.id);
+
+          if (
+            action.payload.region === 'US' &&
+            action.payload.industry === DiscriminatorIndustry.Mechanical &&
+            action.payload.version === 2 &&
+            action.payload.laborUnits !== estimate.laborUnits
+          ) {
+            emits.push(new LaborUnitsChanged(action.payload, estimate.laborUnits));
+          } else {
             this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
+            emits.push(new ChangeLaborSavingStatus(false));
           }
-        }),
-        mergeMap(data =>
-          [
-            new EstimateEdited(data),
-            new EstimateLaborUpdated()
-          ]
-        )
-      )
+
+          return emits;
+        })
+      );
     },
     onError: (action: EditEstimate, error) => {
       console.error('Error', error);
       this.apiErrorRaise(error, 'EditEstimate');
       return new EditEstimateError(error);
-    }
+    },
   });
 
   @Effect()
-  deleteEstimate$ = this.dataPersistence.fetch(
-    EstimatesActionTypes.EstimateDelete,
+  revertEditedEstimateLaborUnits$ = this.dataPersistence.pessimisticUpdate(
+    EstimatesActionTypes.RevertEditedEstimateLaborUnits,
     {
-      run: (action: EstimateDelete) => {
-        // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.restestimateService.deleteEstimate(action.id).pipe(
-          mapTo(new EstimateDeleted(action.id))
-        )
+      run: (action: RevertEditedEstimateLaborUnits, state: EstimatesState) => {
+        // devnote: createEstimate handles save and update
+        return this.restestimateService.createEstimate(action.payload, action.featureScheduleItems).pipe(
+          map((data) => {
+            return new EstimateEdited(data);
+          })
+        );
       },
-      onError: (action: EstimateDelete, error) => {
+      onError: (action: RevertEditedEstimateLaborUnits, error) => {
         console.error('Error', error);
-        this.apiErrorRaise(error, 'EstimateDelete');
-        return new EstimateDeleteError(error);
-      }
+        this.apiErrorRaise(error, 'RevertEditedEstimateLaborUnits');
+        return new EditEstimateError(error);
+      },
     }
   );
 
   @Effect()
+  deleteEstimate$ = this.dataPersistence.fetch(EstimatesActionTypes.EstimateDelete, {
+    run: (action: EstimateDelete) => {
+      // Your custom REST 'load' logic goes here. For now just return an empty list...
+      return this.restestimateService.deleteEstimate(action.id).pipe(mapTo(new EstimateDeleted(action.id)));
+    },
+    onError: (action: EstimateDelete, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'EstimateDelete');
+      return new EstimateDeleteError(error);
+    },
+  });
+
+  @Effect()
   duplicateEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.DuplicateEstimate, {
     run: (action: DuplicateEstimate, state: any) => {
-
-      return this.restestimateService.duplicateEstimate(action.payload).pipe(
-        mergeMap(data =>
-          [
-            new EstimateDuplicated(action.payload, data)
-          ]
-        )
-      )
+      return this.restestimateService
+        .duplicateEstimate(action.payload)
+        .pipe(mergeMap((data) => [new EstimateDuplicated(action.payload, data)]));
     },
     onError: (action: DuplicateEstimate, error) => {
       console.error('Error', error);
       this.apiErrorRaise(error, 'DuplicateEstimate');
       return new DuplicateEstimateError(error);
-    }
+    },
   });
 
   @Effect()
@@ -191,17 +199,17 @@ export class EstimatesEffects {
     run: (action: EditEstimateStatus) => {
       // devnote: createEstimate handles save and update
       return this.restestimateService.createEstimate(action.payload, action.featureScheduleItems).pipe(
-        map(data => {
-            this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
-            return new EstimateEdited(data);
+        map((data) => {
+          this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
+          return new EstimateEdited(data);
         })
-      )
+      );
     },
     onError: (action: EditEstimateStatus, error) => {
       console.error('Error', error);
       this.apiErrorRaise(error, 'EditEstimateStatus');
       return new EditEstimateError(error);
-    }
+    },
   });
 
   constructor(
@@ -209,23 +217,22 @@ export class EstimatesEffects {
     private restestimateService: RestEstimateService,
     private estimatseFacade: EstimatesFacade,
     private toastService: ToastService,
-    private translocoService: TranslocoService,
-    ) { }
+    private translocoService: TranslocoService
+  ) {}
 
-  errorMessage = { customText: '', error: '' }
+  errorMessage = { customText: '', error: '' };
 
   private apiErrorRaise(error: any, action: string) {
     if (error instanceof HttpErrorResponse) {
       //Backend returns unsuccessful response codes such as 404, 500 etc.
       console.error('Backend returned status code: ', error.status);
       console.error('Response body:', error.message);
-      this.errorMessage.customText = "Backend returned error message in action: " + action + ".";
+      this.errorMessage.customText = 'Backend returned error message in action: ' + action + '.';
       this.errorMessage.error = JSON.stringify(error.message);
-    }
-    else {
+    } else {
       //A client-side or network error occurred.
       console.error('A client-side or network error occurred: ', error.message);
-      this.errorMessage.customText = "A client-side or network error occurred in action: " + action + ".";
+      this.errorMessage.customText = 'A client-side or network error occurred in action: ' + action + '.';
       this.errorMessage.error = JSON.stringify(error.message);
     }
     this.estimatseFacade.raiseApiError(this.errorMessage);

@@ -17,7 +17,6 @@ import {
   AnnotationsFacade,
   AnnotationsService,
 } from '@hcworkspace/shared/annotations/data-access';
-import { TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { ToolsService } from '@hcworkspace/canvas';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -67,10 +66,6 @@ describe('GraphicalTakeoffEffects', () => {
       reloadItems() {},
     };
 
-    const takeoffFacadeStub = {
-      addCanvasCommand(command) {},
-    };
-
     const toolsServiceStub = {
       buildDeleteTakeoffCommand(command) {},
     };
@@ -83,7 +78,6 @@ describe('GraphicalTakeoffEffects', () => {
         { provide: AnnotationsService, useFactory: () => annotationsServiceStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
-        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
         { provide: ToolsService, useFactory: () => toolsServiceStub },
         { provide: ToastService, useFacotry: () => MockService(ToastService) },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -196,11 +190,8 @@ describe('GraphicalTakeoffEffects', () => {
   });
   //end describe saveAnnotations$
 
-  describe('updateAnnotationsAndEstimateItemsForScaleChange$', () => {
+  describe('updateLineItemsForScaleChange$', () => {
     it('should return updateScaleSuccess action when everything works', () => {
-      const mockAnnotationsService = TestBed.inject(AnnotationsService);
-      spyOn(mockAnnotationsService, 'updateAnnotationsOnScaleChange').and.returnValue(of(<any>{}));
-
       const mockEstimateItemService = TestBed.inject(EstimateLineItemService);
       spyOn(mockEstimateItemService, 'updateEstimateItemsOnScaleChange').and.returnValue(of(<any>{}));
 
@@ -210,7 +201,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       const effects = TestBed.inject(GraphicalTakeoffEffects);
 
-      expect(effects.updateAnnotationsAndItemsForScaleChange$).toBeObservable(
+      expect(effects.updateLineItemsForScaleChange$).toBeObservable(
         hot('(a)', {
           a: GraphicalTakeoffActions.updateScaleSuccess({
             drawingId: 'drawing-id',
@@ -218,44 +209,10 @@ describe('GraphicalTakeoffEffects', () => {
         })
       );
 
-      expect(mockAnnotationsService.updateAnnotationsOnScaleChange).toHaveBeenCalledTimes(1);
       expect(mockEstimateItemService.updateEstimateItemsOnScaleChange).toHaveBeenCalled();
     });
 
-    it('should retry 3 times when Annotations service fails', () => {
-      const mockAnnotationsService = TestBed.inject(AnnotationsService);
-      spyOn(mockAnnotationsService, 'updateAnnotationsOnScaleChange').and.returnValues(
-        throwError('error'),
-        throwError('error'),
-        throwError('error'),
-        throwError('error')
-      );
-
-      const mockEstimateItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(mockEstimateItemService, 'updateEstimateItemsOnScaleChange').and.returnValue(of(<any>{}));
-
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateScale({ drawingId: 'drawing-id', scaleMultiplierRatio: 0.75 }),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-
-      expect(effects.updateAnnotationsAndItemsForScaleChange$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.updateScaleFailure({
-            message: null,
-          }),
-        })
-      );
-
-      expect(mockAnnotationsService.updateAnnotationsOnScaleChange).toHaveBeenCalledTimes(1 + 3);
-      expect(mockEstimateItemService.updateEstimateItemsOnScaleChange).not.toHaveBeenCalled();
-    });
-
     it('should retry 3 times when estimate line item service fails', () => {
-      const mockAnnotationsService = TestBed.inject(AnnotationsService);
-      spyOn(mockAnnotationsService, 'updateAnnotationsOnScaleChange').and.returnValue(of(<any>{}));
-
       const mockEstimateItemService = TestBed.inject(EstimateLineItemService);
       spyOn(mockEstimateItemService, 'updateEstimateItemsOnScaleChange').and.returnValues(
         throwError('error'),
@@ -271,7 +228,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       const effects = TestBed.inject(GraphicalTakeoffEffects);
 
-      expect(effects.updateAnnotationsAndItemsForScaleChange$).toBeObservable(
+      expect(effects.updateLineItemsForScaleChange$).toBeObservable(
         hot('(a)', {
           a: GraphicalTakeoffActions.updateScaleFailure({
             message: null,
@@ -280,7 +237,6 @@ describe('GraphicalTakeoffEffects', () => {
       );
 
       expect(mockEstimateItemService.updateEstimateItemsOnScaleChange).toHaveBeenCalledTimes(1 + 3);
-      expect(mockAnnotationsService.updateAnnotationsOnScaleChange).toHaveBeenCalledTimes(1);
     });
   });
   //end describe updateAnnotationsAndEstimateItemsForScaleChange
@@ -301,7 +257,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(effects.updateScaleSuccess$).toBeObservable(
         hot('(a)', {
-          a: GraphicalTakeoffActions.auditTrailAndAnnotationsRefreshed(),
+          a: GraphicalTakeoffActions.auditTrailRefreshed(),
         })
       );
 

@@ -80,7 +80,8 @@
     "estimateUpdated": "Offre mise à jour",
     "estimateCreated": "Offre créée",
     "languageGermanSwitzerland": "Allemand (Suisse)",
-    "languageFrenchSwitzerland": "Français (Suisse)"
+    "languageFrenchSwitzerland": "Français (Suisse)",
+    "laborUnitsUpdateError": "Erreur lors de la mise à jour des unités de main d'œuvre"
   },
   "menu": {
     "drawings": "Dessins",
@@ -910,6 +911,8 @@
     "industryResetError": "Un erreur s'est produite. Veuillez réessayer."
   },
   "itemManager": {
+    "contentLanguage": "Langue du catalogue",
+    "select": "Sélectionner...",
     "namePlaceholder": "Entrer un nom",
     "industry": "Secteur",
     "addFavoriteListError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",

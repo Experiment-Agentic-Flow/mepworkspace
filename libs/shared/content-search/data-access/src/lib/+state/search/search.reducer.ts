@@ -30,7 +30,7 @@ export const defaultSearchResultsState = {
   totalResultsCount: 0,
 }
 
-const reducer = createReducer(
+const reducer = createReducer<SearchState>(
   initialSearchState,
   on(SearchActions.clearState, (state, action) => {
     return {
