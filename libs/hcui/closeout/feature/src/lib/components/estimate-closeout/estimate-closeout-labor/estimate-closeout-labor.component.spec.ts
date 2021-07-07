@@ -112,15 +112,15 @@ describe('EstimateCloseoutLaborComponent', () => {
       totalCost: number;
     }
 
-    var mock = new LaborPayloadModelMock();
-    mock.rateType = LaborRateType.Blended;
-    mock.blended = {
+    const mockLaborState = new LaborPayloadModelMock();
+    mockLaborState.rateType = LaborRateType.Blended;
+    mockLaborState.blended = {
       cost: 0,
       burden: 0,
       fringe: 0,
       total: 0,
     };
-    component.laborState = mock;
+    component.laborState = mockLaborState;
 
     const laborPayloadModel = new LaborPayloadModelMock();
     laborPayloadModel.rateType = LaborRateType.Blended;
@@ -133,7 +133,7 @@ describe('EstimateCloseoutLaborComponent', () => {
 
     spyOn(closeoutFacade, 'saveLabor');
     component.onSaveLabor(laborPayloadModel);
-    expect(closeoutFacade.saveLabor).toHaveBeenCalled();
+    expect(closeoutFacade.saveLabor).toHaveBeenCalledWith(laborPayloadModel);
   });
 
   describe('aptrinsicHandleLaborChange', () => {
