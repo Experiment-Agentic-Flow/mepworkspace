@@ -20,6 +20,8 @@ describe('PointGroupTool', () => {
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     pointGroupTool.initialize(ActiveCanvas.canvas);
+
+    ActiveTool.setDefaultTool();
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
 
     (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
@@ -93,9 +95,6 @@ describe('PointGroupTool', () => {
       });
 
       it('should build cicles as takeoff', () => {
-        const initialTakeoffId = ActiveTool.tool.takeoffId;
-        const initialTakeoffItem = ActiveTool.tool.takeoffItem;
-
         ActiveTool.tool.takeoffId = 'test_takeoffId';
 
         pointGroupTool.onMouseUp({ e: event });
@@ -134,9 +133,6 @@ describe('PointGroupTool', () => {
 
         expect(PolarUtils.getPointerOrPolarCoords).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalled();
-
-        ActiveTool.tool.takeoffId = initialTakeoffId;
-        ActiveTool.tool.takeoffItem = initialTakeoffItem;
       });
 
       it('should build circles', () => {
