@@ -1368,9 +1368,8 @@ describe('FavoriteListsComponent', () => {
       expect(result).toBeNull();
     });
 
-
     describe('create favorite', () => {
-      it('should return an object based on FR content language using browser language', () => {
+      it('should return an object based on FR content language if browser language is FR', () => {
         const translocoStub = TestBed.inject(TranslocoService);
         const activeLangSpy = spyOn(translocoStub,'getActiveLang').and.returnValue('fr');
         const translateSpy = spyOn(translocoStub,'translate');
@@ -1382,10 +1381,10 @@ describe('FavoriteListsComponent', () => {
         expect(result.value).toEqual(component.contentLanguages[0]);
         expect(component.modalHeight).toBeTruthy();
         expect(activeLangSpy).toHaveBeenCalled();
-        expect(translateSpy).toHaveBeenCalledTimes(2);
+        expect(translateSpy).toHaveBeenCalled();
       });
   
-      it('should return an object based on DE content language using browser language', () => {
+      it('should return an object based on DE content language if browser language is DE', () => {
         const translocoStub = TestBed.inject(TranslocoService);
         const activeLangSpy = spyOn(translocoStub,'getActiveLang').and.returnValue('de');
         const translateSpy = spyOn(translocoStub,'translate');
@@ -1397,10 +1396,10 @@ describe('FavoriteListsComponent', () => {
         expect(result.value).toEqual(component.contentLanguages[1]);
         expect(component.modalHeight).toBeTruthy();
         expect(activeLangSpy).toHaveBeenCalled();
-        expect(translateSpy).toHaveBeenCalledTimes(2);
+        expect(translateSpy).toHaveBeenCalled();
       });
 
-      it('should return an object based on no content language if browser language is not FR or DE', () => {
+      it('should return an object based on DE content language if browser language is not FR and not DE', () => {
         const translocoStub = TestBed.inject(TranslocoService);
         const activeLangSpy = spyOn(translocoStub,'getActiveLang').and.returnValue('en');
         const translateSpy = spyOn(translocoStub,'translate');
@@ -1409,15 +1408,15 @@ describe('FavoriteListsComponent', () => {
   
         const result = component.setupContentLanguageSelection(null);
   
-        expect(result.value).toBeFalsy();
+        expect(result.value).toEqual(component.contentLanguages[1]);
         expect(component.modalHeight).toBeTruthy();
         expect(activeLangSpy).toHaveBeenCalled();
-        expect(translateSpy).toHaveBeenCalledTimes(2);
+        expect(translateSpy).toHaveBeenCalled();
       });
     });
 
     describe('edit favorite', () => {
-      it('should return an object based on FR content language using selected favorite', () => {
+      it('should return an object based on FR content language if selected favorite language is FR', () => {
         const translocoStub = TestBed.inject(TranslocoService);
         spyOn(translocoStub,'getActiveLang');
         const translateSpy = spyOn(translocoStub,'translate');
@@ -1429,10 +1428,10 @@ describe('FavoriteListsComponent', () => {
   
         expect(result.value).toEqual(component.contentLanguages[0]);
         expect(component.modalHeight).toBeTruthy();
-        expect(translateSpy).toHaveBeenCalledTimes(2);
+        expect(translateSpy).toHaveBeenCalled();
       });
   
-      it('should return an object based on DE content language using selected favorite', () => {
+      it('should return an object based on DE content language if selected favorite language is DE', () => {
         const translocoStub = TestBed.inject(TranslocoService);
         spyOn(translocoStub,'getActiveLang');
         const translateSpy = spyOn(translocoStub,'translate');
@@ -1444,12 +1443,12 @@ describe('FavoriteListsComponent', () => {
   
         expect(result.value).toEqual(component.contentLanguages[1]);
         expect(component.modalHeight).toBeTruthy();
-        expect(translateSpy).toHaveBeenCalledTimes(2);
+        expect(translateSpy).toHaveBeenCalled();
       });
 
-      it('should return an object based on no content language if selected favorite language is not FR or DE', () => {
+      it('should return an object based on DE content language if selected favorite language is not FR and not DE', () => {
         const translocoStub = TestBed.inject(TranslocoService);
-        spyOn(translocoStub,'getActiveLang').and.returnValue('en');
+        spyOn(translocoStub,'getActiveLang');
         const translateSpy = spyOn(translocoStub,'translate');
         component.companyRegion = 'CH';
         component.modalHeight = null;
@@ -1457,11 +1456,10 @@ describe('FavoriteListsComponent', () => {
   
         const result = component.setupContentLanguageSelection(mockFavoriteList);
   
-        expect(result.value).toBeFalsy();
+        expect(result.value).toEqual(component.contentLanguages[1]);
         expect(component.modalHeight).toBeTruthy();
-        expect(translateSpy).toHaveBeenCalledTimes(2);
+        expect(translateSpy).toHaveBeenCalled();
       });
-
     });
   });
 
