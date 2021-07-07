@@ -793,13 +793,12 @@ export class ToolsService implements OnDestroy {
           command: COMMAND.drawAnnotation,
           category: TOOL_CATEGORY.annotations,
           executeImmediately: true,
-          name: 'Count',
+          name: this.translocoService.translate('takeoff.footer.count'),
           tool: {
             name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
             isAddition: false,
             groupId: '',
             activeSymbolPath: '',
-            // symbols: symbolsService.getCustomSymbols()
           },
           cssIcon: 'fas fa-grip-horizontal',
           enabled: true,
