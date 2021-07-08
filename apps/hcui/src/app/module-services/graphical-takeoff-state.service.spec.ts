@@ -561,3 +561,4 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(estimateTakeoffFacade.clearSelectedLineItem).toHaveBeenCalled();
   });
+});

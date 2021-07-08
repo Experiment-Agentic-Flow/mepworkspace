@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { CustomItemsOverviewComponent } from './custom-items-overview.component';
 import { StateService } from '../../application-services/state.service';
 import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
@@ -62,7 +62,7 @@ describe('CustomItemsOverviewComponent', () => {
     isLineItemCreated$: EMPTY,
     isLineItemError$: EMPTY,
     isLineItemDescriptionUniqueError$: EMPTY,
-    setIsLineItemDescriptionUniqueError(isExists: boolean){}
+    setIsLineItemDescriptionUniqueError(isExists: boolean) {},
   };
 
   let toastServiceStub: ToastService = <any>{
@@ -168,7 +168,7 @@ describe('CustomItemsOverviewComponent', () => {
       catalogNumber: '',
       measureType: null,
       drawingId: drawing.id,
-      drawingName: drawing.name
+      drawingName: drawing.name,
     };
     const eventOject = { estimateItem: estimateLineItem, node: selectedNode };
 
@@ -450,14 +450,14 @@ describe('CustomItemsOverviewComponent', () => {
     const eventOject = { estimateItem: estimateItem, node: selectedNode };
     const drawing: Drawing = <any>{
       id: 'id',
-      name: 'name'
+      name: 'name',
     };
     spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
     const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
 
     const newEstimateItem = <EstimateLineItem>{
       drawingId: drawing.id,
-      drawingName: drawing.name
+      drawingName: drawing.name,
     };
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
@@ -476,7 +476,7 @@ describe('CustomItemsOverviewComponent', () => {
     const eventOject = { estimateItem: estimateItem, node: selectedNode };
     const drawing: Drawing = <any>{
       id: 'id',
-      name: 'name'
+      name: 'name',
     };
     spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
     const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
@@ -522,7 +522,7 @@ describe('CustomItemsOverviewComponent', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const drawing: Drawing = <any>{
       id: 'id',
-      name: 'name'
+      name: 'name',
     };
     spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
 
@@ -533,46 +533,16 @@ describe('CustomItemsOverviewComponent', () => {
     expect(component.activeDrawing).toEqual(drawing);
   });
 
-  it('should set isLineItemDescriptionUniqueError to true when isLineItemDescriptionUniqueError$  given with true', () => {
+  it('should show error duplicate item description on custom item slider', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.isLineItemDescriptionUniqueError$ = of(true);
-
-    const dataSource = <any>{
-      store() {},
-      reload() {},
-    };
+    estimateTakeoffFacade.isLineItemDescriptionUniqueError$ = new BehaviorSubject(true).asObservable();
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-    const component = fixture.componentInstance;
-    component.isLineItemDescriptionUniqueError = false;
-    component.itemsDataSource = dataSource;
-    component.isCustomFormSubmitted = true;
     fixture.detectChanges();
 
-    expect(component.isLineItemDescriptionUniqueError).toEqual(true);
-  });
-
-  
-  it('should call setIsLineItemDescriptionUniqueError with false on onCreateCustomItem', () => {
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-
-    const dataSource = <any>{
-      store() {},
-      reload() {},
-    };
-
-    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-    const component = fixture.componentInstance;
-    component.isLineItemDescriptionUniqueError = false;
-    component.itemsDataSource = dataSource;
-    component.isCustomFormSubmitted = true;
-    const spinnerSourceSpy = spyOn(estimateTakeoffFacade, 'setIsLineItemDescriptionUniqueError');
-
-    fixture.detectChanges();
-
-    component.onCreateCustomItem();
-    //expect(component.isCreateCustomItemSliderOpened).toEqual(true);
-    expect(spinnerSourceSpy).toHaveBeenCalledWith(false);
-
+    const addCustomItemSlider = fixture.debugElement
+      .query(By.directive(TakeoffAddCustomItemComponent))
+      .injector.get(TakeoffAddCustomItemComponent);
+    expect(addCustomItemSlider.isLineItemDescriptionUniqueError).toBeTruthy();
   });
 });

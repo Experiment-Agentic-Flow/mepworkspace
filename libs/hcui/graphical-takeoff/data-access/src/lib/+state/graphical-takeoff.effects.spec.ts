@@ -1,6 +1,6 @@
 import { TestBed, async, flush, fakeAsync } from '@angular/core/testing';
 
-import { Observable, of, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -53,7 +53,7 @@ describe('GraphicalTakeoffEffects', () => {
       isAnnotationGroupError$: of(false),
       deleteAnnotationGroupById() {},
       loadAnnotationsForDrawing(drawingId) {},
-      setActiveCanvasCommand(command: CanvasCommand){}
+      setActiveCanvasCommand(command: CanvasCommand) {},
     };
 
     const annotationsServiceStub = {
@@ -98,11 +98,13 @@ describe('GraphicalTakeoffEffects', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const annotationsService = TestBed.inject(AnnotationsService);
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
 
-      estimateTakeoffFacade.isLineItemError$ = of(false);
-      estimateTakeoffFacade.isLineItemCreated$ = of(true);
+      estimateTakeoffFacade.isLineItemError$ = new BehaviorSubject(false).asObservable();
+      estimateTakeoffFacade.isLineItemCreated$ = new BehaviorSubject(true).asObservable();
+      annotationsFacade.currentAnnotation$ = of(<any>{ annotations: [{ id: 'annotation-id-1' }] });
 
-      spyOn(annotationsFacade, 'persistAnnotation').and.returnValue();
+      spyOn(annotationsFacade, 'persistAnnotation');
       spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(
         of(<AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] })
       );
@@ -111,27 +113,30 @@ describe('GraphicalTakeoffEffects', () => {
         a: GraphicalTakeoffActions.saveAnnotations(),
       });
 
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-
       expect(effects.saveAnnotations$).toBeObservable(
-        hot('(a)', {
+        hot('a', {
           a: GraphicalTakeoffActions.saveAnnotationsSuccess({
-            data: [true],
+            data: true,
           }),
         })
       );
 
-      expect(annotationsService.saveAnnotationGroup).toHaveBeenCalled();
-      expect(annotationsFacade.persistAnnotation).toHaveBeenCalled();
+      expect(annotationsService.saveAnnotationGroup).toHaveBeenCalledWith(<any>{
+        annotations: [{ id: 'annotation-id-1' }],
+      });
+      expect(annotationsFacade.persistAnnotation).toHaveBeenCalledWith(<any>{
+        annotations: [{ id: 'annotation-id-1' }],
+      });
     });
 
     it('should not call the annotation service when annotations is empty', () => {
       //arrange
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
 
-      estimateTakeoffFacade.isLineItemCreated$ = of(false);
-      estimateTakeoffFacade.isLineItemError$ = of(true);
+      estimateTakeoffFacade.isLineItemError$ = new BehaviorSubject(false).asObservable();
+      estimateTakeoffFacade.isLineItemCreated$ = new BehaviorSubject(true).asObservable();
       annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{ id: '1', annotations: [] });
 
       spyOn(annotationsFacade, 'persistAnnotation');
@@ -139,19 +144,13 @@ describe('GraphicalTakeoffEffects', () => {
       const mockAnnotationsService = TestBed.inject(AnnotationsService);
       spyOn(mockAnnotationsService, 'saveAnnotationGroup').and.returnValue(of(<any>{}));
 
+      effects.saveAnnotations$.subscribe(
+        () => {},
+        () => {}
+      );
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.saveAnnotations(),
       });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-
-      expect(effects.saveAnnotations$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.saveAnnotationsSuccess({
-            data: [[true, false]],
-          }),
-        })
-      );
 
       expect(mockAnnotationsService.saveAnnotationGroup).not.toHaveBeenCalled();
       expect(annotationsFacade.persistAnnotation).not.toHaveBeenCalled();
@@ -162,13 +161,16 @@ describe('GraphicalTakeoffEffects', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
 
-      estimateTakeoffFacade.isLineItemCreated$ = of(true);
-      estimateTakeoffFacade.isLineItemError$ = of(false);
+      estimateTakeoffFacade.isLineItemError$ = new BehaviorSubject(false).asObservable();
+      estimateTakeoffFacade.isLineItemCreated$ = new BehaviorSubject(true).asObservable();
 
       spyOn(annotationsFacade, 'persistAnnotation').and.throwError('Fake error');
 
       const mockAnnotationsService = TestBed.inject(AnnotationsService);
       spyOn(mockAnnotationsService, 'saveAnnotationGroup').and.returnValue(of(<any>{}));
+
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error')
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.saveAnnotations(),
@@ -186,6 +188,47 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(mockAnnotationsService.saveAnnotationGroup).toHaveBeenCalled();
       expect(annotationsFacade.persistAnnotation).toHaveBeenCalled();
+      expect(toastService.error).toHaveBeenCalledTimes(2);
+    });
+
+    it('should not save annotations if estimate line items creation failed', () => {
+      //arrange
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+
+      estimateTakeoffFacade.isLineItemError$ = new BehaviorSubject(true).asObservable();
+      estimateTakeoffFacade.isLineItemCreated$ = new BehaviorSubject(false).asObservable();
+
+      spyOn(annotationsFacade, 'persistAnnotation').and.throwError('Fake error');
+
+      const mockAnnotationsService = TestBed.inject(AnnotationsService);
+      spyOn(mockAnnotationsService, 'saveAnnotationGroup').and.returnValue(of(<any>{}));
+
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('graphicalTakeoff.takeoff.failedTakeoff')
+        .and.returnValue('Failed create takeoff.');
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.saveAnnotations(),
+      });
+
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+
+      expect(effects.saveAnnotations$).toBeObservable(
+        hot('(a)', {
+          a: GraphicalTakeoffActions.saveAnnotationsFailure({
+            error: null,
+          }),
+        })
+      );
+
+      expect(mockAnnotationsService.saveAnnotationGroup).not.toHaveBeenCalled();
+      expect(annotationsFacade.persistAnnotation).not.toHaveBeenCalled();
+      expect(toastService.error).toHaveBeenCalledWith('Failed create takeoff.');
     });
   });
   //end describe saveAnnotations$
