@@ -20,6 +20,7 @@ export class WrapperAppComponent implements OnDestroy {
       )
       .subscribe(([newApplicationNavigation]) => {
         this.isNewLayout = newApplicationNavigation;
+
         document.body.style.height = '100%';
       });
 
