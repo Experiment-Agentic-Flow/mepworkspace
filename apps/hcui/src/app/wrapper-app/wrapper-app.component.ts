@@ -16,18 +16,14 @@ export class WrapperAppComponent implements OnDestroy {
     combineLatest([this.licenseFacade.featureNewApplicationNavigation$, this.licenseFacade.flagsLoaded$])
       .pipe(
         takeWhile(() => this.isAlive),
-        filter(([newApplicationNavigation, flagsLoaded]) => flagsLoaded === true)
+        filter(([newApplicationNavigation, flagsLoaded]) => flagsLoaded === true && newApplicationNavigation === true)
       )
       .subscribe(([newApplicationNavigation]) => {
         this.isNewLayout = newApplicationNavigation;
-        document.body.style.height = this.isNewLayout
-          ? (document.body.style.height = '100%')
-          : (document.body.style.height = 'calc(100% - 164px)');
+        document.body.style.height = '100%';
       });
 
-    document.body.style.height = this.isNewLayout
-      ? (document.body.style.height = '100%')
-      : (document.body.style.height = 'calc(100% - 164px)');
+    document.body.style.height = 'calc(100% - 164px)';
   }
   ngOnDestroy(): void {
     this.isAlive = false;
