@@ -14,7 +14,6 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { NgModule } from '@angular/core';
-import { SharedMepGridFeatureModule } from '@hcworkspace/shared/mep-grid/feature';
 @NgModule({
   imports: [
     SharedContentSearchDataAccessModule,
@@ -24,7 +23,6 @@ import { SharedMepGridFeatureModule } from '@hcworkspace/shared/mep-grid/feature
     SharedContentSearchUiModule,
     UtilsCommonModule,
     SharedUiModule,
-    SharedMepGridFeatureModule
   ],
   exports: [ContentSearchComponent, ContentHostDirective],
   declarations: [
