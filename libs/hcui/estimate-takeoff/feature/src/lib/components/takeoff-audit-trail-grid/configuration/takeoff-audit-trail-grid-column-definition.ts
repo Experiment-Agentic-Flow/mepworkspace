@@ -79,7 +79,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     },
     allowEditing: true,
     allowFiltering: true,
-    editorOptions: { format: '#0.00', step: 0 },
+    editorOptions: { format: '#0.00', step: 0, showClearButton: true },
     validationRules: [
       createCustomRule({
         message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
