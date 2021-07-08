@@ -14,14 +14,15 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, EMPTY, Observable, pairs } from 'rxjs';
-import { distinctUntilChanged, filter, pairwise, take, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
+import { distinctUntilChanged, filter, take, takeWhile, pairwise, withLatestFrom  } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent, CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -40,6 +41,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private customItemSubmittedSource = new BehaviorSubject(false);
   private customItemSpinnerSource = new BehaviorSubject(false);
 
+  currentAnnotation: AnnotationGroup;
   isCustomItemSubmitted$: Observable<boolean>;
   isCustomItemSpinnerVisible$: Observable<boolean>;
   isSwissRegion$: Observable<boolean>;
@@ -144,6 +146,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.stateService.currentAnnotation$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
+
     this.stateService.selectedEstimateId$
       .pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
@@ -614,13 +620,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   //Only when you click the Submit button inside the custom item form.
   handleCustomItemFormSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     const { id, measureType } = this.newCustomItem;
-    const customItem = {
-      ...eventObject.estimateItem,
-      id,
-      measureType,
-      drawingId: this.activeDrawing?.id,
-      drawingName: this.activeDrawing?.name,
-    } as EstimateLineItem;
+    const customItem = { ...eventObject.estimateItem, id, measureType, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name } as EstimateLineItem;
+
+    if (this.currentAnnotation.annotations.length > 0) {
+      customItem.annotationGroupId = this.currentAnnotation.id;
+    }
+
     this.stateService.setSelectedLineItem(customItem);
     this.stateService.addEstimateItem(customItem, eventObject.node);
     this.newCustomItem.quantity = eventObject.estimateItem.quantity;
@@ -630,6 +635,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   //Only when you click the Commit button inside the assembly takeoff form
   handleEstimateLineItemFormSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
+    if (this.currentAnnotation.annotations.length > 0) {
+      eventObject.estimateItem.annotationGroupId = this.currentAnnotation.id;
+    }
+
     this.stateService.addEstimateItem(eventObject.estimateItem, eventObject.node);
     this.stateService.setSelectedLineItem({
       ...eventObject.estimateItem,
@@ -708,7 +717,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplier);
     }
   }
-  
+
   onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
     this.stateService.updateAssemblyItem(assemblyItem);
   }
