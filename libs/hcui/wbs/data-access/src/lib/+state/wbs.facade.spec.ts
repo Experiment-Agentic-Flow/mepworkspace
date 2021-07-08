@@ -21,7 +21,7 @@ describe('WbsFacade', () => {
     lastUsedNode: <any>{},
     isManageWbsSliderOpened: false,
     isWbsUpdateInProgress: false,
-    defaultNodesCopies: [],
+    defaultNodeCopies: [],
   };
 
   let store: MockStore<WbsPartialState>;
@@ -264,7 +264,7 @@ describe('WbsFacade', () => {
     );
   });
 
-  it('defaultNodesCopies$ should return the default nodes copies from state', () => {
+  it('defaultNodeCopies$ should return the default nodes copies from state', () => {
     const expected: WbsNode[] = [
       <any>{
         id: '12',
@@ -273,7 +273,7 @@ describe('WbsFacade', () => {
     ];
 
     spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === wbsQuery.getDefaultNodesCopies) {
+      if (selector === wbsQuery.getDefaultNodeCopies) {
         return of(expected);
       }
       return EMPTY;
@@ -281,7 +281,7 @@ describe('WbsFacade', () => {
 
     const subject = TestBed.inject(WbsFacade);
     const emits = [];
-    subject.defaultNodesCopies$.subscribe((data) => emits.push(data));
+    subject.defaultNodeCopies$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expected);
   });
 });

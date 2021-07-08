@@ -68,7 +68,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   isNewRowValid = true;
   lastUsedNode: WbsNode;
   toolbarItems: MEPToolbarItem[];
-  defaultNodesCopies: WbsNode[];
+  defaultNodeCopies: WbsNode[];
 
   private isDeleteButtonEnabledSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isDeleteButtonEnabled$ = this.isDeleteButtonEnabledSource.asObservable();
@@ -131,8 +131,8 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
       },
     ] as MEPToolbarItem[];
 
-    this.wbsFacade.defaultNodesCopies$.pipe(takeWhile(() => this.isAlive)).subscribe((defaultNodesCopies) => {
-      this.defaultNodesCopies = cloneDeep(defaultNodesCopies);
+    this.wbsFacade.defaultNodeCopies$.pipe(takeWhile(() => this.isAlive)).subscribe((defaultNodeCopies) => {
+      this.defaultNodeCopies = cloneDeep(defaultNodeCopies);
     });
   }
 
@@ -156,7 +156,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     } else {
       //if the forest of the selected node is different from the customer forest, the node deleted is the default one
       let defaultNode: WbsNode;
-      const existingDefaultNode = this.defaultNodesCopies.find((node) => node.id === selectedNode.id);
+      const existingDefaultNode = this.defaultNodeCopies.find((node) => node.id === selectedNode.id);
       if (existingDefaultNode != null) {
         defaultNode = existingDefaultNode;
         defaultNode.deleted = true;
@@ -250,7 +250,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
         let newNode: WbsNode;
         const nodeForReactivation =
           this.deletedWbsNodes.find((node) => node.nodeName === nodeName) ||
-          this.defaultNodesCopies.find((node) => node.nodeName === nodeName && node.deleted === true);
+          this.defaultNodeCopies.find((node) => node.nodeName === nodeName && node.deleted === true);
         if (nodeForReactivation != null) {
           newNode = nodeForReactivation;
           newNode.deleted = false;

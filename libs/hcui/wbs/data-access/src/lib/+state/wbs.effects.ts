@@ -443,13 +443,13 @@ export class WbsEffects {
   bulkUpdateNodes$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.bulkUpdateNodes),
-      withLatestFrom(this.wbsFacade.defaultNodesCopies$),
-      exhaustMap(([action, defaultNodesCopies]) => {
+      withLatestFrom(this.wbsFacade.defaultNodeCopies$),
+      exhaustMap(([action, defaultNodeCopies]) => {
         const defaultNodesToCreate = action.nodes.filter(
           (node) =>
             node.isDefaultNodeCopy === true &&
             node.deleted === false &&
-            !defaultNodesCopies.some((copyNode) => copyNode.id === node.id)
+            !defaultNodeCopies.some((copyNode) => copyNode.id === node.id)
         );
         const defaultNodesToDelete: WbsNode[] = [];
         return this.organizerService.bulkUpdateNodes(action.nodes, action.forestId, action.treeId).pipe(
