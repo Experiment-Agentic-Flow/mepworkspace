@@ -13,7 +13,7 @@ import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcwo
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { filter, map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { defaultKnownLength } from '../../utils/constants/default-known-length.model';
@@ -38,7 +38,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawingsAndConversions$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingSearchText$ = this.drawingSearchText.asObservable();
-
   isActiveTakeoff: boolean;
 
   selectedEstimateId = null;
@@ -66,6 +65,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isCalibratePaneVisible = false;
   isCalibrationSet = false;
   currentScale = null;
+  scaleMultiplier = null;
 
   userSettings$: Observable<any> = of(
     /* this.stateService.myUserSettings$; */
@@ -177,7 +177,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     );
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
-  }
+    }
 
   startSubscriptions() {
     this.streamActiveCanvasCommand();
@@ -228,6 +228,19 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.annotationsFacade.isCanvasRefreshEnabled$
       .pipe(takeWhile(() => this.alive))
       .subscribe((isCanvasRefreshEnabled) => (this.canvasRefreshEnabled = isCanvasRefreshEnabled));
+
+    this.annotationsFacade.isAnnotationScaleUpdated$.pipe(
+      takeWhile(() => this.alive),
+      filter((updateStatus) => !!updateStatus)
+    )
+    .subscribe((isAnnotationScaleUpdated) => {
+      if (this.scaleMultiplier != null && this.activeDrawing?.id !== null) {
+        this.scaleChanged.emit({
+          activeDrawing: this.activeDrawing,
+          scaleMultiplier: this.scaleMultiplier,
+        });
+      }
+    });
   }
 
   streamActiveScale() {
@@ -269,7 +282,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   */
   onSelectedDrawingChanged = (selectedDrawing) => {
     this.stateService.selectDrawing(selectedDrawing.id);
-
+    this.scaleMultiplier = null;
     this.resetAnnotations(selectedDrawing.id);
 
     this.stateService.loadAllScales();
@@ -350,10 +363,32 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   //canvas toolbar related
   //Emits when the scale is changed on the canvas-toolbar.
   onScaleChanged = (scaleData) => {
+    const scaleMultiplier = this.calculateScaleMultiplierRatio(scaleData.newScale, scaleData.previousScale);
     this.stateService.setScaleOnDrawing(scaleData.newScale, this.activeDrawing);
-    this.scaleChanged.emit(scaleData);
+    this.updateAnnotationsForScaleChange(this.activeDrawing?.id, scaleMultiplier);
     this.isScaleSet = true;
   };
+
+  updateAnnotationsForScaleChange(drawingId, scaleMultiplier) {
+    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
+      this.scaleMultiplier = scaleMultiplier;
+      this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplier);
+    }
+  }
+
+  calculateScaleMultiplierRatio = (newScale: Scale, oldScale: Scale) =>
+    this.getScaleMultiplier(newScale) / this.getScaleMultiplier(oldScale);
+
+  getScaleMultiplier(scale: Scale) {
+    if (!scale) {
+      return null;
+    }
+    const imageDpiValue = 96;
+    const inchToCmFactorValue = 2.54;
+
+    const scaleMultiplier = scale.drawingLength / scale.screenLength / imageDpiValue;
+    return scale.drawingUoM?.isMetric ? scaleMultiplier * inchToCmFactorValue : scaleMultiplier;
+  }
 
   //Calibration related
   canvasClickHandler = () => {
@@ -423,16 +458,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
       this.calculatedScale.id = Guid.create().toString();
       this.calculatedScale.drawingId = this.activeDrawing.id;
-      this.afterCalibrationComplete.emit({
-        currentScale: this.currentScale,
-        calculatedScale: this.calculatedScale,
-        activeDrawing: this.activeDrawing,
-      });
       this.stateService.saveCalibratedDrawingScale(this.calculatedScale);
-      this.stateService.editDrawingScale(this.activeDrawing.id, this.calculatedScale, this.activeDrawing.scaleId);
+      this.stateService.setScaleOnDrawing(this.calculatedScale, this.activeDrawing);
 
-      // We will need logic here to re-calculate annotations and estimate line item quantities based on scale changing
-      // (see takeoff.component.ts onScaleChangedEvent function)
+      this.scaleMultiplier = this.calculateScaleMultiplierRatio(this.calculatedScale, this.currentScale);
+      this.updateAnnotationsForScaleChange(this.activeDrawing.id, this.scaleMultiplier);
 
       this.onCancelCalibrateScaleEvent();
     }

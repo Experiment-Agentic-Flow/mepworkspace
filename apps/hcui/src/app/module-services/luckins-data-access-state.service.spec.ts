@@ -5,14 +5,21 @@ import { LuckinsDataAccessStateService } from './luckins-data-access-state.servi
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { sub } from 'date-fns';
+import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 
 describe('LuckinsDataAccessStateService', () => {
+
+  const itemManagerFacade = {
+    selectedFavorite$: of(undefined)
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         LuckinsDataAccessStateService,
         { provide: EstimatesFacade, useValue: {} },
-        { provide: ApplicationSettingsFacade, useValue: {} }
+        { provide: ApplicationSettingsFacade, useValue: {} },
+        { provide: ItemManagerFacade, useFactory: () => itemManagerFacade}
       ]
     });
   });
@@ -90,6 +97,82 @@ describe('LuckinsDataAccessStateService', () => {
 
         expect(customerIdentifier).toEqual([`CustomerIdentifier de-luckins-identifier`]);
       });
+
+      it(`should generate a customerIdentifier for the Swiss French catalog when the estimate is null and the 
+        selected favorite language is French Swiss and language specific identifiers are available`, () => {
+        const appSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
+        appSettingsFacadeStub.companySettings$ = of(<any>{
+          region: 'CH',
+          regionSettings: {
+            FRCH: { luckinsIdentifier: 'fr-luckins-identifier' },
+            DECH: { luckinsIdentifier: 'de-luckins-identifier' },
+            otherSetting: {}
+          }
+        });
+        const estimatesFacadeStub = TestBed.inject(EstimatesFacade) as EstimatesFacade;
+        estimatesFacadeStub.selectedEstimate$ = of(null);
+
+        const itemManagerFacade = TestBed.inject(ItemManagerFacade) as ItemManagerFacade;
+        itemManagerFacade.selectedFavorite$ = of(<any>{language:'fr-CH' });
+
+        const subject = TestBed.inject(LuckinsDataAccessStateService);
+
+        const customerIdentifier = [];
+        subject.customerIdentifier$.subscribe(result => customerIdentifier.push(result));
+
+        expect(customerIdentifier).toEqual([`CustomerIdentifier fr-luckins-identifier`]);
+      });
+
+      it(`should generate a customerIdentifier for the Swiss German catalog when the estimate is null and the 
+      selected favorite language is German Swiss and language specific identifiers are available`, () => {
+      const appSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
+      appSettingsFacadeStub.companySettings$ = of(<any>{
+        region: 'CH',
+        regionSettings: {
+          FRCH: { luckinsIdentifier: 'fr-luckins-identifier' },
+          DECH: { luckinsIdentifier: 'de-luckins-identifier' },
+          otherSetting: {}
+        }
+      });
+      const estimatesFacadeStub = TestBed.inject(EstimatesFacade) as EstimatesFacade;
+      estimatesFacadeStub.selectedEstimate$ = of(null);
+
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade) as ItemManagerFacade;
+      itemManagerFacade.selectedFavorite$ = of(<any>{language:'de-CH' });
+
+      const subject = TestBed.inject(LuckinsDataAccessStateService);
+
+      const customerIdentifier = [];
+      subject.customerIdentifier$.subscribe(result => customerIdentifier.push(result));
+
+      expect(customerIdentifier).toEqual([`CustomerIdentifier de-luckins-identifier`]);
+    });
+
+    it(`should generate a customerIdentifier for the Swiss German catalog when the estimate is null and the 
+      selected favorite is null and language specific identifiers are available`, () => {
+      const appSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
+      appSettingsFacadeStub.companySettings$ = of(<any>{
+        region: 'CH',
+        regionSettings: {
+          FRCH: { luckinsIdentifier: 'fr-luckins-identifier' },
+          DECH: { luckinsIdentifier: 'de-luckins-identifier' },
+          otherSetting: {}
+        }
+      });
+      const estimatesFacadeStub = TestBed.inject(EstimatesFacade) as EstimatesFacade;
+      estimatesFacadeStub.selectedEstimate$ = of(null);
+
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade) as ItemManagerFacade;
+      itemManagerFacade.selectedFavorite$ = of(null);
+
+      const subject = TestBed.inject(LuckinsDataAccessStateService);
+
+      const customerIdentifier = [];
+      subject.customerIdentifier$.subscribe(result => customerIdentifier.push(result));
+
+      expect(customerIdentifier).toEqual([`CustomerIdentifier de-luckins-identifier`]);
+    });
+
 
       it('should generate a customerIdentifier that is for the Swiss legacy catalog when there are no language specific identifiers available', () => {
         const appSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;

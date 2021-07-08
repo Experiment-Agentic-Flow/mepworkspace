@@ -20,11 +20,12 @@ describe('MenuEstimatesConfig', () => {
     estimateTakeoff() {},
     summary() {},
     closeout() {},
+    oldCloseout() {},
     myContent() {},
     contacts() {},
     sites() {},
   };
-  const estimateFacadeStub: EstimatesFacade = <any>{};
+  const estimateFacadeStub: EstimatesFacade = <any>{ selectedEstimate$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) };
 
   const drawingFacadeStub: DrawingsFacade = <any>{
     selectedDrawing$: of(),
@@ -59,7 +60,7 @@ describe('MenuEstimatesConfig', () => {
     expect(service).toBeTruthy();
   }));
 
-  it('should not include the Systems link when featureScheduleItems$ is false and checkHideSystems() returns true ', () => {
+  it('should not include the Systems link when featureScheduleItems$ is false and checkHideSystems() returns true', () => {
     const subject = new MenuEstimatesConfig(
       <any>{
         estimates() {
@@ -142,15 +143,17 @@ describe('MenuEstimatesConfig', () => {
         rentalEquipment() {},
         subContractors() {},
         finalPricing() {},
-        closeout() {
-          const menuCloseOut = new Menu();
-          menuCloseOut.text = 'leftNavigation.closeout';
-          menuCloseOut.link = '/closeout';
-          menuCloseOut.id = 'menuCloseout';
-          menuCloseOut.icon = 'icon-closeout.svg';
-          menuCloseOut.items = [];
-          return menuCloseOut;
-        },
+        oldCloseout() {
+          const menuOldCloseOut = new Menu();
+          menuOldCloseOut.text = 'leftNavigation.closeout';
+
+          menuOldCloseOut.link = '/closeout';
+          menuOldCloseOut.id = 'menuOldCloseout';
+          menuOldCloseOut.icon = 'icon-closeout.svg';
+          menuOldCloseOut.items = [];
+
+          return menuOldCloseOut;
+        }
       },
       <any>{ selectedEstimate$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
       <any>{ allDrawings$: of([]) },
@@ -168,6 +171,371 @@ describe('MenuEstimatesConfig', () => {
     });
 
     expect(emissions[0].menuTop.length).toEqual(5);
+  });
+
+  it('should not include the Systems link when featureScheduleItems$ is false and checkHideSystems() returns true', () => {
+    const subject = new MenuEstimatesConfig(
+      <any>{
+        estimates() {
+          const menuEstimates = new Menu();
+          menuEstimates.text = 'leftNavigation.estimates';
+          menuEstimates.link = '/estimates';
+          menuEstimates.icon = 'icon-estimates.svg';
+          menuEstimates.items = [];
+          menuEstimates.id = 'menuEstimates';
+          return menuEstimates;
+        },
+        estimatesHome() {},
+        drawings() {
+          const menuDrawing = new Menu();
+          menuDrawing.text ='leftNavigation.drawings';
+          menuDrawing.link = '/drawings';
+          menuDrawing.id = 'menuDrawings';
+          menuDrawing.icon = 'icon-drawings.svg';
+          menuDrawing.items = [];
+          return menuDrawing;
+        },
+        systems() {
+          const menuSystems = new Menu();
+          menuSystems.text = 'leftNavigation.systems';
+          menuSystems.link = '/systems';
+          menuSystems.id = 'menuSystems';
+          menuSystems.icon = 'icon-systems.svg';
+          menuSystems.items = [];
+          return menuSystems;
+        },
+        takeoff() {
+          const menuTakeoff = new Menu();
+          menuTakeoff.text = 'leftNavigation.takeoff';
+          menuTakeoff.link = '/takeoff';
+          menuTakeoff.id = 'menuTakeoff';
+          menuTakeoff.icon = 'icon-takeoff.svg';
+          menuTakeoff.items = [];
+          return menuTakeoff;
+        },
+        ticksheet() {
+          const menuTakeoff = new Menu();
+          menuTakeoff.text = 'leftNavigation.takeoff';
+          menuTakeoff.link = '/ticksheet';
+          menuTakeoff.id = 'menuTicksheet';
+          menuTakeoff.icon = 'icon-takeoff.svg';
+          menuTakeoff.items = [];
+          return menuTakeoff;
+        },
+        graphicalTakeoff() {
+          const menuTakeoff = new Menu();
+          menuTakeoff.text = 'leftNavigation.takeoff';
+          menuTakeoff.link = '/graphical-takeoff';
+          menuTakeoff.id = 'menuGraphicalTakeoff';
+          menuTakeoff.icon = 'icon-takeoff.svg';
+          menuTakeoff.items = [];
+          return menuTakeoff;
+        },
+        estimateTakeoff() {
+          const menuTakeoff = new Menu();
+          menuTakeoff.text = 'leftNavigation.takeoff';
+          menuTakeoff.link = '/estimate-takeoff/search';
+          menuTakeoff.id = 'menuEstimateTakeoff';
+          menuTakeoff.icon = 'icon-takeoff.svg';
+          menuTakeoff.items = [];
+          return menuTakeoff;
+        },
+        summary() {
+          const menuSummary = new Menu();
+          menuSummary.text = 'leftNavigation.summary';
+          menuSummary.link = '/summary';
+          menuSummary.id = 'menuSummary';
+          menuSummary.icon = 'icon-summary.svg';
+          menuSummary.items = [];
+          return menuSummary;
+        },
+        myContent() {},
+        sites() {},
+        contacts() {},
+        prelims() {},
+        rentalEquipment() {},
+        subContractors() {},
+        finalPricing() {},
+        oldCloseout() {
+          const menuOldCloseOut = new Menu();
+          menuOldCloseOut.text = 'leftNavigation.closeout';
+
+          menuOldCloseOut.link = '/closeout';
+          menuOldCloseOut.id = 'menuOldCloseout';
+          menuOldCloseOut.icon = 'icon-closeout.svg';
+          menuOldCloseOut.items = [];
+
+          return menuOldCloseOut;
+        }
+      },
+      <any>{ selectedEstimate$: of({ physicalDrawings: []}), estimateSetupUrlForEstimate$: of(undefined) },
+      <any>{ allDrawings$: of([]) },
+      <any>{ featureScheduleItems$: of(false) },
+      <any>{
+        checkHideSystems() {
+          return of(true);
+        },
+      }
+    );
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuTop.length).toEqual(5);
+  });
+
+  it('should show the estimate-closeout menu when featureScheduleItems$ is false and checkHideSystems() returns true and selectedEstimateVersion is 2', () => {
+    const subject = new MenuEstimatesConfig(
+      <any>{
+        estimates() {
+          const menuEstimates = new Menu();
+          menuEstimates.text = 'leftNavigation.estimates';
+          menuEstimates.link = '/estimates';
+          menuEstimates.icon = 'icon-estimates.svg';
+          menuEstimates.items = [];
+          menuEstimates.id = 'menuEstimates';
+          return menuEstimates;
+        },
+        estimatesHome() {},
+        drawings() {
+          const menuDrawing = new Menu();
+          menuDrawing.text ='leftNavigation.drawings';
+          menuDrawing.link = '/drawings';
+          menuDrawing.id = 'menuDrawings';
+          menuDrawing.icon = 'icon-drawings.svg';
+          menuDrawing.items = [];
+          return menuDrawing;
+        },
+        systems() {
+          const menuSystems = new Menu();
+          menuSystems.text = 'leftNavigation.systems';
+          menuSystems.link = '/systems';
+          menuSystems.id = 'menuSystems';
+          menuSystems.icon = 'icon-systems.svg';
+          menuSystems.items = [];
+          return menuSystems;
+        },
+        takeoff() {
+          const menuTakeoff = new Menu();
+          menuTakeoff.text = 'leftNavigation.takeoff';
+          menuTakeoff.link = '/takeoff';
+          menuTakeoff.id = 'menuTakeoff';
+          menuTakeoff.icon = 'icon-takeoff.svg';
+          menuTakeoff.items = [];
+          return menuTakeoff;
+        },
+        ticksheet() {
+          const menuTakeoff = new Menu();
+          menuTakeoff.text = 'leftNavigation.takeoff';
+          menuTakeoff.link = '/ticksheet';
+          menuTakeoff.id = 'menuTicksheet';
+          menuTakeoff.icon = 'icon-takeoff.svg';
+          menuTakeoff.items = [];
+          return menuTakeoff;
+        },
+        graphicalTakeoff() {
+          const menuTakeoff = new Menu();
+          menuTakeoff.text = 'leftNavigation.takeoff';
+          menuTakeoff.link = '/graphical-takeoff';
+          menuTakeoff.id = 'menuGraphicalTakeoff';
+          menuTakeoff.icon = 'icon-takeoff.svg';
+          menuTakeoff.items = [];
+          return menuTakeoff;
+        },
+        estimateTakeoff() {
+          const menuTakeoff = new Menu();
+          menuTakeoff.text = 'leftNavigation.takeoff';
+          menuTakeoff.link = '/estimate-takeoff/search';
+          menuTakeoff.id = 'menuEstimateTakeoff';
+          menuTakeoff.icon = 'icon-takeoff.svg';
+          menuTakeoff.items = [];
+          return menuTakeoff;
+        },
+        summary() {
+          const menuSummary = new Menu();
+          menuSummary.text = 'leftNavigation.summary';
+          menuSummary.link = '/summary';
+          menuSummary.id = 'menuSummary';
+          menuSummary.icon = 'icon-summary.svg';
+          menuSummary.items = [];
+          return menuSummary;
+        },
+        myContent() {},
+        sites() {},
+        contacts() {},
+        prelims() {},
+        rentalEquipment() {},
+        subContractors() {},
+        finalPricing() { },
+        labor() {},
+        closeout() {
+          const menuCloseOut = new Menu();
+          menuCloseOut.text = 'leftNavigation.closeout';
+          menuCloseOut.link = '/estimate-closeout';
+          menuCloseOut.id = 'menuCloseout';
+          menuCloseOut.icon = 'icon-closeout.svg';
+          menuCloseOut.items = [];
+          menuCloseOut.items.push(this.labor());
+          menuCloseOut.items.push(this.rentalEquipment());
+          menuCloseOut.items.push(this.prelims());
+          menuCloseOut.items.push(this.subContractors());
+          menuCloseOut.items.push(this.finalPricing());
+          return menuCloseOut;
+        }
+      },
+      <any>{ selectedEstimate$: of({ physicalDrawings: [], version: 2 }), estimateSetupUrlForEstimate$: of(undefined) },
+      <any>{ allDrawings$: of([]) },
+      <any>{ featureScheduleItems$: of(false) },
+      <any>{
+        checkHideSystems() {
+          return of(true);
+        },
+      }
+    );
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuTop.length).toEqual(5);
+
+    let menuEstimateCloseout: Menu = undefined;
+    emissions[0].menuTop.forEach((m: Menu) => {
+      if (m.id === 'menuCloseout') {
+        menuEstimateCloseout = m;
+      }
+    });
+
+    expect(menuEstimateCloseout).toBeDefined();
+    expect(menuEstimateCloseout.link).toEqual('/estimate-closeout');
+    expect(menuEstimateCloseout.items.length).toEqual(5);
+
+  });
+
+  it('should show the old closeout when featureScheduleItems$ is false and checkHideSystems() returns true and selectedEstimateVersion is 1', () => {
+    const subject = new MenuEstimatesConfig(
+      <any>{
+        estimates() {
+          const menuEstimates = new Menu();
+          menuEstimates.text = 'leftNavigation.estimates';
+          menuEstimates.link = '/estimates';
+          menuEstimates.icon = 'icon-estimates.svg';
+          menuEstimates.items = [];
+          menuEstimates.id = 'menuEstimates';
+          return menuEstimates;
+        },
+        estimatesHome() {},
+        drawings() {
+          const menuDrawing = new Menu();
+          menuDrawing.text ='leftNavigation.drawings';
+          menuDrawing.link = '/drawings';
+          menuDrawing.id = 'menuDrawings';
+          menuDrawing.icon = 'icon-drawings.svg';
+          menuDrawing.items = [];
+          return menuDrawing;
+        },
+        systems() {
+          const menuSystems = new Menu();
+          menuSystems.text = 'leftNavigation.systems';
+          menuSystems.link = '/systems';
+          menuSystems.id = 'menuSystems';
+          menuSystems.icon = 'icon-systems.svg';
+          menuSystems.items = [];
+          return menuSystems;
+        },
+        takeoff() {
+          const menuTakeoff = new Menu();
+          menuTakeoff.text = 'leftNavigation.takeoff';
+          menuTakeoff.link = '/takeoff';
+          menuTakeoff.id = 'menuTakeoff';
+          menuTakeoff.icon = 'icon-takeoff.svg';
+          menuTakeoff.items = [];
+          return menuTakeoff;
+        },
+        ticksheet() {
+          const menuTakeoff = new Menu();
+          menuTakeoff.text = 'leftNavigation.takeoff';
+          menuTakeoff.link = '/ticksheet';
+          menuTakeoff.id = 'menuTicksheet';
+          menuTakeoff.icon = 'icon-takeoff.svg';
+          menuTakeoff.items = [];
+          return menuTakeoff;
+        },
+        graphicalTakeoff() {
+          const menuTakeoff = new Menu();
+          menuTakeoff.text = 'leftNavigation.takeoff';
+          menuTakeoff.link = '/graphical-takeoff';
+          menuTakeoff.id = 'menuGraphicalTakeoff';
+          menuTakeoff.icon = 'icon-takeoff.svg';
+          menuTakeoff.items = [];
+          return menuTakeoff;
+        },
+        estimateTakeoff() {
+          const menuTakeoff = new Menu();
+          menuTakeoff.text = 'leftNavigation.takeoff';
+          menuTakeoff.link = '/estimate-takeoff/search';
+          menuTakeoff.id = 'menuEstimateTakeoff';
+          menuTakeoff.icon = 'icon-takeoff.svg';
+          menuTakeoff.items = [];
+          return menuTakeoff;
+        },
+        summary() {
+          const menuSummary = new Menu();
+          menuSummary.text = 'leftNavigation.summary';
+          menuSummary.link = '/summary';
+          menuSummary.id = 'menuSummary';
+          menuSummary.icon = 'icon-summary.svg';
+          menuSummary.items = [];
+          return menuSummary;
+        },
+        myContent() {},
+        sites() {},
+        contacts() {},
+        prelims() {},
+        rentalEquipment() {},
+        subContractors() {},
+        finalPricing() {},
+        oldCloseout() {
+          const menuOldCloseOut = new Menu();
+          menuOldCloseOut.text = 'leftNavigation.closeout';
+
+          menuOldCloseOut.link = '/closeout';
+          menuOldCloseOut.id = 'menuOldCloseout';
+          menuOldCloseOut.icon = 'icon-closeout.svg';
+          menuOldCloseOut.items = [];
+
+          return menuOldCloseOut;
+        }
+      },
+      <any>{ selectedEstimate$: of({ physicalDrawings: []}), estimateSetupUrlForEstimate$: of(undefined) },
+      <any>{ allDrawings$: of([]) },
+      <any>{ featureScheduleItems$: of(false) },
+      <any>{
+        checkHideSystems() {
+          return of(true);
+        },
+      }
+    );
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuTop.length).toEqual(5);
+
+    let menuOldCloseout: Menu = undefined;
+    emissions[0].menuTop.forEach((m: Menu) => {
+      if (m.id === 'menuOldCloseout') {
+        menuOldCloseout = m;
+      }
+    });
+
+    expect(menuOldCloseout).toBeDefined();
+    expect(menuOldCloseout.link).toEqual('/closeout');
   });
 
   it('should include the Systems link when featureScheduleItems$ is true', () => {
@@ -263,7 +631,7 @@ describe('MenuEstimatesConfig', () => {
           return menuCloseOut;
         },
       },
-      <any>{ selectedEstimate$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
+      <any>{ selectedEstimate$: of({ physicalDrawings: [], version: 2 }), estimateSetupUrlForEstimate$: of(undefined) },
       <any>{ allDrawings$: of([{ isDigitalDrawing: true }])},
       <any>{ featureScheduleItems$: of(false) },
       <any>{
@@ -277,7 +645,6 @@ describe('MenuEstimatesConfig', () => {
     subject.menuOptions$.subscribe((v) => {
       emissions.push(v);
     });
-
     expect(emissions[0].menuTop.length).toEqual(6);
   });
 

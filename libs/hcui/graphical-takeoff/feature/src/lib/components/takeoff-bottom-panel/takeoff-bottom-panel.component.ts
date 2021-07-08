@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { EstimateLineItem, WbsNode, TakeoffMode } from '@hcworkspace/data-models/estimate-models';
+import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { GraphicalTakeoffCustomItemsOverviewComponent } from '../../containers/custom-items-overview/graphical-takeoff-custom-items-overview.component';
 
 @Component({
@@ -37,6 +38,7 @@ export class TakeoffBottomPanelComponent {
   @Input() isEUContent$;
   @Input() estimateIndustry$;
   @Input() shouldDeselectRow;
+  @Input() searchOptions: ContentSearchOptions;
 
   @Output() public close = new EventEmitter<boolean>();
   @Output() customItemFormUpdated = new EventEmitter<EstimateLineItem>();
@@ -46,6 +48,7 @@ export class TakeoffBottomPanelComponent {
   @Output() customItemChanged = new EventEmitter<{ itemDescription: string; measureType: string }>();
   @Output() customItemQuantityCleared = new EventEmitter<any>();
   @Output() customItemFormCancelled = new EventEmitter();
+  @Output() searchReady = new EventEmitter();
 
   customItem: { itemDescription: string; measureType: string } = {
     itemDescription: null,
@@ -103,5 +106,9 @@ export class TakeoffBottomPanelComponent {
 
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  onContentSearchReady(options: ContentSearchOptions) {
+    this.searchReady.emit(options);
   }
 }

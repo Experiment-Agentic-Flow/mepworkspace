@@ -21,7 +21,7 @@ import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-acces
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
-   alive = true;
+  alive = true;
   allDrawings$: Observable<Drawing[]>;
   accessToken$: Observable<string>;
   favoritesContentProviders$: Observable<ContentProvider[]>;
@@ -46,13 +46,15 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isManageWbsSliderOpened$: Observable<boolean>;
   featureServerSideCalculations$: Observable<boolean>;
   isEditCustomItemsEnabled$: Observable<boolean>;
+  isCustomizeAssemblyEnabled$: Observable<boolean>;
+  selectedDrawing$: Observable<Drawing>;
   featureNewApplicationNavigation$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private licenseFacade: LicenseFacade,
     private estimatesFacade: EstimatesFacade,
-    private drawingFacade:DrawingsFacade,
+    private drawingFacade: DrawingsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private contentViewTypeService: ContentViewTypeService,
     private wbsFacade: WbsFacade,
@@ -64,7 +66,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
-    this.allDrawings$ = this.drawingFacade.allDrawings$
+    this.allDrawings$ = this.drawingFacade.allDrawings$;
     this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
       takeWhile(() => this.alive),
       filter((data) => !!data),
@@ -98,6 +100,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureFavoriteListMgmt$ = this.licenseFacade.featureFavoriteListMgmt$;
     this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
     this.isEditCustomItemsEnabled$ = this.licenseFacade.featureEditCustomItems$;
+    this.isCustomizeAssemblyEnabled$ = this.licenseFacade.featureCustomizeAssembly$;
+
+    this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
   }
 

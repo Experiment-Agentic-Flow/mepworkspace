@@ -30,6 +30,11 @@
   line-height: 17px;
   text-align: center;
   align-self: center;
+
+  &:disabled {
+    background-color: $tb_button_primary_disabled_background_color;
+    opacity: 1;
+  }
 }
 
 #createButton {

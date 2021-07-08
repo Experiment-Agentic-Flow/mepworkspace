@@ -80,7 +80,8 @@
     "estimateUpdated": "Offre mise à jour",
     "estimateCreated": "Offre créée",
     "languageGermanSwitzerland": "Allemand (Suisse)",
-    "languageFrenchSwitzerland": "Français (Suisse)"
+    "languageFrenchSwitzerland": "Français (Suisse)",
+    "laborUnitsUpdateError": "Erreur lors de la mise à jour des unités de main d'œuvre"
   },
   "menu": {
     "drawings": "Dessins",
@@ -678,6 +679,7 @@
     "itemDescriptionRequired": "La description est requise",
     "priceValidationMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
     "priceLaborValidationMessage": "L'Unité Main d'œuvre / Prix doit être un nombre supérieur à 0",
+    "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Référence catalogue",
@@ -910,6 +912,8 @@
     "industryResetError": "Un erreur s'est produite. Veuillez réessayer."
   },
   "itemManager": {
+    "contentLanguage": "Langue du catalogue",
+    "select": "Sélectionner...",
     "namePlaceholder": "Entrer un nom",
     "industry": "Secteur",
     "addFavoriteListError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
@@ -960,7 +964,12 @@
       "addToListButton": "Ajouter dans la liste",
       "createList": "Créer une liste",
       "editList": "Modifier la liste",
-      "duplicateNameMessage": "Veuillez entrer un nom de répertoire préféré unique."
+      "duplicateNameMessage": "Veuillez entrer un nom de répertoire préféré unique.",
+      "seed": {
+        "editItemTooltip": "Trimble-provided lists cannot be edited",
+        "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
+        "disabledButton": "Trimble-provided lists cannot be updated"
+      }
     },
     "deleteFolderDialog": {
       "title": "Supprimer le dossier?",
@@ -1594,5 +1603,28 @@
     "myContent":"Mes catalogues",
     "contacts":"Contacts",
     "sites":"Sites"
+  },
+  "userSettings":{
+    "title":"Settings",
+    "userSettings":"User Settings",
+    "verticalLength": "Vertical Length",
+    "elevation":"Elevation",
+    "adder":"Adder",
+    "adderValue":"Adder Value",
+    "showOnCanvas":"Show On Drawing",
+    "enterOnlyNumber":"Enter only numbers",
+    "verticalLengthRequired": "Vertical Length is required",
+    "adderValueRequired": "Adder Value is required",
+    "showOnCanvasRequired": "Show On Drawing is required",
+    "minValueForAdderValue":"Minimum value should be 0",
+    "maxValueForAdderValue":"Maximum value should be 50",
+    "saveUserAppSettingsSuccess": "Saved successfully",
+    "saveUserAppSettingsError": "Failed to save user app settings"
+  },
+  "polarSettings": {
+    "polarSettings": "Polar Settings",
+    "polarAngles": "Polar Angles",
+    "polarCountEnabled": "Turn Polar Mode off while counting",
+    "polarAngleRequired": "Polar Angle is required"
   }
 }

@@ -73,6 +73,9 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
       .subscribe((state) => (this.sidePanelOpen = state));
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
+
+    //Clear the selected estimate when Item manager is opened,this will stop other functions trying to read the selected estimate instead of the selected favorite or custom item.
+    this.stateService.clearSelectedEstimate();
   }
 
   isItemListUrl = () => this.router.url.includes('/mycontent/lists/') || false;
@@ -97,7 +100,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
         });
       }
     });
-    
+
     // delay to avoid eventchanged error - essentially waiting to update the value until it's already set
     combineLatest([this.itemManagerFacade.toolbarItems$, this.selectedItemId$])
       .pipe(
@@ -107,9 +110,20 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
       .subscribe(([toolbarItems, selectedId]) => {
         this.toolbarItems = toolbarItems;
         const isToolbarDisabled = !selectedId;
+
         this.toolbarItems?.forEach((value) => {
-          if (value.template == 'editAction' || value.template == 'deleteAction') {
-            value.disableItem$ = of(isToolbarDisabled);
+        switch (value.template) {
+            case 'editAction':
+            case 'deleteAction':
+              value.disableItem$ = of(isToolbarDisabled || (value.options?.isSeedData ?? false));
+              break;
+
+            case 'createAction':
+              value.disableItem$ = of(value.options?.isSeedData ?? false);
+              break;
+
+            default:
+              break;
           }
         });
       });
