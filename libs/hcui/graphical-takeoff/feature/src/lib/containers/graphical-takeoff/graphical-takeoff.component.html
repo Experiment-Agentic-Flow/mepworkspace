@@ -99,3 +99,15 @@
   [panelTopPosition]="'48px'"
   [panelHeight]="'calc(100% - 48px)'"
 ></mep-manage-work-breakdowns>
+
+<mep-slider-panel *ngIf="isAssemblyItemSearchActive"
+    id="graphical-takeoff-assembly-item-search"
+    direction="bottom"
+    [canTrapFocus]="true"
+    [isOpen]="isAssemblyItemSearchActive"
+    (close)="closeAssemblyItemSearch()"
+    [panelHeight]="'60%'"
+    [panelWidth]="'100%'"
+    [showCloseBtn]="true"
+    [isHeaderHidden]="false"
+  ></mep-slider-panel>

@@ -10,7 +10,12 @@ import {
 } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
-import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import {
+  createGridOptions,
+  defaultAddToolbarItem,
+  MEPGridOptions,
+  MEPToolbarItem,
+} from '@hcworkspace/hcui/shared/ui';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 
 @Component({
@@ -24,8 +29,11 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
   @Input() assemblyItems: EstimateLineItem[];
   @Input() assemblyQuantity: number;
   @Input() isCustomizeAssemblyEnabled: boolean;
+  @Input() isAddAssemblyItemEnabled: boolean;
 
   @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem>();
+  @Output() addAssemblyItemClicked = new EventEmitter<void>();
+
   gridOptions: MEPGridOptions;
   assemblyDetailsHeading = '';
   assemblyDetailsStorageKey: string = undefined;
@@ -47,6 +55,19 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     };
 
     this.gridOptions.onRowUpdated = this.onRowUpdated;
+    this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar' });
+    if(this.isCustomizeAssemblyEnabled) {
+      this.gridOptions.toolbarOptions.visible = true;
+      this.gridOptions.toolbarOptions.items = [
+        {
+          ...defaultAddToolbarItem,
+          tooltipText: this.translocoService.translate('estimateTakeoff.addItem.addAssemblyItem'),
+          itemClicked: (action: MEPToolbarItem) => {
+            this.addAssemblyItemClicked.emit();
+          },
+        },
+      ];
+    }
   }
 
   ngOnInit() {

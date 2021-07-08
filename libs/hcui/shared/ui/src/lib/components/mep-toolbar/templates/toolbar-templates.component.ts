@@ -1,18 +1,20 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Output } from '@angular/core';
+import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 @Component({
   selector: 'mep-toolbar-templates',
   templateUrl: './toolbar-templates.component.html',
   styleUrls: ['./toolbar-templates.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  //changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ToolbarTemplatesComponent {
   @Output() toolbarItemClicked: EventEmitter<any> = new EventEmitter();
 
   browserLang = getBrowserCultureLang();
 
-  onItemClicked(e) {
-    this.toolbarItemClicked.emit(e);
+  onItemClicked = (key, action?: MEPToolbarItem) => {
+    this.toolbarItemClicked.emit(key);
+    action?.itemClicked(action);
   }
 
   onShowing(e) {

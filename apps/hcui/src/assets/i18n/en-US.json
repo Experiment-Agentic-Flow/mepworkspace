@@ -732,7 +732,8 @@
       "noAssemblyItems": "No assembly items found",
       "itemIs": "Item Is",
       "assemblyIs": "Assembly Is",
-      "sizeRequired": "Size is required"
+      "sizeRequired": "Size is required",
+      "addAssemblyItem": "Add Assembly Item"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
