@@ -1,16 +1,18 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { StateService } from '../../application-services/state.service';
 import { Observable } from 'rxjs';
+import { takeWhile } from 'rxjs/operators';
 @Component({
   selector: 'mep-symbol-points',
   templateUrl: './symbol-points.component.html',
   styleUrls: ['./symbol-points.component.scss']
 })
-export class SymbolPointsComponent implements OnInit {
+export class SymbolPointsComponent implements OnInit, OnDestroy {
   symbolPoints$: Observable<any[]>;
   selectedSymbolPoints: any = [];
   symbolPoints:any = [];
   selectedSymbolPointIds$: Observable<any[]>;
+  alive = true;
   constructor(
     private stateService: StateService
   ) { }
@@ -18,10 +20,10 @@ export class SymbolPointsComponent implements OnInit {
   ngOnInit() {
     this.stateService.loadSelectedSymbolPointIds();
     this.symbolPoints$ = this.stateService.allSymbolPoints$;
-    this.stateService.allSymbolPoints$.subscribe(symbolPoints => {
+    this.stateService.allSymbolPoints$.pipe(takeWhile(() => this.alive)).subscribe(symbolPoints => {
       this.symbolPoints = symbolPoints;
     });
-    this.stateService.selectedSymbolPointIds$.subscribe(selectedSymbolPoints => {
+    this.stateService.selectedSymbolPointIds$.pipe(takeWhile(() => this.alive)).subscribe(selectedSymbolPoints => {
       this.selectedSymbolPoints = selectedSymbolPoints;
     });
   };
@@ -39,4 +41,8 @@ export class SymbolPointsComponent implements OnInit {
       this.selectedSymbolPoints.push(symbolPoint.id);
     }
   };
+
+  ngOnDestroy(){
+    this.alive = false;
+  }
 }
