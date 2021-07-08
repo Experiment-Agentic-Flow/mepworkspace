@@ -28,6 +28,7 @@
     (sizeChanged)="onSizeChanged($event)"
     (assemblyItemChanged)="onAssemblyItemChanged($event)"
     [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ |async"
+    (addAssemblyItemClicked)="onAddAssemblyItemClicked()"
 
   ></mep-takeoff-add-item>
 
@@ -38,4 +39,16 @@
     [panelTopPosition]="'95px'"
     [panelHeight]="'calc(100% - 95px)'"
   ></mep-manage-work-breakdowns>
+
+  <mep-slider-panel *ngIf="isAssemblyItemSearchActive"
+    id="estimate-takeoff-assembly-item-search"
+    direction="bottom"
+    [canTrapFocus]="true"
+    [isOpen]="isAssemblyItemSearchActive"
+    (close)="closeAssemblyItemSearch()"
+    [panelHeight]="'60%'"
+    [panelWidth]="'100%'"
+    [showCloseBtn]="true"
+    [isHeaderHidden]="false"
+  ></mep-slider-panel>
 </div>

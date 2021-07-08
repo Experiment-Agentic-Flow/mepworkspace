@@ -9,7 +9,7 @@
     id="deleteButton"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     class="t-input-icon t-input-icon-new ticons ticons-trash_outline action-icon"
-    (click)="onItemClicked('delete')"
+    (click)="onItemClicked('delete', action)"
   ></button>
   <dx-tooltip target="#deleteContainer" showEvent="dxhoverstart" hideEvent="dxhoverend" (onShowing)="onShowing($event)">
     <div *dxTemplate="let data of 'content'">
@@ -23,7 +23,7 @@
     id="editButton"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     class="t-input-icon t-input-icon-new ticons ticons-edit edit-icon"
-    (click)="onItemClicked('edit')"
+    (click)="onItemClicked('edit', action)"
   ></button>
   <dx-tooltip target="#editContainer" showEvent="dxhoverstart" hideEvent="dxhoverend" (onShowing)="onShowing($event)">
     <div *dxTemplate="let data of 'content'">
@@ -35,9 +35,10 @@
 <div *dxTemplate="let action of 'addAction'" id="addContainer">
   <button
     id="addButton"
-    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
+    type="button"
+    [ngClass]="{ 'btn-disabled': action.disableItem }"
     class="t-input-icon ticons ticons-add action-icon"
-    (click)="onItemClicked('add')"
+    (click)="onItemClicked('add', action)"
   ></button>
   <dx-tooltip target="#addContainer" showEvent="dxhoverstart" hideEvent="dxhoverend" (onShowing)="onShowing($event)">
     <div *dxTemplate="let data of 'content'">
@@ -54,7 +55,7 @@
     type="button"
     data-dismiss="selected"
     lang="{{ browserLang }}"
-    (click)="onItemClicked('create')"
+    (click)="onItemClicked('create', action)"
   >
     {{ action.text }}
   </button>

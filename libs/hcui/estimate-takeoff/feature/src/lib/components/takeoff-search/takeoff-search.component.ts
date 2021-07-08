@@ -31,6 +31,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
   sizes$ = this.estimateTakeoffFacade.availableLineItemSizes$;
   isCustomizeAssemblyFeatureFlagEnabled$: Observable<boolean>;
+  isAssemblyItemSearchActive = false;
 
   constructor(
     private stateService: StateService,
@@ -131,6 +132,14 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
   onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
     this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
+  }
+
+  onAddAssemblyItemClicked() {
+    this.isAssemblyItemSearchActive = true;
+  }
+
+  closeAssemblyItemSearch() {
+    this.isAssemblyItemSearchActive = false;
   }
 
   ngOnDestroy(): void {
