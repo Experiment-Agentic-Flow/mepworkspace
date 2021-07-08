@@ -11,7 +11,7 @@ import { SettingsManagementComponent } from './containers/settings-management/se
 import { CanvasSettingsComponent } from './components/canvas-settings/canvas-settings.component';
 import { PolarSettingsComponent } from './components/polar-settings/polar-settings.component';
 import { SymbolPointsComponent } from './components/symbol-points/symbol-points.component';
-
+import {  DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, DxCheckBoxModule} from 'devextreme-angular';
 export const settingsRoutes: Route[] = [
   {
     path: '', component: SettingsManagementComponent,
@@ -30,7 +30,9 @@ export const settingsRoutes: Route[] = [
     TranslocoModule, 
     UtilsCommonModule,
     DxDataGridModule,
-    NgSelectModule
+    NgSelectModule,
+    DxListModule,
+    DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, DxCheckBoxModule
   ],
   declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent, SymbolPointsComponent],
   exports: [SettingsManagementComponent, RouterModule],
