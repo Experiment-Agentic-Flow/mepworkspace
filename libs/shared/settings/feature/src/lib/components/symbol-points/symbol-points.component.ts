@@ -2,6 +2,10 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { StateService } from '../../application-services/state.service';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
+import { DxSelectBoxModule, DxListModule } from 'devextreme-angular';
+import DataSource from 'devextreme/data/data_source';
+import ArrayStore from 'devextreme/data/array_store';
+
 @Component({
   selector: 'mep-symbol-points',
   templateUrl: './symbol-points.component.html',
@@ -10,21 +14,31 @@ import { takeWhile } from 'rxjs/operators';
 export class SymbolPointsComponent implements OnInit, OnDestroy {
   symbolPoints$: Observable<any[]>;
   selectedSymbolPoints: any = [];
-  symbolPoints:any = [];
+  symbolPoints = [];
+  symbolPointsDataSource: any = [];
   selectedSymbolPointIds$: Observable<any[]>;
   alive = true;
   constructor(
     private stateService: StateService
-  ) { }
-
+  ) { 
+  }
+  
   ngOnInit() {
     this.stateService.loadSelectedSymbolPointIds();
     this.symbolPoints$ = this.stateService.allSymbolPoints$;
-    this.stateService.allSymbolPoints$.pipe(takeWhile(() => this.alive)).subscribe(symbolPoints => {
-      this.symbolPoints = symbolPoints;
-    });
     this.stateService.selectedSymbolPointIds$.pipe(takeWhile(() => this.alive)).subscribe(selectedSymbolPoints => {
       this.selectedSymbolPoints = selectedSymbolPoints;
+    });
+    this.stateService.allSymbolPoints$.pipe(takeWhile(() => this.alive)).subscribe(symbolPoints => {
+      this.symbolPoints = symbolPoints;
+      this.symbolPointsDataSource = new DataSource({
+        store: new ArrayStore({
+            key: "id",
+            data: this.symbolPoints
+        }),
+        paginate: true,
+        pageSize: 100
+      });
     });
   };
   
@@ -34,12 +48,14 @@ export class SymbolPointsComponent implements OnInit, OnDestroy {
   };
 
   onCheckboxChange(symbolPoint){
-    const symbolPointIndex = this.selectedSymbolPoints.findIndex((id) => id === symbolPoint.id);
-    if (symbolPointIndex !== -1) {
-      this.selectedSymbolPoints.splice(symbolPointIndex, 1);
-    } else {
-      this.selectedSymbolPoints.push(symbolPoint.id);
-    }
+    if(symbolPoint.removedItems.length){
+      const symbolPointIndex = this.selectedSymbolPoints.findIndex((id) => id === symbolPoint.removedItems[0].id);
+      if(symbolPointIndex !== -1){
+        this.selectedSymbolPoints.splice(symbolPointIndex, 1);
+      }
+    }else if(symbolPoint.addedItems.length){
+      this.selectedSymbolPoints.push(symbolPoint.addedItems[0].id);
+    }   
   };
 
   ngOnDestroy(){

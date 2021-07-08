@@ -13,3 +13,12 @@
         float: right;
     }
 }
+:host ::ng-deep #list .dx-list-item {
+        float: left;
+        width: 33%;
+        border: none !important;
+}
+
+:host ::ng-deep #list .dx-list-search{
+    width: 200px;
+}
