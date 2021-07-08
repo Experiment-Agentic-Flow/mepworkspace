@@ -479,7 +479,8 @@
         "totalIndirectLaborHours": "Total des heures de main d'œuvre indirecte",
         "totalIndirectLaborCost": "Coût total de main d'œuvre indirecte",
         "deleteIndirectLabor": "Supprimer la main d'œuvre indirecte"
-      }
+      },
+      "backToLabor":"[Bact to Labor]"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Ajouter un groupe de sous-traitants",
