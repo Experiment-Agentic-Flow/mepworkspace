@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { createColumnOptions, createRangeRule } from '@hcworkspace/hcui/shared/ui';
+import { createColumnOptions, createRangeRule } from '@hcworkspace/shared/mep-grid/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { AssemblyQuantityCellTemplateComponent } from '../templates/assembly-quantity-cell-template.component';

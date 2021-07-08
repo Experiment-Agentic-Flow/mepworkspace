@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { createColumnOptions } from '@hcworkspace/hcui/shared/ui';
+import { createColumnOptions } from '@hcworkspace/shared/mep-grid/feature';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcui/shared/ui';
+import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/mep-grid/feature';
 
 @Component({
   selector: 'mep-summary-notification-cell-template',

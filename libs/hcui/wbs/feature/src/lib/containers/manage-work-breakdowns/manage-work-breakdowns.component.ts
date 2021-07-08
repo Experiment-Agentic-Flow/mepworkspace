@@ -13,7 +13,7 @@ import {
   createRequiredRule,
   createCustomRule,
   MEPToolbarItem,
-} from '@hcworkspace/hcui/shared/ui';
+} from '@hcworkspace/shared/mep-grid/feature';
 import { map, switchMap, take, takeWhile } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';

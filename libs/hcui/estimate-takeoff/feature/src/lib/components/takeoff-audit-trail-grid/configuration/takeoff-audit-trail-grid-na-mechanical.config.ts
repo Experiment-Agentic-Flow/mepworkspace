@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
-import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/mep-grid/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';

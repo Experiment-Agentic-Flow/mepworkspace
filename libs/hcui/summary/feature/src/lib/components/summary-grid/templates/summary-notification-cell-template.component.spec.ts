@@ -4,7 +4,7 @@ import {
   greenCellNotificationOption,
   MEPCellNotificationOptions,
   MEPExtensionMethods,
-} from '@hcworkspace/hcui/shared/ui';
+} from '@hcworkspace/shared/mep-grid/feature';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { SummaryNotficationCellTemplateComponent } from './summary-notification-cell-template.component';
 

@@ -41,6 +41,7 @@ import { FavouritesGridConfig } from './containers/favorite-lists/configuration/
 import { FavoriteItemsComponent } from './components/favorite-items/favorite-items.component';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
+import { SharedMepGridFeatureModule } from '@hcworkspace/shared/mep-grid/feature';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -110,7 +111,8 @@ export const itemManagerRoutes: Routes = [
     UtilsCommonModule,
     UiCommonModule,
     NgSelectModule,
-    HcuiSharedUiModule
+    HcuiSharedUiModule,
+    SharedMepGridFeatureModule,
   ],
   providers: [
     DecimalPipe,

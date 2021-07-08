@@ -12,6 +12,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AssemblyQuantityCellTemplateComponent } from './components/assembly-details/templates/assembly-quantity-cell-template.component';
 import { DxDataGridModule } from 'devextreme-angular';
+import { SharedMepGridFeatureModule } from '@hcworkspace/shared/mep-grid/feature';
 
 @NgModule({
   imports: [
@@ -24,6 +25,7 @@ import { DxDataGridModule } from 'devextreme-angular';
     NgSelectModule,
     ReactiveFormsModule,
     DxDataGridModule,
+    SharedMepGridFeatureModule,
   ],
   declarations: [
     AssemblyDetailsComponent,

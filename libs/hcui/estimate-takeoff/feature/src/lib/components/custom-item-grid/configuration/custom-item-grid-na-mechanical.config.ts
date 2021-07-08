@@ -1,6 +1,6 @@
 import { CustomItemGridColumnDefinition } from './custom-item-grid-column-definition';
 import { Injectable } from '@angular/core';
-import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/mep-grid/feature';
 import { StateService } from '../../../application-services/state.service';
 
 /**

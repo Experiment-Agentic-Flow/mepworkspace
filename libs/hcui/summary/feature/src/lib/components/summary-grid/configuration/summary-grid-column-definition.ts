@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { SummaryDiscountMultiplierCellTemplateComponent } from '../templates/summary-discount-multiplier-cell-template.component';
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
-import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/hcui/shared/ui';
+import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/mep-grid/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';

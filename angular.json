@@ -5883,6 +5883,42 @@
           "style": "scss"
         }
       }
+    },
+    "shared-mep-grid-feature": {
+      "projectType": "library",
+      "root": "libs/shared/mep-grid/feature",
+      "sourceRoot": "libs/shared/mep-grid/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/mep-grid/feature/tsconfig.lib.json",
+              "libs/shared/mep-grid/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/mep-grid/feature/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/mep-grid/feature/src/test.ts",
+            "tsConfig": "libs/shared/mep-grid/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/mep-grid/feature/karma.conf.js",
+            "styles": ["apps/hcui/src/styles.scss"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
+          },
+          "outputs": ["testreports/shared-mep-grid-feature"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
     }
   },
   "cli": {
