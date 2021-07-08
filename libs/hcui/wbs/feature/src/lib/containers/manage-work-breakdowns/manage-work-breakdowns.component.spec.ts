@@ -6,7 +6,8 @@ import { DiscriminatorIndustry, WbsNode } from '@hcworkspace/data-models/estimat
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { using } from 'jasmine-test-cases';
-import { MEPGridComponent, SliderPanelComponent, MepToolbarComponent } from '@hcworkspace/hcui/shared/ui';
+import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
+import { MEPGridComponent, MepToolbarComponent } from '@hcworkspace/shared/mep-grid/feature';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { By } from '@angular/platform-browser';

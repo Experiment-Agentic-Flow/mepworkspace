@@ -5,7 +5,7 @@ import {
   defaultSecondaryButtonToolbarItem,
   MEPGridComponent,
   MEPGridOptions,
-} from '@hcworkspace/hcui/shared/ui';
+} from '@hcworkspace/shared/mep-grid/feature';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
 import { StateService } from '../../application-services/state.service';
 import { map, take, takeWhile } from 'rxjs/operators';

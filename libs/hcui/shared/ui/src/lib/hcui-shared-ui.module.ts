@@ -6,12 +6,6 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 import { TranslocoModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MEPGridOptionsDirective } from './components/mep-grid/configuration/mep-grid-options.directive';
-import { ContentHostDirective } from './components/mep-grid/templates/content-host.directive';
-import { MEPGridComponent } from './components/mep-grid/mep-grid.component';
-import { CommonCellTemplatesComponent } from './components/mep-grid/templates/common/common-cell-templates.component';
-import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
-import { MEPTemplateDirective } from './components/mep-grid/templates/mep-template.directive';
 import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
 import {
   DxAccordionModule,
@@ -33,13 +27,11 @@ import { A11yModule } from '@angular/cdk/a11y';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { MeasureTypeComponent } from './components/measure-type/measure-type.component';
-import { MEPCellNotificationDirective } from './components/mep-grid/templates/mep-cell-notification.directive';
 import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
 import { AccordionComponent } from './components/accordion/accordion.component';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
-import { MepToolbarComponent } from './components/mep-toolbar/mep-toolbar.component';
-import { ToolbarTemplatesComponent } from './components/mep-toolbar/templates/toolbar-templates.component';
+import { SharedMepGridFeatureModule } from '@hcworkspace/shared/mep-grid/feature';
 
 @NgModule({
   imports: [
@@ -61,15 +53,10 @@ import { ToolbarTemplatesComponent } from './components/mep-toolbar/templates/to
     SharedUiModule,
     DxToolbarModule,
     DxTooltipModule,
+    SharedMepGridFeatureModule
   ],
   declarations: [
     ItemCatalogDescriptionComponent,
-    MEPGridComponent,
-    MEPGridOptionsDirective,
-    MEPTemplateDirective,
-    CommonHeaderCellTemplatesComponent,
-    CommonCellTemplatesComponent,
-    ContentHostDirective,
     ItemQuantityComponent,
     ItemDetailsComponent,
     MepEstimateFooterComponent,
@@ -78,18 +65,13 @@ import { ToolbarTemplatesComponent } from './components/mep-toolbar/templates/to
     SliderPanelComponent,
     ColorSelectorComponent,
     MeasureTypeComponent,
-    MEPCellNotificationDirective,
     ScrollIntoViewDirective,
     AutoFocusDirective,
     AccordionComponent,
     PricingLaborComponent,
-    MepToolbarComponent,
-    ToolbarTemplatesComponent,
   ],
 
   exports: [
-    MEPGridComponent,
-    MEPTemplateDirective,
     ItemQuantityComponent,
     ItemCatalogDescriptionComponent,
     ItemDetailsComponent,
@@ -98,10 +80,8 @@ import { ToolbarTemplatesComponent } from './components/mep-toolbar/templates/to
     WorkBreakdownSelectionComponent,
     SliderPanelComponent,
     ColorSelectorComponent,
-    MEPCellNotificationDirective,
     ScrollIntoViewDirective,
     AutoFocusDirective,
-    MepToolbarComponent,
     PricingLaborComponent,
     AccordionComponent,
   ],

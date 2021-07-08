@@ -4,7 +4,7 @@ import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, takeWhile } from 'rxjs/operators';
 import { FavoritesService, ItemManagerChildComponent, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { createToolbarItem, defaultCreateToolbarItem, defaultDeleteToolbarItem, MEPGridComponent, MEPGridOptions, MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
+import { createToolbarItem, defaultCreateToolbarItem, defaultDeleteToolbarItem, MEPGridComponent, MEPGridOptions, MEPToolbarItem } from '@hcworkspace/shared/mep-grid/feature';
 import { FavoriteItemsGridConfig } from './configuration/favorite-items-grid.config';
 import { ActivatedRoute } from '@angular/router';
 import { FavoriteItemViewModel, FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';

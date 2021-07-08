@@ -28,6 +28,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { AssignScheduleComponent } from './components/assign-schedule/assign-schedule.component';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { SharedMepGridFeatureModule } from '@hcworkspace/shared/mep-grid/feature';
 
 export const picklistRoutes: Route[] = [
   { path: '', component: PicklistComponent, canActivate: [MepAuthenticateGuard] },
@@ -52,7 +53,8 @@ export const picklistRoutes: Route[] = [
     FormsModule,
     HcuiSharedUiModule,
     TranslocoModule,
-    DragDropModule
+    DragDropModule,
+    SharedMepGridFeatureModule,
   ],
   declarations: [
     PicklistComponent,

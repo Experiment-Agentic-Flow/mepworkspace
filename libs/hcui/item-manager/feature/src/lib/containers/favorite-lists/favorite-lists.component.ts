@@ -13,7 +13,7 @@ import {
   MEPGridComponent,
   MEPGridOptions,
   MEPToolbarItem,
-} from '@hcworkspace/hcui/shared/ui';
+} from '@hcworkspace/shared/mep-grid/feature';
 import { StateService } from '../../application-services/state.service';
 import { take, takeWhile } from 'rxjs/operators';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';

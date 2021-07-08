@@ -1,12 +1,12 @@
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
-  ContentViewType,
   CustomizeExcelCellOptions,
   createGridOptions,
   MEPGridComponent,
-} from '@hcworkspace/hcui/shared/ui';
+} from '@hcworkspace/shared/mep-grid/feature';
 import {
   EstimateLineItemSummaryService,
   SummaryDataAccessConfig,

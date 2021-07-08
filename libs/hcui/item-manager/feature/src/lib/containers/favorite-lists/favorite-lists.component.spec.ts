@@ -12,9 +12,8 @@ import { ItemManagerModalComponent } from '../../components/item-manager-modal/i
 import { StateService } from '../../application-services/state.service';
 import { ContentLanguage, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';
-import { MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
+import { MEPGridComponent,MEPToolbarItem } from '@hcworkspace/shared/mep-grid/feature';
 import { Router } from '@angular/router';
-import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { using } from 'jasmine-test-cases';
 

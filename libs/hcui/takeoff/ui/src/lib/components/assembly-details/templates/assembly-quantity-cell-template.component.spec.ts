@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { MEPExtensionMethods } from '@hcworkspace/hcui/shared/ui';
+import { MEPExtensionMethods } from '@hcworkspace/shared/mep-grid/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';

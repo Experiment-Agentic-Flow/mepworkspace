@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
-import { ContentViewType, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { MEPGridOptions } from '@hcworkspace/shared/mep-grid/feature';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridSwissConfig } from './takeoff-audit-trail-grid-swiss.config';
