@@ -183,4 +183,21 @@ describe('AssemblyDetailsComponent', () => {
       expect(component.assemblyItems).toBeUndefined();
     });
   });
+
+  it('should emit asseblyChanged event while row update', () => {
+    const subject = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+
+    const spyItemChanged = spyOn(subject.assemblyItemChanged, 'emit');
+
+    const rowUpdateArgs = {
+      newData: { quantity: 10 },
+      oldData: { quantity: 20 },
+      data: { id: '1', quantity: 123, quantityManuallyChanged: false },
+    };
+
+    subject.onRowUpdated(rowUpdateArgs);
+    
+    expect(spyItemChanged).toHaveBeenCalledWith(rowUpdateArgs.data);
+    expect(rowUpdateArgs.data.quantityManuallyChanged).toEqual(true);
+  });
 });

@@ -2,7 +2,7 @@ import { SearchProviderState, searchProviderReducer, initialSearchProviderState 
 import * as SearchProviderActions from './search-provider.actions';
 import * as SearchActions from '../search/search.actions';
 
-describe('Content Search Reducer', () => {
+describe('Search Provider Reducer', () => {
   it('should return initial state', () => {
     const action = {} as any;
     const newState = searchProviderReducer(undefined, action);

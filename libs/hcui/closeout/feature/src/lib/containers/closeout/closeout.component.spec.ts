@@ -132,7 +132,8 @@ describe('CloseoutComponent', () => {
   };
 
   const closeoutStateService = <any>{
-    exportEstimate() {},
+    exportEstimate() { },
+    isNewApplicationNavigationEnabled$: of(false)
   };
 
   const aptrinsicStub = <any>{
@@ -278,6 +279,22 @@ describe('CloseoutComponent', () => {
     fixture.detectChanges();
 
     expect(showSpy).toHaveBeenCalledWith(model.startTab, model.subSection);
+  });
+
+  it('should set new application navigation observable based on new application feature from state service', () => {
+    const stateService = TestBed.inject(CloseoutStateService);
+    stateService.featureNewApplicationNavigation$ = of(true);
+    const emits = [];
+
+    const fixture = TestBed.createComponent(CloseoutComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
+      emits.push(value);
+    });
+
+    expect(emits.length).toBe(1);
+    expect(emits[0]).toEqual(true);
   });
 
   it('should save equipment', () => {

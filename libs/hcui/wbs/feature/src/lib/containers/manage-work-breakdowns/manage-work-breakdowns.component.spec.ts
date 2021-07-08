@@ -172,6 +172,9 @@ describe('ManageWorkBreakdownsComponent', () => {
       paging: {
         enabled: null,
       },
+      selection: {
+        showRowSelector: null,
+      }
     };
     component.dataSource = <any>{};
 
@@ -673,7 +676,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(tagNameColumn.allowEditing).toBeTruthy();
     expect(tagNameColumn.dataField).toEqual('nodeName');
     expect(tagNameColumn.cssClass).toEqual('read-only-cell');
-    expect(tagNameColumn.caption).toEqual('Tag name');
+    expect(tagNameColumn.caption).toEqual('Tag Name');
 
     const requiredRule = tagNameColumn.validationRules[0] as RequiredRule;
     expect(requiredRule).toBeDefined();

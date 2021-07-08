@@ -183,4 +183,27 @@ export class AnnotationsEffects {
       )
     })
   ));
+
+  updateAnnotationsForScaleChange$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.updateAnnotationScale),
+    concatMap(action => {
+      return this.annotationsService.updateAnnotationsOnScaleChange(action.drawingId, action.scaleMultiplierRatio).pipe(
+        map(_ => {
+          return AnnotationActions.updateAnnotationScaleSuccess(action.drawingId, action.scaleMultiplierRatio);
+        }),
+        catchError(_ => {
+          this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedScaleChangeLengthUpdateOnAnnotations'));
+          return of(AnnotationActions.updateAnnotationScaleFailure({ message: null }));
+        })
+      )
+    })
+  ));
+
+  updateAnnotationsScaleSuccess$ = createEffect(() =>  this.actions$.pipe(
+      ofType(AnnotationActions.updateAnnotationScaleSuccess),
+      concatMap((action) => {
+        return of(AnnotationActions.loadDrawingAnnotations(action.drawingId))
+      })
+    )
+  );
 }

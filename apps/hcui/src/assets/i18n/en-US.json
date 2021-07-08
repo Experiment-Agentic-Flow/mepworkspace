@@ -80,7 +80,8 @@
     "estimateUpdated": "Estimate updated",
     "estimateCreated": "Estimate created",
     "languageGermanSwitzerland": "German (Switzerland)",
-    "languageFrenchSwitzerland": "French (Switzerland)"
+    "languageFrenchSwitzerland": "French (Switzerland)",
+    "laborUnitsUpdateError": "Failed to update the labor units"
   },
   "menu": {
     "drawings": "Drawings",
@@ -678,6 +679,7 @@
     "itemDescriptionRequired": "Description is required",
     "priceValidationMessage": "Price must be a number between 0.00 and 99999.00",
     "priceLaborValidationMessage": "Price/Labor Unit must be a number greater than 0",
+    "changeNotSavedMessage":"Changes could not be saved",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Catalog Number",
@@ -910,6 +912,8 @@
     "industryResetError": "An error occurred, please try again."
   },
   "itemManager": {
+    "contentLanguage": "Content language",
+    "select": "Select...",
     "namePlaceholder": "Enter name",
     "industry": "Industry",
     "addFavoriteListError": "An error occured while saving the favorite list. Please try again.",
@@ -1600,20 +1604,27 @@
     "contacts":"Contacts",
     "sites":"Sites"
   },
-  "userSettings":{
+  "canvasSettings":{
     "title":"Settings",
     "userSettings":"User Settings",
     "verticalLength": "Vertical Length",
-    "elevation":"Elevation",
-    "adder":"Adder",
-    "adderValue":"Adder Value",
-    "showOnCanvas":"Show On Drawing",
-    "enterOnlyNumber":"Enter only numbers",
+    "elevation": "Elevation",
+    "adder": "Adder",
+    "adderValue": "Adder Value",
+    "showOnCanvas": "Show On Drawing",
+    "enterOnlyNumber": "Enter only numbers",
     "verticalLengthRequired": "Vertical Length is required",
     "adderValueRequired": "Adder Value is required",
     "showOnCanvasRequired": "Show On Drawing is required",
-    "minValueForAdderValue":"Minimum value should be 0",
-    "maxValueForAdderValue":"Maximum value should be 50",
-    "userSettingssavedSuccess":"saved successfully"
+    "minValueForAdderValue": "Minimum value should be 0",
+    "maxValueForAdderValue": "Maximum value should be 50",
+    "saveUserAppSettingsSuccess": "Saved successfully",
+    "saveUserAppSettingsError": "Failed to save user app settings"
+  },
+  "polarSettings": {
+    "polarSettings": "Polar Settings",
+    "polarAngles": "Polar Angles",
+    "polarCountEnabled": "Turn Polar Mode off while counting",
+    "polarAngleRequired": "Polar Angle is required"
   }
 }

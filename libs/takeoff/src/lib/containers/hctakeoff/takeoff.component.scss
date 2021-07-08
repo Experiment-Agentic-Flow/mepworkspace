@@ -154,3 +154,37 @@ mep-takeoff-ticksheet {
   padding: 10px 10px;
   box-shadow: 1px -1px 2px 0 rgba(174, 174, 182, 0.5);
 }
+
+.takeoff-new-navigation-master-container {
+  height: calc(100vh - 115px);
+  width: auto;
+  margin: 0 -24px;
+  padding-left: 15px;
+}
+
+.footer-new-navigation {
+  position: relative;
+  margin: 0 -24px;
+  width: auto;
+}
+
+.takeoff-panel-new-navigation {
+  float: left;
+  width: 450px;
+  z-index: 1;
+}
+
+.drawings-collapsed-panel-new-navigation {
+  float: right;
+  width: 100%;
+  position: absolute;
+}
+
+.drawings-expanded-panel-new-navigation {
+  float: right;
+  width: calc(100% - 450px);
+}
+
+.drawings-expanded-panel-new-navigation ::ng-deep #canvasContainer > div {
+  position: unset !important;
+}

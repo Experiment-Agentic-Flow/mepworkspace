@@ -130,6 +130,7 @@ describe('Notification Service', () => {
       summaryFacade.priceUpdateEstimateLineItems$ = of([
         {
           itemId: '1',
+          sizeString: '1',
           catalog: 'luckins',
           labor: 10,
           unitPrice: 20,
@@ -165,6 +166,7 @@ describe('Notification Service', () => {
         {
           itemId: '1',
           catalog: 'luckins',
+          sizeString: '1',
           unitPrice: 10,
           labor: 20,
           priceLaborUnitDisplayValue: '1',
@@ -173,6 +175,7 @@ describe('Notification Service', () => {
         {
           itemId: '2',
           catalog: 'luckins',
+          sizeString: '2',
           unitPrice: 20,
           labor: 30,
           priceLaborUnitDisplayValue: '2',
