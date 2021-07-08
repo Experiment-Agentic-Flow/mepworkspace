@@ -5,9 +5,12 @@ import { ItemManagerStateService } from './item-manager-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { of, EMPTY } from 'rxjs';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('ItemManagerStateService', () => {
-  let licenseFacade: Partial<LicenseFacade>;
+  const licenseFacade = {
+    featureFlagData$: of()
+  }
 
   const appSettingsFacadeStub = {
     region$: EMPTY,
@@ -16,14 +19,17 @@ describe('ItemManagerStateService', () => {
     }
   };
 
-  beforeEach(() => {
-    licenseFacade = {};
+  const estimateFacadeStub = {
+    clearSelectedEstimate(){}
+  }
 
+  beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [ItemManagerStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: ContentProviderFactory, useValue: {} },
         { provide: ApplicationSettingsFacade, useFactory: () =>  appSettingsFacadeStub },
+        { provide: EstimatesFacade, useFactory: () =>  estimateFacadeStub },
       ],
     });
   });
@@ -36,5 +42,18 @@ describe('ItemManagerStateService', () => {
         expect(subject.importFavourites$).toBeObservable(hot('a', { a: value }));
       })
     );
+  }); 
+  
+  describe('clearSelectedEstimate', () => {    
+      it(`should call clearSelectedEstimate on the estimate facade`, () => {
+        const subject = TestBed.inject(ItemManagerStateService);
+        const estimatesStub = TestBed.inject(EstimatesFacade);
+
+        const facadeSpy = spyOn(estimatesStub, 'clearSelectedEstimate');
+
+        subject.clearSelectedEstimate();
+        
+        expect(facadeSpy).toHaveBeenCalled();
+      });
+    });
   });  
-});
