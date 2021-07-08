@@ -8,24 +8,24 @@ import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-acces
 export class SharedSettingsStateService extends StateService {
 
   allSymbolPoints$;
-  selectedSymbolPoints$
+  selectedSymbolPointIds$
   constructor(
     private sharedSettingsFacade: SharedSettingsFacade,
     private symbolPointsFacade: SymbolPointsFacade
   ) {
     super();
     this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
-    this.selectedSymbolPoints$ = this.sharedSettingsFacade.selectedSymbolPoints$;
+    this.selectedSymbolPointIds$ = this.sharedSettingsFacade.selectedSymbolPointIds$;
   }
   public loadAllSymbolPoints(){
     this.symbolPointsFacade.loadSymbolPointIDs();
   }
 
-  public loadSelectedSymbolPoints(){
-    this.sharedSettingsFacade.loadSelectedSymbolPoints();
+  public loadSelectedSymbolPointIds(){
+    this.sharedSettingsFacade.loadSelectedSymbolPointIds();
   }
 
-  public updateSelectedSymbolPoints(symbolPointIDs: any[]){
-    this.sharedSettingsFacade.saveSelectedSymbolPoints(symbolPointIDs)
+  public updateSelectedSymbolPointIds(selectedSymbolPointIDs: string[]){
+    this.sharedSettingsFacade.saveSelectedSymbolPointIds(selectedSymbolPointIDs)
   }
 }

@@ -8,10 +8,9 @@ import * as symbolPointsActions from './symbol-points.actions';
 
 @Injectable()
 export class SymbolPointsFacade {
-  loaded$ = this.store.pipe(select(SymbolPointsSelectors.symbolPointsQuery.getSymbolPointIDsStatus));
-  symbolPointIDs$ = this.store.select(SymbolPointsSelectors.symbolPointsQuery.getSymbolPointIDs);
+
   allSymbolPoints$ = this.store.select(SymbolPointsSelectors.symbolPointsQuery.getSymbolPoints);
-  LoadSymbolPointsStatus$ = this.store.select(SymbolPointsSelectors.symbolPointsQuery.getSymbolPointsStatus);
+  loadSymbolPointsStatus$ = this.store.select(SymbolPointsSelectors.symbolPointsQuery.getSymbolPointsStatus);
   constructor(private store: Store<fromSymbolPoints.SymbolPointsPartialState>) {}
 
   dispatch(action: Action) {
@@ -22,8 +21,5 @@ export class SymbolPointsFacade {
     this.store.dispatch(symbolPointsActions.loadSymbolPointIDs());
   }
 
-  public getSymbolPoints(data:any[]){
-    this.store.dispatch(symbolPointsActions.loadSymbolPoints({payload: data}));
-  }
 }
 

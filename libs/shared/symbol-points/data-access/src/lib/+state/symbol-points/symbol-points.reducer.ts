@@ -9,16 +9,12 @@ export const SYMBOL_POINTS_FEATURE_KEY = 'symbolPoints';
 
 export interface SymbolPointsState {
   loaded: boolean,
-  symbolIDs: any[],
   symbolPoints: any[],
-  IsSymbolPointsLoaded: boolean,
 }
 
 export const initialState: SymbolPointsState = {
   loaded: false,
-  symbolIDs: [],
   symbolPoints:[],
-  IsSymbolPointsLoaded: false
 }
 export interface SymbolPointsPartialState {
   readonly [SYMBOL_POINTS_FEATURE_KEY]: SymbolPointsState;
@@ -29,32 +25,32 @@ export const symbolPointsAdapter: EntityAdapter<SymbolPointsEntity> = createEnti
 
 const symbolPointsReducer = createReducer(
   initialState,
-  on(SymbolPointsActions.loadSymbolPoints, (state) => ({ ...state, loaded: false, error: null })),
+  // on(SymbolPointsActions.loadSymbolPoints, (state) => ({ ...state, loaded: false, error: null })),
   
-  on(SymbolPointsActions.loadSymbolPointIDsSuccess, (state, action) => ({
-    ...state,
-    symbolIDs: action.payload,
-    loadedSymbolIDs: true,
+  // on(SymbolPointsActions.loadSymbolPointIDsSuccess, (state, action) => ({
+  //   ...state,
+  //   symbolIDs: action.payload,
+  //   loadedSymbolIDs: true,
    
-  })),
-  on(SymbolPointsActions.loadSymbolPointIDsFailure, (state) => ({
-    ...state,
-    loadedSymbolIDs: false,
-  })),
+  // })),
+  // on(SymbolPointsActions.loadSymbolPointIDsFailure, (state) => ({
+  //   ...state,
+  //   loadedSymbolIDs: false,
+  // })),
 
 
   on(SymbolPointsActions.loadSymbolPointsSuccess, (state, action) => {
     return {
       ...state,
       symbolPoints: action.payload,
-      IsSymbolPointsLoaded: true
+      loaded: true
     };
   }),
  
   on(SymbolPointsActions.loadSymbolPointsFailure, (state) => {
     return {
       ...state,
-      IsSymbolPointsLoaded: false
+      loaded: false
     };
   }),
 );

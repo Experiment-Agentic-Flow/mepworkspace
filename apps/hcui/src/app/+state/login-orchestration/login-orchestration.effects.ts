@@ -46,8 +46,8 @@ import { OrchestrationFacade } from '../orchestration.facade';
 import * as OrchestrationActions from '../orchestration.actions';
 import jwt_decode from 'jwt-decode';
 import { cloneDeep } from 'lodash';
-import { SymbolPointsActionTypes, loadSymbolPointIDs, RequestInitialsymbolPoints } from '@hcworkspace/shared/symbol-points/data-access';
-import { LoadSelectedSymbolPoints } from '@hcworkspace/shared/settings/data-access'
+import { RequestInitialsymbolPoints } from '@hcworkspace/shared/symbol-points/data-access';
+import { RequestInitialSelectedSymbolPointIDs } from '@hcworkspace/shared/settings/data-access';
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
 // The action that marks the completion of this process is the action OrchestrationActions.loginAndCustomerSetupDone. This action should always do the redirection to the estimates page!
@@ -180,14 +180,9 @@ export class LoginOrchestrationEffects {
   @Effect()
   fetchFlags$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.SessionAcquired),
-    mergeMap(() => [new RequestInitialFeatureFlags(), new RequestInitialsymbolPoints()])
+    mergeMap(() => [new RequestInitialFeatureFlags(), new RequestInitialsymbolPoints(), new RequestInitialSelectedSymbolPointIDs()])
   )
 
-  @Effect() 
-  fetchSymbolIDs$ = this.actions$.pipe(
-    ofType(SymbolPointsActionTypes.loadSymbolPointsSuccess),
-    map(() => LoadSelectedSymbolPoints())
-  )
   @Effect()
   loadSettings$ = this.actions$.pipe(
     ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
@@ -410,9 +405,4 @@ export class LoginOrchestrationEffects {
     tap(() => this.router.navigate(['customers']))
   );
 
-  @Effect()
-  loginIsValida$ = this.actions$.pipe(
-    ofType(MepAuthenticateActionTypes.LoginIsValid),
-    map(() => loadSymbolPointIDs())
-  );
 }

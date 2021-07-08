@@ -1,4 +1,4 @@
-import { createAction, props } from '@ngrx/store';
+import { Action, createAction, props } from '@ngrx/store';
 import { UserAppData } from '@hcworkspace/data-models/estimate-models';
 
 export enum UserSettingsActionTypes {
@@ -10,13 +10,13 @@ export enum UserSettingsActionTypes {
     UserAppSettingsSaved = '[User Settings] User App Settings Saved',
     UserAppSettingsSaveError = '[User Settings] User App Settings Save Error',
 
-    LoadSelectedSymbolPoints = '[User Settings] Load User Selected Symbol Points',
-    LoadSelectedSymbolPointsSuccess = '[User Settings] Load User Selected Symbol Points Success',
-    LoadSelectedSymbolPointsFailure = '[User Settings] Load User Selected Symbol Points Failure',
+    LoadSelectedSymbolPointIds = '[User Settings] Load User Selected Symbol Points',
+    LoadSelectedSymbolPointIdsSuccess = '[User Settings] Load User Selected Symbol Points Success',
+    LoadSelectedSymbolPointIdsFailure = '[User Settings] Load User Selected Symbol Points Failure',
   
-    LoadUpdatedSymbolPoints = '[User Settings] Load User Updated Symbol Points',
-    LoadUpdatedSymbolPointsSuccess = '[User Settings] Load User Updated Symbol Points Success',
-    LoadUpdatedSymbolPointsFailure = '[User Settings] Load User Updated Symbol Points Failure',
+    LoadUpdatedSymbolPointIds = '[User Settings] Load User Updated Symbol Points',
+    LoadUpdatedSymbolPointIdsSuccess = '[User Settings] Load User Updated Symbol Points Success',
+    LoadUpdatedSymbolPointIdsFailure = '[User Settings] Load User Updated Symbol Points Failure',
 }
 
 export const LoadUserAppSettings = createAction(
@@ -48,31 +48,35 @@ export const LoadUserAppSettings = createAction(
     props<any>()
   );
 
-  export const LoadSelectedSymbolPoints = createAction(
-    UserSettingsActionTypes.LoadSelectedSymbolPoints
+  export const LoadSelectedSymbolPointIds = createAction(
+    UserSettingsActionTypes.LoadSelectedSymbolPointIds
   );
+
+  export class RequestInitialSelectedSymbolPointIDs implements Action {
+    readonly type = UserSettingsActionTypes.LoadSelectedSymbolPointIds
+  }
   
-  export const LoadSelectedSymbolPointsSuccess = createAction(
-    UserSettingsActionTypes.LoadSelectedSymbolPointsSuccess,
+  export const LoadSelectedSymbolPointIdsSuccess = createAction(
+    UserSettingsActionTypes.LoadSelectedSymbolPointIdsSuccess,
     props<{payload: any[]}>()
   );
   
-  export const LoadSelectedSymbolPointsFailure = createAction(
-    UserSettingsActionTypes.LoadSelectedSymbolPointsFailure
+  export const LoadSelectedSymbolPointIdsFailure = createAction(
+    UserSettingsActionTypes.LoadSelectedSymbolPointIdsFailure
   )
   
-  export const LoadUpdatedSymbolPoints = createAction(
-    UserSettingsActionTypes.LoadUpdatedSymbolPoints,
+  export const LoadUpdatedSymbolPointIds = createAction(
+    UserSettingsActionTypes.LoadUpdatedSymbolPointIds,
     props<{payload: any[]}>()
   )
   
-  export const LoadUpdatedSymbolPointsSuccess = createAction(
-    UserSettingsActionTypes.LoadUpdatedSymbolPointsSuccess,
+  export const LoadUpdatedSymbolPointIdsSuccess = createAction(
+    UserSettingsActionTypes.LoadUpdatedSymbolPointIdsSuccess,
     props<{payload: any[]}>()
   );
   
-  export const LoadUpdatedSymbolPointsFailure = createAction(
-    UserSettingsActionTypes.LoadUpdatedSymbolPointsFailure
+  export const LoadUpdatedSymbolPointIdsFailure = createAction(
+    UserSettingsActionTypes.LoadUpdatedSymbolPointIdsFailure
   )
 
 

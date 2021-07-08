@@ -2,30 +2,35 @@ import { Injectable } from '@angular/core';
 import { SharedSettingsFacade } from '@hcworkspace/shared/settings/data-access';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { StateService } from '@hcworkspace/shared/settings/feature';
+import { Observable } from 'rxjs/Observable';
+import { of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SharedSettingsStateService extends StateService {
   allSymbolPoints$;
-  selectedSymbolPoints$
+  selectedSymbolPointIds$;
+  allSymbolPoints = [];
+  selectedSymbolPointIDs =[];
   constructor(
     private sharedSettingsFacade: SharedSettingsFacade,
     private symbolPointsFacade: SymbolPointsFacade
   ) {
     super();
-    this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
-    this.selectedSymbolPoints$ = this.sharedSettingsFacade.selectedSymbolPoints$;
+    this.allSymbolPoints$ =  this.symbolPointsFacade.allSymbolPoints$;
+    this.selectedSymbolPointIds$ = this.sharedSettingsFacade.selectedSymbolPointIds$;
   }
+  
   public loadAllSymbolPoints(){
     this.symbolPointsFacade.loadSymbolPointIDs();
   }
 
-  public loadSelectedSymbolPoints(){
-    this.sharedSettingsFacade.loadSelectedSymbolPoints();
+  public loadSelectedSymbolPointIds(){
+    this.sharedSettingsFacade.loadSelectedSymbolPointIds();
   }
 
-  public updateSelectedSymbolPoints(symbolPointIDs: any[]){
-    this.sharedSettingsFacade.saveSelectedSymbolPoints(symbolPointIDs)
+  public updateSelectedSymbolPointIds(symbolPointIDs: any[]){
+    this.sharedSettingsFacade.saveSelectedSymbolPointIds(symbolPointIDs);
   }
 }

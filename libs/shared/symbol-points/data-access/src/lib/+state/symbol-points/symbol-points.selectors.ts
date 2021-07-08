@@ -11,15 +11,10 @@ export const getSymbolPointsState = createFeatureSelector<SymbolPointsPartialSta
 
 const { selectAll, selectEntities } = symbolPointsAdapter.getSelectors();
 
-const getSymbolPointIDs = createSelector(getSymbolPointsState, (state) => state.symbolIDs);
-const getSymbolPointIDsStatus = createSelector(getSymbolPointsState,(state) => state.loaded);
-
 const getSymbolPoints = createSelector(getSymbolPointsState, (state) => state.symbolPoints);
-const getSymbolPointsStatus = createSelector(getSymbolPointsState, (state) => state.IsSymbolPointsLoaded);
+const getSymbolPointsStatus = createSelector(getSymbolPointsState, (state) => state.loaded);
 
 export const symbolPointsQuery ={
-  getSymbolPointIDs,
-  getSymbolPointIDsStatus,
   getSymbolPoints,
   getSymbolPointsStatus
 }
