@@ -1,5 +1,5 @@
 import { Catalog } from "../catalog";
-import { DiscriminatorIndustry } from "../discriminator.model";
+import { ContentLanguage, DiscriminatorIndustry } from "../discriminator.model";
 import { Region } from "../settings-models/company-settings.model";
 
 
@@ -13,6 +13,7 @@ export class FavoriteViewModel {
   companyId?: string;
   sortOrder?: number;
   items?: FavoriteItemViewModel[];
+  language: ContentLanguage;
 }
 
 export class FavoriteItemViewModel {

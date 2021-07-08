@@ -202,4 +202,36 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearActiveCanvasCommand());
     })
   })
+
+  describe('updateAnnotationsScale', () => {
+    it('updateAnnotationsScale should dispatch a updateAnnotationScale action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const mockDrawingId='drawing-id';
+      const mockMultiplier= 0.5;
+      const facade = TestBed.inject(AnnotationsFacade);
+      facade.updateAnnotationsScale(mockDrawingId, mockMultiplier);
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.updateAnnotationScale(mockDrawingId, mockMultiplier));
+    })
+  })
+
+
+  describe('isAnnotationScaleUpdated$', () => {
+    it('should return the true', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === annotationsQuery.getIsAnnotationScaleUpdated) {
+          return of(true);
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const emits = [];
+      subject.isAnnotationScaleUpdated$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toBeTruthy();
+    });
+  });
+  
 });

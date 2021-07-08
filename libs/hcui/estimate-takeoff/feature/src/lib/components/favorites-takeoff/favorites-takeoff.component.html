@@ -1,5 +1,10 @@
 <div class="col-12 favorites-takeoff-container px-0" id="favoritesTakeoffContainer">
-  <mep-content-search data-test="favorites-content-search"></mep-content-search>
+  <mep-content-search
+    data-test="favorites-content-search"
+    [options]="contentSearchOptions"
+    (searchReady)="onContentSearchReady($event)"
+  ></mep-content-search>
+
   <mep-takeoff-add-item
     id="takeoffAddItem"
     [estimateLineItem]="estimateLineItem"
@@ -20,6 +25,7 @@
     (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
     [userId]="userId"
   ></mep-takeoff-add-item>
+  
   <mep-manage-work-breakdowns
     class="manage-work-breakdowns"
     *ngIf="isBaseManageWbsEnabled$ | async"

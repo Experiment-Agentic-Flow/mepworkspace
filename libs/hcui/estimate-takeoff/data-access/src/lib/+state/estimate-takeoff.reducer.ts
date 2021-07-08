@@ -144,7 +144,7 @@ export function estimatesTakeoffReducer(
       }
       break;
     }
-    case EstimateTakeoffActions.assemblyQuantityChangedCalculationSuccess.type: {
+    case EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess.type: {
       state = {
         ...state,
         selectedEstimateLineItem: {
@@ -184,6 +184,18 @@ export function estimatesTakeoffReducer(
           sizeString: size.size,
           labor: size.laborHours,
           unitPrice: size.unitPrice,
+        },
+      };
+      break;
+    }
+    case EstimateTakeoffActions.updateAssemblyItem.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: {
+          ...state.selectedEstimateLineItem,
+          children: state.selectedEstimateLineItem.children.map((assemblyItem) =>
+          assemblyItem.id === action.assemblyItem.id ? { ...assemblyItem, quantity: action.assemblyItem.quantity,quantityManuallyChanged:true } : assemblyItem
+          ),
         },
       };
       break;
