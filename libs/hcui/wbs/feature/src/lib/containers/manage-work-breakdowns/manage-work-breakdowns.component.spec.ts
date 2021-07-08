@@ -37,7 +37,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     get lastUsedNode$() {
       return of([]);
     },
-    get defaultNodesCopies$() {
+    get defaultNodeCopies$() {
       return of([]);
     },
     getWbsReferenceData() {},
@@ -300,7 +300,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       };
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
-      spyOnProperty(wbsFacade, 'defaultNodesCopies$').and.returnValue(of([defaultNode]));
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([defaultNode]));
 
       const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
       const component = fixture.componentInstance;
@@ -335,7 +335,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       const customerForestId = '1234Forest';
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
-      spyOnProperty(wbsFacade, 'defaultNodesCopies$').and.returnValue(of([]));
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([]));
 
       const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
       const component = fixture.componentInstance;
@@ -756,7 +756,7 @@ describe('ManageWorkBreakdownsComponent', () => {
         ],
       };
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'defaultNodesCopies$').and.returnValue(of([defaultDeletedNode]));
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([defaultDeletedNode]));
       const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();

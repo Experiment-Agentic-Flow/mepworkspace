@@ -59,7 +59,7 @@ describe('WbsEffects', () => {
     get additionalTreesToCreate$() {
       return EMPTY;
     },
-    get defaultNodesCopies$() {
+    get defaultNodeCopies$() {
       return EMPTY;
     },
   };
@@ -956,7 +956,7 @@ describe('WbsEffects', () => {
   describe('bulkUpdateNodes$', () => {
     it('should return bulkUpdateNodesSuccess action with empty defaultDeletedNodes payload when result response is OK and no copy of the default node exists', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'defaultNodesCopies$').and.returnValue(of([]));
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([]));
 
       const wbsNodes: WbsNode[] = [
         {
@@ -1011,7 +1011,7 @@ describe('WbsEffects', () => {
       };
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'defaultNodesCopies$').and.returnValue(of([existingDefaultNode]));
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([existingDefaultNode]));
 
       const defaultNode: WbsNode = {
         forestId: 'forestId',
@@ -1103,7 +1103,7 @@ describe('WbsEffects', () => {
       };
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'defaultNodesCopies$').and.returnValue(of([defaultNode]));
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([defaultNode]));
 
       const wbsNode: WbsNode = {
         forestId: 'forestId',
@@ -1168,7 +1168,7 @@ describe('WbsEffects', () => {
 
     it('should throw an Error when service response is not OK', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'defaultNodesCopies$').and.returnValue(of([]));
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([]));
 
       const wbsNodes: WbsNode[] = [
         {

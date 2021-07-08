@@ -21,7 +21,7 @@ export interface WbsState {
   lastUsedNode: WbsNode;
   isManageWbsSliderOpened: boolean;
   isWbsUpdateInProgress: boolean;
-  defaultNodesCopies: WbsNode[]; //this list contains both deleted and active default nodes copies
+  defaultNodeCopies: WbsNode[]; //this list contains both deleted and active default node copies
 }
 
 export interface WbsPartialState {
@@ -40,7 +40,7 @@ export const initialState: WbsState = {
   lastUsedNode: null,
   isManageWbsSliderOpened: false,
   isWbsUpdateInProgress: false,
-  defaultNodesCopies: [],
+  defaultNodeCopies: [],
 };
 
 export const reducer = createReducer(
@@ -74,15 +74,15 @@ export const reducer = createReducer(
     //deletedNodes contains only customer nodes and default nodes that have not been copied but marked as deleted
     const deletedNodes = action.payload.filter((node) => node.deleted === true && node.isDefaultNodeCopy === false);
 
-    //defaultNodesCopies contains only default nodes that have been copied (both deleted and active)
-    const defaultNodesCopies = action.payload.filter((node) => node.isDefaultNodeCopy === true);
+    //defaultNodeCopies contains only default nodes that have been copied (both deleted and active)
+    const defaultNodeCopies = action.payload.filter((node) => node.isDefaultNodeCopy === true);
 
     return {
       ...state,
       nodesLoaded: true,
       activeNodes: activeNodes,
       deletedNodes: deletedNodes,
-      defaultNodesCopies: defaultNodesCopies,
+      defaultNodeCopies: defaultNodeCopies,
     };
   }),
   on(WbsActions.prepareNodeCreation, (state) => ({
@@ -171,19 +171,19 @@ export const reducer = createReducer(
     );
     actualDeletedNodes.push(...deletedNodes);
 
-    //replace the updated node that is a copy of a default node in state.defaultNodesCopies
-    const oldDefaultNodesCopies = cloneDeep(state.defaultNodesCopies);
-    const defaultNodesCopies = action.nodes.filter((node) => node.isDefaultNodeCopy === true);
-    const actualDefaultNodesCopies = oldDefaultNodesCopies.filter(
+    //replace the updated node that is a copy of a default node in state.defaultNodeCopies
+    const oldDefaultNodeCopies = cloneDeep(state.defaultNodeCopies);
+    const defaultNodeCopies = action.nodes.filter((node) => node.isDefaultNodeCopy === true);
+    const actualDefaultNodeCopies = oldDefaultNodeCopies.filter(
       (node) => !action.nodes.some((updatedNode) => updatedNode.id === node.id)
     );
-    actualDefaultNodesCopies.push(...defaultNodesCopies);
+    actualDefaultNodeCopies.push(...defaultNodeCopies);
 
     return {
       ...state,
       activeNodes: actualActivatedNodes,
       deletedNodes: actualDeletedNodes,
-      defaultNodesCopies: actualDefaultNodesCopies,
+      defaultNodeCopies: actualDefaultNodeCopies,
       isManageWbsSliderOpened: false,
       isWbsUpdateInProgress: false,
     };

@@ -47,7 +47,7 @@ describe('Wbs Selectors', () => {
         lastUsedNode: <any>{ nodeName: 'testNode' },
         isManageWbsSliderOpened: false,
         isWbsUpdateInProgress: false,
-        defaultNodesCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
+        defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
       },
     };
   });
@@ -195,15 +195,15 @@ describe('Wbs Selectors', () => {
       [
         <any>{
           workBreakdownStructures: <any>{
-            defaultNodesCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
+            defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
           },
         },
         [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
       ],
-      [<any>{ workBreakdownStructures: { defaultNodesCopies: undefined } }, []]
+      [<any>{ workBreakdownStructures: { defaultNodeCopies: undefined } }, []]
     )
-    .it('getDefaultNodesCopies should return the default nodes copies from state', (store, expectedResult) => {
-      const result = wbsQuery.getDefaultNodesCopies(store);
+    .it('getDefaultNodeCopies should return the default nodes copies from state', (store, expectedResult) => {
+      const result = wbsQuery.getDefaultNodeCopies(store);
       expect(result).toEqual(expectedResult);
     });
 
