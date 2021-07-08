@@ -1,10 +1,10 @@
 <div  *ngIf="estimateVersion2 && returnToLaborVisible">
-  <button class="theme-button-primary" id="returnToLabor" (click)="setVisibility('mep-labor')">
-    Back To Labor
+  <button class="t-button --small" id="returnToLabor" (click)="setVisibility('mep-labor')" *transloco="let t; read: 'closeout'">
+    {{ t('laborTab.backToLabor') }}
   </button>
 </div>
 
-<div class="breakmaster-container" [ngClass]= "(isNewApplicationNavigationEnabled$ | async) ? 'breakmaster-container-new-navigation' : ''" *ngIf="breakMasterVisible">
+<div class="breakmaster-container" [ngClass]= "((isNewApplicationNavigationEnabled$ | async) && estimateVersion2) ? 'breakmaster-container-new-navigation' : ''" *ngIf="breakMasterVisible">
   <mep-breakmaster></mep-breakmaster>
 </div>
 
