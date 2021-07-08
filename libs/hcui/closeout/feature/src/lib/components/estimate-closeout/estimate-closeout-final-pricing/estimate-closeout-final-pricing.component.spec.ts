@@ -1,9 +1,13 @@
+import { Component, Input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 
 import { EstimateCloseoutFinalPricingComponent } from './estimate-closeout-final-pricing.component';
-
+@Component({ template: '', selector: 'mep-finalmaster' })
+class DirectLaborMockComponent {
+  @Input() currencySymbol$: Observable<string>;
+}
 describe('EstimateCloseoutFinalPricingComponent', () => {
   const closeoutStateService = <any>{
     get currency$() {
@@ -13,7 +17,7 @@ describe('EstimateCloseoutFinalPricingComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [EstimateCloseoutFinalPricingComponent],
+      declarations: [EstimateCloseoutFinalPricingComponent, DirectLaborMockComponent],
       providers: [{ provide: CloseoutStateService, useFactory: () => closeoutStateService }],
     }).compileComponents();
   });
