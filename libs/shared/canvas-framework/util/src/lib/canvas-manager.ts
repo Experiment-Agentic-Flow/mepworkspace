@@ -649,7 +649,7 @@ export class CanvasManager implements IMEPCanvas {
       this.cancelRun(true);
     }
 
-    ActiveTool.tool = tool;
+    ActiveTool.tool = {...tool};
     if (tool.name === 'connectedLine' || tool.name === 'pointGroup' || tool.name === 'linkedView') {
       ActiveRun.inProgress = true;
     }
