@@ -478,7 +478,8 @@
         "totalIndirectLaborHours": "Total Indirect Labour Hours",
         "totalIndirectLaborCost": "Total Indirect Labour Cost",
         "deleteIndirectLabor": "Delete Indirect Labour"
-      }
+      },
+      "backToLabor":"Bact to Labour"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Add Sub-contractor Group",
