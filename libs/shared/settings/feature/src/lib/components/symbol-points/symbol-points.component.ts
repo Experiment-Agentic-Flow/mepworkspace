@@ -7,54 +7,35 @@ import { Observable } from 'rxjs';
   styleUrls: ['./symbol-points.component.scss']
 })
 export class SymbolPointsComponent implements OnInit {
-  // symbolPoints$: Observable<any[]>;
+  symbolPoints$: Observable<any[]>;
   selectedSymbolPoints: any = [];
   symbolPoints:any = [];
-  // selectedSymbolPoints$: Observable<any[]>;
+  selectedSymbolPointIds$: Observable<any[]>;
   constructor(
-    // private settingsFacade: SharedSettingsFacade,
     private stateService: StateService
   ) { }
 
   ngOnInit() {
-    // this.stateService.loadAllSymbolPoints();
-    this.stateService.loadSelectedSymbolPoints();
-    // this.symbolPoints$ = this.stateService.allSymbolPoints$
+    this.stateService.loadSelectedSymbolPointIds();
+    this.symbolPoints$ = this.stateService.allSymbolPoints$;
     this.stateService.allSymbolPoints$.subscribe(symbolPoints => {
       this.symbolPoints = symbolPoints;
     });
-    // this.selectedSymbolPoints$ = this.stateService.selectedSymbolPoints$;
-    this.stateService.selectedSymbolPoints$.subscribe(selectedSymbolPoints => {
+    this.stateService.selectedSymbolPointIds$.subscribe(selectedSymbolPoints => {
       this.selectedSymbolPoints = selectedSymbolPoints;
-      this.updateSymbolPointsSelection();
     });
   };
   
   // for updating symbol points
   onUpdateSymbolPoints($event){
-    this.stateService.updateSelectedSymbolPoints(this.selectedSymbolPoints);
+    this.stateService.updateSelectedSymbolPointIds(this.selectedSymbolPoints);
   };
 
-  updateSymbolPointsSelection(){
-    if(this.symbolPoints.length){
-      this.symbolPoints.forEach((symbolPoint) => {
-        this.selectedSymbolPoints.forEach((selectedId: string) => {
-            if(selectedId == symbolPoint.id){
-              symbolPoint.isChecked = true;
-            }
-        });
-      });
-    }
-  }
-
   onCheckboxChange(symbolPoint){
-    if(symbolPoint.isChecked){
-      this.selectedSymbolPoints.forEach((selectedSymPoint, i , arr) => {
-        if(selectedSymPoint == symbolPoint.id){
-          arr.splice(i,1);
-        }
-      });
-    }else{
+    const symbolPointIndex = this.selectedSymbolPoints.findIndex((id) => id === symbolPoint.id);
+    if (symbolPointIndex !== -1) {
+      this.selectedSymbolPoints.splice(symbolPointIndex, 1);
+    } else {
       this.selectedSymbolPoints.push(symbolPoint.id);
     }
   };

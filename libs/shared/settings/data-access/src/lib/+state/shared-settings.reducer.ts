@@ -7,9 +7,9 @@ export const SHARED_SETTINGS_FEATURE_KEY = 'sharedSettings';
 export interface UserAppSettingsState {
   userAppDataLoaded: boolean;
   userAppSettings: UserAppData;
-  selectedSymbolPoints: any [],
-  loadedSelectedSymbolPoints: boolean,
-  loadedupdatedSymbolPoints:boolean
+  selectedSymbolPointIds: any [],
+  loadedSelectedSymbolPointIds: boolean,
+  loadedupdatedSymbolPointIds:boolean
 }
 
 export interface SharedSettingsPartialState {
@@ -20,9 +20,9 @@ export interface SharedSettingsPartialState {
 export const initialState: UserAppSettingsState = {
   userAppDataLoaded: false,
   userAppSettings: <UserAppData>{ },
-  selectedSymbolPoints: [],
-  loadedSelectedSymbolPoints: false,
-  loadedupdatedSymbolPoints:false
+  selectedSymbolPointIds: [],
+  loadedSelectedSymbolPointIds: false,
+  loadedupdatedSymbolPointIds:false
 };
 
 const sharedSettingsReducer = createReducer(
@@ -39,13 +39,13 @@ const sharedSettingsReducer = createReducer(
   })),
 
     // selected symbol points
-    on(SharedSettingsActions.LoadSelectedSymbolPoints, (state) => {
+    on(SharedSettingsActions.LoadSelectedSymbolPointIds, (state) => {
       return {
         ...state
       }
     }),
   
-    on(SharedSettingsActions.LoadSelectedSymbolPointsSuccess, (state, action) => {
+    on(SharedSettingsActions.LoadSelectedSymbolPointIdsSuccess, (state, action) => {
       // state.symbolPoints.forEach(symbolPoint => {
       //     action.payload.forEach(selectedPoint => {
       //       if(selectedPoint == symbolPoint['id']){
@@ -55,37 +55,37 @@ const sharedSettingsReducer = createReducer(
       // });
       return {
         ...state,
-        selectedSymbolPoints: action.payload,
-        loadedSelectedSymbolPoints: true
+        selectedSymbolPointIds: action.payload,
+        loadedSelectedSymbolPointIds: true
       }
     }),
   
-    on(SharedSettingsActions.LoadSelectedSymbolPointsFailure, (state) => {
+    on(SharedSettingsActions.LoadSelectedSymbolPointIdsFailure, (state) => {
       return {
         ...state,
-        loadedSelectedSymbolPoints: false
+        loadedSelectedSymbolPointIds: false
       }
     }),
   
     //updated symbol points
-    on(SharedSettingsActions.LoadUpdatedSymbolPoints,(state) => {
+    on(SharedSettingsActions.LoadUpdatedSymbolPointIds,(state) => {
       return {
         ...state,
       }
     }),
     
-    on(SharedSettingsActions.LoadUpdatedSymbolPointsSuccess, (state, action) => {
+    on(SharedSettingsActions.LoadUpdatedSymbolPointIdsSuccess, (state, action) => {
       return {
         ...state,
-        selectedSymbolPoints: action.payload,
-        loadedupdatedSymbolPoints: true
+        selectedSymbolPointIds: action.payload,
+        loadedupdatedSymbolPointIds: true
       };
     }),
    
-    on(SharedSettingsActions.LoadUpdatedSymbolPointsFailure, (state) => {
+    on(SharedSettingsActions.LoadUpdatedSymbolPointIdsFailure, (state) => {
       return {
         ...state,
-        loadedupdatedSymbolPoints: false
+        loadedupdatedSymbolPointIds: false
       };
     }),
 );

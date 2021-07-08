@@ -44,12 +44,12 @@ export class SharedSettingsEffects {
   );
 
   loadSelectedSymbolPoints$ = createEffect(() => this.actions$.pipe(
-    ofType(SharedSettingsDataAccessActions.UserSettingsActionTypes.LoadSelectedSymbolPoints),
+    ofType(SharedSettingsDataAccessActions.UserSettingsActionTypes.LoadSelectedSymbolPointIds),
     switchMap(() => {
       return this.userSettingsService.getSelectedSymbolPoints().pipe(
-        map((response: any) => SharedSettingsDataAccessActions.LoadSelectedSymbolPointsSuccess({ payload: response.data.chosenSymbolPointIds })),
+        map((response: any) => SharedSettingsDataAccessActions.LoadSelectedSymbolPointIdsSuccess({ payload: response.data.chosenSymbolPointIds })),
         catchError(() => {
-          return of(SharedSettingsDataAccessActions.LoadSelectedSymbolPointsFailure())
+          return of(SharedSettingsDataAccessActions.LoadSelectedSymbolPointIdsFailure())
         })
       )
     })
@@ -57,15 +57,15 @@ export class SharedSettingsEffects {
   
   // update symbol points
   saveSymbolPoints$ = createEffect(() => this.actions$.pipe(
-    ofType(SharedSettingsDataAccessActions.LoadUpdatedSymbolPoints),
+    ofType(SharedSettingsDataAccessActions.LoadUpdatedSymbolPointIds),
     switchMap((action: any) => {
       return this.userSettingsService.saveSelectedSymbolPoints(action.payload).pipe(
         map((updatedSymbolPoints: any) => {
           this.toastService.success('symbol points updated');
-          return SharedSettingsDataAccessActions.LoadUpdatedSymbolPointsSuccess({ payload: updatedSymbolPoints.data.chosenSymbolPointIds})
+          return SharedSettingsDataAccessActions.LoadUpdatedSymbolPointIdsSuccess({ payload: updatedSymbolPoints.data.chosenSymbolPointIds})
         }),
         catchError(() => {            
-          return of(SharedSettingsDataAccessActions.LoadUpdatedSymbolPointsFailure());
+          return of(SharedSettingsDataAccessActions.LoadUpdatedSymbolPointIdsFailure());
         })
       );
     })

@@ -13,18 +13,15 @@ export class SymbolPointsEffects {
   loadSymbolPointIDs$ = createEffect(() => this.actions$.pipe(
     ofType(SymbolPointsActions.SymbolPointsActionTypes.loadSymbolPointIDs),
     switchMap(() => {
-      return this.symbolPointsService.getSymbolPointIDs().pipe(
+      return this.symbolPointsService.getSymbolPointIDs()
+      .pipe(
         map((response: any[]) => SymbolPointsActions.loadSymbolPointIDsSuccess({ payload: response['data'] })),
         catchError(() => {
           return of(SymbolPointsActions.loadSymbolPointIDsFailure())
         })
       )
-    })
-  ));
-
-  loadSymbolPointIDsSuccess$ = createEffect(() => this.actions$.pipe(
-    ofType(SymbolPointsActions.loadSymbolPointIDsSuccess),
-    switchMap(action => {
+    }),
+    switchMap((action: any) => {
       return this.symbolPointsService.getAllSymbolPoints(action.payload).pipe(
         map((response: any) => SymbolPointsActions.loadSymbolPointsSuccess({ payload: response.data })),
         catchError(() => {            

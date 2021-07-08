@@ -17,11 +17,11 @@ export class SharedSettingsFacade {
   polarSettings$ = this.store.select(sharedSettingsQuery.getPolarSettings);
 
   //user selected symbol points
-  selectedSymbolPoints$ = this.store.select(sharedSettingsQuery.getSelectedSymbolPoints);
-  LoadSelectedSymbolPoints$ = this.store.select(sharedSettingsQuery.getSelectedSymbolPointsStatus);
+  selectedSymbolPointIds$ = this.store.select(sharedSettingsQuery.getSelectedSymbolPointIds);
+  LoadSelectedSymbolPointIds$ = this.store.select(sharedSettingsQuery.getSelectedSymbolPointIdsStatus);
 
-  updatedSymbolPoints$ = this.store.select(sharedSettingsQuery.updatedSymbolPoints);
-  LoadUpdatedSymbolPointsStatus$ = this.store.select(sharedSettingsQuery.updatedSymbolPointsStatus);
+  updatedSymbolPointIds$ = this.store.select(sharedSettingsQuery.updatedSymbolPointIds);
+  LoadUpdatedSymbolPointIdsStatus$ = this.store.select(sharedSettingsQuery.updatedSymbolPointIdsStatus);
 
   loadUserAppSettings() {
     this.store.dispatch(sharedSettingsActions.LoadUserAppSettings());
@@ -31,11 +31,11 @@ export class SharedSettingsFacade {
     this.store.dispatch(sharedSettingsActions.SaveUserAppSettings({payload: data}));
   }
 
-  public loadSelectedSymbolPoints(){
-    this.store.dispatch(sharedSettingsActions.LoadSelectedSymbolPoints());
+  public loadSelectedSymbolPointIds(){
+    this.store.dispatch(sharedSettingsActions.LoadSelectedSymbolPointIds());
   }
 
-  public saveSelectedSymbolPoints(data: any[]){
-    this.store.dispatch(sharedSettingsActions.LoadUpdatedSymbolPoints({payload: data}));
+  public saveSelectedSymbolPointIds(data: any[]){
+    this.store.dispatch(sharedSettingsActions.LoadUpdatedSymbolPointIds({payload: data}));
   }
 }
