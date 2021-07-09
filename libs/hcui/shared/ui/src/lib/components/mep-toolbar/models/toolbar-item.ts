@@ -2,7 +2,6 @@ import { dxToolbarItem } from 'devextreme/ui/toolbar';
 import { Observable, of } from 'rxjs';
 
 export interface MEPToolbarItem extends dxToolbarItem {
-  disableItem?: boolean;
   disableItem$?: Observable<boolean>;
   itemClicked?: (e: any) => void;
   tooltipText?: string;
