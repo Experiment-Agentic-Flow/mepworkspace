@@ -89,6 +89,7 @@
   [sizes]="sizes$ | async"
   (sizeChanged)="onSizeChanged($event)"
   (assemblyItemChanged)="onAssemblyItemChanged($event)"
+  (addAssemblyItemClicked)="onAddAssemblyItemClicked()"
   [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ |async"
 ></mep-takeoff-add-item>
 
