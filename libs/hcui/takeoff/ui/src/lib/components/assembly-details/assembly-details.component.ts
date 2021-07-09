@@ -39,7 +39,10 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
   assemblyDetailsStorageKey: string = undefined;
 
   constructor(private columnDefinitions: AssemblyItemsGridDefinition, private translocoService: TranslocoService) {
-    
+    this.gridOptions = createGridOptions({
+      columns: this.getGridColumns(),
+      keyExpr: 'itemId',
+    });
   }
 
   ngOnInit() {
@@ -83,11 +86,6 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
   }
 
   private setupGridOptions() {
-    this.gridOptions = createGridOptions({
-      columns: this.getGridColumns(),
-      keyExpr: 'itemId',
-    });
-
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.noDataText = this.translocoService.translate('estimateTakeoff.addItem.noAssemblyItems');
@@ -97,8 +95,8 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     }).calculateCellValue = (data) => {
       return data.quantity * (this.assemblyQuantity || 0);
     };
-    this.gridOptions.onRowUpdated = this.onRowUpdated;
 
+    this.gridOptions.onRowUpdated = this.onRowUpdated;
     if(this.isCustomizeAssemblyEnabled) {
       this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar' });
       this.gridOptions.toolbarOptions.visible = true;
