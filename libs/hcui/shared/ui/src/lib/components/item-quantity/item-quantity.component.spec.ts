@@ -55,32 +55,6 @@ describe('ItemQuantityComponent', () => {
     expect(component.quantityNumericRepresentation).toBe(1.0);
   });
 
-  it('should set value if takeoff mode is "existing item" and parent form is "add item"', () => {
-    component.parentId = TakeoffIdentifier.AddItem;
-    component.takeoffMode = TakeoffMode.ExistingCustomItem;
-    const setSpy = spyOn(component.quantity, 'setValue');
-    component.quantityNumericRepresentation = 0;
-
-    component.value = 1;
-
-    expect(component.quantityNumericRepresentation).toBe(1.0);
-    expect(setSpy).toHaveBeenCalled();
-  });
-
-
-  it('should not set value if takeoff mode is "existing item" and the parent form is not "add item"', () => {
-    component.parentId = TakeoffIdentifier.AddCustomItemGraphical;
-    component.takeoffMode = TakeoffMode.ExistingCustomItem;
-    const setSpy = spyOn(component.quantity, 'setValue');
-    component.quantityNumericRepresentation = 0;
-
-    component.value = 1;
-
-    expect(component.quantityNumericRepresentation).toBe(0);
-    expect(setSpy).not.toHaveBeenCalled();
-  });
-
-
   it('should set quantityNumericRepresentation upon setting value even if quantity is falsy', () => {
     component.quantityNumericRepresentation = 0;
 
@@ -269,4 +243,43 @@ describe('ItemQuantityComponent', () => {
 
     expect(quantityInput.innerText).toEqual('');
   });
+
+  describe('Setting quantity value with checks for takeoff mode and parent takeoff form', () => {
+    [
+      { takeoffMode: TakeoffMode.NewCustomItem, parentId: TakeoffIdentifier.AddCustomItemGraphical },
+      { takeoffMode: TakeoffMode.NewCustomItem, parentId: TakeoffIdentifier.AddCustomItemNonGraphical },
+      { takeoffMode: TakeoffMode.ExistingCustomItem, parentId: TakeoffIdentifier.AddItem }
+    ].forEach(({ takeoffMode, parentId }) => {
+      it(`should set quantity value when takeoff mode is ${TakeoffMode[takeoffMode]} and parent id is "${parentId}"`, () => {
+        component.parentId = parentId;
+        component.takeoffMode = takeoffMode;
+        const setSpy = spyOn(component.quantity, 'setValue');
+        component.quantityNumericRepresentation = undefined;
+    
+        component.value = 42.42;
+    
+        expect(component.quantityNumericRepresentation).toEqual(42.42);
+        expect(setSpy).toHaveBeenCalled();
+      });
+    });
+
+    [
+      { takeoffMode: TakeoffMode.ExistingCustomItem, parentId: TakeoffIdentifier.AddCustomItemGraphical },
+      { takeoffMode: TakeoffMode.ExistingCustomItem, parentId: TakeoffIdentifier.AddCustomItemNonGraphical },
+      { takeoffMode: TakeoffMode.NewCustomItem, parentId: TakeoffIdentifier.AddItem }
+    ].forEach(({ takeoffMode, parentId }) => {
+      it(`should NOT set quantity value when takeoff mode is ${TakeoffMode[takeoffMode]} and parent id is "${parentId}"`, () => {
+        component.parentId = parentId;
+        component.takeoffMode = takeoffMode;
+        const setSpy = spyOn(component.quantity, 'setValue');
+        component.quantityNumericRepresentation = Infinity;
+    
+        component.value = 111;
+    
+        expect(component.quantityNumericRepresentation).toEqual(Infinity);
+        expect(setSpy).not.toHaveBeenCalled();
+      });
+    });
+  });
+
 });
