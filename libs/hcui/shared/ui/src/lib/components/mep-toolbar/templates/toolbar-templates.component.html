@@ -7,6 +7,7 @@
 <div *dxTemplate="let action of 'deleteAction'" id="deleteContainer">
   <button
     id="deleteButton"
+    type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     class="t-input-icon t-input-icon-new ticons ticons-trash_outline action-icon"
     (click)="onItemClicked('delete', action)"
@@ -21,6 +22,7 @@
 <div *dxTemplate="let action of 'editAction'" id="editContainer">
   <button
     id="editButton"
+    type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     class="t-input-icon t-input-icon-new ticons ticons-edit edit-icon"
     (click)="onItemClicked('edit', action)"
@@ -68,7 +70,7 @@
     type="button"
     data-dismiss="selected"
     lang="{{ browserLang }}"
-    (click)="onItemClicked(action.actionName)"
+    (click)="onItemClicked(action.actionName, action)"
   >
     {{ action.text }}
   </button>
@@ -79,7 +81,7 @@
     class="{{ action.templateCssClass }} action-button"
     type="button"
     [disabled]="action.disableItem$ | async"
-    (click)="action.itemClicked($event)"
+    (click)="action.itemClicked($event, action)"
   >
     {{ action.text }}
   </button>

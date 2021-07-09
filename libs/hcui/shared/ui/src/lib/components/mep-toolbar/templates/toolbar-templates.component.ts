@@ -5,16 +5,18 @@ import { getBrowserCultureLang } from '@ngneat/transloco';
   selector: 'mep-toolbar-templates',
   templateUrl: './toolbar-templates.component.html',
   styleUrls: ['./toolbar-templates.component.scss'],
-  //changeDetection: ChangeDetectionStrategy.OnPush,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ToolbarTemplatesComponent {
   @Output() toolbarItemClicked: EventEmitter<any> = new EventEmitter();
 
   browserLang = getBrowserCultureLang();
 
-  onItemClicked = (key, action?: MEPToolbarItem) => {
+  onItemClicked = (key, action: MEPToolbarItem) => {
     this.toolbarItemClicked.emit(key);
-    action?.itemClicked(action);
+    if(action.itemClicked) {
+      action.itemClicked(action);
+    }
   }
 
   onShowing(e) {
