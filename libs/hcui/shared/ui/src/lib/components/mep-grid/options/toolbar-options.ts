@@ -7,7 +7,6 @@ export interface MEPToolbarOptions extends Omit<dxToolbarOptions, 'items'> {
 }
 
 export const defaultToolbarOptions: MEPToolbarOptions = {
-  toolbarItemClicked: () => {},
   visible: false,
   items: [],
 };
