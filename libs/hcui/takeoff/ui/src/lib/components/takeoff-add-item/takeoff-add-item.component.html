@@ -97,8 +97,8 @@
 
       <div class="assembly-details" *ngIf="estimateLineItem?.isAssembly">
         <mep-assembly-details
-          [assemblyItems]="estimateLineItem.children"
-          [assemblyQuantity]="priceLaborQuantity.quantity"
+          [assemblyItems]="estimateLineItem?.children"
+          [assemblyQuantity]="priceLaborQuantity?.quantity"
           [userId]="userId"
           (assemblyItemChanged)="onAssemblyItemChanged($event)"
           [isCustomizeAssemblyEnabled]="isCustomizeAssemblyEnabled"
