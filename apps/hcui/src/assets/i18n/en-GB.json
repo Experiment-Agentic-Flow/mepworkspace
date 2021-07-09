@@ -478,7 +478,8 @@
         "totalIndirectLaborHours": "Total Indirect Labour Hours",
         "totalIndirectLaborCost": "Total Indirect Labour Cost",
         "deleteIndirectLabor": "Delete Indirect Labour"
-      }
+      },
+      "backToLabor":"Bact to Labour"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Add Sub-contractor Group",
@@ -678,7 +679,7 @@
     "itemDescriptionRequired": "Description is required",
     "priceValidationMessage": "Price must be a number between 0.00 and 99999.00",
     "priceLaborValidationMessage": "Price/Labour Unit must be a number greater than 0",
-
+    "changeNotSavedMessage":"Changes could not be saved",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Catalogue Number",

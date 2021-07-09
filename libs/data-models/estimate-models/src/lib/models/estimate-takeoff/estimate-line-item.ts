@@ -3,16 +3,17 @@ import { WbsMetadata } from '../wbs/wbs-metadata';
 import { Catalog } from '../catalog';
 
 export interface EstimateLineItem {
-  id: string;
+  annotationGroupId?: string;
   catalog: Catalog;
   catalogNumber?: string;
   children?: EstimateLineItem[];
-  itemDescription: string;
   discountMultiplier: number;
   drawingId?: string;
   drawingName?: string;
   estimateId: string;
+  id: string;
   isAssembly: boolean;
+  itemDescription: string;
   itemId: string;
   itemType: string;
   labor: number;
@@ -24,11 +25,11 @@ export interface EstimateLineItem {
   priceLaborUnit: number;
   priceLaborUnitDisplayValue: string;
   priceTotal: number;
+  quantity: number;
   sizeString: string; // used for size property from a Content Source
   sizes: string[]; // used to store size1, size2, size3
   supplier?: string;
   unitPrice: number;
-  quantity: number;
   wbsMetadata: Record<string, WbsMetadata>;
   workBreakdown1?: string;
 }
