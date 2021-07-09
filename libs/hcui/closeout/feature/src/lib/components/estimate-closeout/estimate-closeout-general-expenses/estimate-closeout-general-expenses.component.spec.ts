@@ -1,11 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { CloseoutFacade, GeneralExpensePayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { EstimateCloseoutGeneralExpensesComponent } from './estimate-closeout-general-expenses.component';
 import * as _ from 'lodash';
+import { Component, Input } from '@angular/core';
 
+@Component({ template: '', selector: 'mep-getab' })
+class GetabMockComponent {
+  @Input() currencySymbol$: Observable<string>;
+  @Input() payloadModel: GeneralExpensePayloadModel;
+  @Input() currency$: Observable<string>;
+}
 describe('EstimateCloseoutGeneralExpensesComponent', () => {
   const generalExpenseModelMock: GeneralExpensePayloadModel = {
     id: 'test-id',
@@ -72,7 +79,7 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [EstimateCloseoutGeneralExpensesComponent],
+      declarations: [EstimateCloseoutGeneralExpensesComponent, GetabMockComponent],
       providers: [
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
