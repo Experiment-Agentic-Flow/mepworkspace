@@ -70,6 +70,8 @@ describe('NewLayoutComponent', () => {
       { path: 'eula/download', component: StubComponent },
       { path: 'systems', component: StubComponent },
       { path: 'drawings', component: StubComponent },
+      { path: 'companysettings', component: StubComponent },
+      { path: 'apiError', component: StubComponent },
     ];
 
     const storeStub = {
