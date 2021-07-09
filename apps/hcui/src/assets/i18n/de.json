@@ -480,7 +480,8 @@
         "totalIndirectLaborHours": "Indirekte Arbeitsstunden insgesamt",
         "totalIndirectLaborCost": "Indirekte Arbeitskosten insgesamt",
         "deleteIndirectLabor": "Indirekte Arbeit löschen"
-      }
+      },
+      "backToLabor":"[Bact to Labor]"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Subunternehmergruppe hinzufügen",
