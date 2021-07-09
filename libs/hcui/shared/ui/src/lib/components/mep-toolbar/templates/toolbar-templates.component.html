@@ -38,7 +38,7 @@
   <button
     id="addButton"
     type="button"
-    [ngClass]="{ 'btn-disabled': action.disableItem }"
+    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     class="t-input-icon ticons ticons-add action-icon"
     (click)="onItemClicked('add', action)"
   ></button>
