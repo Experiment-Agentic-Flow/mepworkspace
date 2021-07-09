@@ -27,6 +27,8 @@ import { AptrinsicService } from '@hcworkspace/gainsight';
 import { Currency } from '@hcworkspace/utils-common';
 import { By } from '@angular/platform-browser';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { MockDirective } from 'ng-mocks';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -36,11 +38,13 @@ class RouterLinkTestDoubleDirective {
   @Input() routerLink;
 }
 
+
 @Component({ template: '', selector: 'mep-labor' })
 class LaborMockComponent {
   @Input() currencySymbol$: Observable<string>;
   @Input() currency$: Observable<string>;
   @Input() subSection: string;
+  @Input() estimateVersion2: boolean;
 }
 
 @Component({ template: '', selector: 'mep-equipmenttab' })
@@ -173,6 +177,7 @@ describe('CloseoutComponent', () => {
         SubgrouplistMockComponent,
         FinalmasterMockComponent,
         RouterLinkTestDoubleDirective,
+        MockDirective(SpinnerDirective),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
