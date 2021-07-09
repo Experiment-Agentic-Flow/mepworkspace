@@ -113,24 +113,7 @@ export class ContentDataService {
     return this.convertToFilterCategory(
       (
         await this.getFilteredDataByComponentGroup(categoryOrManufacturer, manufacturerOrCategoryParam, componentGroup)
-      ).map((data) => data.productClass),
-      true
-    );
-  }
-
-  async getProductClassFilteredList(headingsList: string[]): Promise<SearchFilterCategory[]> {
-    const categoryOrManufacturer = headingsList[0];
-    const manufacturerOrCategoryParam = headingsList[1];
-    const componentGroupParam = headingsList[2];
-    const productClass = headingsList[3];
-
-    return this.convertToFilterCategory(
-      await this.getFilteredDataByProductClass(
-        categoryOrManufacturer,
-        manufacturerOrCategoryParam,
-        componentGroupParam,
-        productClass
-      ).then((data) => data.map((data) => data.productType)),
+      ).map((data) => data.productType),
       false
     );
   }
@@ -139,14 +122,12 @@ export class ContentDataService {
     const categoryOrManufacturer = headingsList[0];
     const manufacturerOrCategoryParam = headingsList[1];
     const componentGroupParam = headingsList[2];
-    const productClassParam = headingsList[3];
-    const productType = headingsList[4];
+    const productType = headingsList[3];
 
-    return await this.getFilteredDataByProductClass(
+    return await this.getFilteredDataByComponentGroup(
       categoryOrManufacturer,
       manufacturerOrCategoryParam,
-      componentGroupParam,
-      productClassParam
+      componentGroupParam
     ).then((data) => data.filter((data) => data.productType === productType));
   }
 
@@ -158,7 +139,6 @@ export class ContentDataService {
           (filters.manufacturers.length === 0 ? true : filters.manufacturers.includes(item.manufacturerName)) &&
           (!filters.category ? true : filters.category === item.componentGroup) &&
           filters.componentGroup === item.componentGroup &&
-          filters.productClass === item.productClass &&
           filters.productType === item.productType &&
           item.contributors.stabi &&
           (!filters.diameter ? true : filters.diameter === item.contributors.stabi.data.templateAttributes.diameter1) &&
@@ -185,7 +165,6 @@ export class ContentDataService {
               ? filters.manufacturers.includes(item.manufacturerName)
               : filters.category === item.componentGroup) &&
             filters.componentGroup === item.componentGroup &&
-            filters.productClass === item.productClass &&
             filters.productType === item.productType &&
             item.contributors.stabi
         )
@@ -202,7 +181,6 @@ export class ContentDataService {
               ? filters.manufacturers.includes(item.manufacturerName)
               : filters.category === item.componentGroup) &&
             filters.componentGroup === item.componentGroup &&
-            filters.productClass === item.productClass &&
             filters.productType === item.productType &&
             item.contributors.stabi
         )
@@ -219,7 +197,6 @@ export class ContentDataService {
               ? filters.manufacturers.includes(item.manufacturerName)
               : filters.category === item.componentGroup) &&
             filters.componentGroup === item.componentGroup &&
-            filters.productClass === item.productClass &&
             filters.productType === item.productType &&
             item.contributors.stabi &&
             item.contributors.stabi.data.templateAttributes.productSeries
@@ -246,19 +223,6 @@ export class ContentDataService {
       categoryOrManufacturer,
       manufacturerOrCategoryParam
     ).then((data) => data.filter((data) => data.componentGroup === componentGroup));
-  }
-
-  private getFilteredDataByProductClass(
-    categoryOrManufacturer: string,
-    manufacturerOrCategoryParam: string,
-    componentGroupParam: string,
-    productClass: string
-  ) {
-    return this.getFilteredDataByComponentGroup(
-      categoryOrManufacturer,
-      manufacturerOrCategoryParam,
-      componentGroupParam
-    ).then((data) => data.filter((data) => data.productClass === productClass));
   }
 
   private convertToFilterCategory(dataList: string[], hasChildren: boolean): SearchFilterCategory[] {
