@@ -46,13 +46,6 @@ const sharedSettingsReducer = createReducer(
     }),
   
     on(SharedSettingsActions.LoadSelectedSymbolPointIdsSuccess, (state, action) => {
-      // state.symbolPoints.forEach(symbolPoint => {
-      //     action.payload.forEach(selectedPoint => {
-      //       if(selectedPoint == symbolPoint['id']){
-      //         symbolPoint['isChecked'] = true;
-      //       }
-      //     })
-      // });
       return {
         ...state,
         selectedSymbolPointIds: action.payload,
