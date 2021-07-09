@@ -1,8 +1,8 @@
 <div [ngClass]="(isNewApplicationNavigationEnabled$ | async) ? 'item-manager-new-application-navigation' : 'item-manager'" *transloco="let t; read: 'itemManager'">
 
-  <div class="item-manager-action-bar">
+  <div class="item-manager-action-bar" [ngClass]="(isNewApplicationNavigationEnabled$ | async) ? 'item-manager-action-bar-new-application-navigation' : ''">
 
-    <div class="breadcrumbs">
+    <div class="breadcrumbs" [ngClass]="(isNewApplicationNavigationEnabled$ | async) ? 'breadcrumbs-new-application-navigation' : ''">
       <mep-navigation-breadcrumbs [breadcrumbList]="breadCrumbs$ | async"></mep-navigation-breadcrumbs>
     </div>
 
@@ -15,6 +15,7 @@
         *ngIf="!(selectedItemId$ | async) || sidePanelOpen"
         id="btnCreateCustomItem"
         class="t-button ghost-button action-bar-button"
+        [ngClass]="(isNewApplicationNavigationEnabled$ | async) ? 'btn-create-item-new-application-navigation' : ''"
         [class.selected]="sidePanelOpen"
         (click)="createCustomItem()"
         lang={{browserLang}}
