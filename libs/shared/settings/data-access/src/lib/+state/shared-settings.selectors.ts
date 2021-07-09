@@ -15,11 +15,12 @@ const getUserAppData = createSelector(
 
 export const getCanvasSettings = createSelector(getUserAppData, state => state?.canvasSettings);
 export const getPolarSettings = createSelector(getCanvasSettings, state => state?.polarSettings);
-const getSelectedSymbolPointIds  = createSelector(getSharedSettingsState, (state) => state.selectedSymbolPointIds);
-const getSelectedSymbolPointIdsStatus = createSelector(getSharedSettingsState, (state) => state.loadedSelectedSymbolPointIds);
 
-const updatedSymbolPointIds  = createSelector(getSharedSettingsState, (state) => state.selectedSymbolPointIds);
-const updatedSymbolPointIdsStatus = createSelector(getSharedSettingsState, (state) => state.loadedupdatedSymbolPointIds)
+export const getSelectedSymbolPointIds  = createSelector(getSharedSettingsState, (state) => state.selectedSymbolPointIds);
+export const getSelectedSymbolPointIdsStatus = createSelector(getSharedSettingsState, (state) => state.loadedSelectedSymbolPointIds);
+
+export const updatedSymbolPointIds  = createSelector(getSharedSettingsState, (state) => state.selectedSymbolPointIds);
+export const updatedSymbolPointIdsStatus = createSelector(getSharedSettingsState, (state) => state.loadedupdatedSymbolPointIds)
 
 export const sharedSettingsQuery = {
   getUserAppDataLoaded,

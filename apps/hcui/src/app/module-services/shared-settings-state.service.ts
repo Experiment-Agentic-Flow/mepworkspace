@@ -21,25 +21,7 @@ export class SharedSettingsStateService extends StateService {
   ) {
     super();
     this.selectedSymbolPointIds$ = this.sharedSettingsFacade.selectedSymbolPointIds$;
-    this.allSymbolPoints$ = this.getSymbolPoints();
-  }
-
-  getSymbolPoints(){
-    this.symbolPointsFacade.allSymbolPoints$.subscribe(resp => {
-      this.allSymbolPoints = resp;
-    })
-    this.sharedSettingsFacade.selectedSymbolPointIds$.subscribe(data => {
-      this.selectedSymbolPointIDs = data;
-      this.allSymbolPoints.forEach(symPoint => {
-        symPoint.isChecked = false;
-        this.selectedSymbolPointIDs.forEach(ids => {
-          if(ids == symPoint.id){
-            symPoint.isChecked = true;
-          }
-        });
-      })
-    })
-    return this.symbolPointsFacade.allSymbolPoints$;
+    this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
   }
   public loadAllSymbolPoints(){
     this.symbolPointsFacade.loadSymbolPointIDs();
