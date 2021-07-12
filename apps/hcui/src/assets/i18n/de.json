@@ -952,7 +952,7 @@
     "startTypingToFilter": "Zum Filtern Eingabe starten",
     "loadItemListError": "Fehler beim Laden der Artikelliste",
     "loadFavoriteError": "loadFavoriteError",
-    "saveFavoriteListItemError": "Failed to add item to the list",
+    "saveFavoriteListItemError": "Element konnte nicht zur Liste hinzugefügt werden",
     "saveFavoriteListItemSuccess": "Erfolgreich zur Liste hinzugefügt",
     "favoriteLists": "Favoritenlisten",
     "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
