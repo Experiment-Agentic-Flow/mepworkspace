@@ -1,4 +1,3 @@
-
 import { HttpClientModule } from '@angular/common/http';
 import { Component, Input, Directive } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -10,7 +9,7 @@ import {
   ApplicationSettingsFacade,
   ApplicationSettingsConfigService,
 } from '@hcworkspace/application-settings';
-import { LocalesRecord, MenuType } from '@hcworkspace/data-models/estimate-models';
+import { LocalesRecord, MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -52,7 +51,7 @@ describe('NewLayoutComponent', () => {
   let subject: NewLayoutComponent;
   let fixture: ComponentFixture<NewLayoutComponent>;
   let routes: Routes;
-  const routesWithoutSidebar = ['/customers', '/eula/download', '/eula'];
+  const routesWithoutSidebar = ['/customers', '/eula/download', '/eula', '/region', '/companysettings', '/apiError'];
   const hasMarginTop = [true, false]
   const appSettingsConfig: ApplicationSettingsConfig = <any>{
     applicationSettingsURI: 'https://applicationsettingsTest',
@@ -63,13 +62,35 @@ describe('NewLayoutComponent', () => {
     routes = [
       { path: 'takeoff', component: StubComponent },
       { path: 'ticksheet', component: StubComponent },
-      { path: 'eula', component: StubComponent },
+      {
+        path: 'eula',
+        component: StubComponent,
+        data: {
+          topBarElements: <TopBarElements>{
+            isGainsightIconHidden: true,
+            isSettingsCogHidden: true,
+            isMenuIconAndEstimateNameHidden: true,
+          },
+        },
+      },
       { path: 'region', component: StubComponent },
       { path: 'customers', component: StubComponent },
       { path: 'estimate-takeoff', component: StubComponent, data: { menuType: MenuType.Estimates } },
-      { path: 'eula/download', component: StubComponent },
+      {
+        path: 'eula/download',
+        component: StubComponent,
+        data: {
+          topBarElements: <TopBarElements>{
+            isGainsightIconHidden: false,
+            isSettingsCogHidden: false,
+            isMenuIconAndEstimateNameHidden: true,
+          },
+        },
+      },
       { path: 'systems', component: StubComponent },
       { path: 'drawings', component: StubComponent },
+      { path: 'companysettings', component: StubComponent },
+      { path: 'apiError', component: StubComponent },
     ];
 
     const storeStub = {

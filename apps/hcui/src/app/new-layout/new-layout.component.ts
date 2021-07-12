@@ -1,8 +1,8 @@
 import { Component, Renderer2, OnInit, OnDestroy, Inject, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
 
-import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom } from 'rxjs/operators';
-import { NavigationEnd, Router, NavigationStart, NavigationCancel, NavigationError, ActivationStart } from '@angular/router';
+import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom, map } from 'rxjs/operators';
+import { NavigationEnd, Router, NavigationStart, NavigationCancel, NavigationError, ActivationStart, ActivatedRoute } from '@angular/router';
 import { Observable, race, merge, of } from 'rxjs';
 
 import * as LogRocket from 'logrocket';
@@ -17,7 +17,7 @@ import { AptrinsicService } from '@hcworkspace/gainsight';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AppState, Storage } from '../+state/app.reducer';
 import { DxLoadMessages } from '../dx-load-message.model';
-import { MenuType } from '@hcworkspace/data-models/estimate-models';
+import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-new-layout',
@@ -49,12 +49,14 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
   userEmail: string;
   isCollapseMenu = false;
   isMarginTopShown: boolean;
+  topBarElements: TopBarElements;
   activeMenu :string;
 
   constructor(
     private ipAddressFacade: IpAddressFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
+    private activatedRoute: ActivatedRoute,
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
     private translation: TranslocoService,

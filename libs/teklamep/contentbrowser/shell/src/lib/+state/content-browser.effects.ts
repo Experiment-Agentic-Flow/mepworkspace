@@ -66,14 +66,7 @@ export class ContentBrowserEffects {
           const children = await this.contentDataService.getComponentGroupFilteredList(headingsList);
           return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children });
         }
-        if (headingsList.length === 4) {
-          const children = await this.contentDataService.getProductClassFilteredList(headingsList);
-          return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children });
-        }
-        if (headingsList.length === 5) {
-          const selectedProduct = selectedFilters[selectedFilters.length - 1];
-          //send to detail page
-        }
+
         return contentBrowserActions.loadFilterCategoriesSuccess({
           selectionElementChildren: selectedFilters[selectedFilters.length - 1].children,
         });
@@ -98,9 +91,6 @@ export class ContentBrowserEffects {
           return contentBrowserActions.changeSelectedComponentGroup({ selected: lastItemSelected });
         }
         if (headingsList.length === 4) {
-          return contentBrowserActions.changeSelectedProductClass({ selected: lastItemSelected });
-        }
-        if (headingsList.length === 5) {
           return contentBrowserActions.changeSelectedProductType({ selected: lastItemSelected });
         }
         return contentBrowserActions.changeSelectedManufacturerOrCategory();
