@@ -4,15 +4,23 @@ import { EMPTY, of } from 'rxjs';
 
 import { WrapperAppComponent } from './wrapper-app.component';
 import { Component } from '@angular/core';
+import { Router, Routes } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { MenuType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({ selector: 'mep-root', template: '' })
 class AppStubComponent {}
 @Component({ selector: 'mep-new-layout', template: '' })
 class NewLayoutStubComponent {}
+@Component({ template: '' })
+class StubComponent {}
 
 describe('WrapperAppComponent', () => {
   let component: WrapperAppComponent;
   let fixture: ComponentFixture<WrapperAppComponent>;
+  let routes: Routes;
+  const routesWithoutSidebar = ['/customers', '/eula/download', '/eula'];
+  const routesWithMarginTop = ['/drawings', '/systems'];
 
   beforeEach(async () => {
     const licenseFacadeStub: LicenseFacade = <any>{
@@ -21,16 +29,24 @@ describe('WrapperAppComponent', () => {
       },
       get flagsLoaded$() {
         return EMPTY;
-      }
+      },
     };
-
+    routes = [
+      { path: 'takeoff', component: StubComponent },
+      { path: 'ticksheet', component: StubComponent },
+      { path: 'eula', component: StubComponent },
+      { path: 'region', component: StubComponent },
+      { path: 'customers', component: StubComponent },
+      { path: 'estimate-takeoff', component: StubComponent, data: { menuType: MenuType.Estimates } },
+      { path: 'eula/download', component: StubComponent },
+      { path: 'systems', component: StubComponent },
+      { path: 'drawings', component: StubComponent },
+    ];
     await TestBed.configureTestingModule({
+      imports: [RouterTestingModule.withRoutes(routes)],
       declarations: [WrapperAppComponent, AppStubComponent, NewLayoutStubComponent],
-      providers: [
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-      ]
-    })
-      .compileComponents();
+      providers: [{ provide: LicenseFacade, useFactory: () => licenseFacadeStub }],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -43,7 +59,8 @@ describe('WrapperAppComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set the newLayout parameter to true if the NewApplicationNavigation flag is present', () => {
+  it('should set the newLayout parameter to true if the NewApplicationNavigation flag is present', async (done) => {
+    const router: Router = TestBed.inject(Router);
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(true));
     spyOnProperty(licenseFacade, 'flagsLoaded$').and.returnValue(of(true));
@@ -51,8 +68,11 @@ describe('WrapperAppComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component).toBeTruthy();
-    expect(component.isNewLayout).toEqual(true);
+    router.navigate(['/takeoff']).then(() => {
+      expect(component).toBeTruthy();
+      expect(component.isNewLayout).toEqual(true);
+      done();
+    });
   });
 
   it('should set the newLayout parameter to false if the NewApplicationNavigation flag is not present', () => {
@@ -67,7 +87,42 @@ describe('WrapperAppComponent', () => {
     expect(component.isNewLayout).toEqual(false);
   });
 
-  it('should set the body height to 100% if the NewApplicationNavigation flag is present', () => {
+  routesWithoutSidebar.forEach((route) => {
+    it('should set isSidebarShown to false when route is ${route}`, async (done)', async (done) => {
+      const router: Router = TestBed.inject(Router);
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(true));
+      spyOnProperty(licenseFacade, 'flagsLoaded$').and.returnValue(of(true));
+      fixture = TestBed.createComponent(WrapperAppComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      router.navigate([route]).then(() => {
+        expect(component.displaySidebar).toEqual(false);
+        done();
+      });
+    });
+  });
+
+  routesWithMarginTop.forEach((route) => {
+    it(`should set isMarginTopShown to true when route is ${route}`, async (done) => {
+      const router: Router = TestBed.inject(Router);
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(true));
+      spyOnProperty(licenseFacade, 'flagsLoaded$').and.returnValue(of(true));
+      fixture = TestBed.createComponent(WrapperAppComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      router.navigate([route]).then(() => {
+        expect(component.hasMarginTop).toEqual(true);
+        done();
+      });
+    });
+  });
+
+  it('should set the body height to 100% if the NewApplicationNavigation flag is present', async (done) => {
+    const router: Router = TestBed.inject(Router);
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(true));
     spyOnProperty(licenseFacade, 'flagsLoaded$').and.returnValue(of(true));
@@ -75,7 +130,11 @@ describe('WrapperAppComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(document.body.style.height).toEqual("100%");
+    router.navigate(['/takeoff']).then(() => {
+      expect(component.displaySidebar).toEqual(true);
+      expect(document.body.style.height).toEqual('100%');
+      done();
+    });
   });
 
   it('should set the body height to regular value if the NewApplicationNavigation flag is not present', () => {
@@ -86,7 +145,7 @@ describe('WrapperAppComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(document.body.style.height).toEqual("calc(100% - 164px)");
+    expect(document.body.style.height).toEqual('calc(100% - 164px)');
   });
 
   it('ngOnDestroy() should set isAlive to false', () => {

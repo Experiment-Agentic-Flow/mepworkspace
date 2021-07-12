@@ -222,4 +222,18 @@ describe('TopNavigationComponent', () => {
       done();
     });
   });
+  describe('toggleSidebar', () => {
+    it('should emit hamburgerButtonIsClicked event when call toggleSidebar', () => {
+      fixture = TestBed.createComponent(TopNavigationComponent);
+      subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const hamburgerButtonIsClickedSpy = spyOn(subject.hamburgerButtonIsClicked, 'emit');
+      subject.toggleSidebar();
+
+      fixture.detectChanges();
+
+      expect(hamburgerButtonIsClickedSpy).toHaveBeenCalledWith();
+    });
+  });
 });
