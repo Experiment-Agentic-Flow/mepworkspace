@@ -116,7 +116,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
         },
         {
           ...defaultDeleteToolbarItem,
-          toolTipText$: this.selectedRows
+          tooltipText$: this.selectedRows
             .asObservable()
             .pipe(
               map((rows) =>

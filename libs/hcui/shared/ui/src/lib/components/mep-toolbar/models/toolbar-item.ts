@@ -3,7 +3,7 @@ import { Observable, of } from 'rxjs';
 
 export interface MEPToolbarItem extends dxToolbarItem {
   disableItem$?: Observable<boolean>;
-  toolTipText$?: Observable<string>;
+  tooltipText$?: Observable<string>;
   itemClicked?: (e: any) => void;
   tooltipText?: string;
   templateCssClass?: string;
@@ -13,7 +13,7 @@ export interface MEPToolbarItem extends dxToolbarItem {
 export const defaultToolbarItem: MEPToolbarItem = {
   disableItem$: of(false),
   location: 'after',
-  toolTipText$:of(undefined),
+  tooltipText$: of(undefined),
 };
 
 export const createToolbarItem = (item?: Partial<MEPToolbarItem>): MEPToolbarItem => {

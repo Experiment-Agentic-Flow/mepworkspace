@@ -308,10 +308,10 @@ describe('AssemblyDetailsComponent', () => {
         component.gridOptions.dataSource = <any>[{}, {}];
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate');
-        
+
         fixture.detectChanges();
-       
-        component.gridOptions.toolbarOptions.items[1].toolTipText$.subscribe();
+
+        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe();
         component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
 
         expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.addItem.deleteAssemblyItem');
@@ -324,10 +324,10 @@ describe('AssemblyDetailsComponent', () => {
         component.gridOptions.dataSource = <any>[{}, {}];
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate');
-        
+
         fixture.detectChanges();
-       
-        component.gridOptions.toolbarOptions.items[1].toolTipText$.subscribe();
+
+        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe();
         component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
 
         expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.addItem.selectRowToDelete');
@@ -340,16 +340,16 @@ describe('AssemblyDetailsComponent', () => {
         component.gridOptions.dataSource = <any>[{}];
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate');
-        
+
         fixture.detectChanges();
-       
-        component.gridOptions.toolbarOptions.items[1].toolTipText$.subscribe();
+
+        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe();
         component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
 
         expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.addItem.listCannotBeEmpty');
       });
 
-      it('should call deleteAssembly()  on the delete assembly button click', () => {
+      it('should call deleteAssembly() on the delete assembly button click', () => {
         const fixture = TestBed.createComponent(AssemblyDetailsComponent);
         const component = fixture.componentInstance;
         component.isCustomizeAssemblyEnabled = true;
@@ -360,7 +360,7 @@ describe('AssemblyDetailsComponent', () => {
         component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
         spyOn(component, 'deleteAssembly');
         component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
-  
+
         expect(component.deleteAssembly).toHaveBeenCalledWith({ id: '1' });
       });
     });
