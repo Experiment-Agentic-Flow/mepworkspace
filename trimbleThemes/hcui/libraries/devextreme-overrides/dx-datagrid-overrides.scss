@@ -135,7 +135,7 @@
     width: inherit;
     height: inherit;
     min-width: inherit;
-    color: $col_trimble_gray;
+    color: $col_gray_8;
     font-size: 9.5px;
     opacity: 1;
     font-weight: 700;
@@ -148,4 +148,8 @@
       content: '\f00a';
     }
   }
+}
+
+:host ::ng-deep .dx-datagrid .dx-datagrid-filter-row .dx-menu-item-content .dx-icon {
+  color: $col_gray_8;
 }
