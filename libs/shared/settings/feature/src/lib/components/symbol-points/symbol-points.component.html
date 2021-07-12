@@ -1,4 +1,4 @@
-<b>Symbol Points</b>
+<h3>Symbol Points</h3>
 <div id="#symbolPointsList">
     <dx-list #list
        id="list"
@@ -11,9 +11,6 @@
        [selectedItemKeys]="selectedSymbolPoints"
        displayExpr="name"
        (onSelectionChanged)="onCheckboxChange($event)">
-       <div *dxTemplate="let data of 'item'">
-            <b>{{data.name}}</b>
-       </div>
    </dx-list>
-   <button class="btn btn-primary float-right" (click)="onUpdateSymbolPoints($event)">Apply changes</button>
+   <button class="btn btn-primary float-right" (click)="onUpdateSymbolPoints()">Apply changes</button>
 </div>

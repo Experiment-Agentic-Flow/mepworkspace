@@ -13,10 +13,6 @@ export class SymbolPointsFacade {
   loadSymbolPointsStatus$ = this.store.select(SymbolPointsSelectors.symbolPointsQuery.getSymbolPointsStatus);
   constructor(private store: Store<fromSymbolPoints.SymbolPointsPartialState>) {}
 
-  dispatch(action: Action) {
-    this.store.dispatch(action);
-  }
-
   public loadSymbolPointIDs(){
     this.store.dispatch(symbolPointsActions.loadSymbolPointIDs());
   }

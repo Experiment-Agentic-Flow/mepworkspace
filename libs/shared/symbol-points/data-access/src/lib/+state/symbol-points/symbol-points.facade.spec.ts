@@ -13,10 +13,12 @@ import { SymbolPointsFacade } from './symbol-points.facade';
 
 import * as SymbolPointsSelectors from './symbol-points.selectors';
 import * as SymbolPointsActions from './symbol-points.actions';
-import { SYMBOL_POINTS_FEATURE_KEY, State, initialState, reducer } from './symbol-points.reducer';
-
+import { SYMBOL_POINTS_FEATURE_KEY, SymbolPointsState, initialState, reducer } from './symbol-points.reducer';
+import { of } from 'rxjs/internal/observable/of';
+import { EMPTY } from 'rxjs/internal/observable/empty';
+import { HttpClientModule } from '@angular/common/http';
 interface TestSchema {
-  symbolPoints: State;
+  symbolPoints: SymbolPointsState;
 }
 
 describe('SymbolPointsFacade', () => {
@@ -34,8 +36,8 @@ describe('SymbolPointsFacade', () => {
     beforeEach(() => {
       @NgModule({
         imports: [
-          StoreModule.forFeature(SYMBOL_POINTS_FEATURE_KEY, reducer),
-          EffectsModule.forFeature([SymbolPointsEffects]),
+          StoreModule.forRoot({}),
+          EffectsModule.forFeature([SymbolPointsEffects]),HttpClientModule
         ],
         providers: [SymbolPointsFacade],
       })
@@ -51,58 +53,33 @@ describe('SymbolPointsFacade', () => {
       facade = TestBed.get(SymbolPointsFacade);
     });
 
-    /**
-     * The initially generated facade::loadAll() returns empty array
-     */
-    it('loadAll() should return empty list with loaded == true', async (done) => {
-      try {
-        let list = await readFirst(facade.allSymbolPoints$);
-        let isLoaded = await readFirst(facade.loaded$);
-
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
-
-        facade.dispatch(SymbolPointsActions.loadSymbolPoints());
-
-        list = await readFirst(facade.allSymbolPoints$);
-        isLoaded = await readFirst(facade.loaded$);
-
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
+    describe('allSymbolPoints$', () => {
+      it('should return the allSymbolPoints$', () => {
+        const symbolPoints = [{name: 'first'},{name: 'second'}];
+        const mockStore = TestBed.inject(Store);
+        spyOn(mockStore, 'select').and.callFake((selector) => {
+          console.log(selector);
+          if (selector === SymbolPointsSelectors.symbolPointsQuery.getSymbolPoints) {
+            return of(symbolPoints);
+          }
+          return EMPTY;
+        });
+  
+        const subject = TestBed.inject(SymbolPointsFacade);
+        const emits = [];
+        subject.allSymbolPoints$.subscribe((result) => emits.push(result));
+        expect(emits[0]).toEqual(symbolPoints);
+      });
     });
+    
+    it('loadSymbolPointIDs() should dispatch the action loadSymbolPointIDs to load symbol points', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const action = SymbolPointsActions.loadSymbolPointIDs();
+      const subject = TestBed.inject(SymbolPointsFacade);
+      subject.loadSymbolPointIDs();
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    })
 
-    /**
-     * Use `loadSymbolPointsSuccess` to manually update list
-     */
-    it('allSymbolPoints$ should return the loaded list; and loaded flag == true', async (done) => {
-      try {
-        let list = await readFirst(facade.allSymbolPoints$);
-        let isLoaded = await readFirst(facade.loaded$);
-
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
-
-        facade.dispatch(
-          SymbolPointsActions.loadSymbolPointsSuccess({
-            symbolPoints: [createSymbolPointsEntity('AAA'), createSymbolPointsEntity('BBB')],
-          })
-        );
-
-        list = await readFirst(facade.allSymbolPoints$);
-        isLoaded = await readFirst(facade.loaded$);
-
-        expect(list.length).toBe(2);
-        expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
-    });
   });
 });

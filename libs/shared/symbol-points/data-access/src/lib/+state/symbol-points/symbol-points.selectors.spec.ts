@@ -1,7 +1,7 @@
 import { SymbolPointsEntity } from './symbol-points.models';
-import { State, symbolPointsAdapter, initialState } from './symbol-points.reducer';
-import * as SymbolPointsSelectors from './symbol-points.selectors';
-
+import {  symbolPointsAdapter, initialState } from './symbol-points.reducer';
+import {symbolPointsQuery} from './symbol-points.selectors';
+import { SymbolPoint} from './symbol-points.models'
 describe('SymbolPoints Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   const getSymbolPointsId = (it) => it['id'];
@@ -12,51 +12,47 @@ describe('SymbolPoints Selectors', () => {
     } as SymbolPointsEntity);
 
   let state;
-
+  let stateNotLoaded;
+  let symbolPoints: SymbolPoint[] = [{
+    id: '1',
+    name: 'primary', 
+    tags: [],
+    url: '',
+    fileType: ''
+  }]
   beforeEach(() => {
     state = {
-      symbolPoints: symbolPointsAdapter.setAll(
-        [
-          createSymbolPointsEntity('PRODUCT-AAA'),
-          createSymbolPointsEntity('PRODUCT-BBB'),
-          createSymbolPointsEntity('PRODUCT-CCC'),
-        ],
-        {
-          ...initialState,
-          selectedId: 'PRODUCT-BBB',
-          error: ERROR_MSG,
-          loaded: true,
-        }
-      ),
+      symbolPoints: {
+        symbolPoints: symbolPoints,
+        loaded: true
+      }
     };
+    stateNotLoaded = {
+      symbolPoints: {
+        symbolPoints: null,
+        loaded: false
+      }
+    }
   });
 
   describe('SymbolPoints Selectors', () => {
-    it('getAllSymbolPoints() should return the list of SymbolPoints', () => {
-      const results = SymbolPointsSelectors.getAllSymbolPoints(state);
-      const selId = getSymbolPointsId(results[1]);
-
-      expect(results.length).toBe(3);
-      expect(selId).toBe('PRODUCT-BBB');
+    it('getSymbolPoints should return all symbolPoints', () => {
+      const result = symbolPointsQuery.getSymbolPoints(state);
+      expect(result).toEqual([{ id: '1',name: 'primary', tags: [],url: '',fileType: ''}]);
     });
 
-    it('getSelected() should return the selected Entity', () => {
-      const result = SymbolPointsSelectors.getSelected(state);
-      const selId = getSymbolPointsId(result);
-
-      expect(selId).toBe('PRODUCT-BBB');
+    it('should call getSymbolPoints when all symbol points are null or undefined', () => {
+      const result = symbolPointsQuery.getSymbolPoints(stateNotLoaded);
+      expect(result).toBeNull();
+    })
+    it('getSymbolPointsStatus should return status as true if all symbol points loaded', ()=> {
+      const result = symbolPointsQuery.getSymbolPointsStatus(state);
+      expect(result).toBeTruthy();
     });
-
-    it("getSymbolPointsLoaded() should return the current 'loaded' status", () => {
-      const result = SymbolPointsSelectors.getSymbolPointsLoaded(state);
-
-      expect(result).toBe(true);
-    });
-
-    it("getSymbolPointsError() should return the current 'error' state", () => {
-      const result = SymbolPointsSelectors.getSymbolPointsError(state);
-
-      expect(result).toBe(ERROR_MSG);
-    });
+    it('should call getSymbolPointsStatus when all symbol points null and loaded is false', ()=> {
+      const result = symbolPointsQuery.getSymbolPointsStatus(stateNotLoaded);
+      expect(result).toBeFalsy();
+    })
   });
+
 });

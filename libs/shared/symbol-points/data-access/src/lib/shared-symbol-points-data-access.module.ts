@@ -7,11 +7,13 @@ import { SymbolPointsEffects } from './+state/symbol-points/symbol-points.effect
 import { SymbolPointsFacade } from './+state/symbol-points/symbol-points.facade';
 import { SymbolPointsConfig } from '../config/symbolPointsConfig';
 import { SymbolPointsService } from './symbol-points.service';
+import { HttpClientModule } from '@angular/common/http';
 @NgModule({
   imports: [
     CommonModule,
     StoreModule.forFeature(fromSymbolPoints.SYMBOL_POINTS_FEATURE_KEY, fromSymbolPoints.reducer),
-    EffectsModule.forFeature([SymbolPointsEffects]),
+    HttpClientModule,
+    EffectsModule.forFeature([SymbolPointsEffects])
   ],
   providers: [SymbolPointsFacade, SymbolPointsService],
 })
