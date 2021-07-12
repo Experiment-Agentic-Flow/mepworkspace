@@ -479,7 +479,8 @@
         "totalIndirectLaborHours": "Total des heures de main d'œuvre indirecte",
         "totalIndirectLaborCost": "Coût total de main d'œuvre indirecte",
         "deleteIndirectLabor": "Supprimer la main d'œuvre indirecte"
-      }
+      },
+      "backToLabor":"[Bact to Labor]"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Ajouter un groupe de sous-traitants",
@@ -951,7 +952,7 @@
     "startTypingToFilter": "Commencer à taper pour filtrer",
     "loadItemListError": "Erreur lors du chargement de la liste des articles",
     "loadFavoriteError": "loadFavoriteError",
-    "saveFavoriteListItemError": "Failed to add item to the list",
+    "saveFavoriteListItemError": "Erreur lors de l'ajout de l'article dans la liste ",
     "saveFavoriteListItemSuccess": "Ajouté(s) avec succès dans la liste",
     "favoriteLists": "Listes préférées",
     "itemListDuplicateNameMessage": "Veuillez entrer un nom de liste d'éléments unique.",
