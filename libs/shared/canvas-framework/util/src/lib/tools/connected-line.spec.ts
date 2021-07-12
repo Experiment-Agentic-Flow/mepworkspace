@@ -1,3 +1,4 @@
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
@@ -10,13 +11,16 @@ import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
+import { PolarUtils } from '../core/utilities.polar';
 import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
 import ConnectedLineTool from './connected-line';
 
 describe('Connected Line Tool', () => {
+  let connectedLineTool: ConnectedLineTool;
   let spyResults;
 
   beforeEach(() => {
+    connectedLineTool = new ConnectedLineTool();
     spyResults = {
       Selector: {
         getObjectGroup: [{}],
@@ -25,10 +29,12 @@ describe('Connected Line Tool', () => {
 
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    connectedLineTool.initialize(ActiveCanvas.canvas);
 
     ActiveTool.setDefaultTool();
-    ActiveTool.tool.name = 'connectedLine';
-    ConnectedLineTool.bindToolConnectedLine();
+    ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
+
+    (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
 
     spyOn(Calculate, 'calculatePolarAngle').and.returnValue({ x2: 0, y2: 0 });
     spyOn(Calculate, 'getScaledLineLengths').and.returnValue({ length: 1, rawLength: 1 });
@@ -41,6 +47,9 @@ describe('Connected Line Tool', () => {
     spyOn(Decoration, 'attach');
     spyOn(Decoration, 'drawLengthText').and.returnValue(new fabric.Text(''));
 
+    spyOn(PolarUtils, 'getPointerOrPolarCoords').and.returnValue({ x: 10, y: 20 });
+    spyOn(PolarUtils, 'isPolarActive').and.returnValue(false);
+
     spyOn(ObjectFactory, 'buildCircle').and.callThrough();
 
     spyOn(Selector, 'getObjectGroup').and.callFake(() => spyResults.Selector.getObjectGroup);
@@ -50,18 +59,6 @@ describe('Connected Line Tool', () => {
     spyOn(Utilities, 'setObjectSpecialStyle');
     spyOn(Utilities, 'setObjectsSelectionBehavior');
   });
-
-  function fireMouseUp() {
-    CanvasMocks.fireMouseUp(ActiveCanvas.canvas, {});
-  }
-
-  function fireMouseMove() {
-    CanvasMocks.fireMouseMove(ActiveCanvas.canvas, {});
-  }
-
-  function fireCustomEndRun(args?) {
-    CanvasMocks.fireEndRun(ActiveCanvas.canvas, args || {});
-  }
 
   /**
    * Returns options argument (0) of ObjectFactory.buildCircle's most recent call.
@@ -110,11 +107,11 @@ describe('Connected Line Tool', () => {
         lastPoint[testCase.propName] = 'testValue';
         spyResults.Selector.getObjectGroup = [{}, lastPoint];
 
-        fireMouseMove();
-        fireMouseUp();
+        connectedLineTool.onMouseMove({ e: new MouseEvent('test') });
+        connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
         const options = getBuildCircleOptions();
 
-        fireCustomEndRun();
+        connectedLineTool.endRun({});
         expect(options[testCase.propName]).toEqual(testCase.expected);
       })
     );

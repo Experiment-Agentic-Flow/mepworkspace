@@ -36,6 +36,10 @@ export default class PointGroupTool extends AnnotationTool {
     if (!this.isDraggedPoint) {
       this.options.groupId = ActiveTool.tool.groupId;
 
+      if (ActiveTool.tool.groupId) {
+        this.options.groupId = ActiveTool.tool.groupId;
+      }
+
       if (!this.options.groupId) {
         this.options.groupId = ObjectUtils.generateGuid();
         ActiveTool.tool.groupId = this.options.groupId;
@@ -86,7 +90,7 @@ export default class PointGroupTool extends AnnotationTool {
 
   onKeyDown(event) {
     if (event.which === Constants.KEY_CODES.Enter) {
-      this.endRun(true); //need to notify the outside world to end the run
+      this.endRun({ runEndedFromCanvas: true }); //need to notify the outside world to end the run
     } else if (event.which === Constants.KEY_CODES.Escape) {
       this.cancelRun(false);
     }
@@ -96,7 +100,7 @@ export default class PointGroupTool extends AnnotationTool {
     this.isDraggedPoint = true;
   }
 
-  endRun(runEndedFromCanvas: boolean) {
+  endRun(args?: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean }) {
     if (this.objectsToSave.length < 1) {
       return;
     }
@@ -109,15 +113,15 @@ export default class PointGroupTool extends AnnotationTool {
       isNew: true,
       unCount: false,
       notify: true,
-      runEnded: runEndedFromCanvas,
+      runEnded: args.runEndedFromCanvas,
     });
 
     this.resetToolState();
   }
 
-  cancelRun(external: boolean) {
+  cancelRun(external: boolean = false) {
     this.objectsToSave.forEach((annotation) => {
-        ObjectUtils.destroy(annotation);
+      ObjectUtils.destroy(annotation);
     });
 
     this.canvas.requestRenderAll();
