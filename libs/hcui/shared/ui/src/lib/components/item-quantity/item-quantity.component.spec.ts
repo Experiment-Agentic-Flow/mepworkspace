@@ -136,6 +136,14 @@ describe('ItemQuantityComponent', () => {
     expect(quantityEditedSpy).toHaveBeenCalledWith(0);
   });
 
+  describe('onClearButtonClicked()', () => {
+    it('should call clearQuantityInput() to reset takeoff and remove annotations', () => {
+      const clearInputSpy = spyOn(component, 'clearQuantityInput');
+      component.onClearButtonClicked();
+      expect(clearInputSpy).toHaveBeenCalled();
+    });
+  });
+
   describe('onValueChanged', () => {
     it('should change quantityNumericRepresentation and quantityInput when event value is null and previous value is not null', () => {
       const event = { value: null, previousValue: 123 };
