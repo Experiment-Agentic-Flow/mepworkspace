@@ -42,6 +42,10 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
     this.menuType = value;
   }
 
+  @Input('topBarElements') set topBarElements(value: TopBarElements) {
+    this.currentTopBarElements = value;
+  }
+
   menuType: MenuType;
   showBusy$: Observable<boolean>
   alive = true;
@@ -49,7 +53,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
   userEmail: string;
   isCollapseMenu = false;
   isMarginTopShown: boolean;
-  topBarElements: TopBarElements;
+  currentTopBarElements: TopBarElements;
   activeMenu :string;
 
   constructor(
