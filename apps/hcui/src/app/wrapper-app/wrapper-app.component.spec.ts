@@ -23,6 +23,15 @@ describe('WrapperAppComponent', () => {
   const routesWithMarginTop = ['/drawings', '/systems'];
 
   beforeEach(async () => {
+    routes = [
+      { path: 'takeoff', component: StubComponent },
+      { path: 'eula', component: StubComponent },
+      { path: 'region', component: StubComponent },
+      { path: 'customers', component: StubComponent },
+      { path: 'eula/download', component: StubComponent },
+      { path: 'companysettings', component: StubComponent },
+    ];
+
     const licenseFacadeStub: LicenseFacade = <any>{
       get featureNewApplicationNavigation$() {
         return EMPTY;
