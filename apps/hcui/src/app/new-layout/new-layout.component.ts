@@ -1,8 +1,8 @@
 import { Component, Renderer2, OnInit, OnDestroy, Inject, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
 
-import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom } from 'rxjs/operators';
-import { NavigationEnd, Router, NavigationStart, NavigationCancel, NavigationError, ActivationStart } from '@angular/router';
+import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom, map } from 'rxjs/operators';
+import { NavigationEnd, Router, NavigationStart, NavigationCancel, NavigationError, ActivationStart, ActivatedRoute } from '@angular/router';
 import { Observable, race, merge, of } from 'rxjs';
 
 import * as LogRocket from 'logrocket';
@@ -44,6 +44,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
     private ipAddressFacade: IpAddressFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
+    private activatedRoute: ActivatedRoute,
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
     private translation: TranslocoService,
@@ -139,14 +140,35 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
       this.store.dispatch(new Storage(event.key));
     });
 
-    this.router.events.pipe(
-      takeWhile(() => this.alive),
-      filter((event) => event instanceof ActivationStart)
-    ).subscribe((event) => {
-      if (event instanceof ActivationStart) {
-        this.menuType = event.snapshot.data.menuType;
-        this.topBarElements = event.snapshot.data.topBarElements;
-      }
+    this.router.events
+    .pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => {
+        let child = this.activatedRoute.firstChild;
+        while (child) {
+          if (child.firstChild) {
+            child = child.firstChild;
+          } else if (child.snapshot.data) {
+            let topBarElements: Map<any, any>;
+            let menuType: Map<any, any>;
+
+            if (child.snapshot.data['topBarElements']) {
+              topBarElements = child.snapshot.data['topBarElements'];
+            }
+            if (child.snapshot.data['menuType']) {
+              menuType = child.snapshot.data['menuType'];
+            }
+            return { topBarElements, menuType };
+          } else {
+            return null;
+          }
+        }
+        return null;
+      })
+    )
+    .subscribe((data: any) => {
+      this.topBarElements = data.topBarElements;
+      this.menuType = data.menuType;
     });
   }
 

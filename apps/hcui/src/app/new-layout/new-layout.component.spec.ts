@@ -1,4 +1,3 @@
-
 import { HttpClientModule } from '@angular/common/http';
 import { Component, Input, Directive } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -77,7 +76,17 @@ describe('NewLayoutComponent', () => {
       { path: 'region', component: StubComponent },
       { path: 'customers', component: StubComponent },
       { path: 'estimate-takeoff', component: StubComponent, data: { menuType: MenuType.Estimates } },
-      { path: 'eula/download', component: StubComponent },
+      {
+        path: 'eula/download',
+        component: StubComponent,
+        data: {
+          topBarElements: <TopBarElements>{
+            isGainsightIconHidden: false,
+            isSettingsCogHidden: false,
+            isMenuIconAndEstimateNameHidden: true,
+          },
+        },
+      },
       { path: 'systems', component: StubComponent },
       { path: 'drawings', component: StubComponent },
       { path: 'companysettings', component: StubComponent },
@@ -299,18 +308,31 @@ describe('NewLayoutComponent', () => {
     });
   });
 
-  it('should set the specific topBarElements of the /eula route', async (done) => {
+  it('should set the specific topBarElements of the /eula/download route', async (done) => {
     const router: Router = TestBed.inject(Router);
     const fixture = TestBed.createComponent(NewLayoutComponent);
     const subject = fixture.componentInstance;
     fixture.detectChanges();
 
-    router.navigate(['/eula']).then(() => {
+    router.navigate(['/eula/download']).then(() => {
       expect(subject.topBarElements).toEqual({
-        isGainsightIconHidden: true,
-        isSettingsCogHidden: true,
+        isGainsightIconHidden: false,
+        isSettingsCogHidden: false,
         isMenuIconAndEstimateNameHidden: true,
       });
+      done();
+    });
+  });
+
+  it('should set topBarElements and menuType to undefined when the route does not have data', async (done) => {
+    const router: Router = TestBed.inject(Router);
+    fixture = TestBed.createComponent(NewLayoutComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    router.navigate(['/ticksheet']).then(() => {
+      expect(subject.topBarElements).toBeUndefined();
+      expect(subject.menuType).toBeUndefined();
       done();
     });
   });
