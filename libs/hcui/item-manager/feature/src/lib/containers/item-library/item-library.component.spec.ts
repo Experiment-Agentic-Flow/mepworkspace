@@ -20,7 +20,7 @@ import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { NoItemsComponent } from '../../components/no-items/no-items.component';
 import { Directive, Input } from '@angular/core';
-import { MEPToolbarItem } from '@hcworkspace/shared/mep-grid/feature';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('ItemLibraryComponent', () => {
 

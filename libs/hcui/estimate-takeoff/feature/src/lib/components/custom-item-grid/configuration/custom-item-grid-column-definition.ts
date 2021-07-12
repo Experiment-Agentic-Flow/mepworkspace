@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { PriceLaborUnitCellTemplateComponent, SizeCellTemplateComponent, SizeEditCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { createColumnOptions, MEPColumnOptions, createRangeRule, createRequiredRule } from '@hcworkspace/shared/mep-grid/feature';
+import { createColumnOptions, MEPColumnOptions, createRangeRule, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';

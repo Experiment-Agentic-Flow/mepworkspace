@@ -5,13 +5,13 @@ import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { DxButtonModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { SharedMepGridFeatureModule } from '@hcworkspace/shared/mep-grid/feature';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @NgModule({
   imports: [
     CommonModule,
     HcuiSharedUiModule,
-    SharedMepGridFeatureModule,
+    SharedUserInterfaceMepGridModule,
     DxButtonModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),

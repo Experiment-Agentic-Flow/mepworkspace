@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/mep-grid/feature';
+import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 @Component({

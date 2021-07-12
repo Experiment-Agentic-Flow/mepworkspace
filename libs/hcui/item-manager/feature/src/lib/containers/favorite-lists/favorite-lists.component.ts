@@ -6,14 +6,16 @@ import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { CompanySettings, DiscriminatorIndustry, Region, ContentLanguage } from '@hcworkspace/data-models/estimate-models';
 import {
+  MEPGridComponent,
+  MEPGridOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import {
   createToolbarItem,
   defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
   defaultEditToolbarItem,
-  MEPGridComponent,
-  MEPGridOptions,
   MEPToolbarItem,
-} from '@hcworkspace/shared/mep-grid/feature';
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { StateService } from '../../application-services/state.service';
 import { take, takeWhile } from 'rxjs/operators';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';

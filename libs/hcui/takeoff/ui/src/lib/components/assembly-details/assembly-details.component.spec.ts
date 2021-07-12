@@ -6,7 +6,7 @@ import { MockComponent } from 'ng-mocks';
 import { AssemblyDetailsComponent } from './assembly-details.component';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MEPGridComponent } from '@hcworkspace/shared/mep-grid/feature';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('AssemblyDetailsComponent', () => {
   let component: AssemblyDetailsComponent;

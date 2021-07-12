@@ -10,7 +10,7 @@ import {
   MEPGridOptions,
   CustomizeExcelCellOptions,
   createScrollOptions
-} from '@hcworkspace/shared/mep-grid/feature';
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
   SummaryFacade,
