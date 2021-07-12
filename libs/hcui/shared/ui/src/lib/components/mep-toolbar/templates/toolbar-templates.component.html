@@ -13,14 +13,14 @@
     (click)="onItemClicked('delete', action)"
   ></button>
   <dx-tooltip
-    *ngIf="!!action.tooltipText  || !!(action.toolTipText$ | async)"
+    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
     target="#deleteContainer"
     showEvent="dxhoverstart"
     hideEvent="dxhoverend"
     (onShowing)="onShowing($event)"
   >
     <div *dxTemplate="let data of 'content'">
-      <span>{{ action.tooltipText ? action.tooltipText : (action.toolTipText$ | async) }}</span>
+      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
     </div>
   </dx-tooltip>
 </div>
@@ -34,14 +34,14 @@
     (click)="onItemClicked('edit', action)"
   ></button>
   <dx-tooltip
-  *ngIf="!!action.tooltipText  || !!(action.toolTipText$ | async)"
+    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
     target="#editContainer"
     showEvent="dxhoverstart"
     hideEvent="dxhoverend"
     (onShowing)="onShowing($event)"
   >
     <div *dxTemplate="let data of 'content'">
-      <span>{{ action.tooltipText ? action.tooltipText : (action.toolTipText$ | async) }}</span>
+      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
     </div>
   </dx-tooltip>
 </div>
@@ -55,14 +55,14 @@
     (click)="onItemClicked('add', action)"
   ></button>
   <dx-tooltip
-  *ngIf="!!action.tooltipText  || !!(action.toolTipText$ | async)"
+    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
     target="#addContainer"
     showEvent="dxhoverstart"
     hideEvent="dxhoverend"
     (onShowing)="onShowing($event)"
   >
     <div *dxTemplate="let data of 'content'">
-      <span>{{ action.tooltipText ? action.tooltipText : (action.toolTipText$ | async) }}</span>
+      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
     </div>
   </dx-tooltip>
 </div>

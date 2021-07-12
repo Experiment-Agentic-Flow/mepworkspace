@@ -13,15 +13,15 @@ describe('MEPToolbarItem', () => {
   it('should provide default configuration for toolbar item', () => {
     const item = createToolbarItem();
     let disabled: boolean;
-    let toolTipText:string;
+    let tooltipText: string;
 
     item.disableItem$.subscribe((_disabled) => (disabled = _disabled));
-    item.toolTipText$.subscribe((_toolTipText) => (toolTipText = _toolTipText));
+    item.tooltipText$.subscribe((_tooltipText) => (tooltipText = _tooltipText));
 
     expect(item.location).toEqual('after');
     expect(disabled).toBeFalsy();
     expect(item.tooltipText).toBeUndefined();
-    expect(toolTipText).toBeUndefined();
+    expect(tooltipText).toBeUndefined();
   });
 
   it('should provide default configuration for add toolbar item', () => {
