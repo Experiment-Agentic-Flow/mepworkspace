@@ -264,7 +264,6 @@ describe('SettingsMenuComponent', () => {
 
     fixture.detectChanges();
     const graphicalTakeoffSettings: HTMLElement = fixture.debugElement.nativeElement.querySelector('#graphicalTakeoffSettingsMenuLink');
-    console.log(graphicalTakeoffSettings)
     expect(graphicalTakeoffSettings).toBeFalsy();
   });
 
