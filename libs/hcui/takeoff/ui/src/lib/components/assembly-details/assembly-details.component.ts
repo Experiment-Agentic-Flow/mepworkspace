@@ -127,16 +127,16 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
                   : this.translocoService.translate('estimateTakeoff.addItem.selectRowToDelete')
               )
             ),
-          disableItem$: this.selectedRows.asObservable().pipe(
-            map(
-              (rows) =>
-                !(rows?.length > 0 //if atlest one item selected
-                  ? (<any[]>this.gridOptions.dataSource).length > this.minimumAssemblyItemsRequied //and if there is minimum number of rows avalailable in the list
+          disableItem$: this.selectedRows
+            .asObservable()
+            .pipe(
+              map(
+                (rows) =>
+                  !(rows?.length > 0 && (<any[]>this.gridOptions.dataSource).length > this.minimumAssemblyItemsRequied
                     ? true
-                    : false
-                  : false)
-            )
-          ),
+                    : false)
+              )
+            ),
           itemClicked: (action: MEPToolbarItem) => {
             this.deleteAssembly(this.selectedRows.value[0]);
           },
