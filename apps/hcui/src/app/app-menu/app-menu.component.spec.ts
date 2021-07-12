@@ -49,7 +49,8 @@ describe('AppMenuComponent', () => {
         const fixture = TestBed.createComponent(AppMenuComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
-        component.activeItem = value;
+        component.activeMenuItem = value;
+
         const setActiveSpy = spyOn(component, 'setActiveElement');
 
         component.setDefaultActiveElement();
@@ -63,7 +64,7 @@ describe('AppMenuComponent', () => {
         const fixture = TestBed.createComponent(AppMenuComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
-        component.activeItem = value;
+        component.activeMenuItem = value;
         const setActiveSpy = spyOn(component, 'setActiveElement');
 
         component.setDefaultActiveElement();
@@ -77,7 +78,7 @@ describe('AppMenuComponent', () => {
         const fixture = TestBed.createComponent(AppMenuComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
-        component.activeItem = value;
+        component.activeMenuItem = value;
         const setActiveSpy = spyOn(component, 'setActiveElement');
 
         component.setDefaultActiveElement();
@@ -86,7 +87,7 @@ describe('AppMenuComponent', () => {
       });
 
     it('should NOT call setActiveElement if activeItem is invalid', () => {
-      component.activeItem = 'invalid';
+      component.activeMenuItem = 'invalid';
       const setActiveSpy = spyOn(component, 'setActiveElement');
 
       component.setDefaultActiveElement();
@@ -119,6 +120,7 @@ describe('AppMenuComponent', () => {
       fixture.detectChanges();
       component.menu = menuTopItems;
       fixture.detectChanges();
+
       const menuEstimateTakeoffElement = document.getElementById('menuEstimates');
       let menuSummaryElement = document.getElementById('menuSummary');
 

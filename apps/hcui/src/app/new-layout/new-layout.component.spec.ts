@@ -53,7 +53,7 @@ describe('NewLayoutComponent', () => {
   let fixture: ComponentFixture<NewLayoutComponent>;
   let routes: Routes;
   const routesWithoutSidebar = ['/customers', '/eula/download', '/eula'];
-  const routesWithMarginTop = ['/drawings', '/systems']
+  const hasMarginTop = [true, false]
   const appSettingsConfig: ApplicationSettingsConfig = <any>{
     applicationSettingsURI: 'https://applicationsettingsTest',
     regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
@@ -176,32 +176,6 @@ describe('NewLayoutComponent', () => {
     });
   });
 
-  routesWithoutSidebar.forEach((route) => {
-    it(`should set isSidebarShown to false when route is ${route}`, async (done) => {
-      const router: Router = TestBed.inject(Router);
-      fixture = TestBed.createComponent(NewLayoutComponent);
-      subject = fixture.componentInstance;
-      fixture.detectChanges();
-
-      router.navigate([route]).then(() => {
-        expect(subject.isSidebarShown).toEqual(false);
-        done();
-      });
-    });
-  });
-
-  it(`should set isSidebarShown to true if the sidebar should be shown on current route`, async (done) => {
-    const router: Router = TestBed.inject(Router);
-    fixture = TestBed.createComponent(NewLayoutComponent);
-    subject = fixture.componentInstance;
-    fixture.detectChanges();
-
-    router.navigate(['/takeoff']).then(() => {
-      expect(subject.isSidebarShown).toEqual(true);
-      done();
-    });
-  });
-
   it('should check loadDxMessage', () => {
     fixture = TestBed.createComponent(NewLayoutComponent);
     subject = fixture.componentInstance;
@@ -275,41 +249,38 @@ describe('NewLayoutComponent', () => {
     expect(subject.isSidebarExpanded).toEqual(true);
   });
 
-  it('should set menyType Estimates when route url is /estimates', async (done) => {
-    const router: Router = TestBed.inject(Router);
+  it('should set menyType Estimates when activeMenuType is Estimates',() => {
     const fixture = TestBed.createComponent(NewLayoutComponent);
     const subject = fixture.componentInstance;
     fixture.detectChanges();
-
-    router.navigate(['/estimate-takeoff']).then(() => {
-      expect(subject.menuType).toBe(MenuType.Estimates);
-      done();
-    });
+    subject.activeMenuType =MenuType.Estimates;
+    expect(subject.menuType).toBe(MenuType.Estimates);
   });
 
-  routesWithMarginTop.forEach((route) => {
-    it(`should set isMarginTopShown to true when route is ${route}`, async (done) => {
-      const router: Router = TestBed.inject(Router);
+  hasMarginTop.forEach((value) => {
+    it(`should set isMarginTopShown to true when hasMarginTop is ${value}`, () => {
       fixture = TestBed.createComponent(NewLayoutComponent);
       subject = fixture.componentInstance;
       fixture.detectChanges();
+      subject.hasMarginTop =value;
 
-      router.navigate([route]).then(() => {
-        expect(subject.isMarginTopShown).toEqual(true);
-        done();
-      });
+      expect(subject.isMarginTopShown).toEqual(value);
     });
   });
 
-  it(`should set isMarginTopShown to false if there is no margin top on the page`, async (done) => {
-    const router: Router = TestBed.inject(Router);
-    fixture = TestBed.createComponent(NewLayoutComponent);
-    subject = fixture.componentInstance;
+  it('should set activeMenu when activeMenuItem is Estimates',() => {
+    const fixture = TestBed.createComponent(NewLayoutComponent);
+    const subject = fixture.componentInstance;
     fixture.detectChanges();
+    subject.activeMenuItem ="Estimates";
+    expect(subject.activeMenu).toBe("Estimates");
+  });
 
-    router.navigate(['/customers']).then(() => {
-      expect(subject.isMarginTopShown).toEqual(false);
-      done();
-    });
+  it('should set isSidebarShown when displaySidebar is set',() => {
+    const fixture = TestBed.createComponent(NewLayoutComponent);
+    const subject = fixture.componentInstance;
+    fixture.detectChanges();
+    subject.displaySidebar =true;
+    expect(subject.isSidebarShown).toBe(true);
   });
 });

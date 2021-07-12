@@ -1,4 +1,4 @@
-import { Component, Renderer2, OnInit, OnDestroy, Inject } from '@angular/core';
+import { Component, Renderer2, OnInit, OnDestroy, Inject, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
 
 import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom } from 'rxjs/operators';
@@ -27,16 +27,28 @@ import { MenuType } from '@hcworkspace/data-models/estimate-models';
 export class NewLayoutComponent implements OnInit, OnDestroy {
   sidebarWidth = "229px";
   isSidebarExpanded = true;
-  isSidebarShown = false;
+  isSidebarShown :boolean;
+
+  @Input('displaySidebar') set displaySidebar(value: boolean) {
+    this.isSidebarShown = value;
+  }
+  @Input('activeMenuItem') set activeMenuItem(value: string) {
+    this.activeMenu = value;
+  }
+  @Input('hasMarginTop') set hasMarginTop(value: boolean) {
+    this.isMarginTopShown = value;
+  }
+  @Input('activeMenuType') set activeMenuType(value: MenuType) {
+    this.menuType = value;
+  }
+
+  menuType: MenuType;
   showBusy$: Observable<boolean>
   alive = true;
   userName: string;
   userEmail: string;
   isCollapseMenu = false;
-  routesWithoutSidebar = ['/customers', '/eula/download', '/eula'];
   isMarginTopShown: boolean;
-  routesWithMarginTop = ['/drawings', '/systems'];
-  menuType: MenuType;
   activeMenu :string;
 
   constructor(
@@ -111,16 +123,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.router.events
-      .pipe(
-        takeWhile(() => this.alive),
-        filter((event) => event instanceof NavigationEnd)
-      )
-      .subscribe((navEvent: NavigationEnd) => {
-        this.isSidebarShown = !this.routesWithoutSidebar.includes(navEvent.url);
-        this.isMarginTopShown = this.routesWithMarginTop.includes(navEvent.url);
-        this.activeMenu = this.router.url.split('/').pop();
-      });
+
 
     const routeStarted$ = this.router.events.pipe(
       filter(event => event instanceof NavigationStart)
@@ -138,14 +141,6 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
       this.store.dispatch(new Storage(event.key));
     });
 
-    this.router.events.pipe(
-      takeWhile(() => this.alive),
-      filter((event) => event instanceof ActivationStart)
-    ).subscribe((event) => {
-      if (event instanceof ActivationStart) {
-        this.menuType = event.snapshot.data.menuType;
-      }
-    });
   }
 
   ngOnDestroy() {
