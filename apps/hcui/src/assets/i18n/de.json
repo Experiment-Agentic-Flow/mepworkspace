@@ -356,7 +356,8 @@
     "myContent": "Meine Kataloge",
     "companySettings": "Unternehmenseinstellungen",
     "contacts": "Kontakte",
-    "sites": "Standorte"
+    "sites": "Standorte",
+    "acountManagementNewNavigation":"MyTrimble-Konto verwalten"
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",

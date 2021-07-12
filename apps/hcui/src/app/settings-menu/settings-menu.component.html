@@ -68,6 +68,19 @@
               t('picklistManagement')
             }}</a>
           </div>
+          <ng-container *featureToggle="'TruEst_NewApplicationNavigation'">
+            <a id="companySettingsMenuLink" [routerLink]="['/companysettings']" (click)="closeSettingsPopover()">{{
+              t('companySettings')
+            }}</a>
+          </ng-container>
+          <ng-container *featureToggle="'TruEst_NewApplicationNavigation'">
+            <a *ngIf="!(featureToggleData$ | async).TruEst_LMP" id="ampMenuLink" href="{{ ampURI }}" target="_blank">{{
+              t('acountManagementNewNavigation')
+            }}</a>
+            <a *ngIf="(featureToggleData$ | async).TruEst_LMP" id="lmpMenuLink" href="{{ lmpURI }}" target="_blank">{{
+              t('acountManagementNewNavigation')
+            }}</a>
+          </ng-container>
           <a id="termsMenuLink" target="_blank" routerLink="/eula/download">{{ t('termsOfService') }}</a>
         </div>
 
