@@ -157,7 +157,17 @@ const appRoutes: Routes = [
     },
   },
   { path: 'mcaareload', component: McaaAuthenticationComponent, canActivate: [MepAuthenticateGuard, AccessGuard] },
-  { path: 'apiError', component: ApierrorComponent },
+  {
+    path: 'apiError',
+    component: ApierrorComponent,
+    data: {
+      topBarElements: <TopBarElements>{
+        isGainsightIconHidden: true,
+        isSettingsCogHidden: true,
+        isMenuIconAndEstimateNameHidden: true,
+      },
+    },
+  },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   {
     path: 'estimates',
