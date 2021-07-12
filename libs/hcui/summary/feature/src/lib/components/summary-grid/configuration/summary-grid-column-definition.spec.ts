@@ -156,7 +156,7 @@ describe('SummaryGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
           allowEditing: true,
-          editorOptions: { format: '#0.000', step: 0 },
+          editorOptions: { format: '#0.000', step: 0, showClearButton: true },
           validationRules: [
             {
               type: 'range',
@@ -179,7 +179,7 @@ describe('SummaryGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
           allowEditing: true,
-          editorOptions: { format: '#0.00', step: 0 },
+          editorOptions: { format: '#0.00', step: 0, showClearButton: true },
           validationRules: [
             {
               type: 'range',
@@ -204,7 +204,7 @@ describe('SummaryGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
           allowEditing: true,
-          editorOptions: { format: '#0.000', step: 0 },
+          editorOptions: { format: '#0.000', step: 0, showClearButton: true },
           validationRules: [
             {
               type: 'range',

@@ -23,7 +23,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
       templateName: 'sourceTemplate',
       component: SourceCellTemplateComponent,
     },
-    cssClass: 'read-only-cell',
     allowSorting: false,
     allowFiltering: true,
   });
@@ -31,7 +30,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
   catalogNumber = createColumnOptions({
     dataField: 'catalogNumber',
     caption: this.translocoService.translate('estimateTakeoff.grid.catalogueNumber'),
-    cssClass: 'read-only-cell',
     allowSorting: false,
     allowFiltering: true,
   });
@@ -40,7 +38,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
     dataField: 'itemDescription',
     caption: this.translocoService.translate('estimateTakeoff.grid.itemDescription'),
     width: 300,
-    cssClass: 'read-only-cell',
     allowSorting: false,
     allowFiltering: true,
   });
@@ -64,7 +61,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
   size = createColumnOptions({
     dataField: 'sizeString',
     caption: this.translocoService.translate('estimateTakeoff.grid.size'),
-    cssClass: 'read-only-cell',
     allowSorting: false,
     allowFiltering: true,
   });
@@ -103,7 +99,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoff.grid.price'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
-    cssClass: 'read-only-cell',
     allowSorting: false,
   });
 
@@ -116,7 +111,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
       component: DiscountMultiplierCellTemplateComponent,
     },
     allowFiltering: true,
-    cssClass: 'read-only-cell',
     allowSorting: false,
   });
 
@@ -126,7 +120,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoff.grid.netPrice'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
-    cssClass: 'read-only-cell',
     allowSorting: false,
     allowFiltering: true,
   });
@@ -138,7 +131,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
       'estimateTakeoff.grid.hrs'
     )})`,
     cellTemplate: 'precisionThreeCell',
-    cssClass: 'read-only-cell',
     allowSorting: false,
     allowFiltering: true,
   });
@@ -148,7 +140,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
     alignment: 'right',
     caption: this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit'),
     customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
-    cssClass: 'read-only-cell',
     allowSorting: false,
     allowFiltering: true,
   });
@@ -159,7 +150,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoff.grid.totalPrice'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
-    cssClass: 'read-only-cell',
     allowSorting: false,
     allowFiltering: true,
   });
@@ -171,7 +161,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
       'estimateTakeoff.grid.hrs'
     )})`,
     cellTemplate: 'precisionThreeCell',
-    cssClass: 'read-only-cell',
     allowSorting: false,
     allowFiltering: true,
   });
