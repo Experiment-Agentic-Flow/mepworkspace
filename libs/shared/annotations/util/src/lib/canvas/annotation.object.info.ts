@@ -16,8 +16,8 @@ export class AnnotationObjectInfo {
 
     switch (obj.groupType) {
       case 'areaAnnotation':
-      case 'connectedLine':
-      //case 'pointGroup': currently set pointGroup as non-takeoff to be abele to save it.
+      //case 'connectedLine': currently set pointGroup as non-takeoff to be able to save it.
+      //case 'pointGroup': currently set pointGroup as non-takeoff to be able to save it.
       case 'searchResults':
         return true;
       default:
