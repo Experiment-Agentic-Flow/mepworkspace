@@ -1,4 +1,4 @@
-export * from './lib/shared-mep-grid-feature.module';
+export * from './lib/shared-user-interface-mep-grid.module';
 export * from './lib/components/mep-grid/mep-grid.component';
 export * from './lib/components/mep-grid/options/grid-options';
 export * from './lib/components/mep-grid/options/column-options';
@@ -16,9 +16,7 @@ export * from './lib/components/mep-grid/validation-rules/range-rule';
 export * from './lib/components/mep-grid/validation-rules/required-rule';
 export * from './lib/components/mep-grid/validation-rules/string-length-rule';
 export * from './lib/components/mep-grid/options/mep-cell-notification-options';
-export * from './lib/components/mep-toolbar/mep-toolbar.component';
 export * from './lib/components/mep-grid/options/toolbar-options';
-export * from './lib/components/mep-toolbar/models/toolbar-item';
 export * from './lib/components/mep-grid/templates/mep-template.directive';
 export * from './lib/models/excel-export-options-type';
 export * from './lib/components/mep-grid/options/scroll-options';

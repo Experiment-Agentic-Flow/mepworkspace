@@ -49,7 +49,7 @@ import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-
 import { SummaryHeaderComponent } from './components/summary-header/summary-header.component';
 import { BrowserModule } from '@angular/platform-browser';
 import { SummaryNotficationCellTemplateComponent } from './components/summary-grid/templates/summary-notification-cell-template.component';
-import { SharedMepGridFeatureModule } from '@hcworkspace/shared/mep-grid/feature';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 export const summaryRoutes: Route[] = [
   {
@@ -63,7 +63,7 @@ export const summaryRoutes: Route[] = [
 @NgModule({
   imports: [
     HcuiSharedUiModule,
-    SharedMepGridFeatureModule,
+    SharedUserInterfaceMepGridModule,
     FormsModule,
     UtilsCommonModule,
     UiCommonModule,

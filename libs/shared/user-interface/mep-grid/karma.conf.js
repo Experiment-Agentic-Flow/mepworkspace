@@ -10,18 +10,19 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/shared-mep-grid-feature',
-      outputFile: 'shared-mep-grid-feature.xml'
+      outputDir: '../../../../testreports/shared-user-interface-mep-grid',
+      outputFile: 'shared-user-interface-mep-grid.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../testreports/shared-mep-grid-feature/coverage'),
+      dir: join(__dirname, '../../../../testreports/shared-user-interface-mep-grid/coverage'),
       thresholds: {
+        emitWarning: false,
         global: {
           statements: 95,
           branches: 95,
           functions: 95,
-          lines: 95
+          lines: 95,
         }
       }
     },

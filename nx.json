@@ -398,8 +398,11 @@
     "shared-storage-util": {
       "tags": ["scope:shared", "type:util"]
     },
-    "shared-mep-grid-feature": {
-      "tags": ["scope:shared", "type:feature"]
+    "shared-user-interface-mep-grid": {
+      "tags": ["scope:shared", "type:ui"]
+    },
+    "shared-user-interface-mep-toolbar": {
+      "tags": ["scope:shared", "type:ui"]
     }
   }
 }

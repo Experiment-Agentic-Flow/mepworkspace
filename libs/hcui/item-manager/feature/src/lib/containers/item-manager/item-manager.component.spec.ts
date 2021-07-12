@@ -27,7 +27,7 @@ import { ItemManagerListComponent } from '../../components/item-list/item-list.c
 import { MockComponent } from 'ng-mocks';
 import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
 import { StateService } from '../../application-services/state.service';
-import { MEPToolbarItem } from '@hcworkspace/shared/mep-grid/feature';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('ItemManagerComponent', () => {
   let toolbarItems: MEPToolbarItem[];

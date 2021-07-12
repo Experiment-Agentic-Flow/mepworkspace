@@ -6,7 +6,7 @@ import {
   CustomizeExcelCellOptions,
   createGridOptions,
   MEPGridComponent,
-} from '@hcworkspace/shared/mep-grid/feature';
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
   SummaryDataAccessConfig,

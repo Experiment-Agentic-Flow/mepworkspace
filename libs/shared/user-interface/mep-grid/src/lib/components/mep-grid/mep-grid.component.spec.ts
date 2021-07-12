@@ -17,8 +17,7 @@ import {
   MEPExtensionMethods,
 } from './extensions/extension-methods';
 import { using } from 'jasmine-test-cases';
-import { MepToolbarComponent } from '../mep-toolbar/mep-toolbar.component';
-import { ToolbarTemplatesComponent } from '../mep-toolbar/templates/toolbar-templates.component';
+import { MepToolbarComponent, ToolbarTemplatesComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { rowSelectorColumn } from './options/column-options';
 
 @Component({ selector: 'mock-cell-template' })

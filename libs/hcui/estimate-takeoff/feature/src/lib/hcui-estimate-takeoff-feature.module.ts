@@ -25,7 +25,7 @@ import { TakeoffAuditTrailGridConfigFactory } from './components/takeoff-audit-t
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { HcuiTakeoffUiModule } from '@hcworkspace/hcui/takeoff/ui';
 import { MenuType } from '@hcworkspace/data-models/estimate-models';
-import { SharedMepGridFeatureModule } from '@hcworkspace/shared/mep-grid/feature';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -113,7 +113,7 @@ export const estimateTakeoffRoutes: Route[] = [
     DxButtonModule,
     HcuiWbsFeatureModule,
     HcuiTakeoffUiModule,
-    SharedMepGridFeatureModule
+    SharedUserInterfaceMepGridModule
   ],
   declarations: [
     EstimateTakeoffComponent,

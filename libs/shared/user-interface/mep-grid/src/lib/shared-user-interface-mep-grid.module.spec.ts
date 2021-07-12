@@ -1,10 +1,10 @@
 import { async, TestBed } from '@angular/core/testing';
-import { SharedMepGridFeatureModule } from './shared-mep-grid-feature.module';
+import { SharedUserInterfaceMepGridModule } from './shared-user-interface-mep-grid.module';
 
-describe('SharedMepGridFeatureModule', () => {
+describe('SharedUserInterfaceMepGridModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [SharedMepGridFeatureModule],
+      imports: [SharedUserInterfaceMepGridModule],
     }).compileComponents();
   }));
 
@@ -13,6 +13,6 @@ describe('SharedMepGridFeatureModule', () => {
   // NB: This particular test does not do anything useful.
   //     It does NOT check for correct instantiation of the module.
   it('should have a module definition', () => {
-    expect(SharedMepGridFeatureModule).toBeDefined();
+    expect(SharedUserInterfaceMepGridModule).toBeDefined();
   });
 });
