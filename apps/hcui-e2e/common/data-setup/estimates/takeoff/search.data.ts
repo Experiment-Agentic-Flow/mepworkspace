@@ -106,6 +106,44 @@ export const SearchItemUSElectrical_WithWBS = {
   LaborTabPricePerLaborUnit: '100'
 };
 
+export const SearchItemUSMechanical = {
+  Catalog: 'Trade Service',
+  Keyword: 'bend',
+  CatalogNumber: '',
+  ItemDescription: 'Fourth Bend SocketxSocket',
+  Size: '2',
+  WorkBreakdown: '',
+  Quantity: '5.00',
+  Price: '176.19',
+  DiscountMultiplier: '1.000',
+  NetPrice: '176.19',
+  Labor: '0.315',
+  PriceLaborUnit: '1',
+  TotalPrice: '880.95', //price * quantity
+  TotalLabor: '1.575',
+  PriceTabPricePerLaborUnit: '1',
+  LaborTabPricePerLaborUnit: '1'
+};
+
+export const SearchItemUSMechanical_WithWBS = {
+  Catalog: 'Trade Service',
+  Keyword: 'bend',
+  CatalogNumber: '',
+  ItemDescription: 'Fourth Bend SocketxSocket',
+  Size: '2',
+  WorkBreakdown: 'Ground Floor',
+  Quantity: '5.00',
+  Price: '176.19',
+  DiscountMultiplier: '1.000',
+  NetPrice: '176.19',
+  Labor: '0.315',
+  PriceLaborUnit: '1',
+  TotalPrice: '880.95', //price * quantity
+  TotalLabor: '1.575',
+  PriceTabPricePerLaborUnit: '1',
+  LaborTabPricePerLaborUnit: '1'
+};
+
 export const searchData = {
   "keywords": {
     "invalidKeyword": "testaaa",

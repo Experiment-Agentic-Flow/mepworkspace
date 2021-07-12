@@ -37,6 +37,9 @@ export class AddTakeoffItemSliderPage {
     quantityInputBox = this.quantity.element(by.css('input[class="dx-texteditor-input"]'));
     workBreakdown = element(by.id('workBreakdownSelection'));
     workBreakdownInputBox = this.workBreakdown.element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
+    size = element(by.id('sizeSelect'));
+    sizeDropdown = this.size.element(by.css('*[class="ng-dropdown-panel ng-select-bottom"]'));
+    selectSizeTwoFromDropdown = this.sizeDropdown.element(by.css(''));
     commitButton = element(by.id('submitQuantityForm-takeoff-add-item'));
     cancelButton = element(by.id('cancelQuantityForm-takeoff-add-item'));
 
@@ -59,6 +62,12 @@ export class AddTakeoffItemSliderPage {
         await new EventHandler().Click(this.workBreakdownInputBox);
         await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(this.workBreakdownInputBox, 10000);
         await new EventHandler().sendKeys(workBreakdown+protractor.Key.ENTER,this.workBreakdownInputBox);
+    }
+
+    async selectSize(size: string): Promise<void> {
+        await new EventHandler().Click(this.size);
+        await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(this.sizeDropdown, 10000);
+        await new EventHandler().Click(this.selectSizeTwoFromDropdown);
     }
 
     async clickCommitButton(): Promise<void> {
