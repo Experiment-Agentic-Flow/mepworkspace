@@ -121,7 +121,7 @@ describe('Service: MenuDefinition', () => {
 
     const definitions = TestBed.inject(MenuDefinition);
     const data = definitions.estimateTakeoff();
-    expect(data.link).toEqual('/estimate-takeoff/search');
+    expect(data.link).toEqual('/estimate-takeoff/audit-trail');
     expect(data.icon).toEqual('icon-takeoff.svg');
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuEstimateTakeoff');

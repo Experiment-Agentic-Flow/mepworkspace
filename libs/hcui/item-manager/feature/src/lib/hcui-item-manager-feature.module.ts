@@ -18,7 +18,7 @@ import {
   DxDataGridModule,
   DxSelectBoxModule,
   DxValidationGroupModule,
-  DxValidatorModule
+  DxValidatorModule,
 } from 'devextreme-angular';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
@@ -42,6 +42,7 @@ import { FavoriteItemsComponent } from './components/favorite-items/favorite-ite
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MenuType } from '@hcworkspace/data-models/estimate-models';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -54,35 +55,48 @@ export const itemManagerRoutes: Routes = [
         pathMatch: 'full',
         component: FavoriteItemsComponent,
         canActivate: [FeatureFlagGuard, MepAuthenticateGuard],
-        data: { featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } }
+        data: {
+          featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' },
+          menuType: MenuType.Home,
+        },
       },
       {
         path: 'favorites',
         component: FavoriteListsComponent,
-        data: { itemSelected: 'false', featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } },
         canActivate: [FeatureFlagGuard, MepAuthenticateGuard],
+        data: {
+          itemSelected: 'false',
+          featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' },
+          menuType: MenuType.Home,
+        },
       },
 
       {
         path: ':folderId',
         pathMatch: 'full',
         component: ItemLibraryComponent,
-        canActivate: [MyContentGuard, MepAuthenticateGuard]
+        canActivate: [MyContentGuard, MepAuthenticateGuard],
+        data: {
+          menuType: MenuType.Home,
+        },
       },
       {
         path: 'lists/:listId',
         pathMatch: 'full',
         component: ItemManagerListComponent,
-        canActivate: [MyContentGuard, MepAuthenticateGuard]
+        canActivate: [MyContentGuard, MepAuthenticateGuard],
+        data: {
+          menuType: MenuType.Home,
+        },
       },
 
       {
         path: '',
         component: ItemLibraryComponent,
-        data: { itemSelected: 'false' }
-      }
-    ]
-  }
+        data: { itemSelected: 'false' },
+      },
+    ],
+  },
 ];
 @NgModule({
   imports: [
@@ -131,7 +145,7 @@ export const itemManagerRoutes: Routes = [
     NavigationSidebarComponent,
     FilterGroupingEditToolbarComponent,
     FavoriteListModalComponent,
-    FavoriteItemsComponent
-  ]
+    FavoriteItemsComponent,
+  ],
 })
 export class HcuiItemManagerFeatureModule {}
