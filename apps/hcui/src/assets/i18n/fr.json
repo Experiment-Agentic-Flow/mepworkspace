@@ -356,7 +356,8 @@
     "myContent": "Mes catalogues",
     "companySettings": "Paramètres de l'enterprise",
     "contacts": "Contacts",
-    "sites": "Sites"
+    "sites": "Sites",
+    "acountManagementNewNavigation":"Gérer mon compte Trimble"
   },
   "systems": {
     "title": "Définir vos systèmes",

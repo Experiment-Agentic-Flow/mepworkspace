@@ -355,7 +355,8 @@
     "myContent": "My Content",
     "companySettings": "Company Settings",
     "contacts": "Contacts",
-    "sites": "Sites"
+    "sites": "Sites",
+    "acountManagementNewNavigation":"Manage MyTrimble Account"
   },
   "systems": {
     "title": "Define your systems",
