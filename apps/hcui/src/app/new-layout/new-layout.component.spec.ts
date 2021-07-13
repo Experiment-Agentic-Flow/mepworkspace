@@ -51,7 +51,6 @@ describe('NewLayoutComponent', () => {
   let subject: NewLayoutComponent;
   let fixture: ComponentFixture<NewLayoutComponent>;
   let routes: Routes;
-  const hasMarginTop = [true, false];
   const appSettingsConfig: ApplicationSettingsConfig = <any>{
     applicationSettingsURI: 'https://applicationsettingsTest',
     regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
@@ -269,52 +268,4 @@ describe('NewLayoutComponent', () => {
     expect(subject.isSidebarExpanded).toEqual(true);
   });
 
-  it('should set menyType Estimates when activeMenuType is Estimates', () => {
-    const fixture = TestBed.createComponent(NewLayoutComponent);
-    const subject = fixture.componentInstance;
-    fixture.detectChanges();
-    subject.activeMenuType = MenuType.Estimates;
-    expect(subject.menuType).toBe(MenuType.Estimates);
-  });
-
-  hasMarginTop.forEach((value) => {
-    it(`should set isMarginTopShown to true when hasMarginTop is ${value}`, () => {
-      fixture = TestBed.createComponent(NewLayoutComponent);
-      subject = fixture.componentInstance;
-      fixture.detectChanges();
-      subject.hasMarginTop = value;
-
-      expect(subject.isMarginTopShown).toEqual(value);
-    });
-  });
-
-  it('should set activeMenu when activeMenuItem is Estimates', () => {
-    const fixture = TestBed.createComponent(NewLayoutComponent);
-    const subject = fixture.componentInstance;
-    fixture.detectChanges();
-    subject.activeMenuItem = 'Estimates';
-    expect(subject.activeMenu).toBe('Estimates');
-  });
-
-  it('should set isSidebarShown when displaySidebar is set', () => {
-    const fixture = TestBed.createComponent(NewLayoutComponent);
-    const subject = fixture.componentInstance;
-    fixture.detectChanges();
-    subject.displaySidebar = true;
-    expect(subject.isSidebarShown).toBe(true);
-  });
-
-  it('should set currentTopBarElements when topBarElements is set', () => {
-    const fixture = TestBed.createComponent(NewLayoutComponent);
-    const subject = fixture.componentInstance;
-    fixture.detectChanges();
-    const topBarElements: TopBarElements = {
-      isGainsightIconHidden: true,
-      isSettingsCogHidden: true,
-      isMenuIconAndEstimateNameHidden: true,
-    };
-
-    subject.topBarElements = topBarElements;
-    expect(subject.currentTopBarElements).toBe(topBarElements);
-  });
 });

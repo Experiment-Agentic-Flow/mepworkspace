@@ -13,9 +13,9 @@ import { filter, map, take, takeWhile } from 'rxjs/operators';
 export class WrapperAppComponent implements OnDestroy {
   isNewLayout = false;
   isAlive = true;
-  displaySidebar = false;
+  isSidebarShown = false;
   routesWithoutSidebar = ['/customers', '/eula/download', '/eula', '/companysettings', '/region'];
-  hasMarginTop: boolean;
+  isMarginTopShown: boolean;
   routesWithMarginTop = ['/drawings', '/systems'];
   activeMenu: string;
   activeMenuType: string;
@@ -31,15 +31,8 @@ export class WrapperAppComponent implements OnDestroy {
             if (child.firstChild) {
               child = child.firstChild;
             } else if (child.snapshot.data) {
-              let topBarElements: Map<any, any>;
-              let menuType: Map<any, any>;
-
-              if (child.snapshot.data['topBarElements']) {
-                topBarElements = child.snapshot.data['topBarElements'];
-              }
-              if (child.snapshot.data['menuType']) {
-                menuType = child.snapshot.data['menuType'];
-              }
+              const topBarElements = child.snapshot.data['topBarElements'];
+              const menuType = child.snapshot.data['menuType'];
               return { topBarElements, menuType };
             } else {
               return null;
@@ -71,8 +64,8 @@ export class WrapperAppComponent implements OnDestroy {
             this.isNewLayout = newApplicationNavigation;
             document.body.style.height = document.body.style.height = '100%';
           }
-          this.displaySidebar = !this.routesWithoutSidebar.includes(navEnd.url);
-          this.hasMarginTop = this.routesWithMarginTop.includes(navEnd.url);
+          this.isSidebarShown = !this.routesWithoutSidebar.includes(navEnd.url);
+          this.isMarginTopShown = this.routesWithMarginTop.includes(navEnd.url);
           this.activeMenu = this.router.url.split('/').pop();
         }
       });

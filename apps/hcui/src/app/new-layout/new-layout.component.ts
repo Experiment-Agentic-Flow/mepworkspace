@@ -39,34 +39,17 @@ import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-mode
 export class NewLayoutComponent implements OnInit, OnDestroy {
   sidebarWidth = '229px';
   isSidebarExpanded = true;
-  isSidebarShown: boolean;
+  @Input() isSidebarShown: boolean;
+  @Input() activeMenu: string;
+  @Input() isMarginTopShown: boolean;
+  @Input() menuType: MenuType;
+  @Input() topBarElements: TopBarElements;
 
-  @Input('displaySidebar') set displaySidebar(value: boolean) {
-    this.isSidebarShown = value;
-  }
-  @Input('activeMenuItem') set activeMenuItem(value: string) {
-    this.activeMenu = value;
-  }
-  @Input('hasMarginTop') set hasMarginTop(value: boolean) {
-    this.isMarginTopShown = value;
-  }
-  @Input('activeMenuType') set activeMenuType(value: MenuType) {
-    this.menuType = value;
-  }
-
-  @Input('topBarElements') set topBarElements(value: TopBarElements) {
-    this.currentTopBarElements = value;
-  }
-
-  menuType: MenuType;
   showBusy$: Observable<boolean>;
   alive = true;
   userName: string;
   userEmail: string;
   isCollapseMenu = false;
-  isMarginTopShown: boolean;
-  currentTopBarElements: TopBarElements;
-  activeMenu: string;
 
   constructor(
     private ipAddressFacade: IpAddressFacade,
