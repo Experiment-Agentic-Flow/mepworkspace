@@ -64,11 +64,6 @@ export const changeSelectedComponentGroup = createAction(
   props<{ selected: string }>()
 );
 
-export const changeSelectedProductClass = createAction(
-  '[Entity] CHANGE_SELECTED_PRODUCT_CLASS',
-  props<{ selected: string }>()
-);
-
 export const changeSelectedProductType = createAction(
   '[Entity] CHANGE_SELECTED_PRODUCT_TYPE',
   props<{ selected: string }>()

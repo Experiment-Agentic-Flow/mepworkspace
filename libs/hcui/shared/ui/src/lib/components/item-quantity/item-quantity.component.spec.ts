@@ -22,8 +22,8 @@ describe('ItemQuantityComponent', () => {
         imports: [TranslocoTestingModule],
         declarations: [ItemQuantityComponent, MockComponent(MeasureTypeComponent)],
         providers: [
-        { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+          { provide: FormBuilder, useFactory: () => formBuilder },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
         ],
       }).compileComponents();
     })
@@ -55,32 +55,6 @@ describe('ItemQuantityComponent', () => {
     expect(component.quantityNumericRepresentation).toBe(1.0);
   });
 
-  it('should set value if takeoff mode is "existing item" and parent form is "add item"', () => {
-    component.parentId = TakeoffIdentifier.AddItem;
-    component.takeoffMode = TakeoffMode.ExistingCustomItem;
-    const setSpy = spyOn(component.quantity ,'setValue');
-    component.quantityNumericRepresentation = 0;
-
-    component.value = 1;
-
-    expect(component.quantityNumericRepresentation).toBe(1.0);
-    expect(setSpy).toHaveBeenCalled();
-  });
-
-
-  it('should not set value if takeoff mode is "existing item" and the parent form is not "add item"', () => {
-    component.parentId = TakeoffIdentifier.AddCustomItemGraphical;
-    component.takeoffMode = TakeoffMode.ExistingCustomItem;
-    const setSpy = spyOn(component.quantity ,'setValue');
-    component.quantityNumericRepresentation = 0;
-
-    component.value = 1;
-
-    expect(component.quantityNumericRepresentation).toBe(0);
-    expect(setSpy).not.toHaveBeenCalled();
-  });
-
-
   it('should set quantityNumericRepresentation upon setting value even if quantity is falsy', () => {
     component.quantityNumericRepresentation = 0;
 
@@ -97,33 +71,17 @@ describe('ItemQuantityComponent', () => {
     expect(component.quantity).toBeUndefined();
   });
 
-  it('should emit an event when the form is submitted', () => {
-    component.quantityNumericRepresentation = 1;
-    const quantitySubmittedSpy = spyOn(component.quantitySubmitted, 'emit');
-
-    component.onFormSubmit();
-
-    expect(quantitySubmittedSpy).toHaveBeenCalledWith(1);
-  });
-
-  it('should not emit a form submit event when the form is invalid', () => {
-    component.quantityNumericRepresentation = 99999999999999999999999;
-    const quantitySubmittedSpy = spyOn(component.quantitySubmitted, 'emit');
-
-    component.onFormSubmit();
-
-    expect(quantitySubmittedSpy).not.toHaveBeenCalled();
-  });
-
-  it('should set quantity value to undefined when form submitted is valid', () => {
+  it('should reset the quantity when resetForm() is called', () => {
     component.quantityNumericRepresentation = 2;
     const quantitySetValueSpy = spyOn(component.quantity, 'setValue');
 
-    component.onFormSubmit();
+    const resetSpy = spyOn(component.quantityForm, 'reset');
+    component.resetForm();
 
-    expect(quantitySetValueSpy).toHaveBeenCalledWith(undefined);
+    expect(resetSpy).toHaveBeenCalled();
+    expect(component.quantityNumericRepresentation).toEqual(undefined);
   });
-  
+
   it('should emit a quantity edited event with user input value when the form is valid and quantity value is not null', () => {
     const quantityEditedSpy = spyOn(component.quantityEdited, 'emit');
 
@@ -152,74 +110,71 @@ describe('ItemQuantityComponent', () => {
     expect(quantityEditedSpy).toHaveBeenCalledWith(0);
   });
 
+  describe('onClearButtonClicked()', () => {
+    it('should call clearQuantityInput() to reset takeoff and remove annotations', () => {
+      const clearInputSpy = spyOn(component, 'clearQuantityInput');
+      component.onClearButtonClicked();
+      expect(clearInputSpy).toHaveBeenCalled();
+    });
+  });
+
   describe('onValueChanged', () => {
     it('should change quantityNumericRepresentation and quantityInput when event value is null and previous value is not null', () => {
       const event = { value: null, previousValue: 123 };
       const emitValueSpy = spyOn(component, 'emitValue');
-  
+
       component.onValueChanged(event);
-  
+
       expect(component.quantityNumericRepresentation).toEqual(event.value);
       expect(emitValueSpy).toHaveBeenCalled();
     });
-  
+
     it('should change quantityNumericRepresentation and call emitValue when input value changed', () => {
       const event = { value: 123 };
       const emitValueSpy = spyOn(component, 'emitValue');
-  
+
       component.onValueChanged(event);
-  
+
       expect(component.quantityNumericRepresentation).toEqual(event.value);
       expect(emitValueSpy).toHaveBeenCalled();
     });
-  
-    
+
+
     using.cases(
       [null, undefined],
       [undefined, null],
       ["", undefined],
-      [undefined,"" ],
+      [undefined, ""],
       [null, ""],
       ["", null]
-    ).it('should not call emitValue when current value and previous value are falsy', 
-    (currentValue: string, previousValue: string)  => {
-      const event = { value: currentValue, previousValue: previousValue };
-      const emitValueSpy = spyOn(component, 'emitValue');
-  
-      component.onValueChanged(event);
-  
-      expect(emitValueSpy).not.toHaveBeenCalled();
-    });
- 
+    ).it('should not call emitValue when current value and previous value are falsy',
+      (currentValue: string, previousValue: string) => {
+        const event = { value: currentValue, previousValue: previousValue };
+        const emitValueSpy = spyOn(component, 'emitValue');
+
+        component.onValueChanged(event);
+
+        expect(emitValueSpy).not.toHaveBeenCalled();
+      });
+
 
     using.cases(
       [null, '123'],
       [undefined, "123"],
       ["123", undefined],
-      [undefined,"123" ],
+      [undefined, "123"],
       [null, "123"],
       ["123", null],
-      ["123","123"]
-    ).it('should call emitValue when current value or previous value is truthy', 
-    (currentValue: string, previousValue: string)  => {
-      const event = { value: currentValue, previousValue: previousValue };
-      const emitValueSpy = spyOn(component, 'emitValue');
+      ["123", "123"]
+    ).it('should call emitValue when current value or previous value is truthy',
+      (currentValue: string, previousValue: string) => {
+        const event = { value: currentValue, previousValue: previousValue };
+        const emitValueSpy = spyOn(component, 'emitValue');
 
-      component.onValueChanged(event);
+        component.onValueChanged(event);
 
-      expect(emitValueSpy).toHaveBeenCalled();
-    });
-  });
-
-
- 
-
-  it('should emit a form canceled event', () => {
-    const cancelFormSpy = spyOn(component.cancelFormEvent, 'emit');
-
-    component.cancelForm();
-
-    expect(cancelFormSpy).toHaveBeenCalled();
+        expect(emitValueSpy).toHaveBeenCalled();
+      });
   });
 
   it('should return undefined if the form does not have a quantity key', () => {
@@ -246,21 +201,6 @@ describe('ItemQuantityComponent', () => {
     component.quantity.setValue(-99999999999999999999999);
 
     expect(component.quantity.errors).not.toBeNull();
-  });
-
-  it('should reset the form and quantity value when the form is cancelled', () => {
-    const fixture = TestBed.createComponent(ItemQuantityComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.value = 123;
-    fixture.detectChanges();
-
-    component.cancelForm();
-    fixture.detectChanges();
-
-    expect(component.quantity.value).toEqual(null);
-    expect(component.quantityNumericRepresentation).toEqual(undefined);
   });
 
   it('should clear the form input when clearQuantityInput is called', () => {
@@ -301,20 +241,6 @@ describe('ItemQuantityComponent', () => {
     expect(quantityClearedSpy).not.toHaveBeenCalled();
   });
 
-  using
-    .cases([null], [99999999999999999999999], [undefined], [-9999999999999999999999])
-    .it('should check if submitQuantityForm button is disabled', (quantityValue) => {
-      component.ngOnInit();
-      component.quantity.setValue(quantityValue);
-
-      fixture.detectChanges();
-
-      const submitQuantityFormButton = fixture.debugElement.query(By.css('.submit-quantity-form'))
-        .nativeElement as HTMLInputElement;
-
-      expect(submitQuantityFormButton.disabled).toBeTruthy();
-    });
-
   it('quantity field should be blank and does not have any default values', () => {
     component.ngOnInit();
     component.parentId = null;
@@ -326,24 +252,42 @@ describe('ItemQuantityComponent', () => {
     expect(quantityInput.innerText).toEqual('');
   });
 
-  it('should emit an event when the form contains a negative value and is submitted', () => {
-    component.quantityNumericRepresentation = -1;
-    const quantitySubmittedSpy = spyOn(component.quantitySubmitted, 'emit');
+  describe('Setting quantity value with checks for takeoff mode and parent takeoff form', () => {
+    [
+      { takeoffMode: TakeoffMode.NewCustomItem, parentId: TakeoffIdentifier.AddCustomItemGraphical },
+      { takeoffMode: TakeoffMode.NewCustomItem, parentId: TakeoffIdentifier.AddCustomItemNonGraphical },
+      { takeoffMode: TakeoffMode.ExistingCustomItem, parentId: TakeoffIdentifier.AddItem }
+    ].forEach(({ takeoffMode, parentId }) => {
+      it(`should set quantity value when takeoff mode is ${TakeoffMode[takeoffMode]} and parent id is "${parentId}"`, () => {
+        component.parentId = parentId;
+        component.takeoffMode = takeoffMode;
+        const setSpy = spyOn(component.quantity, 'setValue');
+        component.quantityNumericRepresentation = undefined;
+    
+        component.value = 42.42;
+    
+        expect(component.quantityNumericRepresentation).toEqual(42.42);
+        expect(setSpy).toHaveBeenCalled();
+      });
+    });
 
-    component.onFormSubmit();
-
-    expect(quantitySubmittedSpy).toHaveBeenCalledWith(-1);
+    [
+      { takeoffMode: TakeoffMode.ExistingCustomItem, parentId: TakeoffIdentifier.AddCustomItemGraphical },
+      { takeoffMode: TakeoffMode.ExistingCustomItem, parentId: TakeoffIdentifier.AddCustomItemNonGraphical },
+      { takeoffMode: TakeoffMode.NewCustomItem, parentId: TakeoffIdentifier.AddItem }
+    ].forEach(({ takeoffMode, parentId }) => {
+      it(`should NOT set quantity value when takeoff mode is ${TakeoffMode[takeoffMode]} and parent id is "${parentId}"`, () => {
+        component.parentId = parentId;
+        component.takeoffMode = takeoffMode;
+        const setSpy = spyOn(component.quantity, 'setValue');
+        component.quantityNumericRepresentation = Infinity;
+    
+        component.value = 111;
+    
+        expect(component.quantityNumericRepresentation).toEqual(Infinity);
+        expect(setSpy).not.toHaveBeenCalled();
+      });
+    });
   });
 
-  it('should check if submitQuantityForm button is enabled when quantity contains a value', () => {
-    component.quantityNumericRepresentation = 1;
-    component.ngOnInit();
-
-    fixture.detectChanges();
-
-    const submitQuantityFormButton = fixture.debugElement.query(By.css('.submit-quantity-form'))
-      .nativeElement as HTMLInputElement;
-
-    expect(submitQuantityFormButton.disabled).toBeFalsy();
-  });
 });

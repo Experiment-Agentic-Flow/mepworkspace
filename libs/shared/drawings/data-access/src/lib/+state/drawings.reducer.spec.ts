@@ -33,6 +33,7 @@ import {
   DrawingsState,
   initialState,
   drawingsReducer,
+  getFirstDrawingId
 } from './drawings.reducer';
 import { Drawing } from '../models/drawing-model';
 import { StateService } from '../application-services/state.service';
@@ -623,6 +624,26 @@ describe('Drawings Reducer', () => {
       const result = drawingsReducer(initialState, action);
 
       expect(result).toBe(initialState);
+    });
+  });
+
+  describe('getFirstDrawingId()',() => {
+    it('should return the drawing Id of the first digital drawing', () => {
+      const mockDrawingList = [
+          { id:'No-drawingId', order: 1000000 },
+          { id: 'drawing-1', order: 1 },
+          { id: 'drawing-2', order: 2 },
+        ];
+      const result = getFirstDrawingId(mockDrawingList);
+      expect(result).toEqual('drawing-1');
+    });
+
+    it('should return the drawing Id of \'No Drawing\' if no digital drawing is present', () => {
+      const mockDrawingList = [
+        { id:'No-drawingId', order: 1000000 }
+      ];
+      const result = getFirstDrawingId(mockDrawingList);
+      expect(result).toEqual('No-drawingId');
     });
   });
 });

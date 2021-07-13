@@ -7,10 +7,16 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
 import * as _ from 'lodash';
 
 import { EstimateCloseoutComponent } from './estimate-closeout.component';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { MockDirective } from 'ng-mocks';
 
 describe('EstimateCloseoutComponent', () => {
   const closeoutFacade: CloseoutFacade = <any>{
+    loadEquipment() {},
     loadFinalPricingUsingLineItemData() {},
+    loadGeneralExpense() {},
     loadLaborDetailFromLineItem() {},
     loadSub() {},
     loadTotalLabor() {},
@@ -88,12 +94,13 @@ describe('EstimateCloseoutComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      declarations: [EstimateCloseoutComponent],
+      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      declarations: [EstimateCloseoutComponent, MockDirective(SpinnerDirective),],
       providers: [
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: CloseoutStateService, useFactory: () => closeoutStateService },
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });
@@ -164,7 +171,7 @@ describe('EstimateCloseoutComponent', () => {
     expect(laborDetailSpy).toHaveBeenCalledWith('test');
   });
 
-  it('should load total labor and final pricing using estimate line item data when required fields have values', () => {
+  it('should load closeout related data using estimate line item data when required fields have values', () => {
     const createdModel: BreakdownsPayload = {
       drawingBreakdowns: [{ name: 'drawings', summaryLaborHours: 1.66 }],
       systemBreakdowns: [],
@@ -174,7 +181,6 @@ describe('EstimateCloseoutComponent', () => {
     };
 
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
-
 
     const closeoutFacade = TestBed.inject(CloseoutFacade);
     spyOnProperty(closeoutFacade, 'lineItemTotalLabor$').and.returnValue(of(1.66));

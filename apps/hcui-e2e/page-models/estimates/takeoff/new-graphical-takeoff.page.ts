@@ -25,8 +25,8 @@ export class NewGraphicalTakeoffPage {
       )).get(0);
   CircleShape = element(by.id('canvasToolCircle'));
   CommitButton = element(by.id('submitQuantityForm-takeoff-add-item'));
-  CreateAndCommitGraphicalButton = element(by.id('submitQuantityForm-takeoff-add-custom-item-graphical'));
-  CreateAndCommitFullScreenButton = element(by.id('submitQuantityForm-takeoff-add-custom-item-nongraphical'));
+  CreateAndCommitGraphicalButton = element(by.id('submitButton'));
+  CreateAndCommitFullScreenButton = element(by.id('submitButton'));
   CreateItemButton = element(by.id('commonButtonContainer'));
   ContentSource = element(by.id('contentSearchContainer')).element(by.id('content-sources'));
   ContentSourceToSelect = element.all(by.css('[class="ng-option-label"]'));
@@ -35,6 +35,8 @@ export class NewGraphicalTakeoffPage {
     by.css('[class="dx-texteditor-input"]'));
   EnterQuantityCustomItemGraphicalTextbox = element(by.id('quantityInput-takeoff-add-custom-item-graphical'));
   EnterQuantityCustomItemFullScreenTextbox = element(by.id('quantityInput-takeoff-add-custom-item-nongraphical'));
+  FavoritesIcon = element(by.id('favoritesTakeoff'));
+  FavoritesChevronRightIcon = element.all(by.css('[class="category-toggle-arrow ticons ticons-chevron_right"]')).get(0);
   FirstRecordReturnedFromSearch = element(by.id('contentSearchContainer')).all(by.css('[data-test-row="0"]')).get(0);
   MeasureType = element(by.id('measureTypeSelect'));
   MeasureTypeToSelect = element.all(by.css('[class="ng-option-label"]'));
@@ -77,6 +79,14 @@ export class NewGraphicalTakeoffPage {
 
   public async ClickCreateItemButton() {
     await this.EventHandler.Click(this.CreateItemButton);
+  }
+  
+  public async ClickFavoritesIcon() {
+    await this.EventHandler.Click(this.FavoritesIcon);
+  }
+
+  public async ClickFavoritesChevronRightIcon() {
+    await this.EventHandler.Click(this.FavoritesChevronRightIcon);
   }
 
   public async ClickMeasureType() {

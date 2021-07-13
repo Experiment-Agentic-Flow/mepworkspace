@@ -14,7 +14,8 @@ import { DrawingListComponent } from './components/drawing-list/drawing-list.com
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
 import { UniqueDrawingNameValidatorDirective } from './components/drawing-list-item/unique-drawing-name.directive';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-
+import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
+import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 
 @NgModule({
   imports: [
@@ -30,14 +31,15 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
     DxButtonModule,
     DxTextBoxModule,
     DxTooltipModule,
+    NgbTooltipModule,
     DxFileUploaderModule,
     DxCheckBoxModule,
     DxButtonModule,
     NgSelectModule,
     UtilsCommonModule
   ],
-  declarations: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, FileUploadServerlessComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingListItemComponent],
-  exports: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, FileUploadServerlessComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent],
+  declarations: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingListItemComponent, DrawingTabComponent, FileUploadServerlessComponent],
+  exports: [DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent, DrawingListActionsComponent, UniqueDrawingNameValidatorDirective, DrawingListComponent, DrawingTabComponent, FileUploadServerlessComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

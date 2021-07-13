@@ -26,6 +26,7 @@
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "All",
+  "add": "Add",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -79,7 +80,8 @@
     "estimateUpdated": "Estimate updated",
     "estimateCreated": "Estimate created",
     "languageGermanSwitzerland": "German (Switzerland)",
-    "languageFrenchSwitzerland": "French (Switzerland)"
+    "languageFrenchSwitzerland": "French (Switzerland)",
+    "laborUnitsUpdateError": "Failed to update the labour units"
   },
   "menu": {
     "drawings": "Drawings",
@@ -318,7 +320,7 @@
     "continue": "Continue",
     "searchByDrawingName": "Search by drawing name",
     "uploaded": "Uploaded",
-     "scheduleItems": "Next: Schedule Items",
+    "scheduleItems": "Next: Schedule Items",
     "selectSystems": "Next: Systems",
     "continueWithoutDrawings": "Continue without drawings",
     "deleteDrawing": "Delete drawing",
@@ -338,7 +340,7 @@
       "title": "Calibrate Drawing",
       "message": "Click on the drawing to draw the distance between two known points.",
       "labelUS": "Distance In Feet",
-      "labelMetric": "Distance In Meters",
+      "labelMetric": "Distance In Metres",
       "placeholder": "Enter Distance",
       "setScale": "Set Scale"
     }
@@ -352,6 +354,7 @@
     "amp": "Account Management",
     "myContent": "My Content",
     "companySettings": "Company Settings",
+    "graphicalTakeoffSettings": "Graphical Takeoff Settings",
     "contacts": "Contacts",
     "sites": "Sites"
   },
@@ -476,7 +479,8 @@
         "totalIndirectLaborHours": "Total Indirect Labour Hours",
         "totalIndirectLaborCost": "Total Indirect Labour Cost",
         "deleteIndirectLabor": "Delete Indirect Labour"
-      }
+      },
+      "backToLabor":"Bact to Labour"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Add Sub-contractor Group",
@@ -629,7 +633,7 @@
     "drawingScale": {
       "noScaleSet": "No Scale Set",
       "isometricScaleName":"Not To Scale / Isometric",
-      "meters": "Meter",
+      "meters": "Metre",
       "feet": "Feet"
     },
     "filterList": "Filter list",
@@ -654,7 +658,8 @@
       "nameLabel": "Name",
       "namePlaceholder": "Enter name",
       "nameRequired": "Name is required",
-      "scaleLabel": "Scale"
+      "scaleLabel": "Scale",
+      "doNotAskAgainThisSession": "Don't ask me again this session"
     },
     "deleteTakeoff": {
       "title": "Delete Takeoff",
@@ -675,7 +680,7 @@
     "itemDescriptionRequired": "Description is required",
     "priceValidationMessage": "Price must be a number between 0.00 and 99999.00",
     "priceLaborValidationMessage": "Price/Labour Unit must be a number greater than 0",
-
+    "changeNotSavedMessage":"Changes could not be saved",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Catalogue Number",
@@ -728,7 +733,8 @@
       "noAssemblyItems": "No assembly items found",
       "itemIs": "Item Is",
       "assemblyIs": "Assembly Is",
-      "sizeRequired": "Size is required"
+      "sizeRequired": "Size is required",
+      "addAssemblyItem": "Add Assembly Item"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
@@ -777,7 +783,7 @@
     "canBeginTakeoff": "can begin takeoff",
     "annotateOnDrawingMessage": "You may annotate on the drawing anytime, without needing to set your scale.",
     "customDrawingNotification": "Click to draw a distance on the drawing. Enter the dimension of the known length.",
-     "clickYellowButton": "Click the yellow \"Start Takeoff\" button",
+    "clickYellowButton": "Click the yellow \"Start Takeoff\" button",
     "toBeginTakeoff": " to begin taking off items.",
     "clickSummaryToReview": "After you are done with takeoff, click Summary to review a full bill of material.",
     "grid": {
@@ -808,7 +814,7 @@
       "zoomOut": "Zoom Out",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right"
-         },
+    },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
       "addDrawing": "Add a Drawing",
@@ -909,6 +915,8 @@
     "industryResetError": "An error occurred, please try again."
   },
   "itemManager": {
+    "contentLanguage": "Content language",
+    "select": "Select...",
     "namePlaceholder": "Enter name",
     "industry": "Industry",
     "addFavoriteListError": "An error occured while saving the favourite list. Please try again.",
@@ -959,7 +967,12 @@
       "addToListButton": "Add To List",
       "createList": "Create List",
       "editList": "Edit List",
-      "duplicateNameMessage": "Please enter a unique favourite list name."
+      "duplicateNameMessage": "Please enter a unique favourite list name.",
+      "seed": {
+        "editItemTooltip": "Trimble-provided lists cannot be edited",
+        "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
+        "disabledButton": "Trimble-provided lists cannot be updated"
+      }
     },
     "deleteFolderDialog": {
       "title": "Delete Folder?",
@@ -1006,10 +1019,8 @@
     "trialExpiredLn1": "Your 60 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
     "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab.",
     "trialExpiredHeaderMessage": "We would hate to see you go!",
-    "trialExpiredTruEstMessage": "Your free trial has expired, but don't let your time with Estimation MEP come to an end! Click the button below to get an annual subscription.",
-    "trialExpiredMetricsMessage": "Your free trial has expired, but don't let your time with Metrics MEP come to an end! Click the button below to get an annual subscription to Metrics MEP.",
-    "subscribeTruEstMessage": "Subscribe to Estimation MEP",
-    "subscribeMetricsMessage": "Subscribe to Metrics MEP"
+    "trialExpiredEstimationMessage": "Your free trial has expired, but don't let your time with Estimation MEP come to an end! Click the button below to get an annual subscription.",
+    "subscribeEstimationMessage": "Subscribe to Estimation MEP"
   },
   "customer": {
     "customerSelected": "Customer Selected",
@@ -1577,6 +1588,7 @@
   "toolbarTemplates": {
     "editItemTooltip": "Edit Item",
     "deleteItemTooltip": "Delete Item",
+    "removeItemTooltip": "Remove Item",
     "importList": "Import List"
   },
   "leftNavigation":{
@@ -1595,20 +1607,25 @@
     "contacts":"Contacts",
     "sites":"Sites"
   },
-  "userSettings":{
-    "title":"Settings",
-    "userSettings":"User Settings",
+  "canvasSettings": {
+    "title": "Settings",
+    "userSettings": "User Settings",
     "verticalLength": "Vertical Length",
-    "elevation":"Elevation",
-    "adder":"Adder",
-    "adderValue":"Adder Value",
-    "showOnCanvas":"Show On Drawing",
-    "enterOnlyNumber":"Enter only numbers",
+    "elevation": "Elevation",
+    "adder": "Adder",
+    "adderValue": "Adder Value",
+    "showOnCanvas": "Show On Drawing",
     "verticalLengthRequired": "Vertical Length is required",
     "adderValueRequired": "Adder Value is required",
     "showOnCanvasRequired": "Show On Drawing is required",
-    "minValueForAdderValue":"Minimum value should be 0",
-    "maxValueForAdderValue":"Maximum value should be 50",
-    "userSettingssavedSuccess":"saved successfully"
+    "adderValueValidation": "Adder value must be a number greater than or equal to 0",
+    "saveUserAppSettingsSuccess": "Saved successfully",
+    "saveUserAppSettingsError": "Failed to save user app settings"
+  },
+  "polarSettings": {
+    "polarSettings": "Polar Settings",
+    "polarAngles": "Polar Angles",
+    "polarCountEnabled": "Turn Polar Mode off while counting",
+    "polarAngleRequired": "Polar Angle is required"
   }
 }
