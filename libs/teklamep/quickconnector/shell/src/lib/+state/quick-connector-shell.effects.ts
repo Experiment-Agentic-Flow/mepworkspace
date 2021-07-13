@@ -47,7 +47,7 @@ export class QCEffects {
         const ids = [];
         action.solutions.forEach(solution =>
           solution.uniqueArticleData.forEach(data => {
-            if (!ids.includes(data.trimbleId)) {
+            if (data.trimbleId != "" && !ids.includes(data.trimbleId)) {
               ids.push(data.trimbleId);
             }
           })
