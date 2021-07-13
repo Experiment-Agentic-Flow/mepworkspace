@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, CUSTOM_ELEMENTS_SCHEMA  } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Route, RouterModule } from '@angular/router';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -36,6 +36,7 @@ export const settingsRoutes: Route[] = [
   ],
   declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent, SymbolPointsComponent],
   exports: [SettingsManagementComponent, RouterModule],
-  providers: [SettingsResolverService]
+  providers: [SettingsResolverService],
+  schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
 })
 export class SharedSettingsFeatureModule { }

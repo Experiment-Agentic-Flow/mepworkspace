@@ -16,7 +16,6 @@ export class SymbolPointsComponent implements OnInit, OnDestroy {
   selectedSymbolPoints: any = [];
   symbolPoints = [];
   symbolPointsDataSource: any = [];
-  selectedSymbolPointIds$: Observable<any[]>;
   alive = true;
   constructor(
     private stateService: StateService
@@ -43,7 +42,7 @@ export class SymbolPointsComponent implements OnInit, OnDestroy {
   };
   
   // for updating symbol points
-  onUpdateSymbolPoints($event){
+  onUpdateSymbolPoints(){
     this.stateService.updateSelectedSymbolPointIds(this.selectedSymbolPoints);
   };
 
