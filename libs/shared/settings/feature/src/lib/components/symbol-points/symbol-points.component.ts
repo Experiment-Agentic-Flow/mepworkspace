@@ -47,12 +47,12 @@ export class SymbolPointsComponent implements OnInit, OnDestroy {
   };
 
   onCheckboxChange(symbolPoint){
-    if(symbolPoint.removedItems.length){
+    if(symbolPoint.removedItems && symbolPoint.removedItems.length){
       const symbolPointIndex = this.selectedSymbolPoints.findIndex((id) => id === symbolPoint.removedItems[0].id);
       if(symbolPointIndex !== -1){
         this.selectedSymbolPoints.splice(symbolPointIndex, 1);
       }
-    }else if(symbolPoint.addedItems.length){
+    }else if(symbolPoint.addedItems && symbolPoint.addedItems.length){
       this.selectedSymbolPoints.push(symbolPoint.addedItems[0].id);
     }   
   };

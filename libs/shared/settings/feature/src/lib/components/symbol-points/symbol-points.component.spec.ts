@@ -66,31 +66,48 @@ describe('SymbolPointsComponent', () => {
     const testFixture = TestBed.createComponent(SymbolPointsComponent);
     const component = testFixture.componentInstance;
     testFixture.detectChanges();
-    component.selectedSymbolPoints = ['1','2'];
-    const symbolPoint = { addedItems: [{fileType: "svg",
-      id: "4",
+    component.selectedSymbolPoints = [];
+    const symbolPoint = 
+    { removedItems: [],
+      addedItems: [{fileType: "svg",
+      id: '4',
       name: "_V3 New",
       tags: [],
       url: ""}]};
-      component.onCheckboxChange(symbolPoint);
-      component.selectedSymbolPoints.push(symbolPoint.addedItems[0]);
-      expect(component.selectedSymbolPoints).toEqual(['1', '2','4']);
-    });
-    it('should compare and remove selected symbolpoints', ()=> {
-      const testFixture = TestBed.createComponent(SymbolPointsComponent);
-      const component = testFixture.componentInstance;
-      testFixture.detectChanges();
-      component.selectedSymbolPoints = ['1','2'];
-      const symbolPoint = {
-        removedItems:[{fileType: "svg",
-        id: "1",
-        name: "_V3 old",
-        tags: [],
-        url: ""
-      }]};
-      component.onCheckboxChange(symbolPoint);
-      component.selectedSymbolPoints.splice(0,1);
-      expect(component.selectedSymbolPoints).toEqual(['2']);
-    })
+    component.onCheckboxChange(symbolPoint);
+    console.log(component.selectedSymbolPoints);
+    expect(component.selectedSymbolPoints).toEqual(['4']);
+  });
+
+  it('should compare and remove selected symbolpoints', ()=> {
+    const testFixture = TestBed.createComponent(SymbolPointsComponent);
+    const component = testFixture.componentInstance;
+    testFixture.detectChanges();
+    component.selectedSymbolPoints = ['1','2'];
+    const symbolPoint = {
+      removedItems:[{fileType: "svg",
+      id: "1",
+      name: "_V3 old",
+      tags: [],
+      url: ""
+    }]};
+    component.onCheckboxChange(symbolPoint);
+    expect(component.selectedSymbolPoints).toEqual(['2']);
+  });
   
+  it('should compare and remove selected symbolpoints', ()=> {
+    const testFixture = TestBed.createComponent(SymbolPointsComponent);
+    const component = testFixture.componentInstance;
+    testFixture.detectChanges();
+    component.selectedSymbolPoints = ['1','2'];
+    const symbolPoint = {
+      removedItems:[{fileType: "svg",
+      id: "3",
+      name: "_V3 old",
+      tags: [],
+      url: ""
+    }]};
+    component.onCheckboxChange(symbolPoint);
+    expect(component.selectedSymbolPoints).toEqual(['1','2']);
+  });
 });
