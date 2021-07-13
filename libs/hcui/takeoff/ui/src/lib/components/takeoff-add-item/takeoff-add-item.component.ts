@@ -54,9 +54,9 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   }
 
   public get submitDisabled() {
-    return !this.quantityControl ||
+    return this.itemForm && this.itemForm.invalid || (!this.quantityControl ||
       (!this.quantityControl.value && this.quantityControl.value !== 0) ||
-      this.quantityControl.invalid || this.quantityControl.errors;
+      this.quantityControl.invalid || this.quantityControl.errors);
   }
 
   priceLaborQuantity: PriceLaborQuantity;
@@ -81,7 +81,7 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   }
 
   sizeRequiredValidator(control: AbstractControl) {
-    if (this.sizes?.length > 1 && !this.itemForm?.controls['selectedSizeFormControl']?.value) {
+    if (this.sizes?.length > 1 && !control.value) {
       return { required: true };
     }
     return null;
