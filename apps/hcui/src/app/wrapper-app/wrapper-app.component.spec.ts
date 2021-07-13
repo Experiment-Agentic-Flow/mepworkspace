@@ -121,7 +121,7 @@ describe('WrapperAppComponent', () => {
       fixture.detectChanges();
 
       router.navigate([route]).then(() => {
-        expect(component.displaySidebar).toEqual(false);
+        expect(component.isSidebarShown).toEqual(false);
         done();
       });
     });
@@ -138,7 +138,7 @@ describe('WrapperAppComponent', () => {
       fixture.detectChanges();
 
       router.navigate([route]).then(() => {
-        expect(component.hasMarginTop).toEqual(true);
+        expect(component.isMarginTopShown).toEqual(true);
         done();
       });
     });
@@ -154,7 +154,7 @@ describe('WrapperAppComponent', () => {
     fixture.detectChanges();
 
     router.navigate(['/takeoff']).then(() => {
-      expect(component.displaySidebar).toEqual(true);
+      expect(component.isSidebarShown).toEqual(true);
       expect(document.body.style.height).toEqual('100%');
       done();
     });
