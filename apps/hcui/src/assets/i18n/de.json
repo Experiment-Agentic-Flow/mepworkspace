@@ -735,7 +735,8 @@
       "noAssemblyItems": "Keine Baugruppenelemente gefunden",
       "itemIs": "Artikel ist",
       "assemblyIs": "Baugruppe ist",
-      "sizeRequired": "Abmessung ist erforderlich"
+      "sizeRequired": "Abmessung ist erforderlich",
+      "addItemToAssembly": "Baugruppenelement hinzufügen"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
