@@ -6,7 +6,7 @@ import { WrapperAppComponent } from './wrapper-app.component';
 import { Component } from '@angular/core';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MenuType } from '@hcworkspace/data-models/estimate-models';
+import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 
 @Component({ selector: 'mep-root', template: '' })
 class AppStubComponent {}
@@ -23,15 +23,6 @@ describe('WrapperAppComponent', () => {
   const routesWithMarginTop = ['/drawings', '/systems'];
 
   beforeEach(async () => {
-    routes = [
-      { path: 'takeoff', component: StubComponent },
-      { path: 'eula', component: StubComponent },
-      { path: 'region', component: StubComponent },
-      { path: 'customers', component: StubComponent },
-      { path: 'eula/download', component: StubComponent },
-      { path: 'companysettings', component: StubComponent },
-    ];
-
     const licenseFacadeStub: LicenseFacade = <any>{
       get featureNewApplicationNavigation$() {
         return EMPTY;
@@ -43,13 +34,36 @@ describe('WrapperAppComponent', () => {
     routes = [
       { path: 'takeoff', component: StubComponent },
       { path: 'ticksheet', component: StubComponent },
-      { path: 'eula', component: StubComponent },
+      {
+        path: 'eula',
+        component: StubComponent,
+        data: {
+          menuType : MenuType.Home,
+          topBarElements: <TopBarElements>{
+            isGainsightIconHidden: true,
+            isSettingsCogHidden: true,
+            isMenuIconAndEstimateNameHidden: true,
+          },
+        },
+      },
       { path: 'region', component: StubComponent },
       { path: 'customers', component: StubComponent },
       { path: 'estimate-takeoff', component: StubComponent, data: { menuType: MenuType.Estimates } },
-      { path: 'eula/download', component: StubComponent },
+      {
+        path: 'eula/download',
+        component: StubComponent,
+        data: {
+          topBarElements: <TopBarElements>{
+            isGainsightIconHidden: false,
+            isSettingsCogHidden: false,
+            isMenuIconAndEstimateNameHidden: true,
+          },
+        },
+      },
       { path: 'systems', component: StubComponent },
       { path: 'drawings', component: StubComponent },
+      { path: 'companysettings', component: StubComponent },
+      { path: 'apiError', component: StubComponent },
     ];
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule.withRoutes(routes)],
