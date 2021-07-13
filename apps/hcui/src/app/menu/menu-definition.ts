@@ -78,7 +78,7 @@ export class MenuDefinition {
   estimateTakeoff() {
     const menuTakeoff = new Menu();
     menuTakeoff.text = this.translocoService.translate('leftNavigation.takeoff');
-    menuTakeoff.link = '/estimate-takeoff/search';
+    menuTakeoff.link = '/estimate-takeoff/audit-trail';
     menuTakeoff.id = 'menuEstimateTakeoff';
     menuTakeoff.icon = 'icon-takeoff.svg';
     menuTakeoff.items = [];
