@@ -8,10 +8,34 @@ import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AssemblyQuantityCellTemplateComponent } from './components/assembly-details/templates/assembly-quantity-cell-template.component';
+import { DxDataGridModule } from 'devextreme-angular';
 
 @NgModule({
-  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule.init(), HcuiSharedUiModule, HcuiSharedFeatureModule],
-  declarations: [AssemblyDetailsComponent, TakeoffAddCustomItemComponent, TakeoffAddItemComponent],
-  exports: [AssemblyDetailsComponent, TakeoffAddCustomItemComponent, TakeoffAddItemComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init(),
+    HcuiSharedUiModule,
+    HcuiSharedFeatureModule,
+    NgSelectModule,
+    ReactiveFormsModule,
+    DxDataGridModule,
+  ],
+  declarations: [
+    AssemblyDetailsComponent,
+    TakeoffAddCustomItemComponent,
+    TakeoffAddItemComponent,
+    AssemblyQuantityCellTemplateComponent,
+  ],
+  exports: [
+    AssemblyDetailsComponent,
+    TakeoffAddCustomItemComponent,
+    TakeoffAddItemComponent,
+    AssemblyQuantityCellTemplateComponent,
+  ],
 })
 export class HcuiTakeoffUiModule {}

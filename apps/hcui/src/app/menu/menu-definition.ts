@@ -26,15 +26,6 @@ export class MenuDefinition {
     return menuEstimates;
   }
 
-  contracts() {
-    const menuContracts = new Menu();
-    menuContracts.text = this.translocoService.translate('leftNavigation.contracts');
-    menuContracts.link = '/contracts';
-    menuContracts.id = 'menuContracts';
-    menuContracts.icon = 'icon-contracts.svg';
-    menuContracts.items = [];
-    return menuContracts;
-  }
   drawings() {
     const menuDrawing = new Menu();
     menuDrawing.text = this.translocoService.translate('leftNavigation.drawings');
@@ -87,7 +78,7 @@ export class MenuDefinition {
   estimateTakeoff() {
     const menuTakeoff = new Menu();
     menuTakeoff.text = this.translocoService.translate('leftNavigation.takeoff');
-    menuTakeoff.link = '/estimate-takeoff/search';
+    menuTakeoff.link = '/estimate-takeoff/audit-trail';
     menuTakeoff.id = 'menuEstimateTakeoff';
     menuTakeoff.icon = 'icon-takeoff.svg';
     menuTakeoff.items = [];
@@ -195,5 +186,17 @@ export class MenuDefinition {
     menuCloseOut.items.push(this.finalPricing());
 
     return menuCloseOut;
+  }
+
+  oldCloseout() {
+    const menuOldCloseOut = new Menu();
+    menuOldCloseOut.text = this.translocoService.translate('leftNavigation.closeout');
+
+    menuOldCloseOut.link = '/closeout';
+    menuOldCloseOut.id = 'menuCloseout';
+    menuOldCloseOut.icon = 'icon-closeout.svg';
+    menuOldCloseOut.items = [];
+
+    return menuOldCloseOut;
   }
 }

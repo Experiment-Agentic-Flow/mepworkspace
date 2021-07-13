@@ -1,14 +1,14 @@
 import { createAction, props, union } from '@ngrx/store';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { ContentItemSize, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 
-export const assemblyQuantityChangedCalculationSuccess = createAction(
+export const calculateAssemblyPriceLaborSuccess = createAction(
   '[EstimateTakeoff] Assembly Quantity Changed Calculation Success',
   props<{ calculated: AssemblyPriceLabor }>()
 );
 
-export const assemblyQuantityChangedCalculationFailed = createAction(
+export const calculateAssemblyPriceLaborFailed = createAction(
   '[EstimateTakeoff] Assembly Quantity Changed Calculation Failed'
 );
 
@@ -71,9 +71,24 @@ export const updateLineItemQuantity = createAction(
 
 export const updateLineItemQuantitySuccess = createAction('[EstimateTakeoff] Update Line Item Quantity Success');
 
+export const setAvailableLineItemSizes = createAction(
+  '[EstimateTakeoff] Set Available Line Item Sizes',
+  props<{ sizes: ContentItemSize[] }>()
+);
+
+export const setSelectedLineItemSize = createAction(
+  '[EstimateTakeoff] Select Estimate Line Item Size',
+  props<{ size: string }>()
+);
+
+export const updateAssemblyItem = createAction(
+  '[EstimateTakeoff]  Updating an Assembly Item',
+  props<{ assemblyItem: EstimateLineItem }>()
+);
+
 const estimateTakeoffActions = union({
-  assemblyQuantityChangedCalculationSuccess,
-  assemblyQuantityChangedCalculationFailed,
+  calculateAssemblyPriceLaborSuccess,
+  calculateAssemblyPriceLaborFailed,
   clearSelectedLineItem,
   createLineItem,
   createLineItemSuccess,
@@ -90,7 +105,9 @@ const estimateTakeoffActions = union({
   updateSelectedLineItemQuantity,
   updateLineItemQuantity,
   updateLineItemQuantitySuccess,
+  setAvailableLineItemSizes,
+  setSelectedLineItemSize,
+  updateAssemblyItem,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
-

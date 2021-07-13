@@ -10,7 +10,6 @@ describe('RegionalSettingsService', () => {
   beforeEach(() => {
     const appSettingsstateServiceStub: AppSettingsStateService = <any>{
       createLuckinsCustomer: () => {},
-      createContractManagementDb: () => {},
       selectedCustomer$: of(<any>{ accountId: '123', accountName: 'name' })
     };
 
@@ -31,10 +30,8 @@ describe('RegionalSettingsService', () => {
   it('should return luckins identifiers for "UK" region', () => {
     const service: RegionalSettingsService = TestBed.inject(RegionalSettingsService);
     const identifier = '12333';
-    const contractManagementEnabled = true;
     const appSettingsStateService = TestBed.inject(AppSettingsStateService) as AppSettingsStateService;
     spyOn(appSettingsStateService, 'createLuckinsCustomer').and.returnValue(of(identifier));
-    spyOn(appSettingsStateService, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
 
     const ukSettings = [];
     service.buildSettings('UK').subscribe(value => {
@@ -44,45 +41,11 @@ describe('RegionalSettingsService', () => {
     expect(ukSettings[0].luckinsIdentifier).toEqual(identifier);
   });
 
-  using
-  .cases('UK', 'CH')
-  .it('should create Contract Management DB for UK and CH', (region:Region) => {
-    const service: RegionalSettingsService = TestBed.inject(RegionalSettingsService);
-    const identifier = '12333';
-    const contractManagementEnabled = true ;
-    const appSettingsStateService = TestBed.inject(AppSettingsStateService) as AppSettingsStateService;
-    spyOn(appSettingsStateService, 'createLuckinsCustomer').and.returnValue(of(identifier));
-    spyOn(appSettingsStateService, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
-
-    const settings = [];
-    service.buildSettings(region).subscribe(value => {
-      settings.push(value);
-    });
-    expect(settings).not.toBeNull();    
-    expect(settings[0].contractManagementEnabled).toEqual(contractManagementEnabled);
-  });
-
-  using
-  .cases('US', 'CA')
-  .it('should not create Contract Management DB for US and CA', (region:Region) => {
-    const service: RegionalSettingsService = TestBed.inject(RegionalSettingsService);
-    const appSettingsStateService = TestBed.inject(AppSettingsStateService) as AppSettingsStateService;
-    spyOn(appSettingsStateService, 'createContractManagementDb');
-
-    const settings = [];
-    service.buildSettings(region).subscribe(value => {
-      settings.push(value);
-    });
-    expect(appSettingsStateService.createContractManagementDb).not.toHaveBeenCalled();
-  });
-
   it('should throw an error if identifier is undefined for "UK" region', () => {
     const service: RegionalSettingsService = TestBed.inject(RegionalSettingsService);
     const identifier = undefined;
-    const contractManagementEnabled = true;
     const appSettingsStateService = TestBed.inject(AppSettingsStateService) as AppSettingsStateService;
     spyOn(appSettingsStateService, 'createLuckinsCustomer').and.returnValue(of(identifier));
-    spyOn(appSettingsStateService, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
 
     const ukSettings = [];
     service.buildSettings('UK').subscribe({
@@ -93,27 +56,6 @@ describe('RegionalSettingsService', () => {
 
     expect(ukSettings.length).toEqual(1);
     expect(ukSettings[0] === 'Luckins identifier is invalid!');
-  });
-
-  using
-  .cases('UK', 'CH')
-  .it('should throw an error if the response from Contract Management is undefined for "UK" and "CH" region', (region:Region) => {
-    const service: RegionalSettingsService = TestBed.inject(RegionalSettingsService);
-    const identifier = '12333';
-    const contractManagementEnabled = undefined;
-    const appSettingsStateService = TestBed.inject(AppSettingsStateService) as AppSettingsStateService;
-    spyOn(appSettingsStateService, 'createLuckinsCustomer').and.returnValue(of(identifier));
-    spyOn(appSettingsStateService, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
-
-    const ukSettings = [];
-    service.buildSettings(region).subscribe({
-      error: value => {
-        ukSettings.push(value);
-      }
-    });
-
-    expect(ukSettings.length).toEqual(1);
-    expect(ukSettings[0] === 'Contract management database creation failed!');
   });
 
   it('should return USSettings typeof object for "US" region', () => {
@@ -154,7 +96,6 @@ describe('RegionalSettingsService', () => {
   it('should include the created UK Luckins identifier when the region is UK', () => {
     const appSettingsStateService = TestBed.inject(AppSettingsStateService) as AppSettingsStateService;
     appSettingsStateService.selectedCustomer$ = of(<any>{ accountName: '' });
-    appSettingsStateService.createContractManagementDb = () => of(false);
     appSettingsStateService.createLuckinsCustomer = jasmine
       .createSpy('createLuckinsCustomer')
       .withArgs(jasmine.any(String), 'UK')
@@ -178,8 +119,6 @@ describe('RegionalSettingsService', () => {
       if (region === 'DECH') return of(identifierDE);
       else if (region === 'FRCH') return of(identifierFR);
     });
-    const contractManagementEnabled = true;
-    spyOn(appSettingsStateService, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
 
     const chSettings = [];
     service.buildSettings('CH').subscribe(value => {
@@ -198,8 +137,6 @@ describe('RegionalSettingsService', () => {
       if (region === 'DECH') return of(undefined);
       else if (region === 'FRCH') return of('identifierFR');
     });
-    const contractManagementEnabled = undefined;
-    spyOn(appSettingsStateService, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
 
     const chSettings = [];
     service.buildSettings('CH').subscribe({
@@ -219,8 +156,6 @@ describe('RegionalSettingsService', () => {
       if (region === 'DECH') return of('identifierDE');
       else if (region === 'FRCH') return of(undefined);
     });
-    const contractManagementEnabled = undefined;
-    spyOn(appSettingsStateService, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
 
     const chSettings = [];
     service.buildSettings('CH').subscribe({
@@ -237,19 +172,16 @@ describe('RegionalSettingsService', () => {
     const service: RegionalSettingsService = TestBed.inject(RegionalSettingsService);
     const appSettingsStateService = TestBed.inject(AppSettingsStateService) as AppSettingsStateService;
     spyOn(appSettingsStateService, 'createLuckinsCustomer');
-    spyOn(appSettingsStateService, 'createContractManagementDb');
 
     const ukSettings = [];
     service
-      .buildSettings('UK', <EUSettings>{ luckinsIdentifier: '123456', contractManagementEnabled: true })
+      .buildSettings('UK', <EUSettings>{ luckinsIdentifier: '123456'})
       .subscribe(value => {
         ukSettings.push(value);
       });
 
     expect(ukSettings.length).toEqual(1);
     expect(ukSettings[0].luckinsIdentifier).toEqual('123456');
-    expect(ukSettings[0].contractManagementEnabled).toBeTruthy();
     expect(appSettingsStateService.createLuckinsCustomer).not.toHaveBeenCalled();
-    expect(appSettingsStateService.createContractManagementDb).not.toHaveBeenCalled();
   });
 });

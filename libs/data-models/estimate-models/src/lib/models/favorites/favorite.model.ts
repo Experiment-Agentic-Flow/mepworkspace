@@ -1,22 +1,25 @@
-import { DiscriminatorIndustry } from "../discriminator.model";
+import { Catalog } from "../catalog";
+import { ContentLanguage, DiscriminatorIndustry } from "../discriminator.model";
 import { Region } from "../settings-models/company-settings.model";
 
 
 export class FavoriteViewModel {
   id: string;
+  seedId?: string;
   name: string;
   industry: DiscriminatorIndustry;
   region?: Region;
-  isSeed?: boolean;
+  isSeedData?: boolean;
   companyId?: string;
   sortOrder?: number;
   items?: FavoriteItemViewModel[];
+  language: ContentLanguage;
 }
 
 export class FavoriteItemViewModel {
   id: string;
   sourceId: string;
-  favoriteSource: FavoriteSource;
+  source: Catalog;
   sortOrder: number;
   description: string;
   manufacturer: string;
@@ -25,11 +28,5 @@ export class FavoriteItemViewModel {
   size: string;
 }
 
-export enum FavoriteSource {
-  Assemblies = 'Assemblies',
-  Topaz = 'Topaz',
-  Luckins = 'Luckins',
-  MyContent = 'MyContent',
-  BuildingData = 'BuildingData'
-}
+
 

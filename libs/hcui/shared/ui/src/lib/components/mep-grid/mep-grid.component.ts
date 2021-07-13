@@ -152,6 +152,8 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   }
 
   onToolbarItemClicked(e) {
-    this.gridOptions.toolbarOptions.toolbarItemClicked(e);
+    if(this.gridOptions.toolbarOptions.toolbarItemClicked) {
+      this.gridOptions.toolbarOptions.toolbarItemClicked(e);
+    }
   }
 }

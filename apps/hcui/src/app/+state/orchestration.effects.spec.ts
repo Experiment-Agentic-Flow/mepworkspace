@@ -2,7 +2,7 @@ import { Router } from '@angular/router';
 import { TestBed, inject } from '@angular/core/testing';
 import { OrchestrationEffects } from './orchestration.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, Observable, of } from 'rxjs';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { hot, getTestScheduler } from 'jasmine-marbles';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import {
@@ -11,6 +11,9 @@ import {
   LoadEstimate,
   ApiErrorEstimates,
   EstimateDuplicated,
+  LaborUnitsChanged,
+  ChangeLaborSavingStatus,
+  RevertEditedEstimateLaborUnits,
 } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
@@ -20,16 +23,26 @@ import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/
 import { ROUTER_NAVIGATED, ROUTER_NAVIGATION, ROUTER_REQUEST } from '@ngrx/router-store';
 import * as SearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   ApplyPricingUpdateSuccess,
+  EstimateLineItemPriceUpdate,
+  EstimateLineItemSummaryService,
   LoadContacts as SummaryLoadContactsAction,
 } from '@hcworkspace/hcui/summary/data-access';
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
 import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
+import { MockService } from 'ng-mocks';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import {
+  BuildingDataSearchService,
+  UpdateFittingItemLaborViewModel,
+} from '@hcworkspace/shared/content-providers/building-data/data-access';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -54,13 +67,32 @@ describe('Orchestration effects', () => {
       get featureFlagData$() {
         return EMPTY;
       },
+      featureScheduleItems$: of(false),
     };
 
     const priceLaborServiceStub = <any>{
       calculateTotalPriceLabor(payload: PriceLaborPayload) {},
     };
 
+    const estimateLineItemSummaryServiceStub = MockService(EstimateLineItemSummaryService, {
+      getEstimateLineItemsForPriceUpdate(estimateId: string, catalogs: string[]) {
+        return EMPTY;
+      },
+      applyEstimateLineItemsForPriceUpdate(estimateId: string, updates: EstimateLineItemPriceUpdate[]) {
+        return EMPTY;
+      },
+    });
+
+    const buildingDataSearchServiceStub = MockService(BuildingDataSearchService, {
+      getFittingItemsLaborByLaborUnits(laborUnits: any, fittingItems: UpdateFittingItemLaborViewModel[]) {
+        return EMPTY;
+      },
+    });
+
+    const toastServiceStub = MockService(ToastService);
+
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       providers: [
         OrchestrationEffects,
         { provide: Router, useFactory: () => router },
@@ -69,6 +101,9 @@ describe('Orchestration effects', () => {
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: PriceLaborService, useFactory: () => priceLaborServiceStub },
+        { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
+        { provide: BuildingDataSearchService, useFactory: () => buildingDataSearchServiceStub },
+        { provide: ToastService, useFactory: () => toastServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -292,73 +327,6 @@ describe('Orchestration effects', () => {
     });
   });
 
-  it('should select a drawing if none is selected on navigation to /graphical-takeoff', () => {
-    const drawingsFacade = <any>TestBed.inject(DrawingsFacade);
-    drawingsFacade.allDrawings$ = of([
-      { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
-      { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-      { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
-    ]);
-    drawingsFacade.selectedDrawing$ = of(null);
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-    const routerNavigatedAction = {
-      type: ROUTER_NAVIGATED,
-      payload: {
-        routerState: {
-          url: '/graphical-takeoff',
-        },
-      },
-    };
-
-    actions$ = hot('a', { a: routerNavigatedAction });
-
-    expect(subject.selectDrawingGraphicalTakeoff$).toBeObservable(hot('a', { a: new SelectDrawing('id1') }));
-  });
-
-  it('should not select a drawing if one is already selected on navigation to /graphical-takeoff', () => {
-    const drawingsFacade = <any>TestBed.inject(DrawingsFacade);
-    drawingsFacade.allDrawings$ = of([
-      { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
-      { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-      { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
-    ]);
-    drawingsFacade.selectedDrawing$ = of({ id: 'id1' });
-
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-    const routerNavigatedAction = {
-      type: ROUTER_NAVIGATED,
-      payload: {
-        routerState: {
-          url: '/graphical-takeoff',
-        },
-      },
-    };
-
-    actions$ = hot('a', { a: routerNavigatedAction });
-
-    expect(subject.selectDrawingGraphicalTakeoff$).toBeObservable(hot('-'));
-  });
-
-  it('should not select a drawing if the list of drawings is empty on navigation to /graphical-takeoff', () => {
-    const drawingsFacade = <any>TestBed.inject(DrawingsFacade);
-    drawingsFacade.allDrawings$ = of([]);
-    drawingsFacade.selectedDrawing$ = of({ id: 'id1' });
-
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-    const routerNavigatedAction = {
-      type: ROUTER_NAVIGATED,
-      payload: {
-        routerState: {
-          url: '/graphical-takeoff',
-        },
-      },
-    };
-
-    actions$ = hot('a', { a: routerNavigatedAction });
-
-    expect(subject.selectDrawingGraphicalTakeoff$).toBeObservable(hot('-'));
-  });
-
   it('should be starts with /estimate-takeoff to  dispatch setActivateTakeoff true on ROUTER_NAVIGATION action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
     const routerNavigatedAction = {
@@ -391,23 +359,6 @@ describe('Orchestration effects', () => {
     );
   });
 
-  it('should  not be starts with /estimate-takeoff to dispatch  ContentSearchActions.cancelSearch  on ROUTER_NAVIGATED action', () => {
-    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    spyOnProperty(estimateTakeoffFacade, 'isEstimateTakeoffActivated$').and.returnValue(of(true));
-
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-    const routerNavigatedAction = {
-      type: ROUTER_NAVIGATED,
-      payload: {
-        routerState: {
-          url: '/not/estimate-takeoff',
-        },
-      },
-    };
-    actions$ = hot('a', { a: routerNavigatedAction });
-    expect(subject.clearSearchContent$).toBeObservable(hot('a', { a: SearchActions.cancelSearch() }));
-  });
-
   it('should dispatch [Contacts] loadContacts action on [Summary] loadContacts action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
@@ -416,7 +367,7 @@ describe('Orchestration effects', () => {
     expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction() }));
   });
 
-  describe('hideTakeoffItemSliderAndTakeoffButton$', () => {
+  describe('hideOpenedSlidersAndTakeoffButton$', () => {
     using
       .cases(
         '/estimate-takeoff/audit-trail',
@@ -425,7 +376,7 @@ describe('Orchestration effects', () => {
         '/graphical-takeoff'
       )
       .it(
-        'should dispatch clearSelectedLineItem, toggleAddTakeoffItemSlider and clearSearchResultsKeys when navigating to',
+        'should dispatch clearSelectedLineItem, toggleAddTakeoffItemSlider, toggleManageWbsSlider when navigating to another page',
         (urlValue) => {
           const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
           const routerNavigatedAction = {
@@ -437,26 +388,15 @@ describe('Orchestration effects', () => {
             },
           };
           actions$ = hot('-a', { a: routerNavigatedAction });
-          expect(subject.hideTakeoffItemSliderAndTakeoffButton$).toBeObservable(
+          expect(subject.hideOpenedSlidersAndTakeoffButton$).toBeObservable(
             hot('-(abc)', {
               a: EstimateTakeoffActions.clearSelectedLineItem(),
               b: EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
-              c: SearchActions.clearSearchResultsKeys(),
+              c: WbsActions.toggleManageWbsSlider({ isOpened: false }),
             })
           );
         }
       );
-  });
-
-  describe('clearSearchResultsKeys$', () => {
-    it('should dispatch clearSearchResultsKeys on createLineItemSuccess action', () => {
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      const estimateLineItem: EstimateLineItem = <any>{};
-
-      actions$ = hot('a', { a: EstimateTakeoffActions.createLineItemSuccess({ item: estimateLineItem }) });
-
-      expect(subject.clearSearchResultsKeys$).toBeObservable(hot('a', { a: SearchActions.clearSearchResultsKeys() }));
-    });
   });
 
   describe('graphicalQuantityChanged$', () => {
@@ -525,6 +465,184 @@ describe('Orchestration effects', () => {
       getTestScheduler().flush();
 
       expect(priceLaborService.calculateTotalPriceLabor).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Changing Labor Units', () => {
+    it('should update existing estimate line items labor for US Mechanical estimate', () => {
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'success');
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      spyOn(estimateLineItemSummaryService, 'getEstimateLineItemsForPriceUpdate')
+        .withArgs('testid', [Catalog.BuildingData])
+        .and.returnValue(of([{ itemId: '1', sizeString: 'size-1', catalog: Catalog.BuildingData }]));
+      spyOn(estimateLineItemSummaryService, 'applyEstimateLineItemsForPriceUpdate')
+        .withArgs('testid', [{ itemId: '1', sizeString: 'size-1', catalog: Catalog.BuildingData, labor: 5 }])
+        .and.returnValue(of(true));
+      const buildingDataSearchService = TestBed.inject(BuildingDataSearchService);
+      spyOn(buildingDataSearchService, 'getFittingItemsLaborByLaborUnits')
+        .withArgs(LaborUnits.MCAALabor, [{ id: '1', size: 'size-1' }])
+        .and.returnValue(of([{ id: '1', size: 'size-1', laborHours: 5 }]));
+
+      actions$ = hot('a', {
+        a: new LaborUnitsChanged(<any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor }, LaborUnits.TrimbleLabor),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimates.editEstimateStatus')
+        .and.returnValue('Estimate edited successfully.');
+
+      expect(subject.laborUnitsChanged$).toBeObservable(hot('a', { a: new ChangeLaborSavingStatus(false) }));
+      expect(toastService.success).toHaveBeenCalledWith('Estimate edited successfully.');
+    });
+
+    it('should revert changed labor units for estimate if updating labor existing estimate line item failed', () => {
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      spyOn(estimateLineItemSummaryService, 'getEstimateLineItemsForPriceUpdate')
+        .withArgs('testid', [Catalog.BuildingData])
+        .and.returnValue(of([{ itemId: '1', sizeString: 'size-1', catalog: Catalog.BuildingData }]));
+      spyOn(estimateLineItemSummaryService, 'applyEstimateLineItemsForPriceUpdate')
+        .withArgs('testid', [{ itemId: '1', sizeString: 'size-1', catalog: Catalog.BuildingData, labor: 5 }])
+        .and.returnValue(of(false));
+      const buildingDataSearchService = TestBed.inject(BuildingDataSearchService);
+      spyOn(buildingDataSearchService, 'getFittingItemsLaborByLaborUnits')
+        .withArgs(LaborUnits.MCAALabor, [{ id: '1', size: 'size-1' }])
+        .and.returnValue(of([{ id: '1', size: 'size-1', laborHours: 5 }]));
+
+      actions$ = hot('a', {
+        a: new LaborUnitsChanged(<any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor }, LaborUnits.TrimbleLabor),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimates.laborUnitsUpdateError')
+        .and.returnValue('Failed to update labor units');
+
+      expect(subject.laborUnitsChanged$).toBeObservable(
+        hot('(ab)', {
+          a: new RevertEditedEstimateLaborUnits(<any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor }, false),
+          b: new ChangeLaborSavingStatus(false),
+        })
+      );
+      expect(toastService.error).toHaveBeenCalledWith('Failed to update labor units');
+    });
+
+    it('should not change labor value if no line items available for an estimate', () => {
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'success');
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      spyOn(estimateLineItemSummaryService, 'getEstimateLineItemsForPriceUpdate')
+        .withArgs('testid', [Catalog.BuildingData])
+        .and.returnValue(of(undefined));
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimates.editEstimateStatus')
+        .and.returnValue('Estimate edited successfully.');
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      actions$ = hot('a', {
+        a: new LaborUnitsChanged(<any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor }, LaborUnits.TrimbleLabor),
+      });
+
+      expect(subject.laborUnitsChanged$).toBeObservable(hot('a', { a: new ChangeLaborSavingStatus(false) }));
+      expect(toastService.success).toHaveBeenCalledWith('Estimate edited successfully.');
+    });
+
+    it('should revert changed labor units for estimate if updating labor existing estimate line item failed', () => {
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      spyOn(estimateLineItemSummaryService, 'getEstimateLineItemsForPriceUpdate')
+        .withArgs('testid', [Catalog.BuildingData])
+        .and.returnValue(of([{ itemId: '1', sizeString: 'size-1', catalog: Catalog.BuildingData }]));
+      spyOn(estimateLineItemSummaryService, 'applyEstimateLineItemsForPriceUpdate')
+        .withArgs('testid', [{ itemId: '1', sizeString: 'size-1', catalog: Catalog.BuildingData, labor: 5 }])
+        .and.returnValue(throwError('error'));
+      const buildingDataSearchService = TestBed.inject(BuildingDataSearchService);
+      spyOn(buildingDataSearchService, 'getFittingItemsLaborByLaborUnits')
+        .withArgs(LaborUnits.MCAALabor, [{ id: '1', size: 'size-1' }])
+        .and.returnValue(of([{ id: '1', size: 'size-1', laborHours: 5 }]));
+
+      actions$ = hot('a', {
+        a: new LaborUnitsChanged(<any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor }, LaborUnits.TrimbleLabor),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimates.laborUnitsUpdateError')
+        .and.returnValue('Failed to update labor units');
+
+      expect(subject.laborUnitsChanged$).toBeObservable(
+        hot('(ab)', {
+          a: new RevertEditedEstimateLaborUnits(<any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor }, false),
+          b: new ChangeLaborSavingStatus(false),
+        })
+      );
+      expect(toastService.error).toHaveBeenCalledWith('Failed to update labor units');
+    });
+
+    it('should revert changed labor units for estimate if error occured while getting fitting items labor by labor units', () => {
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      spyOn(estimateLineItemSummaryService, 'getEstimateLineItemsForPriceUpdate')
+        .withArgs('testid', [Catalog.BuildingData])
+        .and.returnValue(of([{ itemId: '1', sizeString: 'size-1', catalog: Catalog.BuildingData }]));
+      const buildingDataSearchService = TestBed.inject(BuildingDataSearchService);
+      spyOn(buildingDataSearchService, 'getFittingItemsLaborByLaborUnits')
+        .withArgs(LaborUnits.MCAALabor, [{ id: '1', size: 'size-1' }])
+        .and.returnValue(throwError('error'));
+
+      actions$ = hot('a', {
+        a: new LaborUnitsChanged(<any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor }, LaborUnits.TrimbleLabor),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimates.laborUnitsUpdateError')
+        .and.returnValue('Failed to update labor units');
+
+      expect(subject.laborUnitsChanged$).toBeObservable(
+        hot('(ab)', {
+          a: new RevertEditedEstimateLaborUnits(<any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor }, false),
+          b: new ChangeLaborSavingStatus(false),
+        })
+      );
+      expect(toastService.error).toHaveBeenCalledWith('Failed to update labor units');
+    });
+
+    it('should revert changed labor units for estimate if error occured while getting estimate line items for estimate', () => {
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      spyOn(estimateLineItemSummaryService, 'getEstimateLineItemsForPriceUpdate')
+        .withArgs('testid', [Catalog.BuildingData])
+        .and.returnValue(throwError('error'));
+
+      actions$ = hot('a', {
+        a: new LaborUnitsChanged(<any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor }, LaborUnits.TrimbleLabor),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimates.laborUnitsUpdateError')
+        .and.returnValue('Failed to update labor units');
+
+      expect(subject.laborUnitsChanged$).toBeObservable(
+        hot('(ab)', {
+          a: new RevertEditedEstimateLaborUnits(<any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor }, false),
+          b: new ChangeLaborSavingStatus(false),
+        })
+      );
+      expect(toastService.error).toHaveBeenCalledWith('Failed to update labor units');
     });
   });
 });

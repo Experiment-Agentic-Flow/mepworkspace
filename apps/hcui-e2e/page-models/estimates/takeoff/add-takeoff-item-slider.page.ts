@@ -31,15 +31,17 @@ export class AddTakeoffItemSliderPage {
     }
 
     assemblyDescription = element(by.id('itemDescription'));
+    assemblyDescriptionTitle = this.assemblyDescription.element(by.css('div[class="takeoff-item-detail-title"]'));
+    assemblyDescriptionContent = this.assemblyDescription.element(by.css('div[class="takeoff-item-detail-content"]'));
     quantity = element(by.id('quantityInput-takeoff-add-item'));
     quantityInputBox = this.quantity.element(by.css('input[class="dx-texteditor-input"]'));
     workBreakdown = element(by.id('workBreakdownSelection'));
     workBreakdownInputBox = this.workBreakdown.element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
-    commitButton = element(by.id('submitQuantityForm-takeoff-add-item'));
-    cancelButton = element(by.id('cancelQuantityForm-takeoff-add-item'));
+    commitButton = element(by.id('addTakeoffItemSlider')).element(by.id('submitButton'));
+    cancelButton = element(by.id('addTakeoffItemSlider')).element(by.id('cancelButton'));
 
     async getAssemblyName(): Promise<string> {
-        return await this.assemblyDescription.getText();
+        return await this.assemblyDescriptionContent.getText();
     }
 
     // async enterQuantity(quantity: string): Promise<void> {

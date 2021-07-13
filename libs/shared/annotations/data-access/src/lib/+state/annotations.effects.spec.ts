@@ -34,7 +34,8 @@ describe('AnnotationEffects', () => {
     loadAnnotationsForDrawing(drawingId) {},
     deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId) {},
     saveNonTakeoffAnnotationGroup() {},
-    deleteAnnotationGroupById() {}
+    deleteAnnotationGroupById() {},
+    updateAnnotationsOnScaleChange() {}
   };
 
   let annotationsFacade = {
@@ -402,4 +403,46 @@ describe('AnnotationEffects', () => {
       expect(toastSpy).toHaveBeenCalledWith(translocoService.translate('estimateTakeoff.deleteItem.failureDelete'), 'error');
     });
   });
+
+  describe('updateAnnotationsForScaleChange$', () => {
+    it('should call updateAnnotationsOnScaleChange() and dispatch updateAnnotationScaleSuccess action when service result is valid', () => {
+      const mockDrawingId = 'drawing-id';
+      const mockMultiplier = 0.5;
+
+      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationScale(mockDrawingId, mockMultiplier) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'updateAnnotationsOnScaleChange').and.returnValue(of(null));
+
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.updateAnnotationsForScaleChange$).toBeObservable(hot('a', { a: AnnotationsActions.updateAnnotationScaleSuccess(mockDrawingId, mockMultiplier) }));
+      expect(serviceSpy).toHaveBeenCalledWith(mockDrawingId, mockMultiplier);
+    });
+
+    it('should call updateAnnotationsOnScaleChange() and dispatch updateAnnotationScaleFailure when the service errors', () => {
+      const mockDrawingId = 'drawing-id';
+      const mockMultiplier = 0.5;
+      
+      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationScale(mockDrawingId, mockMultiplier) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'updateAnnotationsOnScaleChange').and.returnValue(throwError("update error"));
+
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.updateAnnotationsForScaleChange$).toBeObservable(hot('a', { a: AnnotationsActions.updateAnnotationScaleFailure({ message: null }) }));
+      expect(serviceSpy).toHaveBeenCalledWith(mockDrawingId, mockMultiplier);
+    });
+  });
+
+  describe('updateAnnotationsScaleSuccess$', () => {
+    it('should dispatch loadDrawingAnnotations action when updateAnnotationScaleSuccess', () => {
+      const mockDrawingId = 'drawing-id';
+
+      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationScaleSuccess(mockDrawingId, 2) });
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.updateAnnotationsScaleSuccess$).toBeObservable(hot('a', { a: AnnotationsActions.loadDrawingAnnotations(mockDrawingId) }));
+    });
+  });
+
 });

@@ -1,8 +1,13 @@
 <div id="left-sidebar" fxFlexFill>
+
+  <div class="no-menu" *ngIf="(menuOptions$ | async)?.noMenuMessage as noMenuMessage">
+    <div class="error-message">{{noMenuMessage}} </div>
+  </div>
+
   <div class="menu-top">
-    <mep-app-menu [menu]="(menuOptions$ | async)?.menuTop"></mep-app-menu>
+    <mep-app-menu [menu]="(menuOptions$ | async)?.menuTop" [activeMenuItem]="activeMenuItem"></mep-app-menu>
   </div>
   <div class="menu-bottom">
-    <mep-app-menu [menu]="(menuOptions$ | async)?.menuBottom"></mep-app-menu>
+    <mep-app-menu [menu]="(menuOptions$ | async)?.menuBottom" [activeMenuItem]="activeMenuItem"></mep-app-menu>
   </div>
 </div>

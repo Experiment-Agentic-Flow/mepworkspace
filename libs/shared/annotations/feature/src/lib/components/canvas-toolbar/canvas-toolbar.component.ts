@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { CanvasCommand, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-canvas-toolbar',
@@ -22,15 +23,16 @@ export class CanvasToolbarComponent implements OnInit {
   activeCommandId: string = null;
 
   @Input() tools: Array<CanvasCommand> = [];
-  @Input() activeDrawing: any;
+  @Input() activeDrawing: any; //Required as input to the mep-drawing-rotation component.
   @Input() availableScales: Scale[];
   @Input() isScaleSelectorDisabled = false;
   @Input() scaleDropDownPlaceholderText: string;
   @Input() calibrateDrawingButtonText: string;
   @Input() canRotate;
   @Input() set selectedScale(scale: any) {
-    this.previousScaleId = this._selectedScaleId;
-    this.previousScale = this.availableScales.find(x => x.id == this.previousScaleId);
+    //When drawing is changed the previousScaleId will be null so we will use the current scale as previousScale
+    this.previousScaleId = this._selectedScaleId === '' ? scale?.id : this._selectedScaleId;
+    this.previousScale = this.availableScales.find(x => x.id === this.previousScaleId);
     this._selectedScaleId = scale?.id || '';
   }
   @Input() disabled = false;
@@ -43,9 +45,7 @@ export class CanvasToolbarComponent implements OnInit {
   @ViewChild('scaleSelector', { static: false }) scaleSelector;
   previousScaleId = "";
   previousScale: Scale;
-
-  constructor() { }
-
+ 
   onToolSelected($event) {
     this.toolSelected.emit($event);
   }
@@ -70,6 +70,11 @@ export class CanvasToolbarComponent implements OnInit {
     if(!this.isScaleSelectorDisabled) {
       this.scaleSelector.open();
     }
+  }
+
+  resetPreviousScale(){
+    this.previousScale = null;
+    this.previousScaleId = "";
   }
 
   public ngOnInit(): void {

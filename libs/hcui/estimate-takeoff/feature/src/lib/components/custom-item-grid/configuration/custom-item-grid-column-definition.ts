@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { PriceLaborUnitCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/hcui/shared/ui';
+import { PriceLaborUnitCellTemplateComponent, SizeCellTemplateComponent, SizeEditCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { createColumnOptions, MEPColumnOptions, createRangeRule, createRequiredRule } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
@@ -29,6 +29,12 @@ export class CustomItemGridColumnDefinition {
       dataField: 'itemDescription',
       caption: this.translocoService.translate('estimateTakeoff.grid.itemDescription'),
       allowEditing: this.allowEditing,
+      validationRules:[
+        createRequiredRule({
+          type: 'required',
+          message: this.translocoService.translate('estimateTakeoff.itemDescriptionRequired'),
+        })
+      ]
     });
   }
 
@@ -50,8 +56,18 @@ export class CustomItemGridColumnDefinition {
 
   get size(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'sizeString',
+      dataField: 'sizes',
       caption: this.translocoService.translate('estimateTakeoff.grid.size'),
+      allowEditing: this.allowEditing,
+      minWidth: 170,
+      customCellTemplate: {
+        templateName: 'sizeCellTemplate',
+        component: SizeCellTemplateComponent,
+      },
+      customEditCellTemplate: {
+        templateName: 'sizeEditCellTemplate',
+        component: SizeEditCellTemplateComponent,
+      },
     });
   }
 
@@ -71,7 +87,15 @@ export class CustomItemGridColumnDefinition {
       headerCellTemplate: 'currencyHeaderCell',
       cellTemplate: 'precisionTwoCell',
       allowEditing: this.allowEditing,
+      validationRules:[
+        createRangeRule({
+          max: 99999.00,
+          min:0.00,
+          message: this.translocoService.translate('estimateTakeoff.priceValidationMessage'),
+        })
+      ]
     });
+
   }
 
   get labor(): MEPColumnOptions {
@@ -83,6 +107,12 @@ export class CustomItemGridColumnDefinition {
       )})`,
       cellTemplate: 'precisionThreeCell',
       allowEditing: this.allowEditing,
+      validationRules:[
+        createRangeRule({
+          min: 0.000,
+          message: this.translocoService.translate('estimateTakeoff.laborGreater'),
+        })
+      ]
     });
   }
 
@@ -93,6 +123,12 @@ export class CustomItemGridColumnDefinition {
       caption: this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit'),
       customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
       allowEditing: this.allowEditing,
+      validationRules:[
+        createRangeRule({
+          min: 1,
+          message: this.translocoService.translate('estimateTakeoff.priceLaborValidationMessage'),
+        })
+      ]
     });
   }
 }

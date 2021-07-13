@@ -1,11 +1,11 @@
 import { Router } from '@angular/router';
 import { ItemManagerObject, BreadCrumb, AreaType, NavigationElement } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { Component, OnInit, HostListener } from '@angular/core';
+import { Component, OnInit, HostListener, OnDestroy } from '@angular/core';
 import { takeWhile, map, delay, filter } from 'rxjs/operators';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
-import { Observable, of } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 
@@ -14,7 +14,7 @@ import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
   templateUrl: './item-manager.component.html',
   styleUrls: ['./item-manager.component.scss'],
 })
-export class ItemManagerComponent implements OnInit {
+export class ItemManagerComponent implements OnInit, OnDestroy {
   alive = true;
   listIdFromRoute: string = null;
   folders: ItemManagerObject[];
@@ -36,8 +36,8 @@ export class ItemManagerComponent implements OnInit {
   sidePanelOpen = false;
   browserLang: string;
   toolbarItems: MEPToolbarItem[];
-  isToolbarDisabled = false;
   private activeArea$: Observable<{ id: string; isItemList: boolean; type: AreaType }>;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -71,6 +71,11 @@ export class ItemManagerComponent implements OnInit {
     this.itemManagerFacade.createCustomItemModalState$
       .pipe(takeWhile(() => this.alive))
       .subscribe((state) => (this.sidePanelOpen = state));
+
+    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
+
+    //Clear the selected estimate when Item manager is opened,this will stop other functions trying to read the selected estimate instead of the selected favorite or custom item.
+    this.stateService.clearSelectedEstimate();
   }
 
   isItemListUrl = () => this.router.url.includes('/mycontent/lists/') || false;
@@ -96,21 +101,29 @@ export class ItemManagerComponent implements OnInit {
       }
     });
 
-    this.selectedItemId$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
-      this.isToolbarDisabled = !selectedItem;
-    });
-
     // delay to avoid eventchanged error - essentially waiting to update the value until it's already set
-    this.itemManagerFacade.toolbarItems$
+    combineLatest([this.itemManagerFacade.toolbarItems$, this.selectedItemId$])
       .pipe(
         takeWhile(() => this.alive),
         delay(5)
       )
-      .subscribe((items) => {
-        this.toolbarItems = items;
+      .subscribe(([toolbarItems, selectedId]) => {
+        this.toolbarItems = toolbarItems;
+        const isToolbarDisabled = !selectedId;
+
         this.toolbarItems?.forEach((value) => {
-          if (value.template == 'editAction' || value.template == 'deleteAction') {
-            value.disableItem$ = of(this.isToolbarDisabled);
+        switch (value.template) {
+            case 'editAction':
+            case 'deleteAction':
+              value.disableItem$ = of(isToolbarDisabled || (value.options?.isSeedData ?? false));
+              break;
+
+            case 'createAction':
+              value.disableItem$ = of(value.options?.isSeedData ?? false);
+              break;
+
+            default:
+              break;
           }
         });
       });
@@ -132,7 +145,11 @@ export class ItemManagerComponent implements OnInit {
         break;
       }
       case 'delete': {
-        //add delete method
+        this.deleteButtonClick();
+        break;
+      }
+      case 'importList': {
+        this.activeComponent.importFiles();
         break;
       }
       default: {
@@ -145,7 +162,7 @@ export class ItemManagerComponent implements OnInit {
     this.activeComponent = componentReference;
   }
 
-  ngOnDestroy() {
+  ngOnDestroy(): void {
     this.alive = false;
   }
 

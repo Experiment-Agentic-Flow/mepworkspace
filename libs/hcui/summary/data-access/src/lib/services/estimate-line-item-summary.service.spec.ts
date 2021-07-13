@@ -260,7 +260,7 @@ describe('Estimate Line Item Summary Service', () => {
       createStoreSpy.calls.first().args[0].onBeforeSend('load', beforeSendOptions);
 
       expect(beforeSendOptions.url).toEqual(
-        `${config.estimateLineItemURI}?rollUpKeys=${JSON.stringify(['itemId'])}`
+        `${config.estimateLineItemURI}?rollUpKeys=${JSON.stringify(['itemId', 'sizeString'])}`
       );
     });
 
@@ -283,6 +283,7 @@ describe('Estimate Line Item Summary Service', () => {
       expect(beforeSendOptions.url).toEqual(
         `${config.estimateLineItemURI}?rollUpKeys=${JSON.stringify([
           'itemId',
+          'sizeString',
           'manufacturer',
           'material',
         ])}`
@@ -335,6 +336,7 @@ describe('Estimate Line Item Summary Service', () => {
           itemId: '1',
           catalog: 'luckins',
           labor: 10,
+          sizeString: '1',
           unitPrice: 20,
           priceLaborUnit: 1,
           priceLaborUnitDisplayValue: '1',
@@ -343,6 +345,7 @@ describe('Estimate Line Item Summary Service', () => {
           itemId: '2',
           catalog: 'luckinsIGH',
           labor: 20,
+          sizeString: '2',
           unitPrice: 30,
           priceLaborUnit: 2,
           priceLaborUnitDisplayValue: '2',
@@ -355,9 +358,9 @@ describe('Estimate Line Item Summary Service', () => {
   });
 
   describe('getSummary()', () => {
-    it('should get a list of estimates line item grouped by itemId', () => {
+    it('should get a list of estimates line item grouped by itemId and sizeString', () => {
       const estimateId = 'estimateId';
-      const rollUpKeys = ['itemId'];
+      const rollUpKeys = ['itemId', 'sizeString'];
 
       const configStub: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
       configStub.estimateLineItemURI = 'http://estimate-line-item';

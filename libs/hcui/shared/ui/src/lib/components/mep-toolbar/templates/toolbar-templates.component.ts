@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Output } from '@angular/core';
+import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 @Component({
   selector: 'mep-toolbar-templates',
@@ -11,8 +12,11 @@ export class ToolbarTemplatesComponent {
 
   browserLang = getBrowserCultureLang();
 
-  onItemClicked(e) {
-    this.toolbarItemClicked.emit(e);
+  onItemClicked = (key, action: MEPToolbarItem) => {
+    this.toolbarItemClicked.emit(key);
+    if(action.itemClicked) {
+      action.itemClicked(action);
+    }
   }
 
   onShowing(e) {

@@ -12,7 +12,8 @@ describe('Annotations Selectors', () => {
       isAnnotationGroupUpdated: true,
       isAnnotationGroupDeleted: true,
       isCanvasRefreshEnabled: true,
-      activeCommand: <any>{}
+      activeCommand: <any>{},
+      isAnnotationScaleUpdated: false
      } };
   });
 
@@ -163,5 +164,33 @@ describe('Annotations Selectors', () => {
     updatedState.annotations.activeCommand = activeCommand;
     const results = annotationsQuery.getActiveCanvasCommand(updatedState);
     expect(results).toBe(activeCommand);
+  });
+
+  it('getIsActiveTakeoff() should return true if the activeCommand is add takeoff', () => {
+    const updatedState = storeState;
+    updatedState.annotations.activeCommand = <CanvasCommand>{ command: COMMAND.changeTool, name: 'command: add takeoff' };
+    const result = annotationsQuery.getIsTakeoffActive(updatedState);
+    expect(result).toBe(true);
+  });
+
+  it('getIsActiveTakeoff() should return false if the activeCommand is not add takeoff', () => {
+    const updatedState =  storeState;
+    updatedState.annotations.activeCommand = <CanvasCommand>{ command: COMMAND.changeTool, name: 'command: NOT ADD TAKEOFF' };
+    const result = annotationsQuery.getIsTakeoffActive(updatedState);
+    expect(result).toBe(false);
+  });
+
+  it('getIsActiveTakeoff() should return false if the activeCommand is not set', () => {
+    const updatedState =  storeState;
+    updatedState.annotations.activeCommand = null
+    const result = annotationsQuery.getIsTakeoffActive(updatedState);
+    expect(result).toBe(false);
+  });
+
+  it('getIsAnnotationScaleUpdated() should return false if the isAnnotationScaleUpdated is false', () => {
+    const updatedState =  storeState;
+    updatedState.isAnnotationScaleUpdated = false;    
+    const result = annotationsQuery.getIsAnnotationScaleUpdated(updatedState);
+    expect(result).toBe(false);
   });
 });

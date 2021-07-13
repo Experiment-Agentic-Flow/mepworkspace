@@ -259,7 +259,7 @@ describe('Item Manager Reducer', () => {
 
   describe('Favorite Lists', () => {
     it('should load favorite lists and set favoriteListsLoaded to true', () => {
-      let mockFavoriteLists: FavoriteViewModel[] = [
+      let mockFavoriteLists = <any>[
         {
           id: '1001',
           name: 'List1',
@@ -294,7 +294,7 @@ describe('Item Manager Reducer', () => {
         favoriteLists: []
       };
 
-      let mockFavoriteList: FavoriteViewModel = {
+      let mockFavoriteList = <any>{
         id: '1001',
         name: 'List1',
         industry: DiscriminatorIndustry.Electrical
@@ -313,7 +313,7 @@ describe('Item Manager Reducer', () => {
         ]
       };
 
-      let mockFavoriteList: FavoriteViewModel = {
+      let mockFavoriteList = <any>{
         id: 'abc123',
         name: 'fave42',
         industry: DiscriminatorIndustry.Electrical
@@ -1210,6 +1210,36 @@ describe('Item Manager Reducer', () => {
     })
   });
 
+  describe('Delete Favorite List', () => {
+    it('should remove a favorite list in the list of favorite lists', () => {
+      let initialState: ItemManagerState = <any>{
+        favoriteLists: [{ name: 'Fave1', id: '1111' }, { name: 'Fave2', id: '2222' }],
+      };
+      const initialAction = ItemManagerActions.deleteFavoriteListSuccess('1111');
+      const newState: ItemManagerState = itemManagerReducer(initialState, initialAction);
+
+      // Assert
+      expect(newState.favoriteLists.length).toBe(1);
+      expect(newState.selectedFavorite).toBeNull();
+    });
+  });
+
+  describe('Delete Favorite Item', () => {
+    it('should remove a favorite item from the list of favorite items', () => {
+      const initialAction = ItemManagerActions.deleteFavoriteItemSuccess('8675309');
+      const initialState: ItemManagerState = <any>{
+        selectedFavorite: {
+          items: [{id: '56123'},{id: '8675309'},{id: 'qwerty42'}]
+        }
+      };
+
+      const newState: ItemManagerState = itemManagerReducer(initialState, initialAction);
+
+      expect(newState.selectedFavorite.items.length).toBe(2);
+      expect(newState.selectedFavorite.items.some(f => f.id === '8675309')).toEqual(false);
+    });
+  });
+
   describe('clearSelectedFavorite', () => {
     it('should set the selected Favorite to null', () =>{
       const initialState: ItemManagerState = <any> { };
@@ -1219,6 +1249,39 @@ describe('Item Manager Reducer', () => {
       const newState = itemManagerReducer(initialState, action);
       expect(newState.selectedFavorite).toEqual(null);
     })
+  });
+
+  describe('saveSeedDataSuccess', () => {
+    it('should update any seed data that has been updated and set favoriteListsLoaded to true', () => {
+      const initialState: ItemManagerState = <any>{
+        favoriteLists: [{ name: 'Fave1', id: '1111' }, { name: 'Fave2', id: '2222' }],
+        favoriteListsLoaded: false
+      };
+      const initialAction = ItemManagerActions.saveSeedDataSuccess([{ name: 'Fave3', id: '1111' }]);
+      const newState: ItemManagerState = itemManagerReducer(initialState, initialAction);
+
+      // Assert
+      expect(newState.favoriteLists.length).toBe(2);
+      expect(newState.favoriteLists).toEqual(<any>[ { name: 'Fave2', id: '2222' }, { name: 'Fave3', id: '1111' }])
+      expect(newState.favoriteListsLoaded).toEqual(true);
+    });
+
+    it('should sort the returned data by sortOrder and then name favoriteListsLoaded to true', () => {
+      let initialState: ItemManagerState = <any>{
+        favoriteLists: [{ name: 'Fave3', id: '1111', sortOrder: 3 }, { name: 'Fave2', id: '2222' , sortOrder: 5}, { name: 'Fave3', id: '33333', sortOrder: 1 }],
+        favoriteListsLoaded: false
+      };
+      const initialAction = ItemManagerActions.saveSeedDataSuccess([{ name: 'ZZZZ', id: '8901', sortOrder: null },{name: "AAAA", sortOrder:10}]);
+      const newState: ItemManagerState = itemManagerReducer(initialState, initialAction);
+
+      // Assert
+      expect(newState.favoriteLists.length).toBe(5);
+      expect(newState.favoriteLists[0]).toEqual(<any> { name: 'ZZZZ', id: '8901', sortOrder: null });
+      expect(newState.favoriteLists[1]).toEqual(<any> { name: 'Fave3', id: '33333', sortOrder: 1 });
+      expect(newState.favoriteLists[2]).toEqual(<any> { name: 'Fave3', id: '1111', sortOrder: 3 });
+      expect(newState.favoriteLists[3]).toEqual(<any> { name: 'Fave2', id: '2222' , sortOrder: 5});
+      expect(newState.favoriteLists[4]).toEqual(<any> {name: "AAAA", sortOrder:10});
+    });
   });
 
 

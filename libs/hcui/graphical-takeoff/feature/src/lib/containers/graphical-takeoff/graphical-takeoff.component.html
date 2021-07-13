@@ -1,104 +1,16 @@
-<div>
   <mep-drawings-canvas-base
-    (selectedDrawingChanged)="onselectedDrawingChanged($event)"
-    [disabledCanvasToolbar]="isNoDrawing"
+    [selectedItemId]="this.getItemId()"
+    [canvasContextMenuCommands]="takeoffCanvasContextMenuCommands"
     (scaleChanged)="onScaleChanged($event)"
-    (rotationChangedEvent)="onRotationChangedEvent($event)"
     (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
-    (calibrateClickedEvent)="onCalibrateClicked($event)"
-    >
-  </mep-drawings-canvas-base>
-</div>
-
-<div id="calibrationContainer" *transloco="let d; read: 'drawings.calibrate'">
-  <mep-calibrate-drawing-pane
-    #calibratePane
-    *ngIf="isCalibratePaneVisible"
-    [titleText]="d('title')"
-    [messageText]="d('message')"
-    [inputLabelText]="isMetric ? d('labelMetric') : d('labelUS')"
-    [inputPlaceholderText]="d('placeholder')"
-    [secondaryButtonText]="'cancel' | transloco"
-    [primaryButtonText]="d('setScale')"
-    [isInputRequired]="true"
-    [disablePrimaryButton]="!isCalibrationSet"
-    (secondaryButtonClicked)="onCalibrateCancel($event)"
-    (primaryButtonClicked)="onCalibrateComplete($event)"
-    (inputChanged)="onCalibrateInputChanged($event)"
+    (runEnded)="endRun()"
+    (canvasAnnotationsUpdated)="updateAnnotationGroup($event)"
+    (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
+    (canvasContextMenuItemClicked)="processCanvasContextMenuCommandRequest($event)"
   >
-  </mep-calibrate-drawing-pane>
-</div>
+</mep-drawings-canvas-base>
 
-<div id="takeoffMasterContainer">
-  <!-- Delete Dialog -->
-  <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'graphicalTakeoff.deleteTakeoff'">
-    <dx-popup
-      id="deleteTakeoffItemDialog"
-      #deleteTakeoffDialog
-      class="delete-dialog graphical-takeoff-dialog"
-      [height]="'auto'"
-      [width]="'auto'"
-      [showTitle]="true"
-      title="{{ d('title') }}"
-      [dragEnabled]="false"
-      [shading]="true"
-      [closeOnOutsideClick]="true"
-      [showCloseButton]="false"
-      [(visible)]="isDeleteTakeoffDialogVisible"
-      (onHidden)="onDeleteTakeoffDialogHidden($event)"
-    >
-      <div *dxTemplate="let data of 'content'">
-        <div id="deleteDialogMessage" class="dialog-message">
-          {{ d('deleteMessage') }}
-        </div>
-        <div id="deleteDialogButtons" class="dialog-buttons">
-          <button id="button-cancel" class="t-button secondary-color" (click)="onDeleteTakeoffDialogHidden($event)">
-            {{ 'cancel' | transloco }}
-          </button>
-          <button id="button-delete" class="t-button danger-button" (click)="deleteTakeoff(takeoffIdToDelete, null)">
-            {{ d('deleteButton') }}
-          </button>
-        </div>
-      </div>
-    </dx-popup>
-  </div>
-  <mep-create-workspace-popup></mep-create-workspace-popup>
-  <!-- Canvas -->
-  <mep-canvas
-    id="canvas"
-    [activeDrawing]="activeDrawing$ | async"
-    [appSettings]="appSettings"
-    [isListExpanded]="false"
-    [userSettings]="activeUserSettings"
-    [canvasCommand]="activeCommand"
-    [runValid]="true"
-    [activeAnnotations]="activeAnnotations"
-    (notificationEvent)="onNotifyUser($event)"
-    [rotationChange]="currentRotation"
-    [notifyOnDelete]="true"
-    (dataChangedEvent)="onDataChanged($event)"
-    (inputRequiredEvent)="onCanvasInputRequiredEvent($event)"
-    [isCanvasRefreshEnabled]="isCanvasRefreshEnabled$ | async"
-    (toggleCanvasRefresh)="onEnableCanvasRefresh()"
-  >
-  </mep-canvas>
-
-  <dx-context-menu
-    [elementAttr]="{ id: 'context-menu' }"
-    [dataSource]="takeoffCanvasContextMenuCommands"
-    [width]="128"
-    target="#canvas"
-    (onItemClick)="onItemClick($event)"
-    (onShowing)="onShowing($event)"
-  >
-    <div *dxTemplate="let e of 'item'">
-      <div class="menu-item">
-        <span id="{{ e.id }}">{{ e.text }}</span>
-      </div>
-    </div>
-  </dx-context-menu>
-</div>
-<div id="takeoffBottom" [class.bottom-open]="(isBottomPanelOpen && isScaleSet) || isNoDrawing">
+<div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
   <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
     <mep-takeoff-toolbar
       #takeofftoolbar
@@ -107,7 +19,7 @@
       [showNextButton]="true"
       [nextButtonText]="t('nextSummary')"
       [nextButtonRouterLink]="summaryRouterLink"
-      [showFavoritesTakeoff]="(showFavoritesTakeoff$ | async)"
+      [showFavoritesTakeoff]="showFavoritesTakeoff$ | async"
       (searchClicked)="onTakeOffToolbarSearch()"
       (favoritesTakeoffClicked)="onTakeOffToolbarFavoritesTakeoff()"
       (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
@@ -116,7 +28,7 @@
     ></mep-takeoff-toolbar>
   </div>
   <takeoff-bottom-panel
-    [isPanelOpen]="(isBottomPanelOpen && (isScaleSet || activeBottomPanel === 'auditTrail')) || isNoDrawing"
+    [isPanelOpen]="isBottomPanelOpen"
     [activePanel]="activeBottomPanel"
     [customItemsDataSource]="customItemsDataSource"
     [customItemQuantity]="customItemQuantity"
@@ -136,6 +48,7 @@
     [estimateIndustry$]="this.stateService.estimateIndustry$"
     [shouldDeselectRow]="shouldDeselectCustomItemRow"
     [takeoffMode]="takeoffMode"
+    [searchOptions]="contentSearchOptions"
     (close)="closeActiveBottomPanel()"
     (customItemChanged)="handleCustomItemChanged($event)"
     (customItemFormUpdated)="handleCustomItemFormUpdated($event)"
@@ -144,6 +57,7 @@
     (customItemSelected)="handleCustomItemSelected($event)"
     (customItemFormCancelled)="onCancelForm()"
     (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
+    (searchReady)="onSearchReady($event)"
   >
   </takeoff-bottom-panel>
 </div>
@@ -159,12 +73,12 @@
   [alwaysShowClearButtonOnQuantity]="true"
   (formCanceled)="onCancelForm()"
   [selectedWbsNode]="selectedWbsNode$ | async"
-  [panelTopPosition]="'48px'"
-  [panelHeight]="'calc(100% - 48px)'"
+  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
+  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 88px)' : 'calc(100% - 96px)'"
   [wbsNodes]="wbsNodes$ | async"
   [featureWbs]="featureWbs"
   [takeoffMode]="takeoffMode"
-  [isServerSideCalculationsEnabled] = "isServerSideCalculationsFeatureFlagEnabled$ | async"
+  [isServerSideCalculationsEnabled]="isServerSideCalculationsFeatureFlagEnabled$ | async"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
   (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
@@ -172,12 +86,29 @@
   [isBaseManageWbsEnabled$]="isBaseManageWbsEnabled$"
   (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
   [userId]="userId"
+  [sizes]="sizes$ | async"
+  (sizeChanged)="onSizeChanged($event)"
+  (assemblyItemChanged)="onAssemblyItemChanged($event)"
+  (addAssemblyItemClicked)="onAddAssemblyItemClicked()"
+  [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ |async"
 ></mep-takeoff-add-item>
 
 <mep-manage-work-breakdowns
   class="manage-work-breakdowns"
   *ngIf="isBaseManageWbsEnabled$ | async"
   [isSliderOpened]="isManageWbsSliderOpened$ | async"
-  [panelTopPosition]="'48px'"
-  [panelHeight]="'calc(100% - 48px)'"
+  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
+  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 40px)' : 'calc(100% - 48px)'"
 ></mep-manage-work-breakdowns>
+
+<mep-slider-panel *ngIf="isAssemblyItemSearchActive"
+    id="graphical-takeoff-assembly-item-search"
+    direction="bottom"
+    [canTrapFocus]="true"
+    [isOpen]="isAssemblyItemSearchActive"
+    (close)="closeAssemblyItemSearch()"
+    [panelHeight]="'60%'"
+    [panelWidth]="'100%'"
+    [showCloseBtn]="true"
+    [isHeaderHidden]="false"
+  ></mep-slider-panel>

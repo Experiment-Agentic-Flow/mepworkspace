@@ -62,8 +62,8 @@ export class CreateAndAddTakeoffItemPage {
     quantityClearButton = element(by.id('customItemSidePanel')).element(by.id('quantityInput-takeoff-add-custom-item-nongraphicalClearBtn'));
     takeoffitemquantityClearButton = element(by.id('addTakeoffItemSlider')).element(by.id('quantityInput-takeoff-add-itemClearBtn'));
     itemIsDropDown = element(by.id('customItemSidePanel')).element(by.id('measureTypeSelect'));
-    createAndCommitButton = element(by.id('submitQuantityForm-takeoff-add-custom-item-nongraphical'));
-    takeoffItemCommitButton = element(by.id('submitQuantityForm-takeoff-add-item'));
+    createAndCommitButton = element(by.id('customItemSidePanel')).element(by.id('submitButton'));
+    takeoffItemCommitButton = element(by.id('addTakeoffItemSlider')).element(by.id('submitButton'));
 
     //Item Details
     sizeOneInputBox = element(by.id('txtSizeOne'));
@@ -88,12 +88,12 @@ export class CreateAndAddTakeoffItemPage {
     priceLaborUnitLaborTabInputBox = element(by.id('tbPriceLaborUnit')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.tagName('input'));
     priceLaborPanel = element(by.id('priceLaborPanel')).element(by.css('div[class="panel-body"]'));
 
-    quantityWarningMessage = element(by.id('customItemSidePanel')).element(by.id('quantityForm-takeoff-add-custom-item-nongraphical')).element(by.css('div[class="t-input-error-message"]'));
-    takeoffQuantityWarningMessage = element(by.id('addTakeoffItemSlider')).element(by.id('quantityForm-takeoff-add-item')).element(by.css('div[class="t-input-error-message"]'));
-    itemDescriptionWarningMessage = element(by.id('item-catalog-description')).element(by.css('div[class="t-input-error-message"]'));
+    quantityWarningMessage = element(by.id('customItemSidePanel')).element(by.id('quantityForm-takeoff-add-custom-item-nongraphical')).element(by.css('div[class="theme-input-error-message"]'));
+    takeoffQuantityWarningMessage = element(by.id('addTakeoffItemSlider')).element(by.id('quantityForm-takeoff-add-item')).element(by.css('div[class="theme-input-error-message"]'));
+    itemDescriptionWarningMessage = element(by.id('item-catalog-description')).element(by.css('div[class="theme-input-error-message"]'));
 
     createItemButton = element(by.id('commonButtonContainer')).element(by.css('.action-button.btn.btn-secondary'));
-    cancelButton = element(by.id('cancelQuantityForm-takeoff-add-custom-item-nongraphical'));
+    cancelButton = element(by.id('customItemSidePanel')).element(by.id('cancelButton'));
     takeoffButton = element(by.css('.action-button.btn.btn-primary'));
     
     async clickPricePanel(): Promise<void> {

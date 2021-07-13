@@ -1,4 +1,6 @@
-<div class="summary-container">
+<div
+  [ngClass]="!(isNewApplicationNavigationEnabled$ | async) ? 'summary-container' : 'summary-container-new-navigation'"
+>
   <mep-summary-header
     [downloadBomButtonText]="'summary.footer.downloadBom' | transloco"
     [showDownloadBomButton]="!isQuotePanelVisible"
@@ -13,13 +15,14 @@
   <mep-summary-toolbar></mep-summary-toolbar>
 
   <mep-summary-grid
-    (emptyValueChange)="onEmptyValueChange($event)"
+    (emptyValueChanged)="onEmptyValueChanged($event)"
     (selectedItems)="onSelectionChanges($event)"
     (recordsCountChanged)="onRecordsCountChanged($event)"
   >
   </mep-summary-grid>
 
   <mep-estimate-footer
+    *ngIf="!(isNewApplicationNavigationEnabled$ | async)"
     [nextButtonText]="'summary.footer.nextCloseout' | transloco"
     [nextButtonRouterLink]="['../closeout']"
   >

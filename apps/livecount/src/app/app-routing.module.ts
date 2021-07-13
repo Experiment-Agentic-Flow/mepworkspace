@@ -7,10 +7,12 @@ import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/sh
 import { MepCustomerComponent, CustomerResolverService } from '@hcworkspace/shared/mep-license/feature';
 import { EstimatesGuard, estimatesRoutes } from '@hcworkspace/hcui/estimates/feature';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/hcui/drawings/feature';
-
 import { CustomerGuard } from './services/guards/customer.guard';
 import { ROUTE_PATHS } from './app.constants';
 import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/annotations/feature';
+import { settingsRoutes } from '@hcworkspace/shared/settings/feature'
+import { FeatureFlagGuard } from '@hcworkspace/utils-common';
+import { CanvasFrameworkResolver } from '@hcworkspace/canvas';
 
 const graphicalTakeofRoutes: Route[] = [
   {
@@ -22,6 +24,7 @@ const graphicalTakeofRoutes: Route[] = [
     }
   }
 ];
+
 
 const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.ESTIMATES, pathMatch: 'full' },
@@ -43,12 +46,19 @@ const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.GRAPHICAL_TAKEOFF,
-    children: [...graphicalTakeofRoutes],
-    resolve: [DrawingsResolver],
+    loadChildren: () =>
+      import('@hcworkspace/livecount/graphical-takeoff/feature').then((m) => m.LivecountGraphicalTakeoffFeatureModule),
+    resolve: { DrawingsResolver, canvasFramework: CanvasFrameworkResolver },
     canActivate: [MepAuthenticateGuard, CustomerGuard, EstimatesGuard],
     data: {
       estimatesGuard: { redirectTo: ROUTE_PATHS.ESTIMATES },
     },
+  },
+  {
+    path: 'graphical-takeoff/settings',
+    children: [ ...settingsRoutes ],
+    data: { featureFlagGuard: { name: 'TruEst_LC_Settings',redirectTo: ROUTE_PATHS.ESTIMATES } },
+    canActivate: [ MepAuthenticateGuard, FeatureFlagGuard ]
   },
   { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },

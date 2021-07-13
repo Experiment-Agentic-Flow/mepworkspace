@@ -11,27 +11,15 @@ import { ContentSearchProviderConfig } from '../models/content-search-provider-c
 import { EventPublisherService } from './event-publisher.service';
 import { Observable } from 'rxjs';
 import { ContentSearchConfigurationService } from './content-search-configuration.service';
-import { first, map, take } from 'rxjs/operators';
 import { ItemAddedEvent } from '../models/events/item-added-event';
 import { ContentSearchEventKeys } from '../models/events/content-search-event-keys';
-import { SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
+import { SearchFacade, SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 
 /**
  * Service that provides all interactions with Content Search
  * */
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class ContentSearchService {
-  /**
-   * Options to customize the look and functionality of content search. 
-   * 
-   * These options will be used during initialization only.
-   *
-   * All options will be defaulted when the component is destroyed.
-   **/
-  get options() {
-    return this.configurationService.options;
-  }
-
   /**
    * Events that are published by content search.
    *
@@ -53,20 +41,23 @@ export class ContentSearchService {
     private eventPublisherService: EventPublisherService,
     private searchProviderFacade: SearchProviderFacade,
     private componentRegistrationService: ComponentRegistrationService,
-    private configurationService: ContentSearchConfigurationService
+    private configurationService: ContentSearchConfigurationService,
+    private searchFacade: SearchFacade,
   ) {}
 
   /**
- * Register search providers that can will be content sources for search queries
- **/
-  addSearchProviders(searchProviderConfigs: ContentSearchProviderConfig[]) {
-    if(!searchProviderConfigs || searchProviderConfigs.length === 0 ) { throw new Error('Missing provider configuration: At least one provider must be specified') }
-    this.searchProviderFacade.removeSearchProviders();
-    
+   * Register search providers that can will be content sources for search queries
+   **/
+  addSearchProviders(searchProviderConfigs: ContentSearchProviderConfig[], defaultProviderKey?: string) {
+    if (!searchProviderConfigs?.length) {
+      throw new Error('Missing provider configuration: At least one provider must be specified');
+    }
+
     let defaultSelectedProviderId;
     searchProviderConfigs.forEach((provider, index) => {
+      this.configurationService.validateProviderConfig(provider);
       let providerId: string = this.addSearchProvider(provider);
-      if (index === 0 || provider.providerKey === this.options.selectedProviderKey) {
+      if (index === 0 || provider.providerKey === defaultProviderKey) {
         defaultSelectedProviderId = providerId;
       }
     });
@@ -74,10 +65,14 @@ export class ContentSearchService {
     this.searchProviderFacade.selectSearchProvider(defaultSelectedProviderId);
   }
 
- 
-  private addSearchProvider(searchProviderConfig: ContentSearchProviderConfig): string {
-    this.configurationService.validateProviderConfig(searchProviderConfig);
+  /**
+   * Clears the currently selected item in the search results
+   **/
+  clearSelectedResults() {
+    this.searchFacade.clearSelectedSearchResults();
+  }
 
+  private addSearchProvider(searchProviderConfig: ContentSearchProviderConfig): string {
     const providerId = this.searchProviderFacade.addSearchProvider(
       searchProviderConfig.providerName,
       searchProviderConfig.providerKey,

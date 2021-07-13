@@ -3,22 +3,18 @@ import { ApplicationSettingsState, ApplicationSettingsPartialState } from './app
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
-import { CompanySettings, RegionalSettings, EUSettings, UserData, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, RegionalSettings, EUSettings } from '@hcworkspace/data-models/estimate-models';
 import { of, EMPTY } from 'rxjs';
 import {
   LoadCompanySettings,
-  BuildCompanySettings,
-  LoadUserAppSettings,
-  SaveUserAppSettings
+  BuildCompanySettings
 } from './application-settings.actions';
 import { applicationSettingsQuery } from './application-settings.selector';
 
 describe('ApplicationSettings Facade', () => {
   const initialState: ApplicationSettingsState = {
     companySettings: <CompanySettings>{ region: null },
-    isCompanySettingsPending: false,
-    userAppDataLoaded: false,
-    userAppSettings: <UserData>{ value: null }
+    isCompanySettingsPending: false
   };
 
   const settings: CompanySettings = <any>{
@@ -27,8 +23,7 @@ describe('ApplicationSettings Facade', () => {
     tenant: 'accountID',
     isEditMode: false,
     regionSettings: <EUSettings>{
-      luckinsIdentifier: '1234',
-      contractManagementEnabled: true
+      luckinsIdentifier: '1234'
     }
   };
 
@@ -72,8 +67,7 @@ describe('ApplicationSettings Facade', () => {
 
   it('regionSettings$ should return the region settings provided by selector from store', () => {
     const mockRegionSettings: RegionalSettings = {
-      luckinsIdentifier: '1234',
-      contractManagementEnabled: true
+      luckinsIdentifier: '1234'
     };
 
     spyOn(store, 'select').and.callFake(selector => {
@@ -152,26 +146,6 @@ describe('ApplicationSettings Facade', () => {
 
     expect(emits[0]).not.toBeNull();
     expect(emits[0]).toEqual(settings.region);
-  });
-
-  it('loadUserAppSettings should dispatch a LoadUserAppSettings action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
-    facade = new ApplicationSettingsFacade(store);
-    facade.loadUserAppSettings();
-
-    const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(jasmine.any(LoadUserAppSettings));
-  });
-
-  it('saveUserAppSettings should dispatch a SaveUserAppSettings action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
-    facade = new ApplicationSettingsFacade(store);
-    facade.saveUserAppSettings(<any>{});
-
-    const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(jasmine.any(SaveUserAppSettings));
   });
 
   it('isValidRegion$ should return true if the region is not null or undefined', () => {

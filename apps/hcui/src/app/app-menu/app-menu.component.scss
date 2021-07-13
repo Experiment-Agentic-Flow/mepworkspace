@@ -4,7 +4,6 @@
 
   ul {
     list-style-type: none;
-    margin-top: 10px;
     width: 100%;
   }
   li {
@@ -21,15 +20,21 @@
     height: 40px;
     width: 100%;
   }
-  a:hover {
-    background: $col_trimble_blue;
+  a:hover,
+  .menu-children-container:hover {
+    background: $col_trimble_blue !important;
+    text-decoration: none;
   }
   a:active {
     background: $col_trimble_blue_mid;
   }
-  .active {
+  .menu-active {
     background: $col_trimble_blue_mid;
     border-bottom: 0;
+    border-left: 3px $col_white solid;
+    .menu-item-content {
+      padding-left: 17px;
+    }
   }
 
   .menu-item-content {
@@ -38,12 +43,13 @@
     cursor: pointer;
   }
 
+  .menu-item-content.menu-active {
+    padding-left: 17px;
+  }
+
   .menu-bottom {
     position: absolute;
     bottom: 0;
-  }
-  .center {
-    margin: auto;
   }
   .menu-toggle-arrow {
     font-size: 24px;
@@ -54,12 +60,19 @@
   }
   .menu-icon {
     padding-right: 20px;
+    width: 30px;
   }
 
   ul.menu-children {
-    padding-left: 0;
+    padding-left: 50px;
+    .menu-item-content {
+      padding-left: 10px;
+    }
   }
-  .expanded {
+  .expanded-container {
     cursor: pointer;
+  }
+  .menu-item-content.menu-active.menu-children-container {
+    padding-left: 15px;
   }
 }

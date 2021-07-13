@@ -1,0 +1,85 @@
+.closeout-container {
+  box-shadow: 0 1px 1px 0 rgba(54, 53, 69, 0.26), 0 1px 1px 0 rgba(54, 53, 69, 0.16);
+  height: 100%;
+}
+
+.closeout-wrapper {
+  position: relative;
+  padding-top: 24px;
+}
+
+.footer-title {
+  padding-top: 4px;
+  font-weight: bold;
+  padding-right: 20px;
+}
+
+.footer-markups {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.footer-markups .total-holder {
+  padding-right: 12px;
+}
+
+.footer-markups .total-title {
+  font-size: 10px;
+  color: #9d9da6;
+}
+
+.footer-markups ~ .pricing-button {
+  margin-left: 0;
+}
+
+.footer-margin-bottom {
+  margin-bottom: 96px;
+}
+
+:host ::ng-deep .numberAlign input {
+  text-align: right;
+}
+
+:host ::ng-deep dx-number-box.dx-texteditor.dx-editor-outlined {
+  height: 34px;
+  width: 98px;
+  border-radius: 0;
+  border: 1px solid #e2e2e7;
+
+  & .dx-texteditor-container {
+    height: 32px;
+    width: 96px;
+
+    & input {
+      height: 32px;
+      min-height: 32px;
+      width: 96px;
+      border-radius: 0px;
+    }
+  }
+}
+
+.equipment-container {
+  margin-top: 24px;
+  padding-bottom: 96px;
+}
+
+
+:host ::ng-deep #export-button {
+  height: 36px;
+  width: 230px;
+}
+
+.footer-export {
+  display: flex;
+  align-items: center;
+  padding-left: 16px;
+}
+
+.footer {
+  position: absolute !important;
+  left: -24px;
+  right: -24px;
+  width: auto;
+}

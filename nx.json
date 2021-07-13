@@ -299,15 +299,6 @@
     "hcui-mcaa-feature": {
       "tags": ["scope:hcui", "type:feature"]
     },
-    "hcui-contracts-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
-    },
-    "hcui-contracts-ui": {
-      "tags": ["scope:hcui", "type:ui"]
-    },
-    "hcui-contracts-feature": {
-      "tags": ["scope:hcui", "type:feature"]
-    },
     "hcui-content-providers-my-content-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
     },
@@ -358,15 +349,6 @@
     "shared-canvas-framework-util": {
       "tags": ["scope:shared", "type:util"]
     },
-    "hcui-direct-costs-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
-    },
-    "hcui-direct-costs-feature": {
-      "tags": ["scope:hcui", "type:feature"]
-    },
-    "hcui-direct-costs-ui": {
-      "tags": ["scope:hcui", "type:ui"]
-    },
     "teklamep-shared-entity-details": {
       "tags": []
     },
@@ -399,6 +381,21 @@
     },
     "teklamep-shared-filters": {
       "tags": []
+    },
+    "shared-annotations-util": {
+      "tags": ["scope:shared", "type:util"]
+    },
+    "shared-settings-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "livecount-graphical-takeoff-feature": {
+      "tags": ["scope:livecount", "type:feature"]
+    },
+    "shared-settings-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-storage-util": {
+      "tags": ["scope:shared", "type:util"]
     }
   }
 }

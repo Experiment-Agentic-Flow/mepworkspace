@@ -1,9 +1,11 @@
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import CallbackHandler from '../core/callback-handler';
-import ObjectFactory from '../core/object-factory';
+import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
+import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
 import PointGroupTool from './point-group';
 
 describe('Point Group Tool', () => {
@@ -16,8 +18,9 @@ describe('Point Group Tool', () => {
       },
     };
 
-    ActiveCanvas.canvas = new fabric.Canvas('');
-    spyOn(ActiveCanvas.canvas, 'requestRenderAll');
+    FabricExtensionsAnnotationCanvas.initialize(true);
+    ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    
     ActiveTool.tool.name = 'pointGroup';
     PointGroupTool.bindToolPointGroup();
 

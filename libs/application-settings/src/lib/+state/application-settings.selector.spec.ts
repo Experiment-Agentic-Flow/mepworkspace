@@ -10,8 +10,7 @@ describe('ApplicationSettings Selectors', () => {
     industry: DiscriminatorIndustry.Mechanical,
     tenant: '9999',
     regionSettings: <EUSettings>{
-      luckinsIdentifier: '1222312313',
-      contractManagementEnabled: true
+      luckinsIdentifier: '1222312313'
     },
     isEditMode: false
   };
@@ -41,16 +40,14 @@ describe('ApplicationSettings Selectors', () => {
     expect(result.region).toBe('UK');
     expect(result.tenant).toBe('9999');
     expect(result.regionSettings).toEqual(<EUSettings>{
-      luckinsIdentifier: '1222312313',
-      contractManagementEnabled: true
+      luckinsIdentifier: '1222312313'
     });
   });
 
   it('getRegionSettings should return the region settings object', () => {
     const result = applicationSettingsQuery.getRegionSettings(storeState);
     expect(result).toEqual(<EUSettings>{
-      luckinsIdentifier: '1222312313',
-      contractManagementEnabled: true
+      luckinsIdentifier: '1222312313'
     });
   });
 
@@ -75,16 +72,6 @@ describe('ApplicationSettings Selectors', () => {
     };
     const result = applicationSettingsQuery.getRegion(storeStateNotLoaded);
     expect(result).toBeNull();
-  });
-
-  it('getUserAppData should return the user app settings object', () => {
-    const result = applicationSettingsQuery.getUserAppData(storeState);
-    expect(result).not.toBeNull();
-  });
-
-  it('getUserAppDataLoaded should return the "userAppDataLoaded" status', () => {
-    const result = applicationSettingsQuery.getUserAppDataLoaded(storeState);
-    expect(result).toBeFalsy();
   });
 
   it('getIsValidRegion should return true when the region is not null or undefined', () => {
