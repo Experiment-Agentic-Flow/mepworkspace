@@ -22,17 +22,6 @@ export class WrapperAppComponent implements OnDestroy {
   topBarElements: TopBarElements;
 
   constructor(private licenseFacade: LicenseFacade, private router: Router, private activatedRoute: ActivatedRoute) {
-    // this.router.events
-    //   .pipe(
-    //     takeWhile(() => this.isAlive),
-    //     filter((event) => event instanceof ActivationStart)
-    //   )
-    //   .subscribe((event) => {
-    //     if (event instanceof ActivationStart) {
-    //       this.activeMenuType = event.snapshot.data.menuType;
-    //     }
-    //   });
-
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),

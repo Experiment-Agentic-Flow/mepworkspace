@@ -171,7 +171,7 @@ describe('TopNavigationComponent', () => {
       isGainsightIconHidden: true,
       isMenuIconAndEstimateNameHidden: false,
       isSettingsCogHidden: false,
-    }
+    };
 
     subject.topBarElements = inputValue;
 
@@ -236,17 +236,19 @@ describe('TopNavigationComponent', () => {
       done();
     });
   });
-}); describe('toggleSidebar', () => {
-  it('should emit hamburgerButtonIsClicked event when call toggleSidebar', () => {
-    fixture = TestBed.createComponent(TopNavigationComponent);
-    subject = fixture.componentInstance;
-    fixture.detectChanges();
 
-    const hamburgerButtonIsClickedSpy = spyOn(subject.hamburgerButtonIsClicked, 'emit');
-    subject.toggleSidebar();
+  describe('toggleSidebar', () => {
+    it('should emit hamburgerButtonIsClicked event when call toggleSidebar', () => {
+      fixture = TestBed.createComponent(TopNavigationComponent);
+      subject = fixture.componentInstance;
+      fixture.detectChanges();
 
-    fixture.detectChanges();
+      const hamburgerButtonIsClickedSpy = spyOn(subject.hamburgerButtonIsClicked, 'emit');
+      subject.toggleSidebar();
 
-    expect(hamburgerButtonIsClickedSpy).toHaveBeenCalledWith();
+      fixture.detectChanges();
+
+      expect(hamburgerButtonIsClickedSpy).toHaveBeenCalledWith();
+    });
   });
 });

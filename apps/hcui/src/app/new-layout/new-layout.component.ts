@@ -2,7 +2,15 @@ import { Component, Renderer2, OnInit, OnDestroy, Inject, Input } from '@angular
 import { Store } from '@ngrx/store';
 
 import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom, map } from 'rxjs/operators';
-import { NavigationEnd, Router, NavigationStart, NavigationCancel, NavigationError, ActivationStart, ActivatedRoute } from '@angular/router';
+import {
+  NavigationEnd,
+  Router,
+  NavigationStart,
+  NavigationCancel,
+  NavigationError,
+  ActivationStart,
+  ActivatedRoute,
+} from '@angular/router';
 import { Observable, race, merge, of } from 'rxjs';
 
 import * as LogRocket from 'logrocket';
@@ -10,7 +18,11 @@ import * as LogRocket from 'logrocket';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale, loadMessages } from 'devextreme/localization';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { ApplicationSettingsFacade, ApplicationSettingsConfig, ApplicationSettingsConfigService } from '@hcworkspace/application-settings';
+import {
+  ApplicationSettingsFacade,
+  ApplicationSettingsConfig,
+  ApplicationSettingsConfigService,
+} from '@hcworkspace/application-settings';
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 
@@ -22,12 +34,12 @@ import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-mode
 @Component({
   selector: 'mep-new-layout',
   templateUrl: './new-layout.component.html',
-  styleUrls: ['./new-layout.component.scss']
+  styleUrls: ['./new-layout.component.scss'],
 })
 export class NewLayoutComponent implements OnInit, OnDestroy {
-  sidebarWidth = "229px";
+  sidebarWidth = '229px';
   isSidebarExpanded = true;
-  isSidebarShown :boolean;
+  isSidebarShown: boolean;
 
   @Input('displaySidebar') set displaySidebar(value: boolean) {
     this.isSidebarShown = value;
@@ -47,34 +59,35 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
   }
 
   menuType: MenuType;
-  showBusy$: Observable<boolean>
+  showBusy$: Observable<boolean>;
   alive = true;
   userName: string;
   userEmail: string;
   isCollapseMenu = false;
   isMarginTopShown: boolean;
   currentTopBarElements: TopBarElements;
-  activeMenu :string;
+  activeMenu: string;
 
   constructor(
     private ipAddressFacade: IpAddressFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
-    private activatedRoute: ActivatedRoute,
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
     private translation: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
     private appSettingsFacade: ApplicationSettingsFacade,
     @Inject(ApplicationSettingsConfigService) private appSettingsConfig: ApplicationSettingsConfig,
-    private aptrinsicService: AptrinsicService,
+    private aptrinsicService: AptrinsicService
   ) {
     this.ipAddressFacade.loadIpAddress();
 
-    this.appSettingsFacade.companySettings$.pipe(
-      filter(companySettings => companySettings != null && companySettings.region !== null),
-      takeWhile(() => this.alive))
-      .subscribe(companySettings => {
+    this.appSettingsFacade.companySettings$
+      .pipe(
+        filter((companySettings) => companySettings != null && companySettings.region !== null),
+        takeWhile(() => this.alive)
+      )
+      .subscribe((companySettings) => {
         const language = this.appSettingsConfig.regionLocales[companySettings.region] || 'en-US';
         locale(language);
         this.translocoLocaleService.setLocale(language);
@@ -87,7 +100,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
     */
     this.translation.events$
       .pipe(
-        filter(e => e.type === 'translationLoadSuccess' && e.payload.scope == null),
+        filter((e) => e.type === 'translationLoadSuccess' && e.payload.scope == null),
         takeWhile(() => this.alive)
       )
       .subscribe(() => {
@@ -96,46 +109,44 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.mepAuthenticateFacade.sessionToken$.pipe(
-      takeWhile(() => this.alive),
-      filter(token => token !== null),
-      withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$)
-    ).subscribe(([x, lr]) => {
-      if (lr) {
-        this.aptrinsicService.initializeGainsight();
-        this.userName = x.name;
-        this.userEmail = x.email;
+    this.mepAuthenticateFacade.sessionToken$
+      .pipe(
+        takeWhile(() => this.alive),
+        filter((token) => token !== null),
+        withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$)
+      )
+      .subscribe(([x, lr]) => {
+        if (lr) {
+          this.aptrinsicService.initializeGainsight();
+          this.userName = x.name;
+          this.userEmail = x.email;
 
-        LogRocket.init('nrtgow/truest', {
-          network: {
-            requestSanitizer: request => {
-              const myreq = <any>request;
+          LogRocket.init('nrtgow/truest', {
+            network: {
+              requestSanitizer: (request) => {
+                const myreq = <any>request;
 
-              if (myreq.url.toLowerCase().indexOf('aptrinsic') !== -1) {
-                // ignore the request response pair
-                return null;
-              }
+                if (myreq.url.toLowerCase().indexOf('aptrinsic') !== -1) {
+                  // ignore the request response pair
+                  return null;
+                }
 
-              // otherwise log the request normally
-              return request;
+                // otherwise log the request normally
+                return request;
+              },
             },
-          },
-        });
+          });
 
-        LogRocket.identify(
-          this.userName,
-          { name: this.userName, email: this.userEmail }
-        );
-      }
-    });
+          LogRocket.identify(this.userName, { name: this.userName, email: this.userEmail });
+        }
+      });
 
-
-
-    const routeStarted$ = this.router.events.pipe(
-      filter(event => event instanceof NavigationStart)
-    );
+    const routeStarted$ = this.router.events.pipe(filter((event) => event instanceof NavigationStart));
     const routeFinished$ = this.router.events.pipe(
-      filter(event => (event instanceof NavigationEnd) || (event instanceof NavigationCancel) || (event instanceof NavigationError)),
+      filter(
+        (event) =>
+          event instanceof NavigationEnd || event instanceof NavigationCancel || event instanceof NavigationError
+      ),
       mapTo(false)
     );
 
@@ -143,10 +154,9 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
     const routeBusy$ = merge(race(of(true).pipe(delay(250)), routeFinished$), routeFinished$).pipe(distinct());
     this.showBusy$ = routeStarted$.pipe(switchMapTo(routeBusy$));
 
-    this.renderer.listen('window', 'storage', event => {
+    this.renderer.listen('window', 'storage', (event) => {
       this.store.dispatch(new Storage(event.key));
     });
-
   }
 
   ngOnDestroy() {
@@ -155,9 +165,9 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
 
   hamburgerClickEventHandler() {
     if (this.isSidebarExpanded) {
-      this.sidebarWidth = "56px";
+      this.sidebarWidth = '56px';
     } else {
-      this.sidebarWidth = "229px";
+      this.sidebarWidth = '229px';
     }
     this.isSidebarExpanded = !this.isSidebarExpanded;
   }
