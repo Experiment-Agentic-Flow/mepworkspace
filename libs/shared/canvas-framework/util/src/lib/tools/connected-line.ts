@@ -87,7 +87,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     }
 
     this.runStarted = true;
-    const pointer = ActiveCanvas.canvas.getPointer(event.e);
+    const pointer = this.canvas.getPointer(event.e);
     let points = [pointer.x, pointer.y, pointer.x, pointer.y];
 
     this.options.ordinal = this.options.ordinal + 2;
@@ -188,14 +188,14 @@ export default class ConnectedLineTool extends AnnotationTool {
     //set style of uncounted circle
     circle.counted = !UnCountUtils.isUnCountActive();
 
-    this.lines.push(this.lineInProgress);
     this.objectsToSave.push(circle);
+    this.lines.push(this.lineInProgress);
 
-    Utilities.setObjectSpecialStyle(this.lineInProgress);
     Utilities.setObjectSpecialStyle(circle);
+    Utilities.setObjectSpecialStyle(this.lineInProgress);
 
-    ActiveCanvas.canvas.add(this.lineInProgress);
-    ActiveCanvas.canvas.add(circle);
+    this.canvas.add(circle);
+    this.canvas.add(this.lineInProgress);
 
     if (!this.checkedDetailScale) {
       const detailScale = Utilities.getDetailScale(circle);
@@ -221,7 +221,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       type: 'notify',
       data: { currentRun: DataSerializer.serializeAllObjects(ActiveRun.run) },
     });
-    ActiveCanvas.canvas.requestRenderAll();
+    this.canvas.requestRenderAll();
   }
 
   onMouseMove(event) {
@@ -265,13 +265,10 @@ export default class ConnectedLineTool extends AnnotationTool {
         const lengthText = Decoration.drawLengthText('', { groupType: this.options.groupType });
         Decoration.attach(this.lineInProgress, lengthText, false);
         this.lines.push(this.lineInProgress);
-        ActiveCanvas.canvas.add(this.lineInProgress);
+        this.canvas.add(this.lineInProgress);
 
         const connection: ObjectConnection[] = [{ attach: 'start', line: this.lineInProgress }];
         Connection.connect(lastCircle, connection);
-
-        lastCircle.line2 = this.lineInProgress;
-        lastCircle.line2Id = this.lineInProgress.id;
 
         for (let i = 0; i < group.length - 1; i++) {
           this.objectsToSave.push(group[i]);
@@ -309,7 +306,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     }
     this.lineInProgress.setCoords();
     this.lineInProgress.visible = true;
-    ActiveCanvas.canvas.requestRenderAll();
+    this.canvas.requestRenderAll();
   }
 
   onKeyDown(e) {
@@ -330,7 +327,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       }
 
       Utilities.setObjectSpecialStyle(this.lineInProgress);
-      ActiveCanvas.canvas.requestRenderAll();
+      this.canvas.requestRenderAll();
     }
   }
 
@@ -351,7 +348,11 @@ export default class ConnectedLineTool extends AnnotationTool {
     }
   }
 
-  endRun(args: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean }) {
+  endRun(args: { continueRun?: boolean; notify?: boolean, runEndedFromCanvas?: boolean }) {
+    if (args.notify === undefined) {
+      args.notify = !args.continueRun;
+    }
+
     if (this.objectsToSave.length > 2) {
       this.runStarted = false;
 
@@ -397,7 +398,7 @@ export default class ConnectedLineTool extends AnnotationTool {
             this.objectsToSave[i].counted = false;
             Utilities.setObjectSpecialStyle(this.objectsToSave[i]);
           }
-          ActiveCanvas.canvas.requestRenderAll();
+          this.canvas.requestRenderAll();
         }
       }
 
@@ -509,21 +510,19 @@ export default class ConnectedLineTool extends AnnotationTool {
 
       Utilities.setObjectsSelectionBehavior(this.objectsToSave);
 
-      if (args.runEndedFromCanvas) {
-        DataSerializer.saveObjects(this.objectsToSave, {
-          isNew: false,
-          unCount: false,
-          notify: true,
-          context: null,
-          runEnded: args.runEndedFromCanvas,
-        });
-      }
+      DataSerializer.saveObjects(this.objectsToSave, {
+        isNew: true,
+        unCount: false,
+        notify: args.notify,
+        context: null,
+        runEnded: args.runEndedFromCanvas,
+      });
 
       //CallbackHandler.invoke({ name: Constants.CALLBACK.endRunCallBack, type: 'notify', data: {} });
       this.resetToolState();
-      ActiveCanvas.canvas.requestRenderAll();
+      this.canvas.requestRenderAll();
     } else {
-      this.cancelRun(!args.runEndedFromCanvas);
+      this.cancelRun();
       //cant create a single point in a run
     }
   }
@@ -531,24 +530,27 @@ export default class ConnectedLineTool extends AnnotationTool {
   cancelRun(external: boolean = false) {
     this.runStarted = false;
 
-    this.removeLineInProgress();
-
     this.objectsToSave.forEach((obj, index) => {
       if (ActiveTool.tool.isAddition) {
-        if (index > this.additionStarts - 1) {
-          ObjectUtils.destroy(obj);
+        if (index === this.additionStarts - 1) {
+          const endConnection = obj.connections.find((c) => c.attach === 'start');
+
+          obj.removeConnection(endConnection.line.id);
         } else if (index > this.additionStarts - 1) {
-          obj.line2 = null;
-          obj.line2Id = -1;
+          ObjectUtils.destroy(obj);
         }
       } else {
         ObjectUtils.destroy(obj);
       }
     });
 
+    this.removeLineInProgress();
+
     if (ActiveCanvas.adderMode) {
       ActiveCanvas.adderMode = false;
     }
+
+    this.canvas.requestRenderAll();
 
     CallbackHandler.invoke({
       name: Constants.CALLBACK.cancelRunCallBack,
@@ -562,7 +564,7 @@ export default class ConnectedLineTool extends AnnotationTool {
   undo() {
     //remove working line
     if (this.lineInProgress && this.lineInProgress.decorations) this.lineInProgress.removeDecorations();
-    ActiveCanvas.canvas.remove(this.lineInProgress);
+    this.canvas.remove(this.lineInProgress);
     //set working line to last saved line
 
     //remove last circle and last saved line
@@ -571,7 +573,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     if (lastCircle.decorations) {
       lastCircle.removeDecorations();
     }
-    ActiveCanvas.canvas.remove(lastCircle);
+    this.canvas.remove(lastCircle);
 
     if (this.objectsToSave.length > 1) {
       this.lineInProgress = this.objectsToSave[this.objectsToSave.length - 1].connections[1].line;
@@ -579,13 +581,13 @@ export default class ConnectedLineTool extends AnnotationTool {
       this.lineInProgress = this.objectsToSave[this.objectsToSave.length - 1].connections[0].line;
     }
     this.options.ordinal = this.options.ordinal - 2;
-    ActiveCanvas.canvas.add(this.lineInProgress);
+    this.canvas.add(this.lineInProgress);
 
     if (this.lineInProgress.decorations) {
       this.lineInProgress.showDecorations(false);
     }
 
-    ActiveCanvas.canvas.requestRenderAll();
+    this.canvas.requestRenderAll();
     ActiveRun.run = this.objectsToSave;
 
     CallbackHandler.invoke({
@@ -622,18 +624,18 @@ export default class ConnectedLineTool extends AnnotationTool {
   private redrawLine(event: any) {
     const coords = PolarUtils.getPointerOrPolarCoords(event, this.lineInProgress.x1, this.lineInProgress.y1);
 
-    this.lineInProgress.set({ x2: coords.x, y2: coords.y }).set('scaleX', 1).set('scaleY', 1);
+    this.lineInProgress.set({ x2: coords.x, y2: coords.y, scaleX: 1, scaleY: 1 });
   }
 
   private removeLineInProgress() {
-    ActiveCanvas.canvas.remove(this.lineInProgress);
-    ActiveCanvas.canvas.remove(ActiveCanvas.line1Text);
+    this.canvas.remove(this.lineInProgress);
+    this.canvas.remove(ActiveCanvas.line1Text);
 
     if (this.lineInProgress && this.lineInProgress.decorations) {
       this.lineInProgress.removeDecorations();
     }
     if (this.lineInProgress && this.lineInProgress.lengthText) {
-      ActiveCanvas.canvas.remove(this.lineInProgress.lengthText);
+      this.canvas.remove(this.lineInProgress.lengthText);
     }
 
     this.lines.pop();
@@ -677,7 +679,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         elevationPoint.showDecorations(true, true);
       }
 
-      ActiveCanvas.canvas.requestRenderAll();
+      this.canvas.requestRenderAll();
     }
   }
 

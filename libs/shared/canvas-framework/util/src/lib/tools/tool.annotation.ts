@@ -14,7 +14,7 @@ export abstract class AnnotationTool {
   onMouseUp?(ev: IEvent): void;
   onMouseMove?(ev: IEvent): void;
   onKeyDown?(ev: IEvent): void;
-  endRun?(args: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean }): void;
+  endRun?(args?: { continueRun?: boolean, notify?: boolean, runEndedFromCanvas?: boolean }): void;
   cancelRun?(external?: boolean): void;
   onObjectModified?(): void;
   setElevation?(args: { elevation: number }): void;
