@@ -11,8 +11,8 @@ export class ManageWbsPage {
 
     manageWorkBreakdown = element(by.css('.ng-tag-label'));
     allNodes = element.all(by.css('tr[class^="dx-row dx-column-lines"]')).all(by.tagName('td'));
-    addIcon = element(by.id('btnAdd'));
-    deleteIcon = element(by.id('btnDelete'));
+    addIcon = element(by.id('addButton'));
+    deleteIcon = element(by.id('deleteButton'));
     saveButton = element(by.id('btnSaveManageWbs'));
     cancelButton = element(by.id('btnCancelManageWbs'));
     getAllCellsInManageWbsDialog(): ElementArrayFinder { return element.all(by.css('div[data-test-field="nodeName"]')) };

@@ -1535,4 +1535,8 @@ export class CanvasManager implements IMEPCanvas {
   saveObjects(objectsToSave: any[], options: any) {
     DataSerializer.saveObjects(objectsToSave, options);
   }
+
+  getLastCanvasPointer(){
+    return CursorEvents.getLastCanvasPointer();
+  }
 }
