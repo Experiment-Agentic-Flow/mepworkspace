@@ -25,6 +25,9 @@ export const defaultDeleteToolbarItem: MEPToolbarItem = createToolbarItem({
 export const defaultEditToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'editAction',
 });
+export const defaultAddToolbarItem: MEPToolbarItem = createToolbarItem({
+  template: 'addAction',
+});
 
 export const defaultCreateToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'createAction',

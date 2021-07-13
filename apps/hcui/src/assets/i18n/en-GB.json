@@ -354,6 +354,7 @@
     "amp": "Account Management",
     "myContent": "My Content",
     "companySettings": "Company Settings",
+    "graphicalTakeoffSettings": "Graphical Takeoff Settings",
     "contacts": "Contacts",
     "sites": "Sites"
   },
@@ -732,7 +733,8 @@
       "noAssemblyItems": "No assembly items found",
       "itemIs": "Item Is",
       "assemblyIs": "Assembly Is",
-      "sizeRequired": "Size is required"
+      "sizeRequired": "Size is required",
+      "addAssemblyItem": "Add Assembly Item"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
@@ -1613,12 +1615,10 @@
     "adder": "Adder",
     "adderValue": "Adder Value",
     "showOnCanvas": "Show On Drawing",
-    "enterOnlyNumber": "Enter only numbers",
     "verticalLengthRequired": "Vertical Length is required",
     "adderValueRequired": "Adder Value is required",
     "showOnCanvasRequired": "Show On Drawing is required",
-    "minValueForAdderValue": "Minimum value should be 0",
-    "maxValueForAdderValue": "Maximum value should be 50",
+    "adderValueValidation": "Adder value must be a number greater than or equal to 0",
     "saveUserAppSettingsSuccess": "Saved successfully",
     "saveUserAppSettingsError": "Failed to save user app settings"
   },
