@@ -589,8 +589,7 @@
       "hrs": "Std",
       "draw": "Zeichnen",
       "count": "Anzahl",
-      "length": "Länge",
-      "addAssemblyItem": "Baugruppenelement hinzufügen"
+      "length": "Länge"
     },
     "footer": {
       "takeoffLabor": "Arbeitsstunden",
@@ -737,7 +736,7 @@
       "itemIs": "Artikel ist",
       "assemblyIs": "Baugruppe ist",
       "sizeRequired": "Abmessung ist erforderlich",
-      "addItemToAssembly": "Baugruppenelement hinzufügen"
+      "addAssemblyItem": "Baugruppenelement hinzufügen"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
