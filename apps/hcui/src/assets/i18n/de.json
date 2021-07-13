@@ -589,7 +589,8 @@
       "hrs": "Std",
       "draw": "Zeichnen",
       "count": "Anzahl",
-      "length": "Länge"
+      "length": "Länge",
+      "addAssemblyItem": "Baugruppenelement hinzufügen"
     },
     "footer": {
       "takeoffLabor": "Arbeitsstunden",
