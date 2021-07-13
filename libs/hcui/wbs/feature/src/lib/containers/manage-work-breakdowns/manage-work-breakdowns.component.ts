@@ -91,7 +91,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.onRowRemoved = () => this.onRowRemoved();
     this.gridOptions.onRowValidating = (event: { isValid: boolean }) => this.onRowValidating(event);
-    this.gridOptions.onSaved = (event: { changes?: any[] }) => this.onSaveWbs(event);
+    this.gridOptions.onSaving = (event: { changes?: any[] }) => this.onSavingWbs(event);
     this.gridOptions.onEditCanceled = () => this.onEditCanceled();
     this.wbsFacade.customerForestId$.pipe(take(1)).subscribe((customerForestId) => {
       this.customerForestId = customerForestId;
@@ -159,7 +159,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
       let defaultNode: WbsNode;
       const existingDefaultNode = this.defaultNodeCopies.find((node) => node.id === selectedNode.id);
       if (existingDefaultNode != null) {
-        defaultNode = existingDefaultNode;
+        defaultNode = { ...existingDefaultNode };
         defaultNode.deleted = true;
       } else {
         //if the node doesn't exist, the node will be created first and then updated as a deleted node
@@ -239,14 +239,21 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     }
   }
 
-  onSaveWbs(event: { changes?: any[] }) {
+  onSavingWbs(event: { changes?: any[] }) {
     //the insert case handles both creation of a new node and reactivation of an existing deleted node
     if (event.changes[0].type === 'insert') {
       const nodeName = event.changes[0].data.nodeName;
-      const nodeMarkedForDelete = this.nodesToBeDeleted.findIndex((node) => node.nodeName === nodeName);
+      const nodeMarkedForDeleteIndex = this.nodesToBeDeleted.findIndex((node) => node.nodeName === nodeName);
 
-      if (nodeMarkedForDelete !== -1) {
-        this.nodesToBeDeleted.splice(nodeMarkedForDelete, 1);
+      if (nodeMarkedForDeleteIndex !== -1) {
+        //in case the node is a deleted one in the current session, set the orginal details for the grid element of the node
+        //for a default node copy, the original details will have to be set from the default node and not the copy
+        const deletedNode = this.nodesToBeDeleted[nodeMarkedForDeleteIndex];
+        event.changes[0].data =
+          deletedNode.isDefaultNodeCopy === true
+            ? this.activeWbsNodes.find((item) => item.id === deletedNode.id)
+            : deletedNode;
+        this.nodesToBeDeleted.splice(nodeMarkedForDeleteIndex, 1);
       } else {
         let newNode: WbsNode;
         //Check if the node being inserted was either a deleted customer node or a deleted default node.
@@ -255,7 +262,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
           this.deletedWbsNodes.find((node) => node.nodeName === nodeName) ||
           this.defaultNodeCopies.find((node) => node.nodeName === nodeName && node.deleted === true);
         if (nodeForReactivation != null) {
-          newNode = nodeForReactivation;
+          newNode = { ...nodeForReactivation };
           newNode.deleted = false;
         } else {
           newNode = {

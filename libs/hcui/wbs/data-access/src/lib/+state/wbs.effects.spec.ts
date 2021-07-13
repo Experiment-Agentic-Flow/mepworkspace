@@ -1352,7 +1352,7 @@ describe('WbsEffects', () => {
     using
       .cases([null], [[]])
       .it(
-        'should return EMPTY observable when the defaultDeletedNodes is undefined or empty',
+        'should return noDefaultNodeToUpdate action when the defaultDeletedNodes is undefined or empty',
         (defaultDeletedNodes) => {
           const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
           const bulkUpdateNodesSpy = spyOn(wbsOrganizerService, 'bulkUpdateNodes');
@@ -1367,8 +1367,11 @@ describe('WbsEffects', () => {
 
           effects = TestBed.inject(WbsEffects);
 
-          effects.bulkUpdateDefaultNodes$.subscribe();
-
+          expect(effects.bulkUpdateDefaultNodes$).toBeObservable(
+            hot('a', {
+              a: WbsActions.noDefaultNodeToUpdate(),
+            })
+          );
           expect(bulkUpdateNodesSpy).not.toHaveBeenCalled();
         }
       );

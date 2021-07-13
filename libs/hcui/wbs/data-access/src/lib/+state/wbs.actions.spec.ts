@@ -153,4 +153,8 @@ describe('Wbs Actions', () => {
   it('should return bulkUpdateDefaultNodesSuccess action', () => {
     expect(fromWbs.bulkUpdateDefaultNodesSuccess({ nodes: [] }).type).toBe('[Wbs] Bulk Update Default Nodes Success');
   });
+
+  it('should return noDefaultNodeToUpdate action', () => {
+    expect(fromWbs.noDefaultNodeToUpdate().type).toBe('[Wbs] No Default Node To Update');
+  });
 });
