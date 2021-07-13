@@ -389,6 +389,8 @@ describe('EstimateLineItemHelper', () => {
 
       estimateItemHelper.addEstimateItem(estimateItem, selectedNode);
 
+      defaultNodeCopy.deleted = false;
+
       expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(
         [defaultNodeCopy],
         defaultNodeCopy.forestId,
