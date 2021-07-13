@@ -1,5 +1,5 @@
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-import  FabricCanvasMock  from './../mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from './../mocks/fabric-canvas-mock.spec';
 
 export default class AnnotationsHelper {
   static generateAnnotationObjects = {
@@ -105,13 +105,13 @@ export default class AnnotationsHelper {
           circleStyle: 'circle',
           radius: 7,
           strokeWidth: 4,
+          ordinal: i,
+          id: 'circle-id-' + i,
         },
         AnnotationsHelper.generateAnnotationObject(extension)
       );
 
       obj.type = 'circle';
-      obj.id = 'circle-id-1';
-      obj.ordinal = i;
 
       result.push(obj);
     }
@@ -180,6 +180,7 @@ export default class AnnotationsHelper {
         delete clone.group;
         return clone;
       },
+      removeConnection: jasmine.createSpy('fabric.Object.removeConnection'),
     };
 
     if (extension) {
