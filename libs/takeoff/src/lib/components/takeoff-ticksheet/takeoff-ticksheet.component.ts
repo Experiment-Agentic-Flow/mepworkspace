@@ -43,7 +43,7 @@ import {
 } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { LogsFacade } from '@hcworkspace/logger';
-import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import {
   PicklistsFacade,
   TakeoffPartView,
@@ -184,7 +184,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   isCHLicense = false;
   isContentSearchFeatureEnabled = false;
   trimbleRedColor = '#A51D25';
-
+  contentSearchOptions = new ContentSearchOptions();
+  
   constructor(
     private estimatesFacade: EstimatesFacade,
     public contentDataService: ContentDataService,
@@ -197,7 +198,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     private ref: ChangeDetectorRef,
     private translocoLocaleService: TranslocoLocaleService,
     private ticksheetStateService: StateService,
-    private contentSearchService: ContentSearchService,
     private createCustomItemService: CreateCustomItemService,
     private appSettingsFacade: ApplicationSettingsFacade
   ) { }
@@ -437,8 +437,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.createJobItem.itemName = itemName;
     this.createJobItem.picklistId = picklistId;
 
-    this.contentSearchService.options.searchTerm = itemName;
-    this.contentSearchService.options.searchResultComponent.pageSize = 49; // luckins does not work with figure of 50
+    this.contentSearchOptions.search.searchTerm = itemName;
+    this.contentSearchOptions.searchResults.pageSize = 49; // luckins does not work with figure of 50
     this.isContentSearchVisible = true;
   }
 

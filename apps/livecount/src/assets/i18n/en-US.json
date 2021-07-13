@@ -55,7 +55,15 @@
     "uploaded": "Uploaded",
     "deleteDrawing": "Delete drawing",
     "cannotDeleteHeader": "Unable to delete drawing",
-    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing."
+    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
+    "calibrate": {
+      "title": "Calibrate Drawing",
+      "message": "Click on the drawing to draw the distance between two known points.",
+      "labelUS": "Distance In Feet",
+      "labelMetric": "Distance In Meters",
+      "placeholder": "Enter Distance",
+      "setScale": "Set Scale"
+    }
   },
   "ticksheet": {
     "noDrawing": "No drawing"
@@ -388,20 +396,25 @@
       }
     }
   },
-  "userSettings":{
-    "title":"Settings",
-    "userSettings":"User Settings",
+  "canvasSettings": {
+    "title": "Settings",
+    "userSettings": "User Settings",
     "verticalLength": "Vertical Length",
-    "elevation":"Elevation",
-    "adder":"Adder",
-    "adderValue":"Adder Value",
-    "showOnCanvas":"Show On Drawing",
-    "enterOnlyNumber":"Enter only numbers",
+    "elevation": "Elevation",
+    "adder": "Adder",
+    "adderValue": "Adder Value",
+    "showOnCanvas": "Show On Drawing",
     "verticalLengthRequired": "Vertical Length is required",
     "adderValueRequired": "Adder Value is required",
     "showOnCanvasRequired": "Show On Drawing is required",
-    "minValueForAdderValue":"Minimum value should be 0",
-    "maxValueForAdderValue":"Maximum value should be 50",
-    "userSettingssavedSuccess":"saved successfully"
+    "adderValueValidation": "Adder value must be a number greater than or equal to 0",
+    "saveUserAppSettingsSuccess": "Saved successfully",
+    "saveUserAppSettingsError": "Failed to save user app settings"
+  },
+  "polarSettings": {
+    "polarSettings": "Polar Settings",
+    "polarAngles": "Polar Angles",
+    "polarCountEnabled": "Turn Polar Mode off while counting",
+    "polarAngleRequired": "Polar Angle is required"
   }
 }

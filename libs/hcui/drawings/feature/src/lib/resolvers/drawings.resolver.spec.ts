@@ -1,4 +1,5 @@
-import { TestBed, fakeAsync } from '@angular/core/testing';
+import { TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { of } from 'rxjs/internal/observable/of';
 import { DrawingsResolver } from './drawings.resolver';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { EMPTY, Observable } from 'rxjs';
@@ -35,35 +36,36 @@ describe('DrawingsResolverService', () => {
       ]
     });
 
-    subject = TestBed.get(DrawingsResolver);
+    subject = TestBed.inject(DrawingsResolver);
   });
 
   it('should be created', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should load all drawings', () => {
-    const drawingsFacade = TestBed.get(DrawingsFacade);
+  it('should load all drawings', fakeAsync(() => {
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
     const loadAllScalesSpy = spyOn(drawingsFacade, 'loadAllScales');
-    const router = TestBed.get(Router);
-    spyOn(router, 'getCurrentNavigation').and.returnValue({});
+    const router = TestBed.inject(Router);
+    spyOn(router, 'getCurrentNavigation').and.returnValue(<any>{});
+    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(of(true));
 
     const route: ActivatedRouteSnapshot = <any>{};
-
+    flush();
     subject.resolve(route, <any>{});
     expect(loadAllScalesSpy).toHaveBeenCalled();
-  });
+  }));
 
   it('should redirect to graphical take-off when physical drawings exist', fakeAsync(() => {
-    const router = TestBed.get(Router);
+    const router = TestBed.inject(Router);
     const navigateSpy = spyOn(router, 'navigate')
-    spyOn(router, 'getCurrentNavigation').and.returnValue({ extras: { state: { waitForResolver: true } } });
+    spyOn(router, 'getCurrentNavigation').and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
 
     const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
     const scalesLoaded = new DrawingScalesLoaded([<any>'drawing-scales']);
     actions$ = hot('(ab)', { a: drawingsLoaded, b: scalesLoaded });
 
-    const drawingsFacade = TestBed.get(DrawingsFacade);
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
     spyOn(drawingsFacade, 'loadAll')
     spyOn(drawingsFacade, 'loadAllScales')
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
@@ -79,15 +81,15 @@ describe('DrawingsResolverService', () => {
   }));
 
   it('should redirect to fullscreen takeoff when no physical drawings exist', () => {
-    const router = TestBed.get(Router);
+    const router = TestBed.inject(Router);
     const navigateSpy = spyOn(router, 'navigate');
-    spyOn(router, 'getCurrentNavigation').and.returnValue({ extras: { state: { waitForResolver: true } } });
+    spyOn(router, 'getCurrentNavigation').and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
 
     const drawingsLoaded = new DrawingsLoaded([]);
     const scalesLoaded = new DrawingScalesLoaded([<any>'drawing-scales']);
     actions$ = hot('(ab)', { a: drawingsLoaded, b: scalesLoaded });
 
-    const drawingsFacade = TestBed.get(DrawingsFacade);
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
     spyOn(drawingsFacade, 'loadAll');
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
     spyOnProperty(drawingsFacade, 'scalesLoaded$').and.returnValue(hot('a', { a: true }));
@@ -101,16 +103,16 @@ describe('DrawingsResolverService', () => {
   });
 
   it('should NOT perform any redirects when the router state is blank', () => {
-    const router = TestBed.get(Router);
+    const router = TestBed.inject(Router);
     const navigateSpy = spyOn(router, 'navigate')
 
-    spyOn(router, 'getCurrentNavigation').and.returnValue({});
+    spyOn(router, 'getCurrentNavigation').and.returnValue(<any>{});
 
     const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
     const scalesLoaded = new DrawingScalesLoaded([<any>'drawing-scales']);
     actions$ = hot('(ab)', { a: drawingsLoaded, b: scalesLoaded });
 
-    const drawingsFacade = TestBed.get(DrawingsFacade);
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
     spyOnProperty(drawingsFacade, 'scalesLoaded$').and.returnValue(hot('a', { a: true }));
     spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [{ isDigitalDrawing: true }] }));
@@ -124,16 +126,16 @@ describe('DrawingsResolverService', () => {
   });
 
   it('should NOT perform any redirects when the router state has specified not to wait for the resolver', () => {
-    const router = TestBed.get(Router);
+    const router = TestBed.inject(Router);
     const navigateSpy = spyOn(router, 'navigate')
 
-    spyOn(router, 'getCurrentNavigation').and.returnValue({ extras: { state: { waitForResolver: false } } });
+    spyOn(router, 'getCurrentNavigation').and.returnValue(<any>{ extras: { state: { waitForResolver: false } } });
 
     const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
     const scalesLoaded = new DrawingScalesLoaded([<any>'drawing-scales']);
     actions$ = hot('(ab)', { a: drawingsLoaded, b: scalesLoaded });
 
-    const drawingsFacade = TestBed.get(DrawingsFacade);
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
     spyOnProperty(drawingsFacade, 'scalesLoaded$').and.returnValue(hot('a', { a: true }));
     spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [] }));
@@ -147,14 +149,15 @@ describe('DrawingsResolverService', () => {
     const drawingsError = new DrawingsLoadError(Error('error'));
     actions$ = hot('a', { a: drawingsError });
 
-    const router = TestBed.get(Router);
+    const router = TestBed.inject(Router);
     const navigateSpy = spyOn(router, 'navigate')
-    spyOn(router, 'getCurrentNavigation').and.returnValue({ extras: { state: { waitForResolver: true } } });
+    spyOn(router, 'getCurrentNavigation').and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
 
-    const drawingsFacade = TestBed.get(DrawingsFacade);
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
     spyOn(drawingsFacade, 'loadAll')
     spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [] }));
     spyOnProperty(drawingsFacade, 'scalesLoaded$').and.returnValue(hot('a', { a: true }));
+    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
 
     const route: ActivatedRouteSnapshot = <any>{};
     const expected$ = hot('#', null, drawingsError);
@@ -163,15 +166,15 @@ describe('DrawingsResolverService', () => {
   });
 
   it('should wait until drawings data is available before resolving when the router state has flagged to wait', () => {
-    const router = TestBed.get(Router);
+    const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
-    spyOn(router, 'getCurrentNavigation').and.returnValue({ extras: { state: { waitForResolver: true } } });
+    spyOn(router, 'getCurrentNavigation').and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
 
     const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
     const scalesLoaded = new DrawingScalesLoaded([<any>'drawing-scales']);
     actions$ = hot('(ab)', { a: drawingsLoaded, b: scalesLoaded }); // emit frame 0 of the stream
 
-    const drawingsFacade = TestBed.get(DrawingsFacade);
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
     spyOn(drawingsFacade, 'loadAll');
 
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('--a--b', { a: false, b: true })); // emit frame 20 and 50

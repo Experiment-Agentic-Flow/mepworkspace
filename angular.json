@@ -3566,7 +3566,10 @@
           "options": {
             "main": "libs/hcui/closeout/feature/src/test.ts",
             "tsConfig": "libs/hcui/closeout/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/closeout/feature/karma.conf.js"
+            "karmaConfig": "libs/hcui/closeout/feature/karma.conf.js",
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           },
           "outputs": ["testreports/hcui-closeout-feature"]
         }
@@ -5844,6 +5847,38 @@
             "karmaConfig": "libs/shared/storage/util/karma.conf.js"
           },
           "outputs": ["testreports/shared-storage-util"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-settings-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/settings/data-access",
+      "sourceRoot": "libs/shared/settings/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/settings/data-access/tsconfig.lib.json",
+              "libs/shared/settings/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/settings/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/settings/data-access/src/test.ts",
+            "tsConfig": "libs/shared/settings/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/settings/data-access/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-settings-data-access"]
         }
       },
       "schematics": {

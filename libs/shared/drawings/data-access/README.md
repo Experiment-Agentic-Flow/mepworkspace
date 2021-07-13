@@ -1,7 +1,7 @@
-# hcui-drawings-data-access
+# shared-drawings-data-access
 
 This library was generated with [Nx](https://nx.dev).
 
 ## Running unit tests
 
-Run `nx test hcui-drawings-data-access` to execute the unit tests.
+Run `nx test shared-drawings-data-access` to execute the unit tests.

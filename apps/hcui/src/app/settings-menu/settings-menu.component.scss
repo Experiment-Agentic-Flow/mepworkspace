@@ -34,8 +34,21 @@
   }
 }
 
+.menu-icons-new-navigation {
+  height: 40px;
+  width: 40px;
+  margin-right: 0;
+  &:hover {
+    background-color: $col_blue_dark;
+  }
+}
+
 .settings-icon-holder.menu-active {
   background-color: #004277;
+}
+
+.menu-icons-new-navigation.menu-active {
+  background-color: $col_trimble_blue_dark;
 }
 
 .settings-user {
