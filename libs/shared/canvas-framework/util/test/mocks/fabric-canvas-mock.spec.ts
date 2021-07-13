@@ -16,6 +16,7 @@ export default class FabricCanvasMock {
       getActiveObject: jasmine.createSpy('canvas.getActiveObject').and.callFake(() => {}),
       getObjects: jasmine.createSpy('canvas.getObjects'),
       getPointer: jasmine.createSpy('canvas.getPointer'),
+      getVpCenter: jasmine.createSpy('canvas.getVpCenter'),
       remove: jasmine.createSpy('canvas.remove'),
       setActiveObject: jasmine.createSpy('canvas.setActiveObject'),
       setHeight: jasmine.createSpy('canvas.setHeight'),

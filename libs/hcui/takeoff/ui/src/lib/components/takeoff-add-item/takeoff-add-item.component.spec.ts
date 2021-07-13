@@ -623,23 +623,35 @@ describe('TakeoffAddItemComponent', () => {
       expect(spyItemChanged).toHaveBeenCalledWith(assemblyItem);
     });
   });
-    describe('Submit button', () => {
-      using
-        .cases([null], [undefined])
-        .it('should check if submit button is disabled', (quantityValue) => {
-          spyOnProperty(component, 'quantityControl').and.returnValue({ value: quantityValue });
-  
-          fixture.detectChanges();
-  
-          expect(component.submitDisabled).toBeTruthy();
-        });
-  
-      it('should check if submit button is enabled when quantity contains a value', () => {
-        spyOnProperty(component, 'quantityControl').and.returnValue({ value: 1 });
-  
-        fixture.detectChanges();
-  
-        expect(component.submitDisabled).toBeFalsy();
-      });
+
+  describe('onAddAssemblyItemClicked', () => {
+    it('should emit an addAssemblyItemClicked event', () => {
+      const subject = TestBed.createComponent(TakeoffAddItemComponent).componentInstance;
+      const spyAddAssemblyItemClicked = spyOn(subject.addAssemblyItemClicked, 'emit');
+
+      subject.onAddAssemblyItemClicked();
+
+      expect(spyAddAssemblyItemClicked).toHaveBeenCalled();
     });
+  });
+
+  describe('Submit button', () => {
+    using
+      .cases([null], [undefined])
+      .it('should check if submit button is disabled', (quantityValue) => {
+        spyOnProperty(component, 'quantityControl').and.returnValue({ value: quantityValue });
+
+        fixture.detectChanges();
+
+        expect(component.submitDisabled).toBeTruthy();
+      });
+
+    it('should check if submit button is enabled when quantity contains a value', () => {
+      spyOnProperty(component, 'quantityControl').and.returnValue({ value: 1 });
+
+      fixture.detectChanges();
+
+      expect(component.submitDisabled).toBeFalsy();
+    });
+  });
 });
