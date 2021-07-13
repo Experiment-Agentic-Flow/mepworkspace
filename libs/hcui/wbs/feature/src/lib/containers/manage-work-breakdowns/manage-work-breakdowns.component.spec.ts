@@ -6,7 +6,7 @@ import { DiscriminatorIndustry, WbsNode } from '@hcworkspace/data-models/estimat
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { using } from 'jasmine-test-cases';
-import { MEPGridComponent, SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
+import { MEPGridComponent, SliderPanelComponent, MepToolbarComponent } from '@hcworkspace/hcui/shared/ui';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { By } from '@angular/platform-browser';
@@ -42,7 +42,7 @@ describe('ManageWorkBreakdownsComponent', () => {
   };
 
   const wbsStateService = <any>{
-    get estimateRegion$() {
+    get estimateRegion$() { 
       return EMPTY;
     },
     get estimateIndustry$() {
@@ -57,6 +57,7 @@ describe('ManageWorkBreakdownsComponent', () => {
         ManageWorkBreakdownsComponent,
         SliderPanelComponent,
         MockComponent(MEPGridComponent),
+        MockComponent(MepToolbarComponent),
         MockDirective(SpinnerDirective),
         CdkTrapFocusStubDirective,
       ],
@@ -171,6 +172,9 @@ describe('ManageWorkBreakdownsComponent', () => {
       paging: {
         enabled: null,
       },
+      selection: {
+        showRowSelector: null,
+      }
     };
     component.dataSource = <any>{};
 
@@ -179,7 +183,6 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
     expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
     expect(component.gridOptions.editing.mode).toEqual('row');
-    expect(component.gridOptions.onToolbarPreparing).toBeDefined();
     expect(component.gridOptions.onRowRemoved).toBeDefined();
     expect(component.gridOptions.onSelectionChanged).toBeDefined();
     expect(component.gridOptions.editing.allowUpdating).toBeDefined();
@@ -196,10 +199,10 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('onRowRemoved() should set isEnableDeleteButtonSource with false', () => {
+  it('onRowRemoved() should set isDeleteButtonEnabledSource with false', () => {
     component.gridOptions.onRowRemoved(<any>{});
     const emit = [];
-    component.isEnableDeleteButton$.subscribe((result) => emit.push(result));
+    component.isDeleteButtonEnabled$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(false);
   });
@@ -277,19 +280,6 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(component.nodesToBeAdded).toEqual([]);
   });
 
-  it('should place the delete button and add button to the beginning of the toolbar', () => {
-    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
-    const component = fixture.componentInstance;
-
-    fixture.detectChanges();
-
-    const args = { toolbarOptions: { items: [{ name: 'deleteButton' }, { name: 'addButton' }] } };
-
-    component.gridOptions.onToolbarPreparing(args);
-    fixture.detectChanges();
-
-    expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'editButtonsTemplate' });
-  });
 
   it('should call onRowValidating', () => {
     const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
@@ -332,11 +322,11 @@ describe('ManageWorkBreakdownsComponent', () => {
     };
     component.gridOptions.onSelectionChanged(options);
 
-    let isEnableDeleteButtonResult = false;
-    component.isEnableDeleteButton$
+    let isDeleteButtonEnabledResult = false;
+    component.isDeleteButtonEnabled$
       .pipe(take(1))
-      .subscribe((isEnableDeleteButton) => (isEnableDeleteButtonResult = isEnableDeleteButton));
-    expect(isEnableDeleteButtonResult).toBeTruthy();
+      .subscribe((isDeleteButtonEnabled) => (isDeleteButtonEnabledResult = isDeleteButtonEnabled));
+    expect(isDeleteButtonEnabledResult).toBeTruthy();
   });
 
   [{ options: undefined }, { options: null }, { options: {} }].forEach((testCase) => {
@@ -349,12 +339,12 @@ describe('ManageWorkBreakdownsComponent', () => {
 
       component.gridOptions.onSelectionChanged(options);
 
-      let isEnableDeleteButtonResult = false;
-      component.isEnableDeleteButton$
+      let isDeleteButtonEnabledResult = false;
+      component.isDeleteButtonEnabled$
         .pipe(take(1))
-        .subscribe((isEnableDeleteButton) => (isEnableDeleteButtonResult = isEnableDeleteButton));
+        .subscribe((isDeleteButtonEnabled) => (isDeleteButtonEnabledResult = isDeleteButtonEnabled));
 
-      expect(isEnableDeleteButtonResult).toBeFalsy();
+      expect(isDeleteButtonEnabledResult).toBeFalsy();
     });
   });
 
@@ -686,7 +676,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(tagNameColumn.allowEditing).toBeTruthy();
     expect(tagNameColumn.dataField).toEqual('nodeName');
     expect(tagNameColumn.cssClass).toEqual('read-only-cell');
-    expect(tagNameColumn.caption).toEqual('Tag name');
+    expect(tagNameColumn.caption).toEqual('Tag Name');
 
     const requiredRule = tagNameColumn.validationRules[0] as RequiredRule;
     expect(requiredRule).toBeDefined();
@@ -753,5 +743,54 @@ describe('ManageWorkBreakdownsComponent', () => {
 
     expect(cancelButton).toBeDefined();
     expect(saveButton).toBeDefined();
+  });
+
+  describe('onActionItemClicked()', () => {
+    it('should call onAddNode() if action is add', () =>{
+      const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+      const component = fixture.componentInstance;
+      const addSpy = spyOn(component, 'onAddNode');
+
+      component.onActionItemClicked('add');
+
+      expect(addSpy).toHaveBeenCalled();
+    });
+
+    it('should call deleteSelectedNode() if action is delete', () =>{
+      const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+      const component = fixture.componentInstance;
+      const deleteSpy = spyOn(component, 'deleteSelectedNode');
+
+      component.onActionItemClicked('delete');
+
+      expect(deleteSpy).toHaveBeenCalled();
+    });
+
+    it('should not call deleteSelectedNode() or onAddNode() if action is undefined', () =>{
+      const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+      const component = fixture.componentInstance;
+      const addSpy = spyOn(component, 'onAddNode');
+      const deleteSpy = spyOn(component, 'deleteSelectedNode');
+
+      component.onActionItemClicked('');
+
+      expect(addSpy).not.toHaveBeenCalled();
+      expect(deleteSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  it('delete button should be disabled when isDeleteButtonEnabled is false', () =>{
+    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+    const component = fixture.componentInstance;
+    component.isDeleteButtonEnabled$ = of(false);
+
+    fixture.detectChanges();
+
+    const result = [];
+    component.toolbarItems[1].disableItem$.subscribe((isDisabled) => {
+      result.push(isDisabled);
+    });
+
+    expect(result[0]).toEqual(true);
   });
 });

@@ -26,25 +26,6 @@ describe('ContentSearchConfigurationService', () => {
     }).compileComponents();
   })
 
-  describe('Content Search Options', () => {
-    it('should provide a default set of content search options', () => {
-      const subject = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
-
-      expect(subject.options).toEqual(new ContentSearchOptions());
-    });
-
-    it('should allow content search options to be reset to default', () => {
-      const subject = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
-      subject.options.searchTerm = 'updated'
-
-      //Act
-      subject.resetContentSearchOptions();
-
-      // Assert
-      expect(subject.options).toEqual(new ContentSearchOptions());
-    });
-  });
-
   describe('Validate Provider Configuration', () => {
     it('should NOT error if the configuration is valid', () => {
       const subject = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;

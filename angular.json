@@ -3566,7 +3566,10 @@
           "options": {
             "main": "libs/hcui/closeout/feature/src/test.ts",
             "tsConfig": "libs/hcui/closeout/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/closeout/feature/karma.conf.js"
+            "karmaConfig": "libs/hcui/closeout/feature/karma.conf.js",
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           },
           "outputs": ["testreports/hcui-closeout-feature"]
         }
@@ -5112,6 +5115,9 @@
               "apps/livecount/src/styles.scss"
             ],
             "scripts": ["node_modules/jquery/dist/jquery.js"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/livecount/src/styles"]
+            },
             "allowedCommonJsDependencies": ["devextreme", "flat"]
           },
           "configurations": {
@@ -5238,6 +5244,9 @@
             "karmaConfig": "apps/livecount/karma.conf.js",
             "styles": [],
             "scripts": ["node_modules/jquery/dist/jquery.js"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/livecount/src/styles"]
+            },
             "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"]
           },
           "outputs": ["testreports/livecount"]
@@ -5677,7 +5686,10 @@
           "options": {
             "main": "libs/shared/annotations/feature/src/test.ts",
             "tsConfig": "libs/shared/annotations/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/shared/annotations/feature/karma.conf.js"
+            "karmaConfig": "libs/shared/annotations/feature/karma.conf.js",
+            "stylePreprocessorOptions": {
+              "includePaths": ["trimbleThemes/hcui"]
+            }
           },
           "outputs": ["testreports/shared-annotations-feature"]
         }
@@ -5803,6 +5815,70 @@
             "karmaConfig": "libs/livecount/graphical-takeoff/feature/karma.conf.js"
           },
           "outputs": ["testreports/livecount-graphical-takeoff-feature"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-storage-util": {
+      "projectType": "library",
+      "root": "libs/shared/storage/util",
+      "sourceRoot": "libs/shared/storage/util/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/storage/util/tsconfig.lib.json",
+              "libs/shared/storage/util/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/storage/util/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/storage/util/src/test.ts",
+            "tsConfig": "libs/shared/storage/util/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/storage/util/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-storage-util"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-settings-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/settings/data-access",
+      "sourceRoot": "libs/shared/settings/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/settings/data-access/tsconfig.lib.json",
+              "libs/shared/settings/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/settings/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/settings/data-access/src/test.ts",
+            "tsConfig": "libs/shared/settings/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/settings/data-access/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-settings-data-access"]
         }
       },
       "schematics": {

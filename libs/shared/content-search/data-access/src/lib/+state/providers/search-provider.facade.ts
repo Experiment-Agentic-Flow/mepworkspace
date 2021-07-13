@@ -1,14 +1,16 @@
 import { Injectable } from '@angular/core';
-import { filter, map, withLatestFrom } from 'rxjs/operators';
-import { Store } from '@ngrx/store';
+import { filter, map, tap, withLatestFrom } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import * as SearchProviderQuery from './search-provider.selectors';
 import * as SearchProviderActions from './search-provider.actions';
 import { ContentSearchAdapter } from '../../models/content-search-adapter';
 import { ContentSearchProvider } from '../../models/content-search-provider';
-import { ContentSearchPartialState } from '../content-search.reducer';
+import { ScopedStore } from '../scope/scoped.store';
+import { SearchProviderState } from './search-provider.reducer';
+import { of } from 'rxjs';
+import { ContentSearchState } from '../content-search.reducer';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class SearchProviderFacade {
   private searchAdapterMap = new Map<string, ContentSearchAdapter>();
 
@@ -28,7 +30,7 @@ export class SearchProviderFacade {
 
   selectedSearchProviderId$ = this.store.select(SearchProviderQuery.getSelectedProvider);
 
-  constructor(private store: Store<ContentSearchPartialState>) {}
+  constructor(private store: ScopedStore) {}
 
   addSearchProvider(providerName: string, providerKey: string, searchAdapter: ContentSearchAdapter): string {
     const providerId = Guid.create().toString();

@@ -338,7 +338,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       .query(By.directive(TakeoffAddCustomItemComponent))
       .injector.get(TakeoffAddCustomItemComponent);
 
-    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 48px)');
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 96px)');
     expect(takeoffAddItemComponent.panelTopPosition).toEqual('48px');
     done();
   });
@@ -364,7 +364,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       .query(By.directive(TakeoffAddCustomItemComponent))
       .injector.get(TakeoffAddCustomItemComponent);
 
-    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 40px)');
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 88px)');
     expect(takeoffAddItemComponent.panelTopPosition).toEqual('40px');
     done();
   });

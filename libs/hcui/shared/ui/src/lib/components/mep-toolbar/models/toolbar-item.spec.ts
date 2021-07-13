@@ -1,5 +1,6 @@
 import {
   createToolbarItem,
+  defaultAddToolbarItem,
   defaultCommonButtonToolbarItem,
   defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
@@ -17,6 +18,12 @@ describe('MEPToolbarItem', () => {
 
     expect(item.location).toEqual('after');
     expect(disabled).toBeFalsy();
+  });
+
+  it('should provide default configuration for add toolbar item', () => {
+    const item = defaultAddToolbarItem;
+
+    expect(item.template).toEqual('addAction');
   });
 
   it('should provide default configuration for edit toolbar item', () => {

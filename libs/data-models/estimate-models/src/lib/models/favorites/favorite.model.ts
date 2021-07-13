@@ -1,17 +1,19 @@
 import { Catalog } from "../catalog";
-import { DiscriminatorIndustry } from "../discriminator.model";
+import { ContentLanguage, DiscriminatorIndustry } from "../discriminator.model";
 import { Region } from "../settings-models/company-settings.model";
 
 
 export class FavoriteViewModel {
   id: string;
+  seedId?: string;
   name: string;
   industry: DiscriminatorIndustry;
   region?: Region;
-  isSeed?: boolean;
+  isSeedData?: boolean;
   companyId?: string;
   sortOrder?: number;
   items?: FavoriteItemViewModel[];
+  language: ContentLanguage;
 }
 
 export class FavoriteItemViewModel {

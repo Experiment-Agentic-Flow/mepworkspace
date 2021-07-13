@@ -5,6 +5,7 @@ import { NavigationHelper } from '../../../common/helpers/common/navigation.help
 import { FavoritesListsHelper } from '../../../common/helpers/item-manager/favorites-lists.helper';
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import * as BranchWiringResources from '../../../common/resources/estimates/estimate-setup/systems/branch-wiring.resources.json';
+import * as GraphicalTakeoffResources from '../../../common/resources/estimates/estimate-takeoff/graphical-takeoff.resources.json';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../../page-models/common/header.page';
 import { FavoritesListPage } from '../../../page-models/item-manager/favorites-lists/favorite-list.page';
@@ -32,7 +33,7 @@ describe('Add Favorite list', () => {
     await browser.sleep(3000);
   });
 
-  afterAll(async () => {    
+  afterAll(async () => {
     await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
     await browser.sleep(3000);
@@ -141,20 +142,20 @@ describe('Add Favorite list', () => {
       await _favoritesListsHelper.CreateFavoriteList(
         'favorite list test ' + CompanySettingsResources.UKMech,
         CompanySettingsResources.UKMech,
-        'Luckins',
-        'DX43325'
+        GraphicalTakeoffResources.Luckins,
+        GraphicalTakeoffResources.UKCountBasedSearchItem
       );
 
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe('DX43325');
-      expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('Gewiss DX43325 Release Union 25mm Gry');
-      expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('25mm');
+      expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe(GraphicalTakeoffResources.UKCountBasedSearchItem);
+      expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('Polypipe PB1010 90Deg 10mm Elbow&Sleeve');
+      expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('10mm');
       expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('');
-      expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe('Gewiss (UK) Ltd');
-      expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe('Luckins');
+      expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe('Polypipe Building Products Ltd.');
+      expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe(GraphicalTakeoffResources.Luckins);
     });
 
     it('should add favorite list for UK Electrical company', async () => {
@@ -163,24 +164,22 @@ describe('Add Favorite list', () => {
       await _favoritesListsHelper.CreateFavoriteList(
         'favorite list test ' + CompanySettingsResources.UKElec,
         CompanySettingsResources.UKElec,
-        'Luckins',
-        'DX43325'
+        GraphicalTakeoffResources.Luckins,
+        GraphicalTakeoffResources.UKCountBasedSearchItem
       );
 
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe('DX43325');
-      expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('Gewiss DX43325 Release Union 25mm Gry');
-      expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('25mm');
+      expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe(GraphicalTakeoffResources.UKCountBasedSearchItem);
+      expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('Polypipe PB1010 90Deg 10mm Elbow&Sleeve');
+      expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('10mm');
       expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('');
-      expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe('Gewiss (UK) Ltd');
-      expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe('Luckins');
+      expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe('Polypipe Building Products Ltd.');
+      expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe(GraphicalTakeoffResources.Luckins);
     });
   });
-
-  // Currently cannot add favorites for Switzerland
 
   // xdescribe('Add favorite list for Switzerland companies', () => {
   //   xit('should add favorite list for Switzerland Mechanical company', async () => {
@@ -189,20 +188,22 @@ describe('Add Favorite list', () => {
   //     await _favoritesListsHelper.CreateFavoriteList(
   //       'favorite list test ' + CompanySettingsResources.CHMech,
   //       CompanySettingsResources.CHMech,
-  //       'IGH',
-  //       '7452173'
+  //       GraphicalTakeoffResources.IGH,
+  //       GraphicalTakeoffResources.CHSearchItem
   //     );
 
   //     await browser.takeScreenshot().then((png) => {
   //       _screenshotHandler.writeScreenShot(png);
   //     });
 
-  //     expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe('x7452173');
-  //     expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('xElement de base conduit,PPs,métal,D=60mm');
-  //     expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('x');
-  //     expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('x');
-  //     expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe('xViessmann (Schweiz AG)');
-  //     expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe('IGH');
+  //     expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe(GraphicalTakeoffResources.CHSearchItem);
+  //     expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('Pfeifenkopfschlüssel mit Bohrung 9 mm');
+  //     expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('');
+  //     expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('');
+  //     expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe(
+  //       'Debrunner Acifer AG - Befestigung / Werkzeuge'
+  //     );
+  //     expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe(GraphicalTakeoffResources.IGH);
   //   });
 
   //   xit('should add favorite list for Switzerland Electrical company', async () => {
@@ -211,20 +212,22 @@ describe('Add Favorite list', () => {
   //     await _favoritesListsHelper.CreateFavoriteList(
   //       'favorite list test ' + CompanySettingsResources.CHElec,
   //       CompanySettingsResources.CHElec,
-  //       'IGH',
-  //       '7452173'
+  //       GraphicalTakeoffResources.IGH,
+  //       GraphicalTakeoffResources.CHSearchItem
   //     );
 
   //     await browser.takeScreenshot().then((png) => {
   //       _screenshotHandler.writeScreenShot(png);
   //     });
 
-  //     expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe('x7452173');
-  //     expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('xElement de base conduit,PPs,métal,D=60mm');
-  //     expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('x');
-  //     expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('x');
-  //     expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe('xViessmann (Schweiz AG)');
-  //     expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe('IGH');
+  //     expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe(GraphicalTakeoffResources.CHSearchItem);
+  //     expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('Pfeifenkopfschlüssel mit Bohrung 9 mm');
+  //     expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('');
+  //     expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('');
+  //     expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe(
+  //       'Debrunner Acifer AG - Befestigung / Werkzeuge'
+  //     );
+  //     expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe(GraphicalTakeoffResources.IGH);
   //   });
   // });
 });

@@ -36,7 +36,6 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   sidePanelOpen = false;
   browserLang: string;
   toolbarItems: MEPToolbarItem[];
-  isToolbarDisabled = false;
   private activeArea$: Observable<{ id: string; isItemList: boolean; type: AreaType }>;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
 
@@ -74,6 +73,9 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
       .subscribe((state) => (this.sidePanelOpen = state));
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
+
+    //Clear the selected estimate when Item manager is opened,this will stop other functions trying to read the selected estimate instead of the selected favorite or custom item.
+    this.stateService.clearSelectedEstimate();
   }
 
   isItemListUrl = () => this.router.url.includes('/mycontent/lists/') || false;
@@ -98,22 +100,30 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
         });
       }
     });
-    
-    this.selectedItemId$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
-      this.isToolbarDisabled = !selectedItem;
-    });
 
     // delay to avoid eventchanged error - essentially waiting to update the value until it's already set
-    this.itemManagerFacade.toolbarItems$
+    combineLatest([this.itemManagerFacade.toolbarItems$, this.selectedItemId$])
       .pipe(
         takeWhile(() => this.alive),
         delay(5)
       )
-      .subscribe((items) => {
-        this.toolbarItems = items;
+      .subscribe(([toolbarItems, selectedId]) => {
+        this.toolbarItems = toolbarItems;
+        const isToolbarDisabled = !selectedId;
+
         this.toolbarItems?.forEach((value) => {
-          if (value.template == 'editAction' || value.template == 'deleteAction') {
-            value.disableItem$ = of(this.isToolbarDisabled);
+        switch (value.template) {
+            case 'editAction':
+            case 'deleteAction':
+              value.disableItem$ = of(isToolbarDisabled || (value.options?.isSeedData ?? false));
+              break;
+
+            case 'createAction':
+              value.disableItem$ = of(value.options?.isSeedData ?? false);
+              break;
+
+            default:
+              break;
           }
         });
       });
@@ -136,6 +146,10 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
       }
       case 'delete': {
         this.deleteButtonClick();
+        break;
+      }
+      case 'importList': {
+        this.activeComponent.importFiles();
         break;
       }
       default: {
