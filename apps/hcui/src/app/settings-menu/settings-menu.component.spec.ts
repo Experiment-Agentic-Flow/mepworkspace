@@ -220,7 +220,7 @@ describe('SettingsMenuComponent', () => {
       TruEst_MCAA_Labor: true,
       TruEst_LMP: false,
       TruEst_ContractManagement: true
-    });
+      });
 
     fixture.detectChanges();
 
@@ -237,6 +237,34 @@ describe('SettingsMenuComponent', () => {
     expect(menuItemsUnderSettingsCog[2].nativeElement.id).toBe('sitesMenuLink');
     expect(menuItemsUnderSettingsCog[3].nativeElement.id).toBe('itemManagerMenuLink');
     expect(menuItemsUnderSettingsCog[4].nativeElement.id).toBe('ampMenuLink');
+  });
+
+  it('should render graphical takeoff settings when TruEst_LC_Settings is true', () => {
+
+    fixture = TestBed.createComponent(SettingsMenuComponent);
+    component = fixture.componentInstance;
+
+    component.featureToggleData$ = <Observable<FeatureToggleData>>of(<any>{
+     TruEst_LC_Settings: true
+    });
+
+    fixture.detectChanges();
+    const graphicalTakeoffSettings: HTMLElement = fixture.debugElement.nativeElement.querySelector('#graphicalTakeoffSettingsMenuLink');
+    expect(graphicalTakeoffSettings).toBeTruthy();
+  });
+
+  it('should remove graphical takeoff settings when TruEst_LC_Settings is false', () => {
+
+    fixture = TestBed.createComponent(SettingsMenuComponent);
+    component = fixture.componentInstance;
+
+    component.featureToggleData$ = <Observable<FeatureToggleData>>of(<any>{
+     TruEst_LC_Settings: false
+    });
+
+    fixture.detectChanges();
+    const graphicalTakeoffSettings: HTMLElement = fixture.debugElement.nativeElement.querySelector('#graphicalTakeoffSettingsMenuLink');
+    expect(graphicalTakeoffSettings).toBeFalsy();
   });
 
   it('should set the accountManagementURI with ampURI when TruEst_LMP flag is false', () => {
