@@ -1,4 +1,4 @@
-import { ContentItemSize, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItemSize, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
@@ -194,10 +194,25 @@ export function estimatesTakeoffReducer(
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
           children: state.selectedEstimateLineItem.children.map((assemblyItem) =>
-          assemblyItem.id === action.assemblyItem.id ? { ...assemblyItem, quantity: action.assemblyItem.quantity,quantityManuallyChanged:true } : assemblyItem
+            assemblyItem.id === action.assemblyItem.id
+              ? { ...assemblyItem, quantity: action.assemblyItem.quantity, quantityManuallyChanged: true }
+              : assemblyItem
           ),
         },
       };
+      break;
+    }
+    case EstimateTakeoffActions.deleteAssemblyItem.type: {
+      const index = state.selectedEstimateLineItem.children.findIndex((x) => x.id === action.assemblyItem.id);
+      state.selectedEstimateLineItem.children.splice(index, 1),
+        (state = {
+          ...state,
+          selectedEstimateLineItem: {
+            ...state.selectedEstimateLineItem,
+            catalog: Catalog.Custom,
+            children: Object.assign([], state.selectedEstimateLineItem.children),
+          },
+        });
       break;
     }
   }

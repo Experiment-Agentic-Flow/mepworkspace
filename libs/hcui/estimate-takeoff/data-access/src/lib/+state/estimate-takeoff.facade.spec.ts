@@ -254,4 +254,18 @@ describe('EstimateTakeoffFacade', () => {
       EstimateTakeoffActions.updateAssemblyItem({ assemblyItem: assemblyItem })
     );
   });
+
+  it('deleteAssemblyItem should dispatch an action with deleted assemblyItem', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const deletedAssemblyItem: EstimateLineItem =  <any>{};
+
+    subject.deleteAssemblyItem(deletedAssemblyItem);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.deleteAssemblyItem({ assemblyItem: deletedAssemblyItem })
+    );
+  });
 });

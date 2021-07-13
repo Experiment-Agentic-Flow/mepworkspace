@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimateLineItem, EstimateLineItemCreationConfig, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { ContentSearchOptions} from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { EMPTY, Observable } from 'rxjs';
 import { filter, pairwise, take, takeWhile, withLatestFrom } from 'rxjs/operators';
@@ -45,7 +45,13 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemAdded$
-      .pipe(withLatestFrom(this.stateService.selectedEstimateId$, this.stateService.contentProviders$, this.stateService.selectedDrawing$))
+      .pipe(
+        withLatestFrom(
+          this.stateService.selectedEstimateId$,
+          this.stateService.contentProviders$,
+          this.stateService.selectedDrawing$
+        )
+      )
       .subscribe(([addedItem, selectedEstimateId, contentProviders, selectedDrawing]) => {
         this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
         this.isAddTakeoffBusy = true;
@@ -57,7 +63,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
           // If active / selected drawing is undefined it means that the current drawing is "No drawing"
           // "No drawing" drawing has the same id with the estimate id (check loadDrawings$ effect)
           drawingId: selectedDrawing == undefined ? selectedEstimateId : selectedDrawing.id,
-          drawingName: selectedDrawing?.name
+          drawingName: selectedDrawing?.name,
         };
         this.estimateLineItemService.createEstimateLineItemFromCatalog(creationConfig);
       });
@@ -98,14 +104,15 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
 
-    this.isSliderOpened$.pipe(
-      takeWhile(() => this.alive),
-      pairwise(),
-      filter((wasOpen, isOpen) => wasOpen && !isOpen)
-    )
-    .subscribe(() => {
-      this.contentSearchOptions.api?.clearSelectedResults();
-    });
+    this.isSliderOpened$
+      .pipe(
+        takeWhile(() => this.alive),
+        pairwise(),
+        filter((wasOpen, isOpen) => wasOpen && !isOpen)
+      )
+      .subscribe(() => {
+        this.contentSearchOptions.api?.clearSelectedResults();
+      });
   }
 
   onEstimateLineItemQuantityChanged(quantity: number) {
@@ -140,6 +147,10 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
   closeAssemblyItemSearch() {
     this.isAssemblyItemSearchActive = false;
+  }
+
+  onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
+    this.estimateTakeoffFacade.deleteAssemblyItem(assemblyItem);
   }
 
   ngOnDestroy(): void {

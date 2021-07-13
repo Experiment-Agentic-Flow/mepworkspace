@@ -1,4 +1,14 @@
-import { Component, Input, OnChanges, Output, EventEmitter, OnInit, ViewChildren, QueryList, AfterViewInit } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnChanges,
+  Output,
+  EventEmitter,
+  OnInit,
+  ViewChildren,
+  QueryList,
+  AfterViewInit,
+} from '@angular/core';
 import { EstimateLineItem, TakeoffMode, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -48,15 +58,19 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   @Output() sizeChanged = new EventEmitter<string>();
   @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem>();
   @Output() addAssemblyItemClicked = new EventEmitter<void>();
+  @Output() deleteAssemblyItemClicked = new EventEmitter<EstimateLineItem>();
 
   public get quantityControl() {
     return this.itemQuantity?.quantityForm?.get('quantity') || undefined;
   }
 
   public get submitDisabled() {
-    return !this.quantityControl ||
+    return (
+      !this.quantityControl ||
       (!this.quantityControl.value && this.quantityControl.value !== 0) ||
-      this.quantityControl.invalid || this.quantityControl.errors;
+      this.quantityControl.invalid ||
+      this.quantityControl.errors
+    );
   }
 
   priceLaborQuantity: PriceLaborQuantity;
@@ -64,7 +78,7 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   takeoffIdentifier = TakeoffIdentifier;
   quantity: number;
 
-  constructor(private formBuilder: FormBuilder) { }
+  constructor(private formBuilder: FormBuilder) {}
 
   ngOnInit() {
     this.itemForm = this.formBuilder.group({
@@ -99,8 +113,8 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
     this.assemblyItemChanged.emit(assemblyItem);
   }
-  
-  onFormSubmit() { 
+
+  onFormSubmit() {
     this.isFormSubmitted = true;
 
     if (!this.itemForm?.valid || !this.itemQuantity.quantityForm.valid) {
@@ -142,25 +156,25 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   private updateLaborAndPriceModel() {
     this.priceLaborQuantity = this.estimateLineItem
       ? {
-        price: {
-          price: this.estimateLineItem.unitPrice,
-          totalPrice: this.estimateLineItem.priceTotal,
-        },
-        labor: {
-          labor: this.estimateLineItem.labor,
-          totalLabor: this.estimateLineItem.laborTotal,
-        },
-        quantity: this.estimateLineItem.quantity,
-        priceLaborUnit: this.estimateLineItem.priceLaborUnit,
-        priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
-      }
+          price: {
+            price: this.estimateLineItem.unitPrice,
+            totalPrice: this.estimateLineItem.priceTotal,
+          },
+          labor: {
+            labor: this.estimateLineItem.labor,
+            totalLabor: this.estimateLineItem.laborTotal,
+          },
+          quantity: this.estimateLineItem.quantity,
+          priceLaborUnit: this.estimateLineItem.priceLaborUnit,
+          priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
+        }
       : {
-        price: { price: 0, totalPrice: 0 },
-        labor: { labor: 0, totalLabor: 0 },
-        quantity: 0,
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
-      };
+          price: { price: 0, totalPrice: 0 },
+          labor: { labor: 0, totalLabor: 0 },
+          quantity: 0,
+          priceLaborUnit: 1,
+          priceLaborUnitDisplayValue: '1',
+        };
   }
 
   private updateEstimateLineItemPriceLabor() {
@@ -180,6 +194,10 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
     this.addAssemblyItemClicked.emit();
   }
 
+  onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
+    this.deleteAssemblyItemClicked.emit(assemblyItem);
+  }
+  
   get sizeString(): string {
     if (
       this.viewType === ContentViewType.Swiss ||

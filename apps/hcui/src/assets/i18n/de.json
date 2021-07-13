@@ -737,7 +737,9 @@
       "addItemToAssembly": "Baugruppenelement hinzufügen",
       "deleteAssemblyItem": "Baugruppenelement löschen",
       "selectRowToDelete": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
-      "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein"
+      "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein",
+      "deleteItemFromAssembly": "Element aus Baugruppe löschen?",
+      "delete": "Ja, löschen"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",

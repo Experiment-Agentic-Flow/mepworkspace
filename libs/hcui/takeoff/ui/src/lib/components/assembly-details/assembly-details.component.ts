@@ -20,6 +20,7 @@ import {
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { BehaviorSubject } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { custom } from 'devextreme/ui/dialog';
 
 @Component({
   selector: 'mep-assembly-details',
@@ -36,6 +37,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
 
   @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem>();
   @Output() addAssemblyItemClicked = new EventEmitter<void>();
+  @Output() deleteAssemblyItemClicked = new EventEmitter<EstimateLineItem>();
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
 
@@ -72,7 +74,6 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     } else if (changes.assemblyQuantity && this.gridOptions.dataSource) {
       this.gridOptions.dataSource = (<any[]>this.gridOptions.dataSource).map((row) => ({
         ...row,
-        assemblyQuantity: changes.assemblyQuantity.currentValue,
       }));
     }
   }
@@ -149,6 +150,31 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     };
   }
   deleteAssembly(estimateLineItem: EstimateLineItem) {
-    //to do : Code to handle delete button click
+    const result = custom({
+      title: this.translocoService.translate('estimateTakeoff.addItem.deleteItemFromAssembly'),
+      messageHtml: "<div style='width:300px'></div>",
+      buttons: [
+        {
+          text: this.translocoService.translate('estimateTakeoff.addItem.cancel'),
+          onClick: (e) => {
+            return false;
+          },
+        },
+        {
+          text: this.translocoService.translate('estimateTakeoff.addItem.delete'),
+          elementAttr: { class: 'modal-delete-button' },
+          onClick: (e) => {
+            return true;
+          },
+        },
+      ],
+      showTitle: true,
+    }).show();
+
+    result.then((dialogResult: any) => {
+      if (dialogResult) {
+        this.deleteAssemblyItemClicked.emit(estimateLineItem);
+      }
+    });
   }
 }

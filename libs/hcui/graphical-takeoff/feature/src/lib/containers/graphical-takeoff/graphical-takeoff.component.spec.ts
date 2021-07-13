@@ -2268,6 +2268,23 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('Delete Assembly Item', () => {
+    it('should call the deleteAssemblyItem state service when onDeleteAssemblyItemClicked', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.deleteAssemblyItem = jasmine.createSpy('updateAssemblyItem');
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      const assemblyItem = { id: '1', quantity: 2 } as EstimateLineItem;
+
+      component.onDeleteAssemblyItemClicked(assemblyItem);
+      fixture.detectChanges();
+
+      expect(stateService.deleteAssemblyItem).toHaveBeenCalledWith(assemblyItem);
+    });
+  });
+
   describe('Add Assembly Item', () => {
     it('should NOT display the assembly item search when the add assembly items options has NOT been selected', () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);

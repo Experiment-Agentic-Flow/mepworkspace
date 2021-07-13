@@ -736,7 +736,9 @@
       "addAssemblyItem": "Add Assembly Item",
       "deleteAssemblyItem": "Delete Assembly Item",
       "selectRowToDelete": "To delete an item, select a row first",
-      "listCannotBeEmpty": "Assembly item list cannot be empty"
+      "listCannotBeEmpty": "Assembly item list cannot be empty",
+      "deleteItemFromAssembly": "Delete item from assembly?",
+      "delete": "Yes, Delete"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",

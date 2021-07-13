@@ -1,12 +1,14 @@
-import { Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { SimpleChange, SimpleChanges } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { AssemblyDetailsComponent } from './assembly-details.component';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { defaultAddToolbarItem, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
+import * as dialog from 'devextreme/ui/dialog';
+import { id } from '../../../../../../../teklamep/shared/data-access-msds/src/lib/services/msds.attributes';
 
 describe('AssemblyDetailsComponent', () => {
   let component: AssemblyDetailsComponent;
@@ -364,5 +366,59 @@ describe('AssemblyDetailsComponent', () => {
         expect(component.deleteAssembly).toHaveBeenCalledWith({ id: '1' });
       });
     });
+
+    it('should call deleteAssembly on confirming delete action', fakeAsync(() => {
+      const fixture = TestBed.createComponent(AssemblyDetailsComponent);
+      const component = fixture.componentInstance;
+      component.isCustomizeAssemblyEnabled = true;
+      component.gridOptions.dataSource = <any>[{}, {}];
+      const spyDeleteAssemblyItemClicked = spyOn(component.deleteAssemblyItemClicked, 'emit');
+
+      fixture.detectChanges();
+      spyOn(dialog, 'custom').and.callFake(() => customPopupTrueDialogResultSub);
+
+      component.deleteAssembly({ id: '1' } as EstimateLineItem);
+      tick();
+
+      expect(spyDeleteAssemblyItemClicked).toHaveBeenCalledWith({ id: '1' } as EstimateLineItem);
+    }));
+
+    it('should return false when press Cancel button on delete confirmation', () => {
+      const fixture = TestBed.createComponent(AssemblyDetailsComponent);
+      const component = fixture.componentInstance;
+      component.isCustomizeAssemblyEnabled = true;
+      component.gridOptions.dataSource = <any>[{}, {}];
+
+      fixture.detectChanges();
+
+      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      component.deleteAssembly({ id: '1' } as EstimateLineItem);
+
+      const cancelButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[0].onClick({});
+      expect(cancelButtonResult).toBeFalsy();
+    });
+
+    it('should return true when press Delete button on delete confirmation', () => {
+      const fixture = TestBed.createComponent(AssemblyDetailsComponent);
+      const component = fixture.componentInstance;
+      component.isCustomizeAssemblyEnabled = true;
+      component.gridOptions.dataSource = <any>[{}, {}];
+
+      fixture.detectChanges();
+
+      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      component.deleteAssembly({ id: '1' } as EstimateLineItem);
+
+      const okButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[1].onClick({});
+      expect(okButtonResult).toBeTruthy();
+    });
   });
 });
+
+const customPopupTrueDialogResultSub = <any>{
+  show() {
+    return Promise.resolve(true);
+  },
+};
