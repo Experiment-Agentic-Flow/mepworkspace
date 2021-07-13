@@ -253,7 +253,7 @@ describe('UserSettingsService', () => {
       testRequest.flush(symbolPointIds);
       expect(results).toBeDefined();
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.symbolPointsURI + 'UserSetting?api-version=V3');
+      expect(testRequest.request.url).toEqual(config.symbolPointsURI + '/UserSetting?api-version=V3');
       expect(results[0]).toEqual(symbolPointIds);
     });
 
@@ -297,7 +297,7 @@ describe('UserSettingsService', () => {
       testRequest.flush(symbolPointIds);
       expect(results).toBeDefined();
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.symbolPointsURI + 'UserSetting?api-version=V3');
+      expect(testRequest.request.url).toEqual(config.symbolPointsURI + '/UserSetting?api-version=V3');
       expect(results[0]).toEqual(symbolPointIds);
     });
 
@@ -308,8 +308,8 @@ describe('UserSettingsService', () => {
       const symbolPointsURI = config.symbolPointsURI + '/UserSetting?api-version=V3';
 
       let errors = [];
-
-      service.saveUserAppData(<any>UserData).subscribe({
+      const symbolPointIDs:string[] = ['1','2']
+      service.saveSelectedSymbolPoints(symbolPointIDs).subscribe({
         error: result => {
           errors.push(result);
         }
@@ -323,7 +323,8 @@ describe('UserSettingsService', () => {
 
       expect(errors.length).toEqual(1);
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(symbolPointsURI);
+      expect(testRequest.request.url).toEqual(config.symbolPointsURI + '/UserSetting?api-version=V3');
+
     });
   })
 });
