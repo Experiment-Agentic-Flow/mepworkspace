@@ -86,7 +86,11 @@ export class EstimateTakeoffEffects {
 
   calculateAssemblyPriceLabour$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.updateSelectedLineItemQuantity, EstimateTakeoffActions.updateAssemblyItem),
+      ofType(
+        EstimateTakeoffActions.updateSelectedLineItemQuantity,
+        EstimateTakeoffActions.updateAssemblyItem,
+        EstimateTakeoffActions.deleteAssemblyItem
+      ),
       withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$),
       filter(([action, selectedEstimateLineItem]) => selectedEstimateLineItem.isAssembly),
       switchMap(([action, selectedEstimateLineItem]) => {

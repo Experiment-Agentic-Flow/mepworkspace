@@ -624,6 +624,20 @@ describe('TakeoffAddItemComponent', () => {
     });
   });
 
+  describe('onDeleteAssemblyItemClicked', () => {
+    it('should emit deleteAssemblyItemClicked event while onDeleteAssemblyItemClicked', () => {
+      const subject = TestBed.createComponent(TakeoffAddItemComponent).componentInstance;
+
+      const spyItemChanged = spyOn(subject.deleteAssemblyItemClicked, 'emit');
+
+      const assemblyItemDeleted = { id: '1', quantity: 2 } as EstimateLineItem;
+
+      subject.onDeleteAssemblyItemClicked(assemblyItemDeleted);
+
+      expect(spyItemChanged).toHaveBeenCalledWith(assemblyItemDeleted);
+    });
+  });
+
   describe('onAddAssemblyItemClicked', () => {
     it('should emit an addAssemblyItemClicked event', () => {
       const subject = TestBed.createComponent(TakeoffAddItemComponent).componentInstance;

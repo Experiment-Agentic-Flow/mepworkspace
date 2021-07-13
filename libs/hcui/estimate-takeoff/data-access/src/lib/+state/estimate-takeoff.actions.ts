@@ -86,6 +86,11 @@ export const updateAssemblyItem = createAction(
   props<{ assemblyItem: EstimateLineItem }>()
 );
 
+export const deleteAssemblyItem = createAction(
+  '[EstimateTakeoff]  Deleting an Assembly Item',
+  props<{ assemblyItem: EstimateLineItem }>()
+);
+
 const estimateTakeoffActions = union({
   calculateAssemblyPriceLaborSuccess,
   calculateAssemblyPriceLaborFailed,
@@ -108,6 +113,7 @@ const estimateTakeoffActions = union({
   setAvailableLineItemSizes,
   setSelectedLineItemSize,
   updateAssemblyItem,
+  deleteAssemblyItem,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

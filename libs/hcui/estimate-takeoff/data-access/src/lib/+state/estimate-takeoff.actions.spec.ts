@@ -40,4 +40,10 @@ describe('EstimateTakeoff Actions', () => {
       '[EstimateTakeoff]  Updating an Assembly Item'
     );
   });
+
+  it('should return deleteAssemblyItem action', () => {
+    expect(EstimateTakeoffActions.deleteAssemblyItem({ assemblyItem: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff]  Deleting an Assembly Item'
+    );
+  });
 });
