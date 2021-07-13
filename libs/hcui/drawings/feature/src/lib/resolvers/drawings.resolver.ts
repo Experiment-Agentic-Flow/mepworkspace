@@ -20,7 +20,9 @@ export class DrawingsResolver implements Resolve<boolean> {
     )
       .subscribe(estimateId => this.drawingsFacade.loadAll(estimateId));
 
-    this.drawingsFacade.loadAllScales();
+    this.drawingsFacade.loaded$.pipe(filter(x => x === true)).subscribe(_ =>
+        this.drawingsFacade.loadAllScales()
+    )
 
     const { extras: { state: { waitForResolver } = { waitForResolver: false } } = {} } = this.router.getCurrentNavigation();
 

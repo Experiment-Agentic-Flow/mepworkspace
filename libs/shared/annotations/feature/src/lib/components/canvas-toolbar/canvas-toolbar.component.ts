@@ -45,9 +45,7 @@ export class CanvasToolbarComponent implements OnInit {
   @ViewChild('scaleSelector', { static: false }) scaleSelector;
   previousScaleId = "";
   previousScale: Scale;
-  featureFlagData$ = this.stateService.featureFlagData$;
-  constructor(private stateService:StateService) { }
-
+ 
   onToolSelected($event) {
     this.toolSelected.emit($event);
   }
