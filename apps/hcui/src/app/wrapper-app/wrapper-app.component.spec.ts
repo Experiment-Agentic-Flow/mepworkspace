@@ -4,7 +4,7 @@ import { EMPTY, of } from 'rxjs';
 
 import { WrapperAppComponent } from './wrapper-app.component';
 import { Component } from '@angular/core';
-import { Router, Routes } from '@angular/router';
+import { ActivatedRoute, Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 
@@ -31,6 +31,24 @@ describe('WrapperAppComponent', () => {
         return EMPTY;
       },
     };
+
+    const activatedRouteStub: ActivatedRoute = <any>{
+      firstChild: {
+        firstChild: {
+          snapshot: {
+            data: {
+              get topBarElements() {
+                return null;
+              },
+              get menuType() {
+                return null;
+              },
+            },
+          },
+        },
+      },
+    };
+
     routes = [
       { path: 'takeoff', component: StubComponent },
       { path: 'ticksheet', component: StubComponent },
@@ -68,7 +86,10 @@ describe('WrapperAppComponent', () => {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule.withRoutes(routes)],
       declarations: [WrapperAppComponent, AppStubComponent, NewLayoutStubComponent],
-      providers: [{ provide: LicenseFacade, useFactory: () => licenseFacadeStub }],
+      providers: [
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+      ],
     }).compileComponents();
   });
 
@@ -78,6 +99,11 @@ describe('WrapperAppComponent', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    fixture.destroy();
+    TestBed.resetTestingModule();
+  });
+  
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -171,6 +197,62 @@ describe('WrapperAppComponent', () => {
     expect(document.body.style.height).toEqual('calc(100% - 164px)');
   });
 
+  it('should set topBarElements and menuType for specific route', async (done) => {
+    const router: Router = TestBed.inject(Router);
+    const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
+    spyOnProperty(activatedRoute.firstChild.firstChild.snapshot.data, 'topBarElements').and.returnValue({
+      isGainsightIconHidden: true,
+      isSettingsCogHidden: true,
+      isMenuIconAndEstimateNameHidden: true,
+    });
+    spyOnProperty(activatedRoute.firstChild.firstChild.snapshot.data, 'menuType').and.returnValue(MenuType.Home);
+    fixture = TestBed.createComponent(WrapperAppComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    router.navigate(['/eula']).then(() => {
+      expect(component.topBarElements).toEqual(<TopBarElements>{
+        isGainsightIconHidden: true,
+        isSettingsCogHidden: true,
+        isMenuIconAndEstimateNameHidden: true,
+      });
+      expect(component.activeMenuType).toEqual(MenuType.Home);
+      done();
+    });
+  });
+
+  it('should set topBarElements and menuType to undefined if the route has no data', async (done) => {
+    const router: Router = TestBed.inject(Router);
+    const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
+    (activatedRoute as any).firstChild.firstChild.snapshot.data = undefined;
+
+    fixture = TestBed.createComponent(WrapperAppComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    router.navigate(['/drawings']).then(() => {
+      expect(component.topBarElements).toBeUndefined();
+      expect(component.activeMenuType).toBeUndefined();
+      done();
+    });
+  });
+
+  it('should set topBarElements and menuType to undefined if the activatedRoute has no child', async (done) => {
+    const router: Router = TestBed.inject(Router);
+    const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
+    (activatedRoute as any).firstChild = undefined;
+
+    fixture = TestBed.createComponent(WrapperAppComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    router.navigate(['/drawings']).then(() => {
+      expect(component.topBarElements).toBeUndefined();
+      expect(component.activeMenuType).toBeUndefined();
+      done();
+    });
+  });
+  
   it('ngOnDestroy() should set isAlive to false', () => {
     fixture = TestBed.createComponent(WrapperAppComponent);
     component = fixture.componentInstance;
