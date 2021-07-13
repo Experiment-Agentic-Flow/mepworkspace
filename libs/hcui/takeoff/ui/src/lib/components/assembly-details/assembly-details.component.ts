@@ -10,13 +10,10 @@ import {
 } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
-import {
-  createGridOptions,
-  defaultAddToolbarItem,
-  MEPGridOptions,
-  MEPToolbarItem,
-} from '@hcworkspace/hcui/shared/ui';
+import { createGridOptions, defaultAddToolbarItem, MEPGridOptions, MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
+import { Observable } from 'rxjs';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-assembly-details',
@@ -30,6 +27,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
   @Input() assemblyQuantity: number;
   @Input() isCustomizeAssemblyEnabled: boolean;
   @Input() isAddAssemblyItemEnabled: boolean;
+  @Input() deselectRow: Observable<boolean>;
 
   @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem>();
   @Output() addAssemblyItemClicked = new EventEmitter<void>();
@@ -37,6 +35,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
   gridOptions: MEPGridOptions;
   assemblyDetailsHeading = '';
   assemblyDetailsStorageKey: string = undefined;
+  isAlive: boolean;
 
   constructor(private columnDefinitions: AssemblyItemsGridDefinition, private translocoService: TranslocoService) {
     this.gridOptions = createGridOptions({
@@ -47,7 +46,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
 
   ngOnInit() {
     this.setupGridOptions();
-    
+
     if (this.userId) {
       this.assemblyDetailsStorageKey = 'assembly-details-accordion-' + this.userId;
     }
@@ -89,6 +88,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.noDataText = this.translocoService.translate('estimateTakeoff.addItem.noAssemblyItems');
+    this.gridOptions.selection.showRowSelector = true;
 
     this.gridOptions.columns.find((column) => {
       return column.dataField === this.columnDefinitions.total.dataField;
@@ -97,7 +97,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     };
 
     this.gridOptions.onRowUpdated = this.onRowUpdated;
-    if(this.isCustomizeAssemblyEnabled) {
+    if (this.isCustomizeAssemblyEnabled) {
       this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar' });
       this.gridOptions.toolbarOptions.visible = true;
       this.gridOptions.toolbarOptions.items = [

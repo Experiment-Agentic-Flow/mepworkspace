@@ -557,5 +557,77 @@ describe('MEPGridComponent', () => {
 
       expect(fixture.componentInstance.gridOptions.columns[0].dataField).toEqual(rowSelectorColumn.dataField);
     });
+
+    it('should deselect the currently selected row when clicked', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      const gridOptions = <any>{
+        columns: [
+          {
+            dataField: 'itemId',
+          },
+        ],
+        selection: {
+          showRowSelector: true,
+          mode: 'single',
+        },
+        onCellClick(e) {},
+      };
+      component.gridOptions = gridOptions;
+      fixture.detectChanges();
+
+      const gridInstance = {
+        getSelectedRowKeys: jasmine.createSpy('getSelectedRowKeys').and.returnValue(['key']),
+        clearSelection: jasmine.createSpy('clearSelection'),
+        repaintRows: jasmine.createSpy('repaintRows'),
+      };
+      const args = <any>{
+        rowIndex: 1,
+        column: { dataField: 'rowSelector' },
+        component: {
+          instance() {
+            return gridInstance;
+          },
+        },
+      };
+      gridOptions.onCellClick(args);
+      expect(args.component.instance().clearSelection).toHaveBeenCalled();
+      expect(args.component.instance().repaintRows).toHaveBeenCalledWith([1]);
+    });
+    it('should NOT deselect the currently selected row when another column is clicked', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      const gridOptions = <any>{
+        columns: [
+          {
+            dataField: 'itemId',
+          },
+        ],
+        selection: {
+          showRowSelector: true,
+          mode: 'single',
+        },
+        onCellClick(e) {},
+      };
+      component.gridOptions = gridOptions;
+      fixture.detectChanges();
+
+      const gridInstance = {
+        clearSelection: jasmine.createSpy('clearSelection'),
+        repaintRows: jasmine.createSpy('repaintRows'),
+      };
+      const args = <any>{
+        rowIndex: 1,
+        column: { dataField: 'other column' },
+        component: {
+          instance() {
+            return gridInstance;
+          },
+        },
+      };
+      gridOptions.onCellClick(args);
+      expect(args.component.instance().clearSelection).not.toHaveBeenCalled();
+      expect(args.component.instance().repaintRows).not.toHaveBeenCalled();
+    });
   });
 });

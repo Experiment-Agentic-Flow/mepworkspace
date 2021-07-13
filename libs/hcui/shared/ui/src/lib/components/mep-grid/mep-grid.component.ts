@@ -19,6 +19,7 @@ import { MEPGridOptions } from './options/grid-options';
 import * as $ from 'jquery';
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 import { dxToolbarOptions } from 'devextreme/ui/toolbar';
+import { single } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-grid',
@@ -52,6 +53,13 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     if (this.gridOptions.selection?.showRowSelector && this.gridOptions.selection.mode === 'single') {
       const columns = this.gridOptions.columns.filter((column) => column.dataField !== rowSelectorColumn.dataField);
       this.gridOptions.columns = [{ ...rowSelectorColumn }, ...columns];
+
+      this.gridOptions.onCellClick = (e) => {
+        if (e.column.dataField === rowSelectorColumn.dataField && e.component.instance().getSelectedRowKeys().length === 1) {
+          e.component.instance().clearSelection()
+          e.component.instance().repaintRows([e.rowIndex])
+        }
+      };
     }
 
     this.loadCustomCellTemplates(this.gridOptions.columns);
@@ -152,7 +160,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   }
 
   onToolbarItemClicked(e) {
-    if(this.gridOptions.toolbarOptions.toolbarItemClicked) {
+    if (this.gridOptions.toolbarOptions.toolbarItemClicked) {
       this.gridOptions.toolbarOptions.toolbarItemClicked(e);
     }
   }
