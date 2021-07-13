@@ -16,11 +16,6 @@ describe('Create New Estimate en-US Imperial and verify estimate creation', () =
     if (!(await _headerPage.IsUserSettingsDisplayed())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     }
-    //else {
-    //   await _navigationHelper.Logout();
-    //   await browser.sleep(5000);
-    //   await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
-    // }
     await _estimateHelper.DeleteAllEstimates();
     await _estimateHelper.CreateFirstEstimate(_estimate);
   });

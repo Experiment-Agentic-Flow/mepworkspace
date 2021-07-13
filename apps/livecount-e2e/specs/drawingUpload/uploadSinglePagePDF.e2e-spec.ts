@@ -21,11 +21,6 @@ describe('Upload single page pdf and verify drawing list', () => {
     if (!(await _headerPage.IsUserSettingsDisplayed())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     };
-    //else {
-    //   await _navigationHelper.Logout();
-    //   await browser.sleep(5000);
-    //   await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
-    // }
     await _estimateHelper.DeleteAllEstimates();
     await _estimateHelper.CreateFirstEstimate(_estimate);
     await _drawingsHelper.UploadAnyDrawingFile(drawingName);

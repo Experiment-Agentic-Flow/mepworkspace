@@ -16,11 +16,6 @@ describe('Logon to LC Next and verify Estimates page is displayed', () => {
     if (!(await _headerPage.IsUserSettingsDisplayed())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     };
-    //else {
-    //   await _navigationHelper.Logout();
-    //   await browser.sleep(5000);
-    //   await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
-    // }
     await _estimateHelper.DeleteAllEstimates();
     await _honeycombIndexPage.clickUserSettingsButton();
   });
