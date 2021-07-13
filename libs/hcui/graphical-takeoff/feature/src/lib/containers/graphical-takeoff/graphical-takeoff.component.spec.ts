@@ -1601,13 +1601,12 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     //setupSaveAnnotations
-    it('should call SpinnerSource and SubmittedSource on the state service when the takeoff mode is custom item and saveAnnotationSuccess$ emtis true', fakeAsync(() => {
+    it('should clear line item, cancel takeoff, and reset new custom item when saveAnnotationSuccess$ emits true and takeoff mode is new custom item', fakeAsync(() => {
       const stateService = TestBed.inject(StateService);
       const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+      spyOn(stateService, 'clearSelectedLineItem');
+      spyOn(stateService, 'cancelCurrentTakeoff');
       graphicalTakeoffFacade.saveAnnotationsSuccess$ = of(true);
-
-      spyOn(stateService, 'updateCustomItemSpinnerSource');
-      spyOn(stateService, 'updateCustomItemSubmittedSource');
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -1615,13 +1614,16 @@ describe('GraphicalTakeoffComponent', () => {
       component.newCustomItem = <any>{ id: 'custom-item-id' };
       component.activeDrawing = <any>{ id: 'drawing-id' };
       component.takeoffMode = TakeoffMode.NewCustomItem;
+      spyOn(component, 'emptyNewCustomItemObject');
+      spyOn(component, 'isItemValid').and.returnValue(true);
 
+      component.commitTakeoff();
       fixture.detectChanges();
-
       flush();
 
-      expect(stateService.updateCustomItemSpinnerSource).toHaveBeenCalledTimes(1);
-      expect(stateService.updateCustomItemSubmittedSource).toHaveBeenCalledWith(true);
+      expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
+      expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+      expect(component.emptyNewCustomItemObject).toHaveBeenCalled();
     }));
 
     //setupSaveAnnotations
