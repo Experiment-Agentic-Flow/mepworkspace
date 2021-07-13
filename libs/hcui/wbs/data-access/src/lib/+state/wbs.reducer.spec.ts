@@ -319,26 +319,28 @@ describe('Wbs Reducer', () => {
   });
 
   it('bulkUpdateNodesSuccess action should set activeNodes, deletedNodes, defaultNodeCopies, isManageWbsSliderOpened to false and isManageWbsSliderOpened to false in state ', () => {
+    const forestId = 'testForestId';
+    const treeId = 'testTreeId';
     const nodesToUpdate: WbsNode[] = [
       {
         id: '12',
-        forestId: 'testForestId',
-        treeId: 'testTreeId',
+        forestId: forestId,
+        treeId: treeId,
         nodeName: 'Level 1',
         deleted: true,
       },
       {
         id: '1',
-        forestId: 'testForestId',
-        treeId: 'testTreeId',
+        forestId: forestId,
+        treeId: treeId,
         nodeName: 'Area 2',
         deleted: false,
         isDefaultNodeCopy: false,
       },
       {
         id: '10',
-        forestId: 'testForestId',
-        treeId: 'testTreeId',
+        forestId: forestId,
+        treeId: treeId,
         nodeName: 'Sanitary Vent',
         deleted: true,
         isDefaultNodeCopy: true,
@@ -348,15 +350,15 @@ describe('Wbs Reducer', () => {
     const oldActiveNodes: WbsNode[] = [
       {
         id: '2',
-        forestId: 'testForestId',
-        treeId: 'testTreeId',
+        forestId: forestId,
+        treeId: treeId,
         nodeName: 'Area 3',
         deleted: false,
       },
       {
         id: '1',
-        forestId: 'testForestId',
-        treeId: 'testTreeId',
+        forestId: forestId,
+        treeId: treeId,
         nodeName: 'Area 2',
         deleted: false,
         isDefaultNodeCopy: false,
@@ -366,8 +368,8 @@ describe('Wbs Reducer', () => {
     const oldDeletedNodes: WbsNode[] = [
       {
         id: '13',
-        forestId: 'testForestId',
-        treeId: 'testTreeId',
+        forestId: forestId,
+        treeId: treeId,
         nodeName: 'testNodeNameDeleted',
         deleted: true,
       },
@@ -376,8 +378,8 @@ describe('Wbs Reducer', () => {
     const oldDefaultNodeCopies: WbsNode[] = [
       {
         id: '11',
-        forestId: 'testForestId',
-        treeId: 'testTreeId',
+        forestId: forestId,
+        treeId: treeId,
         nodeName: 'defaultNode',
         deleted: true,
         isDefaultNodeCopy: true,
@@ -395,7 +397,12 @@ describe('Wbs Reducer', () => {
       deletedNodes: oldDeletedNodes,
       defaultNodeCopies: oldDefaultNodeCopies,
     };
-    const action = WbsActions.bulkUpdateNodesSuccess({ nodes: nodesToUpdate, defaultDeletedNodes: [] });
+    const action = WbsActions.bulkUpdateNodesSuccess({
+      nodes: nodesToUpdate,
+      defaultDeletedNodes: [],
+      forestId: forestId,
+      treeId: treeId,
+    });
     const newState = wbsReducer(initialState, action);
 
     expect(newState.activeNodes).toEqual(expectedActivatedNodes);

@@ -15,6 +15,8 @@ const getWbsByRegionIndustryName = createSelector(
       : null
 );
 
+//returns the default nodes and customer nodes
+//a default node is always considered active because is managed by the application and not the customer
 const getActiveNodes = createSelector(getWbsState, (state) => (state.activeNodes ? state.activeNodes : []));
 
 const getLastCreatedNode = createSelector(getWbsState, (state) => state.lastCreatedNode);
@@ -40,7 +42,7 @@ const getDefaultNodeCopies = createSelector(getWbsState, (state) =>
   state.defaultNodeCopies ? state.defaultNodeCopies : []
 );
 
-//returns active nodes (default nodes and customer nodes) which are still active
+//returns filtered active nodes (default nodes and customer nodes) which are still active
 //a default node is not active if it is copied in defaultNodeCopies array and has the deleted property set to true
 const getFilteredActiveNodes = createSelector(getActiveNodes, getDefaultNodeCopies, (activeNodes, defaultNodeCopies) =>
   activeNodes.filter(

@@ -11,7 +11,7 @@ export const bulkUpdateNodes = createAction(
 
 export const bulkUpdateNodesSuccess = createAction(
   '[Wbs] Bulk Update Nodes Success',
-  props<{ nodes: WbsNode[]; defaultDeletedNodes: WbsNode[] }>()
+  props<{ nodes: WbsNode[]; defaultDeletedNodes: WbsNode[]; forestId: string; treeId: string }>()
 );
 
 export const checkForCustomerWbsForest = createAction(
@@ -101,7 +101,7 @@ export const updateWbsForestAndTrees = createAction(
 
 export const bulkUpdateDefaultNodes = createAction(
   '[Wbs] Bulk Update Default Nodes',
-  props<{ defaultDeletedNodes: WbsNode[] }>()
+  props<{ defaultDeletedNodes: WbsNode[]; forestId: string; treeId: string }>()
 );
 
 export const bulkUpdateDefaultNodesSuccess = createAction(

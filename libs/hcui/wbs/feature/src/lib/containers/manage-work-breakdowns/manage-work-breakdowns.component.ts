@@ -249,6 +249,8 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
         this.nodesToBeDeleted.splice(nodeMarkedForDelete, 1);
       } else {
         let newNode: WbsNode;
+        //Check if the node being inserted was either a deleted customer node or a deleted default node.
+        //If it is then it is a node to be reactivated so set it to deleted=false otherwise it is a completely new node.
         const nodeForReactivation =
           this.deletedWbsNodes.find((node) => node.nodeName === nodeName) ||
           this.defaultNodeCopies.find((node) => node.nodeName === nodeName && node.deleted === true);

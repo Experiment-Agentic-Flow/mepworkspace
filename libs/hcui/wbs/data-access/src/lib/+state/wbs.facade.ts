@@ -14,6 +14,7 @@ export class WbsFacade {
   additionalTreesToCreate$ = this.store.select(wbsQuery.getAdditionalTreesToCreate);
   customerForestId$ = this.store.select(wbsQuery.getForestId);
   customerWbsNodes$ = this.store.select(wbsQuery.getFilteredActiveNodes);
+  activeWbsNodes$ = this.store.select(wbsQuery.getActiveNodes);
   deletedWbsNodes$ = this.store.select(wbsQuery.getDeletedNodes);
   isManageWbsSliderOpened$ = this.store.select(wbsQuery.getIsManageWbsSliderOpened);
   isWbsUpdateInProgress$ = this.store.select(wbsQuery.getIsWbsUpdateInProgress);
