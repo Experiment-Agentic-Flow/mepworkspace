@@ -54,7 +54,8 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   }
 
   public get submitDisabled() {
-    return this.itemForm && this.itemForm.invalid || (!this.quantityControl ||
+    return (!this.itemForm || this.itemForm.invalid) || 
+      (!this.quantityControl ||
       (!this.quantityControl.value && this.quantityControl.value !== 0) ||
       this.quantityControl.invalid || this.quantityControl.errors);
   }
