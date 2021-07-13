@@ -1,7 +1,21 @@
-import { Component, Input, OnInit, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnInit,
+  OnChanges,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+  Output,
+  EventEmitter,
+} from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
-import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import {
+  createGridOptions,
+  defaultAddToolbarItem,
+  MEPGridOptions,
+  MEPToolbarItem,
+} from '@hcworkspace/hcui/shared/ui';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 
 @Component({
@@ -14,37 +28,34 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
   @Input() userId: string = undefined;
   @Input() assemblyItems: EstimateLineItem[];
   @Input() assemblyQuantity: number;
+  @Input() isCustomizeAssemblyEnabled: boolean;
+  @Input() isAddAssemblyItemEnabled: boolean;
+
+  @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem>();
+  @Output() addAssemblyItemClicked = new EventEmitter<void>();
 
   gridOptions: MEPGridOptions;
   assemblyDetailsHeading = '';
   assemblyDetailsStorageKey: string = undefined;
 
-  constructor(
-    private columnDefinitions: AssemblyItemsGridDefinition,
-    private translocoService: TranslocoService
-  ) {
+  constructor(private columnDefinitions: AssemblyItemsGridDefinition, private translocoService: TranslocoService) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
       keyExpr: 'itemId',
     });
-
-    this.gridOptions.editing.mode = 'cell';
-    this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.noDataText = this.translocoService.translate('estimateTakeoff.addItem.noAssemblyItems');
-
-    this.gridOptions.columns.find((column) => {
-      return column.dataField === this.columnDefinitions.total.dataField;
-    }).calculateCellValue = (data) => {
-      return data.quantity * (data.assemblyQuantity || 0);
-    };
   }
 
   ngOnInit() {
+    this.setupGridOptions();
+    
     if (this.userId) {
       this.assemblyDetailsStorageKey = 'assembly-details-accordion-' + this.userId;
     }
-
     this.assemblyDetailsHeading = this.translocoService.translate('estimateTakeoff.addItem.assemblyDetails');
+
+    this.gridOptions.columns.find((column) => {
+      return column.dataField === this.columnDefinitions.quantity.dataField;
+    }).allowEditing = this.isCustomizeAssemblyEnabled;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -60,7 +71,44 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     }
   }
 
+  onRowUpdated = (event) => {
+    event.data.quantityManuallyChanged = true;
+    this.assemblyItemChanged.emit(event.data);
+  };
+
   private getGridColumns() {
-    return [this.columnDefinitions.itemDescription, this.columnDefinitions.sizeString, this.columnDefinitions.quantity, this.columnDefinitions.total];
+    return [
+      this.columnDefinitions.itemDescription,
+      this.columnDefinitions.sizeString,
+      this.columnDefinitions.quantity,
+      this.columnDefinitions.total,
+    ];
+  }
+
+  private setupGridOptions() {
+    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.noDataText = this.translocoService.translate('estimateTakeoff.addItem.noAssemblyItems');
+
+    this.gridOptions.columns.find((column) => {
+      return column.dataField === this.columnDefinitions.total.dataField;
+    }).calculateCellValue = (data) => {
+      return data.quantity * (this.assemblyQuantity || 0);
+    };
+
+    this.gridOptions.onRowUpdated = this.onRowUpdated;
+    if(this.isCustomizeAssemblyEnabled) {
+      this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar' });
+      this.gridOptions.toolbarOptions.visible = true;
+      this.gridOptions.toolbarOptions.items = [
+        {
+          ...defaultAddToolbarItem,
+          tooltipText: this.translocoService.translate('estimateTakeoff.addItem.addAssemblyItem'),
+          itemClicked: (action: MEPToolbarItem) => {
+            this.addAssemblyItemClicked.emit();
+          },
+        },
+      ];
+    }
   }
 }

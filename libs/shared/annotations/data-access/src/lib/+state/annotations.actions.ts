@@ -128,6 +128,21 @@ export const clearActiveCanvasCommand = createAction(
   '[Annotations] Clear Active Canvas Command'
 );
 
+export const updateAnnotationScale = createAction(
+  '[Annotations] Update Annotations Scale',
+  (drawingId: string, scaleMultiplierRatio: number) => ({ drawingId, scaleMultiplierRatio })
+);
+
+export const updateAnnotationScaleSuccess = createAction(
+  '[Annotations] Update Annotations Scale Success',
+  (drawingId: string, scaleMultiplierRatio: number) => ({ drawingId, scaleMultiplierRatio })
+);
+
+export const updateAnnotationScaleFailure = createAction(
+  '[Annotations] Update Annotations Scale Failure',
+  (message: any) => ({ message })
+);
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -155,7 +170,10 @@ const allAnnotationActions = union({
   saveNonTakeoffAnnotationsError,
   toggleCanvasRefresh,
   setActiveCanvasCommand,
-  clearActiveCanvasCommand
+  clearActiveCanvasCommand,
+  updateAnnotationScale,
+  updateAnnotationScaleSuccess,
+  updateAnnotationScaleFailure,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

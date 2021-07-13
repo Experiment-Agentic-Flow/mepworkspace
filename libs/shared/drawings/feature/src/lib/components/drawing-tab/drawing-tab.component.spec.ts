@@ -1,16 +1,18 @@
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
 import { FormsModule} from '@angular/forms';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG,TranslocoService } from '@ngneat/transloco';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { FileUploadedEvent, FileUploadErrorEvent, DrawingListModel, DrawingListComponent } from '@hcworkspace/shared/drawings/feature';
 import { MockComponent } from 'ng-mocks';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { DrawingTabComponent } from './drawing-tab.component';
 import { StateService } from '../../application-services/state.service';
-import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { of } from 'rxjs';
+
 
 @Component({ selector: 'mep-file-upload', template: '' })
 class FileUploadStubComponent {
@@ -25,13 +27,13 @@ describe('DrawingTabComponent', () => {
   beforeEach(waitForAsync(() => {
 
     TestBed.configureTestingModule({
-      imports:[ TranslocoTestingModule, NgSelectModule, DevextremeTestDoublesModule, FormsModule ],
+      imports:[ TranslocoTestingModule,TranslocoLocaleModule.init(), NgSelectModule, DevextremeTestDoublesModule, FormsModule ],
       declarations: [ DrawingTabComponent, FileUploadStubComponent, MockComponent(DrawingListComponent)],
       providers: [
         {provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         {provide: StateService, useValue: {
-            lcFeatures$: of(false),
-            clearSession() {},
+              lcFeatures$: of(false),
+              clearSession() {},
           },
         },
       ]
@@ -83,7 +85,11 @@ describe('DrawingTabComponent', () => {
         name: "scale 3"
       }
     ];
-
+    const translocoService = TestBed.inject(TranslocoService);
+    const translateSpy = spyOn(translocoService, 'translate');
+    translateSpy.withArgs('takeoff.drawingScale.noScale').and.returnValue('No Scale');
+    translateSpy.and.callThrough();
+    
     expect(component.getScaleStringById('fake scale')).toEqual("No Scale");
   });
 
@@ -193,7 +199,7 @@ describe('DrawingTabComponent', () => {
     expect(component.drawingSearchText).toEqual(expected);
     expect(searchSpy).toHaveBeenCalledWith(expected);
   });
-
+ 
   it('should add lcFeatures configuration from the feature flag data', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.lcFeatures$ = of(true);
@@ -217,5 +223,6 @@ describe('DrawingTabComponent', () => {
     expect(component.showLiveCountFeatures).toBe(false);
     expect(fixture.debugElement.query(By.css('.drawing-option-newTab'))).toBeFalsy();
   });
-  
-});
+
+ });
+ 

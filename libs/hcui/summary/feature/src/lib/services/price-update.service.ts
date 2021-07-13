@@ -16,7 +16,7 @@ export class PriceUpdateService {
     private summaryFacade: SummaryFacade,
     private luckinsPriceUpdateService: LuckinsPriceUpdateService,
     private estimateLineItemSummaryService: EstimateLineItemSummaryService
-  ) { }
+  ) {}
 
   checkForPriceUpdate(estimateId: string, catalogs: string[]) {
     this.summaryFacade.checkingPriceUpdateForEstimateLineItems();
@@ -36,16 +36,16 @@ export class PriceUpdateService {
 
               return this.luckinsPriceUpdateService.checkForPriceUpdate(luckinsItems).pipe(
                 map((luckinsUpdatedPriceItems) =>
-                  luckinsUpdatedPriceItems.map(
-                    (priceUpdatedItem) =>
-                      <EstimateLineItemPriceUpdate>{
-                        itemId: priceUpdatedItem.tsiItemCode,
-                        unitPrice: priceUpdatedItem.price,
-                        labor: priceUpdatedItem.labor,
-                        priceLaborUnit: priceUpdatedItem.priceQuantity,
-                        priceLaborUnitDisplayValue: priceUpdatedItem.priceQuantity.toString(),
-                      }
-                  )
+                  luckinsUpdatedPriceItems.map((priceUpdatedItem) => {
+                    const lineItem = lineItems.find((item) => item.itemId === priceUpdatedItem.tsiItemCode);
+                    return <EstimateLineItemPriceUpdate>{
+                      ...lineItem,
+                      unitPrice: priceUpdatedItem.price,
+                      labor: priceUpdatedItem.labor,
+                      priceLaborUnit: priceUpdatedItem.priceQuantity,
+                      priceLaborUnitDisplayValue: priceUpdatedItem.priceQuantity.toString(),
+                    };
+                  })
                 ),
                 catchError(() => of([]))
               );

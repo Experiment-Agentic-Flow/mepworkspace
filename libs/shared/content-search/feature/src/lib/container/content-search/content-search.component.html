@@ -1,13 +1,10 @@
 <div id="content-search-view">
   <div id="header-container">
     <div id="search-panel" *ngIf="showSearchPanel$ | async">
-      <mep-content-search-search-panel></mep-content-search-search-panel>
+      <mep-content-search-search-panel [options]="options.search"></mep-content-search-search-panel>
     </div>
     <div id="action-panel">
-      <mep-content-search-action-panel
-        [actionOptions]="contentSearchOptions.actions"
-        (actionClicked)="onActionClicked($event)"
-      >
+      <mep-content-search-action-panel [options]="options.actions" (actionClicked)="onActionClicked($event)">
       </mep-content-search-action-panel>
     </div>
   </div>
@@ -21,15 +18,12 @@
       <mep-content-search-filter-panel></mep-content-search-filter-panel>
     </div>
     <div id="search-results-panel" *ngIf="hasSearched$ | async">
-      <mep-content-search-results-panel></mep-content-search-results-panel>
+      <mep-content-search-results-panel [options]="options.searchResults"></mep-content-search-results-panel>
     </div>
 
-    <div id="beginYourSearch"  *ngIf="!(hasSearched$ | async)">
+    <div id="beginYourSearch" *ngIf="!(hasSearched$ | async)">
       <div class="begin-your-search" *transloco="let t; read: 'contentSearch.defaultComponents.beginYourSearch'">
-        <mep-begin-your-search
-          [title]="t('title')"
-          [message]="t('message')"
-        ></mep-begin-your-search>
+        <mep-begin-your-search [title]="t('title')" [message]="t('message')"></mep-begin-your-search>
       </div>
     </div>
   </div>

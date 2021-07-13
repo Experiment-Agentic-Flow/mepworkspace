@@ -10,7 +10,7 @@
       type="text"
       [(ngModel)]="cell.data.sizes[0]"
       (ngModelChange)="changeSizeValue(cell)"
-      (keydown)="onKeyDown($event, 0)"
+      (keydown)="onKeyDown($event, 0, cell)"
       (focus)="onFocus($event)"
     />
   </div>
@@ -21,7 +21,7 @@
       type="text"
       [(ngModel)]="cell.data.sizes[1]"
       (ngModelChange)="changeSizeValue(cell)"
-      (keydown)="onKeyDown($event, 1)"
+      (keydown)="onKeyDown($event, 1, cell)"
       (focus)="onFocus($event)"
     />
   </div>
@@ -32,7 +32,7 @@
       type="text"
       [(ngModel)]="cell.data.sizes[2]"
       (ngModelChange)="changeSizeValue(cell)"
-      (keydown)="onKeyDown($event, 2)"
+      (keydown)="onKeyDown($event, 2, cell)"
       (focus)="onFocus($event)"
     />
   </div>

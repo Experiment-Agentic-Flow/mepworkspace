@@ -1,22 +1,22 @@
 @import '../../../styles.scss';
 
-
-#industryContainer {
+#industryContainer,
+#languageContainer {
   margin-top: 15px;
   height: 52px;
 }
 
-.duplicate-error{
+.duplicate-error {
   margin-top: 2px !important;
 }
 
-#modalHeader{
-    display: flex;
+#modalHeader {
+  display: flex;
 }
 
-#title-div{
-    width:100%;
-    float:left;
+#title-div {
+  width: 100%;
+  float: left;
 }
 
 .modal-label {
@@ -27,13 +27,13 @@
 }
 
 h2 {
-    font-size: 18px;
-    font-weight: 600;
-    margin-bottom: $space;
-    line-height: 28px;
-    font-style: normal;
-    font-family: 'Open Sans';
-  }
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: $space;
+  line-height: 28px;
+  font-style: normal;
+  font-family: 'Open Sans';
+}
 
 .close-icon-holder {
   height: 28px;
@@ -46,8 +46,8 @@ h2 {
 }
 
 #modalFooter {
-   float: right;
-   margin-top: 8px;
+  float: right;
+  margin-top: 15px;
 }
 
 .modal-button {
@@ -58,7 +58,7 @@ h2 {
 }
 
 #modalCancel {
-    margin-right: 8px;
+  margin-right: 8px;
 }
 
 button.btn.btn-primary.modalButton:disabled {
@@ -68,53 +68,56 @@ button.btn.btn-primary.modalButton:disabled {
 
 // Not using :host here because it will "box" the style into this child modal component
 ::ng-deep .favourite-dx-popup .dx-popup-normal {
-    padding: 0;
-    & .dx-popup-content {
-      padding: 16px;
-    }
+  padding: 0;
+  & .dx-popup-content {
+    padding: 16px;
   }
+}
 
- #favouriteIndustrySelect {
-    font-weight: 400;
-    color: $col_gray_6;
+#favouriteIndustrySelect,
+#favouriteContentLanguageSelect {
+  font-weight: 400;
+  color: $col_gray_6;
+  font-size: 14px;
+  line-height: 15px;
+  margin-bottom: 3px;
+  height: 16px;
+  width: 100%;
+  text-align: left;
+
+  & input {
+    font-family: $sans-serif;
+  }
+}
+
+:host ::ng-deep #modalForm .ng-select {
+  & .ng-dropdown-panel {
+    margin-top: 4px;
+    font-family: $sans-serif;
     font-size: 14px;
-    line-height: 15px;
-    margin-bottom: 3px;
-    height: 16px;
-    width:100%;
-    text-align: left;
-    
-    & input{
-        font-family: $sans-serif;  
-    }
   }
-  
-  :host ::ng-deep #modalForm .ng-select {
 
-    & .ng-dropdown-panel {
-      margin-top: 4px;
-      font-family: $sans-serif;
+  & .ng-option {
+    text-align: left;
+
+    &.ng-option-marked {
+      background-color: #f3f3f7;
+    }
+  }
+
+  & .ng-select-container {
+    border: 1px solid $col_gray_1;
+    border-radius: 0px;
+    font-family: $sans-serif;
+
+    & .ng-value-container {
       font-size: 14px;
-    }
-  
-    & .ng-option {
-  
-      text-align: left;
-  
-      &.ng-option-marked {
-        background-color: #F3F3F7;
-      }
-    }
-  
-    & .ng-select-container {
-  
-      border: 1px solid $col_gray_1;
-      border-radius: 0px;
       font-family: $sans-serif;
-  
-        & .ng-value-container{
-        font-size: 14px;
-        font-family: $sans-serif;  
+      & .ng-placeholder {
+        font-style: italic;
+        // display: inline;
+        font-size: 12px;
       }
     }
   }
+}

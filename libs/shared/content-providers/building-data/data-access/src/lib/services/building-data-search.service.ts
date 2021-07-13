@@ -5,6 +5,7 @@ import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { SearchResultsViewModel } from '../models/search-results-view.model';
 import { BuildingDataDataAccessConfig } from '../config/building-data-access.config';
 import { BuildingDataItemDetailsViewModel } from '../models/building-data-item-details-view.model';
+import { UpdateFittingItemLaborViewModel } from '../models/update-fitting-item-labor-view.model';
 
 @Injectable({ providedIn: 'root' })
 export class BuildingDataSearchService {
@@ -20,6 +21,16 @@ export class BuildingDataSearchService {
   getItemDetails(itemId: string, laborUnits: any): Observable<BuildingDataItemDetailsViewModel> {
     return this.httpClient.get<BuildingDataItemDetailsViewModel>(
       `${this.config.buildingDataURI}/buildingdataitemdetails/${itemId}/${laborUnits}`
+    );
+  }
+
+  getFittingItemsLaborByLaborUnits(
+    laborUnits: any,
+    fittingItems: UpdateFittingItemLaborViewModel[]
+  ): Observable<UpdateFittingItemLaborViewModel[]> {
+    return this.httpClient.post<UpdateFittingItemLaborViewModel[]>(
+      `${this.config.buildingDataURI}/getfittingitemslaborbylaborunits/${laborUnits}`,
+      fittingItems
     );
   }
 }

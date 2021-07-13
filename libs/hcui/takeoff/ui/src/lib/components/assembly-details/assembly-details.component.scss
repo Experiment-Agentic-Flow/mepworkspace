@@ -28,3 +28,12 @@
     width: 100%;
   }
 }
+
+:host #assemblyDetailsSection ::ng-deep #assemblyItemsGridToolbar {
+  .dx-toolbar-items-container {
+    height: 26px;
+  }
+  border: 1px solid $col_gray_2;
+  border-bottom: 0px;
+  padding: 0px !important;
+}
