@@ -99,7 +99,7 @@
     class="{{ action.templateCssClass }} action-button"
     type="button"
     [disabled]="action.disableItem$ | async"
-    (click)="action.itemClicked($event, action)"
+    (click)="onItemClicked(action.actionName, action)"
   >
     {{ action.text }}
   </button>
