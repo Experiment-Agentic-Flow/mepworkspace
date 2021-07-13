@@ -1,18 +1,21 @@
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { filter, take } from 'rxjs/operators';
+import { filter, take, takeWhile } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
-export class EstimateItemHelper {
+export class EstimateItemHelper implements OnDestroy {
   // This a shared service used in HcuiGraphicalTakeoffFeatureModule and HcuiEstimateTakeoffFeatureModule.
   // This service depends on EstimateTakeoffFacade, WbsFacade and LicenseFacade.
   // It is placed in the app/services/ in order to avoid circular dependecies between modules. EstimateTakeoffFacade it is used here in `addEstimateItem` and also in TakeoffSearchComponent and in CustomItemsOverviewComponent where `addEstimateItem` it's called.
   isWbsBaseEnabled: boolean;
+  isAlive = true;
+  defaultNodeCopies: WbsNode[] = [];
+  activeWbsNodes: WbsNode[] = [];
 
   constructor(
     private estimateTakeoffFacade: EstimateTakeoffFacade,
@@ -21,6 +24,12 @@ export class EstimateItemHelper {
   ) {
     this.licenseFacade.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.isWbsBaseEnabled = featureWBS;
+    });
+    this.wbsFacade.defaultNodeCopies$.pipe(takeWhile(() => this.isAlive)).subscribe((result) => {
+      this.defaultNodeCopies = result;
+    });
+    this.wbsFacade.activeWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((result) => {
+      this.activeWbsNodes = result;
     });
   }
 
@@ -41,17 +50,32 @@ export class EstimateItemHelper {
         this.buildWbsMetadataForItems(estimateLineItem, node);
         this.estimateTakeoffFacade.createLineItem(estimateLineItem);
       } else {
-        //when the selected tag doesn't exists, the tag will be created (new node creation), followed by adding the item to EstimateLineItem service
-        this.wbsFacade.prepareNodeCreation(node.nodeName);
-        this.wbsFacade.lastCreatedNode$
-          .pipe(
-            filter((createdNode) => createdNode != null),
-            take(1)
-          )
-          .subscribe((createdNode) => {
-            this.buildWbsMetadataForItems(estimateLineItem, createdNode);
-            this.estimateTakeoffFacade.createLineItem(estimateLineItem);
-          });
+        const defaultNodeCopy = this.defaultNodeCopies.find((defNodeCopy) => defNodeCopy.nodeName === node.nodeName);
+        const defaultNode =
+          defaultNodeCopy != null ? this.activeWbsNodes.find((node) => node.id === defaultNodeCopy.id) : undefined;
+
+        //if the node is a default node copy and the default node is not undefined, use the details of the default node and reactivate the copy
+        //it handles the case when a user reactivates a default deleted node once an estimate line item is committed
+        if (defaultNodeCopy != null && defaultNode != null) {
+          this.wbsFacade.setLastUserWbsNode(defaultNode);
+          this.buildWbsMetadataForItems(estimateLineItem, defaultNode);
+          this.estimateTakeoffFacade.createLineItem(estimateLineItem);
+
+          defaultNodeCopy.deleted = false;
+          this.wbsFacade.bulkUpdateNodes([defaultNodeCopy], defaultNodeCopy.forestId, defaultNodeCopy.treeId);
+        } else {
+          //when the selected tag doesn't exists, the tag will be created (new node creation), followed by adding the item to EstimateLineItem service
+          this.wbsFacade.prepareNodeCreation(node.nodeName);
+          this.wbsFacade.lastCreatedNode$
+            .pipe(
+              filter((createdNode) => createdNode != null),
+              take(1)
+            )
+            .subscribe((createdNode) => {
+              this.buildWbsMetadataForItems(estimateLineItem, createdNode);
+              this.estimateTakeoffFacade.createLineItem(estimateLineItem);
+            });
+        }
       }
     } else {
       this.estimateTakeoffFacade.createLineItem(estimateLineItem);
@@ -60,7 +84,7 @@ export class EstimateItemHelper {
 
   private buildWbsMetadataForItems(estimateLineItem: EstimateLineItem, node: WbsNode) {
     this.buildWbsMetadata(estimateLineItem, node);
-    if(estimateLineItem.isAssembly) {
+    if (estimateLineItem.isAssembly) {
       estimateLineItem.children?.forEach((item) => {
         this.buildWbsMetadata(item, node);
       });
@@ -73,7 +97,11 @@ export class EstimateItemHelper {
     estimateLineItem.wbsMetadata['workBreakdown1'] = {
       nodeId: node.id,
       forestId: node.forestId,
-      treeId: node.treeId
+      treeId: node.treeId,
     };
+  }
+
+  ngOnDestroy() {
+    this.isAlive = false;
   }
 }

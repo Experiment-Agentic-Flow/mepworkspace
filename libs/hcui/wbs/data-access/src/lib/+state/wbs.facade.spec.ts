@@ -284,4 +284,25 @@ describe('WbsFacade', () => {
     subject.defaultNodeCopies$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expected);
   });
+
+  it('activeWbsNodes$ should return the active nodes from state', () => {
+    const expected: WbsNode[] = [
+      <any>{
+        id: '12',
+        nodeName: 'test',
+      },
+    ];
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getActiveNodes) {
+        return of(expected);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(WbsFacade);
+    const emits = [];
+    subject.activeWbsNodes$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expected);
+  });
 });

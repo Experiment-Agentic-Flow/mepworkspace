@@ -139,13 +139,15 @@ describe('Wbs Actions', () => {
   });
 
   it('should return bulkUpdateNodesSuccess action', () => {
-    expect(fromWbs.bulkUpdateNodesSuccess({ nodes: [], defaultDeletedNodes: [] }).type).toBe(
+    expect(fromWbs.bulkUpdateNodesSuccess({ nodes: [], defaultDeletedNodes: [], forestId: '', treeId: '' }).type).toBe(
       '[Wbs] Bulk Update Nodes Success'
     );
   });
 
   it('should return bulkUpdateDefaultNodes action', () => {
-    expect(fromWbs.bulkUpdateDefaultNodes({ defaultDeletedNodes: [] }).type).toBe('[Wbs] Bulk Update Default Nodes');
+    expect(fromWbs.bulkUpdateDefaultNodes({ defaultDeletedNodes: [], forestId: '', treeId: '' }).type).toBe(
+      '[Wbs] Bulk Update Default Nodes'
+    );
   });
 
   it('should return bulkUpdateDefaultNodesSuccess action', () => {

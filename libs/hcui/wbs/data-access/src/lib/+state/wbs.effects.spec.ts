@@ -994,7 +994,14 @@ describe('WbsEffects', () => {
       effects = TestBed.inject(WbsEffects);
 
       expect(effects.bulkUpdateNodes$).toBeObservable(
-        hot('a', { a: WbsActions.bulkUpdateNodesSuccess({ nodes: wbsNodes, defaultDeletedNodes: [] }) })
+        hot('a', {
+          a: WbsActions.bulkUpdateNodesSuccess({
+            nodes: wbsNodes,
+            defaultDeletedNodes: [],
+            forestId: 'forestId',
+            treeId: 'treeId',
+          }),
+        })
       );
 
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
@@ -1085,6 +1092,8 @@ describe('WbsEffects', () => {
           a: WbsActions.bulkUpdateNodesSuccess({
             nodes: expectedWbsNodes,
             defaultDeletedNodes: expectedDefaultDeletedNodes,
+            forestId: 'forestId',
+            treeId: 'treeId',
           }),
         })
       );
@@ -1159,6 +1168,8 @@ describe('WbsEffects', () => {
           a: WbsActions.bulkUpdateNodesSuccess({
             nodes: expectedWbsNodes,
             defaultDeletedNodes: [],
+            forestId: 'forestId',
+            treeId: 'treeId',
           }),
         })
       );
@@ -1209,10 +1220,12 @@ describe('WbsEffects', () => {
 
   describe('bulkUpdateNodesSuccess$', () => {
     it('should call bulkUpdateDefaultNodes with defaultDeletedNodes payload', () => {
+      const forestId = 'customerForestId';
+      const treeId = 'treeId1';
       const defaultDeletedNodes: WbsNode[] = [
         {
-          forestId: 'customerForestId',
-          treeId: 'treeId1',
+          forestId: forestId,
+          treeId: treeId,
           id: 'nodeIdDefault1',
           nodeName: 'node default 1',
           deleted: true,
@@ -1221,7 +1234,12 @@ describe('WbsEffects', () => {
       ];
 
       actions$ = hot('a', {
-        a: WbsActions.bulkUpdateNodesSuccess({ nodes: [], defaultDeletedNodes: defaultDeletedNodes }),
+        a: WbsActions.bulkUpdateNodesSuccess({
+          nodes: [],
+          defaultDeletedNodes: defaultDeletedNodes,
+          forestId: forestId,
+          treeId: treeId,
+        }),
       });
 
       effects = TestBed.inject(WbsEffects);
@@ -1230,6 +1248,8 @@ describe('WbsEffects', () => {
         hot('a', {
           a: WbsActions.bulkUpdateDefaultNodes({
             defaultDeletedNodes: defaultDeletedNodes,
+            forestId: forestId,
+            treeId: treeId,
           }),
         })
       );
@@ -1239,23 +1259,19 @@ describe('WbsEffects', () => {
   describe('bulkUpdateDefaultNodes$', () => {
     it('should call bulkUpdateNodes when defaultDeletedNodes has elements and return bulkUpdateDefaultNodesSuccess action when result response is OK', () => {
       const customerForestId = 'Mep_customer_forest';
-      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
-
-      const treeId1 = 'treeId1';
+      const treeId = 'treeId1';
       const wbsNode1: WbsNode = {
         forestId: customerForestId,
-        treeId: treeId1,
+        treeId: treeId,
         id: 'nodeIdDefault1',
         nodeName: 'node default 1',
         deleted: true,
         isDefaultNodeCopy: true,
       };
 
-      const treeId2 = 'treeId2';
       const wbsNode2: WbsNode = {
         forestId: customerForestId,
-        treeId: treeId2,
+        treeId: treeId,
         id: 'nodeIdDefault2',
         nodeName: 'node default 2',
         deleted: true,
@@ -1264,7 +1280,7 @@ describe('WbsEffects', () => {
 
       const wbsNode3: WbsNode = {
         forestId: customerForestId,
-        treeId: treeId2,
+        treeId: treeId,
         id: 'nodeIdDefault3',
         nodeName: 'node default 3',
       };
@@ -1298,24 +1314,20 @@ describe('WbsEffects', () => {
         name: wbsNode3.nodeName,
       };
 
-      const serviceResponse1: TC.ServiceResponse<OrgChangesetResponseInline> = <any>{
-        data: { nodes: [expectedWbsNode1] },
-        response: <any>{ ok: true, status: 200, statusText: 'OK' },
-      };
-
-      const serviceResponse2: TC.ServiceResponse<OrgChangesetResponseInline> = <any>{
-        data: { nodes: [expectedWbsNode2, expectedWbsNode3] },
+      const serviceResponse: TC.ServiceResponse<OrgChangesetResponseInline> = <any>{
+        data: { nodes: [expectedWbsNode1, expectedWbsNode2, expectedWbsNode3] },
         response: <any>{ ok: true, status: 200, statusText: 'OK' },
       };
 
       const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
-      const bulkUpdateNodesSpy = spyOn(wbsOrganizerService, 'bulkUpdateNodes').and.returnValues(
-        of(serviceResponse1),
-        of(serviceResponse2)
-      );
+      const bulkUpdateNodesSpy = spyOn(wbsOrganizerService, 'bulkUpdateNodes').and.returnValue(of(serviceResponse));
 
       actions$ = hot('a', {
-        a: WbsActions.bulkUpdateDefaultNodes({ defaultDeletedNodes: defaultDeletedNodes }),
+        a: WbsActions.bulkUpdateDefaultNodes({
+          defaultDeletedNodes: defaultDeletedNodes,
+          forestId: customerForestId,
+          treeId: treeId,
+        }),
       });
 
       effects = TestBed.inject(WbsEffects);
@@ -1333,14 +1345,8 @@ describe('WbsEffects', () => {
         })
       );
 
-      const expectedWbsNode1List = [wbsNode1];
-      const expectedWbsNode2List = [wbsNode2, wbsNode3];
-
-      expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(2);
-      expect(bulkUpdateNodesSpy.calls.allArgs()).toEqual([
-        [expectedWbsNode1List, customerForestId, treeId1],
-        [expectedWbsNode2List, customerForestId, treeId2],
-      ]);
+      const expectedWbsNodesForUpdate: WbsNode[] = [wbsNode1, wbsNode2, wbsNode3];
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(expectedWbsNodesForUpdate, customerForestId, treeId);
     });
 
     using
@@ -1348,14 +1354,15 @@ describe('WbsEffects', () => {
       .it(
         'should return EMPTY observable when the defaultDeletedNodes is undefined or empty',
         (defaultDeletedNodes) => {
-          const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-          spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('Mep_customer_forest'));
-
           const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
           const bulkUpdateNodesSpy = spyOn(wbsOrganizerService, 'bulkUpdateNodes');
 
           actions$ = hot('a', {
-            a: WbsActions.bulkUpdateDefaultNodes({ defaultDeletedNodes: defaultDeletedNodes }),
+            a: WbsActions.bulkUpdateDefaultNodes({
+              defaultDeletedNodes: defaultDeletedNodes,
+              forestId: 'forestId',
+              treeId: 'treeId',
+            }),
           });
 
           effects = TestBed.inject(WbsEffects);
@@ -1367,13 +1374,13 @@ describe('WbsEffects', () => {
       );
 
     it('should throw an Error when service response is not OK', () => {
-      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('Mep_customer_forest'));
+      const customerForestId = 'Mep_customer_forest';
 
+      const treeId = 'treeId1';
       const defaultDeletedNodes: WbsNode[] = [
         {
-          forestId: 'forestId',
-          treeId: 'treeId',
+          forestId: customerForestId,
+          treeId: treeId,
           id: 'nodeId',
           nodeName: 'nodeName',
           deleted: true,
@@ -1392,7 +1399,11 @@ describe('WbsEffects', () => {
       const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
 
       actions$ = hot('a', {
-        a: WbsActions.bulkUpdateDefaultNodes({ defaultDeletedNodes: defaultDeletedNodes }),
+        a: WbsActions.bulkUpdateDefaultNodes({
+          defaultDeletedNodes: defaultDeletedNodes,
+          forestId: customerForestId,
+          treeId: treeId,
+        }),
       });
 
       const fakeError = `Failed to update Work Breakdown data ${serviceResponse.response.status} ${serviceResponse.response.statusText}`;
