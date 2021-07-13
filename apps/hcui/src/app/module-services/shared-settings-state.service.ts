@@ -13,15 +13,13 @@ import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
 export class SharedSettingsStateService extends StateService {
   allSymbolPoints$;
   selectedSymbolPointIds$;
-  allSymbolPoints = [];
-  selectedSymbolPointIDs =[];
   constructor(
     private sharedSettingsFacade: SharedSettingsFacade,
     private symbolPointsFacade: SymbolPointsFacade
   ) {
     super();
-    this.selectedSymbolPointIds$ = this.sharedSettingsFacade.selectedSymbolPointIds$;
     this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
+    this.selectedSymbolPointIds$ = this.sharedSettingsFacade.selectedSymbolPointIds$;
   }
   public loadAllSymbolPoints(){
     this.symbolPointsFacade.loadSymbolPointIDs();
@@ -31,7 +29,7 @@ export class SharedSettingsStateService extends StateService {
     this.sharedSettingsFacade.loadSelectedSymbolPointIds();
   }
 
-  public updateSelectedSymbolPointIds(symbolPointIDs: any[]){
-    this.sharedSettingsFacade.saveSelectedSymbolPointIds(symbolPointIDs);
+  public updateSelectedSymbolPointIds(selectedSymbolPointIDs: string[]){
+    this.sharedSettingsFacade.saveSelectedSymbolPointIds(selectedSymbolPointIDs);
   }
 }

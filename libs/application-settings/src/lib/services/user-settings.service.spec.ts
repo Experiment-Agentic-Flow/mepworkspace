@@ -9,7 +9,8 @@ import { ApplicationSettingsConfigService } from '../config/application-settings
 import { UserSettingsService } from './user-settings.service';
 
 const config: ApplicationSettingsConfig = <any> {
-  applicationSettingsURI: 'https://applicationsettingsTest'
+  applicationSettingsURI: 'https://applicationsettingsTest',
+  symbolPointsURI: 'https://symbolpointsTest'
 };
 
 let logsFacade: LogsFacade = <any>{
@@ -234,4 +235,95 @@ describe('UserSettingsService', () => {
       expect(testRequest.request.url).toEqual(applicationSettingsURI);
     });
   });
+
+  describe('getSelectedSymbolPoints', () => {
+    it('should call getSelectedSymbolPoints and httpClient GET with correct url', () => {
+      const service: UserSettingsService = TestBed.inject(UserSettingsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const symbolPointsURI = config.symbolPointsURI + '/UserSetting?api-version=V3';
+      const results = [];
+      const symbolPointIds = <any>{
+        value: 'mock user data'
+      };
+      service.getSelectedSymbolPoints().subscribe(result => {
+        results.push(result);
+      })
+
+      const testRequest = httpTestingController.expectOne(symbolPointsURI);
+      testRequest.flush(symbolPointIds);
+      expect(results).toBeDefined();
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.symbolPointsURI + 'UserSetting?api-version=V3');
+      expect(results[0]).toEqual(symbolPointIds);
+    });
+
+    it('should catchError when the httpClient GET throws an error', () => {
+      const service: UserSettingsService = TestBed.inject(UserSettingsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const symbolPointsURI = config.symbolPointsURI + '/UserSetting?api-version=V3';
+
+      let errors = [];
+
+      service.getSelectedSymbolPoints().subscribe({
+        error: result => {
+          errors.push(result);
+        }
+      });
+
+      const testRequest = httpTestingController.expectOne(symbolPointsURI);
+      const message = 'Server Error';
+      const code: number = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+      expect(errors.length).toEqual(1);
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(symbolPointsURI);
+    });
+  });
+
+  describe('saveSelectedSymbolPoints', () => {
+    it('should call saveSelectedSymbolPoints and httpClient POST with correct url', ()=> {
+      const service: UserSettingsService = TestBed.inject(UserSettingsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const results = [];
+      const symbolPointIds = <any>{
+        value: 'mock user data'
+      };
+      service.getSelectedSymbolPoints().subscribe(result => {
+        results.push(result);
+      })
+      const symbolPointsURI = config.symbolPointsURI + '/UserSetting?api-version=V3';
+      const testRequest = httpTestingController.expectOne(symbolPointsURI);
+      testRequest.flush(symbolPointIds);
+      expect(results).toBeDefined();
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.symbolPointsURI + 'UserSetting?api-version=V3');
+      expect(results[0]).toEqual(symbolPointIds);
+    });
+
+    it('should catchError when the httpClient POST throws an error', () => {
+      const service: UserSettingsService = TestBed.inject(UserSettingsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const symbolPointsURI = config.symbolPointsURI + '/UserSetting?api-version=V3';
+
+      let errors = [];
+
+      service.saveUserAppData(<any>UserData).subscribe({
+        error: result => {
+          errors.push(result);
+        }
+      });
+
+      const testRequest = httpTestingController.expectOne(symbolPointsURI);
+
+      const message = 'Server Error';
+      const code: number = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(errors.length).toEqual(1);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(symbolPointsURI);
+    });
+  })
 });
