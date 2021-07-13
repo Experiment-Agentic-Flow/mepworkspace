@@ -1,5 +1,6 @@
-import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { ANNOTATIONS_FEATURE_KEY, AnnotationsState } from './annotations.reducer';
+import {COMMAND} from '@hcworkspace/data-models/estimate-models';
+import {createFeatureSelector, createSelector} from '@ngrx/store';
+import {ANNOTATIONS_FEATURE_KEY, AnnotationsState} from './annotations.reducer';
 
 const getAnnotationsState = createFeatureSelector<AnnotationsState>(ANNOTATIONS_FEATURE_KEY);
 
@@ -46,8 +47,15 @@ export const getIsAnnotationGroupError = createSelector(
   (state: AnnotationsState) => state.isAnnotationGroupError
 );
 
+export const getIsAnnotationScaleUpdated = createSelector(
+  getAnnotationsState,
+  (state: AnnotationsState) => state.isAnnotationScaleUpdated
+);
+
 const getIsCanvasRefreshEnabled = createSelector(getAnnotationsState, (state: AnnotationsState) => state.isCanvasRefreshEnabled );
 const getActiveCanvasCommand = createSelector(getAnnotationsState, (state: AnnotationsState) => state.activeCommand);
+
+const getIsTakeoffActive = createSelector(getActiveCanvasCommand, (state) => state !== null && state.command === COMMAND.changeTool && state.name === 'command: add takeoff')
 
 export const annotationsQuery = {
   getAnnotationsTemplate,
@@ -59,5 +67,7 @@ export const annotationsQuery = {
   getIsAnnotationGroupDeleted,
   getIsAnnotationGroupError,
   getIsCanvasRefreshEnabled,
-  getActiveCanvasCommand
+  getActiveCanvasCommand,
+  getIsTakeoffActive,
+  getIsAnnotationScaleUpdated
 };

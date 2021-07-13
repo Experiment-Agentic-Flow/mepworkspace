@@ -6,17 +6,19 @@
   [panelHeight]="panelHeight"
   [panelTopPosition]="panelTopPosition"
   [isOpen]="isSliderOpen"
-  [showCloseBtn]="false"
+  [showCloseBtn]="true"
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
   [showMepBusy]="isSpinnerVisible$ | async"
   [mepBusySize]="'medium'"
   (open)="onOpen()"
+  (close)="onCancelForm()"
   *transloco="let t; read: 'estimateTakeoff.customItem'"
 >
   <ng-template #headerTitleTemplate>
     <h2 class="title">{{ t('customItemTitle') }}</h2>
   </ng-template>
+
   <ng-template #panelContent>
     <form autocomplete="off" [class.submitted]="isFormSubmitted" (ngSubmit)="onFormSubmit()" (change)="onFormChange()">
       <mep-item-catalog-description
@@ -32,12 +34,8 @@
           *ngIf="!forGraphicalTakeoff"
           [measureTypeTitle]="t('itemIs')"
           [parentId]="takeoffIdentifier.AddCustomItemNonGraphical"
-          [submitButtonText]="t('commit')"
-          [cancelButtonText]="t('cancel')"
           [takeoffMode]="takeoffMode"
-          (cancelFormEvent)="onCancelForm()"
           (quantityEdited)="onQuantityEdited($event)"
-          (quantitySubmitted)="onFormSubmit()"
           (measureTypeChanged)="onMeasureTypeChanged($event)"
         ></mep-item-quantity>
         <mep-item-quantity
@@ -45,15 +43,11 @@
           #itemQuantity
           [measureTypeTitle]="t('itemIs')"
           [parentId]="takeoffIdentifier.AddCustomItemGraphical"
-          [submitButtonText]="t('commit')"
-          [cancelButtonText]="t('cancel')"
           [forceReadonly]="forceQuantityReadonly"
           [value]="_quantity"
           [alwaysShowClearButton]="true"
           [takeoffMode]="takeoffMode"
-          (cancelFormEvent)="onCancelForm()"
           (quantityEdited)="onQuantityEdited($event)"
-          (quantitySubmitted)="onFormSubmit()"
           (quantityCleared)="onQuantityCleared()"
           (measureTypeChanged)="onMeasureTypeChanged($event)"
         ></mep-item-quantity>
@@ -91,10 +85,26 @@
         <mep-pricing-labor
           #pricingLabor
           [(priceLaborQuantity)]="priceLaborQuantity"
-          [currencySymbol]="currencySymbol"
+          [currencySymbol]="currencySymbol$ | async"
           [editable]="true"
         ></mep-pricing-labor>
       </div>
     </form>
+
+    <div class="panel-bottom-spacing"></div>
+  </ng-template>
+
+  <ng-template #panelFooter>
+    <button
+      id="cancelButton" type="button" class="theme-button-secondary cancel-button"
+      (click)="onCancelForm()">
+      {{ t('cancel') }}
+    </button>
+    <button
+      id="submitButton" type="button" class="theme-button-primary submit-button"
+      (click)="onFormSubmit()"
+      [disabled]="submitDisabled">
+      {{ t('commit') }}
+    </button>
   </ng-template>
 </mep-slider-panel>

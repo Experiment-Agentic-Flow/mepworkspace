@@ -46,7 +46,7 @@ describe('Full screen takeoff, Search', () => {
         it('should click on search icon without any keyword', async () => {
             await new SearchItemHelper().SearchText('', false);
 
-            expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+            expect(await new SearchPage().ReturnBeginSearchTitle()).toBe(searchData.defaultTextMessages.beginYourSearchTitle);
         });
 
         it('should make an invalid search', async () => {
@@ -151,6 +151,7 @@ describe('Full screen takeoff, Search', () => {
             await new EstimatesHelper().ClickOnEstimate(testEstimate.estimateName);
             await browser.sleep(2000);
 
+            await new SearchPage().clickSearchButton();
             await new SearchPage().ClickContentSourcesDropdownArrow();
             await browser.sleep(1000);
             await new SearchPage().ClickItemLibraryContent();
@@ -164,7 +165,7 @@ describe('Full screen takeoff, Search', () => {
                 CustomItemListsResources.Catalog,
                 CustomItemListsResources.CustomItemCatalogNumberInitial,
                 CustomItemListsResources.CustomItemDescription1,
-                CustomItemListsResources.CustomItemEmptySize,
+                CustomItemListsResources.SizeDisplayed,
                 CustomItemListsResources.CustomItemEmptyWorkBreakdown,
                 CustomItemListsResources.Quantity_1,
                 CustomItemListsResources.Price,
@@ -201,7 +202,7 @@ describe('Full screen takeoff, Search', () => {
         it('should click on search icon without any keyword', async () => {
             await new SearchItemHelper().SearchText('', false);
 
-            expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+            expect(await new SearchPage().ReturnBeginSearchTitle()).toBe(searchData.defaultTextMessages.beginYourSearchTitle);
         });
 
         it('should make an invalid search', async () => {
@@ -305,6 +306,7 @@ describe('Full screen takeoff, Search', () => {
             await new EstimatesHelper().ClickOnEstimate(testEstimate.estimateName);
             await browser.sleep(2000);
 
+            await new SearchPage().clickSearchButton();
             await new SearchPage().ClickContentSourcesDropdownArrow();
             await browser.sleep(1000);
             await new SearchPage().ClickItemLibraryContent();
@@ -355,7 +357,7 @@ describe('Full screen takeoff, Search', () => {
         it('should click on search icon without any keyword', async () => {
             await new SearchItemHelper().SearchText('', false);
 
-            expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+            expect(await new SearchPage().ReturnBeginSearchTitle()).toBe(searchData.defaultTextMessages.beginYourSearchTitle);
         });
 
         it('should make an invalid search', async () => {
@@ -460,6 +462,7 @@ describe('Full screen takeoff, Search', () => {
             await new EstimatesHelper().ClickOnEstimate(testEstimate.estimateName);
             await browser.sleep(2000);
 
+            await new SearchPage().clickSearchButton();
             await new SearchPage().ClickContentSourcesDropdownArrow();
             await browser.sleep(1000);
             await new SearchPage().ClickItemLibraryContentThrid();
@@ -473,7 +476,7 @@ describe('Full screen takeoff, Search', () => {
                 CustomItemListsResources.Catalog,
                 CustomItemListsResources.CustomItemCatalogNumberInitial,
                 CustomItemListsResources.CustomItemDescription1,
-                CustomItemListsResources.CustomItemEmptySize,
+                CustomItemListsResources.SizeDisplayed,
                 CustomItemListsResources.CustomItemEmptyWorkBreakdown,
                 CustomItemListsResources.Quantity_1,
                 CustomItemListsResources.Price,

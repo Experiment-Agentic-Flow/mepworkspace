@@ -1,9 +1,12 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Site } from '@hcworkspace/data-models/estimate-models';
 import { SitesFacade } from '@hcworkspace/shared/sites/data-access';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { takeWhile } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
 
 @Component({
   selector: 'mep-sites',
@@ -11,17 +14,39 @@ import { Observable } from 'rxjs';
   styleUrls: ['./sites.component.scss'],
 })
 export class SitesComponent implements OnInit {
-  sites$: Observable<Site[]>;
+  @ViewChild('sitesPanel') sitesPanel;
+  alive = true;
+  isEdit = false;
+  isFormChanged = false;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
   isPanelOpen$: Observable<boolean>;
   isSpinnerVisible$: Observable<boolean>;
   selectedSite: Site;
+  sites$: Observable<Site[]>;
 
-  constructor(private sitesFacade: SitesFacade, private router: Router, private transloco: TranslocoService) {}
+  constructor(
+    private sitesFacade: SitesFacade,
+    private router: Router,
+    private transloco: TranslocoService,
+    private confirmationDialog: ConfirmationDialog,
+    private sitesStateService: StateService
+  ) {
+    this.isNewApplicationNavigationEnabled$ = this.sitesStateService.featureNewApplicationNavigation$;
+  }
 
   ngOnInit() {
     this.sites$ = this.sitesFacade.sites$;
     this.isPanelOpen$ = this.sitesFacade.isPanelOpen$;
     this.isSpinnerVisible$ = this.sitesFacade.isBusy$;
+    this.sitesFacade.siteFormAlteredStatus$.pipe(takeWhile(() => this.alive)).subscribe((submitSiteStatus) => {
+      if (submitSiteStatus) {
+        this.sitesPanel.reset();
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.alive = false;
   }
 
   composeSiteAddress = (site: Site) => {
@@ -72,5 +97,31 @@ export class SitesComponent implements OnInit {
 
   onDeleteSite(siteId: string) {
     this.sitesFacade.deleteSite(siteId);
+  }
+
+  onSiteFormChanged(formChanged: { isChangedForm: boolean; isEdit: boolean }) {
+    this.isFormChanged = formChanged.isChangedForm;
+    this.isEdit = formChanged.isEdit;
+  }
+
+  canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
+    if (!this.isFormChanged) {
+      this.sitesFacade.closePanel();
+      return true;
+    }
+    const navigateAway$: Subject<boolean> = new Subject<boolean>();
+    this.quitDialog().then((dialogResult: any) => {
+      if (dialogResult) {
+        this.sitesFacade.closePanel();
+      }
+      navigateAway$.next(dialogResult);
+    });
+    return navigateAway$;
+  }
+
+  quitDialog() {
+    return this.isEdit
+      ? this.confirmationDialog.quitEditConfirmation()
+      : this.confirmationDialog.quitCreateConfirmation();
   }
 }

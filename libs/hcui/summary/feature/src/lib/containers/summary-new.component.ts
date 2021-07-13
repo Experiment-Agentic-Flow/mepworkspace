@@ -5,8 +5,13 @@ import { SummaryGridComponent } from '../components/summary-grid/summary-grid.co
 import { SummaryHeaderComponent } from '../components/summary-header/summary-header.component';
 import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { EstimateLineItemSummaryService, MantaEmailRequestModel, QuoteCreateRequestModel, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
-import { combineLatest } from 'rxjs';
+import {
+  EstimateLineItemSummaryService,
+  MantaEmailRequestModel,
+  QuoteCreateRequestModel,
+  SummaryFacade,
+} from '@hcworkspace/hcui/summary/data-access';
+import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { PriceUpdateService } from '../services/price-update.service';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -22,11 +27,12 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   @ViewChild(SummaryGridComponent, { static: true }) summaryGrid: SummaryGridComponent;
   @ViewChild(SummaryHeaderComponent, { static: true }) header: SummaryHeaderComponent;
 
-  selectedItemIds: string[][] = [];
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
+  private isAlive = true;
   public isQuotePanelVisible = false;
   public newQuoteModel: MantaEmailRequestModel;
-  private isAlive = true;
-  
+  selectedItemIds: string[][] = [];
+
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
@@ -34,7 +40,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
     private priceUpdateService: PriceUpdateService,
     private toastService: ToastService,
     private translocoService: TranslocoService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.summaryFacade.loadSummaryNotifications();
@@ -55,9 +61,10 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
 
         this.priceUpdateService.checkForPriceUpdate(selectedEstimateId, catalogs);
       });
+    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
-  onEmptyValueChange(property: keyof EstimateLineItem) {
+  onEmptyValueChanged(property: keyof EstimateLineItem) {
     switch (property) {
       case 'netPrice':
       case 'labor':
@@ -79,7 +86,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
       this.initializeNewQuoteModel();
       this.isQuotePanelVisible = true;
     }
-  }
+  };
 
   onSelectionChanges(selectedRows: any) {
     this.selectedItemIds = selectedRows.map((row) => row.id);
@@ -106,7 +113,10 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
             fromName: sendQuoteModel.fromName,
             htmlContent: sendQuoteModel.htmlContent,
             quoteName: sendQuoteModel.subject,
-            suppliers: sendQuoteModel.vendors.map(vendor => ({ supplierName: vendor.vendorName, supplierEmail: vendor.vendorEmail })),
+            suppliers: sendQuoteModel.vendors.map((vendor) => ({
+              supplierName: vendor.vendorName,
+              supplierEmail: vendor.vendorEmail,
+            })),
           };
           return createQuoteModel;
         }),
@@ -116,10 +126,11 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
         (result) => {
           this.toastService.success(this.translocoService.translate('newSummary.sendQuote.quoteRequestSuccessMessage'));
           this.summaryGrid.reloadGridData();
-        }, 
+        },
         (error) => {
           this.toastService.error(this.translocoService.translate('newSummary.sendQuote.quoteRequestFailedMessage'));
-        });
+        }
+      );
 
     this.isQuotePanelVisible = false;
   }

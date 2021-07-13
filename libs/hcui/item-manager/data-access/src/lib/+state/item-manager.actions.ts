@@ -269,23 +269,73 @@ export const addFavoriteListItemFailed = createAction (
   (payload: any) => ({payload})
 );
 
-export const  loadFavorite = createAction(
-  '[Item Manager] Load Favorite Items List',
+export const loadFavorite = createAction(
+  '[Item Manager] Load Favorite List',
   (favoriteId: string) => ({favoriteId}),
 );
 
-export const  loadFavoriteSuccess = createAction(
-  '[Item Manager] Load Favorite Items List Success',
+export const loadFavoriteSuccess = createAction(
+  '[Item Manager] Load Favorite List Success',
   (payload: FavoriteViewModel) => ({payload}),
 );
 
-export const  loadFavoriteFailed = createAction(
-  '[Item Manager] Load Favorite Items List Failed',
+export const loadFavoriteFailed = createAction(
+  '[Item Manager] Load Favorite List Failed',
   (payload: any) => ({payload}),
 );
 
-export const  clearSelectedFavorite = createAction(
+export const deleteFavoriteList = createAction(
+  '[Item Manager] Delete Favorite List',
+  (payload: string) => ({payload}),
+);
+
+export const deleteFavoriteListSuccess = createAction(
+  '[Item Manager] Delete Favorite List Success',
+  (payload: string) => ({payload}),
+);
+
+export const deleteFavoriteListFailed = createAction(
+  '[Item Manager] Delete Favorite List Failed',
+  (payload: any) => ({payload}),
+);
+
+export const deleteFavoriteItem = createAction(
+  '[Item Manager] Delete Favorite Item',
+  (favoriteId: string, favoriteItemId: string) => ({favoriteId, favoriteItemId}),
+);
+
+export const deleteFavoriteItemSuccess = createAction(
+  '[Item Manager] Delete Favorite Item Success',
+  (payload: string) => ({payload}),
+);
+
+export const deleteFavoriteItemFailed = createAction(
+  '[Item Manager] Delete Favorite Item Failed',
+  (payload: any) => ({payload}),
+);
+
+export const clearSelectedFavorite = createAction(
   '[Item Manager] Clear Selected Favorite'
+);
+
+export const saveSeedData = createAction (
+  '[Item Manager] Save Seed Data',
+  (payload: FavoriteViewModel[]) => ({payload})
+);
+
+export const saveSeedDataSuccess = createAction (
+  '[Item Manager] Save Seed Data Success',
+  (payload: any) => ({payload})
+);
+
+export const saveSeedDataFailed = createAction (
+  '[Item Manager] Save Seed Data Failed',
+  (payload: any) => ({payload})
+);
+
+export const  setIsFavoriteDataLoaded = createAction(
+  '[Item Manager] Is Favorites Data loaded',
+  (payload: boolean) => ({payload})
 );
 
 const allItemManagerActions = union({
@@ -346,7 +396,17 @@ const allItemManagerActions = union({
   loadFavorite,
   loadFavoriteSuccess,
   loadFavoriteFailed,
-  clearSelectedFavorite
+  deleteFavoriteList,
+  deleteFavoriteListSuccess,
+  deleteFavoriteListFailed,
+  clearSelectedFavorite,
+  saveSeedDataSuccess,
+  saveSeedData,
+  saveSeedDataFailed,
+  setIsFavoriteDataLoaded,
+  deleteFavoriteItem,
+  deleteFavoriteItemSuccess,
+  deleteFavoriteItemFailed,
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;

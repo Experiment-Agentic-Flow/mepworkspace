@@ -43,12 +43,21 @@ describe('New graphical takeoff for count based takeoff', () => {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
+      await browser.sleep(3000);
     }
   });
 
   afterEach(async () => {
     await _itemManagerHelper.Cleanup();
+    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
+  });
+
+  afterAll(async () => {    
+    await browser.sleep(3000);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
   });
 
   describe('New graphical takeoff to draw count based items for United States companies', () => {

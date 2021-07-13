@@ -33,10 +33,17 @@ describe('Search Topaz', () => {
     }
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
     await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
+    await browser.sleep(3000);
   });
 
   afterEach(async () => {
     await _itemManagerHelper.Cleanup();
+  });
+
+  afterAll(async () => {    
+    await browser.sleep(3000);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(3000);
   });
 
   describe('Manufacturer Search for a parent and child with same name', () => {
@@ -78,7 +85,7 @@ describe('Search Topaz', () => {
         SearchTopaz.HubbellIncorporated_HubbellIncorporated
       );
       expect(await _newGraphicalTakeoffPage.ReturnManufacturerReturnedValue()).toBe(
-        SearchTopaz.HubbellIncorporated_Burndy
+        'Hubbell Premise Wiring'
       );
     });
 
@@ -162,7 +169,7 @@ describe('Search Topaz', () => {
         SearchTopaz.HubbellIncorporated_HubbellIncorporated
       );
       expect(await _newGraphicalTakeoffPage.ReturnManufacturerFilteredNames()).toBe(
-        SearchTopaz.HubbellIncorporated_Burndy
+        'Hubbell Premise Wiring'
       );
     });
 

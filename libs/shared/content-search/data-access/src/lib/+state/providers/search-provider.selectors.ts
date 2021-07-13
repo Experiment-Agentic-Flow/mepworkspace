@@ -1,7 +1,7 @@
 import { createSelector } from '@ngrx/store';
-import { getfeatureState } from '../content-search.reducer';
+import { ContentSearchState } from '../content-search.reducer';
 
-const providerState = createSelector(getfeatureState, (state) => state.providers);
+export const providerState = (state: ContentSearchState) => state.providers;
 
 export const getSearchProviders = createSelector(providerState, (state) => state.searchProviders);
 

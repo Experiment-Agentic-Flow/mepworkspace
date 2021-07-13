@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { FavoriteItemViewModel, FavoriteSource } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, FavoriteItemViewModel} from '@hcworkspace/data-models/estimate-models';
 import { Guid } from 'guid-typescript';
 import { ItemManagerFacade } from '../+state/item-manager.facade';
 
@@ -26,8 +26,10 @@ export class FavoritesService {
         this.createItemLibraryFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
       case 'luckins-uk':
+        this.createLuckinsUkFavoriteItem(favoriteId, searchItem.data, sortOrder);
+        break;
       case 'luckins-igh':
-        this.createLuckinsFavoriteItem(favoriteId, searchItem.data, sortOrder);
+        this.createLuckinsIGHFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
       case 'topaz-electrical-us':
         this.createTopazUsFavoriteItem(favoriteId, searchItem.data, sortOrder);
@@ -43,9 +45,8 @@ export class FavoritesService {
 
   private createBuildingDataFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number ) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
-        id: Guid.create().toString(),
         sourceId: searchItemData.fittingEntryID,
-        source: FavoriteSource.BuildingData,
+        source: Catalog.BuildingData,
         sortOrder: sortOrder,
         description: searchItemData.longDescription,
         manufacturer: searchItemData.manufacturerName,
@@ -57,11 +58,25 @@ export class FavoritesService {
       this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
   }
 
-  private createLuckinsFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
+  private createLuckinsUkFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
-        id: Guid.create().toString(),
         sourceId: searchItemData.tsiItemCode,
-        source: FavoriteSource.Luckins,
+        source: Catalog.Luckins,
+        sortOrder: sortOrder,
+        description: searchItemData.description,
+        manufacturer: searchItemData.manufacturer,
+        catalogNumber: searchItemData.catalogueNumber,
+        itemType: "",
+        size: searchItemData.size,
+      }
+  
+      this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
+  }
+
+  private createLuckinsIGHFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
+    const favoriteListItem: FavoriteItemViewModel = <any>{
+        sourceId: searchItemData.tsiItemCode,
+        source: Catalog.LuckinsIGH,
         sortOrder: sortOrder,
         description: searchItemData.description,
         manufacturer: searchItemData.manufacturer,
@@ -75,9 +90,8 @@ export class FavoritesService {
 
   private createTopazUsFavoriteItem(favoriteId: string, searchItemData: any,sortOrder: number ) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
-        id: Guid.create().toString(),
         sourceId: searchItemData.fittingEntryID,
-        source: FavoriteSource.Topaz,
+        source: Catalog.TopazNaElectrical,
         sortOrder: sortOrder,
         description: searchItemData.longDescription,
         manufacturer: searchItemData.manufacturerName,
@@ -91,9 +105,8 @@ export class FavoritesService {
 
   private createTopazCaFavoriteItem(favoriteId: string, searchItemData: any,sortOrder: number ) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
-        id: Guid.create().toString(),
         sourceId: searchItemData.fittingEntryID,
-        source: FavoriteSource.Topaz,
+        source: Catalog.TopazNaElectrical,
         sortOrder: sortOrder,
         description: searchItemData.longDescription,
         manufacturer: searchItemData.manufacturerName,
@@ -108,9 +121,8 @@ export class FavoritesService {
 
   private createItemLibraryFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number ) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
-      id: Guid.create().toString(),
       sourceId: searchItemData.id,
-      source: FavoriteSource.MyContent,
+      source: Catalog.ItemLibrary,
       sortOrder: sortOrder,
       description: searchItemData.description,
       manufacturer: searchItemData.manufacturer,
@@ -124,9 +136,8 @@ export class FavoritesService {
 
   private createAssembliesFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number ) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
-        id: Guid.create().toString(),
         sourceId: searchItemData.assemblyId,
-        source: FavoriteSource.Assemblies,
+        source: Catalog.Assemblies,
         sortOrder: sortOrder,
         description: searchItemData.name,
         manufacturer: "",

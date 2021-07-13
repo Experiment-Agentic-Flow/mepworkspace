@@ -9,4 +9,6 @@ export abstract class StateService {
   abstract featureFavoriteListMgmt$: Observable<boolean>;
   abstract companySettings$: Observable<CompanySettings>;
   abstract importFavourites$: Observable<boolean>;
+  abstract featureNewApplicationNavigation$: Observable<boolean>;
+  abstract clearSelectedEstimate();
 }

@@ -30,6 +30,7 @@ describe('SummaryNewComponent', () => {
         selectedEstimate$: EMPTY,
         selectedEstimateId$: EMPTY,
         selectedCustomer$: EMPTY,
+        featureNewApplicationNavigation$: EMPTY
       };
       const priceUpdateServiceStub = {
         checkForPriceUpdate() { },
@@ -118,6 +119,23 @@ describe('SummaryNewComponent', () => {
     expect(canDeactivateChangedSpy).toHaveBeenCalledWith(true);
   });
 
+  it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureNewApplicationNavigation$ = of(true);
+    const newNavigationValues = [];
+
+    const fixture = TestBed.createComponent(SummaryNewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
+      newNavigationValues.push(value);
+      done();
+    });
+
+    expect(newNavigationValues.length).toBe(1);
+    expect(newNavigationValues[0]).toEqual(true);
+  });
+
   describe('notifications', () => {
     it('should load summary notifications on load', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
@@ -138,7 +156,7 @@ describe('SummaryNewComponent', () => {
 
       const mockSummaryGrid = fixture.debugElement.query(By.directive(SummaryGridComponent))
         .componentInstance as SummaryGridComponent;
-      mockSummaryGrid.emptyValueChange.emit('netPrice');
+      mockSummaryGrid.emptyValueChanged.emit('netPrice');
 
       expect(loadNotificationsSpy).toHaveBeenCalledTimes(2);
     });
@@ -152,7 +170,7 @@ describe('SummaryNewComponent', () => {
 
       const mockSummaryGrid = fixture.debugElement.query(By.directive(SummaryGridComponent))
         .componentInstance as SummaryGridComponent;
-      mockSummaryGrid.emptyValueChange.emit('labor');
+      mockSummaryGrid.emptyValueChanged.emit('labor');
 
       expect(loadNotificationsSpy).toHaveBeenCalledTimes(2);
     });
@@ -166,7 +184,7 @@ describe('SummaryNewComponent', () => {
 
       const mockSummaryGrid = fixture.debugElement.query(By.directive(SummaryGridComponent))
         .componentInstance as SummaryGridComponent;
-      mockSummaryGrid.emptyValueChange.emit('discountMultiplier');
+      mockSummaryGrid.emptyValueChanged.emit('discountMultiplier');
 
       expect(loadNotificationsSpy).toHaveBeenCalledTimes(2);
     });
@@ -180,7 +198,7 @@ describe('SummaryNewComponent', () => {
 
       const mockSummaryGrid = fixture.debugElement.query(By.directive(SummaryGridComponent))
         .componentInstance as SummaryGridComponent;
-      mockSummaryGrid.emptyValueChange.emit('priceTotal');
+      mockSummaryGrid.emptyValueChanged.emit('priceTotal');
 
       expect(loadNotificationsSpy).toHaveBeenCalledTimes(1); // has been called once during load.
     });

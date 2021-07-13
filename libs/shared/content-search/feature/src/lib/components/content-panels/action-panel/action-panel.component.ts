@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output, Input } from '@angular/core';
 import { SearchFacade, SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { map, take, withLatestFrom } from 'rxjs/operators';
-import { ActionsOptions } from './action-panel-options';
+import { ActionsOptions } from './action-panel.options';
 import { ContentSearchEventKeys } from '../../../models/events/content-search-event-keys';
 
 @Component({
@@ -10,12 +10,12 @@ import { ContentSearchEventKeys } from '../../../models/events/content-search-ev
   styleUrls: ['./action-panel.component.scss']
 })
 export class ActionPanelComponent {
-  showAddSearchItemButton$;
-  @Input() actionOptions: ActionsOptions;
+  @Input() options: ActionsOptions = new ActionsOptions();
   @Output() actionClicked = new EventEmitter<any>();
-
+  enableAddSearchItemButton$;
+  
   constructor(private searchFacade: SearchFacade, private searchProviderFacade: SearchProviderFacade) {
-    this.showAddSearchItemButton$ = searchFacade.selectedSearchResults$.pipe(
+    this.enableAddSearchItemButton$ = searchFacade.selectedSearchResults$.pipe(
       map(selected => selected.length === 1)
     );
   }

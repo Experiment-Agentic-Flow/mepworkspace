@@ -272,6 +272,50 @@ describe('Item Manager Effects', () => {
     expect(result).toEqual(expectedResult);
   });
 
+  it('should make an API request to delete a favoriteList', () => {
+    let mockFavoriteList = Object.assign({}, mockFolder);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
+    service.deleteFavoriteList = jasmine.createSpy('deleteFavoriteList').and.returnValue(of(mockFavoriteList));
+
+    // Act
+    actions$.next(ItemManagerActions.deleteFavoriteList(mockFavoriteList.id));
+    let result;
+    subject.deleteFavoriteList$.subscribe(action => result = action);
+
+    // Assert
+    expect(service.deleteFavoriteList).toHaveBeenCalled();
+    expect(result).toEqual(ItemManagerActions.deleteFavoriteListSuccess(mockFavoriteList.id));
+  });
+
+  it('should make an API request and fail to delete a favoriteList', () => {
+    let mockFavoriteList = Object.assign({}, mockFolder);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
+    service.deleteFavoriteList = jasmine.createSpy('deleteFavoriteList').and.returnValue(of(mockFavoriteList));
+
+    // Act
+    actions$.next(ItemManagerActions.deleteFavoriteListFailed(mockFavoriteList));
+    let result;
+    subject.deleteFavoriteList$.subscribe(action => result = action);
+
+    // Assert
+    expect(result).toBeFalsy(ItemManagerActions.deleteFavoriteListFailed(mockFavoriteList));
+  });
+
+  it('should fire a deleteFavoriteListFailed action with deleteFavoriteList error', () => {
+    let mockFavoriteList = Object.assign({}, mockFolder);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
+    service.deleteFavoriteList = jasmine.createSpy('deleteFavoriteList').and.returnValue(throwError("Load favorite list error"));
+    let result;
+    subject.deleteFavoriteList$.subscribe(action => result = action);
+    let expectedResult = ItemManagerActions.deleteFavoriteListFailed(null);
+
+    // Act
+    actions$.next(ItemManagerActions.deleteFavoriteList(mockFavoriteList.id));
+
+    // Assert
+    expect(result).toEqual(expectedResult);
+  });
+
   it('should make an API request to load an itemList', () => {
     let mockItemList = Object.assign({}, mockFolder);
     const service: ItemManagerService = TestBed.inject(ItemManagerService);
@@ -698,7 +742,7 @@ describe('Item Manager Effects', () => {
       expect(result).toEqual(expectedResult);
     })
 
-    
+
   });
 
   describe('saveFavoriteListItem$', () => {
@@ -708,18 +752,19 @@ describe('Item Manager Effects', () => {
 
       spyOn(toastService, 'success');
       spyOn(toastService, 'error');
-      service.saveFavoriteItems = jasmine.createSpy('saveFavoriteItems').and.returnValue(of("7898236"));
+      const expected = <any>{sourceId: "test"};
+      service.saveFavoriteItems = jasmine.createSpy('saveFavoriteItems').and.returnValue(of([expected]));
 
       let result;
       subject.saveFavoriteListItem$.subscribe(action => result = action);
       // Act
       actions$.next(ItemManagerActions.addFavoriteListItem({
         favoriteId: "123456",
-        favoriteListItem: <any>{sourceId: "test"}
+        favoriteListItem: expected
       }));
       // Assert
       expect(service.saveFavoriteItems).toHaveBeenCalled();
-      expect(result).toEqual(ItemManagerActions.addFavoriteListItemSuccess(<any>{sourceId: "test"}));
+      expect(result).toEqual(ItemManagerActions.addFavoriteListItemSuccess(expected));
       expect(toastService.success).toHaveBeenCalled();
       expect(toastService.error).not.toHaveBeenCalled();
     });
@@ -747,6 +792,90 @@ describe('Item Manager Effects', () => {
       expect(toastService.error).toHaveBeenCalled();
       expect(toastService.success).not.toHaveBeenCalled();
     });
+  });
+
+  describe('saveSeedData$', () => {
+    it('should make an API request to save the the seed data list', () => {
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+        
+      service.saveSeedData = jasmine.createSpy('saveSeedData').and.returnValue(of(["123456","78946"]));
+
+      let result;
+      subject.saveSeedData$.subscribe(action => result = action);
+      // Act
+      actions$.next(ItemManagerActions.saveSeedData(
+        <any>[
+          {
+            seedId: "123456",
+            isSeedData: false
+          }
+      ]));
+      // Assert
+      expect(service.saveSeedData).toHaveBeenCalledWith(<any>[
+          {
+            seedId: "123456",
+            isSeedData: false
+          }
+      ]);
+      expect(result).toEqual(ItemManagerActions.saveSeedDataSuccess(<any>["123456","78946"]));
+     
+    });
+
+    it('should dispatch the action saveSeedDataFailed when saving seed data fails', () => {
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);    
+
+      service.saveSeedData = jasmine.createSpy('saveSeedData').and.returnValue(throwError('save item failed'));
+
+      let result;
+      subject.saveSeedData$.subscribe(action => result = action);
+      // Act
+      actions$.next(ItemManagerActions.saveSeedData(
+        <any>[
+          {
+            seedId: "123456",
+            isSeedData: false
+          }
+      ]));
+
+      const expectedResult = ItemManagerActions.saveSeedDataFailed({message: "save item failed"});
+
+      expect(service.saveSeedData).toHaveBeenCalled();
+      expect(result).toEqual(expectedResult);    
+    });
+  });
+  
+  describe('deleteFavoriteItem$', () => {
+    it('should dispatch the action deleteFavoriteItemSuccess when the item is deleted successfully', () => {
+      const mockfavoriteId = 'abc123';
+      const mockfavoriteItemId = 'def456';
+      const mockResponse = of('def456');
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      service.deleteFavoriteItem = jasmine.createSpy('deleteFavoriteItem').and.returnValue(mockResponse);
+
+      subject = <ItemManagerEffects>TestBed.inject(ItemManagerEffects);
+      let result;
+      subject.deleteFavoriteItem$.subscribe(action => result = action);
+      actions$.next(ItemManagerActions.deleteFavoriteItem(mockfavoriteId, mockfavoriteItemId));
+
+      expect(service.deleteFavoriteItem).toHaveBeenCalled();
+      expect(result).toEqual(ItemManagerActions.deleteFavoriteItemSuccess(mockfavoriteItemId));
+    });
+
+    it('should dispatch the action deleteFavoriteItemError when deleting an item fails', () => {
+      const mockfavoriteId = 'abc123';
+      const mockfavoriteItemId = 'def456';
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      service.deleteFavoriteItem = jasmine.createSpy('deleteFavoriteItem').and.returnValue(throwError('delete failed'));
+
+      subject = <ItemManagerEffects>TestBed.inject(ItemManagerEffects);
+      let result;
+      subject.deleteFavoriteItem$.subscribe(action => result = action);
+      actions$.next(ItemManagerActions.deleteFavoriteItem(mockfavoriteId, mockfavoriteItemId));
+
+      expect(result).toEqual(ItemManagerActions.deleteFavoriteItemFailed(null));
+    })
   });
 
 });

@@ -3,13 +3,12 @@ import {
   initialStateAppSettings,
   ApplicationSettingsState,
 } from './application-settings.reducer';
-import { EUSettings, CompanySettings, UserData } from '@hcworkspace/data-models/estimate-models';
+import { EUSettings, CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import {
   LoadCompanySettings,
   CompanySettingsLoaded,
   ApplicationSettingsError,
   ClearCompanySettings,
-  UserAppSettingsLoaded,
   CompanySettingsSaved,
   SaveCompanySettings,
   BuildCompanySettings,
@@ -31,8 +30,7 @@ describe('ApplicationSettings Reducer', () => {
 
     it('should return the companySettings and set isCompanySettingsPending to false on CompanySettingsLoaded', () => {
       const euSettings: EUSettings = {
-        luckinsIdentifier: '123444444',
-        contractManagementEnabled: true,
+        luckinsIdentifier: '123444444'
       };
       const settings: CompanySettings = <any>{
         region: 'UK',
@@ -104,24 +102,6 @@ describe('ApplicationSettings Reducer', () => {
 
       expect(result.isCompanySettingsPending).toBeFalsy();
       expect(result.companySettings).toEqual(<any>{ region: null });
-    });
-
-    it('should return the userAppSettings and set userAppDataLoaded to true on UserAppSettingsLoaded', () => {
-      const settings: UserData = <any>{
-        id: '21',
-        value: 'mock user data',
-      };
-
-      const action = new UserAppSettingsLoaded(settings);
-      const initialState = <any>{
-        userAppSettings: <any>{ value: null },
-        userAppDataLoaded: false,
-      };
-
-      const result: ApplicationSettingsState = applicationSettingsReducer(initialState, action);
-
-      expect(result.userAppSettings).not.toBeNull();
-      expect(result.userAppDataLoaded).toEqual(true);
     });
 
     it('should return the companySettings and set isCompanySettingsPending to false on CompanySettingsSaved', () => {

@@ -30,10 +30,9 @@ const getAllDrawingScales = createSelector(getDrawingsState, getDrawingsLoaded, 
 });
 
 const getSelectedId = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedId);
-const getSelectedDrawings = createSelector(getAllDrawings, getSelectedId, (drawings, id) => {
-  const result = drawings.find(it => it['id'] === id);
-  return result ? result : null;
-});
+const getSelectedDrawings = createSelector(getAllDrawings, getSelectedId,
+    (drawings, id) => drawings.find(d => d.id === id)
+);
 
 const getIsDigitalDrawing = createSelector(
   getSelectedDrawings,

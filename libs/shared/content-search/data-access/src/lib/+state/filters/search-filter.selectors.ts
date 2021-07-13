@@ -1,6 +1,6 @@
 import { createSelector } from '@ngrx/store';
 import { SearchFilterCategory } from '../../models/search-filter-category';
-import { getfeatureState } from '../content-search.reducer';
+import { ContentSearchState } from '../content-search.reducer';
 
 const findFilter = (filterId: string, filters: SearchFilterCategory[]) => {
   const stack: Array<SearchFilterCategory> = [...filters];
@@ -15,7 +15,7 @@ const findFilter = (filterId: string, filters: SearchFilterCategory[]) => {
   }
 };
 
-const filterState = createSelector(getfeatureState, (state) => state.filters);
+export const filterState = (state: ContentSearchState) => state.filters;
 
 export const getFilterCategories = createSelector(filterState, (state) => {
   return state.filterCategories;

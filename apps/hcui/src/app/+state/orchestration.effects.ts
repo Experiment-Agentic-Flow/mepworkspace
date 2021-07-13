@@ -1,11 +1,19 @@
 import * as SearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError } from 'rxjs/operators';
 
-import { EstimatesActionTypes, LoadEstimate } from '@hcworkspace/hcui/estimates/data-access';
+import {
+  ChangeLaborSavingStatus,
+  Estimate,
+  EstimatesActionTypes,
+  LaborUnitsChanged,
+  LoadEstimate,
+  RevertEditedEstimateLaborUnits,
+} from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 
 import {
@@ -18,11 +26,23 @@ import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklis
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
 import { RouterNavigationAction, ROUTER_NAVIGATION, ROUTER_REQUEST, ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui/summary/data-access';
+import {
+  ApplyPricingUpdateSuccess,
+  EstimateLineItemPriceUpdate,
+  EstimateLineItemSummaryService,
+  SummaryActionTypes,
+} from '@hcworkspace/hcui/summary/data-access';
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
+import { Catalog, LaborUnits } from '@hcworkspace/data-models/estimate-models';
+import {
+  BuildingDataSearchService,
+  UpdateFittingItemLaborViewModel,
+} from '@hcworkspace/shared/content-providers/building-data/data-access';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -33,7 +53,11 @@ export class OrchestrationEffects {
     private licenseFacade: LicenseFacade,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private drawingFacade: DrawingsFacade,
-    private priceLaborService: PriceLaborService
+    private priceLaborService: PriceLaborService,
+    private estimateLineItemSummaryService: EstimateLineItemSummaryService,
+    private buildingDataSearchService: BuildingDataSearchService,
+    private toastService: ToastService,
+    private translocoService: TranslocoService
   ) {}
 
   @Effect()
@@ -103,30 +127,6 @@ export class OrchestrationEffects {
     map(() => EstimateTakeoffActions.setActivateTakeoff({ activated: true }))
   );
 
-  // Select drawing on navigation to graphical-takeoff (avoid the error related to activeDrawing attribute on canvas not set)
-  @Effect()
-  selectDrawingGraphicalTakeoff$ = this.actions$.pipe(
-    ofType(ROUTER_NAVIGATED),
-    map((r: RouterNavigationAction) => ({
-      url: r.payload.routerState.url,
-    })),
-    withLatestFrom(this.drawingFacade.selectedDrawing$, this.drawingFacade.allDrawings$),
-    filter(([{ url }, selectedDrawing, allDrawings]) => {
-      return url.startsWith('/graphical-takeoff') && !selectedDrawing && allDrawings?.length > 0;
-    }),
-    map(([url, selectedDrawing, drawings]) => {
-      drawings = drawings.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
-      // Put "No Drawing" at top of list
-      const ndIndex = drawings.findIndex((drawing) => drawing.order === 1000000);
-      if (ndIndex > -1) {
-        drawings.unshift(drawings[ndIndex]);
-        drawings.splice(ndIndex + 1, 1);
-      }
-      // Select first in list that's not "No drawing" otherwise choose "No Drawing"
-      const selection = drawings[0].order === 1000000 && drawings.length > 1 ? 1 : 0;
-      return new SelectDrawing(drawings[selection].id);
-    })
-  );
 
   @Effect()
   deactivateEstimateTakeoff$ = this.actions$.pipe(
@@ -140,20 +140,6 @@ export class OrchestrationEffects {
     map(() => EstimateTakeoffActions.setActivateTakeoff({ activated: false }))
   );
 
-  @Effect()
-  clearSearchContent$ = this.actions$.pipe(
-    ofType(ROUTER_NAVIGATED),
-    map((r: RouterNavigationAction) => ({
-      url: r.payload.routerState.url,
-    })),
-    withLatestFrom(this.estimateTakeoffFacade.isEstimateTakeoffActivated$),
-    filter(([{ url }, activated]) => {
-      return !url.startsWith('/estimate-takeoff') && activated === true;
-    }),
-    map(() => {
-      return SearchActions.cancelSearch();
-    })
-  );
 
   loadContacts$ = createEffect(() =>
     this.actions$.pipe(
@@ -163,7 +149,7 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  hideTakeoffItemSliderAndTakeoffButton$ = this.actions$.pipe(
+  hideOpenedSlidersAndTakeoffButton$ = this.actions$.pipe(
     ofType(ROUTER_NAVIGATED),
     map((r: RouterNavigationAction) => ({
       url: r.payload.routerState.url,
@@ -174,16 +160,8 @@ export class OrchestrationEffects {
     mergeMap(() => [
       EstimateTakeoffActions.clearSelectedLineItem(),
       EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
-      SearchActions.clearSearchResultsKeys(),
+      WbsActions.toggleManageWbsSlider({ isOpened: false }),
     ])
-  );
-
-  @Effect()
-  clearSearchResultsKeys$ = this.actions$.pipe(
-    ofType(EstimateTakeoffActions.createLineItemSuccess),
-    map(() => {
-      return SearchActions.clearSearchResultsKeys();
-    })
   );
 
   @Effect()
@@ -221,8 +199,70 @@ export class OrchestrationEffects {
     })
   );
 
+  @Effect()
+  laborUnitsChanged$ = this.actions$.pipe(
+    ofType(EstimatesActionTypes.LaborUnitsChanged),
+    withLatestFrom(this.licenseFacade.featureScheduleItems$),
+    switchMap(([action, featureScheduleItems]: [LaborUnitsChanged, boolean]) => {
+      return this.estimateLineItemSummaryService
+        .getEstimateLineItemsForPriceUpdate(action.payload.id, [Catalog.BuildingData])
+        .pipe(
+          switchMap((estimateLineItems) => {
+            if (estimateLineItems?.length > 0) {
+              const updateFittingItems = estimateLineItems.map(
+                (lineItem) =>
+                  <UpdateFittingItemLaborViewModel>{
+                    id: lineItem.itemId,
+                    size: lineItem.sizeString,
+                  }
+              );
+              return this.buildingDataSearchService
+                .getFittingItemsLaborByLaborUnits(action.payload.laborUnits, updateFittingItems)
+                .pipe(
+                  switchMap((updatedFittingItems) => {
+                    const updateEstimateLineItems = estimateLineItems.map((lineItem) => {
+                      const updatedFittingItem = updatedFittingItems.find(
+                        (updatedFittingItem) =>
+                          updatedFittingItem.id === lineItem.itemId && updatedFittingItem.size === lineItem.sizeString
+                      );
+                      return <EstimateLineItemPriceUpdate>{ ...lineItem, labor: updatedFittingItem.laborHours };
+                    });
+
+                    return this.estimateLineItemSummaryService.applyEstimateLineItemsForPriceUpdate(
+                      action.payload.id,
+                      updateEstimateLineItems
+                    );
+                  })
+                );
+            } else {
+              return of(true);
+            }
+          }),
+          catchError(() => of(false)),
+          mergeMap((laborUpdated) => {
+            if (laborUpdated) {
+              return this.estimateLineItemsLaborUpdated();
+            } else {
+              return this.revertEditedEstimateLaborUnits(action.payload, action.oldLaborUnits, featureScheduleItems);
+            }
+          })
+        );
+    })
+  );
+
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
+  }
+
+  private estimateLineItemsLaborUpdated() {
+    this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
+    return [new ChangeLaborSavingStatus(false)];
+  }
+
+  private revertEditedEstimateLaborUnits(estimate: Estimate, oldLaborUnits: LaborUnits, featureScheduleItems: boolean) {
+    estimate.laborUnits = oldLaborUnits;
+    this.toastService.error(this.translocoService.translate('estimates.laborUnitsUpdateError'));
+    return [new RevertEditedEstimateLaborUnits(estimate, featureScheduleItems), new ChangeLaborSavingStatus(false)];
   }
 }

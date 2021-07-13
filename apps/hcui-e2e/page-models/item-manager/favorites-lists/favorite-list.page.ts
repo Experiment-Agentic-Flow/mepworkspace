@@ -1,0 +1,130 @@
+import { browser, by, element } from 'protractor/built';
+import { EventHandler } from '../../../common/handlers/event-handler';
+import { ElectricalItemLists } from '../../../common/data-setup/estimates/estimate-setup/item-lists/electrical-item-lists';
+
+export class FavoritesListPage {
+  constructor() {
+    this.EventHandler = new EventHandler();
+  }
+
+  EventHandler: EventHandler;
+  
+  AllFavoriteLists = element.all(by.css('[data-test-field="name"]'));
+  CatalogNumberDisplayed = element.all(by.css('[data-test-field="catalogNumber"]')).get(0);
+  CreateButton = element(by.id('modalSubmit'));
+  CreateListButton = element(by.id('createButton'));
+  DataTestFieldName = element(by.css('[data-test-field="name"]'));
+  DeleteButtonPopup = element(by.css('[aria-label="Delete"]'));
+  ElectricalIndustry = element.all(by.css('[class="ng-option-label"]')).get(1);
+  FavoritesListsLink = element(by.id('Favorites Lists'));
+  FavoritesListNameTextbox = element(by.id('favouriteNameInput'));
+  FavoritesTakeoffButton = element(by.id('favoritesTakeoffContainer')).element(by.id('add-search-item'));
+  IndustryDropdown = element(by.id('favouriteIndustrySelect'));
+  ItemDescriptionDisplayed = element.all(by.css('[data-test-field="description"]')).get(0);
+  ItemSourceDisplayed = element.all(by.css('[data-test-field="source"]')).get(0);
+  ItemTypeDisplayed = element.all(by.css('[data-test-field="itemType"]')).get(0);
+  ManufacturerDisplayed = element.all(by.css('[data-test-field="manufacturer"]')).get(0);
+  MechanicalIndustry = element.all(by.css('[class="ng-option-label"]')).get(0);
+  SearchIcon = element(by.id('btnSearch'));
+  SizeDisplayed = element.all(by.css('[data-test-field="size"]')).get(0);  
+  TrashCanIcon = element(by.id('deleteContainer'));
+  TypeHereToSearchTextbox = element(by.id('contentSearchInput'));
+  XButton = element(by.id('closePanel'));
+  
+  public async ClickAddItemsButton() {
+    await this.EventHandler.Click(this.CreateListButton);
+  }
+  
+  public async ClickCatalogNumberDisplayed() {
+    await this.EventHandler.Click(this.CatalogNumberDisplayed);
+  }
+
+  public async ClickCreateButton() {
+    await this.EventHandler.Click(this.CreateButton);
+  }
+
+  public async ClickCreateListButton() {
+    await this.EventHandler.Click(this.CreateListButton);
+  }
+
+  public async ClickDataTestFieldName() {
+    await this.EventHandler.Click(this.DataTestFieldName);
+  }
+  
+  public async ClickDeleteButtonPopup() {
+    await this.EventHandler.Click(this.DeleteButtonPopup);
+  }
+
+  public async ClickElectricalIndustry() {
+    await this.EventHandler.Click(this.ElectricalIndustry);
+  }
+
+  public async ClickFavoritesListsLink() {
+    await this.EventHandler.Click(this.FavoritesListsLink);
+  }
+  
+  public async ClickFavoritesTakeoffButton() {
+    await this.EventHandler.Click(this.FavoritesTakeoffButton);
+  }
+
+  public async ClickIndustryDropdown() {
+    await this.EventHandler.Click(this.IndustryDropdown);
+  }
+
+  public async ClickMechanicalIndustry() {
+    await this.EventHandler.Click(this.MechanicalIndustry);
+  }
+
+  public async ClickSearchIcon() {
+    await this.EventHandler.Click(this.SearchIcon);
+  }
+
+  public async ClickTrashCanIcon() {
+    await this.EventHandler.Click(this.TrashCanIcon);
+  }
+
+  public async ClickXButton() {
+    await this.EventHandler.Click(this.XButton);
+  }
+
+  public async DoubleClickDataTestFieldName() {
+    await this.EventHandler.DoubleClick(this.DataTestFieldName);
+  }
+
+  public async EnterNameInFavoritesListNameTextbox(name) {
+    await this.EventHandler.SendKeys(name, this.FavoritesListNameTextbox);
+  }
+  
+  public async EnterValueInTypeHereToSearchTextbox(value) {
+    await this.EventHandler.sendKeys(value, this.TypeHereToSearchTextbox);
+  }
+
+  public async GetCatalogNumberDisplayedText() {
+    return await this.EventHandler.GetElementText(this.CatalogNumberDisplayed);
+  }
+  
+  public async GetItemDescriptionDisplayedText() {
+    return await this.EventHandler.GetElementText(this.ItemDescriptionDisplayed);
+  }
+  
+  public async GetItemSourceDisplayedText() {
+    return await this.EventHandler.GetElementText(this.ItemSourceDisplayed);
+  }
+  
+  public async GetItemTypeDisplayedText() {
+    return await this.EventHandler.GetElementText(this.ItemTypeDisplayed);
+  }
+  
+  public async GetManufacturerDisplayedText() {
+    return await this.EventHandler.GetElementText(this.ManufacturerDisplayed);
+  }
+
+  public async GetSizeDisplayedText() {
+    return await this.EventHandler.GetElementText(this.SizeDisplayed);
+  }
+
+  public async ReturnCountOfAllFavoriteListsDisplayed() {
+    return await this.EventHandler.CountOfElements(this.AllFavoriteLists);
+  }
+
+} // end FavoritesListPage

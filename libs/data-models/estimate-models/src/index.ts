@@ -1,5 +1,7 @@
 export * from './lib/estimate-models.module';
 export * from './lib/models/settings-models/company-settings.model';
+export * from './lib/models/settings-models/user-app-data';
+export * from './lib/models/settings-models/canvas-settings';
 export * from './lib/models/physical-drawing.model';
 export * from './lib/models/featureToggle-model';
 
@@ -33,13 +35,12 @@ export * from './lib/models/graphical-takeoff/takeoff-mode';
 export * from './lib/models/wbs/wbs-metadata';
 export * from './lib/models/content/content-provider';
 export * from './lib/models/content/content-item.model';
+export * from './lib/models/content/content-item-size.model';
 export * from './lib/models/content/item-measure-type.enum';
 export * from './lib/models/estimate-takeoff/assembly-component';
 export * from './lib/models/wbs/wbs-node';
 
 export * from './lib/models/contract-management/contacts/contact';
-export * from './lib/models/contract-management/contracts/contract';
-export * from './lib/models/contract-management/contracts/contract-status';
 export * from './lib/models/contract-management/sites/site';
-
 export * from './lib/models/catalog-translated';
+export * from './lib/models/menu-type'

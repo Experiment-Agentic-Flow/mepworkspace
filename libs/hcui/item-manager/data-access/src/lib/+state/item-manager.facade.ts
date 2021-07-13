@@ -88,7 +88,7 @@ export class ItemManagerFacade {
   addFavoriteList(favorite: FavoriteViewModel) {
     this.store.dispatch(ItemManagerActions.addFavoriteList(favorite));
   }
-
+  
   openCreateCustomItemModal() {
     this.store.dispatch(ItemManagerActions.openCreateCustomItemModal());
   }
@@ -137,7 +137,23 @@ export class ItemManagerFacade {
     this.store.dispatch(ItemManagerActions.loadFavorite(favoriteId));
   }
 
+  deleteFavoriteList(favoriteId) {
+    this.store.dispatch(ItemManagerActions.deleteFavoriteList(favoriteId));
+  }
+
   clearSelectedFavorite() {
     this.store.dispatch(ItemManagerActions.clearSelectedFavorite());
   }
+
+  setIsFavoriteDataLoaded(isLoaded:boolean) {
+    this.store.dispatch(ItemManagerActions.setIsFavoriteDataLoaded(isLoaded));
+  }
+
+  saveSeedData(seedData: FavoriteViewModel[]) {
+    this.store.dispatch(ItemManagerActions.saveSeedData(seedData));
+  }
+  deleteFavoriteItem(favoriteId, favoriteItemId) {
+    this.store.dispatch(ItemManagerActions.deleteFavoriteItem(favoriteId, favoriteItemId));
+  }
+
 }

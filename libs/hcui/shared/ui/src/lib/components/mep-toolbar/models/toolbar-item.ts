@@ -6,6 +6,7 @@ export interface MEPToolbarItem extends dxToolbarItem {
   itemClicked?: (e: any) => void;
   tooltipText?: string;
   templateCssClass?: string;
+  options?: any;
 }
 
 export const defaultToolbarItem: MEPToolbarItem = {
@@ -23,6 +24,9 @@ export const defaultDeleteToolbarItem: MEPToolbarItem = createToolbarItem({
 
 export const defaultEditToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'editAction',
+});
+export const defaultAddToolbarItem: MEPToolbarItem = createToolbarItem({
+  template: 'addAction',
 });
 
 export const defaultCreateToolbarItem: MEPToolbarItem = createToolbarItem({

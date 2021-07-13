@@ -18,25 +18,16 @@ export class ProductSetupService {
   constructor(@Inject(DOCUMENT) private document: HTMLDocument, private titleService: Title) {}
 
   setFavicon(product: string) {
-    if (product === this.truEst) {
+    if (product === this.truEst || product === this.trimmet) {
       this.titleService.setTitle('Estimation MEP');
       this.setFaviconByProduct([this.trimbleProduct, this.trimmetProduct], this.truEstProduct);
-    }
-    if (product === this.trimmet) {
-      this.titleService.setTitle('Estimation');
-      this.setFaviconByProduct([this.trimbleProduct, this.truEstProduct], this.trimmetProduct);
     }
   }
 
   getHeaderIcon(product: string, isMenuHidden: boolean): string {
     let logo = './assets/images/trimbleLogo.svg';
-    if (product === this.truEst) {
+    if (product === this.truEst || product === this.trimmet) {
       logo = isMenuHidden ? './assets/images/Estimation-MEP-logo.svg' : '../assets/images/blueMidBkg_logoOnly.svg';
-    }
-    if (product === this.trimmet) {
-      logo = isMenuHidden
-        ? './assets/images/Logo-Metrics-MEP-RGB-1C-White-Horizontal.svg'
-        : './assets/images/trimmetLogoOnly.svg';
     }
     return logo;
   }
@@ -52,8 +43,8 @@ export class ProductSetupService {
   }
 
   setGenericPage() {
-    this.titleService.setTitle('Trimble');
-    this.setFaviconByProduct([this.truEstProduct, this.trimmetProduct], this.trimbleProduct);
+    this.titleService.setTitle('Estimation MEP');
+    this.setFaviconByProduct([], this.trimbleProduct);
   }
 
   setFaviconByProduct(searchProduct: string[], replaceProduct: string) {
@@ -62,7 +53,7 @@ export class ProductSetupService {
       const element = <HTMLElement>items[index];
       let path = element.getAttribute('href');
       searchProduct.forEach((product) => {
-        if (path.indexOf(product) !== -1) {
+        if (product && path && path.indexOf(product) !== -1) {
           path = path.replace(product, replaceProduct);
           element.setAttribute('href', path);
         }

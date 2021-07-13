@@ -10,6 +10,7 @@ import * as ItemManagerActions from './item-manager.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { map, catchError, concatMap, withLatestFrom, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class ItemManagerEffects {
@@ -117,6 +118,36 @@ export class ItemManagerEffects {
           return of(
             ItemManagerActions.loadFavoriteListsFailed(this.translocoService.translateObject('itemManager.loadFavoriteListsError'))
           );
+        })
+      );
+    })
+  ));
+
+  deleteFavoriteList$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.deleteFavoriteList.type),
+    concatMap(action => {
+      return this.itemManagerService.deleteFavoriteList(action.payload).pipe(
+        map(result => {
+          return ItemManagerActions.deleteFavoriteListSuccess(action.payload);
+        }),
+        catchError(_ => {
+          console.error(_);
+          return of(ItemManagerActions.deleteFavoriteListFailed(null));
+        })
+      );
+    })
+  ));
+
+  deleteFavoriteItem$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.deleteFavoriteItem.type),
+    concatMap(action => {
+      return this.itemManagerService.deleteFavoriteItem(action.favoriteId, action.favoriteItemId).pipe(
+        map(result => {
+          return ItemManagerActions.deleteFavoriteItemSuccess(action.favoriteItemId);
+        }),
+        catchError(_ => {
+          console.error(_);
+          return of(ItemManagerActions.deleteFavoriteItemFailed(null));
         })
       );
     })
@@ -256,9 +287,9 @@ export class ItemManagerEffects {
     ofType(ItemManagerActions.addFavoriteListItem.type),
     concatMap( action => {
       return this.itemManagerService.saveFavoriteItems(action.payload.favoriteId,action.payload.favoriteListItem).pipe(
-        map(_ => {
+        map(savedItems => {
           this.toastService.success(this.translocoService.translate('itemManager.saveFavoriteListItemSuccess'));
-          return ItemManagerActions.addFavoriteListItemSuccess(action.payload.favoriteListItem);
+          return ItemManagerActions.addFavoriteListItemSuccess(savedItems[0]);
         }),
         catchError((err) => {
           this.toastService.error(this.translocoService.translateObject('itemManager.saveFavoriteListItemError'));
@@ -267,4 +298,20 @@ export class ItemManagerEffects {
       )
     })
   ));
+
+  saveSeedData$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.saveSeedData),
+    concatMap(action => {
+      return this.itemManagerService.saveSeedData(action.payload).pipe(
+        map(seedData => {
+          return ItemManagerActions.saveSeedDataSuccess(seedData);
+        }),
+        catchError((err) => {
+          return of(ItemManagerActions.saveSeedDataFailed({message: err}));       
+        })
+      )
+    })
+  ));
+
+
 }

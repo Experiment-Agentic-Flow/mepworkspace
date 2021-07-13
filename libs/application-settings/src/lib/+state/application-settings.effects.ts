@@ -6,7 +6,7 @@ import { Actions, Effect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { ApplicationSettingsState } from './application-settings.reducer';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { switchMap, map, catchError, withLatestFrom, exhaustMap, tap } from 'rxjs/operators';
+import { switchMap, map, catchError, withLatestFrom, exhaustMap } from 'rxjs/operators';
 import { CompanySettingsService } from '../services/company-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import {
@@ -15,12 +15,6 @@ import {
   SaveCompanySettings,
   BuildCompanySettings,
   ApplicationSettingsError,
-  LoadUserAppSettings,
-  UserAppSettingsLoaded,
-  UserAppSettingsLoadError,
-  SaveUserAppSettings,
-  UserAppSettingsSaved,
-  UserAppSettingsSaveError,
   SelectRegionForCompanySettings,
   SetDefaultIndustrySetting,
   CompanySettingsSaved,
@@ -122,35 +116,6 @@ export class ApplicationSettingsEffects {
     })
   );
 
-  @Effect() loadUserAppSettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.LoadUserAppSettings, {
-    run: (action: LoadUserAppSettings, state: ApplicationSettingsState) => {
-      return this.userSettingsService.getUserAppData().pipe(
-        map(data => {
-          return new UserAppSettingsLoaded(data);
-        })
-      );
-    },
-
-    onError: (action: LoadUserAppSettings, error) => {
-      console.error('Error', error);
-      return new UserAppSettingsLoadError(error);
-    }
-  });
-
-  @Effect() saveUserAppSettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.SaveUserAppSettings, {
-    run: (action: SaveUserAppSettings, state: ApplicationSettingsState) => {
-      return this.userSettingsService.saveUserAppData(action.payload).pipe(
-        map(data => {
-          return new UserAppSettingsSaved(data);
-        })
-      );
-    },
-
-    onError: (action: SaveUserAppSettings, error) => {
-      console.error('Error', error);
-      return new UserAppSettingsSaveError(error);
-    }
-  });
 
   private handleError(operation, error) {
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');

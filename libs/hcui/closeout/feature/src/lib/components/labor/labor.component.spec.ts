@@ -104,18 +104,51 @@ describe('LaborComponent', () => {
     expect(component.crewRateVisible).toBeTruthy();
     expect(component.indirectLaborVisible).toBeFalsy();
     expect(component.breakMasterVisible).toBeFalsy();
+    expect(component.returnToLaborVisible).toBeTruthy();
 
     component.setVisibility('mep-indirectlabor');
 
     expect(component.indirectLaborVisible).toBeTruthy();
     expect(component.crewRateVisible).toBeFalsy();
     expect(component.breakMasterVisible).toBeFalsy();
+    expect(component.returnToLaborVisible).toBeTruthy();
 
     component.setVisibility('mep-breakmaster');
 
     expect(component.breakMasterVisible).toBeTruthy();
     expect(component.indirectLaborVisible).toBeFalsy();
     expect(component.crewRateVisible).toBeFalsy();
+    expect(component.returnToLaborVisible).toBeTruthy();
+
+    component.setVisibility('mep-labor');
+
+    expect(component.breakMasterVisible).toBeFalsy();
+    expect(component.breakdownLaborMenuVisible).toBeTruthy();
+
+    expect(component.indirectLaborVisible).toBeFalsy();
+    expect(component.indirectLaborMenuVisible).toBeTruthy();
+
+    expect(component.crewRateVisible).toBeFalsy();
+    expect(component.directLaborMenuVisible).toBeTruthy();
+
+    expect(component.returnToLaborVisible).toBeFalsy();
+  });
+
+  it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
+    const stateService = TestBed.inject(CloseoutStateService);
+    stateService.featureNewApplicationNavigation$ = of(true);
+    const newNavigationValues = [];
+
+    const fixture = TestBed.createComponent(LaborComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
+      newNavigationValues.push(value);
+      done();
+    });
+
+    expect(newNavigationValues.length).toBe(1);
+    expect(newNavigationValues[0]).toEqual(true);
   });
 
   describe('setVisibility() should be called correctly based on subSection', () => {

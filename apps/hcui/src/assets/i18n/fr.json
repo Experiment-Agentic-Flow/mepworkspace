@@ -26,6 +26,7 @@
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Tout",
+  "add": "Ajouter",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
@@ -79,7 +80,8 @@
     "estimateUpdated": "Offre mise à jour",
     "estimateCreated": "Offre créée",
     "languageGermanSwitzerland": "Allemand (Suisse)",
-    "languageFrenchSwitzerland": "Français (Suisse)"
+    "languageFrenchSwitzerland": "Français (Suisse)",
+    "laborUnitsUpdateError": "Erreur lors de la mise à jour des unités de main d'œuvre"
   },
   "menu": {
     "drawings": "Dessins",
@@ -91,8 +93,7 @@
     "myContent": "Mes catalogues",
     "menu": "Menu",
     "estimateSetup": "Créer une offre",
-    "scheduleItems": "Éléments du schéma",
-    "contracts": "Contrats"
+    "scheduleItems": "Éléments du schéma"
   },
   "summary": {
     "hrs": "hrs",
@@ -354,9 +355,9 @@
     "amp": "Gestion des comptes",
     "myContent": "Mes catalogues",
     "companySettings": "Paramètres de l'enterprise",
+    "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
-    "sites": "Sites",
-    "directCosts": "Coûts directs"
+    "sites": "Sites"
   },
   "systems": {
     "title": "Définir vos systèmes",
@@ -479,7 +480,8 @@
         "totalIndirectLaborHours": "Total des heures de main d'œuvre indirecte",
         "totalIndirectLaborCost": "Coût total de main d'œuvre indirecte",
         "deleteIndirectLabor": "Supprimer la main d'œuvre indirecte"
-      }
+      },
+      "backToLabor":"[Bact to Labor]"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Ajouter un groupe de sous-traitants",
@@ -630,7 +632,10 @@
       "cancel": "Annuler"
     },
     "drawingScale": {
-      "noScaleSet": "Aucune échelle définie"
+      "noScaleSet": "Aucune échelle définie",
+      "isometricScaleName":"[Not To Scale / Isometric]",
+      "meters": "Mètres",
+      "feet": "Pieds"
     },
     "filterList": "Filtrer la liste",
     "footer": {
@@ -653,7 +658,9 @@
       "saveButton": "Enregistrer",
       "nameLabel": "Nom",
       "namePlaceholder": "Entrer un nom",
-      "nameRequired": "Le nom est requis"
+      "nameRequired": "Le nom est requis",
+      "scaleLabel": "Échelle",
+      "doNotAskAgainThisSession": "[Don't ask me again this session]"
     },
     "deleteTakeoff": {
       "title": "Supprimer la sélection",
@@ -668,9 +675,13 @@
     "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
     "discountMultiplierARequiredValue": "Le facteur de réduction est une valeur requise",
     "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
-    "laborGreater": "La main d'œuvre doit être une valeur égale à 0,0 ou plus",
+    "laborGreater": "La main d'œuvre doit être une valeur égale à 0.000 ou plus",
     "quantityMessage": "La quantité doit être un nombre compris entre -9999999999,999 et 9999999999,999",
     "assemblyQuantityMessage": "Quantité ne peut pas être égale à 0",
+    "itemDescriptionRequired": "La description est requise",
+    "priceValidationMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
+    "priceLaborValidationMessage": "L'Unité Main d'œuvre / Prix doit être un nombre supérieur à 0",
+    "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Référence catalogue",
@@ -718,10 +729,13 @@
       "cancel": "Annuler",
       "itemDescription": "Description de l'article",
       "size": "Dimension",
+      "sizePlaceHolder": "Sélectionner la taille",
       "catalogNumber": "Référence catalogue",
       "noAssemblyItems": "Aucun article d'assemblage trouvé",
       "itemIs": "L'article est basé sur",
-      "assemblyIs": "L'assemblage est"
+      "assemblyIs": "L'assemblage est",
+      "sizeRequired": "La dimension est requise",
+      "addAssemblyItem": "Ajouter un article d'assemblage"
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
@@ -901,6 +915,8 @@
     "industryResetError": "Un erreur s'est produite. Veuillez réessayer."
   },
   "itemManager": {
+    "contentLanguage": "Langue du catalogue",
+    "select": "Sélectionner...",
     "namePlaceholder": "Entrer un nom",
     "industry": "Secteur",
     "addFavoriteListError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
@@ -938,7 +954,7 @@
     "startTypingToFilter": "Commencer à taper pour filtrer",
     "loadItemListError": "Erreur lors du chargement de la liste des articles",
     "loadFavoriteError": "loadFavoriteError",
-    "saveFavoriteListItemError": "Failed to add item to the list",
+    "saveFavoriteListItemError": "Erreur lors de l'ajout de l'article dans la liste ",
     "saveFavoriteListItemSuccess": "Ajouté(s) avec succès dans la liste",
     "favoriteLists": "Listes préférées",
     "itemListDuplicateNameMessage": "Veuillez entrer un nom de liste d'éléments unique.",
@@ -951,7 +967,12 @@
       "addToListButton": "Ajouter dans la liste",
       "createList": "Créer une liste",
       "editList": "Modifier la liste",
-      "duplicateNameMessage": "Veuillez entrer un nom de répertoire préféré unique."
+      "duplicateNameMessage": "Veuillez entrer un nom de répertoire préféré unique.",
+      "seed": {
+        "editItemTooltip": "Trimble-provided lists cannot be edited",
+        "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
+        "disabledButton": "Trimble-provided lists cannot be updated"
+      }
     },
     "deleteFolderDialog": {
       "title": "Supprimer le dossier?",
@@ -975,13 +996,14 @@
     "description": "Description de l'article",
     "material": "Matériel",
     "itemType": "Type d'article",
-    "sizeString": "Dimension",
+    "sizeString": "Taille",
     "manufacturer": "Fabricant",
     "price": "Prix",
     "labor": "Main d'œuvre",
     "pricePer": "Unité Main d'œuvre / Prix",
     "quantityIs": "La quantité est",
-    "catalogNumber": "Numéro d'article",
+    "catalogNumber": " Référence catalogue",
+    "itemSource": "Source de l'article",
     "noItemsMessage": "Il n'y a aucun article ici! Cliquez sur « Créer un article » pour ajouter votre premier article dans cette liste d'articles."
   },
   "sidebar": {
@@ -997,10 +1019,8 @@
     "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
     "trialExpiredLn2": "Vous devez peut-être désactiver le bloqueur de pop-up pour voir le nouvel onglet.",
     "trialExpiredHeaderMessage": "Nous détesterions vous voir partir!",
-    "trialExpiredTruEstMessage": "Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez Estimation MEP! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel.",
-    "trialExpiredMetricsMessage": "Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez Metrics MEP! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel à Metrics MEP.",
-    "subscribeTruEstMessage": "S'abonner à Estimation MEP",
-    "subscribeMetricsMessage": "S'abonner à Metrics MEP"
+    "trialExpiredEstimationMessage": "Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez Estimation MEP! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel.",
+    "subscribeEstimationMessage": "S'abonner à Estimation MEP"
   },
   "customer": {
     "customerSelected": "Client sélectionné",
@@ -1019,7 +1039,17 @@
     "perimeter": "Périmètre",
     "area": "Zone",
     "rectangleWorkspaceLabel": "[Workspace]",
-    "stickyNoteText": "Entrer votre note"
+    "stickyNoteText": "Entrer votre note",
+    "copy-paste": {
+      "rulesWarningMessages": {
+        "selectMinimumTwoPoints": "[You should select minimum 2 points.]",
+        "notSelectMultiPagePoints": "[You should not include in selection the multi-page run points.]",
+        "copyNotSupportedForSelectedAnnotations": "[Copy is not supported for the selected annotation(s).]",
+        "cannotPasteOnDrawingWithInvalidScale": "[Cannot paste on a drawing with an invalid scale.]]",
+        "cannotPasteOnDrawingWithIsometricScale": "[Cannot paste this annotation on a drawing with an isometric scale / not to scale.]",
+        "cannotPasteIsometricAnnotationOnScaledDrawing": "[Cannot paste this annotation on a scaled drawing.]"
+      }
+    }
   },
   "contacts": {
     "title": "Contacts",
@@ -1502,40 +1532,6 @@
     "laborValidationRangeMessage": "La main d'œuvre doit être une valeur égale à 0,0 ou plus",
     "priceLaborValidationRangeMessage": "Cette valeur doit être un nombre supérieur à 0"
   },
-  "contracts": {
-    "overview": {
-      "contractsTitle": "Contrats",
-      "createNewContract":"Créer un contrat"
-    },
-    "contractsPanel": {
-      "createContractTitle": "Créer un contrat",
-      "contractId": "ID",
-      "name":"Nom",
-      "description":"Description",
-      "status":"Statut",
-      "contractIdPlaceholder":"Entrer un ID",
-      "contractNamePlaceholder":"Entrer un nom",
-      "contractDescriptionPlaceholder":"Entrer une description",
-      "create":"Créer",
-      "cancel":"Annuler",
-      "idIsRequired": "L'ID est requis",
-      "pleaseEnterUniqueId": "Veuillez entrer un ID unique"
-    },
-    "contractStatuses": {
-      "inProgress": "En cours",
-      "onHold": "En attente",
-      "complete": "Terminé"
-    },
-    "list": {
-      "id": "ID",
-      "name": "Nom",
-      "description": "Description",
-      "creationDate": "Date de création",
-      "status": "Statut"
-    },
-    "failedLoadContracts": "Erreur lors du chargement des contrats",
-    "failedCreateContract": "Erreur lors de l'enregistrement du contrat"
-  },
   "estimateExport": {
     "finalPricing": {
       "finalPricingSheet": "Prix final",
@@ -1589,60 +1585,14 @@
       "hrs": "hrs"
     }
   },
-  "directCosts": {
-    "createCost": "Créer un coût",
-    "directCostsPanel": {
-      "panelTitleCreate": "Créer un coût",
-      "cancelButton": "Annuler",
-      "createButton": "Créer",
-      "category": "Catégorie",
-      "categoryPlaceholder": "Sélectionner une catégorie",
-      "categoryRequired": "La catégorie est requise",
-      "quantityRequired": "La quantité est requise",
-      "costRequired": "Le coût est requise",
-      "description": "Description",
-      "descriptionPlaceholder": "Entrer une description",
-      "descriptionRequired": "La description est requise",
-      "status": "Statut",
-      "pricing": "Prix",
-      "quantity": "Quantité",
-      "quantityPlaceholder": "Entrer une quantité",
-      "cost": "Coût",
-      "costPlaceholder": "Entrer un coût",
-      "total": "Total"
-    },
-    "categories": {
-      "generalExpenses": "Frais généraux",
-      "labor": "Main d'œuvre",
-      "material": "Matériel",
-      "rentalEquipment": "Matériel de location",
-      "subContractors": "Sous-traitants"
-    },
-    "statuses": {
-      "approved": "Approuvé",
-      "nonApproved": "Non approuvé"
-    },
-    "failedSaveDirectCost": "Erreur lors de l'enregistrement des coûts directs",
-    "failedLoadDirectCosts": "Erreur lors du chargement de la liste des coûts directs",
-    "grid": {
-      "category": "Catégorie",
-      "description": "Description",
-      "status": "Statut",
-      "creationDate": "Date de création",
-      "approvedDate": "Date approuvée",
-      "total": "Total",
-      "noData": "No data",
-      "noDataText": "Il n'y a aucun coût ici. Cliquez sur «Créer un coût» pour ajouter votre premier coût dans cette liste."
-    }
-  },
   "toolbarTemplates": {
     "editItemTooltip": "Modifier l'article ",
     "deleteItemTooltip": "Supprimer l'article",
+    "removeItemTooltip": "Supprimer un article",
     "importList": "Liste d'importation"
   },
   "leftNavigation":{
     "estimates": "Offres",
-    "contracts": "Contrats",
     "drawings": "Dessins",
     "systems": "Systèmes",
     "takeoff": "Saisie",
@@ -1656,5 +1606,26 @@
     "myContent":"Mes catalogues",
     "contacts":"Contacts",
     "sites":"Sites"
+  },
+  "userSettings":{
+    "title":"Settings",
+    "userSettings":"User Settings",
+    "verticalLength": "Vertical Length",
+    "elevation":"Elevation",
+    "adder":"Adder",
+    "adderValue":"Adder Value",
+    "showOnCanvas":"Show On Drawing",
+    "verticalLengthRequired": "Vertical Length is required",
+    "adderValueRequired": "Adder Value is required",
+    "showOnCanvasRequired": "Show On Drawing is required",
+    "adderValueValidation":"[Adder value doit être un nombre supérieur ou égal à 0]",
+    "saveUserAppSettingsSuccess": "Saved successfully",
+    "saveUserAppSettingsError": "Failed to save user app settings"
+  },
+  "polarSettings": {
+    "polarSettings": "Polar Settings",
+    "polarAngles": "Polar Angles",
+    "polarCountEnabled": "Turn Polar Mode off while counting",
+    "polarAngleRequired": "Polar Angle is required"
   }
 }

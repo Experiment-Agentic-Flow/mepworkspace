@@ -27,7 +27,13 @@ import {
   editCustomItemSuccess,
   addFavoriteListItemSuccess,
   loadFavoriteSuccess,
-  clearSelectedFavorite
+  deleteFavoriteListSuccess,
+  clearSelectedFavorite,
+  saveSeedDataSuccess,
+  saveSeedDataFailed,
+  setIsFavoriteDataLoaded,
+  deleteFavoriteItemSuccess
+  
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
@@ -337,10 +343,59 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       };
       break;
     }
+
+    case deleteFavoriteListSuccess.type: {
+      const excluded = state.favoriteLists.filter(item =>item.id !== action.payload);
+      state = {
+        ...state,
+        favoriteLists: [...excluded],
+        selectedFavorite: null
+      }
+      break;
+    }
+
+    case deleteFavoriteItemSuccess.type: {
+      const excluded = state.selectedFavorite.items.filter(item =>item.id !== action.payload);
+      state = {
+        ...state,
+        selectedFavorite: {
+          ...state.selectedFavorite,
+          items: [...excluded]
+        }
+      }
+      break;
+    }
+    
     case clearSelectedFavorite.type: {
       state = {
         ...state,
         selectedFavorite: null        
+      };
+      break;
+    }
+
+    case saveSeedDataSuccess.type: {
+      const included = state.favoriteLists.filter(x => !action.payload.some(y => y.id === x.id));  
+      //merge the two arrays and resort
+      state = {
+        ...state,
+        favoriteListsLoaded: true,
+        favoriteLists: [...action.payload, ...included].sort((x,y) => x.sortOrder - y.sortOrder || x.name.localeCompare(y.name))
+      };
+      break;
+    }
+
+    case saveSeedDataFailed.type: {
+      state = {
+        ...state,
+        favoriteListsLoaded: true
+      };
+      break;
+    }
+    case setIsFavoriteDataLoaded.type: {
+      state = {
+        ...state,
+        favoriteListsLoaded: action.payload
       };
       break;
     }

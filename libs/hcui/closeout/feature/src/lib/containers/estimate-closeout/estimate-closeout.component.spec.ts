@@ -1,18 +1,30 @@
 import { TestBed } from '@angular/core/testing';
-import { CloseoutFacade, BreakdownsPayload } from '@hcworkspace/hcui/closeout/data-access';
+import { RouterTestingModule } from '@angular/router/testing';
+import { AptrinsicService } from '@hcworkspace/gainsight';
+import { CloseoutFacade, BreakdownsPayload, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { of } from 'rxjs';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import * as _ from 'lodash';
 
 import { EstimateCloseoutComponent } from './estimate-closeout.component';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { MockDirective } from 'ng-mocks';
 
 describe('EstimateCloseoutComponent', () => {
   const closeoutFacade: CloseoutFacade = <any>{
-    loadTotalLaborUsingLineItemData() {},
+    loadEquipment() {},
+    loadFinalPricingUsingLineItemData() {},
+    loadGeneralExpense() {},
+    loadLaborDetailFromLineItem() {},
     loadSub() {},
     loadTotalLabor() {},
     loadTotalLaborFromLineItem() {},
+    loadTotalLaborUsingLineItemData() {},
     loadTotalPriceFromLineItem() {},
-    loadLaborDetailFromLineItem() {},
+    resetFinalPricing() {},
+    updateTotals() {},
     get lineItemTotalLabor$() {
       return of();
     },
@@ -25,20 +37,70 @@ describe('EstimateCloseoutComponent', () => {
     get lineItemWbsBreakdowns$() {
       return of();
     },
+    get labor$() {
+      return of();
+    },
+    get breakdown$() {
+      return of();
+    },
+    get finalPricing$() {
+      return of();
+    },
+    get isBusy$() {
+      return of();
+    },
   };
 
   const closeoutStateService = <any>{
     get selectedEstimateId$() {
       return of();
     },
+    get currency$() {
+      return of();
+    },
+    get allEstimates$() {
+      return of();
+    },
+    exportEstimate() {},
+  };
+
+  const aptrinsicStub = <any>{
+    aptrinsicTrack(e, o) {},
+
+    CL_ChangeDirectLaborType: 'Closeout - Change Direct Labor Type',
+    NewType: 'NewType',
+    WasOldFilledIn: 'Was Old Filled In',
+    IsNewFilledIn: 'Is New Filled In',
+
+    CL_ChangeTax: 'Closeout - Change Tax',
+    CL_ChangeOverhead: 'Closeout - Change Overhead',
+    CL_ChangeMarkup: 'Closeout - Change Markup',
+    CL_ChangeAdjustment: 'Closeout - Change Adjustment',
+
+    Activity: 'Activity',
+    Level: 'Level',
+    IsChange: 'Is Change',
+    Value: 'Value',
+
+    CL_ChangeBurden: 'Closeout - Change Burden',
+    CL_ChangeFringe: 'Closeout - Change Fringe',
+    TableType: 'Table Type',
+    AreBothPopulated: 'Are Both Populated',
+
+    CL_ChangeCalcLaborName: 'Closeout - Change Calculated Labor Name',
+    RowNum: 'Row #',
+    NewName: 'New Name',
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [EstimateCloseoutComponent],
+      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      declarations: [EstimateCloseoutComponent, MockDirective(SpinnerDirective),],
       providers: [
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: CloseoutStateService, useFactory: () => closeoutStateService },
+        { provide: AptrinsicService, useFactory: () => aptrinsicStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });
@@ -49,6 +111,46 @@ describe('EstimateCloseoutComponent', () => {
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
+  });
+
+  it('should get finalPricingPayloadModel', () => {
+    const model = { id: '1', footerTax: 0, footerProjectTotal: undefined } as FinalPricingPayloadModel;
+    const changedModel = { id: '2', footerTax: 0, footerProjectTotal: 1 } as FinalPricingPayloadModel;
+    const fixture = TestBed.createComponent(EstimateCloseoutComponent);
+    const component = fixture.componentInstance;
+
+    component.finalPricingPayloadModel = model;
+    component.finalPricingPayloadModel = changedModel;
+    expect(component.finalPricingPayloadModel).toEqual(changedModel);
+  });
+
+  it('should set selectedEstimate', () => {
+    const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
+    spyOnProperty(closeoutStateService, 'allEstimates$').and.returnValue(of([]));
+
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+    spyOnProperty(closeoutFacade, 'finalPricing$').and.returnValue(of({}));
+
+    const fixture = TestBed.createComponent(EstimateCloseoutComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.selectedEstimate).toEqual(undefined);
+  });
+
+  it('should update finalPricingState on ngOnInit', () => {
+    const model = { id: '1', footerTax: 0, footerProjectTotal: undefined } as FinalPricingPayloadModel;
+
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+    spyOnProperty(closeoutFacade, 'finalPricing$').and.returnValue(of(model));
+
+    const fixture = TestBed.createComponent(EstimateCloseoutComponent);
+    const component = fixture.componentInstance;
+    component.finalPricingState = null;
+    fixture.detectChanges();
+
+    expect(component.finalPricingPayloadModel).toEqual(_.cloneDeep(model));
+    expect(component.finalPricingState).toEqual(model);
   });
 
   it('should dispatch actions to fetch the labor and price data on init', () => {
@@ -69,13 +171,13 @@ describe('EstimateCloseoutComponent', () => {
     expect(laborDetailSpy).toHaveBeenCalledWith('test');
   });
 
-  it('should load total labor using estimate line item data when required fields have values', () => {
+  it('should load closeout related data using estimate line item data when required fields have values', () => {
     const createdModel: BreakdownsPayload = {
-      drawingBreakdowns: [{name: "drawings", summaryLaborHours: 1.66}],
+      drawingBreakdowns: [{ name: 'drawings', summaryLaborHours: 1.66 }],
       systemBreakdowns: [],
       totalLabor: 1.66,
       totalPrice: 28,
-      wbsBreakdowns: [{name: "wbs", summaryLaborHours: 1.66}],
+      wbsBreakdowns: [{ name: 'wbs', summaryLaborHours: 1.66 }],
     };
 
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
@@ -83,22 +185,173 @@ describe('EstimateCloseoutComponent', () => {
     const closeoutFacade = TestBed.inject(CloseoutFacade);
     spyOnProperty(closeoutFacade, 'lineItemTotalLabor$').and.returnValue(of(1.66));
     spyOnProperty(closeoutFacade, 'lineItemTotalPrice$').and.returnValue(of(28));
-    spyOnProperty(closeoutFacade, 'lineItemDrawingBreakdowns$').and.returnValue(of([{name: "drawings", summaryLaborHours: 1.66}]));
-    spyOnProperty(closeoutFacade, 'lineItemWbsBreakdowns$').and.returnValue(of([{name: "wbs", summaryLaborHours: 1.66}]));
+    spyOnProperty(closeoutFacade, 'lineItemDrawingBreakdowns$').and.returnValue(
+      of([{ name: 'drawings', summaryLaborHours: 1.66 }])
+    );
+    spyOnProperty(closeoutFacade, 'lineItemWbsBreakdowns$').and.returnValue(
+      of([{ name: 'wbs', summaryLaborHours: 1.66 }])
+    );
     const loadLaborSpy = spyOn(closeoutFacade, 'loadTotalLaborUsingLineItemData').and.callFake(() => {});
+    const finalPricingSpy = spyOn(closeoutFacade, 'loadFinalPricingUsingLineItemData').and.callFake(() => {});
 
+    const component = fixture.componentInstance;
+    component.selectedEstimateId = 'test';
     fixture.detectChanges();
 
     expect(loadLaborSpy).toHaveBeenCalledWith(createdModel);
+    expect(finalPricingSpy).toHaveBeenCalledWith('test', createdModel);
+  });
+
+  it('exportEstimate method from CloseoutStateService service should be called on exportButton button click', () => {
+    const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
+    const spyOnExportEstimate = spyOn(closeoutStateService, 'exportEstimate').and.callFake(() => {});
+
+    const fixture = TestBed.createComponent(EstimateCloseoutComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.exportEstimate();
+
+    expect(spyOnExportEstimate).toHaveBeenCalled();
+  });
+
+  it('should call aptrinsicHandleDataChange and updateTotals on onDataChange', () => {
+    const model = { id: '1', footerTax: 0, footerProjectTotal: undefined } as FinalPricingPayloadModel;
+
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+    const totalsSpy = spyOn(closeoutFacade, 'updateTotals').and.callFake(() => {});
+
+    const fixture = TestBed.createComponent(EstimateCloseoutComponent);
+    const component = fixture.componentInstance;
+    component.finalPricingPayloadModel = model;
+
+    const aptrinsicSpy = spyOn(component, 'aptriniscHandleDataChange').and.callFake(() => {});
+    fixture.detectChanges();
+
+    component.onDataChange(null);
+
+    expect(aptrinsicSpy).toHaveBeenCalledWith(null);
+    expect(totalsSpy).toHaveBeenCalledWith(model);
+  });
+
+  it('should select element onFocusInAction', () => {
+    const mockParentEl = document.createElement('div');
+    const mockEl = document.createElement('input');
+    mockEl.className = 'dx-texteditor-input';
+    mockEl.value = 'testword';
+    mockParentEl.appendChild(mockEl);
+
+    const fixture = TestBed.createComponent(EstimateCloseoutComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onFocusInAction({ element: mockParentEl });
+
+    expect(mockEl.selectionStart).toEqual(0);
+    expect(mockEl.selectionEnd).toEqual(8);
+  });
+
+  describe('aptriniscHandleDataChange', () => {
+    it('should set changed to false if previousValue is 0', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutComponent);
+      const component = fixture.componentInstance;
+
+      const model = { id: '1', footerTax: 0 } as FinalPricingPayloadModel;
+      component.finalPricingPayloadModel = model;
+      component.ngOnInit();
+
+      const state = { id: '1', footerTax: 9 } as FinalPricingPayloadModel;
+      component.finalPricingState = state;
+
+      fixture.detectChanges();
+
+      const testObj = { previousValue: 0 };
+      const aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
+      component.aptriniscHandleDataChange(testObj);
+      const args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
+      expect(aptrinsicSpy).toHaveBeenCalled();
+      //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
+      expect(args[1]['Is Change']).toBe(false);
+    });
+
+    it('should set changed to true if previousValue is 1', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutComponent);
+      const component = fixture.componentInstance;
+
+      const model = { id: '1', footerTax: 0 } as FinalPricingPayloadModel;
+      component.finalPricingPayloadModel = model;
+      component.ngOnInit();
+
+      const state = { id: '1', footerTax: 9 } as FinalPricingPayloadModel;
+      component.finalPricingState = state;
+
+      fixture.detectChanges();
+
+      const testObj = { previousValue: 1 };
+      const aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
+      component.aptriniscHandleDataChange(testObj);
+      const args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
+      expect(aptrinsicSpy).toHaveBeenCalled();
+      //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
+      expect(args[1]['Is Change']).toBe(true);
+    });
+
+    it('should call footerOverhead if changed', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutComponent);
+      const component = fixture.componentInstance;
+
+      const model = { id: '1', footerOverhead: 0 } as FinalPricingPayloadModel;
+      component.finalPricingPayloadModel = model;
+      component.ngOnInit();
+
+      const state = { id: '1', footerOverhead: 9 } as FinalPricingPayloadModel;
+      component.finalPricingState = state;
+
+      fixture.detectChanges();
+
+      const testObj = { previousValue: 1 };
+      const aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
+      component.aptriniscHandleDataChange(testObj);
+      const args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
+      expect(aptrinsicSpy).toHaveBeenCalled();
+      //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
+      expect(args[1]['Is Change']).toBe(true);
+    });
+
+    it('should call footerMarkup if changed', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutComponent);
+      const component = fixture.componentInstance;
+
+      const model = { id: '1', footerMarkup: 0 } as FinalPricingPayloadModel;
+      component.finalPricingPayloadModel = model;
+      component.ngOnInit();
+
+      const state = { id: '1', footerMarkup: 9 } as FinalPricingPayloadModel;
+      component.finalPricingState = state;
+
+      fixture.detectChanges();
+
+      const testObj = { previousValue: 1 };
+      const aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
+      component.aptriniscHandleDataChange(testObj);
+      const args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
+      expect(aptrinsicSpy).toHaveBeenCalled();
+      //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
+      expect(args[1]['Is Change']).toBe(true);
+    });
   });
 
   it('ngOnDestroy() should set alive to false', () => {
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+    const resetSpy = spyOn(closeoutFacade, 'resetFinalPricing').and.callFake(() => {});
+
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
     const component = fixture.componentInstance;
 
     component.ngOnDestroy();
     fixture.detectChanges();
 
+    expect(resetSpy).toHaveBeenCalled();
     expect(component.alive).toEqual(false);
   });
 });

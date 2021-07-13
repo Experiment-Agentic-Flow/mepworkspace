@@ -1,96 +1,664 @@
-import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
-
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FavoritesTakeoffComponent } from './favorites-takeoff.component';
-import { ContentSearchComponent, ContentSearchService } from '@hcworkspace/shared/content-search/feature';
-import { MockComponent } from 'ng-mocks';
+import { EMPTY, of, Subject } from 'rxjs';
+import { ContentSearchComponent, ContentSearchOptions} from '@hcworkspace/shared/content-search/feature';
+import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { Catalog, EstimateLineItem, WbsNode, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { By } from '@angular/platform-browser';
+import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { using } from 'jasmine-test-cases';
+import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 
-describe('favoritesTakeoffComponent', () => {
-  let component: FavoritesTakeoffComponent;
-  let fixture: ComponentFixture<FavoritesTakeoffComponent>;
+describe('FavoritesTakeoffComponent', () => {
+  const estimateLineItem: EstimateLineItem = {
+    id: '',
+    catalog: Catalog.Luckins,
+    catalogNumber: '',
+    discountMultiplier: 1,
+    estimateId: '1',
+    itemId: '1',
+    itemDescription: 'Test description',
+    itemType: 'Test Type',
+    labor: 1,
+    laborTotal: 0,
+    manufacturer: 'test manufacturer',
+    material: 'copper',
+    netPrice: 0,
+    priceTotal: 0,
+    priceLaborUnit: 100,
+    priceLaborUnitDisplayValue: '100',
+    sizeString: 'No Size',
+    sizes: [],
+    unitPrice: 1,
+    quantity: 0,
+    wbsMetadata: null,
+    isAssembly: false,
+  };
+
+  const estimateTakeoffStateServiceStub = <any>{
+    get contentViewType$() {
+      return EMPTY;
+    },
+    get selectedEstimateId$() {
+      return EMPTY;
+    },
+    get contentProviders$() {
+      return of();
+    },
+    get favoritesContentProviders$() {
+      return of();
+    },
+    featureWBS$: of(false),
+    lastUsedNode$: EMPTY,
+    customerWbsNodes$: of(),
+    addEstimateItem() {},
+    toggleManageWbsSlider() {},
+    userId$: of(''),
+    featureServerSideCalculations$: EMPTY,
+  };
+
+  const estimateTakeoffFacadeStub = <any>{
+    isAddTakeoffItemSliderOpened$: of(),
+    selectedLineItem$: of(estimateLineItem),
+    toggleAddTakeoffItemSlider() { },
+    clearSelectedLineItem() { },
+    createLineItem() { },
+  };
+
+  const estimateLineItemServiceStub = <any>{
+    createEstimateLineItemFromCatalog() { },
+  };
 
   beforeEach(waitForAsync(() => {
-
-    const translocoServceStub = {
-      translate() {},
-      translateObject() {},
-      config: {
-        reRenderOnLangChange: false
-      },
-      langChanges$: of()
-    };
-
-    const contentSearchServiceStub = {
-      options: {
-        persistSearchState: false,
-        actions: {
-          addSearchItem: {},
-        }
-      },
-      addSearchProvider() {},
-      addSearchProviders() {}
-    };
-
-    const estimateTakeoffStateServiceStub = <any>{
-      favoritesContentProviders$: of()
-    };
-
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [HcuiEstimateTakeoffUiModule.forRoot(), TranslocoTestingModule],
       declarations: [
-        FavoritesTakeoffComponent, 
-        MockComponent(ContentSearchComponent)
+        FavoritesTakeoffComponent,
+        MockComponent(ContentSearchComponent),
+        MockComponent(TakeoffAddItemComponent),
       ],
       providers: [
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: StateService, useFactory: () => estimateTakeoffStateServiceStub },
-        { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: TranslocoService, useFactory: () => translocoServceStub },
+        { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
     }).compileComponents();
   }));
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(FavoritesTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
   it('should create', () => {
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit()', () => {
-
-    it('should customize content search add selected button text for takeoff', () => {
-      const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translateObject = () => <any>'add-takeoff-button';
-  
-      const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
-      contentSearchService.options.actions.addSearchItem = { text: '' };
-      spyOn(contentSearchService, 'addSearchProviders');
-
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.favoritesContentProviders$ = EMPTY;
+  it('should configure content search with the content providers', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'favoritesContentProviders$').and.returnValue(
+      of(<any>[
+        { id: '1', contentSearchConfig: { providerKey: 'first' } },
+        { id: '2', contentSearchConfig: { providerKey: 'second' } },
+      ])
+    );
       
-      component.ngOnInit();
-  
-      expect(contentSearchService.options.actions.addSearchItem.text).toEqual('add-takeoff-button');
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    fixture.detectChanges();
+
+    const contentSearchComponent = fixture.debugElement
+      .query(By.directive(ContentSearchComponent))
+      .injector.get(ContentSearchComponent);
+
+    expect(contentSearchComponent.options.providers).toEqual(<any>[{ providerKey: 'first' }, { providerKey: 'second' }]);
+  });
+
+  it('should set the view type to show appropriate fields on add item slider', () => {
+    const estimateTakeoffStateService = TestBed.inject(StateService);
+    spyOnProperty(estimateTakeoffStateService, 'contentViewType$').and.returnValue(of(ContentViewType.UK));
+
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    fixture.detectChanges();
+
+    const takeoffAddItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    expect(takeoffAddItemComponent.viewType).toEqual(ContentViewType.UK);
+  });
+
+  it('should close the slider when the form is canceled', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => { });
+    const resetSpy = spyOn(estimateTakeoffFacade, 'clearSelectedLineItem').and.callFake(() => { });
+
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onCancelForm();
+
+    expect(toggleSpy).toHaveBeenCalledWith(false);
+    expect(resetSpy).toHaveBeenCalled();
+  });
+
+  it('should convert the item from search into an estimate line item', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const contentProviders = [
+      {
+        providerKey: 'estimatelineprovider',
+        getContentDetails() {
+          return EMPTY;
+        },
+        contentSearchConfig: <any>{}
+      },
+    ];
+    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
+    spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
+
+    const addItemSubject = new Subject();
+    const options = new ContentSearchOptions();
+    options.api = <any>{
+      events: {
+        searchItemAdded$: addItemSubject.asObservable()
+      }
+    };
+
+    const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => { });
+
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    fixture.detectChanges();
+
+    const contentSearchComponent = fixture.debugElement
+    .query(By.directive(ContentSearchComponent))
+    .injector.get(ContentSearchComponent);
+    contentSearchComponent.searchReady.emit(options);
+
+    addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
+
+    const expectedCreationConfig: EstimateLineItemCreationConfig = {
+      itemId: '1',
+      estimateId: 'estimate-1',
+      contentProvider: contentProviders[0]
+    }
+    expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
+  });
+
+  it('should NOT update the estimateLineItem if there is no selectedEstimate', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const contentProviders = [
+      {
+        providerKey: 'estimatelineprovider',
+        getContentDetails() {
+          return EMPTY;
+        },
+      },
+    ];
+    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
+    spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
+
+    const addItemSubject = new Subject();
+    const options = new ContentSearchOptions();
+    options.api = <any>{
+      events: {
+        searchItemAdded$: addItemSubject.asObservable()
+      }
+    };
+
+    const facade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    facade.selectedLineItem$ = of(undefined);
+
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const contentSearchComponent = fixture.debugElement
+    .query(By.directive(ContentSearchComponent))
+    .injector.get(ContentSearchComponent);
+    contentSearchComponent.searchReady.emit(options);
+
+    addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
+
+    expect(component.estimateLineItem).not.toEqual(estimateLineItem);
+  });
+
+  it('should set alive to false when component is destroyed', () => {
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.ngOnDestroy();
+
+    expect(component.alive).toEqual(false);
+  });
+
+  it('should add selected button text for takeoff in content search', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+    translocoService.translateObject = () => <any>'add-takeoff-button';
+
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual('add-takeoff-button');
+  });
+
+  it('should busy the add takeoff panel after a line item is submitted', () => {
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    const component = fixture.componentInstance;
+    component.isAddTakeoffBusy = false;
+    fixture.detectChanges();
+    const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
+    const estimateItem = <EstimateLineItem>{};
+    const eventOject = { estimateItem: estimateItem, node: selectedNode };
+
+    component.onEstimateLineItemSubmitted(eventOject);
+    fixture.detectChanges();
+
+    const addTakeoffPanel = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    expect(addTakeoffPanel.showBusy).toBeTruthy();
+  });
+
+  it('should set wbsNodes$ with customerWbsNodes$ when featureWBS$ is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(true);
+    stateService.lastUsedNode$ = of(null);
+    const wbsNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
+    stateService.customerWbsNodes$ = of(<WbsNode[]>[wbsNode]);
+
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emit = [];
+    component.wbsNodes$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(<WbsNode[]>[wbsNode]);
+  });
+
+  it('should set wbsNodes$ to EMPTY when featureWBS$ is false', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(false);
+    stateService.lastUsedNode$ = of(null);
+
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.wbsNodes$).toBe(EMPTY);
+  });
+
+  it('onEstimateLineItemSubmitted() should call addEstimateItem()', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+    const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
+    const estimateItem = <EstimateLineItem>{};
+    const eventOject = { estimateItem: estimateItem, node: selectedNode };
+
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onEstimateLineItemSubmitted(eventOject);
+
+    expect(addEstimateItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node);
+  });
+
+  it('should set selectedWbsNode$ with lastUsedNode$ when featureWBS is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const wbsNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' }
+    stateService.lastUsedNode$ = of(<WbsNode>wbsNode);
+    stateService.featureWBS$ = of(true);
+
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emit = [];
+    component.selectedWbsNode$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(wbsNode);
+  });
+
+  it('should set selectedWbsNode$ to EMPTY when featureWBS$ is false', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(false);
+
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.selectedWbsNode$).toBe(EMPTY);
+  });
+
+  it('should update state when the takeoff quantity is updated by the user inputting a quantity', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.updateSelectedLineItemQuantity = jasmine.createSpy('updateSelectedLineItemQuantity');
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    fixture.detectChanges();
+
+    const addTakeoffPanel = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    addTakeoffPanel.estimateLineItemQuantityChanged.emit(100);
+
+    expect(estimateTakeoffFacade.updateSelectedLineItemQuantity).toHaveBeenCalledWith(100);
+  });
+
+  it('should set the top position and height of add takeoff item slider panel when the new application navigation is not enabled', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureNewApplicationNavigation$ = of(false);
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    fixture.detectChanges();
+
+    const takeoffAddItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 143px)');
+    expect(takeoffAddItemComponent.panelTopPosition).toEqual('95px');
+  });
+
+  it('should set the top position and height of add takeoff item slider panel when the new application navigation is enabled', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureNewApplicationNavigation$ = of(true);
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    fixture.detectChanges();
+
+    const takeoffAddItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 133px)');
+    expect(takeoffAddItemComponent.panelTopPosition).toEqual('85px');
+  });
+
+  describe('Show add item slider', () => {
+    it('should set add item slider open status as true when select the item from search results', () => {
+      const stateService = TestBed.inject(StateService);
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('Estimate_Id'));
+      spyOnProperty(stateService, 'contentProviders$').and.returnValue(
+        of([{ providerKey: 'key-1' }, { providerKey: 'key-2' }])
+      );
+      spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider');
+
+      const addItemSubject = new Subject();
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        events: {
+          searchItemAdded$: addItemSubject.asObservable()
+        }
+      };
+
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      fixture.detectChanges();
+
+      const contentSearchComponent = fixture.debugElement
+      .query(By.directive(ContentSearchComponent))
+      .injector.get(ContentSearchComponent);
+      contentSearchComponent.searchReady.emit(options);
+
+      addItemSubject.next({ providerKey: 'key-2', data: { id: 'id-2' } });
+
+      expect(estimateTakeoffFacade.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(true);
     });
 
+    it('should show slider when select the item from search results', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isAddTakeoffItemSliderOpened$ = of(true);
 
-    it('should add the favorites content provider using the provider configuration', () => {
-      const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
-      const addSpy = spyOn(contentSearchService, 'addSearchProviders');
-      const stateService: StateService = TestBed.inject(StateService);
-      const mockProvider = <any>{ id: 'abc123', contentSearchConfig: { providerKey: 'favorites' } };
-      stateService.favoritesContentProviders$ = of([mockProvider]);
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      fixture.detectChanges();
 
-      component.ngOnInit();
-  
-      expect(addSpy).toHaveBeenCalledWith([mockProvider.contentSearchConfig]);
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+      expect(takeoffAddItemComponent.isSliderOpened).toEqual(true);
     });
   });
+
+  describe('Add item slider busy spinner', () => {
+    it('should show busy spinner still get details of selected search result', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('Estimate_Id'));
+      spyOnProperty(stateService, 'contentProviders$').and.returnValue(
+        of([{ providerKey: 'key-1' }, { providerKey: 'key-2' }])
+      );
+      
+      const addItemSubject = new Subject();
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        events: {
+          searchItemAdded$: addItemSubject.asObservable()
+        }
+      };
+
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      fixture.detectChanges();
+
+      const contentSearchComponent = fixture.debugElement
+      .query(By.directive(ContentSearchComponent))
+      .injector.get(ContentSearchComponent);
+      contentSearchComponent.searchReady.emit(options);
+
+      addItemSubject.next({ providerKey: 'key-2', data: { id: 'id-2' } });
+      fixture.detectChanges();
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+      expect(takeoffAddItemComponent.showBusy).toEqual(true);
+    });
+
+    it('should not show busy spinner after getting details of selected search result', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const selectedEstimateSubject = new Subject<EstimateLineItem>();
+      estimateTakeoffFacade.selectedLineItem$ = selectedEstimateSubject.asObservable();
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.isAddTakeoffBusy = true;
+      fixture.detectChanges();
+
+      selectedEstimateSubject.next(<any>{ itemId: 'itemId-1' });
+      fixture.detectChanges();
+
+      const addTakeoffPanel = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+
+      expect(addTakeoffPanel.showBusy).toBeFalsy();
+    });
+  });
+
+  describe('getContentProvider', () => {
+
+    const contentProviders = [
+      {providerKey: 'assemblies', name: 'assemblies'},
+      {providerKey: 'building-data', name: 'building-data'},
+      {providerKey: 'item-library', name: 'item-library'},
+      {providerKey: 'luckins-uk', name: 'luckins-uk'},
+      {providerKey: 'luckins-igh', name: 'luckins-igh'},
+      {providerKey: 'topaz-electrical-us', name: 'topaz-electrical-us'}
+    ];
+
+      using.cases(
+        ['assemblies', Catalog.Assemblies],
+        ['building-data', Catalog.BuildingData],
+        ['item-library', Catalog.ItemLibrary],
+        ['luckins-uk', Catalog.Luckins ],
+        ['luckins-igh', Catalog.LuckinsIGH ],
+        ['topaz-electrical-us', Catalog.TopazNaElectrical]
+      ).it('Should return the correct provider associated with the source Catalog if the provider key is Favorites and use the sourceId instead of the item id',
+         (providerName: string, source: Catalog) => {
+          const stateService: StateService = TestBed.inject(StateService);
+
+          spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
+          spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
+      
+          const addItemSubject = new Subject();
+          const options = new ContentSearchOptions();
+          options.api = <any>{
+            events: {
+              searchItemAdded$: addItemSubject.asObservable()
+            }
+          };
+      
+          const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+          const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => { });
+
+          const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+          fixture.detectChanges();
+
+          const contentSearchComponent = fixture.debugElement
+          .query(By.directive(ContentSearchComponent))
+          .injector.get(ContentSearchComponent);
+          contentSearchComponent.searchReady.emit(options);
+
+          addItemSubject.next({
+            providerKey: 'favorites',
+            data: {
+              source: source,
+              sourceId: "123456"
+            }
+          });
+          fixture.detectChanges();
+
+          const expectedCreationConfig: EstimateLineItemCreationConfig = {
+            itemId: '123456',
+            estimateId: 'estimate-1',
+            contentProvider: <any>{providerKey: providerName, name: providerName}
+          }
+          expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
+      });
+
+
+    using.cases(
+          ['assemblies', Catalog.Assemblies],
+          ['building-data', Catalog.BuildingData],
+          ['item-library', Catalog.ItemLibrary],
+          ['luckins-uk', Catalog.Luckins ],
+          ['luckins-igh', Catalog.LuckinsIGH ],
+          ['topaz-electrical-us', Catalog.TopazNaElectrical]
+      ).it('Should return the correct provider associated with the the provider key if the providerkey is not favorites and use the item id',
+          (providerKey: string) => {
+            const stateService: StateService = TestBed.inject(StateService);
+            const contentProviders = [
+              {
+                providerKey: 'estimatelineprovider',
+                getContentDetails() {
+                  return EMPTY;
+                },
+                contentSearchConfig: <any>{}
+              },
+            ];
+            spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
+            spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
+        
+            const addItemSubject = new Subject();
+            const options = new ContentSearchOptions();
+            options.api = <any>{
+              events: {
+                searchItemAdded$: addItemSubject.asObservable()
+              }
+            };
+        
+            const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+            const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => { });
+
+            const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+            fixture.detectChanges();
+
+            const contentSearchComponent = fixture.debugElement
+            .query(By.directive(ContentSearchComponent))
+            .injector.get(ContentSearchComponent);
+            contentSearchComponent.searchReady.emit(options);
+
+            addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
+            fixture.detectChanges();
+
+            const expectedCreationConfig: EstimateLineItemCreationConfig = {
+              itemId: '1',
+              estimateId: 'estimate-1',
+              contentProvider: contentProviders[0]
+            }
+            expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
+      });
+
+      it('Should return topaz-electrical-ca provider for TopazNaElectrical', () => {
+        const contentProviders = [
+          { providerKey: 'assemblies', name: 'assemblies' },
+          { providerKey: 'building-data', name: 'building-data' },
+          { providerKey: 'item-library', name: 'item-library' },
+          { providerKey: 'luckins-uk', name: 'luckins-uk' },
+          { providerKey: 'luckins-igh', name: 'luckins-igh' },
+          { providerKey: 'topaz-electrical-ca', name: 'topaz-electrical-ca' },
+        ];
+
+        const stateService: StateService = TestBed.inject(StateService);
+
+        spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
+        spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
+
+        const addItemSubject = new Subject();
+        const options = new ContentSearchOptions();
+        options.api = <any>{
+          events: {
+            searchItemAdded$: addItemSubject.asObservable()
+          }
+        };
+
+        const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+        const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => { });
+
+        const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+        fixture.detectChanges();
+        
+        const contentSearchComponent = fixture.debugElement
+        .query(By.directive(ContentSearchComponent))
+        .injector.get(ContentSearchComponent);
+        contentSearchComponent.searchReady.emit(options);
+
+        addItemSubject.next({
+          providerKey: 'favorites',
+          data: {
+            source: Catalog.TopazNaElectrical,
+            sourceId: "123456"
+          }
+        });
+        fixture.detectChanges();
+        const expectedCreationConfig: EstimateLineItemCreationConfig = {
+          itemId: '123456',
+          estimateId: 'estimate-1',
+          contentProvider: <any>{providerKey: 'topaz-electrical-ca', name: 'topaz-electrical-ca'}
+        }
+        expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
+      })
+
+    });
+
+  using
+  .cases([true, false])
+  .it(
+    "should open or hide the manage wbs slider",
+    (isOpened: boolean) => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const toggleManageWbsSliderSpy = spyOn(stateService, 'toggleManageWbsSlider');
+
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.toggleManageWbsSlider(isOpened);
+
+      expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
+      }
+  );
 });
+

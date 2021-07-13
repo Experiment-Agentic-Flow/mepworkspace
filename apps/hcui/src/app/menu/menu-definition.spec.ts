@@ -44,20 +44,6 @@ describe('Service: MenuDefinition', () => {
     expect(data.id).toEqual('menuEstimates');
   });
 
-  it(`should provide the contracts menu item`, () => {
-    const transloco = TestBed.inject(TranslocoService);
-    transloco.translate = <T>() => {
-      return <any>'caption';
-    };
-
-    const definitions = TestBed.inject(MenuDefinition);
-    const data = definitions.contracts();
-    expect(data.link).toEqual('/contracts');
-    expect(data.icon).toEqual('icon-contracts.svg');
-    expect(data.items.length).toEqual(0);
-    expect(data.id).toEqual('menuContracts');
-  });
-
   it(`should provide the drawings menu item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
@@ -135,7 +121,7 @@ describe('Service: MenuDefinition', () => {
 
     const definitions = TestBed.inject(MenuDefinition);
     const data = definitions.estimateTakeoff();
-    expect(data.link).toEqual('/estimate-takeoff/search');
+    expect(data.link).toEqual('/estimate-takeoff/audit-trail');
     expect(data.icon).toEqual('icon-takeoff.svg');
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuEstimateTakeoff');
@@ -272,6 +258,20 @@ describe('Service: MenuDefinition', () => {
     expect(data.link).toEqual('/estimate-closeout');
     expect(data.icon).toEqual('icon-closeout.svg');
     expect(data.items.length).toEqual(5);
+    expect(data.id).toEqual('menuCloseout');
+  });
+
+  it(`should provide the oldCloseout menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.oldCloseout();
+    expect(data.link).toEqual('/closeout');
+    expect(data.icon).toEqual('icon-closeout.svg');
+    expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuCloseout');
   });
 });
