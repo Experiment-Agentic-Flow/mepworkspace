@@ -29,6 +29,10 @@
   display: flex;
 }
 
+.item-manager-action-bar-new-application-navigation {
+  position: relative;
+}
+
 #itemMgrAddNewDropDownMenu {
   width: 105px;
   min-width: 105px;
@@ -86,6 +90,10 @@
   }
 }
 
+.btn-create-item-new-application-navigation {
+  z-index: 1;
+}
+
 #editNameButton {
   &:lang(de) {
     min-width: 152px;
@@ -119,6 +127,10 @@
   font-size: 14px;
 }
 
+.breadcrumbs-new-application-navigation {
+  z-index: 1;
+}
+
 .item-header {
   top: 0;
   width: 100%;
@@ -131,7 +143,8 @@
 }
 
 .item-header-new-application-navigation {
-  width: 0;
+  z-index: 0;
+  position: absolute;
 }
 
 #actionToolBar{
