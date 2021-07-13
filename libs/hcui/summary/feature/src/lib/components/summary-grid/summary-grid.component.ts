@@ -144,7 +144,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.mepGrid.dxGrid.instance.refresh();
   }
 
-  private updatePropertyName: string = '';
+  private updatePropertyName = '';
 
   private onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];

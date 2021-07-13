@@ -65,7 +65,6 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   }
 
   onEmptyValueChanged(property: keyof EstimateLineItem) {
-    console.log('Empty value changed');
     switch (property) {
       case 'netPrice':
       case 'labor':
