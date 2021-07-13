@@ -519,7 +519,7 @@ export class WbsEffects {
       ofType(WbsActions.bulkUpdateDefaultNodes),
       switchMap((action) => {
         if (action.defaultDeletedNodes == null || action.defaultDeletedNodes.length === 0) {
-          return EMPTY;
+          return of(WbsActions.noDefaultNodeToUpdate());
         }
 
         return this.organizerService.bulkUpdateNodes(action.defaultDeletedNodes, action.forestId, action.treeId).pipe(

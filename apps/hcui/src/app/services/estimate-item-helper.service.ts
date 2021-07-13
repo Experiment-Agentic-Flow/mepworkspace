@@ -4,6 +4,7 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { Injectable, OnDestroy } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { filter, take, takeWhile } from 'rxjs/operators';
+import { cloneDeep } from 'lodash';
 
 @Injectable({
   providedIn: 'root',
@@ -26,10 +27,10 @@ export class EstimateItemHelper implements OnDestroy {
       this.isWbsBaseEnabled = featureWBS;
     });
     this.wbsFacade.defaultNodeCopies$.pipe(takeWhile(() => this.isAlive)).subscribe((result) => {
-      this.defaultNodeCopies = result;
+      this.defaultNodeCopies = cloneDeep(result);
     });
     this.wbsFacade.activeWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((result) => {
-      this.activeWbsNodes = result;
+      this.activeWbsNodes = cloneDeep(result);
     });
   }
 

@@ -109,6 +109,8 @@ export const bulkUpdateDefaultNodesSuccess = createAction(
   props<{ nodes: WbsNode[] }>()
 );
 
+export const noDefaultNodeToUpdate = createAction('[Wbs] No Default Node To Update');
+
 const wbsActions = union({
   bulkUpdateNodes,
   bulkUpdateNodesSuccess,
@@ -139,6 +141,7 @@ const wbsActions = union({
   updateWbsForestAndTrees,
   bulkUpdateDefaultNodes,
   bulkUpdateDefaultNodesSuccess,
+  noDefaultNodeToUpdate,
 });
 
 export type WbsActionsUnion = typeof wbsActions;

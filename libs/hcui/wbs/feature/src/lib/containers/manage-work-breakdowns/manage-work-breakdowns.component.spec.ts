@@ -179,7 +179,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       },
       selection: {
         showRowSelector: null,
-      }
+      },
     };
     component.dataSource = <any>{};
 
@@ -193,7 +193,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(component.gridOptions.editing.allowUpdating).toBeDefined();
     expect(component.gridOptions.editing.allowUpdating).toEqual(false);
     expect(component.gridOptions.onRowValidating).toBeDefined();
-    expect(component.gridOptions.onSaved).toBeDefined();
+    expect(component.gridOptions.onSaving).toBeDefined();
     expect(component.gridOptions.paging.enabled).toBeDefined();
     expect(component.gridOptions.paging.enabled).toEqual(true);
   });
@@ -651,8 +651,8 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(component.isNewRowValid).toEqual(isValid);
   });
 
-  describe('onSaveWbs', () => {
-    it('onSaveWbs() should remove the node from nodesToBeDeleted if that node was previously marked as deleted', () => {
+  describe('onSavingWbs', () => {
+    it('onSavingWbs() should remove the node from nodesToBeDeleted and set the original details of the node on the grid element if that node was previously marked as deleted', () => {
       const nodeName = 'nodeName';
       const nodes: WbsNode[] = [
         {
@@ -663,7 +663,7 @@ describe('ManageWorkBreakdownsComponent', () => {
         },
       ];
 
-      component.nodesToBeDeleted = nodes;
+      component.nodesToBeDeleted = [...nodes];
 
       const event = {
         changes: [
@@ -676,12 +676,61 @@ describe('ManageWorkBreakdownsComponent', () => {
         ],
       };
 
-      component.onSaveWbs(event);
+      component.onSavingWbs(event);
 
+      expect(event.changes[0].data).toEqual(nodes[0]);
       expect(component.nodesToBeDeleted).toEqual([]);
     });
 
-    it('onSaveWbs() should reactivate the node with given nodeName if it was deleted and add it to nodesToBeAdded', () => {
+    it('onSavingWbs() should remove the node from nodesToBeDeleted and set the original details of the default node on the grid element if that default node was previously marked as deleted', () => {
+      const nodeName = 'nodeName';
+      const nodeId = 'nodeid';
+      const treeId = 'treeId';
+      const deletedNodes: WbsNode[] = [
+        {
+          forestId: 'customerforestId',
+          treeId: treeId,
+          id: nodeId,
+          nodeName: nodeName,
+          isDefaultNodeCopy: true,
+          deleted: true,
+        },
+      ];
+      const activeNodes: WbsNode[] = [
+        {
+          forestId: 'defaultForest',
+          treeId: treeId,
+          id: nodeId,
+          nodeName: nodeName,
+        },
+      ];
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(activeNodes));
+
+      const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.nodesToBeDeleted = deletedNodes;
+
+      const event = {
+        changes: [
+          {
+            type: 'insert',
+            data: {
+              nodeName: nodeName,
+            },
+          },
+        ],
+      };
+
+      component.onSavingWbs(event);
+
+      expect(event.changes[0].data).toEqual(activeNodes[0]);
+      expect(component.nodesToBeDeleted).toEqual([]);
+    });
+
+    it('onSavingWbs() should reactivate the node with given nodeName if it was deleted and add it to nodesToBeAdded', () => {
       const nodeName = 'nodeName';
       const id = 'id';
       const customerForestId = 'customerForestId';
@@ -719,12 +768,12 @@ describe('ManageWorkBreakdownsComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.onSaveWbs(event);
+      component.onSavingWbs(event);
 
       expect(component.nodesToBeAdded).toEqual([expectedWbsNode]);
     });
 
-    it('onSaveWbs() should reactivate the node with given nodeName if it was a default deleted node and add it to nodesToBeAdded', () => {
+    it('onSavingWbs() should reactivate the node with given nodeName if it was a default deleted node and add it to nodesToBeAdded', () => {
       const nodeName = 'nodeName';
       const id = 'id';
       const customerForestId = 'customerForestId';
@@ -764,12 +813,12 @@ describe('ManageWorkBreakdownsComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.onSaveWbs(event);
+      component.onSavingWbs(event);
 
       expect(component.nodesToBeAdded).toEqual([expectedWbsNode]);
     });
 
-    it('onSaveWbs() should create a new node if a node with given nodeName was not deleted and add it to nodesToBeAdded', () => {
+    it('onSavingWbs() should create a new node if a node with given nodeName was not deleted and add it to nodesToBeAdded', () => {
       const nodeName = 'nodeName';
       const id = 'id';
       const customerForestId = 'customerForestId';
@@ -797,13 +846,13 @@ describe('ManageWorkBreakdownsComponent', () => {
         ],
       };
 
-      component.onSaveWbs(event);
+      component.onSavingWbs(event);
 
       expect(component.nodesToBeAdded).toEqual([wbsNode]);
     });
   });
 
-  it('onSaved() should not modify nodesToBeAdded and nodesToBeDeleted if the change type is not insert', () => {
+  it('onSaving() should not modify nodesToBeAdded and nodesToBeDeleted if the change type is not insert', () => {
     const event = {
       changes: [
         {
@@ -812,7 +861,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       ],
     };
 
-    component.gridOptions.onSaved(event);
+    component.gridOptions.onSaving(event);
 
     expect(component.nodesToBeAdded).toEqual([]);
     expect(component.nodesToBeDeleted).toEqual([]);
