@@ -224,7 +224,6 @@ describe('Audit Trail in Full Screen Takeoff', () => {
         beforeAll(async () => {
             await _navigationHelper.DirectlyTo(PagesResources.Customers);
             await _customerHelper.ChooseYourCompany(CompanySettingsResources.USCompany);
-            await _navigationHelper.DirectlyTo(PagesResources.CompanySettings);
             await _companySettingsHelper.selectIndustry(CompanySettingsResources.Electrical);
             await browser.sleep(2500);
             await _estimatesHelper.createNewEstimate(testEstimate);

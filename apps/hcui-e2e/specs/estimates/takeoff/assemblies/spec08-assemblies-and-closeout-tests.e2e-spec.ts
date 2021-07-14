@@ -37,7 +37,6 @@ describe('Full screen takeoff, Assemblies and closeout tests', () => {
         const expectedTotal = '$1,351.59';
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
-            await new NavigationHelper().DirectlyTo(PagesResources.CompanySettings);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await browser.sleep(2500);

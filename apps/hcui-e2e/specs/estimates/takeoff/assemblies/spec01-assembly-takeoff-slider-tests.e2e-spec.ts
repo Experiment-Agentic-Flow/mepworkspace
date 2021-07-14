@@ -34,7 +34,6 @@ describe('Full screen takeoff, Assembly takeoff slider tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'AssemblyTakeoffSliderTests', 'AssemblyTakeoffSliderId');
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
-            await new NavigationHelper().DirectlyTo(PagesResources.CompanySettings);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingPage().clickContinueWithoutDrawingButton();

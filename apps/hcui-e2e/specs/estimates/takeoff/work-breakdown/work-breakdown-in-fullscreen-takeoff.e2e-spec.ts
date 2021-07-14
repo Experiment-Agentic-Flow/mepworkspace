@@ -71,7 +71,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
     }
   });
 
-  /*describe('Swiss Company - Full screen takeoff page WBS Tests', () => {
+  describe('Swiss Company - Full screen takeoff page WBS Tests', () => {
     const testEstimate = _nameHandler.generateUniqueName(
       estimateSwissFrench,
       'Swiss-FullscreenTakeoff-WBS-Tests',
@@ -521,7 +521,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await _itemManagerHelper.DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
       await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
     });
-  }); // End of UK describe */
+  }); // End of UK describe 
 
   describe('US Electrical Company - Full screen takeoff page WBS Tests', () => {
     const testEstimate = _nameHandler.generateUniqueName(
@@ -532,7 +532,6 @@ describe('Full Screen Takeoff - WBS test cases', () => {
     beforeAll(async () => {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USCompany);
-      await _navigationHelper.DirectlyTo(PagesResources.CompanySettings);
       await _companySettingsHelper.selectIndustry(CompanySettingsResources.Electrical);
       await _estimatesHelper.createNewEstimate(testEstimate);
       await _drawingsPage.ClickContinueWithoutDrawingsLink();
