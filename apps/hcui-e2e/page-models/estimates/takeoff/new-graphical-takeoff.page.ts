@@ -25,8 +25,8 @@ export class NewGraphicalTakeoffPage {
       )).get(0);
   CircleShape = element(by.id('canvasToolCircle'));
   CommitButton = element(by.id('submitQuantityForm-takeoff-add-item'));
-  CreateAndCommitGraphicalButton = element(by.id('submitQuantityForm-takeoff-add-custom-item-graphical'));
-  CreateAndCommitFullScreenButton = element(by.id('submitQuantityForm-takeoff-add-custom-item-nongraphical'));
+  CreateAndCommitGraphicalButton = element(by.id('submitButton'));
+  CreateAndCommitFullScreenButton = element(by.id('submitButton'));
   CreateItemButton = element(by.id('commonButtonContainer'));
   ContentSource = element(by.id('contentSearchContainer')).element(by.id('content-sources'));
   ContentSourceToSelect = element.all(by.css('[class="ng-option-label"]'));

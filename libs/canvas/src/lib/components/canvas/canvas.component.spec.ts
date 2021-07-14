@@ -59,6 +59,7 @@ describe('CanvasComponent', () => {
     getActiveDrawingScale: () => null,
     bindObjectDecorations: () => null,
     saveObjects: () => null,
+    getLastCanvasPointer: () => {},
   };
 
   const translocoServiceStub: TranslocoService = <any>{

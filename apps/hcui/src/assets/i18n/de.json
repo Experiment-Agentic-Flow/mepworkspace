@@ -355,6 +355,7 @@
     "amp": "Kontoverwaltung",
     "myContent": "Meine Kataloge",
     "companySettings": "Unternehmenseinstellungen",
+    "graphicalTakeoffSettings": "Grafische Mengenermittlung Einstellungen",
     "contacts": "Kontakte",
     "sites": "Standorte"
   },
@@ -480,7 +481,7 @@
         "totalIndirectLaborCost": "Indirekte Arbeitskosten insgesamt",
         "deleteIndirectLabor": "Indirekte Arbeit löschen"
       },
-      "backToLabor":"[Bact to Labor]"
+      "backToLabor": "[Bact to Labor]"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Subunternehmergruppe hinzufügen",
@@ -632,7 +633,7 @@
     },
     "drawingScale": {
       "noScaleSet": "Kein Massstab gesetzt",
-      "isometricScaleName":"[Not To Scale / Isometric]",
+      "isometricScaleName": "[Not To Scale / Isometric]",
       "meters": "Meter",
       "feet": "Füße"
     },
@@ -681,7 +682,7 @@
     "itemDescriptionRequired": "Die Bezeichnung ist erforderlich",
     "priceValidationMessage": "Der Preis muss eine Zahl zwischen 0.00 und 99999.00 sein",
     "priceLaborValidationMessage": "Die Preis / Arbeitseinheit muss eine Zahl grösser als 0 sein",
-    "changeNotSavedMessage":"Änderungen konnten nicht gespeichert werden",
+    "changeNotSavedMessage": "Änderungen konnten nicht gespeichert werden",
     "grid": {
       "source": "Quelle",
       "catalogueNumber": "Katalognummer",
@@ -734,7 +735,11 @@
       "noAssemblyItems": "Keine Baugruppenelemente gefunden",
       "itemIs": "Artikel ist",
       "assemblyIs": "Baugruppe ist",
-      "sizeRequired": "Abmessung ist erforderlich"
+      "sizeRequired": "Abmessung ist erforderlich",
+      "addItemToAssembly": "Baugruppenelement hinzufügen",
+      "deleteAssemblyItem": "Baugruppenelement löschen",
+      "selectRowToDelete": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
+      "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
@@ -808,7 +813,7 @@
       "currentDrawing": "Aktuelle Zeichnung",
       "pan": "Schwenken",
       "zoomIn": "Vergrössern",
-      "zoomOut": "Verkleinern"   ,
+      "zoomOut": "Verkleinern",
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen"
@@ -831,7 +836,7 @@
       "chooseAScale": "Ein Masstab wählen",
       "setScale": "Masstab setzen",
       "or": "- ODER -",
-       "dimension": "Abmessung",
+      "dimension": "Abmessung",
       "unitOfMeasurement": "Masseinheit",
       "drawScale": "Manuelle Masstabs-Eingabe",
       "meters": "Meter",
@@ -1589,7 +1594,7 @@
     "removeItemTooltip": "Artikel entfernen",
     "importList": "Liste importieren"
   },
-  "leftNavigation":{
+  "leftNavigation": {
     "estimates": "Offerten",
     "drawings": "Zeichnungen",
     "systems": "Systeme",
@@ -1600,25 +1605,23 @@
     "rentalEquipment": "Mietausrüstung",
     "generalExpenses": "Allgemeine Kosten",
     "subContractors": "Subunternehmer",
-    "finalPricing":"Endgültige Preisgestaltung",
-    "myContent":"Meine Kataloge",
-    "contacts":"Kontakte",
-    "sites":"Standorte"
+    "finalPricing": "Endgültige Preisgestaltung",
+    "myContent": "Meine Kataloge",
+    "contacts": "Kontakte",
+    "sites": "Standorte"
   },
-  "userSettings":{
-    "title":"Settings",
-    "userSettings":"User Settings",
+  "userSettings": {
+    "title": "Settings",
+    "userSettings": "User Settings",
     "verticalLength": "Vertical Length",
-    "elevation":"Elevation",
-    "adder":"Adder",
-    "adderValue":"Adder Value",
-    "showOnCanvas":"Show On Drawing",
-    "enterOnlyNumber":"Enter only numbers",
+    "elevation": "Elevation",
+    "adder": "Adder",
+    "adderValue": "Adder Value",
+    "showOnCanvas": "Show On Drawing",
     "verticalLengthRequired": "Vertical Length is required",
     "adderValueRequired": "Adder Value is required",
     "showOnCanvasRequired": "Show On Drawing is required",
-    "minValueForAdderValue":"Minimum value should be 0",
-    "maxValueForAdderValue":"Maximum value should be 50",
+    "adderValueValidation": "[Adder value muss eine Zahl grösser oder gleich 0 sein]",
     "saveUserAppSettingsSuccess": "Saved successfully",
     "saveUserAppSettingsError": "Failed to save user app settings"
   },
