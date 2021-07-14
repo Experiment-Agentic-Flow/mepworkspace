@@ -1,6 +1,6 @@
 <header *transloco="let t; read: 'menu'">
   <div id="topNavigation" class="row nav fixed-top p-2">
-    <div class="col-2">
+    <div class="col-10">
       <img
         *ngIf="!currentTopBarElements.isMenuIconAndEstimateNameHidden"
         id="topNavigationHamburger"
@@ -12,10 +12,6 @@
         <div id="verticalLine"></div>
         <span id="estimateName">{{ selectedEstimate.name }}</span>
       </ng-container>
-    </div>
-    <div class="col-8">
-      <!-- TODO: Estimate / Contract name -->
-      <!-- <router-outlet name="nav-center"></router-outlet> -->
     </div>
     <!-- Leaving these commented in case logs/socket info would help development
           <div class="col-1 text-right">

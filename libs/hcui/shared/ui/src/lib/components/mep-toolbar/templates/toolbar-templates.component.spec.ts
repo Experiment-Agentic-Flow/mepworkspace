@@ -99,6 +99,33 @@ describe('ToolbarTemplatesComponent', () => {
       expect(component.actionResult).toBe('create');
     }));
 
+    [
+      { actionButtonId: 'deleteButton', actionKey: 'deleteAction'},
+      { actionButtonId: 'editButton', actionKey: 'editAction'},
+      { actionButtonId: 'addButton', actionKey: 'addAction'},
+      { actionButtonId: 'createButton', actionKey: 'createAction'},
+    ].forEach(testCase => {
+      it(`should invoke the toolbar items click event handler when the ${testCase.actionKey} item clicked`, () => {
+        const fixture = TestBed.createComponent(WrapperComponent);
+        const component = fixture.componentInstance;
+  
+        const toolbarItem = {
+          template: testCase.actionKey,
+          itemClicked: jasmine.createSpy('itemClicked')
+        };
+        component.toolbarItems = [
+          toolbarItem
+        ];
+  
+        fixture.detectChanges();
+  
+        const button = fixture.debugElement.nativeElement.querySelector(`#${testCase.actionButtonId}`) as HTMLElement;
+        button.click();
+  
+        expect(toolbarItem.itemClicked).toHaveBeenCalledWith(toolbarItem);
+      });
+    });
+
     it('should handle click event when common button is clicked', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
