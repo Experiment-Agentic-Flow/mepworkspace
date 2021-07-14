@@ -28,13 +28,14 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         expected: {
           dataField: 'catalog',
           alignment: 'left',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
           customCellTemplate: {
             templateName: 'sourceTemplate',
             component: SourceCellTemplateComponent,
           },
-          headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
-          allowEditing: false,
+          allowFiltering: true,
         },
       },
       {
@@ -45,16 +46,18 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
+          allowFiltering: true,
         },
       },
       {
         propertyName: 'itemDescription',
         expected: {
           dataField: 'itemDescription',
-          alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
+          allowFiltering: true,
+          width: 300,
         },
       },
       {
@@ -70,19 +73,20 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             templateName: 'workBreakdownEditTemplate',
             component: WorkBreakdownEditCellTemplateComponent,
           },
-          headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
           allowEditing: true,
+          allowFiltering: true,
         },
       },
       {
         propertyName: 'size',
         expected: {
           dataField: 'sizeString',
-          alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
+          alignment: 'left',
           allowSorting: false,
+          allowFiltering: true,
         },
       },
       {
@@ -96,6 +100,9 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
+          allowFiltering: true,
+          allowEditing: true,
+          editorOptions: { format: '#0.00', step: 0, showClearButton: true },
         },
       },
       {
@@ -106,6 +113,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
+          allowFiltering: true,
         },
       },
       {
@@ -119,7 +127,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
-          cssClass: 'read-only-cell'
+          allowFiltering: true,
         },
       },
       {
@@ -130,6 +138,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
+          allowFiltering: true,
         },
       },
       {
@@ -137,9 +146,10 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         expected: {
           dataField: 'labor',
           alignment: 'right',
-          cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
+          cellTemplate: 'precisionThreeCell',
           allowSorting: false,
+          allowFiltering: true,
         },
       },
       {
@@ -153,6 +163,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
+          allowFiltering: true,
         },
       },
       {
@@ -163,6 +174,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
+          allowFiltering: true,
         },
       },
       {
@@ -173,6 +185,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
+          allowFiltering: true,
         },
       },
     ];
@@ -196,8 +209,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     it('should return false when lineitem is an assembly and quantity is zero', () => {
       const eventArg = <any>{
         data: <any>{ isAssembly: true },
-        value: 0
-      }
+        value: 0,
+      };
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = <T>() => {
         return <any>'caption';
@@ -211,8 +224,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     it('should return true when lineitem is an assembly and quantity is non-zero', () => {
       const eventArg = <any>{
         data: <any>{ isAssembly: true },
-        value: 1
-      }
+        value: 1,
+      };
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = <T>() => {
         return <any>'caption';
@@ -226,8 +239,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     it('should return true when lineitem is not an assembly', () => {
       const eventArg = <any>{
         data: <any>{ isAssembly: false },
-        value: 0
-      }
+        value: 0,
+      };
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = <T>() => {
         return <any>'caption';
