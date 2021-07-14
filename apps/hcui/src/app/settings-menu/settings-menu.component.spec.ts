@@ -559,7 +559,6 @@ describe('SettingsMenuComponent', () => {
     expect(emits.length).toBe(1);
     expect(emits[0]).toEqual(true);
   });
-});
 
   it('should render the user settings menu with company settings and account management when TruEst_NewApplicationNavigation flag is true', () => {
     fixture = TestBed.createComponent(SettingsMenuComponent);
