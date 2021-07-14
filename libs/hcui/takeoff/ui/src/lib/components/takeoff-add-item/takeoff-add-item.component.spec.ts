@@ -238,6 +238,9 @@ describe('TakeoffAddItemComponent', () => {
     fixture.detectChanges();
 
     component.onCancelForm();
+    component.shouldDeselectRow.subscribe((response) => {
+      expect(response).toBe(true);
+    });
 
     expect(formCanceledSpy).toHaveBeenCalled();
   });
@@ -377,7 +380,10 @@ describe('TakeoffAddItemComponent', () => {
 
       component.quantity = 3;
       component.onFormSubmit();
-  
+      
+      component.shouldDeselectRow.subscribe((response) => {
+        expect(response).toBe(true);
+      });
       expect(component.isFormSubmitted).toBe(true);
     });
 
@@ -396,6 +402,9 @@ describe('TakeoffAddItemComponent', () => {
 
       component.onFormSubmit();
   
+      component.shouldDeselectRow.subscribe((response) => {
+        expect(response).toBe(true);
+      });
       expect(component.estimateLineItemSubmitted.emit).toHaveBeenCalled();
     });
   });
