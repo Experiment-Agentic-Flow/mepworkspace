@@ -529,8 +529,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           case TakeoffMode.NewCustomItem: //If you submitted from within the custom item mode, then re-init the takeoff for new custom item
             this.formSubmitted = false;
             this.newCustomItem = this.emptyNewCustomItemObject();
-            this.stateService.updateCustomItemSpinnerSource(false);
-            this.stateService.updateCustomItemSubmittedSource(true);
             this.stateService.clearSelectedLineItem();
             this.stateService.cancelCurrentTakeoff();
             break;
