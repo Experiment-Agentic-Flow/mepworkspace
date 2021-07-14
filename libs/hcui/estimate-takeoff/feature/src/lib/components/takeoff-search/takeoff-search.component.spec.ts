@@ -559,6 +559,46 @@ describe('TakeoffSearchComponent', () => {
       expect(estimateTakeoffFacade.updateAssemblyItem).toHaveBeenCalledWith(assemblyItem);
     });
   });
+
+  describe('Add Assembly Item', () => {
+    it('should display the assembly item search when the add assembly options was selected', () => {
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      component.onAddAssemblyItemClicked();
+      fixture.detectChanges();
+
+      const assemblyItemSearch = fixture.debugElement
+        .query(By.css('#estimate-takeoff-assembly-item-search'))
+        .nativeElement;
+
+      expect(assemblyItemSearch).toBeDefined();
+    });
+
+    it('should NOT display the assembly item search when the add assembly options has NOT been selected', () => {
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      fixture.detectChanges();
+
+      const assemblyItemSearch = fixture.debugElement
+        .query(By.css('#estimate-takeoff-assembly-item-search'))
+
+      expect(assemblyItemSearch).toBeNull();
+    });
+
+    it('should stop displaying the assembly item search when the search is closed', () => {
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      component.isAssemblyItemSearchActive = true;
+      fixture.detectChanges();
+
+      component.closeAssemblyItemSearch();
+      fixture.detectChanges();
+
+      const assemblyItemSearch = fixture.debugElement
+        .query(By.css('#estimate-takeoff-assembly-item-search'))
+
+      expect(assemblyItemSearch).toBeNull();
+    });
+  });
   
   it('should call createEstimateLineItemFromCatalog with activeDrawing details', () => {
     const stateService: StateService = TestBed.inject(StateService);
