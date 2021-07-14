@@ -12,7 +12,6 @@ import { debounceTime, distinctUntilChanged } from "rxjs/operators";
 export class CanvasSettingsComponent implements OnChanges {
 
   canvasSettingsForm: FormGroup;
-
   @Input() canvasSettingsViewModel: CanvasSettings;
   @Output() canvasSettingsChanged: EventEmitter<any> = new EventEmitter<any>();
 
@@ -29,7 +28,7 @@ export class CanvasSettingsComponent implements OnChanges {
   createFormObject() {
     this.canvasSettingsForm = this.formBuilder.group({
       verticalLength: [this.canvasSettingsViewModel.verticalLength, [Validators.required]],
-      adderValue: [this.canvasSettingsViewModel.adderValue, [Validators.required, Validators.pattern('^[0-9]*$'), Validators.max(50), Validators.min(0)]],
+      adderValue: [{ value: this.canvasSettingsViewModel.adderValue, disabled: this.canvasSettingsViewModel.verticalLength === 'Elevation' ? true : false }, [Validators.required, Validators.pattern('^(0|[1-9][0-9]{0,})?(\.[0-9]{1,2})?$'), Validators.min(0)]],
       showOnCanvas: [this.canvasSettingsViewModel.showOnCanvas, [Validators.requiredTrue]]
     });
 
@@ -37,11 +36,24 @@ export class CanvasSettingsComponent implements OnChanges {
 
   formValuesChanges() {
     this.canvasSettingsForm.valueChanges
-      .pipe(distinctUntilChanged(), debounceTime(500))
+      .pipe(distinctUntilChanged(), debounceTime(1000))
       .subscribe(data => {
         if (this.canvasSettingsForm.invalid) { return; }
-        this.canvasSettingsChanged.emit({ value: { canvasSettings: this.canvasSettingsForm.value } })
+         this.canvasSettingsChanged.emit({ value: { canvasSettings: this.canvasSettingsForm.value } })
       });
+  }
+
+  onVerticalLengthChange(e) {
+    if (e.target.value === 'Elevation') {
+      this.getAdderValueControl().setValue(this.canvasSettingsForm.value.adderValue ? this.canvasSettingsForm.value.adderValue : 0);
+      this.getAdderValueControl().disable({ onlySelf: true });
+    } else {
+      this.getAdderValueControl().enable();
+    }
+  }
+
+  private getAdderValueControl() {
+    return this.canvasSettingsForm.get('adderValue');
   }
 
 }

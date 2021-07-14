@@ -35,6 +35,7 @@ interface IMEPCanvas {
   getActiveDrawingScale: () => any;
   bindObjectDecorations: (objectsToBind?: Array<any>) => void;
   saveObjects: (objectsToSave: any[], options:any) => void;
+  getLastCanvasPointer: () => any;
 }
 
 const MEPCanvas: InjectionToken<IMEPCanvas> = new InjectionToken<IMEPCanvas>('MEPCanvas');
