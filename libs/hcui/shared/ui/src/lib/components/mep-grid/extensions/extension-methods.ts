@@ -4,6 +4,7 @@ import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 export interface MEPExtensionMethods {
   isCellManuallyChanged?: (cell: { data?: any; column?: dxDataGridColumn }) => boolean;
   showCellNotification?: (cell: { data?: any; column?: dxDataGridColumn }) => MEPCellNotificationOptions;
+  loadCellLookupData?: (cell: { data?: any; column?: dxDataGridColumn }) => any;
 }
 
 export const defaultCellManuallyChanged = (cell: { data?: any; column?: dxDataGridColumn }): boolean =>
