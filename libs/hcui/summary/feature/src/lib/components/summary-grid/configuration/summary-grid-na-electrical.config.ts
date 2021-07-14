@@ -19,7 +19,6 @@ export class SummaryGridNaElectricalConfig {
     });
     this.stateService.currencySymbol$.subscribe(symbol => {
       this.options.currencySymbol = symbol;
-      this.columnDefinitions.currencySymbol = symbol;
     });
     this.stateService.userId$.pipe(
       take(1),

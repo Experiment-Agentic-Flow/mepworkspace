@@ -12,7 +12,6 @@ import { take } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class SummaryGridColumnDefinition {
-  currencySymbol = '';
   isFeatureWbs;
 
   constructor(
@@ -133,7 +132,8 @@ export class SummaryGridColumnDefinition {
         component: SummaryNotficationCellTemplateComponent,
       },
       customizeText: (cellInfo: {value:number}) => this.localizeNumber(cellInfo.value, 2, 2),
-      caption: `${this.translocoService.translate('summary.grid.price')} (${this.currencySymbol})`,
+      caption: `${this.translocoService.translate('summary.grid.price')}`,
+      headerCellTemplate: 'currencyHeaderCell',
       allowFiltering: true,
       minWidth: 80,
     });
@@ -169,7 +169,8 @@ export class SummaryGridColumnDefinition {
         component: SummaryNotficationCellTemplateComponent,
       },
       customizeText: (cellInfo: {value:number}) => this.localizeNumber(cellInfo.value, 2, 2),
-      caption: `${this.translocoService.translate('summary.grid.netPrice')} (${this.currencySymbol})`,
+      caption: `${this.translocoService.translate('summary.grid.netPrice')}`,
+      headerCellTemplate: 'currencyHeaderCell',
       allowEditing: true,
       editorOptions: { format: '#0.00', step: 0 },
       validationRules: [
@@ -226,7 +227,8 @@ export class SummaryGridColumnDefinition {
     return createColumnOptions({
       alignment: 'right',
       dataField: 'priceTotal',
-      caption: `${this.translocoService.translate('summary.grid.totalPrice')} (${this.currencySymbol})`,
+      caption: `${this.translocoService.translate('summary.grid.totalPrice')}`,
+      headerCellTemplate: 'currencyHeaderCell',
       cellTemplate: 'precisionTwoCell',
       allowFiltering: true,
     });
