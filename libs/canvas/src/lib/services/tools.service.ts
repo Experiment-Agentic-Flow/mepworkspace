@@ -798,7 +798,6 @@ export class ToolsService implements OnDestroy {
             name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
             isAddition: false,
             groupId: '',
-            activeSymbolPath: '',
           },
           cssIcon: 'fas fa-grip-horizontal',
           enabled: true,
