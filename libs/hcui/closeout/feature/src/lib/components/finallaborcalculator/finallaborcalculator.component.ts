@@ -10,6 +10,7 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
 })
 export class FinallaborcalculatorComponent implements OnInit {
   _laborPricingModel: LaborPricingModel;
+  @Input() isV2Estimate = true;
 
   @Input() set laborPricingModel(value: LaborPricingModel){
     if(!this._laborPricingModel || this._laborPricingModel == undefined) {

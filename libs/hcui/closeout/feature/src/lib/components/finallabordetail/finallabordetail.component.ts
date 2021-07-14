@@ -10,6 +10,7 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
 })
 export class FinallabordetailComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;
+  @Input() isV2Estimate = true;
 
   laborPricing = this.closeoutFacade.laborPricing$
   isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
