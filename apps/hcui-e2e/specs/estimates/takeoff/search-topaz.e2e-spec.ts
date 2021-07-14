@@ -51,7 +51,7 @@ describe('Search Topaz', () => {
       await _itemManagerHelper.Cleanup();
       await _estimatesHelper.CreateFirstEstimate(_estimate);
       await _drawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
-      await _systemsPage.ClickNextBeginTakeoffButton();
+      await _navigationHelper.DirectlyTo(PagesResources.NewGraphicalTakeoff);
       await _newGraphicalTakeoffHelper.SearchForManufacturers(
         BranchWiringResources.OneEighthScale,
         SearchTopaz.ABB,
@@ -70,7 +70,7 @@ describe('Search Topaz', () => {
       await _itemManagerHelper.Cleanup();
       await _estimatesHelper.CreateFirstEstimate(_estimate);
       await _drawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
-      await _systemsPage.ClickNextBeginTakeoffButton();
+      await _navigationHelper.DirectlyTo(PagesResources.NewGraphicalTakeoff);
       await _newGraphicalTakeoffHelper.SearchForManufacturers(
         BranchWiringResources.OneEighthScale,
         SearchTopaz.HubbellIncorporated,
@@ -93,7 +93,7 @@ describe('Search Topaz', () => {
       await _itemManagerHelper.Cleanup();
       await _estimatesHelper.CreateFirstEstimate(_estimate);
       await _drawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
-      await _systemsPage.ClickNextBeginTakeoffButton();
+      await _navigationHelper.DirectlyTo(PagesResources.NewGraphicalTakeoff);
       await _newGraphicalTakeoffHelper.SearchForManufacturers(
         BranchWiringResources.OneEighthScale,
         SearchTopaz.Leviton,
@@ -112,7 +112,7 @@ describe('Search Topaz', () => {
       await _itemManagerHelper.Cleanup();
       await _estimatesHelper.CreateFirstEstimate(_estimate);
       await _drawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
-      await _systemsPage.ClickNextBeginTakeoffButton();
+      await _navigationHelper.DirectlyTo(PagesResources.NewGraphicalTakeoff);
       await _newGraphicalTakeoffHelper.SearchForManufacturers(
         BranchWiringResources.OneEighthScale,
         SearchTopaz.TrimbleGeneric,
@@ -135,7 +135,7 @@ describe('Search Topaz', () => {
       await _itemManagerHelper.Cleanup();
       await _estimatesHelper.CreateFirstEstimate(_estimate);
       await _drawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
-      await _systemsPage.ClickNextBeginTakeoffButton();
+      await _navigationHelper.DirectlyTo(PagesResources.NewGraphicalTakeoff);
       await _newGraphicalTakeoffHelper.SearchForManufacturersAndFilter(
         BranchWiringResources.OneEighthScale,
         SearchTopaz.ABB,
@@ -154,7 +154,7 @@ describe('Search Topaz', () => {
       await _itemManagerHelper.Cleanup();
       await _estimatesHelper.CreateFirstEstimate(_estimate);
       await _drawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
-      await _systemsPage.ClickNextBeginTakeoffButton();
+      await _navigationHelper.DirectlyTo(PagesResources.NewGraphicalTakeoff);
       await _newGraphicalTakeoffHelper.SearchForManufacturersAndFilter(
         BranchWiringResources.OneEighthScale,
         SearchTopaz.HubbellIncorporated,
@@ -177,7 +177,7 @@ describe('Search Topaz', () => {
       await _itemManagerHelper.Cleanup();
       await _estimatesHelper.CreateFirstEstimate(_estimate);
       await _drawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
-      await _systemsPage.ClickNextBeginTakeoffButton();
+      await _navigationHelper.DirectlyTo(PagesResources.NewGraphicalTakeoff);
       await _newGraphicalTakeoffHelper.SearchForManufacturersAndFilter(
         BranchWiringResources.OneEighthScale,
         SearchTopaz.Leviton,
@@ -196,7 +196,7 @@ describe('Search Topaz', () => {
       await _itemManagerHelper.Cleanup();
       await _estimatesHelper.CreateFirstEstimate(_estimate);
       await _drawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
-      await _systemsPage.ClickNextBeginTakeoffButton();
+      await _navigationHelper.DirectlyTo(PagesResources.NewGraphicalTakeoff);
       await _newGraphicalTakeoffHelper.SearchForManufacturersAndFilter(
         BranchWiringResources.OneEighthScale,
         SearchTopaz.TrimbleGeneric,
