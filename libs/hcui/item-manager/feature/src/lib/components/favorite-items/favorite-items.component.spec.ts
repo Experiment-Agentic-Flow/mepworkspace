@@ -207,7 +207,7 @@ describe('FavoriteItemsComponent', () => {
         }
       };
 
-      const searchItemAdded = { 
+      const searchItemAdded = {
         providerKey: '',
           data: {
             id: 'id',
@@ -284,6 +284,31 @@ describe('FavoriteItemsComponent', () => {
       component.setToolbarItems();
 
       expect(translateSpy).toHaveBeenCalledWith('toolbarTemplates.removeItemTooltip');
+    });
+
+    it('should get the seed tooltip for create if isSeedData is true', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      component.selectedFavorite = {isSeedData: true} as any;
+
+      component.setToolbarItems();
+
+      expect(translateSpy).toHaveBeenCalledWith('itemManager.favorites.seed.disabledButton');
+      // Called for delete tooltip, create text and create tooltip
+      expect(translateSpy).toHaveBeenCalledTimes(3);
+    });
+
+    it('should not call translate for create if isSeedData is false', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      component.selectedFavorite = {isSeedData: false} as any;
+
+      component.setToolbarItems();
+
+      // Called for delete tooltip and create text
+      expect(translateSpy).toHaveBeenCalledTimes(2);
     });
 
     it('should set isSeedData to true on add and remove templates if isSeedData is true', () => {
