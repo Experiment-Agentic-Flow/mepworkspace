@@ -20,7 +20,7 @@ describe('AzureSignalrService', () => {
     }));
 
   it('should be created', () => {
-    const service: AzureSignalRService = TestBed.get(AzureSignalRService);
+    const service: AzureSignalRService = TestBed.inject(AzureSignalRService);
     expect(service).toBeTruthy();
   });
 
