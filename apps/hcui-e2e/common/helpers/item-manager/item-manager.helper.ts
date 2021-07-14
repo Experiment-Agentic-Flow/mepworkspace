@@ -679,8 +679,7 @@ export class ItemManagerHelper {
   }
 
   public async EditItem(region, initialData, editedData) {
-    await this.HeaderPage.ClickUserSettings();
-    await this.HeaderPage.ClickItemManagerLink();
+    await this.NavigateToMyContent();
     await browser.sleep(3000);
     await this.DisplayAddNewItemListModal();
     await this.ModalHelper.AddNewItemList(CustomItemListsResources.CustomItemList1);
@@ -940,9 +939,10 @@ export class ItemManagerHelper {
   }
 
   public async NavigateToMyContent() {
-    await this.HeaderPage.ClickUserSettings();
+    /*await this.HeaderPage.ClickUserSettings();
     await browser.sleep(3000);
-    await this.HeaderPage.ClickItemManagerLink();
+    await this.HeaderPage.ClickItemManagerLink();*/
+    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
     await browser.sleep(3000);
   }
 

@@ -52,9 +52,10 @@ describe('Create new item', () => {
       await browser.sleep(3000);
       await _itemManagerHelper.Cleanup();
       await browser.sleep(3000);
-      await _headerPage.ClickUserSettings();
+      await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+      /*await _headerPage.ClickUserSettings();
       await browser.sleep(3000);
-      await _headerPage.ClickItemManagerLink();
+      await _headerPage.ClickItemManagerLink();*/
       await browser.sleep(3000);
       await _itemManagerHelper.DisplayAddNewItemListModal();
       await browser.sleep(3000);
