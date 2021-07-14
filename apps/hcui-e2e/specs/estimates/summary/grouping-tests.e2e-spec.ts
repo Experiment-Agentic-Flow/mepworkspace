@@ -18,6 +18,7 @@ import { SummaryGroupByColumns } from "../../../page-models/estimates/summary/su
 import { CompanySettingsHelper } from "../../../common/helpers/company-settings/company-settings.helper";
 import { SwissGroupedByManufacturerDBItem1, SwissGroupedByManufacturerDBItem2, UKGroupedByItemTypeDBItem1, UKGroupedByItemTypeDBItem2 } from "../../../common/data-setup/estimates/takeoff/db-items.data";
 import { AssembliesTest1Data } from "../../../common/data-setup/estimates/takeoff/assemblies.data";
+import { DrawingPage } from "../../../page-models/estimates/drawings/drawings.page";
 
 describe('Full screen takeoff , Summary and grouping items tests', () => {
     beforeAll(async () => {
@@ -36,12 +37,13 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.SwissCompany);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new DrawingPage().clickContinueWithoutDrawingButton();
+            await new EstimateTakeoffPage().clickCustomItemButton();
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItemWith0Price);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItemWith0Labor);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.IGH, '4503856', '10.00');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.IGH, '10343700', '10.00');
-            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
             await new AddGroupingContainerPage().groupByColumn(SummaryGroupByColumns.Manufacturer);
         })
 
@@ -88,12 +90,17 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         })
 
         it('should display correct total price on the footer of the summary page', async () => {
-            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('CHF 12’674.60');
+            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('CHF 12’824.60');
         })
 
         it('should display correct total labor on the footer of the summary page', async () => {
             expect(await new SummaryPage().getFooterLaborTotal()).toEqual('10.000');
         })
+
+        afterAll(async () => {
+             await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+         })
+ 
 
     })
 
@@ -103,13 +110,14 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers)
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKCompany);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new DrawingPage().clickContinueWithoutDrawingButton();
+            await new EstimateTakeoffPage().clickCustomItemButton();
             await browser.sleep(1500);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItem1);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItem2);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Luckins, 'ACONLED/FBEND', '34.00');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Luckins, 'EPB110010', '34.00');
-            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
             await new AddGroupingContainerPage().groupByColumn(SummaryGroupByColumns.ItemType);
             await browser.sleep(3000);
         })
@@ -173,9 +181,11 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers)
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
+            await new NavigationHelper().DirectlyTo(PagesResources.CompanySettings);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new DrawingPage().clickContinueWithoutDrawingButton();
+            await new EstimateTakeoffPage().clickCustomItemButton();
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel 4 x Beam Clamp + Bolt + Washer', '2.00');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, 'BH-502', '10.00');
             await new EstimateTakeoffPage().clickNextSummaryButton();

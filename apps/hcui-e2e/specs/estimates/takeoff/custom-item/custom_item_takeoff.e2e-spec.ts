@@ -47,7 +47,7 @@ describe('Custom item in full screen takeoff', () => {
     });
 
     it('verify navigation to new fullscreen takeoff page for without drawings', async () => {
-      await _drawingsPage.ClickNextBeginTakeoffButton();
+      await _drawingsPage.ClickContinueWithoutDrawingsLink();
       expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimate-takeoff/audit-trail');
     });
 
@@ -265,7 +265,7 @@ describe('Custom item in full screen takeoff', () => {
     }); 
 
     it('verify navigation to new fullscreen takeoff page for without drawings', async () => {
-      await _drawingsPage.ClickNextBeginTakeoffButton();
+      await _drawingsPage.ClickContinueWithoutDrawingsLink();
       expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimate-takeoff/audit-trail');
     });
 
@@ -495,19 +495,20 @@ describe('Custom item in full screen takeoff', () => {
     afterAll(async () => {
       await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
     });
-  });
+  }); 
 
   describe('US Electrical Company - Full screen takeoff - Custom Item page Tests', () => {
     const testEstimate = _nameHandler.generateUniqueName(estimateUS, 'US-Electrical CustomItemTests', 'CustomItemsId');
     beforeAll(async () => {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USCompany);
+      await _navigationHelper.DirectlyTo(PagesResources.CompanySettings);
       await _companySettingsHelper.selectIndustry(CompanySettingsResources.Electrical);
       await _estimatesHelper.createNewEstimate(testEstimate);
     });
 
     it('verify navigation to new fullscreen takeoff page for without drawings', async () => {
-      await _drawingsPage.ClickNextBeginTakeoffButton();
+      await _drawingsPage.ClickContinueWithoutDrawingsLink();
       expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimate-takeoff/audit-trail');
     });
 

@@ -33,6 +33,7 @@ describe('Full screen takeoff, Commit assemblies tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'CommitAssembliesTests', 'CommitAssembliesTestsId');
         beforeAll(async (done) => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
+            await new NavigationHelper().DirectlyTo(PagesResources.CompanySettings);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await browser.sleep(1500);

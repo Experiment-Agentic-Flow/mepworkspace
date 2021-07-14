@@ -13,6 +13,7 @@ import { NotificationsFilterPopup, SummaryPage } from "../../../page-models/esti
 import { EstimateTakeoffPage } from "../../../page-models/estimates/takeoff/estimate-takeoff.page";
 import { CompanySettingsHelper } from "../../../common/helpers/company-settings/company-settings.helper";
 import { NotificationsFor, NotificationsHelper } from "../../../common/helpers/estimates/summary/notifications.helper";
+import { DrawingPage } from "../../../page-models/estimates/drawings/drawings.page";
 
 describe('Full screen takeoff , Custom Item, missing labor and summary tests', () => {
     beforeAll(async () => {
@@ -31,7 +32,8 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.SwissCompany);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new DrawingPage().clickContinueWithoutDrawingButton();
+            await new EstimateTakeoffPage().clickCustomItemButton();
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItemWith0Price);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItemWith0Labor);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);
@@ -76,7 +78,8 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
             await new NavigationHelper().DirectlyTo(PagesResources.Customers)
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKCompany);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new DrawingPage().clickContinueWithoutDrawingButton();
+            await new EstimateTakeoffPage().clickCustomItemButton();
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItemWith0Price);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItemWith0Labor);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);
@@ -120,10 +123,13 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers)
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
+            await new NavigationHelper().DirectlyTo(PagesResources.CompanySettings);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await browser.sleep(1500);
-            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new DrawingPage().clickContinueWithoutDrawingButton();
+            await browser.sleep(1000);
+            await new EstimateTakeoffPage().clickCustomItemButton();
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItemWith0Price);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItemWith0Labor);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);

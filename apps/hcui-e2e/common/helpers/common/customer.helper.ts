@@ -12,6 +12,6 @@ export class CustomerHelper {
     await this.CustomersPage.SelectCompany(company);
     await browser.sleep(3000);
     await this.CustomersPage.ClickContinueButton();
-    await browser.sleep(5000);
+    await browser.sleep(10000);
   }
 } // end CustomerHelper

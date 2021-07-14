@@ -33,7 +33,6 @@ export class EstimateTakeoffPage {
     createAndTakeoffSliderPanel = element(by.id('customItemSidePanel'));
     customItemGrid = element(by.id('mepGrid'));
     auditTrailButton = element(by.id('estimateTakeoffAuditTrail'));
-
     customItemButton = element(by.id('estimateTakeoffCustomItem'));
     searchButton = element(by.id('estimateTakeoffSearch'));
     takeoffButton = element(by.id('add-search-item'));
