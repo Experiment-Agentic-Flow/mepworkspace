@@ -30,7 +30,7 @@ describe('SharedSettingsStateService', () => {
     it('should provide allSymbolPoints$ value based on symbol points load', () => {
       const symbolPoints = [{id: '1', name: 'primary', tags: '', url: '', fileType: 'svg'}];
       const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
-      symbolPointsFacadeStub.allSymbolPoints$ = hot('a', { a: { symbolPoints: symbolPoints } });
+      symbolPointsFacadeStub.allSymbolPoints$ = hot('a', { a: symbolPoints });
       const subject = TestBed.inject(SharedSettingsStateService);
       expect(subject.allSymbolPoints$).toBeObservable(hot('a', { a: symbolPoints }));
     })
@@ -40,7 +40,7 @@ describe('SharedSettingsStateService', () => {
     it('should provide selectedSymbolPointIds$ value based on symbol points load', () => {
       const selectedSymbolPointIDs = ['1','2'];
       const sharedSettingsFacadeStub = TestBed.inject(SharedSettingsFacade) as SharedSettingsFacade;
-      sharedSettingsFacadeStub.selectedSymbolPointIds$ = hot('a', { a: { selectedSymbolPointIDs: selectedSymbolPointIDs } });
+      sharedSettingsFacadeStub.selectedSymbolPointIds$ = hot('a', { a: selectedSymbolPointIDs });
       const subject = TestBed.inject(SharedSettingsStateService);
       expect(subject.selectedSymbolPointIds$).toBeObservable(hot('a', { a: selectedSymbolPointIDs }));
     })
