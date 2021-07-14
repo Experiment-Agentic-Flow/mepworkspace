@@ -45,12 +45,12 @@ describe('SymbolPoints Selectors', () => {
       const result = symbolPointsQuery.getSymbolPoints(stateNotLoaded);
       expect(result).toBeNull();
     })
-    it('getSymbolPointsStatus should return status as true if all symbol points loaded', ()=> {
-      const result = symbolPointsQuery.getSymbolPointsStatus(state);
+    it('getSymbolPointsLoaded should return status as true if all symbol points loaded', ()=> {
+      const result = symbolPointsQuery.getSymbolPointsLoaded(state);
       expect(result).toBeTruthy();
     });
-    it('should call getSymbolPointsStatus when all symbol points null and loaded is false', ()=> {
-      const result = symbolPointsQuery.getSymbolPointsStatus(stateNotLoaded);
+    it('should call getSymbolPointsLoaded when all symbol points null and loaded is false', ()=> {
+      const result = symbolPointsQuery.getSymbolPointsLoaded(stateNotLoaded);
       expect(result).toBeFalsy();
     })
   });

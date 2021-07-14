@@ -11,16 +11,6 @@ describe('SymbolPoints Reducer', () => {
 
   beforeEach(() => {});
 
-
-  describe('unknown action', () => {
-    it('should return the previous state', () => {
-      const action = {} as any;
-      const result = reducer(initialState, action);
-      expect(result).toBe(initialState);
-    });
-  });
-
-
   describe('loadSymbolPointsSuccess', () => {
     it('should set loadSymbolPointsSuccess and loadedSelectedSymbolPoints to true', () => {
       const mockPayload: SymbolPoint[] = [{id: '1', name: 'primary', tags: [], url: '', fileType: ''}];
@@ -37,6 +27,14 @@ describe('SymbolPoints Reducer', () => {
       const result: SymbolPointsState = reducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.symbolPoints).toEqual([]);
+    });
+  });
+  
+  describe('unknown action', () => {
+    it('should return the previous state', () => {
+      const action = {} as any;
+      const result = reducer(initialState, action);
+      expect(result).toBe(initialState);
     });
   });
   

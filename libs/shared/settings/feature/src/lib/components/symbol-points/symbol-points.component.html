@@ -1,7 +1,7 @@
 <h3>Symbol Points</h3>
-<div id="#symbolPointsList">
-    <dx-list #list
-       id="list"
+<div id="#symbolPointsList" *ngIf="(symbolPoints$ | async)">
+    <dx-list #symbolPointList
+       id="symbolPointList"
        [dataSource]="symbolPointsDataSource"
        [searchEnabled]="true"
        itemTemplate="item"

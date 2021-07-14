@@ -47,7 +47,7 @@ export class UserSettingsService {
     return this.httpClient.get(this.env.symbolPointsURI + '/UserSetting?api-version=V3');
   }
 
-  saveSelectedSymbolPoints(selectedIDs){
+  saveSelectedSymbolPoints(selectedIDs: string[]){
     return this.httpClient.post(this.env.symbolPointsURI + '/UserSetting?api-version=V3', {chosenSymbolPointIds: selectedIDs})
   }
 

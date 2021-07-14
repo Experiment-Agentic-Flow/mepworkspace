@@ -26,27 +26,27 @@ describe('SharedSettingsStateService', () => {
     });
   });
 
-  fdescribe('allSymbolPoints$', () => {
+  describe('allSymbolPoints$', () => {
     it('should provide allSymbolPoints$ value based on symbol points load', () => {
       const symbolPoints = [{id: '1', name: 'primary', tags: '', url: '', fileType: 'svg'}];
       const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
-      symbolPointsFacadeStub.allSymbolPoints$ = hot('a', { a: { symbolPoints: symbolPoints } });
+      symbolPointsFacadeStub.allSymbolPoints$ = hot('a', { a: symbolPoints});
       const subject = TestBed.inject(SharedSettingsStateService);
       expect(subject.allSymbolPoints$).toBeObservable(hot('a', { a: symbolPoints }));
     })
   });
 
-  fdescribe('selectedSymbolPointIds$', () => {
+  describe('selectedSymbolPointIds$', () => {
     it('should provide selectedSymbolPointIds$ value based on symbol points load', () => {
       const selectedSymbolPointIDs = ['1','2'];
       const sharedSettingsFacadeStub = TestBed.inject(SharedSettingsFacade) as SharedSettingsFacade;
-      sharedSettingsFacadeStub.selectedSymbolPointIds$ = hot('a', { a: { selectedSymbolPointIDs: selectedSymbolPointIDs } });
+      sharedSettingsFacadeStub.selectedSymbolPointIds$ = hot('a', { a: selectedSymbolPointIDs });
       const subject = TestBed.inject(SharedSettingsStateService);
       expect(subject.selectedSymbolPointIds$).toBeObservable(hot('a', { a: selectedSymbolPointIDs }));
     })
   });
   
-  fit('should call loadSymbolPointIDs on loadAllSymbolPoints()', () => {
+  it('should call loadSymbolPointIDs on loadAllSymbolPoints()', () => {
     const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
     const service: SharedSettingsStateService  = TestBed.inject(SharedSettingsStateService)
     spyOn(symbolPointsFacadeStub, 'loadSymbolPointIDs').and.callThrough();
@@ -54,7 +54,7 @@ describe('SharedSettingsStateService', () => {
     expect(symbolPointsFacadeStub.loadSymbolPointIDs).toHaveBeenCalled();
   });
 
-  fit('should call loadSelectedSymbolPointIds on loadSelectedSymbolPointIds()', () => {
+  it('should call loadSelectedSymbolPointIds on loadSelectedSymbolPointIds()', () => {
     const sharedSettingsFacadeStub = TestBed.inject(SharedSettingsFacade) as SharedSettingsFacade;
     const service: SharedSettingsStateService  = TestBed.inject(SharedSettingsStateService)
     spyOn(sharedSettingsFacadeStub, 'loadSelectedSymbolPointIds').and.callThrough();
@@ -62,7 +62,7 @@ describe('SharedSettingsStateService', () => {
     expect(sharedSettingsFacadeStub.loadSelectedSymbolPointIds).toHaveBeenCalled();
   });
 
-  fit('should call saveSelectedSymbolPointIds on updateSelectedSymbolPointIds()', () => {
+  it('should call saveSelectedSymbolPointIds on updateSelectedSymbolPointIds()', () => {
     const sharedSettingsFacadeStub = TestBed.inject(SharedSettingsFacade) as SharedSettingsFacade;
     const service: SharedSettingsStateService  = TestBed.inject(SharedSettingsStateService)
     spyOn(sharedSettingsFacadeStub, 'saveSelectedSymbolPointIds').and.callThrough();

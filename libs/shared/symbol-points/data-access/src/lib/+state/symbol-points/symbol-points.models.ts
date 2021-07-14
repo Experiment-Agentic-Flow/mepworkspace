@@ -2,14 +2,14 @@
  * Interface for the 'SymbolPoints' data
  */
 export interface SymbolPointsEntity {
-  id: string | number; // Primary ID
+  id: string | number; 
 }
 
 export interface SymbolPoint {
-  id:string,
+  id: string,
   name: string,
   fileType: string,
-  isChecked?: boolean,
   tags: [],
   url: string
 }
+

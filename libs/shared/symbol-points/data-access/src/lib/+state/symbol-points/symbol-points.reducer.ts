@@ -11,11 +11,13 @@ export const SYMBOL_POINTS_FEATURE_KEY = 'symbolPoints';
 export interface SymbolPointsState {
   loaded: boolean,
   symbolPoints: SymbolPoint[],
+  failure: boolean
 }
 
 export const initialState: SymbolPointsState = {
   loaded: false,
   symbolPoints:[],
+  failure: false
 }
 export interface SymbolPointsPartialState {
   readonly [SYMBOL_POINTS_FEATURE_KEY]: SymbolPointsState;
@@ -26,20 +28,6 @@ export const symbolPointsAdapter: EntityAdapter<SymbolPointsEntity> = createEnti
 
 const symbolPointsReducer = createReducer(
   initialState,
-  // on(SymbolPointsActions.loadSymbolPoints, (state) => ({ ...state, loaded: false, error: null })),
-  
-  // on(SymbolPointsActions.loadSymbolPointIDsSuccess, (state, action) => ({
-  //   ...state,
-  //   symbolIDs: action.payload,
-  //   loadedSymbolIDs: true,
-   
-  // })),
-  // on(SymbolPointsActions.loadSymbolPointIDsFailure, (state) => ({
-  //   ...state,
-  //   loadedSymbolIDs: false,
-  // })),
-
-
   on(SymbolPointsActions.loadSymbolPointsSuccess, (state, action) => {
     return {
       ...state,
@@ -51,7 +39,7 @@ const symbolPointsReducer = createReducer(
   on(SymbolPointsActions.loadSymbolPointsFailure, (state) => {
     return {
       ...state,
-      loaded: false
+      failure: true
     };
   }),
 );

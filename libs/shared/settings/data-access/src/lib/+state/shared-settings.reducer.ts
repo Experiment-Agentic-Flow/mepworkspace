@@ -7,7 +7,7 @@ export const SHARED_SETTINGS_FEATURE_KEY = 'sharedSettings';
 export interface UserAppSettingsState {
   userAppDataLoaded: boolean;
   userAppSettings: UserAppData;
-  selectedSymbolPointIds: any [],
+  selectedSymbolPointIds: string[],
   loadedSelectedSymbolPointIds: boolean,
   loadedupdatedSymbolPointIds:boolean
 }

@@ -16,7 +16,6 @@ export class SharedSettingsFacade {
   canvasSettings$ = this.store.select(sharedSettingsQuery.getCanvasSettings);
   polarSettings$ = this.store.select(sharedSettingsQuery.getPolarSettings);
 
-  //user selected symbol points
   selectedSymbolPointIds$ = this.store.select(sharedSettingsQuery.getSelectedSymbolPointIds);
   LoadSelectedSymbolPointIds$ = this.store.select(sharedSettingsQuery.getSelectedSymbolPointIdsStatus);
 

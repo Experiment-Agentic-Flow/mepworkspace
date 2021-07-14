@@ -52,7 +52,7 @@ export const LoadUserAppSettings = createAction(
     UserSettingsActionTypes.LoadSelectedSymbolPointIds
   );
 
-  export class RequestInitialSelectedSymbolPointIDs implements Action {
+  export class RequestSelectedSymbolPointIDs implements Action {
     readonly type = UserSettingsActionTypes.LoadSelectedSymbolPointIds
   }
   

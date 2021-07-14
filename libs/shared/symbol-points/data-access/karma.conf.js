@@ -15,7 +15,6 @@ module.exports = function (config) {
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/shared/-symbol-points/data-access'),
       dir: join(__dirname, '../../../../testreports/shared-symbol-points-data-access/coverage'),
       thresholds: {
         emitWarning: false,
