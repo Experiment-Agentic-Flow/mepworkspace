@@ -3,7 +3,6 @@
     [canvasContextMenuCommands]="takeoffCanvasContextMenuCommands"
     (scaleChanged)="onScaleChanged($event)"
     (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
-    (afterCalibrationComplete)="onCalibrateComplete($event)"
     (runEnded)="endRun()"
     (canvasAnnotationsUpdated)="updateAnnotationGroup($event)"
     (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
@@ -49,6 +48,7 @@
     [estimateIndustry$]="this.stateService.estimateIndustry$"
     [shouldDeselectRow]="shouldDeselectCustomItemRow"
     [takeoffMode]="takeoffMode"
+    [searchOptions]="contentSearchOptions"
     (close)="closeActiveBottomPanel()"
     (customItemChanged)="handleCustomItemChanged($event)"
     (customItemFormUpdated)="handleCustomItemFormUpdated($event)"
@@ -57,6 +57,7 @@
     (customItemSelected)="handleCustomItemSelected($event)"
     (customItemFormCancelled)="onCancelForm()"
     (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
+    (searchReady)="onSearchReady($event)"
   >
   </takeoff-bottom-panel>
 </div>
@@ -73,7 +74,7 @@
   (formCanceled)="onCancelForm()"
   [selectedWbsNode]="selectedWbsNode$ | async"
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
-  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 40px)' : 'calc(100% - 48px)'"
+  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 88px)' : 'calc(100% - 96px)'"
   [wbsNodes]="wbsNodes$ | async"
   [featureWbs]="featureWbs"
   [takeoffMode]="takeoffMode"
@@ -87,12 +88,27 @@
   [userId]="userId"
   [sizes]="sizes$ | async"
   (sizeChanged)="onSizeChanged($event)"
+  (assemblyItemChanged)="onAssemblyItemChanged($event)"
+  (addAssemblyItemClicked)="onAddAssemblyItemClicked()"
+  [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ |async"
 ></mep-takeoff-add-item>
 
 <mep-manage-work-breakdowns
   class="manage-work-breakdowns"
   *ngIf="isBaseManageWbsEnabled$ | async"
   [isSliderOpened]="isManageWbsSliderOpened$ | async"
-  [panelTopPosition]="'48px'"
-  [panelHeight]="'calc(100% - 48px)'"
+  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
+  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 40px)' : 'calc(100% - 48px)'"
 ></mep-manage-work-breakdowns>
+
+<mep-slider-panel *ngIf="isAssemblyItemSearchActive"
+    id="graphical-takeoff-assembly-item-search"
+    direction="bottom"
+    [canTrapFocus]="true"
+    [isOpen]="isAssemblyItemSearchActive"
+    (close)="closeAssemblyItemSearch()"
+    [panelHeight]="'60%'"
+    [panelWidth]="'100%'"
+    [showCloseBtn]="true"
+    [isHeaderHidden]="false"
+  ></mep-slider-panel>

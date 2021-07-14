@@ -74,16 +74,6 @@ describe('ApplicationSettings Selectors', () => {
     expect(result).toBeNull();
   });
 
-  it('getUserAppData should return the user app settings object', () => {
-    const result = applicationSettingsQuery.getUserAppData(storeState);
-    expect(result).not.toBeNull();
-  });
-
-  it('getUserAppDataLoaded should return the "userAppDataLoaded" status', () => {
-    const result = applicationSettingsQuery.getUserAppDataLoaded(storeState);
-    expect(result).toBeFalsy();
-  });
-
   it('getIsValidRegion should return true when the region is not null or undefined', () => {
     const result = applicationSettingsQuery.getIsValidRegion(storeState);
 

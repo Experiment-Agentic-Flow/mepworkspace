@@ -1,0 +1,55 @@
+<div class="canvas-settings" id="canvas-settings" *transloco="let t">
+  <form [formGroup]="canvasSettingsForm" novalidate class="settings-form" *ngIf="canvasSettingsForm">
+
+    <div class="form-group">
+      <label>{{ t('canvasSettings.verticalLength')}}<span class="text-danger" *ngIf="canvasSettingsForm.get('verticalLength').errors && 
+                          canvasSettingsForm.get('verticalLength').hasError('required')">*</span></label>
+      <div>
+        <input type="radio" class=" vertical-length" value="Elevation" formControlName="verticalLength" (change)="onVerticalLengthChange($event)"
+          [ngClass]="{ 'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.get('verticalLength').errors?.required}">
+        <span class="label-text">{{ t('canvasSettings.elevation') }}</span>
+        <div class="margin-top">
+          <input type="radio" class="vertical-length" value="Adder" formControlName="verticalLength" (change)="onVerticalLengthChange($event)"
+            [ngClass]="{ 'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.get('verticalLength').errors?.required}">
+          <span class="label-text">{{ t('canvasSettings.adder') }}</span>
+        </div>
+      </div>
+      <div *ngIf="!canvasSettingsForm.pristine && canvasSettingsForm.get('verticalLength').errors" class="invalid">
+        {{ t('canvasSettings.verticalLengthRequired') }}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>{{ t('canvasSettings.adderValue') }} <span class="text-danger" *ngIf="canvasSettingsForm.get('adderValue').errors && 
+                              canvasSettingsForm.get('adderValue').hasError('required')">*</span></label>
+      <dx-number-box #adderValue id="adderValue" class="form-control adderValue"
+        [placeholder]="t('canvasSettings.adderValue')" valueChangeEvent="keyup" formControlName="adderValue"
+        [ngClass]="{ 'is-invalid':  !canvasSettingsForm.pristine && canvasSettingsForm.get('adderValue').errors }"
+        format="#,##0.##">
+      </dx-number-box>
+      <div *ngIf=" !canvasSettingsForm.pristine && canvasSettingsForm.get('adderValue').errors"
+        class="invalid-feedback">
+        <div *ngIf="canvasSettingsForm.get('adderValue').errors.required">{{ t('canvasSettings.adderValueRequired') }}
+        </div>
+        <div
+          *ngIf="canvasSettingsForm.get('adderValue').errors.pattern || canvasSettingsForm.get('adderValue').errors.min">
+          {{ t('canvasSettings.adderValueValidation')}}</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>{{ t('canvasSettings.showOnCanvas') }} <span class="text-danger" *ngIf="canvasSettingsForm.get('showOnCanvas').errors && 
+                              canvasSettingsForm.get('showOnCanvas').hasError('required')">*</span></label>
+      <div>
+        <input type="checkbox" id="show-on-drawing" class="form-control show-on-drawing" formControlName="showOnCanvas"
+          [ngClass]="{ 'is-invalid': !canvasSettingsForm.pristine &&  canvasSettingsForm.get('showOnCanvas').errors }">
+        <div *ngIf="!canvasSettingsForm.pristine && canvasSettingsForm.get('showOnCanvas').errors"
+          class="invalid-feedback">
+          <div *ngIf="canvasSettingsForm.get('showOnCanvas').errors.required"> {{ t('canvasSettings.showOnCanvasRequired')
+            }}</div>
+        </div>
+
+      </div>
+    </div>
+  </form>
+</div>

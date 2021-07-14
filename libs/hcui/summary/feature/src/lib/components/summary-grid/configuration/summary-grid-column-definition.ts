@@ -55,6 +55,18 @@ export class SummaryGridColumnDefinition {
     });
   }
 
+  get drawing(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'drawingId',
+      caption: this.translocoService.translate('summary.grouping.drawing'),
+      visible: false,
+      allowFiltering: true,
+      allowGrouping: true,
+      // This is used because we want to display the drawingName, even if the grouping is done by drawingId
+      calculateDisplayValue: 'drawingName'
+    });
+  }
+
   get itemDescription(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'itemDescription',
@@ -137,7 +149,7 @@ export class SummaryGridColumnDefinition {
         component: SummaryDiscountMultiplierCellTemplateComponent,
       },
       allowEditing: true,
-      editorOptions: { format: '#0.000', step: 0 },
+      editorOptions: { format: '#0.000', step: 0, showClearButton: true },
       validationRules: [
         createRangeRule({
           min: 0.0,
@@ -159,7 +171,7 @@ export class SummaryGridColumnDefinition {
       customizeText: (cellInfo: {value:number}) => this.localizeNumber(cellInfo.value, 2, 2),
       caption: `${this.translocoService.translate('summary.grid.netPrice')} (${this.currencySymbol})`,
       allowEditing: true,
-      editorOptions: { format: '#0.00', step: 0 },
+      editorOptions: { format: '#0.00', step: 0, showClearButton: true },
       validationRules: [
         createRangeRule({
           max: 99999.0,
@@ -185,7 +197,7 @@ export class SummaryGridColumnDefinition {
       },
       customizeText: (cellInfo: {value:number}) => this.localizeNumber(cellInfo.value, 3, 3),
       allowEditing: true,
-      editorOptions: { format: '#0.000', step: 0 },
+      editorOptions: { format: '#0.000', step: 0, showClearButton: true },
       validationRules: [
         createRangeRule({
           min: 0.0,

@@ -80,7 +80,8 @@
     "estimateUpdated": "Offerte aktualisiert",
     "estimateCreated": "Offerte erstellt",
     "languageGermanSwitzerland": "Deutsch (Schweiz)",
-    "languageFrenchSwitzerland": "Französisch (Schweiz)"
+    "languageFrenchSwitzerland": "Französisch (Schweiz)",
+    "laborUnitsUpdateError": "Fehler beim Aktualisieren der Arbeitseinheiten"
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -354,6 +355,7 @@
     "amp": "Kontoverwaltung",
     "myContent": "Meine Kataloge",
     "companySettings": "Unternehmenseinstellungen",
+    "graphicalTakeoffSettings": "Grafische Mengenermittlung Einstellungen",
     "contacts": "Kontakte",
     "sites": "Standorte"
   },
@@ -478,7 +480,8 @@
         "totalIndirectLaborHours": "Indirekte Arbeitsstunden insgesamt",
         "totalIndirectLaborCost": "Indirekte Arbeitskosten insgesamt",
         "deleteIndirectLabor": "Indirekte Arbeit löschen"
-      }
+      },
+      "backToLabor": "[Bact to Labor]"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Subunternehmergruppe hinzufügen",
@@ -630,7 +633,7 @@
     },
     "drawingScale": {
       "noScaleSet": "Kein Massstab gesetzt",
-      "isometricScaleName":"[Not To Scale / Isometric]",
+      "isometricScaleName": "[Not To Scale / Isometric]",
       "meters": "Meter",
       "feet": "Füße"
     },
@@ -656,7 +659,8 @@
       "nameLabel": "Name",
       "namePlaceholder": "Name eingeben",
       "nameRequired": "Name ist erforderlich",
-      "scaleLabel": "Masstab"
+      "scaleLabel": "Masstab",
+      "doNotAskAgainThisSession": "[Don't ask me again this session]"
     },
     "deleteTakeoff": {
       "title": "Artikel löschen",
@@ -678,6 +682,7 @@
     "itemDescriptionRequired": "Die Bezeichnung ist erforderlich",
     "priceValidationMessage": "Der Preis muss eine Zahl zwischen 0.00 und 99999.00 sein",
     "priceLaborValidationMessage": "Die Preis / Arbeitseinheit muss eine Zahl grösser als 0 sein",
+    "changeNotSavedMessage": "Änderungen konnten nicht gespeichert werden",
     "grid": {
       "source": "Quelle",
       "catalogueNumber": "Katalognummer",
@@ -730,7 +735,11 @@
       "noAssemblyItems": "Keine Baugruppenelemente gefunden",
       "itemIs": "Artikel ist",
       "assemblyIs": "Baugruppe ist",
-      "sizeRequired": "Abmessung ist erforderlich"
+      "sizeRequired": "Abmessung ist erforderlich",
+      "addItemToAssembly": "Baugruppenelement hinzufügen",
+      "deleteAssemblyItem": "Baugruppenelement löschen",
+      "selectRowToDelete": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
+      "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
@@ -804,7 +813,7 @@
       "currentDrawing": "Aktuelle Zeichnung",
       "pan": "Schwenken",
       "zoomIn": "Vergrössern",
-      "zoomOut": "Verkleinern"   ,
+      "zoomOut": "Verkleinern",
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen"
@@ -827,7 +836,7 @@
       "chooseAScale": "Ein Masstab wählen",
       "setScale": "Masstab setzen",
       "or": "- ODER -",
-       "dimension": "Abmessung",
+      "dimension": "Abmessung",
       "unitOfMeasurement": "Masseinheit",
       "drawScale": "Manuelle Masstabs-Eingabe",
       "meters": "Meter",
@@ -909,6 +918,8 @@
     "industryResetError": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
   },
   "itemManager": {
+    "contentLanguage": "Katalogsprache",
+    "select": "Wählen...",
     "namePlaceholder": "Name eingeben",
     "industry": "Branche",
     "addFavoriteListError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
@@ -946,7 +957,7 @@
     "startTypingToFilter": "Zum Filtern Eingabe starten",
     "loadItemListError": "Fehler beim Laden der Artikelliste",
     "loadFavoriteError": "loadFavoriteError",
-    "saveFavoriteListItemError": "Failed to add item to the list",
+    "saveFavoriteListItemError": "Element konnte nicht zur Liste hinzugefügt werden",
     "saveFavoriteListItemSuccess": "Erfolgreich zur Liste hinzugefügt",
     "favoriteLists": "Favoritenlisten",
     "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
@@ -959,7 +970,12 @@
       "addToListButton": "Zur Liste hinzufügen",
       "createList": "Liste erstellen",
       "editList": "Liste bearbeiten",
-      "duplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein."
+      "duplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein.",
+      "seed": {
+        "editItemTooltip": "Trimble-provided lists cannot be edited",
+        "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
+        "disabledButton": "Trimble-provided lists cannot be updated"
+      }
     },
     "deleteFolderDialog": {
       "title": "Verzeichnis löschen?",
@@ -1006,10 +1022,8 @@
     "trialExpiredLn1": "Ihre 60 Tage-Testversion ist abgelaufen. Wenn Sie die Software kaufen wollen, sehen Sie sich bitte die Angebote in der Registerkarte an, die wir für Sie geöffnet haben.",
     "trialExpiredLn2": "Eventuell müssen Sie Ihren Popup-Blocker deaktivieren, damit die neue Registerkarte angezeigt werden kann.",
     "trialExpiredHeaderMessage": "Es würde uns sehr leid tun, wenn Sie uns verlassen würden!",
-    "trialExpiredTruEstMessage": "Ihre kostenlose Testversion ist abgelaufen, aber Sie können Estimation MEP auch weiterhin nutzen! Klicken Sie auf die Schaltfläche unten und holen Sie sich Ihr Jahresabonnement.",
-    "trialExpiredMetricsMessage": "Ihre kostenlose Testversion ist abgelaufen, aber Sie können Metrics MEP auch weiterhin nutzen! Klicken Sie auf die Schaltfläche unten und holen Sie sich Ihr Jahresabonnement für Metrics MEP.",
-    "subscribeTruEstMessage": "Bei Estimation MEP anmelden",
-    "subscribeMetricsMessage": "Bei Metrics MEP anmelden"
+    "trialExpiredEstimationMessage": "Ihre kostenlose Testversion ist abgelaufen, aber Sie können Estimation MEP auch weiterhin nutzen! Klicken Sie auf die Schaltfläche unten und holen Sie sich Ihr Jahresabonnement.",
+    "subscribeEstimationMessage": "Bei Estimation MEP anmelden"
   },
   "customer": {
     "customerSelected": "Ausgewählter Kunde",
@@ -1580,7 +1594,7 @@
     "removeItemTooltip": "Artikel entfernen",
     "importList": "Liste importieren"
   },
-  "leftNavigation":{
+  "leftNavigation": {
     "estimates": "Offerten",
     "drawings": "Zeichnungen",
     "systems": "Systeme",
@@ -1591,9 +1605,30 @@
     "rentalEquipment": "Mietausrüstung",
     "generalExpenses": "Allgemeine Kosten",
     "subContractors": "Subunternehmer",
-    "finalPricing":"Endgültige Preisgestaltung",
-    "myContent":"Meine Kataloge",
-    "contacts":"Kontakte",
-    "sites":"Standorte"
+    "finalPricing": "Endgültige Preisgestaltung",
+    "myContent": "Meine Kataloge",
+    "contacts": "Kontakte",
+    "sites": "Standorte"
+  },
+  "userSettings": {
+    "title": "Settings",
+    "userSettings": "User Settings",
+    "verticalLength": "Vertical Length",
+    "elevation": "Elevation",
+    "adder": "Adder",
+    "adderValue": "Adder Value",
+    "showOnCanvas": "Show On Drawing",
+    "verticalLengthRequired": "Vertical Length is required",
+    "adderValueRequired": "Adder Value is required",
+    "showOnCanvasRequired": "Show On Drawing is required",
+    "adderValueValidation": "[Adder value muss eine Zahl grösser oder gleich 0 sein]",
+    "saveUserAppSettingsSuccess": "Saved successfully",
+    "saveUserAppSettingsError": "Failed to save user app settings"
+  },
+  "polarSettings": {
+    "polarSettings": "Polar Settings",
+    "polarAngles": "Polar Angles",
+    "polarCountEnabled": "Turn Polar Mode off while counting",
+    "polarAngleRequired": "Polar Angle is required"
   }
 }

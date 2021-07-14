@@ -34,7 +34,7 @@ describe('SummaryFacade', () => {
       select(selector: any) {
         return EMPTY;
       },
-      dispatch(action: any) { },
+      dispatch(action: any) {},
     };
   });
 
@@ -293,6 +293,7 @@ describe('SummaryFacade', () => {
           unitPrice: 20,
           priceLaborUnit: 1,
           priceLaborUnitDisplayValue: '1',
+          sizeString: '1',
         },
       ]);
 
@@ -305,6 +306,7 @@ describe('SummaryFacade', () => {
             unitPrice: 20,
             priceLaborUnit: 1,
             priceLaborUnitDisplayValue: '1',
+            sizeString: '1',
           },
         ])
       );
@@ -352,10 +354,10 @@ describe('SummaryFacade', () => {
   });
 
   it('summaryGridLoaded$ should provide the loaded state of the summary grid from state', () => {
-    spyOn(storeStub, 'select').and.callFake((selector)=> of(true));
+    spyOn(storeStub, 'select').and.callFake((selector) => of(true));
     const subject = new SummaryFacade(<any>storeStub);
     let gridLoaded;
-    subject.summaryGridLoaded$.subscribe(result => gridLoaded = result);
+    subject.summaryGridLoaded$.subscribe((result) => (gridLoaded = result));
 
     expect(gridLoaded).toBeTruthy();
   });
