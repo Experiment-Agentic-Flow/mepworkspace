@@ -31,6 +31,7 @@
         [readOnly]="forceReadonly"
         [placeholder]="t('itemQuantity.quantityPlaceholder')"
         [alwaysShowClearButton]="alwaysShowClearButton"
+        (clearButtonClicked)="onClearButtonClicked()"
         (onValueChanged)="onValueChanged($event)"
         valueChangeEvent="keyup"
         formControlName="quantity"
