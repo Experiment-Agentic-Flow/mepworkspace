@@ -100,15 +100,17 @@ export default class AnnotationsHelper {
   static generateAnnotationObjects_circles(number: number, extension?) {
     const result = [];
     for (let i = 0; i < number; i++) {
-      const obj = Object.assign(
-        {
-          circleStyle: 'circle',
-          radius: 7,
-          strokeWidth: 4,
-          id: 'circle-id-' + i,
-          ordinal: i,
-        },
-        AnnotationsHelper.generateAnnotationObject(extension)
+      const obj = AnnotationsHelper.generateAnnotationObject(
+        Object.assign(
+          {
+            circleStyle: 'circle',
+            radius: 7,
+            strokeWidth: 4,
+            id: 'circle-id-' + i,
+            ordinal: i + 1,
+          },
+          extension
+        )
       );
 
       obj.type = 'circle';
