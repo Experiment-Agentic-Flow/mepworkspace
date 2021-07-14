@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -27,6 +28,8 @@ import { AnnotationTool } from './tool.annotation';
 export default class PointGroupTool extends AnnotationTool {
   private readonly objectsToSave: any[] = [];
   private isDraggedPoint = false;
+  private additionStarted = false;
+  private additionStarts: number = 0;
 
   onMouseUp(event) {
     if (event.e.button !== 0) {
@@ -34,6 +37,8 @@ export default class PointGroupTool extends AnnotationTool {
     }
 
     if (!this.isDraggedPoint) {
+      this.options.groupId = ActiveTool.tool.groupId;
+
       if (!this.options.groupId) {
         this.options.groupId = ObjectUtils.generateGuid();
         ActiveTool.tool.groupId = this.options.groupId;
@@ -45,9 +50,38 @@ export default class PointGroupTool extends AnnotationTool {
         this.options.takeoffItem = ActiveTool.tool.takeoffItem;
       }
 
+      if (ActiveTool.tool.isAddition && !this.additionStarted) {
+        let group = Selector.getObjectGroup(this.options.groupId);
+        group = _.sortBy(group, 'ordinal');
+        this.additionStarts = group.length;
+        const lastPoint = _.last(group);
+        this.options.ordinal = lastPoint.ordinal;
+        this.options.fill = lastPoint.fill;
+        this.options.stroke = lastPoint.stroke;
+        this.options.radius = lastPoint.radius;
+        this.options.baseFill = lastPoint.baseFill;
+        this.options.baseStroke = lastPoint.baseStroke;
+        this.options.baseVertexStroke = lastPoint.baseVertexStroke;
+        this.options.vertexStroke = lastPoint.stroke;
+        this.options.strokeWidth = lastPoint.strokeWidth;
+        this.options.takeoffId = lastPoint.takeoffId;
+        this.options.takeoffItem = lastPoint.takeoffItem;
+        this.options.jobId = lastPoint.jobId;
+        this.options.jobName = lastPoint.jobName;
+        ActiveTool.tool.activeSymbolPath = lastPoint.svgPath;
+        ActiveTool.tool.svgWidth = lastPoint.width;
+        ActiveTool.tool.svgHeight = lastPoint.height;
+        this.options.counted = true;
+
+        for (var i = 0; i < group.length; i++) {
+          this.objectsToSave.push(group[i]);
+        }
+        this.additionStarted = true;
+      }
+
       let pCoords: { x: number; y: number };
 
-      if (this.objectsToSave.length > 0 && PolarUtils.isPolarActive()) {
+      if (this.objectsToSave.length > 0) {
         const previousPoint = this.objectsToSave[this.objectsToSave.length - 1];
         pCoords = PolarUtils.getPointerOrPolarCoords(event.e, previousPoint.left, previousPoint.top);
       } else {
@@ -86,7 +120,11 @@ export default class PointGroupTool extends AnnotationTool {
     if (event.which === Constants.KEY_CODES.Enter) {
       this.endRun(true); //need to notify the outside world to end the run
     } else if (event.which === Constants.KEY_CODES.Escape) {
-      this.cancelRun(false);
+      if (this.objectsToSave.length > 1) {
+        this.undo();
+      } else {
+        this.cancelRun(false);
+      }
     }
   }
 
@@ -96,6 +134,7 @@ export default class PointGroupTool extends AnnotationTool {
 
   endRun(runEndedFromCanvas: boolean) {
     if (this.objectsToSave.length < 1) {
+      this.cancelRun(!runEndedFromCanvas);
       return;
     }
 
@@ -107,6 +146,7 @@ export default class PointGroupTool extends AnnotationTool {
       isNew: true,
       unCount: false,
       notify: true,
+      context: null,
       runEnded: runEndedFromCanvas,
     });
 
@@ -114,8 +154,12 @@ export default class PointGroupTool extends AnnotationTool {
   }
 
   cancelRun(external: boolean) {
-    this.objectsToSave.forEach((annotation) => {
-      ObjectUtils.destroy(annotation);
+    this.objectsToSave.forEach((annotation, index) => {
+      if (ActiveTool.tool.isAddition && index < this.additionStarts) {
+        //if addition don't erase the last point
+      } else {
+        ObjectUtils.destroy(annotation);
+      }
     });
 
     this.canvas.requestRenderAll();
@@ -133,6 +177,21 @@ export default class PointGroupTool extends AnnotationTool {
     return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroup;
   }
 
+  undo() {
+    const lastPoint = this.objectsToSave.pop();
+    this.canvas.remove(lastPoint);
+    this.options.ordinal = this.options.ordinal - 1;
+
+    this.canvas.requestRenderAll();
+    ActiveRun.run = this.objectsToSave;
+
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.getCurrentRunCallBack,
+      type: 'notify',
+      data: { currentRun: DataSerializer.serializeAllObjects(ActiveRun.run) },
+    });
+  }
+
   protected getDefaultOptions() {
     return {
       groupId: '',
@@ -146,6 +205,8 @@ export default class PointGroupTool extends AnnotationTool {
   protected resetToolState() {
     this.objectsToSave.length = 0;
     this.isDraggedPoint = false;
+    this.additionStarted = false;
+    this.additionStarts = 0;
 
     super.resetToolState();
   }
