@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CreateWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { SessionStorageService } from '@hcworkspace/shared/storage/util';
 import { Observable } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -25,11 +26,16 @@ export class CreateWorkspacePopupComponent implements OnInit {
   get detailScale() {
     return this.form.get('detailScale');
   }
+  private readonly SKIP_STORAGE_KEY = 'skipCreateWorkspacePopup';
+  get skip() {
+    return this.form.get('skip');
+  }
 
-  constructor(formBuilder: FormBuilder, stateService: StateService) {
+  constructor(formBuilder: FormBuilder, stateService: StateService, private sessionStorage: SessionStorageService) {
     this.form = formBuilder.group({
       label: ['', [Validators.required]],
       detailScale: [null, [Validators.required]],
+      skip: false,
     });
 
     this.scales$ = stateService.allScales$;
@@ -46,6 +52,13 @@ export class CreateWorkspacePopupComponent implements OnInit {
 
     this.saveCallback = data.saveCallback;
     this.cancelCallback = data.cancelCallback;
+
+    const skip = this.sessionStorage.get<boolean>(this.SKIP_STORAGE_KEY);
+    this.skip.setValue(skip);
+
+    if (this.skip.value) {
+      this.save();
+    }
   }
 
   private setDetailScaleValue(detailScale: Scale) {
@@ -83,6 +96,7 @@ export class CreateWorkspacePopupComponent implements OnInit {
     });
     this.saveCallback();
 
+    this.sessionStorage.set(this.SKIP_STORAGE_KEY, this.skip.value);
     this.reset();
   }
 

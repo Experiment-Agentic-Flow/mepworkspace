@@ -138,7 +138,9 @@
       "@hcworkspace/shared/annotations/feature": ["libs/shared/annotations/feature/src/index.ts"],
       "@hcworkspace/shared/annotations/util": ["libs/shared/annotations/util/src/index.ts"],
       "@hcworkspace/livecount/graphical-takeoff/feature": ["libs/livecount/graphical-takeoff/feature/src/index.ts"],
-      "@hcworkspace/shared/settings/feature": ["libs/shared/settings/feature/src/index.ts"]
+      "@hcworkspace/shared/settings/feature": ["libs/shared/settings/feature/src/index.ts"],
+      "@hcworkspace/shared/settings/data-access": ["libs/shared/settings/data-access/src/index.ts"],
+      "@hcworkspace/shared/storage/util": ["libs/shared/storage/util/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

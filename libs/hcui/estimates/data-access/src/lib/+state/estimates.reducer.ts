@@ -1,5 +1,5 @@
 import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
-import {ROUTER_NAVIGATED, RouterNavigatedAction} from '@ngrx/router-store';
+import { ROUTER_NAVIGATED, RouterNavigatedAction } from '@ngrx/router-store';
 import { Estimate } from '../models';
 
 /**
@@ -23,7 +23,7 @@ export interface EstimatesState {
   error?: any; // last none error (if any)
   estimateLaborChangeSaving: boolean; //provices the busy spinner when user change labor units in editing estimate
   selectedPhysicalDrawingId?: string;
-  estimatesNavigationList: {[estimateId: string] : string};
+  estimatesNavigationList: { [estimateId: string]: string };
 }
 
 export const initialStateEst: EstimatesState = {
@@ -33,7 +33,7 @@ export const initialStateEst: EstimatesState = {
   selectedEstimateLoaded: false,
   estimateLaborChangeSaving: false,
   selectedPhysicalDrawingId: null,
-  estimatesNavigationList: {}
+  estimatesNavigationList: {},
 };
 
 export function estimatesReducer(
@@ -41,78 +41,82 @@ export function estimatesReducer(
   action: EstimatesAction | RouterNavigatedAction
 ): EstimatesState {
   switch (action.type) {
-
     case ROUTER_NAVIGATED: {
-      if (action.payload.routerState.url.startsWith('/estimate-setup') && state.selectedId != null){
+      if (action.payload.routerState.url.startsWith('/estimate-setup') && state.selectedId != null) {
         state = {
           ...state,
           estimatesNavigationList: {
             ...state.estimatesNavigationList,
-            [state.selectedId]: action.payload.routerState.url
-          }
-        }
-      };
+            [state.selectedId]: action.payload.routerState.url,
+          },
+        };
+      }
       break;
-    };
+    }
     case EstimatesActionTypes.LoadEstimates: {
       state = {
         ...state,
-        loaded: false
+        loaded: false,
+        estimateLaborChangeSaving: false
       };
       break;
-    };
+    }
     case EstimatesActionTypes.EstimatesLoaded: {
       state = {
         ...state,
         estimateList: action.payload,
-        loaded: true
+        loaded: true,
       };
       break;
-    };
+    }
 
     case EstimatesActionTypes.EstimateFirstDrawingLoaded: {
-      const index = state.estimateList.findIndex(estimate => estimate.id === action.drawing.estimateId);
+      const index = state.estimateList.findIndex((estimate) => estimate.id === action.drawing.estimateId);
       const estimateList = [...state.estimateList];
-      estimateList[index] = { ...estimateList[index], firstDrawingThumbUri: action.drawing.thumbnailPath, firstDrawingRotation: action.drawing.rotation };
+      estimateList[index] = {
+        ...estimateList[index],
+        firstDrawingThumbUri: action.drawing.thumbnailPath,
+        firstDrawingRotation: action.drawing.rotation,
+      };
 
       state = { ...state, estimateList };
       break;
-    };
+    }
 
     case EstimatesActionTypes.ThumbNailsLoaded: {
       const estimateList = [...state.estimateList];
-      action.payload.forEach(a => {
-        const target = estimateList.find(p => p.id == a.estimateId);
+      action.payload.forEach((a) => {
+        const target = estimateList.find((p) => p.id === a.estimateId);
         if (target) {
           target.firstDrawingThumbUri = a.thumbnailPath;
           target.firstDrawingRotation = a.rotation;
         }
       });
-      state = {...state, estimateList};
+      state = { ...state, estimateList };
       break;
-    };
+    }
 
     case EstimatesActionTypes.EstimateCreated: {
       state = {
         ...state,
         estimateList: [...state.estimateList, action.payload],
         selectedId: action.payload.id,
-        selectedPhysicalDrawingId: null
+        selectedPhysicalDrawingId: null,
       };
       break;
-    };
+    }
 
     case EstimatesActionTypes.EstimateSelected: {
       state = {
         ...state,
         selectedId: action.id,
-        selectedPhysicalDrawingId: null
+        selectedPhysicalDrawingId: null,
       };
       break;
-    };
+    }
 
     case EstimatesActionTypes.EstimateDeleted: {
-      const index = state.estimateList.findIndex(estimate => estimate.id === action.id);
+      const index = state.estimateList.findIndex((estimate) => estimate.id === action.id);
       const oldEstimates = [...state.estimateList];
       oldEstimates.splice(index, 1);
 
@@ -122,43 +126,40 @@ export function estimatesReducer(
         estimateList: oldEstimates,
       };
       break;
-    };
+    }
 
     case EstimatesActionTypes.EstimateDuplicated: {
       state = {
         ...state,
         estimateList: [...state.estimateList, action.duplicateEstimate],
-        selectedId: action.duplicateEstimate.id
+        selectedId: action.duplicateEstimate.id,
       };
       break;
-    };
+    }
 
     case EstimatesActionTypes.EditEstimate: {
-      const targetEstimateIndex = state.estimateList.findIndex(x => x.id === action.payload.id);
-      const estimate = state.estimateList[targetEstimateIndex];
-      const laborUpdated: boolean = estimate.laborUnits !== action.payload.laborUnits ? true : false;
       state = {
         ...state,
-        estimateLaborChangeSaving: laborUpdated
+        estimateLaborChangeSaving: true
       };
       break;
-    };
+    }
 
     case EstimatesActionTypes.SelectPhysicalDrawing: {
       state = {
         ...state,
-        selectedPhysicalDrawingId: action.drawingId
+        selectedPhysicalDrawingId: action.drawingId,
       };
       break;
-    };
+    }
 
     case EstimatesActionTypes.EstimateEdited: {
-      const targetEstimateIndex = state.estimateList.findIndex(x => x.id === action.payload.id);
+      const targetEstimateIndex = state.estimateList.findIndex((x) => x.id === action.payload.id);
       const estimate = state.estimateList[targetEstimateIndex];
 
       const updatedEstimate = {
         ...estimate,
-        ...action.payload
+        ...action.payload,
       };
 
       const estimatelist = [...state.estimateList];
@@ -167,42 +168,57 @@ export function estimatesReducer(
       state = {
         ...state,
         estimateList: estimatelist,
-
       };
       break;
-    };
+    }
 
-    case EstimatesActionTypes.EditEstimateError:
-    case EstimatesActionTypes.EstimateLaborUpdated: {
+    case EstimatesActionTypes.EditEstimateError: {
       state = {
         ...state,
-        estimateLaborChangeSaving: false
+        estimateLaborChangeSaving: false,
       };
       break;
-    };
+    }
 
     case EstimatesActionTypes.LoadEstimate: {
       state = {
         ...state,
         estimateList: [...state.estimateList],
-        selectedEstimateLoaded: false
+        selectedEstimateLoaded: false,
       };
 
-      const index = state.estimateList.findIndex(estimate => estimate.id === action.payload);
+      const index = state.estimateList.findIndex((estimate) => estimate.id === action.payload);
       const estimate = state.estimateList[index];
       state.estimateList.splice(index, 1, estimate);
       break;
-    };
+    }
 
     case EstimatesActionTypes.LoadEstimateSuccess: {
       state = {
         ...state,
         estimateList: [...state.estimateList],
-        selectedEstimateLoaded: true
+        selectedEstimateLoaded: true,
       };
 
-      const index = state.estimateList.findIndex(estimate => estimate.id === action.payload.id);
+      const index = state.estimateList.findIndex((estimate) => estimate.id === action.payload.id);
       state.estimateList.splice(index, 1, action.payload);
+      break;
+    }
+
+    case EstimatesActionTypes.ChangeLaborSavingStatus: {
+      state = {
+        ...state,
+        estimateLaborChangeSaving: action.payload,
+      };
+      break;
+    }
+
+    case EstimatesActionTypes.ClearSelectedEstimate: {      
+      state = {
+        ...state,
+        selectedId: null,
+        selectedEstimateLoaded: false        
+      };
       break;
     };
   }

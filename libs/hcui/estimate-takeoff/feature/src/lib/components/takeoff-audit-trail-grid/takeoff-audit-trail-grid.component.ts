@@ -184,7 +184,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       e.component.cancelEditData();
     }
 
-    if (e.dataField === 'quantity' && !!e.row?.data.drawingId ) {
+    if (e.dataField === 'quantity' && !!e.row?.data.annotationGroupId ) {
       e.component.cancelEditData();
     }
   }

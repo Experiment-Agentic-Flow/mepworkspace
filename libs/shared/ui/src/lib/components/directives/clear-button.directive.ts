@@ -6,7 +6,7 @@ import {
   Renderer2,
   Self,
   OnDestroy,
-  Optional, Input, AfterViewInit,
+  Optional, Input, AfterViewInit, EventEmitter, Output,
 } from '@angular/core';
 import { NgControl } from '@angular/forms';
 
@@ -19,6 +19,7 @@ export class ClearButtonDirective implements OnDestroy, AfterViewInit {
   $hostField: HTMLElement;
   isAlive = true;
   @Input('alwaysShowClearButton') alwaysShowClearButton = false;
+  @Output() clearButtonClicked = new EventEmitter<void>();
 
   @HostListener('input', ['$event.target.value'])
   onValueChanged(value: string) {
@@ -75,6 +76,12 @@ export class ClearButtonDirective implements OnDestroy, AfterViewInit {
     if (this.ngControl) {
       this.ngControl.reset();
       this.$hostField.dispatchEvent(new CustomEvent('change', { bubbles: true }));
+
+      // if host input is a dx control, dispatched event will be undefined if cleared programatically
+      // https://js.devexpress.com/Documentation/ApiReference/UI_Components/dxTagBox/Configuration/#onValueChanged
+      // so in order to identify when input cleared specifically with this clear button we need to use an emitter 
+      this.clearButtonClicked.emit();
+
       //this is needed to detect the changes and show a confirmation dialog after clearing the control
       this.ngControl.control.markAsDirty();
     }

@@ -7,10 +7,16 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
 import * as _ from 'lodash';
 
 import { EstimateCloseoutComponent } from './estimate-closeout.component';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { MockDirective } from 'ng-mocks';
 
 describe('EstimateCloseoutComponent', () => {
   const closeoutFacade: CloseoutFacade = <any>{
+    loadEquipment() {},
     loadFinalPricingUsingLineItemData() {},
+    loadGeneralExpense() {},
     loadLaborDetailFromLineItem() {},
     loadSub() {},
     loadTotalLabor() {},
@@ -88,12 +94,13 @@ describe('EstimateCloseoutComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      declarations: [EstimateCloseoutComponent],
+      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      declarations: [EstimateCloseoutComponent, MockDirective(SpinnerDirective),],
       providers: [
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: CloseoutStateService, useFactory: () => closeoutStateService },
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });
