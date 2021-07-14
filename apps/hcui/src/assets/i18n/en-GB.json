@@ -632,7 +632,7 @@
     },
     "drawingScale": {
       "noScaleSet": "No Scale Set",
-      "isometricScaleName":"Not To Scale / Isometric",
+      "isometricScaleName": "Not To Scale / Isometric",
       "meters": "Metre",
       "feet": "Feet"
     },
@@ -680,7 +680,7 @@
     "itemDescriptionRequired": "Description is required",
     "priceValidationMessage": "Price must be a number between 0.00 and 99999.00",
     "priceLaborValidationMessage": "Price/Labour Unit must be a number greater than 0",
-    "changeNotSavedMessage":"Changes could not be saved",
+    "changeNotSavedMessage": "Changes could not be saved",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Catalogue Number",
@@ -733,7 +733,11 @@
       "noAssemblyItems": "No assembly items found",
       "itemIs": "Item Is",
       "assemblyIs": "Assembly Is",
-      "sizeRequired": "Size is required"
+      "sizeRequired": "Size is required",
+      "addAssemblyItem": "Add Assembly Item",
+      "deleteAssemblyItem": "Delete Assembly Item",
+      "selectRowToDelete": "To delete an item, select a row first",
+      "listCannotBeEmpty": "Assembly item list cannot be empty"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
@@ -1590,7 +1594,7 @@
     "removeItemTooltip": "Remove Item",
     "importList": "Import List"
   },
-  "leftNavigation":{
+  "leftNavigation": {
     "estimates": "Estimates",
     "drawings": "Drawings",
     "systems": "Systems",
@@ -1601,10 +1605,10 @@
     "rentalEquipment": "Prelims",
     "generalExpenses": "Overheads",
     "subContractors": "Sub-contractors",
-    "finalPricing":"Final Pricing",
-    "myContent":"My Content",
-    "contacts":"Contacts",
-    "sites":"Sites"
+    "finalPricing": "Final Pricing",
+    "myContent": "My Content",
+    "contacts": "Contacts",
+    "sites": "Sites"
   },
   "canvasSettings": {
     "title": "Settings",

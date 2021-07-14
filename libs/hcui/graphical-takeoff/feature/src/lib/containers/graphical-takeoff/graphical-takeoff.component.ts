@@ -115,7 +115,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   FAVORITES_PROVIDER_KEY = 'favorites';
   contentSearchOptions = new ContentSearchOptions();
   isCustomizeAssemblyFeatureFlagEnabled$: Observable<boolean>;
-
+  isAssemblyItemSearchActive = false;
+  
   emptyNewCustomItemObject = () => ({
     id: Guid.create().toString(),
     measureType: null,
@@ -720,5 +721,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
     this.stateService.updateAssemblyItem(assemblyItem);
+  }
+
+  onAddAssemblyItemClicked() {
+    this.isAssemblyItemSearchActive = true;
+  }
+
+  closeAssemblyItemSearch() {
+    this.isAssemblyItemSearchActive = false;
   }
 }
