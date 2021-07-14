@@ -121,7 +121,7 @@ export default class CursorEvents {
         ActiveCanvas.canvas.selection = false;
       }
 
-      if (ActiveMode.mode.name.toLowerCase() === 'reviewondrawing' && event.e.which === 1) {
+      if (ActiveMode.mode.name?.toLowerCase() === 'reviewondrawing' && event.e.which === 1) {
         var color;
         if (event.target && event.target.fill === 'rgba(255,255,0,0.4)') {
           return;
