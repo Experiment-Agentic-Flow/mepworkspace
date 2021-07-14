@@ -1,10 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { CloseoutFacade, EquipmentPayloadModel, RateType } from '@hcworkspace/hcui/closeout/data-access';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { EstimateCloseoutRentalEquipmentComponent } from './estimate-closeout-rental-equipment.component';
 import * as _ from 'lodash';
+import { Component, Input } from '@angular/core';
+
+@Component({ template: '', selector: 'mep-equipmenttab' })
+class EquipmentMockComponent {
+  @Input() currencySymbol$: Observable<string>;
+  @Input() currency$: Observable<string>;
+  @Input() payloadModel: EquipmentPayloadModel;
+}
 
 describe('EstimateCloseoutRentalEquipmentComponent', () => {
   const rentalEquipmentModelMock: EquipmentPayloadModel = {
@@ -74,7 +82,7 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [EstimateCloseoutRentalEquipmentComponent],
+      declarations: [EstimateCloseoutRentalEquipmentComponent, EquipmentMockComponent],
       providers: [
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },

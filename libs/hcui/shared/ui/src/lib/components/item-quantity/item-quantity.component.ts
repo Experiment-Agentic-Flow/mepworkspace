@@ -23,8 +23,11 @@ export class ItemQuantityComponent implements OnInit {
   @ViewChild('quantityInput') quantityInput: ElementRef;
 
   @Input() set value(value: number) {
-    // HON-9107 Graphical takeoff with existing custom item: allow set/emit quantity for add-takeoff form (existing item) but not add-custom-item (new item) 
-    const isIncorrectTakeoffForm = (this.takeoffMode === TakeoffMode.ExistingCustomItem && this.parentId !== TakeoffIdentifier.AddItem);
+    // Graphical takeoff custom items: TakeoffAddItemComponent and TakeoffAddCustomItemComponent are both in the DOM. Ensure we set/emit quantity for the correct parent takeoff form.
+    const isIncorrectTakeoffForm = (
+      ( this.takeoffMode === TakeoffMode.ExistingCustomItem && this.parentId !== TakeoffIdentifier.AddItem ) ||
+      ( this.takeoffMode === TakeoffMode.NewCustomItem && this.parentId === TakeoffIdentifier.AddItem )
+    );
     if (value === 0 || isIncorrectTakeoffForm) return;
     this.quantityNumericRepresentation = value;
     this.quantity?.setValue(value);
@@ -83,6 +86,10 @@ export class ItemQuantityComponent implements OnInit {
   resetForm() {
     this.quantityForm.reset();
     this.quantityNumericRepresentation = undefined;
+  }
+
+  onClearButtonClicked() {
+    this.clearQuantityInput();
   }
 
   clearQuantityInput(emitClearEvent = true) {
