@@ -2,12 +2,12 @@ import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import * as fromSymbolPoints from './+state/symbol-points/symbol-points.reducer';
-import { SymbolPointsEffects } from './+state/symbol-points/symbol-points.effects';
-import { SymbolPointsFacade } from './+state/symbol-points/symbol-points.facade';
-import { SymbolPointsConfig } from '../config/symbolPointsConfig';
-import { SymbolPointsService } from './symbol-points.service';
+import * as fromSymbolPoints from './+state/symbol-points.reducer';
+import { SymbolPointsEffects } from './+state/symbol-points.effects';
+import { SymbolPointsFacade } from './+state/symbol-points.facade';
+import { SymbolPointsService } from './services/symbol-points.service';
 import { HttpClientModule } from '@angular/common/http';
+import { SymbolPointsConfig } from './config/symbolPointsConfig';
 @NgModule({
   imports: [
     CommonModule,

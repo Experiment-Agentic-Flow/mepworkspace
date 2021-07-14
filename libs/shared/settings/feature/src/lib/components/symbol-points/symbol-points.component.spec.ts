@@ -56,58 +56,10 @@ describe('SymbolPointsComponent', () => {
 
   it('should call onUpdateSymbolPoints', () => {
     const stateService = TestBed.inject(StateService);
+    const IDs = ['1','2']
     spyOn(stateService, 'updateSelectedSymbolPointIds').and.callThrough();
-    component.onUpdateSymbolPoints();
-    expect(stateService.updateSelectedSymbolPointIds).toHaveBeenCalled();
+    component.onUpdateSymbolPoints(IDs);
+    expect(stateService.updateSelectedSymbolPointIds).toHaveBeenCalledWith(IDs);
   });
 
-  
-  it('should compare and update selectedSymbolPoints', () => {
-    const testFixture = TestBed.createComponent(SymbolPointsComponent);
-    const component = testFixture.componentInstance;
-    testFixture.detectChanges();
-    component.selectedSymbolPoints = [];
-    const symbolPoint = 
-    { removedItems: [],
-      addedItems: [{fileType: "svg",
-      id: '4',
-      name: "_V3 New",
-      tags: [],
-      url: ""}]};
-    component.onCheckboxChange(symbolPoint);
-    console.log(component.selectedSymbolPoints);
-    expect(component.selectedSymbolPoints).toEqual(['4']);
-  });
-
-  it('should compare and remove selected symbolpoints', ()=> {
-    const testFixture = TestBed.createComponent(SymbolPointsComponent);
-    const component = testFixture.componentInstance;
-    testFixture.detectChanges();
-    component.selectedSymbolPoints = ['1','2'];
-    const symbolPoint = {
-      removedItems:[{fileType: "svg",
-      id: "1",
-      name: "_V3 old",
-      tags: [],
-      url: ""
-    }]};
-    component.onCheckboxChange(symbolPoint);
-    expect(component.selectedSymbolPoints).toEqual(['2']);
-  });
-  
-  it('should compare and remove selected symbolpoints', ()=> {
-    const testFixture = TestBed.createComponent(SymbolPointsComponent);
-    const component = testFixture.componentInstance;
-    testFixture.detectChanges();
-    component.selectedSymbolPoints = ['1','2'];
-    const symbolPoint = {
-      removedItems:[{fileType: "svg",
-      id: "3",
-      name: "_V3 old",
-      tags: [],
-      url: ""
-    }]};
-    component.onCheckboxChange(symbolPoint);
-    expect(component.selectedSymbolPoints).toEqual(['1','2']);
-  });
 });

@@ -23,13 +23,13 @@ describe('SymbolPointsService', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('getSymbolPointIDs', ()=> {
-    it('should call getSymbolPointIDs and httpclient with correct data url', () => {
+  describe('getDefaultIds', ()=> {
+    it('should call getDefaultIds and httpclient with correct data url', () => {
       const service: SymbolPointsService = TestBed.inject(SymbolPointsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const results = [];
 
-      service.getSymbolPointIDs().subscribe(result => {
+      service.getDefaultIds().subscribe(result => {
         results.push(result);
       });
 
@@ -49,7 +49,7 @@ describe('SymbolPointsService', () => {
       const service: SymbolPointsService = TestBed.inject(SymbolPointsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const errors = [];
-      service.getSymbolPointIDs().subscribe({
+      service.getDefaultIds().subscribe({
         error: result => {
           errors.push(result)
         }
@@ -64,13 +64,13 @@ describe('SymbolPointsService', () => {
     });
   });
 
-  describe('getAllSymbolPoints', () => {
-    it('should call getAllSymbolPoints and HTTPClient Post request with correct URL', ()=>{
+  describe('getByIds', () => {
+    it('should call getByIds and HTTPClient Post request with correct URL', ()=>{
       const service: SymbolPointsService = TestBed.inject(SymbolPointsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const results = [];
       const reqParams = ['1', '2'];
-      service.getAllSymbolPoints(reqParams).subscribe(result => {
+      service.getByIds(reqParams).subscribe(result => {
         results.push(result);
       });
       const resultToReturn = <any>{
@@ -90,7 +90,7 @@ describe('SymbolPointsService', () => {
       const errors = [];
       const reqParams = ['1', '2'];
 
-      service.getAllSymbolPoints(reqParams).subscribe({
+      service.getByIds(reqParams).subscribe({
         error: result => {
           errors.push(result);
         }

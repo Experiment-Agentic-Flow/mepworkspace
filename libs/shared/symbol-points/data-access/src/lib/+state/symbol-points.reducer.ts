@@ -1,6 +1,6 @@
 import { createReducer, on, Action } from '@ngrx/store';
 import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
-import { SymbolPoint } from '@hcworkspace/shared/symbol-points/data-access';
+import { SymbolPoint } from '@hcworkspace/data-models/estimate-models';
 
 import * as SymbolPointsActions from './symbol-points.actions';
 import { SymbolPointsEntity } from './symbol-points.models';

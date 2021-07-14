@@ -1,7 +1,7 @@
+import { SymbolPoint } from '@hcworkspace/data-models/estimate-models';
 import { SymbolPointsEntity } from './symbol-points.models';
 import {  symbolPointsAdapter, initialState } from './symbol-points.reducer';
-import {symbolPointsQuery} from './symbol-points.selectors';
-import { SymbolPoint} from './symbol-points.models'
+import { symbolPointsQuery } from './symbol-points.selectors';
 describe('SymbolPoints Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   const getSymbolPointsId = (it) => it['id'];

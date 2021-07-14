@@ -240,7 +240,7 @@ describe('UserSettingsService', () => {
     it('should call getSelectedSymbolPoints and httpClient GET with correct url', () => {
       const service: UserSettingsService = TestBed.inject(UserSettingsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const symbolPointsURI = config.symbolPointsURI + '/UserSetting?api-version=V3';
+      const symbolPointsURI = config.symbolPointsURI + '/UserSetting';
       const results = [];
       const symbolPointIds = <any>{
         value: 'mock user data'
@@ -253,7 +253,7 @@ describe('UserSettingsService', () => {
       testRequest.flush(symbolPointIds);
       expect(results).toBeDefined();
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.symbolPointsURI + '/UserSetting?api-version=V3');
+      expect(testRequest.request.url).toEqual(config.symbolPointsURI + '/UserSetting');
       expect(results[0]).toEqual(symbolPointIds);
     });
 
@@ -261,7 +261,7 @@ describe('UserSettingsService', () => {
       const service: UserSettingsService = TestBed.inject(UserSettingsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const symbolPointsURI = config.symbolPointsURI + '/UserSetting?api-version=V3';
+      const symbolPointsURI = config.symbolPointsURI + '/UserSetting';
 
       let errors = [];
 
@@ -292,12 +292,12 @@ describe('UserSettingsService', () => {
       service.getSelectedSymbolPoints().subscribe(result => {
         results.push(result);
       })
-      const symbolPointsURI = config.symbolPointsURI + '/UserSetting?api-version=V3';
+      const symbolPointsURI = config.symbolPointsURI + '/UserSetting';
       const testRequest = httpTestingController.expectOne(symbolPointsURI);
       testRequest.flush(symbolPointIds);
       expect(results).toBeDefined();
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.symbolPointsURI + '/UserSetting?api-version=V3');
+      expect(testRequest.request.url).toEqual(config.symbolPointsURI + '/UserSetting');
       expect(results[0]).toEqual(symbolPointIds);
     });
 
@@ -305,7 +305,7 @@ describe('UserSettingsService', () => {
       const service: UserSettingsService = TestBed.inject(UserSettingsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const symbolPointsURI = config.symbolPointsURI + '/UserSetting?api-version=V3';
+      const symbolPointsURI = config.symbolPointsURI + '/UserSetting';
 
       let errors = [];
       const symbolPointIDs:string[] = ['1','2']
@@ -323,7 +323,7 @@ describe('UserSettingsService', () => {
 
       expect(errors.length).toEqual(1);
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.symbolPointsURI + '/UserSetting?api-version=V3');
+      expect(testRequest.request.url).toEqual(config.symbolPointsURI + '/UserSetting');
 
     });
   })

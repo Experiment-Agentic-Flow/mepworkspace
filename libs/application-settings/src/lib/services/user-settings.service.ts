@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
-import { UserData, UserAppData } from '@hcworkspace/data-models/estimate-models';
+import { UserData, UserAppData, SymbolPointIds } from '@hcworkspace/data-models/estimate-models';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -43,12 +43,12 @@ export class UserSettingsService {
       .pipe(catchError(error => this.handleError('save User App Data', error)));
   }
 
-  getSelectedSymbolPoints(): Observable<any>{
-    return this.httpClient.get(this.env.symbolPointsURI + '/UserSetting?api-version=V3');
+  getSelectedSymbolPoints(): Observable<SymbolPointIds>{
+    return this.httpClient.get<SymbolPointIds>(this.env.symbolPointsURI + '/UserSetting');
   }
 
-  saveSelectedSymbolPoints(selectedIDs: string[]){
-    return this.httpClient.post(this.env.symbolPointsURI + '/UserSetting?api-version=V3', {chosenSymbolPointIds: selectedIDs})
+  saveSelectedSymbolPoints(selectedIDs: string[]): Observable<SymbolPointIds>{
+    return this.httpClient.post<SymbolPointIds>(this.env.symbolPointsURI + '/UserSetting', {chosenSymbolPointIds: selectedIDs})
   }
 
   private handleError(operation, error): Observable<any> {
