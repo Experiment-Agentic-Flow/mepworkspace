@@ -1624,5 +1624,9 @@
     "polarAngles": "Polar Angles",
     "polarCountEnabled": "Turn Polar Mode off while counting",
     "polarAngleRequired": "Polar Angle is required"
+  },
+  "symbolPoints": {
+    "symbolPoints": "Symbol Points",
+    "applyChanges": "Apply Changes"
   }
 }

@@ -58,7 +58,7 @@ export const LoadUserAppSettings = createAction(
   
   export const LoadSelectedSymbolPointIdsSuccess = createAction(
     UserSettingsActionTypes.LoadSelectedSymbolPointIdsSuccess,
-    props<{payload: any[]}>()
+    props<{payload: string[]}>()
   );
   
   export const LoadSelectedSymbolPointIdsFailure = createAction(
@@ -67,12 +67,12 @@ export const LoadUserAppSettings = createAction(
   
   export const LoadUpdatedSymbolPointIds = createAction(
     UserSettingsActionTypes.LoadUpdatedSymbolPointIds,
-    props<{payload: any[]}>()
+    props<{payload: string[]}>()
   )
   
   export const LoadUpdatedSymbolPointIdsSuccess = createAction(
     UserSettingsActionTypes.LoadUpdatedSymbolPointIdsSuccess,
-    props<{payload: any[]}>()
+    props<{payload: string[]}>()
   );
   
   export const LoadUpdatedSymbolPointIdsFailure = createAction(

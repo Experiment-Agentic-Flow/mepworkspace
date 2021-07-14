@@ -1,16 +1,18 @@
-<h3>Symbol Points</h3>
-<div id="#symbolPointsList" *ngIf="(symbolPoints$ | async)">
-    <dx-list #symbolPointList
-       id="symbolPointList"
-       [dataSource]="symbolPointsDataSource"
-       [searchEnabled]="true"
-       itemTemplate="item"
-       [searchExpr]="['name']"
-       [selectionMode]="multiple"
-       [showSelectionControls]="true"
-       [selectedItemKeys]="selectedSymbolPoints"
-       displayExpr="name"
-       (onSelectionChanged)="onCheckboxChange($event)">
-   </dx-list>
-   <button class="btn btn-primary float-right" (click)="onUpdateSymbolPoints()">Apply changes</button>
-</div>
+<section *transloco="let t">
+    <h3>{{ t('symbolPoints.symbolPoints')}} </h3>
+    <div id="symbolPointsList" *ngIf="(symbolPoints$ | async)">
+        <dx-list #symbolPointList
+           id="symbolPointList"
+           [dataSource]="symbolPointsDataSource"
+           [searchEnabled]="true"
+           itemTemplate="item"
+           [searchExpr]="['name']"
+           [selectionMode]="multiple"
+           [showSelectionControls]="true"
+           [selectedItemKeys]="selectedSymbolPoints"
+           displayExpr="name"
+           (onSelectionChanged)="onCheckboxChange($event)">
+       </dx-list>
+       <button class="btn btn-primary float-right" (click)="onUpdateSymbolPoints()">{{ t('symbolPoints.applyChanges')}} </button>
+    </div>
+</section>
