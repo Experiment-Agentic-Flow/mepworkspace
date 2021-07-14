@@ -8,21 +8,21 @@ import {
   ContentProvider,
   Catalog,
 } from '@hcworkspace/data-models/estimate-models';
-import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions, ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
-import { distinctUntilChanged, filter, take, takeWhile } from 'rxjs/operators';
+import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
+import { distinctUntilChanged, filter, take, takeWhile, pairwise, withLatestFrom  } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent, CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -41,6 +41,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private customItemSubmittedSource = new BehaviorSubject(false);
   private customItemSpinnerSource = new BehaviorSubject(false);
 
+  currentAnnotation: AnnotationGroup;
   isCustomItemSubmitted$: Observable<boolean>;
   isCustomItemSpinnerVisible$: Observable<boolean>;
   isSwissRegion$: Observable<boolean>;
@@ -112,7 +113,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedWbsNode$: Observable<WbsNode>;
   sizes$ = this.stateService.sizes$;
   FAVORITES_PROVIDER_KEY = 'favorites';
-
+  contentSearchOptions = new ContentSearchOptions();
+  isCustomizeAssemblyFeatureFlagEnabled$: Observable<boolean>;
+  isAssemblyItemSearchActive = false;
+  
   emptyNewCustomItemObject = () => ({
     id: Guid.create().toString(),
     measureType: null,
@@ -123,7 +127,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   constructor(
     public stateService: StateService,
     private translocoService: TranslocoService,
-    private contentSearchService: ContentSearchService,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade
   ) {
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
@@ -144,33 +147,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.stateService.currentAnnotation$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
+
     this.stateService.selectedEstimateId$
       .pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
     this.stateService.userId$.pipe(takeWhile(() => this.alive)).subscribe((userId) => (this.userId = userId));
-
-    // Hook up adding items from search
-    combineLatest([
-      this.stateService.selectedEstimateId$,
-      this.stateService.contentProviders$,
-      this.contentSearchService.events.searchItemAdded$,
-    ])
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
-        const addedItemCasted = addedItem as any;
-        this.isAddTakeoffBusy = true;
-        this.stateService.toggleAddTakeoffItemSlider(true);
-        const creationConfig: EstimateLineItemCreationConfig = {
-          itemId:
-            addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
-          estimateId: selectedEstimateId,
-          contentProvider: this.getContentProvider(addedItem, contentProviders),
-          drawingId: this.activeDrawing?.id,
-          drawingName: this.activeDrawing?.name,
-        };
-
-        this.stateService.createEstimateLineItem(creationConfig);
-      });
 
     this.stateService.selectedLineItem$
       .pipe(
@@ -243,8 +227,36 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.selectedWbsNode$ = EMPTY;
       }
     });
-
+    this.isCustomizeAssemblyFeatureFlagEnabled$ = this.stateService.isCustomizeAssemblyEnabled$;
     this.setupSaveAnnotations();
+
+    this.isSliderOpened$.pipe(
+      takeWhile(() => this.alive),
+      pairwise(),
+      filter((wasOpen, isOpen) => wasOpen && !isOpen)
+    )
+    .subscribe(() => {
+      this.contentSearchOptions.api?.clearSelectedResults();
+    });
+  }
+
+  onSearchReady(options) {
+    options.api.events.searchItemAdded$
+      .pipe(withLatestFrom(this.stateService.selectedEstimateId$, this.stateService.contentProviders$))
+      .subscribe(([addedItem, selectedEstimateId, contentProviders]) => {
+        const addedItemCasted = addedItem as any;
+        this.isAddTakeoffBusy = true;
+        this.stateService.toggleAddTakeoffItemSlider(true);
+        const creationConfig: EstimateLineItemCreationConfig = {
+          itemId:
+            addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
+          estimateId: selectedEstimateId,
+          contentProvider: this.getContentProvider(addedItem, contentProviders),
+          drawingId: this.activeDrawing?.id,
+          drawingName: this.activeDrawing?.name,
+        };
+        this.stateService.createEstimateLineItem(creationConfig);
+      });
   }
 
   getContentProvider(addedItem: any, contentProviders: ContentProvider[]): ContentProvider {
@@ -311,34 +323,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.updateSelectedLineItemMeasureType(this.measureType);
   }
 
-  onScaleChanged = (scaleData) =>
-    this.updateAnnotationsAndEstimateItemsForScaleChange(
-      scaleData.previousScale,
-      scaleData.newScale,
-      this.activeDrawing?.id
-    );
-  updateAnnotationsAndEstimateItemsForScaleChange(oldScale, newScale, drawingId) {
-    const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
-    //Only update if the scale has 'actually' changed so it requires a quantity and length update on the estimate line item and the annotations respectively.
-    // if the scaleMultiplier is 1 then we don't needs to update because the e.g old quantity = 10 then new-quantity = quantity * multiplier = 10
-    // same applies to to annotations, Length will remain the same if multiplied by 1.
-    //Any other value means you need to trigger an update.
-    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity && !isNaN(scaleMultiplier)) {
-      this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplier);
-    }
-  }
-
-  calculateScaleMultiplierRatio = (newScale: Scale, oldScale: Scale) =>
-    this.getScaleMultiplier(newScale) / this.getScaleMultiplier(oldScale);
-
-  getScaleMultiplier(scale: Scale) {
-    if (!scale) {
-      return null;
-    }
-    const scaleMultiplier = scale.drawingLength / scale.screenLength / 96;
-    return scale.drawingUoM?.isMetric ? scaleMultiplier * 2.54 : scaleMultiplier;
-  }
-
   //Takeoff toolbar related
   onTakeOffToolbarSearch() {
     this.setActiveBottomPanel('search');
@@ -357,17 +341,17 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   initializeContentSearch() {
-    const options = this.contentSearchService.options;
-    options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
+    this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
+      'takeoff.addTakeoffButton'
+    );
 
     if (this.takeoffMode === TakeoffMode.ContentSearch) {
       this.stateService.contentProviders$.pipe(take(1)).subscribe((providers) => {
-        this.contentSearchService.addSearchProviders(providers.map((p) => p.contentSearchConfig));
+        this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
       });
-    }
-    if (this.takeoffMode === TakeoffMode.Favorites) {
+    } else if (this.takeoffMode === TakeoffMode.Favorites) {
       this.stateService.favoritesContentProviders$.pipe(take(1)).subscribe((providers) => {
-        this.contentSearchService.addSearchProviders(providers.map((p) => p.contentSearchConfig));
+        this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
       });
     }
   }
@@ -637,13 +621,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   //Only when you click the Submit button inside the custom item form.
   handleCustomItemFormSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     const { id, measureType } = this.newCustomItem;
-    const customItem = {
-      ...eventObject.estimateItem,
-      id,
-      measureType,
-      drawingId: this.activeDrawing?.id,
-      drawingName: this.activeDrawing?.name,
-    } as EstimateLineItem;
+    const customItem = { ...eventObject.estimateItem, id, measureType, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name } as EstimateLineItem;
+
+    if (this.currentAnnotation.annotations.length > 0) {
+      customItem.annotationGroupId = this.currentAnnotation.id;
+    }
+
     this.stateService.setSelectedLineItem(customItem);
     this.stateService.addEstimateItem(customItem, eventObject.node);
     this.newCustomItem.quantity = eventObject.estimateItem.quantity;
@@ -653,6 +636,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   //Only when you click the Commit button inside the assembly takeoff form
   handleEstimateLineItemFormSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
+    if (this.currentAnnotation.annotations.length > 0) {
+      eventObject.estimateItem.annotationGroupId = this.currentAnnotation.id;
+    }
+
     this.stateService.addEstimateItem(eventObject.estimateItem, eventObject.node);
     this.stateService.setSelectedLineItem({
       ...eventObject.estimateItem,
@@ -681,9 +668,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     return !this.activeDrawing.isDigitalDrawing;
   }
 
-//Happens when a drawing is changed from within the drawings-canvas-base component.
-  onHandleOnCanvasDrawingChanged( { drawingId, isScaleSet, isDigitalDrawing, drawingName }){
-    if(this.activeDrawing.id === drawingId && this.isScaleSet === isScaleSet){
+  //Happens when a drawing is changed from within the drawings-canvas-base component.
+  onHandleOnCanvasDrawingChanged({ drawingId, isScaleSet, isDigitalDrawing, drawingName }) {
+    if (this.activeDrawing.id === drawingId && this.isScaleSet === isScaleSet) {
       return;
     }
 
@@ -716,11 +703,31 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.setSelectedLineItemSize(sizeId);
   }
 
-  onCalibrateComplete({ currentScale, calculatedScale, activeDrawing }) {
-    this.updateAnnotationsAndEstimateItemsForScaleChange(currentScale, calculatedScale, activeDrawing.id);
-  }
-
   public onCanvasAnnotationsDeleted({ itemId, itemDescription }) {
     this.deleteTakeoff(itemId, itemDescription || null);
+  }
+
+  onScaleChanged = (scaleData) =>
+    this.updateEstimateItemsForScaleChange(
+      scaleData.activeDrawing?.id,
+      scaleData.scaleMultiplier
+    );
+
+  updateEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
+    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
+      this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplier);
+    }
+  }
+
+  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
+    this.stateService.updateAssemblyItem(assemblyItem);
+  }
+
+  onAddAssemblyItemClicked() {
+    this.isAssemblyItemSearchActive = true;
+  }
+
+  closeAssemblyItemSearch() {
+    this.isAssemblyItemSearchActive = false;
   }
 }

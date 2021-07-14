@@ -4,20 +4,22 @@ import * as SearchFilterActions from './search-filter.actions';
 import { Store } from '@ngrx/store';
 import { of, EMPTY } from 'rxjs';
 import * as SearchFilterQuery from './search-filter.selectors';
-import { tap } from 'rxjs/operators';
 import { SearchFilterFacade } from './search-filter.facade';
+import { MockService } from 'ng-mocks';
+import { ScopedStore } from '../scope/scoped.store';
 
 describe('SearchFilterFacade', () => {
+  const scopedStoreStub = MockService(ScopedStore, { select: ()=> EMPTY });
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [SearchFilterFacade, provideMockStore()],
+      providers: [SearchFilterFacade, { provide: ScopedStore, useFactory: () => scopedStoreStub }],
     });
   });
 
   describe('filterCategories$', () => {
     it('should query state for filter categories', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
+       const mockStore = TestBed.inject(ScopedStore);
+       mockStore.select = jasmine.createSpy('select').and.callFake((selector) => {
         if (selector === SearchFilterQuery.getFilterCategories) {
           return of(['filter-1', 'filter-2']);
         }
@@ -35,8 +37,8 @@ describe('SearchFilterFacade', () => {
 
   describe('selectedFilterCategories$', () => {
     it('should query state for filter categories', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
+       const mockStore = TestBed.inject(ScopedStore);
+       mockStore.select = jasmine.createSpy('select').and.callFake((selector) => {
         if (selector === SearchFilterQuery.getSelectedFilterCategories) {
           return of(['selected-filter-1', 'selected-filter-2']);
         }
@@ -54,7 +56,7 @@ describe('SearchFilterFacade', () => {
 
   describe('filterCategorySelected', () => {
     it('should dispatch an action to store the selected filter', () => {
-      const mockStore = TestBed.inject(Store);
+       const mockStore = TestBed.inject(ScopedStore);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = <SearchFilterFacade>TestBed.inject(SearchFilterFacade);
 

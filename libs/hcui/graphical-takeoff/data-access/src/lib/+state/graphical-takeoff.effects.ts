@@ -17,7 +17,6 @@ import { catchError, filter, tap } from 'node_modules/rxjs/operators';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, concat, forkJoin, of, throwError } from 'rxjs';
-import { TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { ToolsService } from '@hcworkspace/canvas';
 
 @Injectable()
@@ -31,7 +30,6 @@ export class GraphicalTakeoffEffects {
     private estimateLineItemService: EstimateLineItemService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private takeoffFacade: TakeoffFacade,
     private toolsService: ToolsService
     ) {}
 
@@ -72,45 +70,32 @@ export class GraphicalTakeoffEffects {
   );
 
 
-  updateAnnotationsAndItemsForScaleChange$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(GraphicalTakeoffActions.updateScale),
-      switchMap((action) => {
-        const drawingId = action.drawingId
-        const scaleMultiplierRatio = action.scaleMultiplierRatio;
-        const inputs$ = of({ drawingId, scaleMultiplierRatio });
+  updateLineItemsForScaleChange$ = createEffect(() => this.actions$.pipe(
+    ofType(GraphicalTakeoffActions.updateScale),
+    switchMap(action => {
+      const drawingId = action.drawingId
+      const scaleMultiplierRatio = action.scaleMultiplierRatio;
+      const inputs$ = of({ drawingId, scaleMultiplierRatio });
+      const updateEstimateLineItem$ = inputs$.pipe(
+        take(1),
+        switchMap(({ drawingId, scaleMultiplierRatio }) => this.estimateLineItemService.updateEstimateItemsOnScaleChange(drawingId, scaleMultiplierRatio).pipe(
+          catchError(error => {
+            this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedScaleChangeQuantityUpdateOnEstimateItems'));
+            return throwError(error)
+          }))),
+        retry(3),
+      );
 
-        const updateAnnotation$ = inputs$.pipe(
-          take(1),
-          switchMap(({ drawingId, scaleMultiplierRatio }) => this.annotationsService.updateAnnotationsOnScaleChange(drawingId, scaleMultiplierRatio).pipe(
-            catchError(error => {
-              this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedScaleChangeLengthUpdateOnAnnotations'));
-              return throwError(error)
-            }))),
-          retry(3)
-        );
-
-        const updateEstimateLineItem$ = inputs$.pipe(
-          take(1),
-          switchMap(({ drawingId, scaleMultiplierRatio }) => this.estimateLineItemService.updateEstimateItemsOnScaleChange(drawingId, scaleMultiplierRatio).pipe(
-            catchError(error => {
-              this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedScaleChangeQuantityUpdateOnEstimateItems'));
-              return throwError(error)
-            }))),
-          retry(3),
-        );
-
-        return forkJoin([concat(updateAnnotation$, updateEstimateLineItem$)]).pipe(
-          switchMap((val, index) => {
-            return of(GraphicalTakeoffActions.updateScaleSuccess({ drawingId: action.drawingId}))
-          }),
-          catchError(x => {
-            this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
-            return of(GraphicalTakeoffActions.updateScaleFailure({message: null}));
-          }));
-      })
-    )
-  );
+      return updateEstimateLineItem$.pipe(
+        map(_ => {
+          return GraphicalTakeoffActions.updateScaleSuccess({ drawingId: action.drawingId });
+        }),
+        catchError(_ => {
+          return of(GraphicalTakeoffActions.updateScaleFailure({ message: null }));
+        })
+      )
+    })
+  ));
 
   updateScaleSuccess$ = createEffect(() => 
     this.actions$.pipe(
@@ -118,7 +103,7 @@ export class GraphicalTakeoffEffects {
       switchMap((action) => {
         this.annotationsFacade.loadAnnotationsForDrawing(action.drawingId);
         this.estimateLineItemService.reloadItems();
-        return of(GraphicalTakeoffActions.auditTrailAndAnnotationsRefreshed())
+        return of(GraphicalTakeoffActions.auditTrailRefreshed())
       })
     )
   );

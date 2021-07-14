@@ -6,7 +6,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SettingsResolverService } from './services/settings-resolver.service';
-import { DxDataGridModule, DxTabPanelModule } from 'devextreme-angular';
+import { DxDataGridModule, DxTabPanelModule, DxNumberBoxModule } from 'devextreme-angular';
 import { SettingsManagementComponent } from './containers/settings-management/settings-management.component';
 import { CanvasSettingsComponent } from './components/canvas-settings/canvas-settings.component';
 import { PolarSettingsComponent } from './components/polar-settings/polar-settings.component';
@@ -32,7 +32,13 @@ export const settingsRoutes: Route[] = [
     DxDataGridModule,
     NgSelectModule,
     DxListModule,
-    DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, DxCheckBoxModule
+    DxSelectBoxModule, 
+    DxButtonModule, 
+    DxTextBoxModule, 
+    DxTooltipModule, 
+    DxCheckBoxModule,
+    DxNumberBoxModule,
+    NgSelectModule
   ],
   declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent, SymbolPointsComponent],
   exports: [SettingsManagementComponent, RouterModule],

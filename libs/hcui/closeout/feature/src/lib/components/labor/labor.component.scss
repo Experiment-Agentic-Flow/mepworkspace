@@ -1,5 +1,7 @@
+
+
 .content-sizing-limit {
-    min-width: 820px; 
+    min-width: 820px;
     max-width: 820px;
     padding-top: 24px!important;
     margin-bottom: 95px;
@@ -17,8 +19,12 @@ button.t-button.secondary-color.--small {
 }
 
 .breakmaster-container {
-    height: calc(100% - 57px); 
+    height: calc(100% - 57px);
     margin: 0 -15px;
+}
+
+.breakmaster-container-new-navigation {
+  height: calc(100% - 104px) !important;
 }
 
 .closeout-footer {

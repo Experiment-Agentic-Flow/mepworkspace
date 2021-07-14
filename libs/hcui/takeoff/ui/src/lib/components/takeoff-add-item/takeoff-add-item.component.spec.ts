@@ -610,6 +610,31 @@ describe('TakeoffAddItemComponent', () => {
       });
   });
 
+  describe('onAssemblyItemChanged', () => {
+    it('should emit assemblyItemChanged event while onAssemblyItemChanged', () => {
+      const subject = TestBed.createComponent(TakeoffAddItemComponent).componentInstance;
+
+      const spyItemChanged = spyOn(subject.assemblyItemChanged, 'emit');
+
+      const assemblyItem = { id: '1', quantity: 2 } as EstimateLineItem;
+
+      subject.onAssemblyItemChanged(assemblyItem);
+
+      expect(spyItemChanged).toHaveBeenCalledWith(assemblyItem);
+    });
+  });
+
+  describe('onAddAssemblyItemClicked', () => {
+    it('should emit an addAssemblyItemClicked event', () => {
+      const subject = TestBed.createComponent(TakeoffAddItemComponent).componentInstance;
+      const spyAddAssemblyItemClicked = spyOn(subject.addAssemblyItemClicked, 'emit');
+
+      subject.onAddAssemblyItemClicked();
+
+      expect(spyAddAssemblyItemClicked).toHaveBeenCalled();
+    });
+  });
+
   describe('Submit button', () => {
     using
       .cases([null], [undefined])

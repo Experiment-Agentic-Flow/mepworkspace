@@ -2,35 +2,41 @@ import { Injectable } from '@angular/core';
 import { merge, of, race } from 'rxjs';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { SearchFilterFacade } from './search-filter.facade';
-import { map, catchError, switchMap, withLatestFrom, mapTo, filter } from 'rxjs/operators';
+import { map, catchError, switchMap, withLatestFrom, mapTo, filter, takeUntil, take } from 'rxjs/operators';
 import { SearchProviderFacade } from '../providers/search-provider.facade';
 import * as SearchActions from '../search/search.actions';
 import * as SearchFilterActions from './search-filter.actions';
 import * as SearchProviderActions from '../providers/search-provider.actions';
+import { ScopedEffects } from '../scope/scoped.effects';
+import { ScopeService } from '../scope/scope.service';
 
-@Injectable({ providedIn: 'root' })
-export class SearchFilterEffects {
+@Injectable()
+export class SearchFilterEffects extends ScopedEffects {
   constructor(
-    private actions$: Actions,
+    actions$: Actions,
+    scopeService: ScopeService,
     private searchProviderFacade: SearchProviderFacade,
-    private searchFilterFacade: SearchFilterFacade
-  ) {}
-
-  cancelLoadFilterCategories$ = this.actions$.pipe(
+    private searchFilterFacade: SearchFilterFacade,
+  ) {
+    super(actions$, scopeService)
+  }
+  
+  cancelLoadFilterCategories$ = this.scopeActions$.pipe(
     ofType(SearchProviderActions.searchProviderSelected),
     withLatestFrom(this.searchProviderFacade.selectedSearchProvider$),
     filter(([,selectedProvider]) => !selectedProvider.searchAdapter.filterCategoriesSupported),
     mapTo(SearchActions.cancelSearch())
   );
 
-  cancelLoadFilterSubCategories$ = this.actions$.pipe(
+  cancelLoadFilterSubCategories$ = this.scopeActions$.pipe(
     ofType(SearchProviderActions.searchProviderSelected),
     withLatestFrom(this.searchProviderFacade.selectedSearchProvider$),
+    takeUntil(this.unsubscribe),
     mapTo(SearchActions.cancelSearch())
   );
 
-  beginFilterSearch$ = createEffect(() =>
-    this.actions$.pipe(
+  beginFilterSearch$ = this.createScopedEffect(() =>
+    this.scopeActions$.pipe(
       ofType(SearchFilterActions.filterCategoriesSelected, SearchFilterActions.filterCategoriesAutoSelected),
       withLatestFrom(this.searchFilterFacade.selectedFilterCategories$),
       filter(([, selectedFilters]) => {
@@ -41,8 +47,8 @@ export class SearchFilterEffects {
     )
   );
 
-  autoSelectSingleSubCategory$ = createEffect(() =>
-    this.actions$.pipe(
+  autoSelectSingleSubCategory$ = this.createScopedEffect(() =>
+    this.scopeActions$.pipe(
       ofType(SearchFilterActions.loadFilterSubCategoriesSuccess),
       withLatestFrom(this.searchFilterFacade.selectedFilterCategories$),
       filter(([, selectedFilters]) => {
@@ -63,8 +69,8 @@ export class SearchFilterEffects {
     )
   );
 
-  loadFilterCategories$ = createEffect(() =>
-    this.actions$.pipe(
+  loadFilterCategories$ = this.createScopedEffect(() =>
+    this.scopeActions$.pipe(
       ofType(SearchProviderActions.searchProviderSelected),
       withLatestFrom(this.searchProviderFacade.selectedSearchProvider$, this.searchFilterFacade.filterCategories$),
       filter(
@@ -88,8 +94,8 @@ export class SearchFilterEffects {
     )
   );
 
-  loadFilterSubcategories$ = createEffect(() =>
-    this.actions$.pipe(
+  loadFilterSubcategories$ = this.createScopedEffect(() =>
+    this.scopeActions$.pipe(
       ofType(SearchFilterActions.filterCategoriesSelected, SearchFilterActions.filterCategoriesAutoSelected),
       withLatestFrom(
         this.searchFilterFacade.selectedFilterCategories$,

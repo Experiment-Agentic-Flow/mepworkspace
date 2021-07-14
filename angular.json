@@ -3566,7 +3566,10 @@
           "options": {
             "main": "libs/hcui/closeout/feature/src/test.ts",
             "tsConfig": "libs/hcui/closeout/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/closeout/feature/karma.conf.js"
+            "karmaConfig": "libs/hcui/closeout/feature/karma.conf.js",
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           },
           "outputs": ["testreports/hcui-closeout-feature"]
         }

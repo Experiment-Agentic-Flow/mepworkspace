@@ -80,7 +80,8 @@
     "estimateUpdated": "Offre mise à jour",
     "estimateCreated": "Offre créée",
     "languageGermanSwitzerland": "Allemand (Suisse)",
-    "languageFrenchSwitzerland": "Français (Suisse)"
+    "languageFrenchSwitzerland": "Français (Suisse)",
+    "laborUnitsUpdateError": "Erreur lors de la mise à jour des unités de main d'œuvre"
   },
   "menu": {
     "drawings": "Dessins",
@@ -354,6 +355,7 @@
     "amp": "Gestion des comptes",
     "myContent": "Mes catalogues",
     "companySettings": "Paramètres de l'enterprise",
+    "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
     "sites": "Sites"
   },
@@ -478,7 +480,8 @@
         "totalIndirectLaborHours": "Total des heures de main d'œuvre indirecte",
         "totalIndirectLaborCost": "Coût total de main d'œuvre indirecte",
         "deleteIndirectLabor": "Supprimer la main d'œuvre indirecte"
-      }
+      },
+      "backToLabor":"[Bact to Labor]"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Ajouter un groupe de sous-traitants",
@@ -678,6 +681,7 @@
     "itemDescriptionRequired": "La description est requise",
     "priceValidationMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
     "priceLaborValidationMessage": "L'Unité Main d'œuvre / Prix doit être un nombre supérieur à 0",
+    "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Référence catalogue",
@@ -730,7 +734,8 @@
       "noAssemblyItems": "Aucun article d'assemblage trouvé",
       "itemIs": "L'article est basé sur",
       "assemblyIs": "L'assemblage est",
-      "sizeRequired": "La dimension est requise"
+      "sizeRequired": "La dimension est requise",
+      "addAssemblyItem": "Ajouter un article d'assemblage"
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
@@ -949,7 +954,7 @@
     "startTypingToFilter": "Commencer à taper pour filtrer",
     "loadItemListError": "Erreur lors du chargement de la liste des articles",
     "loadFavoriteError": "loadFavoriteError",
-    "saveFavoriteListItemError": "Failed to add item to the list",
+    "saveFavoriteListItemError": "Erreur lors de l'ajout de l'article dans la liste ",
     "saveFavoriteListItemSuccess": "Ajouté(s) avec succès dans la liste",
     "favoriteLists": "Listes préférées",
     "itemListDuplicateNameMessage": "Veuillez entrer un nom de liste d'éléments unique.",
@@ -1610,12 +1615,10 @@
     "adder":"Adder",
     "adderValue":"Adder Value",
     "showOnCanvas":"Show On Drawing",
-    "enterOnlyNumber":"Enter only numbers",
     "verticalLengthRequired": "Vertical Length is required",
     "adderValueRequired": "Adder Value is required",
     "showOnCanvasRequired": "Show On Drawing is required",
-    "minValueForAdderValue":"Minimum value should be 0",
-    "maxValueForAdderValue":"Maximum value should be 50",
+    "adderValueValidation":"[Adder value doit être un nombre supérieur ou égal à 0]",
     "saveUserAppSettingsSuccess": "Saved successfully",
     "saveUserAppSettingsError": "Failed to save user app settings"
   },

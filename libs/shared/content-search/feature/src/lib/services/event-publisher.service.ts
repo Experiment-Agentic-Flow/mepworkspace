@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 import { filter, map, } from "rxjs/operators";
 import { Subject, Observable } from "rxjs";
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class EventPublisherService {
 
   private eventSource = new Subject<{ key: string, args: any }>();
@@ -26,7 +26,7 @@ export class EventPublisherService {
     this.eventSource.next({ key, args });
   }
 
-  completeEventStreams() {
+  ngOnDestroy() {
     this.eventSource.complete();
     this.eventStreamMap.clear();
     this.eventSource = new Subject<{ key: string, args: any }>(); 
