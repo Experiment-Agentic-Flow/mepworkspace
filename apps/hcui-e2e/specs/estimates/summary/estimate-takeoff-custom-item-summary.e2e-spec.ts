@@ -81,7 +81,6 @@ describe('Full screen takeoff , Custom Item and Summary Tests', () => {
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
-            await new NavigationHelper().DirectlyTo(PagesResources.CompanySettings);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
         })

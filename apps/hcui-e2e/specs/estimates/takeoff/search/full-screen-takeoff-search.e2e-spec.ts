@@ -343,7 +343,6 @@ describe('Full screen takeoff, Search', () => {
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.US_Company);
-            await new NavigationHelper().DirectlyTo(PagesResources.CompanySettings);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await browser.sleep(2500);
             await new EstimatesHelper().createNewEstimate(testEstimate);

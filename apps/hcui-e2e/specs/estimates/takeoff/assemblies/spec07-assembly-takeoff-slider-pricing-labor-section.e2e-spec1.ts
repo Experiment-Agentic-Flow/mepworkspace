@@ -33,7 +33,6 @@ describe('Full screen takeoff, Assembly takeoff slider - pricing and labor secti
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'PricingAndLaborSectionTests', 'PricingAndLaborSectionTests');
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
-            await new NavigationHelper().DirectlyTo(PagesResources.CompanySettings);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await browser.sleep(2500);

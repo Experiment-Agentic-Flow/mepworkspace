@@ -502,7 +502,6 @@ describe('Custom item in full screen takeoff', () => {
     beforeAll(async () => {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USCompany);
-      await _navigationHelper.DirectlyTo(PagesResources.CompanySettings);
       await _companySettingsHelper.selectIndustry(CompanySettingsResources.Electrical);
       await _estimatesHelper.createNewEstimate(testEstimate);
     });

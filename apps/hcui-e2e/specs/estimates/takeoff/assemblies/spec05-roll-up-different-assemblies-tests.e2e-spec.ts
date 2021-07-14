@@ -34,7 +34,6 @@ describe('Full screen takeoff, Roll up common items from different assemblies te
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, '', 'RollUpDifferentAssembliesId');
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
-            await new NavigationHelper().DirectlyTo(PagesResources.CompanySettings);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingPage().clickContinueWithoutDrawingButton();

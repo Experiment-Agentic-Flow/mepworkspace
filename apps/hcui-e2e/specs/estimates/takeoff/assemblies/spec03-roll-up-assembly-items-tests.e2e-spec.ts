@@ -35,7 +35,6 @@ describe('Full screen takeoff, Commit assemblies and roll up items tests', () =>
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'CommitAssembliesRollUpTests', 'CommitAssembliesRollUpTestsId');
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
-            await new NavigationHelper().DirectlyTo(PagesResources.CompanySettings);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingPage().clickContinueWithoutDrawingButton();
