@@ -61,7 +61,7 @@
 
       <div id="user-settings-popover" class="settings-popover" [hidden]="!userSettingsPopupVisible">
         <ng-container *ngTemplateOutlet="mcaaToken"></ng-container>
- 
+
         <div class="settings-menu">
           <a  id="graphicalTakeoffSettingsMenuLink" [routerLink]="['/graphical-takeoff/settings']" *featureToggle="'TruEst_LC_Settings'" (click)="closePopover()">
             {{ t('graphicalTakeoffSettings') }}  </a>
@@ -74,8 +74,6 @@
             <a id="companySettingsMenuLink" [routerLink]="['/companysettings']" (click)="closeSettingsPopover()">{{
               t('companySettings')
             }}</a>
-          </ng-container>
-          <ng-container *featureToggle="'TruEst_NewApplicationNavigation'">
             <a *ngIf="!(featureToggleData$ | async).TruEst_LMP" id="ampMenuLink" href="{{ ampURI }}" target="_blank">{{
               t('acountManagementNewNavigation')
             }}</a>
