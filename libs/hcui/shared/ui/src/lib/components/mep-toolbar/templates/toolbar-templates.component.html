@@ -12,9 +12,15 @@
     class="t-input-icon t-input-icon-new ticons ticons-trash_outline action-icon"
     (click)="onItemClicked('delete', action)"
   ></button>
-  <dx-tooltip target="#deleteContainer" showEvent="dxhoverstart" hideEvent="dxhoverend" (onShowing)="onShowing($event)">
+  <dx-tooltip
+    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
+    target="#deleteContainer"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+    (onShowing)="onShowing($event)"
+  >
     <div *dxTemplate="let data of 'content'">
-      <span>{{ action.tooltipText }}</span>
+      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
     </div>
   </dx-tooltip>
 </div>
@@ -27,9 +33,15 @@
     class="t-input-icon t-input-icon-new ticons ticons-edit edit-icon"
     (click)="onItemClicked('edit', action)"
   ></button>
-  <dx-tooltip target="#editContainer" showEvent="dxhoverstart" hideEvent="dxhoverend" (onShowing)="onShowing($event)">
+  <dx-tooltip
+    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
+    target="#editContainer"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+    (onShowing)="onShowing($event)"
+  >
     <div *dxTemplate="let data of 'content'">
-      <span>{{ action.tooltipText }}</span>
+      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
     </div>
   </dx-tooltip>
 </div>
@@ -42,9 +54,15 @@
     class="t-input-icon ticons ticons-add action-icon"
     (click)="onItemClicked('add', action)"
   ></button>
-  <dx-tooltip target="#addContainer" showEvent="dxhoverstart" hideEvent="dxhoverend" (onShowing)="onShowing($event)">
+  <dx-tooltip
+    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
+    target="#addContainer"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+    (onShowing)="onShowing($event)"
+  >
     <div *dxTemplate="let data of 'content'">
-      <span>{{ action.tooltipText }}</span>
+      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
     </div>
   </dx-tooltip>
 </div>
@@ -65,7 +83,7 @@
 
 <div *dxTemplate="let action of 'secondaryButtonAction'" id="secondaryButtonContainer">
   <button
-    id="{{ action.id}}"
+    id="{{ action.id }}"
     class="btn btn-secondary action-button"
     type="button"
     data-dismiss="selected"
@@ -81,9 +99,8 @@
     class="{{ action.templateCssClass }} action-button"
     type="button"
     [disabled]="action.disableItem$ | async"
-    (click)="action.itemClicked($event, action)"
+    (click)="onItemClicked(action.actionName, action)"
   >
     {{ action.text }}
   </button>
 </div>
-

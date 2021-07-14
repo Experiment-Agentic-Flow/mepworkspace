@@ -259,5 +259,112 @@ describe('AssemblyDetailsComponent', () => {
         expect(addAssemblyClickedSpy).toHaveBeenCalled();
       });
     });
+
+    describe('delete assembly', () => {
+      it('should be disabled if no rows are selected', () => {
+        const fixture = TestBed.createComponent(AssemblyDetailsComponent);
+        const component = fixture.componentInstance;
+        component.isCustomizeAssemblyEnabled = true;
+        component.gridOptions.dataSource = <any>[{}, {}];
+        fixture.detectChanges();
+
+        let expected;
+        component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((disabled) => (expected = disabled));
+        component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
+
+        expect(expected).toBeTruthy();
+      });
+
+      it('should  enable if grid row selected while list has more than one item', () => {
+        const fixture = TestBed.createComponent(AssemblyDetailsComponent);
+        const component = fixture.componentInstance;
+        component.isCustomizeAssemblyEnabled = true;
+        component.gridOptions.dataSource = <any>[{}, {}];
+        fixture.detectChanges();
+
+        let expected;
+        component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((disabled) => (expected = disabled));
+        component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+
+        expect(expected).toBeFalsy();
+      });
+
+      it('should  NOT enable if grid row selected while list has only one item', () => {
+        const fixture = TestBed.createComponent(AssemblyDetailsComponent);
+        const component = fixture.componentInstance;
+        component.isCustomizeAssemblyEnabled = true;
+        component.gridOptions.dataSource = <any>[{}];
+        fixture.detectChanges();
+
+        let expected;
+        component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((disabled) => (expected = disabled));
+        component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+
+        expect(expected).toBeTruthy();
+      });
+
+      it('should provide a translated tooltip of deleteAssemblyItem while list has more than one item and one is selected', () => {
+        const fixture = TestBed.createComponent(AssemblyDetailsComponent);
+        const component = fixture.componentInstance;
+        component.isCustomizeAssemblyEnabled = true;
+        component.gridOptions.dataSource = <any>[{}, {}];
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate');
+
+        fixture.detectChanges();
+
+        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe();
+        component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+
+        expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.addItem.deleteAssemblyItem');
+      });
+
+      it('should provide a translated tooltip of selectRowToDelete while list has more than one item and no row is selected', () => {
+        const fixture = TestBed.createComponent(AssemblyDetailsComponent);
+        const component = fixture.componentInstance;
+        component.isCustomizeAssemblyEnabled = true;
+        component.gridOptions.dataSource = <any>[{}, {}];
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate');
+
+        fixture.detectChanges();
+
+        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe();
+        component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
+
+        expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.addItem.selectRowToDelete');
+      });
+
+      it('should provide a translated tooltip of listCannotBeEmpty while list has only one item and any row is selected', () => {
+        const fixture = TestBed.createComponent(AssemblyDetailsComponent);
+        const component = fixture.componentInstance;
+        component.isCustomizeAssemblyEnabled = true;
+        component.gridOptions.dataSource = <any>[{}];
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate');
+
+        fixture.detectChanges();
+
+        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe();
+        component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+
+        expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.addItem.listCannotBeEmpty');
+      });
+
+      it('should call deleteAssembly() on the delete assembly button click', () => {
+        const fixture = TestBed.createComponent(AssemblyDetailsComponent);
+        const component = fixture.componentInstance;
+        component.isCustomizeAssemblyEnabled = true;
+        component.gridOptions.dataSource = <any>[{}, {}];
+
+        fixture.detectChanges();
+
+        component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+        spyOn(component, 'deleteAssembly');
+        component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
+
+        expect(component.deleteAssembly).toHaveBeenCalledWith({ id: '1' });
+      });
+    });
   });
 });

@@ -65,7 +65,8 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         selectedDrawingScaleId: null,
-        selectedDrawingIds: []
+        selectedDrawingIds: [],
+        loaded: false
       };
       break;
     }
@@ -73,6 +74,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         drawingsList: action.payload,
+        selectedId: getFirstDrawingId(action.payload),
         loaded: true
       };
       break;
@@ -95,23 +97,10 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
     case DrawingsActionTypes.DeleteDrawingSuccess: {
       const drawingList = state.drawingsList.filter(d => d.id !== action.drawingId);
-      const sortedFiltered = drawingList.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
-
-      // Now manually reorder "No Drawing" to the head/top of the list - This is purely temporary and doesn't affect state
-      const ndIndex = sortedFiltered.findIndex(drawing => drawing.order === 1000000);
-      if (ndIndex > -1) {
-        sortedFiltered.unshift(sortedFiltered[ndIndex]);
-        sortedFiltered.splice(ndIndex + 1, 1);
-      }
-      let newSelection = 0;
-      if (sortedFiltered[0].order === 1000000 && sortedFiltered.length > 1) {
-        newSelection = 1;
-      }
-
       state = {
         ...state,
         drawingsList: drawingList,
-        selectedId: drawingList[newSelection].id
+        selectedId: getFirstDrawingId(drawingList)
       };
       break;
     }
@@ -229,6 +218,22 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
   }
   return state;
+}
+
+export function getFirstDrawingId(drawingList){
+  const sortedFiltered = drawingList.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
+
+  // Now manually reorder "No Drawing" to the head/top of the list - This is purely temporary and doesn't affect state
+  const ndIndex = sortedFiltered.findIndex(drawing => drawing.order === 1000000);
+  if (ndIndex > -1) {
+    sortedFiltered.unshift(sortedFiltered[ndIndex]);
+    sortedFiltered.splice(ndIndex + 1, 1);
+  }
+  let newSelection = 0;
+  if (sortedFiltered[0].order === 1000000 && sortedFiltered.length > 1) {
+    newSelection = 1;
+  }
+  return drawingList[newSelection].id;
 }
 
 function setProperty<k extends keyof Drawing>(items: Drawing[], id: string, property: k, value: Drawing[k]) {
