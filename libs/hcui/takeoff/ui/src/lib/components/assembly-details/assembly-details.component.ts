@@ -7,6 +7,7 @@ import {
   ChangeDetectionStrategy,
   Output,
   EventEmitter,
+  ViewChild,
 } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
@@ -14,12 +15,13 @@ import {
   createGridOptions,
   defaultAddToolbarItem,
   defaultDeleteToolbarItem,
+  MEPGridComponent,
   MEPGridOptions,
   MEPToolbarItem,
 } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
-import { BehaviorSubject } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { map, takeWhile } from 'rxjs/operators';
 import { custom } from 'devextreme/ui/dialog';
 
 @Component({
@@ -29,11 +31,15 @@ import { custom } from 'devextreme/ui/dialog';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssemblyDetailsComponent implements OnInit, OnChanges {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  isAlive = true;
+
   @Input() userId: string = undefined;
   @Input() assemblyItems: EstimateLineItem[];
   @Input() assemblyQuantity: number;
   @Input() isCustomizeAssemblyEnabled: boolean;
   @Input() isAddAssemblyItemEnabled: boolean;
+  @Input() deselectRow: Observable<boolean>;
 
   @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem>();
   @Output() addAssemblyItemClicked = new EventEmitter<void>();
@@ -64,6 +70,12 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.columns.find((column) => {
       return column.dataField === this.columnDefinitions.quantity.dataField;
     }).allowEditing = this.isCustomizeAssemblyEnabled;
+
+    this.deselectRow.pipe(takeWhile(() => this.isAlive)).subscribe((deselectRow) => {
+      if (deselectRow) {
+        this.mepGrid?.dxGrid?.instance.deselectAll();
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -109,13 +121,6 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
       this.gridOptions.toolbarOptions.visible = true;
       this.gridOptions.toolbarOptions.items = [
         {
-          ...defaultAddToolbarItem,
-          tooltipText: this.translocoService.translate('estimateTakeoff.addItem.addAssemblyItem'),
-          itemClicked: (action: MEPToolbarItem) => {
-            this.addAssemblyItemClicked.emit();
-          },
-        },
-        {
           ...defaultDeleteToolbarItem,
           tooltipText$: this.selectedRows
             .asObservable()
@@ -140,6 +145,13 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
             ),
           itemClicked: (action: MEPToolbarItem) => {
             this.deleteAssembly(this.selectedRows.value[0]);
+          },
+        },
+        {
+          ...defaultAddToolbarItem,
+          tooltipText: this.translocoService.translate('estimateTakeoff.addItem.addAssemblyItem'),
+          itemClicked: (action: MEPToolbarItem) => {
+            this.addAssemblyItemClicked.emit();
           },
         },
       ];
@@ -176,5 +188,8 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
         this.deleteAssemblyItemClicked.emit(estimateLineItem);
       }
     });
+  }
+  ngOnDestroy(): void {
+    this.isAlive = false;
   }
 }

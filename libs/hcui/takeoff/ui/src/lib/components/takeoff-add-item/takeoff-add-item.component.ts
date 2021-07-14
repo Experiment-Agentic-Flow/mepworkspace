@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { EstimateLineItem, TakeoffMode, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import {
   ContentViewType,
   ItemQuantityComponent,
@@ -59,6 +59,8 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem>();
   @Output() addAssemblyItemClicked = new EventEmitter<void>();
   @Output() deleteAssemblyItemClicked = new EventEmitter<EstimateLineItem>();
+
+  shouldDeselectRow = new BehaviorSubject(false);
 
   public get quantityControl() {
     return this.itemQuantity?.quantityForm?.get('quantity') || undefined;
@@ -115,6 +117,7 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   }
 
   onFormSubmit() {
+    this.shouldDeselectRow.next(true);
     this.isFormSubmitted = true;
 
     if (!this.itemForm?.valid || !this.itemQuantity.quantityForm.valid) {
@@ -140,6 +143,7 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   }
 
   onCancelForm() {
+    this.shouldDeselectRow.next(true);
     this.itemQuantity.resetForm();
     this.formCanceled.emit();
     this.isFormSubmitted = false;
