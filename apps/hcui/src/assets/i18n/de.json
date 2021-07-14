@@ -765,6 +765,10 @@
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
+    },
+    "assemblyItemSearch": {
+      "title": "Element zur Baugruppe hinzufügen",
+      "add": "Hinzufügen"
     }
   },
   "source": {
