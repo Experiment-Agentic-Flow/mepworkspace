@@ -115,7 +115,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   FAVORITES_PROVIDER_KEY = 'favorites';
   contentSearchOptions = new ContentSearchOptions();
   isCustomizeAssemblyFeatureFlagEnabled$: Observable<boolean>;
-
+  isAssemblyItemSearchActive = false;
+  
   emptyNewCustomItemObject = () => ({
     id: Guid.create().toString(),
     measureType: null,
@@ -527,8 +528,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           case TakeoffMode.NewCustomItem: //If you submitted from within the custom item mode, then re-init the takeoff for new custom item
             this.formSubmitted = false;
             this.newCustomItem = this.emptyNewCustomItemObject();
-            this.stateService.updateCustomItemSpinnerSource(false);
-            this.stateService.updateCustomItemSubmittedSource(true);
             this.stateService.clearSelectedLineItem();
             this.stateService.cancelCurrentTakeoff();
             break;
@@ -720,5 +719,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
     this.stateService.updateAssemblyItem(assemblyItem);
+  }
+
+  onAddAssemblyItemClicked() {
+    this.isAssemblyItemSearchActive = true;
+  }
+
+  closeAssemblyItemSearch() {
+    this.isAssemblyItemSearchActive = false;
   }
 }

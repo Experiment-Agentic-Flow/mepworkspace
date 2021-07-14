@@ -22,13 +22,18 @@
     <div class="form-group">
       <label>{{ t('canvasSettings.adderValue') }} <span class="text-danger" *ngIf="canvasSettingsForm.get('adderValue').errors && 
                               canvasSettingsForm.get('adderValue').hasError('required')">*</span></label>
-      <input type="text" id="AdderValue" class="form-control" formControlName="adderValue"
-        [ngClass]="{ 'is-invalid':  !canvasSettingsForm.pristine && canvasSettingsForm.get('adderValue').errors }">
-      <div *ngIf=" !canvasSettingsForm.pristine && canvasSettingsForm.get('adderValue').errors" class="invalid-feedback">
-        <div *ngIf="canvasSettingsForm.get('adderValue').errors.required">{{ t('canvasSettings.adderValueRequired') }}</div>
-        <div *ngIf="canvasSettingsForm.get('adderValue').errors.pattern">{{ t('canvasSettings.enterOnlyNumber')}}</div>
-        <div *ngIf="canvasSettingsForm.get('adderValue').errors.max">{{ t('canvasSettings.maxValueForAdderValue') }}</div>
-        <div *ngIf="canvasSettingsForm.get('adderValue').errors.min">{{ t('canvasSettings.minValueForAdderValue') }}</div>
+      <dx-number-box #adderValue id="adderValue" class="form-control adderValue"
+        [placeholder]="t('canvasSettings.adderValue')" valueChangeEvent="keyup" formControlName="adderValue"
+        [ngClass]="{ 'is-invalid':  !canvasSettingsForm.pristine && canvasSettingsForm.get('adderValue').errors }"
+        format="#,##0.##">
+      </dx-number-box>
+      <div *ngIf=" !canvasSettingsForm.pristine && canvasSettingsForm.get('adderValue').errors"
+        class="invalid-feedback">
+        <div *ngIf="canvasSettingsForm.get('adderValue').errors.required">{{ t('canvasSettings.adderValueRequired') }}
+        </div>
+        <div
+          *ngIf="canvasSettingsForm.get('adderValue').errors.pattern || canvasSettingsForm.get('adderValue').errors.min">
+          {{ t('canvasSettings.adderValueValidation')}}</div>
       </div>
     </div>
 
