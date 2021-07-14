@@ -71,7 +71,14 @@ export class AnnotationClipboard {
 
       canvas.discardActiveObject();
 
-      const coords = { x: clonedObj.left + 50, y: clonedObj.top + 50 }; //TODO: cursor.getLastCanvasPointer();
+      const coords = canvasManager.getLastCanvasPointer();
+
+      if (clonedObj.originX === 'left') {
+        coords.x -= clonedObj.width / 2;
+      }
+      if (clonedObj.originY === 'top') {
+        coords.y -= clonedObj.height / 2;
+      }
 
       clonedObj.set({
         left: coords.x,
@@ -199,14 +206,14 @@ export class AnnotationClipboard {
     if (obj.x1 || obj.x1 === 0) {
       obj.x1 += coords.x;
     }
-    if (obj.x2 || obj.x1 === 0) {
+    if (obj.x2 || obj.x2 === 0) {
       obj.x2 += coords.x;
     }
-    if (obj.y1 || obj.x1 === 0) {
-      obj.y1 += coords.x;
+    if (obj.y1 || obj.y1 === 0) {
+      obj.y1 += coords.y;
     }
-    if (obj.y2 || obj.x1 === 0) {
-      obj.y2 += coords.x;
+    if (obj.y2 || obj.y2 === 0) {
+      obj.y2 += coords.y;
     }
   }
 }
