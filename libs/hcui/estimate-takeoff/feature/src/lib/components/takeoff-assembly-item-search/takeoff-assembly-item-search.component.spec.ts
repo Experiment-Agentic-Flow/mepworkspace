@@ -1,0 +1,202 @@
+import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockComponent, MockService } from 'ng-mocks';
+import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
+import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
+import { TakeoffAssemblyItemSearchComponent } from './takeoff-assembly-item-search.component';
+import { StateService } from '../../application-services/state.service';
+import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { of } from 'rxjs';
+import { By } from '@angular/platform-browser';
+
+@Component({
+  selector: 'mep-slider-panel',
+  template: ` <ng-container>
+    <ng-template
+      *ngFor="let contentTemplateRef of contentTemplateRefs.toArray()"
+      [ngTemplateOutlet]="contentTemplateRef"
+    ></ng-template>
+  </ng-container>`,
+  providers: [{ provide: SliderPanelComponent, useExisting: forwardRef(() => SliderPanelMockComponent) }],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent) {
+  @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
+}
+
+describe('TakeoffAssemblyItemSearchComponent', () => {
+  beforeEach(
+    waitForAsync(() => {
+      const stateServiceStub = MockService(StateService, {
+        assemblyAddItemFavoritesContentProviders$: of([
+          <ContentProvider>{ providerKey: 'favorites', contentSearchConfig: { providerKey: 'favorites' } },
+        ]),
+        contentProviders$: of([
+          <ContentProvider>{ providerKey: 'building-data', contentSearchConfig: { providerKey: 'favorites' } },
+          <ContentProvider>{ providerKey: 'item-library', contentSearchConfig: { providerKey: 'item-library' } },
+          <ContentProvider>{ providerKey: 'assemblies', contentSearchConfig: { providerKey: 'assemblies' } },
+        ]),
+      });
+
+      TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule],
+        declarations: [
+          TakeoffAssemblyItemSearchComponent,
+          SliderPanelMockComponent,
+          MockComponent(TakeoffToolbarComponent),
+          MockComponent(ContentSearchComponent),
+        ],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: StateService, useFactory: () => stateServiceStub },
+        ],
+      }).compileComponents();
+    })
+  );
+
+  it('should create', () => {
+    const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance).toBeTruthy();
+  });
+
+  describe('Slider Panel', () => {
+    let sliderPanelComponent: SliderPanelComponent;
+    let fixture: ComponentFixture<TakeoffAssemblyItemSearchComponent>;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      fixture.detectChanges();
+      sliderPanelComponent = fixture.debugElement
+        .query(By.directive(SliderPanelComponent))
+        .injector.get(SliderPanelComponent);
+    });
+
+    it('should open slider panel from bottom', () => {
+      expect(sliderPanelComponent.slideDirection).toEqual('bottom');
+    });
+
+    it('should open slider panel from bottom', () => {
+      expect(sliderPanelComponent.slideDirection).toEqual('bottom');
+    });
+
+    it('should show slider panel upto 70% height of screen', () => {
+      expect(sliderPanelComponent.panelHeight).toEqual('70%');
+    });
+
+    it('should show slider panel upto 100% width of screen', () => {
+      expect(sliderPanelComponent.panelWidth).toEqual('100%');
+    });
+
+    it('should slider panel show the close button', () => {
+      expect(sliderPanelComponent.showCloseBtn).toBeTruthy();
+    });
+
+    it('should not hide the slider panel header', () => {
+      expect(sliderPanelComponent.isHeaderHidden).toBeFalsy();
+    });
+
+    it("should close slider panel when slider panel's close icon clicked", () => {
+      const component = fixture.componentInstance;
+      spyOn(component.closeAssemblyItemSearch, 'emit');
+
+      sliderPanelComponent.close.emit();
+
+      expect(component.closeAssemblyItemSearch.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('Takeoff Toolbar', () => {
+    let takeoffToolbarComponent: TakeoffToolbarComponent;
+    let fixture: ComponentFixture<TakeoffAssemblyItemSearchComponent>;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      fixture.detectChanges();
+      takeoffToolbarComponent = fixture.debugElement
+        .query(By.directive(TakeoffToolbarComponent))
+        .injector.get(TakeoffToolbarComponent);
+    });
+
+    it('should show the favorites tab', () => {
+      expect(takeoffToolbarComponent.showFavoritesTakeoff).toBeTruthy();
+    });
+
+    it('should not show the audit trail tab', () => {
+      expect(takeoffToolbarComponent.showAuditTrail).toBeFalsy();
+    });
+
+    it('should set the favorites as default active tab', () => {
+      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Favorites);
+    });
+
+    it('should set library search as active tab when library search tab clicked', () => {
+      takeoffToolbarComponent.searchClicked.emit();
+      fixture.detectChanges();
+
+      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Search);
+    });
+
+    it('should set custom item as active tab when custom item tab clicked', () => {
+      takeoffToolbarComponent.addCustomItemClicked.emit();
+      fixture.detectChanges();
+
+      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.CustomItem);
+    });
+
+    it('should set favorites as active tab when favorites tab clicked', () => {
+      takeoffToolbarComponent.favoritesTakeoffClicked.emit();
+      fixture.detectChanges();
+
+      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Favorites);
+    });
+  });
+
+  describe('Content Search', () => {
+    it('should show favorites search provider on default', () => {
+      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      fixture.detectChanges();
+
+      const contentSearch = fixture.debugElement.query(By.directive(ContentSearchComponent));
+      expect((contentSearch.nativeElement as HTMLElement).getAttribute('data-test')).toEqual(
+        'assembly-item-search-favorites'
+      );
+      expect(contentSearch.injector.get(ContentSearchComponent).options.providers[0].providerKey).toEqual('favorites');
+    });
+
+    it('should show library search provider when library search tab clicked', () => {
+      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      fixture.detectChanges();
+
+      const takeoffToolbar = fixture.debugElement
+        .query(By.directive(TakeoffToolbarComponent))
+        .injector.get(TakeoffToolbarComponent);
+      takeoffToolbar.searchClicked.emit();
+      fixture.detectChanges();
+
+      const contentSearch = fixture.debugElement.query(By.directive(ContentSearchComponent));
+      expect((contentSearch.nativeElement as HTMLElement).getAttribute('data-test')).toEqual(
+        'assembly-item-search-library'
+      );
+    });
+
+    it('should not show assemblies in library search tab', () => {
+      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      fixture.detectChanges();
+
+      const takeoffToolbar = fixture.debugElement
+        .query(By.directive(TakeoffToolbarComponent))
+        .injector.get(TakeoffToolbarComponent);
+      takeoffToolbar.searchClicked.emit();
+      fixture.detectChanges();
+
+      const contentSearch = fixture.debugElement
+        .query(By.directive(ContentSearchComponent))
+        .injector.get(ContentSearchComponent);
+      expect(contentSearch.options.providers.map((provider) => provider.providerKey)).not.toContain('assemblies');
+    });
+  });
+});
