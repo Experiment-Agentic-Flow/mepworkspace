@@ -29,7 +29,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   selectedFavoriteItem: FavoriteItemViewModel;
   toolbarItems = [];
   contentSearchOptions = new ContentSearchOptions();
-  
+
   constructor(
     private itemManagerFacade: ItemManagerFacade,
     private stateService: StateService,
@@ -102,6 +102,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
       createToolbarItem({
         ...defaultCreateToolbarItem,
         text: this.translocoService.translate('itemManager.favorites.addItemsButton'),
+        tooltipText: this.getCreateItemTooltip(),
         options: {
           isSeedData: this.selectedFavorite?.isSeedData
         }
@@ -115,6 +116,13 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
       return this.translocoService.translate('itemManager.favorites.seed.disabledButton');
     }
     return this.translocoService.translate('toolbarTemplates.removeItemTooltip');
+  }
+
+  getCreateItemTooltip(): string {
+    if(this.selectedFavorite?.isSeedData) {
+      return this.translocoService.translate('itemManager.favorites.seed.disabledButton');
+    }
+    return null;
   }
 
   closePanel() {
