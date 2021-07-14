@@ -6,7 +6,7 @@ import { MockComponent } from 'ng-mocks';
 import { AssemblyDetailsComponent } from './assembly-details.component';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
+import { defaultAddToolbarItem, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 
 describe('AssemblyDetailsComponent', () => {
   let component: AssemblyDetailsComponent;
@@ -181,6 +181,84 @@ describe('AssemblyDetailsComponent', () => {
 
       expect(component.gridOptions.dataSource).toEqual([]);
       expect(component.assemblyItems).toBeUndefined();
+    });
+  });
+
+  describe('customize assemblies', () => {
+    it('should emit an assembly changed event when a item is updated', () => {
+      const subject = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+  
+      const spyItemChanged = spyOn(subject.assemblyItemChanged, 'emit');
+  
+      const rowUpdateArgs = {
+        newData: { quantity: 10 },
+        oldData: { quantity: 20 },
+        data: { id: '1', quantity: 123, quantityManuallyChanged: false },
+      };
+  
+      subject.onRowUpdated(rowUpdateArgs);
+      
+      expect(spyItemChanged).toHaveBeenCalledWith(rowUpdateArgs.data);
+      expect(rowUpdateArgs.data.quantityManuallyChanged).toEqual(true);
+    });
+
+    describe('add assembly', () => {
+      it('should display the add assembly button in the toolbar when customize assembly option is enabled', () => {
+        fixture = TestBed.createComponent(AssemblyDetailsComponent);
+        component = fixture.componentInstance;
+        component.isCustomizeAssemblyEnabled = true;
+        fixture.detectChanges();
+  
+        expect(component.gridOptions.toolbarOptions.items).toEqual(jasmine.arrayContaining(
+          [
+            jasmine.objectContaining({...defaultAddToolbarItem})
+          ]
+        ));
+      });
+
+      it('should NOT display the add assembly button in the toolbar when customize assembly option is disabled', () => {
+        fixture = TestBed.createComponent(AssemblyDetailsComponent);
+        component = fixture.componentInstance;
+        component.isCustomizeAssemblyEnabled = false;
+        fixture.detectChanges();
+  
+        expect(component.gridOptions.toolbarOptions.items).not.toEqual(jasmine.arrayContaining(
+          [
+            jasmine.objectContaining({...defaultAddToolbarItem})
+          ]
+        ));
+      });
+
+      it('should provide a translated tooltip for the add assembly button', () => {
+        const translocoService = TestBed.inject(TranslocoService);
+        translocoService.translate = jasmine.createSpy('translate').and.callThrough();
+        translocoService.translate = jasmine.createSpy('translate')
+        .and.callFake(key => key === 'estimateTakeoff.addItem.addAssemblyItem' ? 'translated' : '')
+
+        fixture = TestBed.createComponent(AssemblyDetailsComponent);
+        component = fixture.componentInstance;
+        component.isCustomizeAssemblyEnabled = true;
+        fixture.detectChanges();
+  
+        expect(component.gridOptions.toolbarOptions.items).toEqual(jasmine.arrayContaining(
+          [
+            jasmine.objectContaining({tooltipText: 'translated'})
+          ]
+        ));
+      });
+
+      it('should emit an add assembly event when the add assembly button is clicked', () => {
+        fixture = TestBed.createComponent(AssemblyDetailsComponent);
+        component = fixture.componentInstance;
+        component.isCustomizeAssemblyEnabled = true;
+        const addAssemblyClickedSpy = spyOn(component.addAssemblyItemClicked, 'emit');
+        fixture.detectChanges();
+        
+        const configuredAddAction = component.gridOptions.toolbarOptions.items.find(item => item.template === 'addAction');
+        configuredAddAction.itemClicked(undefined);
+        
+        expect(addAssemblyClickedSpy).toHaveBeenCalled();
+      });
     });
   });
 });

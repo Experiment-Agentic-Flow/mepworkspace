@@ -1,10 +1,10 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimateLineItem, EstimateLineItemCreationConfig, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions} from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, EMPTY, Observable } from 'rxjs';
-import { filter, take, takeWhile } from 'rxjs/operators';
+import { EMPTY, Observable } from 'rxjs';
+import { filter, pairwise, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -17,7 +17,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   isAddTakeoffBusy = false;
   estimateLineItem: EstimateLineItem;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
-
+  contentSearchOptions = new ContentSearchOptions();
   viewType$ = this.stateService.contentViewType$;
   currencySymbol$ = this.stateService.currencySymbol$;
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
@@ -30,10 +30,10 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   userId: string = undefined;
   isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
   sizes$ = this.estimateTakeoffFacade.availableLineItemSizes$;
-  activeDrawing = null;
+  isCustomizeAssemblyFeatureFlagEnabled$: Observable<boolean>;
+  isAssemblyItemSearchActive = false;
 
   constructor(
-    private contentSearchService: ContentSearchService,
     private stateService: StateService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private estimateLineItemService: EstimateLineItemService,
@@ -43,23 +43,10 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
   }
 
-  ngOnInit() {
-    const options = this.contentSearchService.options;
-    options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
-    // Load search configuration for the content providers (this is necessary to render the search bar)
-    this.stateService.contentProviders$.pipe(take(1)).subscribe((providers) => {
-      this.contentSearchService.addSearchProviders(providers.map((p) => p.contentSearchConfig));
-    });
-
-    combineLatest([
-      this.stateService.selectedEstimateId$,
-      this.stateService.contentProviders$,
-      this.contentSearchService.events.searchItemAdded$,
-      this.stateService.selectedDrawing$
-    ])
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(([selectedEstimateId, contentProviders, addedItem, selectedDrawing]) => {
-        this.activeDrawing = selectedDrawing;
+  onContentSearchReady(options: ContentSearchOptions) {
+    options.api.events.searchItemAdded$
+      .pipe(withLatestFrom(this.stateService.selectedEstimateId$, this.stateService.contentProviders$, this.stateService.selectedDrawing$))
+      .subscribe(([addedItem, selectedEstimateId, contentProviders, selectedDrawing]) => {
         this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
         this.isAddTakeoffBusy = true;
         const creationConfig: EstimateLineItemCreationConfig = {
@@ -67,13 +54,22 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
           estimateId: selectedEstimateId,
           contentProvider: contentProviders.find((provider) => provider.providerKey === addedItem.providerKey),
 
-          // If activeDrawing it's undefined it means that the current drawing is "No drawing"
+          // If active / selected drawing is undefined it means that the current drawing is "No drawing"
           // "No drawing" drawing has the same id with the estimate id (check loadDrawings$ effect)
-          drawingId: this.activeDrawing == undefined ? selectedEstimateId : this.activeDrawing.id,
-          drawingName: this.activeDrawing?.name
+          drawingId: selectedDrawing == undefined ? selectedEstimateId : selectedDrawing.id,
+          drawingName: selectedDrawing?.name
         };
         this.estimateLineItemService.createEstimateLineItemFromCatalog(creationConfig);
       });
+  }
+
+  ngOnInit() {
+    this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
+      'takeoff.addTakeoffButton'
+    );
+    this.stateService.contentProviders$.pipe(take(1)).subscribe((providers) => {
+      this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
+    });
 
     this.selectedEstimateLineItem$
       .pipe(
@@ -98,7 +94,18 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => (this.userId = userId));
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
+    this.isCustomizeAssemblyFeatureFlagEnabled$ = this.stateService.isCustomizeAssemblyEnabled$;
+
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
+
+    this.isSliderOpened$.pipe(
+      takeWhile(() => this.alive),
+      pairwise(),
+      filter((wasOpen, isOpen) => wasOpen && !isOpen)
+    )
+    .subscribe(() => {
+      this.contentSearchOptions.api?.clearSelectedResults();
+    });
   }
 
   onEstimateLineItemQuantityChanged(quantity: number) {
@@ -121,6 +128,18 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
   onSizeChanged(size: string) {
     this.estimateTakeoffFacade.setSelectedLineItemSize(size);
+  }
+
+  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
+    this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
+  }
+
+  onAddAssemblyItemClicked() {
+    this.isAssemblyItemSearchActive = true;
+  }
+
+  closeAssemblyItemSearch() {
+    this.isAssemblyItemSearchActive = false;
   }
 
   ngOnDestroy(): void {

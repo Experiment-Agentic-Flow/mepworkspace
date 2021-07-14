@@ -6,11 +6,19 @@
   (close)="closePanel()"
 >
   <ng-template #panelContent>
-    <div id="favoritesTakeoffContainer" [class.hidden]="activePanel !== 'favoritesTakeoff'">
-      <mep-content-search data-test="favorites-content-search"></mep-content-search>
+    <div id="favoritesTakeoffContainer" *ngIf="activePanel === 'favoritesTakeoff'">
+      <mep-content-search
+        data-test="favorites-content-search"
+        [options]="searchOptions"
+        (searchReady)="onContentSearchReady($event)"
+      ></mep-content-search>
     </div>
-    <div id="contentSearchContainer" [class.hidden]="activePanel !== 'search'">
-      <mep-content-search data-test="new-content-search"></mep-content-search>
+    <div id="contentSearchContainer" *ngIf="activePanel === 'search'">
+      <mep-content-search
+        data-test="new-content-search"
+        [options]="searchOptions"
+        (searchReady)="onContentSearchReady($event)"
+      ></mep-content-search>
     </div>
 
     <div id="customItemGridContainer" *ngIf="activePanel === 'addCustomItem'">

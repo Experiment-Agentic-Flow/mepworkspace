@@ -244,6 +244,55 @@ describe('FavoritesSearchAdapter', () => {
 
     });
 
+    using.cases(
+      ['Electrical', 'US', null],
+      ['Electrical', 'UK', null],
+      ['Electrical','CH', 'de-CH'],
+      ['Electrical','CH', 'fr-CH']
+    )
+    .it('should show only the correct language lists for Swiss estimates, with no change for other regions', (industry, region, language) => {
+      const mockFavoriteList = <any>[
+        { id: 'fr-CH1', isSeedData: false,  sortOrder: 1, industry: industry, region: 'CH', language: 'fr-CH' },
+        { id: 'de-CH1', isSeedData: false,  sortOrder: 2, industry: industry, region: 'CH', language: 'de-CH' },
+        { id: 'de-CH2', isSeedData: false, sortOrder: 3, industry: industry, region: 'CH', language: 'de-CH' },
+        { id: 'fr-CH2', isSeedData: false, sortOrder: 4, industry: industry, region: 'CH', language: 'fr-CH' },
+        { id: 'US', isSeedData: false, sortOrder: 5, industry: industry, region: 'US'},
+        { id: 'UK1', isSeedData: false, sortOrder: 6, industry: industry, region: 'UK'},
+        { id: 'UK2', isSeedData: false, sortOrder: 7, industry: industry, region: 'UK'},
+
+      ]
+     
+      const mockSelectedEstimate = <any>{ industry: industry, region: region, contentLanguage: language };
+
+      const favoriteServiceStub = TestBed.inject(FavoritesSearchService);
+      const listsSpy = spyOn(favoriteServiceStub, 'loadFavoriteLists').and.returnValue(of(mockFavoriteList));
+
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.selectedEstimate$ = of(mockSelectedEstimate);
+
+      const subject = TestBed.inject(FavoritesSearchAdapter);
+
+      let emits = [];
+
+      subject.loadFilterCategories().subscribe(results => emits = results);
+      
+      if(region == 'US') {
+        expect(emits.length).toEqual(1);
+        expect(emits[0].filterKey).toEqual('US');
+      }
+      if(region == 'UK') {
+        expect(emits.length).toEqual(2);
+        expect(emits[0].filterKey).toEqual('UK1');
+        expect(emits[1].filterKey).toEqual('UK2');
+      }
+      if(region == 'CH') {
+        expect(emits.length).toEqual(2);
+        expect(emits[0].filterKey).toEqual(language + '1');
+        expect(emits[1].filterKey).toEqual(language + '2');
+      }
+
+    });
+
     it('should return an empty list if there is no selected estimate', () => {
       const mockFavorite = <any>{ id: 'abc123', name: 'favetyfave', industry: 'Electrical' };
       const mockFavorite2 = <any>{ id: 'def456', name: 'flavetyflave', industry: 'Electrical' };
