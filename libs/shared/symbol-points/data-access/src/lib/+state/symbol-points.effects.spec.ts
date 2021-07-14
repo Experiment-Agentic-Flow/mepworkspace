@@ -10,15 +10,16 @@ import { hot } from '@nrwl/angular/testing';
 
 import { SymbolPointsEffects } from './symbol-points.effects';
 import * as SymbolPointsActions from './symbol-points.actions';
-import { SymbolPointsService } from '../../symbol-points.service';
-import { SymbolPoint } from './symbol-points.models';
+import { SymbolPointsService } from '../services/symbol-points.service';
+import { SymbolPoint } from '@hcworkspace/data-models/estimate-models';
+
 describe('SymbolPointsEffects', () => {
   let actions$: Observable<any>;
   let effects: SymbolPointsEffects;
 
   const symbolPointsstub = {
-    getSymbolPointIDs(){},
-    getAllSymbolPoints(){}
+    getDefaultIds(){},
+    getByIds(){}
   }
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -40,10 +41,10 @@ describe('SymbolPointsEffects', () => {
       const symbolIDs = {payload: ['1','2']};
       const symbolPoints: SymbolPoint[] = [{id: '1', name: 'first', tags: [], url: '', fileType: 'svg'}, {id: '2', name: 'second', tags: [], url: '', fileType: 'svg'}]
       actions$ = hot('a', SymbolPointsActions.loadSymbolPointIDs());
-      const serviceSpy = spyOn(symbolPointsService, 'getSymbolPointIDs').and.returnValues(<any>of(symbolIDs));
+      const serviceSpy = spyOn(symbolPointsService, 'getDefaultIds').and.returnValues(<any>of(symbolIDs));
       effects = TestBed.inject(SymbolPointsEffects);
-      expect(effects.loadSymbolPointIDs$).toBeObservable(hot('a', {a: SymbolPointsActions.loadSymbolPointIDsSuccess({
-        payload: symbolIDs.payload
+      expect(effects.loadSymbolPointIDs$).toBeObservable(hot('a', {a: SymbolPointsActions.loadSymbolPointsSuccess({
+        payload: symbolPoints
       })}))
       expect(serviceSpy).toHaveBeenCalledTimes(2);
     });  

@@ -1,6 +1,6 @@
 <section *transloco="let t">
     <h3>{{ t('symbolPoints.symbolPoints')}} </h3>
-    <div id="symbolPointsList" *ngIf="(symbolPoints$ | async)">
+    <div id="symbolPointsList">
         <dx-list #symbolPointList
            id="symbolPointList"
            [dataSource]="symbolPointsDataSource"
@@ -9,10 +9,10 @@
            [searchExpr]="['name']"
            [selectionMode]="multiple"
            [showSelectionControls]="true"
-           [selectedItemKeys]="selectedSymbolPoints"
+           [selectedItemKeys]="selectedSymbolPointIds"
            displayExpr="name"
            (onSelectionChanged)="onCheckboxChange($event)">
        </dx-list>
-       <button class="btn btn-primary float-right" (click)="onUpdateSymbolPoints()">{{ t('symbolPoints.applyChanges')}} </button>
+       <button class="btn btn-primary float-right" (click)="onUpdateSymbolPoints(symbolPointList?.selectedItemKeys)">{{ t('symbolPoints.applyChanges')}} </button>
     </div>
 </section>

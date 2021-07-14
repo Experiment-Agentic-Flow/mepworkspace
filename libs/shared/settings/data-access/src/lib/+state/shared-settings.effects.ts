@@ -7,7 +7,7 @@ import { UserSettingsService } from '@hcworkspace/application-settings';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { TranslocoService } from '@ngneat/transloco';
 import * as SharedSettingsDataAccessActions from './shared-settings.actions';
-
+import { SymbolPointIds } from '@hcworkspace/data-models/estimate-models';
 @Injectable()
 export class SharedSettingsEffects {
   loadUserAppSettings$ = createEffect(() =>
@@ -47,7 +47,7 @@ export class SharedSettingsEffects {
     ofType(SharedSettingsDataAccessActions.UserSettingsActionTypes.LoadSelectedSymbolPointIds),
     switchMap(() => {
       return this.userSettingsService.getSelectedSymbolPoints().pipe(
-        map((response: any) => SharedSettingsDataAccessActions.LoadSelectedSymbolPointIdsSuccess({ payload: response.data.chosenSymbolPointIds })),
+        map((response: SymbolPointIds) => SharedSettingsDataAccessActions.LoadSelectedSymbolPointIdsSuccess({ payload: response.data.chosenSymbolPointIds })),
         catchError(() => {
           return of(SharedSettingsDataAccessActions.LoadSelectedSymbolPointIdsFailure())
         })
@@ -58,9 +58,9 @@ export class SharedSettingsEffects {
   // update symbol points
   saveSymbolPoints$ = createEffect(() => this.actions$.pipe(
     ofType(SharedSettingsDataAccessActions.LoadUpdatedSymbolPointIds),
-    switchMap((action: any) => {
+    switchMap((action) => {
       return this.userSettingsService.saveSelectedSymbolPoints(action.payload).pipe(
-        map((updatedSymbolPoints: any) => {
+        map((updatedSymbolPoints: SymbolPointIds) => {
           this.toastService.success('symbol points updated');
           return SharedSettingsDataAccessActions.LoadUpdatedSymbolPointIdsSuccess({ payload: updatedSymbolPoints.data.chosenSymbolPointIds})
         }),

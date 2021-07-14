@@ -11,7 +11,7 @@ import { SymbolPointsEntity } from './symbol-points.models';
 import { SymbolPointsEffects } from './symbol-points.effects';
 import { SymbolPointsFacade } from './symbol-points.facade';
 
-import * as SymbolPointsSelectors from './symbol-points.selectors';
+import { symbolPointsQuery } from './symbol-points.selectors';
 import * as SymbolPointsActions from './symbol-points.actions';
 import { SYMBOL_POINTS_FEATURE_KEY, SymbolPointsState, initialState, reducer } from './symbol-points.reducer';
 import { of } from 'rxjs/internal/observable/of';
@@ -52,14 +52,14 @@ describe('SymbolPointsFacade', () => {
       store = TestBed.get(Store);
       facade = TestBed.get(SymbolPointsFacade);
     });
-
+      
     describe('allSymbolPoints$', () => {
       it('should return the allSymbolPoints$', () => {
-        const symbolPoints = [{name: 'first'},{name: 'second'}];
         const mockStore = TestBed.inject(Store);
+        const symbolPoints = [{name: 'first'},{name: 'second'}];
         spyOn(mockStore, 'select').and.callFake((selector) => {
-          console.log(selector);
-          if (selector === SymbolPointsSelectors.symbolPointsQuery.getSymbolPoints) {
+          console.log(selector)
+          if(selector == symbolPointsQuery.getSymbolPoints){
             return of(symbolPoints);
           }
           return EMPTY;
@@ -67,7 +67,8 @@ describe('SymbolPointsFacade', () => {
   
         const subject = TestBed.inject(SymbolPointsFacade);
         const emits = [];
-        subject.allSymbolPoints$.subscribe((result) => emits.push(result));
+        subject.allSymbolPoints$.subscribe(result => emits.push(result));
+  
         expect(emits[0]).toEqual(symbolPoints);
       });
     });
