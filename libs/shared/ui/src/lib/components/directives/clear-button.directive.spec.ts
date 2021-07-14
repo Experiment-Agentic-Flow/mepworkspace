@@ -6,11 +6,13 @@ import { Component } from '@angular/core';
 
 @Component({
   template: `<div [formGroup]="testGroup">
-    <input id="inputId" name="material" formControlName="testInput" type="text" clearButton />
+    <input id="inputId" name="material" formControlName="testInput" type="text" clearButton 
+    (clearButtonClicked)="onClearButtonClicked()"/>
   </div>`,
 })
 class TestClearButtonComponent {
   testGroup: FormGroup;
+  onClearButtonClicked () {};
 }
 
 @Component({
@@ -105,6 +107,16 @@ describe('ClearButtonDirective', () => {
     expect(hostField.value).toEqual('');
     expect(clearButton.classList).toContain('hide-button');
     expect(dispatchEventSpy).toHaveBeenCalled();
+  });
+
+  it('should emit to parent when click() on clearButton', () => {
+    const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
+    const emitHandlerSpy = spyOn(component, 'onClearButtonClicked');
+
+    clearButton.click();
+    fixture.detectChanges();
+
+    expect(emitHandlerSpy).toHaveBeenCalled();
   });
 
   it('should clear input value and hide clear button escape is pressed', () => {
