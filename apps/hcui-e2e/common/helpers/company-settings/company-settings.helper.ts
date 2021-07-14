@@ -33,7 +33,7 @@ export class CompanySettingsHelper {
   }
 
   public async selectIndustry(industry: string): Promise<void> {
-    await new HeaderPage().clickCompanySettingsMenu();
+    //await new HeaderPage().clickCompanySettingsMenu();
     const selectedIndustry = await this.CompanySettingsPage.getSelectedIndustry();
     if (selectedIndustry !== industry) {
       await this.CompanySettingsPage.ClickIndustrySelectInput();

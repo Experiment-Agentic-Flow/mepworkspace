@@ -16,6 +16,7 @@ import { AddTakeoffItemSliderPage, AssemblyDetailsGrid } from "../../../../page-
 import { AssemblyDetailsGridColumns } from "../../../../page-models/estimates/takeoff/assembly-details-grid.columns";
 import { protractor } from "protractor/built/ptor";
 import { EstimateTakeoffPage } from "../../../../page-models/estimates/takeoff/estimate-takeoff.page";
+import { DrawingPage } from "../../../../page-models/estimates/drawings/drawings.page";
 
 describe('Full screen takeoff, Assembly takeoff slider tests', () => {
     beforeAll(async () => {
@@ -33,9 +34,10 @@ describe('Full screen takeoff, Assembly takeoff slider tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'AssemblyTakeoffSliderTests', 'AssemblyTakeoffSliderId');
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
+            await new NavigationHelper().DirectlyTo(PagesResources.CompanySettings);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
+            await new DrawingPage().clickContinueWithoutDrawingButton();
             await new EstimateTakeoffPage().clickSearchButton();
             await new SearchHelper().selectSourceAndSearch('Steel Strut 4 x Beam Clamp + Bolt + Washer', ContentSourceResources.Assemblies);
             await new SearchPage().selectassmbly(1);

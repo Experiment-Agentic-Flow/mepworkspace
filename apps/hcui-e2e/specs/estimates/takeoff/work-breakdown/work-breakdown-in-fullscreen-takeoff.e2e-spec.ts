@@ -71,7 +71,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
     }
   });
 
-  describe('Swiss Company - Full screen takeoff page WBS Tests', () => {
+  /*describe('Swiss Company - Full screen takeoff page WBS Tests', () => {
     const testEstimate = _nameHandler.generateUniqueName(
       estimateSwissFrench,
       'Swiss-FullscreenTakeoff-WBS-Tests',
@@ -80,7 +80,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
     beforeAll(async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwissCompany);
       await _estimatesHelper.createNewEstimate(testEstimate);
-      await _drawingsPage.ClickNextBeginTakeoffButton();
+      await _drawingsPage.ClickContinueWithoutDrawingsLink();
       await _estimateTakeoffPage.clickCustomItemButton();
     });
 
@@ -203,7 +203,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
 
     it('verify able to add an Item Library - Custom Item with WBS and add it to audit trail', async () => {
       await browser.sleep(2000);
-      await _itemManagerHelper.NavigateToMyContent();
+      await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
       await _itemManagerHelper.CreateItemList(CustomItemListsResources.CustomItemList2);
       await _itemManagerHelper.CreateCustomItem(
         CompanySettingsResources.Swiss_Company,
@@ -302,7 +302,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKCompany);
       await browser.sleep(5000);
       await _estimatesHelper.createNewEstimate(testEstimate);
-      await _drawingsPage.ClickNextBeginTakeoffButton();
+      await _drawingsPage.ClickContinueWithoutDrawingsLink();
       await _estimateTakeoffPage.clickCustomItemButton();
     });
 
@@ -429,7 +429,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
 
     it('verify able to add an Item Library - Custom Item with WBS and add it to audit trail', async () => {
       await browser.sleep(2000);
-      await _itemManagerHelper.NavigateToMyContent();
+      await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
       await _itemManagerHelper.CreateItemList(CustomItemListsResources.CustomItemList2);
       await _itemManagerHelper.CreateCustomItem(
         CompanySettingsResources.UK_Company,
@@ -521,7 +521,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await _itemManagerHelper.DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
       await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
     });
-  }); // End of UK describe
+  }); // End of UK describe */
 
   describe('US Electrical Company - Full screen takeoff page WBS Tests', () => {
     const testEstimate = _nameHandler.generateUniqueName(
@@ -532,9 +532,10 @@ describe('Full Screen Takeoff - WBS test cases', () => {
     beforeAll(async () => {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USCompany);
+      await _navigationHelper.DirectlyTo(PagesResources.CompanySettings);
       await _companySettingsHelper.selectIndustry(CompanySettingsResources.Electrical);
       await _estimatesHelper.createNewEstimate(testEstimate);
-      await _drawingsPage.ClickNextBeginTakeoffButton();
+      await _drawingsPage.ClickContinueWithoutDrawingsLink();
       await _estimateTakeoffPage.clickCustomItemButton();
     });
 
@@ -661,7 +662,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
 
     it('verify able to add an Item Library - Custom Item with WBS and add it to audit trail', async () => {
       await browser.sleep(2000);
-      await _itemManagerHelper.NavigateToMyContent();
+      await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
       await _itemManagerHelper.CreateItemList(CustomItemListsResources.CustomItemList2);
       await _itemManagerHelper.CreateCustomItem(
         CompanySettingsResources.US_Company,

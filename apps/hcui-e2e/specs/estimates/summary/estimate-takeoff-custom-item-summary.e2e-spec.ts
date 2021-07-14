@@ -12,6 +12,7 @@ import { CreateCustomItemHelper } from "../../../common/helpers/estimates/takeof
 import { SummaryPage } from "../../../page-models/estimates/summary/summary.page";
 import { EstimateTakeoffPage } from "../../../page-models/estimates/takeoff/estimate-takeoff.page";
 import { CompanySettingsHelper } from "../../../common/helpers/company-settings/company-settings.helper";
+import { DrawingPage } from "../../../page-models/estimates/drawings/drawings.page";
 
 describe('Full screen takeoff , Custom Item and Summary Tests', () => {
     beforeAll(async () => {
@@ -33,7 +34,8 @@ describe('Full screen takeoff , Custom Item and Summary Tests', () => {
         })
 
         beforeEach(async ()=>{
-            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new DrawingPage().clickContinueWithoutDrawingButton();
+            await new EstimateTakeoffPage().clickCustomItemButton();
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItem1);
         })
 
@@ -58,7 +60,8 @@ describe('Full screen takeoff , Custom Item and Summary Tests', () => {
         })
 
         beforeEach(async ()=>{
-            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new DrawingPage().clickContinueWithoutDrawingButton();
+            await new EstimateTakeoffPage().clickCustomItemButton();
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItem1);
         })
 
@@ -78,12 +81,16 @@ describe('Full screen takeoff , Custom Item and Summary Tests', () => {
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
+            await new NavigationHelper().DirectlyTo(PagesResources.CompanySettings);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
         })
 
         beforeEach(async ()=>{
-            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await browser.sleep(1500);
+            await new DrawingPage().clickContinueWithoutDrawingButton();
+            await browser.sleep(1000);
+            await new EstimateTakeoffPage().clickCustomItemButton();
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItem1);
         })
 

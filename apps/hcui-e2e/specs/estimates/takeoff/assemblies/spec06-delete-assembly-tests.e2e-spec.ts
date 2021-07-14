@@ -18,6 +18,7 @@ import { AssembliesTest1Data } from "../../../../common/data-setup/estimates/tak
 import { deleteEstimate } from "../../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { SearchPage } from "../../../../page-models/estimates/takeoff/search.page";
 import { TakeoffHelper } from "../../../../common/helpers/estimates/takeoff/takeoff-helper";
+import { DrawingPage } from "../../../../page-models/estimates/drawings/drawings.page";
 
 describe('Full screen takeoff, Delete assemblies tests', () => {
     beforeAll(async () => {
@@ -35,11 +36,10 @@ describe('Full screen takeoff, Delete assemblies tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'DeleteAssemblyTests', 'DeleteAssemblyTestsId');
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
+            await new NavigationHelper().DirectlyTo(PagesResources.CompanySettings);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
-
             await new EstimatesHelper().createNewEstimate(testEstimate);
-
-            await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
+            await new DrawingPage().clickContinueWithoutDrawingButton();
             await new EstimateTakeoffPage().clickSearchButton();
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '5.00');
@@ -66,7 +66,7 @@ describe('Full screen takeoff, Delete assemblies tests', () => {
         })
 
         it('should display correct number of rows in summary grid after assembly is deleted', async () => {
-            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
             await new SummaryPage().sortSizeColumn();
             expect(await new SummaryPage().grid.getNumberOfAllDataRows()).toEqual(6);
         })
