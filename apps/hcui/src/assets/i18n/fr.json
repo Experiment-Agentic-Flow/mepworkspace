@@ -481,7 +481,7 @@
         "totalIndirectLaborCost": "Coût total de main d'œuvre indirecte",
         "deleteIndirectLabor": "Supprimer la main d'œuvre indirecte"
       },
-      "backToLabor":"[Bact to Labor]"
+      "backToLabor": "[Bact to Labor]"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Ajouter un groupe de sous-traitants",
@@ -1620,13 +1620,10 @@
     "adder": "Adder",
     "adderValue": "Adder Value",
     "showOnCanvas": "Show On Drawing",
-    "enterOnlyNumber": "Enter only numbers",
     "verticalLengthRequired": "Vertical Length is required",
     "adderValueRequired": "Adder Value is required",
     "showOnCanvasRequired": "Show On Drawing is required",
-    "minValueForAdderValue": "Minimum value should be 0",
-    "maxValueForAdderValue": "Maximum value should be 50",
-    "adderValueValidation":"[Adder value doit être un nombre supérieur ou égal à 0]",
+    "adderValueValidation": "[Adder value doit être un nombre supérieur ou égal à 0]",
     "saveUserAppSettingsSuccess": "Saved successfully",
     "saveUserAppSettingsError": "Failed to save user app settings"
   },
