@@ -10,7 +10,7 @@ import * as symbolPointsActions from './symbol-points.actions';
 export class SymbolPointsFacade {
 
   allSymbolPoints$ = this.store.select(SymbolPointsSelectors.symbolPointsQuery.getSymbolPoints);
-  loadSymbolPointsStatus$ = this.store.select(SymbolPointsSelectors.symbolPointsQuery.getSymbolPointsStatus);
+  loadSymbolPointsStatus$ = this.store.select(SymbolPointsSelectors.symbolPointsQuery.getSymbolPointsLoaded);
   constructor(private store: Store<fromSymbolPoints.SymbolPointsPartialState>) {}
 
   public loadSymbolPointIDs(){

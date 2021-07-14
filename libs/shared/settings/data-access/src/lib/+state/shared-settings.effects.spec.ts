@@ -122,12 +122,10 @@ describe('SharedSettingsDataAccessEffects', () => {
 
     it('should catchError when an error happens', () => {
       actions$ = hot('a', { a: SharedSettingsActions.SaveUserAppSettings({ payload: userAppData }) });
-
       const userSettingsService = TestBed.inject(UserSettingsService);
       const error = 'error!';
       spyOn(userSettingsService, 'saveUserAppData').and.returnValue(cold('#', {}, { payload: error }));
       const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
-
       expect(subject.saveUserSettings$).toBeObservable(hot('a', { a: SharedSettingsActions.UserAppSettingsSaveError({ payload: error }) }));
     });
   });
@@ -150,9 +148,8 @@ describe('SharedSettingsDataAccessEffects', () => {
       actions$ = hot('a', { a: SharedSettingsActions.LoadSelectedSymbolPointIds() });
       const serviceSpy = spyOn(settingsService, 'getSelectedSymbolPoints').and.returnValue(<any>throwError(''));
       effects = TestBed.inject(SharedSettingsEffects);
-      expect(effects.loadSelectedSymbolPoints$).toBeObservable(hot('a', {a: SharedSettingsActions.LoadSelectedSymbolPointIdsFailure()}))
-      // expect(serviceSpy).toHaveBeenCalledTimes(1);
-    })
+      expect(effects.loadSelectedSymbolPoints$).toBeObservable(hot('a', {a: SharedSettingsActions.LoadSelectedSymbolPointIdsFailure()}));
+    });
   });
 
   describe('saveSymbolPoints$', () => {
@@ -178,5 +175,5 @@ describe('SharedSettingsDataAccessEffects', () => {
       effects = TestBed.inject(SharedSettingsEffects);
       expect(effects.saveSymbolPoints$).toBeObservable(hot('a', {a: SharedSettingsActions.LoadUpdatedSymbolPointIdsFailure()}));
     });
-  })
+  });
 });

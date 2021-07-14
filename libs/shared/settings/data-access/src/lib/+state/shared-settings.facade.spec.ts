@@ -92,5 +92,5 @@ describe('SharedSettingsDataAccessFacade', () => {
     const subject = TestBed.inject(SharedSettingsFacade);
     subject.saveSelectedSymbolPointIds(selectedSymbolIDs);
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
-  })
+  });
 });

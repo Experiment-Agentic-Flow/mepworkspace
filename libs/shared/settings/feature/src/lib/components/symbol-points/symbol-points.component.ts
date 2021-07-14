@@ -5,22 +5,19 @@ import { takeWhile } from 'rxjs/operators';
 import { DxSelectBoxModule, DxListModule } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-
+import { SymbolPoint} from '@hcworkspace/shared/symbol-points/data-access';
 @Component({
   selector: 'mep-symbol-points',
   templateUrl: './symbol-points.component.html',
   styleUrls: ['./symbol-points.component.scss']
 })
 export class SymbolPointsComponent implements OnInit, OnDestroy {
-  symbolPoints$: Observable<any[]>;
-  selectedSymbolPoints: any = [];
-  symbolPoints = [];
-  symbolPointsDataSource: any = [];
+  symbolPoints$: Observable<SymbolPoint[]>;
+  selectedSymbolPoints: string[];
+  symbolPoints:SymbolPoint[];
+  symbolPointsDataSource: DataSource;
   alive = true;
-  constructor(
-    private stateService: StateService
-  ) { 
-  }
+  constructor(private stateService: StateService) {}
   
   ngOnInit() {
     this.stateService.loadSelectedSymbolPointIds();
@@ -47,12 +44,12 @@ export class SymbolPointsComponent implements OnInit, OnDestroy {
   };
 
   onCheckboxChange(symbolPoint){
-    if(symbolPoint.removedItems && symbolPoint.removedItems.length){
+    if(symbolPoint?.removedItems?.length){
       const symbolPointIndex = this.selectedSymbolPoints.findIndex((id) => id === symbolPoint.removedItems[0].id);
       if(symbolPointIndex !== -1){
         this.selectedSymbolPoints.splice(symbolPointIndex, 1);
       }
-    }else if(symbolPoint.addedItems && symbolPoint.addedItems.length){
+    }else if(symbolPoint?.addedItems?.length){
       this.selectedSymbolPoints.push(symbolPoint.addedItems[0].id);
     }   
   };

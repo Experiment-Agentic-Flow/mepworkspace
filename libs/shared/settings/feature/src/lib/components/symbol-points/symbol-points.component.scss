@@ -9,16 +9,13 @@
             margin: 0 5px;
         }
     }
-    .float-right{
-        float: right;
-    }
 }
-:host ::ng-deep #list .dx-list-item {
+:host ::ng-deep #symbolPointList .dx-list-item {
         float: left;
         width: 33%;
         border: none !important;
 }
 
-:host ::ng-deep #list .dx-list-search{
+:host ::ng-deep #symbolPointList .dx-list-search{
     width: 200px;
 }

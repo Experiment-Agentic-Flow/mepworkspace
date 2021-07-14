@@ -60,8 +60,8 @@ import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
 import { ActionWithFeatureFlag } from '../orchestration.reducer';
-import { RequestInitialsymbolPoints } from '@hcworkspace/shared/symbol-points/data-access';
-import { RequestInitialSelectedSymbolPointIDs } from '@hcworkspace/shared/settings/data-access';
+import { RequestSymbolPoints } from '@hcworkspace/shared/symbol-points/data-access';
+import { RequestSelectedSymbolPointIDs } from '@hcworkspace/shared/settings/data-access';
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
 
@@ -312,24 +312,15 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.checkSessionAcquired$).toBeObservable(hot('a', { a: new GetSession() }));
   });
 
-  it('should dispatch RequestInitialFeatureFlags on SessionAcquired action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: new SessionAcquired() });
-
-    expect(subject.fetchFlags$).toBeObservable(hot('a', { a: new RequestInitialFeatureFlags() }));
-  });
-
-  it('should dispatch RequestInitialsymbolPoints on SessionAcquired action', () => {
+  it('should dispatch RequestInitialFeatureFlags, RequestInitialsymbolPoints, RequestInitialSelectedSymbolPointIDs on SessionAcquired action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     actions$ = hot('a', { a: new SessionAcquired() });
-    expect(subject.fetchFlags$).toBeObservable(hot('a', { a: new RequestInitialsymbolPoints() }));
-  });
-
-  it('should dispatch RequestInitialSelectedSymbolPointIDs on SessionAcquired action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    actions$ = hot('a', { a: new SessionAcquired() });
-    expect(subject.fetchFlags$).toBeObservable(hot('a', { a: new RequestInitialSelectedSymbolPointIDs() }));
+    expect(subject.fetchFlags$).toBeObservable(
+      hot('(abc)', {
+         a: new RequestInitialFeatureFlags(),
+         b: new RequestSymbolPoints(),
+         c: new RequestSelectedSymbolPointIDs()
+      }));
   });
 
   it('should redirect to region page on SelectRegionForCompanySettings action', () => {
