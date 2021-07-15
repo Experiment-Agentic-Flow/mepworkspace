@@ -357,7 +357,8 @@
     "companySettings": "Paramètres de l'enterprise",
     "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
-    "sites": "Sites"
+    "sites": "Sites",
+    "acountManagementNewNavigation":"Gérer mon compte Trimble"
   },
   "systems": {
     "title": "Définir vos systèmes",
@@ -764,7 +765,11 @@
     "footer": {
       "nextSummary": "Suivant: Aperçu"
     },
-    "linkedAnnotation": "Cette valeur est associée à une annotation et peut être uniquement modifiée sur le dessin."
+    "linkedAnnotation": "Cette valeur est associée à une annotation et peut être uniquement modifiée sur le dessin.",
+    "assemblyItemSearch": {
+      "title": "Ajouter l'article dans l'assemblage",
+      "add": "Ajouter"
+    }
   },
   "source": {
     "ItemLibrary": "Bibliothèque d'articles",

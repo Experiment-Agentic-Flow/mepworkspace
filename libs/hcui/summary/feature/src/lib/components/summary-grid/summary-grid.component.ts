@@ -9,7 +9,8 @@ import {
   MEPGridComponent,
   MEPGridOptions,
   CustomizeExcelCellOptions,
-} from '@hcworkspace/hcui/shared/ui';
+  createScrollOptions
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
   SummaryFacade,
@@ -28,7 +29,7 @@ import { SummaryGridColumnDefinition } from './configuration/summary-grid-column
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 import { GroupingService } from '../../services/grouping.service';
 import { FilteringService } from '../../services/filtering.service';
-import { createScrollOptions } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/scroll-options';
+
 @Component({
   selector: 'mep-summary-grid',
   templateUrl: './summary-grid.component.html',

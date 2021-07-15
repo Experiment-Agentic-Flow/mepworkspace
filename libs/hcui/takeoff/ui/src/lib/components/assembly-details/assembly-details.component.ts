@@ -10,15 +10,14 @@ import {
 } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
-import {
-  createGridOptions,
+import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {  
   defaultAddToolbarItem,
   defaultDeleteToolbarItem,
-  MEPGridOptions,
   MEPToolbarItem,
-} from '@hcworkspace/hcui/shared/ui';
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Component({
@@ -33,6 +32,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
   @Input() assemblyQuantity: number;
   @Input() isCustomizeAssemblyEnabled: boolean;
   @Input() isAddAssemblyItemEnabled: boolean;
+  @Input() deselectRow: Observable<boolean>;
 
   @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem>();
   @Output() addAssemblyItemClicked = new EventEmitter<void>();
@@ -95,6 +95,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.noDataText = this.translocoService.translate('estimateTakeoff.addItem.noAssemblyItems');
+    this.gridOptions.selection.showRowSelector = true;
 
     this.gridOptions.columns.find((column) => {
       return column.dataField === this.columnDefinitions.total.dataField;
