@@ -355,6 +355,7 @@
     "amp": "Account Management",
     "myContent": "My Content",
     "companySettings": "Company Settings",
+    "graphicalTakeoffSettings": "Graphical Takeoff Settings",
     "contacts": "Contacts",
     "sites": "Sites"
   },
@@ -632,7 +633,7 @@
     },
     "drawingScale": {
       "noScaleSet": "No Scale Set",
-      "isometricScaleName":"Not To Scale / Isometric",
+      "isometricScaleName": "Not To Scale / Isometric",
       "meters": "Meter",
       "feet": "Feet"
     },
@@ -680,7 +681,7 @@
     "itemDescriptionRequired": "Description is required",
     "priceValidationMessage": "Price must be a number between 0.00 and 99999.00",
     "priceLaborValidationMessage": "Price/Labor Unit must be a number greater than 0",
-    "changeNotSavedMessage":"Changes could not be saved",
+    "changeNotSavedMessage": "Changes could not be saved",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Catalog Number",
@@ -733,7 +734,11 @@
       "noAssemblyItems": "No assembly items found",
       "itemIs": "Item Is",
       "assemblyIs": "Assembly Is",
-      "sizeRequired": "Size is required"
+      "sizeRequired": "Size is required",
+      "addAssemblyItem": "Add Assembly Item",
+      "deleteAssemblyItem": "Delete Assembly Item",
+      "selectRowToDelete": "To delete an item, select a row first",
+      "listCannotBeEmpty": "Assembly item list cannot be empty"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
@@ -1589,7 +1594,7 @@
     "removeItemTooltip": "Remove Item",
     "importList": "Import List"
   },
-  "leftNavigation":{
+  "leftNavigation": {
     "estimates": "Estimates",
     "drawings": "Drawings",
     "systems": "Systems",
@@ -1600,25 +1605,23 @@
     "rentalEquipment": "Rental Equipment",
     "generalExpenses": "General Expenses",
     "subContractors": "Sub-contractors",
-    "finalPricing":"Final Pricing",
-    "myContent":"My Content",
-    "contacts":"Contacts",
-    "sites":"Sites"
+    "finalPricing": "Final Pricing",
+    "myContent": "My Content",
+    "contacts": "Contacts",
+    "sites": "Sites"
   },
-  "canvasSettings":{
-    "title":"Settings",
-    "userSettings":"User Settings",
+  "canvasSettings": {
+    "title": "Settings",
+    "userSettings": "User Settings",
     "verticalLength": "Vertical Length",
     "elevation": "Elevation",
     "adder": "Adder",
     "adderValue": "Adder Value",
     "showOnCanvas": "Show On Drawing",
-    "enterOnlyNumber": "Enter only numbers",
     "verticalLengthRequired": "Vertical Length is required",
     "adderValueRequired": "Adder Value is required",
     "showOnCanvasRequired": "Show On Drawing is required",
-    "minValueForAdderValue": "Minimum value should be 0",
-    "maxValueForAdderValue": "Maximum value should be 50",
+    "adderValueValidation": "Adder value must be a number greater than or equal to 0",
     "saveUserAppSettingsSuccess": "Saved successfully",
     "saveUserAppSettingsError": "Failed to save user app settings"
   },
