@@ -44,3 +44,4 @@ export * from './lib/models/contract-management/contacts/contact';
 export * from './lib/models/contract-management/sites/site';
 export * from './lib/models/catalog-translated';
 export * from './lib/models/menu-type'
+export * from './lib/models/top-bar-elements'
