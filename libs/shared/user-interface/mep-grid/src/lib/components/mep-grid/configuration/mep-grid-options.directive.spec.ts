@@ -146,6 +146,24 @@ describe('MEPGridOptionsDirective', () => {
         const gridState = gridOptions.stateStoring.customLoad();
         expect(gridState).toBeUndefined();
       });
+
+      it('should NOT load the existing grid state when storage not have state info ', () => {
+        const fixture = TestBed.createComponent(WrapperComponent);
+        const gridOptions = {
+          columns: [{ dataField: 'field-2'}, { dataField: 'field-3' }],
+          stateStoring: {
+            storageKey: 'storage-key',
+            customLoad: () => { return undefined }
+          }
+        };
+        fixture.componentInstance.gridOptions = gridOptions;
+        const storedGridState = { showBorders: true, columns: [{ dataField: 'field-1' }, { dataField: 'field-2' }] };
+        window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(null);
+        fixture.detectChanges();
+
+        const gridState = gridOptions.stateStoring.customLoad();
+        expect(gridState).toBeUndefined();
+      });
     });
 
     describe('saving current state', () => {
