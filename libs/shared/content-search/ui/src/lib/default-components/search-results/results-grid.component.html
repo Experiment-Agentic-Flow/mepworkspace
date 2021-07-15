@@ -1,5 +1,5 @@
-<div id="resultsView" *transloco="let t; read: 'contentSearch.defaultComponents.searchResults'">
-  <dx-data-grid
+<div id="resultsView" *transloco="let t; read: 'contentSearch.defaultComponents'">
+  <dx-data-grid *ngIf="hasSearched"
     #resultsGrid
     id="contentSearchResultsGrid"
     height="100%"
@@ -9,7 +9,7 @@
     [allowColumnReordering]="true"
     [allowColumnResizing]="true"
     [hoverStateEnabled]="true"
-    noDataText="{{ t('noResultsText') }}"
+    noDataText="{{ t('searchResults.noResultsText') }}"
     [showRowLines]="true"
     [showColumnLines]="true"
     [showBorders]="true"
@@ -71,4 +71,9 @@
       <img [src]="sanitizer.bypassSecurityTrustUrl(cell.value)" />
     </div> -->
   </dx-data-grid>
+  <div id="beginYourSearch" *ngIf="!hasSearched">
+    <div class="begin-your-search">
+      <mep-begin-your-search [title]="config.beginYourSearchTextTitle || t('beginYourSearch.title')" [message]="config.beginYourSearchTextMessage || t('beginYourSearch.message')"></mep-begin-your-search>
+    </div>
+  </div>
 </div>
