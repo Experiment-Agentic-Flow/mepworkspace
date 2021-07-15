@@ -1800,9 +1800,12 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should clear the quantity when the quantity is cleared in the custom item form', () => {
-      const mockCustomItem = { id: 'custom-item-id', itemDescription: 'Item 1', measureType: 'count' };
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
       const quantityClearedSpy = spyOn(component, 'handleEstimateLineItemQuantityCleared');
 
+      const mockCustomItem = { id: 'custom-item-id', itemDescription: 'Item 1', measureType: 'count' };
       component.handleCustomItemQuantityCleared(mockCustomItem);
 
       fixture.detectChanges();
