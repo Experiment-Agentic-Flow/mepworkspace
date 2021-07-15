@@ -363,9 +363,7 @@ describe('MEPGridComponent', () => {
       fixture.componentInstance.onContentReady(contentReadyEventArgs);
       tick(5);
 
-      expect(totalLabelContainer.innerText).toEqual('Totals');
-      expect(totalLabelContainer.children.length).toEqual(1);
-      expect(totalLabelContainer.children[0].className).toEqual('overall-total-label');
+      expect(totalLabelContainer.innerText).toEqual('');
     }));
 
     it('should apply the overall totals styling in addition to any custom styling that has been defined for summary total items', () => {
