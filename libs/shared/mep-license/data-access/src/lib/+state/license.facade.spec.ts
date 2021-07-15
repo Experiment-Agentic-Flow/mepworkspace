@@ -263,21 +263,6 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([true]);
     });
 
-    it('featureNewApplicationNavigation$ should return whether the current user has the TruEst_NewApplicationNavigation feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>{ TruEst_NewApplicationNavigation: true });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureNewApplicationNavigation$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
     it('featureContractManagement$ should return whether the current user has the TruEst_ContractManagement feature flag', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
