@@ -571,15 +571,15 @@ describe('MEPGridComponent', () => {
           showRowSelector: true,
           mode: 'single',
         },
-        onCellClick(e) {},
       };
       component.gridOptions = gridOptions;
       fixture.detectChanges();
 
       const gridInstance = {
-        getSelectedRowKeys: jasmine.createSpy('getSelectedRowKeys').and.returnValue(['key']),
+        getSelectedRowKeys: jasmine.createSpy('getSelectedRowKeys').and.returnValue(['id-1']),
         clearSelection: jasmine.createSpy('clearSelection'),
         repaintRows: jasmine.createSpy('repaintRows'),
+        getKeyByRowIndex: jasmine.createSpy('getKeyByRowIndex').withArgs(1).and.returnValue('id-1'),
       };
       const args = <any>{
         rowIndex: 1,
@@ -590,10 +590,48 @@ describe('MEPGridComponent', () => {
           },
         },
       };
-      gridOptions.onCellClick(args);
+      component.onCellClick(args);
       expect(args.component.instance().clearSelection).toHaveBeenCalled();
       expect(args.component.instance().repaintRows).toHaveBeenCalledWith([1]);
     });
+
+    it('should not clear selection when rowselector cell click of row which is not already selected row', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      const gridOptions = <any>{
+        columns: [
+          {
+            dataField: 'itemId',
+          },
+        ],
+        selection: {
+          showRowSelector: true,
+          mode: 'single',
+        },
+      };
+      component.gridOptions = gridOptions;
+      fixture.detectChanges();
+
+      const gridInstance = {
+        getSelectedRowKeys: jasmine.createSpy('getSelectedRowKeys').and.returnValue(['id-1']),
+        clearSelection: jasmine.createSpy('clearSelection'),
+        repaintRows: jasmine.createSpy('repaintRows'),
+        getKeyByRowIndex: jasmine.createSpy('getKeyByRowIndex').withArgs(1).and.returnValue('id-2'),
+      };
+      const args = <any>{
+        rowIndex: 1,
+        column: { dataField: 'rowSelector' },
+        component: {
+          instance() {
+            return gridInstance;
+          },
+        },
+      };
+      component.onCellClick(args);
+      expect(args.component.instance().clearSelection).not.toHaveBeenCalled();
+      expect(args.component.instance().repaintRows).not.toHaveBeenCalled();
+    });
+
     it('should NOT deselect the currently selected row when another column is clicked', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
@@ -607,7 +645,6 @@ describe('MEPGridComponent', () => {
           showRowSelector: true,
           mode: 'single',
         },
-        onCellClick(e) {},
       };
       component.gridOptions = gridOptions;
       fixture.detectChanges();
@@ -625,7 +662,7 @@ describe('MEPGridComponent', () => {
           },
         },
       };
-      gridOptions.onCellClick(args);
+      component.onCellClick(args);
       expect(args.component.instance().clearSelection).not.toHaveBeenCalled();
       expect(args.component.instance().repaintRows).not.toHaveBeenCalled();
     });
