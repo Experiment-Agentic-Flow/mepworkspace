@@ -12,7 +12,7 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
 export class FinalrentalequipmentComponent implements OnInit {
   @Input() rentalEquipmentPricingModel: RentalEquipmentPricingModel;
   @Input() currencySymbol$: Observable<string>;
-  @Input() isV2Estimate = true;
+  @Input() isV2Estimate: boolean;
   @Output() rentalEquipmentChanged: EventEmitter<RentalEquipmentPricingModel> = new EventEmitter();
 
   isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;

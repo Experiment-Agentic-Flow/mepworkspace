@@ -12,7 +12,7 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
 export class FinalsubcontractorComponent implements OnInit {
   @Input() subContractorsPricingModel: SubContractorsPricingModel;
   @Input() currencySymbol$: Observable<string>;
-  @Input() isV2Estimate = true;
+  @Input() isV2Estimate: boolean;
   @Output() subContractorsChanged: EventEmitter<SubContractorsPricingModel> = new EventEmitter();
 
   isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
