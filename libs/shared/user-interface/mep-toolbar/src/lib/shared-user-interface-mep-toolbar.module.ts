@@ -4,12 +4,13 @@ import { MepToolbarComponent } from './components/mep-toolbar/mep-toolbar.compon
 import { ToolbarTemplatesComponent } from './components/mep-toolbar/templates/toolbar-templates.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { DxToolbarModule, DxTooltipModule } from 'devextreme-angular';
 
 @NgModule({
   imports: [
     CommonModule,
-    UtilsCommonModule,
+    DxToolbarModule,
+    DxTooltipModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
   ],
