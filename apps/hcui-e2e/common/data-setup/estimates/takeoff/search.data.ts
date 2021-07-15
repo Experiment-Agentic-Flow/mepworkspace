@@ -109,7 +109,7 @@ export const SearchItemUSElectrical_WithWBS = {
 export const SearchItemUSMechanical = {
   Catalog: 'Trade Service',
   Keyword: 'bend',
-  CatalogNumber: '',
+  CatalogNumber: 'L181',
   ItemDescription: 'Fourth Bend SocketxSocket',
   Size: '2',
   WorkBreakdown: '',

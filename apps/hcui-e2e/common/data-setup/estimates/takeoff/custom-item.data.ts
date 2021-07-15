@@ -165,7 +165,6 @@ export const USCustomItem1 = {
   PriceLaborUnit: '1',
   TotalPrice: '50.00', //price * quantity
   TotalLabor: '10.000',
-  Material: 'Copper',
   SizeOne: '1',
   SizeTwo: '2',
   SizeThree: '3',
@@ -189,7 +188,6 @@ export const USWBSCustomItem = {
   PriceLaborUnit: '1',
   TotalPrice: '50.00', //price * quantity
   TotalLabor: '10.000',
-  Material: 'Copper',
   SizeOne: '1',
   SizeTwo: '2',
   SizeThree: '3',
@@ -203,6 +201,52 @@ export const USCustomItemTakeoff1 = {
   TotalPrice: '100.00', //price * quantity
   TotalLabor: '20.000',
 };
+export const USMechCustomItem1 = {
+  ItemType: 'Elbow',
+  CatalogNumber: 'ABC123',
+  ItemDescription: 'CustomItem1',
+  Size: '1x2x3',
+  Manufacturer: 'Siemens',
+  Supplier: '',
+  QuoteReqest: '',
+  Quantity: '5.00',
+  Price: '10.00',
+  DiscountMultiplier: '1.000',
+  NetPrice: '10.00', //price *
+  Labor: '2.000',
+  PriceLaborUnit: '1',
+  TotalPrice: '50.00', //price * quantity
+  TotalLabor: '10.000',
+  Material: 'Copper',
+  SizeOne: '1',
+  SizeTwo: '2',
+  SizeThree: '3',
+  Catalog: 'Custom',
+  WorkBreakdown: '',
+};
+export const USMechWBSCustomItem = {
+  ItemType: 'Elbow',
+  CatalogNumber: 'ABC123',
+  ItemDescription: 'USWBSCustomItem',
+  Size: '1x2x3',
+  Manufacturer: 'Siemens',
+  Supplier: '',
+  QuoteReqest: '',
+  WorkBreakdown: 'Ground Floor',
+  Quantity: '5.00',
+  Price: '10.00',
+  DiscountMultiplier: '1.000',
+  NetPrice: '10.00', //price *
+  Labor: '2.000',
+  PriceLaborUnit: '1',
+  TotalPrice: '50.00', //price * quantity
+  TotalLabor: '10.000',
+  Material: 'Copper',
+  SizeOne: '1',
+  SizeTwo: '2',
+  SizeThree: '3',
+  Catalog: 'Custom',
+};
 export const placeHolderTexts = {
   ItemDescription: 'Enter item description',
   CatalogNumber: 'Enter catalog number',
@@ -211,6 +255,7 @@ export const placeHolderTexts = {
   SizeTwo: 'Enter size',
   SizeThree: 'Enter size',
   ItemType: 'Enter item type',
+  Material: 'Enter material',
   Manufacturer: 'Enter manufacturer',
   Price: '0.00',
   PriceTabPricePerLaborUnit: '1',
@@ -244,7 +289,6 @@ export const UKAlphaNumericTexts = {
   ItemDescription: 'Text!23',
   ItemType: 'Text!23',
   Manufacturer: 'Text!23',
-  Material: 'Text!23',
   Price: '50.00',
   PriceTabPricePerLaborUnit: '1',
   Quantity: '10',
@@ -269,7 +313,25 @@ export const SwissAlphaNumericTexts = {
   TotalPrice: '500.00', //price * quantity
   TotalLabor: '50.000',
 };
-export const USAlphaNumericTexts = {
+export const USElecAlphaNumericTexts = {
+  Catalog: 'Custom',
+  CatalogNumber: 'Text!23',
+  ItemDescription: 'Text!23',
+  ItemType: 'Text!23',
+  Manufacturer: 'Text!23',
+  Price: '50.00',
+  PriceTabPricePerLaborUnit: '1',
+  Quantity: '10',
+  SizeOne: 'Text!23',
+  SizeTwo: 'Text!23',
+  SizeThree: 'Text!23',
+  Labor: '5.000',
+  LaborTabPricePerLaborUnit: '1',
+  TotalPrice: '500.00', //price * quantity
+  TotalLabor: '50.000',
+};
+
+export const USMechAlphaNumericTexts = {
   Catalog: 'Custom',
   CatalogNumber: 'Text!23',
   ItemDescription: 'Text!23',

@@ -17,6 +17,7 @@ export class CreateCustomItemHelper {
 
         if(customItem.WorkBreakdown) { await new CreateAndAddTakeoffItemPage().enterWorkBreakdown(customItem.WorkBreakdown); }
         if(customItem.ItemType) { await new CreateAndAddTakeoffItemPage().enterItemType(customItem.ItemType); }
+        if(customItem.Material) { await new CreateAndAddTakeoffItemPage().enterMaterial(customItem.Material); }
         await new CreateAndAddTakeoffItemPage().enterManuafacturer(customItem.Manufacturer);
 
         await new CreateAndAddTakeoffItemPage().enterPrice(customItem.Price);
