@@ -1,16 +1,17 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { ToolbarOptions } from '../models/toolbar-options';
 
 @Component({
   selector: 'mep-takeoff-toolbar',
   templateUrl: './takeoff-toolbar.component.html',
   styleUrls: ['./takeoff-toolbar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TakeoffToolbarComponent {
-  @Output() favoritesTakeoffClicked = new EventEmitter<any>();
-  @Output() searchClicked = new EventEmitter<any>();
-  @Output() addCustomItemClicked = new EventEmitter<any>();
-  @Output() auditTrailClicked = new EventEmitter<any>();
+  @Output() favoritesTakeoffClicked = new EventEmitter<ToolbarOptions>();
+  @Output() searchClicked = new EventEmitter<ToolbarOptions>();
+  @Output() addCustomItemClicked = new EventEmitter<ToolbarOptions>();
+  @Output() auditTrailClicked = new EventEmitter<ToolbarOptions>();
   @Output() activeToolbarItemChange = new EventEmitter<ToolbarOptions>();
 
   @Input() showNextButton = false;
@@ -35,16 +36,16 @@ export class TakeoffToolbarComponent {
 
     switch (toolbarItem) {
       case ToolbarOptions.Favorites:
-        this.favoritesTakeoffClicked.emit();
+        this.favoritesTakeoffClicked.emit(toolbarItem);
         break;
       case ToolbarOptions.AuditTrail:
-        this.auditTrailClicked.emit();
+        this.auditTrailClicked.emit(toolbarItem);
         break;
       case ToolbarOptions.CustomItem:
-        this.addCustomItemClicked.emit();
+        this.addCustomItemClicked.emit(toolbarItem);
         break;
       case ToolbarOptions.Search:
-        this.searchClicked.emit();
+        this.searchClicked.emit(toolbarItem);
         break;
     }
   }

@@ -21,9 +21,9 @@
             [showAuditTrail]="false"
             [showFavoritesTakeoff]="true"
             [activeToolbarItem]="activeToolbarItem$ | async"
-            (searchClicked)="onTakeoffToolbarItemClick(toolbarOptions.Search)"
-            (favoritesTakeoffClicked)="onTakeoffToolbarItemClick(toolbarOptions.Favorites)"
-            (addCustomItemClicked)="onTakeoffToolbarItemClick(toolbarOptions.CustomItem)"
+            (searchClicked)="onTakeoffToolbarItemClick($event)"
+            (favoritesTakeoffClicked)="onTakeoffToolbarItemClick($event)"
+            (addCustomItemClicked)="onTakeoffToolbarItemClick($event)"
           >
           </mep-takeoff-toolbar>
         </div>
