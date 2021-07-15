@@ -317,7 +317,7 @@ describe('FavoriteItemsComponent', () => {
       expect(facadeSpy).toHaveBeenCalled();
     });
 
-    it('should not call translate for create if isSeedData is false', () => {
+    it('should call translate for create', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
 
