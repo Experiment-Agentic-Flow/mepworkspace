@@ -157,7 +157,7 @@ describe('FinalmasterComponent', () => {
       'estimatesFacade.selectedEstimate$ should set isV2Estimate to correct value',
       (estimateVersion, expectedResponse) => {
         const estimateFacade = TestBed.inject(EstimatesFacade);
-        let testEstimate = <any>{
+        const testEstimate = <any>{
           version: estimateVersion,
         };
         estimateFacade.selectedEstimate$ = of(testEstimate);

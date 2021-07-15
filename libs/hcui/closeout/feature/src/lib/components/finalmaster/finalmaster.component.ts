@@ -16,7 +16,7 @@ import { watch } from 'rxjs-watcher';
 export class FinalmasterComponent implements OnInit, OnDestroy {
 
   @Input() currencySymbol$: Observable<string>;
-  isV2Estimate = false;
+  isV2Estimate: boolean;
 
   constructor(private closeoutFacade: CloseoutFacade, private aptrinsic: AptrinsicService, private estimatesFacade: EstimatesFacade) { }
   alive= true;
