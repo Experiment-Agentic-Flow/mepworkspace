@@ -19,7 +19,8 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, takeWhile } from 'rxjs/operators';
+import { custom } from 'devextreme/ui/dialog';
 
 @Component({
   selector: 'mep-assembly-details',
