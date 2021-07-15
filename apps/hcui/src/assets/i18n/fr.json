@@ -977,9 +977,9 @@
       "editList": "Modifier la liste",
       "duplicateNameMessage": "Veuillez entrer un nom de répertoire préféré unique.",
       "seed": {
-        "editItemTooltip": "Trimble-provided lists cannot be edited",
-        "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
-        "disabledButton": "Trimble-provided lists cannot be updated"
+        "editItemTooltip": "Impossible de modifier les listes fournies par Trimble",
+        "deleteItemTooltip": "Impossible de supprimer les listes fournies par Trimble",
+        "disabledButton": "Impossible de mettre à jour les listes fournies par Trimble"
       }
     },
     "deleteFolderDialog": {
