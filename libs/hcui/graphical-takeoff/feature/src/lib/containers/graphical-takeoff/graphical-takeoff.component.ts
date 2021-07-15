@@ -9,7 +9,7 @@ import {
   Catalog,
 } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { ContentSearchOptions, ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
@@ -57,7 +57,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   calculatedScale = null;
   contextInfo = null;
   customItemQuantity = 0;
-  defaultTakeoffToolbarActiveItem = '';
+  activeToolbarItem = undefined;
   displayContext = false;
   displaySelectedObjectBar = false;
   takeoffIdToDelete = null;
@@ -195,7 +195,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           }
         }
 
-        // setTimeout is to prevent "Expression has changed after it was checked" error
         this.estimateLineItem = {
           ...selectedItem,
           drawingId: this.activeDrawing?.id,
@@ -385,6 +384,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (this.activeBottomPanel === panel) {
       this.isBottomPanelOpen = false;
       this.activeBottomPanel = null;
+      this.activeToolbarItem = undefined;
       return;
     }
 
@@ -394,13 +394,17 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   closeActiveBottomPanel() {
     this.isBottomPanelOpen = false;
-    this.toolbar?.resetActiveElement();
+    this.activeToolbarItem = undefined;
     this.toggleManageWbsSlider(false);
   }
 
-  //When you toggle the toolbar button. E.g. You are on Custom-Item and you click that button again.
-  public handleNoToolbarButtonsActive() {
-    this.stateService.cancelCurrentTakeoff();
+  //It's the replacement of handleNoToolbarButtonsActive.
+  //If i didn't put setTimeout when i move to custom item we can draw line/dot graphical. To avoid that added setTimeout
+  //Previously its worked some way. Maybe in delay on takeoff toolbar now its refactored(HON-10429) little bit.
+  onActiveToolbarItemChange() {
+    setTimeout(() => {
+      this.stateService.cancelCurrentTakeoff();
+    });
   }
 
   ngOnDestroy(): void {
@@ -421,6 +425,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stateService.cancelCurrentTakeoff();
         this.formCancelled = true;
         this.isBottomPanelOpen = true;
+        this.activeToolbarItem =
+          this.takeoffMode === TakeoffMode.ContentSearch ? ToolbarOptions.Search : ToolbarOptions.Favorites;
         break;
       case TakeoffMode.ExistingCustomItem:
         this.stateService.toggleAddTakeoffItemSlider(false);
@@ -521,6 +527,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
             this.stateService.clearSelectedLineItem();
             this.stateService.cancelCurrentTakeoff();
             this.isBottomPanelOpen = true;
+            this.activeToolbarItem =
+              this.takeoffMode === TakeoffMode.ContentSearch ? ToolbarOptions.Search : ToolbarOptions.Favorites;
             this.estimateLineItem = null;
             this.isAddTakeoffBusy = false;
             this.stateService.toggleAddTakeoffItemSlider(false);
@@ -690,7 +698,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       if (this.activeBottomPanel !== 'auditTrail') {
         this.onTakeOffToolbarAuditTrail();
         this.activeBottomPanel = 'auditTrail';
-        this.defaultTakeoffToolbarActiveItem = ToolbarOptions.AuditTrail;
+        this.activeToolbarItem = ToolbarOptions.AuditTrail;
       }
       this.isBottomPanelOpen = true;
     }
