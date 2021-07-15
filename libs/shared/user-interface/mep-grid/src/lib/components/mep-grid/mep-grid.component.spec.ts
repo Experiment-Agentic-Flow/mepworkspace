@@ -17,8 +17,7 @@ import {
   MEPExtensionMethods,
 } from './extensions/extension-methods';
 import { using } from 'jasmine-test-cases';
-import { MepToolbarComponent } from '../mep-toolbar/mep-toolbar.component';
-import { ToolbarTemplatesComponent } from '../mep-toolbar/templates/toolbar-templates.component';
+import { MepToolbarComponent, ToolbarTemplatesComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { rowSelectorColumn } from './options/column-options';
 
 @Component({ selector: 'mock-cell-template' })
@@ -341,6 +340,32 @@ describe('MEPGridComponent', () => {
       expect(totalLabelContainer.children[0].className).toEqual('overall-total-label');
     }));
 
+    it('should not add the totals label within the footer when summary in null', fakeAsync(() => {
+      const grid = document.createElement('div');
+      const totalFooter = document.createElement('div');
+      totalFooter.className = 'dx-datagrid-total-footer';
+      const totalLabelContainer = document.createElement('div');
+      totalLabelContainer.className = 'dx-datagrid-content';
+      totalFooter.append(totalLabelContainer);
+      grid.append(totalFooter);
+      const contentReadyEventArgs = {
+        component: {
+          element() {
+            return grid;
+          },
+        },
+      };
+
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{ summary: null, columns: [] };
+      fixture.detectChanges();
+
+      fixture.componentInstance.onContentReady(contentReadyEventArgs);
+      tick(5);
+
+      expect(totalLabelContainer.innerText).toEqual('');
+    }));
+
     it('should apply the overall totals styling in addition to any custom styling that has been defined for summary total items', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const options = <any>{
@@ -556,6 +581,115 @@ describe('MEPGridComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.componentInstance.gridOptions.columns[0].dataField).toEqual(rowSelectorColumn.dataField);
+    });
+
+    it('should deselect the currently selected row when clicked', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      const gridOptions = <any>{
+        columns: [
+          {
+            dataField: 'itemId',
+          },
+        ],
+        selection: {
+          showRowSelector: true,
+          mode: 'single',
+        },
+      };
+      component.gridOptions = gridOptions;
+      fixture.detectChanges();
+
+      const gridInstance = {
+        getSelectedRowKeys: jasmine.createSpy('getSelectedRowKeys').and.returnValue(['id-1']),
+        clearSelection: jasmine.createSpy('clearSelection'),
+        repaintRows: jasmine.createSpy('repaintRows'),
+        getKeyByRowIndex: jasmine.createSpy('getKeyByRowIndex').withArgs(1).and.returnValue('id-1'),
+      };
+      const args = <any>{
+        rowIndex: 1,
+        column: { dataField: 'rowSelector' },
+        component: {
+          instance() {
+            return gridInstance;
+          },
+        },
+      };
+      component.onCellClick(args);
+      expect(args.component.instance().clearSelection).toHaveBeenCalled();
+      expect(args.component.instance().repaintRows).toHaveBeenCalledWith([1]);
+    });
+
+    it('should not clear selection when rowselector cell click of row which is not already selected row', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      const gridOptions = <any>{
+        columns: [
+          {
+            dataField: 'itemId',
+          },
+        ],
+        selection: {
+          showRowSelector: true,
+          mode: 'single',
+        },
+      };
+      component.gridOptions = gridOptions;
+      fixture.detectChanges();
+
+      const gridInstance = {
+        getSelectedRowKeys: jasmine.createSpy('getSelectedRowKeys').and.returnValue(['id-1']),
+        clearSelection: jasmine.createSpy('clearSelection'),
+        repaintRows: jasmine.createSpy('repaintRows'),
+        getKeyByRowIndex: jasmine.createSpy('getKeyByRowIndex').withArgs(1).and.returnValue('id-2'),
+      };
+      const args = <any>{
+        rowIndex: 1,
+        column: { dataField: 'rowSelector' },
+        component: {
+          instance() {
+            return gridInstance;
+          },
+        },
+      };
+      component.onCellClick(args);
+      expect(args.component.instance().clearSelection).not.toHaveBeenCalled();
+      expect(args.component.instance().repaintRows).not.toHaveBeenCalled();
+    });
+
+    it('should NOT deselect the currently selected row when another column is clicked', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      const gridOptions = <any>{
+        columns: [
+          {
+            dataField: 'itemId',
+          },
+        ],
+        selection: {
+          showRowSelector: true,
+          mode: 'single',
+        },
+      };
+      component.gridOptions = gridOptions;
+      fixture.detectChanges();
+
+      const gridInstance = {
+        clearSelection: jasmine.createSpy('clearSelection'),
+        repaintRows: jasmine.createSpy('repaintRows'),
+      };
+      const args = <any>{
+        rowIndex: 1,
+        column: { dataField: 'other column' },
+        component: {
+          instance() {
+            return gridInstance;
+          },
+        },
+      };
+      component.onCellClick(args);
+      expect(args.component.instance().clearSelection).not.toHaveBeenCalled();
+      expect(args.component.instance().repaintRows).not.toHaveBeenCalled();
     });
   });
 });
