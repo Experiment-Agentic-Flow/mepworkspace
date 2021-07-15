@@ -212,7 +212,7 @@ describe('TakeoffToolbarComponent', () => {
         .nativeElement as HTMLAnchorElement;
       estimateTakeoffAuditTrail.click();
 
-      expect(fixture.componentInstance.auditTrailClicked.emit).toHaveBeenCalled();
+      expect(fixture.componentInstance.auditTrailClicked.emit).toHaveBeenCalledWith(ToolbarOptions.AuditTrail);
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.AuditTrail);
     });
 
@@ -226,7 +226,7 @@ describe('TakeoffToolbarComponent', () => {
         .nativeElement as HTMLAnchorElement;
       estimateTakeoffSearch.click();
 
-      expect(fixture.componentInstance.searchClicked.emit).toHaveBeenCalled();
+      expect(fixture.componentInstance.searchClicked.emit).toHaveBeenCalledWith(ToolbarOptions.Search);
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.Search);
     });
 
@@ -241,7 +241,7 @@ describe('TakeoffToolbarComponent', () => {
         .nativeElement as HTMLAnchorElement;
       favoritesTakeoff.click();
 
-      expect(fixture.componentInstance.favoritesTakeoffClicked.emit).toHaveBeenCalled();
+      expect(fixture.componentInstance.favoritesTakeoffClicked.emit).toHaveBeenCalledWith(ToolbarOptions.Favorites);
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.Favorites);
     });
 
@@ -255,7 +255,7 @@ describe('TakeoffToolbarComponent', () => {
         .nativeElement as HTMLAnchorElement;
       estimateTakeoffCustomItem.click();
 
-      expect(fixture.componentInstance.addCustomItemClicked.emit).toHaveBeenCalled();
+      expect(fixture.componentInstance.addCustomItemClicked.emit).toHaveBeenCalledWith(ToolbarOptions.CustomItem);
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.CustomItem);
     });
   });
