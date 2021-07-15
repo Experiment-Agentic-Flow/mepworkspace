@@ -138,9 +138,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
             .pipe(
               map(
                 (rows) =>
-                  !(rows?.length > 0 && (<any[]>this.gridOptions.dataSource).length > this.minimumAssemblyItemsRequied
-                    ? true
-                    : false)
+                  !(rows?.length > 0 && (<any[]>this.gridOptions.dataSource).length > this.minimumAssemblyItemsRequied)
               )
             ),
           itemClicked: (action: MEPToolbarItem) => {
