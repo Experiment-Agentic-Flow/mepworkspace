@@ -10,7 +10,9 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
   @Input() menu: Menu[];
   @Input('activeMenuItem') set activeMenuItem(value: string) {
     this.activeItem = value;
-    this.setDefaultActiveElement();
+    setTimeout(() => {
+      this.setDefaultActiveElement();
+    }, 300);
   }
 
   activeItem: string;
