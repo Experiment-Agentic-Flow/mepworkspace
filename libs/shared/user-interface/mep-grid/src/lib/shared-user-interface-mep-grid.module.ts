@@ -9,16 +9,18 @@ import { MEPTemplateDirective } from './components/mep-grid/templates/mep-templa
 import { MEPCellNotificationDirective } from './components/mep-grid/templates/mep-cell-notification.directive';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxDataGridModule } from 'devextreme-angular';
+import { DxDataGridModule, DxToolbarModule } from 'devextreme-angular';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @NgModule({
   imports: [
     CommonModule,
     DxDataGridModule,
-    UtilsCommonModule,
+    DxToolbarModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
+    SharedUserInterfaceMepToolbarModule,
   ],
   declarations:[
     MEPGridComponent,
@@ -36,10 +38,3 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
   ],
 })
 export class SharedUserInterfaceMepGridModule {}
-
-
-// DxToolbarModule,
-// DxTooltipModule,
-// DxDataGridModule,
-// DxNumberBoxModule,
-// DxPopupModule,

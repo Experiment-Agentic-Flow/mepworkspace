@@ -16,7 +16,6 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
   declarations:[
     MepToolbarComponent,
     ToolbarTemplatesComponent,
-    TranslocoModule,
   ],
   exports:[
     MepToolbarComponent,
