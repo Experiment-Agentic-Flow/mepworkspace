@@ -18,8 +18,8 @@ import {
   MEPToolbarItem,
 } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
-import { BehaviorSubject,Observable } from 'rxjs';
-import { map,takeWhile } from 'rxjs/operators';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-assembly-details',
