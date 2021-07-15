@@ -1,6 +1,6 @@
 import { TestBed, async } from '@angular/core/testing';
 
-import { Observable, of, throwError } from 'rxjs';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
 
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -40,25 +40,7 @@ describe('SymbolPointsEffects', () => {
     expect(effects).toBeTruthy();
   });
   describe('loadSymbolPointIDs$', () => {
-
-    // fit('should call getDefaultIds() and getByIds() dispatch the action loadSymbolPointsSuccess()',() => {
-    //   const mockSymbolIDs = ['1','2'];
-    //   const symbolPointsService = TestBed.inject(SymbolPointsService);
-    //   const getDefaultIdsSpy = spyOn(symbolPointsService, 'getDefaultIds').and.returnValues(<any>of({data: mockSymbolIDs}));;
-    
-    //   actions$ = hot('a', { a: new SymbolPointsActions.RequestSymbolPoints() });
-    //   const expected = cold('(b)', {
-    //     b: symbolPointsService.getByIds(mockSymbolIDs),
-    //   });
-    //   effects = TestBed.inject(SymbolPointsEffects);
-    //   // expect(effects.loadSymbolPointIDs$).toHaveBeenCalled();
-    //   expect(getDefaultIdsSpy).toHaveBeenCalled();
-    //   // expect(symbolPointsService.getByIds).toHaveBeenCalledWith(mockSymbolIDs);
-    //   // expect(effects.loadSymbolPointIDs$)
-    // });
-
-
-    fit('should call getDefaultIds() and getByIds() dispatch the action loadSymbolPointsSuccess()',() => {
+    it('should call getDefaultIds() and getByIds() dispatch the action loadSymbolPointsSuccess()',() => {
       const symbolPointsService = TestBed.inject(SymbolPointsService);
       const mockSymbolIDs = {data:['1','2']};
       const mockSymbolPoints = [<any>{id: '1'}];
@@ -70,24 +52,34 @@ describe('SymbolPointsEffects', () => {
       actions$ = hot('a', {a: new SymbolPointsActions.RequestSymbolPoints()});
       
       effects = TestBed.inject(SymbolPointsEffects);
-      // getTestScheduler().flush();
       expect(effects.loadSymbolPointIDs$).toBeObservable(hot('a', {a: SymbolPointsActions.loadSymbolPointsSuccess({
         payload: mockSymbolPoints
       })}));
       expect(getDefaultIdsSpy).toHaveBeenCalled();
       expect(getByIdsSpy).toHaveBeenCalled();
     });  
-
-    it('should call getDefaultIds() and getByIds() dispatch the action loadSymbolPointsFailure()',() => {
+ 
+    it('should call getDefaultIds() dispatch the action loadSymbolPointsFailure()',() => {
       const symbolPointsService = TestBed.inject(SymbolPointsService);
-      const mockSymbolIDs = {data:['1','2']};
-      const mockSymbolPoints: SymbolPoint[] = [<any>{id: '1'}];
-      const getDefaultIdsSpy = spyOn(symbolPointsService, 'getDefaultIds').and.returnValues(<any>throwError(''));
-      const getByIdsSpy = spyOn(symbolPointsService, 'getByIds').and.returnValues(<any>throwError(''));
+      const getDefaultIdsSpy = spyOn(symbolPointsService, 'getDefaultIds').and.returnValues(<any>throwError(EMPTY));
+      const getByIdsSpy = spyOn(symbolPointsService, 'getByIds').and.returnValues(<any>throwError(EMPTY));
+      const subject = TestBed.inject<SymbolPointsEffects>(SymbolPointsEffects);
       
       actions$ = hot('a', {a: new SymbolPointsActions.RequestSymbolPoints()});
       effects = TestBed.inject(SymbolPointsEffects);
-      expect(effects.loadSymbolPointIDs$).toBeObservable(hot('a', {a: SymbolPointsActions.loadSymbolPointsFailure()}));
+      expect(subject.loadSymbolPointIDs$).toBeObservable(hot('a', {a: SymbolPointsActions.loadSymbolPointsFailure()}));
+    }); 
+
+    it('should call getDefaultIds() and success dispatch and getByIds() dispatch the action loadSymbolPointsFailure()',() => {
+      const symbolPointsService = TestBed.inject(SymbolPointsService);
+      const mockSymbolIDs = {data:['1','2']};
+      const getDefaultIdsSpy =spyOn(symbolPointsService, 'getDefaultIds').and
+      .returnValues(<any>of({data: mockSymbolIDs}));
+      const getByIdsSpy = spyOn(symbolPointsService, 'getByIds').and.returnValues(<any>throwError(EMPTY));
+      const subject = TestBed.inject<SymbolPointsEffects>(SymbolPointsEffects);
+      actions$ = hot('a', {a: new SymbolPointsActions.RequestSymbolPoints()});
+      effects = TestBed.inject(SymbolPointsEffects);
+      expect(subject.loadSymbolPointIDs$).toBeObservable(hot('a', {a: SymbolPointsActions.loadSymbolPointsFailure()}));
       expect(getDefaultIdsSpy).toHaveBeenCalled();
     }); 
   });

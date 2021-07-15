@@ -17,28 +17,14 @@ export class SymbolPointsEffects {
   loadSymbolPointIDs$ = createEffect(() => this.actions$.pipe(
     ofType(SymbolPointsActionTypes.loadSymbolPointIDs),
     switchMap(() => {
-      return this.symbolPointsService.getDefaultIds().pipe(mergeMap((IdsResponse: SymbolPointIds) => {
-        return this.symbolPointsService.getByIds(IdsResponse.data).pipe(
-          map((response: SymbolPoints) => loadSymbolPointsSuccess({ payload: response.data })),
-          catchError(() => {            
-            return of(loadSymbolPointsFailure());
-          })
-        );
-      }));
+      return this.symbolPointsService.getDefaultIds().pipe(
+        switchMap((IdsResponse: SymbolPointIds) => {
+          return this.symbolPointsService.getByIds(IdsResponse.data).pipe(
+            map((response: SymbolPoints) => loadSymbolPointsSuccess({ payload: response.data })),
+            catchError(() => of(loadSymbolPointsFailure()))
+          );
+      }),catchError(() => of(loadSymbolPointsFailure())));
     }),
   ));
-// loadSymbolPointIDs$ = createEffect(() => this.actions$.pipe(
-  //   ofType(SymbolPointsActionTypes.loadSymbolPointIDs),
-  //   switchMap(() => this.symbolPointsService.getDefaultIds()),
-  //   switchMap((IdsResponse) => {
-  //     let response = this.symbolPointsService.getByIds(IdsResponse.data).pipe(
-  //       map((response: SymbolPoints) => loadSymbolPointsSuccess({ payload: response.data })),
-  //       catchError(() => {            
-  //         return of(loadSymbolPointsFailure());
-  //       })
-  //     );
-  //     return response;
-  //   })
-  // ));
   constructor(private actions$: Actions, private symbolPointsService: SymbolPointsService) {}
 }
