@@ -5,7 +5,7 @@
       (favoritesTakeoffClicked)="onTakeOffToolbarFavoritesTakeoff()"
       (addCustomItemClicked)="onTakeoffToolbarCustomItem()"
       (auditTrailClicked)="onTakeoffToolbarAuditTrail()"
-      [showNextButton]="true"
+      [showNextButton]="!(isNewApplicationNavigationEnabled$ | async)"
       [nextButtonText]="'estimateTakeoff.footer.nextSummary' | transloco"
       [nextButtonRouterLink]="'/summary'"
       [isAddTakeoffDisabled]="(isSliderOpened$ | async)"

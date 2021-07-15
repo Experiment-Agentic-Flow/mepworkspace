@@ -18,10 +18,13 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   URL_ROOT = '/estimate-takeoff';
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   showFavoritesTakeoff$ = this.stateService.featureFavoriteListMgmt$;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
-  constructor(private router: Router,
+  constructor(
+    private router: Router,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private stateService: StateService) {
+      this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
     }
 
   ngOnInit() {    
