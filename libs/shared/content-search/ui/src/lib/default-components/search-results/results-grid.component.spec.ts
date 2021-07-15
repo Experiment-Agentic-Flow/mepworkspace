@@ -20,7 +20,7 @@ describe('ResultsGridComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ResultsGridComponent],
+      declarations: [ResultsGridComponent, BeginYourSearchComponent],
       imports: [TranslocoTestingModule, FormsModule, DevextremeTestDoublesModule],
       providers: [{ provide: TRANSLOCO_SCOPE, useValue: 'contentSearch' }]
     }).compileComponents();
@@ -104,12 +104,13 @@ describe('ResultsGridComponent', () => {
 
     it('should set the Begin Your Search title txt to the default if not set in the config', () => {
       fixture.detectChanges();
+
       const beginSearchComponent = fixture.debugElement
         .query(By.directive(BeginYourSearchComponent))
         .injector.get(BeginYourSearchComponent);
 
-      expect(beginSearchComponent.title).toBe("beginYourSearch.title");
-      expect(beginSearchComponent.message).toBe("beginYourSearch.message");      
+      expect(beginSearchComponent.title).toContain("beginYourSearch.title");
+      expect(beginSearchComponent.message).toContain("beginYourSearch.message");      
     });
   })
 
