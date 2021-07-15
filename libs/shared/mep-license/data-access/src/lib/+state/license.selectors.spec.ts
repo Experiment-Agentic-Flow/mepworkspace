@@ -25,7 +25,8 @@ describe('License Selectors', () => {
         trialExpired: true,
         featureData: {
           TruEst_UKLicense: true
-        }
+        },
+        hasNewApplicationNavigation: true
       }
     };
   });
@@ -165,6 +166,13 @@ describe('License Selectors', () => {
       const result = licenseQuery.featureFlagData(storeState);
 
       expect(result).toEqual(initialFeatureData);
+    });
+  });
+
+  describe('hasNewApplicationNavigation', () => {
+    it("should return the current 'hasNewApplicationNavigation' flag", () => {
+      const result = licenseQuery.hasNewApplicationNavigation(storeState);
+      expect(result).toBe(true);
     });
   });
 });
