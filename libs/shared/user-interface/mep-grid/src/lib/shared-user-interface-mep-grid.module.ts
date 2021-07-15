@@ -17,7 +17,6 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
   imports: [
     CommonModule,
     DxDataGridModule,
-    DxToolbarModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     SharedUserInterfaceMepToolbarModule,
