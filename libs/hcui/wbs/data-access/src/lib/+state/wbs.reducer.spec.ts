@@ -78,42 +78,52 @@ describe('Wbs Reducer', () => {
     expect(newState.nodesLoaded).toEqual(false);
   });
 
-  it('should load activeNodes, deletedNodes, defaultNodeCopies and set nodesLoaded to true with loadNodesSuccess action payload', () => {
-    const activeNodes: WbsNode[] = [
-      <any>{
-        forestId: 'testForestId',
-        treeId: 'testTreeId',
-        nodeName: 'testNodeName',
-        deleted: false,
-        isDefaultNodeCopy: false,
-      },
-    ];
-    const deletedNodes: WbsNode[] = [
-      <any>{
-        forestId: 'testForestId',
-        treeId: 'testTreeId',
-        nodeName: 'testNodeNameDeleted',
-        deleted: true,
-        isDefaultNodeCopy: false,
-      },
-    ];
-    const defaultNodeCopies: WbsNode[] = [
-      <any>{
-        forestId: 'testForestId',
-        treeId: 'testTreeId',
-        nodeName: 'testNodeNameCopy',
-        deleted: true,
-        isDefaultNodeCopy: true,
-      },
-    ];
+  describe('loadNodesSuccess', () => {
+    it('should load activeNodes, deletedNodes and set nodesLoaded to true with loadNodesSuccess action payload', () => {
+      const activeNodes: WbsNode[] = [
+        <any>{
+          forestId: 'testForestId',
+          treeId: 'testTreeId',
+          nodeName: 'testNodeName',
+          deleted: false,
+          isDefaultNodeCopy: false,
+        },
+      ];
+      const deletedNodes: WbsNode[] = [
+        <any>{
+          forestId: 'testForestId',
+          treeId: 'testTreeId',
+          nodeName: 'testNodeNameDeleted',
+          deleted: true,
+          isDefaultNodeCopy: false,
+        },
+      ];
 
-    const action = WbsActions.loadNodesSuccess({ payload: [...activeNodes, ...deletedNodes, ...defaultNodeCopies] });
-    const newState = wbsReducer(initialState, action);
+      const action = WbsActions.loadNodesSuccess({ payload: [...activeNodes, ...deletedNodes] });
+      const newState = wbsReducer(initialState, action);
 
-    expect(newState.activeNodes).toEqual(activeNodes);
-    expect(newState.deletedNodes).toEqual(deletedNodes);
-    expect(newState.defaultNodeCopies).toEqual(defaultNodeCopies);
-    expect(newState.nodesLoaded).toEqual(true);
+      expect(newState.activeNodes).toEqual(activeNodes);
+      expect(newState.deletedNodes).toEqual(deletedNodes);
+      expect(newState.nodesLoaded).toEqual(true);
+    });
+
+    it('should load defaultNodeCopies and set nodesLoaded to true with loadNodesSuccess action payload', () => {
+      const defaultNodeCopies: WbsNode[] = [
+        <any>{
+          forestId: 'testForestId',
+          treeId: 'testTreeId',
+          nodeName: 'testNodeNameCopy',
+          deleted: true,
+          isDefaultNodeCopy: true,
+        },
+      ];
+
+      const action = WbsActions.loadNodesSuccess({ payload: [...defaultNodeCopies] });
+      const newState = wbsReducer(initialState, action);
+
+      expect(newState.defaultNodeCopies).toEqual(defaultNodeCopies);
+      expect(newState.nodesLoaded).toEqual(true);
+    });
   });
 
   it('prepareNodeCreation action should clear lastCreatedNode', () => {
@@ -318,97 +328,235 @@ describe('Wbs Reducer', () => {
     expect(newState.isWbsUpdateInProgress).toEqual(true);
   });
 
-  it('bulkUpdateNodesSuccess action should set activeNodes, deletedNodes, defaultNodeCopies, isManageWbsSliderOpened to false and isManageWbsSliderOpened to false in state ', () => {
-    const forestId = 'testForestId';
-    const treeId = 'testTreeId';
-    const nodesToUpdate: WbsNode[] = [
-      {
-        id: '12',
+  describe('bulkUpdateNodesSuccess', () => {
+    it('bulkUpdateNodesSuccess action should set activeNodes, deletedNodes, isWbsUpdateInProgress and isManageWbsSliderOpened to false in state ', () => {
+      const forestId = 'testForestId';
+      const treeId = 'testTreeId';
+      const nodesToUpdate: WbsNode[] = [
+        {
+          id: '12',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Level 1',
+          deleted: true,
+        },
+        {
+          id: '1',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Area 2',
+          deleted: false,
+          isDefaultNodeCopy: false,
+        },
+      ];
+
+      const oldActiveNodes: WbsNode[] = [
+        {
+          id: '2',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Area 3',
+          deleted: false,
+        },
+        {
+          id: '1',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Area 2',
+          deleted: false,
+          isDefaultNodeCopy: false,
+        },
+      ];
+
+      const oldDeletedNodes: WbsNode[] = [
+        {
+          id: '13',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'testNodeNameDeleted',
+          deleted: true,
+        },
+      ];
+
+      const expectedActivatedNodes: WbsNode[] = [...oldActiveNodes];
+      const expectedDeletedNodes: WbsNode[] = [...oldDeletedNodes, nodesToUpdate[0]];
+
+      const initialState: WbsState = <any>{
+        activeNodes: oldActiveNodes,
+        deletedNodes: oldDeletedNodes,
+        defaultNodeCopies: [],
+      };
+      const action = WbsActions.bulkUpdateNodesSuccess({
+        nodes: nodesToUpdate,
+        defaultDeletedNodes: [],
         forestId: forestId,
         treeId: treeId,
-        nodeName: 'Level 1',
-        deleted: true,
-      },
-      {
-        id: '1',
-        forestId: forestId,
-        treeId: treeId,
-        nodeName: 'Area 2',
-        deleted: false,
-        isDefaultNodeCopy: false,
-      },
-      {
-        id: '10',
-        forestId: forestId,
-        treeId: treeId,
-        nodeName: 'Sanitary Vent',
-        deleted: true,
-        isDefaultNodeCopy: true,
-      },
-    ];
+      });
 
-    const oldActiveNodes: WbsNode[] = [
-      {
-        id: '2',
-        forestId: forestId,
-        treeId: treeId,
-        nodeName: 'Area 3',
-        deleted: false,
-      },
-      {
-        id: '1',
-        forestId: forestId,
-        treeId: treeId,
-        nodeName: 'Area 2',
-        deleted: false,
-        isDefaultNodeCopy: false,
-      },
-    ];
+      const newState = wbsReducer(initialState, action);
 
-    const oldDeletedNodes: WbsNode[] = [
-      {
-        id: '13',
-        forestId: forestId,
-        treeId: treeId,
-        nodeName: 'testNodeNameDeleted',
-        deleted: true,
-      },
-    ];
-
-    const oldDefaultNodeCopies: WbsNode[] = [
-      {
-        id: '11',
-        forestId: forestId,
-        treeId: treeId,
-        nodeName: 'defaultNode',
-        deleted: true,
-        isDefaultNodeCopy: true,
-      },
-    ];
-
-    const expectedActivatedNodes: WbsNode[] = [...oldActiveNodes];
-
-    const expectedDeletedNodes: WbsNode[] = [...oldDeletedNodes, nodesToUpdate[0]];
-
-    const expectedDefaultNodeCopies: WbsNode[] = [...oldDefaultNodeCopies, nodesToUpdate[2]];
-
-    const initialState: WbsState = <any>{
-      activeNodes: oldActiveNodes,
-      deletedNodes: oldDeletedNodes,
-      defaultNodeCopies: oldDefaultNodeCopies,
-    };
-    const action = WbsActions.bulkUpdateNodesSuccess({
-      nodes: nodesToUpdate,
-      defaultDeletedNodes: [],
-      forestId: forestId,
-      treeId: treeId,
+      expect(newState.activeNodes).toEqual(expectedActivatedNodes);
+      expect(newState.deletedNodes).toEqual(expectedDeletedNodes);
+      expect(newState.isManageWbsSliderOpened).toEqual(false);
+      expect(newState.isWbsUpdateInProgress).toEqual(false);
     });
-    const newState = wbsReducer(initialState, action);
 
-    expect(newState.activeNodes).toEqual(expectedActivatedNodes);
-    expect(newState.deletedNodes).toEqual(expectedDeletedNodes);
-    expect(newState.defaultNodeCopies).toEqual(expectedDefaultNodeCopies);
-    expect(newState.isManageWbsSliderOpened).toEqual(false);
-    expect(newState.isWbsUpdateInProgress).toEqual(false);
+    it('bulkUpdateNodesSuccess action should set defaultNodeCopies, isWbsUpdateInProgress and isManageWbsSliderOpened to false in state ', () => {
+      const forestId = 'testForestId';
+      const treeId = 'testTreeId';
+      const nodesToUpdate: WbsNode[] = [
+        {
+          id: '10',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Sanitary Vent',
+          deleted: true,
+          isDefaultNodeCopy: true,
+        },
+      ];
+
+      const oldDefaultNodeCopies: WbsNode[] = [
+        {
+          id: '11',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'defaultNode',
+          deleted: true,
+          isDefaultNodeCopy: true,
+        },
+      ];
+
+      const expectedDefaultNodeCopies: WbsNode[] = [...oldDefaultNodeCopies, nodesToUpdate[0]];
+
+      const initialState: WbsState = <any>{
+        activeNodes: [],
+        deletedNodes: [],
+        defaultNodeCopies: oldDefaultNodeCopies,
+      };
+      const action = WbsActions.bulkUpdateNodesSuccess({
+        nodes: nodesToUpdate,
+        defaultDeletedNodes: [],
+        forestId: forestId,
+        treeId: treeId,
+      });
+      const newState = wbsReducer(initialState, action);
+
+      expect(newState.defaultNodeCopies).toEqual(expectedDefaultNodeCopies);
+      expect(newState.isManageWbsSliderOpened).toEqual(false);
+      expect(newState.isWbsUpdateInProgress).toEqual(false);
+    });
+  });
+
+  describe('bulkUpdateDefaultNodesSuccess', () => {
+    it('bulkUpdateDefaultNodesSuccess action should set activeNodes, deletedNodes, isWbsUpdateInProgress and isManageWbsSliderOpened to false in state ', () => {
+      const forestId = 'testForestId';
+      const treeId = 'testTreeId';
+      const nodesToUpdate: WbsNode[] = [
+        {
+          id: '12',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Level 1',
+          deleted: true,
+        },
+        {
+          id: '1',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Area 2',
+          deleted: false,
+          isDefaultNodeCopy: false,
+        },
+      ];
+
+      const oldActiveNodes: WbsNode[] = [
+        {
+          id: '2',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Area 3',
+          deleted: false,
+        },
+        {
+          id: '1',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Area 2',
+          deleted: false,
+          isDefaultNodeCopy: false,
+        },
+      ];
+
+      const oldDeletedNodes: WbsNode[] = [
+        {
+          id: '13',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'testNodeNameDeleted',
+          deleted: true,
+        },
+      ];
+
+      const expectedActivatedNodes: WbsNode[] = [...oldActiveNodes];
+      const expectedDeletedNodes: WbsNode[] = [...oldDeletedNodes, nodesToUpdate[0]];
+
+      const initialState: WbsState = <any>{
+        activeNodes: oldActiveNodes,
+        deletedNodes: oldDeletedNodes,
+        defaultNodeCopies: [],
+      };
+      const action = WbsActions.bulkUpdateDefaultNodesSuccess({
+        nodes: nodesToUpdate,
+      });
+
+      const newState = wbsReducer(initialState, action);
+
+      expect(newState.activeNodes).toEqual(expectedActivatedNodes);
+      expect(newState.deletedNodes).toEqual(expectedDeletedNodes);
+      expect(newState.isManageWbsSliderOpened).toEqual(false);
+      expect(newState.isWbsUpdateInProgress).toEqual(false);
+    });
+
+    it('bulkUpdateDefaultNodesSuccess action should set defaultNodeCopies, isWbsUpdateInProgress and isManageWbsSliderOpened to false in state ', () => {
+      const forestId = 'testForestId';
+      const treeId = 'testTreeId';
+      const nodesToUpdate: WbsNode[] = [
+        {
+          id: '10',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Sanitary Vent',
+          deleted: true,
+          isDefaultNodeCopy: true,
+        },
+      ];
+
+      const oldDefaultNodeCopies: WbsNode[] = [
+        {
+          id: '11',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'defaultNode',
+          deleted: true,
+          isDefaultNodeCopy: true,
+        },
+      ];
+
+      const expectedDefaultNodeCopies: WbsNode[] = [...oldDefaultNodeCopies, nodesToUpdate[0]];
+
+      const initialState: WbsState = <any>{
+        activeNodes: [],
+        deletedNodes: [],
+        defaultNodeCopies: oldDefaultNodeCopies,
+      };
+      const action = WbsActions.bulkUpdateDefaultNodesSuccess({
+        nodes: nodesToUpdate,
+      });
+      const newState = wbsReducer(initialState, action);
+
+      expect(newState.defaultNodeCopies).toEqual(expectedDefaultNodeCopies);
+      expect(newState.isManageWbsSliderOpened).toEqual(false);
+      expect(newState.isWbsUpdateInProgress).toEqual(false);
+    });
   });
 });

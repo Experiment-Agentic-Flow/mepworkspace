@@ -469,6 +469,9 @@ export class WbsEffects {
                 nodeResult.deleted = node.deleted !== undefined ? node.deleted : false;
 
                 if (defaultNodesToCreate.some((defaultNode) => nodeResult.id === defaultNode.id)) {
+                  //a default node copy is created only when the user deletes a default node
+                  //when a default node copy is created for the first time, it is considered that the node copy should be marked as deleted
+                  //a new node can not be created as deleted in trimble organizer so it has to be updated as deleted after it was created
                   nodeResult.deleted = true;
                   defaultNodesToDelete.push(nodeResult);
                 }

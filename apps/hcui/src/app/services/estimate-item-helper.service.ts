@@ -51,6 +51,7 @@ export class EstimateItemHelper implements OnDestroy {
         this.buildWbsMetadataForItems(estimateLineItem, node);
         this.estimateTakeoffFacade.createLineItem(estimateLineItem);
       } else {
+        //check if the selected node is a default node and has a copy
         const defaultNodeCopy = this.defaultNodeCopies.find((defNodeCopy) => defNodeCopy.nodeName === node.nodeName);
         const defaultNode =
           defaultNodeCopy != null ? this.activeWbsNodes.find((node) => node.id === defaultNodeCopy.id) : undefined;
@@ -65,6 +66,7 @@ export class EstimateItemHelper implements OnDestroy {
           defaultNodeCopy.deleted = false;
           this.wbsFacade.bulkUpdateNodes([defaultNodeCopy], defaultNodeCopy.forestId, defaultNodeCopy.treeId);
         } else {
+          // not a default node copy, so this is a new node which needs to be created
           //when the selected tag doesn't exists, the tag will be created (new node creation), followed by adding the item to EstimateLineItem service
           this.wbsFacade.prepareNodeCreation(node.nodeName);
           this.wbsFacade.lastCreatedNode$
