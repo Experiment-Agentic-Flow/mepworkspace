@@ -357,7 +357,8 @@
     "companySettings": "Unternehmenseinstellungen",
     "graphicalTakeoffSettings": "Grafische Mengenermittlung Einstellungen",
     "contacts": "Kontakte",
-    "sites": "Standorte"
+    "sites": "Standorte",
+    "acountManagementNewNavigation":"MyTrimble-Konto verwalten"
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
@@ -736,7 +737,7 @@
       "itemIs": "Artikel ist",
       "assemblyIs": "Baugruppe ist",
       "sizeRequired": "Abmessung ist erforderlich",
-      "addItemToAssembly": "Baugruppenelement hinzufügen",
+      "addAssemblyItem": "Baugruppenelement hinzufügen",
       "deleteAssemblyItem": "Baugruppenelement löschen",
       "selectRowToDelete": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
       "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein",
