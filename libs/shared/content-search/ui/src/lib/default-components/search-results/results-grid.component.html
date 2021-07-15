@@ -1,4 +1,4 @@
-<div id="resultsView" *transloco="let t; read: 'contentSearch.defaultComponents'">
+<div id="resultsView" *transloco="let t; read: 'contentSearch.defaultComponents.searchResults'">
   <dx-data-grid *ngIf="hasSearched"
     #resultsGrid
     id="contentSearchResultsGrid"
@@ -9,7 +9,7 @@
     [allowColumnReordering]="true"
     [allowColumnResizing]="true"
     [hoverStateEnabled]="true"
-    noDataText="{{ t('searchResults.noResultsText') }}"
+    noDataText="{{ t('noResultsText') }}"
     [showRowLines]="true"
     [showColumnLines]="true"
     [showBorders]="true"

@@ -74,8 +74,7 @@ describe('ContentSearchComponent', () => {
         ],
       }).compileComponents();
 
-      TestBed.overrideProvider(ContentSearchService, { useFactory: () => contentSearchServiceStub });
-      TestBed.overrideProvider(SearchFacade, { useFactory: () => searchFacadeStub });
+      TestBed.overrideProvider(ContentSearchService, { useFactory: () => contentSearchServiceStub });      
       TestBed.overrideProvider(EventPublisherService, { useFactory: () => eventPublisherServiceStub });
       TestBed.overrideProvider(SearchProviderFacade, { useFactory: () => searchProviderFacadeStub });
       TestBed.overrideProvider(SearchFilterFacade, { useFactory: () => searchFilterFacadeStub });
@@ -233,39 +232,6 @@ describe('ContentSearchComponent', () => {
   });
 
   describe('Search Results', () => {
-    it('should display the Begin Your Search image instead of the search results ONLY up until a search has been performed', () => {
-      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
-      const searchingSubject = new BehaviorSubject(false); // search not yet performed
-      searchFacade.isSearching$ = searchingSubject.asObservable();
-
-      fixture = TestBed.createComponent(ContentSearchComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      let beginYourSearchComponent = fixture.debugElement.nativeElement.querySelector('#beginYourSearch');
-      let resultsPanelComponent = fixture.debugElement.nativeElement.querySelector('#search-results-panel');
-
-      expect(beginYourSearchComponent).not.toBeNull();
-      expect(resultsPanelComponent).toBeNull();
-
-      searchingSubject.next(true); // search started
-      fixture.detectChanges();
-
-      beginYourSearchComponent = fixture.debugElement.nativeElement.querySelector('#beginYourSearch');
-      resultsPanelComponent = fixture.debugElement.nativeElement.querySelector('#search-results-panel');
-
-      expect(beginYourSearchComponent).toBeNull();
-      expect(resultsPanelComponent).not.toBeNull();
-
-      searchingSubject.next(false); // search finished
-      fixture.detectChanges();
-
-      beginYourSearchComponent = fixture.debugElement.nativeElement.querySelector('#beginYourSearch');
-      resultsPanelComponent = fixture.debugElement.nativeElement.querySelector('#search-results-panel');
-
-      expect(beginYourSearchComponent).toBeNull();
-      expect(resultsPanelComponent).not.toBeNull();
-    });
 
     it('should provide the results panel with the configured search results options', () => {
       const configuredOptions = new ContentSearchOptions();
@@ -274,7 +240,6 @@ describe('ContentSearchComponent', () => {
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
       component.options = configuredOptions;
-      component.hasSearched$ = of(true);
 
       // Act
       testFixture.detectChanges();
