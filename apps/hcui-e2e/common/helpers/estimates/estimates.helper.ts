@@ -209,7 +209,7 @@ export class EstimatesHelper {
     }
 
     await new CreateEstimatePage().ClickCreateEstimateButton();
-    await browser.sleep(2500);
+    await browser.sleep(3500);
   }
 
   async ClickOnEstimate(estimateName: string) {
