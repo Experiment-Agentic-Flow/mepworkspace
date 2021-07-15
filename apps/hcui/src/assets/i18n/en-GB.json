@@ -766,7 +766,11 @@
     "footer": {
       "nextSummary": "Next: Summary"
     },
-    "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing."
+    "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing.",
+    "assemblyItemSearch": {
+      "title": "Add Item to Assembly",
+      "add": "Add"
+    }
   },
   "source": {
     "ItemLibrary": "Item Library",

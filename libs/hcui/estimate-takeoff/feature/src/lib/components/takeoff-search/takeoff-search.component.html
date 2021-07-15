@@ -1,5 +1,5 @@
 <div class="col-12 content-search-container px-0" id="contentSearchContainer">
-  <mep-content-search
+  <mep-content-search id="estimateTakeoffLibrarySearch"
     data-test="new-content-search"
     [options]="contentSearchOptions"
     (searchReady)="onContentSearchReady($event)"
@@ -27,7 +27,7 @@
     [sizes]="sizes$ | async"
     (sizeChanged)="onSizeChanged($event)"
     (assemblyItemChanged)="onAssemblyItemChanged($event)"
-    [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ |async"
+    [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ | async"
     (addAssemblyItemClicked)="onAddAssemblyItemClicked()"
     (deleteAssemblyItemClicked)="onDeleteAssemblyItemClicked($event)"
   ></mep-takeoff-add-item>
@@ -40,15 +40,8 @@
     [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 85px)' : 'calc(100% - 95px)'"
   ></mep-manage-work-breakdowns>
 
-  <mep-slider-panel *ngIf="isAssemblyItemSearchActive"
-    id="estimate-takeoff-assembly-item-search"
-    direction="bottom"
-    [canTrapFocus]="true"
-    [isOpen]="isAssemblyItemSearchActive"
-    (close)="closeAssemblyItemSearch()"
-    [panelHeight]="'60%'"
-    [panelWidth]="'100%'"
-    [showCloseBtn]="true"
-    [isHeaderHidden]="false"
-  ></mep-slider-panel>
+  <mep-takeoff-assembly-item-search
+    *ngIf="isAssemblyItemSearchActive"
+    (closeAssemblyItemSearch)="closeAssemblyItemSearch()"
+  ></mep-takeoff-assembly-item-search>
 </div>
