@@ -31,22 +31,28 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
     switch (this.activeItem) {
       case 'estimates':
         this.setActiveElement(document.getElementById('menuEstimates'));
+        this.expanded = false;
         break;
       case 'drawings':
         this.setActiveElement(document.getElementById('menuDrawings'));
+        this.expanded = false;
         break;
 
       case 'systems':
         this.setActiveElement(document.getElementById('menuSystems'));
+        this.expanded = false;
         break;
       case 'takeoff':
         this.setActiveElement(document.getElementById('menuTakeoff'));
+        this.expanded = false;
         break;
       case 'ticksheet':
         this.setActiveElement(document.getElementById('menuTicksheet'));
+        this.expanded = false;
         break;
       case 'graphical-takeoff':
         this.setActiveElement(document.getElementById('menuGraphicalTakeoff'));
+        this.expanded = false;
         break;
 
       case 'search':
@@ -54,20 +60,25 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
       case 'favorites':
       case 'audit-trail':
         this.setActiveElement(document.getElementById('menuEstimateTakeoff'));
+        this.expanded = false;
         break;
 
       case 'summary':
         this.setActiveElement(document.getElementById('menuSummary'));
+        this.expanded = false;
         break;
 
       case 'mycontent':
         this.setActiveElement(document.getElementById('menuMycontent'));
+        this.expanded = false;
         break;
       case 'sites':
         this.setActiveElement(document.getElementById('menuSites'));
+        this.expanded = false;
         break;
       case 'contacts':
         this.setActiveElement(document.getElementById('menuContacts'));
+        this.expanded = false;
         break;
       case 'labor':
         //this.setActiveElement(document.getElementById('menuLabor'));
