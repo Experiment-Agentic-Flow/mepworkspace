@@ -144,6 +144,13 @@ export const reducer = createReducer(
     ...state,
     isWbsUpdateInProgress: true,
   })),
+  //Add or update multiple nodes for the active nodes, deleted nodes and default node copies lists in state
+  //The steps to update the active nodes, deleted nodes and default node copies are:
+  //1. clone the current list in state and store it as an old version of the list;
+  //2. select the active/delete/default-copy nodes which were updated from the action payload;
+  //3. select all nodes from the state which were not updated with the current action;
+  //4. concatenate the updated nodes list with the non-updated list;
+  //5. set the new list of nodes in state.
   on(WbsActions.bulkUpdateNodesSuccess, WbsActions.bulkUpdateDefaultNodesSuccess, (state, action) => {
     //replace the updated node that is an active node in state.activeNodes
     //the node doesn't have to be a copy of a default node
