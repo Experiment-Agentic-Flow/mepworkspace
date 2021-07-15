@@ -1,4 +1,4 @@
-import { MEPCellNotificationOptions } from '@hcworkspace/hcui/shared/ui';
+import { MEPCellNotificationOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 
 export interface MEPExtensionMethods {

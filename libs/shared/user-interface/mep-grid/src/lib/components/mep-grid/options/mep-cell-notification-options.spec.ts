@@ -1,5 +1,4 @@
-import { createMEPCellNotification } from '@hcworkspace/hcui/shared/ui';
-import { amberCellNotificationOption, greenCellNotificationOption } from './mep-cell-notification-options';
+import { amberCellNotificationOption, createMEPCellNotification, greenCellNotificationOption } from './mep-cell-notification-options';
 
 describe('createGroupingOptions', () => {
   it('should provide default grid editing options', () => {
