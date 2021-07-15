@@ -1,5 +1,5 @@
 import { dxToolbarOptions } from 'devextreme/ui/toolbar';
-import { MEPToolbarItem } from '../../mep-toolbar/models/toolbar-item';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 export interface MEPToolbarOptions extends Omit<dxToolbarOptions, 'items'> {
   toolbarItemClicked?: (e: string) => any;

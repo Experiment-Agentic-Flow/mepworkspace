@@ -10,13 +10,12 @@ import {
 } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
-import {
-  createGridOptions,
+import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {  
   defaultAddToolbarItem,
   defaultDeleteToolbarItem,
-  MEPGridOptions,
   MEPToolbarItem,
-} from '@hcworkspace/hcui/shared/ui';
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { BehaviorSubject } from 'rxjs';
 import { map } from 'rxjs/operators';
