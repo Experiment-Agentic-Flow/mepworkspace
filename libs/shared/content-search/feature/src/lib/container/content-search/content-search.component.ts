@@ -35,13 +35,11 @@ export class ContentSearchComponent implements OnInit {
   @Output() searchReady = new EventEmitter<any>();
 
   showFilterPanel$: Observable<boolean>;
-  showBreadcrumb$: Observable<boolean>;
-  hasSearched$: Observable<boolean>;
+  showBreadcrumb$: Observable<boolean>;  
   showSearchPanel$: Observable<boolean>;
 
   constructor(
-    private contentSearchService: ContentSearchService,
-    private searchFacade: SearchFacade,
+    private contentSearchService: ContentSearchService,    
     private eventPublisherService: EventPublisherService,
     scopeService: ScopeService,
     searchEffects: SearchEffects,
@@ -63,9 +61,6 @@ export class ContentSearchComponent implements OnInit {
       withLatestFrom(this.showFilterPanel$),
       map(([selectedFilters, showFilterPanel]) => selectedFilters?.length > 0 && showFilterPanel)
     );
-
-    this.hasSearched$ = this.searchFacade.isSearching$.pipe(
-      takeWhile((isSearching) => !isSearching, true));
   }
 
   ngOnInit() {
