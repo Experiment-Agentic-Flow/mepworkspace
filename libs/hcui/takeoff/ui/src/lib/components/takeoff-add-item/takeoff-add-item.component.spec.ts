@@ -635,23 +635,69 @@ describe('TakeoffAddItemComponent', () => {
     });
   });
 
+  describe('Validation', () => {
+    describe('Selected Size', () => {
+      it('should fail validation when a size was not selected with a required error', () => {
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        component.sizes = ['size-1', 'size-2'];
+
+        const control = { value: undefined };
+        const result = component.sizeRequiredValidator(<any>control);
+        expect(result).toEqual({ required: true });
+      })
+
+      it('should pass validation when a size was selected', () => {
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        component.sizes = ['size-1', 'size-2'];
+
+        const control = { value: 'size' };
+        const result = component.sizeRequiredValidator(<any>control);
+        expect(result).toBeFalsy();
+      })
+    });
+  });
+
   describe('Submit button', () => {
-    using
-      .cases([null], [undefined])
-      .it('should check if submit button is disabled', (quantityValue) => {
-        spyOnProperty(component, 'quantityControl').and.returnValue({ value: quantityValue });
+    it('should be disabled when a quantity value has not been entered', () => {
+      spyOnProperty(component, 'quantityControl').and.returnValue({ value: null });
 
-        fixture.detectChanges();
+      fixture.detectChanges();
 
-        expect(component.submitDisabled).toBeTruthy();
-      });
+      expect(component.submitDisabled).toBeTruthy();
+    });
 
-    it('should check if submit button is enabled when quantity contains a value', () => {
+    it('should be disabled when a size has not been selected', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.sizes = ['size-1', 'size-2'];
+
       spyOnProperty(component, 'quantityControl').and.returnValue({ value: 1 });
+      spyOn(component, 'sizeRequiredValidator').and.returnValue({ required: true })
+      fixture.detectChanges();
 
+      expect(component.submitDisabled).toBeTruthy();
+    });
+
+    it('should be enabled when a size has been selected', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.sizes = ['size-1', 'size-2'];
+
+      spyOnProperty(component, 'quantityControl').and.returnValue({ value: 1 });
+      spyOn(component, 'sizeRequiredValidator').and.returnValue(null)
       fixture.detectChanges();
 
       expect(component.submitDisabled).toBeFalsy();
     });
+
+  it('should be enabled when a quantity has been entered and is valid', () => {
+    spyOnProperty(component, 'quantityControl').and.returnValue({ value: 1 });
+
+    fixture.detectChanges();
+
+    expect(component.submitDisabled).toBeFalsy();
   });
+});
 });
