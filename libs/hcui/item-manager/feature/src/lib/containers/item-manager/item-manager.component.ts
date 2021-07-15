@@ -7,7 +7,7 @@ import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { combineLatest, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({
   selector: 'mep-item-manager',
