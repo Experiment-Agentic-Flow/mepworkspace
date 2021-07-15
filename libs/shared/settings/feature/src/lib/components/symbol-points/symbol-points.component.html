@@ -10,8 +10,7 @@
            [selectionMode]="multiple"
            [showSelectionControls]="true"
            [selectedItemKeys]="selectedSymbolPointIds"
-           displayExpr="name"
-           (onSelectionChanged)="onCheckboxChange($event)">
+           displayExpr="name">
        </dx-list>
        <button class="btn btn-primary float-right" (click)="onUpdateSymbolPoints(symbolPointList?.selectedItemKeys)">{{ t('symbolPoints.applyChanges')}} </button>
     </div>
