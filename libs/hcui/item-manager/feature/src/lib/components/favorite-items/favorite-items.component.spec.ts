@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { FavoritesService, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { FavoriteItemsComponent } from './favorite-items.component';
