@@ -25,7 +25,6 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   @Input() isSliderOpened: boolean;
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() featureWbs: boolean;
-  @Input() featureCustomizeAssembly: boolean;
   @Input() wbsNodes: WbsNode[];
   @Input() takeoffMode: TakeoffMode;
 
@@ -77,7 +76,7 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
       selectedSizeFormControl: new FormControl(null, [this.sizeRequiredValidator.bind(this)]),
     });
 
-    if (this.featureCustomizeAssembly) {
+    if (this.isCustomizeAssemblyEnabled) {
       this.itemForm.addControl('assemblyDescriptionFormControl', new FormControl(null, [Validators.required, Validators.maxLength(100)]));
     }
 

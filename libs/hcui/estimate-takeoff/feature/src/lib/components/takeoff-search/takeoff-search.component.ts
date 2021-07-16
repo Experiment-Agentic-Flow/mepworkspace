@@ -93,10 +93,6 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.stateService.featureCustomizeAssembly$.pipe(take(1)).subscribe((featureCustomizeAssembly) => {
-      this.featureCustomizeAssembly = featureCustomizeAssembly;
-    });
-
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => (this.userId = userId));
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
     this.isCustomizeAssemblyFeatureFlagEnabled$ = this.stateService.isCustomizeAssemblyEnabled$;

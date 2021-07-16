@@ -23,9 +23,9 @@
       <div class="takeoff-item-detail" id="itemDescription">
         <div class="takeoff-item-detail-title">
           {{ t(estimateLineItem?.isAssembly ? 'assemblyDescription' : 'itemDescription') }}
-          <span *ngIf="estimateLineItem?.isAssembly && featureCustomizeAssembly" class="dx-field-item-required-mark">&nbsp;*</span>
+          <span *ngIf="estimateLineItem?.isAssembly && isCustomizeAssemblyEnabled" class="dx-field-item-required-mark">&nbsp;*</span>
         </div>
-        <div *ngIf="estimateLineItem?.isAssembly && featureCustomizeAssembly; else notAssembly" class="takeoff-item-detail-edit">
+        <div *ngIf="estimateLineItem?.isAssembly && isCustomizeAssemblyEnabled; else notAssembly" class="takeoff-item-detail-edit">
           <textarea
             id="assemblyDescription"
             class="theme-input"

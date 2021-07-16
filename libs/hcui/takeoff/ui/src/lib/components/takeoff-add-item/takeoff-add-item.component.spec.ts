@@ -360,20 +360,20 @@ describe('TakeoffAddItemComponent', () => {
     expect(component.itemForm.controls.workBreakdown).toBeFalsy();
   });
 
-  it('should add assemblyDescriptionFormControl control on form when featureCustomizeAssembly is true', () => {
+  it('should add assemblyDescriptionFormControl control on form when isCustomizeAssemblyEnabled is true', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
-    component.featureCustomizeAssembly = true;
+    component.isCustomizeAssemblyEnabled = true;
 
     fixture.detectChanges();
 
     expect(component.assemblyDescriptionControl).toBeTruthy();
   });
 
-  it('should not add assemblyDescriptionFormControl control on form when featureCustomizeAssembly is false', () => {
+  it('should not add assemblyDescriptionFormControl control on form when isCustomizeAssemblyEnabled is false', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
-    component.featureCustomizeAssembly = false;
+    component.isCustomizeAssemblyEnabled = false;
 
     fixture.detectChanges();
 
@@ -660,7 +660,7 @@ describe('TakeoffAddItemComponent', () => {
       it('should fail validation when a description is not specified', () => {
         const fixture = TestBed.createComponent(TakeoffAddItemComponent);
         const component = fixture.componentInstance;
-        component.featureCustomizeAssembly = true;
+        component.isCustomizeAssemblyEnabled = true;
         fixture.detectChanges();
 
         const errors = component.assemblyDescriptionControl.validator(<any>{ value: undefined });
@@ -670,7 +670,7 @@ describe('TakeoffAddItemComponent', () => {
       it('should fail validation when a description is too long', () => {
         const fixture = TestBed.createComponent(TakeoffAddItemComponent);
         const component = fixture.componentInstance;
-        component.featureCustomizeAssembly = true;
+        component.isCustomizeAssemblyEnabled = true;
         fixture.detectChanges();
 
         const errors = component.assemblyDescriptionControl.validator(<any>{ value: 'x'.repeat(101) });
@@ -680,7 +680,7 @@ describe('TakeoffAddItemComponent', () => {
       it('should pass validation when a description is specified', () => {
         const fixture = TestBed.createComponent(TakeoffAddItemComponent);
         const component = fixture.componentInstance;
-        component.featureCustomizeAssembly = true;
+        component.isCustomizeAssemblyEnabled = true;
         fixture.detectChanges();
 
         const errors = component.assemblyDescriptionControl.validator(<any>{ value: 'Assembly description' });
