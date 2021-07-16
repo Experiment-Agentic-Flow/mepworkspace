@@ -20,7 +20,6 @@ import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/utils-common';
 import { BehaviorSubject } from 'rxjs';
 import { CatalogTranslated, WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -52,8 +51,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private stateService: StateService,
     private gridConfigFactory: TakeoffAuditTrailGridConfigFactory,
     private translocoService: TranslocoService,
-    private toastService: ToastService,
-    private wbsFacade: WbsFacade
+    private toastService: ToastService
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -129,10 +127,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   ngOnInit() {
     this.gridOptions.dataSource = this.dataSource;
-    this.wbsFacade.customerWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((customerWbsNodes) => {
+    this.stateService.customerWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((customerWbsNodes) => {
       this.wbsNodes = customerWbsNodes;
     });
-    this.wbsFacade.deletedWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((deletedWbsNodes) => {
+    this.stateService.deletedWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((deletedWbsNodes) => {
       this.deletedWbsNodes = deletedWbsNodes;
     });
   }
@@ -229,7 +227,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.isAlive = false;
   }
 
-  private loadCellLookupData = (cell) => {
+  loadCellLookupData = (cell) => {
     switch (cell.column.dataField) {
       //return lockup data from column
       case 'workBreakdown1':

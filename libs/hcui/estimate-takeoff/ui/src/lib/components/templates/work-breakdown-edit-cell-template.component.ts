@@ -2,7 +2,6 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcui/shared/ui';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Component({
   templateUrl: './work-breakdown-edit-cell-template.component.html',
@@ -16,7 +15,7 @@ export class WorkBreakdownEditCellTemplateComponent extends BaseCellTemplateComp
   isAlive = true;
   workBreakDownForm: FormGroup;
 
-  constructor(private wbsFacade: WbsFacade) {
+  constructor() {
     super();
   }
 
@@ -36,7 +35,7 @@ export class WorkBreakdownEditCellTemplateComponent extends BaseCellTemplateComp
     };
 
     if (nodeEvent) {
-        (nodeMetadata.nodeId = nodeEvent.id),
+      (nodeMetadata.nodeId = nodeEvent.id),
         (nodeMetadata.value = nodeEvent.nodeName),
         (nodeMetadata.forestId = nodeEvent.forestId),
         (nodeMetadata.treeId = nodeEvent.treeId);
