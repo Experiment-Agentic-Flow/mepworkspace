@@ -23,10 +23,9 @@
       <div class="takeoff-item-detail" id="itemDescription">
         <div class="takeoff-item-detail-title">
           {{ t(estimateLineItem?.isAssembly ? 'assemblyDescription' : 'itemDescription') }}
-          <span *ngIf="estimateLineItem?.isAssembly" class="dx-field-item-required-mark">&nbsp;*</span>
+          <span *ngIf="estimateLineItem?.isAssembly && featureCustomizeAssembly" class="dx-field-item-required-mark">&nbsp;*</span>
         </div>
-        <div *ngIf="!(estimateLineItem?.isAssembly)" class="takeoff-item-detail-content">{{ estimateLineItem?.itemDescription }}</div>
-        <div *ngIf="estimateLineItem?.isAssembly" class="takeoff-item-detail-edit">
+        <div *ngIf="estimateLineItem?.isAssembly && featureCustomizeAssembly; else notAssembly" class="takeoff-item-detail-edit">
           <textarea
             id="assemblyDescription"
             class="theme-input"
@@ -37,13 +36,16 @@
             [class.invalid]="assemblyDescriptionControl.errors"
             maxlength="100"
             clearButton
-            (focusout)="endEditAssemblyDescription()" (keyup.enter)="endEditAssemblyDescription()"
+            (focusout)="endEditAssemblyDescription()"
           >
           </textarea>
           <div class="theme-input-error-message" *ngIf="assemblyDescriptionControl.errors && assemblyDescriptionControl.errors.required">
             {{ t('descriptionRequired') }}
           </div>
         </div>
+        <ng-template #notAssembly>
+          <div class="takeoff-item-detail-content">{{ estimateLineItem?.itemDescription }}</div>
+        </ng-template>
       </div>
 
       <div class="takeoff-item-detail" id="catalogNumber">

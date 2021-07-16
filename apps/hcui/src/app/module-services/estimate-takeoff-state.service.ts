@@ -35,6 +35,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureFavoriteListMgmt$: Observable<boolean>;
   isSwissRegion$: Observable<boolean>;
   featureWBS$: Observable<boolean>;
+  featureCustomizeAssembly$: Observable<boolean>;
   isItemAdded$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
   wbsLastCreatedNode$: Observable<WbsNode>;
@@ -83,6 +84,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.estimateIndustry$ = this.estimatesFacade.selectedEstimateIndustry$;
     this.featureWBS$ = this.licenseFacade.featureWBS$;
+    this.featureCustomizeAssembly$ = this.licenseFacade.featureCustomizeAssembly$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
     this.regionIndustryReferenceTree$ = this.licenseFacade.featureWBS$.pipe(
