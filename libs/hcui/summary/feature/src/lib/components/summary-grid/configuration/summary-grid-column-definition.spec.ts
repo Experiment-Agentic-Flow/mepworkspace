@@ -5,13 +5,14 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 
 describe('SummaryGridColumnDefinition', () => {
   beforeEach(() => {
     const stateServiceStub = {
-      isFeatureWbs$: of(false)
+      isFeatureWbs$: of(false),
+      currencySymbol$: EMPTY,
     };
 
     TestBed.configureTestingModule({
@@ -139,7 +140,7 @@ describe('SummaryGridColumnDefinition', () => {
             templateName: 'summaryNotificationTemplate',
             component: SummaryNotficationCellTemplateComponent,
           },
-          headerCellTemplate: 'currencyHeaderCell',
+          headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
           allowFiltering: true,
           minWidth: 80,
@@ -177,7 +178,7 @@ describe('SummaryGridColumnDefinition', () => {
             templateName: 'summaryNotificationTemplate',
             component: SummaryNotficationCellTemplateComponent,
           },
-          headerCellTemplate: 'currencyHeaderCell',
+          headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
           allowEditing: true,
           editorOptions: { format: '#0.00', step: 0 },
@@ -237,7 +238,7 @@ describe('SummaryGridColumnDefinition', () => {
           dataField: 'priceTotal',
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
-          headerCellTemplate: 'currencyHeaderCell',
+          headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
           allowFiltering: true,
         },
@@ -259,7 +260,7 @@ describe('SummaryGridColumnDefinition', () => {
           dataField: 'workBreakdown1',
           visible: false,
           allowFiltering: true,
-          allowGrouping: false
+          allowGrouping: false,
         },
       },
       {
@@ -269,7 +270,7 @@ describe('SummaryGridColumnDefinition', () => {
           visible: false,
           allowFiltering: true,
           allowGrouping: true,
-          calculateDisplayValue: 'drawingName'
+          calculateDisplayValue: 'drawingName',
         },
       },
     ];
@@ -321,5 +322,21 @@ describe('SummaryGridColumnDefinition', () => {
 
       expect(summaryGridColumnDefinition.labor.customizeText({ value: 1.1234 })).toEqual('1.123');
     });
+  });
+
+  describe(`Add the currency on column's caption for Summary BOM`, () => {
+    ['unitPrice', 'netPrice', 'priceTotal'].forEach((propertyName)=>{
+      it(`should show currency symbol on ${propertyName} column caption`, () =>{
+        const currencySymbol = '$';
+        const stateService = TestBed.inject(StateService);
+        stateService.currencySymbol$ = of(currencySymbol);
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate').and.returnValue(propertyName);
+
+        const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+
+        expect(summaryGridColumnDefinition[propertyName].caption).toEqual(`${propertyName} (${currencySymbol})`)
+      })
+    })
   });
 });
