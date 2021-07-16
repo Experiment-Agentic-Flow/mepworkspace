@@ -1635,5 +1635,12 @@
     "polarAngles": "Polar Angles",
     "polarCountEnabled": "Turn Polar Mode off while counting",
     "polarAngleRequired": "Polar Angle is required"
-  }
+  },
+"scalesList": {
+  "scales": "Scales",
+  "name": "Name",
+  "screenLength": "Screen Length",
+  "drawingLength": "Drawing Length"
+ }
+  
 }

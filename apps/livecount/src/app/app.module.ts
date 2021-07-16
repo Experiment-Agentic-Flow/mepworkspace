@@ -72,6 +72,7 @@ import { applicationSettingsConfig } from './module-configs/application-settings
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import { SharedSettingsDataAccessModule } from '@hcworkspace/shared/settings/data-access';
+import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-access';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -109,6 +110,7 @@ import { SharedSettingsDataAccessModule } from '@hcworkspace/shared/settings/dat
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     SharedSettingsDataAccessModule.forRoot(applicationSettingsConfig),
+    SharedScalesDataAccessModule
   ],
   providers: [
     EstimatesGuard,
