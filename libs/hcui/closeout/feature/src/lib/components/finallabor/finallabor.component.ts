@@ -10,6 +10,7 @@ import { LaborPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 export class FinallaborComponent implements OnInit {
   @Input() laborPricingModel: LaborPricingModel;
   @Input() currencySymbol$: Observable<string>;
+  @Input() isV2Estimate: boolean;
   @Output() laborChanged: EventEmitter<LaborPricingModel> = new EventEmitter();
 
   constructor() { }

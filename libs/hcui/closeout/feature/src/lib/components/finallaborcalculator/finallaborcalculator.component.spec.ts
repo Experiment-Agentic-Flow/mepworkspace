@@ -28,6 +28,7 @@ describe('FinallaborcalculatorComponent', () => {
   @Component({ template: '', selector: 'mep-finallabordetail' })
   class FinallabordetailMockComponent {
     @Input() currencySymbol$: Observable<string>;
+    @Input() isV2Estimate:boolean;
   }
 
   beforeEach(async(() => {
