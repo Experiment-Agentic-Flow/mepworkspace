@@ -3,6 +3,7 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { ContentProvider, DiscriminatorIndustry, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+
 export abstract class StateService {
   abstract contentProviders$: Observable<ContentProvider[]>;
   abstract favoritesContentProviders$: Observable<ContentProvider[]>;
@@ -17,6 +18,7 @@ export abstract class StateService {
   abstract featureFavoriteListMgmt$: Observable<boolean>;
   abstract isSwissRegion$: Observable<boolean>;
   abstract featureWBS$: Observable<boolean>;
+  abstract featureCustomizeAssembly$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
   abstract wbsLastCreatedNode$: Observable<WbsNode>;
   abstract regionIndustryReferenceTree$: Observable<WbsReferenceData>;

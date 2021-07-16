@@ -25,6 +25,7 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   @Input() isSliderOpened: boolean;
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() featureWbs: boolean;
+  @Input() featureCustomizeAssembly: boolean;
   @Input() wbsNodes: WbsNode[];
   @Input() takeoffMode: TakeoffMode;
 
@@ -73,9 +74,12 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
 
   ngOnInit() {
     this.itemForm = this.formBuilder.group({
-      assemblyDescriptionFormControl: new FormControl(null, [Validators.required, Validators.maxLength(100)]),
       selectedSizeFormControl: new FormControl(null, [this.sizeRequiredValidator.bind(this)]),
     });
+
+    if (this.featureCustomizeAssembly) {
+      this.itemForm.addControl('assemblyDescriptionFormControl', new FormControl(null, [Validators.required, Validators.maxLength(100)]));
+    }
 
     if (this.featureWbs) {
       this.itemForm.addControl('workBreakdown', new FormControl(null));
@@ -94,7 +98,7 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   }
 
   ngOnChanges() {
-    this.assemblyDescriptionControl?.setValue(this.estimateLineItem.itemDescription);
+    this.assemblyDescriptionControl?.setValue(this.estimateLineItem?.itemDescription);
 
     this.updateLaborAndPriceModel();
   }
