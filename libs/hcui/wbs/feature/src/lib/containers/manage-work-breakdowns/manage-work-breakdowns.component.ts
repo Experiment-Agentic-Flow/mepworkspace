@@ -12,8 +12,8 @@ import {
   MEPGridOptions,
   createRequiredRule,
   createCustomRule,
-  MEPToolbarItem,
-} from '@hcworkspace/hcui/shared/ui';
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar'
 import { map, switchMap, take, takeWhile } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
