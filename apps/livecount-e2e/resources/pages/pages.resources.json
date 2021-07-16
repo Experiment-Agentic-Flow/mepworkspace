@@ -1,0 +1,14 @@
+{
+  "Closeout": "/closeout",
+  "CompanySettings": "/companysettings",
+  "Customers": "/customers",
+  "Estimates": "/estimates",
+  "EstimateSetup": "/estimate-setup",
+  "ItemManager": "/mycontent",
+  "NewGraphicalTakeoff": "/graphical-takeoff",
+  "Region": "/region",  
+  "Systems": "/systems",
+  "Summary": "/summary",
+  "Takeoff": "/ticksheet",
+  "EstimateTakeoff": "/estimate-takeoff"
+}
