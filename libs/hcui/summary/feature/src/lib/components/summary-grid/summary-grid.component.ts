@@ -9,7 +9,8 @@ import {
   MEPGridComponent,
   MEPGridOptions,
   CustomizeExcelCellOptions,
-} from '@hcworkspace/hcui/shared/ui';
+  createScrollOptions
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
   SummaryFacade,
@@ -28,7 +29,7 @@ import { SummaryGridColumnDefinition } from './configuration/summary-grid-column
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 import { GroupingService } from '../../services/grouping.service';
 import { FilteringService } from '../../services/filtering.service';
-import { createScrollOptions } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/scroll-options';
+
 @Component({
   selector: 'mep-summary-grid',
   templateUrl: './summary-grid.component.html',
@@ -44,7 +45,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     estimateId: undefined,
     authorizationToken: undefined,
   };
-  @Output() emptyValueChange = new EventEmitter<keyof EstimateLineItem>();
+  @Output() emptyValueChanged = new EventEmitter<keyof EstimateLineItem>();
   @Output() recordsCountChanged: EventEmitter<any> = new EventEmitter();
   @Output() selectedItems: EventEmitter<any> = new EventEmitter();
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
@@ -95,7 +96,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   ngOnInit() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.sessionToken$])
-      .pipe(takeWhile(() => this.isAlive))
+      .pipe(
+        takeWhile(() => this.isAlive),
+        filter(([selectedEstimateId, accessToken]) => selectedEstimateId != null && accessToken != null)
+      )
       .subscribe(([selectedEstimateId, sessionToken]) => {
         this.requestOptions.estimateId = selectedEstimateId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
@@ -141,13 +145,22 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.mepGrid.dxGrid.instance.refresh();
   }
 
+  private updatePropertyName = '';
+
   private onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];
     const newValue = event.newData[updatePropertyName];
     const previousValue = event.oldData[updatePropertyName];
 
     if (!newValue || !previousValue) {
-      this.emptyValueChange.emit(<keyof EstimateLineItem>updatePropertyName);
+      this.updatePropertyName = updatePropertyName;
+    }
+  };
+
+  private onRowUpdated = (event) => {
+    if (this.updatePropertyName) {
+      this.emptyValueChanged.emit(<keyof EstimateLineItem>this.updatePropertyName);
+      this.updatePropertyName = '';
     }
   };
 
@@ -327,6 +340,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.gridOptions.onExporting = this.onGridExporting;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
     this.gridOptions.onRowUpdating = this.onRowUpdating;
+    this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onSelectionChanged = this.onSelectionChanged;
   }
 

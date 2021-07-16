@@ -66,6 +66,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   isManageWbsSliderOpened$: Observable<boolean>;
   featureServerSideCalculations$: Observable<boolean>;
   lcFeatures$: Observable<boolean>;
+  isCustomizeAssemblyEnabled$: Observable<boolean>;
 
   isCustomItemSpinnerVisible$: Observable<any> = this.estimateLineItemService.isCustomItemSpinnerVisible$;
   isCustomItemSubmitted$: Observable<any> = this.estimateLineItemService.isCustomItemSubmitted$;
@@ -96,8 +97,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
   toggleCanvasRefresh = (isCanvasRefreshEnabled: boolean) =>
     this.annotationsFacade.toggleCanvasRefresh(isCanvasRefreshEnabled);
-  estimateItemServiceLoadItems = (datasource: DataSource, accessToken: string, requestOptions: RequestOptions) =>
-    this.estimateLineItemService.loadItems(datasource, accessToken, requestOptions);
+  estimateItemServiceGetConfiguration = (datasource: DataSource, requestOptions: RequestOptions) =>
+    this.estimateLineItemService.getDataSourceConfiguration(datasource, requestOptions);
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
@@ -119,6 +120,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   updateSelectedLineItemMeasureType = (measureType: string) =>
     this.estimateTakeoffFacade.setSelectedLineItemMeasureType(measureType);
   setSelectedLineItemSize = (size: string) => this.estimateTakeoffFacade.setSelectedLineItemSize(size);
+  updateAssemblyItem = (assemblyItem: EstimateLineItem) => this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -166,6 +168,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
+    this.isCustomizeAssemblyEnabled$ = this.licenseFacade.featureCustomizeAssembly$;
   }
 
   public setScale(scale, activeDrawing): void {
@@ -185,5 +188,4 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   ngOnDestroy() {
     this.alive = false;
   }
-
 }

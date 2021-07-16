@@ -1,3 +1,4 @@
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import { ActiveKeys } from '../+state/active-keys';
@@ -7,7 +8,7 @@ import ActiveTool from '../+state/active-tool';
 import Constants from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
-import ObjectFactory from '../core/object-factory';
+import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 
@@ -57,7 +58,7 @@ export default class PointGroupTool {
         }
 
         if (!options.groupId) {
-          options.groupId = Utilities.generateGuid();
+          options.groupId = ObjectUtils.generateGuid();
           ActiveTool.tool.groupId = options.groupId;
         } else if (options.groupId !== '' && ActiveTool.tool.isAddition && !additionStarted) {
           var group = Selector.getObjectGroup(options.groupId);

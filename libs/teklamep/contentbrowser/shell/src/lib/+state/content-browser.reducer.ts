@@ -45,7 +45,6 @@ export const initialEntityState: EntityState = {
     manufacturers: [],
     category: emptyString,
     componentGroup: emptyString,
-    productClass: emptyString,
     productType: emptyString,
     productSeries: emptyString,
     diameter: emptyString,
@@ -128,13 +127,6 @@ const entityReducer = createReducer(
     })
   ),
   on(
-    ContentBrowserActions.changeSelectedProductClass,
-    (state, { selected }): EntityState => ({
-      ...state,
-      filters: { ...state.filters, productClass: selected },
-    })
-  ),
-  on(
     ContentBrowserActions.changeSelectedProductType,
     (state, { selected }): EntityState => ({
       ...state,
@@ -164,7 +156,6 @@ const entityReducer = createReducer(
         manufacturers: state.filters.category ? [] : state.filters.manufacturers,
         category: state.filters.category,
         componentGroup: state.filters.componentGroup,
-        productClass: state.filters.productClass,
         productType: state.filters.productType,
       },
     })

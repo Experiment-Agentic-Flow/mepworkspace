@@ -1,11 +1,13 @@
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import {
-  defaultPrimaryButtonToolbarItem,
-  defaultSecondaryButtonToolbarItem,
   MEPGridComponent,
   MEPGridOptions,
-} from '@hcworkspace/hcui/shared/ui';
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  defaultPrimaryButtonToolbarItem,
+  defaultSecondaryButtonToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
 import { StateService } from '../../application-services/state.service';
 import { map, take, takeWhile } from 'rxjs/operators';
@@ -60,6 +62,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.remoteOperations = true;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.editing.selectTextOnEditStart = true;
+    this.gridOptions.editing.refreshMode = 'repaint';
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
@@ -67,6 +70,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.keyboardNavigation.editOnKeyPress = true;
     this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.onEditingStart = this.onEditingStart;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultSecondaryButtonToolbarItem,
@@ -83,6 +87,16 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
       this.selectedRows.next(e.selectedRowsData);
     };
+    this.gridOptions.errorRowEnabled = false;
+    this.gridOptions.onDataErrorOccurred = (grid) => {
+      grid.component.cancelEditData();
+    };
+  }
+
+  onEditingStart(event) {
+    if (event.column.dataField === 'sizes') {
+      event.data.previousSize = Object.assign([], event.data.sizes);
+    }
   }
 
   ngOnDestroy(): void {

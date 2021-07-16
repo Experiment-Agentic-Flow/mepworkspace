@@ -5,12 +5,12 @@ import {
     SearchParams,
   SearchResults
   } from "@hcworkspace/shared/content-search/data-access";
-import { EMPTY, Observable, of} from "rxjs";
-import { concatMap, filter, map, mergeMap, toArray, withLatestFrom } from "rxjs/operators";
+import { Observable, of} from "rxjs";
+import { filter, map, mergeMap, toArray, withLatestFrom } from "rxjs/operators";
 import { Guid } from "guid-typescript";
 import { FavoritesSearchService } from "../services/favorites-search.service";
 import { StateService } from '../application-services/state.service';
-import { FavoriteItemViewModel, FavoriteViewModel } from "@hcworkspace/data-models/estimate-models";
+import { FavoriteViewModel } from "@hcworkspace/data-models/estimate-models";
 
 @Injectable({ providedIn: 'root' })
 export class FavoritesSearchAdapter implements ContentSearchAdapter {
@@ -48,7 +48,10 @@ export class FavoritesSearchAdapter implements ContentSearchAdapter {
     .pipe(
       withLatestFrom(this.stateService.selectedEstimate$.pipe(filter((estimate) => !!estimate))),
       map(([favoriteLists, estimate]) => {
-        const filtered = favoriteLists.filter(favoriteList => favoriteList.industry === estimate.industry); 
+        const filtered = favoriteLists.filter(favoriteList => favoriteList.industry === estimate.industry 
+          && (!favoriteList.region || favoriteList.region === estimate.region)
+          && (!(estimate.region == 'CH') || estimate.contentLanguage == favoriteList.language)); 
+        filtered.sort((a,b) => this.compareValues(a.isSeedData,b.isSeedData) || this.compareValues(a.sortOrder,b.sortOrder));
         const mapped = filtered.map(favoriteList => this.mapFavoriteListToFilterCategory(favoriteList));
         return mapped;
       })
@@ -58,6 +61,17 @@ export class FavoritesSearchAdapter implements ContentSearchAdapter {
   loadFilterSubCategories(filterKey: string, filterValue: any): Observable<SearchFilterCategory[]> {
     // Do not show favorite items as subcategories
     return of([]);
+  }
+
+  private compareValues(a, b){
+    const intA = Number(a);
+    const intB = Number(b);
+
+    if ( intA === intB ) {
+      return 0;
+    }
+
+    return intA - intB;
   }
 
   private mapFavoriteListToFilterCategory(favoriteList: FavoriteViewModel): SearchFilterCategory {

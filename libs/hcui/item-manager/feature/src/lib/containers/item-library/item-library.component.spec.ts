@@ -20,7 +20,7 @@ import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { NoItemsComponent } from '../../components/no-items/no-items.component';
 import { Directive, Input } from '@angular/core';
-import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('ItemLibraryComponent', () => {
 
@@ -1460,5 +1460,15 @@ describe('ItemLibraryComponent', () => {
         { name: 'Mock Folder', path: '/mycontent/mock' },
       ]);
     }));
+  });
+
+  describe('importFiles', () => {
+    it('should throw not implemented error', () => {
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+     
+      expect(component.importFiles).toThrowError("Method not implemented.")
+
+    });
   });
 });

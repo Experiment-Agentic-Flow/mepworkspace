@@ -40,7 +40,8 @@ exports.config = {
   specs: [
     './specs/logon/logon.e2e-spec.ts',
     //'./specs/createEstimate/createEstimateEn-UsImperial.e2e-spec.ts', 
-
+    //'./specs/drawingUpload/uploadSinglePagePDF.e2e-spec.ts',
+    //'./specs/canvasAnnotationToolbar/verifyCanvasAnnotationToolbar-enUs.e2e-spec.ts',
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!

@@ -1,7 +1,8 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { UserSettings } from '@hcworkspace/data-models/estimate-models';
+import { CanvasSettings, PolarSettings } from '@hcworkspace/data-models/estimate-models';
+import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
+import { SharedSettingsFacade } from '@hcworkspace/shared/settings/data-access';
 
 @Component({
   selector: 'mep-settings-management',
@@ -11,31 +12,62 @@ import { StateService } from '../../application-services/state.service';
 export class SettingsManagementComponent implements OnInit, OnDestroy {
 
   alive = true;
-  defaultUserData = {
-    value: {
-      canvasSettings: {
-        verticalLength: '',
-        adderValue: 0,
-        showOnCanvas: true
-      }
+  defaultData: { canvasSettings: CanvasSettings, polarSettings: PolarSettings } = {
+    canvasSettings: {
+      verticalLength: '',
+      adderValue: 0,
+      showOnCanvas: true
+    },
+    polarSettings: {
+      polarCountEnabled: false,
+      angleInterval: 45,
     }
   }
-  tabs = [{ name: 'userSettings.userSettings', disabled: false }];
-  userSettingsViewModel: UserSettings;
+  tabs = [
+    {
+      name: 'canvasSettings.userSettings',
+      disabled: false,
+      template: 'canvasSettings'
+    }
+  ];
 
-  constructor(private stateService: StateService) {}
+  canvasSettings$: Observable<CanvasSettings>;
+  polarSettings$: Observable<PolarSettings>;
+  canvasSettingsData: CanvasSettings;
+  polarSettingsData: PolarSettings;
 
-  ngOnInit() {
-    this.stateService.userAppData$.pipe(takeWhile(() => this.alive))
-      .subscribe(applicationSettings => {
-        if (applicationSettings) {
-          this.userSettingsViewModel = applicationSettings.value ? applicationSettings : this.defaultUserData;
-        }
-      });
+  constructor(private sharedSettingsFacade: SharedSettingsFacade) {
+    this.canvasSettings$ = this.sharedSettingsFacade.canvasSettings$;
+    this.polarSettings$ = this.sharedSettingsFacade.polarSettings$;
   }
 
-  onUserSettingSaved(event) {
-    this.stateService.saveUserAppSettings({ value: { canvasSettings: event.value.canvasSettings } });
+  ngOnInit() {
+    this.canvasSettings$.pipe(takeWhile(() => this.alive)).subscribe(canvasSettings => {
+      this.canvasSettingsData = canvasSettings ?? this.defaultData.canvasSettings;
+    });
+    this.polarSettings$.pipe(takeWhile(() => this.alive)).subscribe(polarSettings => {
+      this.polarSettingsData = polarSettings ?? this.defaultData.polarSettings;
+    });
+  }
+
+  onCanvasSettingsChanged(event) {
+    this.canvasSettingsData = event.value?.canvasSettings;
+    this.saveSettings();
+  }
+
+  onPolarSettingsChanged(event) {
+    this.polarSettingsData = event.value?.polarSettings
+    this.saveSettings();
+  }
+
+  saveSettings() {
+    const objectToSave = {
+      canvasSettings: {
+        ...this.canvasSettingsData,
+        polarSettings: { ...this.polarSettingsData }
+      }
+    }
+    this.sharedSettingsFacade.saveUserAppSettings(objectToSave);
   }
 
   ngOnDestroy(): void {

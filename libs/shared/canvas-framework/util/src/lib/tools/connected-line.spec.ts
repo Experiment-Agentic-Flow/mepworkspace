@@ -2,11 +2,12 @@ import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
-import ObjectFactory from '../core/object-factory';
+import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
@@ -23,8 +24,7 @@ describe('Connected Line Tool', () => {
     };
 
     FabricExtensionsAnnotationCanvas.initialize(true);
-    ActiveCanvas.canvas = new fabric.AnnotationCanvas('');
-    spyOn(ActiveCanvas.canvas, 'requestRenderAll');
+    ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveTool.tool.name = 'connectedLine';
     ConnectedLineTool.bindToolConnectedLine();
 
@@ -58,7 +58,7 @@ describe('Connected Line Tool', () => {
   }
 
   function fireCustomEndRun(args?) {
-    CanvasMocks.fireEndRun(ActiveCanvas.canvas, args);
+    CanvasMocks.fireEndRun(ActiveCanvas.canvas, args || {});
   }
 
   /**

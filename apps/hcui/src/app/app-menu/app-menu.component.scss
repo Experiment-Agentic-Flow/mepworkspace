@@ -28,15 +28,23 @@
   a:active {
     background: $col_trimble_blue_mid;
   }
-  .active {
+  .menu-active {
     background: $col_trimble_blue_mid;
     border-bottom: 0;
+    border-left: 3px $col_white solid;
+    .menu-item-content {
+      padding-left: 17px;
+    }
   }
 
   .menu-item-content {
     padding-left: 20px;
     height: 40px;
     cursor: pointer;
+  }
+
+  .menu-item-content.menu-active {
+    padding-left: 17px;
   }
 
   .menu-bottom {
@@ -57,8 +65,14 @@
 
   ul.menu-children {
     padding-left: 50px;
+    .menu-item-content {
+      padding-left: 10px;
+    }
   }
-  .expanded {
+  .expanded-container {
     cursor: pointer;
+  }
+  .menu-item-content.menu-active.menu-children-container {
+    padding-left: 15px;
   }
 }

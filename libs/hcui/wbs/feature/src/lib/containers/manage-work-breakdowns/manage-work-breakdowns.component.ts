@@ -1,4 +1,4 @@
-import { combineLatest, from, Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { Component, Input, OnInit, OnChanges, ViewChild, OnDestroy } from '@angular/core';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
@@ -12,7 +12,8 @@ import {
   MEPGridOptions,
   createRequiredRule,
   createCustomRule,
-} from '@hcworkspace/hcui/shared/ui';
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar'
 import { map, switchMap, take, takeWhile } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
@@ -31,7 +32,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   tagName = createColumnOptions({
     dataField: 'nodeName',
     cssClass: 'read-only-cell',
-    caption: 'Tag name',
+    caption: 'Tag Name',
     allowEditing: true,
     validationRules: [
       createRequiredRule({
@@ -66,9 +67,9 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   deletedWbsNodes: WbsNode[];
   isNewRowValid = true;
   lastUsedNode: WbsNode;
-
-  private isEnableDeleteButtonSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  isEnableDeleteButton$ = this.isEnableDeleteButtonSource.asObservable();
+  toolbarItems: MEPToolbarItem[];
+  private isDeleteButtonEnabledSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  isDeleteButtonEnabled$ = this.isDeleteButtonEnabledSource.asObservable();
 
   constructor(
     private wbsFacade: WbsFacade,
@@ -84,7 +85,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     this.gridOptions.editing.mode = 'row';
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.paging.enabled = true;
-    this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
+    this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.onRowRemoved = () => this.onRowRemoved();
     this.gridOptions.onRowValidating = (event: { isValid: boolean }) => this.onRowValidating(event);
@@ -114,6 +115,20 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     this.wbsFacade.lastUsedNode$.pipe(takeWhile(() => this.isAlive)).subscribe((lastUsedNode) => {
       this.lastUsedNode = lastUsedNode;
     });
+
+    this.toolbarItems = [
+      {
+        location: 'after',
+        template: 'addAction',
+        tooltipText: this.translocoService.translate('add'),
+      },
+      {
+        location: 'after',
+        template: 'deleteAction',
+        tooltipText: this.translocoService.translate('deleteButton'),
+        disableItem$: this.isDeleteButtonEnabled$.pipe(map((isDeleteButtonEnabled) => !isDeleteButtonEnabled)),
+      },
+    ] as MEPToolbarItem[];
   }
 
   ngOnChanges() {
@@ -139,6 +154,22 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     this.selectedItemKeys = [];
   }
 
+  onActionItemClicked(action: string) {
+    switch (action) {
+      case 'add': {
+        this.onAddNode();
+        break;
+      }
+      case 'delete': {
+        this.deleteSelectedNode();
+        break;
+      }
+      default: {
+        break;
+      }
+    }
+  }
+
   onAddNode() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     dxGridInstance.addRow();
@@ -159,7 +190,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   }
 
   onRowRemoved() {
-    this.isEnableDeleteButtonSource.next(false);
+    this.isDeleteButtonEnabledSource.next(false);
   }
 
   onRowValidating(event: { isValid: boolean }) {
@@ -201,7 +232,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
             nodeName: nodeName,
             forestId: this.customerForestId,
             treeId: this.regionIndustryReferenceTreeId,
-            deleted: false
+            deleted: false,
           };
         }
         this.nodesToBeAdded.push(newNode);
@@ -212,21 +243,13 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   onSelectionChanged(event) {
     if (event?.selectedRowKeys?.length > 0) {
       this.selectedItemKeys = event.selectedRowKeys;
-      this.isEnableDeleteButtonSource.next(true);
+      this.isDeleteButtonEnabledSource.next(true);
 
       const dxGridInstance = this.mepGrid.dxGrid.instance;
       if (dxGridInstance.hasEditData()) {
         dxGridInstance.cancelEditData();
       }
     }
-  }
-
-  onToolbarPreparing(event) {
-    const items: [{ location: string; template: string; name?: string; click?: any }] = event.toolbarOptions.items;
-    items.unshift({
-      location: 'before',
-      template: 'editButtonsTemplate',
-    });
   }
 
   updateDataSource() {
@@ -277,7 +300,6 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
       this.resetNodesList();
     }
   }
-
   ngOnDestroy() {
     this.isAlive = false;
     this.wbsFacade.toggleManageWbsSlider(false);

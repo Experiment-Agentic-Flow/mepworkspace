@@ -47,6 +47,7 @@ export class MenuEstimatesConfig {
         return featureScheduleItems || hideSystems ? [] : [this.menuDefinition.systems()];
       })
     );
+
     const takeOffLink$ = combineLatest([this.estimateFacade.selectedEstimate$, this.drawingsFacade.allDrawings$]).pipe(
       map(([selectedEstimate, drawings]) => {
         const showTicksheet =
@@ -61,8 +62,18 @@ export class MenuEstimatesConfig {
       })
     );
 
-    this.menuOptions$ = combineLatest([drawingsLink$, systemsLink$, takeOffLink$]).pipe(
-      map(([drawings, systems, takeoff]) => {
+    const closeoutLink$ = this.estimateFacade.selectedEstimate$.pipe(
+      map((selectedEstimate) => {
+        if (selectedEstimate?.version !== 2) {
+          return this.menuDefinition.oldCloseout();
+        } else {
+          return this.menuDefinition.closeout();
+        }
+      })
+    );
+
+    this.menuOptions$ = combineLatest([drawingsLink$, systemsLink$, takeOffLink$, closeoutLink$]).pipe(
+      map(([drawings, systems, takeoff, closeout]) => {
         let menuTopItems: Menu[] = [];
         menuTopItems = [].concat(
           this.menuDefinition.estimates(),
@@ -70,13 +81,12 @@ export class MenuEstimatesConfig {
           systems,
           takeoff,
           this.menuDefinition.summary(),
-          this.menuDefinition.closeout()
+          closeout
         );
 
         const menuButtomItems: Menu[] = [];
         menuButtomItems.push(this.menuDefinition.myContent());
         menuButtomItems.push(this.menuDefinition.contacts());
-        menuButtomItems.push(this.menuDefinition.sites());
 
         const menuOptions = new MenuOptions();
         menuOptions.menuTop = menuTopItems;

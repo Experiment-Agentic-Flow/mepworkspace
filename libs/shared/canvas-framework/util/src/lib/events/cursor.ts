@@ -1,3 +1,4 @@
+import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -9,6 +10,8 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 
 export default class CursorEvents {
+  private static lastCanvasMouseEvent: MouseEvent;
+
   static bindCursorEvents() {
     // Right click context menu
     fabric.util.addListener(document.getElementsByClassName('upper-canvas')[0] as HTMLElement, 'contextmenu', function (
@@ -17,7 +20,7 @@ export default class CursorEvents {
       if (
         ActiveMode.mode.name === Constants.MODES.pan ||
         ActiveMode.mode.name === 'Auto Count' ||
-        ActiveMode.mode.name.toLowerCase() === 'reviewondrawing' ||
+        ActiveMode.mode.name?.toLowerCase() === 'reviewondrawing' ||
         ActiveCanvas.locked
       ) {
         event.preventDefault();
@@ -112,11 +115,13 @@ export default class CursorEvents {
 
     //left click of object in review on drawing search results
     ActiveCanvas.canvas.on('mouse:down', function (event: any) {
-      if (ActiveMode.mode.name.toLowerCase() === 'select' && event.e.which === 2) {
+      CursorEvents.registerMostRecentMouseEvent(event);
+
+      if (ActiveMode.mode.name?.toLowerCase() === 'select' && event.e.which === 2) {
         ActiveCanvas.canvas.selection = false;
       }
 
-      if (ActiveMode.mode.name.toLowerCase() === 'reviewondrawing' && event.e.which === 1) {
+      if (ActiveMode.mode.name?.toLowerCase() === 'reviewondrawing' && event.e.which === 1) {
         var color;
         if (event.target && event.target.fill === 'rgba(255,255,0,0.4)') {
           return;
@@ -138,7 +143,9 @@ export default class CursorEvents {
 
     //clears context or active selection on mouse up
     ActiveCanvas.canvas.on('mouse:up', function (event: any) {
-      if (ActiveMode.mode.name.toLowerCase() === 'select' && event.e.which === 2) {
+      CursorEvents.registerMostRecentMouseEvent(event);
+
+      if (ActiveMode.mode.name?.toLowerCase() === 'select' && event.e.which === 2) {
       }
 
       if (ActiveCanvas.contextOpen && !event.e.ctrlKey) {
@@ -163,6 +170,8 @@ export default class CursorEvents {
 
     //mouse over handler for displaying specific info of object, e.g. tooltips for the canvas
     ActiveCanvas.canvas.on('mouse:over', function (e: any) {
+      CursorEvents.registerMostRecentMouseEvent(e);
+
       if (!ActiveRun.inProgress) {
         var tooltipInfo = {};
 
@@ -189,9 +198,31 @@ export default class CursorEvents {
       }
     });
 
+    ActiveCanvas.canvas.on('mouse:move', function (e) {
+      CursorEvents.registerMostRecentMouseEvent(e);
+    });
+
     //clear tooltips
     ActiveCanvas.canvas.on('mouse:out', function (e) {
+      CursorEvents.lastCanvasMouseEvent = null;
       ActiveCanvas.mouseTarget = false;
     });
+  }
+
+  /**
+   * get the last coords of mouse over canvas
+   * otherwise get the coords of visual canvas center
+   * @returns {{x: number, y: number}}
+   **/
+  static getLastCanvasPointer(): { x: number; y: number } {
+    if (this.lastCanvasMouseEvent) {
+      return ActiveCanvas.canvas.getPointer(this.lastCanvasMouseEvent);
+    } else {
+      return ActiveCanvas.canvas.getVpCenter();
+    }
+  }
+
+  private static registerMostRecentMouseEvent(e: any) {
+    this.lastCanvasMouseEvent = e.e;
   }
 }
