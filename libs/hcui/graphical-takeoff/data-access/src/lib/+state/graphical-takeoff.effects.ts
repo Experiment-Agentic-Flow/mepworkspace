@@ -1,28 +1,22 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { fetch } from '@nrwl/angular';
 
-import * as fromGraphicalTakeoff from './graphical-takeoff.reducer';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 
 import {
   EstimateLineItemService,
   EstimateTakeoffFacade,
-  RequestOptions,
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
-  AnnotationGroup,
   AnnotationsFacade,
   AnnotationsService,
-  Annotation,
 } from '@hcworkspace/shared/annotations/data-access';
 
-import { audit, concatMap, map, mapTo, retry, switchMap, take } from 'rxjs/operators';
+import { concatMap, map, mapTo, retry, switchMap, take } from 'rxjs/operators';
 import { catchError, filter, tap } from 'node_modules/rxjs/operators';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, concat, forkJoin, of, race, throwError, Observable } from 'rxjs';
-import { TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
+import { combineLatest, concat, forkJoin, of, race, throwError } from 'rxjs';
 import { ToolsService } from '@hcworkspace/canvas';
 
 @Injectable()
