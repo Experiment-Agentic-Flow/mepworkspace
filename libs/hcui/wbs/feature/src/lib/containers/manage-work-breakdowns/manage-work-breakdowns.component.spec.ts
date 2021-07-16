@@ -42,12 +42,38 @@ describe('ManageWorkBreakdownsComponent', () => {
   };
 
   const wbsStateService = <any>{
-    get estimateRegion$() { 
+    get estimateRegion$() {
       return EMPTY;
     },
     get estimateIndustry$() {
       return EMPTY;
     },
+  };
+
+  const nodeName = 'nodeName';
+  const id = 'id';
+  const customerForestId = 'customerForestId';
+  const regionIndustryReferenceTreeId = 'regionIndustryReferenceTreeId';
+
+  const wbsNodeEmpty: WbsNode = <any>{
+    nodeName: nodeName,
+    treeId: '',
+    treeName: '',
+  };
+
+  const wbsNode: WbsNode = {
+    id: id,
+    nodeName: nodeName,
+    treeId: regionIndustryReferenceTreeId,
+    forestId: customerForestId,
+    deleted: false,
+  };
+  const wbsNodeDeleted: WbsNode = {
+    id: id,
+    nodeName: nodeName,
+    treeId: regionIndustryReferenceTreeId,
+    forestId: customerForestId,
+    deleted: true,
   };
 
   beforeEach(() => {
@@ -79,51 +105,42 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('onCancel() should call toggleManageWbsSlider with false', () => {
-    component.mepGrid = <any>{
-      dxGrid: <any>{
-        instance: <any>{
-          hasEditData: jasmine.createSpy('hasEditData'),
-          cancelEditData: jasmine.createSpy('cancelEditData'),
+  describe('onCancel() ', () => {
+    it('should call toggleManageWbsSlider with false', () => {
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            hasEditData: jasmine.createSpy('hasEditData'),
+            cancelEditData: jasmine.createSpy('cancelEditData'),
+          },
         },
-      },
-    };
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const toggleManageWbsSliderSpy = spyOn(wbsFacade, 'toggleManageWbsSlider');
+      };
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      const toggleManageWbsSliderSpy = spyOn(wbsFacade, 'toggleManageWbsSlider');
 
-    component.onCancel();
+      component.onCancel();
 
-    expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(false);
-  });
+      expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(false);
+    });
 
-  it('onCancel() should cancel dxGridInstance', () => {
-    const wbsNode: WbsNode = <any>{
-      nodeName: 'Custom',
-      treeId: '',
-      treeName: '',
-    };
-    component.mepGrid = <any>{
-      dxGrid: <any>{
-        instance: <any>{
-          hasEditData: jasmine.createSpy('hasEditData').and.returnValue([wbsNode]),
-          cancelEditData: jasmine.createSpy('cancelEditData'),
+    it('should cancel dxGridInstance', () => {
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            hasEditData: jasmine.createSpy('hasEditData').and.returnValue([wbsNodeEmpty]),
+            cancelEditData: jasmine.createSpy('cancelEditData'),
+          },
         },
-      },
-    };
+      };
 
-    component.onCancel();
+      component.onCancel();
 
-    expect(component.mepGrid.dxGrid.instance.hasEditData).toBeDefined();
-    expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
+      expect(component.mepGrid.dxGrid.instance.hasEditData).toBeDefined();
+      expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
+    });
   });
 
   it('should call onCancel() and reset nodes lists on cancel button click', () => {
-    const wbsNode: WbsNode = <any>{
-      nodeName: 'Custom',
-      treeId: '',
-      treeName: '',
-    };
-
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerId'));
 
@@ -141,15 +158,15 @@ describe('ManageWorkBreakdownsComponent', () => {
     component.mepGrid = <any>{
       dxGrid: <any>{
         instance: <any>{
-          hasEditData: jasmine.createSpy('hasEditData').and.returnValue([wbsNode]),
+          hasEditData: jasmine.createSpy('hasEditData').and.returnValue([wbsNodeEmpty]),
           cancelEditData: jasmine.createSpy('cancelEditData'),
         },
       },
     };
     const spyOnCancel = spyOn(component, 'onCancel').and.callThrough();
-    component.nodesToBeDeleted.push(wbsNode);
-    component.nodesToBeAdded.push(wbsNode);
-    component.nodesToBeUpdated.push(wbsNode);
+    component.nodesToBeDeleted.push(wbsNodeEmpty);
+    component.nodesToBeAdded.push(wbsNodeEmpty);
+    component.nodesToBeUpdated.push(wbsNodeEmpty);
     const cancelButton = fixture.debugElement.query(By.css('#btnCancelManageWbs')).nativeElement;
     cancelButton.click();
 
@@ -157,40 +174,6 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(component.nodesToBeDeleted).toEqual([]);
     expect(component.nodesToBeAdded).toEqual([]);
     expect(component.nodesToBeUpdated).toEqual([]);
-  });
-
-  it('should set the grid options', () => {
-    const updateDataSourceSpy = spyOn(component, 'updateDataSource');
-    component.gridOptions = <any>{
-      editing: {
-        mode: '',
-        allowUpdating: null,
-      },
-      scrolling: {
-        showScrollbar: '',
-      },
-      paging: {
-        enabled: null,
-      },
-      selection: {
-        showRowSelector: null,
-      }
-    };
-    component.dataSource = <any>{};
-
-    component.ngOnInit();
-
-    expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
-    expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
-    expect(component.gridOptions.editing.mode).toEqual('row');
-    expect(component.gridOptions.onRowRemoved).toBeDefined();
-    expect(component.gridOptions.onSelectionChanged).toBeDefined();
-    expect(component.gridOptions.editing.allowUpdating).toBeDefined();
-    expect(component.gridOptions.editing.allowUpdating).toEqual(false);
-    expect(component.gridOptions.onRowValidating).toBeDefined();
-    expect(component.gridOptions.onSaved).toBeDefined();
-    expect(component.gridOptions.paging.enabled).toBeDefined();
-    expect(component.gridOptions.paging.enabled).toEqual(true);
   });
 
   it('ngOnChanges() should call updateDataSource', () => {
@@ -218,68 +201,70 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(component.isNewRowValid).toEqual(true);
   });
 
-  it('deleteSelectedNode() should add selectedNode to nodesToBeDeleted and delete the row when the node is an existing one', () => {
-    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
-    const component = fixture.componentInstance;
-    const wbsNode: WbsNode = <any>{
-      nodeName: 'Area 5',
-      treeId: '',
-      treeName: '',
-    };
-    component.mepGrid = <any>{
-      dxGrid: <any>{
-        instance: <any>{
-          getRowIndexByKey: (key: string) => 1,
-          deleteRow: jasmine.createSpy('deleteRow'),
-          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([wbsNode]),
+  describe('deleteSelectedNode()', () => {
+    it('should add selectedNode to nodesToBeDeleted and delete the row when the node is an existing one', () => {
+      const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+      const component = fixture.componentInstance;
+      const wbsNodeNew: WbsNode = <WbsNode>{
+        forestId: 'forestId2',
+        treeId: 'treeId2',
+        id: 'nodeId2',
+        nodeName: 'Area 5',
+      };
+
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getRowIndexByKey: (key: string) => 1,
+            deleteRow: jasmine.createSpy('deleteRow'),
+            getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([wbsNodeEmpty, wbsNodeNew]),
+          },
         },
-      },
-    };
-    component.selectedItemKeys = ['1'];
+      };
+      component.selectedItemKeys = ['1'];
 
-    component.deleteSelectedNode();
+      component.deleteSelectedNode();
 
-    expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
-    expect(component.selectedItemKeys.length).toEqual(0);
-    expect(component.nodesToBeDeleted).toEqual([wbsNode]);
-  });
+      expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
+      expect(component.selectedItemKeys.length).toEqual(0);
+      expect(component.nodesToBeDeleted).toEqual([wbsNodeEmpty]);
+    });
 
-  it('deleteSelectedNode() should remove the node from nodesToBeAdded if that node was previously marked as deleted', () => {
-    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
-    const component = fixture.componentInstance;
-    const nodeName = 'Area 5';
-    const wbsNode: WbsNode = <any>{
-      nodeName: nodeName,
-      treeId: '',
-      treeName: '',
-    };
-    component.mepGrid = <any>{
-      dxGrid: <any>{
-        instance: <any>{
-          getRowIndexByKey: (key: string) => 1,
-          deleteRow: jasmine.createSpy('deleteRow'),
-          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([wbsNode]),
+    it('should remove the node from nodesToBeAdded if that node was previously marked as deleted', () => {
+      const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+      const component = fixture.componentInstance;
+      const wbsNodeNew1: WbsNode = <WbsNode>{
+        forestId: 'forestId1',
+        treeId: 'treeId1',
+        id: 'nodeId1',
+        nodeName: 'Area 1',
+      };
+      const wbsNodeNew2: WbsNode = <WbsNode>{
+        forestId: 'forestId2',
+        treeId: 'treeId2',
+        id: 'nodeId2',
+        nodeName: 'Area 2',
+      };
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getRowIndexByKey: (key: string) => 1,
+            deleteRow: jasmine.createSpy('deleteRow'),
+            getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([wbsNode]),
+          },
         },
-      },
-    };
+      };
 
-    component.selectedItemKeys = ['1'];
-    const nodes: WbsNode[] = [
-      <WbsNode>{
-        forestId: 'forestId',
-        treeId: 'treeId',
-        id: 'nodeId',
-        nodeName: nodeName,
-      },
-    ];
+      component.selectedItemKeys = ['1'];
+      const nodes: WbsNode[] = [wbsNode, wbsNodeNew1, wbsNodeNew2];
 
-    component.nodesToBeAdded = nodes;
+      component.nodesToBeAdded = nodes;
 
-    component.deleteSelectedNode();
+      component.deleteSelectedNode();
 
-    expect(component.nodesToBeAdded).toEqual([]);
+      expect(component.nodesToBeAdded).toEqual([wbsNodeNew1, wbsNodeNew2]);
+    });
   });
-
 
   it('should call onRowValidating', () => {
     const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
@@ -298,231 +283,254 @@ describe('ManageWorkBreakdownsComponent', () => {
   it('should set wbsNodes on updateDataSource', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
 
-    const wbsNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
     wbsFacade.customerWbsNodes$ = of(<WbsNode[]>[wbsNode]);
     component.updateDataSource();
 
     expect(component.activeWbsNodes).toEqual(<WbsNode[]>[wbsNode]);
   });
 
-  it('onSelectionChanged() should enable the delete icon', () => {
-    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
-    const component = fixture.componentInstance;
-
-    const selectedItemKeys: any[] = [];
-    selectedItemKeys.push({ key: '1' });
-    const options: any = { selectedRowKeys: selectedItemKeys };
-    fixture.detectChanges();
-    component.mepGrid = <any>{
-      dxGrid: <any>{
-        instance: <any>{
-          hasEditData: () => false,
-        },
-      },
-    };
-    component.gridOptions.onSelectionChanged(options);
-
-    let isDeleteButtonEnabledResult = false;
-    component.isDeleteButtonEnabled$
-      .pipe(take(1))
-      .subscribe((isDeleteButtonEnabled) => (isDeleteButtonEnabledResult = isDeleteButtonEnabled));
-    expect(isDeleteButtonEnabledResult).toBeTruthy();
-  });
-
-  [{ options: undefined }, { options: null }, { options: {} }].forEach((testCase) => {
-    it('onSelectionChanged() should not enable the delete icon', () => {
+  describe('onSelectionChanged() ', () => {
+    it('should enable the delete icon', () => {
       const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
       const component = fixture.componentInstance;
 
-      const options = testCase.options;
+      const selectedItemKeys: any[] = [];
+      selectedItemKeys.push({ key: '1' });
+      const options: any = { selectedRowKeys: selectedItemKeys };
       fixture.detectChanges();
-
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            hasEditData: () => false,
+          },
+        },
+      };
       component.gridOptions.onSelectionChanged(options);
 
       let isDeleteButtonEnabledResult = false;
       component.isDeleteButtonEnabled$
         .pipe(take(1))
         .subscribe((isDeleteButtonEnabled) => (isDeleteButtonEnabledResult = isDeleteButtonEnabled));
+      expect(isDeleteButtonEnabledResult).toBeTruthy();
+    });
 
-      expect(isDeleteButtonEnabledResult).toBeFalsy();
+    [{ options: undefined }, { options: null }, { options: {} }].forEach((testCase) => {
+      it('should not enable the delete icon', () => {
+        const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+        const component = fixture.componentInstance;
+
+        const options = testCase.options;
+        fixture.detectChanges();
+
+        component.gridOptions.onSelectionChanged(options);
+
+        let isDeleteButtonEnabledResult = false;
+        component.isDeleteButtonEnabled$
+          .pipe(take(1))
+          .subscribe((isDeleteButtonEnabled) => (isDeleteButtonEnabledResult = isDeleteButtonEnabled));
+
+        expect(isDeleteButtonEnabledResult).toBeFalsy();
+      });
+    });
+
+    it('should call cancelEditData() when dxGridInstance.hasEditData() is true', () => {
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            hasEditData: jasmine.createSpy('hasEditData').and.returnValue([wbsNodeEmpty]),
+            cancelEditData: jasmine.createSpy('cancelEditData'),
+          },
+        },
+      };
+      const selectedItemKeys: any[] = [];
+      selectedItemKeys.push({ key: '1' });
+      const options: any = { selectedRowKeys: selectedItemKeys };
+      component.gridOptions.onSelectionChanged(options);
+
+      expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
     });
   });
 
-  it('onSelectionChanged() should call cancelEditData() when dxGridInstance.hasEditData() is true', () => {
-    const wbsNode: WbsNode = <any>{
-      nodeName: 'Custom',
-      treeId: '',
-      treeName: '',
-    };
-    component.mepGrid = <any>{
-      dxGrid: <any>{
-        instance: <any>{
-          hasEditData: jasmine.createSpy('hasEditData').and.returnValue([wbsNode]),
-          cancelEditData: jasmine.createSpy('cancelEditData'),
-        },
-      },
-    };
-    const selectedItemKeys: any[] = [];
-    selectedItemKeys.push({ key: '1' });
-    const options: any = { selectedRowKeys: selectedItemKeys };
-    component.gridOptions.onSelectionChanged(options);
+  describe('onSave() ', () => {
+    it('should call bulkUpdateNodes() method if isNewRowValid is true', () => {
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      const bulkUpdateNodesSpy = spyOn(wbsFacade, 'bulkUpdateNodes');
+      const resetLastUserWbsNodeSpy = spyOn(wbsFacade, 'resetLastUserWbsNode');
+      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerId'));
 
-    expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
-  });
-
-  it('onSave() should call bulkUpdateNodes() method if isNewRowValid is true', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const bulkUpdateNodesSpy = spyOn(wbsFacade, 'bulkUpdateNodes');
-    const resetLastUserWbsNodeSpy = spyOn(wbsFacade, 'resetLastUserWbsNode');
-    spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerId'));
-
-    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of('UK'));
-    spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
-    const wbsReferenceData: WbsReferenceData = <any>{
-      treeId: 'regionIndustryReferenceTreeId',
-    };
-    spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
-
-    const nodes: WbsNode[] = [
-      <WbsNode>{
-        forestId: 'forestId',
-        treeId: 'treeId',
-        id: 'nodeId',
-        nodeName: 'nodeName',
-      },
-    ];
-
-    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.mepGrid = <any>{
-      dxGrid: <any>{
-        instance: <any>{
-          hasEditData: () => false,
-        },
-      },
-    };
-
-    component.nodesToBeDeleted = nodes;
-    component.lastUsedNode = null;
-    component.isNewRowValid = true;
-
-    component.onSave();
-
-    expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(nodes, 'customerId', 'regionIndustryReferenceTreeId');
-    expect(resetLastUserWbsNodeSpy).not.toHaveBeenCalled();
-  });
-
-  it('onSave() should not call bulkUpdateNodes() method if isNewRowValid is false', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const bulkUpdateNodesSpy = spyOn(wbsFacade, 'bulkUpdateNodes');
-
-    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.mepGrid = <any>{
-      dxGrid: <any>{
-        instance: <any>{
-          hasEditData: () => false,
-        },
-      },
-    };
-
-    component.isNewRowValid = false;
-
-    component.onSave();
-
-    expect(bulkUpdateNodesSpy).not.toHaveBeenCalled();
-  });
-
-  it('onSave() should call saveEditData when dxGridInstance.hasEditData', () => {
-    const wbsNode: WbsNode = <any>{
-      nodeName: 'Custom',
-      treeId: '',
-      treeName: '',
-    };
-    component.mepGrid = <any>{
-      dxGrid: <any>{
-        instance: <any>{
-          hasEditData: jasmine.createSpy('hasEditData').and.returnValue([wbsNode]),
-          saveEditData: jasmine.createSpy('saveEditData').and.returnValue(Promise.resolve({})),
-        },
-      },
-    };
-
-    component.onSave();
-
-    expect(component.mepGrid.dxGrid.instance.hasEditData).toBeDefined();
-    expect(component.mepGrid.dxGrid.instance.saveEditData).toHaveBeenCalled();
-  });
-
-  it('onSave() should call resetLastUserWbsNode() method if the lastUsedNode was deleted', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const resetLastUserWbsNodeSpy = spyOn(wbsFacade, 'resetLastUserWbsNode');
-    spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerId'));
-
-    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of('UK'));
-    spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
-    const wbsReferenceData: WbsReferenceData = <any>{
-      treeId: 'regionIndustryReferenceTreeId',
-    };
-    spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
-
-    const nodes: WbsNode[] = [
-      <WbsNode>{
-        forestId: 'forestId',
-        treeId: 'treeId',
-        id: 'nodeId',
-        nodeName: 'nodeName',
-      },
-    ];
-
-    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.mepGrid = <any>{
-      dxGrid: <any>{
-        instance: <any>{
-          hasEditData: () => false,
-        },
-      },
-    };
-
-    component.nodesToBeDeleted = nodes;
-    component.lastUsedNode = nodes[0];
-    component.isNewRowValid = true;
-
-    component.onSave();
-
-    expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(1);
-  });
-
-  using
-    .cases([{ treeId: 'treeId' }, 'treeId'], [undefined, undefined])
-    .it('ngOnInit() should set regionIndustryReferenceTreeId', (wbsReferenceData, expectedResult) => {
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-
       spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of('UK'));
       spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
-
-      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      const wbsReferenceData: WbsReferenceData = <any>{
+        treeId: 'regionIndustryReferenceTreeId',
+      };
       spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
 
-      component.ngOnInit();
-      fixture.detectChanges();
+      const nodes: WbsNode[] = [
+        wbsNode,
+        <WbsNode>{
+          forestId: 'forestId2',
+          treeId: 'treeId2',
+          id: 'nodeId2',
+          nodeName: 'nodeName2',
+        },
+      ];
 
-      expect(component.regionIndustryReferenceTreeId).toEqual(expectedResult);
+      const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            hasEditData: () => false,
+          },
+        },
+      };
+
+      component.nodesToBeDeleted = nodes;
+      component.lastUsedNode = null;
+      component.isNewRowValid = true;
+
+      component.onSave();
+
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(nodes, 'customerId', 'regionIndustryReferenceTreeId');
+      expect(resetLastUserWbsNodeSpy).not.toHaveBeenCalled();
     });
+
+    it('should not call bulkUpdateNodes() method if isNewRowValid is false', () => {
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      const bulkUpdateNodesSpy = spyOn(wbsFacade, 'bulkUpdateNodes');
+
+      const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            hasEditData: () => false,
+          },
+        },
+      };
+
+      component.isNewRowValid = false;
+
+      component.onSave();
+
+      expect(bulkUpdateNodesSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call saveEditData when dxGridInstance.hasEditData', () => {
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            hasEditData: jasmine.createSpy('hasEditData').and.returnValue([wbsNodeEmpty]),
+            saveEditData: jasmine.createSpy('saveEditData').and.returnValue(Promise.resolve({})),
+          },
+        },
+      };
+
+      component.onSave();
+
+      expect(component.mepGrid.dxGrid.instance.hasEditData).toBeDefined();
+      expect(component.mepGrid.dxGrid.instance.saveEditData).toHaveBeenCalled();
+    });
+
+    it('should call resetLastUserWbsNode() method if the lastUsedNode was deleted', () => {
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      const resetLastUserWbsNodeSpy = spyOn(wbsFacade, 'resetLastUserWbsNode');
+      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerId'));
+
+      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+      spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of('UK'));
+      spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
+      const wbsReferenceData: WbsReferenceData = <any>{
+        treeId: 'regionIndustryReferenceTreeId',
+      };
+      spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
+
+      const nodes: WbsNode[] = [wbsNode];
+
+      const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            hasEditData: () => false,
+          },
+        },
+      };
+
+      component.nodesToBeDeleted = nodes;
+      component.lastUsedNode = nodes[0];
+      component.isNewRowValid = true;
+
+      component.onSave();
+
+      expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('ngOnInit() ', () => {
+    using
+      .cases([{ treeId: 'treeId' }, 'treeId'], [undefined, undefined])
+      .it('should set regionIndustryReferenceTreeId', (wbsReferenceData, expectedResult) => {
+        const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+
+        spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of('UK'));
+        spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
+
+        const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+        spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(component.regionIndustryReferenceTreeId).toEqual(expectedResult);
+      });
+
+    it('should set the grid options', () => {
+      const updateDataSourceSpy = spyOn(component, 'updateDataSource');
+      component.gridOptions = <any>{
+        editing: {
+          mode: '',
+          allowUpdating: null,
+        },
+        scrolling: {
+          showScrollbar: '',
+        },
+        paging: {
+          enabled: null,
+        },
+        selection: {
+          showRowSelector: null,
+        },
+      };
+      component.dataSource = <any>{};
+
+      component.ngOnInit();
+
+      expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
+      expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+      expect(component.gridOptions.editing.mode).toEqual('row');
+      expect(component.gridOptions.onRowRemoved).toBeDefined();
+      expect(component.gridOptions.onSelectionChanged).toBeDefined();
+      expect(component.gridOptions.editing.allowUpdating).toBeDefined();
+      expect(component.gridOptions.editing.allowUpdating).toEqual(false);
+      expect(component.gridOptions.onRowValidating).toBeDefined();
+      expect(component.gridOptions.onSaved).toBeDefined();
+      expect(component.gridOptions.paging.enabled).toBeDefined();
+      expect(component.gridOptions.paging.enabled).toEqual(true);
+    });
+  });
 
   using
     .cases(['Level  1', false], ['Level 2', true])
     .it('validateExistingWbs() should return if the node exists', (value, expectedResult) => {
       const options = { value: value };
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      const wbsNode: WbsNode = { nodeName: 'Level 1', id: '12', treeId: '5665', forestId: '99834' };
-      wbsFacade.customerWbsNodes$ = of(<WbsNode[]>[wbsNode]);
+      const wbsNodeLevel1: WbsNode = { nodeName: 'Level 1', id: '12', treeId: '5665', forestId: '99834' };
+      wbsFacade.customerWbsNodes$ = of(<WbsNode[]>[wbsNodeLevel1]);
       component.updateDataSource();
 
       const result = component.validateExistingWbs(options);
@@ -538,109 +546,71 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(component.isNewRowValid).toEqual(isValid);
   });
 
-  it('onSaveWbs() should remove the node from nodesToBeDeleted if that node was previously marked as deleted', () => {
-    const nodeName = 'nodeName';
-    const nodes: WbsNode[] = [
-      <WbsNode>{
-        forestId: 'forestId',
-        treeId: 'treeId',
-        id: 'nodeId',
-        nodeName: nodeName,
-      },
-    ];
+  describe('onSaveWbs() ', () => {
+    it('should remove the node from nodesToBeDeleted if that node was previously marked as deleted', () => {
+      const nodes: WbsNode[] = [wbsNode];
 
-    component.nodesToBeDeleted = nodes;
+      component.nodesToBeDeleted = nodes;
 
-    const event = {
-      changes: [
-        {
-          type: 'insert',
-          data: {
-            nodeName: nodeName,
+      const event = {
+        changes: [
+          {
+            type: 'insert',
+            data: {
+              nodeName: nodeName,
+            },
           },
-        },
-      ],
-    };
+        ],
+      };
 
-    component.onSaveWbs(event);
+      component.onSaveWbs(event);
 
-    expect(component.nodesToBeDeleted).toEqual([]);
-  });
+      expect(component.nodesToBeDeleted).toEqual([]);
+    });
 
-  it('onSaveWbs() should reactivate the node with given nodeName if it was deleted and add it to nodesToBeAdded', () => {
-    const nodeName = 'nodeName';
-    const id = 'id';
-    const customerForestId = 'customerForestId';
-    const regionIndustryReferenceTreeId = 'regionIndustryReferenceTreeId';
-    const wbsNode: WbsNode = {
-      id: id,
-      nodeName: nodeName,
-      treeId: customerForestId,
-      forestId: regionIndustryReferenceTreeId,
-      deleted: true,
-    };
-
-    const expectedWbsNode: WbsNode = {
-      id: id,
-      nodeName: nodeName,
-      treeId: customerForestId,
-      forestId: regionIndustryReferenceTreeId,
-      deleted: false,
-    };
-
-    const event = {
-      changes: [
-        {
-          type: 'insert',
-          data: {
-            nodeName: nodeName,
-            id: id,
+    it('should reactivate the node with given nodeName if it was deleted and add it to nodesToBeAdded', () => {
+      const event = {
+        changes: [
+          {
+            type: 'insert',
+            data: {
+              nodeName: nodeName,
+              id: id,
+            },
           },
-        },
-      ],
-    };
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    spyOnProperty(wbsFacade, 'deletedWbsNodes$').and.returnValue(of([wbsNode]));
-    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+        ],
+      };
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'deletedWbsNodes$').and.returnValue(of([wbsNodeDeleted]));
+      const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    component.onSaveWbs(event);
+      component.onSaveWbs(event);
 
-    expect(component.nodesToBeAdded).toEqual([expectedWbsNode]);
-  });
+      expect(component.nodesToBeAdded).toEqual([wbsNode]);
+    });
 
-  it('onSaveWbs() should create a new node if a node with given nodeName was not deleted and add it to nodesToBeAdded', () => {
-    const nodeName = 'nodeName';
-    const id = 'id';
-    const customerForestId = 'customerForestId';
-    const regionIndustryReferenceTreeId = 'regionIndustryReferenceTreeId';
-    const wbsNode: WbsNode = {
-      id: id,
-      nodeName: nodeName,
-      treeId: regionIndustryReferenceTreeId,
-      forestId: customerForestId,
-      deleted: false
-    };
+    it('should create a new node if a node with given nodeName was not deleted and add it to nodesToBeAdded', () => {
+      component.customerForestId = customerForestId;
+      component.regionIndustryReferenceTreeId = regionIndustryReferenceTreeId;
 
-    component.customerForestId = customerForestId;
-    component.regionIndustryReferenceTreeId = regionIndustryReferenceTreeId;
-
-    const event = {
-      changes: [
-        {
-          type: 'insert',
-          data: {
-            nodeName: nodeName,
-            id: id,
+      const event = {
+        changes: [
+          {
+            type: 'insert',
+            data: {
+              nodeName: nodeName,
+              id: id,
+            },
           },
-        },
-      ],
-    };
+        ],
+      };
 
-    component.onSaveWbs(event);
+      component.onSaveWbs(event);
 
-    expect(component.nodesToBeAdded).toEqual([wbsNode]);
+      expect(component.nodesToBeAdded).toEqual([wbsNode]);
+    });
   });
 
   it('onSaved() should not modify nodesToBeAdded and nodesToBeDeleted if the change type is not insert', () => {
@@ -690,8 +660,6 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(customRule.ignoreEmptyValue).toBeTruthy();
     expect(customRule.reevaluate).toBeTruthy();
     expect(customRule.validationCallback).toBeDefined();
-
-    const wbsNode: WbsNode = { nodeName: 'Level 1', id: '12', treeId: '5665', forestId: '99834' };
 
     const validateExistingWbsSpy = spyOn(component, 'validateExistingWbs');
     customRule.validationCallback({ value: wbsNode.nodeName });
@@ -746,7 +714,7 @@ describe('ManageWorkBreakdownsComponent', () => {
   });
 
   describe('onActionItemClicked()', () => {
-    it('should call onAddNode() if action is add', () =>{
+    it('should call onAddNode() if action is add', () => {
       const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
       const component = fixture.componentInstance;
       const addSpy = spyOn(component, 'onAddNode');
@@ -756,7 +724,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       expect(addSpy).toHaveBeenCalled();
     });
 
-    it('should call deleteSelectedNode() if action is delete', () =>{
+    it('should call deleteSelectedNode() if action is delete', () => {
       const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
       const component = fixture.componentInstance;
       const deleteSpy = spyOn(component, 'deleteSelectedNode');
@@ -766,7 +734,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       expect(deleteSpy).toHaveBeenCalled();
     });
 
-    it('should not call deleteSelectedNode() or onAddNode() if action is undefined', () =>{
+    it('should not call deleteSelectedNode() or onAddNode() if action is undefined', () => {
       const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
       const component = fixture.componentInstance;
       const addSpy = spyOn(component, 'onAddNode');
@@ -779,7 +747,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     });
   });
 
-  it('delete button should be disabled when isDeleteButtonEnabled is false', () =>{
+  it('delete button should be disabled when isDeleteButtonEnabled is false', () => {
     const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
     const component = fixture.componentInstance;
     component.isDeleteButtonEnabled$ = of(false);
