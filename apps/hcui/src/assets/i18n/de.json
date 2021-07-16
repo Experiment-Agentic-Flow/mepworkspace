@@ -1635,5 +1635,11 @@
     "polarAngles": "Polar Angles",
     "polarCountEnabled": "Turn Polar Mode off while counting",
     "polarAngleRequired": "Polar Angle is required"
-  }
+  },
+  "scalesList": {
+    "scales": "Massstäbe",
+     "name": "Name",
+     "screenLength": "Bildschirmlänge",
+     "drawingLength": "Zeichnungslänge"
+    }
 }

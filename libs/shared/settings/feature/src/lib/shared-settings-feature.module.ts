@@ -10,6 +10,7 @@ import { DxDataGridModule, DxTabPanelModule, DxNumberBoxModule } from 'devextrem
 import { SettingsManagementComponent } from './containers/settings-management/settings-management.component';
 import { CanvasSettingsComponent } from './components/canvas-settings/canvas-settings.component';
 import { PolarSettingsComponent } from './components/polar-settings/polar-settings.component';
+import { SharedScalesFeatureModule } from '@hcworkspace/shared/scales/feature';
 
 export const settingsRoutes: Route[] = [
   {
@@ -30,7 +31,8 @@ export const settingsRoutes: Route[] = [
     UtilsCommonModule,
     DxDataGridModule,
     DxNumberBoxModule,
-    NgSelectModule
+    NgSelectModule,
+    SharedScalesFeatureModule
   ],
   declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent],
   exports: [SettingsManagementComponent, RouterModule],

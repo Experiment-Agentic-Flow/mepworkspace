@@ -28,6 +28,11 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       name: 'canvasSettings.userSettings',
       disabled: false,
       template: 'canvasSettings'
+    },
+    {
+      name: 'scalesList.scales',
+      disabled: false,
+      template: 'scalesList'
     }
   ];
 
