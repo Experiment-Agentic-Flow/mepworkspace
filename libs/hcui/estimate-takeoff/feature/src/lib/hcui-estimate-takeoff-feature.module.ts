@@ -27,6 +27,7 @@ import { HcuiTakeoffUiModule } from '@hcworkspace/hcui/takeoff/ui';
 import { MenuType } from '@hcworkspace/data-models/estimate-models';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TakeoffAssemblyItemSearchComponent } from './components/takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -125,9 +126,10 @@ export const estimateTakeoffRoutes: Route[] = [
     CustomItemGridComponent,
     CustomItemsOverviewComponent,
     TakeoffAuditTrailGridComponent,
+    TakeoffAssemblyItemSearchComponent,
   ],
   providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory],
-  exports: [TakeoffAuditTrailComponent, CustomItemGridComponent]
+  exports: [TakeoffAuditTrailComponent, CustomItemGridComponent, TakeoffAssemblyItemSearchComponent]
 })
 export class HcuiEstimateTakeoffFeatureModule {
   static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders<HcuiEstimateTakeoffFeatureModule> {
