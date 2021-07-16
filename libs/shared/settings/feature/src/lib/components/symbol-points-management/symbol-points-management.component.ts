@@ -3,7 +3,6 @@ import { StateService } from '../../application-services/state.service';
 import { map } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { SymbolPoint } from '@hcworkspace/data-models/estimate-models';
 @Component({
   selector: 'mep-symbol-points-management',
   templateUrl: './symbol-points-management.component.html',
