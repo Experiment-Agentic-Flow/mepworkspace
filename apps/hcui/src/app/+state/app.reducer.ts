@@ -1,4 +1,5 @@
 import { ESTIMATETAKEOFF_FEATURE_KEY } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { SHARED_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/settings/data-access';
 import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from '@ngrx/store';
 import * as fromRouter from '@ngrx/router-store';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
@@ -61,7 +62,8 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       ANNOTATIONS_FEATURE_KEY,
       ORCHESTRATION_FEATURE_KEY,
       ESTIMATETAKEOFF_FEATURE_KEY,
-      SYMBOL_POINTS_FEATURE_KEY
+      SYMBOL_POINTS_FEATURE_KEY,
+      SHARED_SETTINGS_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
@@ -70,10 +72,10 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       const rehydratedState = rehydrateApplicationState([action.payload], localStorage, (k) => k, false);
       return { ...state, ...rehydratedState };
     }
-    
+
     // Current issue with ngrx-store-localstorage means that state values are overitten from rehydrated state when redcuer updates are actioned.
     // This will happen when a reducer is registered after the intial INIT action i.e a module is lazy loaded / reducer dynamically registered.
-    // The below is a workaround specified here in the issue thread which has more details: 
+    // The below is a workaround specified here in the issue thread which has more details:
     // https://github.com/btroncone/ngrx-store-localstorage/issues/128#issuecomment-647062970
     if (action.type === UPDATE_REDUCERS) {
       return reducer(state, action);

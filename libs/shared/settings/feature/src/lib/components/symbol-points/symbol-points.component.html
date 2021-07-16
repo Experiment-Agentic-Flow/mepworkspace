@@ -3,13 +3,13 @@
     <div id="symbolPointsList">
         <dx-list #symbolPointList
            id="symbolPointList"
-           [dataSource]="symbolPointsDataSource"
+           [dataSource]="dataSource$ | async"
            [searchEnabled]="true"
            itemTemplate="item"
            [searchExpr]="['name']"
            [selectionMode]="multiple"
            [showSelectionControls]="true"
-           [selectedItemKeys]="selectedSymbolPointIds"
+           [selectedItemKeys]="selectedSymbolPointIds$ | async"
            displayExpr="name">
        </dx-list>
        <button class="btn btn-primary float-right" (click)="onUpdateSymbolPoints(symbolPointList?.selectedItemKeys)">{{ t('symbolPoints.applyChanges')}} </button>
