@@ -115,4 +115,12 @@ describe('LeftNavigationComponent', () => {
     });
     expect(menuConfigFactoryStubSpy).toHaveBeenCalledWith(MenuType.Estimates);
   });
+
+  it('should set activeMenuItem when activeMenu is set',() => {
+    const fixture = TestBed.createComponent(LeftNavigationComponent);
+    const subject = fixture.componentInstance;
+    fixture.detectChanges();
+    subject.activeMenu ="Estimates";
+    expect(subject.activeMenuItem).toBe("Estimates");
+  });
 });

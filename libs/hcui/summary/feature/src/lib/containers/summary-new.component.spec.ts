@@ -156,7 +156,7 @@ describe('SummaryNewComponent', () => {
 
       const mockSummaryGrid = fixture.debugElement.query(By.directive(SummaryGridComponent))
         .componentInstance as SummaryGridComponent;
-      mockSummaryGrid.emptyValueChange.emit('netPrice');
+      mockSummaryGrid.emptyValueChanged.emit('netPrice');
 
       expect(loadNotificationsSpy).toHaveBeenCalledTimes(2);
     });
@@ -170,7 +170,7 @@ describe('SummaryNewComponent', () => {
 
       const mockSummaryGrid = fixture.debugElement.query(By.directive(SummaryGridComponent))
         .componentInstance as SummaryGridComponent;
-      mockSummaryGrid.emptyValueChange.emit('labor');
+      mockSummaryGrid.emptyValueChanged.emit('labor');
 
       expect(loadNotificationsSpy).toHaveBeenCalledTimes(2);
     });
@@ -184,7 +184,7 @@ describe('SummaryNewComponent', () => {
 
       const mockSummaryGrid = fixture.debugElement.query(By.directive(SummaryGridComponent))
         .componentInstance as SummaryGridComponent;
-      mockSummaryGrid.emptyValueChange.emit('discountMultiplier');
+      mockSummaryGrid.emptyValueChanged.emit('discountMultiplier');
 
       expect(loadNotificationsSpy).toHaveBeenCalledTimes(2);
     });
@@ -198,7 +198,7 @@ describe('SummaryNewComponent', () => {
 
       const mockSummaryGrid = fixture.debugElement.query(By.directive(SummaryGridComponent))
         .componentInstance as SummaryGridComponent;
-      mockSummaryGrid.emptyValueChange.emit('priceTotal');
+      mockSummaryGrid.emptyValueChanged.emit('priceTotal');
 
       expect(loadNotificationsSpy).toHaveBeenCalledTimes(1); // has been called once during load.
     });

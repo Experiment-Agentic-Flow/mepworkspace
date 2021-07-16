@@ -1,12 +1,12 @@
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
-  ContentViewType,
   CustomizeExcelCellOptions,
   createGridOptions,
   MEPGridComponent,
-} from '@hcworkspace/hcui/shared/ui';
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
   SummaryDataAccessConfig,
@@ -227,13 +227,14 @@ describe('SummaryGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
       let emptyPropertyResult;
-      fixture.componentInstance.emptyValueChange.subscribe((property) => (emptyPropertyResult = property));
+      fixture.componentInstance.emptyValueChanged.subscribe((property) => (emptyPropertyResult = property));
 
       const rowUpdateArgs = {
         newData: { netPrice: 0 },
         oldData: { netPrice: 100 },
       };
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
+      mepGrid.gridOptions.onRowUpdated({ data: rowUpdateArgs.newData });
 
       expect(emptyPropertyResult).toEqual('netPrice');
     });
@@ -244,13 +245,14 @@ describe('SummaryGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
       let emptyPropertyResult;
-      fixture.componentInstance.emptyValueChange.subscribe((property) => (emptyPropertyResult = property));
+      fixture.componentInstance.emptyValueChanged.subscribe((property) => (emptyPropertyResult = property));
 
       const rowUpdateArgs = {
         newData: { netPrice: 100 },
         oldData: { netPrice: 0 },
       };
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
+      mepGrid.gridOptions.onRowUpdated({ data: rowUpdateArgs.newData });
 
       expect(emptyPropertyResult).toEqual('netPrice');
     });
@@ -261,13 +263,14 @@ describe('SummaryGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
       let emptyPropertyResult;
-      fixture.componentInstance.emptyValueChange.subscribe((property) => (emptyPropertyResult = property));
+      fixture.componentInstance.emptyValueChanged.subscribe((property) => (emptyPropertyResult = property));
 
       const rowUpdateArgs = {
         newData: { netPrice: 200 },
         oldData: { netPrice: 100 },
       };
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
+      mepGrid.gridOptions.onRowUpdated({ data: rowUpdateArgs.newData });
 
       expect(emptyPropertyResult).toBeUndefined();
     });
