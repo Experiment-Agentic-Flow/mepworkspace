@@ -6,13 +6,11 @@ import ArrayStore from 'devextreme/data/array_store';
 import { SymbolPoint } from '@hcworkspace/data-models/estimate-models';
 @Component({
   selector: 'mep-symbol-points-management',
-  templateUrl: './symbol-points.component.html',
-  styleUrls: ['./symbol-points.component.scss']
+  templateUrl: './symbol-points-management.component.html',
+  styleUrls: ['./symbol-points-management.component.scss']
 })
-export class SymbolPointsComponent implements OnInit {
+export class SymbolPointsManagementComponent implements OnInit {
   selectedSymbolPointIds$;
-  selectedSymbolPointIds: string[];
-  symbolPoints: SymbolPoint[];
   symbolPointsDataSource: DataSource;
   dataSource$;
   constructor(private stateService: StateService) {}

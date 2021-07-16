@@ -8,13 +8,13 @@ export const SYMBOL_POINTS_FEATURE_KEY = 'symbolPoints';
 export interface SymbolPointsState {
   loaded: boolean,
   symbolPoints: SymbolPoint[],
-  failure: boolean
+  error: boolean
 }
 
 export const initialState: SymbolPointsState = {
   loaded: false,
   symbolPoints:[],
-  failure: false
+  error: false
 }
 export interface SymbolPointsPartialState {
   readonly [SYMBOL_POINTS_FEATURE_KEY]: SymbolPointsState;
@@ -33,7 +33,7 @@ const symbolPointsReducer = createReducer(
   on(SymbolPointsActions.loadSymbolPointsFailure, (state) => {
     return {
       ...state,
-      failure: true
+      error: true
     };
   }),
 );

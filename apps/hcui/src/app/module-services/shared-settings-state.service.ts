@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { SharedSettingsFacade } from '@hcworkspace/shared/settings/data-access';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { StateService } from '@hcworkspace/shared/settings/feature';
-
 @Injectable({
   providedIn: 'root'
 })

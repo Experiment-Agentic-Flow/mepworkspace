@@ -1,13 +1,18 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SymbolPointsComponent } from './symbol-points.component';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { SymbolPointsManagementComponent } from './symbol-points-management.component';
 import { of } from 'rxjs/internal/observable/of';
 import { StateService } from '../../application-services/state.service';
 import { DxSelectBoxModule, DxListModule } from 'devextreme-angular';
 import { NO_ERRORS_SCHEMA, SimpleChange } from '@angular/core';
+import { exception } from 'console';
+import { hot } from 'jasmine-marbles';
+import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
+import { map } from 'rxjs/operators';
 
 describe('SymbolPointsComponent', () => {
-  let component: SymbolPointsComponent;
-  let fixture: ComponentFixture<SymbolPointsComponent>;
+  let component: SymbolPointsManagementComponent;
+  let fixture: ComponentFixture<SymbolPointsManagementComponent>;
 
   const stateServiceStub = {
     allSymbolPoints$: of(),
@@ -20,7 +25,7 @@ describe('SymbolPointsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DxSelectBoxModule, DxListModule],
-      declarations: [ SymbolPointsComponent ],
+      declarations: [ SymbolPointsManagementComponent ],
       providers: [{ provide: StateService, useFactory: () => stateServiceStub}],
       schemas: [ NO_ERRORS_SCHEMA ]
     })
@@ -28,7 +33,7 @@ describe('SymbolPointsComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(SymbolPointsComponent);
+    fixture = TestBed.createComponent(SymbolPointsManagementComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -36,23 +41,27 @@ describe('SymbolPointsComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  it('should call loadSelectedSymbolPointIds on ngOnInit()', ()=> {
-    const stateService = TestBed.inject(StateService);
-    spyOn(stateService, 'loadSelectedSymbolPointIds').and.callThrough();
-    component.ngOnInit();
-    expect(stateService.loadSelectedSymbolPointIds).toHaveBeenCalled();
-  })
   
-  it('should assign observables from the state service on ngOnInit()', () => {
+  it('should assign observables from the state service on ngOnInit()', fakeAsync(() => {
     const stateService = TestBed.inject(StateService);
-    stateService.allSymbolPoints$ = of([{id: '1', name: 'Primary', tags: [], url: '', fileType: ''}]);
+    const mockSymbolPoints = [<any>{id: '1'}];
+    const expectedDataSource = new DataSource({
+      store: new ArrayStore({
+        key: "id",
+        data: mockSymbolPoints
+      }),
+      paginate: true,
+      pageSize: 100
+    });
+    stateService.allSymbolPoints$ = of(mockSymbolPoints);
     stateService.selectedSymbolPointIds$ = of(['1', '2']);
     spyOn(stateService, 'loadSelectedSymbolPointIds');
     component.ngOnInit();
+    flush();
     fixture.detectChanges();
-    expect(component.symbolPoints$).toEqual(stateService.allSymbolPoints$);
-  });
+    expect(component.dataSource$).toBeObservable(of(expectedDataSource));
+    expect(component.selectedSymbolPointIds$).toEqual(stateService.selectedSymbolPointIds$);
+  }));
 
   it('should call onUpdateSymbolPoints', () => {
     const stateService = TestBed.inject(StateService);

@@ -22,6 +22,7 @@ describe('SymbolPoints Reducer', () => {
       const result: SymbolPointsState = reducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.symbolPoints).toEqual([]);
+      expect(result.error).toBeTruthy();
     });
   });
   

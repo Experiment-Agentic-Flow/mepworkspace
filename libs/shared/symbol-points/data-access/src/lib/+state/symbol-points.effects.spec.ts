@@ -28,7 +28,7 @@ describe('SymbolPointsEffects', () => {
       ],
     });
 
-    effects = TestBed.get(SymbolPointsEffects);
+    effects = TestBed.inject(SymbolPointsEffects);
   });
 
   it('should be created', () => {
