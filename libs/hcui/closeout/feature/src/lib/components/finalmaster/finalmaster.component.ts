@@ -1,6 +1,7 @@
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Component, OnInit, OnDestroy, Input } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { takeWhile } from 'rxjs/operators';
+import { map, takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { diff } from 'deep-object-diff';
@@ -15,8 +16,9 @@ import { watch } from 'rxjs-watcher';
 export class FinalmasterComponent implements OnInit, OnDestroy {
 
   @Input() currencySymbol$: Observable<string>;
+  isV2Estimate: boolean;
 
-  constructor(private closeoutFacade: CloseoutFacade, private aptrinsic: AptrinsicService) { }
+  constructor(private closeoutFacade: CloseoutFacade, private aptrinsic: AptrinsicService, private estimatesFacade: EstimatesFacade) { }
   alive= true;
   materialPricingModel: MaterialPricingModel;
   materialPricingState: MaterialPricingModel;
@@ -36,30 +38,38 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   key: string;
   value: number;
   index: number;
-  
+
   ngOnInit() {
-    this.closeoutFacade.finalPricing$.pipe(
-      takeWhile(() => this.alive),
-      watch('final pricing', 500)
-      ).subscribe(x=>{
+    this.closeoutFacade.finalPricing$
+      .pipe(
+        takeWhile(() => this.alive),
+        watch('final pricing', 500)
+      )
+      .subscribe((x) => {
         //making copy so component values are immutable and redux takes care of state change
         //without the if, page gets f12 errors
-        if(x){
-         this.materialPricingModel = {...x.materialPricing};
-         this.laborPricingModel = {...x.laborPricing};
-         this.rentalEquipmentPricingModel = {...x.rentalEquipmentPricing};
-         this.generalExpensePricingModel = {... x.generalExpensePricing};
-         this.subContractorsPricingModel =  {...x.subContractorsPricing};
+        if (x) {
+          this.materialPricingModel = { ...x.materialPricing };
+          this.laborPricingModel = { ...x.laborPricing };
+          this.rentalEquipmentPricingModel = { ...x.rentalEquipmentPricing };
+          this.generalExpensePricingModel = { ...x.generalExpensePricing };
+          this.subContractorsPricingModel = { ...x.subContractorsPricing };
 
-         this.geModelState = {...x.generalExpensePricing};
-         this.reModelState = {...x.rentalEquipmentPricing};
-         this.subModelState = {...x.subContractorsPricing};
-         this.laborPricingState = {...x.laborPricing};
-         this.materialPricingState = {...x.materialPricing};
-
+          this.geModelState = { ...x.generalExpensePricing };
+          this.reModelState = { ...x.rentalEquipmentPricing };
+          this.subModelState = { ...x.subContractorsPricing };
+          this.laborPricingState = { ...x.laborPricing };
+          this.materialPricingState = { ...x.materialPricing };
         }
+      });
+    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+      if (selectedEstimate?.version === 2) {
+        this.isV2Estimate = true;
+      } else {
+        this.isV2Estimate = false;
+      }
     });
-   }
+  }
 
   onMaterialChanged(e){
     this.aptriniscHandleMaterialChange(e);
@@ -178,7 +188,7 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
     if (this.geModelState.adjustment === 0) {
       changed = false;
     };
-    this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeAdjustment, {[this.aptrinsic.Activity]: "General Expenses", [this.aptrinsic.Level]: "Category", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: e.adjustment });    
+    this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeAdjustment, {[this.aptrinsic.Activity]: "General Expenses", [this.aptrinsic.Level]: "Category", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: e.adjustment });
   }
 
   aptrinsicHandleContractorChange(e) {
@@ -186,10 +196,10 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
     if (this.subModelState.adjustment === 0) {
       changed = false;
     };
-    this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeAdjustment, {[this.aptrinsic.Activity]: "Subcontractors", [this.aptrinsic.Level]: "Category", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: e.adjustment });    
+    this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeAdjustment, {[this.aptrinsic.Activity]: "Subcontractors", [this.aptrinsic.Level]: "Category", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: e.adjustment });
   }
   //  ** end aptrinsic
-  
+
   ngOnDestroy(){
     this.alive = false;
   }

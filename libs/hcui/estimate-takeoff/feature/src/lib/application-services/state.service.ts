@@ -6,6 +6,7 @@ import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 export abstract class StateService {
   abstract contentProviders$: Observable<ContentProvider[]>;
   abstract favoritesContentProviders$: Observable<ContentProvider[]>;
+  abstract assemblyAddItemFavoritesContentProviders$: Observable<ContentProvider[]>;
   abstract currencySymbol$: Observable<string>;
   abstract selectedEstimateId$: Observable<string>;
   abstract accessToken$: Observable<string>;

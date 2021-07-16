@@ -2,6 +2,7 @@ import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
@@ -12,8 +13,8 @@ import CircleTool from './circle';
 describe('Circle Tool', () => {
   beforeEach(() => {
     FabricExtensionsAnnotationCanvas.initialize(true);
-    ActiveCanvas.canvas = new fabric.AnnotationCanvas('');
-    spyOn(ActiveCanvas.canvas, 'requestRenderAll');
+    ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    
     ActiveTool.tool.name = 'circle';
     CircleTool.bindToolCircle();
 

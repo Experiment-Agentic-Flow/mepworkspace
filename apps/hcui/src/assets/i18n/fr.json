@@ -355,8 +355,10 @@
     "amp": "Gestion des comptes",
     "myContent": "Mes catalogues",
     "companySettings": "Paramètres de l'enterprise",
+    "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
-    "sites": "Sites"
+    "sites": "Sites",
+    "acountManagementNewNavigation":"Gérer mon compte Trimble"
   },
   "systems": {
     "title": "Définir vos systèmes",
@@ -480,7 +482,7 @@
         "totalIndirectLaborCost": "Coût total de main d'œuvre indirecte",
         "deleteIndirectLabor": "Supprimer la main d'œuvre indirecte"
       },
-      "backToLabor":"[Bact to Labor]"
+      "backToLabor": "[Bact to Labor]"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Ajouter un groupe de sous-traitants",
@@ -632,7 +634,7 @@
     },
     "drawingScale": {
       "noScaleSet": "Aucune échelle définie",
-      "isometricScaleName":"[Not To Scale / Isometric]",
+      "isometricScaleName": "[Not To Scale / Isometric]",
       "meters": "Mètres",
       "feet": "Pieds"
     },
@@ -733,7 +735,11 @@
       "noAssemblyItems": "Aucun article d'assemblage trouvé",
       "itemIs": "L'article est basé sur",
       "assemblyIs": "L'assemblage est",
-      "sizeRequired": "La dimension est requise"
+      "sizeRequired": "La dimension est requise",
+      "addAssemblyItem": "Ajouter un article d'assemblage",
+      "deleteAssemblyItem": "Supprimer un article d'assemblage",
+      "selectRowToDelete": "Pour supprimer un article, sélectionnez d'abord une ligne",
+      "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide"
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
@@ -759,7 +765,11 @@
     "footer": {
       "nextSummary": "Suivant: Aperçu"
     },
-    "linkedAnnotation": "Cette valeur est associée à une annotation et peut être uniquement modifiée sur le dessin."
+    "linkedAnnotation": "Cette valeur est associée à une annotation et peut être uniquement modifiée sur le dessin.",
+    "assemblyItemSearch": {
+      "title": "Ajouter l'article dans l'assemblage",
+      "add": "Ajouter"
+    }
   },
   "source": {
     "ItemLibrary": "Bibliothèque d'articles",
@@ -781,7 +791,7 @@
     "canBeginTakeoff": "pouvoir commencer le sélection",
     "annotateOnDrawingMessage": "Vous pouvez annoter sur le dessin à tout moment, sans avoir besoin de définir l'échelle",
     "customDrawingNotification": "Cliquez pour dessiner sur le dessin. Entrez la dimension de la longueur connue.",
-      "clickYellowButton": "Cliquez sur \"le bouton jaune \"",
+    "clickYellowButton": "Cliquez sur \"le bouton jaune \"",
     "toBeginTakeoff": " pour commencer la liste d'articles.",
     "clickSummaryToReview": "Lorsque vous avez terminé la saisie, cliquez sur Aperçu pour afficher une vue complète du matériel.",
     "grid": {
@@ -801,7 +811,7 @@
       "polygon": "[Polygon]",
       "dimension": "Dimension",
       "rectangleWorkspace": "[Rectangle Workspace]",
-       "rectangle": "Rectangle",
+      "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
       "note": "Note",
@@ -812,7 +822,7 @@
       "zoomOut": "Dézoomer",
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite"
-        },
+    },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
       "addDrawing": "Ajouter un dessin",
@@ -832,7 +842,7 @@
       "setScale": "Configurer l'échelle",
       "or": "- OU -",
       "drawScale": "Dessiner une échelle",
-       "dimension": "Dimension",
+      "dimension": "Dimension",
       "unitOfMeasurement": "Unité de mesure",
       "meters": "Mètres",
       "feet": "Pieds",
@@ -952,7 +962,7 @@
     "startTypingToFilter": "Commencer à taper pour filtrer",
     "loadItemListError": "Erreur lors du chargement de la liste des articles",
     "loadFavoriteError": "loadFavoriteError",
-    "saveFavoriteListItemError": "Failed to add item to the list",
+    "saveFavoriteListItemError": "Erreur lors de l'ajout de l'article dans la liste ",
     "saveFavoriteListItemSuccess": "Ajouté(s) avec succès dans la liste",
     "favoriteLists": "Listes préférées",
     "itemListDuplicateNameMessage": "Veuillez entrer un nom de liste d'éléments unique.",
@@ -967,9 +977,9 @@
       "editList": "Modifier la liste",
       "duplicateNameMessage": "Veuillez entrer un nom de répertoire préféré unique.",
       "seed": {
-        "editItemTooltip": "Trimble-provided lists cannot be edited",
-        "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
-        "disabledButton": "Trimble-provided lists cannot be updated"
+        "editItemTooltip": "Impossible de modifier les listes fournies par Trimble",
+        "deleteItemTooltip": "Impossible de supprimer les listes fournies par Trimble",
+        "disabledButton": "Impossible de mettre à jour les listes fournies par Trimble"
       }
     },
     "deleteFolderDialog": {
@@ -1590,7 +1600,7 @@
     "removeItemTooltip": "Supprimer un article",
     "importList": "Liste d'importation"
   },
-  "leftNavigation":{
+  "leftNavigation": {
     "estimates": "Offres",
     "drawings": "Dessins",
     "systems": "Systèmes",
@@ -1601,25 +1611,23 @@
     "rentalEquipment": "Matériel de location",
     "generalExpenses": "Frais généraux",
     "subContractors": "Sous-traitants",
-    "finalPricing":"Prix final",
-    "myContent":"Mes catalogues",
-    "contacts":"Contacts",
-    "sites":"Sites"
+    "finalPricing": "Prix final",
+    "myContent": "Mes catalogues",
+    "contacts": "Contacts",
+    "sites": "Sites"
   },
-  "userSettings":{
-    "title":"Settings",
-    "userSettings":"User Settings",
+  "userSettings": {
+    "title": "Settings",
+    "userSettings": "User Settings",
     "verticalLength": "Vertical Length",
-    "elevation":"Elevation",
-    "adder":"Adder",
-    "adderValue":"Adder Value",
-    "showOnCanvas":"Show On Drawing",
-    "enterOnlyNumber":"Enter only numbers",
+    "elevation": "Elevation",
+    "adder": "Adder",
+    "adderValue": "Adder Value",
+    "showOnCanvas": "Show On Drawing",
     "verticalLengthRequired": "Vertical Length is required",
     "adderValueRequired": "Adder Value is required",
     "showOnCanvasRequired": "Show On Drawing is required",
-    "minValueForAdderValue":"Minimum value should be 0",
-    "maxValueForAdderValue":"Maximum value should be 50",
+    "adderValueValidation": "[Adder value doit être un nombre supérieur ou égal à 0]",
     "saveUserAppSettingsSuccess": "Saved successfully",
     "saveUserAppSettingsError": "Failed to save user app settings"
   },

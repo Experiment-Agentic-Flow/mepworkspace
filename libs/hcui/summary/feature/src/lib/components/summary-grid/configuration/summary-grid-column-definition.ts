@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { SummaryDiscountMultiplierCellTemplateComponent } from '../templates/summary-discount-multiplier-cell-template.component';
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
-import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/hcui/shared/ui';
+import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
@@ -149,7 +149,7 @@ export class SummaryGridColumnDefinition {
         component: SummaryDiscountMultiplierCellTemplateComponent,
       },
       allowEditing: true,
-      editorOptions: { format: '#0.000', step: 0 },
+      editorOptions: { format: '#0.000', step: 0, showClearButton: true },
       validationRules: [
         createRangeRule({
           min: 0.0,
@@ -171,7 +171,7 @@ export class SummaryGridColumnDefinition {
       customizeText: (cellInfo: {value:number}) => this.localizeNumber(cellInfo.value, 2, 2),
       caption: `${this.translocoService.translate('summary.grid.netPrice')} (${this.currencySymbol})`,
       allowEditing: true,
-      editorOptions: { format: '#0.00', step: 0 },
+      editorOptions: { format: '#0.00', step: 0, showClearButton: true },
       validationRules: [
         createRangeRule({
           max: 99999.0,
@@ -197,7 +197,7 @@ export class SummaryGridColumnDefinition {
       },
       customizeText: (cellInfo: {value:number}) => this.localizeNumber(cellInfo.value, 3, 3),
       allowEditing: true,
-      editorOptions: { format: '#0.000', step: 0 },
+      editorOptions: { format: '#0.000', step: 0, showClearButton: true },
       validationRules: [
         createRangeRule({
           min: 0.0,
