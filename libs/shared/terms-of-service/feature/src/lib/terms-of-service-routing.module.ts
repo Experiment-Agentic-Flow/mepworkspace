@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
+import { TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { TermsRendererComponent } from './components/terms-renderer/terms-renderer.component';
 import { TermsOfServiceComponent } from './containers/terms-of-service/terms-of-service.component';
 import { TermsOfServiceResolverService } from './services/terms-of-service-resolver.service';
@@ -13,7 +14,14 @@ const routes: Routes = [
   {
     path: 'download',
     component: TermsRendererComponent,
-    resolve: { TermsOfServiceResolverService }
+    resolve: { TermsOfServiceResolverService },
+    data: {
+      topBarElements: <TopBarElements>{
+        isGainsightIconHidden: false,
+        isSettingsCogHidden: false,
+        isMenuIconAndEstimateNameHidden: true,
+      },
+    },
   }
 ];
 
