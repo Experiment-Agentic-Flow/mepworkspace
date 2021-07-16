@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CustomItemGridComponent } from './custom-item-grid.component';
-import { ContentViewType, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';

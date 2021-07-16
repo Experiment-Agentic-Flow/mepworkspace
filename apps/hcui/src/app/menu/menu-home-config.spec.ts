@@ -44,15 +44,6 @@ describe('MenuHomeConfig', () => {
         return menuMyContent;
       },
 
-      sites() {
-        const menuSites = new Menu();
-        menuSites.text = 'leftNavigation.sites';
-        menuSites.link = '/sites';
-        menuSites.id = 'menuSites';
-        menuSites.icon = 'icon-sites.svg';
-        menuSites.items = [];
-        return menuSites;
-      },
       contacts() {
         const menuContacts = new Menu();
         menuContacts.text = 'leftNavigation.contacts';
@@ -70,6 +61,6 @@ describe('MenuHomeConfig', () => {
     });
 
     expect(emissions[0].menuTop.length).toEqual(1);
-    expect(emissions[0].menuBottom.length).toEqual(3);
+    expect(emissions[0].menuBottom.length).toEqual(2);
   });
 });
