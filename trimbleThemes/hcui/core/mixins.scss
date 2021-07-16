@@ -1,0 +1,8 @@
+/* 
+*  Usually opactiy can apply on background color using rgb color number.
+*  By using this mixin we can apply opacity background color with hex color code
+*/
+
+@mixin background-color-hex-opacity($color, $opacity) {
+  background-color: rgba(red($color), green($color), blue($color), $opacity);
+}
