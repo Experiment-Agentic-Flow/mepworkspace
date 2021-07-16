@@ -1,14 +1,8 @@
-import { SymbolPointsEntity } from './symbol-points.models';
 import * as SymbolPointsActions from './symbol-points.actions';
 import { SymbolPointsState, initialState, reducer } from './symbol-points.reducer';
 import { SymbolPoint } from '@hcworkspace/data-models/estimate-models';
 
 describe('SymbolPoints Reducer', () => {
-  const createSymbolPointsEntity = (id: string, name = '') =>
-    ({
-      id,
-      name: name || `name-${id}`,
-    } as SymbolPointsEntity);
 
   beforeEach(() => {});
 

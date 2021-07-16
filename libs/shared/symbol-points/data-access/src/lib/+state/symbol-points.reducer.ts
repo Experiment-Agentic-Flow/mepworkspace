@@ -1,12 +1,9 @@
 import { createReducer, on, Action } from '@ngrx/store';
 import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { SymbolPoint } from '@hcworkspace/data-models/estimate-models';
-
 import * as SymbolPointsActions from './symbol-points.actions';
-import { SymbolPointsEntity } from './symbol-points.models';
 
 export const SYMBOL_POINTS_FEATURE_KEY = 'symbolPoints';
-
 
 export interface SymbolPointsState {
   loaded: boolean,
@@ -22,9 +19,6 @@ export const initialState: SymbolPointsState = {
 export interface SymbolPointsPartialState {
   readonly [SYMBOL_POINTS_FEATURE_KEY]: SymbolPointsState;
 }
-
-export const symbolPointsAdapter: EntityAdapter<SymbolPointsEntity> = createEntityAdapter<SymbolPointsEntity>();
-
 
 const symbolPointsReducer = createReducer(
   initialState,
