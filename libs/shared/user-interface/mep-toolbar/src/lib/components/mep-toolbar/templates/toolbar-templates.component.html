@@ -79,6 +79,17 @@
   >
     {{ action.text }}
   </button>
+  <dx-tooltip
+    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
+    target="#createContainer"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+    (onShowing)="onShowing($event)"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
+    </div>
+  </dx-tooltip>
 </div>
 
 <div *dxTemplate="let action of 'secondaryButtonAction'" id="secondaryButtonContainer">
