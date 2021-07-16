@@ -10,7 +10,7 @@ import { DxDataGridModule, DxTabPanelModule, DxNumberBoxModule } from 'devextrem
 import { SettingsManagementComponent } from './containers/settings-management/settings-management.component';
 import { CanvasSettingsComponent } from './components/canvas-settings/canvas-settings.component';
 import { PolarSettingsComponent } from './components/polar-settings/polar-settings.component';
-import { SymbolPointsComponent } from './components/symbol-points/symbol-points.component';
+import { SymbolPointsManagementComponent } from './components/symbol-points-management/symbol-points-management.component';
 import {  DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, DxCheckBoxModule} from 'devextreme-angular';
 export const settingsRoutes: Route[] = [
   {
@@ -40,7 +40,7 @@ export const settingsRoutes: Route[] = [
     DxNumberBoxModule,
     NgSelectModule
   ],
-  declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent, SymbolPointsComponent],
+  declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent, SymbolPointsManagementComponent],
   exports: [SettingsManagementComponent, RouterModule],
   providers: [SettingsResolverService],
   schemas: [ CUSTOM_ELEMENTS_SCHEMA ]

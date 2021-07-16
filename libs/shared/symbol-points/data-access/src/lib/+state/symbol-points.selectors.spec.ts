@@ -8,7 +8,7 @@ describe('SymbolPoints Selectors', () => {
 
   let state;
   let stateNotLoaded;
-  let symbolPoints: SymbolPoint[] = [{
+  const symbolPoints: SymbolPoint[] = [{
     id: '1',
     name: 'primary',
     tags: [],
