@@ -14,7 +14,6 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { NgModule } from '@angular/core';
-
 @NgModule({
   imports: [
     SharedContentSearchDataAccessModule,
@@ -23,7 +22,7 @@ import { NgModule } from '@angular/core';
     TranslocoModule,
     SharedContentSearchUiModule,
     UtilsCommonModule,
-    SharedUiModule
+    SharedUiModule,
   ],
   exports: [ContentSearchComponent, ContentHostDirective],
   declarations: [
