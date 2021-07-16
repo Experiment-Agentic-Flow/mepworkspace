@@ -1,22 +1,22 @@
 import { Action, createAction, props } from '@ngrx/store';
-import { SymbolPoint } from '@hcworkspace/data-models/estimate-models'; 
+import { SymbolPoint } from '@hcworkspace/data-models/estimate-models';
+
 export enum SymbolPointsActionTypes {
-  loadSymbolPointIDs = '[Symbol Points] Load Symbol Points',
-  
+  loadSymbolPoints = '[Symbol Points] Load Symbol Points',
   loadSymbolPointsSuccess = '[Symbol Points] Load Symbol Points Success',
   loadSymbolPointsFailure = '[Symbol Points] Load Symbol Points Failure',
 }
 
-export const loadSymbolPointIDs = createAction(
-  SymbolPointsActionTypes.loadSymbolPointIDs
+export const loadSymbolPoints = createAction(
+  SymbolPointsActionTypes.loadSymbolPoints
 );
 export class RequestSymbolPoints implements Action {
-  readonly type = SymbolPointsActionTypes.loadSymbolPointIDs
+  readonly type = SymbolPointsActionTypes.loadSymbolPoints
 }
 
 export const loadSymbolPointsSuccess = createAction(
   SymbolPointsActionTypes.loadSymbolPointsSuccess,
-  props<{payload: SymbolPoint[]}>()
+  props<{ payload: SymbolPoint[] }>()
 );
 
 export const loadSymbolPointsFailure = createAction(

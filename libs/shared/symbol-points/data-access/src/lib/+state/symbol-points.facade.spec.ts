@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import {  Store } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { SymbolPointsFacade } from './symbol-points.facade';
 import { symbolPointsQuery } from './symbol-points.selectors';
 import * as SymbolPointsActions from './symbol-points.actions';
-import {EMPTY, of} from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 
 
 describe('SymbolPointsFacade', () => {
@@ -41,10 +41,10 @@ describe('SymbolPointsFacade', () => {
   it('loadSymbolPointIDs() should dispatch the action loadSymbolPointIDs to load symbol points', () => {
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'dispatch');
-    const action = SymbolPointsActions.loadSymbolPointIDs();
+    const action = SymbolPointsActions.loadSymbolPoints();
     const subject = TestBed.inject(SymbolPointsFacade);
     subject.loadSymbolPointIDs();
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   })
-  
+
 });
