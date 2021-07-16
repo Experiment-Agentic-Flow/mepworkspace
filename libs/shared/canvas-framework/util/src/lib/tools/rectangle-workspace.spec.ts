@@ -1,11 +1,11 @@
 import ActiveTool from '../+state/active-tool';
-import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import Config from '../config/config';
-import Constants from '../config/constants';
 import Calculate from '../core/calculate';
-import ObjectFactory from '../core/object-factory';
+import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import RectangleWorkspaceTool from './rectangle-workspace';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 
 describe('RectangleWorkspaceTool', () => {
   let subject: RectangleWorkspaceTool;
@@ -28,7 +28,7 @@ describe('RectangleWorkspaceTool', () => {
       )
     );
 
-    spyOn(Utilities, 'generateGuid');
+    spyOn(ObjectUtils, 'generateGuid');
     spyOn(Utilities, 'convertHexToRGBA').and.callFake((hex, o) => `(${hex},${o})`);
 
     canvas = FabricCanvasMock.getCanvas();
@@ -42,9 +42,9 @@ describe('RectangleWorkspaceTool', () => {
 
   describe('onMouseDown', () => {
     it('should add a rectangle workspace object', () => {
-      (Utilities.generateGuid as jasmine.Spy).and.returnValue('newTestId');
+      (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('newTestId');
       ActiveTool.properties.fill = '#abc';
-      Config.STYLE_OPTIONS.fillOpacity = 0.1;
+      StyleConstants.STYLE_OPTIONS.fillOpacity = 0.1;
 
       subject.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 400 }) });
 
@@ -165,13 +165,13 @@ describe('RectangleWorkspaceTool', () => {
 
   describe('isActive', () => {
     it('should return true if active tool is rectangle workspace', () => {
-      ActiveTool.tool.name = Constants.GROUP_TYPE.rectangleWorkspace;
+      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.rectangleWorkspace;
       const result = subject.isActive();
       expect(result).toBe(true);
     });
 
     it('should return false if active tool is NOT rectangle workspace', () => {
-      ActiveTool.tool.name = 'not' + Constants.GROUP_TYPE.rectangleWorkspace;
+      ActiveTool.tool.name = 'not' + AnnotationsConstants.GROUP_TYPE.rectangleWorkspace;
       const result = subject.isActive();
       expect(result).toBe(false);
     });

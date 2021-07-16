@@ -34,6 +34,7 @@
       "or": "- OU -",
       "drawScale": "Dessiner une échelle",
       "dimension": "Dimension",
+      "noScale": "Aucune échelle",
       "unitOfMeasurement": "Unité de mesure"
     }
   }

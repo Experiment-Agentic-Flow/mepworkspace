@@ -53,6 +53,7 @@ export abstract class StateService {
   abstract featureServerSideCalculations$: Observable<boolean>;
   abstract lcFeatures$: Observable<boolean>;
   abstract sizes$: Observable<string[]>;
+  abstract isCustomizeAssemblyEnabled$: Observable<boolean>;
 
   abstract addCanvasCommand(command: CanvasCommand);
   abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode);
@@ -66,7 +67,7 @@ export abstract class StateService {
   abstract deleteAnnotationGroupById(id: string);
   abstract deleteDrawing(drawingId: string);
   abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
-  abstract estimateItemServiceLoadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions);
+  abstract estimateItemServiceGetConfiguration(datasource: DataSource, requestOptions: RequestOptions);
   abstract loadAllScales();
   abstract loadAnnotationsForDrawing(drawingId: string);
   abstract reloadAuditTrail();
@@ -87,4 +88,5 @@ export abstract class StateService {
   abstract updateSelectedLineItemQuantity(quantity: number);
   abstract toggleManageWbsSlider(isOpened: boolean);
   abstract setSelectedLineItemSize(sizeId: string);
+  abstract updateAssemblyItem(assemblyItem: EstimateLineItem);
 }

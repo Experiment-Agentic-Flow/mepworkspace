@@ -1,5 +1,5 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { map, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
@@ -184,7 +184,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       e.component.cancelEditData();
     }
 
-    if (e.dataField === 'quantity' && !!e.row?.data.drawingId ) {
+    if (e.dataField === 'quantity' && !!e.row?.data.annotationGroupId ) {
       e.component.cancelEditData();
     }
   }

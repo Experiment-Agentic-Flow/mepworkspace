@@ -18,6 +18,9 @@ describe('CloseoutStateService', () => {
       get featureWBS$() {
         return EMPTY;
       },
+      get featureNewApplicationNavigation$() {
+        return EMPTY;
+      },
       featureFlagData$: EMPTY,
     };
 
@@ -101,5 +104,16 @@ describe('CloseoutStateService', () => {
     subject.currency$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual('USD');
+  });
+
+  it('should set featureNewApplicationNavigation$ to value of featureNewApplicationNavigation$ from the licenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of('true'));
+
+    const emits = [];
+    const subject = TestBed.inject(CloseoutStateApiService);
+    subject.featureNewApplicationNavigation$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual('true');
   });
 });

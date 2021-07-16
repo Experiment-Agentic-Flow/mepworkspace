@@ -1,5 +1,5 @@
 import { ReplaySubject, of, throwError, EMPTY, BehaviorSubject } from 'rxjs';
-import { delay } from 'rxjs/operators';
+import { delay, map } from 'rxjs/operators';
 import { SearchEffects } from './search.effects';
 import { TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -11,25 +11,33 @@ import { SearchFilterFacade } from '../filters/search-filter.facade';
 import * as SearchFilterActions from '../filters/search-filter.actions';
 import * as SearchProviderActions from '../providers/search-provider.actions';
 import { MockService } from 'ng-mocks';
+import { ScopeService } from '../scope/scope.service';
+import { createActionWithScope } from '../scope/scope.actions';
 
 describe('Search Effects:', () => {
   let actions$: ReplaySubject<any>;
+  const scopeKey = 'scope-key';
+
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
-    const initialState = {
-      contentSearch: {},
-    };
+    const searchFacade = MockService(SearchFacade);
     const searchProviderFacade = MockService(SearchProviderFacade);
     const searchFilterFacade = MockService(SearchFilterFacade);
+    const scopeService = MockService(ScopeService, {
+      registeredScope$: of(scopeKey),
+    });
 
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         { provide: SearchProviderFacade, useFactory: () => searchProviderFacade },
         { provide: SearchFilterFacade, useFactory: () => searchFilterFacade },
+        { provide: SearchFacade, useFactory: () => searchFacade },
+        { provide: ScopeService, useFactory: () => scopeService },
         SearchEffects,
-        provideMockActions(() => actions$),
-        provideMockStore({ initialState }),
+        provideMockActions(() =>
+          actions$.asObservable().pipe(map((action) => createActionWithScope(scopeKey, action)))
+        ),
       ],
     });
   });
@@ -39,10 +47,11 @@ describe('Search Effects:', () => {
       providerFacade: TestBed.inject(SearchProviderFacade),
       filterFacade: TestBed.inject(SearchFilterFacade),
       searchFacade: TestBed.inject(SearchFacade),
+      scopeService: TestBed.inject(ScopeService),
     };
   };
 
-  describe('Search:', () => {
+  describe('Non-Paged Search:', () => {
     const getMockProvider = () => {
       const mockProvider = {
         searchAdapter: {
@@ -54,7 +63,11 @@ describe('Search Effects:', () => {
       return { ...mockProvider };
     };
 
-    it('should NOT perform a search when the selected provider is supports server paging', () => {
+    it('should ignore action for other scopes', () => {
+      
+    });
+
+    it('should NOT perform a search when the selected provider is configured for server paging', () => {
       const { providerFacade, filterFacade, searchFacade } = getDependencies();
       const mockProvider = getMockProvider();
       mockProvider.searchAdapter.paginationMode = 'server';
@@ -64,7 +77,7 @@ describe('Search Effects:', () => {
       filterFacade.selectedFilterCategories$ = of([]);
       searchFacade.searchTerm$ = of('search-term');
 
-      const subject = <SearchEffects>TestBed.inject(SearchEffects);
+      const subject = TestBed.inject(SearchEffects);
       const emits = [];
       subject.search$.subscribe(
         (action) => emits.push(action),
@@ -78,9 +91,7 @@ describe('Search Effects:', () => {
       expect(emits).toEqual([]);
     });
 
-    xit('should NOT perform a search when the search term is cleared / empty', () => {});
-
-    it('should perform a search using the updated search term, when the search term was updated', () => {
+    it('should perform a search when the search term is updated', () => {
       const { providerFacade, filterFacade, searchFacade } = getDependencies();
       const mockProvider = getMockProvider();
       mockProvider.searchAdapter.runSearchQuery.and.returnValue(EMPTY);
@@ -140,7 +151,7 @@ describe('Search Effects:', () => {
       );
     });
 
-    it('should dispatch a success action with the loaded search results', () => {
+    it('should dispatch a scoped success action with the loaded search results', () => {
       const { providerFacade, filterFacade, searchFacade } = getDependencies();
       const mockProvider = getMockProvider();
       mockProvider.searchAdapter.runSearchQuery.and.callFake(() => {
@@ -164,14 +175,15 @@ describe('Search Effects:', () => {
       actions$.next(SearchActions.searchTermUpdated({ searchTerm: 'search-term' }));
 
       // Assert
-      expect(emits[0]).toEqual(
-        SearchActions.loadSearchResultsSuccess({
+      expect(emits[0]).toEqual({
+        scopeKey,
+        ...SearchActions.loadSearchResultsSuccess({
           results: [{ id: 'search-result-1' }, { id: 'search-result-2' }],
-        })
-      );
+        }),
+      });
     });
 
-    it('should dispatch a failure action when search results failed to load', () => {
+    it('should dispatch a scoped failure action when search results failed to load', () => {
       const { providerFacade, filterFacade, searchFacade } = getDependencies();
       const mockProvider = getMockProvider();
       mockProvider.searchAdapter.runSearchQuery.and.callFake(() => {
@@ -193,7 +205,7 @@ describe('Search Effects:', () => {
       actions$.next(SearchActions.searchTermUpdated({ searchTerm: 'search-term' }));
 
       // Assert
-      expect(emits[0]).toEqual(SearchActions.loadSearchResultsFailed());
+      expect(emits[0]).toEqual({ scopeKey, ...SearchActions.loadSearchResultsFailed()});
     });
 
     describe('Running Search:', () => {
@@ -202,7 +214,7 @@ describe('Search Effects:', () => {
         SearchActions.clearState(),
         SearchActions.searchTermUpdated({ searchTerm: '' }),
       ].forEach((cancelAction) => {
-        it(`should cancel the search when the cancellable action: ${cancelAction.type} is dispatched`, fakeAsync(() => {
+        it(`should cancel the current scoped search when the cancellable action: ${cancelAction.type} is dispatched`, fakeAsync(() => {
           const { providerFacade, filterFacade, searchFacade } = getDependencies();
           const mockProvider = getMockProvider();
           mockProvider.searchAdapter.runSearchQuery.and.callFake(() => {
@@ -228,11 +240,11 @@ describe('Search Effects:', () => {
 
           // Assert
           expect(emits.length).toEqual(1);
-          expect(emits[0]).toEqual(SearchActions.cancelSearch());
+          expect(emits[0]).toEqual({ scopeKey, ...SearchActions.cancelSearch() });
         }));
       });
 
-      it(`should replace the search when the search term is updated`, fakeAsync(() => {
+      it(`should replace the previous running search when the search term is updated`, fakeAsync(() => {
         const { providerFacade, filterFacade, searchFacade } = getDependencies();
         const mockProvider = getMockProvider();
         mockProvider.searchAdapter.runSearchQuery.and.callFake(({ searchTerm }) => {
@@ -262,11 +274,12 @@ describe('Search Effects:', () => {
 
         // Assert
         expect(emits.length).toEqual(1);
-        expect(emits[0]).toEqual(
-          SearchActions.loadSearchResultsSuccess({
+        expect(emits[0]).toEqual({
+          scopeKey,
+          ...SearchActions.loadSearchResultsSuccess({
             results: [{ id: 'search-result' }],
-          })
-        );
+          }),
+        });
       }));
     });
   });
@@ -284,7 +297,7 @@ describe('Search Effects:', () => {
     };
 
     it('should NOT perform any searches when the selected provider does not support server paging', () => {
-      const { providerFacade, filterFacade, searchFacade } = getDependencies();
+      const { providerFacade, filterFacade, searchFacade, scopeService } = getDependencies();
       const mockProvider = getMockPagedProvider();
       mockProvider.searchAdapter.paginationMode = 'client';
       mockProvider.searchAdapter.runPagedSearchQuery.and.returnValue(EMPTY);
@@ -310,7 +323,7 @@ describe('Search Effects:', () => {
     });
 
     it('should perform a search using the updated search term, when the search term was updated', () => {
-      const { providerFacade, filterFacade, searchFacade } = getDependencies();
+      const { providerFacade, filterFacade, searchFacade, scopeService } = getDependencies();
       const mockProvider = getMockPagedProvider();
       mockProvider.searchAdapter.runPagedSearchQuery.and.returnValue(EMPTY);
 
@@ -332,7 +345,7 @@ describe('Search Effects:', () => {
     });
 
     it('should perform a search using the latest paging data, when the results page was changed', () => {
-      const { providerFacade, filterFacade, searchFacade } = getDependencies();
+      const { providerFacade, filterFacade, searchFacade, scopeService } = getDependencies();
       const mockProvider = getMockPagedProvider();
       mockProvider.searchAdapter.runPagedSearchQuery.and.returnValue(EMPTY);
 
@@ -374,7 +387,7 @@ describe('Search Effects:', () => {
     });
 
     it('should perform searches using the currently selected filters', () => {
-      const { providerFacade, filterFacade, searchFacade } = getDependencies();
+      const { providerFacade, filterFacade, searchFacade, scopeService } = getDependencies();
       const mockProvider = getMockPagedProvider();
       mockProvider.searchAdapter.runPagedSearchQuery.and.returnValue(EMPTY);
 
@@ -395,7 +408,7 @@ describe('Search Effects:', () => {
       );
     });
 
-    it('should dispatch a success action with the loaded search results', () => {
+    it('should dispatch a scoped success action with the loaded search results', () => {
       const { providerFacade, filterFacade, searchFacade } = getDependencies();
       const mockProvider = getMockPagedProvider();
       mockProvider.searchAdapter.runPagedSearchQuery.and.callFake(() => {
@@ -422,16 +435,17 @@ describe('Search Effects:', () => {
       actions$.next(SearchActions.searchTermUpdated({ searchTerm: 'search-term' }));
 
       // Assert
-      expect(emits[0]).toEqual(
-        SearchActions.loadPagedSearchResultsSuccess({
+      expect(emits[0]).toEqual({
+        scopeKey,
+        ...SearchActions.loadPagedSearchResultsSuccess({
           pageNumber: 0,
           results: [{ id: 'search-result-1' }, { id: 'search-result-2' }],
           totalCount: 2,
-        })
-      );
+        }),
+      });
     });
 
-    it('should dispatch a failure action when search results failed to load', () => {
+    it('should dispatch a scoped failure action when search results failed to load', () => {
       const { providerFacade, filterFacade, searchFacade } = getDependencies();
       const mockProvider = getMockPagedProvider();
       mockProvider.searchAdapter.runPagedSearchQuery.and.callFake(() => {
@@ -455,16 +469,16 @@ describe('Search Effects:', () => {
       actions$.next(SearchActions.searchTermUpdated({ searchTerm: 'search-term' }));
 
       // Assert
-      expect(emits[0]).toEqual(SearchActions.loadPagedSearchResultsFailed());
+      expect(emits[0]).toEqual({ scopeKey, ...SearchActions.loadPagedSearchResultsFailed() });
     });
 
-    describe('Running Search', () => {
+    describe('Running Paged Search', () => {
       [
         SearchProviderActions.searchProviderSelected(<any>{}),
         SearchActions.clearState(),
         SearchActions.searchTermUpdated({ searchTerm: '' }),
       ].forEach((cancelAction) => {
-        it(`should cancel the search when the cancellable action: ${cancelAction.type} is dispatched`, fakeAsync(() => {
+        it(`should cancel the current scoped search when the cancellable action: ${cancelAction.type} is dispatched`, fakeAsync(() => {
           const { providerFacade, filterFacade, searchFacade } = getDependencies();
           const mockProvider = getMockPagedProvider();
           mockProvider.searchAdapter.runPagedSearchQuery.and.callFake(() => {
@@ -492,11 +506,14 @@ describe('Search Effects:', () => {
 
           // Assert
           expect(emits.length).toEqual(1);
-          expect(emits[0]).toEqual(SearchActions.cancelSearch());
+          expect(emits[0]).toEqual({
+            scopeKey,
+            ...SearchActions.cancelSearch(),
+          });
         }));
       });
 
-      it(`should replace the search when the search term is updated`, fakeAsync(() => {
+      it(`should replace the previous running search when the search term is updated`, fakeAsync(() => {
         const { providerFacade, filterFacade, searchFacade } = getDependencies();
         const mockProvider = getMockPagedProvider();
         mockProvider.searchAdapter.runPagedSearchQuery.and.callFake(({ searchTerm }) => {
@@ -528,13 +545,14 @@ describe('Search Effects:', () => {
 
         // Assert
         expect(emits.length).toEqual(1);
-        expect(emits[0]).toEqual(
-          SearchActions.loadPagedSearchResultsSuccess({
+        expect(emits[0]).toEqual({
+          scopeKey,
+          ...SearchActions.loadPagedSearchResultsSuccess({
             pageNumber: 0,
             results: [{ id: 'search-result' }],
             totalCount: 1,
-          })
-        );
+          }),
+        });
       }));
     });
   });

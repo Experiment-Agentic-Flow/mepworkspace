@@ -1,5 +1,10 @@
 <div class="col-12 content-search-container px-0" id="contentSearchContainer">
-  <mep-content-search data-test="new-content-search"></mep-content-search>
+  <mep-content-search
+    data-test="new-content-search"
+    [options]="contentSearchOptions"
+    (searchReady)="onContentSearchReady($event)"
+  ></mep-content-search>
+
   <mep-takeoff-add-item
     id="takeoffAddItem"
     [estimateLineItem]="estimateLineItem"
@@ -9,8 +14,8 @@
     [wbsNodes]="wbsNodes$ | async"
     [selectedWbsNode]="selectedWbsNode$ | async"
     [featureWbs]="featureWbs"
-    [panelHeight]="'calc(100% - 95px)'"
-    [panelTopPosition]="'95px'"
+    [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 143px)'"
+    [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
     [isServerSideCalculationsEnabled]="isServerSideCalculationsFeatureFlagEnabled$ | async"
     (estimateLineItemSubmitted)="onEstimateLineItemSubmitted($event)"
     (formCanceled)="onCancelForm()"
@@ -21,12 +26,29 @@
     [userId]="userId"
     [sizes]="sizes$ | async"
     (sizeChanged)="onSizeChanged($event)"
+    (assemblyItemChanged)="onAssemblyItemChanged($event)"
+    [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ |async"
+    (addAssemblyItemClicked)="onAddAssemblyItemClicked()"
+
   ></mep-takeoff-add-item>
+
   <mep-manage-work-breakdowns
     class="manage-work-breakdowns"
     *ngIf="isBaseManageWbsEnabled$ | async"
     [isSliderOpened]="isManageWbsSliderOpened$ | async"
-    [panelTopPosition]="'95px'"
-    [panelHeight]="'calc(100% - 95px)'"
+    [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
+    [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 85px)' : 'calc(100% - 95px)'"
   ></mep-manage-work-breakdowns>
+
+  <mep-slider-panel *ngIf="isAssemblyItemSearchActive"
+    id="estimate-takeoff-assembly-item-search"
+    direction="bottom"
+    [canTrapFocus]="true"
+    [isOpen]="isAssemblyItemSearchActive"
+    (close)="closeAssemblyItemSearch()"
+    [panelHeight]="'60%'"
+    [panelWidth]="'100%'"
+    [showCloseBtn]="true"
+    [isHeaderHidden]="false"
+  ></mep-slider-panel>
 </div>

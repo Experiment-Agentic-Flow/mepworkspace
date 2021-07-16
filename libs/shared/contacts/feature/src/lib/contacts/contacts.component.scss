@@ -9,8 +9,7 @@
 }
 
 .row {
-  margin-left: -24px;
-  margin-right: -24px;
+  margin: 0 -24px;
 }
 
 .contacts-header-space {
@@ -18,9 +17,16 @@
 }
 
 :host ::ng-deep #gridContacts {
-  margin-top: 16px;
-  max-height: calc(100vh - 163px);
+  margin: 16px 0;
   width: 100%;
+
+  &.contacts-new-navigation {
+    max-height: calc(100vh - 118px);
+  }
+
+  &.contacts-old-navigation {
+    max-height: calc(100vh - 128px);
+  }
 }
 
 :host ::ng-deep #gridContacts .dx-datagrid .dx-row > td {

@@ -1,6 +1,7 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
   selector: 'mep-finallabordetail',
@@ -9,9 +10,11 @@ import { Observable } from 'rxjs';
 })
 export class FinallabordetailComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;
+  @Input() isV2Estimate: boolean;
 
   laborPricing = this.closeoutFacade.laborPricing$
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
+  constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService) { }
 
   ngOnInit() {
 

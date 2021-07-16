@@ -11,6 +11,7 @@ export abstract class StateService {
   abstract accessToken$: Observable<string>;
   abstract contentViewType$: Observable<ContentViewType>;
   abstract isEUContent$: Observable<boolean>;
+  abstract featureNewApplicationNavigation$: Observable<boolean>;
   abstract estimateIndustry$: Observable<DiscriminatorIndustry>;
   abstract featureFavoriteListMgmt$: Observable<boolean>;
   abstract isSwissRegion$: Observable<boolean>;
@@ -27,6 +28,8 @@ export abstract class StateService {
   abstract featureServerSideCalculations$: Observable<boolean>;
   abstract isEditCustomItemsEnabled$: Observable<boolean>;
   abstract allDrawings$: Observable<Drawing[]>;
+  abstract isCustomizeAssemblyEnabled$: Observable<boolean>;
+  abstract selectedDrawing$: Observable<Drawing>;
   abstract prepareWbsNodeCreation(nodeName: string);
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode);

@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { map, take } from "rxjs/operators";
 import { StateService } from "../../../application-services/state.service";
 import { SummaryGridColumnDefinition } from "./summary-grid-column-definition";
@@ -33,6 +33,7 @@ export class SummaryGridNaMechanicalConfig {
       this.columnDefinitions.itemId,
       this.columnDefinitions.itemType,
       this.columnDefinitions.catalogNumber,
+      this.columnDefinitions.drawing,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.sizeString,
       this.columnDefinitions.manufacturer,

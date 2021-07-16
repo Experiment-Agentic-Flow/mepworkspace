@@ -17,12 +17,11 @@ module.exports = function(config) {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../../../testreports/shared-canvas-framework-util/coverage'),
       thresholds: {
-        emitWarning: true,
         global: {
-          statements: 36,
-          branches: 30,
-          functions: 37,
-          lines: 36,
+          statements: 38,
+          branches: 31,
+          functions: 39,
+          lines: 38,
         }
       }
     }

@@ -1,7 +1,7 @@
 import {Component, OnInit, Input, OnChanges, Output, EventEmitter} from '@angular/core';
 import { ToolsService } from '../../services/tools.service';
 import { StyleProperties, TakeoffProperties, TextProperties, CanvasObject, COMMAND } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationObjectInfo } from '../../services/annotation.object.info';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 
 
 @Component({

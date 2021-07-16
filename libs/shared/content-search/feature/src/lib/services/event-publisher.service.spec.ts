@@ -1,5 +1,4 @@
 import { TestBed } from "@angular/core/testing";
-import { ComponentRegistrationService } from "./component-registration.service";
 import { EventPublisherService } from "./event-publisher.service";
 
 describe('EventPublisherService', () => {
@@ -62,7 +61,7 @@ describe('EventPublisherService', () => {
     subject.publishEvent('event-key-b', {});
 
     // Act
-    subject.completeEventStreams();
+    subject.ngOnDestroy();
     subject.publishEvent('event-key-a', {});
     subject.publishEvent('event-key-b', {});
 
