@@ -21,7 +21,7 @@ import { audit, concatMap, map, mapTo, retry, switchMap, take } from 'rxjs/opera
 import { catchError, filter, tap } from 'node_modules/rxjs/operators';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, concat, forkJoin, of, race, throwError } from 'rxjs';
+import { combineLatest, concat, forkJoin, of, race, throwError, Observable } from 'rxjs';
 import { TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { ToolsService } from '@hcworkspace/canvas';
 
@@ -54,23 +54,28 @@ export class GraphicalTakeoffEffects {
 
         const saveAnnotation$ = this.annotationsFacade.currentAnnotation$.pipe(
           take(1),
-          filter((currentAnnotation) => currentAnnotation.annotations.length > 0),
-          switchMap((item) =>
-            this.annotationsService.saveAnnotationGroup(item).pipe(
-              tap((x) => {
-                this.annotationsFacade.persistAnnotation(item);
-              }),
-              mapTo(true)
-            )
-          ),
+          switchMap((item) => {
+            if (item.annotations.length > 0) {
+              return this.annotationsService.saveAnnotationGroup(item).pipe(
+                tap((x) => {
+                  this.annotationsFacade.persistAnnotation(item);
+                }),
+                mapTo(true)
+              );
+            } else {
+              return of(true);
+            }
+          }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.saveAnnotationsFailed'));
             return throwError(error);
           })
         );
 
-       const result = lineItemCreated$.pipe(
-          concatMap((isLineItemCreateSuccess) => (isLineItemCreateSuccess ? saveAnnotation$ : throwError('line item creation failed'))),
+        const result = lineItemCreated$.pipe(
+          concatMap((isLineItemCreateSuccess) =>
+            isLineItemCreateSuccess ? saveAnnotation$ : throwError('line item creation failed')
+          ),
           map((val) => GraphicalTakeoffActions.saveAnnotationsSuccess({ data: val })),
           catchError((x) => {
             this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
@@ -83,33 +88,41 @@ export class GraphicalTakeoffEffects {
     )
   );
 
+  updateLineItemsForScaleChange$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(GraphicalTakeoffActions.updateScale),
+      switchMap((action) => {
+        const drawingId = action.drawingId;
+        const scaleMultiplierRatio = action.scaleMultiplierRatio;
+        const inputs$ = of({ drawingId, scaleMultiplierRatio });
+        const updateEstimateLineItem$ = inputs$.pipe(
+          take(1),
+          switchMap(({ drawingId, scaleMultiplierRatio }) =>
+            this.estimateLineItemService.updateEstimateItemsOnScaleChange(drawingId, scaleMultiplierRatio).pipe(
+              catchError((error) => {
+                this.toastService.error(
+                  this.translocoService.translate(
+                    'graphicalTakeoff.takeoff.failedScaleChangeQuantityUpdateOnEstimateItems'
+                  )
+                );
+                return throwError(error);
+              })
+            )
+          ),
+          retry(3)
+        );
 
-  updateLineItemsForScaleChange$ = createEffect(() => this.actions$.pipe(
-    ofType(GraphicalTakeoffActions.updateScale),
-    switchMap(action => {
-      const drawingId = action.drawingId
-      const scaleMultiplierRatio = action.scaleMultiplierRatio;
-      const inputs$ = of({ drawingId, scaleMultiplierRatio });
-      const updateEstimateLineItem$ = inputs$.pipe(
-        take(1),
-        switchMap(({ drawingId, scaleMultiplierRatio }) => this.estimateLineItemService.updateEstimateItemsOnScaleChange(drawingId, scaleMultiplierRatio).pipe(
-          catchError(error => {
-            this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedScaleChangeQuantityUpdateOnEstimateItems'));
-            return throwError(error)
-          }))),
-        retry(3),
-      );
-
-      return updateEstimateLineItem$.pipe(
-        map(_ => {
-          return GraphicalTakeoffActions.updateScaleSuccess({ drawingId: action.drawingId });
-        }),
-        catchError(_ => {
-          return of(GraphicalTakeoffActions.updateScaleFailure({ message: null }));
-        })
-      )
-    })
-  ));
+        return updateEstimateLineItem$.pipe(
+          map((_) => {
+            return GraphicalTakeoffActions.updateScaleSuccess({ drawingId: action.drawingId });
+          }),
+          catchError((_) => {
+            return of(GraphicalTakeoffActions.updateScaleFailure({ message: null }));
+          })
+        );
+      })
+    )
+  );
 
   updateScaleSuccess$ = createEffect(() =>
     this.actions$.pipe(
@@ -117,7 +130,7 @@ export class GraphicalTakeoffEffects {
       switchMap((action) => {
         this.annotationsFacade.loadAnnotationsForDrawing(action.drawingId);
         this.estimateLineItemService.reloadItems();
-        return of(GraphicalTakeoffActions.auditTrailRefreshed())
+        return of(GraphicalTakeoffActions.auditTrailRefreshed());
       })
     )
   );
