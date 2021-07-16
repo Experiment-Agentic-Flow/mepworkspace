@@ -559,6 +559,48 @@ describe('SettingsMenuComponent', () => {
     expect(emits.length).toBe(1);
     expect(emits[0]).toEqual(true);
   });
+
+  it('should render the user settings menu with company settings and account management when TruEst_NewApplicationNavigation flag is true', () => {
+    fixture = TestBed.createComponent(SettingsMenuComponent);
+    component = fixture.componentInstance;
+
+    component.featureToggleData$ = <Observable<FeatureToggleData>>of(<any>{
+      TruEst_MCAA_Labor: true,
+      TruEst_LMP: false,
+      TruEst_NewApplicationNavigation: true,
+    });
+
+    fixture.detectChanges();
+
+    const userSettings: HTMLElement = fixture.debugElement.query(By.css('#userSettings')).nativeElement;
+
+    const menuItemsUnderUserSettingsCog = fixture.debugElement.queryAll(By.css('#user-settings-popover > div > a'));
+
+    expect(userSettings).toBeTruthy();
+    expect(menuItemsUnderUserSettingsCog.length).toBe(3);
+    expect(menuItemsUnderUserSettingsCog[0].nativeElement.id).toBe('companySettingsMenuLink');
+    expect(menuItemsUnderUserSettingsCog[1].nativeElement.id).toBe('ampMenuLink');
+    expect(menuItemsUnderUserSettingsCog[2].nativeElement.id).toBe('termsMenuLink');
+  });
+
+  it('should render the user settings menu without company settings and account management when TruEst_NewApplicationNavigation flag is false', () => {
+    fixture = TestBed.createComponent(SettingsMenuComponent);
+    component = fixture.componentInstance;
+
+    component.featureToggleData$ = <Observable<FeatureToggleData>>of(<any>{
+      TruEst_MCAA_Labor: true,
+      TruEst_LMP: false,
+      TruEst_NewApplicationNavigation: false,
+    });
+
+    fixture.detectChanges();
+
+    const userSettings: HTMLElement = fixture.debugElement.query(By.css('#userSettings')).nativeElement;
+
+    const menuItemsUnderUserSettingsCog = fixture.debugElement.queryAll(By.css('#user-settings-popover > div > a'));
+
+    expect(userSettings).toBeTruthy();
+    expect(menuItemsUnderUserSettingsCog.length).toBe(1);
+    expect(menuItemsUnderUserSettingsCog[0].nativeElement.id).toBe('termsMenuLink');
+  });
 });
-
-

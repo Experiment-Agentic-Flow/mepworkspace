@@ -357,7 +357,8 @@
     "companySettings": "Unternehmenseinstellungen",
     "graphicalTakeoffSettings": "Grafische Mengenermittlung Einstellungen",
     "contacts": "Kontakte",
-    "sites": "Standorte"
+    "sites": "Standorte",
+    "acountManagementNewNavigation":"MyTrimble-Konto verwalten"
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
@@ -764,6 +765,10 @@
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
+    },
+    "assemblyItemSearch": {
+      "title": "Element zur Baugruppe hinzufügen",
+      "add": "Hinzufügen"
     }
   },
   "source": {
@@ -972,9 +977,9 @@
       "editList": "Liste bearbeiten",
       "duplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein.",
       "seed": {
-        "editItemTooltip": "Trimble-provided lists cannot be edited",
-        "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
-        "disabledButton": "Trimble-provided lists cannot be updated"
+        "editItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht bearbeitet werden",
+        "deleteItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht gelöscht werden",
+        "disabledButton": "Von Trimble zur Verfügung gestellte Listen können nicht aktualisiert werden"
       }
     },
     "deleteFolderDialog": {
