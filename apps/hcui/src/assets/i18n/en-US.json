@@ -357,7 +357,8 @@
     "companySettings": "Company Settings",
     "graphicalTakeoffSettings": "Graphical Takeoff Settings",
     "contacts": "Contacts",
-    "sites": "Sites"
+    "sites": "Sites",
+    "acountManagementNewNavigation":"Manage MyTrimble Account"
   },
   "systems": {
     "title": "Define your systems",
@@ -481,7 +482,7 @@
         "totalIndirectLaborCost": "Total Indirect Labor Cost",
         "deleteIndirectLabor": "Delete Indirect Labor"
       },
-      "backToLabor":"Bact to Labor"
+      "backToLabor": "Bact to Labor"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Add Sub-contractor Group",
@@ -633,7 +634,7 @@
     },
     "drawingScale": {
       "noScaleSet": "No Scale Set",
-      "isometricScaleName":"Not To Scale / Isometric",
+      "isometricScaleName": "Not To Scale / Isometric",
       "meters": "Meter",
       "feet": "Feet"
     },
@@ -681,7 +682,7 @@
     "itemDescriptionRequired": "Description is required",
     "priceValidationMessage": "Price must be a number between 0.00 and 99999.00",
     "priceLaborValidationMessage": "Price/Labor Unit must be a number greater than 0",
-    "changeNotSavedMessage":"Changes could not be saved",
+    "changeNotSavedMessage": "Changes could not be saved",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Catalog Number",
@@ -735,7 +736,10 @@
       "itemIs": "Item Is",
       "assemblyIs": "Assembly Is",
       "sizeRequired": "Size is required",
-      "addAssemblyItem": "Add Assembly Item"
+      "addAssemblyItem": "Add Assembly Item",
+      "deleteAssemblyItem": "Delete Assembly Item",
+      "selectRowToDelete": "To delete an item, select a row first",
+      "listCannotBeEmpty": "Assembly item list cannot be empty"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
@@ -761,7 +765,11 @@
     "footer": {
       "nextSummary": "Next: Summary"
     },
-    "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing."
+    "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing.",
+    "assemblyItemSearch": {
+      "title": "Add Item to Assembly",
+      "add": "Add"
+    }
   },
   "source": {
     "ItemLibrary": "Item Library",
@@ -1591,7 +1599,7 @@
     "removeItemTooltip": "Remove Item",
     "importList": "Import List"
   },
-  "leftNavigation":{
+  "leftNavigation": {
     "estimates": "Estimates",
     "drawings": "Drawings",
     "systems": "Systems",
@@ -1602,14 +1610,14 @@
     "rentalEquipment": "Rental Equipment",
     "generalExpenses": "General Expenses",
     "subContractors": "Sub-contractors",
-    "finalPricing":"Final Pricing",
-    "myContent":"My Content",
-    "contacts":"Contacts",
-    "sites":"Sites"
+    "finalPricing": "Final Pricing",
+    "myContent": "My Content",
+    "contacts": "Contacts",
+    "sites": "Sites"
   },
-  "canvasSettings":{
-    "title":"Settings",
-    "userSettings":"User Settings",
+  "canvasSettings": {
+    "title": "Settings",
+    "userSettings": "User Settings",
     "verticalLength": "Vertical Length",
     "elevation": "Elevation",
     "adder": "Adder",

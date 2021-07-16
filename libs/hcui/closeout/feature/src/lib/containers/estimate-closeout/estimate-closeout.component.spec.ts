@@ -11,8 +11,11 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MockDirective } from 'ng-mocks';
+import { Router, Routes } from '@angular/router';
+import { Component } from '@angular/core';
 
 describe('EstimateCloseoutComponent', () => {
+  let routes: Routes;
   const closeoutFacade: CloseoutFacade = <any>{
     loadEquipment() {},
     loadFinalPricingUsingLineItemData() {},
@@ -91,10 +94,17 @@ describe('EstimateCloseoutComponent', () => {
     RowNum: 'Row #',
     NewName: 'New Name',
   };
+  
+  @Component({ template: '' })
+  class StubComponent {}
 
   beforeEach(async () => {
+    routes = [
+      { path: 'estimate-closeout/final-pricing', component: StubComponent },
+    ];
+
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [EstimateCloseoutComponent, MockDirective(SpinnerDirective),],
       providers: [
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
@@ -111,6 +121,18 @@ describe('EstimateCloseoutComponent', () => {
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
+  });
+
+  it('should set isOnFinalPricing to true if route contains final-pricing ', async (done) => {
+    const router: Router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(EstimateCloseoutComponent);
+    const subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    router.navigate(['estimate-closeout/final-pricing']).then(() => {
+      expect(subject.isOnFinalPricing).toEqual(true);
+      done();
+    });
   });
 
   it('should get finalPricingPayloadModel', () => {
