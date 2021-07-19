@@ -1224,7 +1224,8 @@
     "itemDescriptionPlaceholder": "Enter item description",
     "itemNameRequired": "Description is required",
     "catalogNumber": "Catalog Number",
-    "catalogNumberPlaceholder": "Enter catalog number"
+    "catalogNumberPlaceholder": "Enter catalog number",
+    "itemDescriptionMustBeUnique": "Please enter a unique item description"
   },
   "itemDetails": {
     "detailsSectionHeader": "Details",
