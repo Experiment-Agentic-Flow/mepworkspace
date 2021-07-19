@@ -7,7 +7,7 @@ import {
   WorkBreakdownCellTemplateComponent,
   WorkBreakdownEditCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { createColumnOptions, createCustomRule, createRangeRule } from '@hcworkspace/hcui/shared/ui';
+import { createColumnOptions, createCustomRule, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
