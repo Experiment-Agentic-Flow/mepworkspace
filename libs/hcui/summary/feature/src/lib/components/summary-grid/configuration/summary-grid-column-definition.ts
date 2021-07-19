@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { SummaryDiscountMultiplierCellTemplateComponent } from '../templates/summary-discount-multiplier-cell-template.component';
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
-import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/hcui/shared/ui';
+import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
@@ -12,8 +12,8 @@ import { take } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class SummaryGridColumnDefinition {
-  currencySymbol = '';
-  isFeatureWbs;
+  private isFeatureWbs: boolean;
+  private currencySymbol: string;
 
   constructor(
     private translocoService: TranslocoService,
@@ -24,6 +24,10 @@ export class SummaryGridColumnDefinition {
     this.stateService.isFeatureWbs$.pipe(take(1)).subscribe((isWbsFlagEnabled) => {
       this.isFeatureWbs = isWbsFlagEnabled;
     });
+
+    this.stateService.currencySymbol$.pipe(take(1)).subscribe((currencySymbol) => {
+      this.currencySymbol = currencySymbol;
+    });
   }
 
   get itemId(): MEPColumnOptions {
@@ -32,7 +36,7 @@ export class SummaryGridColumnDefinition {
       sortIndex: 99, // make the itemId column the last to be sorted by to maintain row position in grid.
       sortOrder: 'asc',
       visible: false,
-      allowSorting: true
+      allowSorting: true,
     });
   }
 
@@ -63,7 +67,7 @@ export class SummaryGridColumnDefinition {
       allowFiltering: true,
       allowGrouping: true,
       // This is used because we want to display the drawingName, even if the grouping is done by drawingId
-      calculateDisplayValue: 'drawingName'
+      calculateDisplayValue: 'drawingName',
     });
   }
 
@@ -132,7 +136,7 @@ export class SummaryGridColumnDefinition {
         templateName: 'summaryNotificationTemplate',
         component: SummaryNotficationCellTemplateComponent,
       },
-      customizeText: (cellInfo: {value:number}) => this.localizeNumber(cellInfo.value, 2, 2),
+      customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
       caption: `${this.translocoService.translate('summary.grid.price')} (${this.currencySymbol})`,
       allowFiltering: true,
       minWidth: 80,
@@ -168,7 +172,7 @@ export class SummaryGridColumnDefinition {
         templateName: 'summaryNotificationTemplate',
         component: SummaryNotficationCellTemplateComponent,
       },
-      customizeText: (cellInfo: {value:number}) => this.localizeNumber(cellInfo.value, 2, 2),
+      customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
       caption: `${this.translocoService.translate('summary.grid.netPrice')} (${this.currencySymbol})`,
       allowEditing: true,
       editorOptions: { format: '#0.00', step: 0, showClearButton: true },
@@ -195,7 +199,7 @@ export class SummaryGridColumnDefinition {
         templateName: 'summaryNotificationTemplate',
         component: SummaryNotficationCellTemplateComponent,
       },
-      customizeText: (cellInfo: {value:number}) => this.localizeNumber(cellInfo.value, 3, 3),
+      customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 3, 3),
       allowEditing: true,
       editorOptions: { format: '#0.000', step: 0, showClearButton: true },
       validationRules: [
@@ -250,10 +254,13 @@ export class SummaryGridColumnDefinition {
       caption: this.translocoService.translate('summary.grouping.workBreakdown'),
       visible: false,
       allowFiltering: true,
-      allowGrouping: this.isFeatureWbs
+      allowGrouping: this.isFeatureWbs,
     });
   }
 
-  localizeNumber = (value:number, minimumFractionDigits: number, maximumFractionDigits:number) =>
-    this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {minimumFractionDigits, maximumFractionDigits})
+  localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
+    this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
+      minimumFractionDigits,
+      maximumFractionDigits,
+    });
 }
