@@ -24,7 +24,6 @@ export abstract class StateService {
   abstract favoritesContentProviders$: Observable<ContentProvider[]>;
   abstract contentViewType$: Observable<ContentViewType>;
   abstract convertingDrawings$: Observable<Drawing[]>;
-  abstract drawingAnnotations$: Observable<any>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract currentDrawingScale$: Observable<Scale>;
   abstract currentLineItemQuantity$: Observable<number>;
@@ -81,7 +80,7 @@ export abstract class StateService {
   abstract setScale(scale, activeDrawing): void;
   abstract toggleAddTakeoffItemSlider(value: boolean);
   abstract toggleCanvasRefresh(isCanvasRefreshEnabled: boolean);
-  abstract updateCurrentAnnotationGroup(shapes: Annotation[]);
+  abstract updateCurrentAnnotationGroup(partialGroup: Partial<AnnotationGroup>);
   abstract updateCustomItemSpinnerSource(showSpinner: boolean);
   abstract updateCustomItemSubmittedSource(shouldClearForm: boolean);
   abstract updateSelectedLineItemMeasureType(measureType: string);

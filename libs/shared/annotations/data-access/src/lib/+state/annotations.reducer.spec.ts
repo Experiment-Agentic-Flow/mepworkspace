@@ -89,7 +89,7 @@ describe('Annotations Reducer', () => {
 
   describe('updateCurrentAnnotationGroup', () => {
     it('should update the current annotation in state', () => {
-      const mockPayload: Annotation[] = <any>[
+      const annotations: Annotation[] = <any>[
         {
           id: '',
           type: '',
@@ -115,10 +115,10 @@ describe('Annotations Reducer', () => {
           height: 65
         }
       ];
-      const action = annotationsActions.updateCurrentAnnotationGroup(mockPayload);
+      const action = annotationsActions.updateCurrentAnnotationGroup({ annotations });
       const result: AnnotationsState = annotationsReducer(initialState, action);
       expect(result).toBeDefined();
-      expect(result.currentAnnotation.annotations).toEqual([...mockPayload]);
+      expect(result.currentAnnotation.annotations).toEqual([...annotations]);
     });
   });
 

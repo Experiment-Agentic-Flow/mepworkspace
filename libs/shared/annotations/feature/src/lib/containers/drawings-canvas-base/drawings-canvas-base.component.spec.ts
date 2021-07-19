@@ -2,7 +2,7 @@ import { Component, Directive, EventEmitter, Input, Output } from '@angular/core
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
-import { Annotation, AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { Annotation, AnnotationGroup, AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -21,7 +21,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { ToolsService } from '@hcworkspace/canvas';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -66,6 +66,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     public resetPreviousScale() { };
   }
   let annotationObjectInfo: AnnotationObjectInfo;
+  let annotationSerializer: AnnotationSerializer;
 
   @Component({ selector: 'mep-canvas', template: '' })
   class MockMepCanvasComponent {
@@ -85,6 +86,10 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   beforeEach(async () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
+
+    annotationSerializer = MockService(AnnotationSerializer);
+    spyOn(annotationSerializer, 'ungroup').and.returnValue([]);
+    spyOn(annotationSerializer, 'groupObjects');
 
     const toolsServiceStub = <any>{
       buildSimpleCommand: () => { },
@@ -242,6 +247,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
+        { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
         { provide: ToolsService, useFactory: () => toolsServiceStub },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -436,7 +442,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       spyOn(stateService, 'deleteDrawing');
 
       component.drawingToDelete = drawing;
-      component.activeAnnotations = { id: "123456" };
+      component.activeAnnotations = { objects: [] };
 
       component.deleteDrawing({ id: 'id' } as DrawingListModel);
 
@@ -979,8 +985,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       const dummyEvent = { name: CANVAS_CALLBACK.getCurrentRunCallBack, data: { currentRun: [...dummyRawShapes] } };
 
-      const extractRawShapeSpy = spyOn(component, 'extractRawShapes');
-
       component.activeCommand = <CanvasCommand>{
         commandArgs: {},
       };
@@ -988,7 +992,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.onNotifyUser(dummyEvent);
       fixture.detectChanges();
 
-      expect(extractRawShapeSpy).toHaveBeenCalled();
+      expect(annotationSerializer.groupObjects).toHaveBeenCalled();
       expect(updateCurrentAnnotationGroupSpy).toHaveBeenCalled();
     });
 
@@ -1000,14 +1004,12 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       const dummyEvent = { name: CANVAS_CALLBACK.getCurrentRunCallBack, data: { currentRun: [...dummyRawShapes] } };
 
-      const extractRawShapeSpy = spyOn(component, 'extractRawShapes');
-
       component.activeCommand = null;
       fixture.detectChanges();
       component.onNotifyUser(dummyEvent);
       fixture.detectChanges();
 
-      expect(extractRawShapeSpy).not.toHaveBeenCalled();
+      expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
       expect(updateCurrentAnnotationGroupSpy).not.toHaveBeenCalled();
     });
 
@@ -1078,7 +1080,9 @@ describe('DrawingsCanvasBaseComponent', () => {
           const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
           fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
           component = fixture.componentInstance;
-          const extractSpy = spyOn(component, 'extractRawShapes').and.returnValue(mockCanvasObjects);
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: mockCanvasObjects
+          });
           spyOn(annotationsFacadeStub, 'saveNonTakeoffAnnotations');
           component.selectedEstimateId = 'b2';
           component.activeDrawing = <any>{ id: 'c3' };
@@ -1096,7 +1100,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           component.onDataChanged(fakeEvent);
 
           expect(annotationsFacadeStub.saveNonTakeoffAnnotations).toHaveBeenCalledWith(expectedAnnotationGroup);
-          expect(extractSpy).toHaveBeenCalledWith(mockCanvasObjects, false);
+          expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
         });
       });
 
@@ -1116,12 +1120,14 @@ describe('DrawingsCanvasBaseComponent', () => {
           const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
           fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
           component = fixture.componentInstance;
-          const extractSpy = spyOn(component, 'extractRawShapes').and.returnValue(mockCanvasObjects);
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: mockCanvasObjects
+          });
           spyOn(annotationsFacadeStub, 'saveNonTakeoffAnnotations');
           component.onDataChanged(fakeEvent);
 
           expect(annotationsFacadeStub.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
-          expect(extractSpy).not.toHaveBeenCalled();
+          expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
         });
 
         it('should emit canvasAnnotationsUpdated ' +
@@ -1132,11 +1138,13 @@ describe('DrawingsCanvasBaseComponent', () => {
             const component = fixture.componentInstance;
             const canvasAnnotationsUpdatedSpy = spyOn(component.canvasAnnotationsUpdated, 'emit');
             const annotationObjectInfo = TestBed.inject(AnnotationObjectInfo);
-            spyOn(component, 'extractRawShapes').and.returnValue(<any>[
-              { id: '1', takeoffId: 'est1234' },
-              { id: '2', takeoffId: 'est1234' },
-              { id: '3', takeoffId: 'est1234' },
-            ]);
+            (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+              annotations: <any>[
+                { id: '1', takeoffId: 'est1234' },
+                { id: '2', takeoffId: 'est1234' },
+                { id: '3', takeoffId: 'est1234' },
+              ]
+            });
 
             spyOn(annotationObjectInfo, 'isTakeoffType').and.returnValue(true);
 
@@ -1172,11 +1180,13 @@ describe('DrawingsCanvasBaseComponent', () => {
           const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
           const component = fixture.componentInstance;
           const canvasAnnotationsUpdatedSpy = spyOn(component.canvasAnnotationsUpdated, 'emit');
-          spyOn(component, 'extractRawShapes').and.returnValue(<any>[
-            { id: '1', takeoffId: 'est1234' },
-            { id: '2', takeoffId: 'est1234' },
-            { id: '3', takeoffId: 'est1234' },
-          ]);
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: <any>[
+              { id: '1', takeoffId: 'est1234' },
+              { id: '2', takeoffId: 'est1234' },
+              { id: '3', takeoffId: 'est1234' },
+            ]
+          });
 
           component.annotationGroups = <any>[{ estimateLineItemId: 'est1234' }];
           const data = {
@@ -1197,11 +1207,13 @@ describe('DrawingsCanvasBaseComponent', () => {
           const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
           const component = fixture.componentInstance;
           const canvasAnnotationsUpdatedSpy = spyOn(component.canvasAnnotationsUpdated, 'emit');
-          spyOn(component, 'extractRawShapes').and.returnValue(<any>[
-            { id: '1', takeoffId: 'est1234' },
-            { id: '2', takeoffId: 'est1234' },
-            { id: '3', takeoffId: 'est1234' },
-          ]);
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: <any>[
+              { id: '1', takeoffId: 'est1234' },
+              { id: '2', takeoffId: 'est1234' },
+              { id: '3', takeoffId: 'est1234' },
+            ]
+          });
 
           component.annotationGroups = <any>[{ estimateLineItemId: 'est_valid' }];
           const data = {
@@ -1222,11 +1234,13 @@ describe('DrawingsCanvasBaseComponent', () => {
           const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
           const component = fixture.componentInstance;
           const canvasAnnotationsUpdatedSpy = spyOn(component.canvasAnnotationsUpdated, 'emit');
-          spyOn(component, 'extractRawShapes').and.returnValue(<any>[
-            { id: '1', takeoffId: 'est1234' },
-            { id: '2', takeoffId: 'est1234' },
-            { id: '3', takeoffId: 'est1234' },
-          ]);
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: <any>[
+              { id: '1', takeoffId: 'est1234' },
+              { id: '2', takeoffId: 'est1234' },
+              { id: '3', takeoffId: 'est1234' },
+            ]
+          });
 
           component.annotationGroups = <any>[{ estimateLineItemId: 'est_notvalid' }];
           const data = {
@@ -1253,11 +1267,13 @@ describe('DrawingsCanvasBaseComponent', () => {
           const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
           const component = fixture.componentInstance;
           spyOn(component.canvasAnnotationsUpdated, 'emit');
-          spyOn(component, 'extractRawShapes').and.returnValue(<any>[
-            { id: '1', takeoffId: 'est1234' },
-            { id: '2', takeoffId: 'est1234' },
-            { id: '3', takeoffId: 'est1234' },
-          ]);
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: <any>[
+              { id: '1', takeoffId: 'est1234' },
+              { id: '2', takeoffId: 'est1234' },
+              { id: '3', takeoffId: 'est1234' },
+            ]
+          });
 
           component.annotationGroups = <any>[{ estimateLineItemId: 'est1234' }];
           const data = {
@@ -1314,43 +1330,26 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     })
   });
-  describe('extractRawShapes()', () => {
-    it('should return an array of parsed raw shape objects with the takeoff id set', () => {
-      const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.selectedItemId = 'e1';
-
-      const mockObject = <any>{
-        id: 'a1',
-        rawShape:
-          '{"str":"str", "num":-42.42, "bit":false, "obj":{"key":"val"}, "groupType":"rectangle", "groupId":"g1"}',
-      };
-      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'a2' }, { ...mockObject, id: 'a3' }];
-
-      const result = <any>component.extractRawShapes(mockCanvasObjects, true);
-
-      expect(result[0].str).toEqual('str');
-      expect(result[0].bit).toEqual(false);
-      expect(result[0].obj.key).toEqual('val');
-      expect(result[0].groupType).toEqual('rectangle');
-      expect(result[0].groupId).toEqual('g1');
-      expect(result[0].takeoffId).toEqual('e1');
-      expect(result.length).toEqual(3);
-    });
-  });
 
   it('should set activeAnnotations with data from drawingAnnotations$ on ngOnInit', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.annotationGroups$ = of([{ id: 'gid0' }, { id: 'gid1' }] as AnnotationGroup[]);
+
+    let i = 0;
+    (annotationSerializer.ungroup as jasmine.Spy).and.callFake((group) => {
+      // pretend that any given group has 2 annotations to deserialize
+      return [{ groupId: group.id, id: `${i++}` }, { groupId: group.id, id: `${i++}` }];
+    });
 
     component.ngOnInit();
     fixture.detectChanges();
 
-    annotationsFacade.flattenedAnnotations$ = of(<any>[{ key1: 'value1' }]);
-    component.ngOnInit();
-
-    fixture.detectChanges();
-    expect(component.activeAnnotations[0].key1).toBe('value1');
+    expect(component.activeAnnotations).toEqual({ objects: [
+      { groupId: 'gid0', id: '0' },
+      { groupId: 'gid0', id: '1' },
+      { groupId: 'gid1', id: '2' },
+      { groupId: 'gid1', id: '3' },
+    ]});
   });
 
   describe('delete button clicked', () => {

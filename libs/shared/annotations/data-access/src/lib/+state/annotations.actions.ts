@@ -10,7 +10,7 @@ export const createAnnotationGroup = createAction(
 
 export const updateCurrentAnnotationGroup = createAction(
     '[Annotations] Update Current AnnotationGroup',
-    (payload: Annotation[]) => ({payload})
+    (payload: Partial<AnnotationGroup>) => ({payload})
 );
 
 export const loadAnnotationsTemplate = createAction(
