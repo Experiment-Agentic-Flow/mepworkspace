@@ -102,6 +102,16 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('onCreateCustomItem should open the add custom item slider and emit createCustomItem ', () => {
+    component.isCustomItemSliderOpened = false;
+    spyOn(component.createCustomItem, 'emit');
+
+    component.onCreateCustomItem();
+
+    expect(component.isCustomItemSliderOpened).toBe(true);
+    expect(component.createCustomItem.emit).toHaveBeenCalled();
+  });
+
   it('handleCustomItemDescriptionChange should emit the customItemDescriptionChanged event', () => {
     spyOn(component.customItemDescriptionChanged, 'emit');
     component.handleCustomItemDescriptionChange('Item 2');
