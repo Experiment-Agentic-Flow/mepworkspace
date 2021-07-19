@@ -45,7 +45,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
-  drawingAnnotations$ = this.annotationsFacade.flattenedAnnotations$;
   currencySymbol$: Observable<string>;
   drawingsConvertURI = this.config.drawingsConvertURI;
   featureFavoriteListMgmt$ = this.licenseFacade.featureFavoriteListMgmt$;
@@ -116,7 +115,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.estimateLineItemService.updateCustomItemSubmittedSource(shouldClearForm);
   updateCustomItemSpinnerSource = (showSpinner: boolean) =>
     this.estimateLineItemService.updateCustomItemSpinnerSource(showSpinner);
-  updateCurrentAnnotationGroup = (shapes: Annotation[]) => this.annotationsFacade.updateCurrentAnnotationGroup(shapes);
+  updateCurrentAnnotationGroup = (partialGroup: Partial<AnnotationGroup>) => this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
   updateSelectedLineItemMeasureType = (measureType: string) =>
     this.estimateTakeoffFacade.setSelectedLineItemMeasureType(measureType);
   setSelectedLineItemSize = (size: string) => this.estimateTakeoffFacade.setSelectedLineItemSize(size);

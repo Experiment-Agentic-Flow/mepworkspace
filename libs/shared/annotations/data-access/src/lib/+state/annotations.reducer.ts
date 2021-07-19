@@ -71,7 +71,7 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       break;
     }
     case updateCurrentAnnotationGroup.type: {
-      state = {...state, currentAnnotation:{...state.currentAnnotation, annotations: action.payload } }
+      state = { ...state, currentAnnotation: { ...state.currentAnnotation, ...action.payload } };
       break;
     }
 
@@ -239,5 +239,3 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
   }
   return state;
 }
-
-
