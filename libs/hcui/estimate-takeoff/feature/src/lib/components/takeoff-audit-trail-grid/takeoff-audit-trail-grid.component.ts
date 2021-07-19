@@ -38,7 +38,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   sourceFilterValues: CatalogTranslated[] = [];
 
   wbsNodes: WbsNode[];
-
   deletedWbsNodes: WbsNode[];
   @Input() dataSource: DataSource;
   @Input() hasGraphicalTakeoff: boolean;

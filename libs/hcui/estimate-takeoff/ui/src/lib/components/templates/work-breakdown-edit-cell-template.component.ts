@@ -2,9 +2,6 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { takeWhile } from 'rxjs/operators';
-
 @Component({
   templateUrl: './work-breakdown-edit-cell-template.component.html',
   styleUrls: ['./work-breakdown-edit-cell-template.component.scss'],
@@ -38,9 +35,9 @@ export class WorkBreakdownEditCellTemplateComponent extends BaseCellTemplateComp
 
     if (nodeEvent) {
       (nodeMetadata.nodeId = nodeEvent.id),
-        (nodeMetadata.value = nodeEvent.nodeName),
-        (nodeMetadata.forestId = nodeEvent.forestId),
-        (nodeMetadata.treeId = nodeEvent.treeId);
+      (nodeMetadata.value = nodeEvent.nodeName),
+      (nodeMetadata.forestId = nodeEvent.forestId),
+      (nodeMetadata.treeId = nodeEvent.treeId);
     }
 
     cellInfo.setValue(nodeMetadata);
