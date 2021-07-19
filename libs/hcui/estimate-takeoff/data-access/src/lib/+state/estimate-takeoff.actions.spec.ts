@@ -40,4 +40,10 @@ describe('EstimateTakeoff Actions', () => {
       '[EstimateTakeoff]  Updating an Assembly Item'
     );
   });
+
+  it('should return setLineItemDescriptionUniqueError action', () => {
+    expect(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({isError:true}).type).toBe(
+      '[EstimateTakeoff] Set Line Item Description Unique Error'
+    );
+  });
 });

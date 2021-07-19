@@ -329,6 +329,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.addCustomItemSliderOpen = false;
     this.toggleManageWbsSlider(false);
     this.takeoffMode = TakeoffMode.ContentSearch;
+    this.contentSearchOptions.breadcrumbsEnabled = true;
     this.initializeContentSearch();
   }
 
@@ -337,6 +338,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.addCustomItemSliderOpen = false;
     this.toggleManageWbsSlider(false);
     this.takeoffMode = TakeoffMode.Favorites;
+    this.contentSearchOptions.breadcrumbsEnabled = false;
     this.initializeContentSearch();
   }
 
@@ -608,15 +610,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.onMeasureTypeChanged(customItem.measureType);
       this.newCustomItem.measureType = customItem.measureType;
     }
-
     // if (customItem.itemDescription?.trim().length && customItem.measureType) {
-    this.stateService.createAnnotationGroup({
-      drawingId: this.activeDrawing.id,
-      estimateId: this.selectedEstimateId,
-      measureType: this.newCustomItem.measureType,
-      estimateLineItemId: this.newCustomItem.id,
-      systemColor: this.TRIMBLE_BLUE_COLOR,
-    });
+    if (!this.currentAnnotation) {
+      this.stateService.createAnnotationGroup({
+        drawingId: this.activeDrawing.id,
+        estimateId: this.selectedEstimateId,
+        measureType: this.newCustomItem.measureType,
+        estimateLineItemId: this.newCustomItem.id,
+        systemColor: this.TRIMBLE_BLUE_COLOR,
+      });
+    }
     //}
   }
 
