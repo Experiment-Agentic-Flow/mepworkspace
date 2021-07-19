@@ -15,7 +15,9 @@ const getWbsByRegionIndustryName = createSelector(
       : null
 );
 
-const getActiveNodes = createSelector(getWbsState, (state) => state.activeNodes);
+//returns the default nodes and customer nodes
+//a default node is always considered active because is managed by the application and not the customer
+const getActiveNodes = createSelector(getWbsState, (state) => (state.activeNodes ? state.activeNodes : []));
 
 const getLastCreatedNode = createSelector(getWbsState, (state) => state.lastCreatedNode);
 
@@ -36,6 +38,17 @@ const getLastUsedNode = createSelector(getWbsState, (state) => state.lastUsedNod
 const getIsManageWbsSliderOpened = createSelector(getWbsState, (state) => state.isManageWbsSliderOpened);
 const getIsWbsUpdateInProgress = createSelector(getWbsState, (state) => state.isWbsUpdateInProgress);
 const getDeletedNodes = createSelector(getWbsState, (state) => state.deletedNodes);
+const getDefaultNodeCopies = createSelector(getWbsState, (state) =>
+  state.defaultNodeCopies ? state.defaultNodeCopies : []
+);
+
+//returns filtered active nodes (default nodes and customer nodes) which are still active
+//a default node is not active if it is copied in defaultNodeCopies array and has the deleted property set to true
+const getFilteredActiveNodes = createSelector(getActiveNodes, getDefaultNodeCopies, (activeNodes, defaultNodeCopies) =>
+  activeNodes.filter(
+    (node) => !defaultNodeCopies.some((defaultNode) => defaultNode.id === node.id && defaultNode.deleted === true)
+  )
+);
 
 export const wbsQuery = {
   getAllWbsReferenceData,
@@ -50,4 +63,6 @@ export const wbsQuery = {
   getIsManageWbsSliderOpened,
   getIsWbsUpdateInProgress,
   getDeletedNodes,
+  getDefaultNodeCopies,
+  getFilteredActiveNodes,
 };
