@@ -13,7 +13,6 @@ import { combineLatest } from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-custom-items-overview',
@@ -46,12 +45,12 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   isManageWbsSliderOpened$: Observable<boolean>;
   activeDrawing = null;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
+  isLineItemDescriptionUniqueError$: Observable<boolean>;
 
   constructor(
     private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
-    private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private translocoService: TranslocoService
+    private estimateTakeoffFacade: EstimateTakeoffFacade
   ) {}
 
   ngOnInit() {
@@ -104,6 +103,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       }
     });
 
+    this.isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
     this.isCustomItemSubmitted$ = this.estimateItemService.isCustomItemSubmitted$;
     this.isCustomItemSpinnerVisible$ = this.estimateItemService.isCustomItemSpinnerVisible$;
     this.currencySymbol$ = this.stateService.currencySymbol$;
@@ -191,6 +191,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   onCreateCustomItem() {
     this.isCreateCustomItemSliderOpened = true;
+    this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(false);
   }
 
   ngOnDestroy(): void {
