@@ -2,7 +2,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { WorkBreakdownEditCellTemplateComponent } from './work-breakdown-edit-cell-template.component';
 import { of } from 'rxjs';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { BaseCellTemplateComponent } from '@hcworkspace/hcui/shared/ui';
+import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('WorkBreakdownEditCellTemplateComponent', () => {
   beforeEach(

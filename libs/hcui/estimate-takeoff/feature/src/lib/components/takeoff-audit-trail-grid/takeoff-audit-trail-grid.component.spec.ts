@@ -160,7 +160,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(result).toEqual({ wbsNodes, deletedWbsNodes });
   });
 
-  fit('loadCellLookupData() should not return wbsNodes and deletedWbsNodes if case is not "workBreakdown1"', () => {
+  it('loadCellLookupData() should not return wbsNodes and deletedWbsNodes if case is not "workBreakdown1"', () => {
     const wbsNodes: WbsNode[] = [
       <any>{
         forestId: 'testForestId',
