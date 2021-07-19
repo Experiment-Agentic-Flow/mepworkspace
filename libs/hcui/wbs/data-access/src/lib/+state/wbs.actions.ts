@@ -9,7 +9,10 @@ export const bulkUpdateNodes = createAction(
   props<{ nodes: WbsNode[]; forestId: string; treeId: string }>()
 );
 
-export const bulkUpdateNodesSuccess = createAction('[Wbs] Bulk Update Nodes Success', props<{ nodes: WbsNode[] }>());
+export const bulkUpdateNodesSuccess = createAction(
+  '[Wbs] Bulk Update Nodes Success',
+  props<{ nodes: WbsNode[]; defaultDeletedNodes: WbsNode[]; forestId: string; treeId: string }>()
+);
 
 export const checkForCustomerWbsForest = createAction(
   '[Wbs] Check For Customer Wbs Forest',
@@ -96,6 +99,18 @@ export const updateWbsForestAndTrees = createAction(
   props<{ forestId: string; additionalTreeIdList: string[]; existingTrees: WbsTreeResponse[] }>()
 );
 
+export const bulkUpdateDefaultNodes = createAction(
+  '[Wbs] Bulk Update Default Nodes',
+  props<{ defaultDeletedNodes: WbsNode[]; forestId: string; treeId: string }>()
+);
+
+export const bulkUpdateDefaultNodesSuccess = createAction(
+  '[Wbs] Bulk Update Default Nodes Success',
+  props<{ nodes: WbsNode[] }>()
+);
+
+export const noDefaultNodeToUpdate = createAction('[Wbs] No Default Node To Update');
+
 const wbsActions = union({
   bulkUpdateNodes,
   bulkUpdateNodesSuccess,
@@ -124,6 +139,9 @@ const wbsActions = union({
   toggleManageWbsSlider,
   checkAndCreateCustomerWbsForest,
   updateWbsForestAndTrees,
+  bulkUpdateDefaultNodes,
+  bulkUpdateDefaultNodesSuccess,
+  noDefaultNodeToUpdate,
 });
 
 export type WbsActionsUnion = typeof wbsActions;
