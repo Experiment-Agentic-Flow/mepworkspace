@@ -141,6 +141,7 @@
       "@hcworkspace/shared/settings/feature": ["libs/shared/settings/feature/src/index.ts"],
       "@hcworkspace/shared/settings/data-access": ["libs/shared/settings/data-access/src/index.ts"],
       "@hcworkspace/shared/storage/util": ["libs/shared/storage/util/src/index.ts"],
+      "@hcworkspace/shared/symbol-points/data-access": ["libs/shared/symbol-points/data-access/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-grid": ["libs/shared/user-interface/mep-grid/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toolbar": ["libs/shared/user-interface/mep-toolbar/src/index.ts"]
     }
