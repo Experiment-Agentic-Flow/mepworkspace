@@ -10,7 +10,7 @@ import {
   AfterViewInit,
 } from '@angular/core';
 import { EstimateLineItem, TakeoffMode, WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, Observable } from 'rxjs';
 import {
   ContentViewType,
@@ -62,19 +62,19 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
 
   shouldDeselectRow = new BehaviorSubject(false);
 
+  public get assemblyDescriptionControl() {
+    return this.itemForm?.get('assemblyDescriptionFormControl') || undefined;
+  }
+
   public get quantityControl() {
     return this.itemQuantity?.quantityForm?.get('quantity') || undefined;
   }
 
   public get submitDisabled() {
-    return (
-      !this.itemForm ||
-      this.itemForm.invalid ||
-      !this.quantityControl ||
-      (!this.quantityControl.value && this.quantityControl.value !== 0) ||
-      this.quantityControl.invalid ||
-      this.quantityControl.errors
-    );
+    return (!this.itemForm || this.itemForm.invalid) ||
+      (!this.quantityControl ||
+        (!this.quantityControl.value && this.quantityControl.value !== 0) ||
+        this.quantityControl.invalid || this.quantityControl.errors);
   }
 
   priceLaborQuantity: PriceLaborQuantity;
@@ -88,6 +88,10 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
     this.itemForm = this.formBuilder.group({
       selectedSizeFormControl: new FormControl(null, [this.sizeRequiredValidator.bind(this)]),
     });
+
+    if (this.isCustomizeAssemblyEnabled) {
+      this.itemForm.addControl('assemblyDescriptionFormControl', new FormControl(null, [Validators.required, Validators.maxLength(100)]));
+    }
 
     if (this.featureWbs) {
       this.itemForm.addControl('workBreakdown', new FormControl(null));
@@ -106,7 +110,14 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   }
 
   ngOnChanges() {
+    this.assemblyDescriptionControl?.setValue(this.estimateLineItem?.itemDescription);
+
     this.updateLaborAndPriceModel();
+  }
+
+  endEditAssemblyDescription() {
+    this.assemblyDescriptionControl.setValue(this.assemblyDescriptionControl.value.trim());
+    this.estimateLineItem.itemDescription = this.assemblyDescriptionControl.value;
   }
 
   onQuantityEdited(quantity: number) {

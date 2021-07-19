@@ -199,4 +199,29 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       expect(contentSearch.options.providers.map((provider) => provider.providerKey)).not.toContain('assemblies');
     });
   });
+
+  describe('clickOnOutsideOfSliderPanel', () => {
+    it('should close the slider panel if user click outside of slider panel', () => {
+      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      fixture.detectChanges();
+      spyOn(fixture.componentInstance.closeAssemblyItemSearch, 'emit');
+
+      const assemblyItemSearchContainer = fixture.debugElement.query(By.css('.assembly-item-search-container'))
+        .nativeElement as HTMLDivElement;
+      assemblyItemSearchContainer.click();
+
+      expect(fixture.componentInstance.closeAssemblyItemSearch.emit).toHaveBeenCalled();
+    });
+
+    it('should not close the slider panel if user click inside of slider panel', () => {
+      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      fixture.detectChanges();
+      spyOn(fixture.componentInstance.closeAssemblyItemSearch, 'emit');
+
+      const sliderPanelComponent = fixture.debugElement.query(By.directive(SliderPanelComponent)).nativeElement;
+      sliderPanelComponent.click();
+
+      expect(fixture.componentInstance.closeAssemblyItemSearch.emit).not.toHaveBeenCalled();
+    });
+  });
 });

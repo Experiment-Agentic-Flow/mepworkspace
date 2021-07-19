@@ -1,5 +1,4 @@
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 describe('EstimateTakeoff Actions', () => {
@@ -38,6 +37,12 @@ describe('EstimateTakeoff Actions', () => {
   it('should return updateSelectedLineItemAssemblyDetails action', () => {
     expect(EstimateTakeoffActions.updateAssemblyItem({ assemblyItem: <EstimateLineItem>{} }).type).toBe(
       '[EstimateTakeoff]  Updating an Assembly Item'
+    );
+  });
+
+  it('should return setLineItemDescriptionUniqueError action', () => {
+    expect(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({isError:true}).type).toBe(
+      '[EstimateTakeoff] Set Line Item Description Unique Error'
     );
   });
 
