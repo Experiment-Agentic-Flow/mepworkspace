@@ -1,4 +1,4 @@
-import { ScalesGridColumnDefinition } from './scales-grid-column-definition';
+import { ScalesSettingsGridColumnDefinition } from './scales-settings-grid-column-definition';
 import { Injectable } from '@angular/core';
 import { createGridOptions, createToolbarOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
@@ -8,10 +8,10 @@ import { createGridOptions, createToolbarOptions, MEPGridOptions } from '@hcwork
 @Injectable({
   providedIn: 'root'
 })
-export class ScalesGridConfig {
+export class ScalesSettingsGridConfig {
   options: MEPGridOptions;
   
-  constructor(private columnDefinitions: ScalesGridColumnDefinition) {
+  constructor(private columnDefinitions: ScalesSettingsGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions()

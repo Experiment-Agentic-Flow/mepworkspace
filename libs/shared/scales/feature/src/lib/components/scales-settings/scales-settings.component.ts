@@ -1,22 +1,23 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { MEPGridComponent,MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ScalesGridConfig } from './configuration/scales-grid.config';
+import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.config';
 import { Observable } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-scales',
-  templateUrl: './scales.component.html',
-  styleUrls: ['./scales.component.scss']
+  selector: 'mep-scales-settings',
+  templateUrl: './scales-settings.component.html',
+  styleUrls: ['./scales-settings.component.scss']
 })
-export class ScalesComponent implements OnInit {
+export class ScalesSettingsComponent implements OnInit {
+
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   alive = true;
   gridOptions: MEPGridOptions;
   isScalesLoading$:Observable<boolean>;
-  constructor(private ScalesFacade:ScalesFacade, private scalesGridConfig: ScalesGridConfig,  private translocoService: TranslocoService) {
+  constructor(private ScalesFacade:ScalesFacade, private scalesGridConfig: ScalesSettingsGridConfig,  private translocoService: TranslocoService) {
     this.configureGridOptions();
    }
 

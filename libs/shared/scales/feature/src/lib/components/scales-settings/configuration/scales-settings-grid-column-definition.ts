@@ -5,7 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 @Injectable({
   providedIn: 'root'
 })
-export class ScalesGridColumnDefinition {
+export class ScalesSettingsGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
   name = createColumnOptions({
     dataField: 'name',

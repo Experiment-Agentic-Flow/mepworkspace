@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { ScalesGridColumnDefinition } from './scales-grid-column-definition';
-import { ScalesGridConfig } from './scales-grid.config';
+import { ScalesSettingsGridColumnDefinition } from './scales-settings-grid-column-definition';
+import { ScalesSettingsGridConfig } from './scales-settings-grid.config';
 
-describe('ScalesGridConfig', () => {
+describe('ScalesSettingsGridConfig', () => {
 
-  const scalesGridColumnDefinitionMock = {
+  const scalesSettingsGridColumnDefinitionMock = {
     name: {
       dataField: 'name',
     },
@@ -19,14 +19,14 @@ describe('ScalesGridConfig', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        ScalesGridConfig,
-        { provide: ScalesGridColumnDefinition, useValue: scalesGridColumnDefinitionMock },
+        ScalesSettingsGridConfig,
+        { provide: ScalesSettingsGridColumnDefinition, useValue: scalesSettingsGridColumnDefinitionMock },
       ],
     });
   });
 
   it('Should Create', () => {
-    const config = TestBed.inject(ScalesGridConfig);
+    const config = TestBed.inject(ScalesSettingsGridConfig);
     expect(config).toBeTruthy();
   });
 
@@ -36,7 +36,7 @@ describe('ScalesGridConfig', () => {
       'screenLength',
       'drawingLength'
     ];
-    const config = TestBed.inject(ScalesGridConfig);
+    const config = TestBed.inject(ScalesSettingsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
@@ -45,12 +45,12 @@ describe('ScalesGridConfig', () => {
   });
 
   it('should set the toolbarOptions to the default settings', () => {
-    const config = TestBed.inject(ScalesGridConfig);
+    const config = TestBed.inject(ScalesSettingsGridConfig);
     expect(config.options.toolbarOptions.visible).toEqual(false);
   });
 
   it('should call getGridOptions()', () => {
-    const config = TestBed.inject(ScalesGridConfig);
+    const config = TestBed.inject(ScalesSettingsGridConfig);
     const spy = spyOn(config, 'getGridOptions').and.callThrough();
     config.getGridOptions();
     expect(spy).toHaveBeenCalled();
