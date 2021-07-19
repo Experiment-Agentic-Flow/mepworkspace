@@ -158,10 +158,11 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
       this.selectedRows.next(e.selectedRowsData);
     };
   }
+
   deleteAssembly(estimateLineItem: EstimateLineItem) {
     const result = custom({
       title: this.translocoService.translate('estimateTakeoff.addItem.deleteItemFromAssembly'),
-      messageHtml: "<div style='width:300px'></div>",
+      messageHtml: "<div style='width:320px'></div>",
       buttons: [
         {
           text: this.translocoService.translate('estimateTakeoff.addItem.cancel'),
@@ -186,6 +187,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
       }
     });
   }
+
   ngOnDestroy(): void {
     this.isAlive = false;
   }
