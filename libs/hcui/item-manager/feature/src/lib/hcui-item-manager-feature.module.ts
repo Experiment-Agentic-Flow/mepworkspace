@@ -43,6 +43,7 @@ import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-se
 import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MenuType } from '@hcworkspace/data-models/estimate-models';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -127,6 +128,8 @@ export const itemManagerRoutes: Routes = [
     NgSelectModule,
     HcuiSharedUiModule,
     SharedContentSearchFeatureModule,
+    SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepGridModule
   ],
   providers: [
     DecimalPipe,

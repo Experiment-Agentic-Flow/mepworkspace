@@ -179,7 +179,8 @@ import { StateService as SharedSettingsStateServiceInterface } from '@hcworkspac
 import { SharedSettingsDataAccessModule } from '@hcworkspace/shared/settings/data-access';
 import { StateService as SitesStateServiceInterface } from '@hcworkspace/shared/sites/feature';
 import { SitesStateService } from './module-services/sites-state.service';
-
+import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
+import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 @NgModule({
   declarations: [
     AppComponent,
@@ -336,6 +337,7 @@ import { SitesStateService } from './module-services/sites-state.service';
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     SharedSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     HcuiSharedFeatureModule.forRoot(sharedFeatureConfig),
+    SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig)
   ],
   bootstrap: [WrapperAppComponent],
 })

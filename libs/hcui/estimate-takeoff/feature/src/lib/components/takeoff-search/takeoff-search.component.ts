@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimateLineItem, EstimateLineItemCreationConfig, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { ContentSearchOptions} from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { EMPTY, Observable } from 'rxjs';
 import { filter, pairwise, take, takeWhile, withLatestFrom } from 'rxjs/operators';
@@ -23,6 +23,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
   featureWbs: boolean;
+  featureCustomizeAssembly: boolean;
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
   isBaseManageWbsEnabled$: Observable<boolean>;
@@ -103,9 +104,9 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
       pairwise(),
       filter((wasOpen, isOpen) => wasOpen && !isOpen)
     )
-    .subscribe(() => {
-      this.contentSearchOptions.api?.clearSelectedResults();
-    });
+      .subscribe(() => {
+        this.contentSearchOptions.api?.clearSelectedResults();
+      });
   }
 
   onEstimateLineItemQuantityChanged(quantity: number) {
