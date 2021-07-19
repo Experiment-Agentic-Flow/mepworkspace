@@ -397,6 +397,15 @@
     },
     "shared-storage-util": {
       "tags": ["scope:shared", "type:util"]
+    },
+    "shared-symbol-points-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-user-interface-mep-grid": {
+      "tags": ["scope:shared", "type:ui"]
+    },
+    "shared-user-interface-mep-toolbar": {
+      "tags": ["scope:shared", "type:ui"]
     }
   }
 }
