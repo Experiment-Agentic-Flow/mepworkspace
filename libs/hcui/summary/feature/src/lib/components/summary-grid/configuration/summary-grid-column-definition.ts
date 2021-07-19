@@ -25,7 +25,7 @@ export class SummaryGridColumnDefinition {
       this.isFeatureWbs = isWbsFlagEnabled;
     });
 
-    this.stateService.currencySymbol$.subscribe((currencySymbol) => {
+    this.stateService.currencySymbol$.pipe(take(1)).subscribe((currencySymbol) => {
       this.currencySymbol = currencySymbol;
     });
   }

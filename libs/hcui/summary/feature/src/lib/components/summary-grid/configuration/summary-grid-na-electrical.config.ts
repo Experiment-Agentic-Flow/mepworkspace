@@ -8,22 +8,24 @@ import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
  * Wrapper class to inject the underlying grid view configuration
  **/
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SummaryGridNaElectricalConfig {
   options: MEPGridOptions;
 
   constructor(private columnDefinitions: SummaryGridColumnDefinition, private stateService: StateService) {
     this.options = createGridOptions({
-      columns: this.getGridColumns()
+      columns: this.getGridColumns(),
     });
-    this.stateService.currencySymbol$.subscribe(symbol => {
+    this.stateService.currencySymbol$.pipe(take(1)).subscribe((symbol) => {
       this.options.currencySymbol = symbol;
     });
-    this.stateService.userId$.pipe(
-      take(1),
-      map(userId => `summary-grid-user-state-${userId}`)
-    ).subscribe(gridStorageKey => this.options.stateStoring.storageKey = gridStorageKey);
+    this.stateService.userId$
+      .pipe(
+        take(1),
+        map((userId) => `summary-grid-user-state-${userId}`)
+      )
+      .subscribe((gridStorageKey) => (this.options.stateStoring.storageKey = gridStorageKey));
   }
 
   private getGridColumns() {
@@ -45,7 +47,7 @@ export class SummaryGridNaElectricalConfig {
       this.columnDefinitions.priceLaborUnit,
       this.columnDefinitions.priceTotal,
       this.columnDefinitions.laborTotal,
-      this.columnDefinitions.workBreakdown
+      this.columnDefinitions.workBreakdown,
     ];
   }
 }
