@@ -80,6 +80,7 @@
   [takeoffMode]="takeoffMode"
   [isServerSideCalculationsEnabled]="isServerSideCalculationsFeatureFlagEnabled$ | async"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
+  (estimateLineItemDescriptionChanged)="onEstimateLineItemDescriptionChanged($event)"
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
   (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
   (estimateLineItemSubmitted)="handleEstimateLineItemFormSubmitted($event)"

@@ -109,6 +109,10 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
       });
   }
 
+  onEstimateLineItemDescriptionChanged(description: string) {
+    this.estimateTakeoffFacade.updateSelectedLineItemDescription(description);
+  }
+
   onEstimateLineItemQuantityChanged(quantity: number) {
     this.estimateTakeoffFacade.updateSelectedLineItemQuantity(quantity);
   }

@@ -41,6 +41,7 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
+  @Output() estimateLineItemDescriptionChanged = new EventEmitter<string>();
   @Output() estimateLineItemQuantityCleared = new EventEmitter();
   @Output() estimateLineItemQuantityChanged = new EventEmitter<number>();
   @Output() measureTypeChanged = new EventEmitter();
@@ -97,6 +98,7 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   }
 
   ngOnChanges() {
+    console.log('estimateLineItem.itemDescription :', this.estimateLineItem?.itemDescription); //!!!
     this.assemblyDescriptionControl?.setValue(this.estimateLineItem?.itemDescription);
 
     this.updateLaborAndPriceModel();
@@ -105,6 +107,7 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   endEditAssemblyDescription() {
     this.assemblyDescriptionControl.setValue(this.assemblyDescriptionControl.value.trim());
     this.estimateLineItem.itemDescription = this.assemblyDescriptionControl.value;
+    this.estimateLineItemDescriptionChanged.emit(this.estimateLineItem.itemDescription);
   }
 
   onQuantityEdited(quantity: number) {
