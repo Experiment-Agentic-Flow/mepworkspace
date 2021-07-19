@@ -491,6 +491,15 @@ describe('GraphicalTakeoffStateService', () => {
     expect(result).toEqual(true);
   });
 
+  it('should called setIsLineItemDescriptionUniqueError with value', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.setIsLineItemDescriptionUniqueError = jasmine.createSpy('setLineItemDescriptionAlreadyExists');
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    service.setIsLineItemDescriptionUniqueError(true);
+
+    expect(estimateTakeoffFacade.setIsLineItemDescriptionUniqueError).toHaveBeenCalledWith(true);
+  });
+
   it('should return isCustomizeAssemblyEnabled$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureCustomizeAssembly$ = of(true);

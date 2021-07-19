@@ -1224,7 +1224,8 @@
     "itemDescriptionPlaceholder": "Entrer la description de l'article",
     "itemNameRequired": "La description est requise",
     "catalogNumber": "Numéro d'article",
-    "catalogNumberPlaceholder": "Saisir la référence catalogue"
+    "catalogNumberPlaceholder": "Saisir la référence catalogue",
+    "itemDescriptionMustBeUnique": "Veuillez entrer une description de l'article unique"
   },
   "itemDetails": {
     "detailsSectionHeader": "Détails",
