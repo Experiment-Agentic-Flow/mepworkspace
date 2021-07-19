@@ -98,7 +98,6 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   }
 
   ngOnChanges() {
-    console.log('estimateLineItem.itemDescription :', this.estimateLineItem?.itemDescription); //!!!
     this.assemblyDescriptionControl?.setValue(this.estimateLineItem?.itemDescription);
 
     this.updateLaborAndPriceModel();
