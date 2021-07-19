@@ -329,6 +329,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.addCustomItemSliderOpen = false;
     this.toggleManageWbsSlider(false);
     this.takeoffMode = TakeoffMode.ContentSearch;
+    this.contentSearchOptions.breadcrumbsEnabled = true;
     this.initializeContentSearch();
   }
 
@@ -337,6 +338,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.addCustomItemSliderOpen = false;
     this.toggleManageWbsSlider(false);
     this.takeoffMode = TakeoffMode.Favorites;
+    this.contentSearchOptions.breadcrumbsEnabled = false;
     this.initializeContentSearch();
   }
 
