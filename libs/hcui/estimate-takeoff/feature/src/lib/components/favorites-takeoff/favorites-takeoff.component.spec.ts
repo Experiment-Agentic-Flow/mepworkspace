@@ -67,6 +67,7 @@ describe('FavoritesTakeoffComponent', () => {
     toggleAddTakeoffItemSlider() { },
     clearSelectedLineItem() { },
     createLineItem() { },
+    availableLineItemSizes$: of()
   };
 
   const estimateLineItemServiceStub = <any>{
@@ -667,5 +668,21 @@ describe('FavoritesTakeoffComponent', () => {
       expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
       }
   );
+
+  describe('Sizes', () => {
+    it('should show sizes to choose one size for an item', () => {
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      fixture.componentInstance.sizes$ = of(['size 1', 'size 2']);
+      fixture.detectChanges();
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+
+      expect(takeoffAddItemComponent.sizes).toEqual(['size 1', 'size 2']);
+    });
+
+  });
+
 });
 
