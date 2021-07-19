@@ -1,4 +1,4 @@
-<div class="assembly-item-search-container">
+<div class="assembly-item-search-container" (click)="clickOnOutsideOfSliderPanel($event)">
   <mep-slider-panel
     id="estimateTakeoffAssemblyItemSearch"
     direction="bottom"
@@ -42,11 +42,8 @@
       </div>
     </ng-template>
   </mep-slider-panel>
-</div>
 
-<ng-template #assemblyItemSearch let-dataTest="dataTest">
-  <mep-content-search
-    [attr.data-test]="dataTest"
-    [options]="contentSearchOptions"
-  ></mep-content-search>
-</ng-template>
+  <ng-template #assemblyItemSearch let-dataTest="dataTest">
+    <mep-content-search [attr.data-test]="dataTest" [options]="contentSearchOptions"></mep-content-search>
+  </ng-template>
+</div>
