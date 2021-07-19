@@ -45,4 +45,65 @@ describe('SharedSettingsDataAccess Reducer', () => {
       expect(result.userAppSettings).toEqual(mockPayload);
     });
   });
+
+  // selected symbol points
+  describe('LoadSelectedSymbolPoints', () => {
+    it('should set loadedSelectedSymbolPoints to be false by default', () => {
+      const action = sharedSettingsActions.LoadSelectedSymbolPointIds();
+      const result: UserAppSettingsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.loadedSelectedSymbolPointIds).toEqual(false);
+    });
+    
+  }); 
+
+  describe('LoadSelectedSymbolPointIdsSuccess', () => {
+    it('should set LoadSelectedSymbolPointIdsSuccess and loadedSelectedSymbolPoints to true', () => {
+      const mockPayload = ['1','2'];
+      const action = sharedSettingsActions.LoadSelectedSymbolPointIdsSuccess({payload: mockPayload});
+      const result: UserAppSettingsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.selectedSymbolPointIds).toEqual(mockPayload);
+    });
+  });
+
+  describe('LoadSelectedSymbolPointsFailure', () => {
+    it('should set loadedSelectedSymbolPoints to false', () => {
+      const action = sharedSettingsActions.LoadSelectedSymbolPointIdsFailure();
+      const result: UserAppSettingsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.loadedSelectedSymbolPointIds).toEqual(false);
+    });
+  });
+
+
+  describe('LoadUpdatedSymbolPointIds', () => {
+    it('should set LoadUpdatedSymbolPointIds to false', () => {
+      const symbolPoints = ['1', '2'];
+      const action = sharedSettingsActions.LoadUpdatedSymbolPointIds({payload: symbolPoints});
+      const result: UserAppSettingsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.loadedupdatedSymbolPointIds).toEqual(false);
+    });
+  }); 
+
+  describe('LoadUpdatedSymbolPointIdsSuccess', () => {
+    it('should update symbolPoints and loadedsymbolPoints to true', () => {
+      const mockPayload = ['1','2'];
+      const action = sharedSettingsActions.LoadUpdatedSymbolPointIdsSuccess({payload: mockPayload});
+      const result: UserAppSettingsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.selectedSymbolPointIds).toEqual(mockPayload);
+      expect(result.loadedupdatedSymbolPointIds).toBeTruthy();
+    });
+  });
+
+  describe('LoadUpdatedSymbolPointIdsFailure', () => {
+    it('should set loadedupdatedSymbolPointIds to false', () => {
+      const action = sharedSettingsActions.LoadUpdatedSymbolPointIdsFailure();
+      const result: UserAppSettingsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.loadedupdatedSymbolPointIds).toEqual(false);
+    });
+  });
 });

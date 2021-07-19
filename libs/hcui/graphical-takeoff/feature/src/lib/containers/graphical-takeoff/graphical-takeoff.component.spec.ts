@@ -1374,7 +1374,7 @@ describe('GraphicalTakeoffComponent', () => {
       });
 
       // setupSaveAnnotations
-      it('should close the slider and open the bottom panel on saveAnnotationSuccess$ emit true and Takeoffmode is ContentSearch', fakeAsync(() => {
+      it('should close the slider and open the bottom panel, and reset estimateLineItem on saveAnnotationSuccess$ emit true and Takeoffmode is ContentSearch', fakeAsync(() => {
         const stateService: StateService = TestBed.inject(StateService);
         const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
         graphicalTakeoffFacade.saveAnnotationsSuccess$ = of(true);
@@ -1390,6 +1390,8 @@ describe('GraphicalTakeoffComponent', () => {
         spyOn(component, 'isItemValid').and.returnValue(true);
 
         component.takeoffMode = TakeoffMode.ContentSearch;
+        
+        component.estimateLineItem = <any>{ id: 'exists' }
 
         fixture.detectChanges();
         component.ngOnInit();
@@ -1402,9 +1404,10 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(component.formCancelled).toBe(true);
         expect(component.isBottomPanelOpen).toBe(true);
+        expect(component.estimateLineItem).toEqual(<any>{});
       }));
 
-      it('should close the slider and open the bottom panel on saveAnnotationSuccess$ emit true and Takeoffmode is Favorites', fakeAsync(() => {
+      it('should close the slider and open the bottom panel, and reset estimateLineItem on saveAnnotationSuccess$ emit true and Takeoffmode is Favorites', fakeAsync(() => {
         const stateService: StateService = TestBed.inject(StateService);
         const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
         graphicalTakeoffFacade.saveAnnotationsSuccess$ = of(true);
@@ -1420,6 +1423,7 @@ describe('GraphicalTakeoffComponent', () => {
         spyOn(component, 'isItemValid').and.returnValue(true);
 
         component.takeoffMode = TakeoffMode.Favorites;
+        component.estimateLineItem = <any>{ id: 'exists' }
 
         component.ngOnInit();
         fixture.detectChanges();
@@ -1432,6 +1436,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(component.formCancelled).toBe(true);
         expect(component.isBottomPanelOpen).toBe(true);
+        expect(component.estimateLineItem).toEqual(<any>{});
       }));
 
       it('should busy the add takeoff panel after a line item is submitted', () => {
@@ -1692,7 +1697,7 @@ describe('GraphicalTakeoffComponent', () => {
     }));
 
     //setupSaveAnnotations
-    it('should clear line item, cancel takeoff, and toggle slider when the takeoff mode is existing custom item and set takeoff mode back to new custom item and saveAnnotationSuccess$ emits true', fakeAsync(() => {
+    it('should clear line item, reset estimateLineItem, cancel takeoff, and toggle slider when the takeoff mode is existing custom item and set takeoff mode back to new custom item and saveAnnotationSuccess$ emits true', fakeAsync(() => {
       const stateService = TestBed.inject(StateService);
       const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
 
@@ -1721,6 +1726,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
       expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
       expect(component.takeoffMode.toString()).toBe(TakeoffMode.NewCustomItem.toString());
+      expect(component.estimateLineItem).toEqual(<any>{});
     }));
   });
 
@@ -1861,6 +1867,52 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(onMeasureTypeChangedSpy).not.toHaveBeenCalled();
+    });
+
+    it('should NOT create an annotation group when the current annotation was set', () => {
+      const mockCustomItem = { itemDescription: 'Item 1', measureType: 'count' };
+      const stateService = TestBed.inject(StateService);
+      const createAnnotationGroupSpy = spyOn(stateService, 'createAnnotationGroup');
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      const annotationGroup: AnnotationGroup = <any>{
+        id: 'id',
+        drawingId: 'drawing-id',
+        estimateId: 'estimate-id',
+      };
+      stateService.currentAnnotation$ = of(annotationGroup);
+      component.selectedEstimateId = 'estimate-id';
+      component.activeDrawing = { id: 'drawing-id' };
+      component.newCustomItem = <any>{ id: 'custom-item-id' };
+
+      fixture.detectChanges();
+
+      component.handleCustomItemChanged(mockCustomItem);
+
+      expect(createAnnotationGroupSpy).not.toHaveBeenCalled();
+    });
+
+    it('should create an annotation group when current annotation is no set', () => {
+      const mockCustomItem = { itemDescription: 'Item 1', measureType: 'count' };
+      const stateService = TestBed.inject(StateService);
+      const createAnnotationGroupSpy = spyOn(stateService, 'createAnnotationGroup');
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      const onMeasureTypeChangedSpy = spyOn(component, 'onMeasureTypeChanged');
+      stateService.currentAnnotation$ = of(null);
+
+      component.selectedEstimateId = 'estimate-id';
+      component.activeDrawing = { id: 'drawing-id' };
+      component.newCustomItem = <any>{ id: 'custom-item-id' };
+
+      fixture.detectChanges();
+
+      component.handleCustomItemChanged(mockCustomItem);
+
+      expect(createAnnotationGroupSpy).toHaveBeenCalled();
     });
 
     it('should clear the quantity when the quantity is cleared in the custom item form', () => {
