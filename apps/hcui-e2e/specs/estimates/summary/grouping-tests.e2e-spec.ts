@@ -213,4 +213,49 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         })
     })
+
+    describe('US Mechanical Company - Full screen takeoff, Summary and grouping items tests', () => {
+        const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'GroupingSummaryTests', 'GroupingSummaryTests');
+        beforeAll(async () => {
+            await new NavigationHelper().DirectlyTo(PagesResources.Customers)
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
+            await new EstimatesHelper().createNewEstimate(testEstimate);
+            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, 'Fourth Bend SocketxSocket', '10.00', undefined, '2');
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, 'DI C153 Reducer MJxLEB', '10.00', undefined, '8x4');
+            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new AddGroupingContainerPage().groupByColumn(SummaryGroupByColumns.Supplier);
+            await browser.sleep(3000);
+        })
+
+        it('should display correct number of group header rows when grouped by a column', async () => {
+            expect(await new SummaryPage().gridUSMechanical.getNumberOfAllGroupHeaderRows()).toEqual(1);
+        })
+
+        it('should display correct column values for group header row when grouped by "Supplier"', async () => {
+            expect(await new SummaryPage().gridUSMechanical.getCellValuesForGroupHeaderRow('')).toEqual(
+                ['', '', '', '1,761.90', '24.825']);
+        })
+
+        it('should display correct grouped data rows when grouped by a column', async () => {
+            await new SummaryPage().gridUSMechanical.expandGroups('');
+            expect(await new SummaryPage().gridUSMechanical.getNumberOfAllDataRows()).toEqual(2);
+            expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(1, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem1);
+            expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(2, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem2);
+            expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(3, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem3);
+            await new SummaryPage().gridUK.collapseGroups('');
+        })
+
+        it('should display correct total price on the footer of the summary page', async () => {
+            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('$192.30');
+        })
+
+        it('should display correct total labor on the footer of the summary page', async () => {
+            expect(await new SummaryPage().getFooterLaborTotal()).toEqual('1.904');
+        })
+
+        afterAll(async () => {
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+        })
+    })
 })

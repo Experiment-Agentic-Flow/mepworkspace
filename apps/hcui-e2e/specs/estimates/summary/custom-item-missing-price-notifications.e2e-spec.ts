@@ -29,7 +29,7 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
     describe('Swiss Company - Full screen takeoff, Custom Item, missing price and summary tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateSwissFrench, 'MissingPriceNotificationTests', 'MissingPriceNotificationId');
         beforeAll(async () => {
-            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.SwissCompany);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.CHMech);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo('/estimate-takeoff');
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItemWith0Price);
@@ -74,7 +74,7 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
         const testEstimate = new NameHandler().generateUniqueName(estimateUK, 'MissingPriceNotificationTests', 'MissingPriceNotificationId');
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers)
-            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKCompany);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKMech);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo('/estimate-takeoff');
             await browser.sleep(1500);
@@ -120,8 +120,7 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'MissingPriceNotificationTests', 'MissingPriceNotificationId');
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers)
-            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
-            await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo('/estimate-takeoff');
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItemWith0Price);
@@ -161,4 +160,51 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
             await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         })
     })
+
+    describe('US Mechanical Company - Full screen takeoff, Custom Item, missing price and summary tests', () => {
+        const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'MissingPriceNotificationTests', 'MissingPriceNotificationId');
+        beforeAll(async () => {
+            await new NavigationHelper().DirectlyTo(PagesResources.Customers)
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
+            await new EstimatesHelper().createNewEstimate(testEstimate);
+            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItemWith0Price);
+            await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItemWith0Labor);
+            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+        })
+
+        it('should display correct missing price and labor notifications', async () => {
+            await new SummaryPage().clickNotificationsToolbarIcon();
+            expect(await new SummaryPage().getAllNotifications()).toEqual(jasmine.arrayContaining(['Missing Price\n1 item(s) without price\nView',
+                'Missing Labor\n1 item(s) without labor\nView']));
+            await new SummaryPage().clickNotificationsToolbarIcon();
+        })
+
+        it('should display correct number of rows when rows with missing price are filtered', async () => {
+            await new NotificationsHelper().showRowsWithNotifications(NotificationsFor.MissingPrice);
+            expect(await new SummaryPage().gridUSMechanical.getNumberOfAllDataRows()).toEqual(1);
+        })
+
+        it('should display correct rows rows with missing price are filtered', async () => {
+            await browser.sleep(1000);
+            expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForRow(1)).toEqual(Object.values(USCustomItemWith0Price).slice(0, 15));
+        })
+
+        it('should display correct number of rows when filter is removed', async () => {
+            await new NotificationsHelper().showAllRows(NotificationsFor.MissingPrice);
+            expect(await new SummaryPage().gridUSMechanical.getNumberOfAllDataRows()).toEqual(2);
+        })
+
+        it('should display correct rows when filter is removed', async () => {
+            await browser.sleep(2000);
+            expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForRow(1)).toEqual(Object.values(USCustomItemWith0Labor).slice(0, 15));
+            expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForRow(2)).toEqual(Object.values(USCustomItemWith0Price).slice(0, 15));
+        })
+
+        afterAll(async () => {
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+        })
+    })
+
+    
 })
