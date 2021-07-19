@@ -16,33 +16,32 @@ describe('EstimateTakeoffComponent', () => {
   let component: EstimateTakeoffComponent;
   let fixture: ComponentFixture<EstimateTakeoffComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      const estimateTakeoffFacadeStub = {
-        isAddTakeoffItemSliderOpened$: of(false),
-      };
+  beforeEach(async(() => {
+    const estimateTakeoffFacadeStub = {
+      isAddTakeoffItemSliderOpened$: of(false)
+    };
 
-      const stateStub = <any>{
-        featureFavoriteListMgmt$: of(true),
-        isSwissRegion$: of(false),
-      };
+    const stateStub = <any> {
+      featureFavoriteListMgmt$: of(true),
+      featureNewApplicationNavigation$: of(false),
+      isSwissRegion$: of(false)
+    };
 
-      TestBed.configureTestingModule({
-        imports: [
-          UiCommonTestDoublesModule,
-          RouterTestingModule,
-          HcuiEstimateTakeoffUiModule.forRoot(),
-          HttpClientTestingModule,
-          TranslocoModule,
-        ],
-        declarations: [EstimateTakeoffComponent],
-        providers: [
-          { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-          { provide: StateService, useFactory: () => stateStub },
-        ],
-      }).compileComponents();
-    })
-  );
+    TestBed.configureTestingModule({
+      imports: [
+        UiCommonTestDoublesModule,
+        RouterTestingModule,
+        HcuiEstimateTakeoffUiModule.forRoot(),
+        HttpClientTestingModule,
+        TranslocoModule
+      ],
+      declarations: [EstimateTakeoffComponent],
+      providers: [
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: StateService, useFactory: () => stateStub }
+      ]
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EstimateTakeoffComponent);
@@ -54,7 +53,23 @@ describe('EstimateTakeoffComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('showFavoritesTakeoff$', () => {
+  it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureNewApplicationNavigation$ = of(true);
+    const newNavigationValues = [];
+
+    const fixture = TestBed.createComponent(EstimateTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
+      newNavigationValues.push(value);
+      done();
+    });
+    expect(newNavigationValues.length).toBe(1);
+    expect(newNavigationValues[0]).toEqual(true);
+  });
+
+  describe('showFavoritesTakeoff$', () => { 
     [
       { hasFeature: true, expected: true },
       { hasFeature: false, expected: false },

@@ -345,5 +345,37 @@ describe('ContentSearchComponent', () => {
 
       expect(breadCrumbPanelComponent).toBeNull();
     });
+
+    it('should show the breadcrumb panel when there are filter categories selected and breadcrumbsEnabled is true', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
+
+      const searchFilterFacade = TestBed.inject(SearchFilterFacade);
+      searchFilterFacade.selectedFilterCategories$ = <any>of([{ filterHeading: 'test' }]);
+
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      testFixture.componentInstance.options.breadcrumbsEnabled = true;
+      testFixture.detectChanges();
+
+      const breadCrumbPanelComponent = testFixture.debugElement.query(By.directive(BreadcrumbPanelComponent));
+
+      expect(breadCrumbPanelComponent).not.toBeNull();
+    });
+
+    it('should hide the breadcrumb panel when there are filter categories selected and breadcrumbsEnabled is false', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
+
+      const searchFilterFacade = TestBed.inject(SearchFilterFacade);
+      searchFilterFacade.selectedFilterCategories$ = <any>of([{ filterHeading: 'test' }]);
+
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      testFixture.componentInstance.options.breadcrumbsEnabled = false;
+      testFixture.detectChanges();
+
+      const breadCrumbPanelComponent = testFixture.debugElement.query(By.directive(BreadcrumbPanelComponent));
+
+      expect(breadCrumbPanelComponent).toBeNull();
+    });
   });
 });

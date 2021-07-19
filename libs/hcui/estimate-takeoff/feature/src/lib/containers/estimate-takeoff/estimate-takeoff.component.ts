@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -16,13 +17,15 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   URL_ROOT = '/estimate-takeoff';
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   showFavoritesTakeoff$ = this.stateService.featureFavoriteListMgmt$;
+  isNewApplicationNavigationEnabled$: Observable<boolean>;
   activeToolbarItem = ToolbarOptions.AuditTrail;
 
   constructor(
     private router: Router,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private stateService: StateService
-  ) {}
+    private stateService: StateService) {
+      this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
+    }
 
   ngOnInit() {
     this.activeToolbarItem = <ToolbarOptions>this.router.url.split('/').pop();
