@@ -74,7 +74,6 @@ export class AppComponent implements OnInit, OnDestroy {
           this.isGainsightIconHidden = false;
           this.isSettingsCogHidden = false;
         }
-        //navEvent.url === '/customers' ? this.isNewNavTopBar = true : this.isNewNavTopBar = false;
         this.routesWithNewNavTopBar.includes(navEvent.url) ? this.isNewNavTopBar = true : this.isNewNavTopBar = false;
       });
 
