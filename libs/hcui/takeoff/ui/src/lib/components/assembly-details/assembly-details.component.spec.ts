@@ -90,7 +90,7 @@ describe('AssemblyDetailsComponent', () => {
     expect(component.gridOptions.editing.mode).toEqual('cell');
     expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
     expect(component.gridOptions.noDataText).toEqual('No assembly items found.');
-    expect(component.gridOptions.keyExpr).toEqual('itemId');
+    expect(component.gridOptions.keyExpr).toEqual('id');
     expect(component.gridOptions.selection.showRowSelector).toEqual(true);
   });
 
@@ -213,7 +213,7 @@ describe('AssemblyDetailsComponent', () => {
       component.deselectRow = of(false);
 
       fixture.detectChanges();
-      
+
       subject.onRowUpdated(rowUpdateArgs);
 
       expect(spyItemChanged).toHaveBeenCalledWith(rowUpdateArgs.data);
@@ -454,7 +454,7 @@ describe('AssemblyDetailsComponent', () => {
     component.isCustomizeAssemblyEnabled = true;
     component.gridOptions.dataSource = <any>[{}, {}];
     component.deselectRow = of(true);
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() { } } } };
     const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
     fixture.detectChanges();
