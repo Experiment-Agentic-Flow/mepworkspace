@@ -214,6 +214,19 @@ describe('EstimateTakeoff Reducer', () => {
 
       expect(updatedState.isAddTakeoffSliderOpened).toBeTruthy();
     });
+
+    it('should set  setLineItemDescriptionUniqueError and isEstimateItemError to true when setLineItemDescriptionAlreadyExists is invoked with true', () => {
+      const action = EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({isError:true});
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        selectedEstimateLineItem: <any>{},
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.isLineItemDescriptionUniqueError).toBe(true);
+      expect(updatedState.isEstimateItemError).toBe(true);
+    });
   });
 
   it('should set the isEstimateItemCreated and isEstimateItemError on false when createLineItem()', () => {

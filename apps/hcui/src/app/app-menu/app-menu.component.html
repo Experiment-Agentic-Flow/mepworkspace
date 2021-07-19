@@ -7,24 +7,23 @@
       <span class="expanded-container" [ngClass]="expanded ? 'menu-expanded' : ''">
         <span class="menu-text">{{ menuTop.text }} </span>
         <i class="menu-toggle-arrow center" [ngClass]="!expanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_up'"></i>
-        <ul class="menu-children">
-          <li class="sub-menu" *ngFor="let children of menuTop.items">
-            <a *ngIf="expanded" routerLink="{{children.link }}" id="{{children.id}}" >
-              <div class="menu-item-content">
-                <span class="menu-text sub-menu-text menu-text-children">{{ children.text }}</span>
-              </div>
-            </a>
-            <!-- <dx-tooltip target="#{{children.id}}" position="right" showEvent="dxhoverstart" hideEvent="dxhoverend" (onShowing)="onShowing($event)">
-              <div *dxTemplate="let data of 'content'">
-                <p>{{children.text}}</p>
-              </div>
-            </dx-tooltip> -->
-
-          </li>
-        </ul>
       </span>
     </div>
+    <ul class="menu-children">
+      <li class="sub-menu" *ngFor="let children of menuTop.items">
+        <a *ngIf="expanded" routerLink="{{children.link }}" id="{{children.id}}" >
+          <div class="menu-item-content">
+            <span class="menu-text sub-menu-text menu-text-children">{{ children.text }}</span>
+          </div>
+        </a>
+        <!-- <dx-tooltip target="#{{children.id}}" position="right" showEvent="dxhoverstart" hideEvent="dxhoverend" (onShowing)="onShowing($event)">
+          <div *dxTemplate="let data of 'content'">
+            <p>{{children.text}}</p>
+          </div>
+        </dx-tooltip> -->
 
+      </li>
+    </ul>
     <a *ngIf="menuTop.items.length == 0" routerLink="{{menuTop.link }}" id="{{menuTop.id}}">
       <div class="menu-item-content center">
         <span class="menu-icon"
