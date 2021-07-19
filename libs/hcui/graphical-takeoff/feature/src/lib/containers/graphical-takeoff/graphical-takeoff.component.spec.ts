@@ -463,18 +463,21 @@ describe('GraphicalTakeoffComponent', () => {
     it('should set activeBottomPanel to search on onTakeOffToolbarSearch call and set addCustomItemSliderOpen to false', () => {
       component.activeBottomPanel = null;
       component.addCustomItemSliderOpen = true;
+      component.contentSearchOptions.breadcrumbsEnabled = false;
       spyOn(component, 'initializeContentSearch');
 
       component.onTakeOffToolbarSearch();
 
       expect(component.activeBottomPanel).toBe('search');
       expect(component.addCustomItemSliderOpen).toBe(false);
+      expect(component.contentSearchOptions.breadcrumbsEnabled).toBe(true);
       expect(component.initializeContentSearch).toHaveBeenCalled();
     });
 
     it('should set activeBottomPanel to favoritesTakeoff on onTakeOffToolbarFavoritesTakeoff call, set addCustomItemSliderOpen to false, and close wbs slider', () => {
       component.activeBottomPanel = null;
       component.addCustomItemSliderOpen = true;
+      component.contentSearchOptions.breadcrumbsEnabled = true;
       spyOn(component, 'toggleManageWbsSlider');
       spyOn(component, 'initializeContentSearch');
 
@@ -482,6 +485,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.activeBottomPanel).toBe('favoritesTakeoff');
       expect(component.addCustomItemSliderOpen).toBe(false);
+      expect(component.contentSearchOptions.breadcrumbsEnabled).toBe(false);
       expect(component.toggleManageWbsSlider).toHaveBeenCalledWith(false);
       expect(component.initializeContentSearch).toHaveBeenCalled();
     });
@@ -1867,6 +1871,52 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(onMeasureTypeChangedSpy).not.toHaveBeenCalled();
+    });
+
+    it('should NOT create an annotation group when the current annotation was set', () => {
+      const mockCustomItem = { itemDescription: 'Item 1', measureType: 'count' };
+      const stateService = TestBed.inject(StateService);
+      const createAnnotationGroupSpy = spyOn(stateService, 'createAnnotationGroup');
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      const annotationGroup: AnnotationGroup = <any>{
+        id: 'id',
+        drawingId: 'drawing-id',
+        estimateId: 'estimate-id',
+      };
+      stateService.currentAnnotation$ = of(annotationGroup);
+      component.selectedEstimateId = 'estimate-id';
+      component.activeDrawing = { id: 'drawing-id' };
+      component.newCustomItem = <any>{ id: 'custom-item-id' };
+
+      fixture.detectChanges();
+
+      component.handleCustomItemChanged(mockCustomItem);
+
+      expect(createAnnotationGroupSpy).not.toHaveBeenCalled();
+    });
+
+    it('should create an annotation group when current annotation is no set', () => {
+      const mockCustomItem = { itemDescription: 'Item 1', measureType: 'count' };
+      const stateService = TestBed.inject(StateService);
+      const createAnnotationGroupSpy = spyOn(stateService, 'createAnnotationGroup');
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      const onMeasureTypeChangedSpy = spyOn(component, 'onMeasureTypeChanged');
+      stateService.currentAnnotation$ = of(null);
+
+      component.selectedEstimateId = 'estimate-id';
+      component.activeDrawing = { id: 'drawing-id' };
+      component.newCustomItem = <any>{ id: 'custom-item-id' };
+
+      fixture.detectChanges();
+
+      component.handleCustomItemChanged(mockCustomItem);
+
+      expect(createAnnotationGroupSpy).toHaveBeenCalled();
     });
 
     it('should clear the quantity when the quantity is cleared in the custom item form', () => {

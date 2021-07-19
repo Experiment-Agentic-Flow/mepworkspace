@@ -481,7 +481,7 @@
         "totalIndirectLaborCost": "Total Indirect Labour Cost",
         "deleteIndirectLabor": "Delete Indirect Labour"
       },
-      "backToLabor":"Bact to Labour"
+      "backToLabor": "Bact to Labour"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Add Sub-contractor Group",
@@ -738,7 +738,8 @@
       "addAssemblyItem": "Add Assembly Item",
       "deleteAssemblyItem": "Delete Assembly Item",
       "selectRowToDelete": "To delete an item, select a row first",
-      "listCannotBeEmpty": "Assembly item list cannot be empty"
+      "listCannotBeEmpty": "Assembly item list cannot be empty",
+      "descriptionRequired": "Description is required"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
@@ -1223,7 +1224,8 @@
     "itemDescriptionPlaceholder": "Enter Description",
     "itemNameRequired": "Description is required",
     "catalogNumber": "Catalogue Number",
-    "catalogNumberPlaceholder": "Enter catalogue number"
+    "catalogNumberPlaceholder": "Enter catalogue number",
+    "itemDescriptionMustBeUnique": "Please enter a unique item description"
   },
   "itemDetails": {
     "detailsSectionHeader": "Details",
@@ -1635,5 +1637,9 @@
     "polarAngles": "Polar Angles",
     "polarCountEnabled": "Turn Polar Mode off while counting",
     "polarAngleRequired": "Polar Angle is required"
+  },
+  "symbolPoints": {
+    "symbolPoints": "Symbol Points",
+    "applyChanges": "Apply Changes"
   }
 }
