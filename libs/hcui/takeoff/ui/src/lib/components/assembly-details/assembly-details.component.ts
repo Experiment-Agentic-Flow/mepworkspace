@@ -53,7 +53,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
   constructor(private columnDefinitions: AssemblyItemsGridDefinition, private translocoService: TranslocoService) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
-      keyExpr: 'itemId',
+      keyExpr: 'id',
     });
   }
 
