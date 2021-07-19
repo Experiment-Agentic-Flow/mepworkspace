@@ -27,6 +27,9 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
   }
   toggleExpanded = () => {
     this.expanded = !this.expanded;
+    setTimeout(() => {
+      this.setDefaultActiveElement();
+    }, 300);
   };
 
   setDefaultActiveElement() {
@@ -72,31 +75,47 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
         this.setActiveElement(document.getElementById('menuContacts'));
         break;
       case 'labor':
-        //this.setActiveElement(document.getElementById('menuLabor'));
-        this.setActiveElement(document.getElementById('menuCloseout'));
+        if (this.expanded) {
+          this.setActiveElement(document.getElementById('menuLabor'));
+        } else {
+          this.setActiveElement(document.getElementById('menuCloseout'));
+        }
         break;
       case 'general-expenses':
-        //this.setActiveElement(document.getElementById('menuGeneralExpenses'));
-        this.setActiveElement(document.getElementById('menuCloseout'));
+        if (this.expanded) {
+          this.setActiveElement(document.getElementById('menuGeneralExpenses'));
+        } else {
+          this.setActiveElement(document.getElementById('menuCloseout'));
+        }
         break;
 
       case 'rental-equipment':
-        //this.setActiveElement(document.getElementById('menuRentalEquipment'));
-        this.setActiveElement(document.getElementById('menuCloseout'));
+        if (this.expanded) {
+          this.setActiveElement(document.getElementById('menuRentalEquipment'));
+        } else {
+          this.setActiveElement(document.getElementById('menuCloseout'));
+        }
         break;
       case 'sub-contractors':
-        //this.setActiveElement(document.getElementById('menuSubContractors'));
-        this.setActiveElement(document.getElementById('menuCloseout'));
+        if (this.expanded) {
+          this.setActiveElement(document.getElementById('menuSubContractors'));
+        } else {
+          this.setActiveElement(document.getElementById('menuCloseout'));
+        }
         break;
       case 'final-pricing':
-        //this.setActiveElement(document.getElementById('menuFinalPricing'));
-        this.setActiveElement(document.getElementById('menuCloseout'));
+        if (this.expanded) {
+          this.setActiveElement(document.getElementById('menuFinalPricing'));
+        } else {
+          this.setActiveElement(document.getElementById('menuCloseout'));
+        }
         break;
       case 'closeout':
         this.setActiveElement(document.getElementById('menuCloseout'));
         break;
     }
   }
+
   setActiveElement(element: Element) {
     const active = document.getElementsByClassName('menu-active')[0];
     if (active) {
