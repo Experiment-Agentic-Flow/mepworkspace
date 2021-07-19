@@ -104,9 +104,9 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   }
 
   endEditAssemblyDescription() {
-    this.assemblyDescriptionControl.setValue(this.assemblyDescriptionControl.value.trim());
-    this.estimateLineItem.itemDescription = this.assemblyDescriptionControl.value;
-    this.estimateLineItemDescriptionChanged.emit(this.estimateLineItem.itemDescription);
+    const trimmedDescription = this.assemblyDescriptionControl.value.trim();
+    this.assemblyDescriptionControl.setValue(trimmedDescription);
+    this.estimateLineItemDescriptionChanged.emit(trimmedDescription);
   }
 
   onQuantityEdited(quantity: number) {
