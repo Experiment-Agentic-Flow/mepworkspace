@@ -170,7 +170,7 @@ describe('GraphicalTakeoffEffects', () => {
       spyOn(mockAnnotationsService, 'saveAnnotationGroup').and.returnValue(of(<any>{}));
 
       const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error')
+      spyOn(toastService, 'error');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.saveAnnotations(),
@@ -229,6 +229,50 @@ describe('GraphicalTakeoffEffects', () => {
       expect(mockAnnotationsService.saveAnnotationGroup).not.toHaveBeenCalled();
       expect(annotationsFacade.persistAnnotation).not.toHaveBeenCalled();
       expect(toastService.error).toHaveBeenCalledWith('Failed create takeoff.');
+    });
+
+    it('should return saveAnnotation action even if there are no annotation to be saved when isLineItemCreated returns true', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+
+      estimateTakeoffFacade.isLineItemError$ = new BehaviorSubject(false).asObservable();
+      estimateTakeoffFacade.isLineItemCreated$ = new BehaviorSubject(true).asObservable();
+      annotationsFacade.currentAnnotation$ = of(<any>{ annotations: [] });
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.saveAnnotations(),
+      });
+
+      expect(effects.saveAnnotations$).toBeObservable(
+        hot('a', {
+          a: GraphicalTakeoffActions.saveAnnotationsSuccess({
+            data: true,
+          }),
+        })
+      );
+    });
+
+    it('should return saveAnnotationsFailure action  if there are no annotation to be saved and  isLineItemCreated returns false', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+
+      estimateTakeoffFacade.isLineItemError$ = new BehaviorSubject(true).asObservable();
+      estimateTakeoffFacade.isLineItemCreated$ = new BehaviorSubject(false).asObservable();
+      annotationsFacade.currentAnnotation$ = of(<any>{ annotations: [] });
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.saveAnnotations(),
+      });
+
+      expect(effects.saveAnnotations$).toBeObservable(
+        hot('a', {
+          a: GraphicalTakeoffActions.saveAnnotationsFailure({
+            error: null,
+          }),
+        })
+      );
     });
   });
   //end describe saveAnnotations$
