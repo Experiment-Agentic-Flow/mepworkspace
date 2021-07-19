@@ -7,7 +7,7 @@ import * as PagesResources from '../../../common/resources/pages/pages.resources
 import { HeaderPage } from '../../../page-models/common/header.page';
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import { NameHandler } from "../../../common/handlers/name-handler";
-import { SwissCustomItem1, UKCustomItem1, USCustomItem1 } from "../../../common/data-setup/estimates/takeoff/custom-item.data";
+import { SwissCustomItem1, UKCustomItem1, USCustomItem1, USMechCustomItem1 } from "../../../common/data-setup/estimates/takeoff/custom-item.data";
 import { CreateCustomItemHelper } from "../../../common/helpers/estimates/takeoff/create-custom-item.helper";
 import { SummaryPage } from "../../../page-models/estimates/summary/summary.page";
 import { EstimateTakeoffPage } from "../../../page-models/estimates/takeoff/estimate-takeoff.page";
@@ -28,7 +28,7 @@ describe('Full screen takeoff , Custom Item and Summary Tests', () => {
     describe('Swiss Company - Full screen takeoff, Custom Item and Summary Tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateSwissFrench, 'CustomItemTests', 'CustomItemsId');
         beforeAll(async () => {
-            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.SwissCompany);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.CHMech);
             await new EstimatesHelper().createNewEstimate(testEstimate);
         })
 
@@ -53,7 +53,7 @@ describe('Full screen takeoff , Custom Item and Summary Tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUK, 'CustomItemTests', 'CustomItemsId');
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
-            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKCompany);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKMech);
             await new EstimatesHelper().createNewEstimate(testEstimate);
         })
 
@@ -77,7 +77,7 @@ describe('Full screen takeoff , Custom Item and Summary Tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'CustomItemTests', 'CustomItemsId');
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
-            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
         })
@@ -92,6 +92,31 @@ describe('Full screen takeoff , Custom Item and Summary Tests', () => {
             await browser.sleep(1500);
             const cellValuesForRow = await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(0);
             expect(cellValuesForRow).toEqual(Object.values(USCustomItem1).slice(0,15));
+        })
+
+        afterAll(async ()=>{
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+        })
+    })
+
+    describe('US Mechanical Company - Full screen takeoff, Custom Item and Summary Tests', () => {
+        const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'CustomItemTests', 'CustomItemsId');
+        beforeAll(async () => {
+            await new NavigationHelper().DirectlyTo(PagesResources.Customers);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
+            await new EstimatesHelper().createNewEstimate(testEstimate);
+        })
+
+        beforeEach(async ()=>{
+            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new CreateCustomItemHelper().createAndTakeoffCustomItem(USMechCustomItem1);
+        })
+
+        it('should display correct column values on summary page of custom item - takeoff from full screeen takeoff page', async () => {
+            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await browser.sleep(1500);
+            const cellValuesForRow = await new SummaryPage().gridUSMechanical.getAllCellValuesForRow(0);
+            expect(cellValuesForRow).toEqual(Object.values(USMechCustomItem1).slice(0,15));
         })
 
         afterAll(async ()=>{
