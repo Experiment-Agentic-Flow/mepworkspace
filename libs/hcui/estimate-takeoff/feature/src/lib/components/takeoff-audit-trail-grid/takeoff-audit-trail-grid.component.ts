@@ -67,6 +67,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.paging.pageSize = 100;
+    this.gridOptions.allowColumnReordering = true;
 
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
