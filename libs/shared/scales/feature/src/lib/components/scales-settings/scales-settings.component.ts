@@ -32,13 +32,13 @@ export class ScalesSettingsComponent implements OnInit {
   private configureGridOptions() {
     this.gridOptions = this.scalesGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
-    this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.sorting.mode="single"
-    this.gridOptions.remoteOperations = true;
-    this.gridOptions.paging.pageSize = 100;
+    this.gridOptions.scrolling.showScrollbar = 'onScroll';
+    this.gridOptions.sorting.mode ="single"
     this.gridOptions.paging.enabled = true;
+    this.gridOptions.paging.pageSize = 10;
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.hoverStateEnabled = true;
+    this.gridOptions.rowAlternationEnabled = true;
     }
 
 }

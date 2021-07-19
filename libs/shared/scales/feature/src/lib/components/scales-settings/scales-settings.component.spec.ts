@@ -81,11 +81,10 @@ describe('ScalesComponent', () => {
           mode: "single"
         },
         scrolling: {
-          showScrollbar: "onHover"
+          showScrollbar: "onScroll"
         },
-        remoteOperations: true,
         paging: {
-          pageSize: 100,
+          pageSize: 10,
           enabled: true
         },
         wordWrapEnabled: false,
