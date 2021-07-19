@@ -6,23 +6,16 @@ import {
   EstimateLineItemCreationConfig,
   WbsNode,
 } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { hot } from 'jasmine-marbles/es6';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
-import {
-  EstimateLineItemService,
-  EstimateTakeoffConfig,
-  EstimateTakeoffFacade,
-} from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { ToastService } from '@hcworkspace/utils-common';
-import { MockService } from 'ng-mocks';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
@@ -69,11 +62,6 @@ describe('GraphicalTakeoffStateService', () => {
       createAnnotationGroup(payload: any) {},
     };
 
-    const annotationsService = {
-      saveAnnotationGroup(item) {},
-      updateAnnotationsOnScaleChange(drawingId, scaleMultiplier) {},
-    };
-
     const estimateLineItemService = {
       createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {},
       deleteEstimateLineItem(lineItemId) {},
@@ -97,12 +85,16 @@ describe('GraphicalTakeoffStateService', () => {
       toggleManageWbsSlider() {},
     };
 
+    const estimateItemHelperStub: EstimateItemHelper = <any>{
+      addEstimateItem() {},
+      buildItemWbsMetadata() {},
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         GraphicalTakeoffStateService,
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
-        { provide: AnnotationsService, useFactory: () => annotationsService },
         { provide: ContentProviderFactory, useValue: {} },
         { provide: ContentViewTypeService, useValue: {} },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
@@ -110,13 +102,14 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: DrawingsStateService, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemService },
-        { provide: EstimateTakeoffConfig, useValue: {} },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
-        { provide: TakeoffFacade, useValue: {} },
-        { provide: ToastService, useValue: MockService(ToastService) },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
+        {
+          provide: EstimateItemHelper,
+          useFactory: () => estimateItemHelperStub,
+        },
       ],
     });
   });
