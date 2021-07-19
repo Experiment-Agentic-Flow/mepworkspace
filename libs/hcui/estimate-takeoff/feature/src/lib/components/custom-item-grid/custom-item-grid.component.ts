@@ -1,11 +1,13 @@
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import {
-  defaultPrimaryButtonToolbarItem,
-  defaultSecondaryButtonToolbarItem,
   MEPGridComponent,
   MEPGridOptions,
-} from '@hcworkspace/hcui/shared/ui';
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  defaultPrimaryButtonToolbarItem,
+  defaultSecondaryButtonToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
 import { StateService } from '../../application-services/state.service';
 import { map, take, takeWhile } from 'rxjs/operators';
