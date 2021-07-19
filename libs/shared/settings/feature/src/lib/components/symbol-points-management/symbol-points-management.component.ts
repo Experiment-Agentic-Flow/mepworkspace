@@ -10,7 +10,6 @@ import ArrayStore from 'devextreme/data/array_store';
 })
 export class SymbolPointsManagementComponent implements OnInit {
   selectedSymbolPointIds$;
-  symbolPointsDataSource: DataSource;
   dataSource$;
   constructor(private stateService: StateService) {}
 

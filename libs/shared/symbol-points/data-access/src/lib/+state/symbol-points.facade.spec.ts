@@ -22,19 +22,18 @@ describe('SymbolPointsFacade', () => {
 
   describe('allSymbolPoints$', () => {
     it('should return the allSymbolPoints$', () => {
-      const isLoading = false;
+      const symbolPoints = [<any>{id: '1'}];
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
         if (selector === symbolPointsQuery.getSymbolPoints) {
-          return of(false);
+          return of(symbolPoints);
         }
         return EMPTY;
       });
-
       const subject = TestBed.inject(SymbolPointsFacade);
       const emits = [];
       subject.allSymbolPoints$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(isLoading);
+      expect(emits[0]).toEqual(symbolPoints);
     });
   });
 
