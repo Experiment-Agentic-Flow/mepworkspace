@@ -77,6 +77,12 @@ export const AssembliesTest1Data = {
     GroupedBySupplierSummaryItem3: ['Washers', '046009', 'Fender Washer - Plated Steel', '3/8" x 1-1/4"',
         'Powers Fasteners - Powers Fasteners', '', '8.00', '5.27', '1.000', '5.27', '1.600', '100', '0.42', '0.128'],
 
+     // For US Mechanical from Building Data   
+    GroupedBySupplierSummaryItem4: ['Elbow', 'L181', 'Fourth Bend SocketxSocket', '2',
+        'Enfield', '', '10.00', '176.19', '1.000', '176.19', '0.315', '1E', '1,761.90', '3.150'],
+    GroupedBySupplierSummaryItem5: ['Reducer', 'N/A', 'DI C153 Reducer MJxLEB', '8x4',
+        'Metalfit', '', '10.00', '0.00', '', '0.00', '2.168', '1E', '0.00', '21.68'],   
+
     RolledUpSummaryItem1: ['Beam Clamps', 'BH-502', 'Beam Clamp w/ Threaded Hole - Malleable', '3/8-16',
         'Emerson Electric - Appleton', '', '', '60.00', '1,061.62', '1.000', '1,061.62', '8.000', '100', '636.97', '4.800'],
     //RolledUpSummaryItem2.TotalPrice = 5.93 ?? HON-8559

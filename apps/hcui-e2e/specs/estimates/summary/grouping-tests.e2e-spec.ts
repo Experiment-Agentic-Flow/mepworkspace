@@ -240,10 +240,10 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         it('should display correct grouped data rows when grouped by a column', async () => {
             await new SummaryPage().gridUSMechanical.expandGroups('');
             expect(await new SummaryPage().gridUSMechanical.getNumberOfAllDataRows()).toEqual(2);
-            expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(1, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem1);
-            expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(2, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem2);
-            expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(3, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem3);
-            await new SummaryPage().gridUK.collapseGroups('');
+            // For US Mechanical from Building Data
+            expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(1, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem4);
+            expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(2, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem5);
+            await new SummaryPage().gridUSMechanical.collapseGroups('');
         })
 
         it('should display correct total price on the footer of the summary page', async () => {
