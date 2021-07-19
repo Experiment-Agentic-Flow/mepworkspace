@@ -5884,6 +5884,38 @@
         }
       }
     },
+    "shared-symbol-points-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/symbol-points/data-access",
+      "sourceRoot": "libs/shared/symbol-points/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/symbol-points/data-access/tsconfig.lib.json",
+              "libs/shared/symbol-points/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/symbol-points/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/symbol-points/data-access/src/test.ts",
+            "tsConfig": "libs/shared/symbol-points/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/symbol-points/data-access/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-symbol-points-data-access"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
     "shared-user-interface-mep-grid": {
       "projectType": "library",
       "root": "libs/shared/user-interface/mep-grid",
