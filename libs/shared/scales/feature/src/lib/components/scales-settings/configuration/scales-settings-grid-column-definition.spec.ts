@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { ScalesGridColumnDefinition } from './scales-grid-column-definition';
+import { ScalesSettingsGridColumnDefinition } from './scales-settings-grid-column-definition';
 
-describe('ScalesGridColumnDefinition', () => {
+describe('ScalesSettingsGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      providers: [ScalesGridColumnDefinition],
+      providers: [ScalesSettingsGridColumnDefinition],
     });
   });
 
@@ -24,7 +24,7 @@ describe('ScalesGridColumnDefinition', () => {
           return <any>'caption';
         };
 
-        const definitions = TestBed.inject(ScalesGridColumnDefinition);
+        const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
          Object.keys(testData.expected).forEach((key) => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
@@ -34,14 +34,14 @@ describe('ScalesGridColumnDefinition', () => {
   describe('calculateCellValue', () => {
     it(`should set the  screenLength based on the rowsdata`, () => {
       const screenLength = "5 Inches"
-      const definitions = TestBed.inject(ScalesGridColumnDefinition);
+      const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
 
       expect(definitions['screenLength'].calculateCellValue({screenLength:"5" ,screenLengthUoM:"Inches"})).toEqual(screenLength);
     });
 
     it(`should set the item drawingLength based on the rowsdata`, () => {
       const drawingLength = "5 Meters"
-      const definitions = TestBed.inject(ScalesGridColumnDefinition);
+      const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
 
       expect(definitions['drawingLength'].calculateCellValue({drawingLength:"5" ,drawingUoM:"Meters"})).toEqual(drawingLength);
     });

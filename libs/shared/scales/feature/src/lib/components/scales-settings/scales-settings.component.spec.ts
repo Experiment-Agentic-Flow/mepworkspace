@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs/internal/observable/of';
-import { ScalesComponent } from './scales.component';
+import { ScalesSettingsComponent } from './scales-settings.component';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { ScalesGridConfig } from './configuration/scales-grid.config';
+import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.config';
 
 describe('ScalesComponent', () => {
-  let component: ScalesComponent;
-  let fixture: ComponentFixture<ScalesComponent>;
+  let component: ScalesSettingsComponent;
+  let fixture: ComponentFixture<ScalesSettingsComponent>;
    const scalesFacadetub = {
     isScalesLoading$: of(),
     scales$: of(),
@@ -44,11 +44,11 @@ describe('ScalesComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [ScalesComponent],
+      declarations: [ScalesSettingsComponent],
       providers: [
         { provide: ScalesFacade, useFactory: () => scalesFacadetub },
         { provide: TranslocoService },
-        { provide: ScalesGridConfig, useFactory: () => scalesGridConfigMock }
+        { provide: ScalesSettingsGridConfig, useFactory: () => scalesGridConfigMock }
       ]
 
     })
@@ -56,7 +56,7 @@ describe('ScalesComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ScalesComponent);
+    fixture = TestBed.createComponent(ScalesSettingsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -65,7 +65,7 @@ describe('ScalesComponent', () => {
     expect(component).toBeTruthy();
   });
   beforeEach(() => {
-    fixture = TestBed.createComponent(ScalesComponent);
+    fixture = TestBed.createComponent(ScalesSettingsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -109,7 +109,7 @@ describe('ScalesComponent', () => {
     const scalesFacade = TestBed.inject(ScalesFacade);
     scalesFacade.scales$ = of([{ id: 132557, name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: "Meters", category: "Metric" }])
    
-    const fixture = TestBed.createComponent(ScalesComponent);
+    const fixture = TestBed.createComponent(ScalesSettingsComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
     scalesFacade.scales$.subscribe(data=>{
