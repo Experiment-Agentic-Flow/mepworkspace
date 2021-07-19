@@ -246,7 +246,7 @@ describe('EstimateTakeoffFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
-    const assemblyItem: EstimateLineItem =  <any>{};
+    const assemblyItem: EstimateLineItem = <any>{};
 
     subject.updateAssemblyItem(assemblyItem);
 
@@ -255,12 +255,24 @@ describe('EstimateTakeoffFacade', () => {
     );
   });
 
+  it('setLineItemDescriptionAlreadyExists should dispatch an action to set the setIsLineItemDescriptionUniqueError for creating new custom item', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.setIsLineItemDescriptionUniqueError(true);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true })
+    );
+  });
+
   it('deleteAssemblyItem should dispatch an action with deleted assemblyItem', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
-    const deletedAssemblyItem: EstimateLineItem =  <any>{};
+    const deletedAssemblyItem: EstimateLineItem = <any>{};
 
     subject.deleteAssemblyItem(deletedAssemblyItem);
 

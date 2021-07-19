@@ -23,6 +23,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
   featureWbs: boolean;
+  featureCustomizeAssembly: boolean;
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
   isBaseManageWbsEnabled$: Observable<boolean>;
@@ -104,12 +105,11 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
 
-    this.isSliderOpened$
-      .pipe(
-        takeWhile(() => this.alive),
-        pairwise(),
-        filter((wasOpen, isOpen) => wasOpen && !isOpen)
-      )
+    this.isSliderOpened$.pipe(
+      takeWhile(() => this.alive),
+      pairwise(),
+      filter((wasOpen, isOpen) => wasOpen && !isOpen)
+    )
       .subscribe(() => {
         this.contentSearchOptions.api?.clearSelectedResults();
       });

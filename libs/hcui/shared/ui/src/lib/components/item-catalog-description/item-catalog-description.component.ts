@@ -24,6 +24,8 @@ export class ItemCatalogDescriptionComponent implements OnInit, AfterViewInit, O
 
   @Input() form: FormGroup;
   @Input() isFormSubmitted: boolean;
+  @Input() isLineItemDescriptionUniqueError = false;
+
 
   @Output() itemDescriptionChanged: EventEmitter<string> = new EventEmitter<string>();
   constructor() {

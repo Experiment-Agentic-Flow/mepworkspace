@@ -1,0 +1,21 @@
+.symbol-points-section{
+    .symbol-points{
+        display: inline-flex;
+        width: 100%;
+        margin: 10px;
+        .show-on-symbolpoint{
+            height: 25px;
+            width: 45px;
+            margin: 0 5px;
+        }
+    }
+}
+:host ::ng-deep #symbolPointList .dx-list-item {
+    float: left;
+    width: 33%;
+    border: none !important;
+}
+
+:host ::ng-deep #symbolPointList .dx-list-search{
+    width: 200px;
+}

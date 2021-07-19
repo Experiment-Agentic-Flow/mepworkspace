@@ -16,7 +16,7 @@
       #takeofftoolbar
       [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isSliderOpened$ | async)"
       [(activeToolbarItem)]="activeToolbarItem"
-      [showNextButton]="true"
+      [showNextButton]="!(isNewApplicationNavigationEnabled$ | async)"
       [nextButtonText]="t('nextSummary')"
       [nextButtonRouterLink]="summaryRouterLink"
       [showFavoritesTakeoff]="showFavoritesTakeoff$ | async"
