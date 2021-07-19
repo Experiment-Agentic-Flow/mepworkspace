@@ -94,6 +94,21 @@ describe('AppMenuComponent', () => {
 
       expect(setActiveSpy).not.toHaveBeenCalled();
     });
+
+    using
+      .cases('labor', 'general-expenses', 'rental-equipment', 'sub-contractors', 'final-pricing')
+      .it('should call setActiveElement for submenu when is expanded', (value) => {
+        const fixture = TestBed.createComponent(AppMenuComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.activeMenuItem = value;
+        component.expanded = true;
+        const setActiveSpy = spyOn(component, 'setActiveElement');
+
+        component.setDefaultActiveElement();
+
+        expect(setActiveSpy).toHaveBeenCalled();
+      });
   });
 
   describe('setActiveElement', () => {
