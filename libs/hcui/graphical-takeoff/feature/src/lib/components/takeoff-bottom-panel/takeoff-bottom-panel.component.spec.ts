@@ -124,6 +124,14 @@ describe('GraphicalPanelBottomComponent', () => {
   });
 
   describe('custom item', () => {
+    it('handleCreateCustomItem should emit createCustomItem event', () => {
+      spyOn(component.createCustomItem, 'emit');
+
+      component.handleCreateCustomItem();
+
+      expect(component.createCustomItem.emit).toHaveBeenCalled();
+    });
+
     it('handleCustomItemQuantityCleared should emit customItemQuantityCleared event', () => {
       spyOn(component.customItemQuantityCleared, 'emit');
       component.handleCustomItemQuantityCleared();

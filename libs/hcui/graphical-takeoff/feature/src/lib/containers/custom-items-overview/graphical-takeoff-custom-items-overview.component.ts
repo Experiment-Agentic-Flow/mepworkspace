@@ -54,6 +54,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
   @Output() customItemMeasureTypeChanged = new EventEmitter<any>();
   @Output() customItemSelected = new EventEmitter<EstimateLineItem>();
   @Output() customItemFormCancelled = new EventEmitter();
+  @Output() createCustomItem = new EventEmitter();
 
   constructor(private stateService: StateService) {}
 
@@ -149,6 +150,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
   onCreateCustomItem() {
     this.isCustomItemSliderOpened = true;
     this.stateService.setIsLineItemDescriptionUniqueError(false);
+    this.createCustomItem.emit();
   }
 
   toggleManageWbsSlider(isOpened: boolean) {
