@@ -115,7 +115,20 @@ describe('EstimateTakeoffFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.createLineItem({ item: estimateItem }));
   });
 
-  it('updateLineItemQuantity() should dispatch a updateLineItemQuantity() action to update the EstimateLineItem', () => {
+  it('updateLineItemDescription() should dispatch an updateLineItemDescription() action to update the EstimateLineItem', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const estimateItem: EstimateLineItem = <any>{};
+    subject.updateSelectedLineItemDescription('New description');
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.updateSelectedLineItemDescription({ description: 'New description' })
+    );
+  });
+
+  it('updateLineItemQuantity() should dispatch an updateLineItemQuantity() action to update the EstimateLineItem', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);

@@ -54,6 +54,11 @@ export const setSelectedLineItemMeasureType = createAction(
   props<{ measureType: string }>()
 );
 
+export const updateSelectedLineItemDescription = createAction(
+  '[EstimateTakeoff] Update Selected Line Item Description',
+  props<{ description: string }>()
+);
+
 export const updateSelectedLineItemQuantity = createAction(
   '[EstimateTakeoff] Update Selected Line Item Quantity',
   props<{ quantity: number }>()
@@ -106,6 +111,7 @@ const estimateTakeoffActions = union({
   setSelectedLineItem,
   setSelectedLineItemMeasureType,
   toggleAddTakeoffItemSlider,
+  updateSelectedLineItemDescription,
   updateSelectedLineItemQuantity,
   updateLineItemQuantity,
   updateLineItemQuantitySuccess,
