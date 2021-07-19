@@ -481,7 +481,7 @@
         "totalIndirectLaborCost": "Total Indirect Labour Cost",
         "deleteIndirectLabor": "Delete Indirect Labour"
       },
-      "backToLabor":"Bact to Labour"
+      "backToLabor": "Bact to Labour"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Add Sub-contractor Group",
@@ -738,7 +738,8 @@
       "addAssemblyItem": "Add Assembly Item",
       "deleteAssemblyItem": "Delete Assembly Item",
       "selectRowToDelete": "To delete an item, select a row first",
-      "listCannotBeEmpty": "Assembly item list cannot be empty"
+      "listCannotBeEmpty": "Assembly item list cannot be empty",
+      "descriptionRequired": "Description is required"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
@@ -1636,11 +1637,14 @@
     "polarCountEnabled": "Turn Polar Mode off while counting",
     "polarAngleRequired": "Polar Angle is required"
   },
-"scalesList": {
-  "scales": "Scales",
-  "name": "Name",
-  "screenLength": "Screen Length",
-  "drawingLength": "Drawing Length"
- }
-  
+  "symbolPoints": {
+    "symbolPoints": "Symbol Points",
+    "applyChanges": "Apply Changes"
+  },
+  "scalesList": {
+    "scales": "Scales",
+    "name": "Name",
+    "screenLength": "Screen Length",
+    "drawingLength": "Drawing Length"
+   }
 }
