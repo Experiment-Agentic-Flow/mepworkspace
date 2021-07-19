@@ -10,13 +10,15 @@ import {
 } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
-import {
-  createGridOptions,
+import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {  
   defaultAddToolbarItem,
-  MEPGridOptions,
+  defaultDeleteToolbarItem,
   MEPToolbarItem,
-} from '@hcworkspace/hcui/shared/ui';
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-assembly-details',
@@ -30,13 +32,17 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
   @Input() assemblyQuantity: number;
   @Input() isCustomizeAssemblyEnabled: boolean;
   @Input() isAddAssemblyItemEnabled: boolean;
+  @Input() deselectRow: Observable<boolean>;
 
   @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem>();
   @Output() addAssemblyItemClicked = new EventEmitter<void>();
 
+  private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
+
   gridOptions: MEPGridOptions;
   assemblyDetailsHeading = '';
   assemblyDetailsStorageKey: string = undefined;
+  minimumAssemblyItemsRequied = 1;
 
   constructor(private columnDefinitions: AssemblyItemsGridDefinition, private translocoService: TranslocoService) {
     this.gridOptions = createGridOptions({
@@ -47,7 +53,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
 
   ngOnInit() {
     this.setupGridOptions();
-    
+
     if (this.userId) {
       this.assemblyDetailsStorageKey = 'assembly-details-accordion-' + this.userId;
     }
@@ -89,6 +95,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.noDataText = this.translocoService.translate('estimateTakeoff.addItem.noAssemblyItems');
+    this.gridOptions.selection.showRowSelector = true;
 
     this.gridOptions.columns.find((column) => {
       return column.dataField === this.columnDefinitions.total.dataField;
@@ -97,7 +104,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     };
 
     this.gridOptions.onRowUpdated = this.onRowUpdated;
-    if(this.isCustomizeAssemblyEnabled) {
+    if (this.isCustomizeAssemblyEnabled) {
       this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar' });
       this.gridOptions.toolbarOptions.visible = true;
       this.gridOptions.toolbarOptions.items = [
@@ -108,7 +115,41 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
             this.addAssemblyItemClicked.emit();
           },
         },
+        {
+          ...defaultDeleteToolbarItem,
+          tooltipText$: this.selectedRows
+            .asObservable()
+            .pipe(
+              map((rows) =>
+                rows?.length > 0
+                  ? (<any[]>this.gridOptions.dataSource).length > this.minimumAssemblyItemsRequied
+                    ? this.translocoService.translate('estimateTakeoff.addItem.deleteAssemblyItem')
+                    : this.translocoService.translate('estimateTakeoff.addItem.listCannotBeEmpty')
+                  : this.translocoService.translate('estimateTakeoff.addItem.selectRowToDelete')
+              )
+            ),
+          disableItem$: this.selectedRows
+            .asObservable()
+            .pipe(
+              map(
+                (rows) =>
+                  !(rows?.length > 0 && (<any[]>this.gridOptions.dataSource).length > this.minimumAssemblyItemsRequied
+                    ? true
+                    : false)
+              )
+            ),
+          itemClicked: (action: MEPToolbarItem) => {
+            this.deleteAssembly(this.selectedRows.value[0]);
+          },
+        },
       ];
     }
+
+    this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
+      this.selectedRows.next(e.selectedRowsData);
+    };
+  }
+  deleteAssembly(estimateLineItem: EstimateLineItem) {
+    //to do : Code to handle delete button click
   }
 }
