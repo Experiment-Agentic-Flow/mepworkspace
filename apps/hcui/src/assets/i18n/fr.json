@@ -739,7 +739,8 @@
       "addAssemblyItem": "Ajouter un article d'assemblage",
       "deleteAssemblyItem": "Supprimer un article d'assemblage",
       "selectRowToDelete": "Pour supprimer un article, sélectionnez d'abord une ligne",
-      "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide"
+      "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide",
+      "descriptionRequired": "La description est requise"
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
