@@ -13,6 +13,7 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
 export class FinalgeneralexpenseComponent implements OnInit {
   @Input() generalExpensePricingModel: GeneralExpensePricingModel;
   @Input() currencySymbol$: Observable<string>;
+  @Input() isV2Estimate: boolean;
   @Output() generalExpenseChanged: EventEmitter<GeneralExpensePricingModel> = new EventEmitter();
 
   isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
