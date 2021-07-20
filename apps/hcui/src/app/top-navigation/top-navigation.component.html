@@ -7,7 +7,7 @@
         src="./assets/images/hamburger.svg"
         (click)="toggleSidebar()"
       />
-      <a *ngIf="!currentTopBarElements.isEstimateIconLinkActive"><img id="logo" class="appIcon" [src]="headerIcon$ | async" /></a>
+      <img *ngIf="!currentTopBarElements.isEstimateIconLinkActive" id="logo" class="appIcon" [src]="headerIcon$ | async" />
       <a *ngIf="currentTopBarElements.isEstimateIconLinkActive" routerLink="/"><img id="logo" class="appIcon" [src]="headerIcon$ | async" /></a>
       <ng-container *ngIf="!currentTopBarElements.isMenuIconAndEstimateNameHidden && selectedEstimate$ | async as selectedEstimate">
         <div id="verticalLine"></div>
