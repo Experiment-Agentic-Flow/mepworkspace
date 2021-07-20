@@ -29,12 +29,17 @@ describe('ManageWorkBreakdownsComponent', () => {
     get customerForestId$() {
       return EMPTY;
     },
-    customerWbsNodes$: of([]),
+    get customerWbsNodes$() {
+      return of([]);
+    },
     isWbsUpdateInProgress$: of(false),
     get deletedWbsNodes$() {
       return of([]);
     },
     get lastUsedNode$() {
+      return of([]);
+    },
+    get defaultNodeCopies$() {
       return of([]);
     },
     getWbsReferenceData() {},
@@ -176,6 +181,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(component.nodesToBeDeleted).toEqual([]);
     expect(component.nodesToBeAdded).toEqual([]);
     expect(component.nodesToBeUpdated).toEqual([]);
+    expect(component.gridOptions.onSaving).toBeDefined();
   });
 
   it('ngOnChanges() should call updateDataSource', () => {
@@ -204,7 +210,13 @@ describe('ManageWorkBreakdownsComponent', () => {
   });
 
   describe('deleteSelectedNode()', () => {
-    it('should add selectedNode to nodesToBeDeleted and delete the row when the node is an existing one', () => {
+    it('deleteSelectedNode() should add selectedNode to nodesToBeDeleted and delete the row when the node is an existing one and has the forest id equal to the customerForestId', () => {
+      const customerForestId = '1234Forest';
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
+
+      // describe('deleteSelectedNode()', () => {
+      //   it('should add selectedNode to nodesToBeDeleted and delete the row when the node is an existing one', () => {
       const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
       const component = fixture.componentInstance;
       const wbsNodeNew: WbsNode = <WbsNode>{
@@ -266,6 +278,85 @@ describe('ManageWorkBreakdownsComponent', () => {
 
       expect(component.nodesToBeAdded).toEqual([wbsNodeNew1, wbsNodeNew2]);
     });
+
+    it('should add the copy of the selectedNode to nodesToBeDeleted when the node is a default existing one and has the forest id different of the customerForestId', () => {
+      const customerForestId = '1234Forest';
+      const defaultNode: WbsNode = {
+        forestId: customerForestId,
+        nodeName: 'Area 5',
+        treeId: 'treeId1',
+        id: 'node1',
+        isDefaultNodeCopy: true,
+      };
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([defaultNode]));
+
+      const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const selectedNode: WbsNode = {
+        forestId: 'defaultForest',
+        nodeName: defaultNode.nodeName,
+        treeId: defaultNode.treeId,
+        id: defaultNode.id,
+        isDefaultNodeCopy: false,
+      };
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getRowIndexByKey: (key: string) => 1,
+            deleteRow: jasmine.createSpy('deleteRow'),
+            getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([selectedNode]),
+          },
+        },
+      };
+
+      component.deleteSelectedNode();
+
+      const defaultNodeToDelete = { ...defaultNode };
+      defaultNodeToDelete.deleted = true;
+
+      expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
+      expect(component.nodesToBeDeleted).toEqual([defaultNodeToDelete]);
+    });
+
+    it('should add a copy of the selectedNode to nodesToBeDeleted when the node is a default non-existing one and has the forest id different of the customerForestId', () => {
+      const customerForestId = '1234Forest';
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([]));
+
+      const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const selectedNode: WbsNode = {
+        forestId: 'defaultForest',
+        nodeName: 'Area 5',
+        treeId: 'treeId1',
+        id: 'node1',
+        isDefaultNodeCopy: false,
+      };
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getRowIndexByKey: (key: string) => 1,
+            deleteRow: jasmine.createSpy('deleteRow'),
+            getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([selectedNode]),
+          },
+        },
+      };
+
+      component.deleteSelectedNode();
+
+      const defaultNodeToDelete = { ...selectedNode };
+      defaultNodeToDelete.forestId = customerForestId;
+      defaultNodeToDelete.deleted = false;
+      defaultNodeToDelete.isDefaultNodeCopy = true;
+
+      expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
+      expect(component.nodesToBeDeleted).toEqual([defaultNodeToDelete]);
+    });
   });
 
   it('should call onRowValidating', () => {
@@ -285,7 +376,12 @@ describe('ManageWorkBreakdownsComponent', () => {
   it('should set wbsNodes on updateDataSource', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
 
-    wbsFacade.customerWbsNodes$ = of(<WbsNode[]>[wbsNode]);
+    spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of([wbsNode]));
+
+    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
     component.updateDataSource();
 
     expect(component.activeWbsNodes).toEqual(<WbsNode[]>[wbsNode]);
@@ -520,25 +616,42 @@ describe('ManageWorkBreakdownsComponent', () => {
       expect(component.gridOptions.editing.allowUpdating).toBeDefined();
       expect(component.gridOptions.editing.allowUpdating).toEqual(false);
       expect(component.gridOptions.onRowValidating).toBeDefined();
-      expect(component.gridOptions.onSaved).toBeDefined();
+      expect(component.gridOptions.onSaving).toBeDefined();
       expect(component.gridOptions.paging.enabled).toBeDefined();
       expect(component.gridOptions.paging.enabled).toEqual(true);
     });
   });
 
   using
-    .cases(['Level  1', false], ['Level 2', true])
-    .it('validateExistingWbs() should return if the node exists', (value, expectedResult) => {
-      const options = { value: value };
-      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      const wbsNodeLevel1: WbsNode = { nodeName: 'Level 1', id: '12', treeId: '5665', forestId: '99834' };
-      wbsFacade.customerWbsNodes$ = of(<WbsNode[]>[wbsNodeLevel1]);
-      component.updateDataSource();
+    .cases(
+      ['Level  1', [], false],
+      ['Level 2', [], true],
+      ['Level 3', [{ nodeName: 'Level 3', id: '13', treeId: '5665', forestId: '99834' }], true]
+    )
+    .it(
+      'validateExistingWbs() should validate if the node name is unique',
+      (nodeName, deletedNodes, expectedResult) => {
+        const options = { value: nodeName };
+        const forestId = '99834';
+        const treeId = '5665';
 
-      const result = component.validateExistingWbs(options);
+        const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+        const wbsNodes: WbsNode[] = [
+          { nodeName: 'Level 1', id: '12', treeId: treeId, forestId: forestId },
+          { nodeName: 'Level 3', id: '13', treeId: treeId, forestId: 'defaultForest' },
+        ];
+        spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(wbsNodes));
 
-      expect(result).toEqual(expectedResult);
-    });
+        const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.nodesToBeDeleted = deletedNodes;
+
+        const result = component.validateExistingWbs(options);
+
+        expect(result).toEqual(expectedResult);
+      }
+    );
 
   using.cases([true], [false]).it('onRowValidating() should return if the row is valid', (isValid) => {
     const event = { isValid: isValid };
@@ -552,7 +665,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     it('should remove the node from nodesToBeDeleted if that node was previously marked as deleted', () => {
       const nodes: WbsNode[] = [wbsNode];
 
-      component.nodesToBeDeleted = nodes;
+      component.nodesToBeDeleted = [...nodes];
 
       const event = {
         changes: [
@@ -565,12 +678,79 @@ describe('ManageWorkBreakdownsComponent', () => {
         ],
       };
 
-      component.onSaveWbs(event);
+      component.onSavingWbs(event);
 
+      expect(event.changes[0].data).toEqual(nodes[0]);
       expect(component.nodesToBeDeleted).toEqual([]);
     });
 
-    it('should reactivate the node with given nodeName if it was deleted and add it to nodesToBeAdded', () => {
+    it('onSavingWbs() should remove the node from nodesToBeDeleted and set the original details of the default node on the grid element if that default node was previously marked as deleted', () => {
+      const nodeName = 'nodeName';
+      const nodeId = 'nodeid';
+      const treeId = 'treeId';
+      const deletedNodes: WbsNode[] = [
+        {
+          forestId: 'customerforestId',
+          treeId: treeId,
+          id: nodeId,
+          nodeName: nodeName,
+          isDefaultNodeCopy: true,
+          deleted: true,
+        },
+      ];
+      const activeNodes: WbsNode[] = [
+        {
+          forestId: 'defaultForest',
+          treeId: treeId,
+          id: nodeId,
+          nodeName: nodeName,
+        },
+      ];
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(activeNodes));
+
+      const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.nodesToBeDeleted = deletedNodes;
+
+      const event = {
+        changes: [
+          {
+            type: 'insert',
+            data: {
+              nodeName: nodeName,
+            },
+          },
+        ],
+      };
+
+      component.onSavingWbs(event);
+
+      expect(event.changes[0].data).toEqual(activeNodes[0]);
+      expect(component.nodesToBeDeleted).toEqual([]);
+    });
+
+    it('onSavingWbs() should reactivate the node with given nodeName if it was deleted and add it to nodesToBeAdded', () => {
+      const nodeName = 'nodeName';
+      const id = 'id';
+      const customerForestId = 'customerForestId';
+      const regionIndustryReferenceTreeId = 'regionIndustryReferenceTreeId';
+      const wbsNode: WbsNode = {
+        id: id,
+        nodeName: nodeName,
+        treeId: regionIndustryReferenceTreeId,
+        forestId: customerForestId,
+        deleted: true,
+      };
+      const expectedWbsNode: WbsNode = {
+        id: id,
+        nodeName: nodeName,
+        treeId: regionIndustryReferenceTreeId,
+        forestId: customerForestId,
+        deleted: false,
+      };
       const event = {
         changes: [
           {
@@ -583,17 +763,73 @@ describe('ManageWorkBreakdownsComponent', () => {
         ],
       };
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'deletedWbsNodes$').and.returnValue(of([wbsNodeDeleted]));
+      spyOnProperty(wbsFacade, 'deletedWbsNodes$').and.returnValue(of([wbsNode]));
       const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.onSaveWbs(event);
+      component.onSavingWbs(event);
 
-      expect(component.nodesToBeAdded).toEqual([wbsNode]);
+      expect(component.nodesToBeAdded).toEqual([expectedWbsNode]);
     });
 
-    it('should create a new node if a node with given nodeName was not deleted and add it to nodesToBeAdded', () => {
+    it('onSavingWbs() should reactivate the node with given nodeName if it was a default deleted node and add it to nodesToBeAdded', () => {
+      const nodeName = 'nodeName';
+      const id = 'id';
+      const customerForestId = 'customerForestId';
+      const regionIndustryReferenceTreeId = 'regionIndustryReferenceTreeId';
+      const defaultDeletedNode: WbsNode = {
+        id: id,
+        nodeName: nodeName,
+        treeId: regionIndustryReferenceTreeId,
+        forestId: customerForestId,
+        deleted: true,
+        isDefaultNodeCopy: true,
+      };
+
+      const expectedWbsNode: WbsNode = {
+        id: id,
+        nodeName: nodeName,
+        treeId: regionIndustryReferenceTreeId,
+        forestId: customerForestId,
+        deleted: false,
+        isDefaultNodeCopy: true,
+      };
+
+      const event = {
+        changes: [
+          {
+            type: 'insert',
+            data: {
+              nodeName: nodeName,
+              id: id,
+            },
+          },
+        ],
+      };
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([defaultDeletedNode]));
+      const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onSavingWbs(event);
+
+      expect(component.nodesToBeAdded).toEqual([expectedWbsNode]);
+    });
+
+    it('onSavingWbs() should create a new node if a node with given nodeName was not deleted and add it to nodesToBeAdded', () => {
+      const nodeName = 'nodeName';
+      const id = 'id';
+      const customerForestId = 'customerForestId';
+      const regionIndustryReferenceTreeId = 'regionIndustryReferenceTreeId';
+      const wbsNode: WbsNode = {
+        id: id,
+        nodeName: nodeName,
+        treeId: regionIndustryReferenceTreeId,
+        forestId: customerForestId,
+        deleted: false,
+      };
       component.customerForestId = customerForestId;
       component.regionIndustryReferenceTreeId = regionIndustryReferenceTreeId;
 
@@ -609,13 +845,13 @@ describe('ManageWorkBreakdownsComponent', () => {
         ],
       };
 
-      component.onSaveWbs(event);
+      component.onSavingWbs(event);
 
       expect(component.nodesToBeAdded).toEqual([wbsNode]);
     });
   });
 
-  it('onSaved() should not modify nodesToBeAdded and nodesToBeDeleted if the change type is not insert', () => {
+  it('onSaving() should not modify nodesToBeAdded and nodesToBeDeleted if the change type is not insert', () => {
     const event = {
       changes: [
         {
@@ -624,7 +860,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       ],
     };
 
-    component.gridOptions.onSaved(event);
+    component.gridOptions.onSaving(event);
 
     expect(component.nodesToBeAdded).toEqual([]);
     expect(component.nodesToBeDeleted).toEqual([]);
