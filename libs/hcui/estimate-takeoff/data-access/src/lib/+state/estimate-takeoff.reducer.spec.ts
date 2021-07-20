@@ -6,7 +6,7 @@ import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { estimatesTakeoffReducer, EstimateTakeoffState, initialState } from './estimate-takeoff.reducer';
 
 describe('EstimateTakeoff Reducer', () => {
-  beforeEach(() => {});
+  beforeEach(() => { });
 
   it('should set activated on true in state if setActivateTakeoff action is executed with activated = true', () => {
     const action = EstimateTakeoffActions.setActivateTakeoff({ activated: true });
@@ -216,7 +216,7 @@ describe('EstimateTakeoff Reducer', () => {
     });
 
     it('should set  setLineItemDescriptionUniqueError and isEstimateItemError to true when setLineItemDescriptionAlreadyExists is invoked with true', () => {
-      const action = EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({isError:true});
+      const action = EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true });
       const currentState: EstimateTakeoffState = {
         ...initialState,
         selectedEstimateLineItem: <any>{},
@@ -241,6 +241,15 @@ describe('EstimateTakeoff Reducer', () => {
     expect(result).toBeDefined();
     expect(result.isEstimateItemCreated).toBe(false);
     expect(result.isEstimateItemError).toBe(false);
+  });
+
+  describe('takeoffDescriptionChanged', () => {
+    it('should set the specified description on the currently selected line item', () => {
+      const action = EstimateTakeoffActions.updateSelectedLineItemDescription({ description: 'New description' });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.selectedEstimateLineItem.itemDescription).toEqual('New description');
+    });
   });
 
   describe('takeoffQuantityChanged', () => {

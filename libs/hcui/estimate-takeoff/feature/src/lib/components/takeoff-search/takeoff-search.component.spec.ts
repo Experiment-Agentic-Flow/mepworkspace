@@ -77,6 +77,7 @@ describe('TakeoffSearchComponent', () => {
     clearSelectedLineItem() {},
     createLineItem() {},
     setSelectedLineItemSize() {},
+    updateSelectedLineItemDescription() { },
   };
 
   const estimateLineItemServiceStub = <any>{
@@ -624,6 +625,19 @@ describe('TakeoffSearchComponent', () => {
 
       expect(assemblyItemSearch).toBeNull();
     });
+  });
+
+  it('should call the state service when the description is changed', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    spyOn(estimateTakeoffFacade, 'updateSelectedLineItemDescription');
+
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+
+    component.onEstimateLineItemDescriptionChanged('New description');
+    fixture.detectChanges();
+
+    expect(estimateTakeoffFacade.updateSelectedLineItemDescription).toHaveBeenCalledWith('New description');
   });
 
   it('should call createEstimateLineItemFromCatalog with activeDrawing details', () => {
