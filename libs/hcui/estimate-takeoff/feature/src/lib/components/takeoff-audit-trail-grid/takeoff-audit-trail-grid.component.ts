@@ -228,7 +228,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   loadCellLookupData = (cell) => {
     switch (cell.column.dataField) {
-      //return lockup data from column
       case 'workBreakdown1':
         return { wbsNodes: this.wbsNodes, deletedWbsNodes: this.deletedWbsNodes };
     }
