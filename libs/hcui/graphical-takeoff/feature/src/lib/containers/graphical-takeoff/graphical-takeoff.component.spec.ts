@@ -1919,9 +1919,12 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should clear the quantity when the quantity is cleared in the custom item form', () => {
-      const mockCustomItem = { id: 'custom-item-id', itemDescription: 'Item 1', measureType: 'count' };
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
       const quantityClearedSpy = spyOn(component, 'handleEstimateLineItemQuantityCleared');
 
+      const mockCustomItem = { id: 'custom-item-id', itemDescription: 'Item 1', measureType: 'count' };
       component.handleCustomItemQuantityCleared(mockCustomItem);
 
       fixture.detectChanges();
@@ -2413,6 +2416,23 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(stateService.updateAssemblyItem).toHaveBeenCalledWith(assemblyItem);
+    });
+  });
+
+  describe('Delete Assembly Item', () => {
+    it('should call the deleteAssemblyItem state service when onDeleteAssemblyItemClicked', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.deleteAssemblyItem = jasmine.createSpy('updateAssemblyItem');
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      const assemblyItem = { id: '1', quantity: 2 } as EstimateLineItem;
+
+      component.onDeleteAssemblyItemClicked(assemblyItem);
+      fixture.detectChanges();
+
+      expect(stateService.deleteAssemblyItem).toHaveBeenCalledWith(assemblyItem);
     });
   });
 

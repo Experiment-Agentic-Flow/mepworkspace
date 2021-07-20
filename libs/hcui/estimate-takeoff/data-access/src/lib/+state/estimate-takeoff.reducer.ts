@@ -1,5 +1,6 @@
-import { ContentItemSize, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItemSize, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
+import * as _ from 'lodash';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 
@@ -214,6 +215,20 @@ export function estimatesTakeoffReducer(
           ),
         },
       };
+      break;
+    }
+    case EstimateTakeoffActions.deleteAssemblyItem.type: {
+      const index = state.selectedEstimateLineItem.children.findIndex((x) => x.id === action.assemblyItem.id);
+      const lineItemChildren = _.cloneDeep(state.selectedEstimateLineItem.children);
+      lineItemChildren.splice(index, 1),
+        (state = {
+          ...state,
+          selectedEstimateLineItem: {
+            ...state.selectedEstimateLineItem,
+            catalog: Catalog.Custom,
+            children: lineItemChildren,
+          },
+        });
       break;
     }
   }
