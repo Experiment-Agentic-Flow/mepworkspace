@@ -6,14 +6,13 @@ import { EventHandler } from '../../common/handlers/event-handler';
 import { CustomerHelper } from '../../common/helpers/common/customer.helper';
 import { NavigationHelper } from '../../common/helpers/common/navigation.helper';
 import { EstimatesHelper } from '../../common/helpers/estimates/estimates.helper';
+import { ItemManagerHelper } from '../../common/helpers/item-manager/item-manager.helper';
 import * as CommonResources from '../../common/resources/common.resources.json';
 import * as CompanySettingsResources from '../../common/resources/company-settings/company-settings.resources.json';
 import * as EstimatesResources from '../../common/resources/estimates/estimates.resources.json';
 import * as PagesResources from '../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../page-models/common/header.page';
 import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.page';
-import { ItemManagerHelper } from '../../common/helpers/item-manager/item-manager.helper';
-import { browser } from 'protractor';
 
 describe('Edit Estimate', () => {
   const _dateHandler = new DateHandler();
@@ -39,9 +38,7 @@ describe('Edit Estimate', () => {
 
   afterAll(async () => {
     await _estimatesHelper.DeleteEstimate(_estimate.EstimateName);
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   describe('Estimate Name', () => {

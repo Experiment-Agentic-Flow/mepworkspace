@@ -22,28 +22,18 @@ describe('Rename an existing item list', () => {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
-      await browser.sleep(3000);
     }
   });
 
   afterEach(async () => {
     await _itemManagerPage.ClickFirstItemListDisplayed();
-    await browser.sleep(3000);
     await _itemManagerPage.ClickDeleteButton();
-    await browser.sleep(3000);
     await _itemManagerPage.ClickDeleteButtonPopup();
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    
-    await browser.sleep(3000);
-    await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
-  afterAll(async () => {    
-    await browser.sleep(3000);
+  afterAll(async () => {
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   describe('Rename an existing item list for United States companies', () => {
