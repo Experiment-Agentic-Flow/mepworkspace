@@ -8,7 +8,7 @@ import { scalesQuery } from "./scales.selectors";
 @Injectable()
 export class ScalesFacade {
   scales$ = this.store.select(scalesQuery.getScales);
-  isScalesLoading$ = this.store.select(scalesQuery.isScalesLoading);
+  isScalesLoaded$ = this.store.select(scalesQuery.isScalesLoaded);
 
   constructor(private store: Store<ScalesPartialState>) { }
 

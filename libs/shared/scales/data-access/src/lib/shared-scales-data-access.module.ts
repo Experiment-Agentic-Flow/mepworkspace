@@ -9,7 +9,7 @@ import { ScalesService } from './services/scales.service';
 
 @NgModule({
   imports: [CommonModule,
-    StoreModule.forFeature(fromScales.SCALES_FEATURE_KEY, fromScales.scalesReducer),
+    StoreModule.forFeature(fromScales.SCALES_FEATURE_KEY, fromScales.reducer),
     EffectsModule.forFeature([ScalesEffects])],
     providers: [ScalesFacade, ScalesService]
 })
