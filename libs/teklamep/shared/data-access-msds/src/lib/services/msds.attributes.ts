@@ -12,6 +12,18 @@ export const diameter3Description = 'diameter3Description';
 export const diameter3 = 'diameter3';
 export const diameter4Description = 'diameter4Description';
 export const diameter4 = 'diameter4';
+export const height1Description = 'height1Description';
+export const height1 = 'height1';
+export const height2Description = 'height2Description';
+export const height2 = 'height2';
+export const height3Description = 'height3Description';
+export const height3 = 'height3';
+export const width1Description = 'width1Description';
+export const width1 = 'width1';
+export const width2Description = 'width2Description';
+export const width2 = 'width2';
+export const width3Description = 'width3Description';
+export const width3 = 'width3';
 
 /**
  * Tags used to get data from json response
