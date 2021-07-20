@@ -1,13 +1,13 @@
-  <mep-drawings-canvas-base
-    [selectedItemId]="this.getItemId()"
-    [canvasContextMenuCommands]="takeoffCanvasContextMenuCommands"
-    (scaleChanged)="onScaleChanged($event)"
-    (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
-    (runEnded)="endRun()"
-    (canvasAnnotationsUpdated)="updateAnnotationGroup($event)"
-    (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
-    (canvasContextMenuItemClicked)="processCanvasContextMenuCommandRequest($event)"
-  >
+<mep-drawings-canvas-base
+  [selectedItemId]="this.getItemId()"
+  [canvasContextMenuCommands]="takeoffCanvasContextMenuCommands"
+  (scaleChanged)="onScaleChanged($event)"
+  (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
+  (runEnded)="endRun()"
+  (canvasAnnotationsUpdated)="updateAnnotationGroup($event)"
+  (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
+  (canvasContextMenuItemClicked)="processCanvasContextMenuCommandRequest($event)"
+>
 </mep-drawings-canvas-base>
 
 <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
@@ -15,8 +15,8 @@
     <mep-takeoff-toolbar
       #takeofftoolbar
       [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isSliderOpened$ | async)"
-      [defaultActiveItem]="defaultTakeoffToolbarActiveItem"
-      [showNextButton]="true"
+      [(activeToolbarItem)]="activeToolbarItem"
+      [showNextButton]="!(isNewApplicationNavigationEnabled$ | async)"
       [nextButtonText]="t('nextSummary')"
       [nextButtonRouterLink]="summaryRouterLink"
       [showFavoritesTakeoff]="showFavoritesTakeoff$ | async"
@@ -24,7 +24,7 @@
       (favoritesTakeoffClicked)="onTakeOffToolbarFavoritesTakeoff()"
       (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
       (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
-      (noToolbarButtonsActive)="handleNoToolbarButtonsActive()"
+      (activeToolbarItemChange)="onActiveToolbarItemChange()"
     ></mep-takeoff-toolbar>
   </div>
   <takeoff-bottom-panel
@@ -58,6 +58,7 @@
     (customItemFormCancelled)="onCancelForm()"
     (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
     (searchReady)="onSearchReady($event)"
+    (createCustomItem)="handleCreateCustomItem()"
   >
   </takeoff-bottom-panel>
 </div>
@@ -90,7 +91,7 @@
   (sizeChanged)="onSizeChanged($event)"
   (assemblyItemChanged)="onAssemblyItemChanged($event)"
   (addAssemblyItemClicked)="onAddAssemblyItemClicked()"
-  [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ |async"
+  [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ | async"
 ></mep-takeoff-add-item>
 
 <mep-manage-work-breakdowns
@@ -101,14 +102,8 @@
   [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 40px)' : 'calc(100% - 48px)'"
 ></mep-manage-work-breakdowns>
 
-<mep-slider-panel *ngIf="isAssemblyItemSearchActive"
-    id="graphical-takeoff-assembly-item-search"
-    direction="bottom"
-    [canTrapFocus]="true"
-    [isOpen]="isAssemblyItemSearchActive"
-    (close)="closeAssemblyItemSearch()"
-    [panelHeight]="'60%'"
-    [panelWidth]="'100%'"
-    [showCloseBtn]="true"
-    [isHeaderHidden]="false"
-  ></mep-slider-panel>
+
+<mep-takeoff-assembly-item-search
+*ngIf="isAssemblyItemSearchActive"
+(closeAssemblyItemSearch)="closeAssemblyItemSearch()"
+></mep-takeoff-assembly-item-search>

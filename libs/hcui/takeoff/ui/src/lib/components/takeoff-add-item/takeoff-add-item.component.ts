@@ -1,6 +1,6 @@
 import { Component, Input, OnChanges, Output, EventEmitter, OnInit, ViewChildren, QueryList, AfterViewInit } from '@angular/core';
 import { EstimateLineItem, TakeoffMode, WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 import {
   ContentViewType,
@@ -49,14 +49,19 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem>();
   @Output() addAssemblyItemClicked = new EventEmitter<void>();
 
+  public get assemblyDescriptionControl() {
+    return this.itemForm?.get('assemblyDescriptionFormControl') || undefined;
+  }
+
   public get quantityControl() {
     return this.itemQuantity?.quantityForm?.get('quantity') || undefined;
   }
 
   public get submitDisabled() {
-    return !this.quantityControl ||
-      (!this.quantityControl.value && this.quantityControl.value !== 0) ||
-      this.quantityControl.invalid || this.quantityControl.errors;
+    return (!this.itemForm || this.itemForm.invalid) ||
+      (!this.quantityControl ||
+        (!this.quantityControl.value && this.quantityControl.value !== 0) ||
+        this.quantityControl.invalid || this.quantityControl.errors);
   }
 
   priceLaborQuantity: PriceLaborQuantity;
@@ -71,6 +76,10 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
       selectedSizeFormControl: new FormControl(null, [this.sizeRequiredValidator.bind(this)]),
     });
 
+    if (this.isCustomizeAssemblyEnabled) {
+      this.itemForm.addControl('assemblyDescriptionFormControl', new FormControl(null, [Validators.required, Validators.maxLength(100)]));
+    }
+
     if (this.featureWbs) {
       this.itemForm.addControl('workBreakdown', new FormControl(null));
     }
@@ -81,14 +90,21 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   }
 
   sizeRequiredValidator(control: AbstractControl) {
-    if (this.sizes?.length > 1 && !this.itemForm?.controls['selectedSizeFormControl']?.value) {
+    if (this.sizes?.length > 1 && !control.value) {
       return { required: true };
     }
     return null;
   }
 
   ngOnChanges() {
+    this.assemblyDescriptionControl?.setValue(this.estimateLineItem?.itemDescription);
+
     this.updateLaborAndPriceModel();
+  }
+
+  endEditAssemblyDescription() {
+    this.assemblyDescriptionControl.setValue(this.assemblyDescriptionControl.value.trim());
+    this.estimateLineItem.itemDescription = this.assemblyDescriptionControl.value;
   }
 
   onQuantityEdited(quantity: number) {
@@ -99,8 +115,8 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
     this.assemblyItemChanged.emit(assemblyItem);
   }
-  
-  onFormSubmit() { 
+
+  onFormSubmit() {
     this.isFormSubmitted = true;
 
     if (!this.itemForm?.valid || !this.itemQuantity.quantityForm.valid) {
