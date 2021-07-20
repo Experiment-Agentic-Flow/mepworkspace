@@ -21,8 +21,8 @@ describe('Full screen takeoff, Roll up common items from different assemblies te
     beforeAll(async () => {
         if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
             await new NavigationHelper().LogonToSite(
-                browser.params.login.username,
-                browser.params.login.password
+                browser.params.regionLogin.email,
+                browser.params.regionLogin.password
             );
         } else {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
@@ -32,8 +32,7 @@ describe('Full screen takeoff, Roll up common items from different assemblies te
     describe('US Electrical Company - Roll up common items from different assemblies tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'RollUpDifferentAssembliesTests', 'RollUpDifferentAssembliesId');
         beforeAll(async () => {
-            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
-            await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
             await new EstimateTakeoffPage().clickSearchButton();

@@ -23,8 +23,8 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
     beforeAll(async () => {
         if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
             await new NavigationHelper().LogonToSite(
-                browser.params.login.username,
-                browser.params.login.password
+                browser.params.regionLogin.email,
+                browser.params.regionLogin.password
             );
         } else {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
@@ -197,7 +197,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForGroupedRow(1, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem1);
             expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForGroupedRow(2, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem2);
             expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForGroupedRow(3, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem3);
-            expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForGroupedRow(3, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem4);
+            expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForGroupedRow(4, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem4);
             await new SummaryPage().gridUSElectrical.collapseGroups('');
         })
 

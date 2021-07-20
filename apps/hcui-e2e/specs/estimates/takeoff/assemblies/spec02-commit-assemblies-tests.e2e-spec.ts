@@ -21,8 +21,8 @@ describe('Full screen takeoff, Commit assemblies tests', () => {
     beforeAll(async () => {
         if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
             await new NavigationHelper().LogonToSite(
-                browser.params.login.username,
-                browser.params.login.password
+                browser.params.regionLogin.email,
+                browser.params.regionLogin.password
             );
         } else {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
@@ -32,8 +32,7 @@ describe('Full screen takeoff, Commit assemblies tests', () => {
     describe('US Electrical Company - Commit Assemblies tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'CommitAssembliesTests', 'CommitAssembliesTestsId');
         beforeAll(async (done) => {
-            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
-            await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await browser.sleep(1500);
             //await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
