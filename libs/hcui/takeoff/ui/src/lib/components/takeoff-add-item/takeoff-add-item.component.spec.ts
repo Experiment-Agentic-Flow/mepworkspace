@@ -360,6 +360,26 @@ describe('TakeoffAddItemComponent', () => {
     expect(component.itemForm.controls.workBreakdown).toBeFalsy();
   });
 
+  it('should add assemblyDescriptionFormControl control on form when isCustomizeAssemblyEnabled is true', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.isCustomizeAssemblyEnabled = true;
+
+    fixture.detectChanges();
+
+    expect(component.assemblyDescriptionControl).toBeTruthy();
+  });
+
+  it('should not add assemblyDescriptionFormControl control on form when isCustomizeAssemblyEnabled is false', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.isCustomizeAssemblyEnabled = false;
+
+    fixture.detectChanges();
+
+    expect(component.assemblyDescriptionControl).toBeFalsy();
+  });
+
   it('should emit onManageWbsOptionClicked on onManageWbsClicked()', () => {
     spyOn(component.manageWbsOptionClicked, 'emit');
 
@@ -377,11 +397,11 @@ describe('TakeoffAddItemComponent', () => {
 
       component.quantity = 3;
       component.onFormSubmit();
-  
+
       expect(component.isFormSubmitted).toBe(true);
     });
 
-    it('should complete function if form is invalid', () => {
+    it('should complete function if form is valid', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
       component.estimateLineItem = estimateLineItem;
@@ -393,9 +413,9 @@ describe('TakeoffAddItemComponent', () => {
 
       component.quantity = 3;
       spyOnProperty(component.itemQuantity.quantityForm, 'valid').and.returnValue(true);
-
+      spyOnProperty(component.itemForm, 'valid').and.returnValue(true);
       component.onFormSubmit();
-  
+
       expect(component.estimateLineItemSubmitted.emit).toHaveBeenCalled();
     });
   });
@@ -623,23 +643,107 @@ describe('TakeoffAddItemComponent', () => {
       expect(spyItemChanged).toHaveBeenCalledWith(assemblyItem);
     });
   });
-    describe('Submit button', () => {
-      using
-        .cases([null], [undefined])
-        .it('should check if submit button is disabled', (quantityValue) => {
-          spyOnProperty(component, 'quantityControl').and.returnValue({ value: quantityValue });
-  
-          fixture.detectChanges();
-  
-          expect(component.submitDisabled).toBeTruthy();
-        });
-  
-      it('should check if submit button is enabled when quantity contains a value', () => {
-        spyOnProperty(component, 'quantityControl').and.returnValue({ value: 1 });
-  
-        fixture.detectChanges();
-  
-        expect(component.submitDisabled).toBeFalsy();
-      });
+
+  describe('onAddAssemblyItemClicked', () => {
+    it('should emit an addAssemblyItemClicked event', () => {
+      const subject = TestBed.createComponent(TakeoffAddItemComponent).componentInstance;
+      const spyAddAssemblyItemClicked = spyOn(subject.addAssemblyItemClicked, 'emit');
+
+      subject.onAddAssemblyItemClicked();
+
+      expect(spyAddAssemblyItemClicked).toHaveBeenCalled();
     });
+  });
+
+  describe('Validation', () => {
+    describe('Assembly Description', () => {
+      it('should fail validation when a description is not specified', () => {
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        component.isCustomizeAssemblyEnabled = true;
+        fixture.detectChanges();
+
+        const errors = component.assemblyDescriptionControl.validator(<any>{ value: undefined });
+        expect(errors).toEqual({ required: true });
+      })
+
+      it('should fail validation when a description is too long', () => {
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        component.isCustomizeAssemblyEnabled = true;
+        fixture.detectChanges();
+
+        const errors = component.assemblyDescriptionControl.validator(<any>{ value: 'x'.repeat(101) });
+        expect(errors).toEqual({ maxlength: { requiredLength: 100, actualLength: 101 } });
+      })
+
+      it('should pass validation when a description is specified', () => {
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        component.isCustomizeAssemblyEnabled = true;
+        fixture.detectChanges();
+
+        const errors = component.assemblyDescriptionControl.validator(<any>{ value: 'Assembly description' });
+        expect(errors).toEqual(null);
+      })
+    });
+
+    describe('Selected Size', () => {
+      it('should fail validation when a size was not selected with a required error', () => {
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        component.sizes = ['size-1', 'size-2'];
+
+        const control = { value: undefined };
+        const result = component.sizeRequiredValidator(<any>control);
+        expect(result).toEqual({ required: true });
+      })
+
+      it('should pass validation when a size was selected', () => {
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        component.sizes = ['size-1', 'size-2'];
+
+        const control = { value: 'size' };
+        const result = component.sizeRequiredValidator(<any>control);
+        expect(result).toBeFalsy();
+      })
+    });
+  });
+
+  describe('Submit button', () => {
+    it('should be disabled when a quantity value has not been entered', () => {
+      spyOnProperty(component, 'quantityControl').and.returnValue({ value: null });
+
+      fixture.detectChanges();
+
+      expect(component.submitDisabled).toBeTruthy();
+    });
+
+    it('should be disabled when the form is invalid', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.sizes = ['size-1', 'size-2'];
+      fixture.detectChanges();
+
+      spyOnProperty(component, 'quantityControl').and.returnValue({ value: 1 });
+      spyOnProperty(component.itemForm, 'invalid').and.returnValue(true);
+      fixture.detectChanges();
+
+      expect(component.submitDisabled).toBeTruthy();
+    });
+
+    it('should be enabled when a quantity has been entered and the form is valid', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.sizes = ['size-1', 'size-2'];
+      fixture.detectChanges();
+
+      spyOnProperty(component, 'quantityControl').and.returnValue({ value: 1 });
+      spyOnProperty(component.itemForm, 'invalid').and.returnValue(false);
+      fixture.detectChanges();
+
+      expect(component.submitDisabled).toBeFalsy();
+    });
+  });
 });

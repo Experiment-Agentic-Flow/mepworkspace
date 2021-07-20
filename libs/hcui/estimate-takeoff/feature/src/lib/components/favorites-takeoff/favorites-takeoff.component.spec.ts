@@ -67,6 +67,7 @@ describe('FavoritesTakeoffComponent', () => {
     toggleAddTakeoffItemSlider() { },
     clearSelectedLineItem() { },
     createLineItem() { },
+    availableLineItemSizes$: of()
   };
 
   const estimateLineItemServiceStub = <any>{
@@ -104,7 +105,7 @@ describe('FavoritesTakeoffComponent', () => {
         { id: '2', contentSearchConfig: { providerKey: 'second' } },
       ])
     );
-      
+
     const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
     fixture.detectChanges();
 
@@ -243,6 +244,13 @@ describe('FavoritesTakeoffComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual('add-takeoff-button');
+  });
+
+  it('should set breadcrumbsEnabled to false for takeoff in content search', () => {
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.contentSearchOptions.breadcrumbsEnabled).toBeFalsy();
   });
 
   it('should busy the add takeoff panel after a line item is submitted', () => {
@@ -431,7 +439,7 @@ describe('FavoritesTakeoffComponent', () => {
       spyOnProperty(stateService, 'contentProviders$').and.returnValue(
         of([{ providerKey: 'key-1' }, { providerKey: 'key-2' }])
       );
-      
+
       const addItemSubject = new Subject();
       const options = new ContentSearchOptions();
       options.api = <any>{
@@ -501,7 +509,7 @@ describe('FavoritesTakeoffComponent', () => {
 
           spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
           spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
-      
+
           const addItemSubject = new Subject();
           const options = new ContentSearchOptions();
           options.api = <any>{
@@ -509,7 +517,7 @@ describe('FavoritesTakeoffComponent', () => {
               searchItemAdded$: addItemSubject.asObservable()
             }
           };
-      
+
           const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
           const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => { });
 
@@ -560,7 +568,7 @@ describe('FavoritesTakeoffComponent', () => {
             ];
             spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
             spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
-        
+
             const addItemSubject = new Subject();
             const options = new ContentSearchOptions();
             options.api = <any>{
@@ -568,7 +576,7 @@ describe('FavoritesTakeoffComponent', () => {
                 searchItemAdded$: addItemSubject.asObservable()
               }
             };
-        
+
             const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
             const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => { });
 
@@ -619,7 +627,7 @@ describe('FavoritesTakeoffComponent', () => {
 
         const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
         fixture.detectChanges();
-        
+
         const contentSearchComponent = fixture.debugElement
         .query(By.directive(ContentSearchComponent))
         .injector.get(ContentSearchComponent);
@@ -660,5 +668,21 @@ describe('FavoritesTakeoffComponent', () => {
       expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
       }
   );
+
+  describe('Sizes', () => {
+    it('should show sizes to choose one size for an item', () => {
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      fixture.componentInstance.sizes$ = of(['size 1', 'size 2']);
+      fixture.detectChanges();
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+
+      expect(takeoffAddItemComponent.sizes).toEqual(['size 1', 'size 2']);
+    });
+
+  });
+
 });
 

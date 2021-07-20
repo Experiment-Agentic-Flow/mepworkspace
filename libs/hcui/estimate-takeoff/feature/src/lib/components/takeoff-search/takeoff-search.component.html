@@ -1,5 +1,5 @@
 <div class="col-12 content-search-container px-0" id="contentSearchContainer">
-  <mep-content-search
+  <mep-content-search id="estimateTakeoffLibrarySearch"
     data-test="new-content-search"
     [options]="contentSearchOptions"
     (searchReady)="onContentSearchReady($event)"
@@ -27,8 +27,8 @@
     [sizes]="sizes$ | async"
     (sizeChanged)="onSizeChanged($event)"
     (assemblyItemChanged)="onAssemblyItemChanged($event)"
-    [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ |async"
-
+    [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ | async"
+    (addAssemblyItemClicked)="onAddAssemblyItemClicked()"
   ></mep-takeoff-add-item>
 
   <mep-manage-work-breakdowns
@@ -38,4 +38,9 @@
     [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
     [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 85px)' : 'calc(100% - 95px)'"
   ></mep-manage-work-breakdowns>
+
+  <mep-takeoff-assembly-item-search
+    *ngIf="isAssemblyItemSearchActive"
+    (closeAssemblyItemSearch)="closeAssemblyItemSearch()"
+  ></mep-takeoff-assembly-item-search>
 </div>
