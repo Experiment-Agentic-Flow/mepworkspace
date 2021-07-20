@@ -29,6 +29,7 @@
     (assemblyItemChanged)="onAssemblyItemChanged($event)"
     [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ | async"
     (addAssemblyItemClicked)="onAddAssemblyItemClicked()"
+    (deleteAssemblyItemClicked)="onDeleteAssemblyItemClicked($event)"
   ></mep-takeoff-add-item>
 
   <mep-manage-work-breakdowns

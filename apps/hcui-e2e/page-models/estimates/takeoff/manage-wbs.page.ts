@@ -17,6 +17,8 @@ export class ManageWbsPage {
     cancelButton = element(by.id('btnCancelManageWbs'));
     getAllCellsInManageWbsDialog(): ElementArrayFinder { return element.all(by.css('div[data-test-field="nodeName"]')) };
     getAllCellsInWbsDropdown(): ElementArrayFinder { return element.all(by.css('div[class^="ng-option"]')) };
+    nodeInputTextBoxCell = element(by.css('.dx-row.dx-data-row.dx-column-lines.dx-edit-row.dx-row-inserted'));
+    nodeInputTextBox = this.nodeInputTextBoxCell.element(by.css('.dx-texteditor-input'));
 
     async clickManageWorkBreakdown(): Promise<void> {
         await this.eventHandler.Click(this.manageWorkBreakdown);
@@ -46,8 +48,8 @@ export class ManageWbsPage {
     public async selectNode(node) {
         const nodeValues = this.getAllCellsInManageWbsDialog();
         await nodeValues.filter(async nodeValue => {
-          const nodeNameInTheList = await nodeValue.getText();
-          return nodeNameInTheList === node;
+            const nodeNameInTheList = await nodeValue.getText();
+            return nodeNameInTheList === node;
         }).first().click();
     }
 
@@ -68,6 +70,10 @@ export class ManageWbsPage {
         await this.eventHandler.Click(this.cancelButton);
     }
 
+    async enterNodeValue(nodeName: string): Promise<void> {
+        await this.eventHandler.SendKeys(nodeName+protractor.Key.ENTER, this.nodeInputTextBox);
+    }
+
     public async deleteAndSaveSelectedNode(nodeName : string):Promise<void>{
         await this.selectNode(nodeName);
         await this.clickDeleteIcon();
@@ -75,10 +81,26 @@ export class ManageWbsPage {
         await this.clickSaveButton();
     }
 
-    public async deleteAndCancelSelectedNode(nodeName : string):Promise<void>{
+    public async deleteAndCancelSelectedNode(nodeName: string): Promise<void> {
         await this.selectNode(nodeName);
         await this.clickDeleteIcon();
         await this.clickCancelButton();
+    }
+
+    public async addAndSaveNode(nodeName : string):Promise<void>{
+        await this.clickAddIcon();
+        await this.enterNodeValue(nodeName);
+        await browser.sleep(2000);
+        await this.clickSaveButton();
+    }
+
+    public async deleteSelectedNodes(nodeNames:string[]): Promise<void> {
+        for (let node = 0; node < nodeNames.length; node++) {
+            await this.selectNode(nodeNames[node]);
+            await this.clickDeleteIcon();
+            await browser.sleep(2000);
+        }
+        await this.clickSaveButton();
     }
 
 }
