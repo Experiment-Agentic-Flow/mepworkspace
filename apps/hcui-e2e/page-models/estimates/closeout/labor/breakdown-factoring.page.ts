@@ -4,7 +4,8 @@ import * as DrawingBreakdownResources from '../../../../common/resources/estimat
 import * as SystemBreakdownResources from '../../../../common/resources/estimates/closeout/labor/breakdown-factoring/system-breakdown/system-breakdown.resources';
 import { CommonGridsPage } from '../../../common/common-grids.page';
 import { DrawingBreakdownUSElectricalGridColumns } from './drawing-breakdown-grid-columns';
-import { GlobalFactorUSElectricalGridColumns } from './global-factor-grid-columns';
+import { GlobalFactorUSElectricalGridColumns,GlobalFactorUKGridColumns,GlobalFactorCHGridColumns } from './global-factor-grid-columns';
+import { WBSBreakdownCHGridColumns, WBSBreakdownUKGridColumns, WBSBreakdownUSElectricalGridColumns } from './wbs-breakdown-grid-columns';
 
 export class GlobalFactorGrid extends CommonGridsPage {
   constructor(gridId: string, columns: {}) {
@@ -12,6 +13,11 @@ export class GlobalFactorGrid extends CommonGridsPage {
   }
 }
 export class DrawingBreakdownGrid extends CommonGridsPage {
+  constructor(gridId: string, columns: {}) {
+    super(gridId, columns);
+  }
+}
+export class WBSBreakdownGrid extends CommonGridsPage {
   constructor(gridId: string, columns: {}) {
     super(gridId, columns);
   }
@@ -25,8 +31,28 @@ export class BreakdownFactoringPage {
     return new GlobalFactorGrid('gridContainerGlobalFactor', GlobalFactorUSElectricalGridColumns);
   }
 
+  get globalFactorGridUK(): GlobalFactorGrid {
+    return new GlobalFactorGrid('gridContainerGlobalFactor', GlobalFactorUKGridColumns);
+  }
+
+  get globalFactorGridCH(): GlobalFactorGrid {
+    return new GlobalFactorGrid('gridContainerGlobalFactor', GlobalFactorCHGridColumns);
+  }
+
   get drawingBreakdownGrid(): DrawingBreakdownGrid {
     return new DrawingBreakdownGrid('gridDrawingBreakdown', DrawingBreakdownUSElectricalGridColumns);
+  }
+
+  get wbsBreakdownGridCH(): WBSBreakdownGrid {
+    return new WBSBreakdownGrid('gridContainerSystemBreakdown', WBSBreakdownCHGridColumns);
+  }
+
+  get wbsBreakdownGridUK(): WBSBreakdownGrid {
+    return new WBSBreakdownGrid('gridContainerSystemBreakdown', WBSBreakdownUKGridColumns);
+  }
+
+  get wbsBreakdownGridUSElectrical(): WBSBreakdownGrid {
+    return new WBSBreakdownGrid('gridContainerSystemBreakdown', WBSBreakdownUSElectricalGridColumns);
   }
 
   EventHandler: EventHandler;

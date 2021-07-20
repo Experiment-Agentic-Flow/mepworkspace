@@ -138,7 +138,7 @@ describe('ProductSetupService', () => {
   it('should return trimble logo when product is not defined', () => {
     const logo = service.getHeaderIcon('', false);
 
-    expect(logo).toEqual('./assets/images/trimbleLogo.svg');
+    expect(logo).toEqual('../assets/images/blueMidBkg_logoOnly.svg');
   });
 
   it('should return TRUEST product when sku is SUB-TRUEST-12M', () => {

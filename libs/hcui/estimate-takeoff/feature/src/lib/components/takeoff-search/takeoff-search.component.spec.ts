@@ -18,6 +18,7 @@ import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/
 import { using } from 'jasmine-test-cases';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 
 describe('TakeoffSearchComponent', () => {
   const estimateLineItem: EstimateLineItem = {
@@ -76,6 +77,7 @@ describe('TakeoffSearchComponent', () => {
     clearSelectedLineItem() {},
     createLineItem() {},
     setSelectedLineItemSize() {},
+    updateSelectedLineItemDescription() { },
   };
 
   const estimateLineItemServiceStub = <any>{
@@ -90,6 +92,7 @@ describe('TakeoffSearchComponent', () => {
           TakeoffSearchComponent,
           MockComponent(ContentSearchComponent),
           MockComponent(TakeoffAddItemComponent),
+          MockComponent(TakeoffAssemblyItemSearchComponent),
         ],
         providers: [
           { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
@@ -123,7 +126,10 @@ describe('TakeoffSearchComponent', () => {
       .query(By.directive(ContentSearchComponent))
       .injector.get(ContentSearchComponent);
 
-    expect(contentSearchComponent.options.providers).toEqual(<any>[{ providerKey: 'first' }, { providerKey: 'second' }]);
+    expect(contentSearchComponent.options.providers).toEqual(<any>[
+      { providerKey: 'first' },
+      { providerKey: 'second' },
+    ]);
   });
 
   it('should set the view type to show appropriate fields on add item slider', () => {
@@ -174,8 +180,8 @@ describe('TakeoffSearchComponent', () => {
     const options = new ContentSearchOptions();
     options.api = <any>{
       events: {
-        searchItemAdded$: addItemSubject.asObservable()
-      }
+        searchItemAdded$: addItemSubject.asObservable(),
+      },
     };
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -187,7 +193,7 @@ describe('TakeoffSearchComponent', () => {
     const contentSearchComponent = fixture.debugElement
       .query(By.directive(ContentSearchComponent))
       .injector.get(ContentSearchComponent);
-      contentSearchComponent.searchReady.emit(options);
+    contentSearchComponent.searchReady.emit(options);
 
     addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
     fixture.detectChanges();
@@ -219,8 +225,8 @@ describe('TakeoffSearchComponent', () => {
     const options = new ContentSearchOptions();
     options.api = <any>{
       events: {
-        searchItemAdded$: addItemSubject.asObservable()
-      }
+        searchItemAdded$: addItemSubject.asObservable(),
+      },
     };
 
     const facade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -407,8 +413,8 @@ describe('TakeoffSearchComponent', () => {
       const options = new ContentSearchOptions();
       options.api = <any>{
         events: {
-          searchItemAdded$: addItemSubject.asObservable()
-        } 
+          searchItemAdded$: addItemSubject.asObservable(),
+        },
       };
 
       spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('Estimate_Id'));
@@ -422,10 +428,9 @@ describe('TakeoffSearchComponent', () => {
       fixture.detectChanges();
 
       const contentSearchComponent = fixture.debugElement
-      .query(By.directive(ContentSearchComponent))
-      .injector.get(ContentSearchComponent);
+        .query(By.directive(ContentSearchComponent))
+        .injector.get(ContentSearchComponent);
       contentSearchComponent.searchReady.emit(options);
-
 
       addItemSubject.next({ providerKey: 'key-2', data: { id: 'id-2' } });
       fixture.detectChanges();
@@ -454,8 +459,8 @@ describe('TakeoffSearchComponent', () => {
       const options = new ContentSearchOptions();
       options.api = <any>{
         events: {
-          searchItemAdded$: addItemSubject.asObservable()
-        } 
+          searchItemAdded$: addItemSubject.asObservable(),
+        },
       };
 
       spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('Estimate_Id'));
@@ -468,8 +473,8 @@ describe('TakeoffSearchComponent', () => {
       fixture.detectChanges();
 
       const contentSearchComponent = fixture.debugElement
-      .query(By.directive(ContentSearchComponent))
-      .injector.get(ContentSearchComponent);
+        .query(By.directive(ContentSearchComponent))
+        .injector.get(ContentSearchComponent);
       contentSearchComponent.searchReady.emit(options);
 
       addItemSubject.next({ providerKey: 'key-2', data: { id: 'id-2' } });
@@ -478,7 +483,7 @@ describe('TakeoffSearchComponent', () => {
       const takeoffAddItemComponent = fixture.debugElement
         .query(By.directive(TakeoffAddItemComponent))
         .injector.get(TakeoffAddItemComponent);
-      
+
       expect(takeoffAddItemComponent.showBusy).toEqual(true);
     });
 
@@ -560,16 +565,37 @@ describe('TakeoffSearchComponent', () => {
     });
   });
 
+  describe(' Delete Assembly Item', () => {
+    it('should call the deleteAssemblyItem of facade  with assmbly item deleted', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.deleteAssemblyItem = jasmine.createSpy('deleteAssemblyItem');
+
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+
+      const assemblyItemDeleted = { id: '1', quantity: 2 } as EstimateLineItem;
+
+      component.onDeleteAssemblyItemClicked(assemblyItemDeleted);
+      fixture.detectChanges();
+
+      expect(estimateTakeoffFacade.deleteAssemblyItem).toHaveBeenCalledWith(assemblyItemDeleted);
+    });
+  });
+
   describe('Add Assembly Item', () => {
     it('should display the assembly item search when the add assembly options was selected', () => {
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
-      const component = fixture.componentInstance;
-      component.onAddAssemblyItemClicked();
+      fixture.detectChanges();
+
+      const takeoffAddItem = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+      takeoffAddItem.addAssemblyItemClicked.emit();
       fixture.detectChanges();
 
       const assemblyItemSearch = fixture.debugElement
-        .query(By.css('#estimate-takeoff-assembly-item-search'))
-        .nativeElement;
+        .query(By.directive(TakeoffAssemblyItemSearchComponent))
+        .injector.get(TakeoffAssemblyItemSearchComponent);
 
       expect(assemblyItemSearch).toBeDefined();
     });
@@ -578,8 +604,7 @@ describe('TakeoffSearchComponent', () => {
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       fixture.detectChanges();
 
-      const assemblyItemSearch = fixture.debugElement
-        .query(By.css('#estimate-takeoff-assembly-item-search'))
+      const assemblyItemSearch = fixture.debugElement.query(By.directive(TakeoffAssemblyItemSearchComponent));
 
       expect(assemblyItemSearch).toBeNull();
     });
@@ -590,16 +615,31 @@ describe('TakeoffSearchComponent', () => {
       component.isAssemblyItemSearchActive = true;
       fixture.detectChanges();
 
-      component.closeAssemblyItemSearch();
+      let assemblyItemSearch = fixture.debugElement
+        .query(By.directive(TakeoffAssemblyItemSearchComponent))
+        .injector.get(TakeoffAssemblyItemSearchComponent);
+      assemblyItemSearch.closeAssemblyItemSearch.emit();
       fixture.detectChanges();
 
-      const assemblyItemSearch = fixture.debugElement
-        .query(By.css('#estimate-takeoff-assembly-item-search'))
+      assemblyItemSearch = <any>fixture.debugElement.query(By.directive(TakeoffAssemblyItemSearchComponent));
 
       expect(assemblyItemSearch).toBeNull();
     });
   });
-  
+
+  it('should call the state service when the description is changed', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    spyOn(estimateTakeoffFacade, 'updateSelectedLineItemDescription');
+
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+
+    component.onEstimateLineItemDescriptionChanged('New description');
+    fixture.detectChanges();
+
+    expect(estimateTakeoffFacade.updateSelectedLineItemDescription).toHaveBeenCalledWith('New description');
+  });
+
   it('should call createEstimateLineItemFromCatalog with activeDrawing details', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const contentProviders = [
@@ -624,8 +664,8 @@ describe('TakeoffSearchComponent', () => {
     const options = new ContentSearchOptions();
     options.api = <any>{
       events: {
-        searchItemAdded$: addItemSubject.asObservable()
-      } 
+        searchItemAdded$: addItemSubject.asObservable(),
+      },
     };
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -654,29 +694,28 @@ describe('TakeoffSearchComponent', () => {
 
   it('should clear the selected results after the item has been taken off', () => {
     const stateService = TestBed.inject(StateService);
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const options = new ContentSearchOptions();
-      options.api = <any>{
-        clearSelectedResults: jasmine.createSpy('clearSelectedResults'),
-        
-      };
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const options = new ContentSearchOptions();
+    options.api = <any>{
+      clearSelectedResults: jasmine.createSpy('clearSelectedResults'),
+    };
 
-      spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('Estimate_Id'));
-      spyOnProperty(stateService, 'contentProviders$').and.returnValue(
-        of([{ providerKey: 'key-1' }, { providerKey: 'key-2' }])
-      );
-      spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(undefined));
-      const sliderSubject = new ReplaySubject<boolean>(1);
-      estimateTakeoffFacade.isAddTakeoffItemSliderOpened$ = sliderSubject.asObservable();
+    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('Estimate_Id'));
+    spyOnProperty(stateService, 'contentProviders$').and.returnValue(
+      of([{ providerKey: 'key-1' }, { providerKey: 'key-2' }])
+    );
+    spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(undefined));
+    const sliderSubject = new ReplaySubject<boolean>(1);
+    estimateTakeoffFacade.isAddTakeoffItemSliderOpened$ = sliderSubject.asObservable();
 
-      const fixture = TestBed.createComponent(TakeoffSearchComponent);
-      const component = fixture.componentInstance;
-      component.contentSearchOptions = options;
-      fixture.detectChanges();
-      
-      sliderSubject.next(true);
-      sliderSubject.next(false);
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    component.contentSearchOptions = options;
+    fixture.detectChanges();
 
-      expect(options.api.clearSelectedResults).toHaveBeenCalled();
+    sliderSubject.next(true);
+    sliderSubject.next(false);
+
+    expect(options.api.clearSelectedResults).toHaveBeenCalled();
   });
 });

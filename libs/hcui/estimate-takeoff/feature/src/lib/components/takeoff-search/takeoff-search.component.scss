@@ -3,7 +3,7 @@
 .content-search-container {
   height: calc(100vh - 96px);
 }
-#contentSearchContainer ::ng-deep {
+:host ::ng-deep #contentSearchContainer #estimateTakeoffLibrarySearch {
   #header-container {
     border-left: 1px solid $col_gray_2;
     border-right: 1px solid $col_gray_2;
