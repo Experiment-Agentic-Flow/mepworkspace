@@ -11,11 +11,19 @@ export class AnnotationSerializer {
   /** Keys of properties common to every annotation in a group (only saved at group level on server document) */
   private readonly GROUP_PROPERTY_KEYS: (keyof AnnotationGroup)[] = ['detailScaleMultiplier', 'workspaceId'];
 
+  /**
+   * Creates a partial annotation group from the given objects containing raw shapes (serialized fabric objects).
+   * @param newTakeoffId if given, sets the takeoffId of every annotation
+   */
   groupObjects(objects: { rawShape: string }[], newTakeoffId?: string): Partial<AnnotationGroup> {
     const rawShapes = objects.map((obj) => obj.rawShape);
     return this.groupRawShapes(rawShapes, newTakeoffId);
   }
 
+  /**
+   * Creates a partial annotation group from the given raw shapes (serialized fabric objects).
+   * @param newTakeoffId if given, sets the takeoffId of every annotation
+   */
   groupRawShapes(rawShapes: string[], newTakeoffId?: string): Partial<AnnotationGroup> {
     const group: Partial<AnnotationGroup> = {};
 
@@ -55,6 +63,9 @@ export class AnnotationSerializer {
     return group;
   }
 
+  /**
+   * @returns annotations from the given group where each annotation contains the common group level properties
+   */
   ungroup(group: AnnotationGroup) {
     const result = group.annotations.map((annotation) => {
       const annotationClone: Annotation = { ...annotation };

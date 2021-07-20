@@ -9,18 +9,52 @@ describe('AnnotationSerializer', () => {
     annotationSerializer = TestBed.inject(AnnotationSerializer);
   });
 
-  describe('serialize()', () => {
-    it('should trim temporary properties from rawShape (like `ones reset on load by setting special style)', () => {
-      const result = annotationSerializer.groupObjects([
+  describe('groupObjects()', () => {
+    it('should group raw shapes', () => {
+      spyOn(annotationSerializer, 'groupRawShapes');
+      const objects = [
         {
           rawShape: JSON.stringify({
-            fill: 'rgba(112, 105, 110, 1)',
-            stroke: 'rgba(107, 32, 112, 1)',
-            strokeDashArray: 'rgba(97, 110, 116, 1)',
-            vertexStroke: 'rgba(104, 101, 114, 1)',
-            somethingElse: 'rgba(0, 0, 0, 1)',
+            id: '1',
           }),
         },
+        {
+          rawShape: JSON.stringify({
+            id: '2',
+          }),
+        },
+      ];
+
+      annotationSerializer.groupObjects(objects, 'test-takeoff-id');
+
+      expect(annotationSerializer.groupRawShapes).toHaveBeenCalledWith(
+        [
+          JSON.stringify({
+            id: '1',
+          }),
+          JSON.stringify({
+            id: '2',
+          }),
+        ],
+        'test-takeoff-id'
+      );
+    });
+  });
+
+  describe('groupRawShapes()', () => {
+    it('should return null annotation if rawShape cannot be parsed', () => {
+      const result = annotationSerializer.groupRawShapes(['undefined']);
+      expect(result.annotations[0]).toBeNull();
+    });
+    it('should trim temporary properties from rawShape (like `ones reset on load by setting special style)', () => {
+      const result = annotationSerializer.groupRawShapes([
+        JSON.stringify({
+          fill: 'rgba(112, 105, 110, 1)',
+          stroke: 'rgba(107, 32, 112, 1)',
+          strokeDashArray: 'rgba(97, 110, 116, 1)',
+          vertexStroke: 'rgba(104, 101, 114, 1)',
+          somethingElse: 'rgba(0, 0, 0, 1)',
+        }),
       ]);
 
       const annotation = result.annotations[0];
@@ -32,19 +66,17 @@ describe('AnnotationSerializer', () => {
     });
 
     it('should trim falsy properties from rawShape except numbers', () => {
-      const result = annotationSerializer.groupObjects([
-        {
-          rawShape: JSON.stringify({
-            falsy0: undefined,
-            falsy1: null,
-            truthy0: {},
-            falsy2: 0,
-            falsy3: '',
-            truthy1: 1,
-            truthy2: 'test',
-            truthy3: [],
-          }),
-        },
+      const result = annotationSerializer.groupRawShapes([
+        JSON.stringify({
+          falsy0: undefined,
+          falsy1: null,
+          truthy0: {},
+          falsy2: 0,
+          falsy3: '',
+          truthy1: 1,
+          truthy2: 'test',
+          truthy3: [],
+        }),
       ]);
 
       const annotation = result.annotations[0];
@@ -76,12 +108,10 @@ describe('AnnotationSerializer', () => {
         { existing: null, expected: undefined },
       ].forEach((testCase) =>
         it(`should reduce angle ${testCase.existing} to ${testCase.expected}`, () => {
-          const result = annotationSerializer.groupObjects([
-            {
-              rawShape: JSON.stringify({
-                angle: testCase.existing,
-              }),
-            },
+          const result = annotationSerializer.groupRawShapes([
+            JSON.stringify({
+              angle: testCase.existing,
+            }),
           ]);
           expect(result.annotations[0].angle).toBe(testCase.expected);
         })
@@ -90,18 +120,14 @@ describe('AnnotationSerializer', () => {
 
     describe('newTakeoffId', () => {
       it('should be set to every annotation if given', () => {
-        const result = annotationSerializer.groupObjects(
+        const result = annotationSerializer.groupRawShapes(
           [
-            {
-              rawShape: JSON.stringify({
-                id: '1',
-              }),
-            },
-            {
-              rawShape: JSON.stringify({
-                id: '2',
-              }),
-            },
+            JSON.stringify({
+              id: '1',
+            }),
+            JSON.stringify({
+              id: '2',
+            }),
           ],
           'new-takeoff-id'
         );
@@ -117,20 +143,14 @@ describe('AnnotationSerializer', () => {
       });
 
       it('should NOT be set to any annotation if NOT given', () => {
-        const result = annotationSerializer.groupObjects(
-          [
-            {
-              rawShape: JSON.stringify({
-                id: '1',
-              }),
-            },
-            {
-              rawShape: JSON.stringify({
-                id: '2',
-              }),
-            },
-          ]
-        );
+        const result = annotationSerializer.groupRawShapes([
+          JSON.stringify({
+            id: '1',
+          }),
+          JSON.stringify({
+            id: '2',
+          }),
+        ]);
 
         expect(result.annotations[0]).toEqual({
           id: '1',

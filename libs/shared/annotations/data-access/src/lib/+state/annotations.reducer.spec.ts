@@ -115,10 +115,20 @@ describe('Annotations Reducer', () => {
           height: 65
         }
       ];
-      const action = annotationsActions.updateCurrentAnnotationGroup({ annotations });
+      const detailScaleMultiplier = 2.1;
+      const workspaceId = 'work-id';
+
+      const action = annotationsActions.updateCurrentAnnotationGroup({
+        annotations,
+        detailScaleMultiplier,
+        workspaceId,
+      });
       const result: AnnotationsState = annotationsReducer(initialState, action);
+
       expect(result).toBeDefined();
       expect(result.currentAnnotation.annotations).toEqual([...annotations]);
+      expect(result.currentAnnotation.detailScaleMultiplier).toBe(detailScaleMultiplier);
+      expect(result.currentAnnotation.workspaceId).toBe(workspaceId);
     });
   });
 
