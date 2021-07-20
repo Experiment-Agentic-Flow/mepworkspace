@@ -91,7 +91,8 @@
   (sizeChanged)="onSizeChanged($event)"
   (assemblyItemChanged)="onAssemblyItemChanged($event)"
   (addAssemblyItemClicked)="onAddAssemblyItemClicked()"
-  [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ | async"
+  [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ |async"
+  (deleteAssemblyItemClicked)="onDeleteAssemblyItemClicked($event)"
 ></mep-takeoff-add-item>
 
 <mep-manage-work-breakdowns

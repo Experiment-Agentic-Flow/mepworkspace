@@ -724,4 +724,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   closeAssemblyItemSearch() {
     this.isAssemblyItemSearchActive = false;
   }
+
+  onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
+    this.stateService.deleteAssemblyItem(assemblyItem);
+  }
 }

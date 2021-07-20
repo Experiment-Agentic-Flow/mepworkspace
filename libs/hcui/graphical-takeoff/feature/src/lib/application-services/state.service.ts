@@ -91,4 +91,5 @@ export abstract class StateService {
   abstract setSelectedLineItemSize(sizeId: string);
   abstract setIsLineItemDescriptionUniqueError(isExists: boolean);
   abstract updateAssemblyItem(assemblyItem: EstimateLineItem);
+  abstract deleteAssemblyItem(assemblyItem: EstimateLineItem);
 }

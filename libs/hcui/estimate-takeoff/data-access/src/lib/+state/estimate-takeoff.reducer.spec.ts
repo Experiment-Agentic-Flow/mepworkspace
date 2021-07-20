@@ -1,4 +1,4 @@
-import { ContentItemSize, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItemSize, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
@@ -390,6 +390,35 @@ describe('EstimateTakeoff Reducer', () => {
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
 
       expect(updatedState.selectedEstimateLineItem.children).toBeDefined();
+      expect(updatedState.selectedEstimateLineItem).toEqual(expectedLineItem);
+    });
+  });
+
+  describe('deleteAssemblyItem', () => {
+    it('should remove the deleted assembly item from children of the currently selected line item', () => {
+      const action = EstimateTakeoffActions.deleteAssemblyItem({
+        assemblyItem: <EstimateLineItem>{ id: '123', quantity: 1 },
+      });
+
+      const selectedLineItem = {
+        quantity: 1,
+        children: [
+          { id: '123', quantity: 1 },
+          { id: '1234', quantity: 3 },
+        ],
+      } as EstimateLineItem;
+      const expectedLineItem = {
+        quantity: 1,
+        catalog: Catalog.Custom,
+        children: [{ id: '1234', quantity: 3 }],
+      } as EstimateLineItem;
+
+      initialState.selectedEstimateLineItem = selectedLineItem;
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.selectedEstimateLineItem.children).toBeDefined();
+      expect(updatedState.selectedEstimateLineItem.catalog).toEqual(Catalog.Custom);
       expect(updatedState.selectedEstimateLineItem).toEqual(expectedLineItem);
     });
   });
