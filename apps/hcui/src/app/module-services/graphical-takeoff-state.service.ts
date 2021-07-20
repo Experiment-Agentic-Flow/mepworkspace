@@ -77,6 +77,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   isEUContent$: Observable<boolean> = this.licenseFacade.isEUContent$;
   isSwissRegion$: Observable<boolean> = this.licenseFacade.isCHLicenseFlag$;
   sizes$ = this.estimateTakeoffFacade.availableLineItemSizes$;
+  isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
 
   addCanvasCommand = (command: CanvasCommand) => this.annotationsFacade.setActiveCanvasCommand(command);
   addEstimateItem = (estimateLineItem: EstimateLineItem, node: WbsNode) =>
@@ -109,6 +110,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   selectDrawingScale = (scaleId: string) => this.drawingsFacade.selectDrawingScale(scaleId);
   setSelectedLineItem = (lineItem: EstimateLineItem) => this.estimateTakeoffFacade.setSelectedLineItem(lineItem);
+  updateSelectedLineItemDescription = (description: string) =>
+    this.estimateTakeoffFacade.updateSelectedLineItemDescription(description);
   updateSelectedLineItemQuantity = (quantity: number) =>
     this.estimateTakeoffFacade.updateSelectedLineItemQuantity(quantity);
   toggleAddTakeoffItemSlider = (value: boolean) => this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(value);
@@ -120,7 +123,10 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   updateSelectedLineItemMeasureType = (measureType: string) =>
     this.estimateTakeoffFacade.setSelectedLineItemMeasureType(measureType);
   setSelectedLineItemSize = (size: string) => this.estimateTakeoffFacade.setSelectedLineItemSize(size);
+  setIsLineItemDescriptionUniqueError = (isExists: boolean) =>
+    this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(isExists);
   updateAssemblyItem = (assemblyItem: EstimateLineItem) => this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
+  deleteAssemblyItem = (assemblyItem: EstimateLineItem) => this.estimateTakeoffFacade.deleteAssemblyItem(assemblyItem);
 
   constructor(
     private annotationsFacade: AnnotationsFacade,

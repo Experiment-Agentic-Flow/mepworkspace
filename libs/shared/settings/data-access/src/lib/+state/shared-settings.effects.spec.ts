@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 
-import { Observable, of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -19,7 +19,9 @@ describe('SharedSettingsDataAccessEffects', () => {
   let effects: SharedSettingsEffects;
   const userSettingsServiceStub = {
     getUserAppData(): any { },
-    saveUserAppData: function () { }
+    saveUserAppData: function () { },
+    saveSelectedSymbolPoints() {},
+    getSelectedSymbolPoints() {}
   };
   const toastServiceStub: ToastService = <any>{
     error(): any { },
@@ -120,13 +122,58 @@ describe('SharedSettingsDataAccessEffects', () => {
 
     it('should catchError when an error happens', () => {
       actions$ = hot('a', { a: SharedSettingsActions.SaveUserAppSettings({ payload: userAppData }) });
-
       const userSettingsService = TestBed.inject(UserSettingsService);
       const error = 'error!';
       spyOn(userSettingsService, 'saveUserAppData').and.returnValue(cold('#', {}, { payload: error }));
       const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
-
       expect(subject.saveUserSettings$).toBeObservable(hot('a', { a: SharedSettingsActions.UserAppSettingsSaveError({ payload: error }) }));
+    });
+  });
+
+  describe('loadSelectedSymbolPoints$', () => {
+    it('should call getSelectedSymbolPoints() method and dispatch LoadSelectedSymbolPointIdsSuccess() action when service return is valid', ()=> {
+      const settingsService = TestBed.inject(UserSettingsService);
+      const selectedSymbolPoints = {data: {chosenSymbolPointIds: ['1', '2']}};
+      actions$ = hot('a', { a: new SharedSettingsActions.RequestSelectedSymbolPointIDs() });
+      const serviceSpy = spyOn(settingsService, 'getSelectedSymbolPoints').and.returnValue(<any>of(selectedSymbolPoints));
+      effects = TestBed.inject(SharedSettingsEffects);
+      expect(effects.loadSelectedSymbolPoints$).toBeObservable(hot('a', {a: SharedSettingsActions.LoadSelectedSymbolPointIdsSuccess({
+        payload: selectedSymbolPoints.data.chosenSymbolPointIds
+      })}));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch LoadSelectedSymbolPointIdsFailure action when service return result invalid', ()=> {
+      const settingsService = TestBed.inject(UserSettingsService);
+      actions$ = hot('a', { a: new SharedSettingsActions.RequestSelectedSymbolPointIDs() });
+      const serviceSpy = spyOn(settingsService, 'getSelectedSymbolPoints').and.returnValue(<any>throwError(''));
+      effects = TestBed.inject(SharedSettingsEffects);
+      expect(effects.loadSelectedSymbolPoints$).toBeObservable(hot('a', {a: SharedSettingsActions.LoadSelectedSymbolPointIdsFailure()}));
+    });
+  });
+
+  describe('saveSymbolPoints$', () => {
+    it('should call the saveSelectedSymbolPoints() and dispatch LoadUpdatedSymbolPointIdsSuccess() action after save success', () => {
+      const settingsService = TestBed.inject(UserSettingsService);
+      const selectedSymbolPoints = {payload: ['1', '2']};
+      const updatedSymbolPoints =  {data: {chosenSymbolPointIds: ['1', '2']}};
+      actions$ = hot('a', {a: SharedSettingsActions.LoadUpdatedSymbolPointIds(selectedSymbolPoints)});
+      const serviceSpy = spyOn(settingsService, 'saveSelectedSymbolPoints').and.returnValue(<any>of(updatedSymbolPoints));
+      effects = TestBed.inject(SharedSettingsEffects);
+      expect(effects.saveSymbolPoints$).toBeObservable(hot('a', {a : SharedSettingsActions.LoadUpdatedSymbolPointIdsSuccess({
+        payload: updatedSymbolPoints.data.chosenSymbolPointIds
+      })}));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch LoadUpdatedSymbolPointIdsFailure when update returns a failure or invalid', () => {
+      const settingsService = TestBed.inject(UserSettingsService);
+      const selectedSymbolPoints = {payload: ['1', '2']};
+      actions$ = hot('a', {a: SharedSettingsActions.LoadUpdatedSymbolPointIds(selectedSymbolPoints)});
+      const serviceSpy = spyOn(settingsService, 'saveSelectedSymbolPoints').and.returnValue(<any>throwError(''));
+      effects = TestBed.inject(SharedSettingsEffects);
+      expect(effects.saveSymbolPoints$).toBeObservable(hot('a', {a: SharedSettingsActions.LoadUpdatedSymbolPointIdsFailure()}));
     });
   });
 });

@@ -1,31 +1,31 @@
-import { Injectable } from "@angular/core";
-import { createGridOptions, MEPGridOptions } from "@hcworkspace/hcui/shared/ui";
-import { map, take } from "rxjs/operators";
-import { StateService } from "../../../application-services/state.service";
-import { SummaryGridColumnDefinition } from "./summary-grid-column-definition";
+import { Injectable } from '@angular/core';
+import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { map, take } from 'rxjs/operators';
+import { StateService } from '../../../application-services/state.service';
+import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 
 /**
  * Wrapper class to inject the underlying grid view configuration
  **/
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SummaryGridUkConfig {
   options: MEPGridOptions;
 
   constructor(private columnDefinitions: SummaryGridColumnDefinition, private stateService: StateService) {
     this.options = createGridOptions({
-      columns: this.getGridColumns()
+      columns: this.getGridColumns(),
     });
-    this.stateService.currencySymbol$.subscribe(symbol => {
+    this.stateService.currencySymbol$.pipe(take(1)).subscribe((symbol) => {
       this.options.currencySymbol = symbol;
-      this.columnDefinitions.currencySymbol = symbol;
     });
-    this.stateService.userId$.pipe(
-      take(1),
-      map(userId => `summary-grid-user-state-${userId}`)
-    ).subscribe(gridStorageKey => this.options.stateStoring.storageKey = gridStorageKey);
-
+    this.stateService.userId$
+      .pipe(
+        take(1),
+        map((userId) => `summary-grid-user-state-${userId}`)
+      )
+      .subscribe((gridStorageKey) => (this.options.stateStoring.storageKey = gridStorageKey));
   }
 
   private getGridColumns() {
@@ -47,7 +47,7 @@ export class SummaryGridUkConfig {
       this.columnDefinitions.priceLaborUnit,
       this.columnDefinitions.priceTotal,
       this.columnDefinitions.laborTotal,
-      this.columnDefinitions.workBreakdown
+      this.columnDefinitions.workBreakdown,
     ];
   }
 }

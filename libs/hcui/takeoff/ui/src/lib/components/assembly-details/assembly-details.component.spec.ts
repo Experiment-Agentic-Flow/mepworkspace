@@ -1,12 +1,15 @@
-import { Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { SimpleChange, SimpleChanges } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { AssemblyDetailsComponent } from './assembly-details.component';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { defaultAddToolbarItem, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
+import * as dialog from 'devextreme/ui/dialog';
+import { of } from 'rxjs';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { defaultAddToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('AssemblyDetailsComponent', () => {
   let component: AssemblyDetailsComponent;
@@ -30,6 +33,8 @@ describe('AssemblyDetailsComponent', () => {
   it('should create', () => {
     fixture = TestBed.createComponent(AssemblyDetailsComponent);
     component = fixture.componentInstance;
+    component.deselectRow = of(false);
+
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
@@ -38,6 +43,7 @@ describe('AssemblyDetailsComponent', () => {
   it('should leave the assembly details storage key undefined when a user Id is NOT configured', () => {
     fixture = TestBed.createComponent(AssemblyDetailsComponent);
     component = fixture.componentInstance;
+    component.deselectRow = of(false);
     fixture.detectChanges();
 
     expect(component.assemblyDetailsStorageKey).toEqual(undefined);
@@ -47,6 +53,7 @@ describe('AssemblyDetailsComponent', () => {
     fixture = TestBed.createComponent(AssemblyDetailsComponent);
     component = fixture.componentInstance;
     component.userId = 'test-user-id';
+    component.deselectRow = of(false);
     fixture.detectChanges();
 
     expect(component.assemblyDetailsStorageKey).toEqual('assembly-details-accordion-test-user-id');
@@ -55,6 +62,7 @@ describe('AssemblyDetailsComponent', () => {
   it('should set grid columns', () => {
     fixture = TestBed.createComponent(AssemblyDetailsComponent);
     component = fixture.componentInstance;
+    component.deselectRow = of(false);
     fixture.detectChanges();
 
     expect(component.gridOptions.columns).toBeTruthy();
@@ -76,17 +84,20 @@ describe('AssemblyDetailsComponent', () => {
     });
     fixture = TestBed.createComponent(AssemblyDetailsComponent);
     component = fixture.componentInstance;
+    component.deselectRow = of(false);
     fixture.detectChanges();
 
     expect(component.gridOptions.editing.mode).toEqual('cell');
     expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
     expect(component.gridOptions.noDataText).toEqual('No assembly items found.');
-    expect(component.gridOptions.keyExpr).toEqual('itemId');
+    expect(component.gridOptions.keyExpr).toEqual('id');
+    expect(component.gridOptions.selection.showRowSelector).toEqual(true);
   });
 
   it('ngOnChanges should set the gridOptions dataSource', () => {
     fixture = TestBed.createComponent(AssemblyDetailsComponent);
     component = fixture.componentInstance;
+    component.deselectRow = of(false);
     fixture.detectChanges();
 
     expect(component.assemblyItems).toBeUndefined();
@@ -122,6 +133,7 @@ describe('AssemblyDetailsComponent', () => {
     component = fixture.componentInstance;
     component.assemblyQuantity = 0;
     component.assemblyItems = [];
+    component.deselectRow = of(false);
     fixture.detectChanges();
     component.assemblyItems = <any>[
       { itemDescription: 'item-a', quantity: 10 },
@@ -151,6 +163,7 @@ describe('AssemblyDetailsComponent', () => {
     component = fixture.componentInstance;
     component.assemblyQuantity = 0;
     component.assemblyItems = [];
+    component.deselectRow = of(false);
     fixture.detectChanges();
     component.assemblyItems = <any>[
       { itemDescription: 'item-a', quantity: 10 },
@@ -172,10 +185,12 @@ describe('AssemblyDetailsComponent', () => {
   });
 
   [undefined, { assemblyItems: undefined }].forEach((testCase) => {
-    it(`ngOnChanges should not set the gridOptions dataSource when the "changes" are undefined`, () => {
+    it(`ngOnChanges should not 
+     the gridOptions dataSource when the "changes" are undefined`, () => {
       fixture = TestBed.createComponent(AssemblyDetailsComponent);
       component = fixture.componentInstance;
       component.assemblyItems = undefined;
+      component.deselectRow = of(false);
       fixture.detectChanges();
       component.ngOnChanges(testCase);
 
@@ -195,6 +210,9 @@ describe('AssemblyDetailsComponent', () => {
         oldData: { quantity: 20 },
         data: { id: '1', quantity: 123, quantityManuallyChanged: false },
       };
+      component.deselectRow = of(false);
+
+      fixture.detectChanges();
 
       subject.onRowUpdated(rowUpdateArgs);
 
@@ -207,6 +225,7 @@ describe('AssemblyDetailsComponent', () => {
         fixture = TestBed.createComponent(AssemblyDetailsComponent);
         component = fixture.componentInstance;
         component.isCustomizeAssemblyEnabled = true;
+        component.deselectRow = of(false);
         fixture.detectChanges();
 
         expect(component.gridOptions.toolbarOptions.items).toEqual(
@@ -218,6 +237,7 @@ describe('AssemblyDetailsComponent', () => {
         fixture = TestBed.createComponent(AssemblyDetailsComponent);
         component = fixture.componentInstance;
         component.isCustomizeAssemblyEnabled = false;
+        component.deselectRow = of(false);
         fixture.detectChanges();
 
         expect(component.gridOptions.toolbarOptions.items).not.toEqual(
@@ -235,6 +255,7 @@ describe('AssemblyDetailsComponent', () => {
         fixture = TestBed.createComponent(AssemblyDetailsComponent);
         component = fixture.componentInstance;
         component.isCustomizeAssemblyEnabled = true;
+        component.deselectRow = of(false);
         fixture.detectChanges();
 
         expect(component.gridOptions.toolbarOptions.items).toEqual(
@@ -247,6 +268,7 @@ describe('AssemblyDetailsComponent', () => {
         component = fixture.componentInstance;
         component.isCustomizeAssemblyEnabled = true;
         const addAssemblyClickedSpy = spyOn(component.addAssemblyItemClicked, 'emit');
+        component.deselectRow = of(false);
         fixture.detectChanges();
 
         const configuredAddAction = component.gridOptions.toolbarOptions.items.find(
@@ -264,10 +286,11 @@ describe('AssemblyDetailsComponent', () => {
         const component = fixture.componentInstance;
         component.isCustomizeAssemblyEnabled = true;
         component.gridOptions.dataSource = <any>[{}, {}];
+        component.deselectRow = of(false);
         fixture.detectChanges();
 
         let expected;
-        component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((disabled) => (expected = disabled));
+        component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
         component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
 
         expect(expected).toBeTruthy();
@@ -278,10 +301,12 @@ describe('AssemblyDetailsComponent', () => {
         const component = fixture.componentInstance;
         component.isCustomizeAssemblyEnabled = true;
         component.gridOptions.dataSource = <any>[{}, {}];
+        component.deselectRow = of(false);
+
         fixture.detectChanges();
 
         let expected;
-        component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((disabled) => (expected = disabled));
+        component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
         component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
 
         expect(expected).toBeFalsy();
@@ -292,10 +317,12 @@ describe('AssemblyDetailsComponent', () => {
         const component = fixture.componentInstance;
         component.isCustomizeAssemblyEnabled = true;
         component.gridOptions.dataSource = <any>[{}];
+        component.deselectRow = of(false);
+
         fixture.detectChanges();
 
         let expected;
-        component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((disabled) => (expected = disabled));
+        component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
         component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
 
         expect(expected).toBeTruthy();
@@ -308,10 +335,11 @@ describe('AssemblyDetailsComponent', () => {
         component.gridOptions.dataSource = <any>[{}, {}];
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate');
+        component.deselectRow = of(false);
 
         fixture.detectChanges();
 
-        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe();
+        component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
         component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
 
         expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.addItem.deleteAssemblyItem');
@@ -324,10 +352,11 @@ describe('AssemblyDetailsComponent', () => {
         component.gridOptions.dataSource = <any>[{}, {}];
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate');
+        component.deselectRow = of(false);
 
         fixture.detectChanges();
 
-        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe();
+        component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
         component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
 
         expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.addItem.selectRowToDelete');
@@ -340,10 +369,11 @@ describe('AssemblyDetailsComponent', () => {
         component.gridOptions.dataSource = <any>[{}];
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate');
+        component.deselectRow = of(false);
 
         fixture.detectChanges();
 
-        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe();
+        component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
         component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
 
         expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.addItem.listCannotBeEmpty');
@@ -354,15 +384,87 @@ describe('AssemblyDetailsComponent', () => {
         const component = fixture.componentInstance;
         component.isCustomizeAssemblyEnabled = true;
         component.gridOptions.dataSource = <any>[{}, {}];
+        component.deselectRow = of(false);
 
         fixture.detectChanges();
 
         component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
         spyOn(component, 'deleteAssembly');
-        component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
+        component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
 
         expect(component.deleteAssembly).toHaveBeenCalledWith({ id: '1' });
       });
     });
+
+    it('should call deleteAssembly on confirming delete action', fakeAsync(() => {
+      const fixture = TestBed.createComponent(AssemblyDetailsComponent);
+      const component = fixture.componentInstance;
+      component.isCustomizeAssemblyEnabled = true;
+      component.gridOptions.dataSource = <any>[{}, {}];
+      const spyDeleteAssemblyItemClicked = spyOn(component.deleteAssemblyItemClicked, 'emit');
+      component.deselectRow = of(false);
+
+      fixture.detectChanges();
+      spyOn(dialog, 'custom').and.callFake(() => customPopupTrueDialogResultSub);
+
+      component.deleteAssembly({ id: '1' } as EstimateLineItem);
+      tick();
+
+      expect(spyDeleteAssemblyItemClicked).toHaveBeenCalledWith({ id: '1' } as EstimateLineItem);
+    }));
+
+    it('should return false when press Cancel button on delete confirmation', () => {
+      const fixture = TestBed.createComponent(AssemblyDetailsComponent);
+      const component = fixture.componentInstance;
+      component.isCustomizeAssemblyEnabled = true;
+      component.gridOptions.dataSource = <any>[{}, {}];
+      component.deselectRow = of(false);
+
+      fixture.detectChanges();
+
+      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      component.deleteAssembly({ id: '1' } as EstimateLineItem);
+
+      const cancelButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[0].onClick({});
+      expect(cancelButtonResult).toBeFalsy();
+    });
+
+    it('should return true when press Delete button on delete confirmation', () => {
+      const fixture = TestBed.createComponent(AssemblyDetailsComponent);
+      const component = fixture.componentInstance;
+      component.isCustomizeAssemblyEnabled = true;
+      component.gridOptions.dataSource = <any>[{}, {}];
+      component.deselectRow = of(false);
+
+      fixture.detectChanges();
+
+      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      component.deleteAssembly({ id: '1' } as EstimateLineItem);
+
+      const okButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[1].onClick({});
+      expect(okButtonResult).toBeTruthy();
+    });
+  });
+
+  it('should deselect the row when deselectRow is true', () => {
+    const fixture = TestBed.createComponent(AssemblyDetailsComponent);
+    const component = fixture.componentInstance;
+    component.isCustomizeAssemblyEnabled = true;
+    component.gridOptions.dataSource = <any>[{}, {}];
+    component.deselectRow = of(true);
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() { } } } };
+    const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+
+    fixture.detectChanges();
+
+    expect(deselectSpy).toHaveBeenCalledTimes(1);
   });
 });
+
+const customPopupTrueDialogResultSub = <any>{
+  show() {
+    return Promise.resolve(true);
+  },
+};

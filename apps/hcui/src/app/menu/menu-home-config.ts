@@ -20,7 +20,6 @@ export class MenuHomeConfig {
     let menuButtomItems: Menu[] = [];
     menuButtomItems.push(this.menuDefinition.myContent());
     menuButtomItems.push(this.menuDefinition.contacts());
-    menuButtomItems.push(this.menuDefinition.sites());
 
     const menuOptions = new MenuOptions();
     menuOptions.menuTop = menuTopItems;
