@@ -11,9 +11,11 @@ export class ContentSearchOptions {
   constructor() {}
 
   api?: ContentSearchService
-  
+
   providers: ContentSearchProviderConfig[] = [];
-  
+
+  breadcrumbsEnabled = true;
+
   /** Set the selected search provider **/
   selectedProviderKey = '';
 

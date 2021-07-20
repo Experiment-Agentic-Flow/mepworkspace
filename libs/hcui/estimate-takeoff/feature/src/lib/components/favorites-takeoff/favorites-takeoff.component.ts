@@ -32,7 +32,8 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
   userId: string = undefined;
   isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
   contentSearchOptions = new ContentSearchOptions();
-  
+  sizes$ = this.estimateTakeoffFacade.availableLineItemSizes$;
+
   constructor(
     private stateService: StateService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
@@ -44,6 +45,7 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.contentSearchOptions.breadcrumbsEnabled = false;
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
     this.stateService.favoritesContentProviders$.pipe(
       take(1)
@@ -85,7 +87,7 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
       const addedItemCasted = addedItem as any;
       this.isAddTakeoffBusy = true;
       this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
-      
+
       const creationConfig: EstimateLineItemCreationConfig = {
         itemId: addedItem.providerKey ===  this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
         estimateId: selectedEstimateId,
