@@ -11,7 +11,7 @@ describe('Scales Selectors', () => {
 
   describe('Scales Selectors', () => {
     it("isScalesLoading() should return the true when loading", () => {
-        const result = scalesQuery.isScalesLoading(storeState);
+        const result = scalesQuery.isScalesLoaded(storeState);
         expect(result).toEqual(true );
       });
     it("getScales() should return the scales template", () => {

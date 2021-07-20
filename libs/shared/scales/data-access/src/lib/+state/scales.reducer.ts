@@ -1,35 +1,43 @@
-import { ScalesActionsUnion, loadScalesSuccess, loadScales } from './scales.actions';
+import  * as scalesActions from './scales.actions';
+import { createReducer, on, Action } from '@ngrx/store';
+
 export const SCALES_FEATURE_KEY = 'scales';
 export interface ScalesState {
   scales: any;
   scalesLoaded: boolean;
+  error: boolean
 }
 
 export const initialState: ScalesState = {
-  scales: null,
+  scales: [],
   scalesLoaded: false,
+  error: false,
 };
 
 export interface ScalesPartialState {
   readonly [SCALES_FEATURE_KEY]: ScalesState;
 }
 
-export function scalesReducer(state: ScalesState = initialState, action: ScalesActionsUnion): ScalesState {
-  switch (action.type) {
-    case loadScales.type: {
-      state = initialState;
-      break;
-    }
-    case loadScalesSuccess.type: {
-      state = {
-        ...state,
-        scales: action.payload,
-        scalesLoaded: true
-      };
-      break;
-    }
-  }
-  return state;
+const scalesReducer = createReducer(
+  initialState,
+  on(scalesActions.loadScalesSuccess, (state, action) => {
+    return {
+      ...state,
+      scales: action.payload,
+      scalesLoaded: true
+    };
+  }),
+ 
+  on(scalesActions.loadScalesError, (state) => {
+    return {
+      ...state,
+      error: true
+    };
+  }),
+);
+
+export function reducer(state: ScalesState | undefined, action: Action) {
+  return scalesReducer(state, action);
 }
 
 

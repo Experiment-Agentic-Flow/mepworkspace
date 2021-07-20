@@ -1,11 +1,12 @@
 import {createFeatureSelector, createSelector} from '@ngrx/store';
-import {SCALES_FEATURE_KEY, ScalesState} from './scales.reducer';
+import {SCALES_FEATURE_KEY, ScalesState,ScalesPartialState} from './scales.reducer';
 
-const getScalesState = createFeatureSelector<ScalesState>(SCALES_FEATURE_KEY);
+const getScalesState = createFeatureSelector<ScalesPartialState,ScalesState>(SCALES_FEATURE_KEY);
 const getScales = createSelector(getScalesState,(state: ScalesState) => state.scales);
-const isScalesLoading = createSelector(getScalesState,(state: ScalesState) => state.scalesLoaded);
+const isScalesLoaded = createSelector(getScalesState,(state: ScalesState) => state.scalesLoaded);
 
 export const scalesQuery = {
     getScales,
-    isScalesLoading
+    isScalesLoaded
 };
+
