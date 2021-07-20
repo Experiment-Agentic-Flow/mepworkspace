@@ -1,7 +1,10 @@
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
+import { ActiveKeys } from '../+state/active-keys';
+import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
@@ -23,9 +26,10 @@ describe('Connected Line Tool', () => {
     };
 
     FabricExtensionsAnnotationCanvas.initialize(true);
-    ActiveCanvas.canvas = new fabric.AnnotationCanvas('');
-    spyOn(ActiveCanvas.canvas, 'requestRenderAll');
+    ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveTool.tool.name = 'connectedLine';
+    ActiveKeys.keys.activeCode = -1;
+    ActiveMode.mode.name = 'Select';
     ConnectedLineTool.bindToolConnectedLine();
 
     spyOn(Calculate, 'calculatePolarAngle').and.returnValue({ x2: 0, y2: 0 });
@@ -58,7 +62,7 @@ describe('Connected Line Tool', () => {
   }
 
   function fireCustomEndRun(args?) {
-    CanvasMocks.fireEndRun(ActiveCanvas.canvas, args);
+    CanvasMocks.fireEndRun(ActiveCanvas.canvas, args || {});
   }
 
   /**

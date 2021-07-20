@@ -61,7 +61,7 @@ export class ContentSearchComponent implements OnInit {
 
     this.showBreadcrumb$ = searchFilterFacade.selectedFilterCategories$.pipe(
       withLatestFrom(this.showFilterPanel$),
-      map(([selectedFilters, showFilterPanel]) => selectedFilters?.length > 0 && showFilterPanel)
+      map(([selectedFilters, showFilterPanel]) => selectedFilters?.length > 0 && showFilterPanel && this.options.breadcrumbsEnabled)
     );
 
     this.hasSearched$ = this.searchFacade.isSearching$.pipe(

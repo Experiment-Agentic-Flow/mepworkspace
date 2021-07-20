@@ -5267,8 +5267,7 @@
         "e2e": {
           "builder": "@angular-devkit/build-angular:protractor",
           "options": {
-            "protractorConfig": "apps/livecount-e2e/protractor.conf.js",
-            "devServerTarget": "livecount:serve"
+            "protractorConfig": "apps/livecount-e2e/protractor.conf.js"
           },
           "configurations": {
             "production": {
@@ -5832,10 +5831,7 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/shared/storage/util/tsconfig.lib.json",
-              "libs/shared/storage/util/tsconfig.spec.json"
-            ],
+            "tsConfig": ["libs/shared/storage/util/tsconfig.lib.json", "libs/shared/storage/util/tsconfig.spec.json"],
             "exclude": ["**/node_modules/**", "!libs/shared/storage/util/**/*"]
           }
         },
@@ -5879,6 +5875,102 @@
             "karmaConfig": "libs/shared/settings/data-access/karma.conf.js"
           },
           "outputs": ["testreports/shared-settings-data-access"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-symbol-points-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/symbol-points/data-access",
+      "sourceRoot": "libs/shared/symbol-points/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/symbol-points/data-access/tsconfig.lib.json",
+              "libs/shared/symbol-points/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/symbol-points/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/symbol-points/data-access/src/test.ts",
+            "tsConfig": "libs/shared/symbol-points/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/symbol-points/data-access/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-symbol-points-data-access"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-user-interface-mep-grid": {
+      "projectType": "library",
+      "root": "libs/shared/user-interface/mep-grid",
+      "sourceRoot": "libs/shared/user-interface/mep-grid/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/user-interface/mep-grid/tsconfig.lib.json",
+              "libs/shared/user-interface/mep-grid/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/user-interface/mep-grid/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/user-interface/mep-grid/src/test.ts",
+            "tsConfig": "libs/shared/user-interface/mep-grid/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/user-interface/mep-grid/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-user-interface-mep-grid"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-user-interface-mep-toolbar": {
+      "projectType": "library",
+      "root": "libs/shared/user-interface/mep-toolbar",
+      "sourceRoot": "libs/shared/user-interface/mep-toolbar/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/user-interface/mep-toolbar/tsconfig.lib.json",
+              "libs/shared/user-interface/mep-toolbar/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/user-interface/mep-toolbar/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/user-interface/mep-toolbar/src/test.ts",
+            "tsConfig": "libs/shared/user-interface/mep-toolbar/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/user-interface/mep-toolbar/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-user-interface-mep-toolbar"]
         }
       },
       "schematics": {
