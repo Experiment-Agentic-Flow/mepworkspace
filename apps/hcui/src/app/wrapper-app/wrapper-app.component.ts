@@ -20,6 +20,7 @@ export class WrapperAppComponent implements OnDestroy {
   activeMenu: string;
   activeMenuType: string;
   topBarElements: TopBarElements;
+  defaultDataConfiguration = { topBarElements: undefined, menuType: undefined };
 
   constructor(private licenseFacade: LicenseFacade, private router: Router, private activatedRoute: ActivatedRoute) {
     this.router.events
@@ -35,15 +36,15 @@ export class WrapperAppComponent implements OnDestroy {
               const menuType = child.snapshot.data['menuType'];
               return { topBarElements, menuType };
             } else {
-              return null;
+              return this.defaultDataConfiguration;
             }
           }
-          return null;
+          return this.defaultDataConfiguration;
         })
       )
       .subscribe((data: any) => {
-        this.topBarElements = data.topBarElements;
-        this.activeMenuType = data.menuType;
+        this.topBarElements = data?.topBarElements;
+        this.activeMenuType = data?.menuType;
       });
 
     combineLatest([
