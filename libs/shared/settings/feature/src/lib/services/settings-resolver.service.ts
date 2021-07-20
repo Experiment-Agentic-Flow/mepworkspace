@@ -11,10 +11,7 @@ export class SettingsResolverService {
   constructor(private sharedSettingsFacade: SharedSettingsFacade,  private actions$: Actions) { }
 
   resolve() {
-    this.sharedSettingsFacade.loadUserAppSettings();
-    const success$ = this.actions$.pipe(
-      ofType(UserSettingsActionTypes.UserAppSettingsLoaded),
-      switchMapTo(this.sharedSettingsFacade.userAppDataLoaded$),
+    const success$ = this.sharedSettingsFacade.userAppAndCustomerDataLoaded$.pipe(
       filter(loaded => loaded === true),
     );
 

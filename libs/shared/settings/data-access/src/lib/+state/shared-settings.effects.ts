@@ -10,33 +10,33 @@ import * as SharedSettingsDataAccessActions from './shared-settings.actions';
 import { SymbolPointIds } from '@hcworkspace/data-models/estimate-models';
 @Injectable()
 export class SharedSettingsEffects {
-  loadUserAppSettings$ = createEffect(() =>
+  loadSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SharedSettingsDataAccessActions.LoadUserAppSettings),
+      ofType(SharedSettingsDataAccessActions.LoadSettings),
       switchMap(() => {
-        return this.userSettingsService.getUserAppData().pipe(
+        return this.userSettingsService.getUserAppAndCustomerData().pipe(
           map((data: any) => {
-            return SharedSettingsDataAccessActions.UserAppSettingsLoaded({ payload: data.value })
+            return SharedSettingsDataAccessActions.LoadSettingsSuccess({ payload: data.value })
           }),
           catchError((error) => {
-            return of(SharedSettingsDataAccessActions.UserAppSettingsLoadError(error));
+            return of(SharedSettingsDataAccessActions.LoadSettingsFailure(error));
           })
         );
       })
     )
   );
-  saveUserSettings$ = createEffect(() =>
+  saveSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SharedSettingsDataAccessActions.SaveUserAppSettings),
+      ofType(SharedSettingsDataAccessActions.SaveSettings),
       switchMap((action) => {
-        return this.userSettingsService.saveUserAppData(action.payload).pipe(
+        return this.userSettingsService.saveUserAppAndCustomerData(action.payload).pipe(
           map((data: any) => {
             this.toastService.success(this.translocoService.translate('canvasSettings.saveUserAppSettingsSuccess'));
-            return SharedSettingsDataAccessActions.UserAppSettingsSaved({ payload: data.value })
+            return SharedSettingsDataAccessActions.SaveSettingsSuccess({ payload: data.value })
           }),
           catchError((error) => {
             this.toastService.success(this.translocoService.translate('canvasSettings.saveUserAppSettingsError'));
-            return of(SharedSettingsDataAccessActions.UserAppSettingsSaveError(error));
+            return of(SharedSettingsDataAccessActions.SaveSettingsFailure(error));
           })
         );
       })

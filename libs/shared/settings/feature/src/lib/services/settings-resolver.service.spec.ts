@@ -8,7 +8,10 @@ import { Store } from '@ngrx/store';
 
 
 describe('SettingsResolverService', () => {
-  const sharedSettingsFacadeStub: SharedSettingsFacade = <any>{ loadUserAppSettings() { }, get userAppDataLoaded$() { return; } };
+  const sharedSettingsFacadeStub: SharedSettingsFacade = <any>{
+    loadSettings() { },
+    get userAppAndCustomerDataLoaded$() { return; }
+  };
   const storeStub = {
     dispatch() { }
   }
@@ -26,22 +29,23 @@ describe('SettingsResolverService', () => {
   });
 
   it('should be created', () => {
+    const sharedSettingsFacade = TestBed.inject(SharedSettingsFacade);
+    spyOnProperty(sharedSettingsFacade, 'userAppAndCustomerDataLoaded$').and.returnValue(hot('-b', { b: true }));
+
     service.resolve();
     expect(service).toBeTruthy();
   });
 
-  it('should load the list of UserAppSettings', () => {
-
+  it('should resolve when settings are loaded', () => {
     const sharedSettingsFacade = TestBed.inject(SharedSettingsFacade);
-    const sharedSettingsFacadeSpy = spyOn(sharedSettingsFacade, 'loadUserAppSettings').and.callFake(() => { });;
+    spyOnProperty(sharedSettingsFacade, 'userAppAndCustomerDataLoaded$').and.returnValue(hot('-b', { b: true }));
 
-    const userAppSettingsLoaded = UserSettingsActionTypes.UserAppSettingsLoaded;
-    actions$ = hot('a', { a: userAppSettingsLoaded });
+    let hasSucceeded = false;
+    service.resolve().subscribe(
+      (result) => { hasSucceeded = result; },
+    );
 
-    spyOnProperty(sharedSettingsFacade, 'userAppDataLoaded$').and.returnValue(hot('-b', { b: false }));
-
-    service.resolve();
-    expect(sharedSettingsFacadeSpy).toHaveBeenCalled();
+    expect(hasSucceeded).toBeFalsy();
   });
 
 });

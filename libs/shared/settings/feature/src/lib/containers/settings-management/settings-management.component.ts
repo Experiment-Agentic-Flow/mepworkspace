@@ -67,7 +67,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
         polarSettings: { ...this.polarSettingsData }
       }
     }
-    this.sharedSettingsFacade.saveUserAppSettings(objectToSave);
+    this.sharedSettingsFacade.saveSettings(objectToSave);
   }
 
   ngOnDestroy(): void {

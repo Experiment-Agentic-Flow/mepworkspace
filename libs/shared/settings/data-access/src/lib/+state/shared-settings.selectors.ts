@@ -1,19 +1,19 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import {
   SHARED_SETTINGS_FEATURE_KEY,
-  UserAppSettingsState,
+  SettingsState,
 } from './shared-settings.reducer';
 
-const getSharedSettingsState = createFeatureSelector<UserAppSettingsState>(SHARED_SETTINGS_FEATURE_KEY);
-const getUserAppDataLoaded = createSelector(
-  getSharedSettingsState, (state) => state.userAppDataLoaded
+const getSharedSettingsState = createFeatureSelector<SettingsState>(SHARED_SETTINGS_FEATURE_KEY);
+const getUserAppAndCustomerDataLoaded = createSelector(
+  getSharedSettingsState, (state) => state.userAppAndCustomerDataLoaded
 );
 
-const getUserAppData = createSelector(
-  getSharedSettingsState, (state) => state.userAppSettings
+const getUserAppAndCustomerData = createSelector(
+  getSharedSettingsState, (state) => state.userAppAndCustomerData
 );
 
-export const getCanvasSettings = createSelector(getUserAppData, state => state?.canvasSettings);
+export const getCanvasSettings = createSelector(getUserAppAndCustomerData, state => state?.canvasSettings);
 export const getPolarSettings = createSelector(getCanvasSettings, state => state?.polarSettings);
 
 export const getSelectedSymbolPointIds  = createSelector(getSharedSettingsState, (state) => state.selectedSymbolPointIds);
@@ -23,8 +23,8 @@ export const updatedSymbolPointIds  = createSelector(getSharedSettingsState, (st
 export const updatedSymbolPointIdsStatus = createSelector(getSharedSettingsState, (state) => state.loadedupdatedSymbolPointIds)
 
 export const sharedSettingsQuery = {
-  getUserAppDataLoaded,
-  getUserAppData,
+  getUserAppAndCustomerDataLoaded,
+  getUserAppAndCustomerData,
   getCanvasSettings,
   getPolarSettings,
   getSelectedSymbolPointIds,
