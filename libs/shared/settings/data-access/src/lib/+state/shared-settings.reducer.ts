@@ -7,6 +7,9 @@ export const SHARED_SETTINGS_FEATURE_KEY = 'sharedSettings';
 export interface UserAppSettingsState {
   userAppDataLoaded: boolean;
   userAppSettings: UserAppData;
+  selectedSymbolPointIds: string[],
+  loadedSelectedSymbolPointIds: boolean,
+  loadedupdatedSymbolPointIds:boolean
 }
 
 export interface SharedSettingsPartialState {
@@ -16,7 +19,10 @@ export interface SharedSettingsPartialState {
 
 export const initialState: UserAppSettingsState = {
   userAppDataLoaded: false,
-  userAppSettings: <UserAppData>{ }
+  userAppSettings: <UserAppData>{ },
+  selectedSymbolPointIds: [],
+  loadedSelectedSymbolPointIds: false,
+  loadedupdatedSymbolPointIds:false
 };
 
 const sharedSettingsReducer = createReducer(
@@ -31,6 +37,50 @@ const sharedSettingsReducer = createReducer(
     userAppSettings: action.payload,
     userAppDataLoaded: true
   })),
+
+    // selected symbol points
+    on(SharedSettingsActions.LoadSelectedSymbolPointIds, (state) => {
+      return {
+        ...state
+      }
+    }),
+  
+    on(SharedSettingsActions.LoadSelectedSymbolPointIdsSuccess, (state, action) => {
+      return {
+        ...state,
+        selectedSymbolPointIds: action.payload,
+        loadedSelectedSymbolPointIds: true
+      }
+    }),
+  
+    on(SharedSettingsActions.LoadSelectedSymbolPointIdsFailure, (state) => {
+      return {
+        ...state,
+        loadedSelectedSymbolPointIds: false
+      }
+    }),
+  
+    //updated symbol points
+    on(SharedSettingsActions.LoadUpdatedSymbolPointIds,(state) => {
+      return {
+        ...state,
+      }
+    }),
+    
+    on(SharedSettingsActions.LoadUpdatedSymbolPointIdsSuccess, (state, action) => {
+      return {
+        ...state,
+        selectedSymbolPointIds: action.payload,
+        loadedupdatedSymbolPointIds: true
+      };
+    }),
+   
+    on(SharedSettingsActions.LoadUpdatedSymbolPointIdsFailure, (state) => {
+      return {
+        ...state,
+        loadedupdatedSymbolPointIds: false
+      };
+    }),
 );
 
 export function reducer(state: UserAppSettingsState | undefined, action: Action) {
