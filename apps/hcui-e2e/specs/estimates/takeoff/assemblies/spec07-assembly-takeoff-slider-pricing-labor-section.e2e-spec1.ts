@@ -20,8 +20,8 @@ describe('Full screen takeoff, Assembly takeoff slider - pricing and labor secti
     beforeAll(async () => {
         if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
             await new NavigationHelper().LogonToSite(
-                browser.params.login.username,
-                browser.params.login.password
+                browser.params.regionLogin.email,
+                browser.params.regionLogin.password
             );
         } else {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
@@ -31,8 +31,7 @@ describe('Full screen takeoff, Assembly takeoff slider - pricing and labor secti
     describe('US Electrical Company - Assembly takeoff slider - pricing and labor section tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'PricingAndLaborSectionTests', 'PricingAndLaborSectionTests');
         beforeAll(async () => {
-            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
-            await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
             await new EstimateTakeoffPage().clickSearchButton();

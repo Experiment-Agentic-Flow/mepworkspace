@@ -20,8 +20,8 @@ describe('Full screen takeoff, Roll up assembly and non-assembly item tests', ()
     beforeAll(async () => {
         if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
             await new NavigationHelper().LogonToSite(
-                browser.params.login.username,
-                browser.params.login.password
+                browser.params.regionLogin.email,
+                browser.params.regionLogin.password
             );
         } else {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
@@ -31,11 +31,8 @@ describe('Full screen takeoff, Roll up assembly and non-assembly item tests', ()
     describe('US Electrical Company - Roll up assembly and non-assembly item tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'RollUpAssemblyTests', 'RollUpAssemblyTests');
         beforeAll(async () => {
-            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
-            await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
-
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-
             await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
             await new EstimateTakeoffPage().clickSearchButton();
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
