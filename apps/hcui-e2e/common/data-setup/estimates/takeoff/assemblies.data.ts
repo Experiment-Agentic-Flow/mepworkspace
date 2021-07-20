@@ -71,17 +71,19 @@ export const AssembliesTest1Data = {
         'Powers Fasteners - Powers Fasteners', '', '', '80.00', '5.27', '1.000', '5.27', '1.600', '100', '4.22', '1.280'],
 
     GroupedBySupplierSummaryItem1: ['Beam Clamps', 'BH-502', 'Beam Clamp w/ Threaded Hole - Malleable', '3/8-16',
-        'Emerson Electric - Appleton', '', '18.00', '1,061.62', '1.000', '1,061.62', '8.000', '100', '191.09', '1.440'],
+        'Emerson Electric - Appleton', '', '8.00', '1,061.62', '1.000', '1,061.62', '8.000', '100', '84.93', '0.640'],
     GroupedBySupplierSummaryItem2: ['Bolts', '001057', 'Hex Head Bolt - Plated Steel Grade 2', '3/8-16 x 1" L',
         'Powers Fasteners - Powers Fasteners', '', '8.00', '9.89', '1.000', '9.89', '4.200', '100', '0.79', '0.336'],
-    GroupedBySupplierSummaryItem3: ['Washers', '046009', 'Fender Washer - Plated Steel', '3/8" x 1-1/4"',
+    GroupedBySupplierSummaryItem3: ['Device Boxes', '502', '502 Deep Switch Box FKO_FB', '2-1/2" D',
+        'Raco', '', '10.00', '3,090.99', '1.000', '3,090.99', '22.000', '100', '309.10', '2.200'],
+    GroupedBySupplierSummaryItem4: ['Washers', '046009', 'Fender Washer - Plated Steel', '3/8" x 1-1/4"',
         'Powers Fasteners - Powers Fasteners', '', '8.00', '5.27', '1.000', '5.27', '1.600', '100', '0.42', '0.128'],
 
      // For US Mechanical from Building Data   
-    GroupedBySupplierSummaryItem4: ['Elbow', 'L181', 'Fourth Bend SocketxSocket', '2',
-        'Enfield', '', '10.00', '176.19', '1.000', '176.19', '0.315', '1E', '1,761.90', '3.150'],
-    GroupedBySupplierSummaryItem5: ['Reducer', 'N/A', 'DI C153 Reducer MJxLEB', '8x4',
-        'Metalfit', '', '10.00', '0.00', '', '0.00', '2.168', '1E', '0.00', '21.68'],   
+    GroupedBySupplierSummaryItem5: ['Elbow', 'L181', 'Fourth Bend SocketxSocket', '2',
+        'Enfield', '', '10.00', '176.19', '1.000', '176.19', '0.315', '1 E', '1,761.90', '3.150'],
+    GroupedBySupplierSummaryItem6: ['Reducer', 'N/A', 'DI C153 Reducer MJxLEB', '8x4',
+        'Metalfit', '', '10.00', '0.00', '', '0.00', '2.168', '1 E', '0.00', '21.675'],   
 
     RolledUpSummaryItem1: ['Beam Clamps', 'BH-502', 'Beam Clamp w/ Threaded Hole - Malleable', '3/8-16',
         'Emerson Electric - Appleton', '', '', '60.00', '1,061.62', '1.000', '1,061.62', '8.000', '100', '636.97', '4.800'],

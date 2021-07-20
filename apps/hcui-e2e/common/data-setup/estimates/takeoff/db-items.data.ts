@@ -16,16 +16,16 @@ export const SwissGroupedByManufacturerDBItem1 = {
 
 export const SwissGroupedByManufacturerDBItem2 = {
   CatalogNumber: '4503856',
-  ItemDescription: 'Mise en service certifiée producteur de chaleur granulés de bois',
+  ItemDescription: 'Mise en service certifiÃ©e producteur de chaleur granulÃ©s de bois',
   Supplier: '',
   QuoteRequest: '',
   Quantity: '10.00',
-  Price: '1’260.00',
+  Price: '1’275.00',
   DiscountMultiplier: '1.000',
-  NetPrice: '1’260.00', //price *
+  NetPrice: '1’275.00', //price *
   Labor: '0.000',
   PriceLaborUnit: '1 PCE',
-  TotalPrice: '12’600.00', //price * quantity
+  TotalPrice: '12’750.00', //price * quantity
   TotalLabor: '0.000',
   Manufacture: 'Hoval AG',
 };

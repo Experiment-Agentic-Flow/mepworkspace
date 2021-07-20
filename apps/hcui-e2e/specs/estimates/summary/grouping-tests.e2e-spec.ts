@@ -34,7 +34,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
     describe('Swiss Company - Full screen takeoff, Summary and grouping items tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateSwissFrench, 'GroupingItemsTests', 'GroupingItemsTests');
         beforeAll(async () => {
-            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.SwissCompany);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.CHMech);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo('/estimate-takeoff');
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItemWith0Price);
@@ -88,7 +88,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         })
 
         it('should display correct total price on the footer of the summary page', async () => {
-            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('CHF 12’674.60');
+            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('CHF 12’824.60');
         })
 
         it('should display correct total labor on the footer of the summary page', async () => {
@@ -101,7 +101,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUK, 'GroupingSummaryTests', 'GroupingSummaryTests');
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers)
-            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKCompany);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKMech);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo('/estimate-takeoff');
             await browser.sleep(1500);
@@ -172,8 +172,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'GroupingSummaryTests', 'GroupingSummaryTests');
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers)
-            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
-            await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo('/estimate-takeoff');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel 4 x Beam Clamp + Bolt + Washer', '2.00');
@@ -189,24 +188,25 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
 
         it('should display correct column values for group header row when grouped by "Supplier"', async () => {
             expect(await new SummaryPage().gridUSElectrical.getCellValuesForGroupHeaderRow('')).toEqual(
-                ['', '', '', '192.30', '1.904']);
+                ['', '', '', '395.24', '3.304']);
         })
 
         it('should display correct grouped data rows when grouped by a column', async () => {
-            await new SummaryPage().gridUK.expandGroups('');
-            expect(await new SummaryPage().gridUSElectrical.getNumberOfAllDataRows()).toEqual(3);
+            await new SummaryPage().gridUSElectrical.expandGroups('');
+            expect(await new SummaryPage().gridUSElectrical.getNumberOfAllDataRows()).toEqual(4);
             expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForGroupedRow(1, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem1);
             expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForGroupedRow(2, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem2);
             expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForGroupedRow(3, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem3);
-            await new SummaryPage().gridUK.collapseGroups('');
+            expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForGroupedRow(3, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem4);
+            await new SummaryPage().gridUSElectrical.collapseGroups('');
         })
 
         it('should display correct total price on the footer of the summary page', async () => {
-            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('$192.30');
+            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('$395.24');
         })
 
         it('should display correct total labor on the footer of the summary page', async () => {
-            expect(await new SummaryPage().getFooterLaborTotal()).toEqual('1.904');
+            expect(await new SummaryPage().getFooterLaborTotal()).toEqual('3.304');
         })
 
         afterAll(async () => {
@@ -241,17 +241,17 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new SummaryPage().gridUSMechanical.expandGroups('');
             expect(await new SummaryPage().gridUSMechanical.getNumberOfAllDataRows()).toEqual(2);
             // For US Mechanical from Building Data
-            expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(1, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem4);
-            expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(2, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem5);
+            expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(1, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem5);
+            expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(2, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem6);
             await new SummaryPage().gridUSMechanical.collapseGroups('');
         })
 
         it('should display correct total price on the footer of the summary page', async () => {
-            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('$192.30');
+            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('$1,761.90');
         })
 
         it('should display correct total labor on the footer of the summary page', async () => {
-            expect(await new SummaryPage().getFooterLaborTotal()).toEqual('1.904');
+            expect(await new SummaryPage().getFooterLaborTotal()).toEqual('24.825');
         })
 
         afterAll(async () => {
