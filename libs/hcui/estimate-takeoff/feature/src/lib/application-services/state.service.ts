@@ -3,9 +3,11 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { ContentProvider, DiscriminatorIndustry, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+
 export abstract class StateService {
   abstract contentProviders$: Observable<ContentProvider[]>;
   abstract favoritesContentProviders$: Observable<ContentProvider[]>;
+  abstract assemblyAddItemFavoritesContentProviders$: Observable<ContentProvider[]>;
   abstract currencySymbol$: Observable<string>;
   abstract selectedEstimateId$: Observable<string>;
   abstract accessToken$: Observable<string>;
@@ -28,6 +30,8 @@ export abstract class StateService {
   abstract featureServerSideCalculations$: Observable<boolean>;
   abstract isEditCustomItemsEnabled$: Observable<boolean>;
   abstract allDrawings$: Observable<Drawing[]>;
+  abstract isCustomizeAssemblyEnabled$: Observable<boolean>;
+  abstract selectedDrawing$: Observable<Drawing>;
   abstract prepareWbsNodeCreation(nodeName: string);
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode);

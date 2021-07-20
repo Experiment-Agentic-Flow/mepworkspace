@@ -1,7 +1,7 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { of, EMPTY, BehaviorSubject } from 'rxjs';
 import { ContentHostDirective } from '../../../directives/content-host.directive';
-import { SearchProviderFacade, SearchFacade, SearchFilterFacade } from '@hcworkspace/shared/content-search/data-access';
+import { SearchProviderFacade, SearchFilterFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { FilterPanelComponent } from './filter-panel.component';
 import { ISearchFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
@@ -13,7 +13,7 @@ import { By } from '@angular/platform-browser';
 describe('FilterPanelComponent', () => {
   let filterComponentMock: ISearchFilterPanelComponent;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     filterComponentMock = {
       filters: [],
       selectedFilterIds: [],

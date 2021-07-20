@@ -1,14 +1,17 @@
-import { NgModule } from '@angular/core';
+import { NgModule, CUSTOM_ELEMENTS_SCHEMA  } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Route, RouterModule } from '@angular/router';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SettingsResolverService } from './services/settings-resolver.service';
-import { DxTabPanelModule } from 'devextreme-angular';
+import { DxDataGridModule, DxTabPanelModule, DxNumberBoxModule } from 'devextreme-angular';
 import { SettingsManagementComponent } from './containers/settings-management/settings-management.component';
-import { UserSettingsComponent } from './components/user-settings/user-settings.component';
-
-
+import { CanvasSettingsComponent } from './components/canvas-settings/canvas-settings.component';
+import { PolarSettingsComponent } from './components/polar-settings/polar-settings.component';
+import { SymbolPointsManagementComponent } from './components/symbol-points-management/symbol-points-management.component';
+import {  DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, DxCheckBoxModule} from 'devextreme-angular';
 export const settingsRoutes: Route[] = [
   {
     path: '', component: SettingsManagementComponent,
@@ -24,10 +27,22 @@ export const settingsRoutes: Route[] = [
     DxTabPanelModule,
     FormsModule,
     ReactiveFormsModule,
-    TranslocoModule
+    TranslocoModule, 
+    UtilsCommonModule,
+    DxDataGridModule,
+    NgSelectModule,
+    DxListModule,
+    DxSelectBoxModule, 
+    DxButtonModule, 
+    DxTextBoxModule, 
+    DxTooltipModule, 
+    DxCheckBoxModule,
+    DxNumberBoxModule,
+    NgSelectModule
   ],
-  declarations: [SettingsManagementComponent, UserSettingsComponent],
+  declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent, SymbolPointsManagementComponent],
   exports: [SettingsManagementComponent, RouterModule],
-  providers: [SettingsResolverService]
+  providers: [SettingsResolverService],
+  schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
 })
 export class SharedSettingsFeatureModule { }

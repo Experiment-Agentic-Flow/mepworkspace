@@ -12,8 +12,8 @@ import {
   MEPGridOptions,
   createRequiredRule,
   createCustomRule,
-  MEPToolbarItem,
-} from '@hcworkspace/hcui/shared/ui';
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar'
 import { map, switchMap, take, takeWhile } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
@@ -32,7 +32,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   tagName = createColumnOptions({
     dataField: 'nodeName',
     cssClass: 'read-only-cell',
-    caption: 'Tag name',
+    caption: 'Tag Name',
     allowEditing: true,
     validationRules: [
       createRequiredRule({
@@ -68,6 +68,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   isNewRowValid = true;
   lastUsedNode: WbsNode;
   toolbarItems: MEPToolbarItem[];
+  defaultNodeCopies: WbsNode[];
 
   private isDeleteButtonEnabledSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isDeleteButtonEnabled$ = this.isDeleteButtonEnabledSource.asObservable();
@@ -86,10 +87,11 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     this.gridOptions.editing.mode = 'row';
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.paging.enabled = true;
+    this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.onRowRemoved = () => this.onRowRemoved();
     this.gridOptions.onRowValidating = (event: { isValid: boolean }) => this.onRowValidating(event);
-    this.gridOptions.onSaved = (event: { changes?: any[] }) => this.onSaveWbs(event);
+    this.gridOptions.onSaving = (event: { changes?: any[] }) => this.onSavingWbs(event);
     this.gridOptions.onEditCanceled = () => this.onEditCanceled();
     this.wbsFacade.customerForestId$.pipe(take(1)).subscribe((customerForestId) => {
       this.customerForestId = customerForestId;
@@ -120,15 +122,19 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
       {
         location: 'after',
         template: 'addAction',
-        tooltipText: this.translocoService.translate('add')
+        tooltipText: this.translocoService.translate('add'),
       },
       {
         location: 'after',
         template: 'deleteAction',
         tooltipText: this.translocoService.translate('deleteButton'),
-        disableItem$: this.isDeleteButtonEnabled$.pipe(map(isDeleteButtonEnabled => !isDeleteButtonEnabled))
+        disableItem$: this.isDeleteButtonEnabled$.pipe(map((isDeleteButtonEnabled) => !isDeleteButtonEnabled)),
       },
     ] as MEPToolbarItem[];
+
+    this.wbsFacade.defaultNodeCopies$.pipe(takeWhile(() => this.isAlive)).subscribe((defaultNodeCopies) => {
+      this.defaultNodeCopies = cloneDeep(defaultNodeCopies);
+    });
   }
 
   ngOnChanges() {
@@ -145,9 +151,30 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     const newNodeIndex = this.nodesToBeAdded.findIndex((node) => node.nodeName === selectedNode.nodeName);
     if (newNodeIndex !== -1) {
       this.nodesToBeAdded.splice(newNodeIndex, 1);
-    } else {
+    } else if (selectedNode.forestId === this.customerForestId) {
       selectedNode.deleted = true;
       this.nodesToBeDeleted.push(selectedNode);
+    } else {
+      //if the forest of the selected node is different from the customer forest, the node deleted is the default one
+      let defaultNode: WbsNode;
+      const existingDefaultNode = this.defaultNodeCopies.find((node) => node.id === selectedNode.id);
+      if (existingDefaultNode != null) {
+        defaultNode = { ...existingDefaultNode };
+        defaultNode.deleted = true;
+      } else {
+        //if the node doesn't exist, the node will be created first and then updated as a deleted node
+        //initially, the deleted property is set to false
+        defaultNode = {
+          id: selectedNode.id,
+          nodeName: selectedNode.nodeName,
+          forestId: this.customerForestId,
+          treeId: selectedNode.treeId,
+          deleted: false,
+          isDefaultNodeCopy: true,
+        };
+      }
+
+      this.nodesToBeDeleted.push(defaultNode);
     }
 
     dxGridInstance.deleteRow(selectedRowIndex);
@@ -212,19 +239,30 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     }
   }
 
-  onSaveWbs(event: { changes?: any[] }) {
+  onSavingWbs(event: { changes?: any[] }) {
     //the insert case handles both creation of a new node and reactivation of an existing deleted node
     if (event.changes[0].type === 'insert') {
       const nodeName = event.changes[0].data.nodeName;
-      const nodeMarkedForDelete = this.nodesToBeDeleted.findIndex((node) => node.nodeName === nodeName);
+      const nodeMarkedForDeleteIndex = this.nodesToBeDeleted.findIndex((node) => node.nodeName === nodeName);
 
-      if (nodeMarkedForDelete !== -1) {
-        this.nodesToBeDeleted.splice(nodeMarkedForDelete, 1);
+      if (nodeMarkedForDeleteIndex !== -1) {
+        //in case the node is a deleted one in the current session, set the orginal details for the grid element of the node
+        //for a default node copy, the original details will have to be set from the default node and not the copy
+        const deletedNode = this.nodesToBeDeleted[nodeMarkedForDeleteIndex];
+        event.changes[0].data =
+          deletedNode.isDefaultNodeCopy === true
+            ? this.activeWbsNodes.find((item) => item.id === deletedNode.id)
+            : deletedNode;
+        this.nodesToBeDeleted.splice(nodeMarkedForDeleteIndex, 1);
       } else {
         let newNode: WbsNode;
-        const nodeForReactivation = this.deletedWbsNodes.find((node) => node.nodeName === nodeName);
+        //Check if the node being inserted was either a deleted customer node or a deleted default node.
+        //If it is then it is a node to be reactivated so set it to deleted=false otherwise it is a completely new node.
+        const nodeForReactivation =
+          this.deletedWbsNodes.find((node) => node.nodeName === nodeName) ||
+          this.defaultNodeCopies.find((node) => node.nodeName === nodeName && node.deleted === true);
         if (nodeForReactivation != null) {
-          newNode = nodeForReactivation;
+          newNode = { ...nodeForReactivation };
           newNode.deleted = false;
         } else {
           newNode = {
@@ -268,8 +306,10 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
 
   validateExistingWbs(options: { data?: any; value: string }) {
     const nodeNameTrimed = options.value.replace(/\s{2,}/g, ' ').trim();
-    //filter nodes which were deleted in the same session
-    const activeNodes = this.activeWbsNodes.filter((node) => !this.nodesToBeDeleted.includes(node));
+    //filter nodes which were deleted in the same session, inlcuding default nodes which were deleted in the same session (default deleted node is identified using the copy of the default node in the customer tree)
+    const activeNodes = this.activeWbsNodes.filter(
+      (node) => !this.nodesToBeDeleted.some((deletedNode) => deletedNode.id === node.id)
+    );
     const availableNodeIndex = [...activeNodes, ...this.nodesToBeAdded].findIndex(
       (node) => node.nodeName === nodeNameTrimed
     );

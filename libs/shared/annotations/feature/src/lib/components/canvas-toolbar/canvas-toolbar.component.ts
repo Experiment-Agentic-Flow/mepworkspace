@@ -30,7 +30,8 @@ export class CanvasToolbarComponent implements OnInit {
   @Input() calibrateDrawingButtonText: string;
   @Input() canRotate;
   @Input() set selectedScale(scale: any) {
-    this.previousScaleId = this._selectedScaleId;
+    //When drawing is changed the previousScaleId will be null so we will use the current scale as previousScale
+    this.previousScaleId = this._selectedScaleId === '' ? scale?.id : this._selectedScaleId;
     this.previousScale = this.availableScales.find(x => x.id === this.previousScaleId);
     this._selectedScaleId = scale?.id || '';
   }
@@ -44,9 +45,7 @@ export class CanvasToolbarComponent implements OnInit {
   @ViewChild('scaleSelector', { static: false }) scaleSelector;
   previousScaleId = "";
   previousScale: Scale;
-  featureFlagData$ = this.stateService.featureFlagData$;
-  constructor(private stateService:StateService) { }
-
+ 
   onToolSelected($event) {
     this.toolSelected.emit($event);
   }

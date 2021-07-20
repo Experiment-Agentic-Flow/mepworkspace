@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcui/shared/ui';
+import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
   template: `
@@ -12,10 +12,10 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcu
         [title]="cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }"
         [ngClass]="{
           'cell-value-manually-changed': isCellManuallyChanged(cell),
-          'read-only-cell': !!cell.data.drawingId
+          'read-only-cell': !!cell.data.annotationGroupId
         }"
       >
-        <ng-container *ngIf="!!cell.data.drawingId; else unlinkedQuantity">
+        <ng-container *ngIf="!!cell.data.annotationGroupId; else unlinkedQuantity">
           <div class="row">
             <div
               class="col-auto link-icon-container"

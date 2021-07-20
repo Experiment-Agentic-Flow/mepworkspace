@@ -17,12 +17,11 @@ module.exports = function(config) {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../../../testreports/hcui-estimate-takeoff-feature/coverage'),
       thresholds: {
-        emitWarning: true,
         global: {
-          statements: 100,
+          statements: 98,
           branches: 85,
-          functions: 100,
-          lines: 100
+          functions: 98,
+          lines: 99
         }
       }
     }

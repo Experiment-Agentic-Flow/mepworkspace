@@ -1,4 +1,4 @@
-import { Component, Renderer2, OnInit, HostListener, OnDestroy, Inject } from '@angular/core';
+import { Component, Renderer2, OnInit, HostListener, OnDestroy, Inject, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Storage, AppState } from './+state/app.reducer';
 import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom, map } from 'rxjs/operators';
@@ -16,6 +16,7 @@ import { AptrinsicService } from '@hcworkspace/gainsight';
 import { DxLoadMessages } from './dx-load-message.model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { TopBarElements } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-root',
@@ -37,6 +38,9 @@ export class AppComponent implements OnInit, OnDestroy {
   userName: string;
   userEmail: string;
   headerIcon$: Observable<string>;
+  @Input() topBarElements: TopBarElements;
+  isNewNavTopBar: boolean;
+  routesWithNewNavTopBar = ['/customers'];
 
   constructor(
     private ipAddressFacade: IpAddressFacade,
@@ -70,6 +74,7 @@ export class AppComponent implements OnInit, OnDestroy {
           this.isGainsightIconHidden = false;
           this.isSettingsCogHidden = false;
         }
+        this.routesWithNewNavTopBar.includes(navEvent.url) ? this.isNewNavTopBar = true : this.isNewNavTopBar = false;
       });
 
     this.ipAddressFacade.loadIpAddress();

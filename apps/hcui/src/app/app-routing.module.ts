@@ -54,9 +54,8 @@ import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/sh
 import { AccessGuard } from './services/guards/access.guard';
 import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { CanvasFrameworkResolver } from '@hcworkspace/canvas';
-import { MenuType } from '@hcworkspace/data-models/estimate-models';
+import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { settingsRoutes } from '@hcworkspace/shared/settings/feature';
-
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -97,34 +96,88 @@ const estimateSetupRoutes: Route[] = [
 ];
 
 const appRoutes: Routes = [
-  { path: 'externalRedirect', component: RedirectGuard,
-    canActivate: [RedirectGuard]
-  },
-  { path: '',
-    redirectTo: 'estimates',
-    pathMatch: 'full'
-  },
+  { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
+  { path: '', redirectTo: 'estimates', pathMatch: 'full' },
   {
     path: 'customers',
     component: MepCustomerComponent,
     canActivate: [MepAuthenticateGuard],
     resolve: { CustomerResolverService },
+    data: {
+      topBarElements: <TopBarElements>{
+        isGainsightIconHidden: true,
+        isSettingsCogHidden: true,
+        isMenuIconAndEstimateNameHidden: true,
+        isUserSettingsHidden: true,
+        isEstimateIconLinkActive: false,
+      },
+    },
   },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   {
     path: 'eula',
     loadChildren: () =>
       import('@hcworkspace/shared/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
+    data: {
+      topBarElements: <TopBarElements>{
+        isGainsightIconHidden: true,
+        isSettingsCogHidden: true,
+        isMenuIconAndEstimateNameHidden: true,
+        isUserSettingsHidden: false,
+        isEstimateIconLinkActive: true,
+      },
+    },
   },
-  { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthenticateGuard] },
-  { path: 'companysettings', component: RegionSelectionComponent, canActivate: [MepAuthenticateGuard] },
+  {
+    path: 'region',
+    component: RegionSelectionComponent,
+    canActivate: [MepAuthenticateGuard],
+    data: {
+      topBarElements: <TopBarElements>{
+        isGainsightIconHidden: true,
+        isSettingsCogHidden: true,
+        isMenuIconAndEstimateNameHidden: true,
+        isUserSettingsHidden: false,
+        isEstimateIconLinkActive: true,
+      },
+    },
+  },
+  {
+    path: 'companysettings',
+    component: RegionSelectionComponent,
+    canActivate: [MepAuthenticateGuard],
+    data: {
+      topBarElements: <TopBarElements>{
+        isGainsightIconHidden: false,
+        isSettingsCogHidden: false,
+        isMenuIconAndEstimateNameHidden: true,
+        isUserSettingsHidden: false,
+        isEstimateIconLinkActive: true,
+      },
+    },
+  },
   {
     path: 'mcaaauthentication',
     component: McaaAuthenticationComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard],
+    data: {
+      menuType: MenuType.Home,
+    },
   },
   { path: 'mcaareload', component: McaaAuthenticationComponent, canActivate: [MepAuthenticateGuard, AccessGuard] },
-  { path: 'apiError', component: ApierrorComponent },
+  {
+    path: 'apiError',
+    component: ApierrorComponent,
+    data: {
+      topBarElements: <TopBarElements>{
+        isGainsightIconHidden: true,
+        isSettingsCogHidden: true,
+        isMenuIconAndEstimateNameHidden: true,
+        isUserSettingsHidden: false,
+        isEstimateIconLinkActive: true,
+      },
+    },
+  },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   {
     path: 'estimates',
@@ -140,7 +193,7 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       myContentGuard: { redirectTo: 'estimates' },
-      menuType:MenuType.Home
+      menuType: MenuType.Home,
     },
   },
   {
@@ -156,7 +209,7 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
       estimatesGuard: { redirectTo: 'estimates' },
-      menuType:MenuType.Estimates
+      menuType: MenuType.Estimates,
     },
   },
   {
@@ -173,10 +226,13 @@ const appRoutes: Routes = [
     ],
     resolve: { TakeoffResolverService, canvasFramework: CanvasFrameworkResolver },
     data: {
-      estimateV1Guard: { routeEstimateTakeoff: 'estimate-takeoff/audit-trail', routeGraphicalTakeoff: 'graphical-takeoff' },
+      estimateV1Guard: {
+        routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
+        routeGraphicalTakeoff: 'graphical-takeoff',
+      },
       estimatesGuard: { redirectTo: 'estimates' },
       takeoffGuard: { redirectTo: 'ticksheet' },
-      menuType:MenuType.Estimates
+      menuType: MenuType.Estimates,
     },
   },
   {
@@ -192,10 +248,13 @@ const appRoutes: Routes = [
     ],
     resolve: { TakeoffResolverService },
     data: {
-       estimatesGuard: { redirectTo: 'estimates' },
-       estimateV1Guard: { routeEstimateTakeoff: 'estimate-takeoff/audit-trail', routeGraphicalTakeoff: 'graphical-takeoff' },
-       menuType:MenuType.Estimates
-   },
+      estimatesGuard: { redirectTo: 'estimates' },
+      estimateV1Guard: {
+        routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
+        routeGraphicalTakeoff: 'graphical-takeoff',
+      },
+      menuType: MenuType.Estimates,
+    },
   },
   {
     path: 'estimate-takeoff',
@@ -204,10 +263,15 @@ const appRoutes: Routes = [
     data: {
       featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
       estimatesGuard: { redirectTo: 'estimates' },
-      estimateV2Guard: { routeOldTicksheet: 'ticksheet', routeOldTakeoff: 'takeoff', routeEstimateTakeoff: 'estimate-takeoff/audit-trail', routeGraphicalTakeoff: 'graphical-takeoff' },
-      menuType:MenuType.Estimates
+      estimateV2Guard: {
+        routeOldTicksheet: 'ticksheet',
+        routeOldTakeoff: 'takeoff',
+        routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
+        routeGraphicalTakeoff: 'graphical-takeoff',
+      },
+      menuType: MenuType.Estimates,
     },
-    resolve: { WbsNodesResolverService }
+    resolve: { WbsNodesResolverService },
   },
   {
     path: 'graphical-takeoff',
@@ -216,16 +280,21 @@ const appRoutes: Routes = [
     data: {
       featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
       estimatesGuard: { redirectTo: 'estimates' },
-      estimateV2Guard: { routeOldTicksheet: 'ticksheet', routeOldTakeoff: 'takeoff', routeEstimateTakeoff: 'estimate-takeoff/audit-trail', routeGraphicalTakeoff: 'graphical-takeoff' },
-      menuType:MenuType.Estimates
+      estimateV2Guard: {
+        routeOldTicksheet: 'ticksheet',
+        routeOldTakeoff: 'takeoff',
+        routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
+        routeGraphicalTakeoff: 'graphical-takeoff',
+      },
+      menuType: MenuType.Estimates,
     },
-    resolve: { WbsNodesResolverService, canvasFramework: CanvasFrameworkResolver }
+    resolve: { WbsNodesResolverService, canvasFramework: CanvasFrameworkResolver },
   },
   {
     path: 'summary',
     children: [...summaryRoutes, estimateNameRoute],
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard],
-    data: { estimatesGuard: { redirectTo: 'estimates' },  menuType:MenuType.Estimates },
+    data: { estimatesGuard: { redirectTo: 'estimates' }, menuType: MenuType.Estimates },
   },
   newContactPopupRoute,
   {
@@ -235,7 +304,7 @@ const appRoutes: Routes = [
     resolve: [DrawingsResolver],
     data: {
       estimatesGuard: { redirectTo: 'estimates' },
-      menuType:MenuType.Estimates
+      menuType: MenuType.Estimates,
     },
   },
   { path: 'picklist', redirectTo: '/systems' },
@@ -251,7 +320,7 @@ const appRoutes: Routes = [
       context: 'TENANT',
       featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: 'estimates' },
       estimatesGuard: { redirectTo: 'estimates' },
-      menuType:MenuType.Estimates
+      menuType: MenuType.Estimates,
     },
   },
   {
@@ -264,15 +333,13 @@ const appRoutes: Routes = [
       labors: LaborResolverService,
       subs: SubResolverService,
     },
-    data: { estimatesGuard: { redirectTo: 'estimates' },
-    menuType:MenuType.Estimates },
+    data: { estimatesGuard: { redirectTo: 'estimates' }, menuType: MenuType.Estimates },
   },
   {
     path: 'estimate-closeout',
     children: [...estimateCloseoutRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard],
-    data: { estimatesGuard: { redirectTo: 'estimates' },
-    menuType:MenuType.Estimates },
+    data: { estimatesGuard: { redirectTo: 'estimates' }, menuType: MenuType.Estimates },
   },
   {
     path: 'adminpicklist',
@@ -296,24 +363,24 @@ const appRoutes: Routes = [
     path: 'contacts',
     children: [...contactsFeatureRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
-    data :{
-      menuType:MenuType.Home
-    }
+    data: {
+      menuType: MenuType.Home,
+    },
   },
   {
     path: 'sites',
     children: [...sharedSitesFeatureRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
-    data :{
-      menuType:MenuType.Home
-    }
+    data: {
+      menuType: MenuType.Home,
+    },
   },
   {
-    path: 'graphicaltakeoff/settings', 
-    children: [ ...settingsRoutes ],
-    data: { featureFlagGuard: { name: 'TruEst_LC_Settings' , redirectTo: 'estimates' } },
-    canActivate: [ MepAuthenticateGuard, AccessGuard, FeatureFlagGuard ]
-  }
+    path: 'graphical-takeoff/settings',
+    children: [...settingsRoutes],
+    data: { featureFlagGuard: { name: 'TruEst_LC_Settings', redirectTo: 'estimates' } },
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+  },
 ];
 
 @NgModule({

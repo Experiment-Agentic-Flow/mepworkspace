@@ -35,7 +35,7 @@ import { Component, Directive, Input } from '@angular/core';
 import { FilterGroupingEditToolbarComponent } from '../filter-grouping-edit-toolbar/filter-grouping-edit-toolbar.component';
 import { getTestScheduler } from '@nrwl/angular/testing';
 import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
-import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -836,6 +836,16 @@ describe('ItemManagerListComponent', () => {
       const component = fixture.componentInstance;
 
       expect(component.addItem).toThrowError("Method not implemented.")
+
+    });
+  });
+
+  describe('importFiles', () => {
+    it('should throw not implemented error', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+
+      expect(component.importFiles).toThrowError("Method not implemented.")
 
     });
   });

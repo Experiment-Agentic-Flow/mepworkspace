@@ -23,10 +23,11 @@
   [featureWbs]="featureWbs"
   [panelWidth]="382"
   [isBaseManageWbsEnabled$]="isBaseManageWbsEnabled$"
-  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 85px)' : 'calc(100% - 95px)'"
+  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 143px)'"
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
   [isServerSideCalculationsEnabled]="isServerSideCalculationsFeatureFlagEnabled$ | async"
   [isSliderOpen]="isCreateCustomItemSliderOpened"
+  [isLineItemDescriptionUniqueError]="isLineItemDescriptionUniqueError$ | async"
 ></mep-takeoff-add-custom-item>
 <mep-takeoff-add-item
   id="takeoffItemSlider"
@@ -34,7 +35,7 @@
   [viewType]="viewType$ | async"
   [currencySymbol]="currencySymbol$ | async"
   [isSliderOpened]="isTakeoffItemSliderOpened"
-  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 85px)' : 'calc(100% - 95px)'"
+  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 143px)'"
   [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
   [wbsNodes]="wbsNodes$ | async"
   [selectedWbsNode]="selectedWbsNode$ | async"
@@ -50,6 +51,6 @@
   class="manage-work-breakdowns"
   *ngIf="isBaseManageWbsEnabled$ | async"
   [isSliderOpened]="isManageWbsSliderOpened$ | async"
-  [panelTopPosition]="'95px'"
-  [panelHeight]="'calc(100% - 95px)'"
+  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '85px' : '95px'"
+  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 133px)' : 'calc(100% - 95px)'"
 ></mep-manage-work-breakdowns>

@@ -132,7 +132,7 @@ describe('ItemManagerService', () => {
 
   describe('Save Favorite Lists', () => {
     it('should emit the added favorite list', () =>{
-      let mockFavoriteList : FavoriteViewModel = {id: '100', name: 'favorite-list', industry: DiscriminatorIndustry.Electrical };
+      const mockFavoriteList = <any>{id: '100', name: 'favorite-list', industry: DiscriminatorIndustry.Electrical };
       const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
       config.favoriteURI = 'http://itemmanager.service/itemmanager';
 
@@ -396,6 +396,32 @@ describe('ItemManagerService', () => {
 
       const req = httpTestingController.expectOne('http://itemmanager.service/123456/items');
       expect(req.request.method).toEqual('POST');
+    });
+  });
+
+  describe('Save Seed Data', () => {
+    it('should emit the added item', () =>{
+      const mockSeedData = <any>[{id: "123456"}, {name: "test2"}];
+
+      const returnedData = <any>[{id: "123456"}, {id: "97551", name: "test2"}];
+
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.favoriteURI = 'http://itemmanager.service/favorites';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+      const results = [];
+      subject.saveSeedData(<any>mockSeedData).subscribe(result => results.push(result));
+
+      const testRequest = httpTestingController.expectOne(config.favoriteURI + "/seeddata");
+      testRequest.flush(returnedData);
+
+      expect(results[0].length).toEqual(2);
+      expect(results[0]).toEqual(returnedData);
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.favoriteURI + "/seeddata");
+      expect(testRequest.request.body).toEqual(mockSeedData);
     });
   });
 

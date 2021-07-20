@@ -41,7 +41,8 @@ describe('FavoriteListModalComponent', () => {
     secondaryCallback:  () => {},
     sender: {},
     list$: [],
-    duplicateNameErrorMessage: ""
+    duplicateNameErrorMessage: "",
+    language: {}
   };
 
 
@@ -69,6 +70,13 @@ describe('FavoriteListModalComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  describe('ngOnInit()', ()=>{
+    it('should show the language selector if language value is truthy', () => {
+      expect(component).toBeTruthy();
+    });
+  
+  })
 
   describe('Create button', () =>{
     it('should call the primary callback method from the formData object when submit is clicked', fakeAsync(() => {

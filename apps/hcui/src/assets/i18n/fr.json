@@ -80,7 +80,8 @@
     "estimateUpdated": "Offre mise à jour",
     "estimateCreated": "Offre créée",
     "languageGermanSwitzerland": "Allemand (Suisse)",
-    "languageFrenchSwitzerland": "Français (Suisse)"
+    "languageFrenchSwitzerland": "Français (Suisse)",
+    "laborUnitsUpdateError": "Erreur lors de la mise à jour des unités de main d'œuvre"
   },
   "menu": {
     "drawings": "Dessins",
@@ -354,8 +355,10 @@
     "amp": "Gestion des comptes",
     "myContent": "Mes catalogues",
     "companySettings": "Paramètres de l'enterprise",
+    "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
-    "sites": "Sites"
+    "sites": "Sites",
+    "acountManagementNewNavigation":"Gérer mon compte Trimble"
   },
   "systems": {
     "title": "Définir vos systèmes",
@@ -478,7 +481,8 @@
         "totalIndirectLaborHours": "Total des heures de main d'œuvre indirecte",
         "totalIndirectLaborCost": "Coût total de main d'œuvre indirecte",
         "deleteIndirectLabor": "Supprimer la main d'œuvre indirecte"
-      }
+      },
+      "backToLabor": "[Bact to Labor]"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Ajouter un groupe de sous-traitants",
@@ -630,7 +634,7 @@
     },
     "drawingScale": {
       "noScaleSet": "Aucune échelle définie",
-      "isometricScaleName":"[Not To Scale / Isometric]",
+      "isometricScaleName": "[Not To Scale / Isometric]",
       "meters": "Mètres",
       "feet": "Pieds"
     },
@@ -656,7 +660,8 @@
       "nameLabel": "Nom",
       "namePlaceholder": "Entrer un nom",
       "nameRequired": "Le nom est requis",
-      "scaleLabel": "Échelle"
+      "scaleLabel": "Échelle",
+      "doNotAskAgainThisSession": "[Don't ask me again this session]"
     },
     "deleteTakeoff": {
       "title": "Supprimer la sélection",
@@ -677,6 +682,7 @@
     "itemDescriptionRequired": "La description est requise",
     "priceValidationMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
     "priceLaborValidationMessage": "L'Unité Main d'œuvre / Prix doit être un nombre supérieur à 0",
+    "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Référence catalogue",
@@ -729,7 +735,14 @@
       "noAssemblyItems": "Aucun article d'assemblage trouvé",
       "itemIs": "L'article est basé sur",
       "assemblyIs": "L'assemblage est",
-      "sizeRequired": "La dimension est requise"
+      "sizeRequired": "La dimension est requise",
+      "addAssemblyItem": "Ajouter un article d'assemblage",
+      "deleteAssemblyItem": "Supprimer un article d'assemblage",
+      "selectRowToDelete": "Pour supprimer un article, sélectionnez d'abord une ligne",
+      "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide",
+      "deleteItemFromAssembly": "Supprimer l'article de l'assemblage ?",
+      "delete": "Oui, supprimer",
+      "descriptionRequired": "La description est requise"
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
@@ -755,7 +768,11 @@
     "footer": {
       "nextSummary": "Suivant: Aperçu"
     },
-    "linkedAnnotation": "Cette valeur est associée à une annotation et peut être uniquement modifiée sur le dessin."
+    "linkedAnnotation": "Cette valeur est associée à une annotation et peut être uniquement modifiée sur le dessin.",
+    "assemblyItemSearch": {
+      "title": "Ajouter l'article dans l'assemblage",
+      "add": "Ajouter"
+    }
   },
   "source": {
     "ItemLibrary": "Bibliothèque d'articles",
@@ -777,7 +794,7 @@
     "canBeginTakeoff": "pouvoir commencer le sélection",
     "annotateOnDrawingMessage": "Vous pouvez annoter sur le dessin à tout moment, sans avoir besoin de définir l'échelle",
     "customDrawingNotification": "Cliquez pour dessiner sur le dessin. Entrez la dimension de la longueur connue.",
-      "clickYellowButton": "Cliquez sur \"le bouton jaune \"",
+    "clickYellowButton": "Cliquez sur \"le bouton jaune \"",
     "toBeginTakeoff": " pour commencer la liste d'articles.",
     "clickSummaryToReview": "Lorsque vous avez terminé la saisie, cliquez sur Aperçu pour afficher une vue complète du matériel.",
     "grid": {
@@ -797,7 +814,7 @@
       "polygon": "[Polygon]",
       "dimension": "Dimension",
       "rectangleWorkspace": "[Rectangle Workspace]",
-       "rectangle": "Rectangle",
+      "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
       "note": "Note",
@@ -808,7 +825,7 @@
       "zoomOut": "Dézoomer",
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite"
-        },
+    },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
       "addDrawing": "Ajouter un dessin",
@@ -828,7 +845,7 @@
       "setScale": "Configurer l'échelle",
       "or": "- OU -",
       "drawScale": "Dessiner une échelle",
-       "dimension": "Dimension",
+      "dimension": "Dimension",
       "unitOfMeasurement": "Unité de mesure",
       "meters": "Mètres",
       "feet": "Pieds",
@@ -909,6 +926,8 @@
     "industryResetError": "Un erreur s'est produite. Veuillez réessayer."
   },
   "itemManager": {
+    "contentLanguage": "Langue du catalogue",
+    "select": "Sélectionner...",
     "namePlaceholder": "Entrer un nom",
     "industry": "Secteur",
     "addFavoriteListError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
@@ -946,7 +965,7 @@
     "startTypingToFilter": "Commencer à taper pour filtrer",
     "loadItemListError": "Erreur lors du chargement de la liste des articles",
     "loadFavoriteError": "loadFavoriteError",
-    "saveFavoriteListItemError": "Failed to add item to the list",
+    "saveFavoriteListItemError": "Erreur lors de l'ajout de l'article dans la liste ",
     "saveFavoriteListItemSuccess": "Ajouté(s) avec succès dans la liste",
     "favoriteLists": "Listes préférées",
     "itemListDuplicateNameMessage": "Veuillez entrer un nom de liste d'éléments unique.",
@@ -959,7 +978,12 @@
       "addToListButton": "Ajouter dans la liste",
       "createList": "Créer une liste",
       "editList": "Modifier la liste",
-      "duplicateNameMessage": "Veuillez entrer un nom de répertoire préféré unique."
+      "duplicateNameMessage": "Veuillez entrer un nom de répertoire préféré unique.",
+      "seed": {
+        "editItemTooltip": "Impossible de modifier les listes fournies par Trimble",
+        "deleteItemTooltip": "Impossible de supprimer les listes fournies par Trimble",
+        "disabledButton": "Impossible de mettre à jour les listes fournies par Trimble"
+      }
     },
     "deleteFolderDialog": {
       "title": "Supprimer le dossier?",
@@ -1006,10 +1030,8 @@
     "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
     "trialExpiredLn2": "Vous devez peut-être désactiver le bloqueur de pop-up pour voir le nouvel onglet.",
     "trialExpiredHeaderMessage": "Nous détesterions vous voir partir!",
-    "trialExpiredTruEstMessage": "Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez Estimation MEP! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel.",
-    "trialExpiredMetricsMessage": "Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez Metrics MEP! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel à Metrics MEP.",
-    "subscribeTruEstMessage": "S'abonner à Estimation MEP",
-    "subscribeMetricsMessage": "S'abonner à Metrics MEP"
+    "trialExpiredEstimationMessage": "Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez Estimation MEP! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel.",
+    "subscribeEstimationMessage": "S'abonner à Estimation MEP"
   },
   "customer": {
     "customerSelected": "Client sélectionné",
@@ -1204,7 +1226,8 @@
     "itemDescriptionPlaceholder": "Entrer la description de l'article",
     "itemNameRequired": "La description est requise",
     "catalogNumber": "Numéro d'article",
-    "catalogNumberPlaceholder": "Saisir la référence catalogue"
+    "catalogNumberPlaceholder": "Saisir la référence catalogue",
+    "itemDescriptionMustBeUnique": "Veuillez entrer une description de l'article unique"
   },
   "itemDetails": {
     "detailsSectionHeader": "Détails",
@@ -1580,7 +1603,7 @@
     "removeItemTooltip": "Supprimer un article",
     "importList": "Liste d'importation"
   },
-  "leftNavigation":{
+  "leftNavigation": {
     "estimates": "Offres",
     "drawings": "Dessins",
     "systems": "Systèmes",
@@ -1591,9 +1614,34 @@
     "rentalEquipment": "Matériel de location",
     "generalExpenses": "Frais généraux",
     "subContractors": "Sous-traitants",
-    "finalPricing":"Prix final",
-    "myContent":"Mes catalogues",
-    "contacts":"Contacts",
-    "sites":"Sites"
+    "finalPricing": "Prix final",
+    "myContent": "Mes catalogues",
+    "contacts": "Contacts",
+    "sites": "Sites"
+  },
+  "userSettings": {
+    "title": "Settings",
+    "userSettings": "User Settings",
+    "verticalLength": "Vertical Length",
+    "elevation": "Elevation",
+    "adder": "Adder",
+    "adderValue": "Adder Value",
+    "showOnCanvas": "Show On Drawing",
+    "verticalLengthRequired": "Vertical Length is required",
+    "adderValueRequired": "Adder Value is required",
+    "showOnCanvasRequired": "Show On Drawing is required",
+    "adderValueValidation": "[Adder value doit être un nombre supérieur ou égal à 0]",
+    "saveUserAppSettingsSuccess": "Saved successfully",
+    "saveUserAppSettingsError": "Failed to save user app settings"
+  },
+  "polarSettings": {
+    "polarSettings": "Polar Settings",
+    "polarAngles": "Polar Angles",
+    "polarCountEnabled": "Turn Polar Mode off while counting",
+    "polarAngleRequired": "Polar Angle is required"
+  },
+  "symbolPoints": {
+    "symbolPoints": "[Symbol Points]",
+    "applyChanges": "[Apply Changes]"
   }
 }

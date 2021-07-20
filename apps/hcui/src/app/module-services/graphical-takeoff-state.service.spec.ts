@@ -1,4 +1,4 @@
-import { fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import {
   CanvasCommand,
@@ -6,27 +6,17 @@ import {
   EstimateLineItemCreationConfig,
   WbsNode,
 } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
-import { getTestScheduler } from 'jasmine-marbles';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { hot } from 'jasmine-marbles/es6';
-import { Annotation } from '@hcworkspace/shared/annotations/data-access';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { EMPTY, of, throwError } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
-import {
-  EstimateLineItemService,
-  EstimateTakeoffConfig,
-  EstimateTakeoffFacade,
-} from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { ToastService } from '@hcworkspace/utils-common';
-import { MockService } from 'ng-mocks';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { EstimateItemHelper } from '../services/estimate-item-helper.service';
@@ -50,6 +40,7 @@ describe('GraphicalTakeoffStateService', () => {
       isLineItemError$: of(),
       updateLineItemQuantity(itemId: string, quantity: number) {},
       isLineItemQuantityUpdated$: of(false),
+      clearSelectedLineItem() {},
     };
 
     const annotationsFacade = {
@@ -66,11 +57,9 @@ describe('GraphicalTakeoffStateService', () => {
       isAnnotationGroupUpdated$: of(false),
       isAnnotationGroupError$: of(false),
       deleteAnnotationGroupById() {},
-    };
-
-    const annotationsService = {
-      saveAnnotationGroup(item) {},
-      updateAnnotationsOnScaleChange(drawingId, scaleMultiplier) {},
+      cancelTakeoff() {},
+      clearActiveCanvasCommand() {},
+      createAnnotationGroup(payload: any) {},
     };
 
     const estimateLineItemService = {
@@ -81,7 +70,7 @@ describe('GraphicalTakeoffStateService', () => {
       updateEstimateLineItemQuantity(itemId: string, quantity: number) {},
     };
 
-    const licenseFacadeStub = <any> {
+    const licenseFacadeStub = <any>{
       featureWBS$: of(false),
       featureBaseManageWBS$: of(false),
       featureFlagData$: of(),
@@ -96,12 +85,16 @@ describe('GraphicalTakeoffStateService', () => {
       toggleManageWbsSlider() {},
     };
 
+    const estimateItemHelperStub: EstimateItemHelper = <any>{
+      addEstimateItem() {},
+      buildItemWbsMetadata() {},
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         GraphicalTakeoffStateService,
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
-        { provide: AnnotationsService, useFactory: () => annotationsService },
         { provide: ContentProviderFactory, useValue: {} },
         { provide: ContentViewTypeService, useValue: {} },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
@@ -109,13 +102,14 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: DrawingsStateService, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemService },
-        { provide: EstimateTakeoffConfig, useValue: {} },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
-        { provide: TakeoffFacade, useValue: {} },
-        { provide: ToastService, useValue: MockService(ToastService) },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
+        {
+          provide: EstimateItemHelper,
+          useFactory: () => estimateItemHelperStub,
+        },
       ],
     });
   });
@@ -488,5 +482,86 @@ describe('GraphicalTakeoffStateService', () => {
     subject.featureNewApplicationNavigation$.subscribe((res) => (result = res));
 
     expect(result).toEqual(true);
+  });
+
+  it('should called setIsLineItemDescriptionUniqueError with value', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.setIsLineItemDescriptionUniqueError = jasmine.createSpy('setLineItemDescriptionAlreadyExists');
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    service.setIsLineItemDescriptionUniqueError(true);
+
+    expect(estimateTakeoffFacade.setIsLineItemDescriptionUniqueError).toHaveBeenCalledWith(true);
+  });
+
+  it('should return isCustomizeAssemblyEnabled$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureCustomizeAssembly$ = of(true);
+
+    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    let result;
+    subject.isCustomizeAssemblyEnabled$.subscribe((res) => (result = res));
+
+    expect(result).toEqual(true);
+  });
+
+  it('should call updateAssemblyItem', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.updateAssemblyItem = jasmine.createSpy('updateAssemblyItem');
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const assemblyChanged = { id: '1', quantity: 2 } as EstimateLineItem;
+    service.updateAssemblyItem(assemblyChanged);
+
+    expect(estimateTakeoffFacade.updateAssemblyItem).toHaveBeenCalledWith(assemblyChanged);
+  });
+
+  it('should cancel current takeoff', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    spyOn(annotationsFacade, 'cancelTakeoff');
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    service.cancelCurrentTakeoff();
+
+    expect(annotationsFacade.cancelTakeoff).toHaveBeenCalled();
+  });
+
+  it('should clear canvas command', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    spyOn(annotationsFacade, 'clearActiveCanvasCommand');
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    service.clearCanvasCommand();
+
+    expect(annotationsFacade.clearActiveCanvasCommand).toHaveBeenCalled();
+  });
+
+  it('should create annotation group', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    spyOn(annotationsFacade, 'createAnnotationGroup');
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    service.createAnnotationGroup({ groupId: '1' });
+
+    expect(annotationsFacade.createAnnotationGroup).toHaveBeenCalledWith({ groupId: '1' });
+  });
+
+  it('should clear selected line item', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    spyOn(estimateTakeoffFacade, 'clearSelectedLineItem');
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    service.clearSelectedLineItem();
+
+    expect(estimateTakeoffFacade.clearSelectedLineItem).toHaveBeenCalled();
+  });
+
+  it('should call deleteAssemblyItem', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.deleteAssemblyItem = jasmine.createSpy('deleteAssemblyItem');
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const assemblySelectedToDelete = { id: '1', quantity: 2 } as EstimateLineItem;
+    service.deleteAssemblyItem(assemblySelectedToDelete);
+
+    expect(estimateTakeoffFacade.deleteAssemblyItem).toHaveBeenCalledWith(assemblySelectedToDelete);
   });
 });

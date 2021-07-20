@@ -65,7 +65,7 @@ describe('AppComponent', () => {
       { path: 'eula', component: StubComponent },
       { path: 'region', component: StubComponent },
       { path: 'customers', component: StubComponent },
-      { path: 'estimate-takeoff', component: StubComponent } 
+      { path: 'estimate-takeoff', component: StubComponent }
     ];
 
     const storeStub = {
@@ -429,4 +429,17 @@ describe('AppComponent', () => {
 
     expect(aptrinsicService.initializeGainsight).not.toHaveBeenCalled();
   });
+
+  it('should set isNewNavTopBar to true when route url is /customers', async (done) => {
+    const router: Router = TestBed.inject(Router);
+    const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
+    const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
+
+    router.navigate(['/customers']).then(() => {
+      expect(subject.isNewNavTopBar).toBe(true);
+      expect(productSetupServiceSpy).toHaveBeenCalledTimes(1);
+      done();
+    });
+  });
+
 });
