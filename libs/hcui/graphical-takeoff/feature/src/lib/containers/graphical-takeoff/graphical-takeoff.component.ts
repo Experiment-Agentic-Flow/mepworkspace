@@ -454,6 +454,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
+  onEstimateLineItemDescriptionChanged(description: string) {
+    this.stateService.updateSelectedLineItemDescription(description);
+  }
+
   onEstimateLineItemQuantityChanged(quantity: number) {
     this.stateService.updateSelectedLineItemQuantity(quantity);
   }
