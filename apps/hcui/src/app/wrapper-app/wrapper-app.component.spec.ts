@@ -3,13 +3,15 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EMPTY, of } from 'rxjs';
 
 import { WrapperAppComponent } from './wrapper-app.component';
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { ActivatedRoute, Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 
 @Component({ selector: 'mep-root', template: '' })
-class AppStubComponent {}
+class AppStubComponent {
+  @Input() topBarElements: TopBarElements;
+}
 @Component({ selector: 'mep-new-layout', template: '' })
 class NewLayoutStubComponent {}
 @Component({ template: '' })
@@ -103,7 +105,7 @@ describe('WrapperAppComponent', () => {
     fixture.destroy();
     TestBed.resetTestingModule();
   });
-  
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -252,7 +254,7 @@ describe('WrapperAppComponent', () => {
       done();
     });
   });
-  
+
   it('ngOnDestroy() should set isAlive to false', () => {
     fixture = TestBed.createComponent(WrapperAppComponent);
     component = fixture.componentInstance;
