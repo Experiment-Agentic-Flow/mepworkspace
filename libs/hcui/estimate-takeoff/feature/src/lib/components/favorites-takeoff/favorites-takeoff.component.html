@@ -24,6 +24,7 @@
     (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
     (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
     [userId]="userId"
+    [sizes]="sizes$ | async"
   ></mep-takeoff-add-item>
 
   <mep-manage-work-breakdowns
