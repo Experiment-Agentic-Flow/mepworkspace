@@ -75,13 +75,13 @@ describe('PointGroupTool', () => {
   }
 
   describe('isActive', () => {
-    it('should return true if active tool is higlighter line', () => {
+    it('should return true if active tool is points group', () => {
       ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
       const result = pointGroupTool.isActive();
       expect(result).toBe(true);
     });
 
-    it('should return false if active tool is NOT higlighter line', () => {
+    it('should return false if active tool is NOT points group', () => {
       ActiveTool.tool.name = 'not_' + AnnotationsConstants.GROUP_TYPE.pointGroup;
       const result = pointGroupTool.isActive();
       expect(result).toBe(false);
