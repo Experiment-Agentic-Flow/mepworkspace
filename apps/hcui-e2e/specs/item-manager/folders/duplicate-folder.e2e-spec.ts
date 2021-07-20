@@ -28,16 +28,12 @@ describe('Duplicate Folder Name', () => {
 
   afterEach(async () => {
     await new ModalPage().ClickCancelButton();
-    await browser.sleep(1000);
     await _itemManagerHelper.DeleteFirstFolderDisplayed();
-    await browser.sleep(1000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
   afterAll(async () => {
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   describe('Create a duplicate folder name for United States companies', () => {
