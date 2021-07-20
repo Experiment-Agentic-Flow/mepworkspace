@@ -357,7 +357,8 @@
     "companySettings": "Paramètres de l'enterprise",
     "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
-    "sites": "Sites"
+    "sites": "Sites",
+    "acountManagementNewNavigation":"Gérer mon compte Trimble"
   },
   "systems": {
     "title": "Définir vos systèmes",
@@ -738,7 +739,10 @@
       "addAssemblyItem": "Ajouter un article d'assemblage",
       "deleteAssemblyItem": "Supprimer un article d'assemblage",
       "selectRowToDelete": "Pour supprimer un article, sélectionnez d'abord une ligne",
-      "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide"
+      "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide",
+      "deleteItemFromAssembly": "Supprimer l'article de l'assemblage ?",
+      "delete": "Oui, supprimer",
+      "descriptionRequired": "La description est requise"
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
@@ -764,7 +768,11 @@
     "footer": {
       "nextSummary": "Suivant: Aperçu"
     },
-    "linkedAnnotation": "Cette valeur est associée à une annotation et peut être uniquement modifiée sur le dessin."
+    "linkedAnnotation": "Cette valeur est associée à une annotation et peut être uniquement modifiée sur le dessin.",
+    "assemblyItemSearch": {
+      "title": "Ajouter l'article dans l'assemblage",
+      "add": "Ajouter"
+    }
   },
   "source": {
     "ItemLibrary": "Bibliothèque d'articles",
@@ -972,9 +980,9 @@
       "editList": "Modifier la liste",
       "duplicateNameMessage": "Veuillez entrer un nom de répertoire préféré unique.",
       "seed": {
-        "editItemTooltip": "Trimble-provided lists cannot be edited",
-        "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
-        "disabledButton": "Trimble-provided lists cannot be updated"
+        "editItemTooltip": "Impossible de modifier les listes fournies par Trimble",
+        "deleteItemTooltip": "Impossible de supprimer les listes fournies par Trimble",
+        "disabledButton": "Impossible de mettre à jour les listes fournies par Trimble"
       }
     },
     "deleteFolderDialog": {
@@ -1218,7 +1226,8 @@
     "itemDescriptionPlaceholder": "Entrer la description de l'article",
     "itemNameRequired": "La description est requise",
     "catalogNumber": "Numéro d'article",
-    "catalogNumberPlaceholder": "Saisir la référence catalogue"
+    "catalogNumberPlaceholder": "Saisir la référence catalogue",
+    "itemDescriptionMustBeUnique": "Veuillez entrer une description de l'article unique"
   },
   "itemDetails": {
     "detailsSectionHeader": "Détails",
@@ -1630,5 +1639,9 @@
     "polarAngles": "Polar Angles",
     "polarCountEnabled": "Turn Polar Mode off while counting",
     "polarAngleRequired": "Polar Angle is required"
+  },
+  "symbolPoints": {
+    "symbolPoints": "[Symbol Points]",
+    "applyChanges": "[Apply Changes]"
   }
 }

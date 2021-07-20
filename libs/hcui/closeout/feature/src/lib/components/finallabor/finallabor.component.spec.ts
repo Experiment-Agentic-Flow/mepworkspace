@@ -14,6 +14,7 @@ describe('FinallaborComponent', () => {
   class FinallaborcalculatorMockComponent {
     @Input() currencySymbol$: Observable<string>;
     @Input() laborPricingModel: LaborPricingModel;
+    @Input() isV2Estimate:boolean;
   }
 
   beforeEach(async(() => {

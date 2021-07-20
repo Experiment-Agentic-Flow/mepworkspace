@@ -357,7 +357,8 @@
     "companySettings": "Unternehmenseinstellungen",
     "graphicalTakeoffSettings": "Grafische Mengenermittlung Einstellungen",
     "contacts": "Kontakte",
-    "sites": "Standorte"
+    "sites": "Standorte",
+    "acountManagementNewNavigation":"MyTrimble-Konto verwalten"
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
@@ -739,7 +740,10 @@
       "addAssemblyItem": "Baugruppenelement hinzufügen",
       "deleteAssemblyItem": "Baugruppenelement löschen",
       "selectRowToDelete": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
-      "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein"
+      "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein",
+      "deleteItemFromAssembly": "Element aus Baugruppe löschen?",
+      "delete": "Ja, löschen",
+      "descriptionRequired": "Die Bezeichnung ist erforderlich"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
@@ -764,6 +768,10 @@
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
+    },
+    "assemblyItemSearch": {
+      "title": "Element zur Baugruppe hinzufügen",
+      "add": "Hinzufügen"
     }
   },
   "source": {
@@ -972,9 +980,9 @@
       "editList": "Liste bearbeiten",
       "duplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein.",
       "seed": {
-        "editItemTooltip": "Trimble-provided lists cannot be edited",
-        "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
-        "disabledButton": "Trimble-provided lists cannot be updated"
+        "editItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht bearbeitet werden",
+        "deleteItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht gelöscht werden",
+        "disabledButton": "Von Trimble zur Verfügung gestellte Listen können nicht aktualisiert werden"
       }
     },
     "deleteFolderDialog": {
@@ -1218,7 +1226,8 @@
     "itemDescriptionPlaceholder": "Artikelbeschreibung eingeben",
     "itemNameRequired": "Die Bezeichnung ist erforderlich",
     "catalogNumber": "Katalognummer",
-    "catalogNumberPlaceholder": "Katalognummer eingeben"
+    "catalogNumberPlaceholder": "Katalognummer eingeben",
+    "itemDescriptionMustBeUnique": "Geben Sie bitte eine eindeutige Artikelbeschreibung ein"
   },
   "itemDetails": {
     "detailsSectionHeader": "Details",
@@ -1630,5 +1639,9 @@
     "polarAngles": "Polar Angles",
     "polarCountEnabled": "Turn Polar Mode off while counting",
     "polarAngleRequired": "Polar Angle is required"
+  },
+  "symbolPoints": {
+    "symbolPoints": "[Symbol Points]",
+    "applyChanges": "[Apply Changes]"
   }
 }
