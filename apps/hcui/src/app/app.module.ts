@@ -65,7 +65,7 @@ import {
   HcuiOldTakeoffDataAccessModule
 } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
-import { HcuiItemManagerDataAccessModule } from '@hcworkspace/hcui/item-manager/data-access';
+import { HcuiItemManagerDataAccessModule, StateService as ItemManagerDataAccessStateServiceInterface } from '@hcworkspace/hcui/item-manager/data-access';
 import {
   HcuiItemManagerFeatureModule,
   StateService as ItemManagerStateServiceInterface,
@@ -132,6 +132,7 @@ import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
 import { ItemManagerStateService } from './module-services/item-manager-state.service';
+import { ItemManagerDataAccessStateService } from './module-services/item-manager-data-access-state.service';
 import { HcuiContentProvidersMyContentDataAccessModule } from '@hcworkspace/hcui/content-providers/my-content/data-access';
 import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotations/data-access';
 import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-access';
@@ -179,7 +180,8 @@ import { StateService as SharedSettingsStateServiceInterface } from '@hcworkspac
 import { SharedSettingsDataAccessModule } from '@hcworkspace/shared/settings/data-access';
 import { StateService as SitesStateServiceInterface } from '@hcworkspace/shared/sites/feature';
 import { SitesStateService } from './module-services/sites-state.service';
-
+import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
+import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 @NgModule({
   declarations: [
     AppComponent,
@@ -207,6 +209,7 @@ import { SitesStateService } from './module-services/sites-state.service';
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     { provide: ItemManagerStateServiceInterface, useExisting: ItemManagerStateService },
+    { provide: ItemManagerDataAccessStateServiceInterface, useExisting: ItemManagerDataAccessStateService },
     { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
@@ -336,6 +339,7 @@ import { SitesStateService } from './module-services/sites-state.service';
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     SharedSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     HcuiSharedFeatureModule.forRoot(sharedFeatureConfig),
+    SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig)
   ],
   bootstrap: [WrapperAppComponent],
 })

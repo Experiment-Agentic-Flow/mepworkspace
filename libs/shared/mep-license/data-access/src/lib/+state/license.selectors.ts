@@ -72,6 +72,10 @@ const featureFlagData = createSelector(
     return  (flagsLoaded || flagsByGroupLoaded) ? state.featureData: initialFeatureData;
   }
 );
+const hasNewApplicationNavigation = createSelector(
+  getLicenseState,
+  (state: LicenseState) => state.hasNewApplicationNavigation
+);
 
 export const licenseQuery = {
   getLoaded,
@@ -86,5 +90,6 @@ export const licenseQuery = {
   trialExpired,
   featureFlagData,
   getFlagsByGroupLoaded,
-  featureFlagsAcquired
+  featureFlagsAcquired,
+  hasNewApplicationNavigation
 };

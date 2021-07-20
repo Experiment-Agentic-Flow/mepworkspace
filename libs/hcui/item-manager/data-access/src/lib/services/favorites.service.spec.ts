@@ -1,18 +1,22 @@
 import { TestBed } from '@angular/core/testing';
-import { ItemManagerService } from './item-manager.service';
 import { ItemManagerConfig } from '../config/item-manager.config';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { Discriminator, ItemManagerObject, Origin } from '../models/item-manager.model';
-import { DiscriminatorIndustry, Catalog } from '@hcworkspace/data-models/estimate-models';
-import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { FavoritesService } from './favorites.service';
 import { ItemManagerFacade } from '../+state/item-manager.facade';
-import { itemManagerReducer } from '../+state/item-manager.reducer';
+import { StateService } from '../application-services/state.service';
+import { of } from 'rxjs';
 
 describe('FavoritesService', () => {
   const itemManagerFacade = {
     addFavoriteListItem(favoriteId: string, favoriteListItem: any) {}
   };
+
+  const stateServiceSub = {
+    getLuckinsItemDetails(){
+       
+    }
+  }
 
   beforeEach(() => TestBed.configureTestingModule({
     imports: [
@@ -22,6 +26,7 @@ describe('FavoritesService', () => {
       FavoritesService,
       { provide: ItemManagerConfig, useValue: {} },
       { provide: ItemManagerFacade, useFactory: () => itemManagerFacade },
+      { provide: StateService, useFactory: () => stateServiceSub}
     ]
   }));
 
@@ -64,10 +69,16 @@ describe('FavoritesService', () => {
       expect(itemManagerFacade.addFavoriteListItem).toHaveBeenCalledWith("123456",  jasmine.objectContaining(mappedFavoriteItem));
     });
 
-    it('should create a Favorite item mapping the fields from a luckins search item when the providerkey is luckins-uk and call the facade', () => {
+    
+    it('should create a Favorite item mapping the fields from a luckins search item calling the luckins service for more details when the providerkey is luckins-uk and then call the facade', () => {
       const service: FavoritesService = TestBed.inject(FavoritesService);
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+      const stateService: StateService = TestBed.inject(StateService);
       itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');
+      const stateServiceSpy = spyOn(stateService, "getLuckinsItemDetails").and.returnValue(of({
+        basicDetails: {
+          product: "test product"
+        }}));
 
       const searchItem = {
         providerKey: "luckins-uk",
@@ -87,12 +98,13 @@ describe('FavoritesService', () => {
         description: "Test long description",
         manufacturer: "test manufacturer name",
         catalogNumber:"cat_78932",
-        itemType: "",
+        itemType: "test product",
         size: "test size"
       }
 
       service.addFavoriteListItemFromContentSearch("123456",searchItem, 1);
 
+      expect(stateServiceSpy).toHaveBeenCalledWith("fit_45684");
       expect(itemManagerFacade.addFavoriteListItem).toHaveBeenCalledWith("123456",  jasmine.objectContaining(mappedFavoriteItem));
     });
 

@@ -38,16 +38,21 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   gridTotalCount = 0;
 
   private isResettingPageIndex = false;
+  hasSearched = false;
 
   constructor() {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    //setSearchResults is called before oninit, this resets the flag after first call to setSearchResults.
+    this.hasSearched = false;
+  }
 
   setSearchResults(results: any[] = []) {
     this.changePageIndex(0);
 
     this.componentBusy.emit(true);
     this.searchResults = [...results];
+    this.hasSearched = true;
   }
 
   setPagedSearchResults(results: any[], pageNumber: number, totalCount: number) {
@@ -58,6 +63,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     }
 
     this.formPagedSearchResults(results, totalCount);
+    this.hasSearched = true;
   }
 
   //Specific to devextreme grid. When the datasource changes grid's pageIndex not changing automatically
