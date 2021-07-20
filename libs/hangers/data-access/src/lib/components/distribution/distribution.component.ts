@@ -7,8 +7,9 @@ import { DistributionPreferences } from '../../models/distribution-preferences.m
 import { Table } from '../../models/table.model';
 import { DistributionTableService } from '../../services/distribution-table.service';
 import { HangersState } from '../../+state/hangers.reducer';
-import { select, Store } from '@ngrx/store';
 import { getDistributionPreferences, getTablePreferences, getTables } from '../../+state/hangers.selectors';
+import { InitDistribution } from '../../+state/hangers-initialize.actions';
+import { select, Store } from '@ngrx/store';
 import { BehaviorSubject } from 'rxjs';
 
 @Component({
@@ -16,6 +17,7 @@ import { BehaviorSubject } from 'rxjs';
   templateUrl: './distribution.component.html',
   styleUrls: ['./distribution.component.scss']
 })
+
 export class DistributionComponent implements OnInit {
   readonly MaxTableSize: number = 1000;
   readonly MinTableSize: number = 1;
@@ -34,31 +36,11 @@ export class DistributionComponent implements OnInit {
     this.getTable();
     this.getAllTables();
     this.setPreferences();
+    this.initializeDistribution();
+  }
 
-    //Disable until we have a running microservice
-    
-    // this.distributionTableWSService.checkIfApiIsAvailable().pipe(first()).subscribe(resp => {
-    //   if(resp.status==200){
-    //     this.connected(true);
-    //     this.store.dispatch(InitTables());
-    //     this.getTable();
-    //     this.getAllTables();
-    //   }else{
-    //     this.connected(false);
-    //     this.getTable();
-    //     this.getAllTables();
-    //   }
-    // }),
-    // err => {
-    //   console.log(err);
-    //     this.connected(false);
-    //     this.getTable();
-    //     this.getAllTables();
-    //   }
-
-    //   this.connected$.subscribe(connected => {
-    //     console.log("Connected: ", connected);
-    //   });
+  initializeDistribution(){
+    this.store.dispatch(InitDistribution());
   }
   
   connected(data: boolean) {
