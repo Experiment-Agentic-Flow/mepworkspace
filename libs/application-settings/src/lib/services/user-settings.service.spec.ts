@@ -8,13 +8,13 @@ import { ApplicationSettingsConfig } from '../config/application-settings.config
 import { ApplicationSettingsConfigService } from '../config/application-settings-config.service';
 import { UserSettingsService } from './user-settings.service';
 
-const config: ApplicationSettingsConfig = <any> {
+const config: ApplicationSettingsConfig = <any>{
   applicationSettingsURI: 'https://applicationsettingsTest',
   symbolPointsURI: 'https://symbolpointsTest'
 };
 
 let logsFacade: LogsFacade = <any>{
-  saveLog() {}
+  saveLog() { }
 };
 
 describe('UserSettingsService', () => {
@@ -282,7 +282,7 @@ describe('UserSettingsService', () => {
   });
 
   describe('saveSelectedSymbolPoints', () => {
-    it('should call saveSelectedSymbolPoints and httpClient POST with correct url', ()=> {
+    it('should call saveSelectedSymbolPoints and httpClient POST with correct url', () => {
       const service: UserSettingsService = TestBed.inject(UserSettingsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const results = [];
@@ -308,7 +308,7 @@ describe('UserSettingsService', () => {
       const symbolPointsURI = config.symbolPointsURI + '/UserSetting';
 
       let errors = [];
-      const symbolPointIDs:string[] = ['1','2']
+      const symbolPointIDs: string[] = ['1', '2']
       service.saveSelectedSymbolPoints(symbolPointIDs).subscribe({
         error: result => {
           errors.push(result);
@@ -327,4 +327,107 @@ describe('UserSettingsService', () => {
 
     });
   })
+
+  describe('UserAppAndCustomerData', () => {
+    describe('saveUserAppData', () => {
+      it('should call userappandcompanydata and httpClient GET with correct URL', () => {
+        const service: UserSettingsService = TestBed.inject(UserSettingsService);
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        const results = [];
+
+        service.getUserAppAndCustomerData().subscribe(result => {
+          results.push(result);
+        });
+
+        const resultToReturn = <any>{
+          value: 'mock user app  & customer data'
+        };
+
+        const testRequest = httpTestingController.expectOne(config.applicationSettingsURI + '/userappandcompanydata');
+        testRequest.flush(resultToReturn);
+
+        expect(results.length).toEqual(1);
+        expect(results[0]).toEqual(resultToReturn);
+
+        expect(testRequest.request.method).toEqual('GET');
+        expect(testRequest.request.url).toEqual(config.applicationSettingsURI + '/userappandcompanydata');
+      });
+
+      it('should catchError when the httpClient GET throws an error', () => {
+        const service: UserSettingsService = TestBed.inject(UserSettingsService);
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        const applicationSettingsURI = config.applicationSettingsURI + '/userappandcompanydata';
+        let errors = [];
+
+        service.getUserAppAndCustomerData().subscribe({
+          error: result => {
+            errors.push(result);
+          }
+        });
+
+        const testRequest = httpTestingController.expectOne(applicationSettingsURI);
+
+        const message = 'Server Error';
+        const code: number = 500;
+        testRequest.flush(null, { status: code, statusText: `${message}` });
+
+        expect(testRequest.request.method).toEqual('GET');
+        expect(testRequest.request.url).toEqual(applicationSettingsURI);
+        expect(errors.length).toEqual(1);
+      });
+    });
+
+    describe('saveUserAppData', () => {
+      it('should call saveUserAppAndCustomer and httpClient POST with correct URL', () => {
+        const service: UserSettingsService = TestBed.inject(UserSettingsService);
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        const settings = <any>{
+          value: 'mock user app & customer data'
+        };
+
+        const results = [];
+
+        service.saveUserAppAndCustomerData(settings).subscribe(result => {
+          results.push(result);
+        });
+
+        const testRequest = httpTestingController.expectOne(config.applicationSettingsURI + '/userappandcompanydata');
+        testRequest.flush(settings);
+
+        expect(results).toBeDefined();
+        expect(results[0]).toBeDefined();
+
+        expect(testRequest.request.method).toEqual('POST');
+        expect(testRequest.request.url).toEqual(config.applicationSettingsURI + '/userappandcompanydata');
+      });
+
+      it('should catchError when the httpClient POST throws an error', () => {
+        const service: UserSettingsService = TestBed.inject(UserSettingsService);
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        const applicationSettingsURI = config.applicationSettingsURI + '/userappandcompanydata';
+
+        let errors = [];
+
+        service.saveUserAppAndCustomerData(<any>UserData).subscribe({
+          error: result => {
+            errors.push(result);
+          }
+        });
+
+        const testRequest = httpTestingController.expectOne(applicationSettingsURI);
+
+        const message = 'Server Error';
+        const code: number = 500;
+        testRequest.flush(null, { status: code, statusText: `${message}` });
+
+        expect(errors.length).toEqual(1);
+        expect(testRequest.request.method).toEqual('POST');
+        expect(testRequest.request.url).toEqual(applicationSettingsURI);
+      });
+    });
+  });
 });

@@ -69,6 +69,7 @@ export class HttpinterceptService implements HttpInterceptor {
           Authorization: authToken,
           'x-licenseid': this.license.id,
           'Accept-Language': currentLang,
+          "Application-Id": "mep",
         },
       });
     } else if (this.token) {
@@ -76,6 +77,7 @@ export class HttpinterceptService implements HttpInterceptor {
         setHeaders: {
           Authorization: authToken,
           'Accept-Language': currentLang,
+          "Application-Id": "mep",
         },
       });
     }

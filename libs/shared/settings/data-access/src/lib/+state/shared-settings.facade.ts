@@ -11,8 +11,8 @@ import { UserAppData } from '@hcworkspace/data-models/estimate-models';
 export class SharedSettingsFacade {
   constructor(private store: Store<SharedSettingsPartialState>) {}
 
-  userAppData$ = this.store.select(sharedSettingsQuery.getUserAppData);
-  userAppDataLoaded$ = this.store.select(sharedSettingsQuery.getUserAppDataLoaded);
+  userAppAndCustomerData$ = this.store.select(sharedSettingsQuery.getUserAppAndCustomerData);
+  userAppAndCustomerDataLoaded$ = this.store.select(sharedSettingsQuery.getUserAppAndCustomerDataLoaded);
   canvasSettings$ = this.store.select(sharedSettingsQuery.getCanvasSettings);
   polarSettings$ = this.store.select(sharedSettingsQuery.getPolarSettings);
 
@@ -22,12 +22,12 @@ export class SharedSettingsFacade {
   updatedSymbolPointIds$ = this.store.select(sharedSettingsQuery.updatedSymbolPointIds);
   LoadUpdatedSymbolPointIdsStatus$ = this.store.select(sharedSettingsQuery.updatedSymbolPointIdsStatus);
 
-  loadUserAppSettings() {
-    this.store.dispatch(sharedSettingsActions.LoadUserAppSettings());
+  loadSettings() {
+    this.store.dispatch(sharedSettingsActions.LoadSettings());
   }
 
-  saveUserAppSettings(data: UserAppData) {
-    this.store.dispatch(sharedSettingsActions.SaveUserAppSettings({payload: data}));
+  saveSettings(data: UserAppData) {
+    this.store.dispatch(sharedSettingsActions.SaveSettings({payload: data}));
   }
 
   public loadSelectedSymbolPointIds(){

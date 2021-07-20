@@ -6,8 +6,8 @@ describe('SharedSettingsDataAccess Selectors', () => {
 
   beforeEach(() => {
     storeState = {
-      sharedSettings: {
-        userAppSettings: {
+      settings: {
+        userAppAndCustomerData: {
           canvasSettings: {
             verticalLength: '',
             adderValue: 0,
@@ -24,8 +24,8 @@ describe('SharedSettingsDataAccess Selectors', () => {
       },
     };
     storeStateNotLoaded = {
-      sharedSettings: {
-        userAppSettings: null 
+      settings: {
+        userAppAndCustomerData: null 
       },
       selectedSymbolPointIds: null,
       loadedSelectedSymbolPointIds: false,
@@ -34,7 +34,7 @@ describe('SharedSettingsDataAccess Selectors', () => {
   });
 
   it('getUserAppDataLoaded should return the "userSettingsLoaded" status', () => {
-    const result = sharedSettingsQuery.getUserAppDataLoaded(storeState);
+    const result = sharedSettingsQuery.getUserAppAndCustomerDataLoaded(storeState);
     expect(result).toBeFalsy();
   });
 

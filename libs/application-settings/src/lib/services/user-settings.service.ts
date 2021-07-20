@@ -43,6 +43,18 @@ export class UserSettingsService {
       .pipe(catchError(error => this.handleError('save User App Data', error)));
   }
 
+  getUserAppAndCustomerData(): Observable<UserAppData> {
+    return this.httpClient
+      .get<UserAppData>(this.env.applicationSettingsURI + '/userappandcompanydata')
+      .pipe(catchError(error => this.handleError('get User App & Customer Data', error)));
+  }
+
+  saveUserAppAndCustomerData(data: UserAppData): Observable<UserAppData> {
+    return this.httpClient
+      .post<UserAppData>(this.env.applicationSettingsURI + '/userappandcompanydata', {value:data})
+      .pipe(catchError(error => this.handleError('save User App & Customer Data', error)));
+  }
+
   getSelectedSymbolPoints(): Observable<SymbolPointIds>{
     return this.httpClient.get<SymbolPointIds>(this.env.symbolPointsURI + '/UserSetting');
   }

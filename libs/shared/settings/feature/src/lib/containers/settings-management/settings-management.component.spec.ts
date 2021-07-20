@@ -31,7 +31,7 @@ describe('SettingsManagementComponent', () => {
     const sharedSettingsFacadeStub = <any>{
       canvasSettings$: of(''),
       polarSettings$: of(''),
-      saveUserAppSettings() { }
+      saveSettings() { }
     };
     await TestBed.configureTestingModule({
       imports: [

@@ -6,6 +6,7 @@ import { of } from 'rxjs/internal/observable/of';
 import * as sharedSettingsActions from './shared-settings.actions';
 import { SharedSettingsFacade } from './shared-settings.facade';
 import { sharedSettingsQuery } from './shared-settings.selectors'; 
+
 describe('SharedSettingsDataAccessFacade', () => {
 
   beforeEach(() => {
@@ -19,23 +20,23 @@ describe('SharedSettingsDataAccessFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('loadUserAppSettings should dispatch the action LoadUserAppSettings', () => {
+  it('loadUserAppAndCustomerSettings should dispatch the action LoadSettings', () => {
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'dispatch');
-    const action = sharedSettingsActions.LoadUserAppSettings();
+    const action = sharedSettingsActions.LoadSettings();
     const subject = TestBed.inject(SharedSettingsFacade);
-    subject.loadUserAppSettings();
+    subject.loadSettings();
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
 
-  it('should dispatch a SaveUserAppSettings action', () => {
+  it('should dispatch a SaveUserAppAndCustomerSettings action', () => {
     const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(SharedSettingsFacade);
 
-    subject.saveUserAppSettings({ canvasSettings: null });
+    subject.saveSettings({ canvasSettings: null });
 
-    expect(mockStore.dispatch).toHaveBeenCalledWith(sharedSettingsActions.SaveUserAppSettings({ payload:{canvasSettings: null}  }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(sharedSettingsActions.SaveSettings({ payload:{canvasSettings: null}  }));
   });
 
   describe('selectedSymbolPointIds$', () => {
