@@ -554,4 +554,14 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(estimateTakeoffFacade.clearSelectedLineItem).toHaveBeenCalled();
   });
+
+  it('should call deleteAssemblyItem', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.deleteAssemblyItem = jasmine.createSpy('deleteAssemblyItem');
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const assemblySelectedToDelete = { id: '1', quantity: 2 } as EstimateLineItem;
+    service.deleteAssemblyItem(assemblySelectedToDelete);
+
+    expect(estimateTakeoffFacade.deleteAssemblyItem).toHaveBeenCalledWith(assemblySelectedToDelete);
+  });
 });
