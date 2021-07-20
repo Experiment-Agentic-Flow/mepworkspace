@@ -62,26 +62,9 @@ describe('ManageWorkBreakdownsComponent', () => {
   const customerForestId = 'customerForestId';
   const regionIndustryReferenceTreeId = 'regionIndustryReferenceTreeId';
 
-  const wbsNodeEmpty: WbsNode = <any>{
-    nodeName: nodeName,
-    treeId: '',
-    treeName: '',
-  };
+  let wbsNodeEmpty: WbsNode;
 
-  const wbsNode: WbsNode = {
-    id: id,
-    nodeName: nodeName,
-    treeId: regionIndustryReferenceTreeId,
-    forestId: customerForestId,
-    deleted: false,
-  };
-  const wbsNodeDeleted: WbsNode = {
-    id: id,
-    nodeName: nodeName,
-    treeId: regionIndustryReferenceTreeId,
-    forestId: customerForestId,
-    deleted: true,
-  };
+  let wbsNode: WbsNode;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -103,6 +86,18 @@ describe('ManageWorkBreakdownsComponent', () => {
   });
 
   beforeEach(() => {
+    wbsNodeEmpty = <any>{
+      nodeName: nodeName,
+      treeId: '',
+      treeName: '',
+    };
+    wbsNode = {
+      id: id,
+      nodeName: nodeName,
+      treeId: regionIndustryReferenceTreeId,
+      forestId: customerForestId,
+      deleted: false,
+    };
     fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
