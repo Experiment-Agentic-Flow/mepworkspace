@@ -35,6 +35,7 @@ class MepParentNavStubComponent {
 class SettingsMenuStubComponent {
   @Input() isGainsightIconHidden;
   @Input() isSettingsCogHidden;
+  @Input() isUserSettingsHidden;
 }
 @Component({ template: '' })
 class StubComponent {}
@@ -160,6 +161,8 @@ describe('TopNavigationComponent', () => {
       isGainsightIconHidden: false,
       isMenuIconAndEstimateNameHidden: false,
       isSettingsCogHidden: false,
+      isUserSettingsHidden: false,
+      isEstimateIconLinkActive: true,
     });
   });
 
@@ -171,6 +174,8 @@ describe('TopNavigationComponent', () => {
       isGainsightIconHidden: true,
       isMenuIconAndEstimateNameHidden: false,
       isSettingsCogHidden: false,
+      isUserSettingsHidden: false,
+      isEstimateIconLinkActive: true,
     };
 
     subject.topBarElements = inputValue;
