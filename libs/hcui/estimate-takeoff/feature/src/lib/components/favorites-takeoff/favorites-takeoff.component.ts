@@ -32,6 +32,7 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
   userId: string = undefined;
   isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
   contentSearchOptions = new ContentSearchOptions();
+  sizes$ = this.estimateTakeoffFacade.availableLineItemSizes$;
 
   constructor(
     private stateService: StateService,
