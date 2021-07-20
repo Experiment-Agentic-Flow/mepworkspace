@@ -28,9 +28,13 @@
   a:active {
     background: $col_trimble_blue_mid;
   }
-  .active {
+  .menu-active {
     background: $col_trimble_blue_mid;
     border-bottom: 0;
+    border-left: 3px $col_white solid;
+    .menu-item-content {
+      padding-left: 17px;
+    }
   }
 
   .menu-item-content {
@@ -39,9 +43,14 @@
     cursor: pointer;
   }
 
+  .menu-item-content.menu-active {
+    padding-left: 17px;
+  }
+
   .menu-bottom {
     position: absolute;
     bottom: 0;
+    width: 100%;
   }
   .menu-toggle-arrow {
     font-size: 24px;
@@ -56,9 +65,15 @@
   }
 
   ul.menu-children {
-    padding-left: 50px;
+    padding-left: 0px;
+    .menu-item-content {
+      padding-left: 85px;
+    }
   }
   .expanded-container {
     cursor: pointer;
+  }
+  .menu-item-content.menu-active.menu-children-container {
+    padding-left: 15px;
   }
 }

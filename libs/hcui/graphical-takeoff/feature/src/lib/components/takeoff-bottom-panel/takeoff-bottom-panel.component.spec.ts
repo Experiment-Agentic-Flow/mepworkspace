@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
-import { ContentSearchComponent, ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchComponent, ContentSearchOptions, ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import {
@@ -124,6 +124,14 @@ describe('GraphicalPanelBottomComponent', () => {
   });
 
   describe('custom item', () => {
+    it('handleCreateCustomItem should emit createCustomItem event', () => {
+      spyOn(component.createCustomItem, 'emit');
+
+      component.handleCreateCustomItem();
+
+      expect(component.createCustomItem.emit).toHaveBeenCalled();
+    });
+
     it('handleCustomItemQuantityCleared should emit customItemQuantityCleared event', () => {
       spyOn(component.customItemQuantityCleared, 'emit');
       component.handleCustomItemQuantityCleared();
@@ -204,6 +212,33 @@ describe('GraphicalPanelBottomComponent', () => {
       graphicalComponent.customItemFormCancelled.emit();
 
       expect(component.customItemFormCancelled.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('content search', () => {
+    it('should provide content search the specified search options', () => {
+      component.searchOptions = new ContentSearchOptions();
+      component.searchOptions.providers = <any>[{}]
+
+      fixture.detectChanges();
+
+      const contentSearchComponent = fixture.debugElement
+        .query(By.directive(ContentSearchComponent))
+        .injector.get(ContentSearchComponent);
+
+      expect(contentSearchComponent.options).toEqual(component.searchOptions);
+    });
+
+    it('should notify when content search is ready', () => {
+      const searchOptions = new ContentSearchOptions();
+      fixture.detectChanges();
+      
+      const emits = [];
+      fixture.componentInstance.searchReady.subscribe(options => emits.push(options));
+
+      component.onContentSearchReady(searchOptions);
+
+      expect(emits[0]).toEqual(searchOptions);
     });
   });
 });

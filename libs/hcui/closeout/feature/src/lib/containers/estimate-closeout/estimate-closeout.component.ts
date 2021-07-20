@@ -1,10 +1,10 @@
 import { Observable } from 'rxjs';
-import { filter, takeWhile } from 'rxjs/operators';
+import { filter, startWith, takeWhile } from 'rxjs/operators';
 import { CloseoutFacade, BreakdownsPayload, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { combineLatest } from 'rxjs';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import * as _ from 'lodash';
 import { diff } from 'deep-object-diff';
@@ -48,18 +48,19 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
     private closeoutFacade: CloseoutFacade,
     private router: Router,
     private stateService: CloseoutStateService
-  ) {}
-
-  ngOnInit(): void {
+  ) {
     this.router.events
       .pipe(
         takeWhile(() => this.alive),
-        filter((event) => event instanceof NavigationEnd)
+        filter((event) => event instanceof NavigationEnd),
+        startWith(this.router)
       )
       .subscribe((navEvent: NavigationEnd) => {
         this.isOnFinalPricing = navEvent.url.includes('final-pricing');
       });
+  }
 
+  ngOnInit(): void {
     this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimateId) => {
       this.selectedEstimateId = selectedEstimateId;
       this.closeoutFacade.loadTotalLaborFromLineItem(selectedEstimateId);
@@ -91,10 +92,6 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
         this.closeoutFacade.loadTotalLaborUsingLineItemData(lineItemPayload);
         this.closeoutFacade.loadFinalPricingUsingLineItemData(this.selectedEstimateId, lineItemPayload);
       });
-
-    // general expenses
-
-    this.closeoutFacade.loadSub();
 
     combineLatest([this.stateService.allEstimates$, this.closeoutFacade.finalPricing$])
       .pipe(

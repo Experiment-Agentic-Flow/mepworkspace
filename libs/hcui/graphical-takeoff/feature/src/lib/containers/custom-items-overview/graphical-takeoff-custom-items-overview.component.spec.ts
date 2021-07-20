@@ -9,7 +9,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import * as _ from 'lodash';
 
 import { GraphicalTakeoffCustomItemsOverviewComponent } from './graphical-takeoff-custom-items-overview.component';
@@ -45,6 +45,8 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     toggleManageWbsSlider() {},
     featureServerSideCalculations$: EMPTY,
     featureNewApplicationNavigation$: of(false),
+    isLineItemDescriptionUniqueError$: of(true),
+    setIsLineItemDescriptionUniqueError(isExists: boolean) {},
   };
 
   const config: EstimateTakeoffConfig = <any>{
@@ -100,6 +102,16 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('onCreateCustomItem should open the add custom item slider and emit createCustomItem ', () => {
+    component.isCustomItemSliderOpened = false;
+    spyOn(component.createCustomItem, 'emit');
+
+    component.onCreateCustomItem();
+
+    expect(component.isCustomItemSliderOpened).toBe(true);
+    expect(component.createCustomItem.emit).toHaveBeenCalled();
+  });
+
   it('handleCustomItemDescriptionChange should emit the customItemDescriptionChanged event', () => {
     spyOn(component.customItemDescriptionChanged, 'emit');
     component.handleCustomItemDescriptionChange('Item 2');
@@ -146,7 +158,9 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       store() {},
       reload() {},
     };
-    const getDataSourceConfigurationSpy = spyOn(stateService, 'estimateItemServiceGetConfiguration').and.returnValue(dataSource);
+    const getDataSourceConfigurationSpy = spyOn(stateService, 'estimateItemServiceGetConfiguration').and.returnValue(
+      dataSource
+    );
 
     const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
     const component = fixture.componentInstance;
@@ -338,7 +352,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       .query(By.directive(TakeoffAddCustomItemComponent))
       .injector.get(TakeoffAddCustomItemComponent);
 
-    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 48px)');
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 96px)');
     expect(takeoffAddItemComponent.panelTopPosition).toEqual('48px');
     done();
   });
@@ -364,7 +378,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       .query(By.directive(TakeoffAddCustomItemComponent))
       .injector.get(TakeoffAddCustomItemComponent);
 
-    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 40px)');
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 88px)');
     expect(takeoffAddItemComponent.panelTopPosition).toEqual('40px');
     done();
   });
@@ -396,5 +410,25 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       .query(By.directive(TakeoffAddCustomItemComponent))
       .injector.get(TakeoffAddCustomItemComponent);
     expect(addCustomItemSlider.isSliderOpen).toBeFalsy();
+  });
+
+  it('should call setIsLineItemDescriptionUniqueError with false on onCreateCustomItem', () => {
+    const setUniqueValidationSpy = spyOn(stateService, 'setIsLineItemDescriptionUniqueError');
+    fixture.detectChanges();
+    component.onCreateCustomItem();
+
+    expect(setUniqueValidationSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should show error duplicate item description on custom item slider', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isLineItemDescriptionUniqueError$ = new BehaviorSubject(true).asObservable();
+
+    fixture.detectChanges();
+
+    const addCustomItemSlider = fixture.debugElement
+      .query(By.directive(TakeoffAddCustomItemComponent))
+      .injector.get(TakeoffAddCustomItemComponent);
+    expect(addCustomItemSlider.isLineItemDescriptionUniqueError).toBeTruthy();
   });
 });

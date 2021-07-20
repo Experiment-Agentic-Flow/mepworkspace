@@ -37,8 +37,8 @@ export class AddTakeoffItemSliderPage {
     quantityInputBox = this.quantity.element(by.css('input[class="dx-texteditor-input"]'));
     workBreakdown = element(by.id('workBreakdownSelection'));
     workBreakdownInputBox = this.workBreakdown.element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
-    commitButton = element(by.id('submitQuantityForm-takeoff-add-item'));
-    cancelButton = element(by.id('cancelQuantityForm-takeoff-add-item'));
+    commitButton = element(by.id('addTakeoffItemSlider')).element(by.id('submitButton'));
+    cancelButton = element(by.id('addTakeoffItemSlider')).element(by.id('cancelButton'));
 
     async getAssemblyName(): Promise<string> {
         return await this.assemblyDescriptionContent.getText();
@@ -51,6 +51,7 @@ export class AddTakeoffItemSliderPage {
 
     async enterQuantity(quantity: string): Promise<void> {
         await this.quantity.click();
+        await browser.sleep(2000);
         await this.quantityInputBox.clear();
         await this.quantityInputBox.sendKeys(quantity);
     }

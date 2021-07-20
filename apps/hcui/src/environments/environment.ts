@@ -85,7 +85,7 @@ export const environment: IEnvironment = {
   },
   get estimateLineItemURI() {
     return "https://dev-services.trimbleplatform.ninja/estimatelineitem";
-    //return "http://localhost:50648/estimatelineitem";
+    // return "http://localhost:50648/estimatelineitem";
   },
   get estimateURI() {
     return "https://dev-services.trimbleplatform.ninja/estimates/estimate";
@@ -93,7 +93,7 @@ export const environment: IEnvironment = {
   },
   get favoriteURI() {
     return "https://dev-services.trimbleplatform.ninja/inventories/favorite";
-    // return "http://localhost:5025/inventories/favorite";
+   //return "http://localhost:5025/inventories/favorite";
   },
   get featureFlagURI() {
     return "https://dev-services.trimbleplatform.ninja/featureflags";
@@ -155,6 +155,9 @@ export const environment: IEnvironment = {
   get sitesURI() {
     return "https://dev-services.trimbleplatform.ninja/sites/site";
     //return "http://localhost:47000/sites/site";
+  },
+  get symbolPointsURI() {
+    return "https://dev-portal.mepdevelopment.com/symbolpoint";
   },
   get summaryV2_URI() {
     return "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary";
