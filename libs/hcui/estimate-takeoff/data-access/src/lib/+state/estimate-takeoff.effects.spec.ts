@@ -408,4 +408,41 @@ describe('EstimateTakeoffEffects', () => {
       expect(estimateItemService.calculateAssemblyPriceLabor).toHaveBeenCalled();
     });
   });
+
+  describe('calculateAssemblyPriceLabour$ with deleteAssemblyItem', () => {
+    it('should calculate assembly price/labor information for the selected assembly when the one assembly item deleted', () => {
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
+
+      estimateItemService.calculateAssemblyPriceLabor = jasmine
+        .createSpy('calculateAssemblyPriceLabor')
+        .and.returnValue(of({}));
+      lineItemfacade.selectedLineItem$ = of(<any>{
+        quantity: 10,
+        isAssembly: true,
+        children: [
+          { id: '123', quantity: 3 },
+          { id: '1234', quantity: 5 },
+        ],
+      });
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+      effect.calculateAssemblyPriceLabour$.subscribe(
+        () => {},
+        () => {}
+      );
+      actions$.next(
+        EstimateTakeoffActions.deleteAssemblyItem({ assemblyItem: <EstimateLineItem>{ id: '12345', quantity: 10 } })
+      );
+
+      expect(estimateItemService.calculateAssemblyPriceLabor).toHaveBeenCalledWith(10, {
+        quantity: 10,
+        isAssembly: true,
+        children: [
+          { id: '123', quantity: 3 },
+          { id: '1234', quantity: 5 },
+        ],
+      });
+    });
+  });
 });
