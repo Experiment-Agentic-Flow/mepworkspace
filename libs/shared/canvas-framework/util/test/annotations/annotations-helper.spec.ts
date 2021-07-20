@@ -100,15 +100,17 @@ export default class AnnotationsHelper {
   static generateAnnotationObjects_circles(number: number, extension?) {
     const result = [];
     for (let i = 0; i < number; i++) {
-      const obj = Object.assign(
-        {
-          circleStyle: 'circle',
-          radius: 7,
-          strokeWidth: 4,
-          ordinal: i,
-          id: 'circle-id-' + i,
-        },
-        AnnotationsHelper.generateAnnotationObject(extension)
+      const obj = AnnotationsHelper.generateAnnotationObject(
+        Object.assign(
+          {
+            circleStyle: 'circle',
+            radius: 7,
+            strokeWidth: 4,
+            id: 'circle-id-' + i,
+            ordinal: i + 1,
+          },
+          extension
+        )
       );
 
       obj.type = 'circle';
@@ -159,7 +161,8 @@ export default class AnnotationsHelper {
         Object.assign(this, propertySet);
       },
       setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-      showDecorations: function () {},
+      showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+      updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
       top: 5,
       left: 5,
       userName: 'Zaphod Beeblebrox',
@@ -181,6 +184,7 @@ export default class AnnotationsHelper {
         return clone;
       },
       removeConnection: jasmine.createSpy('fabric.Object.removeConnection'),
+      elevation: 0,
     };
 
     if (extension) {
