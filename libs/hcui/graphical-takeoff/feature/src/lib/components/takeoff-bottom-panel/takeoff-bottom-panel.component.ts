@@ -49,6 +49,7 @@ export class TakeoffBottomPanelComponent {
   @Output() customItemQuantityCleared = new EventEmitter<any>();
   @Output() customItemFormCancelled = new EventEmitter();
   @Output() searchReady = new EventEmitter();
+  @Output() createCustomItem = new EventEmitter();
 
   customItem: { itemDescription: string; measureType: string } = {
     itemDescription: null,
@@ -102,6 +103,10 @@ export class TakeoffBottomPanelComponent {
 
   handleCustomItemCancelled() {
     this.customItemFormCancelled.emit();
+  }
+
+  handleCreateCustomItem() {
+    this.createCustomItem.emit();
   }
 
   ngOnDestroy() {
