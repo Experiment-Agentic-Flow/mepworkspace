@@ -159,6 +159,9 @@ export const environment: IEnvironment = {
     return "https://dev-services.trimbleplatform.ninja/sites/site";
     //return "http://localhost:47000/sites/site";
   },
+  get symbolPointsURI() {
+    return "https://dev-portal.mepdevelopment.com/symbolpoint";
+  },
   get summaryV2_URI() {
     return "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary";
     //return 'http://localhost:49792/takeoffs/v2/summary';

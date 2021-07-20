@@ -7,6 +7,7 @@ import { OrganizerClient } from './organizer.client';
 import * as TC from 'trimble-connect-sdk';
 import {
   ChangeNodeRequest,
+  ChangesetOptions,
   CreateNodeRequest,
   CreateTreeRequest,
   ListNodesOptions,
@@ -15,6 +16,7 @@ import {
   NodeResponse,
   OrgChangesetRequest,
   OrgChangesetResponseInline,
+  UpdateNodeRequest,
 } from 'trimble-connect-sdk';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
@@ -39,19 +41,27 @@ export class WbsOrganizerService {
     treeId: string
   ): Observable<TC.ServiceResponse<OrgChangesetResponseInline>> {
     const changeNodeRequestList: ChangeNodeRequest[] = wbsNodes.map((node) => {
-      const changeNode: ChangeNodeRequest = {
+      const changeNode: ChangeNodeRequest = <CreateNodeRequest | UpdateNodeRequest>{
         id: node.id,
         deleted: node.deleted,
         name: node.nodeName,
       };
+
+      if (node.isDefaultNodeCopy) {
+        changeNode.metadata = { isDefaultNodeCopy: true };
+      }
+
       return changeNode;
     });
 
     const changesetRequest: OrgChangesetRequest = {
       nodes: changeNodeRequestList,
     };
+    const params: ChangesetOptions = {
+      fields: 'metadata',
+    };
 
-    const changesetResult = this.organizerClient.changeset(forestId, treeId, changesetRequest) as Promise<
+    const changesetResult = this.organizerClient.changeset(forestId, treeId, changesetRequest, params) as Promise<
       TC.ServiceResponse<OrgChangesetResponseInline>
     >;
     return from(changesetResult);
@@ -118,6 +128,7 @@ export class WbsOrganizerService {
   ): Observable<TC.ServiceResponse<ListNodesResponse>> {
     const params: ListNodesOptions = {
       deleted: deletedNodes,
+      fields: 'metadata',
     };
     return from(this.organizerClient.listNodes(forestId, treeId, params));
   }

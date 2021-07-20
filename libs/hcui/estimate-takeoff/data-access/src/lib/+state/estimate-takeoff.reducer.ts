@@ -12,6 +12,7 @@ export interface EstimateTakeoffState {
   isEstimateItemDeleted: boolean;
   isEstimateItemError: boolean;
   availableLineItemSizes: ContentItemSize[];
+  isLineItemDescriptionUniqueError: boolean;
 }
 
 export interface EstimateTakeoffPartialState {
@@ -28,6 +29,7 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemDeleted: false,
   isEstimateItemError: false,
   availableLineItemSizes: [],
+  isLineItemDescriptionUniqueError: false,
 };
 
 export function estimatesTakeoffReducer(
@@ -89,6 +91,7 @@ export function estimatesTakeoffReducer(
         availableLineItemSizes: [],
         isAddTakeoffSliderOpened: false,
         isEstimateItemCreated: true,
+        isLineItemDescriptionUniqueError: false,
       };
       break;
     }
@@ -127,6 +130,7 @@ export function estimatesTakeoffReducer(
         ...state,
         selectedEstimateLineItem: { ...state.selectedEstimateLineItem, quantity: undefined },
         isEstimateItemError: true,
+        isEstimateItemCreated: false,
       };
       break;
     }
@@ -188,13 +192,25 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
+    case EstimateTakeoffActions.setIsLineItemDescriptionUniqueError.type: {
+      state = {
+        ...state,
+        isLineItemDescriptionUniqueError: action.isError,
+        isEstimateItemError: action.isError,
+        isEstimateItemCreated: false,
+      };
+      break;
+    }
+    
     case EstimateTakeoffActions.updateAssemblyItem.type: {
       state = {
         ...state,
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
           children: state.selectedEstimateLineItem.children.map((assemblyItem) =>
-          assemblyItem.id === action.assemblyItem.id ? { ...assemblyItem, quantity: action.assemblyItem.quantity,quantityManuallyChanged:true } : assemblyItem
+            assemblyItem.id === action.assemblyItem.id
+              ? { ...assemblyItem, quantity: action.assemblyItem.quantity, quantityManuallyChanged: true }
+              : assemblyItem
           ),
         },
       };
