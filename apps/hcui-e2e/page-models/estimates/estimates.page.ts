@@ -21,10 +21,11 @@ export class EstimatesPage {
   DeleteButton = element.all(by.id('deleteEstimateKebabMenu'));
   EditButton = element(by.css('[data-test="estimate-edit"]'));
   ElipsisIcon = element.all(by.id('dropdownMenuLink'));
+  EstimateName = element(by.id('estimate-name-header'));//.element(by.css('[data-test="selected-estimate-name"]'));
   FilterEstimatesTextbox = element(by.id('estimate-filter-box')).element(by.css('[class="dx-texteditor-input"]'));
   createEstimateTrimbleButton = element(by.id('main-content')).element(by.css('trimble-button[class="btn btn-primary"]'));
   getEstimateCardElement(estimateName): ElementFinder { return browser.element(by.css('[data-test="estimate-name:' + estimateName + '"]')); }
-
+  
   public async ClickCreateEstimateButton() {
     await this.EventHandler.Click(this.CreateEstimateButton);
   }
@@ -89,5 +90,9 @@ export class EstimatesPage {
 
   async clickOnEstimate(estimateName): Promise<void> {
     await this.EventHandler.Click(this.getEstimateCardElement(estimateName));
+  }
+
+  public async GetEstimateNameText() {
+    return await this.EventHandler.GetElementText(this.EstimateName);
   }
 } // end AllEstimatesPage
