@@ -15,7 +15,7 @@
   "ok": "Ok",
   "clear": "Supprimer",
   "cancelButton": "Annuler",
-  "deleteButton": "Supprimer",
+  "deleteButton": "Supprimer une étiquette",
   "deleteItem": "Supprimer l'article?",
   "warningDelete": "L'article sera supprimé définitivement.",
   "quitEdit": "Quitter la modification?",
@@ -26,7 +26,7 @@
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Tout",
-  "add": "Ajouter",
+  "add": "Ajouter une étiquette",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",

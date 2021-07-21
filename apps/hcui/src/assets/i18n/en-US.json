@@ -15,7 +15,7 @@
   "ok": "Ok",
   "clear": "Clear",
   "cancelButton": "Cancel",
-  "deleteButton": "Delete",
+  "deleteButton": "Delete Tag",
   "deleteItem": "Delete Item?",
   "warningDelete": "This will permanently delete the item",
   "quitEdit": "Quit Editing?",
@@ -26,7 +26,7 @@
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "All",
-  "add": "Add",
+  "add": "Add Tag",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",

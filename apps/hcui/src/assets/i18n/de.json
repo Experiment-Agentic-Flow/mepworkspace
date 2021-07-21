@@ -15,7 +15,7 @@
   "ok": "OK",
   "clear": "Löschen",
   "cancelButton": "Abbrechen",
-  "deleteButton": "Löschen",
+  "deleteButton": "Kennzeichen löschen",
   "deleteItem": "Artikel löschen?",
   "warningDelete": "Dadurch wird das Artikel endgültig gelöscht",
   "quitEdit": "Bearbeitung beenden?",
@@ -26,7 +26,7 @@
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Alle",
-  "add": "Hinzufügen",
+  "add": "Kennzeichen hinzufügen",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
