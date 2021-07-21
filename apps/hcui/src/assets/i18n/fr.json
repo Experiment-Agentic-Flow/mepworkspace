@@ -740,6 +740,8 @@
       "deleteAssemblyItem": "Supprimer un article d'assemblage",
       "selectRowToDelete": "Pour supprimer un article, sélectionnez d'abord une ligne",
       "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide",
+      "deleteItemFromAssembly": "Supprimer l'article de l'assemblage ?",
+      "delete": "Oui, supprimer",
       "descriptionRequired": "La description est requise"
     },
     "customItem": {

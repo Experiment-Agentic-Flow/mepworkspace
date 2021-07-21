@@ -65,18 +65,17 @@ export class ItemManagerPage {
 
   public async ClickAnyInactiveBreadcrumb(inactiveBreadcrumbName) {
     const countOfAllInactiveBreadcrumbsFound = await this.EventHandler.CountOfElements(this.AllInactiveBreadcrumbs);
-    await browser.sleep(1000);
     for (let i = 0; i < countOfAllInactiveBreadcrumbsFound; i++) {
       const inactiveBreadcrumbFound = await this.EventHandler.GetElementText(this.AllInactiveBreadcrumbs, i);
       if (inactiveBreadcrumbFound === inactiveBreadcrumbName) {
         await this.EventHandler.Click(this.AllInactiveBreadcrumbs.get(i));
+        await browser.sleep(500);
       }
     }
   }
 
   public async DoubleClickAnyFolderDisplayed(folderName) {
     const countOfAllFoldersFound = await this.EventHandler.CountOfElements(this.AllFoldersDisplayed);
-    await browser.sleep(1000);
     for (let i = 0; i < countOfAllFoldersFound; i++) {
       const folderFound = await this.EventHandler.GetElementText(this.AllFoldersDisplayed, i);
       if (folderFound === folderName) {
@@ -114,7 +113,6 @@ export class ItemManagerPage {
 
   public async SelectItemListDisplayed(itemListName) {
     const countOfAllItemsFound = await this.EventHandler.CountOfElements(this.AllItemListDisplayed);
-    await browser.sleep(1000);
     for (let i = 0; i < countOfAllItemsFound; i++) {
       const itemFound = await this.EventHandler.GetElementText(this.AllItemListDisplayed, i);
       if (itemFound === itemListName) {
@@ -148,7 +146,6 @@ export class ItemManagerPage {
 
   public async DoubleClickSpecificItemListDisplayed(itemListName) {
     const countOfAllItemsFound = await this.EventHandler.CountOfElements(this.AllItemListDisplayed);
-    await browser.sleep(1000);
     for (let i = 0; i < countOfAllItemsFound; i++) {
       const itemFound = await this.EventHandler.GetElementText(this.AllItemListDisplayed, i);
       if (itemFound === itemListName) {

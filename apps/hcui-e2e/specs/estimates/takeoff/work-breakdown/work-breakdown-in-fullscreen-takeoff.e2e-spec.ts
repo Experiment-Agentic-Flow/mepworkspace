@@ -7,7 +7,7 @@ import { EstimatesHelper } from '../../../../common/helpers/estimates/estimates.
 import { CreateCustomItemHelper } from '../../../../common/helpers/estimates/takeoff/create-custom-item.helper';
 import * as CompanySettingsResources from '../../../../common/resources/company-settings/company-settings.resources.json';
 import * as PagesResources from '../../../../common/resources/pages/pages.resources.json';
-import { HeaderPage } from '../../../../page-models/common/header.page';
+import { HeaderPage } from '../../../../page-models/common/header.page'
 import {
   estimateUK,
   estimateUS,
@@ -23,13 +23,14 @@ import {
   SearchItemUK_WithWBS,
   SearchItemCH_WithWBS,
   SearchItemUSElectrical_WithWBS,
+  SearchItemUK_WithWBS1,
 } from '../../../../common/data-setup/estimates/takeoff/search.data';
 import { AuditTrailTest1Data } from '../../../../common/data-setup/estimates/takeoff/audit-trail.data';
 import { TakeoffItemSliderPage } from '../../../../page-models/estimates/takeoff/search/takeoff-item-slider.page';
 import {
-  SwissWBSCustomItem,
-  UKWBSCustomItem,
-  USWBSCustomItem,
+  SwissWBSCustomItem1,
+  UKWBSCustomItem1,
+  USWBSCustomItem1,
 } from '../../../../common/data-setup/estimates/takeoff/custom-item.data';
 import * as CustomItemListsResources from '../../../../common/resources/estimates/estimate-setup/item-lists/custom-item-lists.resources.json';
 import * as ContentSourceResources from '../../../../common/resources/estimates/takeoff/content-source.resources.json';
@@ -85,7 +86,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
     });
 
     it('verify able to create a custom item with WBS and add it to audit trail and custom item grid', async () => {
-      await _createCustomItemHelper.createAndTakeoffCustomItem(SwissWBSCustomItem);
+      await _createCustomItemHelper.createAndTakeoffCustomItem(SwissWBSCustomItem1);
       await browser.sleep(5000);
       await _estimateTakeoffPage.clickAuditTrailButton();
       await _estimateTakeoffPage.clickCustomItemButton();
@@ -93,55 +94,71 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       expect(await _estimateTakeoffPage.gridSwiss.getNumberOfAllDataRows()).toEqual(1);
       const cellValuesForCustomItemRow = await _estimateTakeoffPage.gridSwiss.getAllCellValuesForRow(1);
       expect(cellValuesForCustomItemRow).toEqual([
-        SwissWBSCustomItem.CatalogNumber,
-        SwissWBSCustomItem.ItemDescription,
-        SwissWBSCustomItem.Manufacturer,
-        SwissWBSCustomItem.Price,
-        SwissWBSCustomItem.Labor,
-        SwissWBSCustomItem.PriceLaborUnit,
+        SwissWBSCustomItem1.CatalogNumber,
+        SwissWBSCustomItem1.ItemDescription,
+        SwissWBSCustomItem1.Manufacturer,
+        SwissWBSCustomItem1.Price,
+        SwissWBSCustomItem1.Labor,
+        SwissWBSCustomItem1.PriceLaborUnit,
       ]);
       await _estimateTakeoffPage.clickAuditTrailButton();
       await browser.sleep(2000);
       expect(await _auditTrailPage.gridSwiss.getNumberOfAllDataRows()).toEqual(1);
       const cellValuesForAuditTrailRow = await _auditTrailPage.gridSwiss.getAllCellValuesForRow(1);
       expect(cellValuesForAuditTrailRow).toEqual([
-        SwissWBSCustomItem.Catalog,
-        SwissWBSCustomItem.CatalogNumber,
-        SwissWBSCustomItem.ItemDescription,
-        SwissWBSCustomItem.WorkBreakdown,
-        SwissWBSCustomItem.Quantity,
-        SwissWBSCustomItem.Price,
-        SwissWBSCustomItem.DiscountMultiplier,
-        SwissWBSCustomItem.NetPrice,
-        SwissWBSCustomItem.Labor,
-        SwissWBSCustomItem.PriceLaborUnit,
-        SwissWBSCustomItem.TotalPrice,
-        SwissWBSCustomItem.TotalLabor,
+        SwissWBSCustomItem1.Catalog,
+        SwissWBSCustomItem1.CatalogNumber,
+        SwissWBSCustomItem1.ItemDescription,
+        SwissWBSCustomItem1.WorkBreakdown,
+        SwissWBSCustomItem1.Quantity,
+        SwissWBSCustomItem1.Price,
+        SwissWBSCustomItem1.DiscountMultiplier,
+        SwissWBSCustomItem1.NetPrice,
+        SwissWBSCustomItem1.Labor,
+        SwissWBSCustomItem1.PriceLaborUnit,
+        SwissWBSCustomItem1.TotalPrice,
+        SwissWBSCustomItem1.TotalLabor,
       ]);
     });
 
-    it('Verify the newly created node is available in manage work breakdown dialog - Custom Item Page', async () => {
+    it('Verify the newly created node is available in work breakdown dropdown field - Custom Item Page', async () => {
       await _estimateTakeoffPage.clickCustomItemButton();
       await _createAndAddTakeoffItemPage.clickCreateItemButton();
       await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SwissWBSCustomItem1.WorkBreakdown);
+    });
+
+    it('Verify the newly created node is available in manage work breakdown dialog - Custom Item Page', async () => {
       await _manageWbs.clickManageWorkBreakdown();
-      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SwissWBSCustomItem.WorkBreakdown);
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SwissWBSCustomItem1.WorkBreakdown);
     });
 
     it('Verify ability to delete and cancel the node in manage work breakdown dialog - Custom Item Page', async () => {
-      await _manageWbs.deleteAndCancelSelectedNode(SwissWBSCustomItem.WorkBreakdown);
+      await _manageWbs.deleteAndCancelSelectedNode(SwissWBSCustomItem1.WorkBreakdown);
       await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
-      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SwissWBSCustomItem.WorkBreakdown);
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SwissWBSCustomItem1.WorkBreakdown);
       await _manageWbs.clickManageWorkBreakdown();
-      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SwissWBSCustomItem.WorkBreakdown);
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SwissWBSCustomItem1.WorkBreakdown);
     });
 
     it('Verify ability to delete and save the node in manage work breakdown dialog - Custom Item Page', async () => {
-      await _manageWbs.deleteAndSaveSelectedNode(SwissWBSCustomItem.WorkBreakdown);
+      await _manageWbs.deleteAndSaveSelectedNode(SwissWBSCustomItem1.WorkBreakdown);
       await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
-      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).not.toContain(SwissWBSCustomItem.WorkBreakdown);
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).not.toContain(SwissWBSCustomItem1.WorkBreakdown);
       await _manageWbs.clickManageWorkBreakdown();
-      expect(await _manageWbs.getAllWbsNodesInManageWbs()).not.toContain(SwissWBSCustomItem.WorkBreakdown);
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).not.toContain(SwissWBSCustomItem1.WorkBreakdown);
+      await _manageWbs.clickCancelButton();
+    });
+
+    it('Verify ability to add and save the node from manage work breakdown dialog - Custom Item Page', async () => {
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      await _manageWbs.clickManageWorkBreakdown();
+      await _manageWbs.addAndSaveNode(SwissWBSCustomItem1.WorkBreakdown);
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SwissWBSCustomItem1.WorkBreakdown);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SwissWBSCustomItem1.WorkBreakdown);
+      await _manageWbs.deleteSelectedNodes([SwissWBSCustomItem1.WorkBreakdown]);
     });
 
     it('verify able to add an IGH item with WBS and add it to audit trail', async () => {
@@ -173,13 +190,17 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       ]);
     });
 
-    it('Verify the newly created node is available in manage work breakdown dialog - IGH Search and Takeoff Page', async () => {
+    it('Verify the newly created node is available in work breakdown dropdown field - IGH Search and Takeoff Page', async () => {
       await _estimateTakeoffPage.clickSearchButton();
       await _searchItemHelper.SearchText(SearchItemCH_WithWBS.CatalogNumber, true);
       await _searchPage.grid.selectRow(1);
       await _searchItemHelper.ClickTakeoffItemButton();
       await browser.sleep(5000);
       await _addTakeOffItemSliderPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SearchItemCH_WithWBS.WorkBreakdown);
+    });
+
+    it('Verify the newly created node is available in manage work breakdown dialog - IGH Search and Takeoff Page', async () => {
       await browser.sleep(2000);
       await _manageWbs.clickManageWorkBreakdown();
       expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SearchItemCH_WithWBS.WorkBreakdown);
@@ -199,6 +220,18 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).not.toContain(SearchItemCH_WithWBS.WorkBreakdown);
       await _manageWbs.clickManageWorkBreakdown();
       expect(await _manageWbs.getAllWbsNodesInManageWbs()).not.toContain(SearchItemCH_WithWBS.WorkBreakdown);
+      await _manageWbs.clickCancelButton();
+    });
+
+    it('Verify ability to add and save the node from manage work breakdown dialog - IGH Search and Takeoff Page', async () => {
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      await _manageWbs.clickManageWorkBreakdown();
+      await _manageWbs.addAndSaveNode(SearchItemCH_WithWBS.WorkBreakdown);
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SearchItemCH_WithWBS.WorkBreakdown);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SearchItemCH_WithWBS.WorkBreakdown);
+      await _manageWbs.deleteSelectedNodes([SearchItemCH_WithWBS.WorkBreakdown]);
     });
 
     it('verify able to add an Item Library - Custom Item with WBS and add it to audit trail', async () => {
@@ -206,7 +239,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await _itemManagerHelper.NavigateToMyContent();
       await _itemManagerHelper.CreateItemList(CustomItemListsResources.CustomItemList2);
       await _itemManagerHelper.CreateCustomItem(
-        CompanySettingsResources.Swiss_Company,
+        CompanySettingsResources.CHMech,
         CustomItemListsResources.CustomItemDescription1,
         CustomItemListsResources.Price,
         CustomItemListsResources.Labor,
@@ -258,7 +291,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       ]);
     });
 
-    it('Verify the newly created node is available in manage work breakdown dialog - Item Library Search and Takeoff Page', async () => {
+    it('Verify the newly created node is available in work breakdown dropdown field - Item Library Search and Takeoff Page', async () => {
       await _estimateTakeoffPage.clickSearchButton();
       await _searchPage.ClickContentSourcesDropdownArrow();
       await browser.sleep(1000);
@@ -268,6 +301,10 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await _searchItemHelper.ClickTakeoffItemButton();
       await browser.sleep(5000);
       await _addTakeOffItemSliderPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SearchItemCH_WithWBS.WorkBreakdown);
+    });
+
+    it('Verify the newly created node is available in manage work breakdown dialog - Item Library Search and Takeoff Page', async () => {
       await browser.sleep(2000);
       await _manageWbs.clickManageWorkBreakdown();
       expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SearchItemCH_WithWBS.WorkBreakdown);
@@ -287,6 +324,18 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).not.toContain(SearchItemCH_WithWBS.WorkBreakdown);
       await _manageWbs.clickManageWorkBreakdown();
       expect(await _manageWbs.getAllWbsNodesInManageWbs()).not.toContain(SearchItemCH_WithWBS.WorkBreakdown);
+      await _manageWbs.clickCancelButton();
+    });
+
+    it('Verify ability to add and save the node from manage work breakdown dialog - Item Library Search and Takeoff Page', async () => {
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      await _manageWbs.clickManageWorkBreakdown();
+      await _manageWbs.addAndSaveNode(SearchItemCH_WithWBS.WorkBreakdown);
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SearchItemCH_WithWBS.WorkBreakdown);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SearchItemCH_WithWBS.WorkBreakdown);
+      await _manageWbs.deleteSelectedNodes([SearchItemCH_WithWBS.WorkBreakdown]);
     });
 
     afterAll(async () => {
@@ -300,14 +349,14 @@ describe('Full Screen Takeoff - WBS test cases', () => {
     beforeAll(async () => {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKCompany);
-      await browser.sleep(5000);
+      await browser.sleep(10000);
       await _estimatesHelper.createNewEstimate(testEstimate);
       await _drawingsPage.ClickNextBeginTakeoffButton();
       await _estimateTakeoffPage.clickCustomItemButton();
     });
 
     it('verify able to create a custom item with WBS and add it to audit trail and custom item grid', async () => {
-      await _createCustomItemHelper.createAndTakeoffCustomItem(UKWBSCustomItem);
+      await _createCustomItemHelper.createAndTakeoffCustomItem(UKWBSCustomItem1);
       await browser.sleep(5000);
       await _estimateTakeoffPage.clickAuditTrailButton();
       await _estimateTakeoffPage.clickCustomItemButton();
@@ -315,58 +364,74 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       expect(await _estimateTakeoffPage.gridUK.getNumberOfAllDataRows()).toEqual(1);
       const cellValuesForCustomItemRow = await _estimateTakeoffPage.gridUK.getAllCellValuesForRow(1);
       expect(cellValuesForCustomItemRow).toEqual([
-        UKWBSCustomItem.ItemDescription,
-        UKWBSCustomItem.CatalogNumber,
-        UKWBSCustomItem.SizeOne + 'x' + UKWBSCustomItem.SizeTwo + 'x' + UKWBSCustomItem.SizeThree,
-        UKWBSCustomItem.ItemType,
-        UKWBSCustomItem.Manufacturer,
-        UKWBSCustomItem.Price,
-        UKWBSCustomItem.Labor,
-        UKWBSCustomItem.PriceLaborUnit,
+        UKWBSCustomItem1.ItemDescription,
+        UKWBSCustomItem1.CatalogNumber,
+        UKWBSCustomItem1.SizeOne + 'x' + UKWBSCustomItem1.SizeTwo + 'x' + UKWBSCustomItem1.SizeThree,
+        UKWBSCustomItem1.ItemType,
+        UKWBSCustomItem1.Manufacturer,
+        UKWBSCustomItem1.Price,
+        UKWBSCustomItem1.Labor,
+        UKWBSCustomItem1.PriceLaborUnit,
       ]);
       await _estimateTakeoffPage.clickAuditTrailButton();
       await browser.sleep(2000);
       expect(await _auditTrailPage.gridUK.getNumberOfAllDataRows()).toEqual(1);
       const cellValuesForAuditTrailRow = await _auditTrailPage.gridUK.getAllCellValuesForRow(1);
       expect(cellValuesForAuditTrailRow).toEqual([
-        UKWBSCustomItem.Catalog,
-        UKWBSCustomItem.CatalogNumber,
-        UKWBSCustomItem.ItemDescription,
-        UKWBSCustomItem.SizeOne + 'x' + UKWBSCustomItem.SizeTwo + 'x' + UKWBSCustomItem.SizeThree,
-        UKWBSCustomItem.WorkBreakdown,
-        UKWBSCustomItem.Quantity,
-        UKWBSCustomItem.Price,
-        UKWBSCustomItem.DiscountMultiplier,
-        UKWBSCustomItem.NetPrice,
-        UKWBSCustomItem.Labor,
-        UKWBSCustomItem.PriceLaborUnit,
-        UKWBSCustomItem.TotalPrice,
-        UKWBSCustomItem.TotalLabor,
+        UKWBSCustomItem1.Catalog,
+        UKWBSCustomItem1.CatalogNumber,
+        UKWBSCustomItem1.ItemDescription,
+        UKWBSCustomItem1.SizeOne + 'x' + UKWBSCustomItem1.SizeTwo + 'x' + UKWBSCustomItem1.SizeThree,
+        UKWBSCustomItem1.WorkBreakdown,
+        UKWBSCustomItem1.Quantity,
+        UKWBSCustomItem1.Price,
+        UKWBSCustomItem1.DiscountMultiplier,
+        UKWBSCustomItem1.NetPrice,
+        UKWBSCustomItem1.Labor,
+        UKWBSCustomItem1.PriceLaborUnit,
+        UKWBSCustomItem1.TotalPrice,
+        UKWBSCustomItem1.TotalLabor,
       ]);
     });
 
-    it('Verify the newly created node is available in manage work breakdown dialog - Custom Item Page', async () => {
+    it('Verify the newly created node is available in work breakdown dropdown field - Custom Item Page', async () => {
       await _estimateTakeoffPage.clickCustomItemButton();
       await _createAndAddTakeoffItemPage.clickCreateItemButton();
       await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(UKWBSCustomItem1.WorkBreakdown);
+    });
+
+    it('Verify the newly created node is available in manage work breakdown dialog - Custom Item Page', async () => {
       await _manageWbs.clickManageWorkBreakdown();
-      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(UKWBSCustomItem.WorkBreakdown);
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(UKWBSCustomItem1.WorkBreakdown);
     });
 
     it('Verify ability to delete and cancel the node from manage work breakdown dialog - Custom Item Page', async () => {
-      await _manageWbs.deleteAndCancelSelectedNode(UKWBSCustomItem.WorkBreakdown);
+      await _manageWbs.deleteAndCancelSelectedNode(UKWBSCustomItem1.WorkBreakdown);
       await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
-      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(UKWBSCustomItem.WorkBreakdown);
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(UKWBSCustomItem1.WorkBreakdown);
       await _manageWbs.clickManageWorkBreakdown();
-      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(UKWBSCustomItem.WorkBreakdown);
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(UKWBSCustomItem1.WorkBreakdown);
     });
 
     it('Verify ability to delete and save the node from manage work breakdown dialog - Custom Item Page', async () => {
-      await _manageWbs.deleteAndSaveSelectedNode(UKWBSCustomItem.WorkBreakdown);
+      await _manageWbs.deleteAndSaveSelectedNode(UKWBSCustomItem1.WorkBreakdown);
       await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
-      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).not.toContain(UKWBSCustomItem.WorkBreakdown);
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).not.toContain(UKWBSCustomItem1.WorkBreakdown);
       await _manageWbs.clickManageWorkBreakdown();
-      expect(await _manageWbs.getAllWbsNodesInManageWbs()).not.toContain(UKWBSCustomItem.WorkBreakdown);
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).not.toContain(UKWBSCustomItem1.WorkBreakdown);
+      await _manageWbs.clickCancelButton();
+    });
+
+    it('Verify ability to add and save the node from manage work breakdown dialog - Custom Item Page', async () => {
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      await _manageWbs.clickManageWorkBreakdown();
+      await _manageWbs.addAndSaveNode(UKWBSCustomItem1.WorkBreakdown);
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(UKWBSCustomItem1.WorkBreakdown);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(UKWBSCustomItem1.WorkBreakdown);
+      await _manageWbs.deleteSelectedNodes([UKWBSCustomItem1.WorkBreakdown]);
     });
 
     it('verify able to add a Luckins item with WBS and add it to audit trail', async () => {
@@ -399,13 +464,17 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       ]);
     });
 
-    it('Verify the newly created node is available in manage work breakdown dialog - Luckins Search Page', async () => {
+    it('Verify the newly created node is available in work breakdown dropdown field - Luckins Search Page', async () => {
       await _estimateTakeoffPage.clickSearchButton();
       await _searchItemHelper.SearchText(SearchItemUK_WithWBS.CatalogNumber, true);
       await _searchPage.grid.selectRow(1);
       await _searchItemHelper.ClickTakeoffItemButton();
       await browser.sleep(5000);
       await _addTakeOffItemSliderPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SearchItemUK_WithWBS.WorkBreakdown);
+    });
+
+    it('Verify the newly created node is available in manage work breakdown dialog - Luckins Search Page', async () => {
       await browser.sleep(2000);
       await _manageWbs.clickManageWorkBreakdown();
       expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SearchItemUK_WithWBS.WorkBreakdown);
@@ -425,6 +494,18 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).not.toContain(SearchItemUK_WithWBS.WorkBreakdown);
       await _manageWbs.clickManageWorkBreakdown();
       expect(await _manageWbs.getAllWbsNodesInManageWbs()).not.toContain(SearchItemUK_WithWBS.WorkBreakdown);
+      await _manageWbs.clickCancelButton();
+    });
+
+    it('Verify ability to add and save the node from manage work breakdown dialog - Luckins Search Page', async () => {
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      await _manageWbs.clickManageWorkBreakdown();
+      await _manageWbs.addAndSaveNode(SearchItemUK_WithWBS.WorkBreakdown);
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SearchItemUK_WithWBS.WorkBreakdown);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SearchItemUK_WithWBS.WorkBreakdown);
+      await _manageWbs.deleteSelectedNodes([SearchItemUK_WithWBS.WorkBreakdown]);
     });
 
     it('verify able to add an Item Library - Custom Item with WBS and add it to audit trail', async () => {
@@ -432,7 +513,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await _itemManagerHelper.NavigateToMyContent();
       await _itemManagerHelper.CreateItemList(CustomItemListsResources.CustomItemList2);
       await _itemManagerHelper.CreateCustomItem(
-        CompanySettingsResources.UK_Company,
+        CompanySettingsResources.UKMech,
         CustomItemListsResources.CustomItemDescription1,
         CustomItemListsResources.Price,
         CustomItemListsResources.Labor,
@@ -486,7 +567,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       ]);
     });
 
-    it('Verify the newly created node is available in manage work breakdown dialog - Item Library Search Page', async () => {
+    it('Verify the newly created node is available in work breakdown dropdown field - Item Library Search Page', async () => {
       await _estimateTakeoffPage.clickSearchButton();
       await _searchPage.ClickContentSourcesDropdownArrow();
       await browser.sleep(1000);
@@ -496,6 +577,10 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await _searchItemHelper.ClickTakeoffItemButton();
       await browser.sleep(5000);
       await _addTakeOffItemSliderPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SearchItemUK_WithWBS.WorkBreakdown);
+    });
+
+    it('Verify the newly created node is available in manage work breakdown dialog - Item Library Search Page', async () => {
       await browser.sleep(2000);
       await _manageWbs.clickManageWorkBreakdown();
       expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SearchItemUK_WithWBS.WorkBreakdown);
@@ -515,6 +600,18 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).not.toContain(SearchItemUK_WithWBS.WorkBreakdown);
       await _manageWbs.clickManageWorkBreakdown();
       expect(await _manageWbs.getAllWbsNodesInManageWbs()).not.toContain(SearchItemUK_WithWBS.WorkBreakdown);
+      await _manageWbs.clickCancelButton();
+    });
+
+    it('Verify ability to add and save the node from manage work breakdown dialog - Item Library Search Page', async () => {
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      await _manageWbs.clickManageWorkBreakdown();
+      await _manageWbs.addAndSaveNode(SearchItemUK_WithWBS.WorkBreakdown);
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SearchItemUK_WithWBS.WorkBreakdown);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SearchItemUK_WithWBS.WorkBreakdown);
+      await _manageWbs.deleteSelectedNodes([SearchItemUK_WithWBS.WorkBreakdown]);
     });
 
     afterAll(async () => {
@@ -539,7 +636,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
     });
 
     it('verify able to create a custom item and add it to audit trail and custom item grid', async () => {
-      await _createCustomItemHelper.createAndTakeoffCustomItem(USWBSCustomItem);
+      await _createCustomItemHelper.createAndTakeoffCustomItem(USWBSCustomItem1);
       await browser.sleep(5000);
       await _estimateTakeoffPage.clickAuditTrailButton();
       await _estimateTakeoffPage.clickCustomItemButton();
@@ -547,58 +644,74 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       expect(await _estimateTakeoffPage.gridUSElectrical.getNumberOfAllDataRows()).toEqual(1);
       const cellValuesForCustomItemRow = await _estimateTakeoffPage.gridUSElectrical.getAllCellValuesForRow(1);
       expect(cellValuesForCustomItemRow).toEqual([
-        USWBSCustomItem.ItemDescription,
-        USWBSCustomItem.CatalogNumber,
-        USWBSCustomItem.SizeOne + 'x' + USWBSCustomItem.SizeTwo + 'x' + USWBSCustomItem.SizeThree,
-        USWBSCustomItem.ItemType,
-        USWBSCustomItem.Manufacturer,
-        USWBSCustomItem.Price,
-        USWBSCustomItem.Labor,
-        USWBSCustomItem.PriceLaborUnit,
+        USWBSCustomItem1.ItemDescription,
+        USWBSCustomItem1.CatalogNumber,
+        USWBSCustomItem1.SizeOne + 'x' + USWBSCustomItem1.SizeTwo + 'x' + USWBSCustomItem1.SizeThree,
+        USWBSCustomItem1.ItemType,
+        USWBSCustomItem1.Manufacturer,
+        USWBSCustomItem1.Price,
+        USWBSCustomItem1.Labor,
+        USWBSCustomItem1.PriceLaborUnit,
       ]);
       await _estimateTakeoffPage.clickAuditTrailButton();
       await browser.sleep(2000);
       expect(await _auditTrailPage.gridUSElectrical.getNumberOfAllDataRows()).toEqual(1);
       const cellValuesForAuditTrailRow = await _auditTrailPage.gridUSElectrical.getAllCellValuesForRow(1);
       expect(cellValuesForAuditTrailRow).toEqual([
-        USWBSCustomItem.Catalog,
-        USWBSCustomItem.CatalogNumber,
-        USWBSCustomItem.ItemDescription,
-        USWBSCustomItem.SizeOne + 'x' + USWBSCustomItem.SizeTwo + 'x' + USWBSCustomItem.SizeThree,
-        USWBSCustomItem.WorkBreakdown,
-        USWBSCustomItem.Quantity,
-        USWBSCustomItem.Price,
-        USWBSCustomItem.DiscountMultiplier,
-        USWBSCustomItem.NetPrice,
-        USWBSCustomItem.Labor,
-        USWBSCustomItem.PriceLaborUnit,
-        USWBSCustomItem.TotalPrice,
-        USWBSCustomItem.TotalLabor,
+        USWBSCustomItem1.Catalog,
+        USWBSCustomItem1.CatalogNumber,
+        USWBSCustomItem1.ItemDescription,
+        USWBSCustomItem1.SizeOne + 'x' + USWBSCustomItem1.SizeTwo + 'x' + USWBSCustomItem1.SizeThree,
+        USWBSCustomItem1.WorkBreakdown,
+        USWBSCustomItem1.Quantity,
+        USWBSCustomItem1.Price,
+        USWBSCustomItem1.DiscountMultiplier,
+        USWBSCustomItem1.NetPrice,
+        USWBSCustomItem1.Labor,
+        USWBSCustomItem1.PriceLaborUnit,
+        USWBSCustomItem1.TotalPrice,
+        USWBSCustomItem1.TotalLabor,
       ]);
     });
 
-    it('Verify the newly created node is available in manage work breakdown dialog - Custom Item Page', async () => {
+    it('Verify the newly created node is available in work breakdown dropdown field - Custom Item Page', async () => {
       await _estimateTakeoffPage.clickCustomItemButton();
       await _createAndAddTakeoffItemPage.clickCreateItemButton();
       await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(USWBSCustomItem1.WorkBreakdown);
+    });
+
+    it('Verify the newly created node is available in manage work breakdown dialog - Custom Item Page', async () => {
       await _manageWbs.clickManageWorkBreakdown();
-      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(USWBSCustomItem.WorkBreakdown);
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(USWBSCustomItem1.WorkBreakdown);
     });
 
     it('Verify ability to delete and cancel the node from manage work breakdown dialog - Custom Item Page', async () => {
-      await _manageWbs.deleteAndCancelSelectedNode(USWBSCustomItem.WorkBreakdown);
+      await _manageWbs.deleteAndCancelSelectedNode(USWBSCustomItem1.WorkBreakdown);
       await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
-      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(USWBSCustomItem.WorkBreakdown);
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(USWBSCustomItem1.WorkBreakdown);
       await _manageWbs.clickManageWorkBreakdown();
-      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(USWBSCustomItem.WorkBreakdown);
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(USWBSCustomItem1.WorkBreakdown);
     });
 
     it('Verify ability to delete and save the node from manage work breakdown dialog - Custom Item Page', async () => {
-      await _manageWbs.deleteAndSaveSelectedNode(USWBSCustomItem.WorkBreakdown);
+      await _manageWbs.deleteAndSaveSelectedNode(USWBSCustomItem1.WorkBreakdown);
       await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
-      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).not.toContain(USWBSCustomItem.WorkBreakdown);
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).not.toContain(USWBSCustomItem1.WorkBreakdown);
       await _manageWbs.clickManageWorkBreakdown();
-      expect(await _manageWbs.getAllWbsNodesInManageWbs()).not.toContain(USWBSCustomItem.WorkBreakdown);
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).not.toContain(USWBSCustomItem1.WorkBreakdown);
+      await _manageWbs.clickCancelButton();
+    });
+
+    it('Verify ability to add and save the node from manage work breakdown dialog - Custom Item Page', async () => {
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      await _manageWbs.clickManageWorkBreakdown();
+      await _manageWbs.addAndSaveNode(USWBSCustomItem1.WorkBreakdown);
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(USWBSCustomItem1.WorkBreakdown);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(USWBSCustomItem1.WorkBreakdown);
+      await _manageWbs.deleteSelectedNodes([USWBSCustomItem1.WorkBreakdown]);
     });
 
     it('verify able to add a Trade Service item with WBS and add it to audit trail', async () => {
@@ -631,13 +744,17 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       ]);
     });
 
-    it('Verify the newly created node is available in manage work breakdown dialog - Trade Services Search Page', async () => {
+    it('Verify the newly created node is available in work breakdown dropdown field - Trade Services Search Page', async () => {
       await _estimateTakeoffPage.clickSearchButton();
       await _searchItemHelper.SearchText(SearchItemUSElectrical_WithWBS.CatalogNumber, true);
       await _searchPage.grid.selectRow(1);
       await _searchItemHelper.ClickTakeoffItemButton();
       await browser.sleep(5000);
       await _addTakeOffItemSliderPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SearchItemUSElectrical_WithWBS.WorkBreakdown);
+    });
+
+    it('Verify the newly created node is available in manage work breakdown dialog - Trade Services Search Page', async () => {
       await browser.sleep(2000);
       await _manageWbs.clickManageWorkBreakdown();
       expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SearchItemUSElectrical_WithWBS.WorkBreakdown);
@@ -657,6 +774,18 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).not.toContain(SearchItemUSElectrical_WithWBS.WorkBreakdown);
       await _manageWbs.clickManageWorkBreakdown();
       expect(await _manageWbs.getAllWbsNodesInManageWbs()).not.toContain(SearchItemUSElectrical_WithWBS.WorkBreakdown);
+      await _manageWbs.clickCancelButton();
+    });
+
+    it('Verify ability to add and save the node from manage work breakdown dialog - Trade Services Search Page', async () => {
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      await _manageWbs.clickManageWorkBreakdown();
+      await _manageWbs.addAndSaveNode(SearchItemUSElectrical_WithWBS.WorkBreakdown);
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SearchItemUSElectrical_WithWBS.WorkBreakdown);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SearchItemUSElectrical_WithWBS.WorkBreakdown);
+      await _manageWbs.deleteSelectedNodes([SearchItemUSElectrical_WithWBS.WorkBreakdown]);
     });
 
     it('verify able to add an Item Library - Custom Item with WBS and add it to audit trail', async () => {
@@ -664,7 +793,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await _itemManagerHelper.NavigateToMyContent();
       await _itemManagerHelper.CreateItemList(CustomItemListsResources.CustomItemList2);
       await _itemManagerHelper.CreateCustomItem(
-        CompanySettingsResources.US_Company,
+        CompanySettingsResources.USElec,
         CustomItemListsResources.CustomItemDescription1,
         CustomItemListsResources.Price,
         CustomItemListsResources.Labor,
@@ -717,7 +846,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       ]);
     });
 
-    it('Verify the newly created node is available in manage work breakdown dialog - Item Library Search Page', async () => {
+    it('Verify the newly created node is available in work breakdown dropdown field - Item Library Search Page', async () => {
       await _estimateTakeoffPage.clickSearchButton();
       await _searchPage.ClickContentSourcesDropdownArrow();
       await browser.sleep(1000);
@@ -727,6 +856,10 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await _searchItemHelper.ClickTakeoffItemButton();
       await browser.sleep(5000);
       await _addTakeOffItemSliderPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SearchItemUSElectrical_WithWBS.WorkBreakdown);
+    });
+
+    it('Verify the newly created node is available in manage work breakdown dialog - Item Library Search Page', async () => {
       await browser.sleep(2000);
       await _manageWbs.clickManageWorkBreakdown();
       expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SearchItemUSElectrical_WithWBS.WorkBreakdown);
@@ -746,10 +879,21 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).not.toContain(SearchItemUSElectrical_WithWBS.WorkBreakdown);
       await _manageWbs.clickManageWorkBreakdown();
       expect(await _manageWbs.getAllWbsNodesInManageWbs()).not.toContain(SearchItemUSElectrical_WithWBS.WorkBreakdown);
+      await _manageWbs.clickCancelButton();
+    });
+
+    it('Verify ability to add and save the node from manage work breakdown dialog - Item Library Search Page', async () => {
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      await _manageWbs.clickManageWorkBreakdown();
+      await _manageWbs.addAndSaveNode(SearchItemUSElectrical_WithWBS.WorkBreakdown);
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SearchItemUSElectrical_WithWBS.WorkBreakdown);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SearchItemUSElectrical_WithWBS.WorkBreakdown);
+      await _manageWbs.deleteSelectedNodes([SearchItemUSElectrical_WithWBS.WorkBreakdown]);
     });
 
     it('verify able to add an Assembly with WBS and add it to audit trail', async () => {
-      await _manageWbs.clickCancelButton();
       await _addTakeOffItemSliderPage.clickCancelButton();
       await _takeoffHelper.takeoffSearchedItem(
         ContentSourceResources.Assemblies,
@@ -767,14 +911,18 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       );
     });
 
-    it('Verify the newly created node is available in manage work breakdown dialog - Assemblies Search and Takeoff Page', async () => {
+    it('Verify the newly created node is available in work breakdown dropdown field - Assemblies Search and Takeoff Page', async () => {
       await _estimateTakeoffPage.clickSearchButton();
-      await _searchHelper.selectSourceAndSearch('Steel Strut 4 x Beam Clamp + Bolt + Washer',ContentSourceResources.Assemblies);
+      await _searchHelper.selectSourceAndSearch('Steel Strut 4 x Beam Clamp + Bolt + Washer', ContentSourceResources.Assemblies);
       await browser.sleep(1500);
       await _searchPage.grid.selectRow(1);
       await _estimateTakeoffPage.clickTakeoffButton();
       await browser.sleep(5000);
       await _addTakeOffItemSliderPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SearchItemUSElectrical_WithWBS.WorkBreakdown);
+    });
+
+    it('Verify the newly created node is available in manage work breakdown dialog - Assemblies Search and Takeoff Page', async () => {
       await browser.sleep(2000);
       await _manageWbs.clickManageWorkBreakdown();
       expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SearchItemUSElectrical_WithWBS.WorkBreakdown);
@@ -794,6 +942,18 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).not.toContain(SearchItemUSElectrical_WithWBS.WorkBreakdown);
       await _manageWbs.clickManageWorkBreakdown();
       expect(await _manageWbs.getAllWbsNodesInManageWbs()).not.toContain(SearchItemUSElectrical_WithWBS.WorkBreakdown);
+      await _manageWbs.clickCancelButton();
+    });
+
+    it('Verify ability to add and save the node from manage work breakdown dialog - Assemblies Search and Takeoff Page', async () => {
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      await _manageWbs.clickManageWorkBreakdown();
+      await _manageWbs.addAndSaveNode(SearchItemUSElectrical_WithWBS.WorkBreakdown);
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SearchItemUSElectrical_WithWBS.WorkBreakdown);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SearchItemUSElectrical_WithWBS.WorkBreakdown);
+      await _manageWbs.deleteSelectedNodes([SearchItemUSElectrical_WithWBS.WorkBreakdown]);
     });
 
     afterAll(async () => {

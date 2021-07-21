@@ -7,11 +7,11 @@ import * as itemManagerResources from '../../../common/resources/item-manager/it
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../../page-models/common/header.page';
 import { ItemLibraryPage } from '../../../page-models/item-manager/item-library/item-library.page';
-import { ItemManagerPage } from '../../../page-models/item-manager/item-manager.page';
 import { ModalPage } from '../../../page-models/item-manager/modal.page';
 
 describe('Add Folder', () => {
   const _itemLibraryPage = new ItemLibraryPage();
+  const _itemManagerHelper = new ItemManagerHelper();
   const _modalPage = new ModalPage();
   const _modalHelper = new ModalHelper();
   const _navigationHelper = new NavigationHelper();
@@ -26,12 +26,17 @@ describe('Add Folder', () => {
 
   beforeEach(async () => {
     await new ItemManagerHelper().DisplayAddNewFolderModal();
-  });  
+    await browser.sleep(500);
+  });
+
+  afterEach(async () => {
+    await _itemManagerHelper.Cleanup();
+    await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+  });
 
   afterAll(async () => {
-    await browser.sleep(3000);
+    await _itemManagerHelper.Cleanup();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   describe('Modal Window - Element Requirements Scenarios', () => {
@@ -41,6 +46,7 @@ describe('Add Folder', () => {
 
     it('Cancel button is enabled', async () => {
       await _modalPage.ClickCancelButton();
+      await browser.sleep(500);
       expect(await _modalPage.IsNewFolderModalDisplayed()).toBe(false);
     });
 
@@ -51,10 +57,9 @@ describe('Add Folder', () => {
   });
 
   describe('Add Folder - Folder Name Scenarios', () => {
-    afterEach(async () => {
-      await new ItemManagerPage().ClickDeleteButton();
-      await browser.sleep(1000);
-      await new ItemManagerPage().ClickDeleteButtonPopup();
+    afterEach(async () => {      
+      await _itemManagerHelper.Cleanup();
+      await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
     });
 
     it('Single alpha', async () => {

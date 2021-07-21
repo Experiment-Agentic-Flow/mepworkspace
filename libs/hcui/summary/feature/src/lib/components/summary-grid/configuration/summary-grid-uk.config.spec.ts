@@ -35,10 +35,8 @@ describe('SummaryGridUkConfig', () => {
     currencySymbolSubject.next('£');
 
     const config = TestBed.inject(SummaryGridUkConfig);
-    const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
 
     expect(config.options.currencySymbol).toEqual('£');
-    expect(summaryGridColumnDefinition.currencySymbol).toEqual('£');
   });
 
   it('should provide the right columns to summary grid for UK', () => {

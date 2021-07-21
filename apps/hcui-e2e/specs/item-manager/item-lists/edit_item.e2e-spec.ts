@@ -8,14 +8,12 @@ import * as CustomItemListsResources from '../../../common/resources/estimates/e
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../../page-models/common/header.page';
 import { CustomItemPage } from '../../../page-models/item-manager/item-library/custom-item.page';
-import { ItemManagerPage } from '../../../page-models/item-manager/item-manager.page';
 
 describe('Edit an existing custom item', () => {
   const _customItemPage = new CustomItemPage();
   const _customerHelper = new CustomerHelper();
   const _headerPage = new HeaderPage();
   const _itemManagerHelper = new ItemManagerHelper();
-  const _itemManagerPage = new ItemManagerPage();
   const _navigationHelper = new NavigationHelper();
   const _screenshotHandler = new ScreenshotHandler();
 
@@ -58,32 +56,18 @@ describe('Edit an existing custom item', () => {
   });
 
   afterEach(async () => {
-    await _customItemPage.ClickItemLibraryBreadcrumb();
-    await _itemManagerPage.ClickFirstItemListDisplayed();
-    await _itemManagerPage.ClickDeleteButton();
-    await browser.sleep(1000);
-    await _itemManagerPage.ClickDeleteButtonPopup();
+    await _itemManagerHelper.Cleanup();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    
-    await browser.sleep(3000);
-    await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
-  afterAll(async () => {    
-    await browser.sleep(3000);
+  afterAll(async () => {
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   describe('Edit an existing custom item for United States companies', () => {
     it('should edit an existing custom item for US Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
-      await _itemManagerHelper.EditItem(
-        CompanySettingsResources.USMech,
-        initialData,
-        editedData
-      );
+      await _itemManagerHelper.EditItem(CompanySettingsResources.USMech, initialData, editedData);
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
@@ -112,11 +96,7 @@ describe('Edit an existing custom item', () => {
 
     it('should edit an existing custom item for US Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
-      await _itemManagerHelper.EditItem(
-        CompanySettingsResources.USElec,
-        initialData,
-        editedData
-      );
+      await _itemManagerHelper.EditItem(CompanySettingsResources.USElec, initialData, editedData);
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
@@ -205,11 +185,7 @@ describe('Edit an existing custom item', () => {
   describe('Edit an existing custom item for United Kingdom companies', () => {
     it('should edit an existing custom item for UK Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);
-      await _itemManagerHelper.EditItem(
-        CompanySettingsResources.UKMech,
-        initialData,
-        editedData
-      );
+      await _itemManagerHelper.EditItem(CompanySettingsResources.UKMech, initialData, editedData);
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
@@ -238,11 +214,7 @@ describe('Edit an existing custom item', () => {
 
     it('should edit an existing custom item for UK Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);
-      await _itemManagerHelper.EditItem(
-        CompanySettingsResources.UKElec,
-        initialData,
-        editedData
-      );
+      await _itemManagerHelper.EditItem(CompanySettingsResources.UKElec, initialData, editedData);
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
