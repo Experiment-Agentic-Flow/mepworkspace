@@ -16,32 +16,23 @@ export class NewFullScreenTakeoffHelper {
   NewGraphicalTakeoffPage: NewGraphicalTakeoffPage;
 
   public async AddAnyNewFullScreenTakeoffWithSearch(estimate, item, source, region) {
-    await new EstimatesHelper().CreateFirstEstimate(estimate, region);    
-    await browser.sleep(3000);
+    await new EstimatesHelper().CreateFirstEstimate(estimate, region);
     await new SystemsPage().ClickNextBeginTakeoffButton();
-    await browser.sleep(3000);    
     await this.NewGraphicalTakeoffPage.ClickSearchIcon();
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickContentSource();
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickContentSourceToSelect(source);
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.EnterValueInTypeHereToSearchTextbox(item);
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickSearchButton();
-    await browser.sleep(3000);
-    await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(30000);
+    await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(60000);
     await this.NewGraphicalTakeoffPage.ClickFirstRecordReturnedFromSearch();
-    await browser.sleep(3000);
-    await this.NewGraphicalTakeoffPage.ClickTakeoffButton();    
-    await browser.sleep(3000);
+    await browser.sleep(500);
+    await this.NewGraphicalTakeoffPage.ClickTakeoffButton();
+    await browser.sleep(500);
     await this.NewGraphicalTakeoffPage.EnterValueInEnterQuantityTextbox('4');
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickCommitButton();
-    await browser.sleep(3000);
-    await new AuditTrailPage().WaitForBusySpinnerInSearchToDisappear(10000);
+    await new AuditTrailPage().WaitForBusySpinnerInSearchToDisappear(60000);
     await this.NewGraphicalTakeoffPage.ClickAuditTrailButton();
-    await browser.sleep(3000);
+    await browser.sleep(500);
   }
     
 } // end NewFullScreenTakeoffHelper
