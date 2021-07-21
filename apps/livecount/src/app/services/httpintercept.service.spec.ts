@@ -36,7 +36,7 @@ describe('HttpInterceptService', () => {
         const existingValue = `Bearer existingAccessToken`;
         const existingAppIdValue = `app-id`;
         const request = new HttpRequest('GET', 'testUri', {
-          headers: new HttpHeaders().set('Authorization', existingValue).set('Application-Id', existingAppIdValue),
+          headers: new HttpHeaders().set('Authorization', existingValue).set('X-Application', existingAppIdValue),
         });
 
         const subject = TestBed.inject(HttpInterceptService);
@@ -45,7 +45,7 @@ describe('HttpInterceptService', () => {
 
         const finalRequest: HttpRequest<unknown> = (next.handle as jasmine.Spy).calls.mostRecent().args[0];
         expect(finalRequest.headers.get('Authorization')).toBe(existingValue);
-        expect(finalRequest.headers.get('Application-Id')).toBe(existingAppIdValue);
+        expect(finalRequest.headers.get('X-Application')).toBe(existingAppIdValue);
       });
     });
 
@@ -58,7 +58,7 @@ describe('HttpInterceptService', () => {
 
         const finalRequest: HttpRequest<unknown> = (next.handle as jasmine.Spy).calls.mostRecent().args[0];
         expect(finalRequest.headers.has('Authorization')).toBe(false);
-        expect(finalRequest.headers.has('Application-Id')).toBe(false);
+        expect(finalRequest.headers.has('X-Application')).toBe(false);
       });
 
       it('should set an Authorization header value, if mep token exists', () => {
