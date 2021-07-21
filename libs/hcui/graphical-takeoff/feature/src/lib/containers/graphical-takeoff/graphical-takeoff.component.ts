@@ -465,6 +465,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   getMeasureType(): string {
     switch (this.takeoffMode) {
       case TakeoffMode.ContentSearch:
+      case TakeoffMode.ExistingCustomItem:
+      case TakeoffMode.Favorites:
         return this.estimateLineItem.measureType;
       case TakeoffMode.NewCustomItem:
         return this.newCustomItem.measureType;
