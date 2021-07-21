@@ -10,9 +10,6 @@ export enum ScalesActionTypes {
 export const loadScales = createAction(
   ScalesActionTypes.loadScales
 );
-export class RequestScales implements Action {
-  readonly type = ScalesActionTypes.loadScales
-}
 
 export const loadScalesSuccess = createAction(
   ScalesActionTypes.loadScalesSuccess,
