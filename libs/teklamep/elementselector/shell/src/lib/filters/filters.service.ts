@@ -36,13 +36,17 @@ export class FiltersService {
       .pipe(select(fromESShellReducer.getDiscipline))
       .subscribe((data) => (discipline = data.discipline));
 
-    if (!UserConfig.Category || UserConfig.Category !== UserConfig.PipesCategory) {
+    if (
+      !UserConfig.Category ||
+      (UserConfig.Category !== UserConfig.PipesCategory && UserConfig.Category !== UserConfig.DuctsCategory)
+    ) {
       fittingsMap = discipline === UserConfig.PipeDiscipline ? categories : ductFittingsCategories;
       const fittingsKey = Array.from(fittingsMap.keys());
       defaultFitting = fittingsKey[0];
     } else {
       fittingsMap = discipline === UserConfig.PipeDiscipline ? pipeCategories : ductCategories;
-      defaultFitting = UserConfig.Category;
+      const fittingsKey = Array.from(fittingsMap.keys());
+      defaultFitting = fittingsKey[0];
     }
 
     const categoriesList = Array.from(fittingsMap.keys());
