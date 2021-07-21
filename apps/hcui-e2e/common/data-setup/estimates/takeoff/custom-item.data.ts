@@ -249,7 +249,6 @@ export const USWBSCustomItem2 = {
   PriceLaborUnit: '1',
   TotalPrice: '30.00', 
   TotalLabor: '10.000',
-  Material: 'Copper',
   SizeOne: '6',
   SizeTwo: '7',
   SizeThree: '8',
@@ -307,6 +306,29 @@ export const USMechWBSCustomItem = {
   SizeOne: '1',
   SizeTwo: '2',
   SizeThree: '3',
+  Catalog: 'Custom',
+};
+export const USMechWBSCustomItem2 = {
+  ItemType: 'Elbow',
+  CatalogNumber: 'ABC123',
+  ItemDescription: 'USWBSCustomItem2',
+  Size: '6x7x8',
+  Manufacturer: 'Siemens',
+  Supplier: '',
+  QuoteReqest: '',
+  WorkBreakdown: 'First Floor',
+  Quantity: '5.00',
+  Price: '10.00',
+  DiscountMultiplier: '1.000',
+  NetPrice: '10.00', //price *
+  Labor: '2.000',
+  PriceLaborUnit: '1',
+  TotalPrice: '50.00', //price * quantity
+  TotalLabor: '10.000',
+  Material: 'Copper',
+  SizeOne: '6',
+  SizeTwo: '7',
+  SizeThree: '8',
   Catalog: 'Custom',
 };
 export const placeHolderTexts = {
@@ -392,7 +414,6 @@ export const USElecAlphaNumericTexts = {
   TotalPrice: '500.00', //price * quantity
   TotalLabor: '50.000',
 };
-
 export const USMechAlphaNumericTexts = {
   Catalog: 'Custom',
   CatalogNumber: 'Text!23',
@@ -411,7 +432,6 @@ export const USMechAlphaNumericTexts = {
   TotalPrice: '500.00', //price * quantity
   TotalLabor: '50.000',
 };
-
 export const UKCustomItemWith0Price = {
   ItemType: 'Elbow',
   CatalogNumber: 'ABC123',
