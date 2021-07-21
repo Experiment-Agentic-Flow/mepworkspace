@@ -44,14 +44,16 @@ describe('TakeoffAddItemComponent', () => {
     isAssembly: false,
   };
 
-  const translocoPipeStub = <any>{ transform() { } };
+  const translocoPipeStub = <any>{ transform() {} };
 
   const mockItemQuantityComponent = <any>{
-    clearQuantityInput() { },
-    resetForm() { },
+    clearQuantityInput() {},
+    resetForm() {},
     quantityForm: {
-      get valid() { return false; },
-      reset() { },
+      get valid() {
+        return false;
+      },
+      reset() {},
     },
   };
 
@@ -103,6 +105,20 @@ describe('TakeoffAddItemComponent', () => {
     component.onMeasureTypeChanged('test');
 
     expect(measureSpy).toHaveBeenCalledWith('test');
+  });
+
+  it("should emit the update item description event when it's changed", () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    const estimateLineItemDescriptionChangedSpy = spyOn(component.estimateLineItemDescriptionChanged, 'emit');
+    component.estimateLineItem = <any>{ itemDescription: 'Item description' };
+    component.isCustomizeAssemblyEnabled = true;
+    fixture.detectChanges();
+
+    component.assemblyDescriptionControl.setValue('New description');
+    component.endEditAssemblyDescription();
+
+    expect(estimateLineItemDescriptionChangedSpy).toHaveBeenCalledWith('New description');
   });
 
   it("should update the price and labor when it's emited", () => {
@@ -238,6 +254,9 @@ describe('TakeoffAddItemComponent', () => {
     fixture.detectChanges();
 
     component.onCancelForm();
+    component.shouldDeselectRow.subscribe((response) => {
+      expect(response).toBe(true);
+    });
 
     expect(formCanceledSpy).toHaveBeenCalled();
   });
@@ -398,6 +417,10 @@ describe('TakeoffAddItemComponent', () => {
       component.quantity = 3;
       component.onFormSubmit();
 
+      component.shouldDeselectRow.subscribe((response) => {
+        expect(response).toBe(true);
+      });
+
       expect(component.isFormSubmitted).toBe(true);
     });
 
@@ -416,6 +439,9 @@ describe('TakeoffAddItemComponent', () => {
       spyOnProperty(component.itemForm, 'valid').and.returnValue(true);
       component.onFormSubmit();
 
+      component.shouldDeselectRow.subscribe((response) => {
+        expect(response).toBe(true);
+      });
       expect(component.estimateLineItemSubmitted.emit).toHaveBeenCalled();
     });
   });
@@ -644,6 +670,20 @@ describe('TakeoffAddItemComponent', () => {
     });
   });
 
+  describe('onDeleteAssemblyItemClicked', () => {
+    it('should emit deleteAssemblyItemClicked event while onDeleteAssemblyItemClicked', () => {
+      const subject = TestBed.createComponent(TakeoffAddItemComponent).componentInstance;
+
+      const spyItemChanged = spyOn(subject.deleteAssemblyItemClicked, 'emit');
+
+      const assemblyItemDeleted = { id: '1', quantity: 2 } as EstimateLineItem;
+
+      subject.onDeleteAssemblyItemClicked(assemblyItemDeleted);
+
+      expect(spyItemChanged).toHaveBeenCalledWith(assemblyItemDeleted);
+    });
+  });
+
   describe('onAddAssemblyItemClicked', () => {
     it('should emit an addAssemblyItemClicked event', () => {
       const subject = TestBed.createComponent(TakeoffAddItemComponent).componentInstance;
@@ -665,7 +705,7 @@ describe('TakeoffAddItemComponent', () => {
 
         const errors = component.assemblyDescriptionControl.validator(<any>{ value: undefined });
         expect(errors).toEqual({ required: true });
-      })
+      });
 
       it('should fail validation when a description is too long', () => {
         const fixture = TestBed.createComponent(TakeoffAddItemComponent);
@@ -675,7 +715,7 @@ describe('TakeoffAddItemComponent', () => {
 
         const errors = component.assemblyDescriptionControl.validator(<any>{ value: 'x'.repeat(101) });
         expect(errors).toEqual({ maxlength: { requiredLength: 100, actualLength: 101 } });
-      })
+      });
 
       it('should pass validation when a description is specified', () => {
         const fixture = TestBed.createComponent(TakeoffAddItemComponent);
@@ -685,7 +725,7 @@ describe('TakeoffAddItemComponent', () => {
 
         const errors = component.assemblyDescriptionControl.validator(<any>{ value: 'Assembly description' });
         expect(errors).toEqual(null);
-      })
+      });
     });
 
     describe('Selected Size', () => {
@@ -697,7 +737,7 @@ describe('TakeoffAddItemComponent', () => {
         const control = { value: undefined };
         const result = component.sizeRequiredValidator(<any>control);
         expect(result).toEqual({ required: true });
-      })
+      });
 
       it('should pass validation when a size was selected', () => {
         const fixture = TestBed.createComponent(TakeoffAddItemComponent);
@@ -707,7 +747,7 @@ describe('TakeoffAddItemComponent', () => {
         const control = { value: 'size' };
         const result = component.sizeRequiredValidator(<any>control);
         expect(result).toBeFalsy();
-      })
+      });
     });
   });
 

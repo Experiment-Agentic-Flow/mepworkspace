@@ -62,6 +62,8 @@
     "size": "Dimension",
     "itemType": "Type d'article",
     "manufacturer": "Fabricant",
-    "source": "Source de l'article"
+    "source": "Source de l'article",
+    "beginYourSearchTextTitle": "Sélectionner une liste ",
+    "beginYourSearchTextMessage": "Sélectionner une liste de favoris pour afficher les articles qui peuvent en être retirés rapidement"
   }
 }

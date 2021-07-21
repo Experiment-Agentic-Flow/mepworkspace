@@ -86,9 +86,11 @@ export abstract class StateService {
   abstract updateCustomItemSpinnerSource(showSpinner: boolean);
   abstract updateCustomItemSubmittedSource(shouldClearForm: boolean);
   abstract updateSelectedLineItemMeasureType(measureType: string);
+  abstract updateSelectedLineItemDescription(description: string);
   abstract updateSelectedLineItemQuantity(quantity: number);
   abstract toggleManageWbsSlider(isOpened: boolean);
   abstract setSelectedLineItemSize(sizeId: string);
   abstract setIsLineItemDescriptionUniqueError(isExists: boolean);
   abstract updateAssemblyItem(assemblyItem: EstimateLineItem);
+  abstract deleteAssemblyItem(assemblyItem: EstimateLineItem);
 }
