@@ -17,7 +17,7 @@ export class GraphicalTakeoffPage {
   ChooseAScaleDropdown = element(by.id('btnScaleSelector'));
   DoneButton = element(by.css('[class="btn btn-warning btn-that-floats"]'));
   ItemDescriptionReturned = element.all(by.css('[data-test-field="longDescription"]'));
-  ItemToSelectInScaleDropdown = element.all(by.css('[class="dx-item dx-list-item"]'));
+  ItemToSelectInScaleDropdown = element.all(by.css('[class="ng-option-label"]'));
   ItemInSelectItemDropdown = element.all(by.css('[class="dx-item dx-list-item"]'));
   ItemInItemDropdown = element.all(by.css('.ng-option-child'));
   ManufacturerFilterIcon = element.all(by.css('[class="dx-header-filter dx-header-filter-empty"]')).get(3);
@@ -43,7 +43,6 @@ export class GraphicalTakeoffPage {
 
   public async ClickItemDescriptionReturned(item) {
     const countOfAllItemsFound = await this.EventHandler.CountOfElements(this.ItemDescriptionReturned);
-    await browser.sleep(1000);
     for (let i = 0; i < countOfAllItemsFound; i++) {
       const itemFound = await this.EventHandler.GetElementText(this.ItemDescriptionReturned, i);
       if (itemFound === item) {
@@ -55,7 +54,6 @@ export class GraphicalTakeoffPage {
 
   public async ClickItemInItemDropdown(item) {
     const countOfAllItemsFound = await this.EventHandler.CountOfElements(this.ItemInItemDropdown);
-    await browser.sleep(1000);
     for (let i = 0; i < countOfAllItemsFound; i++) {
       const itemFound = await this.EventHandler.GetElementText(this.ItemInItemDropdown, i);
       if (itemFound === item) {
@@ -67,13 +65,12 @@ export class GraphicalTakeoffPage {
 
   public async ClickItemInSelectItemDropdown(item) {
     const countOfAllItemsFound = await this.EventHandler.CountOfElements(this.ItemInSelectItemDropdown);
-    await browser.sleep(2000);
     for (let i = 0; i < countOfAllItemsFound; i++) {
       const itemFound = await this.ItemInSelectItemDropdown.get(i).element(by.css('[class="d-inline-block"]'));
       const attr = await this.ItemInSelectItemDropdown.get(i)
         .element(by.css('[class="d-inline-block"]'))
         .getAttribute('title');
-      await browser.controlFlow().execute(function() {
+      await browser.controlFlow().execute(function () {
         browser.executeScript('arguments[0].scrollIntoView(true)', itemFound);
       });
       if (attr === item) {
@@ -85,7 +82,6 @@ export class GraphicalTakeoffPage {
 
   public async ClickItemToSelectInScaleDropdown(scaleToSelect) {
     const countOfAllScalesFound = await this.EventHandler.CountOfElements(this.ItemToSelectInScaleDropdown);
-    await browser.sleep(1000);
     for (let i = 0; i < countOfAllScalesFound; i++) {
       const scaleFound = await this.EventHandler.GetElementText(this.ItemToSelectInScaleDropdown, i);
       if (scaleFound === scaleToSelect) {
@@ -96,10 +92,7 @@ export class GraphicalTakeoffPage {
   }
 
   public async ClickManufacturerFilterIcon() {
-    await browser
-      .actions()
-      .mouseMove(this.ManufacturerReturned.get(0))
-      .perform();
+    await browser.actions().mouseMove(this.ManufacturerReturned.get(0)).perform();
 
     await this.EventHandler.Click(this.ManufacturerFilterIcon);
   }
@@ -108,17 +101,14 @@ export class GraphicalTakeoffPage {
     if (pageNumber === '-1') {
       return;
     }
-    await browser.sleep(2000);
     const PageNumber = element(by.css('[aria-label="Page ' + pageNumber + '"]'));
     const num = pageNumber as number;
     if (num > 5) {
       for (let index = 5; index < num; index++) {
-        await browser.sleep(1000);
         const PageNumber2 = element(by.css('[aria-label="Page ' + index + '"]'));
         await this.EventHandler.Click(PageNumber2);
       }
     }
-    await browser.sleep(1000);
     await this.EventHandler.Click(PageNumber);
   }
 
@@ -136,7 +126,6 @@ export class GraphicalTakeoffPage {
 
   public async ClickSizeInSizeDropdown(size) {
     const countOfAllSizesFound = await this.EventHandler.CountOfElements(this.SizeInSizeDropdown);
-    await browser.sleep(1000);
     for (let i = 0; i < countOfAllSizesFound; i++) {
       const sizeFound = await this.EventHandler.GetElementText(this.SizeInSizeDropdown, i);
       if (sizeFound === size) {
