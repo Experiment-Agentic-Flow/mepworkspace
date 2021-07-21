@@ -23,22 +23,17 @@ describe('Item Manager drilldown search for empty custom item in graphical takeo
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
-      await browser.sleep(3000);
     }
   });
 
   afterEach(async () => {
     await _itemManagerHelper.Cleanup();
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   afterAll(async () => {
     await _itemManagerHelper.Cleanup();
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   describe('Create custom item and drill down to empty search for it in graphical takeoff for United States companies', () => {

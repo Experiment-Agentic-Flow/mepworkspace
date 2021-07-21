@@ -77,6 +77,7 @@ describe('TakeoffSearchComponent', () => {
     clearSelectedLineItem() {},
     createLineItem() {},
     setSelectedLineItemSize() {},
+    updateSelectedLineItemDescription() { },
   };
 
   const estimateLineItemServiceStub = <any>{
@@ -564,6 +565,23 @@ describe('TakeoffSearchComponent', () => {
     });
   });
 
+  describe(' Delete Assembly Item', () => {
+    it('should call the deleteAssemblyItem of facade  with assmbly item deleted', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.deleteAssemblyItem = jasmine.createSpy('deleteAssemblyItem');
+
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+
+      const assemblyItemDeleted = { id: '1', quantity: 2 } as EstimateLineItem;
+
+      component.onDeleteAssemblyItemClicked(assemblyItemDeleted);
+      fixture.detectChanges();
+
+      expect(estimateTakeoffFacade.deleteAssemblyItem).toHaveBeenCalledWith(assemblyItemDeleted);
+    });
+  });
+
   describe('Add Assembly Item', () => {
     it('should display the assembly item search when the add assembly options was selected', () => {
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
@@ -607,6 +625,19 @@ describe('TakeoffSearchComponent', () => {
 
       expect(assemblyItemSearch).toBeNull();
     });
+  });
+
+  it('should call the state service when the description is changed', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    spyOn(estimateTakeoffFacade, 'updateSelectedLineItemDescription');
+
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+
+    component.onEstimateLineItemDescriptionChanged('New description');
+    fixture.detectChanges();
+
+    expect(estimateTakeoffFacade.updateSelectedLineItemDescription).toHaveBeenCalledWith('New description');
   });
 
   it('should call createEstimateLineItemFromCatalog with activeDrawing details', () => {

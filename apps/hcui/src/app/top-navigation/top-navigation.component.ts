@@ -21,6 +21,8 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
     isGainsightIconHidden: false,
     isMenuIconAndEstimateNameHidden: false,
     isSettingsCogHidden: false,
+    isUserSettingsHidden: false,
+    isEstimateIconLinkActive: true,
   };
   currentTopBarElements: TopBarElements;
   showTopNav = false;

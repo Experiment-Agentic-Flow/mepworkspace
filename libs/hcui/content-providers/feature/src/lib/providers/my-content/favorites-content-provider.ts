@@ -41,6 +41,8 @@ export class FavoritesContentProvider implements ContentProvider {
                 featureFlags.TruEst_SwissLicense,
                 selectedEstimate?.industry
               ),
+              beginYourSearchTextTitle: this.translocoService.translate(`${scopeName}.favorites.beginYourSearchTextTitle`),
+              beginYourSearchTextMessage: this.translocoService.translate(`${scopeName}.favorites.beginYourSearchTextMessage`)
             },
           },
         },
