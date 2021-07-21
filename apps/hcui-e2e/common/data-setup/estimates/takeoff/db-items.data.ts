@@ -358,3 +358,105 @@ export const USElecGroupedByWBSDBItem5 = {
   TotalPrice: '95.27', 
   TotalLabor: '0.500'
 };
+
+export const USMechGroupedByWBSDBGroup1 = {
+  Group : 'First Floor',
+  TotalPrice: '930.95', 
+  TotalLabor: '11.575',
+};
+export const USMechGroupedByWBSDBGroup2 = {
+  Group : 'Ground Floor',
+  TotalPrice: '933.73', 
+  TotalLabor: '15.741',
+};
+
+export const USMechGroupedByWBSDBItem1 = {
+  ItemType : 'Elbow',
+  CatalogNumber: 'L181',
+  ItemDescription: 'Fourth Bend SocketxSocket',
+  Size:'2',
+  Manufacture: 'Enfield',
+  Supplier: '',
+  QuoteRequest: '',
+  Quantity: '5.00',
+  Price: '176.19',
+  DiscountMultiplier: '1.000',
+  NetPrice: '176.19', 
+  Labor: '0.315',
+  PriceLaborUnit: '1 E',
+  TotalPrice: '880.95', 
+  TotalLabor: '1.575'
+};
+
+export const USMechGroupedByWBSDBItem2 = {
+  ItemType : 'Elbow',
+  CatalogNumber: 'ABC123',
+  ItemDescription: 'USWBSCustomItem2',
+  Size:'6x7x8',
+  Manufacture: 'Siemens',
+  Supplier: '',
+  QuoteRequest: '',
+  Quantity: '5.00',
+  Price: '10.00',
+  DiscountMultiplier: '1.000',
+  NetPrice: '10.00', 
+  Labor: '2.000',
+  PriceLaborUnit: '1',
+  TotalPrice: '50.00', 
+  TotalLabor: '10.000'
+};
+
+export const USMechGroupedByWBSDBItem3 = {
+  ItemType : 'Custom Item Type3',
+  CatalogNumber: 'Custom Catalog Number Initial',
+  ItemDescription: 'Custom Item1',
+  Size:'5x6x7',
+  Manufacture: 'Custom Manufacturer3',
+  Supplier: '',
+  QuoteRequest: '',
+  Quantity: '5.00',
+  Price: '2.22',
+  DiscountMultiplier: '1.000',
+  NetPrice: '2.22', 
+  Labor: '3.333',
+  PriceLaborUnit: '4',
+  TotalPrice: '2.78', 
+  TotalLabor: '4.166'
+};
+
+export const USMechGroupedByWBSDBItem4 = {
+  ItemType : 'Elbow',
+  CatalogNumber: 'L181',
+  ItemDescription: 'Fourth Bend SocketxSocket',
+  Size:'2',
+  Manufacture: 'Enfield',
+  Supplier: '',
+  QuoteRequest: '',
+  Quantity: '5.00',
+  Price: '176.19',
+  DiscountMultiplier: '1.000',
+  NetPrice: '176.19', 
+  Labor: '0.315',
+  PriceLaborUnit: '1 E',
+  TotalPrice: '880.95', 
+  TotalLabor: '1.575'
+};
+
+export const USMechGroupedByWBSDBItem5 = {
+  ItemType : 'Elbow',
+  CatalogNumber: 'ABC123',
+  ItemDescription: 'USWBSCustomItem',
+  Size:'1x2x3',
+  Manufacture: 'Siemens',
+  Supplier: '',
+  QuoteRequest: '',
+  Quantity: '5.00',
+  Price: '10.00',
+  DiscountMultiplier: '1.000',
+  NetPrice: '10.00', 
+  Labor: '2.000',
+  PriceLaborUnit: '1',
+  TotalPrice: '50.00', 
+  TotalLabor: '10.000'
+};
+
