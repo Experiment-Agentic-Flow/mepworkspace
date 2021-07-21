@@ -740,7 +740,10 @@
       "addAssemblyItem": "Baugruppenelement hinzufügen",
       "deleteAssemblyItem": "Baugruppenelement löschen",
       "selectRowToDelete": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
-      "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein"
+      "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein",
+      "deleteItemFromAssembly": "Element aus Baugruppe löschen?",
+      "delete": "Ja, löschen",
+      "descriptionRequired": "Die Bezeichnung ist erforderlich"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
@@ -1223,7 +1226,8 @@
     "itemDescriptionPlaceholder": "Artikelbeschreibung eingeben",
     "itemNameRequired": "Die Bezeichnung ist erforderlich",
     "catalogNumber": "Katalognummer",
-    "catalogNumberPlaceholder": "Katalognummer eingeben"
+    "catalogNumberPlaceholder": "Katalognummer eingeben",
+    "itemDescriptionMustBeUnique": "Geben Sie bitte eine eindeutige Artikelbeschreibung ein"
   },
   "itemDetails": {
     "detailsSectionHeader": "Details",
@@ -1635,5 +1639,9 @@
     "polarAngles": "Polar Angles",
     "polarCountEnabled": "Turn Polar Mode off while counting",
     "polarAngleRequired": "Polar Angle is required"
+  },
+  "symbolPoints": {
+    "symbolPoints": "[Symbol Points]",
+    "applyChanges": "[Apply Changes]"
   }
 }

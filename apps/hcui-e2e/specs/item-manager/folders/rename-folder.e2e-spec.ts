@@ -27,18 +27,13 @@ describe('Rename an existing folder', () => {
 
   afterEach(async () => {
     await _itemManagerPage.ClickFirstFolderDisplayed();
-    await browser.sleep(3000);
     await _itemManagerPage.ClickDeleteButton();
-    await browser.sleep(3000);
     await _itemManagerPage.ClickDeleteButtonPopup();
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
   afterAll(async () => {
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   describe('Rename an existing folder for United States companies', () => {

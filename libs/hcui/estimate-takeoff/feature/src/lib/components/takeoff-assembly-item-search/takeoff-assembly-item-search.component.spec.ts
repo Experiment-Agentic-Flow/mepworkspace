@@ -129,8 +129,8 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       expect(takeoffToolbarComponent.showAuditTrail).toBeFalsy();
     });
 
-    it('should set the favorites as default active tab', () => {
-      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Favorites);
+    it('should set the library search as default active tab', () => {
+      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Search);
     });
 
     it('should set library search as active tab when library search tab clicked', () => {
@@ -156,15 +156,15 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
   });
 
   describe('Content Search', () => {
-    it('should show favorites search provider on default', () => {
+    it('should show library search provider on default', () => {
       const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
       fixture.detectChanges();
 
       const contentSearch = fixture.debugElement.query(By.directive(ContentSearchComponent));
       expect((contentSearch.nativeElement as HTMLElement).getAttribute('data-test')).toEqual(
-        'assembly-item-search-favorites'
+        'assembly-item-search-library'
       );
-      expect(contentSearch.injector.get(ContentSearchComponent).options.providers[0].providerKey).toEqual('favorites');
+      expect(contentSearch.injector.get(ContentSearchComponent).options.providers[1].providerKey).toEqual('item-library');
     });
 
     it('should show library search provider when library search tab clicked', () => {
@@ -197,6 +197,31 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         .query(By.directive(ContentSearchComponent))
         .injector.get(ContentSearchComponent);
       expect(contentSearch.options.providers.map((provider) => provider.providerKey)).not.toContain('assemblies');
+    });
+  });
+
+  describe('clickOnOutsideOfSliderPanel', () => {
+    it('should close the slider panel if user click outside of slider panel', () => {
+      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      fixture.detectChanges();
+      spyOn(fixture.componentInstance.closeAssemblyItemSearch, 'emit');
+
+      const assemblyItemSearchContainer = fixture.debugElement.query(By.css('.assembly-item-search-container'))
+        .nativeElement as HTMLDivElement;
+      assemblyItemSearchContainer.click();
+
+      expect(fixture.componentInstance.closeAssemblyItemSearch.emit).toHaveBeenCalled();
+    });
+
+    it('should not close the slider panel if user click inside of slider panel', () => {
+      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      fixture.detectChanges();
+      spyOn(fixture.componentInstance.closeAssemblyItemSearch, 'emit');
+
+      const sliderPanelComponent = fixture.debugElement.query(By.directive(SliderPanelComponent)).nativeElement;
+      sliderPanelComponent.click();
+
+      expect(fixture.componentInstance.closeAssemblyItemSearch.emit).not.toHaveBeenCalled();
     });
   });
 });

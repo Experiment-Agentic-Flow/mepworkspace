@@ -14,14 +14,21 @@ describe('EstimateLineItemHelper', () => {
     };
 
     const wbsFacadeStub: WbsFacade = <any>{
-        lastCreatedNode$: of(),
-        prepareNodeCreation() {},
-        setLastUserWbsNode() {}
+      lastCreatedNode$: of(),
+      get defaultNodeCopies$() {
+        return of([]);
+      },
+      get activeWbsNodes$() {
+        return of([]);
+      },
+      prepareNodeCreation() {},
+      setLastUserWbsNode() {},
+      bulkUpdateNodes() {},
     };
 
     const licenseFacadeStub: LicenseFacade = <any>{
-        featureWBS$: of(true)
-      };
+      featureWBS$: of(true),
+    };
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -29,8 +36,8 @@ describe('EstimateLineItemHelper', () => {
         EstimateItemHelper,
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
-      ]
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+      ],
     });
   });
 
@@ -88,8 +95,8 @@ describe('EstimateLineItemHelper', () => {
     expect(estimateItem.wbsMetadata['workBreakdown1']).toEqual({
       nodeId: createdNode.id,
       forestId: createdNode.forestId,
-      treeId: createdNode.treeId
-    })
+      treeId: createdNode.treeId,
+    });
     expect(estimateItem.workBreakdown1).toEqual(selectedNode.nodeName);
   });
 
@@ -161,8 +168,8 @@ describe('EstimateLineItemHelper', () => {
     expect(estimateItem.wbsMetadata['workBreakdown1']).toEqual({
       nodeId: selectedNode.id,
       forestId: selectedNode.forestId,
-      treeId: selectedNode.treeId
-    })
+      treeId: selectedNode.treeId,
+    });
     expect(estimateItem.workBreakdown1).toEqual(selectedNode.nodeName);
   });
 
@@ -180,7 +187,12 @@ describe('EstimateLineItemHelper', () => {
 
     const estimateItemHelper: EstimateItemHelper = TestBed.inject(EstimateItemHelper);
 
-    const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {}, isAssembly: true, children: [<any>{ itemDescription: 'child item', drawingName: 'drawing' }] };
+    const estimateItem = <EstimateLineItem>{
+      estimateId: '123',
+      wbsMetadata: {},
+      isAssembly: true,
+      children: [<any>{ itemDescription: 'child item', drawingName: 'drawing' }],
+    };
 
     estimateItemHelper.addEstimateItem(estimateItem, selectedNode);
 
@@ -190,8 +202,8 @@ describe('EstimateLineItemHelper', () => {
     expect(estimateItem.wbsMetadata['workBreakdown1']).toEqual({
       nodeId: selectedNode.id,
       forestId: selectedNode.forestId,
-      treeId: selectedNode.treeId
-    })
+      treeId: selectedNode.treeId,
+    });
     expect(estimateItem.workBreakdown1).toEqual(selectedNode.nodeName);
   });
 
@@ -215,8 +227,175 @@ describe('EstimateLineItemHelper', () => {
     expect(estimateItem.wbsMetadata['workBreakdown1']).toEqual({
       nodeId: selectedNode.id,
       forestId: selectedNode.forestId,
-      treeId: selectedNode.treeId
-    })
+      treeId: selectedNode.treeId,
+    });
     expect(estimateItem.workBreakdown1).toEqual(selectedNode.nodeName);
+  });
+
+  describe('estimate line item with a default deleted node', () => {
+    it('addEstimateItem() should call setLastUserWbsNode when featureWbs is true and node is a default deleted node', () => {
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      const setLastUserWbsNodeSpy = spyOn(wbsFacade, 'setLastUserWbsNode');
+      const nodeName = 'Sanitary Vent';
+      const defaultNode: WbsNode = {
+        id: '567',
+        nodeName: nodeName,
+        treeId: '1234',
+        forestId: 'Default forest',
+        deleted: false,
+        isDefaultNodeCopy: false,
+      };
+      const defaultNodeCopy: WbsNode = {
+        id: defaultNode.id,
+        nodeName: nodeName,
+        treeId: defaultNode.treeId,
+        forestId: 'Customer forest',
+        deleted: true,
+        isDefaultNodeCopy: true,
+      };
+      spyOnProperty(wbsFacade, 'activeWbsNodes$').and.returnValue(of([defaultNode, <any>{}]));
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([defaultNodeCopy, <any>{}]));
+
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureWBS$ = of(true);
+
+      const estimateItemHelper: EstimateItemHelper = TestBed.inject(EstimateItemHelper);
+      const selectedNode = <WbsNode>{ nodeName: nodeName };
+      const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {} };
+
+      estimateItemHelper.addEstimateItem(estimateItem, selectedNode);
+
+      expect(setLastUserWbsNodeSpy).toHaveBeenCalledWith(defaultNode);
+    });
+
+    it('addEstimateItem() should call buildWbsMetadataForItems and populate the metadata with the default node details when featureWbs is true and node is a default deleted node', () => {
+      const nodeName = 'Sanitary Vent';
+      const defaultNode: WbsNode = {
+        id: '567',
+        nodeName: nodeName,
+        treeId: '1234',
+        forestId: 'Default forest',
+        deleted: false,
+        isDefaultNodeCopy: false,
+      };
+      const defaultNodeCopy: WbsNode = {
+        id: defaultNode.id,
+        nodeName: nodeName,
+        treeId: defaultNode.treeId,
+        forestId: 'Customer forest',
+        deleted: true,
+        isDefaultNodeCopy: true,
+      };
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'activeWbsNodes$').and.returnValue(of([defaultNode, <any>{}]));
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([defaultNodeCopy, <any>{}]));
+
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureWBS$ = of(true);
+
+      const estimateItemHelper: EstimateItemHelper = TestBed.inject(EstimateItemHelper);
+      const selectedNode = <WbsNode>{ nodeName: nodeName };
+      const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {} };
+
+      estimateItemHelper.addEstimateItem(estimateItem, selectedNode);
+
+      expect(estimateItem.wbsMetadata).not.toBeNull();
+      expect(estimateItem.wbsMetadata['workBreakdown1']).toEqual({
+        nodeId: defaultNode.id,
+        forestId: defaultNode.forestId,
+        treeId: defaultNode.treeId,
+      });
+      expect(estimateItem.workBreakdown1).toEqual(defaultNode.nodeName);
+    });
+
+    it('addEstimateItem() should call createLineItem when featureWbs is true and node is a default deleted node', () => {
+      const nodeName = 'Sanitary Vent';
+      const defaultNode: WbsNode = {
+        id: '567',
+        nodeName: nodeName,
+        treeId: '1234',
+        forestId: 'Default forest',
+        deleted: false,
+        isDefaultNodeCopy: false,
+      };
+      const defaultNodeCopy: WbsNode = {
+        id: defaultNode.id,
+        nodeName: nodeName,
+        treeId: defaultNode.treeId,
+        forestId: 'Customer forest',
+        deleted: true,
+        isDefaultNodeCopy: true,
+      };
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'activeWbsNodes$').and.returnValue(of([defaultNode, <any>{}]));
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([defaultNodeCopy, <any>{}]));
+
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureWBS$ = of(true);
+
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const createLineItemSpy = spyOn(estimateTakeoffFacade, 'createLineItem');
+
+      const estimateItemHelper: EstimateItemHelper = TestBed.inject(EstimateItemHelper);
+      const selectedNode = <WbsNode>{ nodeName: nodeName };
+      const estimateItem = <EstimateLineItem>{ id: '112', estimateId: '123', wbsMetadata: {} };
+
+      estimateItemHelper.addEstimateItem(estimateItem, selectedNode);
+
+      const expectedEstimateItem: EstimateLineItem = <EstimateLineItem>{
+        id: estimateItem.id,
+        estimateId: estimateItem.estimateId,
+        workBreakdown1: nodeName,
+        wbsMetadata: <any>{
+          ['workBreakdown1']: {
+            nodeId: defaultNode.id,
+            forestId: defaultNode.forestId,
+            treeId: defaultNode.treeId,
+          },
+        },
+      };
+      expect(createLineItemSpy).toHaveBeenCalledWith(expectedEstimateItem);
+    });
+
+    it('addEstimateItem() should call bulkUpdateNodes with the default node copy when featureWbs is true and node is a default deleted node', () => {
+      const nodeName = 'Sanitary Vent';
+      const defaultNode: WbsNode = {
+        id: '567',
+        nodeName: nodeName,
+        treeId: '1234',
+        forestId: 'Default forest',
+        deleted: false,
+        isDefaultNodeCopy: false,
+      };
+      const defaultNodeCopy: WbsNode = {
+        id: defaultNode.id,
+        nodeName: nodeName,
+        treeId: defaultNode.treeId,
+        forestId: 'Customer forest',
+        deleted: true,
+        isDefaultNodeCopy: true,
+      };
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'activeWbsNodes$').and.returnValue(of([defaultNode, <any>{}]));
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([defaultNodeCopy, <any>{}]));
+      const bulkUpdateNodesSpy = spyOn(wbsFacade, 'bulkUpdateNodes');
+
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureWBS$ = of(true);
+
+      const estimateItemHelper: EstimateItemHelper = TestBed.inject(EstimateItemHelper);
+      const selectedNode = <WbsNode>{ nodeName: nodeName };
+      const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {} };
+
+      estimateItemHelper.addEstimateItem(estimateItem, selectedNode);
+
+      defaultNodeCopy.deleted = false;
+
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(
+        [defaultNodeCopy],
+        defaultNodeCopy.forestId,
+        defaultNodeCopy.treeId
+      );
+    });
   });
 });

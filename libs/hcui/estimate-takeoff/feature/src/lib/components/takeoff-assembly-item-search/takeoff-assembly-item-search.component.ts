@@ -1,10 +1,10 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, EMPTY, Observable, Subject } from 'rxjs';
-import { map, switchMap, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
+import { map, switchMap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -15,7 +15,7 @@ import { StateService } from '../../application-services/state.service';
 export class TakeoffAssemblyItemSearchComponent implements OnInit {
   @Output() closeAssemblyItemSearch = new EventEmitter();
 
-  private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Favorites);
+  private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Search);
   activeToolbarItem$ = this.activeToolbarItemSubject.asObservable();
   contentSearchOptions = new ContentSearchOptions();
 
@@ -36,6 +36,12 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
     this.activeToolbarItemSubject.next(toolbarItem);
   }
 
+  clickOnOutsideOfSliderPanel(event: MouseEvent) {
+    if (event.currentTarget === event.target) {
+      this.onCloseAssemblyItemSearch();
+    }
+  }
+
   private configureSearchProviders() {
     this.activeToolbarItem$
       .pipe(
@@ -54,7 +60,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
           }
 
           return contentProviders;
-        }),
+        })
       )
       .subscribe((providers) => {
         this.contentSearchOptions.providers = providers.map((provider) => provider.contentSearchConfig);

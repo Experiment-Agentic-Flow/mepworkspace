@@ -739,7 +739,10 @@
       "addAssemblyItem": "Ajouter un article d'assemblage",
       "deleteAssemblyItem": "Supprimer un article d'assemblage",
       "selectRowToDelete": "Pour supprimer un article, sélectionnez d'abord une ligne",
-      "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide"
+      "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide",
+      "deleteItemFromAssembly": "Supprimer l'article de l'assemblage ?",
+      "delete": "Oui, supprimer",
+      "descriptionRequired": "La description est requise"
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
@@ -1223,7 +1226,8 @@
     "itemDescriptionPlaceholder": "Entrer la description de l'article",
     "itemNameRequired": "La description est requise",
     "catalogNumber": "Numéro d'article",
-    "catalogNumberPlaceholder": "Saisir la référence catalogue"
+    "catalogNumberPlaceholder": "Saisir la référence catalogue",
+    "itemDescriptionMustBeUnique": "Veuillez entrer une description de l'article unique"
   },
   "itemDetails": {
     "detailsSectionHeader": "Détails",
@@ -1635,5 +1639,9 @@
     "polarAngles": "Polar Angles",
     "polarCountEnabled": "Turn Polar Mode off while counting",
     "polarAngleRequired": "Polar Angle is required"
+  },
+  "symbolPoints": {
+    "symbolPoints": "[Symbol Points]",
+    "applyChanges": "[Apply Changes]"
   }
 }

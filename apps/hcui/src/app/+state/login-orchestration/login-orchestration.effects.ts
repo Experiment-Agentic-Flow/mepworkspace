@@ -46,7 +46,8 @@ import { OrchestrationFacade } from '../orchestration.facade';
 import * as OrchestrationActions from '../orchestration.actions';
 import jwt_decode from 'jwt-decode';
 import { cloneDeep } from 'lodash';
-
+import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
+import * as SettingsActions from '@hcworkspace/shared/settings/data-access';
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
 // The action that marks the completion of this process is the action OrchestrationActions.loginAndCustomerSetupDone. This action should always do the redirection to the estimates page!
@@ -180,12 +181,12 @@ export class LoginOrchestrationEffects {
   fetchFlags$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.SessionAcquired),
     map(() => new RequestInitialFeatureFlags())
-  );
+  )
 
   @Effect()
   loadSettings$ = this.actions$.pipe(
     ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
-    map(() => new LoadCompanySettings())
+    map(() => new LoadCompanySettings())    
   );
 
   @Effect({ dispatch: false })
@@ -276,6 +277,18 @@ export class LoginOrchestrationEffects {
   @Effect()
   loadAnnotationsTemplateError$ = this.actions$.pipe(
     ofType(annotationsActions.loadAnnotationsTemplateError),
+    map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
+  );
+
+  @Effect()
+  loadSymbolPoints$ = this.actions$.pipe(
+    ofType(SymbolPointsActions.loadSymbolPointsSuccess, SymbolPointsActions.loadSymbolPointsFailure),
+    map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
+  );
+
+  @Effect()
+  LoadSelectedSymbolPointIds$ = this.actions$.pipe(
+    ofType(SettingsActions.LoadSelectedSymbolPointIdsSuccess, SettingsActions.LoadSelectedSymbolPointIdsFailure),
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
   );
 
@@ -403,4 +416,5 @@ export class LoginOrchestrationEffects {
     ofType(OrchestrationActions.navigateToCustomers),
     tap(() => this.router.navigate(['customers']))
   );
+
 }
