@@ -46,7 +46,7 @@ describe('Full screen takeoff, Search', () => {
         it('should click on search icon without any keyword', async () => {
             await new SearchItemHelper().SearchText('', false);
 
-            expect(await new SearchPage().ReturnBeginSearchTitle()).toBe(searchData.defaultTextMessages.beginYourSearchTitle);
+            expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
         });
 
         it('should make an invalid search', async () => {
@@ -202,7 +202,7 @@ describe('Full screen takeoff, Search', () => {
         it('should click on search icon without any keyword', async () => {
             await new SearchItemHelper().SearchText('', false);
 
-            expect(await new SearchPage().ReturnBeginSearchTitle()).toBe(searchData.defaultTextMessages.beginYourSearchTitle);
+            expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
         });
 
         it('should make an invalid search', async () => {
@@ -356,7 +356,7 @@ describe('Full screen takeoff, Search', () => {
         it('should click on search icon without any keyword', async () => {
             await new SearchItemHelper().SearchText('', false);
 
-            expect(await new SearchPage().ReturnBeginSearchTitle()).toBe(searchData.defaultTextMessages.beginYourSearchTitle);
+            expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
         });
 
         it('should make an invalid search', async () => {
@@ -512,7 +512,7 @@ describe('Full screen takeoff, Search', () => {
         it('should click on search icon without any keyword', async () => {
             await new SearchItemHelper().SearchText('', false);
 
-            expect(await new SearchPage().ReturnBeginSearchTitle()).toBe(searchData.defaultTextMessages.beginYourSearchTitle);
+            expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
         });
 
         it('should make an invalid search', async () => {
