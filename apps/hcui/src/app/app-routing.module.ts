@@ -188,6 +188,13 @@ const appRoutes: Routes = [
     },
   },
   {
+    path: 'projects',
+    pathMatch: 'full',
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: { featureFlagGuard: { name: 'TruEst_Projects', redirectTo: 'estimates' } },
+  },
+
+  {
     path: 'mycontent',
     children: [...itemManagerRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
