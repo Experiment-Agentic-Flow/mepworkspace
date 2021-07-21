@@ -18,9 +18,7 @@ export class CustomersPage {
   }
 
   public async SelectCompany(company) {
-    await browser.sleep(3000);
     await this.EventHandler.Click(this.CustomerDropdownArrow);
-    await browser.sleep(3000);
     await this.AllCompanies.filter(async dropDownListItem => {
       const customerNameInTheList = await dropDownListItem.getText();
       return customerNameInTheList === company;

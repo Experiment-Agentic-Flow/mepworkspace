@@ -15,7 +15,7 @@ import { StateService } from '../../application-services/state.service';
 export class TakeoffAssemblyItemSearchComponent implements OnInit {
   @Output() closeAssemblyItemSearch = new EventEmitter();
 
-  private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Favorites);
+  private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Search);
   activeToolbarItem$ = this.activeToolbarItemSubject.asObservable();
   contentSearchOptions = new ContentSearchOptions();
 

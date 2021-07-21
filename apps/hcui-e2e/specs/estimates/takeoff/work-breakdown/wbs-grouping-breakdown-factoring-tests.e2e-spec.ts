@@ -134,7 +134,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
 
         it('Verify able to define breakdown by work breakdown and values based on nodes are displayed correctly', async () => {
             await new BreakdownFactoringPage().ClickAddABreakdownButton();
-            await new BreakdownFactoringPage().SelectWorkBreakdownFromBreakdownDropdown();
+            await new BreakdownFactoringPage().SelectWBSBreakdownFromBreakdownDropdown();
             await browser.sleep(2000);
             expect(await new BreakdownFactoringPage().wbsBreakdownGridCH.getValueInGridCell(0, WBSBreakdownCHGridColumns.InitialHours)).toEqual('10.000');
             expect(await new BreakdownFactoringPage().wbsBreakdownGridCH.getValueInGridCell(0, WBSBreakdownCHGridColumns.TotalWorkBreakdownHours)).toEqual('10.000');
@@ -248,7 +248,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
 
         it('Verify able to define breakdown by work breakdown and values based on nodes are displayed correctly', async () => {
             await new BreakdownFactoringPage().ClickAddABreakdownButton();
-            await new BreakdownFactoringPage().SelectWorkBreakdownFromBreakdownDropdown();
+            await new BreakdownFactoringPage().SelectWBSBreakdownFromBreakdownDropdown();
             await browser.sleep(2000);
             expect(await new BreakdownFactoringPage().wbsBreakdownGridUK.getValueInGridCell(0, WBSBreakdownUKGridColumns.InitialHours)).toEqual('10.000');
             expect(await new BreakdownFactoringPage().wbsBreakdownGridUK.getValueInGridCell(0, WBSBreakdownUKGridColumns.TotalWorkBreakdownHours)).toEqual('10.000');
@@ -363,7 +363,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
 
         it('Verify able to define breakdown by work breakdown and values based on nodes are displayed correctly', async () => {
             await new BreakdownFactoringPage().ClickAddABreakdownButton();
-            await new BreakdownFactoringPage().SelectWorkBreakdownFromBreakdownDropdown();
+            await new BreakdownFactoringPage().SelectWBSBreakdownFromBreakdownDropdown();
             await browser.sleep(2000);
             expect(await new BreakdownFactoringPage().wbsBreakdownGridUSElectrical.getValueInGridCell(0, WBSBreakdownUSElectricalGridColumns.InitialHours)).toEqual('10.200');
             expect(await new BreakdownFactoringPage().wbsBreakdownGridUSElectrical.getValueInGridCell(0, WBSBreakdownUSElectricalGridColumns.TotalWorkBreakdownHours)).toEqual('10.200');

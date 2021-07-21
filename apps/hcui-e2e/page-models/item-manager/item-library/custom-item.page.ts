@@ -1,6 +1,5 @@
 import { browser, by, element, protractor } from 'protractor/built';
 import { EventHandler } from '../../../common/handlers/event-handler';
-import { QuantityIs } from '../../../../../libs/data-models/estimate-models/src/lib/models/quantity-is';
 
 export class CustomItemPage {
   constructor() {
@@ -12,7 +11,7 @@ export class CustomItemPage {
   CatalogNumber = element(by.id('txtCatalogNumber'));
   // partial ID
   CatalogNumberDisplayed = element.all(by.css('[id*=catalogNumber-]')).get(0);
-  CountBased = element.all(by.id('count-based')).get(0);
+  CountBased = element.all(by.id('count-based')).get(1);
   CreateAndCommitGraphicalButton = element(by.id('submitQuantityForm-takeoff-add-custom-item-graphical'));
   QuantityIsArrow = element(by.css('[class="ng-arrow"]'));
   CreateButtonOnSlidout = element(by.id('btnCreateNewCustomItem'));
@@ -37,7 +36,10 @@ export class CustomItemPage {
   MaterialDisplayed = element.all(by.css('[id*=material]')).get(0);
   MaterialTextbox = element(by.id('txtMaterial')).element(by.tagName('input'));
   PriceLaborUnitDisplayed = element.all(by.css('[id*=pricePer]')).get(0);
-  PriceLaborUnitGraphicalTextbox = element.all(by.css('[aria-rowindex="1"]')).get(0).element(by.css('[aria-colindex="2"]'));
+  PriceLaborUnitGraphicalTextbox = element
+    .all(by.css('[aria-rowindex="1"]'))
+    .get(0)
+    .element(by.css('[aria-colindex="2"]'));
   PriceLaborUnitGraphicalTextbox2 = element(by.css('[class="dx-texteditor-input"]'));
   PriceLaborUnitTextbox = element(by.id('txtPricePer'));
   PriceDisplayed = element.all(by.css('[id*=price]')).get(0);
@@ -45,9 +47,10 @@ export class CustomItemPage {
   PriceTextbox = element(by.id('txtPrice'));
   QuantityIsDisplayed = element.all(by.css('[id*=quantityIs]')).get(0);
   QuantityIsSelectorDropdown = element(by.id('quantity-is')).element(by.css('[class="ng-arrow-wrapper"]'));
-  QuantityIsGraphicalSelectorDropdown = element.all(by.id('measureTypeSelect')).get(0).element(
-    by.css('[class="ng-arrow-wrapper"]')
-  );
+  QuantityIsGraphicalSelectorDropdown = element
+    .all(by.id('measureTypeSelect'))
+    .get(0)
+    .element(by.css('[class="ng-arrow-wrapper"]'));
   SaveButton = element(by.id('btnCreateNewCustomItem'));
   SelectRow = element.all(by.css('[id*=undefined-]'));
   SizeDisplayed = element.all(by.css('[id*=sizeString]')).get(0);
@@ -107,7 +110,7 @@ export class CustomItemPage {
     await this.EventHandler.SendKeys(value, this.ItemTypeTextbox);
     await this.EventHandler.SendKeys(protractor.Key.TAB);
   }
-  
+
   public async EnterValueInLaborGraphicalTextbox(value) {
     await browser
       .actions()
