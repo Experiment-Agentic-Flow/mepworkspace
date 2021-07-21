@@ -205,13 +205,11 @@ describe('ManageWorkBreakdownsComponent', () => {
   });
 
   describe('deleteSelectedNode()', () => {
-    it('deleteSelectedNode() should add selectedNode to nodesToBeDeleted and delete the row when the node is an existing one and has the forest id equal to the customerForestId', () => {
+    it('should add selectedNode to nodesToBeDeleted and delete the row when the node is an existing one and has the forest id equal to the customerForestId', () => {
       const customerForestId = '1234Forest';
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
 
-      // describe('deleteSelectedNode()', () => {
-      //   it('should add selectedNode to nodesToBeDeleted and delete the row when the node is an existing one', () => {
       const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
       const component = fixture.componentInstance;
       const wbsNodeNew: WbsNode = <WbsNode>{
