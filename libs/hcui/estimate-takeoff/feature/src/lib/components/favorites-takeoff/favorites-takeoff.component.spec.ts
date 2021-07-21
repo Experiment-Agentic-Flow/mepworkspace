@@ -1,9 +1,9 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FavoritesTakeoffComponent } from './favorites-takeoff.component';
 import { EMPTY, of, Subject } from 'rxjs';
-import { ContentSearchComponent, ContentSearchOptions} from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Catalog, EstimateLineItem, WbsNode, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
@@ -55,8 +55,8 @@ describe('FavoritesTakeoffComponent', () => {
     featureWBS$: of(false),
     lastUsedNode$: EMPTY,
     customerWbsNodes$: of(),
-    addEstimateItem() {},
-    toggleManageWbsSlider() {},
+    addEstimateItem() { },
+    toggleManageWbsSlider() { },
     userId$: of(''),
     featureServerSideCalculations$: EMPTY,
   };
@@ -67,6 +67,8 @@ describe('FavoritesTakeoffComponent', () => {
     toggleAddTakeoffItemSlider() { },
     clearSelectedLineItem() { },
     createLineItem() { },
+    updateSelectedLineItemDescription() { },
+    availableLineItemSizes$: of(),
   };
 
   const estimateLineItemServiceStub = <any>{
@@ -173,8 +175,8 @@ describe('FavoritesTakeoffComponent', () => {
     fixture.detectChanges();
 
     const contentSearchComponent = fixture.debugElement
-    .query(By.directive(ContentSearchComponent))
-    .injector.get(ContentSearchComponent);
+      .query(By.directive(ContentSearchComponent))
+      .injector.get(ContentSearchComponent);
     contentSearchComponent.searchReady.emit(options);
 
     addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
@@ -216,8 +218,8 @@ describe('FavoritesTakeoffComponent', () => {
     fixture.detectChanges();
 
     const contentSearchComponent = fixture.debugElement
-    .query(By.directive(ContentSearchComponent))
-    .injector.get(ContentSearchComponent);
+      .query(By.directive(ContentSearchComponent))
+      .injector.get(ContentSearchComponent);
     contentSearchComponent.searchReady.emit(options);
 
     addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
@@ -386,6 +388,19 @@ describe('FavoritesTakeoffComponent', () => {
     expect(takeoffAddItemComponent.panelTopPosition).toEqual('85px');
   });
 
+  it('should call the state service when the description is changed', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    spyOn(estimateTakeoffFacade, 'updateSelectedLineItemDescription');
+
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    const component = fixture.componentInstance;
+
+    component.onEstimateLineItemDescriptionChanged('New description');
+    fixture.detectChanges();
+
+    expect(estimateTakeoffFacade.updateSelectedLineItemDescription).toHaveBeenCalledWith('New description');
+  });
+
   describe('Show add item slider', () => {
     it('should set add item slider open status as true when select the item from search results', () => {
       const stateService = TestBed.inject(StateService);
@@ -408,8 +423,8 @@ describe('FavoritesTakeoffComponent', () => {
       fixture.detectChanges();
 
       const contentSearchComponent = fixture.debugElement
-      .query(By.directive(ContentSearchComponent))
-      .injector.get(ContentSearchComponent);
+        .query(By.directive(ContentSearchComponent))
+        .injector.get(ContentSearchComponent);
       contentSearchComponent.searchReady.emit(options);
 
       addItemSubject.next({ providerKey: 'key-2', data: { id: 'id-2' } });
@@ -451,8 +466,8 @@ describe('FavoritesTakeoffComponent', () => {
       fixture.detectChanges();
 
       const contentSearchComponent = fixture.debugElement
-      .query(By.directive(ContentSearchComponent))
-      .injector.get(ContentSearchComponent);
+        .query(By.directive(ContentSearchComponent))
+        .injector.get(ContentSearchComponent);
       contentSearchComponent.searchReady.emit(options);
 
       addItemSubject.next({ providerKey: 'key-2', data: { id: 'id-2' } });
@@ -487,127 +502,23 @@ describe('FavoritesTakeoffComponent', () => {
   describe('getContentProvider', () => {
 
     const contentProviders = [
-      {providerKey: 'assemblies', name: 'assemblies'},
-      {providerKey: 'building-data', name: 'building-data'},
-      {providerKey: 'item-library', name: 'item-library'},
-      {providerKey: 'luckins-uk', name: 'luckins-uk'},
-      {providerKey: 'luckins-igh', name: 'luckins-igh'},
-      {providerKey: 'topaz-electrical-us', name: 'topaz-electrical-us'}
+      { providerKey: 'assemblies', name: 'assemblies' },
+      { providerKey: 'building-data', name: 'building-data' },
+      { providerKey: 'item-library', name: 'item-library' },
+      { providerKey: 'luckins-uk', name: 'luckins-uk' },
+      { providerKey: 'luckins-igh', name: 'luckins-igh' },
+      { providerKey: 'topaz-electrical-us', name: 'topaz-electrical-us' }
     ];
 
-      using.cases(
-        ['assemblies', Catalog.Assemblies],
-        ['building-data', Catalog.BuildingData],
-        ['item-library', Catalog.ItemLibrary],
-        ['luckins-uk', Catalog.Luckins ],
-        ['luckins-igh', Catalog.LuckinsIGH ],
-        ['topaz-electrical-us', Catalog.TopazNaElectrical]
-      ).it('Should return the correct provider associated with the source Catalog if the provider key is Favorites and use the sourceId instead of the item id',
-         (providerName: string, source: Catalog) => {
-          const stateService: StateService = TestBed.inject(StateService);
-
-          spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
-          spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
-
-          const addItemSubject = new Subject();
-          const options = new ContentSearchOptions();
-          options.api = <any>{
-            events: {
-              searchItemAdded$: addItemSubject.asObservable()
-            }
-          };
-
-          const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-          const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => { });
-
-          const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
-          fixture.detectChanges();
-
-          const contentSearchComponent = fixture.debugElement
-          .query(By.directive(ContentSearchComponent))
-          .injector.get(ContentSearchComponent);
-          contentSearchComponent.searchReady.emit(options);
-
-          addItemSubject.next({
-            providerKey: 'favorites',
-            data: {
-              source: source,
-              sourceId: "123456"
-            }
-          });
-          fixture.detectChanges();
-
-          const expectedCreationConfig: EstimateLineItemCreationConfig = {
-            itemId: '123456',
-            estimateId: 'estimate-1',
-            contentProvider: <any>{providerKey: providerName, name: providerName}
-          }
-          expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
-      });
-
-
     using.cases(
-          ['assemblies', Catalog.Assemblies],
-          ['building-data', Catalog.BuildingData],
-          ['item-library', Catalog.ItemLibrary],
-          ['luckins-uk', Catalog.Luckins ],
-          ['luckins-igh', Catalog.LuckinsIGH ],
-          ['topaz-electrical-us', Catalog.TopazNaElectrical]
-      ).it('Should return the correct provider associated with the the provider key if the providerkey is not favorites and use the item id',
-          (providerKey: string) => {
-            const stateService: StateService = TestBed.inject(StateService);
-            const contentProviders = [
-              {
-                providerKey: 'estimatelineprovider',
-                getContentDetails() {
-                  return EMPTY;
-                },
-                contentSearchConfig: <any>{}
-              },
-            ];
-            spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
-            spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
-
-            const addItemSubject = new Subject();
-            const options = new ContentSearchOptions();
-            options.api = <any>{
-              events: {
-                searchItemAdded$: addItemSubject.asObservable()
-              }
-            };
-
-            const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-            const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => { });
-
-            const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
-            fixture.detectChanges();
-
-            const contentSearchComponent = fixture.debugElement
-            .query(By.directive(ContentSearchComponent))
-            .injector.get(ContentSearchComponent);
-            contentSearchComponent.searchReady.emit(options);
-
-            addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
-            fixture.detectChanges();
-
-            const expectedCreationConfig: EstimateLineItemCreationConfig = {
-              itemId: '1',
-              estimateId: 'estimate-1',
-              contentProvider: contentProviders[0]
-            }
-            expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
-      });
-
-      it('Should return topaz-electrical-ca provider for TopazNaElectrical', () => {
-        const contentProviders = [
-          { providerKey: 'assemblies', name: 'assemblies' },
-          { providerKey: 'building-data', name: 'building-data' },
-          { providerKey: 'item-library', name: 'item-library' },
-          { providerKey: 'luckins-uk', name: 'luckins-uk' },
-          { providerKey: 'luckins-igh', name: 'luckins-igh' },
-          { providerKey: 'topaz-electrical-ca', name: 'topaz-electrical-ca' },
-        ];
-
+      ['assemblies', Catalog.Assemblies],
+      ['building-data', Catalog.BuildingData],
+      ['item-library', Catalog.ItemLibrary],
+      ['luckins-uk', Catalog.Luckins],
+      ['luckins-igh', Catalog.LuckinsIGH],
+      ['topaz-electrical-us', Catalog.TopazNaElectrical]
+    ).it('Should return the correct provider associated with the source Catalog if the provider key is Favorites and use the sourceId instead of the item id',
+      (providerName: string, source: Catalog) => {
         const stateService: StateService = TestBed.inject(StateService);
 
         spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
@@ -628,44 +539,161 @@ describe('FavoritesTakeoffComponent', () => {
         fixture.detectChanges();
 
         const contentSearchComponent = fixture.debugElement
-        .query(By.directive(ContentSearchComponent))
-        .injector.get(ContentSearchComponent);
+          .query(By.directive(ContentSearchComponent))
+          .injector.get(ContentSearchComponent);
         contentSearchComponent.searchReady.emit(options);
 
         addItemSubject.next({
           providerKey: 'favorites',
           data: {
-            source: Catalog.TopazNaElectrical,
+            source: source,
             sourceId: "123456"
           }
         });
         fixture.detectChanges();
+
         const expectedCreationConfig: EstimateLineItemCreationConfig = {
           itemId: '123456',
           estimateId: 'estimate-1',
-          contentProvider: <any>{providerKey: 'topaz-electrical-ca', name: 'topaz-electrical-ca'}
+          contentProvider: <any>{ providerKey: providerName, name: providerName }
         }
         expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
-      })
+      });
 
-    });
 
-  using
-  .cases([true, false])
-  .it(
-    "should open or hide the manage wbs slider",
-    (isOpened: boolean) => {
+    using.cases(
+      ['assemblies', Catalog.Assemblies],
+      ['building-data', Catalog.BuildingData],
+      ['item-library', Catalog.ItemLibrary],
+      ['luckins-uk', Catalog.Luckins],
+      ['luckins-igh', Catalog.LuckinsIGH],
+      ['topaz-electrical-us', Catalog.TopazNaElectrical]
+    ).it('Should return the correct provider associated with the the provider key if the providerkey is not favorites and use the item id',
+      (providerKey: string) => {
+        const stateService: StateService = TestBed.inject(StateService);
+        const contentProviders = [
+          {
+            providerKey: 'estimatelineprovider',
+            getContentDetails() {
+              return EMPTY;
+            },
+            contentSearchConfig: <any>{}
+          },
+        ];
+        spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
+        spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
+
+        const addItemSubject = new Subject();
+        const options = new ContentSearchOptions();
+        options.api = <any>{
+          events: {
+            searchItemAdded$: addItemSubject.asObservable()
+          }
+        };
+
+        const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+        const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => { });
+
+        const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+        fixture.detectChanges();
+
+        const contentSearchComponent = fixture.debugElement
+          .query(By.directive(ContentSearchComponent))
+          .injector.get(ContentSearchComponent);
+        contentSearchComponent.searchReady.emit(options);
+
+        addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
+        fixture.detectChanges();
+
+        const expectedCreationConfig: EstimateLineItemCreationConfig = {
+          itemId: '1',
+          estimateId: 'estimate-1',
+          contentProvider: contentProviders[0]
+        }
+        expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
+      });
+
+    it('Should return topaz-electrical-ca provider for TopazNaElectrical', () => {
+      const contentProviders = [
+        { providerKey: 'assemblies', name: 'assemblies' },
+        { providerKey: 'building-data', name: 'building-data' },
+        { providerKey: 'item-library', name: 'item-library' },
+        { providerKey: 'luckins-uk', name: 'luckins-uk' },
+        { providerKey: 'luckins-igh', name: 'luckins-igh' },
+        { providerKey: 'topaz-electrical-ca', name: 'topaz-electrical-ca' },
+      ];
+
       const stateService: StateService = TestBed.inject(StateService);
-      const toggleManageWbsSliderSpy = spyOn(stateService, 'toggleManageWbsSlider');
+
+      spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
+      spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
+
+      const addItemSubject = new Subject();
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        events: {
+          searchItemAdded$: addItemSubject.asObservable()
+        }
+      };
+
+      const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => { });
 
       const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
-      const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.toggleManageWbsSlider(isOpened);
+      const contentSearchComponent = fixture.debugElement
+        .query(By.directive(ContentSearchComponent))
+        .injector.get(ContentSearchComponent);
+      contentSearchComponent.searchReady.emit(options);
 
-      expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
+      addItemSubject.next({
+        providerKey: 'favorites',
+        data: {
+          source: Catalog.TopazNaElectrical,
+          sourceId: "123456"
+        }
+      });
+      fixture.detectChanges();
+      const expectedCreationConfig: EstimateLineItemCreationConfig = {
+        itemId: '123456',
+        estimateId: 'estimate-1',
+        contentProvider: <any>{ providerKey: 'topaz-electrical-ca', name: 'topaz-electrical-ca' }
       }
-  );
-});
+      expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
+    })
 
+  });
+
+  using
+    .cases([true, false])
+    .it(
+      "should open or hide the manage wbs slider",
+      (isOpened: boolean) => {
+        const stateService: StateService = TestBed.inject(StateService);
+        const toggleManageWbsSliderSpy = spyOn(stateService, 'toggleManageWbsSlider');
+
+        const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.toggleManageWbsSlider(isOpened);
+
+        expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
+      }
+    );
+
+  describe('Sizes', () => {
+    it('should show sizes to choose one size for an item', () => {
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      fixture.componentInstance.sizes$ = of(['size 1', 'size 2']);
+      fixture.detectChanges();
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+
+      expect(takeoffAddItemComponent.sizes).toEqual(['size 1', 'size 2']);
+    });
+  });
+});

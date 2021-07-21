@@ -482,7 +482,7 @@
         "totalIndirectLaborCost": "Indirekte Arbeitskosten insgesamt",
         "deleteIndirectLabor": "Indirekte Arbeit löschen"
       },
-      "backToLabor": "[Bact to Labor]"
+      "backToLabor": "Zurück zu Arbeit"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Subunternehmergruppe hinzufügen",
@@ -741,6 +741,8 @@
       "deleteAssemblyItem": "Baugruppenelement löschen",
       "selectRowToDelete": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
       "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein",
+      "deleteItemFromAssembly": "Element aus Baugruppe löschen?",
+      "delete": "Ja, löschen",
       "descriptionRequired": "Die Bezeichnung ist erforderlich"
     },
     "customItem": {

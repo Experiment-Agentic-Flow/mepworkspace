@@ -22,8 +22,10 @@
     [showBusy]="isAddTakeoffBusy"
     [isBaseManageWbsEnabled$]="isBaseManageWbsEnabled$"
     (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
+    (estimateLineItemDescriptionChanged)="onEstimateLineItemDescriptionChanged($event)"
     (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
     [userId]="userId"
+    [sizes]="sizes$ | async"
   ></mep-takeoff-add-item>
 
   <mep-manage-work-breakdowns

@@ -7,7 +7,7 @@ import { StateService } from '../../application-services/state.service';
 import { FavoritesContentProvider } from './favorites-content-provider';
 import { scopeName } from '../../transloco.scope';
 
-describe('Favorites Provider Config', () => {
+describe('Favorites Content Provider', () => {
 
   beforeEach(() => {
     const favoritesSearchAdapterStub = {};
@@ -73,6 +73,15 @@ describe('Favorites Provider Config', () => {
 
         expect(subject.contentSearchConfig.searchAdapter).toBe(mockSearchAdapter);
       });
+
+      it('should set the beforeYouSearch text on the content search results component config using translations', () => {
+        const subject = TestBed.inject(FavoritesContentProvider);
+
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.beginYourSearchTextTitle)
+        .toBe('contentProviders.favorites.beginYourSearchTextTitle');
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.beginYourSearchTextMessage)
+        .toBe('contentProviders.favorites.beginYourSearchTextMessage');
+      });
     });
   });
 
@@ -108,6 +117,22 @@ describe('Favorites Provider Config', () => {
       const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;
       expect(columnDefs.length).toEqual(6);
     })
+  });
+
+  describe('getContentDetails()', () => {
+    it('should return null', () => {
+      const subject = TestBed.inject(FavoritesContentProvider);
+
+      expect(subject.getContentDetails("123456")).toBeNull();
+    });
+
+    it('should not translate the input string if is not a member of Catalog enum', () => {
+      const subject = TestBed.inject(FavoritesContentProvider);
+
+      const result = subject.getTranslatedFavoriteSource('Grogu');
+
+      expect(result).toEqual('Grogu');
+    });
   });
 
 });

@@ -16,6 +16,7 @@ export interface IFeatureToggle {
   TruEst_LMP: boolean;
   TruEst_Dev_BaseManageWBS: boolean;
   TruEst_NewApplicationNavigation: boolean;
+  TruEst_NewEstimates: boolean;
   TruEst_ContractManagement: boolean;
   TruEst_ServerSideCalculations: boolean;
   TruEst_Dev_NewTakeoffNAMech: boolean;
@@ -48,6 +49,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LMP: boolean;
   TruEst_Dev_BaseManageWBS: boolean;
   TruEst_NewApplicationNavigation: boolean;
+  TruEst_NewEstimates: boolean;
   TruEst_ContractManagement: boolean;
   TruEst_ServerSideCalculations: boolean;
   TruEst_Dev_NewTakeoffNAMech: boolean;
@@ -80,6 +82,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LMP: false,
   TruEst_Dev_BaseManageWBS: false,
   TruEst_NewApplicationNavigation: false,
+  TruEst_NewEstimates: false,
   TruEst_ContractManagement: false,
   TruEst_ServerSideCalculations: false,
   TruEst_Dev_NewTakeoffNAMech: false,
@@ -88,5 +91,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_Features: false,
   TruEst_ImportFavourites: false,
   TruEst_CustomizeAssembly: false,
-  TruEst_LC_IsometricScale: false
+  TruEst_LC_IsometricScale: false,
 };

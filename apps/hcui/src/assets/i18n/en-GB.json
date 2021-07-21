@@ -481,7 +481,7 @@
         "totalIndirectLaborCost": "Total Indirect Labour Cost",
         "deleteIndirectLabor": "Delete Indirect Labour"
       },
-      "backToLabor": "Bact to Labour"
+      "backToLabor": "Back To Labour"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Add Sub-contractor Group",
@@ -739,6 +739,8 @@
       "deleteAssemblyItem": "Delete Assembly Item",
       "selectRowToDelete": "To delete an item, select a row first",
       "listCannotBeEmpty": "Assembly item list cannot be empty",
+      "deleteItemFromAssembly": "Delete item from assembly?",
+      "delete": "Yes, Delete",
       "descriptionRequired": "Description is required"
     },
     "customItem": {
