@@ -312,14 +312,12 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.checkSessionAcquired$).toBeObservable(hot('a', { a: new GetSession() }));
   });
 
-  it('should dispatch RequestInitialFeatureFlags, RequestInitialsymbolPoints, RequestInitialSelectedSymbolPointIDs on SessionAcquired action', () => {
+  it('should dispatch RequestInitialFeatureFlags on SessionAcquired action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     actions$ = hot('a', { a: new SessionAcquired() });
     expect(subject.fetchFlags$).toBeObservable(
-      hot('(abc)', {
+      hot('(a)', {
          a: new RequestInitialFeatureFlags(),
-         b: new RequestSymbolPoints(),
-         c: new RequestSelectedSymbolPointIDs()
       }));
   });
 

@@ -126,5 +126,5 @@ export enum SummaryGroupByColumns {
     ItemType = 'itemType',
     Manufacturer = 'manufacturer',
     Supplier = 'supplier',
-    WorkBreakdown = 'workBreakdown'
+    WorkBreakdown = 'workBreakdown',
 }

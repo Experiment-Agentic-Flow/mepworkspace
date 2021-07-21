@@ -3,7 +3,6 @@ import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-man
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 import { ModalValidation } from '../../../common/validation/item-manager/modal.validation';
 import { HeaderPage } from '../../../page-models/common/header.page';
-import { browser } from 'protractor/built';
 
 describe('Visual Elements: Add New Item List Modal', () => {
   const _navigationHelper = new NavigationHelper();
@@ -18,9 +17,7 @@ describe('Visual Elements: Add New Item List Modal', () => {
   });
 
   afterAll(async () => {
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   it('Test01 Modal window contains all visual elements', async () => {
