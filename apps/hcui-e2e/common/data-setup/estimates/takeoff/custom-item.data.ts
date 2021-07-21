@@ -41,10 +41,10 @@ export const UKCustomItem2 = {
   SizeThree: '3',
   Catalog: 'Custom',
 };
-export const UKWBSCustomItem = {
+export const UKWBSCustomItem1 = {
   ItemType: 'Pipe',
   CatalogNumber: 'ABC123',
-  ItemDescription: 'UKWBSCustomItem',
+  ItemDescription: 'UKWBSCustomItem1',
   Size: '1x2x3',
   Manufacturer: 'Siemens',
   Supplier: '',
@@ -61,6 +61,28 @@ export const UKWBSCustomItem = {
   SizeOne: '1',
   SizeTwo: '2',
   SizeThree: '3',
+  Catalog: 'Custom',
+};
+export const UKWBSCustomItem2 = {
+  ItemType: 'Elbow',
+  CatalogNumber: 'ABC123',
+  ItemDescription: 'UKWBSCustomItem2',
+  Size: '6x7x8',
+  Manufacturer: 'Siemens',
+  Supplier: '',
+  QuoteRequest: '',
+  WorkBreakdown: 'First Floor',
+  Quantity: '2.00',
+  Price: '15.00',
+  DiscountMultiplier: '1.000',
+  NetPrice: '15.00', 
+  Labor: '5.000',
+  PriceLaborUnit: '1',
+  TotalPrice: '30.00', 
+  TotalLabor: '10.000',
+  SizeOne: '6',
+  SizeTwo: '7',
+  SizeThree: '8',
   Catalog: 'Custom',
 };
 export const UKGroupedByItemTypeCustomItem1 = {
@@ -124,10 +146,10 @@ export const SwissCustomItem1 = {
   Catalog: 'Custom',
   WorkBreakdown: '',
 };
-export const SwissWBSCustomItem = {
+export const SwissWBSCustomItem1 = {
   Catalog: 'Custom',
   CatalogNumber: 'ABC123',
-  ItemDescription: 'SwissWBSCustomItem',
+  ItemDescription: 'SwissWBSCustomItem1',
   Manufacturer: 'Siemens',
   Supplier: '',
   QuoteRequest: '',
@@ -135,10 +157,27 @@ export const SwissWBSCustomItem = {
   Quantity: '5.00',
   Price: '10.00',
   DiscountMultiplier: '1.000',
-  NetPrice: '10.00', //price *
+  NetPrice: '10.00', 
   Labor: '2.000',
   PriceLaborUnit: '1',
-  TotalPrice: '50.00', //price * quantity
+  TotalPrice: '50.00', 
+  TotalLabor: '10.000',
+};
+export const SwissWBSCustomItem2 = {
+  Catalog: 'Custom',
+  CatalogNumber: 'ABC123',
+  ItemDescription: 'SwissWBSCustomItem2',
+  Manufacturer: 'Siemens',
+  Supplier: '',
+  QuoteRequest: '',
+  WorkBreakdown: 'First Floor',
+  Quantity: '2.00',
+  Price: '15.00',
+  DiscountMultiplier: '1.000',
+  NetPrice: '15.00', 
+  Labor: '5.000',
+  PriceLaborUnit: '1',
+  TotalPrice: '30.00', 
   TotalLabor: '10.000',
 };
 export const SwissCustomItemTakeoff1 = {
@@ -171,10 +210,10 @@ export const USCustomItem1 = {
   Catalog: 'Custom',
   WorkBreakdown: '',
 };
-export const USWBSCustomItem = {
+export const USWBSCustomItem1 = {
   ItemType: 'Elbow',
   CatalogNumber: 'ABC123',
-  ItemDescription: 'USWBSCustomItem',
+  ItemDescription: 'USWBSCustomItem1',
   Size: '1x2x3',
   Manufacturer: 'Siemens',
   Supplier: '',
@@ -183,14 +222,37 @@ export const USWBSCustomItem = {
   Quantity: '5.00',
   Price: '10.00',
   DiscountMultiplier: '1.000',
-  NetPrice: '10.00', //price *
+  NetPrice: '10.00', 
   Labor: '2.000',
   PriceLaborUnit: '1',
-  TotalPrice: '50.00', //price * quantity
+  TotalPrice: '50.00', 
   TotalLabor: '10.000',
   SizeOne: '1',
   SizeTwo: '2',
   SizeThree: '3',
+  Catalog: 'Custom',
+};
+export const USWBSCustomItem2 = {
+  ItemType: 'Elbow',
+  CatalogNumber: 'ABC123',
+  ItemDescription: 'USWBSCustomItem2',
+  Size: '6x7x8',
+  Manufacturer: 'Siemens',
+  Supplier: '',
+  QuoteReqest: '',
+  WorkBreakdown: 'First Floor',
+  Quantity: '2.00',
+  Price: '15.00',
+  DiscountMultiplier: '1.000',
+  NetPrice: '10.00', 
+  Labor: '5.000',
+  PriceLaborUnit: '1',
+  TotalPrice: '30.00', 
+  TotalLabor: '10.000',
+  Material: 'Copper',
+  SizeOne: '6',
+  SizeTwo: '7',
+  SizeThree: '8',
   Catalog: 'Custom',
 };
 export const USCustomItemTakeoff1 = {
