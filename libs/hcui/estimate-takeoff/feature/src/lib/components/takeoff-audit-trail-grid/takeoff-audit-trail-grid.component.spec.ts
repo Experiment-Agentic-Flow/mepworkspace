@@ -11,6 +11,7 @@ import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audi
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { ToastService } from '@hcworkspace/utils-common';
 import { take } from 'rxjs/operators';
+import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const stateServiceStub = {
@@ -18,7 +19,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
     get featureWBS$() {
       return of(true);
     },
-    userId$: EMPTY
+    userId$: EMPTY,
+    customerWbsNodes$: of(),
+    deletedWbsNodes$: of(),
   };
 
   const gridConfig = <any>{
@@ -31,7 +34,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       filterRow: undefined,
       paging: {
-        pageSize: undefined
+        pageSize: undefined,
       },
       onContentReady: undefined,
       onEditorPreparing: undefined,
@@ -41,23 +44,22 @@ describe('TakeoffAuditTrailGridComponent', () => {
       onRowRemoved: undefined,
       columns: [
         {
-          dataField: 'catalog'
-        }
+          dataField: 'catalog',
+        },
       ],
-      stateStoring: { storageKey: '' }
+      stateStoring: { storageKey: '' },
     },
   };
 
   const toastServiceStub: ToastService = <any>{
-    createToast(): any { }
+    createToast(): any {},
   };
 
   const gridConfigFactoryStub = {
     getGridOptions() {
       return gridConfig.options;
     },
-    getSourceFilterValues() {
-    }
+    getSourceFilterValues() {},
   };
 
   beforeEach(() => {
@@ -91,6 +93,104 @@ describe('TakeoffAuditTrailGridComponent', () => {
     fixture.detectChanges();
 
     expect(component.isAlive).toBeFalsy();
+  });
+
+  it('should set wbsNodes and deletedWbsNodes when ngOnInit is called', () => {
+    const wbsNodes: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 2',
+      },
+    ];
+
+    const deletedWbsNodes: WbsNode[] = [
+      {
+        id: 'id',
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 3',
+        deleted: true,
+      },
+    ];
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    const stateService = TestBed.inject(StateService);
+
+    stateService.customerWbsNodes$ = of(wbsNodes);
+    stateService.deletedWbsNodes$ = of(deletedWbsNodes);
+
+    component.ngOnInit();
+
+    expect(component.wbsNodes).toEqual(wbsNodes);
+    expect(component.deletedWbsNodes).toEqual(deletedWbsNodes);
+  });
+
+  it('loadCellLookupData() should return wbsNodes and deletedWbsNodes if case is "workBreakdown1"', () => {
+    const wbsNodes: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 2',
+      },
+    ];
+
+    const deletedWbsNodes: WbsNode[] = [
+      {
+        id: 'id',
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 3',
+        deleted: true,
+      },
+    ];
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    const cell = { column: { dataField: 'workBreakdown1' } };
+    const stateService = TestBed.inject(StateService);
+
+    stateService.customerWbsNodes$ = of(wbsNodes);
+    stateService.deletedWbsNodes$ = of(deletedWbsNodes);
+
+    component.ngOnInit();
+    const result = component.loadCellLookupData(cell);
+
+    expect(result).toEqual({ wbsNodes, deletedWbsNodes });
+  });
+
+  it('loadCellLookupData() should not return wbsNodes and deletedWbsNodes if case is not "workBreakdown1"', () => {
+    const wbsNodes: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 2',
+      },
+    ];
+
+    const deletedWbsNodes: WbsNode[] = [
+      {
+        id: 'id',
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 3',
+        deleted: true,
+      },
+    ];
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    const cell = { column: { dataField: 'notWorkBreakdown1' } };
+    const stateService = TestBed.inject(StateService);
+
+    stateService.customerWbsNodes$ = of(wbsNodes);
+    stateService.deletedWbsNodes$ = of(deletedWbsNodes);
+
+    component.ngOnInit();
+    const result = component.loadCellLookupData(cell);
+
+    expect(result).toEqual(undefined);
   });
 
   it('should set specific configuration to the grid', () => {
@@ -134,6 +234,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(mepGrid.gridOptions.filterRow.operationDescriptions.notContains).toBeDefined();
     expect(mepGrid.gridOptions.filterRow.operationDescriptions.notEqual).toBeDefined();
     expect(mepGrid.gridOptions.filterRow.operationDescriptions.startsWith).toBeDefined();
+    expect(mepGrid.gridOptions.extensionMethods).toBeDefined();
   });
 
   describe('OnContentReady', () => {
@@ -195,7 +296,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
         store: {
           type: 'array',
           key: 'id',
-          data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
+          data: [
+            <any>{ sizes: '1', quantity: 10 },
+            <any>{ sizes: '1', quantity: 20 },
+            <any>{ sizes: '2', quantity: 10 },
+          ],
         },
       });
       fixture.detectChanges();
@@ -224,7 +329,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     mepGrid.gridOptions.onSelectionChanged(options);
     let showDeleteButton: boolean = false;
-    component.showDeleteButton$.pipe(take(1)).subscribe(c => (showDeleteButton = c));
+    component.showDeleteButton$.pipe(take(1)).subscribe((c) => (showDeleteButton = c));
     expect(showDeleteButton).toBeTruthy();
   });
 
@@ -239,11 +344,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const event: any = {
       fullName: 'columns[2].filterValue',
       component: {
-        deselectRows: keys => { },
+        deselectRows: (keys) => {},
         getSelectedRowKeys: () => {
           return selectedItemKeys;
-        }
-      }
+        },
+      },
     };
 
     fixture.whenStable().then(() => {
@@ -252,14 +357,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       mepGrid.gridOptions.onOptionChanged(event);
       let showDeleteButton: boolean = false;
-      component.showDeleteButton$.pipe(take(1)).subscribe(c => (showDeleteButton = c));
+      component.showDeleteButton$.pipe(take(1)).subscribe((c) => (showDeleteButton = c));
 
       expect(showDeleteButton).toBe(false);
       expect(component.selectedItemKeys.length).toEqual(0);
       expect(event.component.deselectRows).toHaveBeenCalledWith(selectedItemKeys);
     });
   });
-
 
   describe('onRowRemoved()', () => {
     it('should create the success toast and hide the delete button if hasGraphicalTakeoff is false', () => {
@@ -268,8 +372,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const e = <any>{
         data: <any>{
-          itemDescription: "Item Description"
-        }
+          itemDescription: 'Item Description',
+        },
       };
 
       const createToastSpy = spyOn(toastServiceStub, 'createToast');
@@ -281,7 +385,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(createToastSpy).toHaveBeenCalledTimes(1);
       let showDeleteButton: boolean = false;
-      component.showDeleteButton$.pipe(take(1)).subscribe(c => (showDeleteButton = c));
+      component.showDeleteButton$.pipe(take(1)).subscribe((c) => (showDeleteButton = c));
       expect(showDeleteButton).toBeFalsy();
     });
 
@@ -292,8 +396,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const e = <any>{
         data: <any>{
-          itemDescription: "Item Description"
-        }
+          itemDescription: 'Item Description',
+        },
       };
 
       const createToastSpy = spyOn(toastServiceStub, 'createToast');
@@ -305,7 +409,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(createToastSpy).not.toHaveBeenCalled();
       let showDeleteButton = false;
-      component.showDeleteButton$.pipe(take(1)).subscribe(c => (showDeleteButton = c));
+      component.showDeleteButton$.pipe(take(1)).subscribe((c) => (showDeleteButton = c));
       expect(showDeleteButton).toBeFalsy();
     });
   });
@@ -318,7 +422,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
         store: {
           type: 'array',
           key: 'id',
-          data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
+          data: [
+            <any>{ sizes: '1', quantity: 10 },
+            <any>{ sizes: '1', quantity: 20 },
+            <any>{ sizes: '2', quantity: 10 },
+          ],
         },
       });
       fixture.detectChanges();
@@ -326,9 +434,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
           getRowIndexByKey: (key: string) => 1,
-          deleteRow: jasmine.createSpy('deleteRow')
-        }
-      }
+          deleteRow: jasmine.createSpy('deleteRow'),
+        },
+      };
       fixture.detectChanges();
 
       component.selectedItemKeys = ['1'];
@@ -336,7 +444,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       component.deleteSelectedRow();
       let showDeleteButton: boolean = false;
-      component.showDeleteButton$.pipe(take(1)).subscribe(c => (showDeleteButton = c));
+      component.showDeleteButton$.pipe(take(1)).subscribe((c) => (showDeleteButton = c));
 
       expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
       expect(component.selectedItemKeys.length).toEqual(0);
@@ -350,7 +458,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
         store: {
           type: 'array',
           key: 'id',
-          data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
+          data: [
+            <any>{ sizes: '1', quantity: 10 },
+            <any>{ sizes: '1', quantity: 20 },
+            <any>{ sizes: '2', quantity: 10 },
+          ],
         },
       });
 
@@ -360,9 +472,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
           getRowIndexByKey: (key: string) => 1,
           deleteRow: jasmine.createSpy('deleteRow'),
           deselectAll: jasmine.createSpy('deselectAll'),
-          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: "123456" }])
-        }
-      }
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
+        },
+      };
 
       component.hasGraphicalTakeoff = true;
       component.selectedItemKeys = ['1'];
@@ -373,7 +485,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).toHaveBeenCalled();
       expect(component.mepGrid.dxGrid.instance.deleteRow).not.toHaveBeenCalledWith(1);
-      expect(removeRowSpy).toHaveBeenCalledWith({ id: "123456" });
+      expect(removeRowSpy).toHaveBeenCalledWith({ id: '123456' });
     });
 
     it('should not get selected Rows Data and emit a removeRow event if hasGraphicalTakeoff is false', () => {
@@ -383,7 +495,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
         store: {
           type: 'array',
           key: 'id',
-          data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
+          data: [
+            <any>{ sizes: '1', quantity: 10 },
+            <any>{ sizes: '1', quantity: 20 },
+            <any>{ sizes: '2', quantity: 10 },
+          ],
         },
       });
       fixture.detectChanges();
@@ -391,9 +507,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
         instance: <any>{
           getRowIndexByKey: (key: string) => 1,
           deleteRow: jasmine.createSpy('deleteRow'),
-          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: "123456" }])
-        }
-      }
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
+        },
+      };
 
       component.selectedItemKeys = ['1'];
       component.hasGraphicalTakeoff = false;
@@ -464,7 +580,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { unitPrice: 0 } },
-        component: { cancelEditData() { } },
+        component: { cancelEditData() {} },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -481,7 +597,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { price: 1 } },
-        component: { cancelEditData() { } },
+        component: { cancelEditData() {} },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -533,7 +649,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const component = fixture.componentInstance;
 
     const dataGridStub = { dxGrid: { instance: { columnOption: jasmine.createSpy('columnOption') } } };
-    Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => { } });
+    Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
 
     fixture.detectChanges();
 
@@ -545,7 +661,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
     stateservice.contentViewType$ = of(ContentViewType.UK);
     stateservice.userId$ = of('user-id-1');
 
-    const takeoffAuditTrailGridConfigFactory: TakeoffAuditTrailGridConfigFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
+    const takeoffAuditTrailGridConfigFactory: TakeoffAuditTrailGridConfigFactory = TestBed.inject(
+      TakeoffAuditTrailGridConfigFactory
+    );
 
     const gridOptions = <any>{
       editing: {},
@@ -555,9 +673,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       stateStoring: {},
       columns: [
         {
-          dataField: 'catalog'
-        }
-      ]
+          dataField: 'catalog',
+        },
+      ],
     };
 
     spyOn(takeoffAuditTrailGridConfigFactory, 'getGridOptions').and.returnValue(gridOptions);
