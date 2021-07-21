@@ -62,6 +62,8 @@
     "size": "Size",
     "itemType": "Item Type",
     "manufacturer": "Manufacturer",
-    "source": "Source"
+    "source": "Source",
+    "beginYourSearchTextTitle": "Select A List",
+    "beginYourSearchTextMessage": "Select a Favorite List to show the items that can be quickly taken off from it"
   }
 }

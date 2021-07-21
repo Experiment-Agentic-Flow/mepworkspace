@@ -454,6 +454,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
+  onEstimateLineItemDescriptionChanged(description: string) {
+    this.stateService.updateSelectedLineItemDescription(description);
+  }
+
   onEstimateLineItemQuantityChanged(quantity: number) {
     this.stateService.updateSelectedLineItemQuantity(quantity);
   }
@@ -723,5 +727,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   closeAssemblyItemSearch() {
     this.isAssemblyItemSearchActive = false;
+  }
+
+  onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
+    this.stateService.deleteAssemblyItem(assemblyItem);
   }
 }
