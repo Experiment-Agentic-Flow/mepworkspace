@@ -28,15 +28,11 @@ describe('Add Favorite list', () => {
 
   afterEach(async () => {
     await _favoritesListsHelper.DeleteFavoritesList();
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   afterAll(async () => {
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   describe('Add favorite list for United States companies', () => {
@@ -181,53 +177,55 @@ describe('Add Favorite list', () => {
     });
   });
 
-  // xdescribe('Add favorite list for Switzerland companies', () => {
-  //   xit('should add favorite list for Switzerland Mechanical company', async () => {
-  //     await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
-  //     await _favoritesListsHelper.DeleteFavoritesList();
-  //     await _favoritesListsHelper.CreateFavoriteList(
-  //       'favorite list test ' + CompanySettingsResources.CHMech,
-  //       CompanySettingsResources.CHMech,
-  //       GraphicalTakeoffResources.IGH,
-  //       GraphicalTakeoffResources.CHSearchItem
-  //     );
+  describe('Add favorite list for Switzerland companies', () => {
+    it('should add favorite list for Switzerland Mechanical company', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
+      await _favoritesListsHelper.DeleteFavoritesList();
+      await _favoritesListsHelper.CreateFavoriteList(
+        'favorite list test ' + CompanySettingsResources.CHMech + ' French',
+        CompanySettingsResources.CHMech,
+        GraphicalTakeoffResources.IGH,
+        GraphicalTakeoffResources.CHSearchItem,
+        'French'
+      );
 
-  //     await browser.takeScreenshot().then((png) => {
-  //       _screenshotHandler.writeScreenShot(png);
-  //     });
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
 
-  //     expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe(GraphicalTakeoffResources.CHSearchItem);
-  //     expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('Pfeifenkopfschlüssel mit Bohrung 9 mm');
-  //     expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('');
-  //     expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('');
-  //     expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe(
-  //       'Debrunner Acifer AG - Befestigung / Werkzeuge'
-  //     );
-  //     expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe(GraphicalTakeoffResources.IGH);
-  //   });
+      expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe(GraphicalTakeoffResources.CHSearchItem);
+      expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('Clé à pipe débouchée, coudée 9 mm');
+      expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('');
+      expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('');
+      expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe(
+        'Debrunner Acifer SA - Fixation / Outils'
+      );
+      expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe(GraphicalTakeoffResources.IGH);
+    });
 
-  //   xit('should add favorite list for Switzerland Electrical company', async () => {
-  //     await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
-  //     await _favoritesListsHelper.DeleteFavoritesList();
-  //     await _favoritesListsHelper.CreateFavoriteList(
-  //       'favorite list test ' + CompanySettingsResources.CHElec,
-  //       CompanySettingsResources.CHElec,
-  //       GraphicalTakeoffResources.IGH,
-  //       GraphicalTakeoffResources.CHSearchItem
-  //     );
+    it('should add favorite list for Switzerland Electrical company', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
+      await _favoritesListsHelper.DeleteFavoritesList();
+      await _favoritesListsHelper.CreateFavoriteList(
+        'favorite list test ' + CompanySettingsResources.CHElec + ' German',
+        CompanySettingsResources.CHElec,
+        GraphicalTakeoffResources.IGH,
+        GraphicalTakeoffResources.CHSearchItem,
+        'German'
+      );
 
-  //     await browser.takeScreenshot().then((png) => {
-  //       _screenshotHandler.writeScreenShot(png);
-  //     });
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
 
-  //     expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe(GraphicalTakeoffResources.CHSearchItem);
-  //     expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('Pfeifenkopfschlüssel mit Bohrung 9 mm');
-  //     expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('');
-  //     expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('');
-  //     expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe(
-  //       'Debrunner Acifer AG - Befestigung / Werkzeuge'
-  //     );
-  //     expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe(GraphicalTakeoffResources.IGH);
-  //   });
-  // });
+      expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe(GraphicalTakeoffResources.CHSearchItem);
+      expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('Pfeifenkopfschlüssel mit Bohrung 9 mm');
+      expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('');
+      expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('');
+      expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe(
+        'Debrunner Acifer AG - Befestigung / Werkzeuge'
+      );
+      expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe(GraphicalTakeoffResources.IGH);
+    });
+  });
 });

@@ -125,6 +125,8 @@
           (assemblyItemChanged)="onAssemblyItemChanged($event)"
           [isCustomizeAssemblyEnabled]="isCustomizeAssemblyEnabled"
           (addAssemblyItemClicked)="onAddAssemblyItemClicked()"
+          (deleteAssemblyItemClicked)="onDeleteAssemblyItemClicked($event)"
+          [deselectRow]="shouldDeselectRow"
         ></mep-assembly-details>
       </div>
 
@@ -153,15 +155,16 @@
   </ng-template>
 
   <ng-template #panelFooter>
-    <button
-      id="cancelButton" type="button" class="theme-button-secondary cancel-button"
-      (click)="onCancelForm()">
+    <button id="cancelButton" type="button" class="theme-button-secondary cancel-button" (click)="onCancelForm()">
       {{ t('cancel') }}
     </button>
     <button
-      id="submitButton" type="button" class="theme-button-primary submit-button"
+      id="submitButton"
+      type="button"
+      class="theme-button-primary submit-button"
       (click)="onFormSubmit()"
-      [disabled]="submitDisabled">
+      [disabled]="submitDisabled"
+    >
       {{ t('commit') }}
     </button>
   </ng-template>

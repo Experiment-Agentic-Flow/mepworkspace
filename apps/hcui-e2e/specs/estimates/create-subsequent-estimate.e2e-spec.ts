@@ -43,9 +43,7 @@ describe('Create Subsequent Estimate', () => {
 
   afterAll(async () => {
     await _estimatesHelper.DeleteEstimate(_firstEstimate.EstimateName);
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   describe('Estimate Name', () => {
@@ -340,7 +338,6 @@ describe('Create Subsequent Estimate', () => {
     it('US customary units persisted on Cancel', async () => {
       await _estimatesPage.ClickCreateEstimateButton();
       await _createEstimatePage.ClickCancelButton();
-      await browser.sleep(500);
       await _estimatesPage.ClickCreateEstimateButton();
       expect(await _createEstimatePage.GetMeasurementUnitsValue()).toBe(CommonResources.USCustomaryUnits);
     });
