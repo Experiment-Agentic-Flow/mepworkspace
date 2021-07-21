@@ -54,6 +54,11 @@ export const setSelectedLineItemMeasureType = createAction(
   props<{ measureType: string }>()
 );
 
+export const updateSelectedLineItemDescription = createAction(
+  '[EstimateTakeoff] Update Selected Line Item Description',
+  props<{ description: string }>()
+);
+
 export const updateSelectedLineItemQuantity = createAction(
   '[EstimateTakeoff] Update Selected Line Item Quantity',
   props<{ quantity: number }>()
@@ -90,6 +95,11 @@ export const updateAssemblyItem = createAction(
   props<{ assemblyItem: EstimateLineItem }>()
 );
 
+export const deleteAssemblyItem = createAction(
+  '[EstimateTakeoff]  Deleting an Assembly Item',
+  props<{ assemblyItem: EstimateLineItem }>()
+);
+
 const estimateTakeoffActions = union({
   calculateAssemblyPriceLaborSuccess,
   calculateAssemblyPriceLaborFailed,
@@ -106,6 +116,7 @@ const estimateTakeoffActions = union({
   setSelectedLineItem,
   setSelectedLineItemMeasureType,
   toggleAddTakeoffItemSlider,
+  updateSelectedLineItemDescription,
   updateSelectedLineItemQuantity,
   updateLineItemQuantity,
   updateLineItemQuantitySuccess,
@@ -113,6 +124,7 @@ const estimateTakeoffActions = union({
   setSelectedLineItemSize,
   setIsLineItemDescriptionUniqueError,
   updateAssemblyItem,
+  deleteAssemblyItem,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

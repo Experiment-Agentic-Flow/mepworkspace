@@ -58,6 +58,7 @@
     (customItemFormCancelled)="onCancelForm()"
     (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
     (searchReady)="onSearchReady($event)"
+    (createCustomItem)="handleCreateCustomItem()"
   >
   </takeoff-bottom-panel>
 </div>
@@ -80,6 +81,7 @@
   [takeoffMode]="takeoffMode"
   [isServerSideCalculationsEnabled]="isServerSideCalculationsFeatureFlagEnabled$ | async"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
+  (estimateLineItemDescriptionChanged)="onEstimateLineItemDescriptionChanged($event)"
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
   (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
   (estimateLineItemSubmitted)="handleEstimateLineItemFormSubmitted($event)"
@@ -90,7 +92,8 @@
   (sizeChanged)="onSizeChanged($event)"
   (assemblyItemChanged)="onAssemblyItemChanged($event)"
   (addAssemblyItemClicked)="onAddAssemblyItemClicked()"
-  [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ | async"
+  [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ |async"
+  (deleteAssemblyItemClicked)="onDeleteAssemblyItemClicked($event)"
 ></mep-takeoff-add-item>
 
 <mep-manage-work-breakdowns

@@ -46,9 +46,9 @@ import { OrchestrationFacade } from '../orchestration.facade';
 import * as OrchestrationActions from '../orchestration.actions';
 import jwt_decode from 'jwt-decode';
 import { cloneDeep } from 'lodash';
-import { RequestSymbolPoints } from '@hcworkspace/shared/symbol-points/data-access';
-import { RequestSelectedSymbolPointIDs } from '@hcworkspace/shared/settings/data-access';
-import { RequestScales } from '@hcworkspace/shared/scales/data-access'
+import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
+import * as SettingsActions from '@hcworkspace/shared/settings/data-access';
+import * as ScalesActions from '@hcworkspace/shared/scales/data-access';
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
 // The action that marks the completion of this process is the action OrchestrationActions.loginAndCustomerSetupDone. This action should always do the redirection to the estimates page!
@@ -181,7 +181,7 @@ export class LoginOrchestrationEffects {
   @Effect()
   fetchFlags$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.SessionAcquired),
-    mergeMap(() => [new RequestInitialFeatureFlags(), new RequestSymbolPoints(), new RequestSelectedSymbolPointIDs() , new RequestScales()])
+    map(() => new RequestInitialFeatureFlags())
   )
 
   @Effect()
@@ -278,6 +278,24 @@ export class LoginOrchestrationEffects {
   @Effect()
   loadAnnotationsTemplateError$ = this.actions$.pipe(
     ofType(annotationsActions.loadAnnotationsTemplateError),
+    map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
+  );
+
+  @Effect()
+  loadSymbolPoints$ = this.actions$.pipe(
+    ofType(SymbolPointsActions.loadSymbolPointsSuccess, SymbolPointsActions.loadSymbolPointsFailure),
+    map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
+  );
+
+  @Effect()
+  LoadSelectedSymbolPointIds$ = this.actions$.pipe(
+    ofType(SettingsActions.LoadSelectedSymbolPointIdsSuccess, SettingsActions.LoadSelectedSymbolPointIdsFailure),
+    map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
+  );
+
+  @Effect()
+  LoadScales$ = this.actions$.pipe(
+    ofType(ScalesActions.loadScalesSuccess, ScalesActions.loadScalesError),
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
   );
 

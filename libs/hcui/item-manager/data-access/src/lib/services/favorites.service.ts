@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Catalog, FavoriteItemViewModel} from '@hcworkspace/data-models/estimate-models';
-import { Guid } from 'guid-typescript';
 import { ItemManagerFacade } from '../+state/item-manager.facade';
-
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root'
@@ -10,6 +9,7 @@ import { ItemManagerFacade } from '../+state/item-manager.facade';
 export class FavoritesService {
   constructor(
     private itemManagerFacade: ItemManagerFacade,
+    private stateService: StateService
   ) {
   }
 
@@ -59,18 +59,21 @@ export class FavoritesService {
   }
 
   private createLuckinsUkFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
-    const favoriteListItem: FavoriteItemViewModel = <any>{
-        sourceId: searchItemData.tsiItemCode,
-        source: Catalog.Luckins,
-        sortOrder: sortOrder,
-        description: searchItemData.description,
-        manufacturer: searchItemData.manufacturer,
-        catalogNumber: searchItemData.catalogueNumber,
-        itemType: "",
-        size: searchItemData.size,
-      }
-  
-      this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
+    this.stateService.getLuckinsItemDetails(searchItemData.tsiItemCode)
+      .subscribe((luckinsFitting: any) => {
+
+        const favoriteListItem: FavoriteItemViewModel = <any>{
+          sourceId: searchItemData.tsiItemCode,
+          source: Catalog.Luckins,
+          sortOrder: sortOrder,
+          description: searchItemData.description,
+          manufacturer: searchItemData.manufacturer,
+          catalogNumber: searchItemData.catalogueNumber,
+          itemType: luckinsFitting.basicDetails.product,
+          size: searchItemData.size,
+        }
+        this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
+      });
   }
 
   private createLuckinsIGHFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {

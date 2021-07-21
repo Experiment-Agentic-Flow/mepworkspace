@@ -3,6 +3,9 @@ import * as annotationsActions from '@hcworkspace/shared/annotations/data-access
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as MccaActions from '@hcworkspace/hcui/mcaa/data-access';
 import * as OrchestrationAction from './orchestration.actions';
+import * as SettingsAction from '@hcworkspace/shared/settings/data-access';
+import * as SymbolPointsAction from '@hcworkspace/shared/symbol-points/data-access';
+import * as ScalesAction from '@hcworkspace/shared/scales/data-access';
 
 // OrchestrationState is used to manage actions which have to be dispatched based on a feature flag in the login+customer selection process
 // Each action with feature flag is described by the flag name, a typed action that represents the action dispatched in case a flag is true and a flag that indicates if the action was executed (initially set to false)
@@ -27,6 +30,21 @@ export interface OrchestrationPartialState {
 
 export const initialState: OrchestrationState = {
   actionsWithFeatureFlag: [
+    {
+      flag: 'TruEst_LC_Settings',
+      action: SymbolPointsAction.loadSymbolPoints(),
+      isExecuted: false,
+    },
+    {
+      flag: 'TruEst_LC_Settings',
+      action: SettingsAction.LoadSelectedSymbolPointIds(),
+      isExecuted: false,
+    }, 
+    {
+      flag: 'TruEst_LC_Settings',
+      action: ScalesAction.loadScales(),
+      isExecuted: false,
+    },    
     {
       flag: 'TruEst_MCAA_Labor',
       action: MccaActions.authenticateMcaaTokenOnLogin(),
