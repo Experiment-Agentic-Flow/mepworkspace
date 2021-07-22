@@ -28,6 +28,11 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       name: 'canvasSettings.userSettings',
       disabled: false,
       template: 'canvasSettings'
+    },
+    {
+      name: 'scalesList.scales',
+      disabled: false,
+      template: 'scalesList'
     }
   ];
 
@@ -35,6 +40,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   polarSettings$: Observable<PolarSettings>;
   canvasSettingsData: CanvasSettings;
   polarSettingsData: PolarSettings;
+  popupVisible: boolean;
 
   constructor(private sharedSettingsFacade: SharedSettingsFacade) {
     this.canvasSettings$ = this.sharedSettingsFacade.canvasSettings$;

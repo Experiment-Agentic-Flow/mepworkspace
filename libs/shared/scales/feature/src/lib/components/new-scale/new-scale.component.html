@@ -1,0 +1,74 @@
+<div class="new-scale">
+    <form [formGroup]="createScaleForm">
+        <div class="row">
+            <div class="form-group col-md-6">
+                <dx-text-box placeholder="Name" formControlName="name"></dx-text-box>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-6">
+                <dx-number-box
+                    format="#,##0.00"
+                    formControlName="screenLength"
+                    placeholder="Screen Length" >
+                </dx-number-box>
+             </div>
+             <div class="form-group col-md-6">
+                <ng-select
+                    [items]="screenLengths"
+                    [placeholder]="Units"
+                    [addTag]="true"
+                    [selectOnTab]="true"
+                    addTagText=""
+                    formControlName="screenLengthUnits"
+                    name="Units"
+                    class="disable-arrow disable-dropdown"
+                    [clearable]="false"
+                    [searchable]="false">
+                </ng-select>
+             </div>
+             <div class="form-group col-md-6">
+                <dx-number-box
+                    format="#,##0.00"
+                    formControlName="drwaingLength"
+                    placeholder="Drwaing length" >
+                </dx-number-box>
+             </div>
+             <div class="form-group col-md-6">
+                <ng-select
+                    [items]="drawingLengths"
+                    [placeholder]="Units"
+                    [addTag]="true"
+                    [selectOnTab]="true"
+                    addTagText=""
+                    formControlName="drawingLengthUnits"
+                    name="Units"
+                    class="disable-arrow disable-dropdown"
+                    [clearable]="false"
+                    [searchable]="false">
+                </ng-select>
+            </div>
+        </div>
+        <div class="buttons-section">
+            <div class="scale-button">
+                <dx-button
+                    stylingMode="contained"
+                    text="Close"
+                    type="normal"
+                    [width]="120"
+                    (onClick)="onClose($event)">
+                </dx-button>  
+            </div>
+            <div class="scale-button">
+                <dx-button
+                    stylingMode="contained"
+                    text="Create Scale"
+                    type="default"
+                    [width]="120"
+                    [disabled]="submitDisabled"
+                    (onClick)="onCreateScale($event)">
+                </dx-button>  
+            </div>
+        </div>
+    </form>
+</div>

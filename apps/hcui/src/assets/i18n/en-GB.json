@@ -1643,5 +1643,11 @@
   "symbolPoints": {
     "symbolPoints": "Symbol Points",
     "applyChanges": "Apply Changes"
-  }
+  },
+  "scalesList": {
+    "scales": "Scales",
+    "name": "Name",
+    "screenLength": "Screen Length",
+    "drawingLength": "Drawing Length"
+   }
 }
