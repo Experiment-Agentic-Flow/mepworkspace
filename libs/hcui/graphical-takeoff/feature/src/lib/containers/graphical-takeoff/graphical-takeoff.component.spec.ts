@@ -2102,7 +2102,7 @@ describe('GraphicalTakeoffComponent', () => {
         measureType: 'count',
         isAssembly: true,
         children: [<any>{ itemDescription: 'child item', drawingName: 'drawing' }],
-        annotationGroupId: 'current-annotation-group-id',
+        annotationGroupId: null,
       };
       const mockWbsNode = <any>{
         id: 'nodeId',
@@ -2121,6 +2121,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(commitTakeoffSpy).toHaveBeenCalled();
       expect(addEstimateItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode);
+      expect(mockEstimateLineItem.annotationGroupId).toBeNull();
     });
 
     it('should submit the estimate line item assembly form', () => {
@@ -2145,12 +2146,13 @@ describe('GraphicalTakeoffComponent', () => {
 
       const commitTakeoffSpy = spyOn(component, 'commitTakeoff');
       const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
-      component.currentAnnotation = <any>{ id: 'current-annotation-group-id', annotations: [{ id: 'annotation-id' }] };
+      component.currentAnnotation = <any>{ id: 'new-annotation-group-id', annotations: [{ id: 'annotation-id' }] };
 
       component.handleEstimateLineItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: mockWbsNode });
 
       expect(commitTakeoffSpy).toHaveBeenCalled();
       expect(addEstimateItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode);
+      expect(mockEstimateLineItem.annotationGroupId).toEqual('new-annotation-group-id');
     });
   })
 
