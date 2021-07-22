@@ -55,7 +55,6 @@ import { AccessGuard } from './services/guards/access.guard';
 import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { CanvasFrameworkResolver } from '@hcworkspace/canvas';
 import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
-import { settingsRoutes } from '@hcworkspace/shared/settings/feature';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -377,7 +376,8 @@ const appRoutes: Routes = [
   },
   {
     path: 'graphical-takeoff/settings',
-    children: [...settingsRoutes],
+    loadChildren: () => 
+      import('@hcworkspace/shared/settings/feature').then((m) => m.SharedSettingsFeatureModule),
     data: { featureFlagGuard: { name: 'TruEst_LC_Settings', redirectTo: 'estimates' } },
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
   },

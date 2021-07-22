@@ -2,6 +2,7 @@ import { Component, Input, OnChanges, EventEmitter, Output, SimpleChanges } from
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { PolarSettings } from '@hcworkspace/data-models/estimate-models';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-polar-settings',
@@ -18,13 +19,13 @@ export class PolarSettingsComponent implements OnChanges {
     { value: 22.5, label: '22.5° (0, 22.5, 45, 67.5, 90)' },
     { value: 30, label: '30° (0, 30, 60, 90)' },
     { value: 45, label: '45° (0, 45, 90)' },
-    { value: 90, label: '90° (0, 90 only)' }
+    { value: 90, label: '90° (0, 90 ' + this.translocoService.translateObject('settings.polarSettings.only') + ')' }
   ];
 
   @Input() polarSettingsViewModel: PolarSettings;
   @Output() polarSettingsChanged: EventEmitter<any> = new EventEmitter();
 
-  constructor(public formBuilder: FormBuilder) { }
+  constructor(public formBuilder: FormBuilder, private translocoService: TranslocoService) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.polarSettingsViewModel?.currentValue) {
