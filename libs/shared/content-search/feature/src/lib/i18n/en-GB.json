@@ -11,11 +11,11 @@
             "searchTermRequired": "Search term is required"
         },
         "searchResults": {
-            "noResultsText": "No results found"
-        },
-        "beginYourSearch": {
-          "title": "Begin Your Search",
-          "message": "Use category drilldowns or a keyword to begin searching"
+            "noResultsText": "No results found",
+            "beginYourSearch": {
+                "title": "Begin Your Search",
+                "message": "Use category drilldowns or a keyword to begin searching"
+            }
         }
     }
 }

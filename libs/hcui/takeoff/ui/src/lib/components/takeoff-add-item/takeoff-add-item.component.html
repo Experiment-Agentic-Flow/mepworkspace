@@ -23,9 +23,31 @@
       <div class="takeoff-item-detail" id="itemDescription">
         <div class="takeoff-item-detail-title">
           {{ t(estimateLineItem?.isAssembly ? 'assemblyDescription' : 'itemDescription') }}
+          <span *ngIf="estimateLineItem?.isAssembly && isCustomizeAssemblyEnabled" class="dx-field-item-required-mark">&nbsp;*</span>
         </div>
-        <div class="takeoff-item-detail-content">{{ estimateLineItem?.itemDescription }}</div>
+        <div *ngIf="estimateLineItem?.isAssembly && isCustomizeAssemblyEnabled; else notAssembly" class="takeoff-item-detail-edit">
+          <textarea
+            id="assemblyDescription"
+            class="theme-input"
+            name="assemblyDescription"
+            formControlName="assemblyDescriptionFormControl"
+            [placeholder]="t('assemblyDescription')"
+            title="{{ assemblyDescriptionControl.value }}"
+            [class.invalid]="assemblyDescriptionControl.errors"
+            maxlength="100"
+            clearButton
+            (focusout)="endEditAssemblyDescription()"
+          >
+          </textarea>
+          <div class="theme-input-error-message" *ngIf="assemblyDescriptionControl.errors && assemblyDescriptionControl.errors.required">
+            {{ t('descriptionRequired') }}
+          </div>
+        </div>
+        <ng-template #notAssembly>
+          <div class="takeoff-item-detail-content">{{ estimateLineItem?.itemDescription }}</div>
+        </ng-template>
       </div>
+
       <div class="takeoff-item-detail" id="catalogNumber">
         <div class="takeoff-item-detail-title">{{ t('catalogNumber') }}</div>
         <div class="takeoff-item-detail-content">{{ catalogNumber }}</div>
@@ -103,6 +125,8 @@
           (assemblyItemChanged)="onAssemblyItemChanged($event)"
           [isCustomizeAssemblyEnabled]="isCustomizeAssemblyEnabled"
           (addAssemblyItemClicked)="onAddAssemblyItemClicked()"
+          (deleteAssemblyItemClicked)="onDeleteAssemblyItemClicked($event)"
+          [deselectRow]="shouldDeselectRow"
         ></mep-assembly-details>
       </div>
 
@@ -131,15 +155,16 @@
   </ng-template>
 
   <ng-template #panelFooter>
-    <button
-      id="cancelButton" type="button" class="theme-button-secondary cancel-button"
-      (click)="onCancelForm()">
+    <button id="cancelButton" type="button" class="theme-button-secondary cancel-button" (click)="onCancelForm()">
       {{ t('cancel') }}
     </button>
     <button
-      id="submitButton" type="button" class="theme-button-primary submit-button"
+      id="submitButton"
+      type="button"
+      class="theme-button-primary submit-button"
       (click)="onFormSubmit()"
-      [disabled]="submitDisabled">
+      [disabled]="submitDisabled"
+    >
       {{ t('commit') }}
     </button>
   </ng-template>

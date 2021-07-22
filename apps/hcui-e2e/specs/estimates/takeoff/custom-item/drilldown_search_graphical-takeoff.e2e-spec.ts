@@ -23,21 +23,16 @@ describe('Item Manager drilldown search for custom item in graphical takeoff', (
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
-      await browser.sleep(3000);
     }
   });
 
   afterEach(async () => {
     await _itemManagerHelper.Cleanup();
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
-  afterAll(async () => {    
-    await browser.sleep(3000);
+  afterAll(async () => {
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   describe('Create custom item and drill down to search for it in graphical takeoff for United States companies', () => {

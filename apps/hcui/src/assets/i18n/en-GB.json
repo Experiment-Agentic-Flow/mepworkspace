@@ -481,7 +481,7 @@
         "totalIndirectLaborCost": "Total Indirect Labour Cost",
         "deleteIndirectLabor": "Delete Indirect Labour"
       },
-      "backToLabor":"Bact to Labour"
+      "backToLabor": "Back To Labour"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Add Sub-contractor Group",
@@ -738,7 +738,10 @@
       "addAssemblyItem": "Add Assembly Item",
       "deleteAssemblyItem": "Delete Assembly Item",
       "selectRowToDelete": "To delete an item, select a row first",
-      "listCannotBeEmpty": "Assembly item list cannot be empty"
+      "listCannotBeEmpty": "Assembly item list cannot be empty",
+      "deleteItemFromAssembly": "Delete item from assembly?",
+      "delete": "Yes, Delete",
+      "descriptionRequired": "Description is required"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
@@ -764,7 +767,11 @@
     "footer": {
       "nextSummary": "Next: Summary"
     },
-    "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing."
+    "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing.",
+    "assemblyItemSearch": {
+      "title": "Add Item to Assembly",
+      "add": "Add"
+    }
   },
   "source": {
     "ItemLibrary": "Item Library",
@@ -1219,7 +1226,8 @@
     "itemDescriptionPlaceholder": "Enter Description",
     "itemNameRequired": "Description is required",
     "catalogNumber": "Catalogue Number",
-    "catalogNumberPlaceholder": "Enter catalogue number"
+    "catalogNumberPlaceholder": "Enter catalogue number",
+    "itemDescriptionMustBeUnique": "Please enter a unique item description"
   },
   "itemDetails": {
     "detailsSectionHeader": "Details",
@@ -1631,5 +1639,9 @@
     "polarAngles": "Polar Angles",
     "polarCountEnabled": "Turn Polar Mode off while counting",
     "polarAngleRequired": "Polar Angle is required"
+  },
+  "symbolPoints": {
+    "symbolPoints": "Symbol Points",
+    "applyChanges": "Apply Changes"
   }
 }

@@ -1,5 +1,6 @@
+import { Menu } from './../menu/menu';
 import { AfterViewInit, Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
-import { Menu } from '../menu/menu';
+import { MenuOptions } from '../menu/menu-options';
 
 @Component({
   selector: 'mep-app-menu',
@@ -7,7 +8,7 @@ import { Menu } from '../menu/menu';
   styleUrls: ['./app-menu.component.scss'],
 })
 export class AppMenuComponent implements OnInit, AfterViewInit {
-  @Input() menu: Menu[];
+  @Input() menuOptions: MenuOptions;
   @Input('activeMenuItem') set activeMenuItem(value: string) {
     this.activeItem = value;
     setTimeout(() => {
@@ -17,16 +18,18 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
 
   activeItem: string;
   expanded = false;
-  @ViewChild('menuNavigation') menuNavigation;
-
   constructor() {}
 
   ngOnInit(): void {}
   ngAfterViewInit() {
     this.setDefaultActiveElement();
   }
+
   toggleExpanded = () => {
     this.expanded = !this.expanded;
+    setTimeout(() => {
+      this.setDefaultActiveElement();
+    }, 300);
   };
 
   setDefaultActiveElement() {
@@ -43,9 +46,11 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
         break;
       case 'takeoff':
         this.setActiveElement(document.getElementById('menuTakeoff'));
+
         break;
       case 'ticksheet':
         this.setActiveElement(document.getElementById('menuTicksheet'));
+
         break;
       case 'graphical-takeoff':
         this.setActiveElement(document.getElementById('menuGraphicalTakeoff'));
@@ -64,39 +69,58 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
 
       case 'mycontent':
         this.setActiveElement(document.getElementById('menuMycontent'));
+        this.expanded = false;
         break;
       case 'sites':
         this.setActiveElement(document.getElementById('menuSites'));
+        this.expanded = false;
         break;
       case 'contacts':
         this.setActiveElement(document.getElementById('menuContacts'));
+        this.expanded = false;
         break;
       case 'labor':
-        //this.setActiveElement(document.getElementById('menuLabor'));
-        this.setActiveElement(document.getElementById('menuCloseout'));
+        if (this.expanded) {
+          this.setActiveElement(document.getElementById('menuLabor'));
+        } else {
+          this.setActiveElement(document.getElementById('menuCloseout'));
+        }
         break;
       case 'general-expenses':
-        //this.setActiveElement(document.getElementById('menuGeneralExpenses'));
-        this.setActiveElement(document.getElementById('menuCloseout'));
+        if (this.expanded) {
+          this.setActiveElement(document.getElementById('menuGeneralExpenses'));
+        } else {
+          this.setActiveElement(document.getElementById('menuCloseout'));
+        }
         break;
 
       case 'rental-equipment':
-        //this.setActiveElement(document.getElementById('menuRentalEquipment'));
-        this.setActiveElement(document.getElementById('menuCloseout'));
+        if (this.expanded) {
+          this.setActiveElement(document.getElementById('menuRentalEquipment'));
+        } else {
+          this.setActiveElement(document.getElementById('menuCloseout'));
+        }
         break;
       case 'sub-contractors':
-        //this.setActiveElement(document.getElementById('menuSubContractors'));
-        this.setActiveElement(document.getElementById('menuCloseout'));
+        if (this.expanded) {
+          this.setActiveElement(document.getElementById('menuSubContractors'));
+        } else {
+          this.setActiveElement(document.getElementById('menuCloseout'));
+        }
         break;
       case 'final-pricing':
-        //this.setActiveElement(document.getElementById('menuFinalPricing'));
-        this.setActiveElement(document.getElementById('menuCloseout'));
+        if (this.expanded) {
+          this.setActiveElement(document.getElementById('menuFinalPricing'));
+        } else {
+          this.setActiveElement(document.getElementById('menuCloseout'));
+        }
         break;
       case 'closeout':
         this.setActiveElement(document.getElementById('menuCloseout'));
         break;
     }
   }
+
   setActiveElement(element: Element) {
     const active = document.getElementsByClassName('menu-active')[0];
     if (active) {

@@ -61,4 +61,11 @@ describe('EstimateTakeoff Selectors', () => {
 
     expect(result).toEqual(['size']);
   });
+
+  it("getIsLineItemDescriptionUniqueError() should return the value for isLineItemDescriptionUniqueError'", () => {
+    const storeState = { estimateTakeoff:{isLineItemDescriptionUniqueError: true}};
+    const result = estimateTakeoffQuery.getIsLineItemDescriptionUniqueError(storeState);
+
+    expect(result).toEqual(true);
+  });
 });
