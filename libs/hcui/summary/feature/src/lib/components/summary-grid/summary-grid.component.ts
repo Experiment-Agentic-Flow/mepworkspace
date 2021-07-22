@@ -43,14 +43,15 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   groupByColumns$;
-  private isAlive = true;
-  private priceUpdateItems: { [key: string]: boolean } = {};
-  private updatePropertyName = '';
-  private requestOptions: SummaryRequestOptions = {
+  requestOptions: SummaryRequestOptions = {
     estimateId: undefined,
     authorizationToken: undefined,
   };
+  private isAlive = true;
+  private priceUpdateItems: { [key: string]: boolean } = {};
+  private updatePropertyName = '';
   private isColumnFilterActive = false;
+  
   constructor(
     private stateService: StateService,
     private gridConfigFactory: SummaryGridConfigFactory,

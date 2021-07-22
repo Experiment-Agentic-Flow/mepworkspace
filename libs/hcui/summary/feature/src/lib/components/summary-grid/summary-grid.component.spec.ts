@@ -1165,7 +1165,7 @@ describe('SummaryGridComponent', () => {
       };
       fixture.componentInstance.ngOnInit();
 
-      fixture.componentInstance.isAlive = false;
+      fixture.componentInstance.ngOnDestroy();
       filterSubject.next(['netPrice', '=', '0']);
 
       expect(component.mepGrid.dxGrid.instance.filter).toHaveBeenCalledTimes(1);
