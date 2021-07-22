@@ -71,8 +71,6 @@ export class HangersUiClientService {
       body: { key: distributionContext.key }
     };
 
-    alert("Distribituin succesfully started for session id: " + sessionId);
-
     return this.httpService.executeRequest<Ticket>(request);
   }
 

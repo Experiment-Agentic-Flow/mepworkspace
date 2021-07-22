@@ -24,12 +24,12 @@ export class HangersStatusEffects {
     map(([action, storeState]) => {
       alert("Start checking the poll distribution status");
       alert('Check Distribution status progress status' + storeState.progressStatus);
-      if (storeState.progressStatus === 'Poll') {
+      //if (storeState.progressStatus === 'Poll') {
         alert('Check Distribution status');
         this.clientService
           .getDistributionStatus(storeState.sessionId)
           .subscribe(status => {
-            console.log('Distribution status: ' + status);
+            alert("Received distribution status:" + status)
             if (status === 'Succeeded') {
               this.store$.dispatch(statusActions.PollDistributionSuccess());
             } else if (status === 'InProgress' || status === 'Created') {
@@ -38,16 +38,16 @@ export class HangersStatusEffects {
                 500
               );
             } else if (status === 'Failed') {
-              console.error('Distribution failed!');
+              alert('Distribution failed!');
               this.store$.dispatch(statusActions.PollDistributionCanceled());
             }
           });
-      } else if (storeState.progressStatus === 'Start') {
-        setTimeout(
-          () => this.store$.dispatch(statusActions.PollDistributionStatus()),
-          500
-        );
-      }
+      // } else if (storeState.progressStatus === 'Start') {
+      //   setTimeout(
+      //     () => this.store$.dispatch(statusActions.PollDistributionStatus()),
+      //     500
+      //   );
+      // }
 
       return statusActions.PollDistributionProgress();
     })

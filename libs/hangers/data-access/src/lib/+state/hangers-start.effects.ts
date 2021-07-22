@@ -51,15 +51,15 @@ export class HangersStartEffects {
         //   .pipe(take(1))
         //   .subscribe(s => (sessionId = s.sessionId));
 
-        //   let progressStatus: string = null;
+          let progressStatus: string = null;
 
-        //   this.store$
-        //     .select(getHangersState)
-        //     .pipe(take(1))
-        //     .subscribe(s => (progressStatus = s.progressStatus));
+          this.store$
+            .select(getHangersState)
+            .pipe(take(1))
+            .subscribe(s => (progressStatus = s.progressStatus));
     
         //  alert("Distribution succesfully started for session id: " + sessionId);
-        //  alert("Progress status: " + progressStatus);
+          alert("Progress status: " + progressStatus);
          
         return statusActions.PollDistributionStatus();
       })
