@@ -1665,15 +1665,30 @@ describe('GraphicalTakeoffComponent', () => {
     expect(stateService.updateSelectedLineItemQuantity).toHaveBeenCalledWith(2);
   });
 
-  it('getMeasureType() should return estimate item measure type or custom item measure type based on takeoff mode', () => {
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    component.estimateLineItem = <any>{ id: 'estimate-item-id', measureType: 'count' };
-    component.newCustomItem = <any>{ id: 'custom-item-id', measureType: 'length' };
-    component.takeoffMode = TakeoffMode.NewCustomItem;
+  describe('getMeasureType()', () => {
+    [TakeoffMode.Favorites, TakeoffMode.ContentSearch, TakeoffMode.ExistingCustomItem].forEach(takeoffMode => {
+      it(`should return estimate item measure type when takeoff mode is ${TakeoffMode[takeoffMode]}`, () => {
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        component.estimateLineItem = <any>{ measureType: 'count' };
+        component.takeoffMode = takeoffMode;
+    
+        const result = component.getMeasureType();
 
-    const expectedMeasureType = component.getMeasureType();
-    expect(expectedMeasureType).toEqual(component.newCustomItem.measureType);
+        expect(result).toEqual('count');
+      });
+    });
+
+    it('should return custom item measure type when takeoff mode is NewCustomItem', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.newCustomItem = <any>{ measureType: 'length' };
+      component.takeoffMode = TakeoffMode.NewCustomItem;
+  
+      const result = component.getMeasureType();
+
+      expect(result).toEqual('length');
+    });
   });
 
   describe('getItemId', () => {
