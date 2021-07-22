@@ -30,7 +30,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       template: 'canvasSettings'
     },
     {
-      name: 'scalesList.scales',
+      name: 'scalesFeature.scalesList.scales',
       disabled: false,
       template: 'scalesList'
     }

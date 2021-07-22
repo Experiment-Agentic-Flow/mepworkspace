@@ -11,16 +11,10 @@ import { SettingsManagementComponent } from './containers/settings-management/se
 import { CanvasSettingsComponent } from './components/canvas-settings/canvas-settings.component';
 import { PolarSettingsComponent } from './components/polar-settings/polar-settings.component';
 import { SharedScalesFeatureModule } from '@hcworkspace/shared/scales/feature';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SymbolPointsManagementComponent } from './components/symbol-points-management/symbol-points-management.component';
 import {  DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, DxCheckBoxModule} from 'devextreme-angular';
-export const settingsRoutes: Route[] = [
-  {
-    path: '', component: SettingsManagementComponent,
-    resolve: {
-      SettingsResolverService
-    }
-  }
-];
+import { SettingsRoutingModule } from './settings-routing.module.ts';
 
 @NgModule({
   imports: [
@@ -29,6 +23,8 @@ export const settingsRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     TranslocoModule, 
+    SettingsRoutingModule,
+    TranslocoLocaleModule.init(),
     UtilsCommonModule,
     DxDataGridModule,
     NgSelectModule,

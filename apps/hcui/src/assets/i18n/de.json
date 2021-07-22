@@ -1643,12 +1643,6 @@
   "symbolPoints": {
     "symbolPoints": "[Symbol Points]",
     "applyChanges": "[Apply Changes]"
-  },
-  "scalesList": {
-    "scales": "Massstäbe",
-     "name": "Name",
-     "screenLength": "Bildschirmlänge",
-     "drawingLength": "Zeichnungslänge"
-    }
   }
+}
 
