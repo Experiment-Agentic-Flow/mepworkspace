@@ -227,6 +227,7 @@
   "newSummary": {
     "loadSummaryError": "Failed to load items",
     "grid": {
+      "noDataClearFiltersText": "There are no items to display. Clear the filters.",
       "noDataText1": "There are no items to display. Go to",
       "noDataTextNavigateLink": "Takeoff",
       "noDataText2": "to add items.",
