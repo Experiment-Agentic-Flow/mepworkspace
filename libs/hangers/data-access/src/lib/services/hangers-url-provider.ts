@@ -7,7 +7,7 @@ import { HangersState } from '../+state/hangers.reducer';
 import { Store } from '@ngrx/store';
 import { take } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
-import { getHangersState } from '../+state/hangers.selectors';
+import { getHangersState, getPlatformURL } from '../+state/hangers.selectors';
 
 @Injectable()
 export class HangerURLProvider extends URLProvider {
@@ -16,12 +16,14 @@ export class HangerURLProvider extends URLProvider {
   }
 
   public getURL(): string {
-    let url: string = null;
+    // let url: string = null;
+    // alert("getUrl - 1 phase" + url);
+ 
+    //   this.store.select(getPlatformURL).subscribe((value: string) => {
+    //     url = value;
+    //   });
+    // alert("getUrl - 2 phase" + url);
 
-    this.store
-      .select(getHangersState)
-      .pipe(take(1))
-      .subscribe(s => (url = s.platformURL));
-    return url;
+    return "https://api-stg.trimble.com/t/trimble.com/mep-networkmodel-dev/1.0/calculation/api/v1";
   }
 }

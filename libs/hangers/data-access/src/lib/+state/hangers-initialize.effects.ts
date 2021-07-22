@@ -59,31 +59,17 @@ export class HangersInitializeEffects {
       )
     )
   );
-
+    
   initDistribution = createEffect(() =>
     this.action$.pipe(
       ofType(HangersInitializeActions.InitDistribution),
       withLatestFrom(this.store$.select(store => store.hangers)),
       concatMap(([_, storeState]) => {
-        return this.configService.getDefaultUrl(this.configService.getParamsFromUrl('platform')).pipe(
+        return this.configService.getDefaultUrl("dev").pipe(
           map(platformUrl => {
-            if (storeState.accessToken === '' || storeState.sessionId === '' || storeState.calculationKey === '') {
+            if (storeState.calculationKey === '' || typeof storeState.calculationKey === 'undefined') {
               const params = new Map<string, any>([
-                [
-                  'accessToken',
-                  {
-                    required: true,
-                    value: this.configService.getParamsFromUrl('access_token')
-                  }
-                ],
-                [
-                  'sessionId',
-                  {
-                    required: true,
-                    value: this.configService.getParamsFromUrl('session_id')
-                  }
-                ],
-                ['distributionKey', { required: true, value: 'CALC-HANGERS-EN12056' }]
+                ['distributionKey', { required: true, value: 'CALC-HANGERS' }]
               ]);
 
               const nullParams = Array.from(params)
@@ -92,10 +78,8 @@ export class HangersInitializeEffects {
               if (nullParams.length > 0) {
                 return HangersInitializeActions.InitDistributionFailure({ nullParams });
               }
-
+              alert('Initialize Succesfully');
               return HangersInitializeActions.InitDistributionSuccess({
-                accessToken: params.get('accessToken').value,
-                sessionId: params.get('sessionId').value,
                 distributionKey: params.get('distributionKey').value,
                 platformURL: platformUrl
               });
@@ -114,17 +98,18 @@ export class HangersInitializeEffects {
     )
   );
 
-  initDistributionSuccess = createEffect(() =>
-    this.action$.pipe(
-      ofType(HangersInitializeActions.InitDistributionSuccess),
-      withLatestFrom(this.store$.select(store => store.hangers)),
-      map(([_, storeState]) => {
-        if (storeState.hangersOptionsLoaded) {
-          return HangersPrepareActions.LoadUserPreferences();
-        } else {
-          return HangersPrepareActions.PollUploadModelStatus();
-        }
-      })
-    )
-  );
+  // initDistributionSuccess = createEffect(() =>
+  //   this.action$.pipe(
+  //     ofType(HangersInitializeActions.InitDistributionSuccess),
+  //     withLatestFrom(this.store$.select(store => store.hangers)),
+  //     map(([_, storeState]) => {
+  //       if (storeState.hangersOptionsLoaded) {
+  //         return HangersPrepareActions.LoadUserPreferences();
+  //       } else {
+  //         alert("Checking the upload status");
+  //         return HangersPrepareActions.PollUploadModelStatus();
+  //       }
+  //     })
+  //   )
+  // );
 }

@@ -11,6 +11,7 @@ import { HangersUiUrlService } from './hangers-ui-url.service';
 import { URLProvider } from './url.provider';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { DistributionContext } from '../models/distribution-context.model';
 
 @Injectable({
   providedIn: 'root'
@@ -45,15 +46,34 @@ export class HangersUiClientService {
   //   return this.httpService.executeRequest<any[]>(request).pipe(map(res => this.createElement(res)));
   // }
 
-  public getCalculationStatus(sessionId: string): Observable<string> {
+
+  public getDistributionStatus(sessionId: string): Observable<string> {
     const baseUrl = this.configservice.getURL();
-    const url = baseUrl + '/' + 'ui/' + sessionId + '/status';
+    const url = baseUrl + '/' + 'sessions/' + sessionId + '/status';
     const request: HttpRequest = {
       httpMethod: HttpMethod.GET,
       path: url,
       body: null
     };
     return this.httpService.executeRequest<string>(request);
+  }
+
+  public startCalculation(
+    sessionId: string,
+    distributionContext: DistributionContext
+  ): Observable<Ticket> {
+    const baseUrl = this.configservice.getURL();
+    const url = baseUrl + '/' + 'sessions/' + sessionId + '/calculate';
+    alert("Creating a POST request to start calculation for: " + url);
+    const request: HttpRequest = {
+      httpMethod: HttpMethod.POST,
+      path: url,
+      body: { key: distributionContext.key }
+    };
+
+    alert("Distribituin succesfully started for session id: " + sessionId);
+
+    return this.httpService.executeRequest<Ticket>(request);
   }
 
   public getTicketFromSession(sessionId: string): Observable<Ticket> {

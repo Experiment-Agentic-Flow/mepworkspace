@@ -14,6 +14,7 @@ import { ClientController } from '../services/client-controller';
 import { HangersPropertiesClientService } from '../services/hangers-properties-client.service';
 import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import * as prepareActions from './hangers-prepare.actions';
+import * as startActions from './hangers-start.actions';
 import { IssueTypes } from '../models/issue-types.model';
 
 @Injectable()
@@ -55,26 +56,18 @@ export class HangersPrepareEffects {
     )
   );
 
-  loadUserPreferencesSuccess = createEffect(() =>
-    this.action$.pipe(
-      ofType(prepareActions.LoadUserPreferencesSuccess),
-      withLatestFrom(this.store$.select(store => store.hangers)),
-      map(() => {
-        return prepareActions.PollUploadModelStatus();
-      })
-    )
-  );
 
   pollUploadModelStatus = createEffect(() =>
     this.action$.pipe(
       ofType(prepareActions.PollUploadModelStatus),
       map(() => {
+    
         if (!this.controller.isAvailable()) {
+          alert("Controller unaivailable");
           return prepareActions.PollUploadModelStatusSuccess();
         }
-
         const transferStatus = this.controller.getTransferStatus();
-
+        alert("Status code from Revit Upload:" + transferStatus.returnCode);
         if (transferStatus.returnCode === ReturnCodes.Failed) {
           const issues: Issue[] = [
             {
@@ -121,7 +114,9 @@ export class HangersPrepareEffects {
     this.action$.pipe(
       ofType(prepareActions.PollUploadModelStatusSuccess),
       map(() => {
-        return prepareActions.StartPreCheck();
+        const sessionId = this.controller.getSessionId();
+        alert("Calculation will be started");
+        return startActions.StartDistribution({sessionId})
       })
     )
   );
@@ -160,7 +155,7 @@ export class HangersPrepareEffects {
       ofType(prepareActions.PollCheckStatus),
       withLatestFrom(this.store$.select(store => store.hangers)),
       map(([_, storeState]) => {
-        this.uiClient.getCalculationStatus(storeState.sessionId).subscribe(status => {
+        this.uiClient.getDistributionStatus(storeState.sessionId).subscribe(status => {
           if (status === 'Succeeded') {
             this.store$.dispatch(prepareActions.RunCheckFinished());
             return;

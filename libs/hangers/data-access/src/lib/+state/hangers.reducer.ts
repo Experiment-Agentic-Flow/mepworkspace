@@ -8,6 +8,7 @@ import { Issue } from '../models/issue.model';
 import { Table } from '../models/table.model';
 import { HarcodedUserTables } from '../repositories/harcoded-user-tables.repository';
 import * as HangersInitializeActions from './hangers-initialize.actions';
+import * as HangersStatusActions from './hangers-status.actions';
 
 export const HANGERS_FEATURE_KEY = 'hangers';
 
@@ -62,13 +63,39 @@ const reducerHangers = createReducer(
   initialHangersState,
   on(
     HangersInitializeActions.InitDistributionSuccess,
-    (state, { accessToken, sessionId, distributionKey, platformURL }) => {
+    (state, { distributionKey, platformURL }) => {
+      return {
+        ...state,
+        distributionKey: distributionKey,
+        platformURL,
+      };
+    }
+  ),
+  on(
+    HangersStatusActions.PollDistributionSuccess,
+    (state) => {
+      return {
+        ...state,
+        progressStatus: "Succeded",
+      };
+    }
+  ),
+  on(
+    HangersStatusActions.PollDistributionCanceled,
+    (state) => {
+      return {
+        ...state,
+        progressStatus: "Canceled",
+      };
+    }
+  ),
+  on(
+    HangersInitializeActions.InitPlaceDistributionSuccess,
+    (state, { accessToken, sessionId}) => {
       return {
         ...state,
         accessToken,
         sessionId,
-        distributionKey: distributionKey,
-        platformURL,
       };
     }
   ),
