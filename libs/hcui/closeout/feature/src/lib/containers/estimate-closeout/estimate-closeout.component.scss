@@ -1,11 +1,13 @@
 .closeout-container {
   box-shadow: 0 1px 1px 0 rgba(54, 53, 69, 0.26), 0 1px 1px 0 rgba(54, 53, 69, 0.16);
-  height: 100%;
+  height: calc(100% - 72px);
+  overflow-y: scroll;
+  overflow-x: hidden;
 }
 
 .closeout-wrapper {
   position: relative;
-  padding-top: 24px;
+  margin: 0 -24px;
 }
 
 .footer-title {
@@ -79,7 +81,4 @@
 
 .footer {
   position: absolute !important;
-  left: -24px;
-  right: -24px;
-  width: auto;
 }
