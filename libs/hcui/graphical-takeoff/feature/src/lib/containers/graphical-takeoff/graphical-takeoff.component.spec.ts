@@ -2090,6 +2090,38 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.takeoffMode).toEqual(TakeoffMode.NewCustomItem);
       });
     });
+  });
+
+  describe('handleEstimateLineItemFormSubmitted',() => {
+    it('should allow for currentAnnotation being null', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const mockEstimateLineItem = <any>{
+        id: 'estimate-item-id',
+        itemDescription: 'Item',
+        quantity: 1,
+        measureType: 'count',
+        isAssembly: true,
+        children: [<any>{ itemDescription: 'child item', drawingName: 'drawing' }],
+        annotationGroupId: 'current-annotation-group-id',
+      };
+      const mockWbsNode = <any>{
+        id: 'nodeId',
+        nodeName: 'wbsNode',
+      };
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const commitTakeoffSpy = spyOn(component, 'commitTakeoff');
+      const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+      component.currentAnnotation = null;
+
+      component.handleEstimateLineItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: mockWbsNode });
+
+      expect(commitTakeoffSpy).toHaveBeenCalled();
+      expect(addEstimateItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode);
+    });
 
     it('should submit the estimate line item assembly form', () => {
       const stateService: StateService = TestBed.inject(StateService);
@@ -2120,7 +2152,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(commitTakeoffSpy).toHaveBeenCalled();
       expect(addEstimateItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode);
     });
-  });
+  })
 
   it('updateAnnotationGroup should call updateAnnotationGroup on the graphicalTakeoffFacade', () => {
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
