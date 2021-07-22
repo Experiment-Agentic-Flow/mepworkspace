@@ -222,7 +222,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         replaceNoDataSpan.append(takeoffLink);
         replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText2')}`);
       }
-      setTimeout(() => noDataSpan.html(replaceNoDataSpan), 10);
+      setTimeout(() => noDataSpan.html(replaceNoDataSpan), 100);
     }
   }
 
