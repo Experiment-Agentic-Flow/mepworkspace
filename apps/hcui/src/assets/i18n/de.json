@@ -227,6 +227,7 @@
   "newSummary": {
     "loadSummaryError": "Fehler beim Laden von Artikeln",
     "grid": {
+      "noDataClearFiltersText": "Keine Artikel zum Anzeigen vorhanden. Löschen Sie die Filter.",
       "noDataText1": "Keine Artikel zum Anzeigen vorhanden. Wechseln Sie zu",
       "noDataTextNavigateLink": "Stückliste",
       "noDataText2": "und fügen Sie Artikel hinzu",

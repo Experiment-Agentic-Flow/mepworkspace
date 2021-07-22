@@ -462,7 +462,7 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('No Data Text', () => {
-    it('should prepare no data text on window resize', fakeAsync(() => {
+    it('should re-draw the customized no data message when the window is resized', fakeAsync(() => {
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
       translateSpy.withArgs('newSummary.grid.noDataText1').and.returnValue('noDataText1');
@@ -494,7 +494,7 @@ describe('SummaryGridComponent', () => {
       expect(noDataSpan.innerText).toEqual('noDataText1 noDataTextNavigateLink noDataText2');
     }));
 
-    it('should prepare no data text on content ready', fakeAsync(() => {
+    it('should replace the default no data text with customized message that includes a link to takeoff when there is no data', fakeAsync(() => {
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
       translateSpy.withArgs('newSummary.grid.noDataText1').and.returnValue('noDataText1');
@@ -527,7 +527,7 @@ describe('SummaryGridComponent', () => {
       expect(noDataSpan.innerText).toEqual('noDataText1 noDataTextNavigateLink noDataText2');
     }));
 
-    it('should navigate to takeoff when click link from no data text', fakeAsync(() => {
+    it('should navigate to takeoff when the no data link is clicked', fakeAsync(() => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
 
@@ -565,7 +565,7 @@ describe('SummaryGridComponent', () => {
       expect(router.navigate).toHaveBeenCalledWith(['/takeoff']);
     }));
 
-    it('should not show the no data text when grid have items', () => {
+    it('should not show the customized no data message when the grid has items', () => {
       const grid = document.createElement('div');
       const contentReadyEventArgs = <any>{
         component: {
@@ -586,6 +586,78 @@ describe('SummaryGridComponent', () => {
 
       expect(grid.innerHTML).toEqual('');
     });
+
+    it('should replace the default no data text with a customized message when filters are applied', fakeAsync(() => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translocoService, 'translate');
+      translateSpy.withArgs('newSummary.grid.noDataClearFiltersText').and.returnValue('noDataFilterText');
+      translateSpy.and.callThrough();
+      const grid = document.createElement('div');
+      const noDataSpan = document.createElement('span');
+      noDataSpan.className = 'dx-datagrid-nodata';
+      grid.append(noDataSpan);
+      const contentReadyEventArgs = <any>{
+        component: {
+          element() {
+            return grid;
+          },
+          totalCount() {
+            return 0;
+          },
+        },
+      };
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const optionChangedArgs = <any>{
+        fullName: 'columns[0].filterValue',
+        value: 100
+      };
+      mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
+      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+
+      tick(100);
+
+      expect(noDataSpan.innerText).toEqual('noDataFilterText');
+    }));
+
+    it('should NOT replace the default no data text with a customized message when filters are no longer applied', fakeAsync(() => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translocoService, 'translate');
+      translateSpy.withArgs('newSummary.grid.noDataClearFiltersText').and.returnValue('noDataFilterText');
+      translateSpy.and.callThrough();
+      const grid = document.createElement('div');
+      const noDataSpan = document.createElement('span');
+      noDataSpan.className = 'dx-datagrid-nodata';
+      grid.append(noDataSpan);
+      const contentReadyEventArgs = <any>{
+        component: {
+          element() {
+            return grid;
+          },
+          totalCount() {
+            return 0;
+          },
+        },
+      };
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const optionChangedArgs = <any>{
+        fullName: 'columns[0].filterValue',
+        value: null
+      };
+      mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
+      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+
+      tick(100);
+
+      expect(noDataSpan.innerText).not.toEqual('noDataFilterText');
+    }));
   });
 
   describe('Discount Multiplier Editing', () => {
