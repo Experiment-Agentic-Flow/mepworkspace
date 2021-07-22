@@ -465,9 +465,9 @@ describe('SummaryGridComponent', () => {
     it('should re-draw the customized no data message when the window is resized', fakeAsync(() => {
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('newSummary.grid.noDataText1').and.returnValue('noDataText1');
+      translateSpy.withArgs('newSummary.grid.noDataText1_of_2').and.returnValue('noDataText1');
       translateSpy.withArgs('newSummary.grid.noDataTextNavigateLink').and.returnValue('noDataTextNavigateLink');
-      translateSpy.withArgs('newSummary.grid.noDataText2').and.returnValue('noDataText2');
+      translateSpy.withArgs('newSummary.grid.noDataText2_of_2').and.returnValue('noDataText2');
       translateSpy.and.callThrough();
 
       const grid = document.createElement('div');
@@ -497,9 +497,9 @@ describe('SummaryGridComponent', () => {
     it('should replace the default no data text with customized message that includes a link to takeoff when there is no data', fakeAsync(() => {
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('newSummary.grid.noDataText1').and.returnValue('noDataText1');
+      translateSpy.withArgs('newSummary.grid.noDataText1_of_2').and.returnValue('noDataText1');
       translateSpy.withArgs('newSummary.grid.noDataTextNavigateLink').and.returnValue('noDataTextNavigateLink');
-      translateSpy.withArgs('newSummary.grid.noDataText2').and.returnValue('noDataText2');
+      translateSpy.withArgs('newSummary.grid.noDataText2_of_2').and.returnValue('noDataText2');
       translateSpy.and.callThrough();
       const grid = document.createElement('div');
       const noDataSpan = document.createElement('span');
@@ -533,9 +533,9 @@ describe('SummaryGridComponent', () => {
 
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('newSummary.grid.noDataText1').and.returnValue('noDataText1');
+      translateSpy.withArgs('newSummary.grid.noDataText1_of_2').and.returnValue('noDataText1');
       translateSpy.withArgs('newSummary.grid.noDataTextNavigateLink').and.returnValue('noDataTextNavigateLink');
-      translateSpy.withArgs('newSummary.grid.noDataText2').and.returnValue('noDataText2');
+      translateSpy.withArgs('newSummary.grid.noDataText2_of_2').and.returnValue('noDataText2');
       translateSpy.and.callThrough();
 
       const grid = document.createElement('div');

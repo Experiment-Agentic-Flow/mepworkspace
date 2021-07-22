@@ -209,7 +209,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataClearFiltersText')}`);
       }
       else {
-        replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText1')} `);
+        replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText1_of_2')} `);
 
         const takeoffLink = document.createElement('a');
         takeoffLink.id = 'noDataSpanTakeoffLink';
@@ -221,7 +221,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
           this.router.navigate(['/takeoff']);
         };
         replaceNoDataSpan.append(takeoffLink);
-        replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText2')}`);
+        replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText2_of_2')}`);
       }
       setTimeout(() => noDataSpan.html(replaceNoDataSpan), 100);
     }
