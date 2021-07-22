@@ -31,9 +31,11 @@ export class EstimateTakeoffEffects {
             );
             return EstimateTakeoffActions.createLineItemSuccess({ item });
           }),
-          catchError(() => {
+          catchError((err) => {
             this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
-            return of(EstimateTakeoffActions.estimateTakeoffError());
+            return err.status === 409
+              ? of(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }))
+              : of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )
       )
@@ -86,7 +88,11 @@ export class EstimateTakeoffEffects {
 
   calculateAssemblyPriceLabour$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.updateSelectedLineItemQuantity, EstimateTakeoffActions.updateAssemblyItem),
+      ofType(
+        EstimateTakeoffActions.updateSelectedLineItemQuantity,
+        EstimateTakeoffActions.updateAssemblyItem,
+        EstimateTakeoffActions.deleteAssemblyItem
+      ),
       withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$),
       filter(([action, selectedEstimateLineItem]) => selectedEstimateLineItem.isAssembly),
       switchMap(([action, selectedEstimateLineItem]) => {

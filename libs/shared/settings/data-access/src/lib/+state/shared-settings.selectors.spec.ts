@@ -17,13 +17,19 @@ describe('SharedSettingsDataAccess Selectors', () => {
               angleInterval: 45,
             }
           }
-        }
-      }
+        },
+        selectedSymbolPointIds: ['1','2'],
+        loadedSelectedSymbolPointIds: true,
+        loadedupdatedSymbolPointIds: true
+      },
     };
     storeStateNotLoaded = {
       sharedSettings: {
         userAppSettings: null 
-      }
+      },
+      selectedSymbolPointIds: null,
+      loadedSelectedSymbolPointIds: false,
+      loadedupdatedSymbolPointIds: false
     };
   });
 
@@ -49,6 +55,36 @@ describe('SharedSettingsDataAccess Selectors', () => {
 
   it('should call getPolarSettings when user app settings is null or undefined', () => {
     const result = sharedSettingsQuery.getPolarSettings(storeStateNotLoaded);
+    expect(result).toBeUndefined();
+  });
+
+  it("getSelectedSymbolPointIds should return all selected symbol IDs", () => {
+    const result = sharedSettingsQuery.getSelectedSymbolPointIds(storeState);
+    expect(result).toEqual(['1','2']);
+  });
+
+  it('should call getSelectedSymbolPointIds when all selected symbol IDs are null or undefined', () => {
+    const result = sharedSettingsQuery.getSelectedSymbolPointIds(storeStateNotLoaded);
+    expect(result).toBeUndefined();
+  });
+
+  it("getSelectedSymbolPointIdsStatus should return true", () => {
+    const result = sharedSettingsQuery.getSelectedSymbolPointIdsStatus(storeState);
+    expect(result).toEqual(true);
+  });
+
+  it("updatedSymbolPointIdsStatus should return true", () => {
+    const result = sharedSettingsQuery.updatedSymbolPointIdsStatus(storeState);
+    expect(result).toEqual(true);
+  });
+
+  it("updatedSymbolPointIds should return all updated symbol IDs", () => {
+    const result = sharedSettingsQuery.updatedSymbolPointIds(storeState);
+    expect(result).toEqual(['1','2']);
+  });
+
+  it('should call updatedSymbolPointIds when all updated symbol IDs are null or undefined', () => {
+    const result = sharedSettingsQuery.updatedSymbolPointIds(storeStateNotLoaded);
     expect(result).toBeUndefined();
   });
 

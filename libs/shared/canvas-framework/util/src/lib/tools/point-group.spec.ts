@@ -1,4 +1,6 @@
 import ActiveCanvas from '../+state/active-canvas';
+import { ActiveKeys } from '../+state/active-keys';
+import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
@@ -22,6 +24,8 @@ describe('Point Group Tool', () => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     
     ActiveTool.tool.name = 'pointGroup';
+    ActiveKeys.keys.activeCode = -1;
+    ActiveMode.mode.name = 'Select';
     PointGroupTool.bindToolPointGroup();
 
     spyOnAllFunctions(CallbackHandler);

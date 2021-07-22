@@ -17,7 +17,7 @@ import { addOrRemoveReadOnlyCSS, MEPColumnOptions, rowSelectorColumn } from './o
 import { MEPTemplateDirective } from './templates/mep-template.directive';
 import { MEPGridOptions } from './options/grid-options';
 import * as $ from 'jquery';
-import { dxDataGridColumn } from 'devextreme/ui/data_grid';
+import dxDataGrid, { dxDataGridColumn } from 'devextreme/ui/data_grid';
 import { dxToolbarOptions } from 'devextreme/ui/toolbar';
 
 @Component({
@@ -61,6 +61,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit() {
     this.dxGrid.instance.on('contentReady', this.onContentReady);
+    this.dxGrid.instance.on('cellClick', this.onCellClick);
   }
 
   /**
@@ -152,8 +153,20 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   }
 
   onToolbarItemClicked(e) {
-    if(this.gridOptions.toolbarOptions.toolbarItemClicked) {
+    if (this.gridOptions.toolbarOptions.toolbarItemClicked) {
       this.gridOptions.toolbarOptions.toolbarItemClicked(e);
     }
   }
+
+  onCellClick = (e: { component: dxDataGrid; column: dxDataGridColumn; rowIndex: number }) => {
+    const gridInstance = e.component.instance();
+    if (
+      e.column.dataField === rowSelectorColumn.dataField &&
+      gridInstance.getSelectedRowKeys().length === 1 &&
+      gridInstance.getSelectedRowKeys()[0] === gridInstance.getKeyByRowIndex(e.rowIndex)
+    ) {
+      gridInstance.clearSelection();
+      gridInstance.repaintRows([e.rowIndex]);
+    }
+  };
 }
