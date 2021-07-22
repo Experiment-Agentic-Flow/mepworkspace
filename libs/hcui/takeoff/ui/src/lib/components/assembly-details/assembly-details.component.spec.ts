@@ -92,6 +92,7 @@ describe('AssemblyDetailsComponent', () => {
     expect(component.gridOptions.noDataText).toEqual('No assembly items found.');
     expect(component.gridOptions.keyExpr).toEqual('id');
     expect(component.gridOptions.selection.showRowSelector).toEqual(true);
+    expect(component.gridOptions.repaintChangesOnly).toEqual(true);
   });
 
   it('ngOnChanges should set the gridOptions dataSource', () => {
