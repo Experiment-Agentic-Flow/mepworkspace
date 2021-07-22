@@ -6,7 +6,6 @@ import {
   ActiveArea,
   AreaType,
   CustomItemFormModel,
-  ItemManagerChildComponent,
   ItemManagerFacade,
   ItemManagerObject,
   Origin,
@@ -21,6 +20,8 @@ import { distinctUntilChanged, filter, takeWhile, withLatestFrom } from 'rxjs/op
 import * as _ from 'lodash';
 import { StateService } from '../../application-services/state.service';
 import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
+import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({
   selector: 'mep-item-manager-item-list',
@@ -60,6 +61,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   selectedItemId: string;
   sidePanelOpen = false;
   selectedItem: CustomItemFormModel;
+  toolbarItems: MEPToolbarItem[];
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,

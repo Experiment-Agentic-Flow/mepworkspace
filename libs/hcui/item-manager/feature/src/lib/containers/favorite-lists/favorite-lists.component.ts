@@ -1,9 +1,9 @@
 import { Component, OnInit, EventEmitter, ViewChild, OnDestroy, ElementRef } from '@angular/core';
-import { AreaType, ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
+import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { CompanySettings, DiscriminatorIndustry, Region, ContentLanguage } from '@hcworkspace/data-models/estimate-models';
 import {
   MEPGridComponent,
@@ -24,6 +24,7 @@ import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { Router } from '@angular/router';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 
 @Component({
   selector: 'mep-favorite-lists',
@@ -56,7 +57,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   jsonFiles: FavoriteViewModel[];
   numberOfFiles = 0;
   filesLoadCompleted$ = new BehaviorSubject<FavoriteViewModel[]>([]);
-
+  menuItemDisabled$ = new BehaviorSubject(true);
 
   constructor(
     private translocoService: TranslocoService,
@@ -75,8 +76,6 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.favouriteListsLoaded$.subscribe((isLoaded) => {
       this.isDataLoaded = isLoaded;
     });
-
-    this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
 
     this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
       if (customer && customer.accountId) {
@@ -120,19 +119,16 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       createToolbarItem({
         ...defaultDeleteToolbarItem,
         tooltipText: this.getDeleteItemTooltip(),
-        options: {
-          isSeedData: this.selectedFavoriteList?.isSeedData
-        }
-      }),
+        disableItem$: this.menuItemDisabled$
+     }),
       createToolbarItem({
         ...defaultEditToolbarItem,
         tooltipText: this.getEditItemTooltip(),
-        options: {
-          isSeedData: this.selectedFavoriteList?.isSeedData
-        }
+        disableItem$: this.menuItemDisabled$
       }),
       createToolbarItem({
         ...defaultCreateToolbarItem,
+        disableItem$: this.menuItemDisabled$,
         text: this.translocoService.translate('itemManager.favorites.createList'),
       }),
     ] as MEPToolbarItem[];
@@ -147,7 +143,6 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
           actionName: 'importList'
         });
       }
-      this.itemManagerFacade.setToolbarItems(this.toolbarItems);
     });
   }
 
@@ -239,8 +234,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       list$: this.favouriteLists$,
       duplicateNameErrorMessage: this.translocoService.translate('itemManager.favorites.duplicateNameMessage'),
     };
-
-    this.setToolbarItems(); // clear toolbar selected button state
+   
   }
 
   editItem() {
@@ -276,7 +270,6 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       list$: this.favouriteLists$,
       duplicateNameErrorMessage: this.translocoService.translate('itemManager.favorites.duplicateNameMessage'),
     };
-    this.setToolbarItems(); // clear toolbar selected button state
   }
 
   setupContentLanguageSelection(selectedFavorite: FavoriteViewModel) {
@@ -304,8 +297,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       const deleteDialog = this.confirmationDialog.deleteConfirmation();
       deleteDialog.then((dialogResult: any) => {
         if (dialogResult) {
-          this.itemManagerFacade.deleteFavoriteList(this.selectedFavoriteList.id);
-          this.setToolbarItems(); // clear toolbar selected button state
+          this.itemManagerFacade.deleteFavoriteList(this.selectedFavoriteList.id);         
           this.clearSelectedItem(true);
         }
       });
@@ -322,13 +314,12 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.itemManagerFacade.addFavoriteList(favorite);
     this.modal.instance.hide();
     // new item should be selected but isn't, clearSelectedItem() here to disable the toolbar until we fix HON-10389
-    this.setToolbarItems();
+    
     this.clearSelectedItem(true);
   }
 
   modalHide(data) {
     this.modal.instance.hide();
-    this.setToolbarItems();
   }
 
   onModalHidden(event) {
@@ -455,10 +446,11 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     if (favoriteList?.length > 0) {
       this.itemManagerFacade.setSelectedItem(favoriteList[0].id);
       this.selectedFavoriteList = favoriteList[0];
-      this.setToolbarItems();
     } else {
       this.clearSelectedItem(true);
     }
+   
+    this.menuItemDisabled$.next(this.selectedFavoriteList?.isSeedData ?? false);
   }
 
   clearSelectedItem(internalCall = false): void {
@@ -470,10 +462,6 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
 
     this.mepGrid?.dxGrid?.instance?.deselectAll();
     this.selectedFavoriteList = null;
-    // ensure create button is clickable and buttons are enabled/disabled
-    setTimeout(() => {
-      this.setToolbarItems();
-    }, 100);
   }
 
   ngOnDestroy(): void {
