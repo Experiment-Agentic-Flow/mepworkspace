@@ -1,0 +1,28 @@
+<div id="scales-container" [mepBusy]="!isScalesLoading$ | async" [mepBusySize]="'large'">
+  <mep-grid id="scalesListGrid" [gridOptions]="gridOptions"></mep-grid>
+</div>
+<div>
+  <div class="col-sm-10 text-right">
+    <dx-button
+      stylingMode="contained"
+      text="Create Scale"
+      type="normal"
+      [width]="120"
+      (onClick)="createScale($event)">
+    </dx-button>          
+  </div>
+</div>
+<dx-popup [width]="400"
+  [height]="350"
+  [showTitle]="true"
+  title="Create a New Scale"
+  [dragEnabled]="false"
+  [closeOnOutsideClick]="false"
+  [showCloseButton]="false"
+  container=".dx-viewport"
+  [(visible)]="popupVisible">
+<div>
+  <mep-new-scale (createScaleSaved)="onScaleCreated()" (createScaleCanceled)="onCreateScaleCanceled()"></mep-new-scale>
+  <!-- *ngIf="isCreateScalePopupVisible$ | async" [scaleViewModel]="scaleViewModel" (saved)="onScaleCreated()" (canceled)="onCreateScaleCanceled()" -->
+</div>
+</dx-popup> 
