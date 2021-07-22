@@ -57,11 +57,6 @@ describe('ManageWorkBreakdownsComponent', () => {
     },
   };
 
-  const nodeName = 'nodeName';
-  const id = 'id';
-  const customerForestId = 'customerForestId';
-  const regionIndustryReferenceTreeId = 'regionIndustryReferenceTreeId';
-
   let wbsNodeEmpty: WbsNode;
 
   let wbsNode: WbsNode;
@@ -87,15 +82,15 @@ describe('ManageWorkBreakdownsComponent', () => {
 
   beforeEach(() => {
     wbsNodeEmpty = <any>{
-      nodeName: nodeName,
+      nodeName: 'nodeName',
       treeId: '',
       treeName: '',
     };
     wbsNode = {
-      id: id,
-      nodeName: nodeName,
-      treeId: regionIndustryReferenceTreeId,
-      forestId: customerForestId,
+      id: 'id',
+      nodeName: 'nodeName',
+      treeId: 'regionIndustryReferenceTreeId',
+      forestId: 'customerForestId',
       deleted: false,
     };
     fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
@@ -213,7 +208,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
       const component = fixture.componentInstance;
       const wbsNodeNew: WbsNode = <WbsNode>{
-        forestId: 'forestId2',
+        forestId: customerForestId,
         treeId: 'treeId2',
         id: 'nodeId2',
         nodeName: 'Area 5',
@@ -654,7 +649,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(component.isNewRowValid).toEqual(isValid);
   });
 
-  describe('onSaveWbs() ', () => {
+  describe('onSavingWbs() ', () => {
     it('should remove the node from nodesToBeDeleted if that node was previously marked as deleted', () => {
       const nodes: WbsNode[] = [wbsNode];
 
@@ -665,7 +660,7 @@ describe('ManageWorkBreakdownsComponent', () => {
           {
             type: 'insert',
             data: {
-              nodeName: nodeName,
+              nodeName: 'nodeName',
             },
           },
         ],
