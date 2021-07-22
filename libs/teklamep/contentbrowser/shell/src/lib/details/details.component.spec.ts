@@ -35,7 +35,7 @@ describe('DetailsComponent', () => {
   };
   const mockedFilterProperties = {
     manufacturers: ['mockedManufacturer'],
-    category: 'mockedCategory',
+    discipline: 'mockedDiscipline',
     componentGroup: 'mockedGroup',
     productType: 'mockedProductType',
     productSeries: 'mockedProductSeries',
