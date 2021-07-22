@@ -109,4 +109,15 @@ export class StateHandler {
       throw e;
     }
   }
+
+  public async GetAnnotationPropertyValue(key: string, index: number = 0) {
+    try {
+      return await browser.executeScript(
+        "return JSON.parse(window.localStorage.getItem('annotations')).annotationGroup[" + index + '].' + key + ';'
+      );
+    } catch (e) {
+      throw e;
+    }
+  };
+  
 }
