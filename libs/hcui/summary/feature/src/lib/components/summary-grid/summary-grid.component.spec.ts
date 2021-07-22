@@ -587,7 +587,7 @@ describe('SummaryGridComponent', () => {
       expect(grid.innerHTML).toEqual('');
     });
 
-    it('should replace the default no data text with a customized message when filters are applied', fakeAsync(() => {
+    it('should replace the default no data text with a customized message when filters are applied to ANY column', fakeAsync(() => {
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
       translateSpy.withArgs('newSummary.grid.noDataClearFiltersText').and.returnValue('noDataFilterText');
@@ -612,7 +612,7 @@ describe('SummaryGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const optionChangedArgs = <any>{
-        fullName: 'columns[0].filterValue',
+        fullName: 'columns[13].filterValue',
         value: 100
       };
       mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
@@ -1189,7 +1189,7 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('Sorting', () => {
-    it('should maintain the position of the row being edited when sorting on column(s) with non-distinct values', () => {
+    it('should maintain the position of the row being edited when sorting on ANY column(s) with non-distinct values', () => {
       const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
       spyOnProperty(columnDefinitions, 'itemId', 'get').and.returnValue({
         dataField: 'itemId',
@@ -1210,7 +1210,7 @@ describe('SummaryGridComponent', () => {
       // Act
       const instance = { columnOption: jasmine.createSpy('columnOption') };
       const args = <any>{
-        fullName: 'columns[0].sortOrder',
+        fullName: 'columns[13].sortOrder',
         component: {
           instance: () => instance,
         },
