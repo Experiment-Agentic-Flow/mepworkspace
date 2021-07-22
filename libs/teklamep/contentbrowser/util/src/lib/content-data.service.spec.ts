@@ -266,13 +266,13 @@ describe('ContentDataService', () => {
       {
         id: 'test_1',
         product: {
-          productType: 'Ball Valve',
+          type: 'Ball Valve',
         },
       },
       {
         id: 'test_2',
         product: {
-          productType: 'Valves',
+          type: 'Valves',
         },
       },
     ];
