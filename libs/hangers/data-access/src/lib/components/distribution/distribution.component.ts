@@ -9,6 +9,7 @@ import { DistributionTableService } from '../../services/distribution-table.serv
 import { HangersState } from '../../+state/hangers.reducer';
 import { getDistributionPreferences, getTablePreferences, getTables } from '../../+state/hangers.selectors';
 import { InitDistribution } from '../../+state/hangers-initialize.actions';
+import { PollUploadModelStatus } from '../../+state/hangers-prepare.actions';
 import { select, Store } from '@ngrx/store';
 import { BehaviorSubject } from 'rxjs';
 
@@ -36,10 +37,10 @@ export class DistributionComponent implements OnInit {
     this.getTable();
     this.getAllTables();
     this.setPreferences();
-    this.initializeDistribution();
+    this.initializeKeyDistribution();
   }
 
-  initializeDistribution(){
+  initializeKeyDistribution(){
     this.store.dispatch(InitDistribution());
   }
   
@@ -92,6 +93,8 @@ export class DistributionComponent implements OnInit {
   onPresetChange(event) {
     this.table = this.tables.find((tb) => tb.id === event.value);
     this.table = JSON.parse(JSON.stringify(this.table));
+    this.store.dispatch(PollUploadModelStatus());
+
   }
 
   menuItems(event) {

@@ -32,14 +32,15 @@ import { DxDataGridModule, DxTreeListModule} from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { LoadingSpinnerComponent } from './components/loading-spinner/loading-spinner.component';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { HangersStatusEffects } from './+state/hangers-status.effects';
+import { HangersStartEffects } from './+state/hangers-start.effects';
 
 @NgModule({
   imports: [
     CommonModule,
     HttpClientModule,
     TeklamepSharedButtonModule,
-    EffectsModule.forFeature([HangersInitializeEffects]),
-    EffectsModule.forFeature([HangersPrepareEffects]),
+    EffectsModule.forFeature([HangersInitializeEffects, HangersPrepareEffects, HangersStatusEffects, HangersStartEffects]),
     StoreModule.forFeature(fromHangers.HANGERS_FEATURE_KEY, fromHangers.hangersReducer),
     DistributionServiceClientModule.forRoot(HangersTokenProvider, HangerURLProvider),
     BrowserModule,
@@ -54,9 +55,9 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
     ReactiveFormsModule,
     DxDataGridModule,
     DxTreeListModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
     // EffectsModule.forRoot([HangersInitializeEffects]), // todo
-    // EffectsModule.forRoot([HangersPrepareEffects])
+    //EffectsModule.forRoot([HangersPrepareEffects])
   ],
   declarations: [
     FooterComponent,
