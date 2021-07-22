@@ -35,7 +35,6 @@ describe('Full screen takeoff, Commit assemblies tests', () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await browser.sleep(1500);
-            //await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
             await new DrawingPage().clickContinueWithoutDrawingButton();
             await browser.sleep(1500);
             await new EstimateTakeoffPage().clickSearchButton();

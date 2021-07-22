@@ -127,6 +127,7 @@ describe('Full screen takeoff, Search', () => {
         it('should commit a custom item list to audit trail', async () => {
             await browser.sleep(2000);
             await new ItemManagerHelper().NavigateToMyContent();
+            await new ItemManagerHelper().DeleteAllItemListsDisplayed();
             await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
             await new ItemManagerHelper().CreateCustomItem(
                 CompanySettingsResources.UK_Company,
@@ -283,6 +284,7 @@ describe('Full screen takeoff, Search', () => {
         it('should commit a custom item list to audit trail', async () => {
             await browser.sleep(2000);
             await new ItemManagerHelper().NavigateToMyContent();
+            await new ItemManagerHelper().DeleteAllItemListsDisplayed();
             await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
             await new ItemManagerHelper().CreateCustomItem(
                 CompanySettingsResources.Swiss_Company,
@@ -338,7 +340,7 @@ describe('Full screen takeoff, Search', () => {
         });
     });
 
-    describe('US Company - Full screen takeoff, Search', () => {
+    describe('US Electrical Company - Full screen takeoff, Search', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'Search-NewFullscreenTakeoff', 'Search-NewFullscreenTakeoffId');
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
@@ -438,6 +440,7 @@ describe('Full screen takeoff, Search', () => {
         it('should commit a custom item list to audit trail', async () => {
             await browser.sleep(2000);
             await new ItemManagerHelper().NavigateToMyContent();
+            await new ItemManagerHelper().DeleteAllItemListsDisplayed();
             await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
             await new ItemManagerHelper().CreateCustomItem(
                 CompanySettingsResources.US_Company,
@@ -494,7 +497,7 @@ describe('Full screen takeoff, Search', () => {
         });
     });
 
-    describe('US Company - Full screen takeoff, Search', () => {
+    describe('US Mechanical Company - Full screen takeoff, Search', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'Search-NewFullscreenTakeoff', 'Search-NewFullscreenTakeoffId');
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
@@ -594,6 +597,7 @@ describe('Full screen takeoff, Search', () => {
         it('should commit a custom item list to audit trail', async () => {
             await browser.sleep(2000);
             await new ItemManagerHelper().NavigateToMyContent();
+            await new ItemManagerHelper().DeleteAllItemListsDisplayed();
             await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
             await new ItemManagerHelper().CreateCustomItem(
                 CompanySettingsResources.USMech,

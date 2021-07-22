@@ -82,7 +82,7 @@ export class NavigationHelper {
   public async LogonToSite(email: string, password: string) {
     try {
       await this.Logon();
-      await browser.sleep(3000);
+      await browser.sleep(3500);
       await this.LogonHelper.Logon(email, password);
       await browser.sleep(5000);
     } catch (e) {

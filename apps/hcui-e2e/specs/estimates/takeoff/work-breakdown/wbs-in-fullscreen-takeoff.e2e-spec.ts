@@ -239,6 +239,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
     it('verify able to add an Item Library - Custom Item with WBS and add it to audit trail', async () => {
       await browser.sleep(2000);
       await _itemManagerHelper.NavigateToMyContent();
+      await _itemManagerHelper.DeleteAllItemListsDisplayed();
       await _itemManagerHelper.CreateItemList(CustomItemListsResources.CustomItemList2);
       await _itemManagerHelper.CreateCustomItem(
         CompanySettingsResources.CHMech,
@@ -512,6 +513,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
     it('verify able to add an Item Library - Custom Item with WBS and add it to audit trail', async () => {
       await browser.sleep(2000);
       await _itemManagerHelper.NavigateToMyContent();
+      await _itemManagerHelper.DeleteAllItemListsDisplayed();
       await _itemManagerHelper.CreateItemList(CustomItemListsResources.CustomItemList2);
       await _itemManagerHelper.CreateCustomItem(
         CompanySettingsResources.UKMech,
@@ -793,6 +795,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
     it('verify able to add an Item Library - Custom Item with WBS and add it to audit trail', async () => {
       await browser.sleep(2000);
       await _itemManagerHelper.NavigateToMyContent();
+      await _itemManagerHelper.DeleteAllItemListsDisplayed();
       await _itemManagerHelper.CreateItemList(CustomItemListsResources.CustomItemList2);
       await _itemManagerHelper.CreateCustomItem(
         CompanySettingsResources.USElec,
@@ -1138,6 +1141,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
     it('verify able to add an Item Library - Custom Item with WBS and add it to audit trail', async () => {
       await browser.sleep(2000);
       await _itemManagerHelper.NavigateToMyContent();
+      await _itemManagerHelper.DeleteAllItemListsDisplayed();
       await _itemManagerHelper.CreateItemList(CustomItemListsResources.CustomItemList2);
       await _itemManagerHelper.CreateCustomItem(
         CompanySettingsResources.USMech,
