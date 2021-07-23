@@ -10,7 +10,7 @@ import { createGridOptions, createToolbarOptions, MEPGridOptions } from '@hcwork
 })
 export class ScalesSettingsGridConfig {
   options: MEPGridOptions;
-  
+
   constructor(private columnDefinitions: ScalesSettingsGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
@@ -20,11 +20,10 @@ export class ScalesSettingsGridConfig {
 
   public getGridOptions() {
     return this.options;
-    }
+  }
 
   private getGridColumns() {
-    const {name, screenLength, drawingLength } = this.columnDefinitions;
-    return [name, screenLength, drawingLength ];
-    
+    const { name, screenLength, drawingLength } = this.columnDefinitions;
+    return [name, screenLength, drawingLength];
   }
 }

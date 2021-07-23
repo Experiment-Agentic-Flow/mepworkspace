@@ -26,5 +26,5 @@ describe('ScalesService', () => {
       expect(results.length).toBeGreaterThan(0);
     });
   });
-  
+
 });

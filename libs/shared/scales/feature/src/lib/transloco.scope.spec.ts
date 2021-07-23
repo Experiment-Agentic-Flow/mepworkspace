@@ -35,22 +35,25 @@ describe('Shared drawing feature transloco scope', () => {
     it('should override value when US translation called', async () => {
       SharedScalesFeatureModule.overrideTranslations({
         'en-US': {
-          scales: 'Scales'
+          scalesList: {
+            scales: 'Scales'
+          } 
         }
       });
-
       const result = await scopeLoader['en-US']();
-      expect(result.scales).toEqual('Scales');
+      expect(result.scalesList.scales).toEqual('Scales');
     });
 
     it('should not override value when UK translation called', async () => {
       SharedScalesFeatureModule.overrideTranslations({
         'en-US': {
-          scales: 'Scales'
+          scalesList: {
+            scales: 'no Scales'
+          }  
         }
       });
       const result = await scopeLoader['en-GB']();
-      expect(result.scales).not.toEqual('Scales');
+      expect(result.scalesList.scales).not.toEqual('no Scales');
     });
   })
 });
