@@ -5,6 +5,7 @@ import { ScalesActionTypes } from './scales.actions';
 import { map, catchError, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ScalesService } from '../services/scales.service';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 
 
 @Injectable()
@@ -28,4 +29,18 @@ export class ScalesEffects {
     })
   ));
 
+  createScale$ = createEffect(() => this.actions$.pipe(
+    ofType(ScalesActionTypes.createScales),
+    switchMap((payload: Scale) => {
+      return this.scalesService.createScale(payload).pipe(
+        map((data:Scale) => {
+          return ScalesActions.createScalesSuccess({payload: data})
+        }),
+        catchError(_ => {
+          return of(
+            ScalesActions.createScalesError());
+        })
+      )
+    })
+  ))
 }
