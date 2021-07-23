@@ -77,7 +77,6 @@ describe('FavoriteListsComponent', () => {
       favoriteLists$: of(<any>[]),
       setHeader(header: string) {},
       setBreadcrumbs(breadcrumbs: string) {},
-      setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
       selectedItemId$: of(null),
       favoriteListsLoaded$: of(true),
       setIsFavoriteDataLoaded(isLoaded){},
@@ -359,30 +358,6 @@ describe('FavoriteListsComponent', () => {
   });
 
   describe('setToolbarItems', () => {
-    it('should call itemManagerFacade.setToolbarItems', () => {
-      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      const facadeSpy = spyOn(facadeStub, 'setToolbarItems');
-      component.setToolbarItems();
-      expect(facadeSpy).toHaveBeenCalled();
-    });
-
-    it('should call itemManagerFacade.setToolbarItems without importListAction', () => {
-      itemManagerStateServiceStub.importFavourites$ = of(false);
-      const component = fixture.componentInstance;
-      component.setToolbarItems();
-      expect(component.toolbarItems.length).toBe(3);
-    });
-
-    it('should call itemManagerFacade.setToolbarItems with importListAction', () => {
-      itemManagerStateServiceStub.importFavourites$ = of(true);
-      const component = fixture.componentInstance;
-      component.setToolbarItems();
-      expect(component.toolbarItems.length).toBe(4)
-      expect(component.toolbarItems[2]).toEqual(jasmine.objectContaining({
-        template: 'secondaryButtonAction',
-        id: 'importListButton',
-        actionName: 'importList'}));
-    });
 
     it('should get the seed tooltip for edit if isSeedData is true', () => {
       const translateService = TestBed.inject(TranslocoService);
@@ -428,23 +403,16 @@ describe('FavoriteListsComponent', () => {
       expect(translateSpy).toHaveBeenCalledWith('toolbarTemplates.deleteItemTooltip');
     });
 
-    it('should set isSeedData to true on edit and delete templates if isSeedData is true', () => {
+    it('should set disableItem$ on each item to a reference to menuItemDisabled$', () => {
       component.selectedFavoriteList = {isSeedData: true} as any;
 
       component.setToolbarItems();
 
-      expect(component.toolbarItems[0].options.isSeedData).toBeTruthy();
-      expect(component.toolbarItems[1].options.isSeedData).toBeTruthy();
+      expect(component.toolbarItems[0].disableItem$).toEqual(component.menuItemDisabled$);
+      expect(component.toolbarItems[1].disableItem$).toEqual(component.menuItemDisabled$);
+      expect(component.toolbarItems[2].disableItem$).toEqual(component.menuItemDisabled$);
     });
 
-    it('should set isSeedData to false on edit and delete templates if isSeedData is false', () => {
-      component.selectedFavoriteList = {isSeedData: false} as any;
-
-      component.setToolbarItems();
-
-      expect(component.toolbarItems[0].options?.isSeedData).toBeFalsy();
-      expect(component.toolbarItems[1].options?.isSeedData).toBeFalsy();
-    });
   });
 
   describe('ngOnDestroy', () => {
@@ -487,7 +455,6 @@ describe('FavoriteListsComponent', () => {
       const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       component.companyIndustry = "Electrical";
-      const setSpy = spyOn(component, 'setToolbarItems');
       const languageSpy = spyOn(component, 'setupContentLanguageSelection');
 
       component.addItem('');
@@ -507,7 +474,6 @@ describe('FavoriteListsComponent', () => {
       expect(component.modalParameters.list$).toEqual(component.favouriteLists$); //Needs to be changed when favoriteLists$ is reimplemented
       expect(component.modalHeight).toBeTruthy();
       expect(languageSpy).toHaveBeenCalled();
-      expect(setSpy).toHaveBeenCalled();
     });
   });
 
@@ -516,7 +482,7 @@ describe('FavoriteListsComponent', () => {
       const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       component.selectedFavoriteList = <any>{ industry: 'Électricité', name: 'Favorito' };
-      const setSpy = spyOn(component, 'setToolbarItems');
+     
       const languageSpy = spyOn(component, 'setupContentLanguageSelection');
       component.industryList = [{ industry: 'Electrical', localisedIndustry: 'Électricité' }];
 
@@ -537,7 +503,6 @@ describe('FavoriteListsComponent', () => {
       expect(component.modalParameters.list$).toEqual(component.favouriteLists$);
       expect(component.modalHeight).toBeTruthy();
       expect(languageSpy).toHaveBeenCalled();
-      expect(setSpy).toHaveBeenCalled();
     });
   });
 
@@ -675,18 +640,6 @@ describe('FavoriteListsComponent', () => {
       expect(deleteFavoriteSpy).toHaveBeenCalledWith('test');
     });
 
-    it('should call setToolbarItems if dialogResult is true', async () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(true));
-      const toolbarSpy = spyOn(component, 'setToolbarItems');
-
-      component.deleteItem();
-      fixture.detectChanges();
-
-      await fixture.whenStable();
-
-      expect(toolbarSpy).toHaveBeenCalled();
-    });
-
     it('should call clearSelectedItem if dialogResult is true', async () => {
       spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(true));
       const clearSpy = spyOn(component, 'clearSelectedItem');
@@ -709,18 +662,6 @@ describe('FavoriteListsComponent', () => {
       await fixture.whenStable();
 
       expect(deleteFavoriteSpy).not.toHaveBeenCalled();
-    });
-
-    it('should NOT call setToolbarItems if dialogResult is false', async () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.callFake(() => Promise.resolve(false));
-      const toolbarSpy = spyOn(component, 'setToolbarItems');
-
-      component.deleteItem();
-      fixture.detectChanges();
-
-      await fixture.whenStable();
-
-      expect(toolbarSpy).not.toHaveBeenCalled();
     });
 
     it('should NOT call clearSelectedItem if dialogResult is false', async () => {
@@ -786,6 +727,39 @@ describe('FavoriteListsComponent', () => {
       expect(itemManagerFacadeStub.setSelectedItem).toHaveBeenCalledWith('favorite list id');
     });
 
+    it('should set menuItemDisabled$ value to true if isSeedData is true on the selected favorite list', () => {
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            deselectAll(){}
+          }
+        }
+      }
+      component.onFavouriteListSelected(<any>[{ id: 'favorite list id', isSeedData: true }]);
+
+      expect(component.menuItemDisabled$.value).toEqual(true);
+    });
+
+    it('should set menuItemDisabled$ value to false if isSeedData is false on the selected favorite list', () => {
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const component = fixture.componentInstance;
+
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            deselectAll(){}
+          }
+        }
+      }
+      component.onFavouriteListSelected(<any>[{ id: 'favorite list id', isSeedData: false }]);
+
+      expect(component.menuItemDisabled$.value).toEqual(false);
+    });
+
+    
     it('should call clearSelectedItem if the favorite list is empty', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
@@ -831,6 +805,8 @@ describe('FavoriteListsComponent', () => {
 
       expect(component.clearSelectedItem).toHaveBeenCalled();
     });
+
+
   });
 
   describe('clearSelectedItem', () => {
@@ -880,17 +856,6 @@ describe('FavoriteListsComponent', () => {
 
       expect(facadeSpy).not.toHaveBeenCalled();
     });
-
-    it('should call setToolbarItems()', fakeAsync(() => {
-      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      spyOn(facadeStub, 'setSelectedItem');
-      const setToolbarSpy = spyOn(component, 'setToolbarItems');
-
-      component.clearSelectedItem(true);
-      flush();
-
-      expect(setToolbarSpy).toHaveBeenCalled();
-    }));
 
   });
 

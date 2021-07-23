@@ -446,11 +446,10 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     if (favoriteList?.length > 0) {
       this.itemManagerFacade.setSelectedItem(favoriteList[0].id);
       this.selectedFavoriteList = favoriteList[0];
+      this.menuItemDisabled$.next(this.selectedFavoriteList.isSeedData ?? false);
     } else {
       this.clearSelectedItem(true);
     }
-   
-    this.menuItemDisabled$.next(this.selectedFavoriteList?.isSeedData ?? false);
   }
 
   clearSelectedItem(internalCall = false): void {
