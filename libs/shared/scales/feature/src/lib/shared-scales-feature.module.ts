@@ -7,13 +7,12 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { ScalesSettingsComponent } from './components/scales-settings/scales-settings.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+
 @NgModule({
   imports: [
     CommonModule,
     UtilsCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     DxDataGridModule

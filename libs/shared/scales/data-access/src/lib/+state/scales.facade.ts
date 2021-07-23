@@ -4,7 +4,6 @@ import { ScalesPartialState } from "./scales.reducer";
 import * as ScalesActions from './scales.actions';
 import { scalesQuery } from "./scales.selectors";
 
-
 @Injectable()
 export class ScalesFacade {
   scales$ = this.store.select(scalesQuery.getScales);

@@ -25,7 +25,6 @@ describe('ScalesComponent', () => {
           showScrollbar: "",
           mode: "",
           rowRenderingMode: ""
-
         },
         remoteOperations: false,
         paging: {
@@ -38,7 +37,6 @@ describe('ScalesComponent', () => {
         wordWrapEnabled: false,
         hoverStateEnabled: false,
       }
-
     }
   }
 
@@ -49,7 +47,6 @@ describe('ScalesComponent', () => {
         { provide: ScalesFacade, useFactory: () => scalesFacadetub },
         { provide: ScalesSettingsGridConfig, useFactory: () => scalesGridConfigMock }
       ]
-
     })
       .compileComponents();
   });
@@ -63,11 +60,7 @@ describe('ScalesComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-  beforeEach(() => {
-    fixture = TestBed.createComponent(ScalesSettingsComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+
   describe('constructor', () => {
     it('should configure the grid options', () => {
       fixture.detectChanges();
@@ -112,8 +105,7 @@ describe('ScalesComponent', () => {
     fixture.detectChanges();
     scalesFacade.scales$.subscribe(data => {
       expect(component.gridOptions.dataSource).toEqual(data);
-    }
-    )
+    });
   });
 
 });
