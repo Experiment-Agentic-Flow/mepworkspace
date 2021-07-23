@@ -35,7 +35,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   header: string;
   sidePanelOpen = false;
   browserLang: string;
-  toolbarItems: MEPToolbarItem[];
+  
   private activeArea$: Observable<{ id: string; isItemList: boolean; type: AreaType }>;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
 

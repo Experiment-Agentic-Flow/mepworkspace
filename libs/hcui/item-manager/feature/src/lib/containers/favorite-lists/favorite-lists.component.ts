@@ -462,6 +462,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
 
     this.mepGrid?.dxGrid?.instance?.deselectAll();
     this.selectedFavoriteList = null;
+    this.menuItemDisabled$.next(true);
   }
 
   ngOnDestroy(): void {

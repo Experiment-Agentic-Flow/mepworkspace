@@ -9,5 +9,5 @@ export interface ItemManagerChildComponent {
   clearSelectedItem(): void;
   importFiles(): void;
   itemSelected: EventEmitter<any>;
-  toolbarItems: MEPToolbarItem[];
+  toolbarItems?: MEPToolbarItem[];
 }
