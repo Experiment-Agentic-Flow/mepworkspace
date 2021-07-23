@@ -25,9 +25,9 @@ export class HangersStartEffects {
       ofType(startActions.StartDistribution),
       withLatestFrom(this.store$.select(store => store.hangers)),
       concatMap(([_, storeState]) => {
-        alert("startActions.StartDistribution");
+        alert(storeState.calculationKey);
         return this.clientService.startCalculation(storeState.sessionId, {
-          key: storeState.calculationKey,
+          key: 'CALC-HANGERS',
           properties: new Map<string, any>()
         }).pipe(
           map(ticket =>
@@ -44,23 +44,6 @@ export class HangersStartEffects {
       ofType(startActions.StartDistributionSuccess),
       withLatestFrom(this.store$.select(store => store.hangers)),
       map(() => {
-        // let sessionId: string = null;
-
-        // this.store$
-        //   .select(getHangersState)
-        //   .pipe(take(1))
-        //   .subscribe(s => (sessionId = s.sessionId));
-
-          let progressStatus: string = null;
-
-          this.store$
-            .select(getHangersState)
-            .pipe(take(1))
-            .subscribe(s => (progressStatus = s.progressStatus));
-    
-        //  alert("Distribution succesfully started for session id: " + sessionId);
-          alert("Progress status: " + progressStatus);
-         
         return statusActions.PollDistributionStatus();
       })
     )

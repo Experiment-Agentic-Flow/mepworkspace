@@ -47,13 +47,10 @@ export class FooterComponent implements OnInit {
       return;
     }
 
-    alert("Retrive session Id and access token");
-
     this.store.dispatch(HangersInitializeActions.InitPlaceDistributionSuccess({
       accessToken: requestResponse.result.item1,
       sessionId: requestResponse.result.item2
     }));
-    alert("Checking the upload status");
     this.store.dispatch(HangersPrepareActions.PollUploadModelStatus());
   }
 

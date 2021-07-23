@@ -98,18 +98,15 @@ export class HangersInitializeEffects {
     )
   );
 
-  // initDistributionSuccess = createEffect(() =>
-  //   this.action$.pipe(
-  //     ofType(HangersInitializeActions.InitDistributionSuccess),
-  //     withLatestFrom(this.store$.select(store => store.hangers)),
-  //     map(([_, storeState]) => {
-  //       if (storeState.hangersOptionsLoaded) {
-  //         return HangersPrepareActions.LoadUserPreferences();
-  //       } else {
-  //         alert("Checking the upload status");
-  //         return HangersPrepareActions.PollUploadModelStatus();
-  //       }
-  //     })
-  //   )
-  // );
+  initDistributionSuccess = createEffect(() =>
+    this.action$.pipe(
+      ofType(HangersInitializeActions.InitDistributionSuccess),
+      withLatestFrom(this.store$.select(store => store.hangers)),
+      map(([_, storeState]) => {
+        if (storeState.hangersOptionsLoaded) {
+          return HangersPrepareActions.LoadUserPreferences();
+        }
+      })
+    )
+  );
 }

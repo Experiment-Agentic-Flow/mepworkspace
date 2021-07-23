@@ -91,8 +91,6 @@ describe('Initialize Distribution Effects Test', () => {
     // Act
     actions = hot('-a', {
       a: initActions.InitDistributionSuccess({
-        accessToken: 'a',
-        sessionId: 'b',
         distributionKey: 'c',
         platformURL: 'd'
       })
@@ -109,8 +107,6 @@ describe('Initialize Distribution Effects Test', () => {
     // Act
     actions = hot('-a', {
       a: initActions.InitDistributionSuccess({
-        accessToken: 'a',
-        sessionId: 'b',
         distributionKey: 'c',
         platformURL: 'd'
       })
@@ -140,8 +136,6 @@ describe('Initialize Distribution Effects Test', () => {
     // Assert
     const expected = hot('-a', {
       a: initActions.InitDistributionSuccess({
-        accessToken: 'a',
-        sessionId: 'b',
         distributionKey: 'CALC-HANGERS-EN12056',
         platformURL: 'dummy-url.com'
       })
