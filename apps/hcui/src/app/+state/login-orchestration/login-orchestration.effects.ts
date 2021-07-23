@@ -47,7 +47,7 @@ import * as OrchestrationActions from '../orchestration.actions';
 import jwt_decode from 'jwt-decode';
 import { cloneDeep } from 'lodash';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
-import * as SettingsActions from '@hcworkspace/shared/settings/data-access';
+import * as SettingsActions from '@hcworkspace/shared/user-settings/data-access';
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
 // The action that marks the completion of this process is the action OrchestrationActions.loginAndCustomerSetupDone. This action should always do the redirection to the estimates page!
@@ -282,7 +282,7 @@ export class LoginOrchestrationEffects {
 
   @Effect()
   settings$ = this.actions$.pipe(
-    ofType(SettingsActions.LoadSettingsSuccess, SettingsActions.LoadSettingsFailure),
+    ofType(SettingsActions.LoadUserSettingsSuccess, SettingsActions.LoadUserSettingsFailure),
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
   );
 
@@ -294,7 +294,7 @@ export class LoginOrchestrationEffects {
 
   @Effect()
   LoadSelectedSymbolPointIds$ = this.actions$.pipe(
-    ofType(SettingsActions.LoadSelectedSymbolPointIdsSuccess, SettingsActions.LoadSelectedSymbolPointIdsFailure),
+    ofType(SymbolPointsActions.loadSelectedSymbolPointIdsSuccess, SymbolPointsActions.loadSelectedSymbolPointIdsFailure),
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
   );
 

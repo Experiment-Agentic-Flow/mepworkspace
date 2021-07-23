@@ -60,8 +60,7 @@ import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
 import { ActionWithFeatureFlag } from '../orchestration.reducer';
-import { RequestSymbolPoints } from '@hcworkspace/shared/symbol-points/data-access';
-import { RequestSelectedSymbolPointIDs } from '@hcworkspace/shared/settings/data-access';
+
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
 

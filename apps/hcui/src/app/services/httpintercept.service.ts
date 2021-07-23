@@ -61,7 +61,6 @@ export class HttpinterceptService implements HttpInterceptor {
       authToken = this.token;
     }
 
-    // Note: Kept X-Application as mep as this is how it used in APIs
     // Raised HON-9862 sorrounding the removal of the license header on each request.
     // We can deal with the below and any other code cleanup as part of that ticket.
     if (this.license && this.token && !skipLicense && !isConnectRequest) {
@@ -70,7 +69,6 @@ export class HttpinterceptService implements HttpInterceptor {
           Authorization: authToken,
           'x-licenseid': this.license.id,
           'Accept-Language': currentLang,
-          "X-Application": "mep",
         },
       });
     } else if (this.token) {
@@ -78,7 +76,6 @@ export class HttpinterceptService implements HttpInterceptor {
         setHeaders: {
           Authorization: authToken,
           'Accept-Language': currentLang,
-          "X-Application": "mep",
         },
       });
     }

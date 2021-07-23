@@ -1,0 +1,45 @@
+import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Route, RouterModule } from '@angular/router';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoModule } from '@ngneat/transloco';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { DxDataGridModule, DxTabPanelModule, DxNumberBoxModule } from 'devextreme-angular';
+import { SettingsManagementComponent } from './containers/settings-management/settings-management.component';
+import { CanvasSettingsComponent } from './components/canvas-settings/canvas-settings.component';
+import { PolarSettingsComponent } from './components/polar-settings/polar-settings.component';
+import { SymbolPointsManagementComponent } from './components/symbol-points-management/symbol-points-management.component';
+import { DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, DxCheckBoxModule } from 'devextreme-angular';
+
+export const userSettingsRoutes: Route[] = [
+  {
+    path: '', component: SettingsManagementComponent,
+  }
+];
+
+@NgModule({
+  imports: [
+    CommonModule,
+    DxTabPanelModule,
+    FormsModule,
+    ReactiveFormsModule,
+    TranslocoModule,
+    UtilsCommonModule,
+    DxDataGridModule,
+    NgSelectModule,
+    DxListModule,
+    DxSelectBoxModule,
+    DxButtonModule,
+    DxTextBoxModule,
+    DxTooltipModule,
+    DxCheckBoxModule,
+    DxNumberBoxModule,
+    NgSelectModule,
+    RouterModule.forChild(userSettingsRoutes)
+  ],
+  declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent, SymbolPointsManagementComponent],
+  exports: [SettingsManagementComponent, RouterModule],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+})
+export class SharedUserSettingsFeatureModule { }

@@ -77,7 +77,6 @@ describe('HttpinterceptService', () => {
         setHeaders: {
           Authorization: 'auth-token',
           'Accept-Language': 'fr-CH',
-          "X-Application": "mep"
         },
       })
     );
@@ -121,7 +120,6 @@ describe('HttpinterceptService', () => {
             setHeaders: {
               Authorization: 'Bearer test-token',
               'Accept-Language': activeLanguage,
-              "X-Application": "mep"
             },
           })
         );
@@ -161,7 +159,6 @@ describe('HttpinterceptService', () => {
           ['x-licenseid']: 'license-id',
           Authorization: 'auth-token',
           'Accept-Language': 'de-CH',
-          "X-Application": "mep"
         },
       })
     );
@@ -251,7 +248,6 @@ describe('HttpinterceptService', () => {
           setHeaders: {
             Authorization: 'Bearer auth-token',
             'Accept-Language': activeLanguage,
-            "X-Application": "mep"
           },
         })
       );
