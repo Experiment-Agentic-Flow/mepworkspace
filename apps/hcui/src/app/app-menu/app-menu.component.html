@@ -28,7 +28,7 @@
           </a>
         </li>
       </ul>
-      <a *ngIf="menuTop.items.length == 0" routerLink="{{ menuTop.link }}" id="{{ menuTop.id }}">
+      <a *ngIf="menuTop.items.length == 0" id="{{ menuTop.id }}" (click)="navigateTo( menuTop.link)">
         <div class="menu-item-content center">
           <span class="menu-icon"
             ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menuTop.icon }}"></svg-icon
@@ -69,7 +69,8 @@
           </a>
         </li>
       </ul>
-      <a *ngIf="menuBottom.items.length == 0" routerLink="{{ menuBottom.link }}" id="{{ menuBottom.id }}">
+
+      <a *ngIf="menuBottom.items.length == 0"  id="{{ menuBottom.id }}" (click)="navigateTo( menuBottom.link)">
         <div class="menu-item-content center">
           <span class="menu-icon"
             ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menuBottom.icon }}"></svg-icon
