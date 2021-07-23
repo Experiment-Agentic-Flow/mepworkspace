@@ -17,10 +17,21 @@ import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Router } from '@angular/router';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { using } from 'jasmine-test-cases';
-
+import { Component, Input, Directive } from '@angular/core';
 import * as dialog from 'devextreme/ui/dialog';
 import { skip } from 'rxjs/operators';
 
+@Component({ selector: 'mep-no-items', template: '' })
+class NoItemsStub {
+  @Input() message: null;
+  @Input() toolbarHeight: 0;
+}
+
+@Directive({ selector: '[mepBusy]' })
+  class BusyStubDirective {
+    @Input() mepBusy;
+    @Input() mepBusySize;
+  }
 
 describe('FavoriteListsComponent', () => {
   let component: FavoriteListsComponent;
@@ -110,8 +121,9 @@ describe('FavoriteListsComponent', () => {
         FavoriteListsComponent,
         ItemManagerModalComponent,
         MockComponent(MEPGridComponent),
-        UniqueItemNameStubDirective
-
+        UniqueItemNameStubDirective,
+        NoItemsStub,
+        BusyStubDirective
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
