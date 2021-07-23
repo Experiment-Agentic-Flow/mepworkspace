@@ -41,7 +41,6 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
   editedItemIdentifier: string;
   region: string;
   currentFolderInfo$: Observable<ItemManagerObject>;
-  toolbarItems: MEPToolbarItem[];
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,

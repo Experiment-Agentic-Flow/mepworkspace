@@ -61,7 +61,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   selectedItemId: string;
   sidePanelOpen = false;
   selectedItem: CustomItemFormModel;
-  toolbarItems: MEPToolbarItem[];
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
