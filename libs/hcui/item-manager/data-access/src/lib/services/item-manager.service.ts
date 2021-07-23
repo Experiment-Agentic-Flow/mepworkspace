@@ -34,7 +34,9 @@ export class ItemManagerService {
   }
 
   loadItemList(listId: string, origin: Origin, discriminator: Discriminator): Observable<ItemManagerObject> {
+    discriminator = Discriminator.US;
     const url = `${this.config.itemManagerFolderURI}/${discriminator}/${origin}/${listId}`;
+    console.log("itemList", url);
     return this.httpClient.get<ItemManagerObject>(url);
   }
 
@@ -68,6 +70,7 @@ export class ItemManagerService {
 
   getPartList(itemListId: string): Observable<PartViewModel[]> {
     const url = `${this.config.itemManagerPartURI}/itemlistparts/${itemListId}`;
+    console.log("url", url);
     return this.httpClient.get<PartViewModel[]>(url);
   }
 
@@ -99,5 +102,5 @@ export class ItemManagerService {
     const url = `${this.config.favoriteURI}/${favoriteId}/items`;
     return this.httpClient.post<any>(url, [favoriteListItem],{ headers: { "No-Toast-On-Error" : "true" }});
   }
-  
+
 }

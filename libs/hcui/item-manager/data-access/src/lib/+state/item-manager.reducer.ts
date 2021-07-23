@@ -33,7 +33,7 @@ import {
   saveSeedDataFailed,
   setIsFavoriteDataLoaded,
   deleteFavoriteItemSuccess
-  
+
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
@@ -53,6 +53,7 @@ export interface ItemManagerState  //get response object
   childFolders: ItemManagerObject[];
   favoriteLists: FavoriteViewModel[];
   selectedFavorite: FavoriteViewModel;
+  // getItemListGridLoaded: boolean;
   activeArea: ActiveArea | null;
   selectedItemId: string;
   breadCrumbs: BreadCrumb[];
@@ -339,7 +340,7 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     case loadFavoriteSuccess.type: {
       state = {
         ...state,
-        selectedFavorite: action.payload        
+        selectedFavorite: action.payload
       };
       break;
     }
@@ -365,17 +366,17 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       }
       break;
     }
-    
+
     case clearSelectedFavorite.type: {
       state = {
         ...state,
-        selectedFavorite: null        
+        selectedFavorite: null
       };
       break;
     }
 
     case saveSeedDataSuccess.type: {
-      const included = state.favoriteLists.filter(x => !action.payload.some(y => y.id === x.id));  
+      const included = state.favoriteLists.filter(x => !action.payload.some(y => y.id === x.id));
       //merge the two arrays and resort
       state = {
         ...state,
