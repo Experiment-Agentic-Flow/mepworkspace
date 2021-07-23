@@ -8,7 +8,6 @@ import {
   EstimateLineItem,
   WbsNode,
   EstimateLineItemCreationConfig,
-  ContentItemSize,
 } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
@@ -83,8 +82,6 @@ export abstract class StateService {
   abstract toggleAddTakeoffItemSlider(value: boolean);
   abstract toggleCanvasRefresh(isCanvasRefreshEnabled: boolean);
   abstract updateCurrentAnnotationGroup(shapes: Annotation[]);
-  abstract updateCustomItemSpinnerSource(showSpinner: boolean);
-  abstract updateCustomItemSubmittedSource(shouldClearForm: boolean);
   abstract updateSelectedLineItemMeasureType(measureType: string);
   abstract updateSelectedLineItemDescription(description: string);
   abstract updateSelectedLineItemQuantity(quantity: number);

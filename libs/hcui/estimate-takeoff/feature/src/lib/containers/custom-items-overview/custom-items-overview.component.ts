@@ -1,4 +1,4 @@
-import { BehaviorSubject, EMPTY } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { Component, OnInit, OnDestroy } from '@angular/core';
@@ -87,8 +87,8 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
           this.itemsDataSource.reload();
         }
 
-        this.estimateItemService.updateCustomItemSubmittedSource(true);
-        this.estimateItemService.updateCustomItemSpinnerSource(false);
+        this.isCustomItemSubmitted$ = of(true);
+        this.isCustomItemSpinnerVisible$ = of(false);
         this.isCreateCustomItemSliderOpened = false;
         this.isTakeoffItemSliderOpened = false;
         this.shouldDeselectRow.next(true);
@@ -98,14 +98,12 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.estimateTakeoffFacade.isLineItemError$.pipe(takeWhile(() => this.isAlive)).subscribe((isEstimateItemError) => {
       // only for a custom item, in case of error stop the spinner and do not clear the form
       if (isEstimateItemError) {
-        this.estimateItemService.updateCustomItemSubmittedSource(false);
-        this.estimateItemService.updateCustomItemSpinnerSource(false);
+        this.isCustomItemSubmitted$ = of(false);
+        this.isCustomItemSpinnerVisible$ = of(false);
       }
     });
 
     this.isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
-    this.isCustomItemSubmitted$ = this.estimateItemService.isCustomItemSubmitted$;
-    this.isCustomItemSpinnerVisible$ = this.estimateItemService.isCustomItemSpinnerVisible$;
     this.currencySymbol$ = this.stateService.currencySymbol$;
     this.isSwissRegion$ = this.stateService.isSwissRegion$;
     this.isEUContent$ = this.stateService.isEUContent$;
@@ -120,7 +118,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
-    this.estimateItemService.updateCustomItemSpinnerSource(true);
+    this.isCustomItemSpinnerVisible$ = of(true);
     const estimateLineItem: EstimateLineItem = eventObject.estimateItem as EstimateLineItem;
     estimateLineItem.drawingId = this.activeDrawing == undefined ? this.selectedEstimateId : this.activeDrawing.id;
     estimateLineItem.drawingName = this.activeDrawing?.name;
@@ -129,7 +127,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   }
 
   onAddTakeoffItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
-    this.estimateItemService.updateCustomItemSpinnerSource(true);
+   this.isCustomItemSpinnerVisible$ = of(true);
     this.isCustomFormSubmitted = false;
     const estimateTakeoffItem: EstimateLineItem = {
       id: null,

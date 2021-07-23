@@ -3,7 +3,7 @@ import { EstimateLineItem, WbsNode, TakeoffMode } from '@hcworkspace/data-models
 import { FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
+import { BehaviorSubject, combineLatest, EMPTY, Observable, of } from 'rxjs';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
@@ -94,8 +94,8 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
       //only when a custom item is created reload the grid, clear the form and stop the spinner
       if (isItemCreated && this.isCustomFormSubmitted) {
         this.itemsDataSource.reload();
-        this.stateService.updateCustomItemSubmittedSource(true);
-        this.stateService.updateCustomItemSpinnerSource(false);
+        this.isCustomItemSubmitted$ = of(true);
+        this.isCustomItemSpinnerVisible$ = of(false);
         this.isCustomItemSliderOpened = false;
       }
     });
@@ -103,8 +103,8 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
     this.isEstimateItemError$.pipe(takeWhile(() => this.isAlive)).subscribe((isEstimateItemError) => {
       // only for a custom item, in case of error stop the spinner and do not clear the form
       if (isEstimateItemError && this.isCustomFormSubmitted) {
-        this.stateService.updateCustomItemSubmittedSource(false);
-        this.stateService.updateCustomItemSpinnerSource(false);
+        this.isCustomItemSubmitted$ = of(false);
+        this.isCustomItemSpinnerVisible$ = of(false);
       }
     });
 
@@ -116,7 +116,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.isCustomFormSubmitted = true;
-    this.stateService.updateCustomItemSpinnerSource(true);
+    this.isCustomItemSpinnerVisible$ = of(true);
     this.customItemFormSubmitted.emit(eventObject);
   }
 
