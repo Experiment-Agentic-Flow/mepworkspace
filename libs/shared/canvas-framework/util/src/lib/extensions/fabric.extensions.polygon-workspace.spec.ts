@@ -1,3 +1,4 @@
+import { fabric } from 'fabric';
 import { FabricExtensionsPolygonWorkspace } from './fabric.extensions.polygon-workspace';
 
 describe('FabricExtensionsPolygonWorkspace', () => {
@@ -144,6 +145,15 @@ describe('FabricExtensionsPolygonWorkspace', () => {
         type: 'type',
       });
       expect(obj.get).toHaveBeenCalledTimes(5);
+    });
+  });
+
+  describe('fromObject()', () => {
+    it('should create a fabric polygon workspace from object', () => {
+      spyOn(fabric.Object, '_fromObject');
+
+      fabric.PolygonWorkspace.fromObject({});
+      expect(fabric.Object._fromObject).toHaveBeenCalledWith('PolygonWorkspace', {}, undefined, 'points');
     });
   });
 });
