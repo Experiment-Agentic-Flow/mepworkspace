@@ -3,7 +3,7 @@ import * as annotationsActions from '@hcworkspace/shared/annotations/data-access
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as MccaActions from '@hcworkspace/hcui/mcaa/data-access';
 import * as OrchestrationAction from './orchestration.actions';
-import * as SettingsAction from '@hcworkspace/shared/settings/data-access';
+import * as SettingsAction from '@hcworkspace/shared/user-settings/data-access';
 import * as SymbolPointsAction from '@hcworkspace/shared/symbol-points/data-access';
 
 // OrchestrationState is used to manage actions which have to be dispatched based on a feature flag in the login+customer selection process
@@ -36,7 +36,7 @@ export const initialState: OrchestrationState = {
     },
     {
       flag: 'TruEst_LC_Settings',
-      action: SettingsAction.LoadSelectedSymbolPointIds(),
+      action: SymbolPointsAction.loadSelectedSymbolPointIds(),
       isExecuted: false,
     },    
     {
@@ -56,7 +56,7 @@ export const initialState: OrchestrationState = {
     },
     {
       flag: 'TruEst_LC_Settings',
-      action: SettingsAction.LoadSettings(),
+      action: SettingsAction.LoadUserSettings(),
       isExecuted: false,
     },
   ],

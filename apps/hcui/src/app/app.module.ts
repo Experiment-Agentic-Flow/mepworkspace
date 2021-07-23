@@ -175,9 +175,10 @@ import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import { MenuConfigFactory } from './menu/menu-config-factory';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { AppMenuComponent } from './app-menu/app-menu.component';
-import { SharedSettingsStateService } from './module-services/shared-settings-state.service';
-import { StateService as SharedSettingsStateServiceInterface } from '@hcworkspace/shared/settings/feature';
-import { SharedSettingsDataAccessModule } from '@hcworkspace/shared/settings/data-access';
+import { SharedUserSettingsStateService } from './module-services/shared-user-settings-state.service';
+import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/user-settings/feature';
+import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/user-settings/data-access';
+import { userSettingsConfig } from './module-configs/user-settings.config';
 import { StateService as SitesStateServiceInterface } from '@hcworkspace/shared/sites/feature';
 import { SitesStateService } from './module-services/sites-state.service';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
@@ -222,7 +223,7 @@ import { symbolPointsConfig } from './module-configs/symbolPoints.config';
     { provide: SharedAnnonationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedContactsStateServiceInterface, useExisting: SharedContactsStateService },
     { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
-    { provide: SharedSettingsStateServiceInterface, useExisting: SharedSettingsStateService },
+    { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
     { provide: SitesStateServiceInterface, useExisting: SitesStateService },
     {
       provide: ScheduleItemsNavigationService,
@@ -337,7 +338,7 @@ import { symbolPointsConfig } from './module-configs/symbolPoints.config';
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
-    SharedSettingsDataAccessModule.forRoot(applicationSettingsConfig),
+    SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     HcuiSharedFeatureModule.forRoot(sharedFeatureConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig)
   ],

@@ -21,8 +21,8 @@ import { ROUTE_PATHS } from './../../app.constants';
 import { EstimatesActionTypes } from '@hcworkspace/hcui/estimates/data-access';
 import { RouterNavigationAction, ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
-import { RequestSymbolPoints } from '@hcworkspace/shared/symbol-points/data-access';
-import { RequestLoadUserAppAndCustomerSettings, RequestSelectedSymbolPointIDs } from '@hcworkspace/shared/settings/data-access';
+import { RequestSymbolPoints, RequestSelectedSymbolPointIDs } from '@hcworkspace/shared/symbol-points/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
 
 @Injectable()
 export class LoginEffects {
@@ -84,7 +84,7 @@ export class LoginEffects {
       new RequestInitialFeatureFlags(),
       new RequestSymbolPoints(),
       new RequestSelectedSymbolPointIDs(),
-      new RequestLoadUserAppAndCustomerSettings()]
+      new RequestLoadUserSettings()]
     )
   );
 

@@ -1,7 +1,9 @@
 import { Product, LocalesRecord } from "@hcworkspace/data-models/estimate-models";
 import { IEnvironment } from "./ienvironment";
 
+// Note: Kept applicationId as mep as this is how it used in APIs
 export const environment: IEnvironment = {
+  applicationId: "mep",
   production: false,
   type: "dev",
   showToasts: true,

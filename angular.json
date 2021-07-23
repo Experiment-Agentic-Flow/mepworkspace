@@ -5758,30 +5758,30 @@
         }
       }
     },
-    "shared-settings-feature": {
+    "shared-user-settings-feature": {
       "projectType": "library",
-      "root": "libs/shared/settings/feature",
-      "sourceRoot": "libs/shared/settings/feature/src",
+      "root": "libs/shared/user-settings/feature",
+      "sourceRoot": "libs/shared/user-settings/feature/src",
       "prefix": "hcworkspace",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": [
-              "libs/shared/settings/feature/tsconfig.lib.json",
-              "libs/shared/settings/feature/tsconfig.spec.json"
+              "libs/shared/user-settings/feature/tsconfig.lib.json",
+              "libs/shared/user-settings/feature/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!libs/shared/settings/feature/**/*"]
+            "exclude": ["**/node_modules/**", "!libs/shared/user-settings/feature/**/*"]
           }
         },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "main": "libs/shared/settings/feature/src/test.ts",
-            "tsConfig": "libs/shared/settings/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/shared/settings/feature/karma.conf.js"
+            "main": "libs/shared/user-settings/feature/src/test.ts",
+            "tsConfig": "libs/shared/user-settings/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/user-settings/feature/karma.conf.js"
           },
-          "outputs": ["testreports/shared-settings-feature"]
+          "outputs": ["testreports/shared-user-settings-feature"]
         }
       },
       "schematics": {
@@ -5851,30 +5851,30 @@
         }
       }
     },
-    "shared-settings-data-access": {
+    "shared-user-settings-data-access": {
       "projectType": "library",
-      "root": "libs/shared/settings/data-access",
-      "sourceRoot": "libs/shared/settings/data-access/src",
+      "root": "libs/shared/user-settings/data-access",
+      "sourceRoot": "libs/shared/user-settings/data-access/src",
       "prefix": "hcworkspace",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": [
-              "libs/shared/settings/data-access/tsconfig.lib.json",
-              "libs/shared/settings/data-access/tsconfig.spec.json"
+              "libs/shared/user-settings/data-access/tsconfig.lib.json",
+              "libs/shared/user-settings/data-access/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!libs/shared/settings/data-access/**/*"]
+            "exclude": ["**/node_modules/**", "!libs/shared/user-settings/data-access/**/*"]
           }
         },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "main": "libs/shared/settings/data-access/src/test.ts",
-            "tsConfig": "libs/shared/settings/data-access/tsconfig.spec.json",
-            "karmaConfig": "libs/shared/settings/data-access/karma.conf.js"
+            "main": "libs/shared/user-settings/data-access/src/test.ts",
+            "tsConfig": "libs/shared/user-settings/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/user-settings/data-access/karma.conf.js"
           },
-          "outputs": ["testreports/shared-settings-data-access"]
+          "outputs": ["testreports/shared-user-settings-data-access"]
         }
       },
       "schematics": {

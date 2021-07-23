@@ -23,7 +23,6 @@ export class HttpInterceptService implements HttpInterceptor {
       finalRequest = request.clone({
         setHeaders: {
           Authorization: this.token,
-          "X-Application": "livecount-next"
         },
       });
     }
