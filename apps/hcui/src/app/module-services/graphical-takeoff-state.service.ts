@@ -115,10 +115,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   updateSelectedLineItemQuantity = (quantity: number) =>
     this.estimateTakeoffFacade.updateSelectedLineItemQuantity(quantity);
   toggleAddTakeoffItemSlider = (value: boolean) => this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(value);
-  updateCustomItemSubmittedSource = (shouldClearForm: boolean) =>
-    this.estimateLineItemService.updateCustomItemSubmittedSource(shouldClearForm);
-  updateCustomItemSpinnerSource = (showSpinner: boolean) =>
-    this.estimateLineItemService.updateCustomItemSpinnerSource(showSpinner);
   updateCurrentAnnotationGroup = (shapes: Annotation[]) => this.annotationsFacade.updateCurrentAnnotationGroup(shapes);
   updateSelectedLineItemMeasureType = (measureType: string) =>
     this.estimateTakeoffFacade.setSelectedLineItemMeasureType(measureType);
