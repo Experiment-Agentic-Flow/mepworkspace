@@ -1,0 +1,73 @@
+import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { of, ReplaySubject } from 'rxjs';
+import { StateService } from '../../../application-services/state.service';
+import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
+import { SummaryGridSwissConfig } from './summary-grid-swiss.config';
+
+describe('SummaryGridSwissConfig', () => {
+  let currencySymbolSubject: ReplaySubject<string>;
+  let userIdSubject: ReplaySubject<string>;
+  beforeEach(() => {
+    currencySymbolSubject = new ReplaySubject(1);
+    userIdSubject = new ReplaySubject(1);
+
+    const stateServiceStub = <any>{
+      currencySymbol$: currencySymbolSubject.asObservable(),
+      userId$: userIdSubject.asObservable(),
+      isFeatureWbs$: of(false)
+    };
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      providers: [
+        SummaryGridSwissConfig,
+        SummaryGridColumnDefinition,
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ]
+    });
+  });
+
+  it('should provide currency to summary grid for Swiss Electrical', () => {
+    currencySymbolSubject.next('CHF');
+
+    const config = TestBed.inject(SummaryGridSwissConfig);
+
+    expect(config.options.currencySymbol).toEqual('CHF');
+  });
+
+  it('should provide the right columns to summary grid for Swiss Electrical', () => {
+    const dataFields = [
+      'itemId',
+      'catalogNumber',
+      'drawingId',
+      'itemDescription',
+      'manufacturer',
+      'supplier',
+      'quotes',
+      'quantity',
+      'unitPrice',
+      'discountMultiplier',
+      'netPrice',
+      'labor',
+      'priceLaborUnitDisplayValue',
+      'priceTotal',
+      'laborTotal',
+      'workBreakdown1'
+    ];
+    const config = TestBed.inject(SummaryGridSwissConfig);
+
+    expect(config.options.columns.length).toEqual(dataFields.length);
+    dataFields.forEach((dataField, index) => {
+      expect(config.options.columns[index].dataField).toEqual(dataField);
+    });
+  });
+
+  it('should provide a storage key for saving grid state that is unique to the user and summary grid', () => {
+    userIdSubject.next('user-id-1');
+
+    const config = TestBed.inject(SummaryGridSwissConfig);
+    expect(config.options.stateStoring.storageKey).toEqual('summary-grid-user-state-user-id-1');
+  });
+});
