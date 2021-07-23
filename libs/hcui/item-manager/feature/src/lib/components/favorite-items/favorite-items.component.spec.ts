@@ -9,6 +9,40 @@ import { StateService } from '../../application-services/state.service';
 import { FavoriteItemsComponent } from './favorite-items.component';
 import { ActivatedRoute } from '@angular/router';
 import { FavoriteItemsGridConfig } from './configuration/favorite-items-grid.config';
+import { Component, Directive, Input } from '@angular/core';
+
+@Component({ selector: 'mep-slider-panel', template: '' })
+class SliderPanelStub {
+  @Input() canTrapFocus: boolean= false;
+  @Input() slideDirection: string = 'right';
+  @Input() panelWidth: string = '300';
+  @Input() panelHeight: string = null;
+  @Input() panelTopPosition: string = null;
+  @Input() showCloseBtn = true;
+  @Input() closePanelTitle: string = null;
+  @Input() showMepBusy = false;
+  @Input() mepBusySize = 'small';
+  @Input() mepBusyPosition = 'centre';
+  @Input() isOpen = false;
+  @Input() isHeaderHidden = false;
+}
+
+@Directive({ selector: '[mepBusy]' })
+  class BusyStubDirective {
+    @Input() mepBusy;
+    @Input() mepBusySize;
+  }
+
+@Component({ selector: 'mep-grid', template: '' })
+class GridStub {
+  @Input() gridOptions: null;
+}
+
+@Component({ selector: 'mep-no-items', template: '' })
+class NoItemsStub {
+  @Input() gridOptions: null;
+  @Input() message: null;
+}
 
 describe('FavoriteItemsComponent', () => {
   let component: FavoriteItemsComponent;
@@ -31,7 +65,6 @@ describe('FavoriteItemsComponent', () => {
 
     const favoritesServiceMock = <any>{
       addFavoriteListItemFromContentSearch(favoriteId: string,  searchItem: any, sortOrder: number ) {}
-
     };
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -85,7 +118,7 @@ describe('FavoriteItemsComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [FormsModule, TranslocoTestingModule],
-      declarations: [FavoriteItemsComponent],
+      declarations: [FavoriteItemsComponent, GridStub, SliderPanelStub, NoItemsStub, BusyStubDirective],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
@@ -93,13 +126,10 @@ describe('FavoriteItemsComponent', () => {
         { provide: StateService, useFactory: () => itemManagerStateService },
         { provide: FavoriteItemsGridConfig, useFactory: () => favoriteItemsGridConfigMock },
         { provide: ActivatedRoute, useFactory: () => activatedRouteMock },
-        { provide: FavoritesService, useFactory: () => favoritesServiceMock },
-
+        { provide: FavoritesService, useFactory: () => favoritesServiceMock }
       ],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(FavoriteItemsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -513,8 +543,10 @@ describe('FavoriteItemsComponent', () => {
 
   describe('importFiles', () => {
     it('should throw not implemented error', () => {
+      fixture = TestBed.createComponent(FavoriteItemsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
       expect(component.importFiles).toThrowError("Method not implemented.")
-
     });
   });
 });
