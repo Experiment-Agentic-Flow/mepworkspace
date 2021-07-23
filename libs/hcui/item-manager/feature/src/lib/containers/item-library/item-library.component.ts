@@ -11,8 +11,6 @@ import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
-import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-
 @Component({
   selector: 'mep-item-library',
   templateUrl: './item-library.component.html',

@@ -128,7 +128,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       }),
       createToolbarItem({
         ...defaultCreateToolbarItem,
-        disableItem$: this.menuItemDisabled$,
+        disableItem$: of(false),
         text: this.translocoService.translate('itemManager.favorites.createList'),
       }),
     ] as MEPToolbarItem[];

@@ -403,14 +403,14 @@ describe('FavoriteListsComponent', () => {
       expect(translateSpy).toHaveBeenCalledWith('toolbarTemplates.deleteItemTooltip');
     });
 
-    it('should set disableItem$ on each item to a reference to menuItemDisabled$', () => {
+    it('should set disableItem$ on each item to a reference to menuItemDisabled$ and always false', () => {
       component.selectedFavoriteList = {isSeedData: true} as any;
 
       component.setToolbarItems();
 
       expect(component.toolbarItems[0].disableItem$).toEqual(component.menuItemDisabled$);
       expect(component.toolbarItems[1].disableItem$).toEqual(component.menuItemDisabled$);
-      expect(component.toolbarItems[2].disableItem$).toEqual(component.menuItemDisabled$);
+      expect(component.toolbarItems[2].disableItem$).toEqual(of(false));
     });
 
   });
@@ -856,6 +856,15 @@ describe('FavoriteListsComponent', () => {
 
       expect(facadeSpy).not.toHaveBeenCalled();
     });
+
+    it('should set menuItemDisabled$ value to true', () => {
+      component.menuItemDisabled$.next(false);
+
+      component.clearSelectedItem(true);
+
+      expect(component.menuItemDisabled$.value).toEqual(true);
+    });
+
 
   });
 

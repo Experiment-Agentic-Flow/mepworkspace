@@ -21,8 +21,6 @@ import * as _ from 'lodash';
 import { StateService } from '../../application-services/state.service';
 import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
-import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-
 @Component({
   selector: 'mep-item-manager-item-list',
   templateUrl: './item-list.component.html',
