@@ -9,9 +9,9 @@
       />
       <img *ngIf="!currentTopBarElements.isEstimateIconLinkActive" id="logo" class="appIcon" [src]="headerIcon$ | async" />
       <a *ngIf="currentTopBarElements.isEstimateIconLinkActive" routerLink="/"><img id="logo" class="appIcon" [src]="headerIcon$ | async" /></a>
-      <ng-container *ngIf="!currentTopBarElements.isMenuIconAndEstimateNameHidden && selectedEstimate$ | async as selectedEstimate">
+      <ng-container *ngIf="!currentTopBarElements.isMenuIconAndEstimateNameHidden">
         <div id="verticalLine"></div>
-        <span id="estimateName">{{ selectedEstimate.name }}</span>
+        <span id="title">{{ title }}</span>
       </ng-container>
     </div>
     <!-- Leaving these commented in case logs/socket info would help development
