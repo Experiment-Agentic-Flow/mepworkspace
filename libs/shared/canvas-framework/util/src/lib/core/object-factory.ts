@@ -196,6 +196,14 @@ export class ObjectFactory {
     return polygon;
   }
 
+  static buildPolygonWorkspace (options, points:[{x:number, y:number}]) {
+    const properties = this.buildPolygonProperties(options);
+    properties.label = this.getWorkspaceIndexedLabel(properties.label, AnnotationsConstants.GROUP_TYPE.polygonWorkspace);
+
+    let polygonWorkspace = new fabric.PolygonWorkspace(points, properties);
+    return polygonWorkspace;
+  }
+
   // standard sticky note with hard coded fonts (TODO make fonts configurable)
   static buildStickyNote(options: any, top: number, left: number, width: number, height: number) {
     const properties = this.buildProperties(options);
