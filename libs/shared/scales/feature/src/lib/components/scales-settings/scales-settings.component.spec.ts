@@ -7,16 +7,18 @@ import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.c
 describe('ScalesComponent', () => {
   let component: ScalesSettingsComponent;
   let fixture: ComponentFixture<ScalesSettingsComponent>;
-   const scalesFacadetub = {
+  const scalesFacadetub = {
     isScalesLoaded$: of(),
     scales$: of(),
- 
   };
 
   const scalesGridConfigMock = {
     getGridOptions() {
       return {
         sorting: {
+          mode: ""
+        },
+        editing: {
           mode: ""
         },
         scrolling: {
@@ -30,13 +32,13 @@ describe('ScalesComponent', () => {
           pageSize: 0,
           enabled: false,
         },
-        dataSource:{
-         data: [{id: "test"}]
+        dataSource: {
+          data: [{ id: "test" }]
         },
         wordWrapEnabled: false,
         hoverStateEnabled: false,
       }
-     
+
     }
   }
 
@@ -74,6 +76,9 @@ describe('ScalesComponent', () => {
         sorting: {
           mode: "single"
         },
+        editing: {
+          mode: "cell"
+        },
         scrolling: {
           showScrollbar: "onHover",
           mode: "virtual",
@@ -101,13 +106,13 @@ describe('ScalesComponent', () => {
   it('should assign scales data to gridOptions dataSource', () => {
     const scalesFacade = TestBed.inject(ScalesFacade);
     scalesFacade.scales$ = of([{ id: 132557, name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: "Meters", category: "Metric" }])
-   
+
     const fixture = TestBed.createComponent(ScalesSettingsComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    scalesFacade.scales$.subscribe(data=>{
-    expect(component.gridOptions.dataSource).toEqual(data);
-}
+    scalesFacade.scales$.subscribe(data => {
+      expect(component.gridOptions.dataSource).toEqual(data);
+    }
     )
   });
 

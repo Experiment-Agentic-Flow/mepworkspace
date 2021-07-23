@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DxDataGridModule } from 'devextreme-angular'; 
+import { DxDataGridModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -9,9 +9,15 @@ import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 @NgModule({
-  imports: [CommonModule, UtilsCommonModule, TranslocoModule,
-    
-    TranslocoLocaleModule.init(), SharedUserInterfaceMepGridModule, SharedUserInterfaceMepToolbarModule, DxDataGridModule],
+  imports: [
+    CommonModule,
+    UtilsCommonModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init(),
+    SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepToolbarModule,
+    DxDataGridModule
+  ],
   declarations: [ScalesSettingsComponent],
   exports: [ScalesSettingsComponent],
   providers: [

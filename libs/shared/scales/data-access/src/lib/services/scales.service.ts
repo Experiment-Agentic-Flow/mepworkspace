@@ -8,7 +8,7 @@ import { Scales } from "@hcworkspace/data-models/estimate-models";
 export class ScalesService {
 
   getScales(): Observable<Scales>{
-   let scalesData = <Scales>JSON.parse(this.getScalesData())
+   const scalesData = <Scales>JSON.parse(this.getScalesData());
    return of(scalesData);
   }
 
