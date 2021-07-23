@@ -41,7 +41,7 @@ export class ContentBrowserEffects {
 
   loadManufacturersAndCategories$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(contentBrowserActions.loadManufacturersAndCategories),
+      ofType(contentBrowserActions.loadManufacturersAndDisciplines),
       switchMap(async () => {
         const initialData = await this.contentDataService.getInitialData();
         return contentBrowserActions.loadFilterCategoriesSuccess({
@@ -59,7 +59,7 @@ export class ContentBrowserEffects {
         const headingsList = this.findHeadingById(action.selection, filterCategories);
 
         if (headingsList.length === 2) {
-          const children = await this.contentDataService.getManufacturerOrCategoryFilteredList(headingsList);
+          const children = await this.contentDataService.getManufacturerOrDisciplineFilteredList(headingsList);
           return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children });
         }
         if (headingsList.length === 3) {
@@ -83,8 +83,8 @@ export class ContentBrowserEffects {
         const lastItemSelected = headingsList[headingsList.length - 1];
 
         if (headingsList.length === 2) {
-          return headingsList[0] === this.contentDataService.category
-            ? contentBrowserActions.changeSelectedCategory({ selected: lastItemSelected })
+          return headingsList[0] === this.contentDataService.discipline
+            ? contentBrowserActions.changeSelectedDiscipline({ selected: lastItemSelected })
             : contentBrowserActions.changeSelectedManufacturer({ selected: [lastItemSelected] });
         }
         if (headingsList.length === 3) {
@@ -93,7 +93,7 @@ export class ContentBrowserEffects {
         if (headingsList.length === 4) {
           return contentBrowserActions.changeSelectedProductType({ selected: lastItemSelected });
         }
-        return contentBrowserActions.changeSelectedManufacturerOrCategory();
+        return contentBrowserActions.changeSelectedManufacturerOrDiscipline();
       })
     )
   );

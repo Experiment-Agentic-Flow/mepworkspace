@@ -6,6 +6,25 @@ import { ItemCatalogDescriptionComponent } from '@hcworkspace/hcui/shared/ui';
 import { CustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { CreateCustomItemComponent } from './create-custom-item.component';
 import { Component, Input } from '@angular/core';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+
+@Component({ selector: 'mep-slider-panel', template: '' })
+class SliderPanelStub {
+  @Input() canTrapFocus: boolean= false;
+  @Input() slideDirection: string = 'right';
+  @Input() panelWidth: string = '300';
+  @Input() panelHeight: string = null;
+  @Input() panelTopPosition: string = null;
+  @Input() showCloseBtn = true;
+  @Input() closePanelTitle: string = null;
+  @Input() showMepBusy = false;
+  @Input() mepBusySize = 'small';
+  @Input() mepBusyPosition = 'centre';
+  @Input() translocoRead = null;
+  @Input() isOpen = false;
+  @Input() isFooterHidden = false;
+  @Input() isHeaderHidden = false;
+}
 
 describe('CreateCustomItemComponent', () => {
   const mockItemCatalogDescriptionComponent = {
@@ -14,23 +33,14 @@ describe('CreateCustomItemComponent', () => {
         focus: () => {}
       }
     }
-  };
-
-  @Component({ selector: 'mep-slider-panel', template: '' })
-  class SliderPanelStub {
-    @Input() canTrapFocus = true;
-    @Input() isOpen = false;
-    @Input() isFooterHidden = false;
-    @Input() isHeaderHidden = false;
-    @Input() showCloseBtn = true;
-    @Input() panelWidth = 320;
-  }
+  }; 
 
   // create new instance of FormBuilder
   const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(() => {
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [CreateCustomItemComponent, ItemCatalogDescriptionComponent, SliderPanelStub],
       providers: [
         DecimalPipe,
