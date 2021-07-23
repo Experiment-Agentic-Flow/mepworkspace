@@ -22,7 +22,7 @@
   container=".dx-viewport"
   [(visible)]="popupVisible">
 <div>
-  <mep-new-scale (createScaleSaved)="onScaleCreated()" (createScaleCanceled)="onCreateScaleCanceled()"></mep-new-scale>
+  <mep-new-scale [scales]="gridOptions?.dataSource" (createScaleSaved)="onScaleCreated($event)" (createScaleCanceled)="onCreateScaleCanceled()"></mep-new-scale>
   <!-- *ngIf="isCreateScalePopupVisible$ | async" [scaleViewModel]="scaleViewModel" (saved)="onScaleCreated()" (canceled)="onCreateScaleCanceled()" -->
 </div>
 </dx-popup> 

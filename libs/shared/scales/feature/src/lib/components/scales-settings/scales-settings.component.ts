@@ -4,10 +4,8 @@ import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.config';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
-import Popup from "devextreme/ui/popup";
-import { DxPopupModule, DxButtonModule, DxTemplateModule } from 'devextreme-angular';
-import notify from 'devextreme/ui/notify';
 import { TranslocoService } from '@ngneat/transloco';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 
 
 
@@ -52,17 +50,17 @@ export class ScalesSettingsComponent implements OnInit {
     this.gridOptions.rowAlternationEnabled = true;
   }
 
-  onScaleCreated(){
-    this.popupVisible = false;
+  onScaleCreated(scale){
+    this.scalesFacade.createdscale$.subscribe((scale: Scale) => {
+      this.popupVisible = false;
+    })
+    this.scalesFacade.createScale(scale);
   }
 
   onCreateScaleCanceled(){
     this.popupVisible = false;
   }
-  onHidden(){
-
-  }
-
+  
   createScale(ev){
     this.popupVisible = true;
   }

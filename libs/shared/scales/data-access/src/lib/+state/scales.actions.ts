@@ -1,10 +1,14 @@
 import { Action, createAction, props } from '@ngrx/store';
-import { Scales } from "@hcworkspace/data-models/estimate-models";
+import { Scales, Scale } from "@hcworkspace/data-models/estimate-models";
 
 export enum ScalesActionTypes {
   loadScales = '[Scales] Load scales Points',
   loadScalesSuccess = '[Scales] Load Scales Success',
   loadScalesError = '[Scales] Load Scales Failure',
+
+  createScales = '[Scales] create scale',
+  createScalesSuccess = '[Scales] create Scale Success',
+  createScalesError = '[Scales] create Scale Failure',
 }
 
 export const loadScales = createAction(
@@ -21,4 +25,18 @@ export const loadScalesSuccess = createAction(
 
 export const loadScalesError = createAction(
   ScalesActionTypes.loadScalesError
+);
+
+export const createScale = createAction(
+  ScalesActionTypes.createScales,
+  props<{payload: Scale}>()
+);
+
+export const createScalesSuccess = createAction(
+  ScalesActionTypes.createScalesSuccess,
+  props<{payload: Scale}>()
+)
+
+export const createScalesError = createAction(
+  ScalesActionTypes.createScalesError
 );
