@@ -70,6 +70,7 @@ export class HangersUiClientService {
       path: url,
       body: { key: distributionContext.key }
     };
+    alert(distributionContext.key);
 
     return this.httpService.executeRequest<Ticket>(request);
   }

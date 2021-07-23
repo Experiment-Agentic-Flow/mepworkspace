@@ -31,7 +31,6 @@ export class HangersConfigService extends HangersConfigServiceProvider {
 
   public getDefaultUrl(platform?: string): Observable<string> {
     if (platform === null) {
-      alert("attept to get url");
       return this.getUrl();
     }
 

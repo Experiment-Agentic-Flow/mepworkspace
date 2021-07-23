@@ -63,11 +63,9 @@ export class HangersPrepareEffects {
       map(() => {
     
         if (!this.controller.isAvailable()) {
-          alert("Controller unaivailable");
           return prepareActions.PollUploadModelStatusSuccess();
         }
         const transferStatus = this.controller.getTransferStatus();
-        alert("Status code from Revit Upload:" + transferStatus.returnCode);
         if (transferStatus.returnCode === ReturnCodes.Failed) {
           const issues: Issue[] = [
             {
@@ -115,7 +113,6 @@ export class HangersPrepareEffects {
       ofType(prepareActions.PollUploadModelStatusSuccess),
       map(() => {
         const sessionId = this.controller.getSessionId();
-        alert("Calculation will be started");
         return startActions.StartDistribution({sessionId})
       })
     )

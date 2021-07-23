@@ -17,13 +17,11 @@ export class HangerURLProvider extends URLProvider {
 
   public getURL(): string {
     // let url: string = null;
-    // alert("getUrl - 1 phase" + url);
  
     //   this.store.select(getPlatformURL).subscribe((value: string) => {
     //     url = value;
     //   });
-    // alert("getUrl - 2 phase" + url);
 
-    return "https://api-stg.trimble.com/t/trimble.com/mep-networkmodel-dev/1.0/calculation/api/v1";
+    return "https://localhost:44367/calculation/api/v1";
   }
 }

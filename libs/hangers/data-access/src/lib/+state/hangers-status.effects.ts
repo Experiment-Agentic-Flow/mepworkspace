@@ -21,15 +21,12 @@ export class HangersStatusEffects {
   this.action$.pipe(
     ofType(statusActions.PollDistributionStatus),
     withLatestFrom(this.store$.select(store => store.hangers)),
-    map(([action, storeState]) => {
-      alert("Start checking the poll distribution status");
-      alert('Check Distribution status progress status' + storeState.progressStatus);
-      //if (storeState.progressStatus === 'Poll') {
+    map(([_, storeState]) => {
+      if (storeState.progressStatus === 'Poll') {
         alert('Check Distribution status');
         this.clientService
           .getDistributionStatus(storeState.sessionId)
           .subscribe(status => {
-            alert("Received distribution status:" + status)
             if (status === 'Succeeded') {
               this.store$.dispatch(statusActions.PollDistributionSuccess());
             } else if (status === 'InProgress' || status === 'Created') {
@@ -38,16 +35,15 @@ export class HangersStatusEffects {
                 500
               );
             } else if (status === 'Failed') {
-              alert('Distribution failed!');
               this.store$.dispatch(statusActions.PollDistributionCanceled());
             }
           });
-      // } else if (storeState.progressStatus === 'Start') {
-      //   setTimeout(
-      //     () => this.store$.dispatch(statusActions.PollDistributionStatus()),
-      //     500
-      //   );
-      // }
+      } else if (storeState.progressStatus === 'Start') {
+        setTimeout(
+          () => this.store$.dispatch(statusActions.PollDistributionStatus()),
+          500
+        );
+      }
 
       return statusActions.PollDistributionProgress();
     })
@@ -58,8 +54,7 @@ export class HangersStatusEffects {
   this.action$.pipe(
     ofType(statusActions.PollDistributionSuccess),
     withLatestFrom(this.store$.select(store => store.hangers)),
-    map(([_, storeState]) => {
-      alert("Calculation finished");
+    map(() => {
       return statusActions.PollDistributionProgress();
     })
   )
