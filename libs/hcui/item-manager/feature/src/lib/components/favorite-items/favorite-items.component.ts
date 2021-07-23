@@ -18,7 +18,7 @@ import { FavoriteItemsGridConfig } from './configuration/favorite-items-grid.con
 import { ActivatedRoute } from '@angular/router';
 import { FavoriteItemViewModel, FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 
 @Component({
   selector: 'mep-favorite-items',
@@ -76,9 +76,8 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
       'itemManager.favorites.addToListButton'
     );
-    console.log('getting providers');
+    
     this.stateService.favoriteItemsContentProviders$.pipe(take(1)).subscribe((providers) => {
-      console.log('loaded providers', providers);
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
   }
@@ -114,7 +113,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
         ...defaultCreateToolbarItem,
         text: this.translocoService.translate('itemManager.favorites.addItemsButton'),
         tooltipText: this.getCreateItemTooltip(),
-        disableItem$: this.menuItemDisabled$,
+        disableItem$: of(false),
       })
     ] as MEPToolbarItem[];
    
@@ -177,7 +176,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   onFavoriteItemSelected(selection){
     this.itemManagerFacade.setSelectedItem(selection[0].id);
     this.selectedFavoriteItem = selection[0];
-    this.menuItemDisabled$.next(this.selectedFavorite?.isSeedData ?? false);
+    this.menuItemDisabled$.next(this.selectedFavorite.isSeedData ?? false);
   }
 
   populateNavItems() {

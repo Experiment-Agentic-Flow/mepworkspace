@@ -257,6 +257,16 @@ describe('FavoriteItemsComponent', () => {
 
       expect(addfavoriteItemSpy).toHaveBeenCalledWith("123456", searchItemAdded, 2)
     });
+
+    it('should call setToolbarItems', () => {
+      const fixture = TestBed.createComponent(FavoriteItemsComponent);
+      const component = fixture.componentInstance;
+      spyOn(component,'setToolbarItems');
+
+      fixture.detectChanges();
+
+      expect(component.setToolbarItems).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('ngOnDestroy', () =>{
@@ -378,6 +388,15 @@ describe('FavoriteItemsComponent', () => {
 
       expect(getSpy).toHaveBeenCalledTimes(1);
     });
+
+    it('should set disableItem$ on each item to a reference to menuItemDisabled$', () => {
+      component.selectedFavorite = {isSeedData: true} as any;
+
+      component.setToolbarItems();
+
+      expect(component.toolbarItems[0].disableItem$).toEqual(component.menuItemDisabled$);
+      expect(component.toolbarItems[1].disableItem$).toEqual(component.menuItemDisabled$);
+    });
   });
 
   describe('onSliderPanelClicked', () => {
@@ -423,6 +442,14 @@ describe('FavoriteItemsComponent', () => {
 
       expect(gridSpy).toHaveBeenCalled();
     });
+
+    it('should set menuItemDisabled value to true', () => {     
+      component.menuItemDisabled$.next(false);
+      component.clearSelectedItem(true);
+
+      expect(component.menuItemDisabled$.value).toEqual(true);
+    });
+
    
   });
 
@@ -462,6 +489,33 @@ describe('FavoriteItemsComponent', () => {
 
       expect(facadeSpy).toHaveBeenCalledWith('qwerty42');
       expect(component.selectedFavoriteItem.id).toEqual('qwerty42')     
+    });
+
+    it('should set is menuItemDisabled$ value to true if the isSeedData of the parent list is true', () => {
+      const mockSelection = <any>[{id: 'qwerty42'},{id: 'qwerty41'}];
+      component.selectedFavorite = <any>{isSeedData: false}
+
+      component.onFavoriteItemSelected(mockSelection);
+     
+      expect(component.menuItemDisabled$.value).toEqual(false);     
+    });
+
+    it('should set is menuItemDisabled$ value to false if the isSeedData of the parent list is false', () => {
+      const mockSelection = <any>[{id: 'qwerty42'},{id: 'qwerty41'}];
+      component.selectedFavorite = <any>{isSeedData: true}
+
+      component.onFavoriteItemSelected(mockSelection);
+     
+      expect(component.menuItemDisabled$.value).toEqual(true);     
+    });
+
+    it('should set is menuItemDisabled$ value to false if the isSeedData of the parent list is null', () => {
+      const mockSelection = <any>[{id: 'qwerty42'},{id: 'qwerty41'}];
+      component.selectedFavorite = <any>{isSeedData: null}
+
+      component.onFavoriteItemSelected(mockSelection);
+     
+      expect(component.menuItemDisabled$.value).toEqual(false);     
     });
   });
 
