@@ -47,13 +47,18 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
     this.options.baseStroke = this.options.baseVertexStroke;
 
     this.line = ObjectFactory.buildLine(this.options, points);
-    const vertex = ObjectFactory.buildPolyVertex(this.options, startPoint.x, startPoint.y, 5);
+    const vertex = ObjectFactory.buildPolyVertex(this.options, startPoint.x, startPoint.y, 5) as any;
 
     if (!this.checkedDetailScale) {
       var detailScale = Utilities.getDetailScale(vertex);
       this.options.detailScaleMultiplier = detailScale.detailScaleMultiplier;
       this.options.workspaceId = detailScale.workspaceId;
       this.checkedDetailScale = true;
+
+      this.line.detailScaleMultiplier = this.options.detailScaleMultiplier;
+      this.line.workspaceId = this.options.workspaceId;
+      vertex.detailScaleMultiplier = this.options.detailScaleMultiplier;
+      vertex.workspaceId = this.options.workspaceId;
     }
 
     this.canvas.add(vertex);
@@ -72,7 +77,7 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
 
     const pCoords = PolarUtils.getPointerOrPolarCoords(event.e, this.line.x1, this.line.y1);
 
-    this.line.set({ x2: pCoords.x, y2: pCoords.y }).set('scaleX', 1).set('scaleY', 1);
+    this.line.set({ x2: pCoords.x, y2: pCoords.y, scaleX: 1, scaleY: 1 });
 
     if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
       const rawLength = Calculate.getLineLength(this.line.x1, this.line.y1, pCoords.x, pCoords.y);
@@ -121,7 +126,6 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
     });
 
     this.line.setCoords();
-    this.objectsToRemove.push(this.line);
 
     const polygonPoints = this.findPoints();
     this.polygon = this.drawPolygon(polygonPoints);
@@ -143,8 +147,6 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
     ActiveRun.inProgress = false;
 
     this.canvas.remove(...this.objectsToRemove);
-
-    this.resetToolState();
     this.canvas.requestRenderAll();
 
     CallbackHandler.invoke({
@@ -152,6 +154,8 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
       type: 'notify',
       data: { external, groupId: this.options.groupId },
     });
+
+    this.resetToolState();
   }
 
   protected getDefaultOptions() {
