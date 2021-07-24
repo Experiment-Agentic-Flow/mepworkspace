@@ -40,6 +40,10 @@ describe('RectangleWorkspaceTool', () => {
     subject.initialize(canvas);
   });
 
+  afterEach(() => {
+    ActiveTool.properties.fill = '#084a91';
+  });
+
   describe('onMouseDown', () => {
     it('should add a rectangle workspace object', () => {
       (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('newTestId');
