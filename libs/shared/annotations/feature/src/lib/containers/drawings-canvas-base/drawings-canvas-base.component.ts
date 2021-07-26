@@ -190,7 +190,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.knownLength.uom = data[0]?.drawingUoM;
     });
 
-    this.activeDrawing$.pipe(takeWhile(() => this.alive)).subscribe((drawing) => {
+    this.activeDrawing$.pipe(
+      takeWhile(() => this.alive),
+      filter(drawing => !!drawing)
+    ).subscribe((drawing) => {
       this.annotationsFacade.toggleCanvasRefresh(true);
       this.activeDrawing = drawing;
 
