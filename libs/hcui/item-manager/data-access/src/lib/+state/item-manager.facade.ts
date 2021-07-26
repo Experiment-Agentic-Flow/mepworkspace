@@ -19,7 +19,6 @@ export class ItemManagerFacade {
   selectedItem$ = this.store.pipe(select(itemManagerQuery.getSelectedItem));
   selectedId$ = this.store.pipe(select(itemManagerQuery.getId));
   breadCrumbs$ = this.store.pipe(select(itemManagerQuery.getBreadcrumbs));
-  toolbarItems$ = this.store.pipe(select(itemManagerQuery.getToolbarItems));
   header$ = this.store.pipe(select(itemManagerQuery.getHeader));
   favoriteListsLoaded$ = this.store.pipe(select(itemManagerQuery.getFavoriteListsLoaded));
   selectedItemName$ = this.store.pipe(select(itemManagerQuery.getSelectedItemName));
@@ -75,10 +74,6 @@ export class ItemManagerFacade {
 
   setBreadcrumbs(breadCrumbs: BreadCrumb[]) {
     this.store.dispatch(ItemManagerActions.setBreadCrumbs(breadCrumbs));
-  }
-
-  setToolbarItems(toolbarItems: any[]) {
-    this.store.dispatch(ItemManagerActions.setToolbarItems(toolbarItems));
   }
 
   setHeader(header: string) {
