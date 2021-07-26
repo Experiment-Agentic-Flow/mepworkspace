@@ -4,8 +4,7 @@ import { Store } from "@ngrx/store";
 import { AnnotationsPartialState } from "./annotations.reducer";
 import * as AnnotationActions from './annotations.actions';
 import { annotationsQuery } from "./annotations.selectors";
-import { AnnotationGroup } from "../models/annotation-group.model";
-import { Annotation } from "../models/annotation.model";
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 @Injectable()
 export class AnnotationsFacade {

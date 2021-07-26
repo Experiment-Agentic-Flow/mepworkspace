@@ -1,5 +1,4 @@
-import { AnnotationGroup } from '../models/annotation-group.model';
-import {Annotation} from '../models/annotation.model';
+import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
 import { annotationsQuery } from './annotations.selectors';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 

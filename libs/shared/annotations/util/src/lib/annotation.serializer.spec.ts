@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationSerializer } from './annotation.serializer';
 
 describe('AnnotationSerializer', () => {

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 @Injectable({
   providedIn: 'root',

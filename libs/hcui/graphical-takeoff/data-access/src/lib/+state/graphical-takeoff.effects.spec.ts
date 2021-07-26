@@ -12,11 +12,10 @@ import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
-  Annotation,
-  AnnotationGroup,
   AnnotationsFacade,
   AnnotationsService,
 } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
 import { ToolsService } from '@hcworkspace/canvas';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';

@@ -14,11 +14,11 @@ import {
   CanvasCommand,
   ContentProvider,
   EstimateLineItem,
-  KEY_BINDING_ACTION,
   WbsNode,
   EstimateLineItemCreationConfig,
 } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroup, AnnotationsFacade, Annotation } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { EstimateItemHelper } from '../services/estimate-item-helper.service';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';

@@ -1,6 +1,5 @@
 import { createAction, union } from '@ngrx/store';
-import { AnnotationGroup } from '../models/annotation-group.model';
-import { Annotation } from '../models/annotation.model';
+import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 
 export const createAnnotationGroup = createAction(
