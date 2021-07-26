@@ -1,10 +1,9 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable, Inject } from '@angular/core';
-import { UserData, UserAppData, SymbolPointIds } from '@hcworkspace/data-models/estimate-models';
+import { Injectable } from '@angular/core';
+import { UserAppData } from '@hcworkspace/data-models/estimate-models';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
-import { UserSettingsConfigService } from '../config/user-settings-config.service';
 import { UserSettingsConfig } from '../config/user-settings.config';
 
 @Injectable({
@@ -12,22 +11,22 @@ import { UserSettingsConfig } from '../config/user-settings.config';
 })
 export class UserSettingsService {
   constructor(
-    @Inject(UserSettingsConfigService) private env: UserSettingsConfig,
+    private userSettingsConfig: UserSettingsConfig,
     private httpClient: HttpClient,
     private logsFacade: LogsFacade
   ) { }
 
   getUserAppAndCustomerData(): Observable<UserAppData> {
-    const headers = new HttpHeaders().set("X-Application", this.env.applicationId);
+    const headers = new HttpHeaders().set("X-Application", this.userSettingsConfig.applicationId);
     return this.httpClient
-      .get<UserAppData>(this.env.applicationSettingsURI + '/userappandcompanydata', { headers })
+      .get<UserAppData>(this.userSettingsConfig.applicationSettingsURI + '/userappandcompanydata', { headers })
       .pipe(catchError(error => this.handleError('get User App & Customer Data', error)));
   }
 
   saveUserAppAndCustomerData(data: UserAppData): Observable<UserAppData> {
-    const headers = new HttpHeaders().set("X-Application", this.env.applicationId);
+    const headers = new HttpHeaders().set("X-Application", this.userSettingsConfig.applicationId);
     return this.httpClient
-      .post<UserAppData>(this.env.applicationSettingsURI + '/userappandcompanydata', { value: data }, { headers })
+      .post<UserAppData>(this.userSettingsConfig.applicationSettingsURI + '/userappandcompanydata', { value: data }, { headers })
       .pipe(catchError(error => this.handleError('save User App & Customer Data', error)));
   }
 

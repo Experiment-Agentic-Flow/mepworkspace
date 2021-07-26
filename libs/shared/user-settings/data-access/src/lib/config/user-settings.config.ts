@@ -1,6 +1,7 @@
-import { LocalesRecord, Product } from "@hcworkspace/data-models/estimate-models";
+import { Injectable } from "@angular/core";
 
-export interface UserSettingsConfig {
+@Injectable()
+export class UserSettingsConfig {
   applicationSettingsURI: string;
-  applicationId: string,
+  applicationId: string;
 }

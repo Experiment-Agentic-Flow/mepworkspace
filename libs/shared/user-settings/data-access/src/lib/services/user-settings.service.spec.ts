@@ -6,7 +6,6 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { UserData } from '@hcworkspace/data-models/estimate-models';
 
 import { UserSettingsService } from './user-settings.service';
-import { UserSettingsConfigService } from '../config/user-settings-config.service';
 import { UserSettingsConfig } from '../config/user-settings.config';
 
 const config: UserSettingsConfig = <any>{
@@ -24,7 +23,7 @@ describe('UserSettingsService', () => {
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
         UserSettingsService,
-        { provide: UserSettingsConfigService, useFactory: () => config },
+        { provide: UserSettingsConfig, useFactory: () => config },
         { provide: LogsFacade, useFactory: () => logsFacade }
       ]
     })
