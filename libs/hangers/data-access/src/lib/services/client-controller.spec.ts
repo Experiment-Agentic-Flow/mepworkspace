@@ -3,11 +3,14 @@
  */
 
 import { inject, TestBed } from '@angular/core/testing';
+import { DotNetRequestMessageService } from 'web-browser-bridge';
 
 import { ClientController } from './client-controller';
 
 describe('HangersConfigService', () => {
-  beforeEach(() => TestBed.configureTestingModule({}));
+  beforeEach(() => TestBed.configureTestingModule({
+    providers: [DotNetRequestMessageService]
+  }));
 
   it('should be created', inject([ClientController], (service: ClientController) => {
     expect(service).toBeTruthy();

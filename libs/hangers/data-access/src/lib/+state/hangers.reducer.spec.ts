@@ -14,8 +14,6 @@ describe('ReducerTests', () => {
     const expectedDistributionKey = 'dummy-distribution-key';
     const expectedPlatformURL = 'dummy-platform-url';
     const action = initActions.InitDistributionSuccess({
-      accessToken: 'dummy-access-token',
-      sessionId: 'dummy-session-Id',
       distributionKey: 'dummy-distribution-key',
       platformURL: 'dummy-platform-url'
     });

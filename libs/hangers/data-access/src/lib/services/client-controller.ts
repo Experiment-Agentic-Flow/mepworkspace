@@ -26,7 +26,6 @@ export class ClientController {
 
   public getSessionId(): string {
     return this.messageHandler.sendRequest('GetSessionId');
-    //return null;
   }
 
   // public cancelApplyModel(): void {

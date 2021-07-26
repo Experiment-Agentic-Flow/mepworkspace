@@ -32,7 +32,7 @@ describe('HangersUiClientService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('getCalculationStatus should send request', async () => {
+  it('getDistributionStatus should send request', async () => {
     // Arrange
     const httpService = TestBed.inject(HttpService);
     const urlService = TestBed.inject(URLProvider);
@@ -41,14 +41,14 @@ describe('HangersUiClientService', () => {
 
     const expectedRequest: HttpRequest = {
       httpMethod: HttpMethod.GET,
-      path: 'url/ui/' + sessionId + '/status',
+      path: 'url/' + sessionId + '/status',
       body: null
     };
     spyOn(httpService, 'executeRequest').and.returnValue(of('Dummy-Result'));
     spyOn(urlService, 'getURL').and.returnValue('url');
 
     // Act
-    const resultTicket$ = clientService.getCalculationStatus(sessionId);
+    const resultTicket$ = clientService.getDistributionStatus(sessionId);
 
     // Assert
     resultTicket$.subscribe(result => {
