@@ -28,7 +28,32 @@ import { MockComponent } from 'ng-mocks';
 import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
 import { StateService } from '../../application-services/state.service';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { Component, Input } from '@angular/core';
+import { dxToolbarItem } from 'devextreme/ui/toolbar';
 
+@Component({ selector: 'mep-slider-panel', template: '' })
+class SliderPanelStub {
+  @Input() canTrapFocus: boolean= false;
+  @Input() slideDirection: string = 'right';
+  @Input() panelWidth: string = '300';
+  @Input() panelHeight: string = null;
+  @Input() panelTopPosition: string = null;
+  @Input() showCloseBtn = true;
+  @Input() closePanelTitle: string = null;
+  @Input() showMepBusy = false;
+  @Input() mepBusySize = 'small';
+  @Input() mepBusyPosition = 'centre';
+  @Input() translocoRead = null;
+  @Input() isOpen = false;
+  @Input() isHeaderHidden = false;
+}
+
+@Component({ selector: 'mep-toolbar', template: '' })
+class ToolbarStub {
+  @Input() toolbarItems:dxToolbarItem[] = null;
+  @Input() toolbarHeight: string = null;
+}
+ 
 describe('ItemManagerComponent', () => {
   let toolbarItems: MEPToolbarItem[];
 
@@ -101,7 +126,9 @@ describe('ItemManagerComponent', () => {
         ItemManagerListComponent,
         ItemManagerModalComponent,
         UniqueItemNameStubDirective,
-        MockComponent(NavigationBreadcrumbsComponent)
+        MockComponent(NavigationBreadcrumbsComponent),
+        SliderPanelStub,
+        ToolbarStub
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
