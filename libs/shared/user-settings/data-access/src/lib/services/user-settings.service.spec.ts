@@ -35,7 +35,7 @@ describe('UserSettingsService', () => {
   });
 
   describe('UserAppAndCustomerData', () => {
-    describe('saveUserAppData', () => {
+    describe('getUserAppAndCustomerData', () => {
       it('should call userappandcompanydata and httpClient GET with correct URL', () => {
         const service: UserSettingsService = TestBed.inject(UserSettingsService);
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -85,8 +85,8 @@ describe('UserSettingsService', () => {
       });
     });
 
-    describe('saveUserAppData', () => {
-      it('should call saveUserAppAndCustomer and httpClient POST with correct URL', () => {
+    describe('saveUserAppAndCustomerData', () => {
+      it('should call saveUserAppAndCustomerData and httpClient POST with correct URL', () => {
         const service: UserSettingsService = TestBed.inject(UserSettingsService);
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 

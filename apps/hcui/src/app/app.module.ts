@@ -125,7 +125,7 @@ import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/dat
 import { DrawingsNavigationService } from '@hcworkspace/hcui/drawings/feature';
 import { StateService as DrawingsStateServiceInterface } from '@hcworkspace/hcui/drawings/feature';
 import { StateService as SharedDrawingsStateServiceInterface } from '@hcworkspace/shared/drawings/feature';
-import { StateService as SharedAnnonationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
+import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
 import { StateService as SharedContactsStateServiceInterface } from '@hcworkspace/shared/contacts/feature';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
@@ -220,7 +220,7 @@ import { symbolPointsConfig } from './module-configs/symbolPoints.config';
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: EstimateExportStateService, useExisting: EstimateExportStateServiceInterface },
     { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
-    { provide: SharedAnnonationsStateServiceInterface, useExisting: SharedAnnotationStateService },
+    { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedContactsStateServiceInterface, useExisting: SharedContactsStateService },
     { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },

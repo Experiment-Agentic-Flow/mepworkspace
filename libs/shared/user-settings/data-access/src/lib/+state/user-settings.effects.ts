@@ -10,7 +10,7 @@ import { UserSettingsService } from '../services/user-settings.service';
 
 @Injectable()
 export class SharedSettingsEffects {
-  loadSettings$ = createEffect(() =>
+  loadUserSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SharedSettingsDataAccessActions.LoadUserSettings),
       switchMap(() => {
@@ -25,7 +25,7 @@ export class SharedSettingsEffects {
       })
     )
   );
-  saveSettings$ = createEffect(() =>
+  saveUserSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SharedSettingsDataAccessActions.SaveUserSettings),
       switchMap((action) => {

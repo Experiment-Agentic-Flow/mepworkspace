@@ -51,8 +51,8 @@ describe('SharedUserSettingsDataAccessEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('loadUserAppSettings$', () => {
-    it('should return a LoadSettingsSuccess action with the payload result from the service', () => {
+  describe('loadUserSettings$', () => {
+    it('should return a LoadUserSettingsSuccess action with the payload result from the service', () => {
       actions$ = of(SharedUserSettingsActions.LoadUserSettings());
 
       const userSettingsService = TestBed.inject(UserSettingsService);
@@ -67,7 +67,7 @@ describe('SharedUserSettingsDataAccessEffects', () => {
 
       const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
       let resultData: any = null;
-      subject.loadSettings$.subscribe(d => {
+      subject.loadUserSettings$.subscribe(d => {
         (resultData = d)
       });
 
@@ -75,7 +75,7 @@ describe('SharedUserSettingsDataAccessEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should return a LoadSettingsSuccess action when RequestLoadUserSettings triggered', () => {
+    it('should return a LoadUserSettingsSuccess action when RequestLoadUserSettings triggered', () => {
       actions$ = of(new SharedUserSettingsActions.RequestLoadUserSettings());
 
       const userSettingsService = TestBed.inject(UserSettingsService);
@@ -90,7 +90,7 @@ describe('SharedUserSettingsDataAccessEffects', () => {
 
       const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
       let resultData: any = null;
-      subject.loadSettings$.subscribe(d => {
+      subject.loadUserSettings$.subscribe(d => {
         (resultData = d)
       });
 
@@ -98,18 +98,22 @@ describe('SharedUserSettingsDataAccessEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should emit a LoadSettingsFailure when an error happens', () => {
+    it('should emit a LoadUserSettingsFailure when an error happens', () => {
       actions$ = hot('a', { a: SharedUserSettingsActions.LoadUserSettings() });
 
       const userSettingsService = TestBed.inject(UserSettingsService);
       const error = 'error happened!';
       spyOn(userSettingsService, 'getUserAppAndCustomerData').and.returnValue(cold('#', {}, { payload: error }));
       const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
-      expect(subject.loadSettings$).toBeObservable(hot('a', { a: SharedUserSettingsActions.LoadUserSettingsFailure({ payload: error }) }));
+      expect(subject.loadUserSettings$).toBeObservable(hot('a', {
+        a: SharedUserSettingsActions.LoadUserSettingsFailure({
+          payload: error
+        })
+      }));
     });
   });
 
-  describe('saveUserAppAndCustomerSettings$', () => {
+  describe('saveUserSettings$', () => {
     const userAppData = <any>{
       canvasSettings: {
         verticalLength: '',
@@ -122,16 +126,13 @@ describe('SharedUserSettingsDataAccessEffects', () => {
       }
     };
 
-    it('should return a saveUserAppAndCustomerData action with a SaveSettings payload', () => {
+    it('should return a SaveUserSettings action with a SaveSettings payload', () => {
       const userSettingsService = TestBed.inject(UserSettingsService);
-
       actions$ = hot('a', { a: SharedUserSettingsActions.SaveUserSettings({ payload: userAppData }) });
-
       const serviceSpy = spyOn(userSettingsService, 'saveUserAppAndCustomerData').and.returnValues(<any>of(userAppData));
 
       effects = TestBed.inject(SharedSettingsEffects);
-
-      expect(effects.saveSettings$).toBeObservable(hot('a', {
+      expect(effects.saveUserSettings$).toBeObservable(hot('a', {
         a: SharedUserSettingsActions.SaveUserSettingsSuccess({
           payload: userAppData.value
         })
@@ -146,7 +147,11 @@ describe('SharedUserSettingsDataAccessEffects', () => {
       const error = 'error!';
       spyOn(userSettingsService, 'saveUserAppAndCustomerData').and.returnValue(cold('#', {}, { payload: error }));
       const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
-      expect(subject.saveSettings$).toBeObservable(hot('a', { a: SharedUserSettingsActions.SaveUserSettingsFailure({ payload: error }) }));
+      expect(subject.saveUserSettings$).toBeObservable(hot('a', {
+        a: SharedUserSettingsActions.SaveUserSettingsFailure({
+          payload: error
+        })
+      }));
     });
   });
 });

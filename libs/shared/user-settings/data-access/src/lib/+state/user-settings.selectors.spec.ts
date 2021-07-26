@@ -27,7 +27,7 @@ describe('SharedUserSettingsDataAccess Selectors', () => {
     };
   });
 
-  it('getUserAppDataLoaded should return the "userSettingsLoaded" status', () => {
+  it('getUserSettingsLoaded should return the "userSettingsLoaded" status', () => {
     const result = userSettingsQuery.getUserSettingsLoaded(storeState);
     expect(result).toBeFalsy();
   });
