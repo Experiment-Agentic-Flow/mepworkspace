@@ -482,7 +482,7 @@
         "totalIndirectLaborCost": "Coût total de main d'œuvre indirecte",
         "deleteIndirectLabor": "Supprimer la main d'œuvre indirecte"
       },
-      "backToLabor": "[Bact to Labor]"
+      "backToLabor": "Retour à la main d'oeuvre"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Ajouter un groupe de sous-traitants",
@@ -1643,11 +1643,6 @@
   "symbolPoints": {
     "symbolPoints": "[Symbol Points]",
     "applyChanges": "[Apply Changes]"
-  },
-  "scalesList": {
-    "scales": "Échelles",
-    "name": "Nom",
-    "screenLength": "Longueur de l'écran",
-    "drawingLength": "Longueur de dessin"
-    }
+  }
 }
+

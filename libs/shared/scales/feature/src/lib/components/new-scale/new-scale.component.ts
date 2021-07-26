@@ -1,6 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, Input, OnDestroy } from '@angular/core';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { Scales } from '@hcworkspace/data-models/estimate-models';
+import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
+import { ToastService } from '@hcworkspace/utils-common';
 @Component({
   selector: 'mep-new-scale',
   templateUrl: './new-scale.component.html',
@@ -9,46 +9,45 @@ import { Scales } from '@hcworkspace/data-models/estimate-models';
 export class NewScaleComponent implements OnInit, OnDestroy {
   createScaleForm: FormGroup;
   screenLengths = [{label: 'Inches', name: 'inches'}, {label: 'Centimeters', name: 'centimeters'}];
-  drawingLengths = [{label: 'Inches', name: 'inches'}, {label: 'Centimeters', name: 'centimeters'}, {label: 'Feets', name: 'feets'}]
+  drawingLengths = [{label: 'Feets', name: 'feets'}, {label: 'Centimeters', name: 'centimeters'}, {label: 'Meters', name: 'meters'}]
+  submitted:boolean = false;
+  units: string = "Units";
   @Output() createScaleCanceled: EventEmitter<any> = new EventEmitter();
   @Output() createScaleSaved: EventEmitter<any> = new EventEmitter();
-  @Input() scales: Scales[];
 
-  constructor(public formBuilder: FormBuilder) { }
-  
-  public get submitDisabled() {
-    console.log(this.createScaleForm);
-    return (!this.createScaleForm || this.createScaleForm.invalid)
+  get f(): { [key: string]: AbstractControl } {
+    return this.createScaleForm.controls;
   }
   
+  constructor(
+    public formBuilder: FormBuilder,
+    private toastService: ToastService) { }
+
   ngOnInit(): void {
     this.createScaleForm = this.formBuilder.group({
       name: ['', Validators.required],
-      screenLength: ['', Validators.required],
-      screenLengthUoM: ['', Validators.required],
-      drawingLength: ['', Validators.required],
-      drawingLengthUoM: ['',Validators.required]
+      screenLength: ['', [Validators.required, Validators.min(0.001)]],
+      screenLengthUoM: ['',[Validators.required]],
+      drawingLength: ['', [Validators.required, Validators.min(0.001)]],
+      drawingLengthUoM: ['',[Validators.required, Validators.minLength(1)]]
     });
   }
 
   onCreateScale(){
-    console.log(this.scales);
+    this.submitted = true
     if(this.createScaleForm.invalid){
       return;
     }
-    const ndIndex = this.scales.findIndex((scale) => scale.name === this.createScaleForm.value.name);
-    if (ndIndex > -1) {
-    }
-    // need to send service request and update scale
     this.createScaleSaved.emit(this.createScaleForm.value);
+    // need to send service request and update scale
   }
   onClose($event){
-
+    this.submitted = false;
     this.createScaleCanceled.emit($event);
+    this.createScaleForm.reset();
   }
 
   ngOnDestroy(){
-    this.createScaleForm.reset();
   }
 
 }

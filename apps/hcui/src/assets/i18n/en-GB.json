@@ -481,7 +481,7 @@
         "totalIndirectLaborCost": "Total Indirect Labour Cost",
         "deleteIndirectLabor": "Delete Indirect Labour"
       },
-      "backToLabor": "Bact to Labour"
+      "backToLabor": "Back To Labour"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Add Sub-contractor Group",
@@ -1643,11 +1643,6 @@
   "symbolPoints": {
     "symbolPoints": "Symbol Points",
     "applyChanges": "Apply Changes"
-  },
-  "scalesList": {
-    "scales": "Scales",
-    "name": "Name",
-    "screenLength": "Screen Length",
-    "drawingLength": "Drawing Length"
-   }
+  }
 }
+

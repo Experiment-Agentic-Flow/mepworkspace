@@ -16,9 +16,6 @@ describe('ScalesComponent', () => {
   const scalesGridConfigMock = {
     getGridOptions() {
       return {
-        editing: {
-          mode: "",
-        },
         sorting: {
           mode: ""
         },
@@ -74,9 +71,6 @@ describe('ScalesComponent', () => {
       fixture.detectChanges();
 
       expect(component.gridOptions).toEqual(jasmine.objectContaining({
-        editing: {
-          mode: "cell",
-        },
         sorting: {
           mode: "single"
         },

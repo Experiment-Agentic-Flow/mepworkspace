@@ -4,11 +4,7 @@ import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.config';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
-
-
-
 @Component({
   selector: 'mep-scales-settings',
   templateUrl: './scales-settings.component.html',
@@ -23,11 +19,10 @@ export class ScalesSettingsComponent implements OnInit {
   isCreateScalePopupVisible$: Observable<boolean>;
   constructor(
     private scalesFacade:ScalesFacade, 
-    private scalesGridConfig: ScalesSettingsGridConfig, 
-    private translocoService: TranslocoService
+    private scalesGridConfig: ScalesSettingsGridConfig
    ) {
     this.configureGridOptions();
-  }
+ }
 
   ngOnInit(): void {
     this.isScalesLoaded$ = this.scalesFacade.isScalesLoaded$;
@@ -38,7 +33,6 @@ export class ScalesSettingsComponent implements OnInit {
 
   private configureGridOptions() {
     this.gridOptions = this.scalesGridConfig.getGridOptions();
-    this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.scrolling.rowRenderingMode = "virtual"
@@ -51,10 +45,10 @@ export class ScalesSettingsComponent implements OnInit {
   }
 
   onScaleCreated(scale){
-    this.scalesFacade.createdscale$.subscribe((scale: Scale) => {
-      this.popupVisible = false;
-    })
     this.scalesFacade.createScale(scale);
+    this.scalesFacade?.createdscale$?.subscribe((scale: Scale) => {
+      this.popupVisible = false;
+    });
   }
 
   onCreateScaleCanceled(){

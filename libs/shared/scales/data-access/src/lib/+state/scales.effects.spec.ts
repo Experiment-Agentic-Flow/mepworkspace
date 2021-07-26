@@ -43,7 +43,7 @@ describe('ScalesEffects', () => {
       const getScalesSpy = spyOn(scalesService, 'getScales').and
         .returnValues(<any>of(mockScales.data));
 
-      actions$ = hot('a', { a: new ScalesActions.RequestScales() });
+      actions$ = hot('a', { a: ScalesActions.loadScales() });
 
       effects = TestBed.inject(ScalesEffects);
       expect(effects.loadScales$).toBeObservable(hot('a', {
@@ -56,7 +56,7 @@ describe('ScalesEffects', () => {
 
     it('should dispatch loadScalesError action when service return result invalid', () => {
       const settingsService = TestBed.inject(ScalesService);
-      actions$ = hot('a', { a: new ScalesActions.RequestScales() });
+      actions$ = hot('a', { a: ScalesActions.loadScales() });
       const serviceSpy = spyOn(settingsService, 'getScales').and.returnValue(<any>throwError(''));
       effects = TestBed.inject(ScalesEffects);
       expect(effects.loadScales$).toBeObservable(hot('a', { a: ScalesActions.loadScalesError() }));

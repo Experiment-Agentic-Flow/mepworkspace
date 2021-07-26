@@ -8,7 +8,10 @@ import { ScalesSettingsComponent } from './components/scales-settings/scales-set
 import { NewScaleComponent } from './components/new-scale/new-scale.component';
 import { DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, DxCheckBoxModule} from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 
 @NgModule({
@@ -26,11 +29,26 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
     DxTooltipModule, 
     DxCheckBoxModule,
     NgSelectModule,
-    FormsModule, 
     ReactiveFormsModule,
-    DxNumberBoxModule
+    DxNumberBoxModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init(), 
   ],
   declarations: [ScalesSettingsComponent, NewScaleComponent],
-  exports: [ScalesSettingsComponent, NewScaleComponent]
+  exports: [ScalesSettingsComponent, NewScaleComponent],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: scopeName,
+        loader: scopeLoader
+      },
+      multi: true
+    }
+  ]
 })
-export class SharedScalesFeatureModule {}
+export class SharedScalesFeatureModule {
+  static overrideTranslations(translation: any) {
+    overrideTranslations(translation);
+  }
+}
