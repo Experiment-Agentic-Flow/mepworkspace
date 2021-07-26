@@ -53,6 +53,12 @@ describe('EstimateTakeoffStateService', () => {
     get lastUsedNode$() {
       return EMPTY;
     },
+    get customerWbsNodes$(){
+      return EMPTY;
+    },
+    get deletedWbsNodes$(){
+      return EMPTY;
+    },
     getWbsReferenceData() {},
     setLastUsedNode() {},
     isManageWbsSliderOpened$: of(),
@@ -163,6 +169,30 @@ describe('EstimateTakeoffStateService', () => {
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
     service.nodesLoaded$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expected);
+  });
+
+  it('should set customerWbsNodes$ with the customerWbsNodes$ from WbsFacade', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const expected = 'testWbsNode';
+    spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(expected));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.customerWbsNodes$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expected);
+  });
+
+  it('should set deletedWbsNodes$ with the deletedWbsNodes$ from WbsFacade', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const expected = 'testWbsTestNode';
+    spyOnProperty(wbsFacade, 'deletedWbsNodes$').and.returnValue(of(expected));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.deletedWbsNodes$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expected);
   });

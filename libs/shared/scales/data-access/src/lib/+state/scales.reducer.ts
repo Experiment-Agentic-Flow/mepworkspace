@@ -44,7 +44,7 @@ const scalesReducer = createReducer(
   on(scalesActions.createScalesSuccess, (state, action) => {
     return {
       ...state,
-      scales: action.payload,
+      createScale: action.payload,
       createSuccess: true
     };
   }),

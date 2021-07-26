@@ -9,7 +9,7 @@ export class ScalesSettingsGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
   name = createColumnOptions({
     dataField: 'name',
-    caption: this.translocoService.translate('scalesList.name'),
+    caption: this.translocoService.translate('scalesFeature.scalesList.name'),
     cssClass: 'read-only-cell',
     allowSorting: true,
     width:"35%",
@@ -17,7 +17,7 @@ export class ScalesSettingsGridColumnDefinition {
 
   screenLength = createColumnOptions({
     dataField: 'screenLength',
-    caption: this.translocoService.translate('scalesList.screenLength'),
+    caption: this.translocoService.translate('scalesFeature.scalesList.screenLength'),
     cssClass: 'read-only-cell',
     allowSorting: true,
     width:"35%",
@@ -27,7 +27,7 @@ export class ScalesSettingsGridColumnDefinition {
 
   drawingLength = createColumnOptions({
     dataField: 'drawingLength',
-    caption: this.translocoService.translate('scalesList.drawingLength'),
+    caption: this.translocoService.translate('scalesFeature.scalesList.drawingLength'),
     cssClass: 'read-only-cell',
     allowSorting: true,
     width:"30%",

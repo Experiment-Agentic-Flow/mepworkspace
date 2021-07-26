@@ -1,74 +1,115 @@
 <div class="new-scale">
-    <form [formGroup]="createScaleForm">
+    <form [formGroup]="createScaleForm" (ngSubmit)="onCreateScale()">
         <div class="row">
             <div class="form-group col-md-6">
-                <dx-text-box placeholder="Name" formControlName="name"></dx-text-box>
+                <span>
+                    <label>Name<span class="text-danger" *ngIf="createScaleForm.get('name').errors && 
+                        createScaleForm.get('name').hasError('required')">*</span></label>
+                    <input type="text" class="form-control" placeholder="Name" formControlName="name">
+                </span>
+                <div *ngIf="submitted && f.name.errors" class="text-danger">
+                    <div *ngIf="f.name.errors.required">Name is required</div>
+                </div>
             </div>
         </div>
         <div class="row">
             <div class="form-group col-md-6">
-                <dx-number-box
-                    format="#,##0.00"
-                    formControlName="screenLength"
-                    placeholder="Screen Length" >
-                </dx-number-box>
+                <span>
+                    <label>Screen Length<span class="text-danger" *ngIf="createScaleForm.get('screenLength').errors && 
+                        createScaleForm.get('screenLength').hasError('required')">*</span></label>
+                    <dx-number-box
+                        format="#,##0.00"
+                        formControlName="screenLength"
+                        placeholder="Screen Length"
+                        min='0' >
+                    </dx-number-box>
+                </span>
+                <div *ngIf="submitted && f.screenLength.errors" class="text-danger">
+                    <div *ngIf="f.screenLength.errors.required">Screen Length is required</div>
+                    <div *ngIf="f.screenLength.errors.min">Screen Length must be a number greater than 0</div>
+                </div>
              </div>
              <div class="form-group col-md-6">
-                <ng-select
-                    [items]="screenLengths"
-                    [placeholder]="Units"
-                    [addTag]="true"
-                    [selectOnTab]="true"
-                    addTagText=""
-                    formControlName="screenLengthUoM"
-                    name="Units"
-                    class="disable-arrow disable-dropdown"
-                    [clearable]="false"
-                    [searchable]="false">
-                </ng-select>
+                 <span>
+                    <label>Screen Length UOM<span class="text-danger" *ngIf="createScaleForm.get('screenLengthUoM').errors && 
+                        createScaleForm.get('screenLengthUoM').hasError('required')">*</span></label>
+                     <ng-select
+                         [items]="screenLengths"
+                          placeholder="Units"
+                         [addTag]="true"
+                         [selectOnTab]="true"
+                         addTagText=""
+                         formControlName="screenLengthUoM"
+                         name="Units"
+                         class="disable-arrow disable-dropdown"
+                         [clearable]="false"
+                         [searchable]="false">
+                     </ng-select>
+                     <div *ngIf="submitted && f.screenLengthUoM.errors" class="text-danger">
+                        <div *ngIf="f.screenLengthUoM.errors.required">Units is required</div>
+                    </div>
+                 </span>
              </div>
              <div class="form-group col-md-6">
-                <dx-number-box
-                    format="#,##0.00"
-                    formControlName="drawingLength"
-                    placeholder="Drawing length" >
-                </dx-number-box>
+                 <span>
+                    <label>Drawing Length<span class="text-danger" *ngIf="createScaleForm.get('drawingLength').errors && 
+                        createScaleForm.get('drawingLength').hasError('required')">*</span></label>
+                     <dx-number-box
+                         format="#,##0.00"
+                         formControlName="drawingLength"
+                         placeholder="Drawing length" 
+                         min='0'
+                     ></dx-number-box>
+                 </span>
+                 <div *ngIf="submitted && f.drawingLength.errors" class="text-danger">
+                    <div *ngIf="f.drawingLength.errors.required">Drawing Length is required</div>
+                    <div *ngIf="f.drawingLength.errors.min">Drawing Length must be a number greater than 0</div>
+                </div>
              </div>
              <div class="form-group col-md-6">
-                <ng-select
-                    [items]="drawingLengths"
-                    [placeholder]="Units"
-                    [addTag]="true"
-                    [selectOnTab]="true"
-                    addTagText=""
-                    formControlName="drawingLengthUoM"
-                    name="Units"
-                    class="disable-arrow disable-dropdown"
-                    [clearable]="false"
-                    [searchable]="false">
-                </ng-select>
+                 <span>
+                    <label>Drawing Length UOM<span class="text-danger" *ngIf="createScaleForm.get('drawingLengthUoM').errors && 
+                        createScaleForm.get('drawingLengthUoM').hasError('required')">*</span></label>
+                     <ng-select
+                         [items]="drawingLengths"
+                         [placeholder]="units"
+                         [addTag]="true"
+                         [selectOnTab]="true"
+                         addTagText=""
+                         formControlName="drawingLengthUoM"
+                         name="Units"
+                         class="disable-arrow disable-dropdown"
+                         [clearable]="false"
+                         [searchable]="false">
+                     </ng-select>
+                     <div *ngIf="submitted && f.drawingLengthUoM.errors" class="text-danger">
+                        <div *ngIf="f.drawingLengthUoM.errors.required">Units is required</div>
+                    </div>
+                 </span>
             </div>
         </div>
-        <div class="buttons-section">
-            <div class="scale-button">
-                <dx-button
-                    stylingMode="contained"
-                    text="Close"
-                    type="normal"
-                    [width]="120"
-                    (onClick)="onClose($event)">
-                </dx-button>  
-            </div>
-            <div class="scale-button">
-                <dx-button
-                    stylingMode="contained"
-                    text="Create Scale"
-                    type="default"
-                    [width]="120"
-                    [disabled]="submitDisabled"
-                    (onClick)="onCreateScale($event)">
-                </dx-button>  
-            </div>
+        <div class="buttons-section row">
+            <span class="col-md-12">
+                <div class="scale-button pull-right">
+                    <dx-button
+                        stylingMode="contained"
+                        text="Create Scale"
+                        type="default"
+                        [width]="120"
+                        (onClick)="onCreateScale($event)">
+                    </dx-button>  
+                </div>
+                <div class="scale-button pull-right">
+                    <dx-button
+                        stylingMode="contained"
+                        text="Close"
+                        type="normal"
+                        [width]="120"
+                        (onClick)="onClose($event)">
+                    </dx-button>  
+                </div>
+            </span>
         </div>
     </form>
+    
 </div>

@@ -482,7 +482,7 @@
         "totalIndirectLaborCost": "Indirekte Arbeitskosten insgesamt",
         "deleteIndirectLabor": "Indirekte Arbeit löschen"
       },
-      "backToLabor": "[Bact to Labor]"
+      "backToLabor": "Zurück zu Arbeit"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Subunternehmergruppe hinzufügen",
@@ -1643,11 +1643,6 @@
   "symbolPoints": {
     "symbolPoints": "[Symbol Points]",
     "applyChanges": "[Apply Changes]"
-  },
-  "scalesList": {
-    "scales": "Massstäbe",
-     "name": "Name",
-     "screenLength": "Bildschirmlänge",
-     "drawingLength": "Zeichnungslänge"
-    }
+  }
 }
+

@@ -1,4 +1,4 @@
-<div id="scales-container" [mepBusy]="!isScalesLoading$ | async" [mepBusySize]="'large'">
+<div id="scales-container" [mepBusy]="!isScalesLoaded$ | async" [mepBusySize]="'large'">
   <mep-grid id="scalesListGrid" [gridOptions]="gridOptions"></mep-grid>
 </div>
 <div>
@@ -13,16 +13,16 @@
   </div>
 </div>
 <dx-popup [width]="400"
-  [height]="350"
+  [height]="390"
   [showTitle]="true"
   title="Create a New Scale"
   [dragEnabled]="false"
   [closeOnOutsideClick]="false"
-  [showCloseButton]="false"
+  [showCloseButton]="true"
   container=".dx-viewport"
   [(visible)]="popupVisible">
 <div>
-  <mep-new-scale [scales]="gridOptions?.dataSource" (createScaleSaved)="onScaleCreated($event)" (createScaleCanceled)="onCreateScaleCanceled()"></mep-new-scale>
+  <mep-new-scale (createScaleSaved)="onScaleCreated($event)" (createScaleCanceled)="onCreateScaleCanceled()"></mep-new-scale>
   <!-- *ngIf="isCreateScalePopupVisible$ | async" [scaleViewModel]="scaleViewModel" (saved)="onScaleCreated()" (canceled)="onCreateScaleCanceled()" -->
 </div>
 </dx-popup> 
