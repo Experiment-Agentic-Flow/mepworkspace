@@ -126,21 +126,6 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     );
   });
 
-  it('LoadUserPreferencesSuccess should dispatch PollUploadModelStatus', () => {
-    // Arrange
-    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
-
-    // Act
-    actions = hot('-a', { a: prepareActions.LoadUserPreferencesSuccess({ distributionProperties: 'test' }) });
-
-    // Assert
-    expect(effects.loadUserPreferencesSuccess).toBeObservable(
-      hot('-a', {
-        a: prepareActions.PollUploadModelStatus()
-      })
-    );
-  });
-
   it('PollUploadModelStatus should dispatch PollUploadModelStatusSuccess - Message Handler not available', () => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
@@ -355,7 +340,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     const store = TestBed.inject<Store<HangersState>>(Store);
     const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
     const spyDispatch = spyOn(store, 'dispatch');
-    spyOn(service, 'getCalculationStatus').and.returnValue(of(''));
+    spyOn(service, 'getDistributionStatus').and.returnValue(of(''));
 
     // Act
     actions = hot('-a', { a: prepareActions.PollCheckStatus() });
@@ -392,7 +377,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         tags: []
       }
     ];
-    spyOn(service, 'getCalculationStatus').and.returnValue(of('Failed'));
+    spyOn(service, 'getDistributionStatus').and.returnValue(of('Failed'));
 
     // Act
     actions = hot('-a', { a: prepareActions.PollCheckStatus() });
@@ -414,7 +399,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     const store = TestBed.inject<Store<HangersState>>(Store);
     const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
     const spyDispatch = spyOn(store, 'dispatch');
-    spyOn(service, 'getCalculationStatus').and.returnValue(of('Succeeded'));
+    spyOn(service, 'getDistributionStatus').and.returnValue(of('Succeeded'));
 
     // Act
     actions = hot('-a', { a: prepareActions.PollCheckStatus() });
