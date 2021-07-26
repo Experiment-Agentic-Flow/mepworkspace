@@ -31,8 +31,8 @@ export class ContentBrowserFacade {
     );
   }
 
-  loadManufacturersAndCategories(): void {
-    this.treeViewStore.dispatch(ContentBrowserActions.loadManufacturersAndCategories());
+  loadManufacturersAndDisciplines(): void {
+    this.treeViewStore.dispatch(ContentBrowserActions.loadManufacturersAndDisciplines());
   }
 
   changeSelectedEntity(selectedEntity: any): void {

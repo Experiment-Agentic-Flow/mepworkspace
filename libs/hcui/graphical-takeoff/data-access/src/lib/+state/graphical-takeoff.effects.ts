@@ -49,7 +49,7 @@ export class GraphicalTakeoffEffects {
         const saveAnnotation$ = this.annotationsFacade.currentAnnotation$.pipe(
           take(1),
           switchMap((item) => {
-            if (item.annotations.length > 0) {
+            if (item?.annotations.length > 0) {
               return this.annotationsService.saveAnnotationGroup(item).pipe(
                 tap((x) => {
                   this.annotationsFacade.persistAnnotation(item);
