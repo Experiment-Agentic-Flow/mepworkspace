@@ -17,7 +17,7 @@ describe('SharedUserSettingsDataAccessFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('loadUserAppAndCustomerSettings should dispatch the action LoadUserSettings', () => {
+  it('loadUserSettings should dispatch the action LoadUserSettings', () => {
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'dispatch');
     const action = sharedSettingsActions.LoadUserSettings();
@@ -26,7 +26,7 @@ describe('SharedUserSettingsDataAccessFacade', () => {
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
 
-  it('should dispatch a SaveUserAppAndCustomerSettings action', () => {
+  it('saveUserSettings should dispatch the action SaveUserSettings', () => {
     const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(SharedUserSettingsFacade);
