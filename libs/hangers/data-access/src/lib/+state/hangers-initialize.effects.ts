@@ -65,9 +65,10 @@ export class HangersInitializeEffects {
       ofType(HangersInitializeActions.InitDistribution),
       withLatestFrom(this.store$.select(store => store.hangers)),
       concatMap(([_, storeState]) => {
-        return this.configService.getDefaultUrl("dev").pipe(
+        //To be changed to dev later
+        return this.configService.getDefaultUrl("local").pipe(
           map(platformUrl => {
-            if (storeState.calculationKey === '' || typeof storeState.calculationKey === 'undefined') {
+            if (storeState.distributionKey === '' || typeof storeState.distributionKey === 'undefined') {
               const params = new Map<string, any>([
                 ['distributionKey', { required: true, value: 'CALC-HANGERS' }]
               ]);
@@ -78,7 +79,6 @@ export class HangersInitializeEffects {
               if (nullParams.length > 0) {
                 return HangersInitializeActions.InitDistributionFailure({ nullParams });
               }
-              alert('Initialize Succesfully');
               return HangersInitializeActions.InitDistributionSuccess({
                 distributionKey: params.get('distributionKey').value,
                 platformURL: platformUrl

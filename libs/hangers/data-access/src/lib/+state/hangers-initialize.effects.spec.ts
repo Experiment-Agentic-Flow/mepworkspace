@@ -100,22 +100,6 @@ describe('Initialize Distribution Effects Test', () => {
     expect(effects.initDistributionSuccess).toBeObservable(hot('-a', { a: prepareActions.LoadUserPreferences() }));
   });
 
-  it('InitDistributionSuccess should dispatch PollUploadModelStatus', () => {
-    // Arrange
-    const effects = TestBed.inject<HangersInitializeEffects>(HangersInitializeEffects);
-
-    // Act
-    actions = hot('-a', {
-      a: initActions.InitDistributionSuccess({
-        distributionKey: 'c',
-        platformURL: 'd'
-      })
-    });
-
-    // Assert
-    expect(effects.initDistributionSuccess).toBeObservable(hot('-a', { a: prepareActions.PollUploadModelStatus() }));
-  });
-
   it('InitDistribution should dispatch InitDistributionSuccess', () => {
     // Arrange
     const effects = TestBed.inject<HangersInitializeEffects>(HangersInitializeEffects);
@@ -144,9 +128,6 @@ describe('Initialize Distribution Effects Test', () => {
     const nullParams: string[] = [];
 
     spyOn(configService, 'getDefaultUrl').and.callFake(() => of('dummy-url.com'));
-    spyOn(configService, 'getParamsFromUrl')
-      .withArgs('platform')
-      .and.returnValue(null)
 
     // Act
     actions = hot('-a', { a: initActions.InitDistribution() });
@@ -167,8 +148,6 @@ describe('Initialize Distribution Effects Test', () => {
     const store = TestBed.inject<MockStore>(MockStore);
     store.setState({
       hangers: {
-        accessToken: 'dummy-text-accessToken',
-        sessionId: 'dummy-text-sessionId',
         distributionKey: 'dummy-text-distributionKey',
       }
     });

@@ -11,6 +11,7 @@ import { hot } from '@nrwl/angular/testing';
 import { HangersPrepareEffects } from './hangers-prepare.effects';
 import { HangersInitializeEffects } from './hangers-initialize.effects';
 import * as prepareActions from './hangers-prepare.actions';
+import * as startActions from './hangers-start.actions';
 import { Observable, of, throwError } from 'rxjs';
 import { HangersPropertiesClientService } from '../services/hangers-properties-client.service';
 import { URLProvider } from '../services/url.provider';
@@ -282,9 +283,12 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
   it('PollUploadModelStatusSuccess should dispatch StartPreCheck', () => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    const controller = TestBed.inject<ClientController>(ClientController);
+    const sessionId = 'dummy-sessionId';
+    spyOn(controller, 'getSessionId').and.callFake(() => sessionId);
 
     // Act
-    actions = hot('-a', { a: prepareActions.PollUploadModelStatusSuccess() });
+    actions = hot('-a', { a: startActions.StartDistribution({sessionId}) });
 
     // Assert
     expect(effects.pollUploadModelStatusSuccess).toBeObservable(
