@@ -18,4 +18,8 @@ export abstract class BaseCellTemplateComponent {
   showCellNotification(cell: { data?: any; component?: dxDataGrid; column?: dxDataGridColumn }) {
     return this.extensionMethods?.showCellNotification ? this.extensionMethods.showCellNotification(cell) : undefined;
   }
+
+  loadCellLookupData(cell: { data?: any; component?: dxDataGrid; column?: dxDataGridColumn }) {
+    return this.extensionMethods?.loadCellLookupData ? this.extensionMethods.loadCellLookupData(cell) : undefined;
+  }
 }
