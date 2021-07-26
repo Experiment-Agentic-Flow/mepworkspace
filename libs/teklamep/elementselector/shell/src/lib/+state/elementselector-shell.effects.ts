@@ -3,18 +3,18 @@
  */
 
 import { of } from 'rxjs';
-import { select, Store } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as actions from './elementselector-shell.actions';
 import {
-  categories,
+  pipeFittingsCategories,
+  pipeCategories,
   ductCategories,
   ductFittingsCategories,
-  pipeCategories,
   UtilsService,
 } from '@hcworkspace/teklamep/elementselector/util';
-import { DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { DataAccessMsdsService, Property } from '@hcworkspace/teklamep/shared/data-access-msds';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { switchMap, map, withLatestFrom, catchError, flatMap } from 'rxjs/operators';
 import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
@@ -43,7 +43,7 @@ export class ElementSelectorEffects {
       ofType(actions.initializeFilters),
       withLatestFrom(this.store$.select((store) => store.Filters)),
       switchMap(([action, store]) =>
-        this.filtersService.loadCategories().pipe(
+        this.filtersService.loadCategories(store.discipline).pipe(
           map((categoriesQueryResult) =>
             actions.loadFittingsSuccess({
               fittingsList: categoriesQueryResult.categoriesList,
@@ -156,7 +156,7 @@ export class ElementSelectorEffects {
       ofType(actions.changeProductLine),
       withLatestFrom(this.store$.select((store) => store.Filters)),
       switchMap(([action, store]) =>
-        this.utilService.getSelectableProperties(this.discipline, store.fitting, store.selectedProductLine).pipe(
+        this.utilService.getSelectableProperties(store.discipline, store.fitting, store.selectedProductLine).pipe(
           map((selectablePropertiesResult) =>
             selectablePropertiesResult.components.length !== 0
               ? actions.loadSelectablePropertiesContentSuccess({
@@ -182,26 +182,25 @@ export class ElementSelectorEffects {
   loadSelectablePropertiesHeader$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.loadFittingsSuccess, actions.changeFitting),
-      map((action) => {
-        this.filtersStore
-          .pipe(select(fromESShellReducer.getDiscipline))
-          .subscribe((data) => (this.discipline = data.discipline));
-        if (UserConfig.PipeDiscipline === this.discipline) {
+      withLatestFrom(this.filtersStore.select(fromESShellReducer.getDiscipline)),
+      map(([action, store]) => {
+        const getSelectablePropertiesHeader = (
+          categories: Map<string, Property[]>,
+          fittingCategories: Map<string, Property[]>
+        ) => {
+          return categories.get(action.newFitting)
+            ? categories.get(action.newFitting)
+            : fittingCategories.get(action.newFitting)
+            ? fittingCategories.get(action.newFitting)
+            : fittingCategories[0];
+        };
+        if (UserConfig.PipeDiscipline === store.discipline) {
           return actions.loadSelectablePropertiesHeaderSuccess({
-            selectablePropertiesHeader: pipeCategories.get(action.newFitting)
-              ? pipeCategories.get(action.newFitting)
-              : categories.get(action.newFitting)
-              ? categories.get(action.newFitting)
-              : categories[0],
+            selectablePropertiesHeader: getSelectablePropertiesHeader(pipeCategories, pipeFittingsCategories),
           });
-        }
-        if (UserConfig.PipeDiscipline !== this.discipline) {
+        } else {
           return actions.loadSelectablePropertiesHeaderSuccess({
-            selectablePropertiesHeader: ductCategories.get(action.newFitting)
-              ? ductCategories.get(action.newFitting)
-              : ductFittingsCategories.get(action.newFitting)
-              ? ductFittingsCategories.get(action.newFitting)
-              : ductFittingsCategories[0],
+            selectablePropertiesHeader: getSelectablePropertiesHeader(ductCategories, ductFittingsCategories),
           });
         }
       }),

@@ -46,10 +46,10 @@ export const emptyString = '';
  */
 export const incomingDiameterTranslateKey = 'incomingDiameterES';
 export const outgoingDiameterTranslateKey = 'outgoingDiameterES';
-export const incomingHeightTranslateKey = 'incomingHeightES';
-export const incomingWidthTranslateKey = 'incomingWidthES';
-export const outgoingHeightTranslateKey = 'outgoingHeightES';
-export const outgoingWidthTranslateKey = 'outgoingWidthES';
+export const incomingHeightTranslateKey = 'incomingHeight';
+export const incomingWidthTranslateKey = 'incomingWidth';
+export const outgoingHeightTranslateKey = 'outgoingHeight';
+export const outgoingWidthTranslateKey = 'outgoingWidth';
 export const diameterTranslateKey = 'diameter';
 export const heightTranslateKey = 'height';
 export const widthTranslateKey = 'width';
@@ -161,7 +161,7 @@ const secondBranchDiameter = {
 /**
  *  categories map
  */
-export const categories: Map<string, Property[]> = new Map([
+export const pipeFittingsCategories: Map<string, Property[]> = new Map([
   ['bend', [type, incomingDiameter, outgoingDiameter]],
 
   ['connection', [type, incomingDiameter, outgoingDiameter]],
