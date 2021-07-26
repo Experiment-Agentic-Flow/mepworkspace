@@ -16,7 +16,6 @@ import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsigh
 import { take } from 'rxjs/operators';
 import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
-import { FiltersService } from './filters.service';
 
 @Component({
   selector: 'hcworkspace-element-selector-filters',
@@ -45,7 +44,6 @@ export class FiltersComponent implements OnInit {
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
     private readonly translocoService: TranslocoService,
     private readonly aptrinsicService: AptrinsicService,
-    private readonly filtersService: FiltersService
   ) {}
 
   ngOnInit() {

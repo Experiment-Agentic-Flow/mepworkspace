@@ -17,6 +17,8 @@ export class UserConfig {
   private static resultBoundObjectName: string;
 
   private static readonly pipesCategory = 'flowpath';
+  private static readonly ductsCategory = 'flowpathrect';
+  private static readonly pipeDiscipline = 'Piping';
 
   static get StringEmpty(): string {
     return UserConfig.stringEmpty;
@@ -46,6 +48,14 @@ export class UserConfig {
     return UserConfig.pipesCategory;
   }
 
+  static get DuctsCategory(): string {
+    return UserConfig.ductsCategory;
+  }
+
+  static get PipeDiscipline(): string {
+    return UserConfig.pipeDiscipline;
+  }
+
   static setBoundObject(params: URL): string {
     this.getParametersFromURL(params);
     if (window[this.inputObjectName]) {
@@ -68,10 +78,7 @@ export class UserConfig {
       ? params.searchParams.get(inputObjectParameter)
       : UserConfig.stringEmpty;
     this.category = params.searchParams.get(this.categoryWPF)
-      ? params.searchParams
-          .get(this.categoryWPF)
-          .toString()
-          .toLowerCase()
+      ? params.searchParams.get(this.categoryWPF).toString().toLowerCase()
       : undefined;
     this.protractorTrimbleId = params.searchParams.get(e2eTrimbleId)
       ? params.searchParams.get(e2eTrimbleId)

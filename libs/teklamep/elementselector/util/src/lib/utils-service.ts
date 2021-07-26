@@ -8,7 +8,7 @@ import './array.extend'; // Global declared extension cannot be used without thi
 import { SelectableProperties } from './selectable-properties';
 import { SelectableItem } from './selectable-item';
 import { MeasureUnit } from './measure-unit';
-import { categories, pipeCategories, ductCategories, ductFittingsCategories } from './util-data';
+import { pipeFittingsCategories, pipeCategories, ductCategories, ductFittingsCategories } from './util-data';
 import { Property, DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { map } from 'rxjs/operators';
@@ -37,19 +37,17 @@ export class UtilsService {
     productLine: string
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
     let properties;
-    if (UserConfig.PipeDiscipline === discipline) {
-      properties = pipeCategories.get(fitting)
-        ? pipeCategories.get(fitting)
-        : categories.get(fitting)
+    const getProperties = (categories: Map<string, Property[]>, fittingCategories: Map<string, Property[]>) => {
+      return categories.get(fitting)
         ? categories.get(fitting)
-        : categories[0];
-    }
-    if (UserConfig.PipeDiscipline !== discipline) {
-      properties = ductCategories.get(fitting)
-        ? ductCategories.get(fitting)
-        : ductFittingsCategories.get(fitting)
-        ? ductFittingsCategories.get(fitting)
-        : ductFittingsCategories[0];
+        : fittingCategories.get(fitting)
+        ? fittingCategories.get(fitting)
+        : fittingCategories[0];
+    };
+    if (UserConfig.PipeDiscipline === discipline) {
+      properties = getProperties(pipeCategories, pipeFittingsCategories);
+    } else {
+      properties = getProperties(ductCategories, ductFittingsCategories);
     }
     let components = [];
     const selectableItems: SelectableProperties = {};
@@ -101,7 +99,7 @@ export class UtilsService {
         let fittingsMap: Map<string, Property[]>;
         // getting the right fittings map
         if (!UserConfig.Category || UserConfig.Category !== UserConfig.PipesCategory) {
-          fittingsMap = categories;
+          fittingsMap = pipeFittingsCategories;
         } else {
           fittingsMap = pipeCategories;
         }
