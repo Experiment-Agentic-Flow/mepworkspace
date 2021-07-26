@@ -200,7 +200,7 @@ export class ObjectFactory {
     const properties = this.buildPolygonProperties(options);
     properties.label = this.getWorkspaceIndexedLabel(properties.label, AnnotationsConstants.GROUP_TYPE.polygonWorkspace);
 
-    let polygonWorkspace = new fabric.PolygonWorkspace(points, properties);
+    const polygonWorkspace = new fabric.PolygonWorkspace(points, properties);
     return polygonWorkspace;
   }
 
