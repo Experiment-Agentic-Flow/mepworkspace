@@ -11,7 +11,7 @@ export class ScalesFacade {
   scales$ = this.store.select(scalesQuery.getScales);
   isScalesLoaded$ = this.store.select(scalesQuery.isScalesLoaded);
 
-  createdscale$ = this.store.select(scalesQuery.createdScale);
+  scaleCreated$ = this.store.select(scalesQuery.createdScale);
   constructor(private store: Store<ScalesPartialState>) { }
 
   loadScales() {
@@ -19,6 +19,6 @@ export class ScalesFacade {
   }
 
   createScale(scale: Scale){
-    this.store.dispatch(ScalesActions.createScale({payload: scale}))
+    this.store.dispatch(ScalesActions.createScale( { payload: scale }))
   }
 }

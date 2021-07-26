@@ -6,7 +6,6 @@ export interface ScalesState {
   scales: any;
   scalesLoaded: boolean;
   error: boolean,
-  createScale: any,
   createSuccess: boolean,
   createError: boolean 
 }
@@ -15,7 +14,6 @@ export const initialState: ScalesState = {
   scales: [],
   scalesLoaded: false,
   error: false,
-  createScale: {},
   createSuccess: false,
   createError: false 
 };
@@ -44,15 +42,17 @@ const scalesReducer = createReducer(
   on(scalesActions.createScalesSuccess, (state, action) => {
     return {
       ...state,
-      createScale: action.payload,
-      createSuccess: true
+      scales: [ ...state.scales, action.payload ],
+      createSuccess: true,
+      createError: false 
     };
   }),
  
   on(scalesActions.createScalesError, (state) => {
     return {
       ...state,
-      createError: true
+      createSuccess: false,
+      createError: true,
     };
   }),
 );
