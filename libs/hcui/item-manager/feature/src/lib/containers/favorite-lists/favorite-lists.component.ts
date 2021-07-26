@@ -44,7 +44,6 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   favouriteListsLoaded$: Observable<boolean>;
   companyId = '';
   itemSelected: EventEmitter<any> = new EventEmitter();
-  selectedItemId$: Observable<string>;
   selectedFavoriteList: FavoriteViewModel;
   modalParameters: any;
   industryList = [];
