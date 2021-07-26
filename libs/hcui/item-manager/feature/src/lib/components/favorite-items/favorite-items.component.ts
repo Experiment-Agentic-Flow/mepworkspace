@@ -41,6 +41,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   toolbarItems = [];
   contentSearchOptions = new ContentSearchOptions();
   menuItemDisabled$ = new BehaviorSubject(true);
+  addItemsDisabled$ = new BehaviorSubject(true);
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -64,6 +65,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
       this.hasFavoriteItems = favorite?.items?.length > 0;
       if (favorite) {
         this.populateNavItems();
+        this.addItemsDisabled$.next(this.selectedFavorite.isSeedData ?? false);
       }
       this.isDataLoaded = true;
     });
@@ -113,7 +115,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
         ...defaultCreateToolbarItem,
         text: this.translocoService.translate('itemManager.favorites.addItemsButton'),
         tooltipText: this.getCreateItemTooltip(),
-        disableItem$: of(false),
+        disableItem$: this.addItemsDisabled$,
       })
     ] as MEPToolbarItem[];
    

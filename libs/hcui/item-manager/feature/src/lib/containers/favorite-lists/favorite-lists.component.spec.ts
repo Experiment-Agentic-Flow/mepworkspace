@@ -19,7 +19,7 @@ import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { using } from 'jasmine-test-cases';
 import { Component, Input, Directive } from '@angular/core';
 import * as dialog from 'devextreme/ui/dialog';
-import { skip } from 'rxjs/operators';
+import { skip, take } from 'rxjs/operators';
 
 @Component({ selector: 'mep-no-items', template: '' })
 class NoItemsStub {
@@ -403,16 +403,19 @@ describe('FavoriteListsComponent', () => {
       expect(translateSpy).toHaveBeenCalledWith('toolbarTemplates.deleteItemTooltip');
     });
 
-    it('should set disableItem$ on each item to a reference to menuItemDisabled$ and always false', () => {
+    it('should set disableItem$ on delete and edit to a reference of menuItemDisabled and to of(false) on add item', (done) => {
       component.selectedFavoriteList = {isSeedData: true} as any;
 
       component.setToolbarItems();
 
       expect(component.toolbarItems[0].disableItem$).toEqual(component.menuItemDisabled$);
-      expect(component.toolbarItems[1].disableItem$).toEqual(component.menuItemDisabled$);
-      expect(component.toolbarItems[2].disableItem$).toEqual(of(false));
-    });
+      expect(component.toolbarItems[1].disableItem$).toEqual(component.menuItemDisabled$);   
 
+      component.toolbarItems[2].disableItem$.pipe(take(1)).subscribe(result => {
+        expect(result).toEqual(false);      
+        done();
+      });
+    });
   });
 
   describe('ngOnDestroy', () => {
