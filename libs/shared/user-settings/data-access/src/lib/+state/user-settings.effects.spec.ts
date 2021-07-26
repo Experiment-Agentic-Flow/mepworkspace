@@ -11,7 +11,7 @@ import { NxModule, DataPersistence } from '@nrwl/angular';
 import { cold, hot } from '@nrwl/angular/testing';
 
 import { SharedSettingsEffects } from './user-settings.effects';
-import * as SharedUserSettingsActions from './user-settings.actions';
+import * as UserSettingsActions from './user-settings.actions';
 import { UserSettingsService } from '../services/user-settings.service';
 
 describe('SharedUserSettingsDataAccessEffects', () => {
@@ -53,7 +53,7 @@ describe('SharedUserSettingsDataAccessEffects', () => {
 
   describe('loadUserSettings$', () => {
     it('should return a LoadUserSettingsSuccess action with the payload result from the service', () => {
-      actions$ = of(SharedUserSettingsActions.LoadUserSettings());
+      actions$ = of(UserSettingsActions.LoadUserSettings());
 
       const userSettingsService = TestBed.inject(UserSettingsService);
       const toReturnData = <any>{
@@ -71,12 +71,12 @@ describe('SharedUserSettingsDataAccessEffects', () => {
         (resultData = d)
       });
 
-      expect(resultData).toEqual(SharedUserSettingsActions.LoadUserSettingsSuccess({ payload: toReturnData.value }));
+      expect(resultData).toEqual(UserSettingsActions.LoadUserSettingsSuccess({ payload: toReturnData.value }));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should return a LoadUserSettingsSuccess action when RequestLoadUserSettings triggered', () => {
-      actions$ = of(new SharedUserSettingsActions.RequestLoadUserSettings());
+      actions$ = of(new UserSettingsActions.RequestLoadUserSettings());
 
       const userSettingsService = TestBed.inject(UserSettingsService);
       const toReturnData = <any>{
@@ -94,19 +94,19 @@ describe('SharedUserSettingsDataAccessEffects', () => {
         (resultData = d)
       });
 
-      expect(resultData).toEqual(SharedUserSettingsActions.LoadUserSettingsSuccess({ payload: toReturnData.value }));
+      expect(resultData).toEqual(UserSettingsActions.LoadUserSettingsSuccess({ payload: toReturnData.value }));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should emit a LoadUserSettingsFailure when an error happens', () => {
-      actions$ = hot('a', { a: SharedUserSettingsActions.LoadUserSettings() });
+      actions$ = hot('a', { a: UserSettingsActions.LoadUserSettings() });
 
       const userSettingsService = TestBed.inject(UserSettingsService);
       const error = 'error happened!';
       spyOn(userSettingsService, 'getUserAppAndCustomerData').and.returnValue(cold('#', {}, { payload: error }));
       const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
       expect(subject.loadUserSettings$).toBeObservable(hot('a', {
-        a: SharedUserSettingsActions.LoadUserSettingsFailure({
+        a: UserSettingsActions.LoadUserSettingsFailure({
           payload: error
         })
       }));
@@ -128,12 +128,12 @@ describe('SharedUserSettingsDataAccessEffects', () => {
 
     it('should return a SaveUserSettings action with a SaveSettings payload', () => {
       const userSettingsService = TestBed.inject(UserSettingsService);
-      actions$ = hot('a', { a: SharedUserSettingsActions.SaveUserSettings({ payload: userAppData }) });
+      actions$ = hot('a', { a: UserSettingsActions.SaveUserSettings({ payload: userAppData }) });
       const serviceSpy = spyOn(userSettingsService, 'saveUserAppAndCustomerData').and.returnValues(<any>of(userAppData));
 
       effects = TestBed.inject(SharedSettingsEffects);
       expect(effects.saveUserSettings$).toBeObservable(hot('a', {
-        a: SharedUserSettingsActions.SaveUserSettingsSuccess({
+        a: UserSettingsActions.SaveUserSettingsSuccess({
           payload: userAppData.value
         })
       }));
@@ -142,13 +142,13 @@ describe('SharedUserSettingsDataAccessEffects', () => {
     });
 
     it('should catchError when an error happens', () => {
-      actions$ = hot('a', { a: SharedUserSettingsActions.SaveUserSettings({ payload: userAppData }) });
+      actions$ = hot('a', { a: UserSettingsActions.SaveUserSettings({ payload: userAppData }) });
       const userSettingsService = TestBed.inject(UserSettingsService);
       const error = 'error!';
       spyOn(userSettingsService, 'saveUserAppAndCustomerData').and.returnValue(cold('#', {}, { payload: error }));
       const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
       expect(subject.saveUserSettings$).toBeObservable(hot('a', {
-        a: SharedUserSettingsActions.SaveUserSettingsFailure({
+        a: UserSettingsActions.SaveUserSettingsFailure({
           payload: error
         })
       }));
