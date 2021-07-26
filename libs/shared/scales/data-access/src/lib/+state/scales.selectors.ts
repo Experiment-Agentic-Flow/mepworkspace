@@ -5,14 +5,14 @@ const getScalesState = createFeatureSelector<ScalesPartialState,ScalesState>(SCA
 const getScales = createSelector(getScalesState,(state: ScalesState) => state.scales);
 const isScalesLoaded = createSelector(getScalesState,(state: ScalesState) => state.scalesLoaded);
 
-const createdScale = createSelector(getScalesState,(state: ScalesState) => state.createScale);
-const createdScaleStatus = createSelector(getScalesState,(state: ScalesState) => state.createError);
+const createdScale = createSelector(getScalesState,(state: ScalesState) => state.createSuccess);
+const createdScaleError = createSelector(getScalesState,(state: ScalesState) => state.createError);
 
 
 export const scalesQuery = {
     getScales,
     isScalesLoaded,
     createdScale,
-    createdScaleStatus
+    createdScaleError
 };
 

@@ -1,10 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.config';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { NewScaleComponent } from '../new-scale/new-scale.component';
 @Component({
   selector: 'mep-scales-settings',
   templateUrl: './scales-settings.component.html',
@@ -17,6 +18,7 @@ export class ScalesSettingsComponent implements OnInit {
   isScalesLoading$:Observable<boolean>;
   popupVisible: boolean = false;
   isCreateScalePopupVisible$: Observable<boolean>;
+  @ViewChild(NewScaleComponent) newScaleCmp: NewScaleComponent
   constructor(
     private scalesFacade:ScalesFacade, 
     private scalesGridConfig: ScalesSettingsGridConfig
@@ -45,9 +47,14 @@ export class ScalesSettingsComponent implements OnInit {
   }
 
   onScaleCreated(scale){
-    this.scalesFacade.createScale(scale);
-    this.scalesFacade?.createdscale$?.subscribe((scale: Scale) => {
-      this.popupVisible = false;
+    const createdScale: Scale = scale;
+    createdScale.drawingUnitType = scale.drawingLengthUoM.name;
+    createdScale.screenunitType = scale.screenLengthUoM.name;
+    this.scalesFacade.createScale(createdScale);
+    this.scalesFacade?.scaleCreated$?.subscribe((createdScale: boolean) => {
+      if(createdScale){
+        this.popupVisible = false;
+      }
     });
   }
 
@@ -57,5 +64,7 @@ export class ScalesSettingsComponent implements OnInit {
   
   createScale(ev){
     this.popupVisible = true;
+    this.newScaleCmp?.createScaleForm?.reset();
+    this.newScaleCmp.submitted = false;
   }
 }

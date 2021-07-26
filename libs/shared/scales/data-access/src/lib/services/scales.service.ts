@@ -1,24 +1,27 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { Scale, Scales } from "@hcworkspace/data-models/estimate-models";
+import { Scale } from "@hcworkspace/data-models/estimate-models";
 import { HttpClient } from '@angular/common/http';
-
+import { ScalesConfig } from '../config/scalesConfig';
+ 
 @Injectable({
   providedIn: 'root'
 })
 export class ScalesService {
 
-  constructor(private http: HttpClient){
+  constructor(private http: HttpClient, @Inject(ScalesConfig) private env: ScalesConfig){
 
   }
 
-  getScales(): Observable<Scales>{
-   let scalesData = <Scales>JSON.parse(this.getScalesData())
+  getScales(): Observable<Scale>{
+   let scalesData = <Scale>JSON.parse(this.getScalesData())
    return of(scalesData);
   }
 
-  createScale(scale: Scale): Observable<any>{
-    return this.http.post('', {})
+  createScale(scale): Observable<any>{
+    console.log(scale);
+    this.http.post(this.env.scalesURI + '/create', {});
+    return of(scale.payload);
   }
   private getScalesData(): string {
      return ` [ {"id":132556,"name": "1/32 \\\" = 1 \'" ,"screenLength": 0.125,"screenLengthUoM":"Inches","drawingLength": 8,"drawingUoM":"Meters","category":"Metric"},

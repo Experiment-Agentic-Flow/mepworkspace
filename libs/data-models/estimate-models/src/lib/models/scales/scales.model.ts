@@ -1,17 +1,19 @@
-export interface Scales {
-  id: number;
-  name:string;
-  screenLength:number;
-  screenLengthUoM:string,
-  drawingLength:number;
-  drawingUoM:string;
-  category?:string;
-}
+import { DxoStateStoringModule } from "devextreme-angular/ui/nested";
 
 export interface Scale {
+  id?: number;
+  identifier?: Platformidentifier;
   name:string;
   screenLength:number;
-  screenLengthUoM:string,
+  screenunitType:string;
   drawingLength:number;
-  drawingUoM:string;
+  drawingUnitType:string;
+  category?:string;
+  createdOn?: Date;
+  createdBy?: string;
+  scaleType?: string
+}
+export interface Platformidentifier {
+    customerId: string;
+    applicationId: string
 }

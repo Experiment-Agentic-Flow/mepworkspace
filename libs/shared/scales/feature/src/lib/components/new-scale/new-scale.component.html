@@ -17,12 +17,7 @@
                 <span>
                     <label>Screen Length<span class="text-danger" *ngIf="createScaleForm.get('screenLength').errors && 
                         createScaleForm.get('screenLength').hasError('required')">*</span></label>
-                    <dx-number-box
-                        format="#,##0.00"
-                        formControlName="screenLength"
-                        placeholder="Screen Length"
-                        min='0' >
-                    </dx-number-box>
+                    <input type="number" class="form-control" formControlName="screenLength" placeholder="Screen length" min="0">
                 </span>
                 <div *ngIf="submitted && f.screenLength.errors" class="text-danger">
                     <div *ngIf="f.screenLength.errors.required">Screen Length is required</div>
@@ -35,7 +30,6 @@
                         createScaleForm.get('screenLengthUoM').hasError('required')">*</span></label>
                      <ng-select
                          [items]="screenLengths"
-                          placeholder="Units"
                          [addTag]="true"
                          [selectOnTab]="true"
                          addTagText=""
@@ -43,6 +37,7 @@
                          name="Units"
                          class="disable-arrow disable-dropdown"
                          [clearable]="false"
+                         placeholder="Units"
                          [searchable]="false">
                      </ng-select>
                      <div *ngIf="submitted && f.screenLengthUoM.errors" class="text-danger">
@@ -54,12 +49,7 @@
                  <span>
                     <label>Drawing Length<span class="text-danger" *ngIf="createScaleForm.get('drawingLength').errors && 
                         createScaleForm.get('drawingLength').hasError('required')">*</span></label>
-                     <dx-number-box
-                         format="#,##0.00"
-                         formControlName="drawingLength"
-                         placeholder="Drawing length" 
-                         min='0'
-                     ></dx-number-box>
+                     <input type="number" class="form-control" formControlName="drawingLength" placeholder="Drawing length" min="0">
                  </span>
                  <div *ngIf="submitted && f.drawingLength.errors" class="text-danger">
                     <div *ngIf="f.drawingLength.errors.required">Drawing Length is required</div>
@@ -72,7 +62,6 @@
                         createScaleForm.get('drawingLengthUoM').hasError('required')">*</span></label>
                      <ng-select
                          [items]="drawingLengths"
-                         [placeholder]="units"
                          [addTag]="true"
                          [selectOnTab]="true"
                          addTagText=""
@@ -80,6 +69,7 @@
                          name="Units"
                          class="disable-arrow disable-dropdown"
                          [clearable]="false"
+                         placeholder="Units"
                          [searchable]="false">
                      </ng-select>
                      <div *ngIf="submitted && f.drawingLengthUoM.errors" class="text-danger">

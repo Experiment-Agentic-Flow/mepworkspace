@@ -1,17 +1,17 @@
-import { Component, OnInit, Output, EventEmitter, Input, OnDestroy } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
-import { ToastService } from '@hcworkspace/utils-common';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 @Component({
   selector: 'mep-new-scale',
   templateUrl: './new-scale.component.html',
   styleUrls: ['./new-scale.component.scss']
 })
-export class NewScaleComponent implements OnInit, OnDestroy {
-  createScaleForm: FormGroup;
+export class NewScaleComponent implements OnInit {
+  @Input() createScaleForm: FormGroup;
   screenLengths = [{label: 'Inches', name: 'inches'}, {label: 'Centimeters', name: 'centimeters'}];
   drawingLengths = [{label: 'Feets', name: 'feets'}, {label: 'Centimeters', name: 'centimeters'}, {label: 'Meters', name: 'meters'}]
-  submitted:boolean = false;
-  units: string = "Units";
+  @Input() submitted:boolean = false;
+
   @Output() createScaleCanceled: EventEmitter<any> = new EventEmitter();
   @Output() createScaleSaved: EventEmitter<any> = new EventEmitter();
 
@@ -20,8 +20,7 @@ export class NewScaleComponent implements OnInit, OnDestroy {
   }
   
   constructor(
-    public formBuilder: FormBuilder,
-    private toastService: ToastService) { }
+    public formBuilder: FormBuilder) { }
 
   ngOnInit(): void {
     this.createScaleForm = this.formBuilder.group({
@@ -39,15 +38,12 @@ export class NewScaleComponent implements OnInit, OnDestroy {
       return;
     }
     this.createScaleSaved.emit(this.createScaleForm.value);
-    // need to send service request and update scale
   }
+
   onClose($event){
     this.submitted = false;
     this.createScaleCanceled.emit($event);
     this.createScaleForm.reset();
-  }
-
-  ngOnDestroy(){
   }
 
 }
