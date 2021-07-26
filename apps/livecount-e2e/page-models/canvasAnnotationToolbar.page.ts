@@ -51,4 +51,35 @@ export class CanvasAnnotationToolbarPage {
 
     return toolTip;
   };
+
+  public async ClickAnnotationIconDrawToolbar(annotationType) {
+
+    switch (annotationType) {
+      case 'rectangle':
+        await this.EventHandler.Click(this.rectangleAnnotationButton);
+        break;
+      case 'circle':
+        await this.EventHandler.Click(this.circleAnnotationButton);
+        break;
+      case 'note':
+        await this.EventHandler.Click(this.noteAnnotationButton);
+        break;
+      case 'polygon':
+        await this.EventHandler.Click(this.polygonAnnotationButton);
+        break;
+      case 'dimension':
+        await this.EventHandler.Click(this.dimensionAnnotationButton);
+        break;
+      case 'lineHighlighter':
+        await this.EventHandler.Click(this.lineHighlighterAnnotationButton);
+        break;
+      case 'rectangularWorkspace':
+        await this.EventHandler.Click(this.rectangularWorkspaceAnnotationButton);
+        break;
+      default:
+        console.log('Annotation Type is invalid !!!' + annotationType);
+    };
+  };
+
+
 } // end CanvasAnnotationToolbarPage
