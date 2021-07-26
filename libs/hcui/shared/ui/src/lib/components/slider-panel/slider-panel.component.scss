@@ -121,6 +121,15 @@
   min-height: 60px;
 }
 
+.gray-background {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: 0;
+  background-color: rgba($col_gray_8, .6);
+}
+
 ::ng-deep #sidePanel .title {
   padding: 15px 10px;
   flex-grow: 2;
