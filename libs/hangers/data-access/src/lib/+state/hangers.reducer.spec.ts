@@ -9,8 +9,6 @@ import { Table } from '../models/table.model';
 describe('ReducerTests', () => {
   it('InitDistributionSuccess reducer test', () => {
     // Arrange
-    const expectedAccessToken = 'dummy-access-token';
-    const expectedSessionId = 'dummy-session-Id';
     const expectedDistributionKey = 'dummy-distribution-key';
     const expectedPlatformURL = 'dummy-platform-url';
     const action = initActions.InitDistributionSuccess({
@@ -22,8 +20,6 @@ describe('ReducerTests', () => {
     const newState = hangersReducer(initialHangersState, action);
 
     // Assert
-    expect(newState.accessToken).toBe(expectedAccessToken);
-    expect(newState.sessionId).toBe(expectedSessionId);
     expect(newState.distributionKey).toBe(expectedDistributionKey);
     expect(newState.platformURL).toBe(expectedPlatformURL);
   });
