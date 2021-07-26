@@ -152,16 +152,14 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
     combineLatest([this.estimatesFacade.selectedEstimate$, this.menuType$])
       .pipe(
         filter(([selectedEstimate, _]) => !!selectedEstimate),
-        takeWhile(() => this.alive),
-        map(([selectedEstimate, menuType]) => {
-          if (menuType === MenuType.Estimates) {
-            this.title = selectedEstimate.name;
-          } else {
-            this.title = '';
-          }
-        })
-      ).subscribe();
-
+        takeWhile(() => this.alive)
+      ).subscribe(([selectedEstimate, menuType]) => {
+        if (menuType === MenuType.Estimates) {
+          this.title = selectedEstimate.name;
+        } else {
+          this.title = '';
+        }
+      });
   }
 
   ngOnDestroy() {
