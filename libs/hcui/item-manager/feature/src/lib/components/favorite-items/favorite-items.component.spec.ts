@@ -205,6 +205,30 @@ describe('FavoriteItemsComponent', () => {
       expect(fixture.componentInstance.hasFavoriteItems).toEqual(true);
     });
 
+    it('should set addItemDisabled$ to true if the selectedFavorite is a seedData item', () => {
+      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.selectedFavorite$ = of(<any>{
+        id: "123454",
+        isSeedData: true
+      })
+
+      const fixture = TestBed.createComponent(FavoriteItemsComponent);
+      fixture.detectChanges();
+      expect(fixture.componentInstance.addItemsDisabled$.value).toEqual(true);
+    });
+
+    it('should set addItemDisabled$ to false if the selectedFavorite is not a seedData item', () => {
+      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.selectedFavorite$ = of(<any>{
+        id: "123454",
+        isSeedData: false
+      })
+
+      const fixture = TestBed.createComponent(FavoriteItemsComponent);
+      fixture.detectChanges();
+      expect(fixture.componentInstance.addItemsDisabled$.value).toEqual(false);
+    });
+
     it('should set hasFavoritesItems to false if the selectedFavorite has noitems', () => {
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{
@@ -220,6 +244,13 @@ describe('FavoriteItemsComponent', () => {
     it('should set menu items to disabled on intitialisation', () => {
 
       expect(component.menuItemDisabled$.value).toEqual(true);
+    });
+
+    it('should create ToolbarItems', () => {
+      const fixture = TestBed.createComponent(FavoriteItemsComponent);
+      const component = fixture.componentInstance;     
+
+      expect(component.toolbarItems).not.toBeFalsy();
     });
   });
 
@@ -258,15 +289,7 @@ describe('FavoriteItemsComponent', () => {
       expect(addfavoriteItemSpy).toHaveBeenCalledWith("123456", searchItemAdded, 2)
     });
 
-    it('should call setToolbarItems', () => {
-      const fixture = TestBed.createComponent(FavoriteItemsComponent);
-      const component = fixture.componentInstance;
-      spyOn(component,'setToolbarItems');
-
-      fixture.detectChanges();
-
-      expect(component.setToolbarItems).toHaveBeenCalledTimes(1);
-    });
+    
   });
 
   describe('ngOnDestroy', () =>{
@@ -389,13 +412,13 @@ describe('FavoriteItemsComponent', () => {
       expect(getSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should set disableItem$ on each item to a reference to menuItemDisabled$', () => {
+    it('should set disableItem$ to the correct behaviour subject', () => {
       component.selectedFavorite = {isSeedData: true} as any;
 
       component.setToolbarItems();
 
       expect(component.toolbarItems[0].disableItem$).toEqual(component.menuItemDisabled$);
-      expect(component.toolbarItems[1].disableItem$).toEqual(component.menuItemDisabled$);
+      expect(component.toolbarItems[1].disableItem$).toEqual(component.addItemsDisabled$);
     });
   });
 
