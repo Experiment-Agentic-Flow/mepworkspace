@@ -405,6 +405,9 @@
     },
     "shared-user-interface-mep-toolbar": {
       "tags": ["scope:shared", "type:ui"]
+    },
+    "shared-annotations-model": {
+      "tags": ["scope:shared", "type:model"]
     }
   }
 }

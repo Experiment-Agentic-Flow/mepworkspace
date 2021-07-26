@@ -1,4 +1,4 @@
-import { AnnotationGroup } from '../models/annotation-group.model';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationActionsUnion,
   cancelTakeoff,
