@@ -51,6 +51,7 @@ export class FooterComponent implements OnInit {
       accessToken: requestResponse.result.item1,
       sessionId: requestResponse.result.item2
     }));
+    
     this.store.dispatch(HangersPrepareActions.PollUploadModelStatus());
   }
 
