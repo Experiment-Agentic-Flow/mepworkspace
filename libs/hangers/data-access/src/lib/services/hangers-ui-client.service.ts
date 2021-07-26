@@ -63,6 +63,7 @@ export class HangersUiClientService {
     distributionContext: DistributionContext
   ): Observable<Ticket> {
     const baseUrl = this.configservice.getURL();
+    alert("Base url:" + baseUrl)
     const url = baseUrl + '/' + 'sessions/' + sessionId + '/calculate';
     alert("Creating a POST request to start calculation for: " + url);
     const request: HttpRequest = {

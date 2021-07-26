@@ -28,9 +28,9 @@ export class ClientController {
     return this.messageHandler.sendRequest('GetSessionId');
   }
 
-  // public cancelApplyModel(): void {
-  //   // this.messageHandler.sendRequest('CancelApplyModel');
-  // }
+  public canApplyModel(): void {
+    this.messageHandler.sendRequest('OnApplyResultCommand');
+  }
 
   // public cancelUpload(): void {
   //   //  this.messageHandler.sendRequest('CancelUpload');

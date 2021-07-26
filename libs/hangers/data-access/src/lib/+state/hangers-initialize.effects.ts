@@ -69,6 +69,7 @@ export class HangersInitializeEffects {
         return this.configService.getDefaultUrl("local").pipe(
           map(platformUrl => {
             if (storeState.distributionKey === '' || typeof storeState.distributionKey === 'undefined') {
+              alert("Initialize succesfully");
               return HangersInitializeActions.InitDistributionSuccess({
                 distributionKey: 'CALC-HANGERS',
                 platformURL: platformUrl
@@ -88,15 +89,15 @@ export class HangersInitializeEffects {
     )
   );
 
-  initDistributionSuccess = createEffect(() =>
-    this.action$.pipe(
-      ofType(HangersInitializeActions.InitDistributionSuccess),
-      withLatestFrom(this.store$.select(store => store.hangers)),
-      map(([_, storeState]) => {
-        if (storeState.hangersOptionsLoaded) {
-          return HangersPrepareActions.LoadUserPreferences();
-        }
-      })
-    )
-  );
+  // initDistributionSuccess = createEffect(() =>
+  //   this.action$.pipe(
+  //     ofType(HangersInitializeActions.InitDistributionSuccess),
+  //     withLatestFrom(this.store$.select(store => store.hangers)),
+  //     map(([_, storeState]) => {
+  //       if (storeState.hangersOptionsLoaded) {
+  //         return HangersPrepareActions.LoadUserPreferences();
+  //       }
+  //     })
+  //   )
+  // );
 }
