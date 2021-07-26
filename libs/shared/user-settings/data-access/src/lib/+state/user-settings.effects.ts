@@ -5,21 +5,21 @@ import { of } from 'rxjs/internal/observable/of';
 import { map, switchMap } from 'rxjs/operators';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { TranslocoService } from '@ngneat/transloco';
-import * as SharedSettingsDataAccessActions from './user-settings.actions';
+import * as UserSettingsActions from './user-settings.actions';
 import { UserSettingsService } from '../services/user-settings.service';
 
 @Injectable()
 export class SharedSettingsEffects {
   loadUserSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SharedSettingsDataAccessActions.LoadUserSettings),
+      ofType(UserSettingsActions.LoadUserSettings),
       switchMap(() => {
         return this.userSettingsService.getUserAppAndCustomerData().pipe(
           map((data: any) => {
-            return SharedSettingsDataAccessActions.LoadUserSettingsSuccess({ payload: data.value })
+            return UserSettingsActions.LoadUserSettingsSuccess({ payload: data.value })
           }),
           catchError((error) => {
-            return of(SharedSettingsDataAccessActions.LoadUserSettingsFailure(error));
+            return of(UserSettingsActions.LoadUserSettingsFailure(error));
           })
         );
       })
@@ -27,16 +27,16 @@ export class SharedSettingsEffects {
   );
   saveUserSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SharedSettingsDataAccessActions.SaveUserSettings),
+      ofType(UserSettingsActions.SaveUserSettings),
       switchMap((action) => {
         return this.userSettingsService.saveUserAppAndCustomerData(action.payload).pipe(
           map((data: any) => {
             this.toastService.success(this.translocoService.translate('canvasSettings.saveUserAppSettingsSuccess'));
-            return SharedSettingsDataAccessActions.SaveUserSettingsSuccess({ payload: data.value })
+            return UserSettingsActions.SaveUserSettingsSuccess({ payload: data.value })
           }),
           catchError((error) => {
             this.toastService.success(this.translocoService.translate('canvasSettings.saveUserAppSettingsError'));
-            return of(SharedSettingsDataAccessActions.SaveUserSettingsFailure(error));
+            return of(UserSettingsActions.SaveUserSettingsFailure(error));
           })
         );
       })
