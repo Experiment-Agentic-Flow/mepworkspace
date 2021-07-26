@@ -14,7 +14,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
 import { distinctUntilChanged, filter, take, takeWhile, pairwise, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent, CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
@@ -39,8 +39,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffAddItemComponent) takeoffAddItemComponent: TakeoffAddItemComponent;
 
   currentAnnotation: AnnotationGroup;
-  isCustomItemSubmitted$: Observable<boolean> = of(false);
-  isCustomItemSpinnerVisible$: Observable<boolean> = of(false);
+  isCustomItemSubmitted: boolean;
+  isCustomItemSpinnerVisible: boolean;
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   isBaseManageWbsEnabled$: Observable<boolean>;
@@ -494,7 +494,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isAddTakeoffBusy = true;
     this.formSubmitted = true;
     if (this.takeoffMode === TakeoffMode.NewCustomItem) {
-      this.isCustomItemSpinnerVisible$ = of(true);
+      this.isCustomItemSpinnerVisible = true;
     }
 
     this.graphicalTakeoffFacade.saveAnnotations();
@@ -544,8 +544,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe((_) => {
         this.isAddTakeoffBusy = false;
-        this.isCustomItemSubmitted$ = of(false);
-        this.isCustomItemSpinnerVisible$ = of(false);
+        this.isCustomItemSubmitted = false;
+        this.isCustomItemSpinnerVisible = false;
       });
   }
 
