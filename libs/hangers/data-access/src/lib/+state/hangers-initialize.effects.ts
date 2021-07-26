@@ -69,18 +69,8 @@ export class HangersInitializeEffects {
         return this.configService.getDefaultUrl("local").pipe(
           map(platformUrl => {
             if (storeState.distributionKey === '' || typeof storeState.distributionKey === 'undefined') {
-              const params = new Map<string, any>([
-                ['distributionKey', { required: true, value: 'CALC-HANGERS' }]
-              ]);
-
-              const nullParams = Array.from(params)
-                .filter(e => e[1].required && e[1].value === null)
-                .map(e => e[0]);
-              if (nullParams.length > 0) {
-                return HangersInitializeActions.InitDistributionFailure({ nullParams });
-              }
               return HangersInitializeActions.InitDistributionSuccess({
-                distributionKey: params.get('distributionKey').value,
+                distributionKey: 'CALC-HANGERS',
                 platformURL: platformUrl
               });
             }

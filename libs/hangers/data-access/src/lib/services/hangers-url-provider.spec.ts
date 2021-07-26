@@ -27,7 +27,7 @@ describe('HangerURLProvider', () => {
   it('getURL should return url', () => {
     const service: HangerURLProvider = TestBed.inject(HangerURLProvider);
 
-    const expectedUrlResult = 'dummy-url';
+    const expectedUrlResult = 'https://localhost:44367/calculation/api/v1';
     const actualUrlResult = service.getURL();
 
     expect(actualUrlResult).toEqual(expectedUrlResult);

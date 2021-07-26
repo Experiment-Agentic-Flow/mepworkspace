@@ -55,6 +55,7 @@ export class HangersStatusEffects {
     ofType(statusActions.PollDistributionSuccess),
     withLatestFrom(this.store$.select(store => store.hangers)),
     map(() => {
+      alert("Model can be downloaded")
       return statusActions.PollDistributionProgress();
     })
   )

@@ -121,25 +121,6 @@ describe('Initialize Distribution Effects Test', () => {
     expect(effects.initDistribution).toBeObservable(expected);
   });
 
-  it('InitDistribution should dispatch InitDistributionFailure and platform is null', () => {
-    // Arrange
-    const effects = TestBed.inject<HangersInitializeEffects>(HangersInitializeEffects);
-    const configService = TestBed.inject(HangersConfigService);
-    const nullParams: string[] = [];
-
-    spyOn(configService, 'getDefaultUrl').and.callFake(() => of('dummy-url.com'));
-
-    // Act
-    actions = hot('-a', { a: initActions.InitDistribution() });
-
-    // Assert
-    const expected = hot('-a', {
-      a: initActions.InitDistributionFailure({nullParams})
-    });
-
-    expect(effects.initDistribution).toBeObservable(expected);
-  });
-
   it('InitDistribution should dispatch InitDistributionNoAction', () => {
     // Arrange
     const effects = TestBed.inject<HangersInitializeEffects>(HangersInitializeEffects);

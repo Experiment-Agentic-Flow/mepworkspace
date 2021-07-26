@@ -280,7 +280,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     );
   });
 
-  it('PollUploadModelStatusSuccess should dispatch StartPreCheck', () => {
+  it('PollUploadModelStatusSuccess should dispatch StartDistribution', () => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const controller = TestBed.inject<ClientController>(ClientController);
@@ -293,7 +293,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     // Assert
     expect(effects.pollUploadModelStatusSuccess).toBeObservable(
       hot('-a', {
-        a: prepareActions.StartPreCheck()
+        a: startActions.StartDistribution({sessionId})
       })
     );
   });

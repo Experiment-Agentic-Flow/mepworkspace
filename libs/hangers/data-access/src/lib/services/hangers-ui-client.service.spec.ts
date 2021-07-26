@@ -41,7 +41,7 @@ describe('HangersUiClientService', () => {
 
     const expectedRequest: HttpRequest = {
       httpMethod: HttpMethod.GET,
-      path: 'url/' + sessionId + '/status',
+      path: 'url/sessions/' + sessionId + '/status',
       body: null
     };
     spyOn(httpService, 'executeRequest').and.returnValue(of('Dummy-Result'));
