@@ -36,13 +36,14 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
     });
   });
 
-  describe('SaveUserSettingsSuccess', () => {
-    it('should call SaveUserSettingsSuccess', () => {
+  describe('LoadUserSettingsSuccess', () => {
+    it('should call LoadUserSettingsSuccess', () => {
       const mockPayload = userData;
-      const action = UserSettingsActions.SaveUserSettingsSuccess({ payload: mockPayload });
+      const action = UserSettingsActions.LoadUserSettingsSuccess({ payload: mockPayload });
       const result: SettingsState = reducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.settings).toEqual(mockPayload);
+      expect(result.isUserSettingsLoaded).toBeTruthy();
     });
   });
 

@@ -6,7 +6,6 @@ import * as fromSharedSettingsDataAccess from './+state/user-settings.reducer';
 import { SharedSettingsEffects as SharedUserSettingsEffects } from './+state/user-settings.effects';
 import { SharedUserSettingsFacade as SharedUserSettingsFacade } from './+state/user-settings.facade';
 import { UserSettingsConfig } from './config/user-settings.config';
-import { UserSettingsConfigService } from './config/user-settings-config.service';
 
 @NgModule({
   imports: [
@@ -23,7 +22,7 @@ export class SharedUserSettingsDataAccessModule {
   static forRoot(config: UserSettingsConfig): ModuleWithProviders<SharedUserSettingsDataAccessModule> {
     return {
       ngModule: SharedUserSettingsDataAccessModule,
-      providers: [{ provide: UserSettingsConfigService, useValue: config }]
+      providers: [{ provide: UserSettingsConfig, useValue: config }]
     };
   }
 }
