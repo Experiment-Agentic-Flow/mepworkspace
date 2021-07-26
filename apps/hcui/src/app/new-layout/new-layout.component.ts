@@ -1,3 +1,5 @@
+import { map } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest } from 'rxjs';
 import { Component, Renderer2, OnInit, OnDestroy, Inject, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
 
@@ -39,21 +41,13 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
   sidebarWidth = '229px';
   isSidebarExpanded = true;
   title = '';
+  menuType$ = new BehaviorSubject<MenuType>(MenuType.Home);
   @Input() isSidebarShown: boolean;
   @Input() activeMenu: string;
   @Input() isMarginTopShown: boolean;
   @Input('menuType') set menuType(value: MenuType) {
     this.currentMenuType = value;
-    if (value === MenuType.Estimates) {
-      this.estimatesFacade.selectedEstimate$
-        .pipe(
-          filter(selectedEstimate => !!selectedEstimate),
-          takeWhile(() => this.alive)
-        )
-        .subscribe(selectedEstimate => this.title = selectedEstimate.name);
-    } else {
-      this.title = '';
-    }
+    this.menuType$.next(value);
   }
   @Input() topBarElements: TopBarElements;
 
@@ -154,6 +148,20 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
     this.renderer.listen('window', 'storage', (event) => {
       this.store.dispatch(new Storage(event.key));
     });
+
+    combineLatest([this.estimatesFacade.selectedEstimate$, this.menuType$])
+      .pipe(
+        filter(([selectedEstimate, _]) => !!selectedEstimate),
+        takeWhile(() => this.alive),
+        map(([selectedEstimate, menuType]) => {
+          if (menuType === MenuType.Estimates) {
+            this.title = selectedEstimate.name;
+          } else {
+            this.title = '';
+          }
+        })
+      ).subscribe();
+
   }
 
   ngOnDestroy() {
