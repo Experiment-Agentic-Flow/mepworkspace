@@ -5978,7 +5978,8 @@
           "style": "scss"
         }
       }
-    }, "shared-scales-data-access": {
+    }, 
+    "shared-scales-data-access": {
       "projectType": "library",
       "root": "libs/shared/scales/data-access",
       "sourceRoot": "libs/shared/scales/data-access/src",
