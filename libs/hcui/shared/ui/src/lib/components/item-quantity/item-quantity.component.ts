@@ -1,6 +1,7 @@
 import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TakeoffMode } from '@hcworkspace/data-models/estimate-models';
+import { DxNumberBoxComponent } from 'devextreme-angular';
 import { TakeoffIdentifier } from '../../models/takeoff-identifier';
 
 @Component({
@@ -20,7 +21,7 @@ export class ItemQuantityComponent implements OnInit {
 
   quantityNumericRepresentation: number;
 
-  @ViewChild('quantityInput') quantityInput: ElementRef;
+  @ViewChild('quantityInput') quantityInput: DxNumberBoxComponent;
 
   @Input() set value(value: number) {
     // Graphical takeoff custom items: TakeoffAddItemComponent and TakeoffAddCustomItemComponent are both in the DOM. Ensure we set/emit quantity for the correct parent takeoff form.
@@ -81,6 +82,10 @@ export class ItemQuantityComponent implements OnInit {
     if (event.value || event.previousValue) {
       this.emitValue();
     }
+  }
+
+  setFocus(){
+    this.quantityInput.instance.focus();
   }
   
   resetForm() {

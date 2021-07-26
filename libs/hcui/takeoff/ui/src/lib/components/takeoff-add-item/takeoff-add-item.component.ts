@@ -32,7 +32,17 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   @Input() viewType: ContentViewType;
   @Input() currencySymbol: string;
   @Input() forceQuantityReadonly: boolean;
-  @Input() isSliderOpened: boolean;
+
+  _isSliderOpened: boolean;
+  @Input() set isSliderOpened(value: boolean){
+    this._isSliderOpened = value;
+
+    if(this._isSliderOpened){
+      this.itemQuantity?.setFocus();
+    }
+
+  }
+
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() featureWbs: boolean;
   @Input() wbsNodes: WbsNode[];
