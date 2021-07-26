@@ -6,7 +6,7 @@ import { Annotation, AnnotationsFacade } from '@hcworkspace/shared/annotations/d
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
@@ -1441,6 +1441,50 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalled();
       expect(component.canvasToolbar.openScaleSelector).toHaveBeenCalled();
     }));
+
+     // I have added the folliwng two tests under onSelectedDrawingChanged as they are directly related to this action but are being 
+    // statisfied in an indirect way. The current approach is to onSelection set the active drawing state, listen to active drawing state change
+    // and fire the canvas drawing changed event.
+    describe('canvasDrawingChanged', () => {
+      it('should emit details of the drawing when the canvas drawing has been changed', () => {
+        const activeDrawingState = new ReplaySubject(1);
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedDrawing$ = activeDrawingState.asObservable();
+
+        fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const emits = [];
+        component.canvasDrawingChanged.subscribe(d => emits.push(d));
+        fixture.detectChanges();
+        
+        activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'drawing-name'});
+
+        expect(emits.length).toEqual(1);
+        expect(emits[0]).toEqual(jasmine.objectContaining({ drawingId: 'drawing-id', isDigitalDrawing: true, drawingName: 'drawing-name'}));
+      });
+  
+      // This test is to ignore activeDrawing firing null. This cannot happen internally but due to the event being tied to external state 
+      // change we are getting temporarily receiving null values. That underlying issue needs to be addressed but will require re-thinking of how we load drawings.
+      it('should not emit the canvas drawing has changed when the selected drawing is not defined', () => {
+        const activeDrawingState = new ReplaySubject(1);
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedDrawing$ = activeDrawingState.asObservable();
+
+        fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const emits = [];
+        component.canvasDrawingChanged.subscribe(d => emits.push(d));
+        fixture.detectChanges();
+        
+        activeDrawingState.next(null);
+
+        expect(emits.length).toEqual(0);
+      });
+    });
   });
 
 });
