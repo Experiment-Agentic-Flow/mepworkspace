@@ -8,6 +8,8 @@ import { Store } from '@ngrx/store';
 import { catchError, concatMap, map, withLatestFrom } from 'rxjs/operators';
 import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import * as statusActions from './hangers-status.actions';
+import { ClientController } from '../services/client-controller';
+
 
 @Injectable()
 export class HangersStatusEffects {
@@ -15,6 +17,7 @@ export class HangersStatusEffects {
     protected readonly action$: Actions,
     protected readonly store$: Store<any>,
     protected clientService: HangersUiClientService,
+    protected clientController: ClientController,
   ) {}
 
   pollDistribution = createEffect(() =>
@@ -57,9 +60,11 @@ export class HangersStatusEffects {
     withLatestFrom(this.store$.select(store => store.hangers)),
     map(() => {
       alert("Model can be downloaded")
+      if (!this.clientController.isAvailable()) {
+        this.clientController.canApplyModel();
+      }
       return statusActions.PollDistributionProgress();
     })
   )
   );
- 
 }
