@@ -52,6 +52,10 @@ declare global {
     class PolygonWorkspace extends fabric.Polygon {
       readonly type: 'polygonWorkspace';
       readonly groupType: 'polygonWorkspace';
+      label: string;
+      fontSize: number;
+      fontFamily: string;
+      fontWeight: string;
       constructor(
         points: Array<{ x: number; y: number }>,
         options?: IPolylineOptions & { label?: string; fontSize?: number; fontFamily?: string; fontWeight?: string }
@@ -61,10 +65,6 @@ declare global {
         points,
         options?: IPolylineOptions & { label?: string; fontSize?: number; fontFamily?: string; fontWeight?: string }
       );
-      label: string;
-      fontSize: number;
-      fontFamily: string;
-      fontWeight: string;
     }
   }
 }

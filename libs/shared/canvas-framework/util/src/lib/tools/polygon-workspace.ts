@@ -50,7 +50,7 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
     const vertex = ObjectFactory.buildPolyVertex(this.options, startPoint.x, startPoint.y, 5) as any;
 
     if (!this.checkedDetailScale) {
-      var detailScale = Utilities.getDetailScale(vertex);
+      const detailScale = Utilities.getDetailScale(vertex);
       this.options.detailScaleMultiplier = detailScale.detailScaleMultiplier;
       this.options.workspaceId = detailScale.workspaceId;
       this.checkedDetailScale = true;
