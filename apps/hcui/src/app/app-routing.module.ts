@@ -56,6 +56,7 @@ import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feat
 import { CanvasFrameworkResolver } from '@hcworkspace/canvas';
 import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { settingsRoutes } from '@hcworkspace/shared/settings/feature';
+import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -123,8 +124,8 @@ const appRoutes: Routes = [
         isGainsightIconHidden: true,
         isSettingsCogHidden: true,
         isMenuIconAndEstimateNameHidden: true,
-        isUserSettingsHidden: false,
-        isEstimateIconLinkActive: true,
+        isUserSettingsHidden: true,
+        isEstimateIconLinkActive: false,
       },
     },
   },
@@ -185,6 +186,16 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       menuType: MenuType.Home,
+    },
+  },
+  {
+    path: 'projects',
+    component: ProjectsComponent,
+    pathMatch: 'full',
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: { 
+      featureFlagGuard: { name: 'TruEst_Projects', redirectTo: 'estimates' },
+      menuType: MenuType.Home
     },
   },
   {
