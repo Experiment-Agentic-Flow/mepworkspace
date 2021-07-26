@@ -171,7 +171,7 @@ export class DetailsComponent implements OnInit {
         }
       });
 
-      this.mapEntity(entity.productType);
+      this.mapEntity(entity.product.type);
     }
 
     this.contentBrowserFacade.changeSelectedEntity(this.product);
