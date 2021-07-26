@@ -63,6 +63,7 @@ describe('AppComponent', () => {
       { path: 'takeoff', component: StubComponent },
       { path: 'ticksheet', component: StubComponent },
       { path: 'eula', component: StubComponent },
+      { path: 'eula/download', component: StubComponent },
       { path: 'region', component: StubComponent },
       { path: 'customers', component: StubComponent },
       { path: 'estimate-takeoff', component: StubComponent }
@@ -438,6 +439,27 @@ describe('AppComponent', () => {
     router.navigate(['/customers']).then(() => {
       expect(subject.isNewNavTopBar).toBe(true);
       expect(productSetupServiceSpy).toHaveBeenCalledTimes(1);
+      done();
+    });
+  });
+
+  it('should set isNewNavTopBar to true when route url is /eula', async (done) => {
+    const router: Router = TestBed.inject(Router);
+    const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
+    const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
+
+    router.navigate(['/eula']).then(() => {
+      expect(subject.isNewNavTopBar).toBe(true);
+      expect(productSetupServiceSpy).toHaveBeenCalledTimes(1);
+      done();
+    });
+  });
+
+  it('should set isNewNavTopBar to true when route url is /eula/download', async (done) => {
+    const router: Router = TestBed.inject(Router);
+
+    router.navigate(['/eula/download']).then(() => {
+      expect(subject.isNewNavTopBar).toBe(true);
       done();
     });
   });
