@@ -99,6 +99,24 @@ describe('TakeoffAddItemComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should reset the quantity form when the panel opens or closes', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const quantityFormInstance = { reset: jasmine.createSpy('reset') };
+    component.itemQuantity = <any>{
+      quantityForm: {
+        get() {
+          return quantityFormInstance;
+        },
+      },
+    };
+
+    component.ngOnChanges({ isSliderOpened: { firstChange: false } });
+
+    expect(quantityFormInstance.reset).toHaveBeenCalled();
+  });
+
   it('should emit measureTypeChanged when onMeasureTypeChanged is called', () => {
     const measureSpy = spyOn(component.measureTypeChanged, 'emit');
 
@@ -238,7 +256,7 @@ describe('TakeoffAddItemComponent', () => {
     };
     fixture.detectChanges();
 
-    component.ngOnChanges();
+    component.ngOnChanges({});
 
     expect(component.priceLaborQuantity.labor.labor).toEqual(10);
     expect(component.priceLaborQuantity.price.price).toEqual(10);
@@ -321,7 +339,7 @@ describe('TakeoffAddItemComponent', () => {
 
     // Act
     component.estimateLineItem = { ...lineItem, quantity: 100 };
-    component.ngOnChanges();
+    component.ngOnChanges({});
     fixture.detectChanges();
 
     const assemblyDetailsComponent = fixture.debugElement
@@ -428,7 +446,7 @@ describe('TakeoffAddItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
       component.estimateLineItem = estimateLineItem;
-      component.ngOnChanges();
+      component.ngOnChanges({});
       fixture.detectChanges();
       component.itemQuantity = mockItemQuantityComponent;
 
