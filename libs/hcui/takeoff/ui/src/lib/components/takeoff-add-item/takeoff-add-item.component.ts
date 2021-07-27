@@ -128,7 +128,6 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   }
 
   onQuantityEdited(quantity: number) {
-    this.quantity = quantity;
     this.estimateLineItemQuantityChanged.emit(quantity);
   }
 
@@ -144,7 +143,6 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
       return;
     }
 
-    this.estimateLineItem.quantity = this.quantity;
     this.updateEstimateLineItemPriceLabor();
 
     const selectedNode: WbsNode = this.itemForm.value?.workBreakdown ?? {
