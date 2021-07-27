@@ -18,6 +18,7 @@ import { CloseoutFinalPricingPage } from "../../../../page-models/estimates/clos
 import { DrawingBreakdownUSElectricalGridColumns } from "../../../../page-models/estimates/closeout/labor/drawing-breakdown-grid-columns";
 import { DrawingPage } from "../../../../page-models/estimates/drawings/drawings.page";
 import { EstimateTakeoffPage } from "../../../../page-models/estimates/takeoff/estimate-takeoff.page";
+import { DrawingsPage } from "../../../../page-models/estimates/estimate-setup/drawings.page";
 
 describe('Full screen takeoff, Assemblies and closeout tests', () => {
     beforeAll(async () => {
@@ -38,12 +39,14 @@ describe('Full screen takeoff, Assemblies and closeout tests', () => {
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new DrawingPage().clickContinueWithoutDrawingButton();
+            await browser.sleep(1500);
+            await new DrawingsPage().ClickContinueWithoutDrawingsLink();
+            await browser.sleep(1500);
             await new EstimateTakeoffPage().clickSearchButton();
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '5.00');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel 4 x Beam Clamp + Bolt + Washer', '2.00');
-            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, 'BH-502', '10.00');
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, 'BH-502', '10.00', '', '9');
 
             await new NavigationHelper().DirectlyTo(PagesResources.Closeout);
         })
