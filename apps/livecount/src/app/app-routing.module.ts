@@ -55,7 +55,8 @@ const routes: Routes = [
   },
   {
     path: 'graphical-takeoff/settings',
-    loadChildren: () => import('@hcworkspace/shared/settings/feature').then((m) => m.SharedSettingsFeatureModule),
+    loadChildren: () => 
+      import('@hcworkspace/shared/settings/feature').then((m) => m.SharedSettingsFeatureModule),
     data: { featureFlagGuard: { name: 'TruEst_LC_Settings',redirectTo: ROUTE_PATHS.ESTIMATES } },
     canActivate: [ MepAuthenticateGuard, FeatureFlagGuard ]
   },
