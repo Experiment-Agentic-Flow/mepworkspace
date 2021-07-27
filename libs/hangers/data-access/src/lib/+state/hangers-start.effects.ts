@@ -5,12 +5,10 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
+import { _concatMetaReducers } from '@ngrx/store/src/store_module';
 import { catchError, concatMap, map, take, withLatestFrom } from 'rxjs/operators';
 import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import * as startActions from './hangers-start.actions';
-import * as initActions from './hangers-initialize.actions';
-import * as statusActions from './hangers-status.actions';
-import { getHangersState } from './hangers.selectors';
 
 @Injectable()
 export class HangersStartEffects {
@@ -25,28 +23,16 @@ export class HangersStartEffects {
       ofType(startActions.StartDistribution),
       withLatestFrom(this.store$.select(store => store.hangers)),
       concatMap(([_, storeState]) => {
-        return this.clientService.startCalculation(storeState.sessionId, {
+        return this.clientService.startDistribution(storeState.sessionId, {
           key: 'CALC-HANGERS',
           properties: new Map<string, any>()
         }).pipe(
-          map(ticket =>
+          map(_ =>
             storeState.progressStatus === 'Cancel' ? startActions.StartDistributionCanceled() : startActions.StartDistributionSuccess()
           )
         );
       }),
       catchError(async () => startActions.StartDistributionCanceled())
-    )
-  );
-
-  
-  
-  startDistributionSuccess = createEffect(() =>
-    this.action$.pipe(
-      ofType(startActions.StartDistributionSuccess),
-      withLatestFrom(this.store$.select(store => store.hangers)),
-      map(() => {
-        return statusActions.PollDistributionStatus();
-      })
     )
   );
 }

@@ -5,7 +5,6 @@
 import { Component, OnInit } from '@angular/core';
 import { DistributionPreferences } from '../../models/distribution-preferences.model';
 import { Table } from '../../models/table.model';
-import { DistributionTableService } from '../../services/distribution-table.service';
 import { HangersState } from '../../+state/hangers.reducer';
 import { getDistributionPreferences, getTablePreferences, getTables } from '../../+state/hangers.selectors';
 import { InitDistribution } from '../../+state/hangers-initialize.actions';
@@ -32,7 +31,7 @@ export class DistributionComponent implements OnInit {
   connected$ = new BehaviorSubject<boolean>(false);
   connState: boolean;
 
-  constructor(protected store: Store<HangersState>, private distributionTableWSService: DistributionTableService) {}
+  constructor(protected store: Store<HangersState>) {}
 
   ngOnInit() {
     this.getTable();
@@ -70,26 +69,6 @@ export class DistributionComponent implements OnInit {
         this.tables = value.slice().sort((a, b) => (a.presetName > b.presetName ? 1 : -1));
       }
     });
-  }
-
-  createTable(model: any): void {
-    this.distributionTableWSService.createTable(model).subscribe();
-  }
-
-  updateTable(tableId: string, table: Table): void {
-    this.distributionTableWSService.updateTable(tableId, table).subscribe((response) => {
-      this.updatedTable = response;
-    });
-  }
-
-  updateDistributionPreferences(userId: string, updatedPreference: DistributionPreferences): void {
-    this.distributionTableWSService.updateDistributionPreferences(userId, updatedPreference).subscribe((response) => {
-      this.updatedPreference = response;
-    });
-  }
-
-  deleteTable(tableId: string) {
-    this.distributionTableWSService.deleteTable(tableId).subscribe();
   }
 
   onPresetChange(event) {
