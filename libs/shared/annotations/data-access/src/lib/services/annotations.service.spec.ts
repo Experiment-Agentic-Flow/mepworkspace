@@ -1,7 +1,6 @@
-import { saveAnnotationGroup } from './../+state/annotations.actions';
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConfig } from '../config/annotations.config';
 import { AnnotationsService } from './annotations.service';
 import { LogsFacade } from '@hcworkspace/logger';

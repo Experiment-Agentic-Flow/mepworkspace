@@ -35,7 +35,7 @@ describe('DetailsComponent', () => {
   };
   const mockedFilterProperties = {
     manufacturers: ['mockedManufacturer'],
-    category: 'mockedCategory',
+    discipline: 'mockedDiscipline',
     componentGroup: 'mockedGroup',
     productType: 'mockedProductType',
     productSeries: 'mockedProductSeries',
@@ -210,16 +210,20 @@ describe('DetailsComponent', () => {
   using
     .cases(
       [
-        { componentId: 0 },
+        { componentId: 0, product: { type: 'testType' } },
         { componentId: 0, files: [{ downloadUrl: 'mockedTrimBimUrl' }, { downloadUrl: 'mockedImageUrl' }] },
         1,
       ],
       [
-        { componentId: 1 },
+        { componentId: 1, product: { type: 'testType' } },
         { componentId: 0, files: [{ downloadUrl: 'mockedTrimBimUrl' }, { downloadUrl: 'mockedImageUrl' }] },
         1,
       ],
-      [{ componentId: 0 }, { componentId: 0, files: [{ downloadUrl: 'mockedTrimBimUrl' }, undefined] }, 1],
+      [
+        { componentId: 0, product: { type: 'testType' } },
+        { componentId: 0, files: [{ downloadUrl: 'mockedTrimBimUrl' }, undefined] },
+        1,
+      ],
       [undefined, undefined, 0]
     )
     .it('selectEntity', (entity, componentFileMock, expectedCalls) => {
