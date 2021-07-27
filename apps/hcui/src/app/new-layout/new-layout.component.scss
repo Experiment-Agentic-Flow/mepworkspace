@@ -41,6 +41,7 @@
   }
 
   .sidebar-collapsed ::ng-deep .menu-children {
+    display: none;
     position: fixed;
     z-index: 1000;
     margin-left: 56px;
@@ -51,6 +52,10 @@
       width: 100%;
       background: $col_trimble_blue_dark;
     }
+  }
+
+  .sidebar-collapsed ::ng-deep .menu-children.menu-children-expanded {
+    display: block;
   }
 
   .sidebar-collapsed ::ng-deep .menu-expanded {

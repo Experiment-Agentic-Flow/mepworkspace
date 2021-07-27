@@ -107,6 +107,20 @@ describe('TakeoffAddItemComponent', () => {
     expect(measureSpy).toHaveBeenCalledWith('test');
   });
 
+  it("should emit the update item description event when it's changed", () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    const estimateLineItemDescriptionChangedSpy = spyOn(component.estimateLineItemDescriptionChanged, 'emit');
+    component.estimateLineItem = <any>{ itemDescription: 'Item description' };
+    component.isCustomizeAssemblyEnabled = true;
+    fixture.detectChanges();
+
+    component.assemblyDescriptionControl.setValue('New description');
+    component.endEditAssemblyDescription();
+
+    expect(estimateLineItemDescriptionChangedSpy).toHaveBeenCalledWith('New description');
+  });
+
   it("should update the price and labor when it's emited", () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
