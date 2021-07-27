@@ -6,13 +6,13 @@ import { TranslocoService } from '@ngneat/transloco';
   providedIn: 'root'
 })
 export class ScalesSettingsGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService) { }
   name = createColumnOptions({
     dataField: 'name',
     caption: this.translocoService.translate('scalesFeature.scalesList.name'),
     cssClass: 'read-only-cell',
     allowSorting: true,
-    width:"35%",
+    width: '35%',
   });
 
   screenLength = createColumnOptions({
@@ -20,9 +20,8 @@ export class ScalesSettingsGridColumnDefinition {
     caption: this.translocoService.translate('scalesFeature.scalesList.screenLength'),
     cssClass: 'read-only-cell',
     allowSorting: true,
-    width:"35%",
-    calculateCellValue: (rowData) => { return rowData.screenLength + ' ' + rowData.screenLengthUoM  }
-
+    width: '35%',
+    calculateCellValue: (rowData) => { return rowData.screenLength + ' ' + rowData.screenLengthUoM }
   });
 
   drawingLength = createColumnOptions({
@@ -30,9 +29,8 @@ export class ScalesSettingsGridColumnDefinition {
     caption: this.translocoService.translate('scalesFeature.scalesList.drawingLength'),
     cssClass: 'read-only-cell',
     allowSorting: true,
-    width:"30%",
-    calculateCellValue: (rowData) => { return rowData.drawingLength + ' ' + rowData.drawingUoM  }
-    
+    width: '30%',
+    calculateCellValue: (rowData) => { return rowData.drawingLength + ' ' + rowData.drawingUoM }
   });
 
 }

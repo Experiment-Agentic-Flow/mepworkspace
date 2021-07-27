@@ -145,7 +145,8 @@
       "@hcworkspace/shared/user-interface/mep-grid": ["libs/shared/user-interface/mep-grid/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toolbar": ["libs/shared/user-interface/mep-toolbar/src/index.ts"],
       "@hcworkspace/shared/scales/data-access": ["libs/shared/scales/data-access/src/index.ts"],
-      "@hcworkspace/shared/scales/feature": ["libs/shared/scales/feature/src/index.ts"]
+      "@hcworkspace/shared/scales/feature": ["libs/shared/scales/feature/src/index.ts"],
+      "@hcworkspace/hcui/projects/feature": ["libs/hcui/projects/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

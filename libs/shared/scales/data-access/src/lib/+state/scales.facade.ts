@@ -5,7 +5,6 @@ import * as ScalesActions from './scales.actions';
 import { scalesQuery } from "./scales.selectors";
 import { Scale } from "@hcworkspace/data-models/estimate-models";
 
-
 @Injectable()
 export class ScalesFacade {
   scales$ = this.store.select(scalesQuery.getScales);
