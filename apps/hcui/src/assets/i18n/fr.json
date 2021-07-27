@@ -15,7 +15,7 @@
   "ok": "Ok",
   "clear": "Supprimer",
   "cancelButton": "Annuler",
-  "deleteButton": "Supprimer une étiquette",
+  "deleteButton": "Supprimer",
   "deleteItem": "Supprimer l'article?",
   "warningDelete": "L'article sera supprimé définitivement.",
   "quitEdit": "Quitter la modification?",
@@ -26,7 +26,6 @@
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Tout",
-  "add": "Ajouter une étiquette",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
@@ -1247,6 +1246,8 @@
     "manufacturerPlaceholder": "Saisir le fabricant"
   },
   "workBreakdownStructure": {
+    "addTag": "Ajouter une étiquette",
+    "deleteTag": "Supprimer une étiquette",
     "tagName": "Nom de l'étiquette",
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",
