@@ -11,11 +11,11 @@ export interface Annotation {
   connectionIds: any;
   counted?: boolean;
   detailScale: string;
-  detailScaleMultiplier: string;
+  detailScaleMultiplier?: number;
   drawingId: string;
   elevation?: number;
   endAngle?: number;
-  fill: string;
+  fill?: string;
   fillRule: string;
   flipX?: boolean;
   flipY?: boolean;
@@ -43,8 +43,8 @@ export interface Annotation {
   skewX?: number;
   skewY?: number;
   startAngle?: number;
-  stroke: string;
-  strokeDashArray: string;
+  stroke?: string;
+  strokeDashArray?: string;
   strokeDashOffset?: number;
   strokeLineCap: string;
   strokeLineJoin: string;
@@ -72,8 +72,8 @@ export interface Annotation {
   transformMatrix: string;
   type: string;
   version?: number;
+  vertexStroke?: string;
   visible?: boolean;
   width?: number;
-  workspaceId: string;
-
+  workspaceId?: string;
 }
