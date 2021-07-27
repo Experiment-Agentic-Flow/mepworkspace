@@ -8,7 +8,7 @@ import './array.extend'; // Global declared extension cannot be used without thi
 import { SelectableProperties } from './selectable-properties';
 import { SelectableItem } from './selectable-item';
 import { MeasureUnit } from './measure-unit';
-import { pipeFittingsCategories, pipeCategories, ductCategories, ductFittingsCategories } from './util-data';
+import { pipeCategories, pipeFittingsCategories, ductCategories, ductFittingsCategories } from './util-data';
 import { Property, DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { map } from 'rxjs/operators';
@@ -36,12 +36,13 @@ export class UtilsService {
     fitting: string,
     productLine: string
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
-    let properties;
-    if (UserConfig.PipeDiscipline === discipline) {
-      properties = this.getProperties(pipeCategories, pipeFittingsCategories, fitting);
-    } else {
-      properties = this.getProperties(ductCategories, ductFittingsCategories, fitting);
-    }
+    const categories = (UserConfig.PipeDiscipline === discipline) ? pipeCategories : ductCategories;
+    const fittingCategories = (UserConfig.PipeDiscipline === discipline) ? pipeFittingsCategories : ductFittingsCategories;
+    const properties = categories.get(fitting)
+      ? categories.get(fitting)
+      : fittingCategories.get(fitting)
+      ? fittingCategories.get(fitting)
+      : fittingCategories[0];
     let components = [];
     const selectableItems: SelectableProperties = {};
 
@@ -74,18 +75,6 @@ export class UtilsService {
           })
         );
   }
-
-  getProperties = (
-    categories: Map<string, Property[]>,
-    fittingCategories: Map<string, Property[]>,
-    fitting: string
-  ) => {
-    return categories.get(fitting)
-      ? categories.get(fitting)
-      : fittingCategories.get(fitting)
-      ? fittingCategories.get(fitting)
-      : fittingCategories[0];
-  };
 
   getValidEditComponent(editComponent: any): Observable<any> {
     if (!editComponent) {

@@ -6,10 +6,10 @@ import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 
 import {
-  pipeFittingsCategories,
   pipeCategories,
-  ductFittingsCategories,
+  pipeFittingsCategories,
   ductCategories,
+  ductFittingsCategories,
 } from '@hcworkspace/teklamep/elementselector/util';
 import { Property } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
