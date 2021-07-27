@@ -1,32 +1,32 @@
-<div class="new-scale">
+<div class="new-scale" *transloco="let t; read: 'scalesFeature'">
     <form [formGroup]="createScaleForm" (ngSubmit)="onCreateScale()">
         <div class="row">
             <div class="form-group col-md-6">
                 <span>
-                    <label>Name<span class="text-danger" *ngIf="createScaleForm.get('name').errors && 
+                    <label>{{t('newScales.name')}}<span class="text-danger" *ngIf="createScaleForm.get('name').errors && 
                         createScaleForm.get('name').hasError('required')">*</span></label>
-                    <input type="text" class="form-control" placeholder="Name" formControlName="name">
+                    <input type="text" class="form-control" placeholder="{{t('newScales.enterName')}}" formControlName="name">
                 </span>
                 <div *ngIf="submitted && f.name.errors" class="text-danger">
-                    <div *ngIf="f.name.errors.required">Name is required</div>
+                    <div *ngIf="f.name.errors.required">{{t('newScales.nameRequired')}}</div>
                 </div>
             </div>
         </div>
         <div class="row">
             <div class="form-group col-md-6">
                 <span>
-                    <label>Screen Length<span class="text-danger" *ngIf="createScaleForm.get('screenLength').errors && 
+                    <label>{{t('newScales.screenLength')}}<span class="text-danger" *ngIf="createScaleForm.get('screenLength').errors && 
                         createScaleForm.get('screenLength').hasError('required')">*</span></label>
-                    <input type="number" class="form-control" formControlName="screenLength" placeholder="Screen length" min="0">
+                    <input type="number" class="form-control" formControlName="screenLength" placeholder="{{t('newScales.enterScreenlength')}}" min="0">
                 </span>
                 <div *ngIf="submitted && f.screenLength.errors" class="text-danger">
-                    <div *ngIf="f.screenLength.errors.required">Screen Length is required</div>
-                    <div *ngIf="f.screenLength.errors.min">Screen Length must be a number greater than 0</div>
+                    <div *ngIf="f.screenLength.errors.required">{{t('newScales.screenLengthRequired')}}</div>
+                    <div *ngIf="f.screenLength.errors.min">{{t('newScales.screenLengthMinMessage')}}</div>
                 </div>
              </div>
              <div class="form-group col-md-6">
                  <span>
-                    <label>Screen Length UOM<span class="text-danger" *ngIf="createScaleForm.get('screenLengthUoM').errors && 
+                    <label>{{t('newScales.selectUnits')}}<span class="text-danger" *ngIf="createScaleForm.get('screenLengthUoM').errors && 
                         createScaleForm.get('screenLengthUoM').hasError('required')">*</span></label>
                      <ng-select
                          [items]="screenLengths"
@@ -41,24 +41,24 @@
                          [searchable]="false">
                      </ng-select>
                      <div *ngIf="submitted && f.screenLengthUoM.errors" class="text-danger">
-                        <div *ngIf="f.screenLengthUoM.errors.required">Units is required</div>
+                        <div *ngIf="f.screenLengthUoM.errors.required">{{t('newScales.unitsRequired')}}</div>
                     </div>
                  </span>
              </div>
              <div class="form-group col-md-6">
                  <span>
-                    <label>Drawing Length<span class="text-danger" *ngIf="createScaleForm.get('drawingLength').errors && 
+                    <label>{{t('newScales.drawingLength')}}<span class="text-danger" *ngIf="createScaleForm.get('drawingLength').errors && 
                         createScaleForm.get('drawingLength').hasError('required')">*</span></label>
-                     <input type="number" class="form-control" formControlName="drawingLength" placeholder="Drawing length" min="0">
+                     <input type="number" class="form-control" formControlName="drawingLength" placeholder="{{t('newScales.enterDrawinglength')}}" min="0">
                  </span>
                  <div *ngIf="submitted && f.drawingLength.errors" class="text-danger">
-                    <div *ngIf="f.drawingLength.errors.required">Drawing Length is required</div>
-                    <div *ngIf="f.drawingLength.errors.min">Drawing Length must be a number greater than 0</div>
+                    <div *ngIf="f.drawingLength.errors.required">{{t('newScales.drawingLengthRequired')}}</div>
+                    <div *ngIf="f.drawingLength.errors.min">{{t('newScales.drawingLengthMinMessage')}}</div>
                 </div>
              </div>
              <div class="form-group col-md-6">
                  <span>
-                    <label>Drawing Length UOM<span class="text-danger" *ngIf="createScaleForm.get('drawingLengthUoM').errors && 
+                    <label>{{t('newScales.selectUnits')}}<span class="text-danger" *ngIf="createScaleForm.get('drawingLengthUoM').errors && 
                         createScaleForm.get('drawingLengthUoM').hasError('required')">*</span></label>
                      <ng-select
                          [items]="drawingLengths"
@@ -73,7 +73,7 @@
                          [searchable]="false">
                      </ng-select>
                      <div *ngIf="submitted && f.drawingLengthUoM.errors" class="text-danger">
-                        <div *ngIf="f.drawingLengthUoM.errors.required">Units is required</div>
+                        <div *ngIf="f.drawingLengthUoM.errors.required">{{t('newScales.unitsRequired')}}</div>
                     </div>
                  </span>
             </div>
@@ -83,7 +83,7 @@
                 <div class="scale-button pull-right">
                     <dx-button
                         stylingMode="contained"
-                        text="Create Scale"
+                        text="{{t('newScales.create')}}"
                         type="default"
                         [width]="120"
                         (onClick)="onCreateScale($event)">
@@ -92,7 +92,7 @@
                 <div class="scale-button pull-right">
                     <dx-button
                         stylingMode="contained"
-                        text="Close"
+                        text="{{t('newScales.cancel')}}"
                         type="normal"
                         [width]="120"
                         (onClick)="onClose($event)">
