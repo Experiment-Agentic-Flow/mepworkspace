@@ -26,7 +26,7 @@ describe('HangersConfigService', () => {
   }));
 
   describe('getEstimate', () => {
-    fit('should return null', () => {
+    it('should return null', () => {
       const subject = TestBed.inject(ClientController);
       const res = subject.getTransferStatus();
       expect(res).toEqual(null);
@@ -34,7 +34,7 @@ describe('HangersConfigService', () => {
   });
 
   describe('getSessionid', () => {
-    fit('should return null', () => {
+    it('should return null', () => {
       const subject = TestBed.inject(ClientController);
       const res = subject.getSessionId();
       expect(res).toEqual(null);
@@ -42,7 +42,7 @@ describe('HangersConfigService', () => {
   });
 
   describe('isAvailable', () => {
-    fit('should be true', () => {
+    it('should be true', () => {
       const subject = TestBed.inject(ClientController);
       const controller = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
       spyOn(controller, 'messageHandlerAvailable').and.callFake(() => true);
