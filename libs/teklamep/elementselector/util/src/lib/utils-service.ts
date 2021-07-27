@@ -37,17 +37,10 @@ export class UtilsService {
     productLine: string
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
     let properties;
-    const getProperties = (categories: Map<string, Property[]>, fittingCategories: Map<string, Property[]>) => {
-      return categories.get(fitting)
-        ? categories.get(fitting)
-        : fittingCategories.get(fitting)
-        ? fittingCategories.get(fitting)
-        : fittingCategories[0];
-    };
     if (UserConfig.PipeDiscipline === discipline) {
-      properties = getProperties(pipeCategories, pipeFittingsCategories);
+      properties = this.getProperties(pipeCategories, pipeFittingsCategories, fitting);
     } else {
-      properties = getProperties(ductCategories, ductFittingsCategories);
+      properties = this.getProperties(ductCategories, ductFittingsCategories, fitting);
     }
     let components = [];
     const selectableItems: SelectableProperties = {};
@@ -81,6 +74,18 @@ export class UtilsService {
           })
         );
   }
+
+  getProperties = (
+    categories: Map<string, Property[]>,
+    fittingCategories: Map<string, Property[]>,
+    fitting: string
+  ) => {
+    return categories.get(fitting)
+      ? categories.get(fitting)
+      : fittingCategories.get(fitting)
+      ? fittingCategories.get(fitting)
+      : fittingCategories[0];
+  };
 
   getValidEditComponent(editComponent: any): Observable<any> {
     if (!editComponent) {

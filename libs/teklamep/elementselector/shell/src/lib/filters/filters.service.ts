@@ -26,7 +26,7 @@ export class FiltersService {
 
     if (
       !UserConfig.Category ||
-      (UserConfig.Category !== UserConfig.PipesCategory && UserConfig.Category !== UserConfig.DuctsCategory)
+      (UserConfig.Category !== UserConfig.PipesCategory)
     ) {
       fittingsMap = discipline === UserConfig.PipeDiscipline ? pipeFittingsCategories : ductFittingsCategories;
     } else {
