@@ -31,11 +31,11 @@ export class SharedSettingsEffects {
       switchMap((action) => {
         return this.userSettingsService.saveUserAppData(action.payload).pipe(
           map((data: any) => {
-            this.toastService.success(this.translocoService.translate('canvasSettings.saveUserAppSettingsSuccess'));
+            this.toastService.success(this.translocoService.translate('settings.canvasSettings.saveUserAppSettingsSuccess'));
             return SharedSettingsDataAccessActions.UserAppSettingsSaved({ payload: data.value })
           }),
           catchError((error) => {
-            this.toastService.success(this.translocoService.translate('canvasSettings.saveUserAppSettingsError'));
+            this.toastService.success(this.translocoService.translate('settings.canvasSettings.saveUserAppSettingsError'));
             return of(SharedSettingsDataAccessActions.UserAppSettingsSaveError(error));
           })
         );

@@ -4,6 +4,7 @@ import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { StoreModule } from '@ngrx/store';
 import { DxTabPanelModule } from 'devextreme-angular';
 import { RouterTestingModule } from '@angular/router/testing';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { PolarSettingsComponent } from './polar-settings.component';
 import { SimpleChange } from '@angular/core';
 
@@ -23,12 +24,16 @@ describe('PolarSettingsComponent', () => {
         HttpClientTestingModule,
         StoreModule.forRoot({}),
         DxTabPanelModule,
-        FormsModule, ReactiveFormsModule
+        FormsModule,
+        ReactiveFormsModule,
+        TranslocoTestingModule
       ],
       declarations: [PolarSettingsComponent],
       providers: [
         FormBuilder,
-        { provide: FormBuilder, useFactory: () => formBuilder }]
+        { provide: FormBuilder, useFactory: () => formBuilder },
+        { provide: TranslocoService }
+      ]
     })
       .compileComponents();
   });
