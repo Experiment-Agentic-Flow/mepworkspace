@@ -1,9 +1,6 @@
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import {
-  MEPGridComponent,
-  MEPGridOptions,
-} from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   defaultPrimaryButtonToolbarItem,
   defaultSecondaryButtonToolbarItem,
@@ -26,9 +23,11 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   isAlive = true;
   @Input() dataSource: DataSource;
   @Input() deselectRow: Observable<boolean>;
+  @Input() isAddSelectedCustomItemToAsembly = false;
 
   @Output() createCustomItem = new EventEmitter();
   @Output() takeoffSelectedCustomItem = new EventEmitter<EstimateLineItem>();
+  @Output() addSelectedCustomItemToAsembly = new EventEmitter<EstimateLineItem>();
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
 
@@ -51,6 +50,19 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.gridOptions.dataSource = this.dataSource;
+    this.setUpGridToolBar();
+    this.stateService.isEditCustomItemsEnabled$.pipe(take(1)).subscribe((allowEditing) => {
+      if (this.isAddSelectedCustomItemToAsembly) {
+        this.gridOptions.columns.forEach(function (column) {
+          column.allowEditing = false;
+        });
+      } else {
+        this.gridOptions.columns.forEach(function (column) {
+          column.allowEditing = allowEditing;
+        });
+      }
+    });
+
     this.deselectRow.pipe(takeWhile(() => this.isAlive)).subscribe((deselectRow) => {
       if (deselectRow) {
         this.mepGrid.dxGrid?.instance.deselectAll();
@@ -71,19 +83,6 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.keyboardNavigation.editOnKeyPress = true;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.onEditingStart = this.onEditingStart;
-    this.gridOptions.toolbarOptions.items = [
-      {
-        ...defaultSecondaryButtonToolbarItem,
-        text: this.translocoService.translate('estimateTakeoff.customItem.createItem'),
-        itemClicked: (_) => this.createCustomItem.emit(),
-      },
-      {
-        ...defaultPrimaryButtonToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
-        text: this.translocoService.translate('estimateTakeoff.customItem.takeoff'),
-        itemClicked: (_) => this.takeoffSelectedCustomItem.emit(this.selectedRows.value[0]),
-      },
-    ];
     this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
       this.selectedRows.next(e.selectedRowsData);
     };
@@ -91,6 +90,32 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onDataErrorOccurred = (grid) => {
       grid.component.cancelEditData();
     };
+  }
+
+  setUpGridToolBar() {
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultSecondaryButtonToolbarItem,
+        text: this.translocoService.translate('estimateTakeoff.customItem.createItem'),
+        itemClicked: (_) => this.createCustomItem.emit(),
+        visible: !this.isAddSelectedCustomItemToAsembly,
+      },
+      {
+        ...defaultPrimaryButtonToolbarItem,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+        text: this.translocoService.translate('estimateTakeoff.customItem.takeoff'),
+        itemClicked: (_) => this.takeoffSelectedCustomItem.emit(this.selectedRows.value[0]),
+        visible: !this.isAddSelectedCustomItemToAsembly,
+      },
+      {
+        ...defaultPrimaryButtonToolbarItem,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+        text: this.translocoService.translate('estimateTakeoff.assemblyItemSearch.add'),
+        tooltipText: this.translocoService.translate('estimateTakeoff.assemblyItemSearch.add'),
+        itemClicked: (_) => this.addSelectedCustomItemToAsembly.emit(this.selectedRows.value[0]),
+        visible: this.isAddSelectedCustomItemToAsembly,
+      },
+    ];
   }
 
   onEditingStart(event) {

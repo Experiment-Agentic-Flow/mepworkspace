@@ -6,15 +6,12 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Subject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { CustomItemGridColumnDefinition } from './custom-item-grid-column-definition';
 
 describe('CustomItemGridColumnDefinition', () => {
   beforeEach(() => {
-    const stateServiceStub = MockService(StateService, {
-      isEditCustomItemsEnabled$: EMPTY,
-    });
+    const stateServiceStub = MockService(StateService, {});
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -127,7 +124,7 @@ describe('CustomItemGridColumnDefinition', () => {
     });
   });
 
-  describe('Column Allow Editing', () => {
+  describe('Column Allow Editing should be false by default', () => {
     const cases = [
       'catalogNumber',
       'itemDescription',
@@ -141,14 +138,8 @@ describe('CustomItemGridColumnDefinition', () => {
     ];
     cases.forEach((testData) => {
       it(`should enable allow editing ${testData} column based on feature flag`, () => {
-        const allowEditingSubject = new Subject<boolean>();
-        const stateService = TestBed.inject(StateService);
-        stateService.isEditCustomItemsEnabled$ = allowEditingSubject.asObservable();
-
         const definitions = TestBed.inject(CustomItemGridColumnDefinition);
-        allowEditingSubject.next(true);
-
-        expect(definitions[testData].allowEditing).toBeTruthy();
+        expect(definitions[testData].allowEditing).toBeFalsy();
       });
     });
   });
