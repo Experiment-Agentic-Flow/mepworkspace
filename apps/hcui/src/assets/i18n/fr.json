@@ -1619,31 +1619,6 @@
     "myContent": "Mes catalogues",
     "contacts": "Contacts",
     "sites": "Sites"
-  },
-  "userSettings": {
-    "title": "Settings",
-    "userSettings": "User Settings",
-    "verticalLength": "Vertical Length",
-    "elevation": "Elevation",
-    "adder": "Adder",
-    "adderValue": "Adder Value",
-    "showOnCanvas": "Show On Drawing",
-    "verticalLengthRequired": "Vertical Length is required",
-    "adderValueRequired": "Adder Value is required",
-    "showOnCanvasRequired": "Show On Drawing is required",
-    "adderValueValidation": "[Adder value doit être un nombre supérieur ou égal à 0]",
-    "saveUserAppSettingsSuccess": "Saved successfully",
-    "saveUserAppSettingsError": "Failed to save user app settings"
-  },
-  "polarSettings": {
-    "polarSettings": "Polar Settings",
-    "polarAngles": "Polar Angles",
-    "polarCountEnabled": "Turn Polar Mode off while counting",
-    "polarAngleRequired": "Polar Angle is required"
-  },
-  "symbolPoints": {
-    "symbolPoints": "[Symbol Points]",
-    "applyChanges": "[Apply Changes]"
   }
 }
 

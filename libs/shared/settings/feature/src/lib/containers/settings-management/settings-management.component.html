@@ -1,5 +1,5 @@
-<div class="user-settings-container" *transloco="let t">
-    <div class="settings-header">{{ t('canvasSettings.title') }}</div>
+<div class="user-settings-container" *transloco="let t; read: 'settings'">
+    <div class="settings-header">{{ t('settings') }}</div>
     <dx-tab-panel
       #tabPanel
       class="tab-panel"
