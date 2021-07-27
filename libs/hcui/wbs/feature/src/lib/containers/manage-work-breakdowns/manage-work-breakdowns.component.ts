@@ -122,12 +122,12 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
       {
         location: 'after',
         template: 'addAction',
-        tooltipText: this.translocoService.translate('add'),
+        tooltipText: this.translocoService.translate('workBreakdownStructure.addTag'),
       },
       {
         location: 'after',
         template: 'deleteAction',
-        tooltipText: this.translocoService.translate('deleteButton'),
+        tooltipText: this.translocoService.translate('workBreakdownStructure.deleteTag'),
         disableItem$: this.isDeleteButtonEnabled$.pipe(map((isDeleteButtonEnabled) => !isDeleteButtonEnabled)),
       },
     ] as MEPToolbarItem[];

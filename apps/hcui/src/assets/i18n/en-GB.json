@@ -15,7 +15,7 @@
   "ok": "Ok",
   "clear": "Clear",
   "cancelButton": "Cancel",
-  "deleteButton": "Delete Tag",
+  "deleteButton": "Delete",
   "deleteItem": "Delete Item?",
   "warningDelete": "This will permanently delete the item",
   "quitEdit": "Quit Editing?",
@@ -26,7 +26,6 @@
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "All",
-  "add": "Add Tag",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -1247,6 +1246,8 @@
     "manufacturerPlaceholder": "Enter manufacturer"
   },
   "workBreakdownStructure": {
+    "addTag": "Add Tag",
+    "deleteTag": "Delete Tag",
     "tagName": "Tag Name",
     "workBreakdownSelection": {
       "workBreakdownSection": "Work Breakdown",

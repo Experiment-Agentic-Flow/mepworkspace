@@ -15,7 +15,7 @@
   "ok": "OK",
   "clear": "Löschen",
   "cancelButton": "Abbrechen",
-  "deleteButton": "Kennzeichen löschen",
+  "deleteButton": "Löschen",
   "deleteItem": "Artikel löschen?",
   "warningDelete": "Dadurch wird das Artikel endgültig gelöscht",
   "quitEdit": "Bearbeitung beenden?",
@@ -26,7 +26,6 @@
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Alle",
-  "add": "Kennzeichen hinzufügen",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -1247,6 +1246,8 @@
     "manufacturerPlaceholder": "Hersteller eingeben"
   },
   "workBreakdownStructure": {
+    "addTag": "Kennzeichen hinzufügen",
+    "deleteTag": "Kennzeichen löschen",
     "tagName": "Kennzeichnen-Name",
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
