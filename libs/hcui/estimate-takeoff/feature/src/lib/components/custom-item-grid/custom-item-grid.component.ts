@@ -23,11 +23,12 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   isAlive = true;
   @Input() dataSource: DataSource;
   @Input() deselectRow: Observable<boolean>;
-  @Input() isAddSelectedCustomItemToAsembly = false;
+  @Input() disableGridEditing = false;
+  @Input() isShowToolBar = true;
 
   @Output() createCustomItem = new EventEmitter();
   @Output() takeoffSelectedCustomItem = new EventEmitter<EstimateLineItem>();
-  @Output() addSelectedCustomItemToAsembly = new EventEmitter<EstimateLineItem>();
+  @Output() selectionChange = new EventEmitter<EstimateLineItem[]>();
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
 
@@ -50,9 +51,9 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.gridOptions.dataSource = this.dataSource;
-    this.setUpGridToolBar();
+    this.gridOptions.toolbarOptions.visible = this.isShowToolBar;
     this.stateService.isEditCustomItemsEnabled$.pipe(take(1)).subscribe((allowEditing) => {
-      if (this.isAddSelectedCustomItemToAsembly) {
+      if (this.disableGridEditing) {
         this.gridOptions.columns.forEach(function (column) {
           column.allowEditing = false;
         });
@@ -62,8 +63,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
         });
       }
     });
-
-    this.deselectRow.pipe(takeWhile(() => this.isAlive)).subscribe((deselectRow) => {
+    this.deselectRow?.pipe(takeWhile(() => this.isAlive)).subscribe((deselectRow) => {
       if (deselectRow) {
         this.mepGrid.dxGrid?.instance.deselectAll();
       }
@@ -81,39 +81,26 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.keyboardNavigation.editOnKeyPress = true;
-    this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.onEditingStart = this.onEditingStart;
     this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
       this.selectedRows.next(e.selectedRowsData);
+      this.selectionChange.emit(e.selectedRowsData);
     };
     this.gridOptions.errorRowEnabled = false;
     this.gridOptions.onDataErrorOccurred = (grid) => {
       grid.component.cancelEditData();
     };
-  }
-
-  setUpGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultSecondaryButtonToolbarItem,
         text: this.translocoService.translate('estimateTakeoff.customItem.createItem'),
         itemClicked: (_) => this.createCustomItem.emit(),
-        visible: !this.isAddSelectedCustomItemToAsembly,
       },
       {
         ...defaultPrimaryButtonToolbarItem,
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
         text: this.translocoService.translate('estimateTakeoff.customItem.takeoff'),
         itemClicked: (_) => this.takeoffSelectedCustomItem.emit(this.selectedRows.value[0]),
-        visible: !this.isAddSelectedCustomItemToAsembly,
-      },
-      {
-        ...defaultPrimaryButtonToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
-        text: this.translocoService.translate('estimateTakeoff.assemblyItemSearch.add'),
-        tooltipText: this.translocoService.translate('estimateTakeoff.assemblyItemSearch.add'),
-        itemClicked: (_) => this.addSelectedCustomItemToAsembly.emit(this.selectedRows.value[0]),
-        visible: this.isAddSelectedCustomItemToAsembly,
       },
     ];
   }

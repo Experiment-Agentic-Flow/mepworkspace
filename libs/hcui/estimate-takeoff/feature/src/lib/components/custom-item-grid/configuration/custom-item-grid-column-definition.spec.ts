@@ -5,17 +5,13 @@ import {
   SizeEditCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
-import { StateService } from '../../../application-services/state.service';
 import { CustomItemGridColumnDefinition } from './custom-item-grid-column-definition';
 
 describe('CustomItemGridColumnDefinition', () => {
   beforeEach(() => {
-    const stateServiceStub = MockService(StateService, {});
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      providers: [CustomItemGridColumnDefinition, { provide: StateService, useFactory: () => stateServiceStub }],
+      providers: [CustomItemGridColumnDefinition],
     });
   });
 
@@ -120,26 +116,6 @@ describe('CustomItemGridColumnDefinition', () => {
         Object.keys(testData.expected).forEach((key) => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
-      });
-    });
-  });
-
-  describe('Column Allow Editing should be false by default', () => {
-    const cases = [
-      'catalogNumber',
-      'itemDescription',
-      'material',
-      'itemType',
-      'manufacturer',
-      'price',
-      'labor',
-      'priceLaborUnit',
-      'size',
-    ];
-    cases.forEach((testData) => {
-      it(`should enable allow editing ${testData} column based on feature flag`, () => {
-        const definitions = TestBed.inject(CustomItemGridColumnDefinition);
-        expect(definitions[testData].allowEditing).toBeFalsy();
       });
     });
   });

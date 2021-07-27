@@ -6,9 +6,8 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
-import { EMPTY, of, Subject } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { MEPColumnOptions } from '../../../../../../../shared/user-interface/mep-grid/src/lib/components/mep-grid/options/column-options';
 
 describe('CustomItemGridComponent', () => {
   beforeEach(() => {
@@ -234,7 +233,48 @@ describe('CustomItemGridComponent', () => {
     expect(grid.component.cancelEditData).toHaveBeenCalled();
   });
 
+  it('should emit selectionChange when  grid row selection changed', () => {
+    const stateservice = TestBed.inject(StateService);
+    stateservice.contentViewType$ = of(ContentViewType.UK);
+    const fixture = TestBed.createComponent(CustomItemGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = <any>{};
+    component.deselectRow = of(false);
+    fixture.detectChanges();
+
+    spyOn(component.selectionChange, 'emit');
+    component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] });
+
+    expect(component.selectionChange.emit).toHaveBeenCalledWith([{ id: 1 }]);
+  });
+
   describe('Grid toolbar items', () => {
+    it('should be visible while isShowToolBar is true ', () => {
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = <any>{};
+      component.deselectRow = of(false);
+      component.isShowToolBar = true;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.visible).toBeTruthy();
+    });
+
+    it('should NOT be visible while isShowToolBar is false ', () => {
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = <any>{};
+      component.deselectRow = of(false);
+      component.isShowToolBar = false;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.visible).toBeFalsy();
+    });
+
     it('should create custom item on toolbar button click', () => {
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
@@ -297,68 +337,6 @@ describe('CustomItemGridComponent', () => {
 
       expect(component.takeoffSelectedCustomItem.emit).toHaveBeenCalledWith({ id: '1' });
     });
-
-    it('should NOT show add toolbar button if isAddSelectedCustomItemToAsembly is false', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
-      const fixture = TestBed.createComponent(CustomItemGridComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = <any>{};
-      component.deselectRow = of(false);
-      component.isAddSelectedCustomItemToAsembly = false;
-      fixture.detectChanges();
-
-      expect(component.gridOptions.toolbarOptions.items[0].visible).toBeTruthy();
-      expect(component.gridOptions.toolbarOptions.items[1].visible).toBeTruthy();
-      expect(component.gridOptions.toolbarOptions.items[2].visible).toBeFalsy();
-    });
-
-    it('should  show only add toolbar button if isAddSelectedCustomItemToAsembly is true', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
-      const fixture = TestBed.createComponent(CustomItemGridComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = <any>{};
-      component.deselectRow = of(false);
-      component.isAddSelectedCustomItemToAsembly = true;
-      fixture.detectChanges();
-
-      expect(component.gridOptions.toolbarOptions.items[0].visible).toBeFalsy();
-      expect(component.gridOptions.toolbarOptions.items[1].visible).toBeFalsy();
-      expect(component.gridOptions.toolbarOptions.items[2].visible).toBeTruthy();
-    });
-
-    it('should enable add toolbar button on grid row selection', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
-      const fixture = TestBed.createComponent(CustomItemGridComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = <any>{};
-      component.deselectRow = of(false);
-      fixture.detectChanges();
-
-      let expected;
-      component.gridOptions.toolbarOptions.items[2].disableItem$.subscribe((disabled) => (expected = disabled));
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
-
-      expect(expected).toBeFalsy();
-    });
-
-    it('should emit  addSelectedCustomItemToAsembly  on add toolbar button click', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
-      const fixture = TestBed.createComponent(CustomItemGridComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = <any>{};
-      component.deselectRow = of(false);
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
-      fixture.detectChanges();
-
-      spyOn(component.addSelectedCustomItemToAsembly, 'emit');
-      component.gridOptions.toolbarOptions.items[2].itemClicked(undefined);
-
-      expect(component.addSelectedCustomItemToAsembly.emit).toHaveBeenCalled();
-    });
   });
 
   describe('onEditingStart()', () => {
@@ -417,7 +395,7 @@ describe('CustomItemGridComponent', () => {
       const component = fixture.componentInstance;
       component.dataSource = <any>{};
       component.deselectRow = of(false);
-      component.isAddSelectedCustomItemToAsembly = false;
+      component.disableGridEditing = false;
       stateservice.isEditCustomItemsEnabled$ = of(true);
       component.gridOptions.columns = columnList;
       fixture.detectChanges();
@@ -448,7 +426,7 @@ describe('CustomItemGridComponent', () => {
       const component = fixture.componentInstance;
       component.dataSource = <any>{};
       component.deselectRow = of(false);
-      component.isAddSelectedCustomItemToAsembly = false;
+      component.disableGridEditing = false;
       stateservice.isEditCustomItemsEnabled$ = of(false);
       component.gridOptions.columns = columnList;
       fixture.detectChanges();
@@ -479,7 +457,7 @@ describe('CustomItemGridComponent', () => {
       const component = fixture.componentInstance;
       component.dataSource = <any>{};
       component.deselectRow = of(false);
-      component.isAddSelectedCustomItemToAsembly = true;
+      component.disableGridEditing = true;
       stateservice.isEditCustomItemsEnabled$ = of(false);
       component.gridOptions.columns = columnList;
       fixture.detectChanges();
