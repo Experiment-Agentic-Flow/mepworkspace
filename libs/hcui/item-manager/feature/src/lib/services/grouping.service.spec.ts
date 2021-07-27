@@ -70,21 +70,19 @@ describe('Grouping Service', () => {
   });
 
   it('should reset selected group ids', () => {
-    const stateService = TestBed.inject(StateService);
     const selectedEstimateId = new Subject<string>();
-    stateService.selectedEstimateId$ = selectedEstimateId.asObservable();
 
     const subject = TestBed.inject(GroupingService);
     const selectedGroups = ['group-id'];
 
     //act
     const emittedGroups = [];
-    subject.selectedGroupIds$.subscribe((groups) => (emittedGroups.push(groups)));        
+    subject.selectedGroupIds$.subscribe((groups) => (emittedGroups.push(groups)));
     subject.setSelectedGroups(selectedGroups);
     selectedEstimateId.next("new-estimate-id");
 
     //assert
     expect(emittedGroups[1]).toEqual(['group-id']);
-    expect(emittedGroups[2]).toEqual([]);
+    expect(emittedGroups[2]).toEqual(undefined);
   });
 });

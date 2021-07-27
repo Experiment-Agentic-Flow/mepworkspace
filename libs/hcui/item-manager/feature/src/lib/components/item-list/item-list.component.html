@@ -36,18 +36,7 @@
     *ngIf="isDataLoaded && (itemListParts$ | async).length > 0; else showNoItems"
     (selectedItems)="updateRowSelection($event)">
   </mep-item-list-grid>
-  <!-- <dx-data-grid
-    *ngIf="isDataLoaded && (itemListParts$ | async).length > 0; else showNoItems"
-    id="itemListGrid"
-    #itemListGrid
-    [dataSource]="itemListParts$ | async"
-    [showBorders]="true"
-    (onCellPrepared)="onCellPrepared($event)"
-    (onCellClick)="updateRowSelection($event)"
-    (onContentReady)="onGridReady($event)"
-    [columnAutoWidth]="true"
-    keyExpr="id"
-  >-->
+
 </div>
 <ng-template #showNoItems>
   <mep-no-items *ngIf="isDataLoaded" [message]="'itemList.noItemsMessage' | transloco"></mep-no-items>

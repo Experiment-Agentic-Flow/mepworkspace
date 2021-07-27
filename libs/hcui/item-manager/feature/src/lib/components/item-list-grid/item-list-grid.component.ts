@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions, createScrollOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ActiveArea, ItemManagerFacade, PartViewModel } from '@hcworkspace/hcui/item-manager/data-access';
-import { takeWhile } from 'rxjs/operators';
+import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ItemListGridConfigFactory } from './configuration/item-list-grid-config-factory';
 import { combineLatest, Observable } from 'rxjs';
@@ -40,6 +40,13 @@ export class ItemListGridComponent implements OnDestroy, OnInit {
       .subscribe(([data, viewType]) => {
         this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
 
+        this.stateService.userId$
+        .pipe(
+          take(1),
+          map((userId) => `item-list-grid-user-state-${userId}`)
+        )
+        .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
+
         this.gridOptions.dataSource = data;
 
         this.setupGridOptions();
@@ -63,7 +70,6 @@ export class ItemListGridComponent implements OnDestroy, OnInit {
   private setupGridOptions() {
     // config
     this.gridOptions.remoteOperations = true;
-    this.gridOptions.export.allowExportSelectedData = false;
     this.gridOptions.allowColumnReordering = false;
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.scrolling = createScrollOptions({

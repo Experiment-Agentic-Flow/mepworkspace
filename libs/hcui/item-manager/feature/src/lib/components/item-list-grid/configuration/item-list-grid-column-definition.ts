@@ -9,13 +9,10 @@ import { take } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class ItemListGridColumnDefinition {
-  private isFeatureWbs: boolean;
-  private currencySymbol: string;
 
   constructor(
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
-    private stateService: StateService
   ) {
 
   }
@@ -23,9 +20,7 @@ export class ItemListGridColumnDefinition {
   get id(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'id',
-      // sortIndex: 99, // make the itemId column the last to be sorted by to maintain row position in grid.
       sortOrder: 'asc',
-      caption: 'test',
       visible: false,
       allowSorting: true,
     });
@@ -35,7 +30,6 @@ export class ItemListGridColumnDefinition {
     return createColumnOptions({
       dataField: 'catalogNumber',
       allowEditing: false,
-      // sortIndex: 0,
       caption: this.translocoService.translate('itemList.catalogNumber'),
       allowFiltering: true,
     });
@@ -48,7 +42,6 @@ export class ItemListGridColumnDefinition {
       caption: this.translocoService.translate('itemList.description'),
       sortIndex: 1,
       sortOrder: 'asc',
-      // width: 300,
       allowGrouping: true,
       allowFiltering: true,
     });
@@ -146,10 +139,4 @@ export class ItemListGridColumnDefinition {
       visible: false,
     });
   }
-
-  localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
-    this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
-      minimumFractionDigits,
-      maximumFractionDigits,
-    });
 }
