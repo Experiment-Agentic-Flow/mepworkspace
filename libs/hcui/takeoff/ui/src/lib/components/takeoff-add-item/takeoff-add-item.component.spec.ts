@@ -161,48 +161,16 @@ describe('TakeoffAddItemComponent', () => {
     expect(component.priceLaborQuantity.quantity).toEqual(1);
   });
 
-  it('should update the quantity when the form is submitted', () => {
+  it('should emit when the takeoff quantity is changed', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
-    const estimateLineItemSubmittedSpy = spyOn(component.estimateLineItemSubmitted, 'emit');
+    const estimateLineItemQuantityChanged = spyOn(component.estimateLineItemQuantityChanged, 'emit');
 
     component.estimateLineItem = estimateLineItem;
-    component.priceLaborQuantity = {
-      price: {
-        price: 2,
-      },
-      labor: {
-        labor: 2,
-      },
-      quantity: 1,
-      priceLaborUnit: 2,
-      priceLaborUnitDisplayValue: '2',
-    };
     fixture.detectChanges();
-    component.itemQuantity = mockItemQuantityComponent;
+    component.onQuantityEdited(3);
 
-    const expectedNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
-    component.itemForm = new FormBuilder().group({
-      ...estimateLineItem,
-      workBreakdown: expectedNode,
-    });
-
-    component.quantity = 9;
-    spyOnProperty(component.itemQuantity.quantityForm, 'valid').and.returnValue(true);
-
-    component.onFormSubmit();
-
-    expect(component.estimateLineItem.labor).toEqual(component.priceLaborQuantity.labor.labor);
-    expect(component.estimateLineItem.unitPrice).toEqual(component.priceLaborQuantity.price.price);
-    expect(component.estimateLineItem.quantity).toEqual(component.quantity);
-    expect(component.estimateLineItem.priceLaborUnit).toEqual(component.priceLaborQuantity.priceLaborUnit);
-    expect(component.estimateLineItem.priceLaborUnitDisplayValue).toEqual(
-      component.priceLaborQuantity.priceLaborUnitDisplayValue
-    );
-    expect(estimateLineItemSubmittedSpy).toHaveBeenCalledWith({
-      estimateItem: component.estimateLineItem,
-      node: expectedNode,
-    });
+    expect(estimateLineItemQuantityChanged).toHaveBeenCalledWith(3);
   });
 
   it('onFormSubmit() should create null selected node when workbreakdown is null', () => {
