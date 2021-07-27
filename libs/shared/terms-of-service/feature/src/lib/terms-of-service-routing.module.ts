@@ -17,9 +17,11 @@ const routes: Routes = [
     resolve: { TermsOfServiceResolverService },
     data: {
       topBarElements: <TopBarElements>{
-        isGainsightIconHidden: false,
-        isSettingsCogHidden: false,
+        isGainsightIconHidden: true,
+        isSettingsCogHidden: true,
         isMenuIconAndEstimateNameHidden: true,
+        isUserSettingsHidden: true,
+        isEstimateIconLinkActive: false,
       },
     },
   }
