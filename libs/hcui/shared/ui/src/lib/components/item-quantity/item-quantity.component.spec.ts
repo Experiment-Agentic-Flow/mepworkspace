@@ -110,6 +110,21 @@ describe('ItemQuantityComponent', () => {
     expect(quantityEditedSpy).toHaveBeenCalledWith(0);
   });
 
+  describe('setFocus()', () => {
+    it('should call focus on the quantity input component to reset takeoff and remove annotations', () => {
+      component.quantityInput = <any>{
+        instance:{
+          focus(){}
+        }
+      }
+  
+      const quantityInputSpy = spyOn(component.quantityInput.instance, 'focus');
+      component.setFocus();
+      
+      expect(quantityInputSpy).toHaveBeenCalled();
+    });
+  });
+
   describe('onClearButtonClicked()', () => {
     it('should call clearQuantityInput() to reset takeoff and remove annotations', () => {
       const clearInputSpy = spyOn(component, 'clearQuantityInput');
