@@ -254,7 +254,7 @@ describe('CanvasComponent', () => {
     const oldAnnotations = { objects: [ { id: 'foo'} ] };
     const newAnnotationsItemAdded = { objects: [ { id: 'foo'}, { id: 'bar'} ] };
     component.isCanvasRefreshEnabled = false;
-    
+
     component.ngOnChanges({
       activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, false)
     });
@@ -269,7 +269,7 @@ describe('CanvasComponent', () => {
     const oldAnnotations = { objects: [ { id: 'foo'}, { id: 'bar'} ] };
     const newAnnotationsItemDeleted = { objects: [ { id: 'foo'} ] };
     component.isCanvasRefreshEnabled = false;
-    
+
     component.ngOnChanges({
       activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false)
     });
@@ -354,7 +354,7 @@ describe('CanvasComponent', () => {
   describe('ngOnInit', () => {
     it('should set isCanvasRefreshEnabled to true', ()=>{
       component.isCanvasRefreshEnabled = false;
-  
+
       component.ngOnInit();
 
       expect(component.isCanvasRefreshEnabled).toEqual(true);
@@ -363,9 +363,9 @@ describe('CanvasComponent', () => {
     it(' should set options using empty strings as default values', ()=>{
       component.appSettings = null;
       component.userSettings = null;
-  
+
       component.ngOnInit();
-  
+
       const options = ["drawingId", "drawingName", "jobId", "jobName", "activeUser", "activeIndustry", "activeLayer", "keybindings", "snapAngles"];
       options.forEach(opt => {
         expect(component.options[opt]).toEqual("");
@@ -373,33 +373,33 @@ describe('CanvasComponent', () => {
     });
 
     it(' should set notifyOnDelete Option to the input value notifyOnDelete', ()=>{
-      component.notifyOnDelete = true;      
+      component.notifyOnDelete = true;
       component.ngOnInit();
-     
+
       expect(component.options.notifyOnDelete).toBe(true);
     });
-  
+
     it('should call processAnnotationsChange() if activeAnnotations is truthy', ()=>{
       const fixture1 = TestBed.createComponent(CanvasComponent);
       const component1 = fixture1.componentInstance;
-  
+
       component1.activeAnnotations = true;
       const processSpy = spyOn(component1, 'processAnnotationsChange');
-  
+
       component1.ngOnInit();
-  
+
       expect(processSpy).toHaveBeenCalledTimes(1);
     });
-  
+
     it('should not call processAnnotationsChange() if activeAnnotations is falsy', ()=>{
       const fixture1 = TestBed.createComponent(CanvasComponent);
       const component1 = fixture1.componentInstance;
-  
+
       component1.activeAnnotations = false;
       const processSpy = spyOn(component1, 'processAnnotationsChange');
-  
+
       component1.ngOnInit();
-  
+
       expect(processSpy).not.toHaveBeenCalled();
     });
   })
@@ -422,6 +422,16 @@ describe('CanvasComponent', () => {
 
   it('onCanvasResize() should respond to window resize events and call the canvasResized method', fakeAsync( ()=>{
     component.onCanvasResize(null);
+
+    flush();
+    fixture.detectChanges();
+
+    expect(canvasResizedSpy).toHaveBeenCalled();
+    expect(calcCanvasSizeSpy).toHaveBeenCalled();
+  }));
+
+  it('handleResize() should respond to canvas resize events and call the canvasResized() method', fakeAsync(() => {
+    component.handleResize();
 
     flush();
     fixture.detectChanges();
