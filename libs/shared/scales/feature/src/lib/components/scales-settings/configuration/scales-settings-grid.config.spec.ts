@@ -40,7 +40,7 @@ describe('ScalesSettingsGridConfig', () => {
 
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
-    expect(config.options.columns[index].dataField).toEqual(dataField);
+      expect(config.options.columns[index].dataField).toEqual(dataField);
     });
   });
 

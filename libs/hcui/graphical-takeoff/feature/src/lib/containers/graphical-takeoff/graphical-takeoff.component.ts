@@ -465,6 +465,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   getMeasureType(): string {
     switch (this.takeoffMode) {
       case TakeoffMode.ContentSearch:
+      case TakeoffMode.ExistingCustomItem:
+      case TakeoffMode.Favorites:
         return this.estimateLineItem.measureType;
       case TakeoffMode.NewCustomItem:
         return this.newCustomItem.measureType;
@@ -645,7 +647,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   //Only when you click the Commit button inside the assembly takeoff form
   handleEstimateLineItemFormSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
-    if (this.currentAnnotation.annotations.length > 0) {
+    if (this.currentAnnotation?.annotations.length > 0) {
       eventObject.estimateItem.annotationGroupId = this.currentAnnotation.id;
     }
 

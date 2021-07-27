@@ -6,7 +6,6 @@ import { EMPTY, of } from 'rxjs';
 import { scalesQuery } from './scales.selectors';
 import * as ScalesActions from './scales.actions';
 
-
 describe('ScalesFacade', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({

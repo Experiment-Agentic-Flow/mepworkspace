@@ -16,15 +16,15 @@ export class ScalesEffects {
 
   loadScales$ = createEffect(() => this.actions$.pipe(
     ofType(ScalesActionTypes.loadScales),
-    switchMap(() =>  {
+    switchMap(() => {
       return this.scalesService.getScales().pipe(
-        map((data:any) => {
-        return ScalesActions.loadScalesSuccess({payload:data});
+        map((data: any) => {
+          return ScalesActions.loadScalesSuccess({ payload: data });
         }),
         catchError(_ => {
           return of(
             ScalesActions.loadScalesError());
-          })
+        })
       );
     })
   ));

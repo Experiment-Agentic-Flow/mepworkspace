@@ -12,9 +12,8 @@ export class ScalesService {
   constructor(private http: HttpClient, @Inject(ScalesConfig) private env: ScalesConfig){
 
   }
-
   getScales(): Observable<Scale>{
-   let scalesData = <Scale>JSON.parse(this.getScalesData())
+   const scalesData = <Scale>JSON.parse(this.getScalesData());
    return of(scalesData);
   }
 

@@ -12,7 +12,7 @@ import { ScalesConfig } from './config/scalesConfig';
   imports: [CommonModule,
     StoreModule.forFeature(fromScales.SCALES_FEATURE_KEY, fromScales.reducer),
     EffectsModule.forFeature([ScalesEffects])],
-    providers: [ScalesFacade, ScalesService]
+  providers: [ScalesFacade, ScalesService]
 })
 
 export class SharedScalesDataAccessModule {
@@ -22,4 +22,4 @@ export class SharedScalesDataAccessModule {
       providers: []
     };
   }
-  }
+}

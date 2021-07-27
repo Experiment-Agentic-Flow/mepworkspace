@@ -13,9 +13,8 @@ describe('ScalesEffects', () => {
   let actions$: Observable<any>;
   let effects: ScalesEffects;
 
-  let scalesService: ScalesService = <any>{
-    getScales() { },
-
+  const scalesService: ScalesService = <any>{
+    getScales() { }
   };
 
   beforeEach(() => {
