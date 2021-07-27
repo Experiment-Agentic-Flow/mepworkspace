@@ -184,29 +184,31 @@ export class ElementSelectorEffects {
       ofType(actions.loadFittingsSuccess, actions.changeFitting),
       withLatestFrom(this.filtersStore.select(fromESShellReducer.getDiscipline)),
       map(([action, store]) => {
-        const getSelectablePropertiesHeader = (
-          categories: Map<string, Property[]>,
-          fittingCategories: Map<string, Property[]>
-        ) => {
-          return categories.get(action.newFitting)
-            ? categories.get(action.newFitting)
-            : fittingCategories.get(action.newFitting)
-            ? fittingCategories.get(action.newFitting)
-            : fittingCategories[0];
-        };
         if (UserConfig.PipeDiscipline === store.discipline) {
           return actions.loadSelectablePropertiesHeaderSuccess({
-            selectablePropertiesHeader: getSelectablePropertiesHeader(pipeCategories, pipeFittingsCategories),
+            selectablePropertiesHeader: this.getSelectablePropertiesHeader(pipeCategories, pipeFittingsCategories, action),
           });
         } else {
           return actions.loadSelectablePropertiesHeaderSuccess({
-            selectablePropertiesHeader: getSelectablePropertiesHeader(ductCategories, ductFittingsCategories),
+            selectablePropertiesHeader: this.getSelectablePropertiesHeader(ductCategories, ductFittingsCategories, action),
           });
         }
       }),
       catchError((err) => of(actions.displayError({ newError: err })))
     )
   );
+
+  getSelectablePropertiesHeader = (
+    categories: Map<string, Property[]>,
+    fittingCategories: Map<string, Property[]>,
+    action
+  ) => {
+    return categories.get(action.newFitting)
+      ? categories.get(action.newFitting)
+      : fittingCategories.get(action.newFitting)
+      ? fittingCategories.get(action.newFitting)
+      : fittingCategories[0];
+  };
 
   /**
    * Load edit component effect
