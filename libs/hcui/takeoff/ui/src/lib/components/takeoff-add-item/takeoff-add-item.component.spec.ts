@@ -751,6 +751,30 @@ describe('TakeoffAddItemComponent', () => {
     });
   });
 
+  describe('isSliderOpened Property', () => {
+    it('should call setFocus on the itemQuantity component if isSliderOpen is true', () => {
+      component.itemQuantity = <any>{
+        setFocus(){}
+      };
+      const setFocusSpy = spyOn(component.itemQuantity, 'setFocus');
+
+      component.isSliderOpened = true;
+
+      expect(setFocusSpy).toHaveBeenCalled();
+    });
+
+    it('should not call setFocus on the itemQuantity component if isSliderOpen is false', () => {
+      component.itemQuantity = <any>{
+        setFocus(){}
+      };
+      const setFocusSpy = spyOn(component.itemQuantity, 'setFocus');
+
+      component.isSliderOpened = false;
+
+      expect(setFocusSpy).not.toHaveBeenCalled();
+    });
+  });
+
   describe('Submit button', () => {
     it('should be disabled when a quantity value has not been entered', () => {
       spyOnProperty(component, 'quantityControl').and.returnValue({ value: null });
