@@ -1246,6 +1246,7 @@
     "manufacturerPlaceholder": "Saisir le fabricant"
   },
   "workBreakdownStructure": {
+    "tagName": "Nom de l'étiquette",
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",
       "workBreakdownPlaceholder": "Filtrer ou ajouter un nouvelle étiquette",

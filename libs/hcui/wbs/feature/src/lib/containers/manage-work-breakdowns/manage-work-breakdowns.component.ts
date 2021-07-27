@@ -32,7 +32,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   tagName = createColumnOptions({
     dataField: 'nodeName',
     cssClass: 'read-only-cell',
-    caption: 'Tag Name',
+    caption: this.translocoService.translate('workBreakdownStructure.tagName'),
     allowEditing: true,
     validationRules: [
       createRequiredRule({
