@@ -8,7 +8,7 @@ describe('Shared drawing feature transloco scope', () => {
 
   describe('Each language translation strings', () => {
 
-    const scalesKeys = ["scales", "name", "screenLength", "drawingLength"];
+    const scalesKeys = ["name", "screenLength", "drawingLength"];
     it('should check translation strings for en-US', async () => {
       const result = await scopeLoader['en-US']();
       expect(Object.keys(result.scalesList)).toEqual(scalesKeys);
