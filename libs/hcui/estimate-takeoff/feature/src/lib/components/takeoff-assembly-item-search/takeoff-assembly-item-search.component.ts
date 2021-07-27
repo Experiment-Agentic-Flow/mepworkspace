@@ -1,9 +1,11 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItemService, FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
+import DataSource from 'devextreme/data/data_source';
+import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -15,17 +17,40 @@ import { StateService } from '../../application-services/state.service';
 export class TakeoffAssemblyItemSearchComponent implements OnInit {
   @Output() closeAssemblyItemSearch = new EventEmitter();
 
+  itemsDataSource: DataSource;
+  shouldDeselectRow = new BehaviorSubject(false);
+
   private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Search);
   activeToolbarItem$ = this.activeToolbarItemSubject.asObservable();
   contentSearchOptions = new ContentSearchOptions();
 
-  constructor(private stateService: StateService, private translocoService: TranslocoService) {}
+  constructor(
+    private stateService: StateService,
+    private translocoService: TranslocoService,
+    private estimateItemService: EstimateLineItemService
+  ) {}
 
   ngOnInit() {
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translate(
       'estimateTakeoff.assemblyItemSearch.add'
     );
     this.configureSearchProviders();
+    combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
+      .pipe()
+      .subscribe(([selectedEstimateId, accessToken]) => {
+        const filter: FilterOptions = {
+          estimateId: selectedEstimateId,
+          catalog: Catalog.Custom,
+        };
+        const requestOptions: RequestOptions = {
+          authorizationToken: accessToken,
+          filterOptions: filter,
+        };
+        this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(
+          this.itemsDataSource,
+          requestOptions
+        );
+      });
   }
 
   onCloseAssemblyItemSearch() {

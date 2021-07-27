@@ -8,8 +8,10 @@ import { ContentSearchComponent } from '@hcworkspace/shared/content-search/featu
 import { TakeoffAssemblyItemSearchComponent } from './takeoff-assembly-item-search.component';
 import { StateService } from '../../application-services/state.service';
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { By } from '@angular/platform-browser';
+import { EstimateLineItemService, FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -38,8 +40,15 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           <ContentProvider>{ providerKey: 'item-library', contentSearchConfig: { providerKey: 'item-library' } },
           <ContentProvider>{ providerKey: 'assemblies', contentSearchConfig: { providerKey: 'assemblies' } },
         ]),
+        selectedEstimateId$: EMPTY,
+        accessToken$: EMPTY,
       });
 
+      const estimateLineItemServiceStub: EstimateLineItemService = <any>{
+        getDataSourceConfiguration() {},
+        updateCustomItemSubmittedSource() {},
+        updateCustomItemSpinnerSource() {},
+      };
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule],
         declarations: [
@@ -51,6 +60,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: StateService, useFactory: () => stateServiceStub },
+          { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
         ],
       }).compileComponents();
     })
@@ -164,7 +174,9 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       expect((contentSearch.nativeElement as HTMLElement).getAttribute('data-test')).toEqual(
         'assembly-item-search-library'
       );
-      expect(contentSearch.injector.get(ContentSearchComponent).options.providers[1].providerKey).toEqual('item-library');
+      expect(contentSearch.injector.get(ContentSearchComponent).options.providers[1].providerKey).toEqual(
+        'item-library'
+      );
     });
 
     it('should show library search provider when library search tab clicked', () => {
@@ -222,6 +234,41 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       sliderPanelComponent.click();
 
       expect(fixture.componentInstance.closeAssemblyItemSearch.emit).not.toHaveBeenCalled();
+    });
+  });
+  
+  describe('Custom Items', () => {
+    it('getDataSourceConfiguration() should be called with catalog="Custom"', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const estimateId = '88877434532432';
+      const accessToken = '979659659-23131-2313';
+      stateService.selectedEstimateId$ = of(estimateId);
+      stateService.accessToken$ = of(accessToken);
+
+      const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const dataSource = <DataSource>{
+        store() {},
+        reload() {},
+      };
+      const getDataSourceConfigurationSpy = spyOn(
+        estimateLineItemService,
+        'getDataSourceConfiguration'
+      ).and.returnValue(dataSource);
+
+      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      const component = fixture.componentInstance;
+      component.itemsDataSource = dataSource;
+      fixture.detectChanges();
+
+      const expectedRequestOptions = <RequestOptions>{
+        authorizationToken: accessToken,
+        filterOptions: <FilterOptions>{
+          estimateId: estimateId,
+          catalog: 'Custom',
+        },
+      };
+
+      expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(dataSource, expectedRequestOptions);
     });
   });
 });
