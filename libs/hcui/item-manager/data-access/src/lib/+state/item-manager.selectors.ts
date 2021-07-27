@@ -123,5 +123,4 @@ export const itemManagerQuery = {
   getItemListPartsLoaded,
   getItemListLoaded,
   getSelectedFavorite,
-  // getItemListGridLoaded
 };
