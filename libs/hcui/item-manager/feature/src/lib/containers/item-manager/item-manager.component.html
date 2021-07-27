@@ -33,7 +33,7 @@
 
     <mep-toolbar *ngIf="showCreateListButton$ | async"
       id="actionToolBar"
-      [toolbarItems]="toolbarItems"
+      [toolbarItems]="activeComponent.toolbarItems"
       [toolbarHeight]="55"
       (actionItemClicked)="onActionItemClicked($event)"
     >

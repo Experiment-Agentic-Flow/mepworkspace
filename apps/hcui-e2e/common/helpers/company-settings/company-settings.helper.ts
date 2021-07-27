@@ -23,13 +23,9 @@ export class CompanySettingsHelper {
 
   public async ChangeIndustry(company, industry) {
     await new CustomerHelper().ChooseYourCompany(company);
-    await browser.sleep(3000);
     await this.NavigationHelper.DirectlyTo(PagesResources.CompanySettings);
-    await browser.sleep(3000);
     await this.CompanySettingsPage.ClickIndustrySelectInput();
-    await browser.sleep(3000);
     await this.CompanySettingsPage.SelectValueFromIndustrySelectInput(industry);
-    await browser.sleep(3000);
   }
 
   public async selectIndustry(industry: string): Promise<void> {
@@ -53,7 +49,6 @@ export class CompanySettingsHelper {
 
   public async SetCompanySettingsTest(companySettings: CompanySettings) {
     await this.SetCompanySettings(companySettings);
-    await browser.sleep(5000);
     await this.CompanySettingsValidation.CompanySettings(companySettings);
   }
 

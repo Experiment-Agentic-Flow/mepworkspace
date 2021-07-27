@@ -135,6 +135,16 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
+    case EstimateTakeoffActions.updateSelectedLineItemDescription.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: {
+          ...state.selectedEstimateLineItem,
+          itemDescription: action.description,
+        },
+      };
+      break;
+    }
     case EstimateTakeoffActions.updateSelectedLineItemQuantity.type: {
       state = {
         ...state,
@@ -202,7 +212,7 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    
+
     case EstimateTakeoffActions.updateAssemblyItem.type: {
       state = {
         ...state,

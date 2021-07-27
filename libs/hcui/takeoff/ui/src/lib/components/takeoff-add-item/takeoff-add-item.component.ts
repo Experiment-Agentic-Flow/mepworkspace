@@ -51,6 +51,7 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
+  @Output() estimateLineItemDescriptionChanged = new EventEmitter<string>();
   @Output() estimateLineItemQuantityCleared = new EventEmitter();
   @Output() estimateLineItemQuantityChanged = new EventEmitter<number>();
   @Output() measureTypeChanged = new EventEmitter();
@@ -116,8 +117,9 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   }
 
   endEditAssemblyDescription() {
-    this.assemblyDescriptionControl.setValue(this.assemblyDescriptionControl.value.trim());
-    this.estimateLineItem.itemDescription = this.assemblyDescriptionControl.value;
+    const trimmedDescription = this.assemblyDescriptionControl.value.trim();
+    this.assemblyDescriptionControl.setValue(trimmedDescription);
+    this.estimateLineItemDescriptionChanged.emit(trimmedDescription);
   }
 
   onQuantityEdited(quantity: number) {
