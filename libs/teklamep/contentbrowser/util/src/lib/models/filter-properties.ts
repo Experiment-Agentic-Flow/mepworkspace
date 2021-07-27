@@ -3,7 +3,7 @@
  */
 export interface FilterProperties {
   manufacturers: string[];
-  category: string;
+  discipline: string;
   componentGroup: string;
   productType: string;
   productSeries: string;
