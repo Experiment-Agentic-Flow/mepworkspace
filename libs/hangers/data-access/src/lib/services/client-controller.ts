@@ -16,25 +16,13 @@ export class ClientController {
     return this.messageHandler.sendRequest('GetTransferStatus');
   }
 
-  // public applyModel(): void {
-  //   // this.messageHandler.sendRequest('ApplyModel');
-  // }
-
-  // public prepareControlCalculation(): void {
-  //   // this.messageHandler.sendRequest('PrepareControlCalculation');
-  // }
-
   public getSessionId(): string {
     return this.messageHandler.sendRequest('GetSessionId');
   }
 
-  public canApplyModel(): void {
+  public applyModel(): void {
     this.messageHandler.sendRequest('OnApplyResultCommand');
   }
-
-  // public cancelUpload(): void {
-  //   //  this.messageHandler.sendRequest('CancelUpload');
-  // }
 
   public isAvailable(): boolean {
     return this.messageHandler.messageHandlerAvailable();

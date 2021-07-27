@@ -9,6 +9,7 @@ import { Table } from '../models/table.model';
 import { HarcodedUserTables } from '../repositories/harcoded-user-tables.repository';
 import * as HangersInitializeActions from './hangers-initialize.actions';
 import * as HangersStatusActions from './hangers-status.actions';
+import * as HangersStartActions from './hangers-start.actions';
 
 export const HANGERS_FEATURE_KEY = 'hangers';
 
@@ -77,6 +78,15 @@ const reducerHangers = createReducer(
       return {
         ...state,
         progressStatus: "Succeded",
+      };
+    }
+  ),
+  on(
+    HangersStartActions.StartDistributionSuccess,
+    (state) => {
+      return {
+        ...state,
+        progressStatus: "Poll",
       };
     }
   ),

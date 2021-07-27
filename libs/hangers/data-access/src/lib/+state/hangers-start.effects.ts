@@ -25,7 +25,6 @@ export class HangersStartEffects {
       ofType(startActions.StartDistribution),
       withLatestFrom(this.store$.select(store => store.hangers)),
       concatMap(([_, storeState]) => {
-        alert(storeState.calculationKey);
         return this.clientService.startCalculation(storeState.sessionId, {
           key: 'CALC-HANGERS',
           properties: new Map<string, any>()
@@ -39,6 +38,8 @@ export class HangersStartEffects {
     )
   );
 
+  
+  
   startDistributionSuccess = createEffect(() =>
     this.action$.pipe(
       ofType(startActions.StartDistributionSuccess),
