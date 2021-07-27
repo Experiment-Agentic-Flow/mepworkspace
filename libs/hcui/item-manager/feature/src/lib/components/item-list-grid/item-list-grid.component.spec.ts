@@ -140,6 +140,14 @@ describe('ItemListGridComponent', () => {
     const fixture = TestBed.createComponent(ItemListGridComponent);
     const component = fixture.componentInstance;
 
+    component.mepGrid = <any>{
+      dxGrid: {
+        instance: {
+          repaint: jasmine.createSpy('repaint'),
+        },
+      },
+    };
+
     component.itemListParts$ = of({} as any);
 
     fixture.detectChanges();

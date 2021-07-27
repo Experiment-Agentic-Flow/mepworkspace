@@ -52,7 +52,6 @@ export interface ItemManagerState  //get response object
   childFolders: ItemManagerObject[];
   favoriteLists: FavoriteViewModel[];
   selectedFavorite: FavoriteViewModel;
-  // getItemListGridLoaded: boolean;
   activeArea: ActiveArea | null;
   selectedItemId: string;
   breadCrumbs: BreadCrumb[];
