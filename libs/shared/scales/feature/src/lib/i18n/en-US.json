@@ -4,5 +4,27 @@
     "name": "Name",
     "screenLength": "Screen Length",
     "drawingLength": "Drawing Length"
-    }
+  },
+  "newScales": {
+    "createScale": "Create Scale",
+    "name": "Name",
+    "screenLength": "Screen Length",
+    "drawingLength": "Drawing Length",
+    "enterName": "Enter Name",
+    "enterScreenlength": "Enter Screen Length",
+    "enterDrawinglength": "Enter Drawing Length",
+    "selectUnits": "Select Units",
+    "inches": "Inches",
+    "feet": "Feet",
+    "centimeters": "Centimeters",
+    "meters": "Meters",
+    "create": "Create",
+    "cancel": "Cancel",
+    "nameRequired": "Name is required",
+    "screenLengthRequired": "Screen Length is required",
+    "screenLengthMinMessage": "Screen Length must be a number greater than 0",
+    "drawingLengthRequired": "Drawing Length is required",
+    "drawingLengthMinMessage": "Drawing Length must be a number greater than 0",
+    "unitsRequired": "Units is required"
+  }
 }
