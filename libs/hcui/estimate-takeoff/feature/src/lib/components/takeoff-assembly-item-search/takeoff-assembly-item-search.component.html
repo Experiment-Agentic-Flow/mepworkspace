@@ -50,7 +50,19 @@
   <ng-template #assemblyItemSearch let-dataTest="dataTest">
     <mep-content-search [attr.data-test]="dataTest" [options]="contentSearchOptions"></mep-content-search>
   </ng-template>
-  <ng-template #assemblyItemSearchCustomItems >
-    <mep-custom-item-grid [dataSource]="itemsDataSource" [deselectRow]="shouldDeselectRow" [isAddSelectedCustomItemToAsembly]="true"></mep-custom-item-grid>
+  <ng-template #assemblyItemSearchCustomItems>
+    <div class="custom-items-search-panel">
+      <div>
+        <button type="button" [disabled]="selectedCustomItems.length === 0" class="t-button --small action-item">
+          {{ 'estimateTakeoff.assemblyItemSearch.add' | transloco }}
+        </button>
+      </div>
+    </div>
+    <mep-custom-item-grid
+      [dataSource]="itemsDataSource"
+      [disableGridEditing]="true"
+      [isShowToolBar]="false"
+      (selectionChange)="onCustomItemSelectionChanged($event)"
+    ></mep-custom-item-grid>
   </ng-template>
 </div>

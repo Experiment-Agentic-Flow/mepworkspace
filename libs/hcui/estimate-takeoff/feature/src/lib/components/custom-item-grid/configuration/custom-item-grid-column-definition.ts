@@ -11,13 +11,12 @@ import {
   createRequiredRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../../../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CustomItemGridColumnDefinition {
-  constructor(private translocoService: TranslocoService, private stateService: StateService) {}
+  constructor(private translocoService: TranslocoService) {}
 
   get catalogNumber(): MEPColumnOptions {
     return createColumnOptions({
