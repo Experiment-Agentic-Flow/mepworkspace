@@ -10,6 +10,7 @@ import { HangersState } from '../../+state/hangers.reducer';
 import { getDistributionPreferences, getTablePreferences, getTables } from '../../+state/hangers.selectors';
 import { InitDistribution } from '../../+state/hangers-initialize.actions';
 import { PollUploadModelStatus } from '../../+state/hangers-prepare.actions';
+import { PollDistributionStatus } from '../../+state/hangers-status.actions';
 import { select, Store } from '@ngrx/store';
 import { BehaviorSubject } from 'rxjs';
 
@@ -37,11 +38,12 @@ export class DistributionComponent implements OnInit {
     this.getTable();
     this.getAllTables();
     this.setPreferences();
-    this.initializeKeyDistribution();
+    this.initializeDistribution();
   }
 
-  initializeKeyDistribution(){
+  initializeDistribution(){
     this.store.dispatch(InitDistribution());
+    this.store.dispatch(PollDistributionStatus())
   }
   
   connected(data: boolean) {

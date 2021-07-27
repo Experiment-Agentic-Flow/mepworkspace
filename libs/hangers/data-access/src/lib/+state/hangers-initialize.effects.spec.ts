@@ -77,28 +77,6 @@ describe('Initialize Distribution Effects Test', () => {
     );
   });
 
-  it('InitDistributionSuccess should dispatch LoadUserPreferences', () => {
-    // Arrange
-    const effects = TestBed.inject<HangersInitializeEffects>(HangersInitializeEffects);
-
-    const store = TestBed.inject<MockStore>(MockStore);
-    store.setState({
-      hangers: {
-        hangersOptionsLoaded: true
-      }
-    });
-
-    // Act
-    actions = hot('-a', {
-      a: initActions.InitDistributionSuccess({
-        distributionKey: 'c',
-        platformURL: 'd'
-      })
-    });
-
-    // Assert
-    expect(effects.initDistributionSuccess).toBeObservable(hot('-a', { a: prepareActions.LoadUserPreferences() }));
-  });
 
   it('InitDistribution should dispatch InitDistributionSuccess', () => {
     // Arrange

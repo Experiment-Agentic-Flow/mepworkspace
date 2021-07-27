@@ -42,7 +42,7 @@ export class HangersStatusEffects {
               this.store$.dispatch(statusActions.PollDistributionCanceled());
             }
           });
-      } else if (storeState.progressStatus === 'Start') {
+      } else {
         setTimeout(
           () => this.store$.dispatch(statusActions.PollDistributionStatus()),
           500
@@ -60,9 +60,7 @@ export class HangersStatusEffects {
     withLatestFrom(this.store$.select(store => store.hangers)),
     map(() => {
       alert("Model can be downloaded")
-      if (!this.clientController.isAvailable()) {
-        this.clientController.canApplyModel();
-      }
+      this.clientController.applyModel();
       return statusActions.PollDistributionProgress();
     })
   )
