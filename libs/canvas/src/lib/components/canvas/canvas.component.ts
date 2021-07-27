@@ -7,8 +7,6 @@ import {
   Input,
   Output,
   EventEmitter,
-  ViewChild,
-  ElementRef,
   AfterViewInit
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -46,7 +44,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() runValid: boolean;
   @Input() isListExpanded: boolean;
   @Input() notifyOnDelete: boolean;
-  @Input() isCanvasRefreshEnabled: boolean; 
+  @Input() isCanvasRefreshEnabled: boolean;
 
   @Input() canvasCommand: CanvasCommand;
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
@@ -98,7 +96,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
       perimeter: this.translocoService.translate('canvas.perimeter'),
       area: this.translocoService.translate('canvas.area'),
       stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
-      notifyOnDelete: this.notifyOnDelete     
+      notifyOnDelete: this.notifyOnDelete
     };
 
     this.MEPCanvas.init(this.options);
@@ -108,6 +106,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
     }
 
     this.MEPCanvas.changeMode({ name: 'Select' });
+  }
+
+  handleResize() {
+    this.onCanvasResize(null);
   }
 
   ngAfterViewInit() {
