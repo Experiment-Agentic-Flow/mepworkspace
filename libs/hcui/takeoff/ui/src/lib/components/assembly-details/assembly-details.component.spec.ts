@@ -201,9 +201,12 @@ describe('AssemblyDetailsComponent', () => {
 
   describe('customize assemblies', () => {
     it('should emit an assembly changed event when a item is updated', () => {
-      const subject = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      fixture = TestBed.createComponent(AssemblyDetailsComponent);
+      component = fixture.componentInstance;
+      component.assemblyItems = undefined;
+      component.deselectRow = of(false);
 
-      const spyItemChanged = spyOn(subject.assemblyItemChanged, 'emit');
+      const spyItemChanged = spyOn(component.assemblyItemChanged, 'emit');
 
       const rowUpdateArgs = {
         newData: { quantity: 10 },
@@ -214,7 +217,7 @@ describe('AssemblyDetailsComponent', () => {
 
       fixture.detectChanges();
 
-      subject.onRowUpdated(rowUpdateArgs);
+      component.onRowUpdated(rowUpdateArgs);
 
       expect(spyItemChanged).toHaveBeenCalledWith(rowUpdateArgs.data);
       expect(rowUpdateArgs.data.quantityManuallyChanged).toEqual(true);
