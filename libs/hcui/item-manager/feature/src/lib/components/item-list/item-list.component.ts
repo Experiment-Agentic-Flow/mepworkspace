@@ -21,6 +21,7 @@ import { distinctUntilChanged, filter, takeWhile, withLatestFrom } from 'rxjs/op
 import * as _ from 'lodash';
 import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 @Component({
   selector: 'mep-item-manager-item-list',
   templateUrl: './item-list.component.html',
@@ -62,10 +63,16 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   constructor(
     private itemManagerFacade: ItemManagerFacade,
     private route: ActivatedRoute,
+    private appSettingsFacade: ApplicationSettingsFacade,
     private translocoService: TranslocoService,
   ) {
 
     this.itemManagerFacade.resetFolderState();
+
+    this.appSettingsFacade.companySettings$.pipe(takeWhile(()=>this.alive)).subscribe((companySettings) => {
+      this.industry = companySettings.industry;
+      this.region = companySettings.region;
+    });
 
     let id = this.route.snapshot.paramMap.get('listId');
     this.activeArea = {id: id, isItemList: true, type: AreaType.ItemLists}
