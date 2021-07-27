@@ -887,7 +887,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(tagNameColumn.allowEditing).toBeTruthy();
     expect(tagNameColumn.dataField).toEqual('nodeName');
     expect(tagNameColumn.cssClass).toEqual('read-only-cell');
-    expect(tagNameColumn.caption).toEqual('Tag Name');
+    expect(tagNameColumn.caption).toBeDefined();
 
     const requiredRule = tagNameColumn.validationRules[0] as RequiredRule;
     expect(requiredRule).toBeDefined();
