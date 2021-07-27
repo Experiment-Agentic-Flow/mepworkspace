@@ -1,12 +1,10 @@
 import { ToolsService} from '@hcworkspace/canvas';
 import {
   CanvasCommand,
-  CanvasCommandRequest,
   COMMAND,
   TOOL_CATEGORY,
   TOOL_TYPE
 } from '@hcworkspace/data-models/estimate-models';
-import { AddTakeoffCanvasCommand } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { hot } from '@nrwl/angular/testing';
@@ -18,11 +16,10 @@ import { AnnotationsEffects } from './annotations.effects';
 import { LogsFacade } from '@hcworkspace/logger';
 import * as AnnotationsActions from './annotations.actions';
 import { AnnotationsService } from '../services/annotations.service';
-import { AnnotationGroup } from '../models/annotation-group.model';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsFacade } from './annotations.facade';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
-import { setActiveCanvasCommand } from './annotations.actions';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
