@@ -25,6 +25,7 @@ export class CreateCustomItemHelper {
         await new CreateAndAddTakeoffItemPage().enterLabor(customItem.Labor);
 
         await new CreateAndAddTakeoffItemPage().clickCreateAndCommitButton();
+        await browser.sleep(2000);
     }
 
     async takeoffItem(takeoffItem: TakeoffItemDataModel) {
@@ -32,5 +33,6 @@ export class CreateCustomItemHelper {
         await browser.sleep(2000);
         await new CreateAndAddTakeoffItemPage().enterTakeOffItemQuantity(takeoffItem.Quantity);
         await new CreateAndAddTakeoffItemPage().clickTakeoffItemCommitButton();
+        await browser.sleep(1500);
     }
 }

@@ -38,6 +38,7 @@ describe('Full screen takeoff , Price Update notification Tests', () => {
             await browser.sleep(2500);
             await new SeedDataHelper().createEUEstimateWithNoDrawingUploadTakeoff(testEstimate.estimateName, dataArray);
             await new EstimatesPage().clickOnEstimate(testEstimate.estimateName);
+            await browser.sleep(2500);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItemWith0Price0Labor);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItem1);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);

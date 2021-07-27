@@ -13,6 +13,7 @@ import { NotificationsFilterPopup, SummaryPage } from "../../../page-models/esti
 import { EstimateTakeoffPage } from "../../../page-models/estimates/takeoff/estimate-takeoff.page";
 import { CompanySettingsHelper } from "../../../common/helpers/company-settings/company-settings.helper";
 import { NotificationsFor, NotificationsHelper } from "../../../common/helpers/estimates/summary/notifications.helper";
+import { DrawingsPage } from "../../../page-models/estimates/estimate-setup/drawings.page";
 
 describe('Full screen takeoff , Custom Item, missing labor and summary tests', () => {
     beforeAll(async () => {
@@ -31,7 +32,9 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.CHMech);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await browser.sleep(1500);
+            await new DrawingsPage().ClickContinueWithoutDrawingsLink();
+            await browser.sleep(1500);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItemWith0Price);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItemWith0Labor);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);
@@ -46,16 +49,18 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
 
         it('should display correct number of rows when rows with missing labor are filtered', async () => {
             await new NotificationsHelper().showRowsWithNotifications(NotificationsFor.MissingLabor);
+            await browser.sleep(1500);
             expect(await new SummaryPage().gridSwiss.getNumberOfAllDataRows()).toEqual(1);
         })
 
         it('should display correct rows when rows with missing labor are filtered', async () => {
-            await browser.sleep(1000);
+            await browser.sleep(1500);
             expect(await new SummaryPage().gridSwiss.getAllCellValuesForRow(1)).toEqual(Object.values(SwissCustomItemWith0Labor).slice(0,13));
         })
 
         it('should display correct number of rows when filter is removed', async () => {
             await new NotificationsHelper().showAllRows(NotificationsFor.MissingLabor);
+            await browser.sleep(1500);
             expect(await new SummaryPage().gridSwiss.getNumberOfAllDataRows()).toEqual(2);
         })
 
@@ -76,7 +81,9 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
             await new NavigationHelper().DirectlyTo(PagesResources.Customers)
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKMech);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await browser.sleep(1500);
+            await new DrawingsPage().ClickContinueWithoutDrawingsLink();
+            await browser.sleep(1500);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItemWith0Price);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItemWith0Labor);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);
@@ -91,16 +98,18 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
 
         it('should display correct number of rows when rows with missing labor are filtered', async () => {
             await new NotificationsHelper().showRowsWithNotifications(NotificationsFor.MissingLabor);
+            await browser.sleep(1500);
             expect(await new SummaryPage().gridUK.getNumberOfAllDataRows()).toEqual(1);
         })
 
         it('should display correct rows when rows with missing labor are filtered', async () => {
-            await browser.sleep(1000);
+            await browser.sleep(1500);
             expect(await new SummaryPage().gridUK.getAllCellValuesForRow(1)).toEqual(Object.values(UKCustomItemWith0Labor).slice(0,15));
         })
 
         it('should display correct number of rows when filter is removed', async () => {
             await new NotificationsHelper().showAllRows(NotificationsFor.MissingLabor);
+            await browser.sleep(1500);
             expect(await new SummaryPage().gridUK.getNumberOfAllDataRows()).toEqual(2);
         })
 
@@ -123,7 +132,8 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await browser.sleep(1500);
-            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new DrawingsPage().ClickContinueWithoutDrawingsLink();
+            await browser.sleep(1500);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItemWith0Price);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItemWith0Labor);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);
@@ -138,17 +148,18 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
 
         it('should display correct number of rows when rows with missing labor are filtered', async () => {
             await new NotificationsHelper().showRowsWithNotifications(NotificationsFor.MissingLabor);
+            await browser.sleep(1500);
             expect(await new SummaryPage().gridUSElectrical.getNumberOfAllDataRows()).toEqual(1);
         })
 
         it('should display correct rows when rows with missing labor are filtered', async () => {
-            await browser.sleep(1000);
+            await browser.sleep(1500);
             expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(1)).toEqual(Object.values(USCustomItemWith0Labor).slice(0,15));
         })
 
         it('should display correct number of rows when filter is removed', async () => {
             await new NotificationsHelper().showAllRows(NotificationsFor.MissingLabor);
-            await browser.sleep(1000);
+            await browser.sleep(1500);
             expect(await new SummaryPage().gridUSElectrical.getNumberOfAllDataRows()).toEqual(2);
         })
 
@@ -170,7 +181,8 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await browser.sleep(1500);
-            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new DrawingsPage().ClickContinueWithoutDrawingsLink();
+            await browser.sleep(1500);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItemWith0Price);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItemWith0Labor);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);
@@ -185,17 +197,18 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
 
         it('should display correct number of rows when rows with missing labor are filtered', async () => {
             await new NotificationsHelper().showRowsWithNotifications(NotificationsFor.MissingLabor);
+            await browser.sleep(1500);
             expect(await new SummaryPage().gridUSMechanical.getNumberOfAllDataRows()).toEqual(1);
         })
 
         it('should display correct rows when rows with missing labor are filtered', async () => {
-            await browser.sleep(1000);
+            await browser.sleep(1500);
             expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(1)).toEqual(Object.values(USCustomItemWith0Labor).slice(0,15));
         })
 
         it('should display correct number of rows when filter is removed', async () => {
             await new NotificationsHelper().showAllRows(NotificationsFor.MissingLabor);
-            await browser.sleep(1000);
+            await browser.sleep(1500);
             expect(await new SummaryPage().gridUSMechanical.getNumberOfAllDataRows()).toEqual(2);
         })
 

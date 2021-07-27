@@ -33,9 +33,9 @@ describe('Full screen takeoff, Search', () => {
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKMech);
-            await browser.sleep(2500);
+            await browser.sleep(3500);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new DrawingsPage().ClickNextBeginTakeoffButton();
+            await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await new EstimateTakeoffPage().clickSearchButton();
         });
 
@@ -127,7 +127,6 @@ describe('Full screen takeoff, Search', () => {
         it('should commit a custom item list to audit trail', async () => {
             await browser.sleep(2000);
             await new ItemManagerHelper().NavigateToMyContent();
-            await new ItemManagerHelper().DeleteAllItemListsDisplayed();
             await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
             await new ItemManagerHelper().CreateCustomItem(
                 CompanySettingsResources.UK_Company,
@@ -192,7 +191,7 @@ describe('Full screen takeoff, Search', () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.CHMech);
             await browser.sleep(2500);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new DrawingsPage().ClickNextBeginTakeoffButton();
+            await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await new EstimateTakeoffPage().clickSearchButton();
         });
 
@@ -284,7 +283,6 @@ describe('Full screen takeoff, Search', () => {
         it('should commit a custom item list to audit trail', async () => {
             await browser.sleep(2000);
             await new ItemManagerHelper().NavigateToMyContent();
-            await new ItemManagerHelper().DeleteAllItemListsDisplayed();
             await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
             await new ItemManagerHelper().CreateCustomItem(
                 CompanySettingsResources.Swiss_Company,
@@ -347,7 +345,7 @@ describe('Full screen takeoff, Search', () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
             await browser.sleep(2500);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new DrawingsPage().ClickNextBeginTakeoffButton();
+            await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await new EstimateTakeoffPage().clickSearchButton();
         });
 
@@ -368,14 +366,14 @@ describe('Full screen takeoff, Search', () => {
         });
 
         it('should make an valid search and clear search', async () => {
-            await new SearchItemHelper().SearchText(SearchItemUSElectrical.Keyword, true);
+            await new SearchItemHelper().SearchText(SearchItemUSElectrical.CatalogNumber, true);
             await new SearchPage().ClickClearButton();
 
             expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
         });
 
         it('should takeoff and item and click cancel', async () => {
-            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemUSElectrical.Keyword, 1, SearchItemUSElectrical.Quantity);
+            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemUSElectrical.CatalogNumber, 1, SearchItemUSElectrical.Quantity);
 
             await browser.sleep(2000);
             expect(await new TakeoffItemSliderPage().CheckThatCancelButtonIsNotDisplayed()).toBeFalsy();
@@ -440,7 +438,6 @@ describe('Full screen takeoff, Search', () => {
         it('should commit a custom item list to audit trail', async () => {
             await browser.sleep(2000);
             await new ItemManagerHelper().NavigateToMyContent();
-            await new ItemManagerHelper().DeleteAllItemListsDisplayed();
             await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
             await new ItemManagerHelper().CreateCustomItem(
                 CompanySettingsResources.US_Company,
@@ -504,7 +501,7 @@ describe('Full screen takeoff, Search', () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
             await browser.sleep(2500);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new DrawingsPage().ClickNextBeginTakeoffButton();
+            await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await new EstimateTakeoffPage().clickSearchButton();
         });
 
@@ -597,7 +594,6 @@ describe('Full screen takeoff, Search', () => {
         it('should commit a custom item list to audit trail', async () => {
             await browser.sleep(2000);
             await new ItemManagerHelper().NavigateToMyContent();
-            await new ItemManagerHelper().DeleteAllItemListsDisplayed();
             await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
             await new ItemManagerHelper().CreateCustomItem(
                 CompanySettingsResources.USMech,

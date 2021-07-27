@@ -13,6 +13,7 @@ import { EstimateTakeoffPage } from "../../../page-models/estimates/takeoff/esti
 import { QuotesHelper } from "../../../common/helpers/estimates/summary/quotes.helper";
 import { CompanySettingsHelper } from "../../../common/helpers/company-settings/company-settings.helper";
 import { EmailHelper } from "../../../common/helpers/estimates/summary/email.helper";
+import { DrawingsPage } from "../../../page-models/estimates/estimate-setup/drawings.page";
 
 const notifier = require('mail-notifier');
 
@@ -25,10 +26,7 @@ describe('Full screen takeoff and send quote tests', () => {
         notifierClient = notifier(imap);
 
         if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
-            await new NavigationHelper().LogonToSite(
-                browser.params.regionLogin.email,
-                browser.params.regionLogin.password
-            );
+            await new NavigationHelper().LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
         } else {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
         }
@@ -40,7 +38,7 @@ describe('Full screen takeoff and send quote tests', () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.CHMech);
             await browser.sleep(10000);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItem1);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);
             await browser.sleep(2500);
@@ -85,7 +83,7 @@ describe('Full screen takeoff and send quote tests', () => {
             await browser.sleep(10000);
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKMech);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItem1);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);
             await browser.sleep(2500);
@@ -130,7 +128,7 @@ describe('Full screen takeoff and send quote tests', () => {
             await browser.sleep(10000);
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItem1);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);
             await browser.sleep(2500);
@@ -175,7 +173,7 @@ describe('Full screen takeoff and send quote tests', () => {
             await browser.sleep(10000);
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USMechCustomItem1);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);
             await browser.sleep(2500);
