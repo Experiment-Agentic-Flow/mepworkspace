@@ -1,6 +1,6 @@
 import * as scalesActions from './scales.actions';
 import { reducer, ScalesState, initialState } from './scales.reducer';
-import { Scales } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 
 describe('Scales Reducer', () => {
 
@@ -8,7 +8,7 @@ describe('Scales Reducer', () => {
 
   describe('loadScalesSuccess', () => {
     it('should set loadScalesSuccess and scalesLoaded to true', () => {
-      const mockPayload: Scales[] = [{ id: 132557, name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: "Meters", category: "Metric" }];
+      const mockPayload: Scale[] = <any>[{ id: 132557, name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: "Meters", category: "Metric" }];
       const action = scalesActions.loadScalesSuccess({payload: mockPayload});
       const result: ScalesState = reducer(initialState, action);
       expect(result).toBeDefined();
@@ -26,6 +26,31 @@ describe('Scales Reducer', () => {
     });
   });
   
+  describe('createScalesSuccess', () => {
+    it('should set createScalesSuccess and createSuccess to true', () => {
+      const mockPayload:Scale = <any>{ id: 132557, name: "1/39 = 1"};
+      const action = scalesActions.createScalesSuccess({payload: mockPayload});
+      const result: ScalesState = reducer(initialState, action);
+      
+      expect(result).toBeDefined();
+      expect(result.createSuccess).toBeTruthy();
+      expect(result.scales).toEqual([mockPayload]);
+      expect(result.createError).toBeFalsy();
+    });
+  });
+
+  describe('createScalesError', () => {
+    it('should set createScalesError to false', () => {
+      const action = scalesActions.createScalesError();
+      const result: ScalesState = reducer(initialState, action);
+      
+      expect(result).toBeDefined();
+      expect(result.scales).toEqual([]);
+      expect(result.createSuccess).toBeFalsy();
+      expect(result.createError).toBeTruthy();
+    });
+  });
+
   describe('unknown action', () => {
     it('should return the previous state', () => {
       const action = {} as any;

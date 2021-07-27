@@ -46,4 +46,17 @@ describe('ScalesFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ScalesActions.loadScales());
     });
   });
+
+  describe('createScale', () => {    
+    it('saveSelectedSymbolPointIds should dispatch the action LoadUpdatedSymbolPointIds', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const mockScale = <any>{name: 'first'}
+      const action = ScalesActions.createScale({payload: mockScale});
+      const subject = TestBed.inject(ScalesFacade);
+      subject.createScale(mockScale);
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
 });
