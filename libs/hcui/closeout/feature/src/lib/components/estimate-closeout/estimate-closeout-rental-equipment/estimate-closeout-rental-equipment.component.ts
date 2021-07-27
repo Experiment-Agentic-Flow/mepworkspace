@@ -3,9 +3,9 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { CloseoutFacade, EquipmentPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { diff } from 'deep-object-diff';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { watch } from 'rxjs-watcher';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { filter, map, take, takeWhile } from 'rxjs/operators';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import * as _ from 'lodash';
 
@@ -43,12 +43,13 @@ export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestr
       })
     );
 
-    this.closeoutFacade.equipment$
+    combineLatest([this.closeoutFacade.equipment$, this.closeoutFacade.loadedEquipment$])
       .pipe(
         takeWhile(() => this.alive),
-        watch('equipment', 900)
+        watch('equipment', 900),
+        filter(([rentalEquipment, loadedEquipment]) => loadedEquipment === true)
       )
-      .subscribe((rentalEquipment) => {
+      .subscribe(([rentalEquipment, loadedEquipment]) => {
         this.updatedEquipmentPayload = _.cloneDeep(rentalEquipment);
         this.equipmentState = rentalEquipment;
       });
@@ -131,6 +132,7 @@ export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestr
   }
 
   ngOnDestroy(): void {
+    this.closeoutFacade.unloadEquipment();
     this.alive = false;
   }
 }
