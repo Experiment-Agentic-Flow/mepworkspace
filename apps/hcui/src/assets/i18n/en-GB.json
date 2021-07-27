@@ -227,9 +227,10 @@
   "newSummary": {
     "loadSummaryError": "Failed to load items",
     "grid": {
-      "noDataText1": "There are no items to display. Go to",
+      "noDataClearFiltersText": "There are no items to display. Clear the filters",
+      "noDataText1_of_2": "There are no items to display. Go to",
       "noDataTextNavigateLink": "Takeoff",
-      "noDataText2": "to add items.",
+      "noDataText2_of_2": "to add items",
       "totals": "Totals",
       "options": {
         "reset": "Reset",
@@ -481,7 +482,7 @@
         "totalIndirectLaborCost": "Total Indirect Labour Cost",
         "deleteIndirectLabor": "Delete Indirect Labour"
       },
-      "backToLabor": "Bact to Labour"
+      "backToLabor": "Back To Labour"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Add Sub-contractor Group",
