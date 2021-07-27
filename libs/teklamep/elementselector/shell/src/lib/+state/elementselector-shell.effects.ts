@@ -8,13 +8,13 @@ import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as actions from './elementselector-shell.actions';
 import {
-  pipeFittingsCategories,
   pipeCategories,
+  pipeFittingsCategories,
   ductCategories,
   ductFittingsCategories,
   UtilsService,
 } from '@hcworkspace/teklamep/elementselector/util';
-import { DataAccessMsdsService, Property } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { switchMap, map, withLatestFrom, catchError, flatMap } from 'rxjs/operators';
 import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
@@ -184,31 +184,20 @@ export class ElementSelectorEffects {
       ofType(actions.loadFittingsSuccess, actions.changeFitting),
       withLatestFrom(this.filtersStore.select(fromESShellReducer.getDiscipline)),
       map(([action, store]) => {
-        if (UserConfig.PipeDiscipline === store.discipline) {
-          return actions.loadSelectablePropertiesHeaderSuccess({
-            selectablePropertiesHeader: this.getSelectablePropertiesHeader(pipeCategories, pipeFittingsCategories, action),
-          });
-        } else {
-          return actions.loadSelectablePropertiesHeaderSuccess({
-            selectablePropertiesHeader: this.getSelectablePropertiesHeader(ductCategories, ductFittingsCategories, action),
-          });
-        }
+        const categories = UserConfig.PipeDiscipline === store.discipline ? pipeCategories : ductCategories;
+        const fittingCategories =
+          UserConfig.PipeDiscipline === store.discipline ? pipeFittingsCategories : ductFittingsCategories;
+        return actions.loadSelectablePropertiesHeaderSuccess({
+          selectablePropertiesHeader: categories.get(action.newFitting)
+            ? categories.get(action.newFitting)
+            : fittingCategories.get(action.newFitting)
+            ? fittingCategories.get(action.newFitting)
+            : fittingCategories[0],
+        });
       }),
       catchError((err) => of(actions.displayError({ newError: err })))
     )
   );
-
-  getSelectablePropertiesHeader = (
-    categories: Map<string, Property[]>,
-    fittingCategories: Map<string, Property[]>,
-    action
-  ) => {
-    return categories.get(action.newFitting)
-      ? categories.get(action.newFitting)
-      : fittingCategories.get(action.newFitting)
-      ? fittingCategories.get(action.newFitting)
-      : fittingCategories[0];
-  };
 
   /**
    * Load edit component effect
