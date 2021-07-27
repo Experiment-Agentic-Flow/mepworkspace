@@ -227,9 +227,10 @@
   "newSummary": {
     "loadSummaryError": "Fehler beim Laden von Artikeln",
     "grid": {
-      "noDataText1": "Keine Artikel zum Anzeigen vorhanden. Wechseln Sie zu",
+      "noDataClearFiltersText": "Keine Artikel zum Anzeigen vorhanden. Löschen Sie die Filter",
+      "noDataText1_of_2": "Keine Artikel zum Anzeigen vorhanden. Wechseln Sie zu",
       "noDataTextNavigateLink": "Stückliste",
-      "noDataText2": "und fügen Sie Artikel hinzu",
+      "noDataText2_of_2": "und fügen Sie Artikel hinzu",
       "totals": "Summe",
       "options": {
         "reset": "Zurücksetzen",
