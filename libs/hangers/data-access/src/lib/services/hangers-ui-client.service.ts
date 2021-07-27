@@ -23,30 +23,6 @@ export class HangersUiClientService {
     private configservice: URLProvider
   ) {}
 
-  // public getUIElements(sessionId: string, ids: number[], offset: number, limit: number): Observable<Element[]> {
-  //   const baseUrl = this.configservice.getURL();
-  //   const url = baseUrl + '/' + this.uiUrlService.createElementsUrl(sessionId, offset, limit);
-  //   const request: HttpRequest = {
-  //     httpMethod: HttpMethod.GET,
-  //     path: url,
-  //     body: ids
-  //   };
-  //   return this.httpService.executeRequest<any[]>(request).pipe(map(res => this.createElements(res)));
-  // }
-
-  // public getUIElement(sessionId: string, elementId: number): Observable<Element> {
-  //   const baseUrl = this.configservice.getURL();
-  //   const url = baseUrl + '/' + this.uiUrlService.createElementUrl(sessionId, elementId);
-  //   const request: HttpRequest = {
-  //     httpMethod: HttpMethod.GET,
-  //     path: url,
-  //     body: null
-  //   };
-
-  //   return this.httpService.executeRequest<any[]>(request).pipe(map(res => this.createElement(res)));
-  // }
-
-
   public getDistributionStatus(sessionId: string): Observable<string> {
     const baseUrl = this.configservice.getURL();
     const url = baseUrl + '/' + 'sessions/' + sessionId + '/status';
@@ -58,20 +34,17 @@ export class HangersUiClientService {
     return this.httpService.executeRequest<string>(request);
   }
 
-  public startCalculation(
+  public startDistribution(
     sessionId: string,
     distributionContext: DistributionContext
   ): Observable<Ticket> {
     const baseUrl = this.configservice.getURL();
-    alert("Base url:" + baseUrl)
     const url = baseUrl + '/' + 'sessions/' + sessionId + '/calculate';
-    alert("Creating a POST request to start calculation for: " + url);
     const request: HttpRequest = {
       httpMethod: HttpMethod.POST,
       path: url,
       body: { key: distributionContext.key }
     };
-    alert(distributionContext.key);
 
     return this.httpService.executeRequest<Ticket>(request);
   }
@@ -86,24 +59,4 @@ export class HangersUiClientService {
     };
     return this.httpService.executeRequest<Ticket>(request);
   }
-
-  // private createElements(objElems: any[]): Element[] {
-  //   const result: Element[] = [];
-  //   if (objElems) {
-  //     objElems.forEach(objElem => {
-  //       result.push(this.createElement(objElem));
-  //     });
-  //   }
-  //   return result;
-  // }
-
-  // private createElement(objElem: any): Element {
-  //   const newElem = new Element();
-  //   if (objElem) {
-  //     newElem.id = objElem.id;
-  //     newElem.connectors = objElem.connectors;
-  //     newElem.propertySet = new Map(Object.entries(objElem.propertySet));
-  //   }
-  //   return newElem;
-  // }
 }

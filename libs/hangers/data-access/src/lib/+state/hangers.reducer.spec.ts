@@ -4,6 +4,8 @@
 
 import { initialHangersState, hangersReducer } from './hangers.reducer';
 import * as initActions from './hangers-initialize.actions';
+import * as statusActions from './hangers-status.actions';
+import * as startActions from './hangers-start.actions';
 import { Table } from '../models/table.model';
 
 describe('ReducerTests', () => {
@@ -90,5 +92,41 @@ describe('ReducerTests', () => {
 
     // Assert
     expect(newState.validSelection).toBe(expectedValidSelection);
+  });
+
+  it('PollDistributionSuccess reducer test', () => {
+    // Arrange
+    const progressStatus = "Succeded";
+    const action = statusActions.PollDistributionSuccess()
+
+    // Act
+    const newState = hangersReducer(initialHangersState, action);
+
+    // Assert
+    expect(newState.progressStatus).toBe(progressStatus);
+  });
+
+  it('PollDistributionSuccess reducer test', () => {
+    // Arrange
+    const progressStatus = "Poll";
+    const action = startActions.StartDistributionSuccess()
+
+    // Act
+    const newState = hangersReducer(initialHangersState, action);
+
+    // Assert
+    expect(newState.progressStatus).toBe(progressStatus);
+  });
+
+  it('PollDistributionSuccess reducer test', () => {
+    // Arrange
+    const progressStatus = "Canceled";
+    const action = statusActions.PollDistributionCanceled()
+
+    // Act
+    const newState = hangersReducer(initialHangersState, action);
+
+    // Assert
+    expect(newState.progressStatus).toBe(progressStatus);
   });
 });

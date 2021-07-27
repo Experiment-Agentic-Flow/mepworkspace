@@ -95,7 +95,6 @@ export class HangersPrepareEffects {
         }
 
         if (transferStatus.returnCode === ReturnCodes.Succeeded) {
-          alert("PollUploadModelStatusSuccess");
           return prepareActions.PollUploadModelStatusSuccess();
         }
 

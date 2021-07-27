@@ -11,10 +11,8 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClient, HttpHandler } from '@angular/common/http';
 
 import * as initActions from './hangers-initialize.actions';
-import * as prepareActions from './hangers-prepare.actions';
 import { HangersInitializeEffects } from './hangers-initialize.effects';
 import { HangersConfigService } from '../services/hangers-config.service';
-import { HangersConfigServiceProvider } from '../services/hangers-config-service-provider';
 
 let actions: Observable<any>;
 
@@ -35,15 +33,6 @@ const initialState = {
   }
 };
 
-class HangersConfigServiceMock extends HangersConfigServiceProvider {
-  public getParamsFromUrl(key: string) {}
-  public loadConfig() {}
-  public loadDefaultConfig() {}
-  public getDefaultUrl(): Observable<string> {
-    throw new Error();
-  }
-}
-
 describe('Initialize Distribution Effects Test', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -55,7 +44,6 @@ describe('Initialize Distribution Effects Test', () => {
         HttpHandler,
         HttpClient,
         HangersConfigService,
-        { provide: HangersConfigServiceProvider, useClass: HangersConfigServiceMock }
       ]
     }).compileComponents();
   });

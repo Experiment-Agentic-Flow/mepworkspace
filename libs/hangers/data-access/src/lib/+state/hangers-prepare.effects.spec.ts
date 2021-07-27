@@ -288,7 +288,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     spyOn(controller, 'getSessionId').and.callFake(() => sessionId);
 
     // Act
-    actions = hot('-a', { a: startActions.StartDistribution({sessionId}) });
+    actions = hot('-a', { a: prepareActions.PollUploadModelStatusSuccess() });
 
     // Assert
     expect(effects.pollUploadModelStatusSuccess).toBeObservable(

@@ -131,6 +131,18 @@ describe('FooterComponent', () => {
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
   });
 
+  
+  it('should send cancel command - failed', () => {
+    const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(null);
+    const consoleSpy = spyOn(window.console, 'log');
+
+    component.sendCancelRequest();
+
+    expect(consoleSpy).toHaveBeenCalled();
+    expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
+  });
+
 
 
 });

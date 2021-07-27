@@ -17,18 +17,6 @@ export class HangersConfigService extends HangersConfigServiceProvider {
     super();
   }
 
-  public getParamsFromUrl(key: string) {
-    return this.route.snapshot.queryParamMap.get(key);
-  }
-
-  public loadConfig() {
-    return this.http.get('assets/config.json').toPromise();
-  }
-
-  public loadDefaultConfig() {
-    return this.http.get('assets/default-config.json').toPromise();
-  }
-
   public getDefaultUrl(platform?: string): Observable<string> {
     if (platform === null) {
       return this.getUrl();
