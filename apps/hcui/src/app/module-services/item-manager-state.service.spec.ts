@@ -28,8 +28,7 @@ describe('ItemManagerStateService', () => {
   };
 
   const estimateFacadeStub = {
-    clearSelectedEstimate(){},
-    currency$: of('USD')
+    clearSelectedEstimate(){}
   }
 
   beforeEach(() => {
@@ -66,15 +65,6 @@ describe('ItemManagerStateService', () => {
 
         expect(facadeSpy).toHaveBeenCalled();
       });
-    });
-
-    it('should call getCurrencySymbol will estimatesFacade.currency$ and narrow', () => {
-      const subject = TestBed.inject(ItemManagerStateService);
-
-      const result = [];
-      subject.currencySymbol$.subscribe((res) => result.push(res));
-
-      expect(result[0]).toEqual('$');
     });
 
     it('ngOnDestroy: should set alive to false ', () => {

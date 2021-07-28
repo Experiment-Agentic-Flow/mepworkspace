@@ -11,31 +11,31 @@ describe('ItemListGridConfigFactory', () => {
     TestBed.configureTestingModule({
       providers: [
         ItemListGridConfigFactory,
-        { provide: ItemListGridNaMechanicalConfig, useFactory: () => ({ options: { currencySymbol: '$m' } }) },
-        { provide: ItemListGridNaElectricalConfig, useFactory: () => ({ options: { currencySymbol: '$e' } }) },
-        { provide: ItemListGridUkConfig, useFactory: () => ({ options: { currencySymbol: '£' } }) },
-        { provide: ItemListGridSwissConfig, useFactory: () => ({ options: { currencySymbol: 'CHF' } }) }
+        { provide: ItemListGridNaMechanicalConfig, useFactory: () => ({ options: { } }) },
+        { provide: ItemListGridNaElectricalConfig, useFactory: () => ({ options: { } }) },
+        { provide: ItemListGridUkConfig, useFactory: () => ({ options: {  } }) },
+        { provide: ItemListGridSwissConfig, useFactory: () => ({ options: { } }) }
       ]
     });
   });
 
   it('should show the NA Mechanical grid config options when NA Mechanical Content', () => {
     const gridConfigFactory = TestBed.inject(ItemListGridConfigFactory);
-    expect(gridConfigFactory.getGridOptions(ContentViewType.NAMechanical)).toEqual(<any>{ currencySymbol: '$m' });
+    expect(gridConfigFactory.getGridOptions(ContentViewType.NAMechanical)).toEqual(<any>{  });
   });
 
   it('should show the NA Electrial grid config options when NA Electrical Content', () => {
     const gridConfigFactory = TestBed.inject(ItemListGridConfigFactory);
-    expect(gridConfigFactory.getGridOptions(ContentViewType.NAElectrical)).toEqual(<any>{ currencySymbol: '$e' });
+    expect(gridConfigFactory.getGridOptions(ContentViewType.NAElectrical)).toEqual(<any>{});
   });
 
   it('should show the UK grid config options when UK Content', () => {
     const gridConfigFactory = TestBed.inject(ItemListGridConfigFactory);
-    expect(gridConfigFactory.getGridOptions(ContentViewType.UK)).toEqual(<any>{ currencySymbol: '£' });
+    expect(gridConfigFactory.getGridOptions(ContentViewType.UK)).toEqual(<any>{});
   });
 
   it('should show the Swiss grid config options when Swiss Content', () => {
     const gridConfigFactory = TestBed.inject(ItemListGridConfigFactory);
-    expect(gridConfigFactory.getGridOptions(ContentViewType.Swiss)).toEqual(<any>{ currencySymbol: 'CHF' });
+    expect(gridConfigFactory.getGridOptions(ContentViewType.Swiss)).toEqual(<any>{});
   });
 });

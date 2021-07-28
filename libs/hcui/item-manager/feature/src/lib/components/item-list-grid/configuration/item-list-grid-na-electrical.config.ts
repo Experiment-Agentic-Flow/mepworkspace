@@ -17,9 +17,6 @@ export class ItemListGridNaElectricalConfig {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
     });
-    this.stateService.currencySymbol$.pipe(take(1)).subscribe((symbol) => {
-      this.options.currencySymbol = symbol;
-    });
   }
 
   private getGridColumns() {
