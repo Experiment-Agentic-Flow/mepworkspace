@@ -32,6 +32,9 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-UKESTPLUS-ELEC-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
     <Product>{ sku: 'SUB-UKESTPLUS-MECH-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
     <Product>{ sku: 'SUB-UKESTPLUS-COMB-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
+    <Product>{ sku: 'SUB-TC1VDCPROPLUS-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-TC1ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-TC1ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -71,6 +74,7 @@ export const environment: IEnvironment = {
   pricingUpdateURI: 'https://dev-services.trimbleplatform.ninja/priceupdates',
   scheduleItemsURI: 'https://dev-services.trimbleplatform.ninja/estimates/scheduleitem',
   sitesURI: 'https://dev-services.trimbleplatform.ninja/sites/site',
+  symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
   summaryV2_URI: 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary',
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
   takeoffV2_URI: 'https://dev-services.trimbleplatform.ninja/takeoffs/V2',

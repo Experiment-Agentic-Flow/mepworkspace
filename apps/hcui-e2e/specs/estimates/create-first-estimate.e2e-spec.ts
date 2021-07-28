@@ -40,9 +40,7 @@ describe('Create First Estimate', () => {
   });
 
   afterAll(async () => {
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   describe('Estimate Name', () => {
@@ -310,7 +308,6 @@ describe('Create First Estimate', () => {
     it('US customary units persisted on Cancel', async () => {
       await _estimatesPage.ClickCreateYourFirstEstimateButton();
       await _createEstimatePage.ClickCancelButton();
-      await browser.sleep(500);
       await _estimatesPage.ClickCreateYourFirstEstimateButton();
       expect(await _createEstimatePage.GetMeasurementUnitsValue()).toBe(CommonResources.USCustomaryUnits);
     });

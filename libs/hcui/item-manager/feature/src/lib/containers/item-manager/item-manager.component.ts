@@ -4,10 +4,10 @@ import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Component, OnInit, HostListener, OnDestroy } from '@angular/core';
 import { takeWhile, map, delay, filter } from 'rxjs/operators';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
-import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { combineLatest, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 
 @Component({
   selector: 'mep-item-manager',
@@ -35,7 +35,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   header: string;
   sidePanelOpen = false;
   browserLang: string;
-  toolbarItems: MEPToolbarItem[];
+  
   private activeArea$: Observable<{ id: string; isItemList: boolean; type: AreaType }>;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
 
@@ -100,33 +100,6 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
         });
       }
     });
-
-    // delay to avoid eventchanged error - essentially waiting to update the value until it's already set
-    combineLatest([this.itemManagerFacade.toolbarItems$, this.selectedItemId$])
-      .pipe(
-        takeWhile(() => this.alive),
-        delay(5)
-      )
-      .subscribe(([toolbarItems, selectedId]) => {
-        this.toolbarItems = toolbarItems;
-        const isToolbarDisabled = !selectedId;
-
-        this.toolbarItems?.forEach((value) => {
-        switch (value.template) {
-            case 'editAction':
-            case 'deleteAction':
-              value.disableItem$ = of(isToolbarDisabled || (value.options?.isSeedData ?? false));
-              break;
-
-            case 'createAction':
-              value.disableItem$ = of(value.options?.isSeedData ?? false);
-              break;
-
-            default:
-              break;
-          }
-        });
-      });
 
     this.header$.pipe(takeWhile(() => this.alive)).subscribe((header) => (this.header = header));
     this.browserLang = getBrowserCultureLang();

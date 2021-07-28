@@ -1,5 +1,5 @@
-<div class="user-settings-container" *transloco="let t">
-    <div class="settings-header">{{ t('canvasSettings.title') }}</div>
+<div class="user-settings-container" *transloco="let t; read: 'settings'">
+    <div class="settings-header">{{ t('settings') }}</div>
     <dx-tab-panel
       #tabPanel
       class="tab-panel"
@@ -23,6 +23,9 @@
             <mep-polar-settings [polarSettingsViewModel]="polarSettingsData"
               (polarSettingsChanged)="onPolarSettingsChanged($event)"> </mep-polar-settings>
           </div>
+          </div>
+          <div class="row">
+            <mep-symbol-points-management></mep-symbol-points-management>
           </div>
       </div>
 

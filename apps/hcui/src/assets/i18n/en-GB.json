@@ -227,9 +227,10 @@
   "newSummary": {
     "loadSummaryError": "Failed to load items",
     "grid": {
-      "noDataText1": "There are no items to display. Go to",
+      "noDataClearFiltersText": "There are no items to display. Clear the filters",
+      "noDataText1_of_2": "There are no items to display. Go to",
       "noDataTextNavigateLink": "Takeoff",
-      "noDataText2": "to add items.",
+      "noDataText2_of_2": "to add items",
       "totals": "Totals",
       "options": {
         "reset": "Reset",
@@ -356,7 +357,8 @@
     "companySettings": "Company Settings",
     "graphicalTakeoffSettings": "Graphical Takeoff Settings",
     "contacts": "Contacts",
-    "sites": "Sites"
+    "sites": "Sites",
+    "acountManagementNewNavigation":"Manage MyTrimble Account"
   },
   "systems": {
     "title": "Define your systems",
@@ -480,7 +482,7 @@
         "totalIndirectLaborCost": "Total Indirect Labour Cost",
         "deleteIndirectLabor": "Delete Indirect Labour"
       },
-      "backToLabor":"Bact to Labour"
+      "backToLabor": "Back To Labour"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Add Sub-contractor Group",
@@ -737,7 +739,10 @@
       "addAssemblyItem": "Add Assembly Item",
       "deleteAssemblyItem": "Delete Assembly Item",
       "selectRowToDelete": "To delete an item, select a row first",
-      "listCannotBeEmpty": "Assembly item list cannot be empty"
+      "listCannotBeEmpty": "Assembly item list cannot be empty",
+      "deleteItemFromAssembly": "Delete item from assembly?",
+      "delete": "Yes, Delete",
+      "descriptionRequired": "Description is required"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
@@ -763,7 +768,11 @@
     "footer": {
       "nextSummary": "Next: Summary"
     },
-    "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing."
+    "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing.",
+    "assemblyItemSearch": {
+      "title": "Add Item to Assembly",
+      "add": "Add"
+    }
   },
   "source": {
     "ItemLibrary": "Item Library",
@@ -806,6 +815,7 @@
       "polygon": "Polygon",
       "dimension": "Dimension",
       "rectangleWorkspace": "Rectangular Workspace",
+      "polygonWorkspace": "Polygon Workspace",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",
@@ -1042,6 +1052,7 @@
     "perimeter": "Perimeter",
     "area": "Area",
     "rectangleWorkspaceLabel": "Workspace",
+    "polygonWorkspaceLabel": "Polygon Workspace",
     "stickyNoteText": "Enter your note",
     "copy-paste": {
       "rulesWarningMessages": {
@@ -1218,7 +1229,8 @@
     "itemDescriptionPlaceholder": "Enter Description",
     "itemNameRequired": "Description is required",
     "catalogNumber": "Catalogue Number",
-    "catalogNumberPlaceholder": "Enter catalogue number"
+    "catalogNumberPlaceholder": "Enter catalogue number",
+    "itemDescriptionMustBeUnique": "Please enter a unique item description"
   },
   "itemDetails": {
     "detailsSectionHeader": "Details",
@@ -1609,26 +1621,5 @@
     "myContent": "My Content",
     "contacts": "Contacts",
     "sites": "Sites"
-  },
-  "canvasSettings": {
-    "title": "Settings",
-    "userSettings": "User Settings",
-    "verticalLength": "Vertical Length",
-    "elevation": "Elevation",
-    "adder": "Adder",
-    "adderValue": "Adder Value",
-    "showOnCanvas": "Show On Drawing",
-    "verticalLengthRequired": "Vertical Length is required",
-    "adderValueRequired": "Adder Value is required",
-    "showOnCanvasRequired": "Show On Drawing is required",
-    "adderValueValidation": "Adder value must be a number greater than or equal to 0",
-    "saveUserAppSettingsSuccess": "Saved successfully",
-    "saveUserAppSettingsError": "Failed to save user app settings"
-  },
-  "polarSettings": {
-    "polarSettings": "Polar Settings",
-    "polarAngles": "Polar Angles",
-    "polarCountEnabled": "Turn Polar Mode off while counting",
-    "polarAngleRequired": "Polar Angle is required"
   }
 }

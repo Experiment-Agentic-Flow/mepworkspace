@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { CustomItemsOverviewComponent } from './custom-items-overview.component';
 import { StateService } from '../../application-services/state.service';
-import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, ItemMeasureType, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import {
   EstimateLineItemService,
   EstimateTakeoffConfig,
@@ -61,6 +61,8 @@ describe('CustomItemsOverviewComponent', () => {
     createEstimateLineItem() {},
     isLineItemCreated$: EMPTY,
     isLineItemError$: EMPTY,
+    isLineItemDescriptionUniqueError$: EMPTY,
+    setIsLineItemDescriptionUniqueError(isExists: boolean) {},
   };
 
   let toastServiceStub: ToastService = <any>{
@@ -166,7 +168,7 @@ describe('CustomItemsOverviewComponent', () => {
       catalogNumber: '',
       measureType: null,
       drawingId: drawing.id,
-      drawingName: drawing.name
+      drawingName: drawing.name,
     };
     const eventOject = { estimateItem: estimateLineItem, node: selectedNode };
 
@@ -220,7 +222,9 @@ describe('CustomItemsOverviewComponent', () => {
       store() {},
       reload() {},
     };
-    const getDataSourceConfigurationSpy = spyOn(estimateLineItemService, 'getDataSourceConfiguration').and.returnValue(dataSource);
+    const getDataSourceConfigurationSpy = spyOn(estimateLineItemService, 'getDataSourceConfiguration').and.returnValue(
+      dataSource
+    );
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
@@ -446,14 +450,14 @@ describe('CustomItemsOverviewComponent', () => {
     const eventOject = { estimateItem: estimateItem, node: selectedNode };
     const drawing: Drawing = <any>{
       id: 'id',
-      name: 'name'
+      name: 'name',
     };
     spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
     const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
 
     const newEstimateItem = <EstimateLineItem>{
       drawingId: drawing.id,
-      drawingName: drawing.name
+      drawingName: drawing.name,
     };
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
@@ -472,7 +476,7 @@ describe('CustomItemsOverviewComponent', () => {
     const eventOject = { estimateItem: estimateItem, node: selectedNode };
     const drawing: Drawing = <any>{
       id: 'id',
-      name: 'name'
+      name: 'name',
     };
     spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
     const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
@@ -518,7 +522,7 @@ describe('CustomItemsOverviewComponent', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const drawing: Drawing = <any>{
       id: 'id',
-      name: 'name'
+      name: 'name',
     };
     spyOnProperty(stateService, 'selectedDrawing$').and.returnValue(of(drawing));
 
@@ -527,5 +531,60 @@ describe('CustomItemsOverviewComponent', () => {
     fixture.detectChanges();
 
     expect(component.activeDrawing).toEqual(drawing);
+  });
+
+  it('should show error duplicate item description on custom item slider', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.isLineItemDescriptionUniqueError$ = new BehaviorSubject(true).asObservable();
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    fixture.detectChanges();
+
+    const addCustomItemSlider = fixture.debugElement
+      .query(By.directive(TakeoffAddCustomItemComponent))
+      .injector.get(TakeoffAddCustomItemComponent);
+    expect(addCustomItemSlider.isLineItemDescriptionUniqueError).toBeTruthy();
+  });
+
+  it('should update the selected custom item measure type when changes are made', () => {
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    fixture.componentInstance.selectedCustomItem = <any>{};
+    fixture.detectChanges();
+
+    const takeoffAddItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    takeoffAddItemComponent.measureTypeChanged.emit(ItemMeasureType.Length);
+
+    expect(fixture.componentInstance.selectedCustomItem.measureType).toEqual(ItemMeasureType.Length);
+  });
+
+  it('should update the selected custom item quantity when changes are made', () => {
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    fixture.componentInstance.selectedCustomItem = <any>{};
+    fixture.detectChanges();
+
+    const takeoffAddItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    takeoffAddItemComponent.estimateLineItemQuantityChanged.emit(10);
+
+    expect(fixture.componentInstance.selectedCustomItem.quantity).toEqual(10);
+  });
+
+  it('should update the selected custom item quantity when cleared', () => {
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    fixture.componentInstance.selectedCustomItem = <any>{};
+    fixture.detectChanges();
+
+    const takeoffAddItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    takeoffAddItemComponent.estimateLineItemQuantityCleared.emit();
+
+    expect(fixture.componentInstance.selectedCustomItem.quantity).toEqual(0);
   });
 });

@@ -21,6 +21,7 @@ export interface LicenseState {
   flagsLoaded: boolean;
   flagsByGroupLoaded: boolean;
   featureData: FeatureToggleData;
+  hasNewApplicationNavigation: boolean;
 }
 
 export const initialStateLicense: LicenseState = {
@@ -33,7 +34,8 @@ export const initialStateLicense: LicenseState = {
   trialExpired: false,
   flagsLoaded: false,
   flagsByGroupLoaded: false,
-  featureData: null
+  featureData: null,
+  hasNewApplicationNavigation: false
 };
 
 export function licenseReducer(
@@ -113,7 +115,10 @@ export function licenseReducer(
 
     case LicenseActionTypes.NewCustomerSelection:
     case LicenseActionTypes.ClearLicenseState: {
-      state = { ...initialStateLicense };
+
+      const initialLicense = { ...initialStateLicense }
+      initialLicense.hasNewApplicationNavigation = state.hasNewApplicationNavigation
+      state = { ...initialLicense };
       break;
     }
 
@@ -122,6 +127,7 @@ export function licenseReducer(
         ...state,
         flagsLoaded: true,
         featureData: { ...action.payload },
+        hasNewApplicationNavigation: action.payload.TruEst_NewApplicationNavigation
       };
       break;
     }

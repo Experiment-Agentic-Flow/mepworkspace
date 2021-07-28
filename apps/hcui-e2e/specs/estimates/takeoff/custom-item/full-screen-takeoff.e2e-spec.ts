@@ -29,57 +29,56 @@ describe('Custom item in full screen takeoff', () => {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
-      await browser.sleep(3000);
     }
   });
 
   afterEach(async () => {
     await _itemManagerHelper.Cleanup();
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
-  afterAll(async () => {    
-    await browser.sleep(3000);
+  afterAll(async () => {
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   describe('Create custom item in full screen takeoff for United States companies', () => {
     it('should create custom item in full screen takeoff for United States Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await _itemManagerHelper.Cleanup();
-      await _itemManagerHelper.FullScreenTakeoffWithCustomItems(
-        CompanySettingsResources.USMech,
-        _estimate
+      await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.USMech);
+      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+
+      await _newFullScreenTakeoffHelper.AddAnyNewFullScreenTakeoffWithSearch(
+        _estimate,
+        CustomItemListsResources.CustomItemDescription1,
+        BranchWiringResources.ItemLibrary,
+        CompanySettingsResources.USMech
       );
 
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      // Total Hours
-      expect(await _laborPage.ReturnTotalHoursInFooterValue()).toBe(CustomItemListsResources.USMF_TotalHours);
-      // Total Labor Cost
-      expect(await _laborPage.ReturnTotalLaborCostInFooterValue()).toBe(
-        CustomItemListsResources.USMF_TotalLaborCost
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe(
+        CustomItemListsResources.CustomItemCatalogNumberInitial
       );
-      // Total Labor Hours
-      expect(await _laborPage.ReturnTotalLaborHoursInFooterValue()).toBe(
-        CustomItemListsResources.USMF_TotalLaborHours
-      );
-      // Project Total
-      expect(await _laborPage.ReturnProjectTotalInFooterValue()).toBe(CustomItemListsResources.USMF_ProjectTotal);
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe(CustomItemListsResources.CustomItemDescription1);
+      expect(await _auditTrailPage.ReturnSizeText(2)).toBe(CustomItemListsResources.SizeDisplayed);
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
+      expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe(CustomItemListsResources.DiscountMultiplier);
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe(CustomItemListsResources.Price);
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe(CustomItemListsResources.Labor);
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe(CustomItemListsResources.Price);
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe(CustomItemListsResources.Labor);
     });
 
     it('should create custom item in full screen takeoff for US Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
       await _itemManagerHelper.Cleanup();
-      await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(
-        CompanySettingsResources.USElec
-      );
-      await new NavigationHelper().DirectlyTo(PagesResources.Estimates);
+      await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.USElec);
+      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
 
       await _newFullScreenTakeoffHelper.AddAnyNewFullScreenTakeoffWithSearch(
         _estimate,
@@ -112,36 +111,40 @@ describe('Custom item in full screen takeoff', () => {
     it('should create custom item in full screen takeoff for CA Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
       await _itemManagerHelper.Cleanup();
-      await _itemManagerHelper.FullScreenTakeoffWithCustomItems(
-        CompanySettingsResources.CAMech,
-        _estimate
+      await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.CAMech);
+      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+
+      await _newFullScreenTakeoffHelper.AddAnyNewFullScreenTakeoffWithSearch(
+        _estimate,
+        CustomItemListsResources.CustomItemDescription1,
+        BranchWiringResources.ItemLibrary,
+        CompanySettingsResources.CAMech
       );
 
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      // Total Hours
-      expect(await _laborPage.ReturnTotalHoursInFooterValue()).toBe(CustomItemListsResources.CAMF_TotalHours);
-      // Total Labor Cost
-      expect(await _laborPage.ReturnTotalLaborCostInFooterValue()).toBe(
-        CustomItemListsResources.CAMF_TotalLaborCost
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe(
+        CustomItemListsResources.CustomItemCatalogNumberInitial
       );
-      // Total Labor Hours
-      expect(await _laborPage.ReturnTotalLaborHoursInFooterValue()).toBe(
-        CustomItemListsResources.CAMF_TotalLaborHours
-      );
-      // Project Total
-      expect(await _laborPage.ReturnProjectTotalInFooterValue()).toBe(CustomItemListsResources.CAMF_ProjectTotal);
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe(CustomItemListsResources.CustomItemDescription1);
+      expect(await _auditTrailPage.ReturnSizeText(2)).toBe(CustomItemListsResources.SizeDisplayed);
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
+      expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe(CustomItemListsResources.DiscountMultiplier);
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe(CustomItemListsResources.Price);
+      expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe(CustomItemListsResources.Labor);
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe(CustomItemListsResources.Price);
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe(CustomItemListsResources.Labor);
     });
 
     it('should create custom item in full screen takeoff for Canada Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAElec);
       await _itemManagerHelper.Cleanup();
-      await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(
-        CompanySettingsResources.CAElec
-      );
-      await new NavigationHelper().DirectlyTo(PagesResources.Estimates);
+      await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.CAElec);
+      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
 
       await _newFullScreenTakeoffHelper.AddAnyNewFullScreenTakeoffWithSearch(
         _estimate,
@@ -174,10 +177,8 @@ describe('Custom item in full screen takeoff', () => {
     it('should create custom item in full screen takeoff for UK Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);
       await _itemManagerHelper.Cleanup();
-      await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(
-        CompanySettingsResources.UKMech
-      );
-      await new NavigationHelper().DirectlyTo(PagesResources.Estimates);
+      await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.UKMech);
+      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
       await _newFullScreenTakeoffHelper.AddAnyNewFullScreenTakeoffWithSearch(
         _estimate,
         CustomItemListsResources.CustomItemDescription1,
@@ -207,10 +208,8 @@ describe('Custom item in full screen takeoff', () => {
     it('should create custom item in full screen takeoff for UK Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);
       await _itemManagerHelper.Cleanup();
-      await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(
-        CompanySettingsResources.UKElec
-      );
-      await new NavigationHelper().DirectlyTo(PagesResources.Estimates);
+      await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.UKElec);
+      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
       await _newFullScreenTakeoffHelper.AddAnyNewFullScreenTakeoffWithSearch(
         _estimate,
         CustomItemListsResources.CustomItemDescription1,
@@ -242,10 +241,8 @@ describe('Custom item in full screen takeoff', () => {
     it('should create custom item in full screen takeoff for Switzerland Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
       await _itemManagerHelper.Cleanup();
-      await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(
-        CompanySettingsResources.CHMech
-      );
-      await new NavigationHelper().DirectlyTo(PagesResources.Estimates);
+      await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.CHMech);
+      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
       await _newFullScreenTakeoffHelper.AddAnyNewFullScreenTakeoffWithSearch(
         _estimate,
         CustomItemListsResources.CustomItemDescription1,
@@ -274,10 +271,8 @@ describe('Custom item in full screen takeoff', () => {
     it('should create custom item in full screen takeoff for Switzerland Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
       await _itemManagerHelper.Cleanup();
-      await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(
-        CompanySettingsResources.CHElec
-      );
-      await new NavigationHelper().DirectlyTo(PagesResources.Estimates);
+      await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.CHElec);
+      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
       await _newFullScreenTakeoffHelper.AddAnyNewFullScreenTakeoffWithSearch(
         _estimate,
         CustomItemListsResources.CustomItemDescription1,
