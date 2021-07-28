@@ -67,8 +67,8 @@ describe('ScalesEffects', () => {
   describe('createScale$', () => {
     it('should call createScale() and dispatch the action createScalesSuccess',() => {
       const scalesService = TestBed.inject(ScalesService);
-      const mockScale = <any>{name: 'first'};
-      const mockCreatedScale =  <any>{name: 'first'};
+      const mockScale = <any>{ name: 'first' };
+      const mockCreatedScale =  <any>{ name: 'first' };
       actions$ = hot('a', {a: ScalesActions.createScale(mockScale)});
       const serviceSpy = spyOn(scalesService, 'createScale').and.returnValue(<any>of(mockCreatedScale));
       effects = TestBed.inject(ScalesEffects);
@@ -82,14 +82,14 @@ describe('ScalesEffects', () => {
 
     it('should dispatch LoadUpdatedSymbolPointIdsFailure when update returns a failure or invalid', () => {
       const scalesService = TestBed.inject(ScalesService);
-      const mockScale = <any>{name: 'first'};
+      const mockScale = <any>{ name: 'first' };
       actions$ = hot('a', {a: ScalesActions.createScale(mockScale)});
 
       const serviceSpy = spyOn(scalesService, 'createScale').and.returnValue(<any>throwError(''));
       effects = TestBed.inject(ScalesEffects);
       expect(effects.createScale$).toBeObservable(hot('a', {a: ScalesActions.createScalesError()}));
     });
-  })
+  });
 });
 
 

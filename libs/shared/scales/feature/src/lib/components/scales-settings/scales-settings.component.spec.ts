@@ -113,7 +113,11 @@ describe('ScalesComponent', () => {
   it('should call createScale() and subscribe the success from scaleCreated$ on onScaleCreated', () => {
     const fixture = TestBed.createComponent(ScalesSettingsComponent);
     const component = fixture.componentInstance;
-    const scale = <any>{name: 'data', drawingLengthUoM: {name: 'inches'}, screenLengthUoM: {name: 'inches'}}
+    const scale = <any>{
+      name: 'data', 
+      drawingLengthUoM: {name: 'inches'}, 
+      screenLengthUoM: {name: 'inches'}
+    };
     const scalesFacade = TestBed.inject(ScalesFacade);
     const expectedSpy = spyOn(scalesFacade, 'createScale');
     scalesFacade.scaleCreated$ = of(true);
