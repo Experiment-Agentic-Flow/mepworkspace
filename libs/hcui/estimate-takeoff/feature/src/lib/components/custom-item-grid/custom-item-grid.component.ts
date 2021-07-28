@@ -54,9 +54,8 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.dataSource = this.dataSource;
     this.gridOptions.toolbarOptions.visible = this.isShowToolBar;
     this.stateService.isEditCustomItemsEnabled$.pipe(take(1)).subscribe((allowEditing) => {
-      var self = this;
-      this.gridOptions.columns.forEach(function (column) {
-        column.allowEditing = allowEditing && !self.disableGridEditing;
+      this.gridOptions.columns.forEach(column=> {
+        column.allowEditing = allowEditing && !this.disableGridEditing;
       });
     });
     this.deselectRow?.pipe(takeWhile(() => this.isAlive)).subscribe((deselectRow) => {
