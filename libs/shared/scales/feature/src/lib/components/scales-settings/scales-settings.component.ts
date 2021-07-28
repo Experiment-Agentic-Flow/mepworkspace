@@ -5,7 +5,6 @@ import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.c
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { NewScaleComponent } from '../new-scale/new-scale.component';
 @Component({
   selector: 'mep-scales-settings',
   templateUrl: './scales-settings.component.html',
@@ -18,7 +17,7 @@ export class ScalesSettingsComponent implements OnInit {
   isScalesLoading$:Observable<boolean>;
   popupVisible: boolean = false;
   isCreateScalePopupVisible$: Observable<boolean>;
-  @ViewChild(NewScaleComponent) newScaleCmp: NewScaleComponent
+
   constructor(
     private scalesFacade:ScalesFacade, 
     private scalesGridConfig: ScalesSettingsGridConfig
@@ -64,9 +63,7 @@ export class ScalesSettingsComponent implements OnInit {
     this.popupVisible = false;
   }
   
-  createScale(ev){
+  createScale(){
     this.popupVisible = true;
-    this.newScaleCmp.createScaleForm.reset();
-    this.newScaleCmp.submitted = false;
   }
 }

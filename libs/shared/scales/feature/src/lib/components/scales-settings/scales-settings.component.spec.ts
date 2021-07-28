@@ -3,7 +3,7 @@ import { of } from 'rxjs/internal/observable/of';
 import { ScalesSettingsComponent } from './scales-settings.component';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.config';
-import { NewScaleComponent } from '../new-scale/new-scale.component'
+
 describe('ScalesComponent', () => {
   let component: ScalesSettingsComponent;
   let fixture: ComponentFixture<ScalesSettingsComponent>;
@@ -44,7 +44,7 @@ describe('ScalesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ScalesSettingsComponent, NewScaleComponent],
+      declarations: [ScalesSettingsComponent],
       providers: [
         { provide: ScalesFacade, useFactory: () => scalesFacadetub },
         { provide: ScalesSettingsGridConfig, useFactory: () => scalesGridConfigMock }
@@ -130,5 +130,15 @@ describe('ScalesComponent', () => {
     component.onCreateScaleCanceled();
     fixture.detectChanges();
     expect(component.popupVisible).toBeFalsy();
+  });
+
+  describe('createScale', () => {
+    it('should make popup visible', () => {
+      const fixture = TestBed.createComponent(ScalesSettingsComponent);
+      const component = fixture.componentInstance;
+      component.createScale();
+      fixture.detectChanges();
+      expect(component.popupVisible).toBeTruthy();
+    });
   });
 });
