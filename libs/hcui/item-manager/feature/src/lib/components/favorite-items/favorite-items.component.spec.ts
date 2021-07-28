@@ -205,6 +205,30 @@ describe('FavoriteItemsComponent', () => {
       expect(fixture.componentInstance.hasFavoriteItems).toEqual(true);
     });
 
+    it('should set addItemDisabled$ to true if the selectedFavorite is a seedData item', () => {
+      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.selectedFavorite$ = of(<any>{
+        id: "123454",
+        isSeedData: true
+      })
+
+      const fixture = TestBed.createComponent(FavoriteItemsComponent);
+      fixture.detectChanges();
+      expect(fixture.componentInstance.addItemsDisabled$.value).toEqual(true);
+    });
+
+    it('should set addItemDisabled$ to false if the selectedFavorite is not a seedData item', () => {
+      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.selectedFavorite$ = of(<any>{
+        id: "123454",
+        isSeedData: false
+      })
+
+      const fixture = TestBed.createComponent(FavoriteItemsComponent);
+      fixture.detectChanges();
+      expect(fixture.componentInstance.addItemsDisabled$.value).toEqual(false);
+    });
+
     it('should set hasFavoritesItems to false if the selectedFavorite has noitems', () => {
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{
@@ -215,6 +239,18 @@ describe('FavoriteItemsComponent', () => {
       const fixture = TestBed.createComponent(FavoriteItemsComponent);
       fixture.detectChanges();
       expect(fixture.componentInstance.hasFavoriteItems).toEqual(false);
+    });
+
+    it('should set menu items to disabled on intitialisation', () => {
+
+      expect(component.menuItemDisabled$.value).toEqual(true);
+    });
+
+    it('should create ToolbarItems', () => {
+      const fixture = TestBed.createComponent(FavoriteItemsComponent);
+      const component = fixture.componentInstance;     
+
+      expect(component.toolbarItems).not.toBeFalsy();
     });
   });
 
@@ -252,6 +288,8 @@ describe('FavoriteItemsComponent', () => {
 
       expect(addfavoriteItemSpy).toHaveBeenCalledWith("123456", searchItemAdded, 2)
     });
+
+    
   });
 
   describe('ngOnDestroy', () =>{
@@ -339,13 +377,7 @@ describe('FavoriteItemsComponent', () => {
     });
   });
 
-  describe('setToolbarItems', () => {
-    it('should call itemManagerFacade.setToolbarItems', () => {
-      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      const facadeSpy = spyOn(facadeStub, 'setToolbarItems');
-      component.setToolbarItems();
-      expect(facadeSpy).toHaveBeenCalled();
-    });
+  describe('setToolbarItems', () => {    
 
     it('should call translate for create', () => {
       const translateService = TestBed.inject(TranslocoService);
@@ -356,24 +388,6 @@ describe('FavoriteItemsComponent', () => {
       component.setToolbarItems();
 
       expect(translateSpy).toHaveBeenCalledWith('itemManager.favorites.addItemsButton');
-    });
-
-    it('should set isSeedData to true on add and remove templates if isSeedData is true', () => {
-      component.selectedFavorite = {isSeedData: true} as any;
-
-      component.setToolbarItems();
-
-      expect(component.toolbarItems[0].options.isSeedData).toBeTruthy();
-      expect(component.toolbarItems[1].options.isSeedData).toBeTruthy();
-    });
-
-    it('should set isSeedData to false on add and remove templates if isSeedData is false', () => {
-      component.selectedFavorite = {isSeedData: false} as any;
-
-      component.setToolbarItems();
-
-      expect(component.toolbarItems[0].options?.isSeedData).toBeFalsy();
-      expect(component.toolbarItems[1].options?.isSeedData).toBeFalsy();
     });
 
     it('should have two toolbar items after setToolbarItems is called', () => {
@@ -396,6 +410,15 @@ describe('FavoriteItemsComponent', () => {
       component.setToolbarItems();
 
       expect(getSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should set disableItem$ to the correct behaviour subject', () => {
+      component.selectedFavorite = {isSeedData: true} as any;
+
+      component.setToolbarItems();
+
+      expect(component.toolbarItems[0].disableItem$).toEqual(component.menuItemDisabled$);
+      expect(component.toolbarItems[1].disableItem$).toEqual(component.addItemsDisabled$);
     });
   });
 
@@ -443,37 +466,14 @@ describe('FavoriteItemsComponent', () => {
       expect(gridSpy).toHaveBeenCalled();
     });
 
-
-    it('should call itemManagerFacade.setSelectedItem()', () => {
-      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      const facadeSpy = spyOn(facadeStub, 'setSelectedItem');
-      spyOn(component, 'setToolbarItems');
-
+    it('should set menuItemDisabled value to true', () => {     
+      component.menuItemDisabled$.next(false);
       component.clearSelectedItem(true);
 
-      expect(facadeSpy).toHaveBeenCalled();
+      expect(component.menuItemDisabled$.value).toEqual(true);
     });
 
-    it('should not call itemManagerFacade.setSelectedItem() if called from another component', () => {
-      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      const facadeSpy = spyOn(facadeStub, 'setSelectedItem');
-      spyOn(component, 'setToolbarItems');
-
-      component.clearSelectedItem();
-
-      expect(facadeSpy).not.toHaveBeenCalled();
-    });
-
-    it('should call setToolbarItems()', fakeAsync(() => {
-      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      spyOn(facadeStub, 'setSelectedItem');
-      const setToolbarSpy = spyOn(component, 'setToolbarItems');
-
-      component.clearSelectedItem(true);
-      flush();
-
-      expect(setToolbarSpy).toHaveBeenCalled();
-    }));
+   
   });
 
   describe('editItem', () => {
@@ -501,18 +501,44 @@ describe('FavoriteItemsComponent', () => {
   });
 
   describe('onFavoriteItemSelected', () => {
-    it('should call itemManagerFacade.setSelectedItem(), setToolbarItems(), and set selectedFavoriteItem', () => {
+    it('should call itemManagerFacade.setSelectedItem(), and set selectedFavoriteItem', () => {
       const mockSelection = <any>[{id: 'qwerty42'},{id: 'qwerty41'}];
       const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const facadeSpy = spyOn(facadeStub, 'setSelectedItem');
-      const setToolbarSpy = spyOn(component, 'setToolbarItems');
+     
       component.selectedFavoriteItem = null;
 
       component.onFavoriteItemSelected(mockSelection);
 
       expect(facadeSpy).toHaveBeenCalledWith('qwerty42');
-      expect(component.selectedFavoriteItem.id).toEqual('qwerty42')
-      expect(setToolbarSpy).toHaveBeenCalled();
+      expect(component.selectedFavoriteItem.id).toEqual('qwerty42')     
+    });
+
+    it('should set is menuItemDisabled$ value to true if the isSeedData of the parent list is true', () => {
+      const mockSelection = <any>[{id: 'qwerty42'},{id: 'qwerty41'}];
+      component.selectedFavorite = <any>{isSeedData: false}
+
+      component.onFavoriteItemSelected(mockSelection);
+     
+      expect(component.menuItemDisabled$.value).toEqual(false);     
+    });
+
+    it('should set is menuItemDisabled$ value to false if the isSeedData of the parent list is false', () => {
+      const mockSelection = <any>[{id: 'qwerty42'},{id: 'qwerty41'}];
+      component.selectedFavorite = <any>{isSeedData: true}
+
+      component.onFavoriteItemSelected(mockSelection);
+     
+      expect(component.menuItemDisabled$.value).toEqual(true);     
+    });
+
+    it('should set is menuItemDisabled$ value to false if the isSeedData of the parent list is null', () => {
+      const mockSelection = <any>[{id: 'qwerty42'},{id: 'qwerty41'}];
+      component.selectedFavorite = <any>{isSeedData: null}
+
+      component.onFavoriteItemSelected(mockSelection);
+     
+      expect(component.menuItemDisabled$.value).toEqual(false);     
     });
   });
 
