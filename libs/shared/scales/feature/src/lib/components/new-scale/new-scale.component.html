@@ -81,25 +81,16 @@
         <div class="buttons-section row">
             <span class="col-md-12">
                 <div class="scale-button pull-right">
-                    <dx-button
-                        stylingMode="contained"
-                        text="{{t('newScales.create')}}"
-                        type="default"
-                        [width]="120"
-                        (onClick)="onCreateScale($event)">
-                    </dx-button>  
+                    <button class="btn btn-primary" (click)="onCreateScale($event)">
+                        {{t('newScales.create')}}
+                    </button>  
                 </div>
                 <div class="scale-button pull-right">
-                    <dx-button
-                        stylingMode="contained"
-                        text="{{t('newScales.cancel')}}"
-                        type="normal"
-                        [width]="120"
-                        (onClick)="onClose($event)">
-                    </dx-button>  
+                    <button class="btn btn-secondary" (click)="onClose($event)">
+                      {{t('newScales.cancel')}}
+                    </button>  
                 </div>
             </span>
         </div>
     </form>
-    
 </div>
