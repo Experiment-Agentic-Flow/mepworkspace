@@ -88,7 +88,6 @@ describe('CanvasComponent', () => {
 
   beforeEach(() => {
     spyResult = {
-      canvasFramework: null,
       StateService: {
         lcCopyPasteAnnotations$: of(true),
       },
@@ -754,9 +753,6 @@ describe('CanvasComponent', () => {
   });
 
   it('should copy the selected annotations on the Ctrl+C keyboard command', () => {
-    fixture = TestBed.createComponent(CanvasComponent);
-    component = fixture.componentInstance;
-
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.keyboard,
       name: CANVAS_CALLBACK.copyAnnotationsCallback,
@@ -770,9 +766,6 @@ describe('CanvasComponent', () => {
   });
 
   it('should paste the selected annotations on the Ctrl+V keyboard command', () => {
-    fixture = TestBed.createComponent(CanvasComponent);
-    component = fixture.componentInstance;
-
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.keyboard,
       name: CANVAS_CALLBACK.pasteAnnotationsCallback,
