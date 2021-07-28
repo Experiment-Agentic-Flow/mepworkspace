@@ -36,9 +36,9 @@ export class NewScaleComponent implements OnInit {
     this.createScaleForm = this.formBuilder.group({
       name: ['', Validators.required ],
       screenLength: ['', [ Validators.required, Validators.min(0.001) ]],
-      screenLengthUoM: ['', Validators.required ],
+      screenLengthUoM: [null, Validators.required ],
       drawingLength: ['', [ Validators.required, Validators.min(0.001) ]],
-      drawingLengthUoM: ['', Validators.required ]
+      drawingLengthUoM: [null, Validators.required ]
     });
   }
 
