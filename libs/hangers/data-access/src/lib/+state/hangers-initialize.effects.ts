@@ -6,11 +6,9 @@ import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 
 import * as HangersInitializeActions from './hangers-initialize.actions';
-import * as HangersPrepareActions from './hangers-prepare.actions';
 import { Store } from '@ngrx/store';
 import { HangersConfigService } from '../services/hangers-config.service';
 import { map, withLatestFrom, concatMap, mergeMap } from 'rxjs/operators';
-import { DistributionPreferences } from '../models/distribution-preferences.model';
 
 @Injectable()
 export class HangersInitializeEffects {
@@ -26,7 +24,7 @@ export class HangersInitializeEffects {
       withLatestFrom(this.store$.select(store => store.hangers)),
       concatMap(([_, storeState]) => {
         //To be changed to dev later
-        return this.configService.getDefaultUrl("local").pipe(
+        return this.configService.getDefaultUrl("dev").pipe(
           map(platformUrl => {
             if (storeState.distributionKey === '' || typeof storeState.distributionKey === 'undefined') {
               alert("Initialize succesfully");

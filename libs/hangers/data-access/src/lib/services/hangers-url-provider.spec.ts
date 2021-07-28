@@ -3,7 +3,7 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import { provideMockStore } from '@ngrx/store/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { HangerURLProvider } from './hangers-url-provider';
 
 describe('HangerURLProvider', () => {
@@ -26,8 +26,9 @@ describe('HangerURLProvider', () => {
 
   it('getURL should return url', () => {
     const service: HangerURLProvider = TestBed.inject(HangerURLProvider);
-
-    const expectedUrlResult = 'https://localhost:44367/calculation/api/v1';
+    
+    const expectedUrlResult = 'dummy-url';
+   
     const actualUrlResult = service.getURL();
 
     expect(actualUrlResult).toEqual(expectedUrlResult);
