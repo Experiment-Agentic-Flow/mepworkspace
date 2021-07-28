@@ -39,6 +39,7 @@ export class EstimateListComponent implements OnInit, OnDestroy {
   isEditEstimatePopupVisible$: Observable<boolean>;
   isDuplicateEstimatePopupVisible$: Observable<boolean>;
   isDuplicateEstimateSpinnerVisible$: Observable<boolean>;
+  isPopUpVisible: boolean;
 
   editedEstimateId: string;
   estimatesLoaded$ = this.estimatesFacade.loaded$;
@@ -91,6 +92,7 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
     });
+    this.isPopUpVisible = false;
   }
 
   ngOnInit() {
@@ -302,5 +304,13 @@ export class EstimateListComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  createNewEstimate() {
+    this.isPopUpVisible = true;
+  }
+
+  onClosePupUp() {
+    this.isPopUpVisible = false;
   }
 }

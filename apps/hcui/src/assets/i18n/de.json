@@ -81,7 +81,17 @@
     "estimateCreated": "Offerte erstellt",
     "languageGermanSwitzerland": "Deutsch (Schweiz)",
     "languageFrenchSwitzerland": "Französisch (Schweiz)",
-    "laborUnitsUpdateError": "Fehler beim Aktualisieren der Arbeitseinheiten"
+    "laborUnitsUpdateError": "Fehler beim Aktualisieren der Arbeitseinheiten",
+    "estimateStatus": "Status",
+    "statuses": {
+      "draft": "In Bearbeitung",
+      "submitted": "Anstehend",
+      "lost": "Verloren",
+      "won": "Gewonnen"
+    },
+    "submitDate": "Termin für die Angebotseingabe",
+    "submitDatePlaceholder": "TT.MM.JJJJ",
+    "submitDateDisplayFormat": "dd.MM.yyyy"
   },
   "menu": {
     "drawings": "Zeichnungen",

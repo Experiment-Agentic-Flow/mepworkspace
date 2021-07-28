@@ -6,7 +6,7 @@
       </dx-text-box>
     </div>
     <div class="col-sm-8 text-right">
-      <trimble-button className="btn-primary" (onClick)="createEstimate()" id="estimate-create-button">{{ t('createEstimate') }}</trimble-button>
+      <trimble-button className="btn-primary" (onClick)="createNewEstimate()" id="estimate-create-button">{{ t('createEstimate') }}</trimble-button>
     </div>
   </div>
 
@@ -79,12 +79,16 @@
   </div>
 </dx-popup>
 
-<dx-popup *ngIf="isNewPopupCreated" (onHidden)="onHidden()" [width]="400" [height]="'auto'" [showTitle]="true" title="{{'estimates.createEstimate' | transloco}}" [dragEnabled]="false"
+<!-- <dx-popup *ngIf="isNewPopupCreated" (onHidden)="onHidden()" [width]="400" [height]="'auto'" [showTitle]="true" title="{{'estimates.createEstimate' | transloco}}" [dragEnabled]="false"
   [closeOnOutsideClick]="false" [visible]="isCreateEstimatePopupVisible$ | async" id="newPopupCreateEstimate" [showCloseButton]="false">
   <div id="createEstimateContent" *dxTemplate="let data of 'content'">
     <mep-create-estimate *ngIf="isCreateEstimatePopupVisible$ | async" [estimateViewModel]="estimateViewModel"></mep-create-estimate>
   </div>
-</dx-popup>
+</dx-popup> -->
+
+<div id="createEstimateContent">
+  <mep-create-estimate (onClosePopUp)="onClosePupUp()" [isPopUpVisible]="isPopUpVisible"></mep-create-estimate>
+</div>
 
 
 

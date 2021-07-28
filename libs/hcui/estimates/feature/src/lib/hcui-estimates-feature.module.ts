@@ -12,10 +12,11 @@ import {
   DxValidationSummaryModule,
   DxScrollViewModule,
   DxDropDownButtonModule,
-  DxRadioGroupModule
+  DxRadioGroupModule,
+  DxDateBoxModule
 } from 'devextreme-angular';
 import { EstimateListComponent } from './components/estimate-list/estimate-list.component';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { NewestimateComponent } from './components/newestimate/newestimate.component';
@@ -32,6 +33,9 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { CreateEstimateComponent } from './components/create-estimate/create-estimate.component';
 
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { NgSelectModule } from '@ng-select/ng-select';
+
 export const estimatesRoutes: Route[] = [
   {
     path: '',
@@ -46,10 +50,12 @@ export const estimatesRoutes: Route[] = [
 @NgModule({
   imports: [
     FormsModule,
+    ReactiveFormsModule,
     CommonModule,
     RouterModule,
     HttpClientModule,
     UiCommonModule,
+    HcuiSharedUiModule,
     DxButtonModule,
     DxPopupModule,
     DxMenuModule,
@@ -62,7 +68,9 @@ export const estimatesRoutes: Route[] = [
     UtilsCommonModule,
     FeatureToggleModule,
     TranslocoModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.init(),
+    NgSelectModule,
+    DxDateBoxModule
   ],
   declarations: [
     EstimatesComponent,
