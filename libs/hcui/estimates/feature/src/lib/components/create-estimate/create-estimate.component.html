@@ -1,0 +1,21 @@
+<dx-popup
+  *ngIf="isNewPopupCreated"
+  (onHidden)="onHidden()"
+  [width]="600"
+  [height]="'auto'"
+  [dragEnabled]="false"
+  [closeOnOutsideClick]="false"
+  [visible]="isCreateEstimatePopupVisible$ | async"
+  id="popupCreateEstimate"
+  [showCloseButton]="false"
+>
+  <dxi-toolbar-item
+    id="newCreateEstimateToolbarTop"
+    text="{{ 'estimates.createEstimate' | transloco }}"
+    toolbar="top"
+    location="before"
+  >
+  </dxi-toolbar-item>
+
+ 
+</dx-popup>

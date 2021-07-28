@@ -28,6 +28,7 @@ export class EstimatesStateService extends StateService {
   featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
+  featureNewApplicationNavigation$: Observable<boolean>;
   region$: Observable<Region>;
   userName$: Observable<string>;
   isAuthenticated$: Observable<boolean>;
@@ -54,6 +55,7 @@ export class EstimatesStateService extends StateService {
     this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
+    this.featureNewApplicationNavigation$ = licenseFacade.featureNewApplicationNavigation$;
     this.region$ = applicationSettingsFacade.region$;
     this.mcaaAuthDetails$ = mcaaFacade.mcaaAuthDetails$;
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;

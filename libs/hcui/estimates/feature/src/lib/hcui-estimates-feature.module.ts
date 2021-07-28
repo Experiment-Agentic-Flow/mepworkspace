@@ -30,6 +30,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 import { UiCommonModule } from '@hcworkspace/ui-common';
+import { CreateEstimateComponent } from './components/create-estimate/create-estimate.component';
 
 export const estimatesRoutes: Route[] = [
   {
@@ -71,7 +72,8 @@ export const estimatesRoutes: Route[] = [
     StartsWithPipe,
     ContainsPipe,
     EstimateNameComponent,
-    DupestimateComponent
+    DupestimateComponent,
+    CreateEstimateComponent
   ],
   providers: [EstimatesResolverService, UserResolverService]
 })
