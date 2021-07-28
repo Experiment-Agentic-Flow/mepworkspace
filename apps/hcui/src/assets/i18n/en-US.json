@@ -81,7 +81,17 @@
     "estimateCreated": "Estimate created",
     "languageGermanSwitzerland": "German (Switzerland)",
     "languageFrenchSwitzerland": "French (Switzerland)",
-    "laborUnitsUpdateError": "Failed to update the labor units"
+    "laborUnitsUpdateError": "Failed to update the labor units",
+    "estimateStatus": "Status",
+    "statuses": {
+      "draft": "Draft",
+      "submitted": "Submitted",
+      "lost": "Lost",
+      "won": "Won"
+    },
+    "submitDate": "Submit By Date",
+    "submitDatePlaceholder": "mm/dd/yyyy",
+    "submitDateDisplayFormat": "MM/dd/yyyy"
   },
   "menu": {
     "drawings": "Drawings",

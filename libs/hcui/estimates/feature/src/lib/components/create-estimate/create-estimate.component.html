@@ -1,21 +1,72 @@
-<dx-popup
-  *ngIf="isNewPopupCreated"
-  (onHidden)="onHidden()"
-  [width]="600"
-  [height]="'auto'"
-  [dragEnabled]="false"
-  [closeOnOutsideClick]="false"
-  [visible]="isCreateEstimatePopupVisible$ | async"
-  id="popupCreateEstimate"
-  [showCloseButton]="false"
->
-  <dxi-toolbar-item
-    id="newCreateEstimateToolbarTop"
-    text="{{ 'estimates.createEstimate' | transloco }}"
-    toolbar="top"
-    location="before"
+<div *transloco="let t; read: 'estimates'">
+  <dx-popup
+    [width]="600"
+    [height]="800"
+    [dragEnabled]="false"
+    [closeOnOutsideClick]="false"
+    [visible]="isPopUpVisible"
+    id="popupCreateEstimate"
+    [showCloseButton]="true"
+    (onHidden)="closePopUp()"
   >
-  </dxi-toolbar-item>
+    <dxi-toolbar-item id="newCreateEstimateToolbarTop" text="{{ t('createEstimate') }}" toolbar="top" location="before">
+    </dxi-toolbar-item>
 
- 
-</dx-popup>
+    <div id="createEstimateContent" *dxTemplate="let data of 'content'">
+      <form [formGroup]="estimateForm" id="estimatesForm">
+        <input type="hidden" name="id" formControlName="id" />
+        <div class="form-group">
+          <label class="theme-input-label">{{ t('estimateName') }}</label>
+          <input
+          class="theme-input"
+          name="estimateName"
+          formControlName="estimateName"
+          [placeholder]=""
+          clearButton
+        />
+        </div>
+
+        <div class="form-group">
+          <label class="theme-input-label">{{ t('estimateID') }}</label>
+          <input
+          class="theme-input"
+          name="estimateId"
+          formControlName="estimateId"
+          [placeholder]=""
+          clearButton
+        />
+        </div>
+
+        <div class="form-group">
+          <label class="theme-input-label">{{ t('estimateStatus')}} </label>
+          <ng-select
+            class="estimate-status-select"
+            [items]="statuses"
+            [ngModel]="currentStatus"
+            [ngModelOptions]="{ standalone: true }"
+            bindLabel="name"
+            [multiple]="false"
+            [clearable]="false"
+          >
+          </ng-select>
+        </div>
+
+        <div class="form-group">
+          <label class="theme-input-label">{{ t('submitDate')}}</label>
+          <dx-date-box
+            name="submitDate"
+            formControlName="submitDate"
+            type="date"
+            placeholder="{{ t('submitDatePlaceholder')}}"
+            [useMaskBehavior]="true"
+            displayFormat="{{ t('submitDateDisplayFormat') }}"
+            pickerType="calendar"
+            applyValueMode="useButtons"
+            cancelButtonText="[Cancel]"
+          >
+          </dx-date-box>
+        </div>
+      </form>
+    </div>
+  </dx-popup>
+</div>
