@@ -159,6 +159,7 @@ describe('CustomItemGridComponent', () => {
       const component = fixture.componentInstance;
       component.dataSource = <any>{};
       component.deselectRow = of(false);
+      component.isToolbarVisible = true;
       fixture.detectChanges();
 
       expect(component.gridOptions.toolbarOptions.visible).toBeTruthy();
