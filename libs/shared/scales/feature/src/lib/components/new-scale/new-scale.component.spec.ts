@@ -56,7 +56,7 @@ describe('NewScaleComponent', () => {
       const scale: Scale = {
         name: 'Kevin',
         screenLength:0,
-        screenunitType:'',
+        screenUnitType:'',
         drawingLength:0,
         drawingUnitType: ''
 

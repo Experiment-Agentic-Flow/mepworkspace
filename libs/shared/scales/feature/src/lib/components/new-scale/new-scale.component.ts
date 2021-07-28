@@ -16,8 +16,8 @@ export class NewScaleComponent implements OnInit {
   @Output() createScaleSaved: EventEmitter<any> = new EventEmitter();
   
   
-  constructor(
-    public formBuilder: FormBuilder, private transLoco: TranslocoService) { 
+  constructor( public formBuilder: FormBuilder, private transLoco: TranslocoService ) 
+    { 
       this.screenLengths = [ 
         { label: this.transLoco.translate('scalesFeature.newScales.inches'), name: 'Imperial_Inches'}, 
         { label: this.transLoco.translate('scalesFeature.newScales.centimeters'), name: 'Metric_Centimeters'}

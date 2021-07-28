@@ -5,7 +5,7 @@ export interface Scale {
   identifier?: Platformidentifier;
   name:string;
   screenLength:number;
-  screenunitType:string;
+  screenUnitType:string;
   drawingLength:number;
   drawingUnitType:string;
   category?:string;
