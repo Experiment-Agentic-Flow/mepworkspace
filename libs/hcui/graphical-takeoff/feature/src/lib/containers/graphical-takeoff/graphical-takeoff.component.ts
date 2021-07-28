@@ -22,7 +22,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -647,7 +647,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   //Only when you click the Commit button inside the assembly takeoff form
   handleEstimateLineItemFormSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
-    if (this.currentAnnotation.annotations.length > 0) {
+    if (this.currentAnnotation?.annotations.length > 0) {
       eventObject.estimateItem.annotationGroupId = this.currentAnnotation.id;
     }
 

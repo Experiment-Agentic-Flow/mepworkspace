@@ -9,9 +9,8 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { takeWhile, distinctUntilChanged, filter } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
-import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
-
+import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 @Component({
   selector: 'mep-item-library',
   templateUrl: './item-library.component.html',
