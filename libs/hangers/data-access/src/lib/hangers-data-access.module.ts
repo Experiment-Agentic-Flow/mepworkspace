@@ -54,9 +54,7 @@ import { HangersStartEffects } from './+state/hangers-start.effects';
     ReactiveFormsModule,
     DxDataGridModule,
     DxTreeListModule,
-    MatProgressSpinnerModule,
-    // EffectsModule.forRoot([HangersInitializeEffects]), // todo
-    //EffectsModule.forRoot([HangersPrepareEffects])
+    MatProgressSpinnerModule
   ],
   declarations: [
     FooterComponent,

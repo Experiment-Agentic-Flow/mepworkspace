@@ -29,6 +29,7 @@ export class HangersInitializeEffects {
         return this.configService.getDefaultUrl("local").pipe(
           map(platformUrl => {
             if (storeState.distributionKey === '' || typeof storeState.distributionKey === 'undefined') {
+              alert("Initialize succesfully");
               return HangersInitializeActions.InitDistributionSuccess({
                 distributionKey: 'CALC-HANGERS',
                 platformURL: platformUrl

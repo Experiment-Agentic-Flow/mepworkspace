@@ -26,6 +26,7 @@ export class HangersUiClientService {
   public getDistributionStatus(sessionId: string): Observable<string> {
     const baseUrl = this.configservice.getURL();
     const url = baseUrl + '/' + 'sessions/' + sessionId + '/status';
+    alert("Check distribution status");
     const request: HttpRequest = {
       httpMethod: HttpMethod.GET,
       path: url,
@@ -40,6 +41,8 @@ export class HangersUiClientService {
   ): Observable<Ticket> {
     const baseUrl = this.configservice.getURL();
     const url = baseUrl + '/' + 'sessions/' + sessionId + '/calculate';
+    alert("Start calculation: " + url);
+
     const request: HttpRequest = {
       httpMethod: HttpMethod.POST,
       path: url,
