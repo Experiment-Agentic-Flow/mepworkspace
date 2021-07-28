@@ -1,5 +1,6 @@
-import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
+import { TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
@@ -13,10 +14,18 @@ import { ProductSetupService } from '../services/product-setup.service';
   styleUrls: ['./top-navigation.component.scss'],
 })
 export class TopNavigationComponent implements OnInit, OnDestroy {
-  isGainsightIconHidden = true;
-  isSettingsCogHidden = true;
+  @Input('topBarElements') set topBarElements(value: TopBarElements) {
+    this.currentTopBarElements = value ? value : this.defaultTopBarElements;
+  }
+  defaultTopBarElements: TopBarElements = {
+    isGainsightIconHidden: false,
+    isMenuIconAndEstimateNameHidden: false,
+    isSettingsCogHidden: false,
+    isUserSettingsHidden: false,
+    isEstimateIconLinkActive: true,
+  };
+  currentTopBarElements: TopBarElements;
   showTopNav = false;
-  isMenuIconAndEstimateNameHidden = true;
   alive = true;
   menuItems$: Observable<{ text: string; link: string; dataTest: string }[]>;
   selectedEstimate$ : Observable<Estimate>;
@@ -33,6 +42,7 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
     private productSetup: ProductSetupService,
     public navigationService: NavigationService,
   ) {
+    this.topBarElements = this.defaultTopBarElements;
     this.router.events
       .pipe(
         takeWhile(() => this.alive),
@@ -49,28 +59,6 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.router.events
-      .pipe(
-        takeWhile(() => this.alive),
-        filter((event) => event instanceof NavigationEnd)
-      )
-      .subscribe((navEvent: NavigationEnd) => {
-        if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
-          this.isMenuIconAndEstimateNameHidden = true;
-          this.isGainsightIconHidden = true;
-          this.isSettingsCogHidden = true;
-        } else {
-          if (navEvent.url === '/eula/download') {
-            this.isMenuIconAndEstimateNameHidden = true;
-            this.isGainsightIconHidden = false;
-            this.isSettingsCogHidden = false;
-          } else {
-            this.isMenuIconAndEstimateNameHidden = false;
-            this.isGainsightIconHidden = false;
-            this.isSettingsCogHidden = false;
-          }
-        }
-      });
     this.menuItems$ = navigationService.menuItems$;
     this.selectedEstimate$ = estimatesFacade.selectedEstimate$;
   }

@@ -4,7 +4,7 @@ import { ItemManagerListComponent } from './item-list.component';
 import { of } from 'rxjs';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { AreaType, ItemManagerFacade, Origin, PartViewModel } from '@hcworkspace/hcui/item-manager/data-access';
-import { TranslocoTestingModule } from "@ngneat/transloco";
+import { getValue, TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import {
   DxDataGridModule,
   DxColorBoxModule,
@@ -35,7 +35,7 @@ import { Component, Directive, Input } from '@angular/core';
 import { FilterGroupingEditToolbarComponent } from '../filter-grouping-edit-toolbar/filter-grouping-edit-toolbar.component';
 import { getTestScheduler } from '@nrwl/angular/testing';
 import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
-import { MEPToolbarItem } from '@hcworkspace/hcui/shared/ui';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -171,7 +171,8 @@ describe('ItemManagerListComponent', () => {
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: MepFeatureApi, useFactory: () => regionServiceStub},
         { provide: ActivatedRoute, useValue: activatedRouteMock },
-        { provide: StateService, useValue: itemManagerStateServiceStub }
+        { provide: StateService, useValue: itemManagerStateServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     })
     .compileComponents();

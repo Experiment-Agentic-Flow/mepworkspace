@@ -227,9 +227,10 @@
   "newSummary": {
     "loadSummaryError": "Fehler beim Laden von Artikeln",
     "grid": {
-      "noDataText1": "Keine Artikel zum Anzeigen vorhanden. Wechseln Sie zu",
+      "noDataClearFiltersText": "Keine Artikel zum Anzeigen vorhanden. Löschen Sie die Filter",
+      "noDataText1_of_2": "Keine Artikel zum Anzeigen vorhanden. Wechseln Sie zu",
       "noDataTextNavigateLink": "Stückliste",
-      "noDataText2": "und fügen Sie Artikel hinzu",
+      "noDataText2_of_2": "und fügen Sie Artikel hinzu",
       "totals": "Summe",
       "options": {
         "reset": "Zurücksetzen",
@@ -357,7 +358,8 @@
     "companySettings": "Unternehmenseinstellungen",
     "graphicalTakeoffSettings": "Grafische Mengenermittlung Einstellungen",
     "contacts": "Kontakte",
-    "sites": "Standorte"
+    "sites": "Standorte",
+    "acountManagementNewNavigation":"MyTrimble-Konto verwalten"
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
@@ -481,7 +483,7 @@
         "totalIndirectLaborCost": "Indirekte Arbeitskosten insgesamt",
         "deleteIndirectLabor": "Indirekte Arbeit löschen"
       },
-      "backToLabor": "[Bact to Labor]"
+      "backToLabor": "Zurück zu Arbeit"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Subunternehmergruppe hinzufügen",
@@ -739,7 +741,10 @@
       "addAssemblyItem": "Baugruppenelement hinzufügen",
       "deleteAssemblyItem": "Baugruppenelement löschen",
       "selectRowToDelete": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
-      "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein"
+      "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein",
+      "deleteItemFromAssembly": "Element aus Baugruppe löschen?",
+      "delete": "Ja, löschen",
+      "descriptionRequired": "Die Bezeichnung ist erforderlich"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
@@ -764,6 +769,10 @@
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
+    },
+    "assemblyItemSearch": {
+      "title": "Element zur Baugruppe hinzufügen",
+      "add": "Hinzufügen"
     }
   },
   "source": {
@@ -805,6 +814,7 @@
       "polygon": "[Polygon]",
       "dimension": "Abmessung",
       "rectangleWorkspace": "[Rectangle Workspace]",
+      "polygonWorkspace": "[Polygon Workspace]",
       "rectangle": "Rechteck",
       "circle": "Zirkel",
       "arrow": "Pfeil",
@@ -972,9 +982,9 @@
       "editList": "Liste bearbeiten",
       "duplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein.",
       "seed": {
-        "editItemTooltip": "Trimble-provided lists cannot be edited",
-        "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
-        "disabledButton": "Trimble-provided lists cannot be updated"
+        "editItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht bearbeitet werden",
+        "deleteItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht gelöscht werden",
+        "disabledButton": "Von Trimble zur Verfügung gestellte Listen können nicht aktualisiert werden"
       }
     },
     "deleteFolderDialog": {
@@ -1042,6 +1052,7 @@
     "perimeter": "Umfang",
     "area": "Bereich",
     "rectangleWorkspaceLabel": "[Workspace]",
+    "polygonWorkspaceLabel": "[Polygon Workspace]",
     "stickyNoteText": "Ihr Hinweis eingeben",
     "copy-paste": {
       "rulesWarningMessages": {
@@ -1218,7 +1229,8 @@
     "itemDescriptionPlaceholder": "Artikelbeschreibung eingeben",
     "itemNameRequired": "Die Bezeichnung ist erforderlich",
     "catalogNumber": "Katalognummer",
-    "catalogNumberPlaceholder": "Katalognummer eingeben"
+    "catalogNumberPlaceholder": "Katalognummer eingeben",
+    "itemDescriptionMustBeUnique": "Geben Sie bitte eine eindeutige Artikelbeschreibung ein"
   },
   "itemDetails": {
     "detailsSectionHeader": "Details",
@@ -1609,26 +1621,5 @@
     "myContent": "Meine Kataloge",
     "contacts": "Kontakte",
     "sites": "Standorte"
-  },
-  "userSettings": {
-    "title": "Settings",
-    "userSettings": "User Settings",
-    "verticalLength": "Vertical Length",
-    "elevation": "Elevation",
-    "adder": "Adder",
-    "adderValue": "Adder Value",
-    "showOnCanvas": "Show On Drawing",
-    "verticalLengthRequired": "Vertical Length is required",
-    "adderValueRequired": "Adder Value is required",
-    "showOnCanvasRequired": "Show On Drawing is required",
-    "adderValueValidation": "[Adder value muss eine Zahl grösser oder gleich 0 sein]",
-    "saveUserAppSettingsSuccess": "Saved successfully",
-    "saveUserAppSettingsError": "Failed to save user app settings"
-  },
-  "polarSettings": {
-    "polarSettings": "Polar Settings",
-    "polarAngles": "Polar Angles",
-    "polarCountEnabled": "Turn Polar Mode off while counting",
-    "polarAngleRequired": "Polar Angle is required"
   }
 }

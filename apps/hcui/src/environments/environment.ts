@@ -32,6 +32,9 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-UKESTPLUS-ELEC-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
     <Product>{ sku: 'SUB-UKESTPLUS-MECH-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
     <Product>{ sku: 'SUB-UKESTPLUS-COMB-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
+    <Product>{ sku: 'SUB-TC1VDCPROPLUS-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-TC1ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-TC1ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -155,6 +158,9 @@ export const environment: IEnvironment = {
   get sitesURI() {
     return "https://dev-services.trimbleplatform.ninja/sites/site";
     //return "http://localhost:47000/sites/site";
+  },
+  get symbolPointsURI() {
+    return "https://dev-portal.mepdevelopment.com/symbolpoint";
   },
   get summaryV2_URI() {
     return "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary";

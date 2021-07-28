@@ -25,6 +25,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   allDrawings$: Observable<Drawing[]>;
   accessToken$: Observable<string>;
   favoritesContentProviders$: Observable<ContentProvider[]>;
+  assemblyAddItemFavoritesContentProviders$: Observable<ContentProvider[]>;
   contentProviders$: Observable<ContentProvider[]>;
   currencySymbol$: Observable<string>;
   selectedEstimateId$: Observable<string>;
@@ -36,6 +37,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureWBS$: Observable<boolean>;
   isItemAdded$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
+  deletedWbsNodes$: Observable<WbsNode[]>;
   wbsLastCreatedNode$: Observable<WbsNode>;
   regionIndustryReferenceTree$: Observable<WbsReferenceData>;
   customerForest$: Observable<string>;
@@ -63,6 +65,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
+    this.assemblyAddItemFavoritesContentProviders$ = this.contentProviderFactory.assemblyAddItemFavoritesContentProviders$;
 
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
@@ -82,6 +85,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.estimateIndustry$ = this.estimatesFacade.selectedEstimateIndustry$;
     this.featureWBS$ = this.licenseFacade.featureWBS$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
+    this.deletedWbsNodes$ = this.wbsFacade.deletedWbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
     this.regionIndustryReferenceTree$ = this.licenseFacade.featureWBS$.pipe(
       filter((isWbsFeatureFlag) => isWbsFeatureFlag),

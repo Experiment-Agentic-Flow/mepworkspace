@@ -1,6 +1,6 @@
 <div  *ngIf="estimateVersion2 && returnToLaborVisible">
-  <button class="t-button --small" id="returnToLabor" (click)="setVisibility('mep-labor')" *transloco="let t; read: 'closeout'">
-    {{ t('laborTab.backToLabor') }}
+  <button id="btnBackToLabor" type="button" class="t-button ghost-button" (click)="setVisibility('mep-labor')" *transloco="let t; read: 'closeout'">
+    <i class="ticons ticons-chevron_left" ></i> {{ t('laborTab.backToLabor') }}
   </button>
 </div>
 

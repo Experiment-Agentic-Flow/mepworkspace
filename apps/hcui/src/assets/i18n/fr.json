@@ -227,9 +227,10 @@
   "newSummary": {
     "loadSummaryError": "Erreur lors du chargement des articles",
     "grid": {
-      "noDataText1": "Il n'y a pas d'articles à afficher. Accédez à",
+      "noDataClearFiltersText": "Il n'y a pas d'articles à afficher. Effacer les filtres",
+      "noDataText1_of_2": "Il n'y a pas d'articles à afficher. Accédez à",
       "noDataTextNavigateLink": "Saisie",
-      "noDataText2": "pour ajouter des articles.",
+      "noDataText2_of_2": "pour ajouter des articles",
       "totals": "Totaux",
       "options": {
         "reset": "Réinitialiser",
@@ -357,7 +358,8 @@
     "companySettings": "Paramètres de l'enterprise",
     "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
-    "sites": "Sites"
+    "sites": "Sites",
+    "acountManagementNewNavigation":"Gérer mon compte Trimble"
   },
   "systems": {
     "title": "Définir vos systèmes",
@@ -481,7 +483,7 @@
         "totalIndirectLaborCost": "Coût total de main d'œuvre indirecte",
         "deleteIndirectLabor": "Supprimer la main d'œuvre indirecte"
       },
-      "backToLabor": "[Bact to Labor]"
+      "backToLabor": "Retour à la main d'oeuvre"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Ajouter un groupe de sous-traitants",
@@ -738,7 +740,10 @@
       "addAssemblyItem": "Ajouter un article d'assemblage",
       "deleteAssemblyItem": "Supprimer un article d'assemblage",
       "selectRowToDelete": "Pour supprimer un article, sélectionnez d'abord une ligne",
-      "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide"
+      "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide",
+      "deleteItemFromAssembly": "Supprimer l'article de l'assemblage ?",
+      "delete": "Oui, supprimer",
+      "descriptionRequired": "La description est requise"
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
@@ -764,7 +769,11 @@
     "footer": {
       "nextSummary": "Suivant: Aperçu"
     },
-    "linkedAnnotation": "Cette valeur est associée à une annotation et peut être uniquement modifiée sur le dessin."
+    "linkedAnnotation": "Cette valeur est associée à une annotation et peut être uniquement modifiée sur le dessin.",
+    "assemblyItemSearch": {
+      "title": "Ajouter l'article dans l'assemblage",
+      "add": "Ajouter"
+    }
   },
   "source": {
     "ItemLibrary": "Bibliothèque d'articles",
@@ -806,6 +815,7 @@
       "polygon": "[Polygon]",
       "dimension": "Dimension",
       "rectangleWorkspace": "[Rectangle Workspace]",
+      "polygonWorkspace": "[Polygon Workspace]",
       "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
@@ -972,9 +982,9 @@
       "editList": "Modifier la liste",
       "duplicateNameMessage": "Veuillez entrer un nom de répertoire préféré unique.",
       "seed": {
-        "editItemTooltip": "Trimble-provided lists cannot be edited",
-        "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
-        "disabledButton": "Trimble-provided lists cannot be updated"
+        "editItemTooltip": "Impossible de modifier les listes fournies par Trimble",
+        "deleteItemTooltip": "Impossible de supprimer les listes fournies par Trimble",
+        "disabledButton": "Impossible de mettre à jour les listes fournies par Trimble"
       }
     },
     "deleteFolderDialog": {
@@ -1042,6 +1052,7 @@
     "perimeter": "Périmètre",
     "area": "Zone",
     "rectangleWorkspaceLabel": "[Workspace]",
+    "polygonWorkspaceLabel": "[Polygon Workspace]",
     "stickyNoteText": "Entrer votre note",
     "copy-paste": {
       "rulesWarningMessages": {
@@ -1218,7 +1229,8 @@
     "itemDescriptionPlaceholder": "Entrer la description de l'article",
     "itemNameRequired": "La description est requise",
     "catalogNumber": "Numéro d'article",
-    "catalogNumberPlaceholder": "Saisir la référence catalogue"
+    "catalogNumberPlaceholder": "Saisir la référence catalogue",
+    "itemDescriptionMustBeUnique": "Veuillez entrer une description de l'article unique"
   },
   "itemDetails": {
     "detailsSectionHeader": "Détails",
@@ -1609,26 +1621,5 @@
     "myContent": "Mes catalogues",
     "contacts": "Contacts",
     "sites": "Sites"
-  },
-  "userSettings": {
-    "title": "Settings",
-    "userSettings": "User Settings",
-    "verticalLength": "Vertical Length",
-    "elevation": "Elevation",
-    "adder": "Adder",
-    "adderValue": "Adder Value",
-    "showOnCanvas": "Show On Drawing",
-    "verticalLengthRequired": "Vertical Length is required",
-    "adderValueRequired": "Adder Value is required",
-    "showOnCanvasRequired": "Show On Drawing is required",
-    "adderValueValidation": "[Adder value doit être un nombre supérieur ou égal à 0]",
-    "saveUserAppSettingsSuccess": "Saved successfully",
-    "saveUserAppSettingsError": "Failed to save user app settings"
-  },
-  "polarSettings": {
-    "polarSettings": "Polar Settings",
-    "polarAngles": "Polar Angles",
-    "polarCountEnabled": "Turn Polar Mode off while counting",
-    "polarAngleRequired": "Polar Angle is required"
   }
 }

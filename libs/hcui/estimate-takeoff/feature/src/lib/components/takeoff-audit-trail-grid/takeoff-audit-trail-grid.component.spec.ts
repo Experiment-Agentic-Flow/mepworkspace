@@ -1,7 +1,8 @@
 import DataSource from 'devextreme/data/data_source';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ContentViewType, MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/hcui/shared/ui';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -10,6 +11,7 @@ import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audi
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { ToastService } from '@hcworkspace/utils-common';
 import { take } from 'rxjs/operators';
+import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
 
 describe('TakeoffAuditTrailGridComponent', () => {
@@ -19,6 +21,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       return of(true);
     },
     userId$: EMPTY,
+    customerWbsNodes$: of(),
+    deletedWbsNodes$: of(),
   };
 
   const gridConfig = <any>{
@@ -92,10 +96,107 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.isAlive).toBeFalsy();
   });
 
+  it('should set wbsNodes and deletedWbsNodes when ngOnInit is called', () => {
+    const wbsNodes: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 2',
+      },
+    ];
+
+    const deletedWbsNodes: WbsNode[] = [
+      {
+        id: 'id',
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 3',
+        deleted: true,
+      },
+    ];
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    const stateService = TestBed.inject(StateService);
+
+    stateService.customerWbsNodes$ = of(wbsNodes);
+    stateService.deletedWbsNodes$ = of(deletedWbsNodes);
+
+    component.ngOnInit();
+
+    expect(component.wbsNodes).toEqual(wbsNodes);
+    expect(component.deletedWbsNodes).toEqual(deletedWbsNodes);
+  });
+
+  it('loadCellLookupData() should return wbsNodes and deletedWbsNodes if case is "workBreakdown1"', () => {
+    const wbsNodes: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 2',
+      },
+    ];
+
+    const deletedWbsNodes: WbsNode[] = [
+      {
+        id: 'id',
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 3',
+        deleted: true,
+      },
+    ];
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    const cell = { column: { dataField: 'workBreakdown1' } };
+    const stateService = TestBed.inject(StateService);
+
+    stateService.customerWbsNodes$ = of(wbsNodes);
+    stateService.deletedWbsNodes$ = of(deletedWbsNodes);
+
+    component.ngOnInit();
+    const result = component.loadCellLookupData(cell);
+
+    expect(result).toEqual({ wbsNodes, deletedWbsNodes });
+  });
+
+  it('loadCellLookupData() should not return wbsNodes and deletedWbsNodes if case is not "workBreakdown1"', () => {
+    const wbsNodes: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 2',
+      },
+    ];
+
+    const deletedWbsNodes: WbsNode[] = [
+      {
+        id: 'id',
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 3',
+        deleted: true,
+      },
+    ];
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    const cell = { column: { dataField: 'notWorkBreakdown1' } };
+    const stateService = TestBed.inject(StateService);
+
+    stateService.customerWbsNodes$ = of(wbsNodes);
+    stateService.deletedWbsNodes$ = of(deletedWbsNodes);
+
+    component.ngOnInit();
+    const result = component.loadCellLookupData(cell);
+
+    expect(result).toEqual(undefined);
+  });
   describe('set grid configuration', () => {
-    it('should set specific configuration to the grid', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
+  it('should set specific configuration to the grid', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
 
       component.dataSource = new DataSource({
         store: {

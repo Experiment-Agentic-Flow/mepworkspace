@@ -48,7 +48,7 @@ export class CreateEstimatePage {
   EstimateIdTextbox = element(by.css('[name="estimateid"]'));
   EstimateNameTextbox = element(by.css('[name="name"]'));
   GermanContentLanguage = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(1);
-  frenchContentLanguage = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
+  FrenchContentLanguage = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
   Labels = element.all(by.css('dx-field-item-label-text'));
   LaborUnitsCombobox = element.all(by.css('[class="dx-item-content dx-list-item-content"]'));
   MeasurementUnitsRadioButtons = element.all(by.css('.dx-radiobutton'));
@@ -73,6 +73,10 @@ export class CreateEstimatePage {
 
   public async ClickDropDownArrowForLaborUnits() {
     await this.EventHandler.Click(this.DropDownArrowForLaborUnits);
+  }
+
+  public async ClickFrenchContentLanguage() {
+    await this.EventHandler.Click(this.FrenchContentLanguage);
   }
 
   public async ClickGermanContentLanguage() {
@@ -155,7 +159,7 @@ export class CreateEstimatePage {
 
   async selectContentLanguage(contentLanguage: EstimateContentLanguage): Promise<void> {
     await this.ClickContentLanguageDropdown();
-    contentLanguage === EstimateContentLanguage.French ? await this.EventHandler.Click(this.frenchContentLanguage) : await this.EventHandler.Click(this.GermanContentLanguage);
+    contentLanguage === EstimateContentLanguage.French ? await this.EventHandler.Click(this.FrenchContentLanguage) : await this.EventHandler.Click(this.GermanContentLanguage);
   }
 
   async selectLaborUnit(laborUnit: EstimateLaborUnits): Promise<void> {
