@@ -24,17 +24,22 @@ import { AnnotationClipboard } from '../../services/annotation.clipboard';
   styleUrls: ['./canvas.component.css']
 })
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
-  private showLiveCountFeatures = false;
+  private useCopyPasteAnnotationsFeature = false;
 
   // tslint:disable-next-line:no-shadowed-variable
   constructor(
-    @Inject(CanvasManager) public MEPCanvas: IMEPCanvas,
+    @Inject(MEPCanvas) public MEPCanvas: IMEPCanvas,
     stateService: StateService,
     private translocoService: TranslocoService,
     private annotationClipboard: AnnotationClipboard
-  ) { 
-    stateService.lcFeatures$.pipe().subscribe((lcFeatures) => {
-      this.showLiveCountFeatures = lcFeatures;
+  ) {
+    const canvasFramework = this.activatedRoute.snapshot.data.canvasFramework;
+    if (canvasFramework) {
+      this.MEPCanvas = canvasFramework;
+    }
+
+    stateService.lcCopyPasteAnnotations$.pipe().subscribe((lcCopyPasteAnnotations) => {
+      this.useCopyPasteAnnotationsFeature = lcCopyPasteAnnotations;
     });
   }
 
@@ -298,7 +303,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
           }
           break;
         case CANVAS_CALLBACK_TYPE.keyboard:
-          if (this.showLiveCountFeatures) {
+          if (this.useCopyPasteAnnotationsFeature) {
             if (callbackEvent.name === CANVAS_CALLBACK.copyAnnotationsCallback) {
               this.annotationClipboard.copy(this.MEPCanvas);
             }

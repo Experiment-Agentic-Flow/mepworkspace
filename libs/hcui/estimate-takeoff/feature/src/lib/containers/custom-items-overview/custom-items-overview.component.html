@@ -46,6 +46,9 @@
   (formCanceled)="onCancelForm()"
   (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
   [isServerSideCalculationsEnabled]="isServerSideCalculationsFeatureFlagEnabled$ | async"
+  (measureTypeChanged)="onAddTakeoffMeasureTypeChanged($event)"
+  (estimateLineItemQuantityChanged)="onAddTakeoffQuantityChanged($event)"
+  (estimateLineItemQuantityCleared)="onAddTakeoffQuantityCleared()"
 ></mep-takeoff-add-item>
 <mep-manage-work-breakdowns
   class="manage-work-breakdowns"

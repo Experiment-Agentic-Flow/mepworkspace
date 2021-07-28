@@ -110,10 +110,15 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
     return null;
   }
 
-  ngOnChanges() {
+  ngOnChanges(changes) {
     this.assemblyDescriptionControl?.setValue(this.estimateLineItem?.itemDescription);
-
     this.updateLaborAndPriceModel();
+
+    // The below is reset the quantity form whenever this component closes or opens. the quantity should be part of this component form
+    // allowing all child forms to be reset but the current implementation requires re-work. Raised as part of https://jira.trimble.tools/browse/HON-10950.
+    if(changes.isSliderOpened && !changes.isSliderOpened.firstChange) {
+      this.quantityControl.reset();
+    }
   }
 
   endEditAssemblyDescription() {
@@ -123,7 +128,6 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   }
 
   onQuantityEdited(quantity: number) {
-    this.quantity = quantity;
     this.estimateLineItemQuantityChanged.emit(quantity);
   }
 
@@ -139,7 +143,6 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
       return;
     }
 
-    this.estimateLineItem.quantity = this.quantity;
     this.updateEstimateLineItemPriceLabor();
 
     const selectedNode: WbsNode = this.itemForm.value?.workBreakdown ?? {
