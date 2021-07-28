@@ -25,6 +25,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   @Input() deselectRow: Observable<boolean>;
   @Input() disableGridEditing = false;
   @Input() isShowToolBar = true;
+  @Input() gridStoreKey = 'custom-item-grid-user-state-';
 
   @Output() createCustomItem = new EventEmitter();
   @Output() takeoffSelectedCustomItem = new EventEmitter<EstimateLineItem>();
@@ -41,27 +42,22 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
       this.gridOptions = this.customItemGridConfigFactory.getGridOptions(viewType);
       this.setUpGridOptions();
     });
-    this.stateService.userId$
-      .pipe(
-        take(1),
-        map((userId) => `custom-item-grid-user-state-${userId}`)
-      )
-      .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
   }
 
   ngOnInit() {
+    this.stateService.userId$
+      .pipe(
+        take(1),
+        map((userId) => `${this.gridStoreKey}${userId}`)
+      )
+      .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
     this.gridOptions.dataSource = this.dataSource;
     this.gridOptions.toolbarOptions.visible = this.isShowToolBar;
     this.stateService.isEditCustomItemsEnabled$.pipe(take(1)).subscribe((allowEditing) => {
-      if (this.disableGridEditing) {
-        this.gridOptions.columns.forEach(function (column) {
-          column.allowEditing = false;
-        });
-      } else {
-        this.gridOptions.columns.forEach(function (column) {
-          column.allowEditing = allowEditing;
-        });
-      }
+      var self = this;
+      this.gridOptions.columns.forEach(function (column) {
+        column.allowEditing = allowEditing && !self.disableGridEditing;
+      });
     });
     this.deselectRow?.pipe(takeWhile(() => this.isAlive)).subscribe((deselectRow) => {
       if (deselectRow) {

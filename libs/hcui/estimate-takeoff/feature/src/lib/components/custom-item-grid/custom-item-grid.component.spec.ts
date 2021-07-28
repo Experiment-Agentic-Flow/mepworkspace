@@ -189,6 +189,21 @@ describe('CustomItemGridComponent', () => {
 
       expect(component.gridOptions.editing.refreshMode).toEqual('repaint');
     });
+
+    it('should generate a storage key from gridStoreKey input and userid for saving the custom item grid state ', () => {
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      stateservice.userId$ = of('user-id-1');
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = <any>{};
+      component.deselectRow = of(false);
+      component.gridStoreKey = 'sampleKey-';
+
+      fixture.detectChanges();
+
+      expect(component.gridOptions.stateStoring.storageKey).toEqual('sampleKey-user-id-1');
+    });
   });
 
   it('should deselect the row when deselectRow is true', () => {
