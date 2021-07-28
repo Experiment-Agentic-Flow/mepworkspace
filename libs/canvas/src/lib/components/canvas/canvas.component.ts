@@ -28,16 +28,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
   // tslint:disable-next-line:no-shadowed-variable
   constructor(
-    @Inject(MEPCanvas) public MEPCanvas: IMEPCanvas,
+    @Inject(CanvasManager) public MEPCanvas: IMEPCanvas,
     stateService: StateService,
     private translocoService: TranslocoService,
     private annotationClipboard: AnnotationClipboard
   ) {
-    const canvasFramework = this.activatedRoute.snapshot.data.canvasFramework;
-    if (canvasFramework) {
-      this.MEPCanvas = canvasFramework;
-    }
-
     stateService.lcCopyPasteAnnotations$.pipe().subscribe((lcCopyPasteAnnotations) => {
       this.useCopyPasteAnnotationsFeature = lcCopyPasteAnnotations;
     });

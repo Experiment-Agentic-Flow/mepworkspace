@@ -93,6 +93,10 @@ describe('CanvasComponent', () => {
       },
     };
 
+    spyOnProperty(stateServiceStub, 'lcCopyPasteAnnotations$', 'get').and.callFake(
+      () => spyResult.StateService.lcCopyPasteAnnotations$
+    );
+
     TestBed.configureTestingModule({
       declarations: [CanvasComponent],
       imports: [TranslocoTestingModule],
@@ -722,9 +726,6 @@ describe('CanvasComponent', () => {
       data: '',
     };
     
-    fixture = TestBed.createComponent(CanvasComponent);
-    component = fixture.componentInstance;
-
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
 
