@@ -44,6 +44,7 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       'itemDescription',
       'sizeString',
       'workBreakdown1',
+      'drawingName',
       'quantity',
       'unitPrice',
       'discountMultiplier',
