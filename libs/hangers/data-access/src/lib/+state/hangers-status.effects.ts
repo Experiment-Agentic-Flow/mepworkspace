@@ -26,7 +26,6 @@ export class HangersStatusEffects {
     withLatestFrom(this.store$.select(store => store.hangers)),
     map(([_, storeState]) => {
       if (storeState.progressStatus === 'Poll') {
-        alert('Check Distribution status');
         this.clientService
           .getDistributionStatus(storeState.sessionId)
           .subscribe(status => {
