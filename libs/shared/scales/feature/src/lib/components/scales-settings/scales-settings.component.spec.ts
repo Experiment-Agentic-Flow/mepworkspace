@@ -3,13 +3,15 @@ import { of } from 'rxjs/internal/observable/of';
 import { ScalesSettingsComponent } from './scales-settings.component';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.config';
-
+import { NewScaleComponent } from '../new-scale/new-scale.component'
 describe('ScalesComponent', () => {
   let component: ScalesSettingsComponent;
   let fixture: ComponentFixture<ScalesSettingsComponent>;
   const scalesFacadetub = {
     isScalesLoaded$: of(),
     scales$: of(),
+    scaleCreated$: of(),
+    createScale() {}
   };
 
   const scalesGridConfigMock = {
@@ -42,7 +44,7 @@ describe('ScalesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ScalesSettingsComponent],
+      declarations: [ScalesSettingsComponent, NewScaleComponent],
       providers: [
         { provide: ScalesFacade, useFactory: () => scalesFacadetub },
         { provide: ScalesSettingsGridConfig, useFactory: () => scalesGridConfigMock }
@@ -108,4 +110,25 @@ describe('ScalesComponent', () => {
     });
   });
 
+  it('should call createScale() and subscribe the success from scaleCreated$ on onScaleCreated', () => {
+    const fixture = TestBed.createComponent(ScalesSettingsComponent);
+    const component = fixture.componentInstance;
+    const scale = <any>{name: 'data', drawingLengthUoM: {name: 'inches'}, screenLengthUoM: {name: 'inches'}}
+    const scalesFacade = TestBed.inject(ScalesFacade);
+    const expectedSpy = spyOn(scalesFacade, 'createScale');
+    scalesFacade.scaleCreated$ = of(true);
+    component.onScaleCreated(scale);
+    scalesFacade.scaleCreated$.subscribe((data: boolean) => {
+      expect(component.popupVisible).toBeFalsy();
+    })
+    expect(expectedSpy).toHaveBeenCalled();
+  });
+
+  it('should make popupVisible to false on onCreateScaleCanceled', () => {
+    const fixture = TestBed.createComponent(ScalesSettingsComponent);
+    const component = fixture.componentInstance;
+    component.onCreateScaleCanceled();
+    fixture.detectChanges();
+    expect(component.popupVisible).toBeFalsy();
+  });
 });

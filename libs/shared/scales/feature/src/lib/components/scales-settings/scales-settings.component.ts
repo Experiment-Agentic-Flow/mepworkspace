@@ -47,9 +47,13 @@ export class ScalesSettingsComponent implements OnInit {
   }
 
   onScaleCreated(scale){
-    const createdScale: Scale = scale;
-    createdScale.drawingUnitType = scale.drawingLengthUoM.name;
-    createdScale.screenunitType = scale.screenLengthUoM.name;
+    const createdScale: Scale = {
+      name: scale.name,
+      screenLength: scale.screenLength,
+      screenUnitType: scale.screenLengthUoM.name,
+      drawingLength: scale.drawingLength,
+      drawingUnitType: scale.drawingLengthUoM.name,
+    };
     this.scalesFacade.createScale(createdScale);
     this.scalesFacade.scaleCreated$.subscribe((createdScale: boolean) => {
       this.popupVisible = false;
