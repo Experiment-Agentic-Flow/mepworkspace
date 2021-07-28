@@ -51,7 +51,9 @@ export class ItemListGridComponent implements OnDestroy, OnInit {
 
         this.setupGridOptions();
 
-        this.mepGrid?.dxGrid?.instance?.repaint();
+        if(this.mepGrid?.dxGrid?.instance) {
+          this.mepGrid.dxGrid.instance.repaint();
+        }
       });
   }
 
