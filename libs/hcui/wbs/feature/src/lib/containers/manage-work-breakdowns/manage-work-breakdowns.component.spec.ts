@@ -893,6 +893,19 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(validateExistingWbsSpy).toHaveBeenCalledWith({ value: wbsNode.nodeName });
   });
 
+  it('should set toolbar items properly', () => {
+    const toolbarItems = component.toolbarItems;
+
+    expect(toolbarItems.length).toBe(2);
+    expect(toolbarItems[0]).toBeDefined();
+    expect(toolbarItems[0].tooltipText).toBeDefined();
+    expect(toolbarItems[0].template).toEqual('addAction');
+
+    expect(toolbarItems[1]).toBeDefined();
+    expect(toolbarItems[1].tooltipText).toBeDefined();
+    expect(toolbarItems[1].template).toEqual('deleteAction');
+  });
+
   it('on #btnSaveManageWbs button click should call onSave() method', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerId'));
