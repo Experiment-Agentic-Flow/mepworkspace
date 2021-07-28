@@ -3,13 +3,9 @@
 </div>
 <div *transloco="let t; read: 'scalesFeature'">
   <div class="col-sm-10 text-right">
-    <dx-button
-      stylingMode="contained"
-      text="{{t('newScales.createScale')}}"
-      type="normal"
-      [width]="120"
-      (onClick)="createScale()">
-    </dx-button>          
+    <button class="btn btn-primary" (click)="createScale()">
+      {{t('newScales.createScale')}}
+    </button>         
   </div>
   <dx-popup [width]="400"
     [height]="400"
