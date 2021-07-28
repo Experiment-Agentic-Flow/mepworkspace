@@ -7,30 +7,17 @@ import { ItemListGridColumnDefinition } from './item-list-grid-column-definition
 import { ItemListGridNaElectricalConfig } from './item-list-grid-na-electrical.config';
 
 describe('ItemListGridNaElectricalConfig', () => {
-  let currencySymbolSubject: ReplaySubject<string>;
   beforeEach(() => {
-    currencySymbolSubject = new ReplaySubject(1);
 
-    const stateServiceStub = <any>{
-      currencySymbol$: currencySymbolSubject.asObservable(),
-    };
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         ItemListGridNaElectricalConfig,
         ItemListGridColumnDefinition,
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: StateService, useValue: () => {} },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
     });
-  });
-
-  it('should provide currency to item list grid for NA Electrical', () => {
-    currencySymbolSubject.next('$m');
-
-    const config = TestBed.inject(ItemListGridNaElectricalConfig);
-
-    expect(config.options.currencySymbol).toEqual('$m');
   });
 
   it('should provide the right columns to item list grid for NA Electrical', () => {

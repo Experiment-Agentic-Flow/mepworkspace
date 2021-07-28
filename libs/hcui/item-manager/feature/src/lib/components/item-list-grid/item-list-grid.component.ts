@@ -5,7 +5,6 @@ import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ItemListGridConfigFactory } from './configuration/item-list-grid-config-factory';
 import { combineLatest, Observable } from 'rxjs';
-import { GroupingService } from '../../services/grouping.service';
 
 @Component({
   selector: 'mep-item-list-grid',
@@ -26,12 +25,9 @@ export class ItemListGridComponent implements OnDestroy, OnInit {
   constructor(
     private stateService: StateService,
     private gridConfigFactory: ItemListGridConfigFactory,
-    private groupingService: GroupingService,
     private itemManagerFacade: ItemManagerFacade
   ) {
     this.itemListParts$ = this.itemManagerFacade.partList$;
-
-    this.groupByColumns$ = this.groupingService.selectedGroupIds$;
   }
 
   ngOnInit() {
@@ -52,7 +48,7 @@ export class ItemListGridComponent implements OnDestroy, OnInit {
         this.setupGridOptions();
 
         if(this.mepGrid?.dxGrid?.instance) {
-          this.mepGrid.dxGrid.instance.repaint();
+          this.mepGrid.dxGrid.instance?.repaint();
         }
       });
   }

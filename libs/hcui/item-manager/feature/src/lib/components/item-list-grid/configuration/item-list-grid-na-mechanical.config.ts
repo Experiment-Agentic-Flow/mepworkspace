@@ -13,12 +13,9 @@ import { ItemListGridColumnDefinition } from './item-list-grid-column-definition
 export class ItemListGridNaMechanicalConfig {
   options: MEPGridOptions;
 
-  constructor(private columnDefinitions: ItemListGridColumnDefinition, private stateService: StateService) {
+  constructor(private columnDefinitions: ItemListGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
-    });
-    this.stateService.currencySymbol$.pipe(take(1)).subscribe((symbol) => {
-      this.options.currencySymbol = symbol;
     });
   }
 

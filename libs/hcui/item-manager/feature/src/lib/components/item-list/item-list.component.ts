@@ -10,9 +10,6 @@ import {
   Origin,
   PartViewModel
 } from '@hcworkspace/hcui/item-manager/data-access';
-import {
-  MEPGridOptions
-} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { dxButtonOptions } from 'devextreme/ui/button';
 import { custom } from 'devextreme/ui/dialog';
@@ -56,9 +53,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   selectedItemId: string;
   sidePanelOpen = false;
   selectedItem: CustomItemFormModel;
-
-  gridOptions: MEPGridOptions;
-  groupByColumns$;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,

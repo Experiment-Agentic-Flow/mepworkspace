@@ -7,16 +7,12 @@ import { StateService } from '../../../application-services/state.service';
 
 describe('ItemListGridColumnDefinition', () => {
   beforeEach(() => {
-    const stateServiceStub = {
-      currencySymbol$: EMPTY,
-    };
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         ItemListGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -37,7 +33,6 @@ describe('ItemListGridColumnDefinition', () => {
         expected: {
           dataField: 'catalogNumber',
           allowEditing: false,
-          allowFiltering: true,
         },
       },
       {
@@ -47,8 +42,6 @@ describe('ItemListGridColumnDefinition', () => {
           allowEditing: false,
           sortIndex: 1,
           sortOrder: 'asc',
-          allowGrouping: true,
-          allowFiltering: true,
         },
       },
       {
@@ -56,7 +49,6 @@ describe('ItemListGridColumnDefinition', () => {
         expected: {
           dataField: 'sizeString',
           allowEditing: false,
-          allowFiltering: true,
         },
       },
       {
@@ -64,7 +56,6 @@ describe('ItemListGridColumnDefinition', () => {
         expected: {
           dataField: 'material',
           allowEditing: false,
-          allowFiltering: true,
         },
       },
       {
@@ -72,7 +63,6 @@ describe('ItemListGridColumnDefinition', () => {
         expected: {
           dataField: 'itemType',
           allowEditing: false,
-          allowFiltering: true,
         },
       },
       {
@@ -80,8 +70,6 @@ describe('ItemListGridColumnDefinition', () => {
         expected: {
           dataField: 'manufacturer',
           allowEditing: false,
-          allowGrouping: true,
-          allowFiltering: true,
         },
       },
       {
@@ -91,8 +79,6 @@ describe('ItemListGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionThreeCell',
           allowEditing: false,
-          allowGrouping: true,
-          allowFiltering: true,
         },
       },
       {
@@ -100,8 +86,6 @@ describe('ItemListGridColumnDefinition', () => {
         expected: {
           dataField: 'pricePer',
           allowEditing: false,
-          allowGrouping: true,
-          allowFiltering: true,
         },
       },
       {
@@ -109,8 +93,6 @@ describe('ItemListGridColumnDefinition', () => {
         expected: {
           dataField: 'quantityIs',
           allowEditing: false,
-          allowGrouping: true,
-          allowFiltering: true,
           width: 'auto'
         },
       },
@@ -119,8 +101,6 @@ describe('ItemListGridColumnDefinition', () => {
         expected: {
           dataField: 'itemSource',
           allowEditing: false,
-          allowGrouping: true,
-          allowFiltering: true,
           visible: false,
         },
       },
