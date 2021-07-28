@@ -1,7 +1,6 @@
 import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
 import * as annotationsActions from './annotations.actions';
-import { Annotation } from '../models/annotation.model';
-import { AnnotationGroup } from '../models/annotation-group.model';
+import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models'; 
 
 describe('Annotations Reducer', () => {
@@ -89,7 +88,7 @@ describe('Annotations Reducer', () => {
 
   describe('updateCurrentAnnotationGroup', () => {
     it('should update the current annotation in state', () => {
-      const mockPayload: Annotation[] = <any>[
+      const annotations: Annotation[] = <any>[
         {
           id: '',
           type: '',
@@ -115,10 +114,20 @@ describe('Annotations Reducer', () => {
           height: 65
         }
       ];
-      const action = annotationsActions.updateCurrentAnnotationGroup(mockPayload);
+      const detailScaleMultiplier = 2.1;
+      const workspaceId = 'work-id';
+
+      const action = annotationsActions.updateCurrentAnnotationGroup({
+        annotations,
+        detailScaleMultiplier,
+        workspaceId,
+      });
       const result: AnnotationsState = annotationsReducer(initialState, action);
+
       expect(result).toBeDefined();
-      expect(result.currentAnnotation.annotations).toEqual([...mockPayload]);
+      expect(result.currentAnnotation.annotations).toEqual([...annotations]);
+      expect(result.currentAnnotation.detailScaleMultiplier).toBe(detailScaleMultiplier);
+      expect(result.currentAnnotation.workspaceId).toBe(workspaceId);
     });
   });
 

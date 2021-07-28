@@ -7,4 +7,5 @@ import { StateService } from '@hcworkspace/canvas';
 })
 export class CanvasStateService extends StateService {
   lcFeatures$ = of(true);
+  lcCopyPasteAnnotations$ = of(true);
 }

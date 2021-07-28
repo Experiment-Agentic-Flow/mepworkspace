@@ -79,7 +79,7 @@ describe('CanvasComponent', () => {
   };
 
   const stateServiceStub: StateService = <any>{
-    get lcFeatures$() { 
+    get lcCopyPasteAnnotations$() { 
       return of(true)
     }
   }
@@ -87,8 +87,12 @@ describe('CanvasComponent', () => {
   let spyResult: any;
 
   beforeEach(() => {
-    spyResult = { lcFeatures$: of(true) };
-    spyOnProperty(stateServiceStub, 'lcFeatures$', 'get').and.callFake(() => spyResult.lcFeatures$);
+    spyResult = {
+      canvasFramework: null,
+      StateService: {
+        lcCopyPasteAnnotations$: of(true),
+      },
+    };
 
     TestBed.configureTestingModule({
       declarations: [CanvasComponent],
@@ -710,14 +714,17 @@ describe('CanvasComponent', () => {
     expect(1).toBe(1);
   })
 
-  it('should not copy the selected annotations using the Ctrl+C keyboard if lcFeatures$ is false', () => {
-    spyResult.lcFeatures$ = of(false);
-    
+  it('should not copy the selected annotations using the Ctrl+C keyboard command if StateService.lcCopyPasteAnnotations$ = false', () => {
+    spyResult.StateService.lcCopyPasteAnnotations$ = of(false);
+
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.keyboard,
       name: CANVAS_CALLBACK.copyAnnotationsCallback,
       data: '',
     };
+    
+    fixture = TestBed.createComponent(CanvasComponent);
+    component = fixture.componentInstance;
 
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
@@ -728,8 +735,8 @@ describe('CanvasComponent', () => {
     expect(annotationClipboardStub.paste).not.toHaveBeenCalled();
   });
 
-  it('should not paste the selected annotations using the Ctrl+V keyboard if lcFeatures$ is false', () => {
-    spyResult.lcFeatures$ = of(false);
+  it('should not paste the selected annotations using the Ctrl+V keyboard command if StateService.lcCopyPasteAnnotations$ = false', () => {
+    spyResult.StateService.lcCopyPasteAnnotations$ = of(false);
 
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.keyboard,
