@@ -11,7 +11,6 @@ describe('ToolsService', () => {
   }
 
   const stateService: StateService = {
-    newCanvasFramework$: of(true),
     lcFeatures$: of(true),
   };
 
@@ -198,17 +197,7 @@ describe('ToolsService', () => {
   });
 
   describe('getCanvasTools()', () => {
-    it('should return a filtered list of tools if using old canvas framework', () => {
-      stateService.newCanvasFramework$ = of(false);
-      const toolsService: ToolsService = TestBed.inject(ToolsService);
-
-      const result = toolsService.getCanvasTools();
-
-      expect(result.length).toEqual(9);
-    });
-
-    it('should return an filtered list of tools if using new canvas framework but not lc features', () => {
-      stateService.newCanvasFramework$ = of(true);
+    it('should return a filtered list of tools if not using lc features', () => {
       stateService.lcFeatures$ = of(false);
       const toolsService: ToolsService = TestBed.inject(ToolsService);
 
@@ -217,8 +206,7 @@ describe('ToolsService', () => {
       expect(result.length).toEqual(10);
     });
 
-    it('should return an unfiltered list of tools if using new canvas framework and lc features', () => {
-      stateService.newCanvasFramework$ = of(true);
+    it('should return an unfiltered list of tools if using lc features', () => {
       stateService.lcFeatures$ = of(true);
       const toolsService: ToolsService = TestBed.inject(ToolsService);
 
@@ -229,7 +217,6 @@ describe('ToolsService', () => {
 
     describe('rectangular workspace', () => {
       it('should define a style label', () => {
-        stateService.newCanvasFramework$ = of(true);
         stateService.lcFeatures$ = of(true);
         const toolsService: ToolsService = TestBed.inject(ToolsService);
 

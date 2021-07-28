@@ -6,6 +6,5 @@ import { StateService } from '@hcworkspace/canvas';
   providedIn: 'root',
 })
 export class CanvasStateService extends StateService {
-  newCanvasFramework$ = of(true);
   lcFeatures$ = of(true);
 }
