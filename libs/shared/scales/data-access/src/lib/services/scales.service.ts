@@ -18,7 +18,6 @@ export class ScalesService {
   }
 
   createScale(scale): Observable<any>{
-    console.log(scale);
     this.http.post(this.env.scalesURI + '/create', {});
     return of(scale.payload);
   }

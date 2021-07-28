@@ -51,10 +51,8 @@ export class ScalesSettingsComponent implements OnInit {
     createdScale.drawingUnitType = scale.drawingLengthUoM.name;
     createdScale.screenunitType = scale.screenLengthUoM.name;
     this.scalesFacade.createScale(createdScale);
-    this.scalesFacade?.scaleCreated$?.subscribe((createdScale: boolean) => {
-      if(createdScale){
-        this.popupVisible = false;
-      }
+    this.scalesFacade.scaleCreated$.subscribe((createdScale: boolean) => {
+      this.popupVisible = false;
     });
   }
 
@@ -64,7 +62,7 @@ export class ScalesSettingsComponent implements OnInit {
   
   createScale(ev){
     this.popupVisible = true;
-    this.newScaleCmp?.createScaleForm?.reset();
+    this.newScaleCmp.createScaleForm.reset();
     this.newScaleCmp.submitted = false;
   }
 }

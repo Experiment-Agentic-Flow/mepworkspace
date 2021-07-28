@@ -1,3 +1,6 @@
+<div id="scales-container" [mepBusy]="!isScalesLoaded$ | async" [mepBusySize]="'large'">
+  <mep-grid id="scalesListGrid" [gridOptions]="gridOptions"></mep-grid>
+</div>
 <div *transloco="let t; read: 'scalesFeature'">
   <div class="col-sm-10 text-right">
     <dx-button
@@ -5,14 +8,11 @@
       text="{{t('newScales.createScale')}}"
       type="normal"
       [width]="120"
-      (onClick)="createScale($event)">
+      (onClick)="createScale()">
     </dx-button>          
   </div>
-  <div id="scales-container" [mepBusy]="!isScalesLoaded$ | async" [mepBusySize]="'large'">
-    <mep-grid id="scalesListGrid" [gridOptions]="gridOptions"></mep-grid>
-  </div>
   <dx-popup [width]="400"
-    [height]="390"
+    [height]="400"
     [showTitle]="true"
     title="{{t('newScales.createScale')}}"
     [dragEnabled]="false"
@@ -20,9 +20,8 @@
     [showCloseButton]="true"
     container=".dx-viewport"
     [(visible)]="popupVisible">
-  <div>
-    <mep-new-scale (createScaleSaved)="onScaleCreated($event)" (createScaleCanceled)="onCreateScaleCanceled()"></mep-new-scale>
-    <!-- *ngIf="isCreateScalePopupVisible$ | async" [scaleViewModel]="scaleViewModel" (saved)="onScaleCreated()" (canceled)="onCreateScaleCanceled()" -->
-  </div>
+    <div>
+      <mep-new-scale (createScaleSaved)="onScaleCreated($event)" (createScaleCanceled)="onCreateScaleCanceled()"></mep-new-scale>
+    </div>
   </dx-popup> 
 </div>
