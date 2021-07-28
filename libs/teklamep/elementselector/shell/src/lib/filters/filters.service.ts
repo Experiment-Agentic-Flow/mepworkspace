@@ -3,34 +3,37 @@
  */
 
 import { Injectable } from '@angular/core';
-import { Observable, Subject, of, EMPTY } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
+import { Observable, of } from 'rxjs';
 
-import { categories, pipeCategories } from '@hcworkspace/teklamep/elementselector/util';
-import { FilterItem, Property } from '@hcworkspace/teklamep/shared/data-access-msds';
-import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
+import {
+  pipeCategories,
+  pipeFittingsCategories,
+  ductCategories,
+  ductFittingsCategories,
+} from '@hcworkspace/teklamep/elementselector/util';
+import { Property } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
-import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
+
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class FiltersService {
-  constructor(private readonly translateService: TranslocoService) {}
+  constructor() {}
 
-  loadCategories(): Observable<any> {
+  loadCategories(discipline: string): Observable<any> {
     let fittingsMap = new Map<string, Property[]>();
-    let defaultFitting: string = null;
-    if (!UserConfig.Category || UserConfig.Category !== UserConfig.PipesCategory) {
-      fittingsMap = categories;
-      const fittingsKey = Array.from(fittingsMap.keys());
-      defaultFitting = fittingsKey[0];
-    } else {
-      fittingsMap = pipeCategories;
-      defaultFitting = UserConfig.Category;
-    }
 
+    if (
+      !UserConfig.Category ||
+      (UserConfig.Category !== UserConfig.PipesCategory)
+    ) {
+      fittingsMap = discipline === UserConfig.PipeDiscipline ? pipeFittingsCategories : ductFittingsCategories;
+    } else {
+      fittingsMap = discipline === UserConfig.PipeDiscipline ? pipeCategories : ductCategories;
+    }
     const categoriesList = Array.from(fittingsMap.keys());
+    const defaultFitting = categoriesList[0];
     return of({ categoriesList, defaultFitting });
   }
 }
