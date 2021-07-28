@@ -60,10 +60,10 @@
     </div>
     <mep-custom-item-grid
       [dataSource]="itemsDataSource"
-      [disableGridEditing]="true"
-      [isShowToolBar]="false"
-      gridStoreKey="add-assembly-custom-item-grid-user-state-"
-      (selectionChange)="onCustomItemSelectionChanged($event)"
+      [isGridEditingDisabled]="true"
+      [isToolbarVisible]="false"
+      gridStoreKey="add-assembly-custom-item-grid"
+      (selectionChanged)="onCustomItemSelectionChanged($event)"
     ></mep-custom-item-grid>
   </ng-template>
 </div>
