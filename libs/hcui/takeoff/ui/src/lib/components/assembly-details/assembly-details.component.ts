@@ -7,18 +7,20 @@ import {
   ChangeDetectionStrategy,
   Output,
   EventEmitter,
+  ViewChild,
 } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
-import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import {  
+import { createGridOptions, MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
   defaultAddToolbarItem,
   defaultDeleteToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, takeWhile } from 'rxjs/operators';
+import { custom } from 'devextreme/ui/dialog';
 
 @Component({
   selector: 'mep-assembly-details',
@@ -27,6 +29,9 @@ import { map } from 'rxjs/operators';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssemblyDetailsComponent implements OnInit, OnChanges {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  isAlive = true;
+
   @Input() userId: string = undefined;
   @Input() assemblyItems: EstimateLineItem[];
   @Input() assemblyQuantity: number;
@@ -36,6 +41,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
 
   @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem>();
   @Output() addAssemblyItemClicked = new EventEmitter<void>();
+  @Output() deleteAssemblyItemClicked = new EventEmitter<EstimateLineItem>();
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
 
@@ -47,7 +53,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
   constructor(private columnDefinitions: AssemblyItemsGridDefinition, private translocoService: TranslocoService) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
-      keyExpr: 'itemId',
+      keyExpr: 'id',
     });
   }
 
@@ -62,6 +68,12 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.columns.find((column) => {
       return column.dataField === this.columnDefinitions.quantity.dataField;
     }).allowEditing = this.isCustomizeAssemblyEnabled;
+
+    this.deselectRow.pipe(takeWhile(() => this.isAlive)).subscribe((deselectRow) => {
+      if (deselectRow) {
+        this.mepGrid?.dxGrid?.instance.deselectAll();
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -72,7 +84,6 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     } else if (changes.assemblyQuantity && this.gridOptions.dataSource) {
       this.gridOptions.dataSource = (<any[]>this.gridOptions.dataSource).map((row) => ({
         ...row,
-        assemblyQuantity: changes.assemblyQuantity.currentValue,
       }));
     }
   }
@@ -96,6 +107,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.noDataText = this.translocoService.translate('estimateTakeoff.addItem.noAssemblyItems');
     this.gridOptions.selection.showRowSelector = true;
+    this.gridOptions.repaintChangesOnly = true;
 
     this.gridOptions.columns.find((column) => {
       return column.dataField === this.columnDefinitions.total.dataField;
@@ -108,13 +120,6 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
       this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar' });
       this.gridOptions.toolbarOptions.visible = true;
       this.gridOptions.toolbarOptions.items = [
-        {
-          ...defaultAddToolbarItem,
-          tooltipText: this.translocoService.translate('estimateTakeoff.addItem.addAssemblyItem'),
-          itemClicked: (action: MEPToolbarItem) => {
-            this.addAssemblyItemClicked.emit();
-          },
-        },
         {
           ...defaultDeleteToolbarItem,
           tooltipText$: this.selectedRows
@@ -133,13 +138,18 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
             .pipe(
               map(
                 (rows) =>
-                  !(rows?.length > 0 && (<any[]>this.gridOptions.dataSource).length > this.minimumAssemblyItemsRequied
-                    ? true
-                    : false)
+                  !(rows?.length > 0 && (<any[]>this.gridOptions.dataSource).length > this.minimumAssemblyItemsRequied)
               )
             ),
           itemClicked: (action: MEPToolbarItem) => {
             this.deleteAssembly(this.selectedRows.value[0]);
+          },
+        },
+        {
+          ...defaultAddToolbarItem,
+          tooltipText: this.translocoService.translate('estimateTakeoff.addItem.addAssemblyItem'),
+          itemClicked: (action: MEPToolbarItem) => {
+            this.addAssemblyItemClicked.emit();
           },
         },
       ];
@@ -149,7 +159,38 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
       this.selectedRows.next(e.selectedRowsData);
     };
   }
+
   deleteAssembly(estimateLineItem: EstimateLineItem) {
-    //to do : Code to handle delete button click
+    const result = custom({
+      title: this.translocoService.translate('estimateTakeoff.addItem.deleteItemFromAssembly'),
+      messageHtml: "<div style='width:320px'></div>",
+      buttons: [
+        {
+          text: this.translocoService.translate('estimateTakeoff.addItem.cancel'),
+          onClick: (e) => {
+            return false;
+          },
+        },
+        {
+          text: this.translocoService.translate('estimateTakeoff.addItem.delete'),
+          elementAttr: { class: 'modal-delete-button' },
+          onClick: (e) => {
+            return true;
+          },
+        },
+      ],
+      showTitle: true,
+    }).show();
+
+    result.then((dialogResult: any) => {
+      if (dialogResult) {
+        this.deleteAssemblyItemClicked.emit(estimateLineItem);
+        this.mepGrid?.dxGrid?.instance.deselectAll();
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.isAlive = false;
   }
 }

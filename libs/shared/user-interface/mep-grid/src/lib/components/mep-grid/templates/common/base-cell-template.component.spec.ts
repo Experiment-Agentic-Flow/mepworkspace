@@ -68,4 +68,12 @@ describe('MEPGridComponent', () => {
       expect(component.showCellNotification(<any>{})).toBeUndefined();
     });
   });
+
+  describe('loadCellLookupData', () => {
+    it('should return loadCellLookupData as undefined if there is no extension method', () => {
+      const fixture = TestBed.createComponent(MockCellTemplate);
+      const component = fixture.componentInstance;
+      expect(component.loadCellLookupData(<any>{})).toBeUndefined();
+    });
+  });
 });

@@ -341,8 +341,7 @@
       "tags": []
     },
     "livecount-e2e": {
-      "tags": [],
-      "implicitDependencies": ["livecount"]
+      "tags": []
     },
     "teklamep-contentbrowser-util": {
       "tags": []
@@ -406,6 +405,12 @@
     },
     "shared-user-interface-mep-toolbar": {
       "tags": ["scope:shared", "type:ui"]
+    },
+    "hcui-projects-feature": {
+      "tags": ["scope:hcui", "type:feature"]
+    },
+    "shared-annotations-model": {
+      "tags": ["scope:shared", "type:model"]
     }
   }
 }

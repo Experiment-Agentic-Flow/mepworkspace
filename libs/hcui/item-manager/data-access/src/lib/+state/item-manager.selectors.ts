@@ -70,8 +70,6 @@ export const getCachedCreateCustomItemData = createSelector(getItemManagerState,
 
 export const getBreadcrumbs = createSelector(getItemManagerState, (state) => state.breadCrumbs);
 
-export const getToolbarItems = createSelector(getItemManagerState, (state) => state.toolbarItems);
-
 export const getHeader = createSelector(getItemManagerState, (state) => state.header);
 
 export const getFavoriteListsLoaded = createSelector(getItemManagerState, (state) => state.favoriteListsLoaded);
@@ -114,7 +112,6 @@ export const itemManagerQuery = {
   getSelectedIsItemList,
   getCachedCreateCustomItemData,
   getBreadcrumbs,
-  getToolbarItems,
   getHeader,
   getFavoriteListsLoaded,
   getCreateCustomItemModalState,

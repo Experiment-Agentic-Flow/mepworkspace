@@ -51,6 +51,7 @@ export class AddTakeoffItemSliderPage {
 
     async enterQuantity(quantity: string): Promise<void> {
         await this.quantity.click();
+        await browser.sleep(2000);
         await this.quantityInputBox.clear();
         await this.quantityInputBox.sendKeys(quantity);
     }

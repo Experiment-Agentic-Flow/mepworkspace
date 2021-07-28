@@ -5267,8 +5267,7 @@
         "e2e": {
           "builder": "@angular-devkit/build-angular:protractor",
           "options": {
-            "protractorConfig": "apps/livecount-e2e/protractor.conf.js",
-            "devServerTarget": "livecount:serve"
+            "protractorConfig": "apps/livecount-e2e/protractor.conf.js"
           },
           "configurations": {
             "production": {
@@ -5972,6 +5971,64 @@
             "karmaConfig": "libs/shared/user-interface/mep-toolbar/karma.conf.js"
           },
           "outputs": ["testreports/shared-user-interface-mep-toolbar"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-projects-feature": {
+      "projectType": "library",
+      "root": "libs/hcui/projects/feature",
+      "sourceRoot": "libs/hcui/projects/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/projects/feature/tsconfig.lib.json",
+              "libs/hcui/projects/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/projects/feature/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/projects/feature/src/test.ts",
+            "tsConfig": "libs/hcui/projects/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/projects/feature/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {}
+    },
+    "shared-annotations-model": {
+      "projectType": "library",
+      "root": "libs/shared/annotations/model",
+      "sourceRoot": "libs/shared/annotations/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/annotations/model/tsconfig.lib.json",
+              "libs/shared/annotations/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/annotations/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/annotations/model/src/test.ts",
+            "tsConfig": "libs/shared/annotations/model/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/annotations/model/karma.conf.js"
+          }
         }
       },
       "schematics": {
