@@ -1,10 +1,10 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormGroup, FormBuilder, AbstractControl, Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog, CustomDialogOptions } from '@hcworkspace/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 
 @Component({
   selector: 'mep-contacts-panel',
@@ -38,6 +38,7 @@ export class ContactsPanelComponent implements OnInit {
   contactForm: FormGroup;
   isOnSubmit: boolean;
   isEdit = false;
+  dialogOptions: CustomDialogOptions;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -183,12 +184,18 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   onDelete() {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation();
-    deleteDialog.then((dialogResult: any) => {
-      if (dialogResult) {
-        this.deleteContact.emit(this.currentSelectedContact.id);
-      }
-    });
+    this.dialogOptions = {
+      title: "Permanently Delete Item?",
+      message: "Changes you made will not be saved",
+      primaryButtonText: "Yes, Delete",
+      secondaryButtonText: "cancel"
+    };
+    // const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    // deleteDialog.then((dialogResult: any) => {
+    //   if (dialogResult) {
+    //     this.deleteContact.emit(this.currentSelectedContact.id);
+    //   }
+    // });
   }
 
   whitespaceValidator(control: AbstractControl) {

@@ -1,0 +1,21 @@
+<dx-popup  
+    [width]="307" 
+    [height]="height" 
+    [showTitle]="true" 
+    [dragEnabled]="false" 
+    [shading]="true"
+    [closeOnOutsideClick]="false" 
+    class="favourite-dx-popup" 
+    [showCloseButton]="true"
+    [(visible)]="dialogOptions" 
+    (onHidden)="onModalHidden($event)"
+    title="{{dialogOptions?.title}}"
+    >
+  <div *dxTemplate="let data of 'content'">
+    <div id="dialog-text">
+      {{ dialogOptions?.message }}
+
+    </div>
+    
+  </div>
+</dx-popup>

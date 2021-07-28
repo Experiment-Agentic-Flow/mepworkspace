@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { DxListModule, DxSelectBoxModule } from 'devextreme-angular';
+import { DxListModule, DxSelectBoxModule, DxPopupModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 
@@ -13,6 +13,7 @@ import { CountrySelectComponent } from './components/country-select/country-sele
 import { AddressComponent } from './components/inputs/address/address.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { ClearButtonDirective } from './components/directives/clear-button.directive';
+import { CustomDialogComponent } from './components/custom-dialog/custom-dialog.component';
 
 @NgModule({
   imports: [
@@ -24,6 +25,7 @@ import { ClearButtonDirective } from './components/directives/clear-button.direc
     TranslocoModule,
     NgSelectModule,
     NgOptionHighlightModule,
+    DxPopupModule
   ],
   exports: [
     NavigationBreadcrumbsComponent,
@@ -32,6 +34,7 @@ import { ClearButtonDirective } from './components/directives/clear-button.direc
     CountrySelectComponent,
     ClearButtonDirective,
     AddressComponent,
+    CustomDialogComponent
   ],
   declarations: [
     NavigationBreadcrumbsComponent,
@@ -41,6 +44,7 @@ import { ClearButtonDirective } from './components/directives/clear-button.direc
     CountrySelectComponent,
     ClearButtonDirective,
     AddressComponent,
+    CustomDialogComponent,
   ],
   entryComponents: [NavigationBreadcrumbsComponent, SelectionGroupingComponent],
 })

@@ -1,0 +1,19 @@
+@import '../../../styles.scss';
+
+::ng-deep .dx-popup-title.dx-toolbar{
+    padding:0px 16px;
+}
+
+::ng-deep .dx-item-content.dx-toolbar-item-content{
+/* H2 */
+
+font-family: $sans-serif;
+font-style: normal;
+font-weight: 600;
+font-size: 18px;
+line-height: 28px;
+/* or 156% */
+
+letter-spacing: 0.0015em;
+text-transform: capitalize;
+}
