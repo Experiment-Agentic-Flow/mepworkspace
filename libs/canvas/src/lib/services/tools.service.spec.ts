@@ -230,7 +230,6 @@ describe('ToolsService', () => {
 
     describe('polygon workspace', () => {
       it('should define a style label', () => {
-        stateService.newCanvasFramework$ = of(true);
         stateService.lcFeatures$ = of(true);
         const toolsService: ToolsService = TestBed.inject(ToolsService);
 
