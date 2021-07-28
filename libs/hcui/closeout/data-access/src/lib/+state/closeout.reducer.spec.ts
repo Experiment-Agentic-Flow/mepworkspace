@@ -5,7 +5,7 @@ import {
   GeneralExpenseLoadError, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, SubLoaded, SubLoadError,
   CreateSubPayloadModelSaved, CreateSubPayloadModelSaveError, FinalPricingLoaded, FinalPricingLoadError, CreateFinalPricingPayloadModelSaved,
   CreateFinalPricingPayloadModelSaveError, BreakdownLoaded, CreateBreakdownPayloadModelSaved, CreateBreakdownPayloadModelSaveError,
-  CreateEquipmentPayloadModelSaveError, UpdateRentalEquipmentPricingModel, CreateSubPayloadModel, UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateTotals, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, LoadTotalLaborFromLineItemSuccess, LoadTotalPriceFromLineItemSuccess, LoadLaborDetailFromLineItemSuccess
+  CreateEquipmentPayloadModelSaveError, UpdateRentalEquipmentPricingModel, CreateSubPayloadModel, UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateTotals, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, LoadTotalLaborFromLineItemSuccess, LoadTotalPriceFromLineItemSuccess, LoadLaborDetailFromLineItemSuccess, UnloadEquipment, UnloadGeneralExpense
 } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer, LaborSection } from './closeout.reducer';
 import {
@@ -191,6 +191,12 @@ describe('Closeout Reducer', () => {
       expect(result.equipmentLoaded).toEqual(false);
     });
 
+    it('UnloadEquipment should set equipmentLoaded to false', () => {
+      const action = new UnloadEquipment();
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.equipmentLoaded).toEqual(false);
+    });
+
     // General expense
     it('GeneralExpenseLoaded should set general expense and generalExpenseLoaded true', () => {
       const ge = createGeneralExpense('DDD');
@@ -216,6 +222,12 @@ describe('Closeout Reducer', () => {
 
     it('CreateGeneralExpensePayloadModelSaveError should set generalExpenseLoaded to false', () => {
       const action = new CreateGeneralExpensePayloadModelSaveError('error');
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.generalExpenseLoaded).toEqual(false);
+    });
+
+    it('UnloadGeneralExpense should set generalExpenseLoaded to false', () => {
+      const action = new UnloadGeneralExpense();
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.generalExpenseLoaded).toEqual(false);
     });

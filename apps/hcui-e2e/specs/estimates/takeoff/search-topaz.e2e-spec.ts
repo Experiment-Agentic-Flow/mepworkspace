@@ -33,17 +33,14 @@ describe('Search Topaz', () => {
     }
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
     await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
-    await browser.sleep(3000);
   });
 
   afterEach(async () => {
     await _itemManagerHelper.Cleanup();
   });
 
-  afterAll(async () => {    
-    await browser.sleep(3000);
+  afterAll(async () => {
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   describe('Manufacturer Search for a parent and child with same name', () => {
@@ -84,9 +81,7 @@ describe('Search Topaz', () => {
       expect(await _newGraphicalTakeoffPage.ReturnManufacturerReturnedValue()).not.toBe(
         SearchTopaz.HubbellIncorporated_HubbellIncorporated
       );
-      expect(await _newGraphicalTakeoffPage.ReturnManufacturerReturnedValue()).toBe(
-        'Hubbell Premise Wiring'
-      );
+      expect(await _newGraphicalTakeoffPage.ReturnManufacturerReturnedValue()).toBe('Hubbell Premise Wiring');
     });
 
     it('should search Topaz for Leviton manufacturer and not find a parent and child with same name Leviton - Leviton', async () => {
@@ -168,9 +163,7 @@ describe('Search Topaz', () => {
       expect(await _newGraphicalTakeoffPage.ReturnManufacturerFilteredNames()).not.toBe(
         SearchTopaz.HubbellIncorporated_HubbellIncorporated
       );
-      expect(await _newGraphicalTakeoffPage.ReturnManufacturerFilteredNames()).toBe(
-        'Hubbell Premise Wiring'
-      );
+      expect(await _newGraphicalTakeoffPage.ReturnManufacturerFilteredNames()).toBe('Hubbell Premise Wiring');
     });
 
     it('should search Topaz for Leviton manufacturer and not find name Leviton - Leviton in the filter list', async () => {

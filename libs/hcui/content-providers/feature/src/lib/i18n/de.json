@@ -62,6 +62,8 @@
     "size": "Abmessung",
     "itemType": "Elementtyp",
     "manufacturer": "Hersteller",
-    "source": "Quelle"
+    "source": "Quelle",
+    "beginYourSearchTextTitle": "Wählen Sie eine Liste aus ",
+    "beginYourSearchTextMessage": "Wählen Sie eine Favoritenliste aus, um die Artikel anzuzeigen, die schnell aus der Liste entfernt werden können"
   }
 }
