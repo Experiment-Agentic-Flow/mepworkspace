@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroup} from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup} from '@hcworkspace/shared/annotations/model';
 import { AnnotationsFacade } from './annotations.facade';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
