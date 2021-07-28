@@ -19,12 +19,12 @@ export class NewScaleComponent implements OnInit {
   constructor( public formBuilder: FormBuilder, private transLoco: TranslocoService ) 
     { 
       this.screenLengths = [ 
-        { label: this.transLoco.translate('scalesFeature.newScales.inches'), name: 'Imperial_Inches'}, 
-        { label: this.transLoco.translate('scalesFeature.newScales.centimeters'), name: 'Metric_Centimeters'}
+        { label: this.transLoco.translate('scalesFeature.newScales.inches'), name: 'Imperial_Inches' }, 
+        { label: this.transLoco.translate('scalesFeature.newScales.centimeters'), name: 'Metric_Centimeters' }
       ];
       this.drawingLengths = [ 
-        { label: this.transLoco.translate('scalesFeature.newScales.feet'), name: 'Imperial_Feet'}, 
-        { label: this.transLoco.translate('scalesFeature.newScales.centimeters'), name: 'Metric_Centimeters'}, {label: this.transLoco.translate('scalesFeature.newScales.meters'), name: 'Metric_Meter'}
+        { label: this.transLoco.translate('scalesFeature.newScales.feet'), name: 'Imperial_Feet' }, 
+        { label: this.transLoco.translate('scalesFeature.newScales.centimeters'), name: 'Metric_Centimeters'}, {label: this.transLoco.translate('scalesFeature.newScales.meters'), name: 'Metric_Meter' }
       ];
     }
     
@@ -35,16 +35,16 @@ export class NewScaleComponent implements OnInit {
   ngOnInit(): void {
     this.createScaleForm = this.formBuilder.group({
       name: ['', Validators.required ],
-      screenLength: ['', [ Validators.required, Validators.min(0.001) ]],
+      screenLength: ['', [Validators.required, Validators.min(0.001)]],
       screenLengthUoM: [null, Validators.required ],
-      drawingLength: ['', [ Validators.required, Validators.min(0.001) ]],
+      drawingLength: ['', [Validators.required, Validators.min(0.001)]],
       drawingLengthUoM: [null, Validators.required ]
     });
   }
 
   onCreateScale(){
-    this.submitted = true
-    if(this.createScaleForm.invalid) return;
+    this.submitted = true;
+    if (this.createScaleForm.invalid) return;
     this.createScaleSaved.emit(this.createScaleForm.value);
   }
 

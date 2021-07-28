@@ -4,7 +4,8 @@
             <div class="form-group col-md-6">
                 <span>
                     <label>{{t('newScales.name')}}<span class="text-danger" *ngIf="createScaleForm.get('name').errors && 
-                        createScaleForm.get('name').hasError('required')">*</span></label>
+                        createScaleForm.get('name').hasError('required')">*</span>
+                    </label>
                     <input type="text" class="form-control" placeholder="{{t('newScales.enterName')}}" formControlName="name">
                 </span>
                 <div *ngIf="submitted && formControls.name.errors" class="text-danger">
@@ -16,7 +17,8 @@
             <div class="form-group col-md-6">
                 <span>
                     <label>{{t('newScales.screenLength')}}<span class="text-danger" *ngIf="createScaleForm.get('screenLength').errors && 
-                        createScaleForm.get('screenLength').hasError('required')">*</span></label>
+                        createScaleForm.get('screenLength').hasError('required')">*</span>
+                    </label>
                     <input type="number" class="form-control" formControlName="screenLength" placeholder="{{t('newScales.enterScreenlength')}}" min="0">
                 </span>
                 <div *ngIf="submitted && formControls.screenLength.errors" class="text-danger">
@@ -27,7 +29,8 @@
              <div class="form-group col-md-6">
                  <span>
                     <label>{{t('newScales.selectUnits')}}<span class="text-danger" *ngIf="createScaleForm.get('screenLengthUoM').errors && 
-                        createScaleForm.get('screenLengthUoM').hasError('required')">*</span></label>
+                        createScaleForm.get('screenLengthUoM').hasError('required')">*</span>
+                    </label>
                      <ng-select
                          [items]="screenLengths"
                          [addTag]="true"
@@ -48,7 +51,8 @@
              <div class="form-group col-md-6">
                  <span>
                     <label>{{t('newScales.drawingLength')}}<span class="text-danger" *ngIf="createScaleForm.get('drawingLength').errors && 
-                        createScaleForm.get('drawingLength').hasError('required')">*</span></label>
+                        createScaleForm.get('drawingLength').hasError('required')">*</span>
+                    </label>
                      <input type="number" class="form-control" formControlName="drawingLength" placeholder="{{t('newScales.enterDrawinglength')}}" min="0">
                  </span>
                  <div *ngIf="submitted && formControls.drawingLength.errors" class="text-danger">
@@ -59,7 +63,8 @@
              <div class="form-group col-md-6">
                  <span>
                     <label>{{t('newScales.selectUnits')}}<span class="text-danger" *ngIf="createScaleForm.get('drawingLengthUoM').errors && 
-                        createScaleForm.get('drawingLengthUoM').hasError('required')">*</span></label>
+                        createScaleForm.get('drawingLengthUoM').hasError('required')">*</span>
+                    </label>
                      <ng-select
                          [items]="drawingLengths"
                          [addTag]="true"

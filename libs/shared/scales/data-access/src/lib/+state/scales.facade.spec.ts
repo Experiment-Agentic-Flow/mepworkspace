@@ -51,8 +51,8 @@ describe('ScalesFacade', () => {
     it('saveSelectedSymbolPointIds should dispatch the action LoadUpdatedSymbolPointIds', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'dispatch');
-      const mockScale = <any>{name: 'first'}
-      const action = ScalesActions.createScale({payload: mockScale});
+      const mockScale = <any>{ name: 'first' };
+      const action = ScalesActions.createScale({ payload: mockScale });
       const subject = TestBed.inject(ScalesFacade);
       subject.createScale(mockScale);
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);

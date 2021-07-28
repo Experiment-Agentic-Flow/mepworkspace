@@ -56,11 +56,11 @@ describe('NewScaleComponent', () => {
         screenUnitType:'',
         drawingLength:0,
         drawingUnitType: ''
-
       };
+      
       component.createScaleForm.patchValue(scale);
       fixture.detectChanges();
-      component.onCreateScale()
+      component.onCreateScale();
       expect(component.submitted).toBeTruthy();
       expect(component.createScaleForm.invalid).toEqual(true);
     });
@@ -73,7 +73,7 @@ describe('NewScaleComponent', () => {
         drawingLength:0.1,
         drawingUnitType: 'feet'
       };
-      
+    
       component.createScaleForm.patchValue(scale);
       spyOnProperty(component.createScaleForm, 'invalid').and.returnValue(false);
       const emitSpy = spyOn(component.createScaleSaved, 'emit').and.callThrough();

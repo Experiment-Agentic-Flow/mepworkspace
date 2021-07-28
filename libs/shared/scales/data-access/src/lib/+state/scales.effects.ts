@@ -34,7 +34,7 @@ export class ScalesEffects {
     switchMap((scale: Scale) => {
       return this.scalesService.createScale(scale).pipe(
         map((data: Scale) => {
-          return ScalesActions.createScalesSuccess({payload: data});
+          return ScalesActions.createScalesSuccess({ payload: data });
         }),
         catchError(_ => {
           return of(

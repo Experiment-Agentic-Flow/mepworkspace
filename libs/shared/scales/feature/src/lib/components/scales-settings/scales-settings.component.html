@@ -3,9 +3,7 @@
 </div>
 <div *transloco="let t; read: 'scalesFeature'">
   <div class="col-sm-10 text-right">
-    <button class="btn btn-primary" (click)="createScale()">
-      {{t('newScales.createScale')}}
-    </button>         
+    <button class="btn btn-primary" (click)="createScale()">{{t('newScales.createScale')}}</button>         
   </div>
   <dx-popup [width]="400"
     [height]="400"
@@ -17,6 +15,7 @@
     container=".dx-viewport"
     [(visible)]="popupVisible" 
     *ngIf="popupVisible">
+    
     <div>
       <mep-new-scale (createScaleSaved)="onScaleCreated($event)" (createScaleCanceled)="onCreateScaleCanceled()"></mep-new-scale>
     </div>
