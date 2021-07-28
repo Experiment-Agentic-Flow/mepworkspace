@@ -151,10 +151,9 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
 
     combineLatest([this.estimatesFacade.selectedEstimate$, this.menuType$])
       .pipe(
-        filter(([selectedEstimate, _]) => !!selectedEstimate),
         takeWhile(() => this.alive)
-      ).subscribe(([selectedEstimate, menuType]) => {
-        if (menuType === MenuType.Estimates) {
+    ).subscribe(([selectedEstimate, menuType]) => {
+        if (selectedEstimate && menuType === MenuType.Estimates) {
           this.title = selectedEstimate.name;
         } else {
           this.title = '';
@@ -176,7 +175,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
   }
 
   loadDxMessages() {
-    let dxLoadMessages = new DxLoadMessages(this.translation.getActiveLang());
+    const dxLoadMessages = new DxLoadMessages(this.translation.getActiveLang());
     //For "Today" button text in dxDateBox control i am overriding with our transloco localization text
     dxLoadMessages.addMessage('dxCalendar-todayButtonText', this.translation.translate('calendar.today'));
 
