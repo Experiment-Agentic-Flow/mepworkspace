@@ -17,6 +17,7 @@
   "cancelButton": "Cancel",
   "deleteButton": "Delete",
   "deleteItem": "Delete Item?",
+  "permanentlyDeleteItem": "Permanently Delete Item?",
   "warningDelete": "This will permanently delete the item",
   "quitEdit": "Quit Editing?",
   "quitCreate": "Quit Creating?",
