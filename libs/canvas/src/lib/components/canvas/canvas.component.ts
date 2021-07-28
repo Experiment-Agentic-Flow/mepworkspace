@@ -11,9 +11,10 @@ import {
   ElementRef,
   AfterViewInit
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK, TOOL_TYPE, COMMAND, CANVAS_CALLBACK_TYPE, MEPCanvas, IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK, TOOL_TYPE, COMMAND, CANVAS_CALLBACK_TYPE, IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
+import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 
 
@@ -23,18 +24,18 @@ import { AnnotationClipboard } from '../../services/annotation.clipboard';
   styleUrls: ['./canvas.component.css']
 })
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
+  private showLiveCountFeatures = false;
+
   // tslint:disable-next-line:no-shadowed-variable
   constructor(
-    @Inject(MEPCanvas) public MEPCanvas: IMEPCanvas,
+    @Inject(CanvasManager) public MEPCanvas: IMEPCanvas,
+    stateService: StateService,
     private translocoService: TranslocoService,
-    private activatedRoute: ActivatedRoute,
     private annotationClipboard: AnnotationClipboard
-  ) {
-    const canvasFramework = this.activatedRoute.snapshot.data.canvasFramework;
-    if (canvasFramework) {
-      this.MEPCanvas = canvasFramework;
-      this.useCanvasFramework = true;
-    }
+  ) { 
+    stateService.lcFeatures$.pipe().subscribe((lcFeatures) => {
+      this.showLiveCountFeatures = lcFeatures;
+    });
   }
 
   @Input() userSettings: any;
@@ -60,8 +61,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   options = null;
   currentViewport = null;
   masterContainerElement;
-
-  private useCanvasFramework: boolean;
 
   // This was being used to get canvas/viewport size however at one point we were getting erroneous height values on resize
   // Now using 'takeoffMasterContainer' div which seems to always have correct dimensions of the canvas
@@ -299,7 +298,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
           }
           break;
         case CANVAS_CALLBACK_TYPE.keyboard:
-          if (this.useCanvasFramework) {
+          if (this.showLiveCountFeatures) {
             if (callbackEvent.name === CANVAS_CALLBACK.copyAnnotationsCallback) {
               this.annotationClipboard.copy(this.MEPCanvas);
             }

@@ -1,7 +1,6 @@
-import { InjectionToken, ValueProvider } from '@angular/core';
 import { Canvas } from 'fabric/fabric-impl';
 
-interface IMEPCanvas {
+export interface IMEPCanvas {
   clearSelection: () => void;
   init: (options: any) => boolean;
   setViewport: (viewport: any, isListExpanded: boolean, centerDrawing: boolean) => void;
@@ -34,11 +33,6 @@ interface IMEPCanvas {
   getActiveCanvas: () => Canvas;
   getActiveDrawingScale: () => any;
   bindObjectDecorations: (objectsToBind?: Array<any>) => void;
-  saveObjects: (objectsToSave: any[], options:any) => void;
+  saveObjects: (objectsToSave: any[], options: any) => void;
   getLastCanvasPointer: () => any;
 }
-
-const MEPCanvas: InjectionToken<IMEPCanvas> = new InjectionToken<IMEPCanvas>('MEPCanvas');
-const MEPCanvasProvider: ValueProvider = { provide: MEPCanvas, useValue: window['MEPCanvas'] };
-
-export { IMEPCanvas, MEPCanvas, MEPCanvasProvider };
