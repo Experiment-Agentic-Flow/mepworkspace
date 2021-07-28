@@ -167,6 +167,7 @@ describe('CustomItemGridComponent', () => {
     it('should provide a storage key for saving grid state that is unique for the user and the custom item grid', () => {
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
+      stateservice.isEditCustomItemsEnabled$ = of(true);
       stateservice.userId$ = of('user-id-1');
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
@@ -194,15 +195,16 @@ describe('CustomItemGridComponent', () => {
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
       stateservice.userId$ = of('user-id-1');
+      stateservice.isEditCustomItemsEnabled$ = of(true);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = <any>{};
       component.deselectRow = of(false);
-      component.gridStoreKey = 'sampleKey-';
+      component.gridStoreKey = 'sampleKey';
 
       fixture.detectChanges();
 
-      expect(component.gridOptions.stateStoring.storageKey).toEqual('sampleKey-user-id-1');
+      expect(component.gridOptions.stateStoring.storageKey).toEqual('sampleKey-user-state-user-id-1');
     });
   });
 
@@ -248,7 +250,7 @@ describe('CustomItemGridComponent', () => {
     expect(grid.component.cancelEditData).toHaveBeenCalled();
   });
 
-  it('should emit selectionChange when  grid row selection changed', () => {
+  it('should emit selectionChanged when  grid row selection changed', () => {
     const stateservice = TestBed.inject(StateService);
     stateservice.contentViewType$ = of(ContentViewType.UK);
     const fixture = TestBed.createComponent(CustomItemGridComponent);
@@ -257,34 +259,34 @@ describe('CustomItemGridComponent', () => {
     component.deselectRow = of(false);
     fixture.detectChanges();
 
-    spyOn(component.selectionChange, 'emit');
+    spyOn(component.selectionChanged, 'emit');
     component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] });
 
-    expect(component.selectionChange.emit).toHaveBeenCalledWith([{ id: 1 }]);
+    expect(component.selectionChanged.emit).toHaveBeenCalledWith([{ id: 1 }]);
   });
 
   describe('Grid toolbar items', () => {
-    it('should be visible while isShowToolBar is true ', () => {
+    it('should be visible while isToolbarVisible is true ', () => {
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = <any>{};
       component.deselectRow = of(false);
-      component.isShowToolBar = true;
+      component.isToolbarVisible = true;
       fixture.detectChanges();
 
       expect(component.gridOptions.toolbarOptions.visible).toBeTruthy();
     });
 
-    it('should NOT be visible while isShowToolBar is false ', () => {
+    it('should NOT be visible while isToolbarVisible is false ', () => {
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = <any>{};
       component.deselectRow = of(false);
-      component.isShowToolBar = false;
+      component.isToolbarVisible = false;
       fixture.detectChanges();
 
       expect(component.gridOptions.toolbarOptions.visible).toBeFalsy();
@@ -389,7 +391,7 @@ describe('CustomItemGridComponent', () => {
   });
 
   describe('Custom Grid', () => {
-    it('should allow cell level editing while isAddSelectedCustomItemToAsembly is false and isEditCustomItemsEnabled', () => {
+    it('should allow cell level editing while isGridEditingDisabled is false and isEditCustomItemsEnabled', () => {
       const columnList: any = [
         {
           dataField: 'catalogNumber',
@@ -410,8 +412,9 @@ describe('CustomItemGridComponent', () => {
       const component = fixture.componentInstance;
       component.dataSource = <any>{};
       component.deselectRow = of(false);
-      component.disableGridEditing = false;
+      component.isGridEditingDisabled = false;
       stateservice.isEditCustomItemsEnabled$ = of(true);
+      stateservice.userId$ = of('user1');
       component.gridOptions.columns = columnList;
       fixture.detectChanges();
 
@@ -420,7 +423,7 @@ describe('CustomItemGridComponent', () => {
       });
     });
 
-    it('should NOT allow cell level editing while isAddSelectedCustomItemToAsembly is false and isEditCustomItemsEnabled is false', () => {
+    it('should NOT allow cell level editing while isGridEditingDisabled is false and isEditCustomItemsEnabled is false', () => {
       const columnList: any = [
         {
           dataField: 'catalogNumber',
@@ -441,7 +444,8 @@ describe('CustomItemGridComponent', () => {
       const component = fixture.componentInstance;
       component.dataSource = <any>{};
       component.deselectRow = of(false);
-      component.disableGridEditing = false;
+      component.isGridEditingDisabled = false;
+      stateservice.userId$ = of('user1');
       stateservice.isEditCustomItemsEnabled$ = of(false);
       component.gridOptions.columns = columnList;
       fixture.detectChanges();
@@ -451,7 +455,7 @@ describe('CustomItemGridComponent', () => {
       });
     });
 
-    it('should NOT allow cell level editing while isAddSelectedCustomItemToAsembly is true and isEditCustomItemsEnabled is true', () => {
+    it('should NOT allow cell level editing while isGridEditingDisabled is true and isEditCustomItemsEnabled is true', () => {
       const columnList: any = [
         {
           dataField: 'catalogNumber',
@@ -472,7 +476,7 @@ describe('CustomItemGridComponent', () => {
       const component = fixture.componentInstance;
       component.dataSource = <any>{};
       component.deselectRow = of(false);
-      component.disableGridEditing = true;
+      component.isGridEditingDisabled = true;
       stateservice.isEditCustomItemsEnabled$ = of(false);
       component.gridOptions.columns = columnList;
       fixture.detectChanges();

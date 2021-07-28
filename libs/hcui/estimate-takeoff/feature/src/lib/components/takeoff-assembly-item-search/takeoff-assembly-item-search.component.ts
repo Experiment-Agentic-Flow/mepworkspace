@@ -98,8 +98,8 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
     return ToolbarOptions;
   }
 
-  onCustomItemSelectionChanged($event) {
-    this.selectedCustomItems = $event;
+  onCustomItemSelectionChanged(selectedItems: EstimateLineItem[]) {
+    this.selectedCustomItems = selectedItems;
   }
   ngOnDestroy(): void {
     this.isAlive = false;
