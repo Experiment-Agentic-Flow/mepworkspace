@@ -815,6 +815,7 @@
       "polygon": "Polygon",
       "dimension": "Dimension",
       "rectangleWorkspace": "Rectangular Workspace",
+      "polygonWorkspace": "Polygon Workspace",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",
@@ -1051,6 +1052,7 @@
     "perimeter": "Perimeter",
     "area": "Area",
     "rectangleWorkspaceLabel": "Workspace",
+    "polygonWorkspaceLabel": "Polygon Workspace",
     "stickyNoteText": "Enter your note",
     "copy-paste": {
       "rulesWarningMessages": {
