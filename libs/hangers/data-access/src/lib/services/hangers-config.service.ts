@@ -13,7 +13,7 @@ import { HangersConfigServiceProvider } from './hangers-config-service-provider'
   providedIn: 'root'
 })
 export class HangersConfigService extends HangersConfigServiceProvider {
-  constructor(private http: HttpClient, private route: ActivatedRoute) {
+  constructor(private http: HttpClient) {
     super();
   }
 

@@ -44,12 +44,24 @@ describe('HangersConfigService', () => {
   describe('isAvailable', () => {
     it('should be true', () => {
       const subject = TestBed.inject(ClientController);
-      const controller = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-      spyOn(controller, 'messageHandlerAvailable').and.callFake(() => true);
+      const messageService = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
+      spyOn(messageService, 'messageHandlerAvailable').and.callFake(() => true);
 
       const res = subject.isAvailable();
 
       expect(res).toEqual(true);
+    });
+  });
+
+  describe('applyModel', () => {
+    it('should send Request', () => {
+      const subject = TestBed.inject(ClientController);
+      const messageService = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
+      const spyMessageService = spyOn(messageService, 'sendRequest');
+
+      subject.applyModel();
+
+      expect(spyMessageService).toHaveBeenCalledTimes(1);
     });
   });
 });

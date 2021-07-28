@@ -16,13 +16,12 @@ export class HangerURLProvider extends URLProvider {
   }
 
   public getURL(): string {
-    // let url: string = null;
+    let url: string = null;
  
-    //   this.store.select(getPlatformURL).subscribe((value: string) => {
-    //     url = value;
-    //   });
+      this.store.select(getPlatformURL).subscribe((value: string) => {
+        url = value;
+      });
 
-    // return url;
-    return "https://localhost:44367/calculation/api/v1";
+    return url;
   }
 }

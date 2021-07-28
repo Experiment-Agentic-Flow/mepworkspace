@@ -102,4 +102,74 @@ describe('Hangers Start Distribution Effects Tests', () => {
     );
   });
 
+  it('startDistribution should dispatch startDistributionCanceled', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersStartEffects>(
+        HangersStartEffects
+    );
+    const service = TestBed.inject<HangersUiClientService>(
+        HangersUiClientService
+    );
+    const expectedTicket: Ticket = {
+      id: 'abc',
+      status: 'a',
+      job: '',
+      propertySet: null
+    };
+
+    spyOn(service, 'startDistribution').and.callFake(() =>
+     of(expectedTicket)
+    );
+
+    const action = startActions.StartDistribution({});
+
+    const store = TestBed.inject<MockStore>(MockStore);
+    store.setState({
+      hangers: {
+        progressStatus: 'Cancel',
+      }
+    });
+
+    // Act
+    actions = hot('a', { a: action });
+
+    // Assert
+    expect(effects.startDistribution).toBeObservable(
+      hot('b', {
+        b: startActions.StartDistributionCanceled()
+      })
+    );
+  });
+
+  it('startDistribution should call catchError', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersStartEffects>(HangersStartEffects);
+
+    const service = TestBed.inject<HangersUiClientService>(
+      HangersUiClientService
+    );
+
+    spyOn(service, 'startDistribution').and.callFake(() => { throw new Error('Test error'); });
+
+    const action = startActions.StartDistribution({});
+
+    const store = TestBed.inject<MockStore>(MockStore);
+    store.setState({
+      hangers: {
+        progressStatus: '',
+      }
+    });
+
+    // Act
+    actions = hot('a', { a: action });
+
+      effects.startDistribution.subscribe(() => {
+      // Assert
+      expect(effects.startDistribution).toBeObservable(
+        hot('-a', {
+          a: startActions.StartDistributionCanceled()
+        })
+      );
+    });
+  });
 });
