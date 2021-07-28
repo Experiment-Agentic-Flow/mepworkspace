@@ -19,7 +19,8 @@
     [closeOnOutsideClick]="false"
     [showCloseButton]="true"
     container=".dx-viewport"
-    [(visible)]="popupVisible">
+    [(visible)]="popupVisible" 
+    *ngIf="popupVisible">
     <div>
       <mep-new-scale (createScaleSaved)="onScaleCreated($event)" (createScaleCanceled)="onCreateScaleCanceled()"></mep-new-scale>
     </div>

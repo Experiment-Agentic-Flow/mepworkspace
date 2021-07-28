@@ -51,7 +51,6 @@ export class NewScaleComponent implements OnInit {
   onClose(){
     this.submitted = false;
     this.createScaleCanceled.emit();
-    this.createScaleForm.reset();
   }
 
 }

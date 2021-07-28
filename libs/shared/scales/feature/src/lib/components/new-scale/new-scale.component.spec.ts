@@ -6,7 +6,6 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxButtonModule } from 'devextreme-angular';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
-
 describe('NewScaleComponent', () => {
   let component: NewScaleComponent;
   let fixture: ComponentFixture<NewScaleComponent>;
@@ -14,7 +13,7 @@ describe('NewScaleComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, NgSelectModule, DxButtonModule, ReactiveFormsModule, FormsModule, TranslocoLocaleModule],
-      declarations: [ NewScaleComponent ],
+      declarations: [ NewScaleComponent],
       providers: [  FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
@@ -41,12 +40,10 @@ describe('NewScaleComponent', () => {
   });
 
   describe('onClose', () => {
-    it('should call form reset and submitted to be false', () => {
-      const resetSpy = spyOn(component.createScaleForm, 'reset').and.callThrough();
+    it('should call createScaleCanceled emit and submitted to be false', () => {
       const emitSpy = spyOn(component.createScaleCanceled, 'emit').and.callThrough();
       component.onClose();
       expect(component.submitted).toBeFalsy();
-      expect(resetSpy).toHaveBeenCalled();
       expect(emitSpy).toHaveBeenCalled();
     });
   });
