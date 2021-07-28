@@ -41,8 +41,12 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
   const closeoutFacadeStub: CloseoutFacade = <any>{
     saveEquipment() {},
     loadEquipment() {},
+    unloadEquipment(){},
     get equipment$() {
       return of();
+    },
+    get loadedEquipment$() {
+      return of(true);
     },
   };
 
@@ -123,6 +127,19 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
     expect(component.equipmentState).toEqual(rentalEquipmentModelMock);
   });
 
+  it('should not set rental equipment model with what is coming from the state when loadedEquipment is false', () => {
+    const fixture = TestBed.createComponent(EstimateCloseoutRentalEquipmentComponent);
+    const component = fixture.componentInstance;
+
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+    spyOnProperty(closeoutFacade, 'loadedEquipment$').and.returnValue(of(false));
+
+    fixture.detectChanges();
+
+    expect(component.updatedEquipmentPayload).toBeUndefined();
+    expect(component.equipmentState).toBeUndefined();
+  });
+
   it('should set currency symbol with what is coming from the state', () => {
     const expectedCurrencySymbol = '$';
     jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
@@ -160,6 +177,19 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
     component.ngOnDestroy();
 
     expect(component.alive).toEqual(false);
+  });
+
+  it('ngOnDestroy() should call unloadEquipment', () => {
+    const fixture = TestBed.createComponent(EstimateCloseoutRentalEquipmentComponent);
+    const component = fixture.componentInstance;
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+    const unloadSpy = spyOn(closeoutFacade, 'unloadEquipment');
+
+    fixture.detectChanges();
+
+    component.ngOnDestroy();
+
+    expect(unloadSpy).toHaveBeenCalled();
   });
 
   describe('handleEquipmentChange', () => {
