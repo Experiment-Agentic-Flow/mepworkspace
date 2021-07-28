@@ -247,6 +247,30 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       const customItemComponent = fixture.debugElement.query(By.directive(CustomItemGridComponent));
       expect(customItemComponent).toBeNull();
     });
+
+    it('should show the custom item component with inputs add-assembly-custom-item-grid for gridstorekey, true for isGridEditingDisabled and false for isToolbarVisible when custom item tab clicked', () => {
+      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      fixture.detectChanges();
+      const takeoffToolbar = fixture.debugElement
+        .query(By.directive(TakeoffToolbarComponent))
+        .injector.get(TakeoffToolbarComponent);
+      takeoffToolbar.addCustomItemClicked.emit(ToolbarOptions.CustomItem);
+      fixture.detectChanges();
+
+      const customItemComponent = fixture.debugElement.query(By.directive(CustomItemGridComponent));
+
+      expect((customItemComponent.nativeElement as HTMLElement).getAttribute('gridstorekey')).toEqual(
+        'add-assembly-custom-item-grid'
+      );
+
+      expect(
+        (customItemComponent.nativeElement as HTMLElement).getAttribute('ng-reflect-is-grid-editing-disabled')
+      ).toEqual('true');
+
+      expect((customItemComponent.nativeElement as HTMLElement).getAttribute('ng-reflect-is-toolbar-visible')).toEqual(
+        'false'
+      );
+    });
   });
 
   describe('clickOnOutsideOfSliderPanel', () => {
