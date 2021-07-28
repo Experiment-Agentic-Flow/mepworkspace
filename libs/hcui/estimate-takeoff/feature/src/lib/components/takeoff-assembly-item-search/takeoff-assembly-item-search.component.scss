@@ -91,14 +91,14 @@
     width: 100%;
     justify-content: flex-end;
   }
-  .custom-items-search-panel div
-  {
+  .custom-items-search-panel div {
     margin: 8px;
   }
-  .action-item
-  {
+  .action-item {
     min-width: 100px;
     margin-left: 6px;
   }
+  .assembly-item-search-panel mep-custom-item-grid .custom-item-grid-container {
+    height: calc(100% - 48px) !important;
+  }
 }
-
