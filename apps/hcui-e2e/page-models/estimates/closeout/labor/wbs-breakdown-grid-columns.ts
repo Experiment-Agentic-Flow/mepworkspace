@@ -32,3 +32,12 @@ export const WBSBreakdownUSElectricalGridColumns: WBSBreakdownGridColumns = {
     GlobalAdjHours: 'globalAdjHoursDisplay',
     TotalWorkBreakdownHours: 'totalHours'
 }
+
+export const WBSBreakdownUSMechanicalGridColumns: WBSBreakdownGridColumns = {
+    WorkBreakdown: 'workBreakdown',
+    InitialHours: 'initialHours',
+    WorkBreakdownFactor: 'factor',
+    WorkBreakdownAdjHours: 'adjHoursDisplay',
+    GlobalAdjHours: 'globalAdjHoursDisplay',
+    TotalWorkBreakdownHours: 'totalHours'
+}

@@ -10,7 +10,6 @@ import { drawingRoutes, DrawingsResolver } from '@hcworkspace/hcui/drawings/feat
 import { CustomerGuard } from './services/guards/customer.guard';
 import { ROUTE_PATHS } from './app.constants';
 import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/annotations/feature';
-import { settingsRoutes } from '@hcworkspace/shared/settings/feature'
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { CanvasFrameworkResolver } from '@hcworkspace/canvas';
 
@@ -56,7 +55,8 @@ const routes: Routes = [
   },
   {
     path: 'graphical-takeoff/settings',
-    children: [ ...settingsRoutes ],
+    loadChildren: () => 
+      import('@hcworkspace/shared/settings/feature').then((m) => m.SharedSettingsFeatureModule),
     data: { featureFlagGuard: { name: 'TruEst_LC_Settings',redirectTo: ROUTE_PATHS.ESTIMATES } },
     canActivate: [ MepAuthenticateGuard, FeatureFlagGuard ]
   },

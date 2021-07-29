@@ -5978,6 +5978,70 @@
           "style": "scss"
         }
       }
+    }, 
+    "shared-scales-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/scales/data-access",
+      "sourceRoot": "libs/shared/scales/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/scales/data-access/tsconfig.lib.json",
+              "libs/shared/scales/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/scales/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/scales/data-access/src/test.ts",
+            "tsConfig": "libs/shared/scales/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/scales/data-access/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-scales-data-access"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-scales-feature": {
+      "projectType": "library",
+      "root": "libs/shared/scales/feature",
+      "sourceRoot": "libs/shared/scales/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/scales/feature/tsconfig.lib.json",
+              "libs/shared/scales/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/scales/feature/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/scales/feature/src/test.ts",
+            "tsConfig": "libs/shared/scales/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/scales/feature/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-scales-feature"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
     },
     "hcui-projects-feature": {
       "projectType": "library",
@@ -6005,6 +6069,37 @@
         }
       },
       "schematics": {}
+    },
+    "shared-annotations-model": {
+      "projectType": "library",
+      "root": "libs/shared/annotations/model",
+      "sourceRoot": "libs/shared/annotations/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/annotations/model/tsconfig.lib.json",
+              "libs/shared/annotations/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/annotations/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/annotations/model/src/test.ts",
+            "tsConfig": "libs/shared/annotations/model/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/annotations/model/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
     }
   },
   "cli": {

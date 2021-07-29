@@ -33,6 +33,8 @@ export class AddTakeoffItemSliderPage {
     assemblyDescription = element(by.id('itemDescription'));
     assemblyDescriptionTitle = this.assemblyDescription.element(by.css('div[class="takeoff-item-detail-title"]'));
     assemblyDescriptionContent = this.assemblyDescription.element(by.css('div[class="takeoff-item-detail-content"]'));
+    size = element(by.css('#sizeSelect .ng-input'));
+    selectSizeTwoFromDropdown = element(by.id('sizeSelect')).all(by.css('div[class="ng-option"]')).get(0);
     quantity = element(by.id('quantityInput-takeoff-add-item'));
     quantityInputBox = this.quantity.element(by.css('input[class="dx-texteditor-input"]'));
     workBreakdown = element(by.id('workBreakdownSelection'));
@@ -60,6 +62,12 @@ export class AddTakeoffItemSliderPage {
         await new EventHandler().Click(this.workBreakdownInputBox);
         await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(this.workBreakdownInputBox, 10000);
         await new EventHandler().sendKeys(workBreakdown+protractor.Key.ENTER,this.workBreakdownInputBox);
+    }
+
+    async selectSize(size: string): Promise<void> {
+        await new EventHandler().Click(this.size);
+        await browser.sleep(1000);
+        await new EventHandler().Click(this.selectSizeTwoFromDropdown);
     }
 
     async clickCommitButton(): Promise<void> {
