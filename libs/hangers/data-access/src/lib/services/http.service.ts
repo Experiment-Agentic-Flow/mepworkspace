@@ -8,11 +8,9 @@ import { HttpRequest, HttpMethod } from '../models/http-request.model';
 import { Observable } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class HttpService {
-  private baseUrl: string;
-  private url: any;
   constructor(private httpClient: HttpClient) {}
 
   public executeRequest<T>(request: HttpRequest): Observable<T> {
