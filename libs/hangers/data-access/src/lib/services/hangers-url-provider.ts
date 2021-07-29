@@ -17,13 +17,13 @@ export class HangerURLProvider extends URLProvider {
 
   public getURL(): string {
     let url: string = null;
- 
-      this.store
+
+    this.store
       .select(getHangersState)
       .pipe(take(1))
-      .subscribe(s => (url = s.platformURL));
+      .subscribe((s) => (url = s.platformURL));
 
     //return url;
-    return "https://cloud.dev.api.trimblecloud.com/networkcalculations/platform/1.0";
+    return 'https://cloud.dev.api.trimblecloud.com/networkcalculations/platform/1.0';
   }
 }
