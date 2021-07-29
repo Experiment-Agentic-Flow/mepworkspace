@@ -3,7 +3,7 @@
         <div class="row">
             <div class="form-group col-md-6">
                 <span>
-                    <label>{{t('newScales.name')}}<span class="text-danger" *ngIf="createScaleForm.get('name').errors && 
+                    <label>{{t('newScales.name')}}<span class="text-danger" *ngIf="createScaleForm.get('name').errors &&
                         createScaleForm.get('name').hasError('required')">*</span>
                     </label>
                     <input type="text" class="form-control" placeholder="{{t('newScales.enterName')}}" formControlName="name">
@@ -16,7 +16,7 @@
         <div class="row">
             <div class="form-group col-md-6">
                 <span>
-                    <label>{{t('newScales.screenLength')}}<span class="text-danger" *ngIf="createScaleForm.get('screenLength').errors && 
+                    <label>{{t('newScales.screenLength')}}<span class="text-danger" *ngIf="createScaleForm.get('screenLength').errors &&
                         createScaleForm.get('screenLength').hasError('required')">*</span>
                     </label>
                     <input type="number" class="form-control" formControlName="screenLength" placeholder="{{t('newScales.enterScreenlength')}}" min="0">
@@ -28,16 +28,13 @@
              </div>
              <div class="form-group col-md-6">
                  <span>
-                    <label>{{t('newScales.selectUnits')}}<span class="text-danger" *ngIf="createScaleForm.get('screenLengthUoM').errors && 
+                    <label>{{t('newScales.selectUnits')}}<span class="text-danger" *ngIf="createScaleForm.get('screenLengthUoM').errors &&
                         createScaleForm.get('screenLengthUoM').hasError('required')">*</span>
                     </label>
                      <ng-select
                          [items]="screenLengths"
                          [addTag]="true"
                          [selectOnTab]="true"
-                         addTagText=""
-                         formControlName="screenLengthUoM"
-                         name="Units"
                          class="disable-arrow disable-dropdown"
                          [clearable]="false"
                          placeholder="Units"
@@ -50,7 +47,7 @@
              </div>
              <div class="form-group col-md-6">
                  <span>
-                    <label>{{t('newScales.drawingLength')}}<span class="text-danger" *ngIf="createScaleForm.get('drawingLength').errors && 
+                    <label>{{t('newScales.drawingLength')}}<span class="text-danger" *ngIf="createScaleForm.get('drawingLength').errors &&
                         createScaleForm.get('drawingLength').hasError('required')">*</span>
                     </label>
                      <input type="number" class="form-control" formControlName="drawingLength" placeholder="{{t('newScales.enterDrawinglength')}}" min="0">
@@ -62,7 +59,7 @@
              </div>
              <div class="form-group col-md-6">
                  <span>
-                    <label>{{t('newScales.selectUnits')}}<span class="text-danger" *ngIf="createScaleForm.get('drawingLengthUoM').errors && 
+                    <label>{{t('newScales.selectUnits')}}<span class="text-danger" *ngIf="createScaleForm.get('drawingLengthUoM').errors &&
                         createScaleForm.get('drawingLengthUoM').hasError('required')">*</span>
                     </label>
                      <ng-select
@@ -83,19 +80,14 @@
                  </span>
             </div>
         </div>
-        <div class="buttons-section row">
-            <span class="col-md-12">
-                <div class="scale-button pull-right">
-                    <button class="btn btn-primary" (click)="onCreateScale($event)">
-                        {{t('newScales.create')}}
-                    </button>  
-                </div>
-                <div class="scale-button pull-right">
-                    <button class="btn btn-secondary" (click)="onClose($event)">
-                      {{t('newScales.cancel')}}
-                    </button>  
-                </div>
-            </span>
+        <div class="buttons-section">
+          <button class="btn btn-secondary" (click)="onClose($event)">
+            {{t('newScales.cancel')}}
+          </button>
+
+          <button class="btn btn-primary" (click)="onCreateScale($event)">
+                {{t('newScales.create')}}
+          </button>
         </div>
     </form>
 </div>

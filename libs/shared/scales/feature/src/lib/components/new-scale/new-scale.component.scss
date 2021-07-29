@@ -1,9 +1,16 @@
-.new-scale{
+@import 'trimbleThemes/hcui/theme.scss';
+
+.new-scale {
+  font-size: 1.2em;
+
     .buttons-section{
-        .scale-button{
-            margin: 10px;
-            float: right;
-        }
+      margin-top: 25px;
+      display: flex;
+      justify-content: flex-end;
+
+      button{
+        margin-left: 12px !important;
+      }
     }
     input::-webkit-outer-spin-button,
     input::-webkit-inner-spin-button {
