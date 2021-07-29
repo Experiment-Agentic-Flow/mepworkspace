@@ -42,7 +42,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItemWith0Labor);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.IGH, '4503856', '10.00');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.IGH, '10343700', '10.00');
-            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await new NavigationHelper().NavigateToSummary();
             await new AddGroupingContainerPage().groupByColumn(SummaryGroupByColumns.Manufacturer);
         })
 
@@ -114,7 +114,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItem2);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Luckins, 'ACONLED/FBEND', '34.00');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Luckins, 'EPB110010', '34.00');
-            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await new NavigationHelper().NavigateToSummary();
             await new AddGroupingContainerPage().groupByColumn(SummaryGroupByColumns.ItemType);
             await browser.sleep(3000);
         })
@@ -182,7 +182,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel 4 x Beam Clamp + Bolt + Washer', '2.00');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, 'BH-502', '10.00');
-            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await new NavigationHelper().NavigateToSummary();
             await new AddGroupingContainerPage().groupByColumn(SummaryGroupByColumns.Supplier);
             await browser.sleep(3000);
         })
@@ -228,7 +228,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, 'Fourth Bend SocketxSocket', '10.00', undefined, '2');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, 'DI C153 Reducer MJxLEB', '10.00', undefined, '8x4');
-            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await new NavigationHelper().NavigateToSummary();
             await new AddGroupingContainerPage().groupByColumn(SummaryGroupByColumns.Supplier);
             await browser.sleep(3000);
         })

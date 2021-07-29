@@ -8,54 +8,80 @@ export class MenuPage {
 
   EventHandler: EventHandler;
 
-  BackToEstimatesLink = element(by.id('btnBackEstimates'));
-  CloseoutLink = element(by.id('closeout-link'));
-  DrawingsLink = element(by.id('Drawings'));
-  ItemsLlink = element(by.css('[ng-reflect-router-link="//item"]'));
-  SignOutLink = element(by.id('user'));
-  SummaryLink = element(by.id('summary-link'));
-  SystemsLink = element(by.id('Systems'));
-  TakeoffLink = element(by.id('takeoff-link'));
-  TicksheetLink = element(by.css('[ng-reflect-router-link="//ticksheet"]'));
-  ViewAllEstimatesLine = element(by.css('[ng-reflect-router-link="/estimates"]'));
+  EstimatesMenu = element(by.id('menuEstimates'));
+  DrawingsMenu = element(by.id('menuDrawings'));
+  TakeoffMenu = element(by.id('menuEstimateTakeoff'));
+  SummaryMenu = element(by.id('menuSummary'));
+  CloseoutMenu = element(by.id('menuCloseout'));
+  LaborMenu = element(by.id('menuLabor'));
+  RentalEquipmentMenu = element(by.id('menuRentalEquipment'));
+  GeneralExpensesMenu = element(by.id('menuGeneralExpenses'));
+  SubContractorsMenu = element(by.id('menuSubContractors'));
+  FinalPricingMenu = element(by.id('menuFinalPricing'));
+  MyContentMenu = element(by.id('menuMycontent'));
+  ContactsMenu = element(by.id('menuContacts'));
+  BackToLaborButton = element(by.id('btnBackToLabor'));
+  NavigationHamburger = element(by.id('topNavigationHamburger'));
 
-  public async ClickDrawingsLink() {
-    await this.EventHandler.Click(this.DrawingsLink);
+
+  public async ClickMenu(menuname: string) {
+    await this.EventHandler.Click(element(by.id('menu'+menuname)));
   }
 
-  public async ClickSystemsLink() {
-    await this.EventHandler.Click(this.SystemsLink);
+  public async ClickNavigationHamburger() {
+    await this.EventHandler.Click(this.NavigationHamburger);
   }
 
-  public async ClickTakeoffLink() {
-    await this.EventHandler.Click(this.TakeoffLink);
+  public async ClickEstimatesMenu() {
+    await this.EventHandler.Click(this.EstimatesMenu);
+  }
+  
+  public async ClickDrawingsMenu() {
+    await this.EventHandler.Click(this.DrawingsMenu);
   }
 
-  public async ClickTicksheetLink() {
-    await this.EventHandler.Click(this.TicksheetLink);
+  public async ClickTakeoffMenu() {
+    await this.EventHandler.Click(this.TakeoffMenu);
   }
 
-  public async ClickCloseoutLink() {
-    await this.EventHandler.Click(this.CloseoutLink);
+  public async ClickSummaryMenu() {
+    await this.EventHandler.Click(this.SummaryMenu);
   }
 
-  public async ClickItemsLlink() {
-    await this.EventHandler.Click(this.ItemsLlink);
+  public async ClickCloseoutMenu() {
+    await this.EventHandler.Click(this.CloseoutMenu);
   }
 
-  public async ClickBackToEstimatesLink() {
-    await this.EventHandler.Click(this.BackToEstimatesLink);
+  public async ClickLaborMenu() {
+    await this.EventHandler.Click(this.LaborMenu);
   }
 
-  public async ClickSignOutLink() {
-    await this.EventHandler.Click(this.SignOutLink);
+  public async ClickRentalEquipmentMenu() {
+    await this.EventHandler.Click(this.RentalEquipmentMenu);
   }
 
-  public async ClickViewAllEstimatesLine() {
-    await this.EventHandler.Click(this.ViewAllEstimatesLine);
+  public async ClickGeneralExpensesMenu() {
+    await this.EventHandler.Click(this.GeneralExpensesMenu);
   }
 
-  public async ClickSummaryLink() {
-    await this.EventHandler.Click(this.SummaryLink);
+  public async ClickSubContractorsMenu() {
+    await this.EventHandler.Click(this.SubContractorsMenu);
   }
+
+  public async ClickFinalPricingMenu() {
+    await this.EventHandler.Click(this.FinalPricingMenu);
+  }
+
+  public async ClickMyContentMenu() {
+    await this.EventHandler.Click(this.MyContentMenu);
+  }
+
+  public async ClickContactsMenu() {
+    await this.EventHandler.Click(this.ContactsMenu);
+  }
+
+  public async ClickBackToLabor() {
+    await this.EventHandler.Click(this.BackToLaborButton);
+  }
+
 } // end MenuPage

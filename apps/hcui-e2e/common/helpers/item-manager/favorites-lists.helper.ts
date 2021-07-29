@@ -20,7 +20,7 @@ export class FavoritesListsHelper {
   NewGraphicalTakeoffPage: NewGraphicalTakeoffPage;
 
   public async CreateFavoriteList(favoriteListName, region, source, itemToSearch, language?) {
-    await this.ItemManagerHelper.NavigateToMyContent();
+    await this.NavigationHelper.NavigateToMyContent();
     await this.FavoritesListPage.ClickFavoritesListsLink();
     await this.FavoritesListPage.ClickCreateListButton();
     await this.FavoritesListPage.EnterNameInFavoritesListNameTextbox(favoriteListName);
@@ -85,7 +85,8 @@ export class FavoritesListsHelper {
   }
 
   public async DeleteFavoritesList() {
-    await this.NavigationHelper.DirectlyTo(PagesResources.FavoritesList);
+    await this.NavigationHelper.NavigateToMyContent();
+    await this.FavoritesListPage.ClickFavoritesListsLink();
     let countOfFavorites = await this.FavoritesListPage.ReturnCountOfAllFavoriteListsDisplayed().then(async function (
       x1
     ) {

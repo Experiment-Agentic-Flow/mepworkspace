@@ -52,7 +52,7 @@ export class BreakdownFactoringHelper {
   }
 
   public async InitialGlobalFactor(region, industry, estimate, system) {
-    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await this.NavigationHelper.NavigateToMyContent();
     await this.ItemManagerHelper.DisplayAddNewItemListModal();
     await browser.sleep(500);
     await this.ModalHelper.AddNewItemList(CustomItemListsResources.CustomItemList1);
@@ -74,12 +74,12 @@ export class BreakdownFactoringHelper {
     );
 
     await browser.sleep(500);
-    await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
+    await this.NavigationHelper.NavigateToEstimates();
     await browser.sleep(500);
 
     await this.EstimatesHelper.CreateFirstEstimate(estimate);
     await browser.sleep(3000);
-    await this.SystemsPage.ClickNextBeginTakeoffButton();
+    await this.NavigationHelper.NavigateToTakeoff();
     await this.NewGraphicalTakeoffPage.ClickLibraryIcon();
     await this.NewGraphicalTakeoffPage.ClickContentSource();
     await this.NewGraphicalTakeoffPage.ClickContentSourceToSelect('Item Library');
@@ -94,9 +94,11 @@ export class BreakdownFactoringHelper {
     await browser.sleep(1000);
     await this.NewGraphicalTakeoffPage.ClickCommitButton();
     await browser.sleep(1000);
-    await this.NewGraphicalTakeoffPage.ClickNextSummaryButton();
+    await this.NavigationHelper.NavigateToSummary();
     await browser.sleep(500);
-    await this.NavigationHelper.DirectlyTo(PagesResources.Closeout);
+    await this.NavigationHelper.NavigateToCloseout();
+    await browser.sleep(500);
+    await this.NavigationHelper.NavigateToLabor();
     await browser.sleep(500);
     await this.LaborPage.ClickBreakdownFactoringStartButton();
     await browser.sleep(500);
@@ -109,7 +111,7 @@ export class BreakdownFactoringHelper {
 
   public async MainBreakdownFactoring(region, industry, estimate, system) {
     await this.UpdateDrawingAndGlobalBreakdown(region, industry, estimate, system);
-    await this.NavigationHelper.DirectlyTo(PagesResources.Closeout);
+    await this.NavigationHelper.NavigateBackToLabor();
     await this.LaborPage.ClickDirectLaborStartButton();
     await new DirectLaborPage().UpdateValueInAverageCrewRateCostTextbox(DirectLaborResources.Cost);
     await this.NavigationHelper.DirectlyTo(PagesResources.Closeout);
@@ -173,7 +175,8 @@ export class BreakdownFactoringHelper {
 
   public async DrawingBreakdownForTopaz(estimate, newFullScreen?) {
     await this.EstimatesHelper.CreateFirstEstimate(estimate);
-    await this.SystemsPage.ClickNextBeginTakeoffButton();
+    await this.NavigationHelper.NavigateToTakeoff();
+    await browser.sleep(500);
 
     if (newFullScreen) {
       await this.NewGraphicalTakeoffPage.ClickSearchIcon();
@@ -189,7 +192,7 @@ export class BreakdownFactoringHelper {
       await this.NewGraphicalTakeoffPage.EnterValueInEnterQuantityTextbox(ItemsResources.TakeoffQuantity);
       await this.NewGraphicalTakeoffPage.ClickCommitButton();
       await browser.sleep(500);
-      await this.NewGraphicalTakeoffPage.ClickNextSummaryButton();
+      await this.NavigationHelper.NavigateToSummary();
       await browser.sleep(500);
     } else {
       await this.TicksheetPage.ClickStartTakeoffButton();
@@ -200,10 +203,11 @@ export class BreakdownFactoringHelper {
       await this.TicksheetPage.ClickTakeoffItemButton();
       await this.TicksheetPage.EnterValueInQuantity(ItemsResources.TakeoffQuantity);
       await this.TicksheetPage.ClickDoneButton();
-      await this.TicksheetPage.ClickNextSummaryButton();
+      await this.NavigationHelper.NavigateToSummary();
     }
 
-    await this.TicksheetPage.ClickNextCloseoutButton();
+    await this.NavigationHelper.NavigateToCloseout();
+    await this.NavigationHelper.NavigateToLabor();
     await browser.sleep(500);
     await this.LaborPage.ClickBreakdownFactoringStartButton();
     await this.BreakdownFactoringPage.ClickAddABreakdownButton();

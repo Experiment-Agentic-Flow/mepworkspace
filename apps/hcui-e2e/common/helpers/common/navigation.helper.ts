@@ -3,6 +3,7 @@ import * as CompanySettingsResources from '../../../common/resources/company-set
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 import { LogonPage } from '../../../page-models/authentication/logon.page';
 import { HeaderPage } from '../../../page-models/common/header.page';
+import { MenuPage } from '../../../page-models/common/menu.page';
 import { CompanySettingsPage } from '../../../page-models/company-settings/company-settings.page';
 import { EstimatesPage } from '../../../page-models/estimates/estimates.page';
 import { StateHandler } from '../../handlers/state-handler';
@@ -14,6 +15,7 @@ export class NavigationHelper {
     this.CompanySettingsPage = new CompanySettingsPage();
     this.EstimatesPage = new EstimatesPage();
     this.HeaderPage = new HeaderPage();
+    this.MenuPage = new MenuPage();
     this.LogonHelper = new LogonHelper();
     this.StateHandler = new StateHandler();
   }
@@ -21,6 +23,7 @@ export class NavigationHelper {
   CompanySettingsPage: CompanySettingsPage;
   EstimatesPage: EstimatesPage;
   HeaderPage: HeaderPage;
+  MenuPage: MenuPage;
   LogonHelper: LogonHelper;
   StateHandler: StateHandler;
 
@@ -96,4 +99,61 @@ export class NavigationHelper {
     await this.HeaderPage.ClickSignOutButton();
     await this.HeaderPage.ClickSignOutPopupButton();
   }
+
+  public async NavigateToEstimates() {
+    await this.MenuPage.ClickEstimatesMenu();
+  }
+  
+  public async NavigateToDrawings() {
+    await this.MenuPage.ClickDrawingsMenu();
+  }
+
+  public async NavigateToTakeoff() {
+    await this.MenuPage.ClickTakeoffMenu();
+  }
+
+  public async NavigateToSummary() {
+    await this.MenuPage.ClickSummaryMenu();
+  }
+
+  public async NavigateToCloseout() {
+    await this.MenuPage.ClickCloseoutMenu();
+  }
+
+  public async NavigateToLabor() {
+    await this.MenuPage.ClickLaborMenu();
+  }
+
+  public async NavigateToRentalEquipment() {
+    await this.MenuPage.ClickRentalEquipmentMenu();
+  }
+
+  public async NavigateToGeneralExpenses() {
+    await this.MenuPage.ClickGeneralExpensesMenu();
+  }
+
+  public async NavigateToSubContractors() {
+    await this.MenuPage.ClickSubContractorsMenu();
+  }
+
+  public async NavigateToFinalPricing() {
+    await this.MenuPage.ClickFinalPricingMenu();
+  }
+
+  public async NavigateToMyContent() {
+    await this.MenuPage.ClickMyContentMenu();
+  }
+
+  public async NavigateToContacts() {
+    await this.MenuPage.ClickContactsMenu();
+  }
+
+  public async NavigateBackToLabor() {
+    await this.MenuPage.ClickBackToLabor();
+  }
+
+  public async NavigateTo(menu: string){
+    await this.MenuPage.ClickMenu(menu);
+  }
+
 }

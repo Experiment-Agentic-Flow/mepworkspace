@@ -50,7 +50,7 @@ describe('Full screen takeoff, Edit assemblies tests', () => {
         })
 
         it('should display correct column values for all rows in summary grid', async () => {
-            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new NavigationHelper().NavigateToSummary();
             await new SummaryPage().sortSizeColumn();
 
             const row1 = await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(1);

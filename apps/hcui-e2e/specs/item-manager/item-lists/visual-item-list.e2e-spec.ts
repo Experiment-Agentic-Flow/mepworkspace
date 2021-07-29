@@ -9,9 +9,9 @@ describe('Visual Elements: Add New Item List Modal', () => {
 
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
-      await _navigationHelper.ItemManager();
+      await _navigationHelper.NavigateToMyContent();
     } else {
-      await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+      await _navigationHelper.NavigateToMyContent();
     }
     await new ItemManagerHelper().DisplayAddNewItemListModal();
   });

@@ -35,7 +35,7 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
             await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItemWith0Price);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItemWith0Labor);
-            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await new NavigationHelper().NavigateToSummary();
         })
 
         it('should display correct missing price and labor notifications', async () => {
@@ -82,7 +82,7 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
             await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItemWith0Price);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItemWith0Labor);
-            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await new NavigationHelper().NavigateToSummary();
         })
 
         it('should display correct missing price and labor notifications', async () => {
@@ -125,13 +125,12 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers)
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
-            await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await browser.sleep(1500);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItemWith0Price);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItemWith0Labor);
-            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await new NavigationHelper().NavigateToSummary();
         })
 
         it('should display correct missing price and labor notifications', async () => {
@@ -178,7 +177,7 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
             await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItemWith0Price);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItemWith0Labor);
-            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await new NavigationHelper().NavigateToSummary();
         })
 
         it('should display correct missing price and labor notifications', async () => {

@@ -37,7 +37,7 @@ describe('Full screen takeoff , Price Update Tests', () => {
             await browser.sleep(2500);
             await new SeedDataHelper().createEUEstimateWithNoDrawingUploadTakeoff(testEstimate.estimateName, dataArray);
             await new EstimatesPage().clickOnEstimate(testEstimate.estimateName);
-            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await new NavigationHelper().NavigateToSummary();
         })
 
         it('should display correct missing price and labor notifications', async () => {

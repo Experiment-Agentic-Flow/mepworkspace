@@ -18,9 +18,9 @@ describe('Add Item List', () => {
 
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
-      await _navigationHelper.ItemManager();
+      await _navigationHelper.NavigateToMyContent();
     } else {
-      await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+      await _navigationHelper.NavigateToMyContent();
     }
   });
 
@@ -29,7 +29,7 @@ describe('Add Item List', () => {
   });
 
   afterEach(async () => {
-    await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await _navigationHelper.NavigateToMyContent();
   });
 
   afterAll(async () => {
