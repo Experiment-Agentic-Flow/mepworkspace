@@ -7,7 +7,8 @@ import {
   COMMAND,
   KEY_BINDING_ACTION,
 } from '@hcworkspace/data-models/estimate-models';
-import { Annotation, AnnotationGroup, AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TranslocoService } from '@ngneat/transloco';
@@ -20,7 +21,7 @@ import { defaultKnownLength } from '../../utils/constants/default-known-length.m
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import * as _ from 'lodash';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -42,7 +43,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   selectedEstimateId = null;
   userId = null;
-  activeAnnotations = null;
+  activeAnnotations: { objects: any[] } = null;
   isDeleteDialogVisible = false;
   isRemoveDialogVisible = false;
   tabs = [
@@ -117,6 +118,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationSerializer: AnnotationSerializer,
     public stateService: StateService,
     public annotationsFacade: AnnotationsFacade,
     private toolsService: ToolsService,
@@ -188,7 +190,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.knownLength.uom = data[0]?.drawingUoM;
     });
 
-    this.activeDrawing$.pipe(takeWhile(() => this.alive)).subscribe((drawing) => {
+    this.activeDrawing$.pipe(
+      takeWhile(() => this.alive),
+      filter(drawing => !!drawing)
+    ).subscribe((drawing) => {
       this.annotationsFacade.toggleCanvasRefresh(true);
       this.activeDrawing = drawing;
 
@@ -212,18 +217,19 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       // setTimeout is to prevent "Expression has changed after it was checked" error
       .subscribe((isActive) => setTimeout(() => (this.isActiveTakeoff = isActive)));
 
-    this.annotationsFacade.flattenedAnnotations$
-      ?.pipe(takeWhile(() => this.alive))
-      .subscribe((da) => (this.activeAnnotations = { ...da }));
-
     //scale may be null for the first time.
     this.stateService.currentDrawingScale$
       ?.pipe(takeWhile(() => this.alive))
       .subscribe((scale) => (this.currentScale = scale));
 
-    this.annotationsFacade.annotationGroups$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((annotationGroups) => (this.annotationGroups = annotationGroups));
+    this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
+      this.annotationGroups = annotationGroups;
+
+      const objects = annotationGroups
+        .map((group) => this.annotationSerializer.ungroup(group))
+        .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
+      this.activeAnnotations = { objects };
+    });
 
     this.annotationsFacade.isCanvasRefreshEnabled$
       .pipe(takeWhile(() => this.alive))
@@ -497,19 +503,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   endRun = () => this.runEnded.emit();
 
-  extractRawShapes(objects, isTakeoffAnnotation, isAnUpdate = false) {
-    const rawShapes: Annotation[] = [];
-    for (const obj of objects) {
-      const parsedObject: Annotation = JSON.parse(obj.rawShape);
-      if (isTakeoffAnnotation && !isAnUpdate) {
-        parsedObject.takeoffId = this.selectedItemId;
-      }
-      rawShapes.push(parsedObject);
-    }
-    //for every click rawShapes returns all the shapes in the group
-    return rawShapes;
-  }
-
   onNotifyUser(event: any) {
     if (!event) return;
     switch (event.name) {
@@ -530,9 +523,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         if (this.activeCommand) {
           this.activeRun = event.data.currentRun;
-          const rawShapes = this.extractRawShapes(this.activeRun, true);
+          const partialGroup = this.annotationSerializer.groupObjects(this.activeRun, this.selectedItemId);
           //Dispatch an action to update the current 'Annotation' object
-          this.annotationsFacade.updateCurrentAnnotationGroup(rawShapes);
+          this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
         }
         break;
       case CANVAS_CALLBACK.deleteAnnotationCallBack:
@@ -555,15 +548,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         case 'save':
           const isNonTakeoffAnnotation = !this.annotationObjectInfo.isTakeoffType(objects[0]);
           if (isNonTakeoffAnnotation) {
-            const annotations: Annotation[] = this.extractRawShapes(objects, false);
-            const annotationGroup: AnnotationGroup = {
+            const partialGroup = this.annotationSerializer.groupObjects(objects);
+            const annotationGroup = {
               id: objects[0].groupId, // can't use estimateLineItemId, this provides consistent value whether insert or update
               drawingId: this.activeDrawing.id,
               estimateId: this.selectedEstimateId,
               measureType: null,
               estimateLineItemId: null,
-              annotations: annotations,
-            };
+              ...partialGroup,
+            } as AnnotationGroup;
             this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
           } else {
             const options = event.data.options;
@@ -584,7 +577,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
                   : event.data.groupCount.countedLength;
 
               if (annotationGroup) {
-                annotationGroup.annotations = <any>this.extractRawShapes(event.data.objects, true, true);
+                const partialGroup = this.annotationSerializer.groupObjects(event.data.objects);
+                Object.assign(annotationGroup, partialGroup);
+
                 this.canvasAnnotationsUpdated.emit({ annotationGroup, quantity });
               }
             }

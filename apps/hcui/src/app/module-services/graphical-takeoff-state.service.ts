@@ -14,11 +14,11 @@ import {
   CanvasCommand,
   ContentProvider,
   EstimateLineItem,
-  KEY_BINDING_ACTION,
   WbsNode,
   EstimateLineItemCreationConfig,
 } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroup, AnnotationsFacade, Annotation } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { EstimateItemHelper } from '../services/estimate-item-helper.service';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
@@ -45,7 +45,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
-  drawingAnnotations$ = this.annotationsFacade.flattenedAnnotations$;
   currencySymbol$: Observable<string>;
   drawingsConvertURI = this.config.drawingsConvertURI;
   featureFavoriteListMgmt$ = this.licenseFacade.featureFavoriteListMgmt$;
@@ -115,7 +114,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   updateSelectedLineItemQuantity = (quantity: number) =>
     this.estimateTakeoffFacade.updateSelectedLineItemQuantity(quantity);
   toggleAddTakeoffItemSlider = (value: boolean) => this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(value);
-  updateCurrentAnnotationGroup = (shapes: Annotation[]) => this.annotationsFacade.updateCurrentAnnotationGroup(shapes);
+  updateCurrentAnnotationGroup = (partialGroup: Partial<AnnotationGroup>) => this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
   updateSelectedLineItemMeasureType = (measureType: string) =>
     this.estimateTakeoffFacade.setSelectedLineItemMeasureType(measureType);
   setSelectedLineItemSize = (size: string) => this.estimateTakeoffFacade.setSelectedLineItemSize(size);

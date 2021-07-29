@@ -177,6 +177,18 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.toggleManageWbsSlider(false);
   }
 
+  onAddTakeoffMeasureTypeChanged(measureType) {
+    this.selectedCustomItem.measureType = measureType;
+  }
+
+  onAddTakeoffQuantityChanged(quantity) {
+    this.selectedCustomItem.quantity = quantity;
+  }
+
+  onAddTakeoffQuantityCleared() {
+    this.selectedCustomItem.quantity = 0;
+  }
+
   onCancelForm() {
     this.isCreateCustomItemSliderOpened = false;
     this.isTakeoffItemSliderOpened = false;
