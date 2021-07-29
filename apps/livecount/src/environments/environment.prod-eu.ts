@@ -34,4 +34,5 @@ export const environment: IEnvironment = {
   symbolPointsURI: "https://dev-portal.mepdevelopment.com/symbolpoint",
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  scalesURI: "https://dev-portal.mepdevelopment.com/scales",
 };
