@@ -21,25 +21,19 @@ export class ScalesEffects {
         map((data: any) => {
           return ScalesActions.loadScalesSuccess({ payload: data });
         }),
-        catchError(_ => {
-          return of(
-            ScalesActions.loadScalesError());
-        })
+        catchError(_ => of(ScalesActions.loadScalesError()))
       );
     })
   ));
 
   createScale$ = createEffect(() => this.actions$.pipe(
-    ofType(ScalesActionTypes.createScales),
+    ofType(ScalesActionTypes.createScale),
     switchMap((scale: Scale) => {
       return this.scalesService.createScale(scale).pipe(
         map((data: Scale) => {
-          return ScalesActions.createScalesSuccess({ payload: data });
+          return ScalesActions.createScaleSuccess({ payload: data });
         }),
-        catchError(_ => {
-          return of(
-            ScalesActions.createScalesError());
-        })
+        catchError(_ => of(ScalesActions.createScaleError()))
       )
     })
   ))
