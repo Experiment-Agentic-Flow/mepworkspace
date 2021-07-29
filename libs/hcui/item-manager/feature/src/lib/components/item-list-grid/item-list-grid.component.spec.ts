@@ -1,12 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { ItemListGridConfigFactory } from './configuration/item-list-grid-config-factory';
 import { ItemListGridComponent } from './item-list-grid.component';
 import { ToastService } from '@hcworkspace/utils-common';
 import { CustomItemFormModel, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -16,7 +14,6 @@ describe('ItemListGridComponent', () => {
   let itemManagerFacadeStub;
 
   const stateServiceStub = {
-    contentViewType$: of(ContentViewType.NAMechanical),
     get featureWBS$() {
       return of(true);
     },
@@ -57,13 +54,6 @@ describe('ItemListGridComponent', () => {
 
   const toastServiceStub: ToastService = <any>{
     createToast(): any {},
-  };
-
-  const gridConfigFactoryStub = {
-    getGridOptions() {
-      return gridConfig.options;
-    },
-    getSourceFilterValues() {},
   };
 
   beforeEach(() => {
@@ -111,7 +101,6 @@ describe('ItemListGridComponent', () => {
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: ItemListGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
       ],
     }).compileComponents();
@@ -134,9 +123,6 @@ describe('ItemListGridComponent', () => {
   });
 
   it('should set specific configuration to the grid', () => {
-    const stateservice = TestBed.inject(StateService);
-    stateservice.contentViewType$ = of(ContentViewType.NAElectrical);
-
     const fixture = TestBed.createComponent(ItemListGridComponent);
     const component = fixture.componentInstance;
 
@@ -162,9 +148,6 @@ describe('ItemListGridComponent', () => {
   });
 
   it('should call repaint in ngOnInit', () => {
-    const stateservice = TestBed.inject(StateService);
-    stateservice.contentViewType$ = of(ContentViewType.NAElectrical);
-
     const fixture = TestBed.createComponent(ItemListGridComponent);
     const component = fixture.componentInstance;
 
@@ -203,9 +186,6 @@ describe('ItemListGridComponent', () => {
   });
 
   it('onSelectionChanged should emit to selectedItems', () => {
-    const stateservice = TestBed.inject(StateService);
-    stateservice.contentViewType$ = of(ContentViewType.NAElectrical);
-
     const fixture = TestBed.createComponent(ItemListGridComponent);
     const component = fixture.componentInstance;
 
@@ -223,7 +203,6 @@ describe('ItemListGridComponent', () => {
 
   it('should provide a storage key for saving grid state that is unique to the user and item list grid', () => {
     const stateservice = TestBed.inject(StateService);
-    stateservice.contentViewType$ = of(ContentViewType.NAElectrical);
     stateservice.userId$ = of('user-id-1');
 
     const fixture = TestBed.createComponent(ItemListGridComponent);

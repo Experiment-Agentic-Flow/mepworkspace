@@ -2,8 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ItemListGridColumnDefinition } from './item-list-grid-column-definition';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { EMPTY } from 'rxjs';
-import { StateService } from '../../../application-services/state.service';
 
 describe('ItemListGridColumnDefinition', () => {
   beforeEach(() => {
