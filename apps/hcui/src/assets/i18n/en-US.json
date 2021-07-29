@@ -91,7 +91,12 @@
     },
     "submitDate": "Submit By Date",
     "submitDatePlaceholder": "mm/dd/yyyy",
-    "submitDateDisplayFormat": "MM/dd/yyyy"
+    "submitDateDisplayFormat": "MM/dd/yyyy",
+    "cancel": "Cancel",
+    "create": "Create",
+    "estimateNameLabel": "Name",
+    "estimateNamePlaceholder": "Enter name",
+    "estimateIdPlaceholder": "Enter estimate ID"
   },
   "menu": {
     "drawings": "Drawings",

@@ -91,7 +91,12 @@
     },
     "submitDate": "Date d'échéance de l'offre",
     "submitDatePlaceholder": "jj/mm/aaaa",
-    "submitDateDisplayFormat": "dd/MM/yyyy"
+    "submitDateDisplayFormat": "dd/MM/yyyy",
+    "cancel": "Annuler",
+    "create": "Créer",
+    "estimateNameLabel": "Nom",
+    "estimateNamePlaceholder": "Entrer un nom",
+    "estimateIdPlaceholder": "Entrer un ID d'offre"
   },
   "menu": {
     "drawings": "Dessins",

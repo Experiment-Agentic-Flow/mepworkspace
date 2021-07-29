@@ -91,7 +91,12 @@
     },
     "submitDate": "Termin für die Angebotseingabe",
     "submitDatePlaceholder": "TT.MM.JJJJ",
-    "submitDateDisplayFormat": "dd.MM.yyyy"
+    "submitDateDisplayFormat": "dd.MM.yyyy",
+    "cancel": "Abbrechen",
+    "create": "Erstellen",
+    "estimateNameLabel": "Name",
+    "estimateNamePlaceholder": "Name eingeben",
+    "estimateIdPlaceholder": "Offerten-ID eingeben"
   },
   "menu": {
     "drawings": "Zeichnungen",
