@@ -59,6 +59,8 @@
     "dateAndTime": "Eingabetermin",
     "select": "Auswählen",
     "measurementUnits": "Mengeneinheiten",
+    "metricMeasurementUnits": "[Metric (centimeters, meters)]",
+    "imperialMeasurementUnits": "[Imperial (feet, inches)]",
     "createEstimateButton": "Offerte erstellen",
     "saveEstimateButton": "Offerte speichern",
     "estimateNameLength": "Der Offerten-Name darf nicht länger als 100 Zeichen sein",

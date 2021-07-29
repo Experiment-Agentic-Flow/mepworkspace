@@ -59,6 +59,8 @@
     "dateAndTime": "Date limite pour la remise des offres",
     "select": "Sélectionner",
     "measurementUnits": "Unités de mesure",
+    "metricMeasurementUnits": "[Metric (centimeters, meters)]",
+    "imperialMeasurementUnits": "[Imperial (feet, inches)]",
     "createEstimateButton": "Créer une offre",
     "saveEstimateButton": "Enregistrer l'offre",
     "estimateNameLength": "Le nom de l'offre ne doit pas excéder les 100 caractères",
