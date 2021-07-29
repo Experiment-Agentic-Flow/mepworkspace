@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { CanvasComponent } from './canvas.component';
 import {
-  IMEPCanvas,
   CanvasCallback,
   CANVAS_CALLBACK_TYPE,
   CANVAS_CALLBACK,
@@ -21,15 +20,15 @@ describe('CanvasComponent', () => {
   let component: CanvasComponent;
   let fixture: ComponentFixture<CanvasComponent>;
 
-  let MEPCanvasStub: IMEPCanvas;
-  let canvas: IMEPCanvas;
+  let MEPCanvasStub: CanvasManager;
+  let canvas: CanvasManager;
   let initSpy: any;
   let resizeSpy: any;
   let calcCanvasSizeSpy: any;
   let canvasResizedSpy: any;
   let clearAnnotationsSpy: any;
 
-  MEPCanvasStub = {
+  MEPCanvasStub = <any>{
     clearSelection: () => null,
     init: (options: any) => true,
     setViewport: (viewport: any) => null,
@@ -40,7 +39,7 @@ describe('CanvasComponent', () => {
     setPosition: (position: any) => null,
     changeMode: (mode: any) => null,
     changeTool: (mode: any) => null,
-    drawTestShape: (testShapes: any, backgroundUrl: string) => null,
+    drawTestShape: (testShapes: any) => undefined,
     setBackgroundImage: (imageUrl: string) => null,
     loadAnnotations: (annotations: any, notify: boolean, defaultSelectedId: string) => null,
     loadAnnotationsWithoutRefresh: (annotations: any, defaultSelectedId: string) => null,

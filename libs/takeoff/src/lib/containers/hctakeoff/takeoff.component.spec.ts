@@ -37,7 +37,6 @@ import {
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
 import { TicksheetTotalsComponent } from '../../components/ticksheet-totals/ticksheet-totals.component';
 import {
-  IMEPCanvas,
   CanvasCommand,
   TOOL_TYPE,
   COMMAND,
@@ -90,7 +89,7 @@ describe('TakeoffComponent', () => {
   let component: TakeoffComponent;
   let fixture: ComponentFixture<TakeoffComponent>;
 
-  let MEPCanvasStub: IMEPCanvas;
+  let MEPCanvasStub: CanvasManager;
   let mockDrawings;
   let toolsServiceStub: ToolsService;
   let takeoffFacadeStub: TakeoffFacade;
@@ -244,7 +243,7 @@ describe('TakeoffComponent', () => {
     showScaleInstructions$() {}
   };
 
-  MEPCanvasStub = {
+  MEPCanvasStub = <any>{
     clearSelection: () => null,
     init: () => true,
     setViewport: () => null,
