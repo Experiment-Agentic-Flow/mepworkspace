@@ -9,6 +9,7 @@ import { _concatMetaReducers } from '@ngrx/store/src/store_module';
 import { catchError, concatMap, map, take, withLatestFrom } from 'rxjs/operators';
 import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import * as startActions from './hangers-start.actions';
+import * as statusActions from './hangers-status.actions';
 
 @Injectable()
 export class HangersStartEffects {
@@ -27,8 +28,9 @@ export class HangersStartEffects {
           key: 'CALC-HANGERS',
           properties: new Map<string, any>()
         }).pipe(
-          map(_ =>
-            storeState.progressStatus === 'Cancel' ? startActions.StartDistributionCanceled() : startActions.StartDistributionSuccess()
+          map(_ =>{
+            return storeState.progressStatus === 'Cancel' ? startActions.StartDistributionCanceled() : startActions.StartDistributionSuccess()
+          }
           )
         );
       }),
