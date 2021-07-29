@@ -6,7 +6,7 @@
       </dx-text-box>
     </div>
     <div class="col-sm-8 text-right">
-      <trimble-button className="btn-primary" (onClick)="createNewEstimate()" id="estimate-create-button">{{ t('createEstimate') }}</trimble-button>
+      <trimble-button className="btn-primary" (onClick)="createEstimate()" id="estimate-create-button">{{ t('createEstimate') }}</trimble-button>
     </div>
   </div>
 
@@ -87,7 +87,7 @@
 </dx-popup> -->
 
 <div id="createEstimateContent">
-  <mep-create-estimate (onClosePopUp)="onClosePupUp()" [isPopUpVisible]="isPopUpVisible"></mep-create-estimate>
+  <mep-create-estimate (onClosePopUp)="onClosePupUp()" [isPopUpVisible]="isNewPopupCreated"></mep-create-estimate>
 </div>
 
 
