@@ -40,8 +40,7 @@ describe('Create new item', () => {
     it('should create new item under item list for US Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await _itemManagerHelper.Cleanup();
-      await _headerPage.ClickUserSettings();
-      await _headerPage.ClickItemManagerLink();
+      await _navigationHelper.NavigateToMyContent();
       await _itemManagerHelper.DisplayAddNewItemListModal();
       await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
       await _itemManagerHelper.CreateCustomItem(
@@ -77,8 +76,7 @@ describe('Create new item', () => {
     it('should create new item under item list for US Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
       await _itemManagerHelper.Cleanup();
-      await _headerPage.ClickUserSettings();
-      await _headerPage.ClickItemManagerLink();
+      await _navigationHelper.NavigateToMyContent();
       await _itemManagerHelper.DisplayAddNewItemListModal();
       await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
       await _itemManagerHelper.CreateCustomItem(
@@ -115,8 +113,7 @@ describe('Create new item', () => {
     it('should create new item under item list for Canada Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
       await _itemManagerHelper.Cleanup();
-      await _headerPage.ClickUserSettings();
-      await _headerPage.ClickItemManagerLink();
+      await _navigationHelper.NavigateToMyContent();
       await _itemManagerHelper.DisplayAddNewItemListModal();
       await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
       await _itemManagerHelper.CreateCustomItem(
@@ -152,8 +149,7 @@ describe('Create new item', () => {
     it('should create new item under item list for Canada Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAElec);
       await _itemManagerHelper.Cleanup();
-      await _headerPage.ClickUserSettings();
-      await _headerPage.ClickItemManagerLink();
+      await _navigationHelper.NavigateToMyContent();
       await _itemManagerHelper.DisplayAddNewItemListModal();
       await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
       await _itemManagerHelper.CreateCustomItem(
@@ -190,8 +186,7 @@ describe('Create new item', () => {
     it('should create new item under item list for UK Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);
       await _itemManagerHelper.Cleanup();
-      await _headerPage.ClickUserSettings();
-      await _headerPage.ClickItemManagerLink();
+      await _navigationHelper.NavigateToMyContent();
       await _itemManagerHelper.DisplayAddNewItemListModal();
       await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
       await _itemManagerHelper.CreateCustomItem(
@@ -229,8 +224,7 @@ describe('Create new item', () => {
     it('should create new item under item list for UK Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);
       await _itemManagerHelper.Cleanup();
-      await _headerPage.ClickUserSettings();
-      await _headerPage.ClickItemManagerLink();
+      await _navigationHelper.NavigateToMyContent();
       await _itemManagerHelper.DisplayAddNewItemListModal();
       await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
       await _itemManagerHelper.CreateCustomItem(
@@ -270,8 +264,7 @@ describe('Create new item', () => {
     it('should create new item under item list for Switzerland Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
       await _itemManagerHelper.Cleanup();
-      await _headerPage.ClickUserSettings();
-      await _headerPage.ClickItemManagerLink();
+      await _navigationHelper.NavigateToMyContent();
       await _itemManagerHelper.DisplayAddNewItemListModal();
       await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
       await _itemManagerHelper.CreateCustomItem(
@@ -304,8 +297,7 @@ describe('Create new item', () => {
     it('should create new item under item list for Switzerland Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
       await _itemManagerHelper.Cleanup();
-      await _headerPage.ClickUserSettings();
-      await _headerPage.ClickItemManagerLink();
+      await _navigationHelper.NavigateToMyContent();
       await _itemManagerHelper.DisplayAddNewItemListModal();
       await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
       await _itemManagerHelper.CreateCustomItem(

@@ -44,7 +44,7 @@ export class NewGraphicalTakeoffHelper {
     await this.EstimatesHelper.CreateFirstEstimate(estimate, region, language);
     await this.DrawingsHelper.UploadAnyDrawingFile(drawing);
     await browser.sleep(6000);
-    await this.SystemsPage.ClickNextBeginTakeoffButton();
+    await this.NavigationHelper.NavigateToTakeoff();
     await browser.sleep(500);
     await this.NewGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(scale);
   }
@@ -97,7 +97,7 @@ export class NewGraphicalTakeoffHelper {
     language?
   ) {
     await this.FavoritesListsHelper.CreateFavoriteList(favoriteListName, region, source1, itemToSearch, language);
-    await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
+    await this.NavigationHelper.NavigateToEstimates();
 
     await this.CommonStepsToGetToDrawingScale(estimate, region, drawing, scale, language);
     

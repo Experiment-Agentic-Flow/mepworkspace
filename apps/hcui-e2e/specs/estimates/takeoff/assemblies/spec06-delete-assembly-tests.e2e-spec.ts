@@ -62,7 +62,7 @@ describe('Full screen takeoff, Delete assemblies tests', () => {
         })
 
         it('should display correct number of rows in summary grid after assembly is deleted', async () => {
-            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await new NavigationHelper().NavigateToSummary();
             await new SummaryPage().sortSizeColumn();
             expect(await new SummaryPage().grid.getNumberOfAllDataRows()).toEqual(6);
         })

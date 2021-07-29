@@ -55,7 +55,7 @@ describe('Full screen takeoff, Roll up common items from different assemblies te
         })
 
         it('should display correct number of items in summary grid', async () => {
-            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new NavigationHelper().NavigateToSummary();
             await new SummaryPage().sortSizeColumn();
             expect(await new SummaryPage().grid.getNumberOfAllDataRows()).toEqual(6);
         })
