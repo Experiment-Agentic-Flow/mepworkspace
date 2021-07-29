@@ -1,4 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
+import { DialogRef } from '@ngneat/dialog';
 import { Observable } from 'rxjs';
 import { CustomDialogOptions } from '../../models/custom-dialog-options.model';
 
@@ -9,20 +10,11 @@ import { CustomDialogOptions } from '../../models/custom-dialog-options.model';
 })
 export class CustomDialogComponent implements OnInit {
 
-
-  @Input() dialogOptions: CustomDialogOptions;
-
-  dialogVisible = false;
-
-  constructor() { }
+  constructor(public ref: DialogRef) { }
 
   ngOnInit(): void {
   }
 
-  onModalHidden(e){
-    this.dialogOptions = null;
-    this.dialogVisible = false;
-    
-  }
+  
 
 }
