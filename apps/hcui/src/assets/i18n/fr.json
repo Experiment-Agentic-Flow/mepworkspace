@@ -26,7 +26,6 @@
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Tout",
-  "add": "Ajouter",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
@@ -227,9 +226,10 @@
   "newSummary": {
     "loadSummaryError": "Erreur lors du chargement des articles",
     "grid": {
-      "noDataText1": "Il n'y a pas d'articles à afficher. Accédez à",
+      "noDataClearFiltersText": "Il n'y a pas d'articles à afficher. Effacer les filtres",
+      "noDataText1_of_2": "Il n'y a pas d'articles à afficher. Accédez à",
       "noDataTextNavigateLink": "Saisie",
-      "noDataText2": "pour ajouter des articles.",
+      "noDataText2_of_2": "pour ajouter des articles",
       "totals": "Totaux",
       "options": {
         "reset": "Réinitialiser",
@@ -814,6 +814,7 @@
       "polygon": "[Polygon]",
       "dimension": "Dimension",
       "rectangleWorkspace": "[Rectangle Workspace]",
+      "polygonWorkspace": "[Polygon Workspace]",
       "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
@@ -1050,6 +1051,7 @@
     "perimeter": "Périmètre",
     "area": "Zone",
     "rectangleWorkspaceLabel": "[Workspace]",
+    "polygonWorkspaceLabel": "[Polygon Workspace]",
     "stickyNoteText": "Entrer votre note",
     "copy-paste": {
       "rulesWarningMessages": {
@@ -1246,6 +1248,9 @@
     "manufacturerPlaceholder": "Saisir le fabricant"
   },
   "workBreakdownStructure": {
+    "addTag": "Ajouter une étiquette",
+    "deleteTag": "Supprimer une étiquette",
+    "tagName": "Nom de l'étiquette",
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",
       "workBreakdownPlaceholder": "Filtrer ou ajouter un nouvelle étiquette",
@@ -1618,31 +1623,5 @@
     "myContent": "Mes catalogues",
     "contacts": "Contacts",
     "sites": "Sites"
-  },
-  "userSettings": {
-    "title": "Settings",
-    "userSettings": "User Settings",
-    "verticalLength": "Vertical Length",
-    "elevation": "Elevation",
-    "adder": "Adder",
-    "adderValue": "Adder Value",
-    "showOnCanvas": "Show On Drawing",
-    "verticalLengthRequired": "Vertical Length is required",
-    "adderValueRequired": "Adder Value is required",
-    "showOnCanvasRequired": "Show On Drawing is required",
-    "adderValueValidation": "[Adder value doit être un nombre supérieur ou égal à 0]",
-    "saveUserAppSettingsSuccess": "Saved successfully",
-    "saveUserAppSettingsError": "Failed to save user app settings"
-  },
-  "polarSettings": {
-    "polarSettings": "Polar Settings",
-    "polarAngles": "Polar Angles",
-    "polarCountEnabled": "Turn Polar Mode off while counting",
-    "polarAngleRequired": "Polar Angle is required"
-  },
-  "symbolPoints": {
-    "symbolPoints": "[Symbol Points]",
-    "applyChanges": "[Apply Changes]"
   }
 }
-
