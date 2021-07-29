@@ -238,9 +238,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   getDrawingName = (rowData) => {
     // Do not check for drawingName === 'No drawing' since drawingName can be a translated value like 'Aucun dessin' (and magic strings are bad practice anyways).
-    if ( !rowData.drawingName || rowData.estimateId === rowData.drawingId ) {
+    if (!rowData.drawingName || rowData.estimateId === rowData.drawingId) {
       return this.translocoService.translate('estimateTakeoff.grid.noDrawing');
     }
     return rowData.drawingName;
-  }
+  };
 }
