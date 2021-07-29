@@ -8,7 +8,7 @@ import './array.extend'; // Global declared extension cannot be used without thi
 import { SelectableProperties } from './selectable-properties';
 import { SelectableItem } from './selectable-item';
 import { MeasureUnit } from './measure-unit';
-import { categories, pipeCategories } from './util-data';
+import { pipeCategories, pipeFittingsCategories, ductCategories, ductFittingsCategories } from './util-data';
 import { Property, DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { map } from 'rxjs/operators';
@@ -20,7 +20,7 @@ export class UtilsService {
     [MeasureUnit.DN, /^(?<![wd])DN[0-9]+$/im],
     [MeasureUnit.mm, /^(?<![wd])[0-9]+(([,|.][0-9]+)?)+MM$/im],
     [MeasureUnit.inch, /^(?<![wd])[0-9]([0-9])?(([" "][0-9])?([\/][0-9])?)+''$/im],
-    [MeasureUnit.m, /^(?<![wd])[0-9]+(([,|.][0-9]+)?)+M[^M]*$/im]
+    [MeasureUnit.m, /^(?<![wd])[0-9]+(([,|.][0-9]+)?)+M[^M]*$/im],
   ]);
 
   constructor(private readonly service: DataAccessMsdsService) {}
@@ -32,26 +32,29 @@ export class UtilsService {
    * @returns selectable properties
    */
   getSelectableProperties(
+    discipline: string,
     fitting: string,
     productLine: string
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
-    const properties = pipeCategories.get(fitting)
-      ? pipeCategories.get(fitting)
-      : categories.get(fitting)
+    const categories = (UserConfig.PipeDiscipline === discipline) ? pipeCategories : ductCategories;
+    const fittingCategories = (UserConfig.PipeDiscipline === discipline) ? pipeFittingsCategories : ductFittingsCategories;
+    const properties = categories.get(fitting)
       ? categories.get(fitting)
-      : categories[0];
+      : fittingCategories.get(fitting)
+      ? fittingCategories.get(fitting)
+      : fittingCategories[0];
     let components = [];
     const selectableItems: SelectableProperties = {};
 
     return !productLine || !fitting
       ? of({ components, selectableItems: {} })
       : this.service.getCollectionList(fitting, productLine).pipe(
-          map(data => {
+          map((data) => {
             components = data;
 
             if (components && components.length > 0 && properties && properties.length > 0) {
               components.forEach((component: any) => {
-                properties.forEach(property => {
+                properties.forEach((property) => {
                   if (!selectableItems[property.propertyName]) {
                     selectableItems[property.propertyName] = new Array<SelectableItem>();
                   }
@@ -61,7 +64,7 @@ export class UtilsService {
                 });
               });
 
-              properties.forEach(prop => {
+              properties.forEach((prop) => {
                 selectableItems[prop.propertyName] = Array.from(
                   selectableItems[prop.propertyName]
                 ).sortSelectableItem();
@@ -80,7 +83,7 @@ export class UtilsService {
     return forkJoin([
       // we need to check both manufacturer and productline, therefore forkJoin is needed
       this.service.getManufacturerById(editComponent.attributeSets.item.data.manufacturer),
-      this.service.getProductLineById(editComponent.attributeSets.item.data.productLine)
+      this.service.getProductLineById(editComponent.attributeSets.item.data.productLine),
     ]).pipe(
       map(([manufacturer, productLine]) => {
         if (!manufacturer || !productLine) {
@@ -90,13 +93,13 @@ export class UtilsService {
         let fittingsMap: Map<string, Property[]>;
         // getting the right fittings map
         if (!UserConfig.Category || UserConfig.Category !== UserConfig.PipesCategory) {
-          fittingsMap = categories;
+          fittingsMap = pipeFittingsCategories;
         } else {
           fittingsMap = pipeCategories;
         }
         const fittingsKey = Array.from(fittingsMap.keys());
         const editCategory = editComponent.attributeSets.item.data.category.toLowerCase();
-        const foundEditCategory = !!fittingsKey.find(fitting => fitting === editCategory);
+        const foundEditCategory = !!fittingsKey.find((fitting) => fitting === editCategory);
         // if category is wrong edit component will be invalid
         return foundEditCategory ? editComponent : null;
       })
@@ -137,7 +140,7 @@ export class UtilsService {
         measureUnit: measureUnitToAdd,
         sortingValue: sortingValueToAdd,
         disabled: false,
-        softSelected: false
+        softSelected: false,
       };
     }
 
