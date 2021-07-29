@@ -44,7 +44,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   private customCellTemplateComponents = [];
   isGroupingApplied = false;
 
-  constructor(private componentFactoryResolver: ComponentFactoryResolver) {}
+  constructor(private componentFactoryResolver: ComponentFactoryResolver) { }
 
   ngOnInit() {
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
@@ -161,7 +161,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   onCellClick = (e: { component: dxDataGrid; column: dxDataGridColumn; rowIndex: number }) => {
     const gridInstance = e.component.instance();
     if (
-      e.column.dataField === rowSelectorColumn.dataField &&
+      e.column?.dataField === rowSelectorColumn.dataField &&
       gridInstance.getSelectedRowKeys().length === 1 &&
       gridInstance.getSelectedRowKeys()[0] === gridInstance.getKeyByRowIndex(e.rowIndex)
     ) {
