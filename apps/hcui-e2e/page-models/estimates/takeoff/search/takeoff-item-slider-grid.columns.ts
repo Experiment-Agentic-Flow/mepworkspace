@@ -35,6 +35,12 @@ export const PriceGridUSElectricalColumns: PriceGridColumns = {
     TotalPrice: 'totalPrice'
 }
 
+export const PriceGridUSMechanicalColumns: PriceGridColumns = {
+    Price: 'price',
+    PriceLaborUnit: "priceLaborUnit",
+    TotalPrice: 'totalPrice'
+}
+
 export const LaborGridCommonColumns: LaborGridColumns = {
     Labor: 'labor',
     PriceLaborUnit: "priceLaborUnit",
@@ -54,6 +60,12 @@ export const LaborhGridUKColumns: LaborGridColumns = {
 }
 
 export const LaborGridUSElectricalColumns: LaborGridColumns = {
+    Labor: 'labor',
+    PriceLaborUnit: "priceLaborUnit",
+    TotalLabor: 'totalLabor'
+}
+
+export const LaborGridUSMechanicalColumns: LaborGridColumns = {
     Labor: 'labor',
     PriceLaborUnit: "priceLaborUnit",
     TotalLabor: 'totalLabor'
