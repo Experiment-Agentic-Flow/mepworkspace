@@ -9,11 +9,13 @@ import {
   EventEmitter,
   ViewChild,
   ElementRef,
-  AfterViewInit
+  AfterViewInit,
+  OnDestroy
 } from '@angular/core';
 import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK, TOOL_TYPE, COMMAND, CANVAS_CALLBACK_TYPE, IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
+import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 
@@ -23,8 +25,9 @@ import { AnnotationClipboard } from '../../services/annotation.clipboard';
   templateUrl: './canvas.component.html',
   styleUrls: ['./canvas.component.css']
 })
-export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
+export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   private useCopyPasteAnnotationsFeature = false;
+  private isAlive = true;
 
   // tslint:disable-next-line:no-shadowed-variable
   constructor(
@@ -33,7 +36,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
     private translocoService: TranslocoService,
     private annotationClipboard: AnnotationClipboard
   ) {
-    stateService.lcCopyPasteAnnotations$.pipe().subscribe((lcCopyPasteAnnotations) => {
+    stateService.lcCopyPasteAnnotations$.pipe(takeWhile(() => this.isAlive)).subscribe((lcCopyPasteAnnotations) => {
       this.useCopyPasteAnnotationsFeature = lcCopyPasteAnnotations;
     });
   }
@@ -67,7 +70,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   // @ViewChild('canvasContainer', { static: false }) canvasContainerElement: ElementRef;
 
   ngOnInit() {
-
     this.isCanvasRefreshEnabled = true;
 
     // TODO: this declaration of viewport likely uneccessary, however dimensions of canvas are not available in oninit
@@ -112,6 +114,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   ngAfterViewInit() {
     this.masterContainerElement = document.getElementById('takeoffMasterContainer');
     this.currentViewport = this.calculateCanvasSize();
+  }
+
+  ngOnDestroy() {
+    this.isAlive = false;
   }
 
   onCanvasResize(event: any) {
