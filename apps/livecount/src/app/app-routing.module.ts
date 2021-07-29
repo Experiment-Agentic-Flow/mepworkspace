@@ -11,7 +11,6 @@ import { CustomerGuard } from './services/guards/customer.guard';
 import { ROUTE_PATHS } from './app.constants';
 import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/annotations/feature';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
-import { CanvasFrameworkResolver } from '@hcworkspace/canvas';
 
 const graphicalTakeofRoutes: Route[] = [
   {
@@ -19,11 +18,10 @@ const graphicalTakeofRoutes: Route[] = [
     component: DrawingsCanvasBaseComponent,
     canActivate: [MepAuthenticateGuard, EstimatesGuard],
     data: {
-      estimatesGuard: { redirectTo: ROUTE_PATHS.ESTIMATES }
-    }
-  }
+      estimatesGuard: { redirectTo: ROUTE_PATHS.ESTIMATES },
+    },
+  },
 ];
-
 
 const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.ESTIMATES, pathMatch: 'full' },
@@ -47,7 +45,7 @@ const routes: Routes = [
     path: ROUTE_PATHS.GRAPHICAL_TAKEOFF,
     loadChildren: () =>
       import('@hcworkspace/livecount/graphical-takeoff/feature').then((m) => m.LivecountGraphicalTakeoffFeatureModule),
-    resolve: { DrawingsResolver, canvasFramework: CanvasFrameworkResolver },
+    resolve: { DrawingsResolver },
     canActivate: [MepAuthenticateGuard, CustomerGuard, EstimatesGuard],
     data: {
       estimatesGuard: { redirectTo: ROUTE_PATHS.ESTIMATES },
@@ -55,10 +53,9 @@ const routes: Routes = [
   },
   {
     path: 'graphical-takeoff/settings',
-    loadChildren: () => 
-      import('@hcworkspace/shared/settings/feature').then((m) => m.SharedSettingsFeatureModule),
-    data: { featureFlagGuard: { name: 'TruEst_LC_Settings',redirectTo: ROUTE_PATHS.ESTIMATES } },
-    canActivate: [ MepAuthenticateGuard, FeatureFlagGuard ]
+    loadChildren: () => import('@hcworkspace/shared/settings/feature').then((m) => m.SharedSettingsFeatureModule),
+    data: { featureFlagGuard: { name: 'TruEst_LC_Settings', redirectTo: ROUTE_PATHS.ESTIMATES } },
+    canActivate: [MepAuthenticateGuard, FeatureFlagGuard],
   },
   { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
@@ -71,4 +68,4 @@ const routes: Routes = [
   imports: [BrowserModule, RouterModule.forRoot(routes)],
   exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}
