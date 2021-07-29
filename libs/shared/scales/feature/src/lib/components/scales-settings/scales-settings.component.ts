@@ -17,7 +17,7 @@ export class ScalesSettingsComponent implements OnInit {
   gridOptions: MEPGridOptions;
   isScalesLoaded$: Observable<boolean>;
   isScalesLoading$:Observable<boolean>;
-  popupVisible: boolean = false;
+  popupVisible = false;
   isCreateScalePopupVisible$: Observable<boolean>;
 
   constructor(
@@ -52,6 +52,7 @@ export class ScalesSettingsComponent implements OnInit {
       placeholder: this.translocoService.translate('scalesFeature.scalesList.search'),
     };
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
+    this.gridOptions.toolbarOptions.toolbarItemClicked = (item) => this.onToolbarItemClicked(item);
   }
 
   onToolbarPreparing(e) {
@@ -60,7 +61,13 @@ export class ScalesSettingsComponent implements OnInit {
     items[index].location = 'before';
 
     items.unshift(
-      {
+        {
+          location: 'after',
+          template: 'addAction',
+          disableItem$: of(false),
+          tooltipText: this.translocoService.translate('scalesFeature.newScales.createScale')
+        },
+        {
         location: 'after',
         template: 'deleteAction',
         disableItem$: of(true),
@@ -72,6 +79,16 @@ export class ScalesSettingsComponent implements OnInit {
         disableItem$: of(true),
         tooltipText: this.translocoService.translate('edit'),
       });
+  }
+
+  onToolbarItemClicked(item) {
+    switch (item){
+      case 'add':
+        this.createScale();
+        break;
+      default:
+        return;
+    }
   }
 
   onScaleCreated(scale){

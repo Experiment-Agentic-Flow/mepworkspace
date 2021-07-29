@@ -2,7 +2,7 @@ import { createAction, props } from '@ngrx/store';
 import { Scale } from "@hcworkspace/data-models/estimate-models";
 
 export enum ScalesActionTypes {
-  loadScales = '[Scales] Load scales',
+  loadScales = '[Scales] Load Scales',
   loadScalesSuccess = '[Scales] Load Scales Success',
   loadScalesError = '[Scales] Load Scales Failure',
 
