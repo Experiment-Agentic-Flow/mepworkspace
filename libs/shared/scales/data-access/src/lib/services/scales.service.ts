@@ -3,7 +3,7 @@ import { Observable, of } from 'rxjs';
 import { Scale } from "@hcworkspace/data-models/estimate-models";
 import { HttpClient } from '@angular/common/http';
 import { ScalesConfig } from '../config/scalesConfig';
- 
+
 @Injectable({
   providedIn: 'root'
 })
@@ -12,13 +12,14 @@ export class ScalesService {
   constructor(private http: HttpClient, @Inject(ScalesConfig) private env: ScalesConfig){
 
   }
-  getScales(): Observable<Scale>{
+  getScales(): Observable<any>{
    const scalesData = <Scale>JSON.parse(this.getScalesData());
    return of(scalesData);
+   //return this.http.get(this.env.scalesURI);
   }
 
   createScale(scale): Observable<any>{
-    this.http.post(this.env.scalesURI + '/create', {});
+    this.http.post(this.env.scalesURI, {});
     return of(scale.payload);
   }
   private getScalesData(): string {

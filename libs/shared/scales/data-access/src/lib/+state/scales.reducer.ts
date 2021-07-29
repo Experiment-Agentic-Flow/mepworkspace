@@ -1,13 +1,12 @@
 import  * as scalesActions from './scales.actions';
 import { createReducer, on, Action } from '@ngrx/store';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
 export const SCALES_FEATURE_KEY = 'scales';
 export interface ScalesState {
   scales: any;
   scalesLoaded: boolean;
   error: boolean,
   createSuccess: boolean,
-  createError: boolean 
+  createError: boolean
 }
 
 export const initialState: ScalesState = {
@@ -15,7 +14,7 @@ export const initialState: ScalesState = {
   scalesLoaded: false,
   error: false,
   createSuccess: false,
-  createError: false 
+  createError: false
 };
 
 export interface ScalesPartialState {
@@ -31,7 +30,7 @@ const scalesReducer = createReducer(
       scalesLoaded: true
     };
   }),
- 
+
   on(scalesActions.loadScalesError, (state) => {
     return {
       ...state,
@@ -39,16 +38,16 @@ const scalesReducer = createReducer(
     };
   }),
 
-  on(scalesActions.createScalesSuccess, (state, action) => {
+  on(scalesActions.createScaleSuccess, (state, action) => {
     return {
       ...state,
       scales: [ ...state.scales, action.payload ],
       createSuccess: true,
-      createError: false 
+      createError: false
     };
   }),
- 
-  on(scalesActions.createScalesError, (state) => {
+
+  on(scalesActions.createScaleError, (state) => {
     return {
       ...state,
       createSuccess: false,

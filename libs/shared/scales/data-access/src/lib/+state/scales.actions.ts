@@ -6,9 +6,9 @@ export enum ScalesActionTypes {
   loadScalesSuccess = '[Scales] Load Scales Success',
   loadScalesError = '[Scales] Load Scales Failure',
 
-  createScales = '[Scales] create scale',
-  createScalesSuccess = '[Scales] create Scale Success',
-  createScalesError = '[Scales] create Scale Failure',
+  createScale = '[Scales] Create Scale',
+  createScaleSuccess = '[Scales] Create Scale Success',
+  createScaleError = '[Scales] Create Scale Failure',
 }
 
 export const loadScales = createAction(
@@ -25,15 +25,15 @@ export const loadScalesError = createAction(
 );
 
 export const createScale = createAction(
-  ScalesActionTypes.createScales,
+  ScalesActionTypes.createScale,
   props<{payload: Scale}>()
 );
 
-export const createScalesSuccess = createAction(
-  ScalesActionTypes.createScalesSuccess,
+export const createScaleSuccess = createAction(
+  ScalesActionTypes.createScaleSuccess,
   props<{payload: Scale}>()
 )
 
-export const createScalesError = createAction(
-  ScalesActionTypes.createScalesError
+export const createScaleError = createAction(
+  ScalesActionTypes.createScaleError
 );

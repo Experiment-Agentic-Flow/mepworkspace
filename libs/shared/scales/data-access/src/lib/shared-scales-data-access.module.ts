@@ -19,7 +19,7 @@ export class SharedScalesDataAccessModule {
   static forRoot(config: ScalesConfig): ModuleWithProviders<SharedScalesDataAccessModule> {
     return {
       ngModule: SharedScalesDataAccessModule,
-      providers: []
+      providers: [{provide: ScalesConfig, useValue: config}]
     };
   }
 }
