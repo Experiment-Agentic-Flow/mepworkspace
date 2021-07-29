@@ -1,17 +1,5 @@
-<dx-popup  
-    [width]="307" 
-    [height]="height" 
-    [showTitle]="true" 
-    [dragEnabled]="false" 
-    [shading]="true"
-    [closeOnOutsideClick]="false" 
-    class="favourite-dx-popup" 
-    [showCloseButton]="true"
-    [(visible)]="dialogOptions" 
-    (onHidden)="onModalHidden($event)"
-    title="{{dialogOptions?.title}}"
-    >
-  <div *dxTemplate="let data of 'content'">
+
+  <div >
     <div id="dialog-text">
       <div id="modalContainer">
       
@@ -37,12 +25,11 @@
   
    
               <div id="modalFooter">
-                  <button id="modalCancel" type="button" class="btn btn-secondary modal-button"
-                      (click)="formData.secondaryCallback(formData)">
+                  <button id="modalCancel" type="button" class="btn btn-secondary modal-button" [dialogClose]="false">
                      Cancel
                   </button>
-                  <button id="modalSubmit" type="submit" class="btn btn-primary modal-button"
-                      (click)="formData.primaryCallback(formData)">
+                  <button id="modalSubmit" type="submit" class="btn btn-primary modal-button" [dialogClose]="true">
+                      
                      Ok
                   </button>
               </div>
@@ -54,4 +41,4 @@
     </div>
     
   </div>
-</dx-popup>
+

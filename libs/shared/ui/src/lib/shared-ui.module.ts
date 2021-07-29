@@ -4,7 +4,6 @@ import { CommonModule } from '@angular/common';
 import { DxListModule, DxSelectBoxModule, DxPopupModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
-
 import { NavigationBreadcrumbsComponent } from './components/navigation/breadcrumbs/navigation-breadcrumbs.component';
 import { SelectionGroupingComponent } from './components/selection/grouping/selection-grouping.component';
 import { GroupItemSelectorComponent } from './components/selection/grouping/group-item-selector/group-item-selector.component';
@@ -14,7 +13,7 @@ import { AddressComponent } from './components/inputs/address/address.component'
 import { TranslocoModule } from '@ngneat/transloco';
 import { ClearButtonDirective } from './components/directives/clear-button.directive';
 import { CustomDialogComponent } from './components/custom-dialog/custom-dialog.component';
-
+import { DialogModule } from '@ngneat/dialog';
 @NgModule({
   imports: [
     CommonModule,
@@ -25,7 +24,8 @@ import { CustomDialogComponent } from './components/custom-dialog/custom-dialog.
     TranslocoModule,
     NgSelectModule,
     NgOptionHighlightModule,
-    DxPopupModule
+    DxPopupModule,
+    DialogModule.forRoot()
   ],
   exports: [
     NavigationBreadcrumbsComponent,
