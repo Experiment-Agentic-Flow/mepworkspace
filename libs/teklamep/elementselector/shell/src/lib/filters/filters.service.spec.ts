@@ -7,7 +7,7 @@ import { FiltersService } from './filters.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 
-import { categories, pipeCategories } from '@hcworkspace/teklamep/elementselector/util';
+import { pipeFittingsCategories, pipeCategories } from '@hcworkspace/teklamep/elementselector/util';
 
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { of } from 'rxjs';
@@ -43,12 +43,12 @@ describe('FiltersService', () => {
   using
     .cases(
       ['flowpath', 'flowpath', Array.from(pipeCategories.keys())],
-      [undefined, 'bend', Array.from(categories.keys())]
+      [undefined, 'bend', Array.from(pipeFittingsCategories.keys())]
     )
     .it('load categories', (userCategory, setUserCategory, expectedCategories) => {
       spyOnProperty(UserConfig, 'Category').and.returnValue(userCategory);
 
-      service.loadCategories().subscribe(loadedCategories => {
+      service.loadCategories('Piping').subscribe(loadedCategories => {
         expect(loadedCategories.categoriesList.length).toBe(expectedCategories.length);
         expect(loadedCategories.categoriesList).toEqual(expectedCategories);
         expect(loadedCategories.defaultFitting).toBe(setUserCategory);

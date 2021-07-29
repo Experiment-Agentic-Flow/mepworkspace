@@ -7,4 +7,6 @@ export interface AnnotationGroup {
   estimateLineItemId: string;
   annotations: Annotation[];
   measureType: string;
+  detailScaleMultiplier?: number;
+  workspaceId?: string;
 }

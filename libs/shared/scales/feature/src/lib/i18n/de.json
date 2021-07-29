@@ -3,8 +3,9 @@
     "scales": "Massstäbe",
     "name": "Name",
     "screenLength": "Bildschirmlänge",
-    "drawingLength": "Zeichnungslänge"
-  }, 
+    "drawingLength": "Zeichnungslänge",
+    "search": "Suchen"
+  },
   "newScales": {
     "createScale": "Massstab erstellen",
     "name": "Name",
@@ -26,5 +27,5 @@
     "drawingLengthRequired": "Die Zeichnungslänge ist erforderlich",
     "drawingLengthMinMessage": "Die Zeichnungslänge muss eine Zahl grösser als 0 sein",
     "unitsRequired": "Die Einheiten sind erforderlich"
-  }
+    }
 }

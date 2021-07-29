@@ -224,7 +224,7 @@ describe('ToolsService', () => {
 
       const result = toolsService.getCanvasTools();
 
-      expect(result.length).toEqual(13);
+      expect(result.length).toEqual(14);
     });
 
     describe('rectangular workspace', () => {
@@ -235,6 +235,19 @@ describe('ToolsService', () => {
 
         const tools = toolsService.getCanvasTools();
         const tool = tools.find(x => x.tool?.name === 'rectangleWorkspace');
+
+        expect(tool.tool.style.label).toBeTruthy();
+      });
+    });
+
+    describe('polygon workspace', () => {
+      it('should define a style label', () => {
+        stateService.newCanvasFramework$ = of(true);
+        stateService.lcFeatures$ = of(true);
+        const toolsService: ToolsService = TestBed.inject(ToolsService);
+
+        const tools = toolsService.getCanvasTools();
+        const tool = tools.find(x => x.tool?.name === 'polygonWorkspace');
 
         expect(tool.tool.style.label).toBeTruthy();
       });

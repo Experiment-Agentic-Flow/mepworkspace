@@ -123,8 +123,8 @@ const appRoutes: Routes = [
         isGainsightIconHidden: true,
         isSettingsCogHidden: true,
         isMenuIconAndEstimateNameHidden: true,
-        isUserSettingsHidden: false,
-        isEstimateIconLinkActive: true,
+        isUserSettingsHidden: true,
+        isEstimateIconLinkActive: false,
       },
     },
   },
@@ -387,7 +387,8 @@ const appRoutes: Routes = [
   },
   {
     path: 'graphical-takeoff/settings',
-    loadChildren: () => import('@hcworkspace/shared/settings/feature').then((m) => m.SharedSettingsFeatureModule),
+    loadChildren: () => 
+      import('@hcworkspace/shared/settings/feature').then((m) => m.SharedSettingsFeatureModule),
     data: { featureFlagGuard: { name: 'TruEst_LC_Settings', redirectTo: 'estimates' } },
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
   },
