@@ -3,8 +3,8 @@ import { MEPGridComponent, MEPGridOptions, createScrollOptions } from '@hcworksp
 import { ActiveArea, ItemManagerFacade, PartViewModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { ItemListGridConfigFactory } from './configuration/item-list-grid-config-factory';
 import { combineLatest, Observable } from 'rxjs';
+import { ItemListGridConfig } from './configuration/item-list-grid.config';
 
 @Component({
   selector: 'mep-item-list-grid',
@@ -24,33 +24,31 @@ export class ItemListGridComponent implements OnDestroy, OnInit {
 
   constructor(
     private stateService: StateService,
-    private gridConfigFactory: ItemListGridConfigFactory,
+    private gridConfig: ItemListGridConfig,
     private itemManagerFacade: ItemManagerFacade
   ) {
     this.itemListParts$ = this.itemManagerFacade.partList$;
   }
 
   ngOnInit() {
-    combineLatest([this.itemListParts$, this.stateService.contentViewType$])
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe(([data, viewType]) => {
-        this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
+    this.itemListParts$.pipe(takeWhile(() => this.isAlive)).subscribe((data) => {
+      this.gridOptions = this.gridConfig.getGridOptions();
 
-        this.stateService.userId$
+      this.stateService.userId$
         .pipe(
           take(1),
           map((userId) => `item-list-grid-user-state-${userId}`)
         )
         .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
 
-        this.gridOptions.dataSource = data;
+      this.gridOptions.dataSource = data;
 
-        this.setupGridOptions();
+      this.setupGridOptions();
 
-        if(this.mepGrid?.dxGrid?.instance) {
-          this.mepGrid.dxGrid.instance?.repaint();
-        }
-      });
+      if (this.mepGrid?.dxGrid?.instance) {
+        this.mepGrid.dxGrid.instance?.repaint();
+      }
+    });
   }
 
   ngOnDestroy() {

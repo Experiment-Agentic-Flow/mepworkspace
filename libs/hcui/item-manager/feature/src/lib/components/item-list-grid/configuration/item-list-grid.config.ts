@@ -1,7 +1,5 @@
 import { Injectable } from '@angular/core';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { map, take } from 'rxjs/operators';
-import { StateService } from '../../../application-services/state.service';
 import { ItemListGridColumnDefinition } from './item-list-grid-column-definition';
 
 /**
@@ -10,7 +8,7 @@ import { ItemListGridColumnDefinition } from './item-list-grid-column-definition
 @Injectable({
   providedIn: 'root',
 })
-export class ItemListGridNaMechanicalConfig {
+export class ItemListGridConfig {
   options: MEPGridOptions;
 
   constructor(private columnDefinitions: ItemListGridColumnDefinition) {
@@ -18,6 +16,10 @@ export class ItemListGridNaMechanicalConfig {
       columns: this.getGridColumns(),
     });
   }
+
+  getGridOptions = (): MEPGridOptions => {
+    return this.options;
+  };
 
   private getGridColumns() {
     return [
