@@ -5,6 +5,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { translate, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { WorkBreakdownSelectionComponent } from './work-breakdown-selection.component';
+import { using } from 'jasmine-test-cases';
 
 describe('WorkBreakdownSelectionComponent', () => {
   let component: WorkBreakdownSelectionComponent;
@@ -72,23 +73,43 @@ describe('WorkBreakdownSelectionComponent', () => {
     expect(component.items).toEqual(sortedItems);
   });
 
-  it('onCreateNewWbs should return a new wbs node with node name set by user', () => {
-    fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
-    component = fixture.componentInstance;
-    component.items = wbsMockData;
-    fixture.detectChanges();
+  describe('onCreateNewWbs', () => {
+    it('should return a new wbs node with node name set by user', () => {
+      fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
+      component = fixture.componentInstance;
+      component.items = wbsMockData;
+      fixture.detectChanges();
 
-    const nodeName = 'zorro';
-    const expectedWbsNode: WbsNode = {
-      id: null,
-      nodeName: nodeName,
-      treeId: null,
-      forestId: null,
-      deleted: false
-    };
-    const actualWbsNode: WbsNode = component.onCreateNewWbs(nodeName);
+      const nodeName = 'zorro';
+      const expectedWbsNode: WbsNode = {
+        id: null,
+        nodeName: nodeName,
+        treeId: null,
+        forestId: null,
+        deleted: false,
+      };
 
-    expect(actualWbsNode).toEqual(expectedWbsNode);
+      const actualWbsNode: WbsNode = component.onCreateNewWbs(nodeName);
+
+      expect(actualWbsNode).toEqual(expectedWbsNode);
+    });
+
+    using
+      .cases(['Level 1', 'Level 1 ', ' Level 1', ' Level 1 '])
+      .it(
+        'should set selectedItem with a existing wbs node name if trim of this node name set by user is find in items',
+        (nodeName) => {
+          fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
+          component = fixture.componentInstance;
+          component.items = wbsMockData;
+          fixture.detectChanges();
+
+          const createdWbsNode: WbsNode = component.onCreateNewWbs(nodeName);
+
+          expect(createdWbsNode).toEqual(undefined);
+          expect(component.selectedItem).toEqual(wbsMockData[0]);
+        }
+      );
   });
 
   it('wbs items should be sorted on ngOnChanges', () => {
