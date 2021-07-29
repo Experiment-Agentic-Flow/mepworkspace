@@ -31,6 +31,7 @@ import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { RequestSymbolPoints } from '@hcworkspace/shared/symbol-points/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
 import { RequestSelectedSymbolPointIDs } from '@hcworkspace/shared/symbol-points/data-access';
+import { loadScales } from '@hcworkspace/shared/scales/data-access';
 
 describe('LoginEffects', () => {
   let actions$: Observable<any>;
@@ -111,11 +112,12 @@ describe('LoginEffects', () => {
 
   it(`should dispatch "${LicenseActionTypes.RequestInitialFeatureFlags}", "${new RequestSymbolPoints}", "${new RequestSelectedSymbolPointIDs}" and "${new RequestLoadUserSettings}" on "${LicenseActionTypes.LicenseCheckedOut} "`, () => {
     actions$ = hot('a', { a: new LicenseCheckedOut(<any>{}) });
-    expect(effects.fetchFlags$).toBeObservable(hot('(abcd)', {
+    expect(effects.fetchFlags$).toBeObservable(hot('(abcde)', {
       a: new RequestInitialFeatureFlags(),
       b: new RequestSymbolPoints(),
       c: new RequestSelectedSymbolPointIDs(),
-      d: new RequestLoadUserSettings()
+      d: new RequestLoadUserSettings(),
+      e: loadScales()
     }));
   });
 
