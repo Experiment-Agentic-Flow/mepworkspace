@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CustomItemGridComponent } from './custom-item-grid.component';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -11,22 +11,23 @@ import { StateService } from '../../application-services/state.service';
 
 describe('CustomItemGridComponent', () => {
   beforeEach(() => {
-    const mockGridOptions = () => {
-      return <any>{
+    const mockGridOptions = (): Partial<MEPGridOptions> => {
+      return {
+        columns: [],
         dataSource: <any>{},
         editing: {},
         keyboardNavigation: {},
         paging: {},
         scrolling: {},
         selection: {},
-        toolbarOptions: {},
+        toolbarOptions: <any>{},
         stateStoring: {},
-        errorRowEnabled: {},
+        errorRowEnabled: false,
       };
     };
 
     const gridConfigFactoryStub = MockService(CustomItemGridConfigFactory, {
-      getGridOptions: () => mockGridOptions(),
+      getGridOptions: () => <any>mockGridOptions(),
     });
 
     const stateService = { contentViewType$: EMPTY, userId$: EMPTY, isEditCustomItemsEnabled$: EMPTY };
