@@ -15,7 +15,7 @@ describe('ReducerTests', () => {
     const expectedPlatformURL = 'dummy-platform-url';
     const action = initActions.InitDistributionSuccess({
       distributionKey: 'dummy-distribution-key',
-      platformURL: 'dummy-platform-url'
+      platformURL: 'dummy-platform-url',
     });
 
     // Act
@@ -28,9 +28,9 @@ describe('ReducerTests', () => {
 
   it('InitPreferencesSuccess reducer test', () => {
     // Arrange
-    const expectedDistributionPreferences = {equalDistances:false, distanceFromFitting:250, tableId:''};
+    const expectedDistributionPreferences = { equalDistances: false, distanceFromFitting: 250, tableId: '' };
     const action = initActions.InitPreferencesSuccess({
-      distributionPreferences: {equalDistances:false, distanceFromFitting:250, tableId:''}
+      distributionPreferences: { equalDistances: false, distanceFromFitting: 250, tableId: '' },
     });
 
     // Act
@@ -43,16 +43,16 @@ describe('ReducerTests', () => {
   it('InitTableSuccess reducer test', () => {
     // Arrange
     const expectedTable = {
-      id : '',
+      id: '',
       presetName: '',
-      distributionDimensionsList: null
-    }
+      distributionDimensionsList: null,
+    };
     const action = initActions.InitTableSuccess({
       table: {
-        id : '',
+        id: '',
         presetName: '',
-        distributionDimensionsList: null
-      }
+        distributionDimensionsList: null,
+      },
     });
 
     // Act
@@ -64,13 +64,9 @@ describe('ReducerTests', () => {
 
   it('InitTablesSuccess reducer test', () => {
     // Arrange
-    const expectedTables: Table[] = [{id : '',
-    presetName: '',
-    distributionDimensionsList: null}];
+    const expectedTables: Table[] = [{ id: '', presetName: '', distributionDimensionsList: null }];
     const action = initActions.InitTablesSuccess({
-      tables: [{id : '',
-      presetName: '',
-      distributionDimensionsList: null}]
+      tables: [{ id: '', presetName: '', distributionDimensionsList: null }],
     });
 
     // Act
@@ -84,7 +80,7 @@ describe('ReducerTests', () => {
     // Arrange
     const expectedValidSelection = true;
     const action = initActions.UpdateValidSelection({
-      validSelection: true
+      validSelection: true,
     });
 
     // Act
@@ -96,8 +92,8 @@ describe('ReducerTests', () => {
 
   it('PollDistributionSuccess reducer test', () => {
     // Arrange
-    const progressStatus = "Succeded";
-    const action = statusActions.PollDistributionSuccess()
+    const progressStatus = 'Succeded';
+    const action = statusActions.PollDistributionSuccess();
 
     // Act
     const newState = hangersReducer(initialHangersState, action);
@@ -108,8 +104,8 @@ describe('ReducerTests', () => {
 
   it('PollDistributionSuccess reducer test', () => {
     // Arrange
-    const progressStatus = "Poll";
-    const action = startActions.StartDistributionSuccess()
+    const progressStatus = 'Poll';
+    const action = startActions.StartDistributionSuccess();
 
     // Act
     const newState = hangersReducer(initialHangersState, action);
@@ -120,8 +116,8 @@ describe('ReducerTests', () => {
 
   it('PollDistributionSuccess reducer test', () => {
     // Arrange
-    const progressStatus = "Canceled";
-    const action = statusActions.PollDistributionCanceled()
+    const progressStatus = 'Canceled';
+    const action = statusActions.PollDistributionCanceled();
 
     // Act
     const newState = hangersReducer(initialHangersState, action);

@@ -12,13 +12,11 @@ import { HangersConfigService } from './hangers-config.service';
 import { HttpService } from './http.service';
 
 describe('HangersConfigService', () => {
-  beforeEach(() => TestBed.configureTestingModule({
-      providers: [
-        HttpHandler,
-        HttpClient,
-        HttpService,
-      ]
-    }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [HttpHandler, HttpClient, HttpService],
+    })
+  );
 
   it('should be created', () => {
     const service: HangersConfigService = TestBed.inject(HangersConfigService);

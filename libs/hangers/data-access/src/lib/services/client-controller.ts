@@ -9,8 +9,7 @@ import { DotNetRequestMessageService } from 'web-browser-bridge';
 
 @Injectable({ providedIn: 'root' })
 export class ClientController {
-  constructor(private messageHandler: DotNetRequestMessageService) {
-  }
+  constructor(private messageHandler: DotNetRequestMessageService) {}
 
   public getTransferStatus(): TransferStatus {
     return this.messageHandler.sendRequest('GetTransferStatus');

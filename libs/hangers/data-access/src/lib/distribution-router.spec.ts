@@ -11,7 +11,7 @@ import { DotNetRequestMessageService } from 'web-browser-bridge';
 describe('Hanger Distribution Router', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule]
+      imports: [RouterTestingModule],
     })
   );
 

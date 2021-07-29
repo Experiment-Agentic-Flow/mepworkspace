@@ -62,53 +62,38 @@ export class HangersOptions {
 
 const reducerHangers = createReducer(
   initialHangersState,
-  on(
-    HangersInitializeActions.InitDistributionSuccess,
-    (state, { distributionKey, platformURL }) => {
-      return {
-        ...state,
-        distributionKey: distributionKey,
-        platformURL,
-      };
-    }
-  ),
-  on(
-    HangersStatusActions.PollDistributionSuccess,
-    (state) => {
-      return {
-        ...state,
-        progressStatus: "Succeded",
-      };
-    }
-  ),
-  on(
-    HangersStartActions.StartDistributionSuccess,
-    (state) => {
-      return {
-        ...state,
-        progressStatus: "Poll",
-      };
-    }
-  ),
-  on(
-    HangersStatusActions.PollDistributionCanceled,
-    (state) => {
-      return {
-        ...state,
-        progressStatus: "Canceled",
-      };
-    }
-  ),
-  on(
-    HangersInitializeActions.InitPlaceDistributionSuccess,
-    (state, { accessToken, sessionId}) => {
-      return {
-        ...state,
-        accessToken,
-        sessionId,
-      };
-    }
-  ),
+  on(HangersInitializeActions.InitDistributionSuccess, (state, { distributionKey, platformURL }) => {
+    return {
+      ...state,
+      distributionKey: distributionKey,
+      platformURL: platformURL,
+    };
+  }),
+  on(HangersStatusActions.PollDistributionSuccess, (state) => {
+    return {
+      ...state,
+      progressStatus: 'Succeded',
+    };
+  }),
+  on(HangersStartActions.StartDistributionSuccess, (state) => {
+    return {
+      ...state,
+      progressStatus: 'Poll',
+    };
+  }),
+  on(HangersStatusActions.PollDistributionCanceled, (state) => {
+    return {
+      ...state,
+      progressStatus: 'Canceled',
+    };
+  }),
+  on(HangersInitializeActions.InitPlaceDistributionSuccess, (state, { accessToken, sessionId }) => {
+    return {
+      ...state,
+      accessToken,
+      sessionId,
+    };
+  }),
   on(HangersInitializeActions.InitPreferencesSuccess, (state, { distributionPreferences }) => {
     return {
       ...state,
