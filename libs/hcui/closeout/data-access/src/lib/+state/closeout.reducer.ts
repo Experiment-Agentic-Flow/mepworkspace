@@ -215,6 +215,13 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
+    case CloseoutActionTypes.UnloadEquipment: {
+      state = {
+        ...state,
+        equipmentLoaded: false
+      };
+      break;
+    }
     case CloseoutActionTypes.GeneralExpenseLoaded: {
       state = {
         ...state,
@@ -239,6 +246,13 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       break;
     }
     case CloseoutActionTypes.CreateGeneralExpensePayloadModelSaveError: {
+      state = {
+        ...state,
+        generalExpenseLoaded: false
+      };
+      break;
+    }
+    case CloseoutActionTypes.UnloadGeneralExpense: {
       state = {
         ...state,
         generalExpenseLoaded: false

@@ -60,6 +60,7 @@ import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
 import { ActionWithFeatureFlag } from '../orchestration.reducer';
+import * as ScalesActions from '@hcworkspace/shared/scales/data-access'
 import { RequestSymbolPoints } from '@hcworkspace/shared/symbol-points/data-access';
 import { RequestSelectedSymbolPointIDs } from '@hcworkspace/shared/settings/data-access';
 describe('LoginOrchestrationEffects', () => {
@@ -377,6 +378,28 @@ describe('LoginOrchestrationEffects', () => {
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       expect(subject.loadAnnotationsTemplateError$).toBeObservable(
+        hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
+      );
+    });
+  });
+
+  describe('loadScales$', () => {
+    it('should dispatch checkNextActionWithFeatureFlag on loadScalesSuccess action', () => {
+      actions$ = hot('a', { a: ScalesActions.loadScalesSuccess(<any>{}) });
+
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      expect(subject.LoadScales$).toBeObservable(
+        hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
+      );
+    });
+
+    it('should dispatch checkNextActionWithFeatureFlag on loadScalesError action', () => {
+      actions$ = hot('a', { a: ScalesActions.loadScalesError() });
+
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      expect(subject.LoadScales$).toBeObservable(
         hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
       );
     });
