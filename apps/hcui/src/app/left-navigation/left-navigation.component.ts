@@ -21,6 +21,8 @@ export class LeftNavigationComponent implements OnInit, OnDestroy {
   @Input('activeMenu') set activeMenu(value: string) {
     this.activeMenuItem = value;
   }
+  @Input() isSidebarExpanded: boolean;
+
   alive = true;
   currentMenuType: MenuType;
   menuOptions$: Observable<MenuOptions>;

@@ -18,13 +18,11 @@ import { Store } from '@ngrx/store';
 import { DataPersistence } from '@nrwl/angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { of, EMPTY } from 'rxjs';
-import { AppComponent } from '../app.component';
 import { NavigationService } from '../services/navigation.service';
 import { ProductSetupService } from '../services/product-setup.service';
 
 import { TopNavigationComponent } from './top-navigation.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 @Component({ selector: 'mep-parentnav', template: '' })
 class MepParentNavStubComponent {
   @Input() menuData$;
@@ -86,12 +84,6 @@ describe('TopNavigationComponent', () => {
       },
     };
 
-    const estimatesFacadeStub: EstimatesFacade = <any>{
-      get selectedEstimate$() {
-        return of(<any>{ name: 'test' });
-      },
-    };
-
     const appSettingsFacadeStub = {
       region$: EMPTY,
       get companySettings$() {
@@ -126,7 +118,6 @@ describe('TopNavigationComponent', () => {
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: LoggerConfigService, useValue: {} },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: ProductSetupService, useFactory: () => productSetupStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
@@ -197,20 +188,6 @@ describe('TopNavigationComponent', () => {
       expect(productSetupServiceSpy).toHaveBeenCalledWith(product, false);
     });
   });
-
-  ['/drawings', '/picklist', '/summary', '/closeout', '/estimate-setup', '/systems', '/scheduleitems'].forEach(
-    (route) => {
-      it(`should set showTopNav true when route url is ${route}`, () => {
-        fixture = TestBed.createComponent(TopNavigationComponent);
-        subject = fixture.componentInstance;
-        fixture.detectChanges();
-
-        subject.onCurrentRouteChanged(route);
-
-        expect(subject.showTopNav).toBe(true);
-      });
-    }
-  );
 
   ['/region', '/eula', '/customers'].forEach((route) => {
     it(`should call setGenericPage when route url is ${route}`, async (done) => {

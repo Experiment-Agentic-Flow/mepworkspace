@@ -7,10 +7,12 @@ import {
   PriceGridSwissColumns,
   PriceGridUKColumns,
   PriceGridUSElectricalColumns,
+  PriceGridUSMechanicalColumns,
   LaborGridCommonColumns,
   LaborGridSwissColumns,
   LaborhGridUKColumns,
   LaborGridUSElectricalColumns,
+  LaborGridUSMechanicalColumns
 } from './takeoff-item-slider-grid.columns';
 
 export class TakeoffItemSliderGrids extends CommonGridsPage {
@@ -36,6 +38,10 @@ export class TakeoffItemSliderPage {
     return new TakeoffItemSliderGrids('takeoffPricingGrid', PriceGridUSElectricalColumns);
   }
 
+  get gridUSMechanicalPrice(): TakeoffItemSliderGrids {
+    return new TakeoffItemSliderGrids('takeoffPricingGrid', PriceGridUSMechanicalColumns);
+  }
+
   get gridLabor(): TakeoffItemSliderGrids {
     return new TakeoffItemSliderGrids('takeoffLaborGrid', LaborGridCommonColumns);
   }
@@ -52,6 +58,10 @@ export class TakeoffItemSliderPage {
     return new TakeoffItemSliderGrids('takeoffLaborGrid', LaborGridUSElectricalColumns);
   }
 
+  get gridUSMechanicalLabor(): TakeoffItemSliderGrids {
+    return new TakeoffItemSliderGrids('takeoffLaborGrid', LaborGridUSMechanicalColumns);
+  }
+
   constructor() {
     this.EventHandler = new EventHandler();
   }
@@ -61,6 +71,7 @@ export class TakeoffItemSliderPage {
   PriceGrid = element(by.id('takeoffPricingGrid'))
   LaborGrid = element(by.id('takeoffLaborGrid'))
   TakeoffItemSldier = element(by.id('sidePanel'));
+  size = element(by.id('sizeSelect'));
   workBreakdown = element(by.id('workBreakdownSelection'));
   workBreakdownInputBox = this.workBreakdown.element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
   CancelTakeoffItemButton = this.TakeoffItemSldier.element(by.id('cancelButton'));
