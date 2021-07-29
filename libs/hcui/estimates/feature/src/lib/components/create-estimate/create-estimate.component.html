@@ -1,87 +1,109 @@
 <div *transloco="let t; read: 'estimates'">
   <dx-popup
     [width]="600"
-    [height]="800"
+    [height]="'auto'"
     [dragEnabled]="false"
     [closeOnOutsideClick]="false"
     [visible]="isPopUpVisible"
     id="popupCreateEstimate"
-    [showCloseButton]="true"
+    [showCloseButton]="false"
     (onHidden)="closePopUp()"
   >
     <dxi-toolbar-item id="newCreateEstimateToolbarTop" text="{{ t('createEstimate') }}" toolbar="top" location="before">
     </dxi-toolbar-item>
 
+    <dxi-toolbar-item toolbar="top" location="after">
+      <button
+        id="closePanel"
+        type="button"
+        class="btn close-icon-holder"
+        (click)="closePopUp()"
+        [attr.title]="closePanelTitle"
+      >
+        <i class="ticons ticons-content_close"></i>
+      </button>
+    </dxi-toolbar-item>
+
     <div id="createEstimateContent" *dxTemplate="let data of 'content'">
-      <form [formGroup]="estimateForm" id="estimatesForm">
-        <input type="hidden" name="id" formControlName="id" />
-        <div class="form-group">
-          <label class="theme-input-label">{{ t('estimateName') }}</label>
-          <input
-          class="theme-input"
-          name="estimateName"
-          formControlName="estimateName"
-          [placeholder]=""
-          clearButton
-        />
-        </div>
+      <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
+        <form [formGroup]="estimateForm" id="estimatesForm">
+          <input type="hidden" name="id" formControlName="id" />
+          <div class="form-group">
+            <label class="theme-input-label t-input-required-asterisk">{{ t('estimateNameLabel') }}</label>
+            <input
+              class="theme-input"
+              name="estimateName"
+              formControlName="estimateName"
+              [placeholder]="t('estimateNamePlaceholder')"
+              clearButton
+            />
+          </div>
 
-        <div class="form-group">
-          <label class="theme-input-label">{{ t('estimateID') }}</label>
-          <input
-          class="theme-input"
-          name="estimateId"
-          formControlName="estimateId"
-          [placeholder]=""
-          clearButton
-        />
-        </div>
+          <div class="form-group">
+            <label class="theme-input-label">{{ t('estimateID') }}</label>
+            <input class="theme-input" name="estimateId" formControlName="estimateId" [placeholder]="t('estimateIdPlaceholder')" clearButton />
+          </div>
 
-        <div class="form-group">
-          <label class="theme-input-label">{{ t('estimateStatus')}} </label>
-          <ng-select
-            class="estimate-status-select"
-            [items]="statuses"
-            [ngModel]="currentStatus"
-            [ngModelOptions]="{ standalone: true }"
-            bindLabel="name"
-            [multiple]="false"
-            [clearable]="false"
-          >
-          </ng-select>
-        </div>
+          <div class="form-group">
+            <label class="theme-input-label">{{ t('estimateStatus') }} </label>
+            <div id="estimate-select-container">
+              <ng-select
+                class="estimate-status-select"
+                [items]="statuses"
+                [ngModel]="currentStatus"
+                [ngModelOptions]="{ standalone: true }"
+                bindLabel="name"
+                [multiple]="false"
+                [clearable]="false"
+              >
+              </ng-select>
+            </div>
+          </div>
 
-        <div class="form-group">
-          <label class="theme-input-label">{{ t('submitDate')}}</label>
-          <dx-date-box
-            name="submitDate"
-            formControlName="submitDate"
-            type="date"
-            placeholder="{{ t('submitDatePlaceholder')}}"
-            [useMaskBehavior]="true"
-            displayFormat="{{ t('submitDateDisplayFormat') }}"
-            pickerType="calendar"
-            applyValueMode="useButtons"
-            cancelButtonText="[Cancel]"
-          >
-          </dx-date-box>
-        </div>
+          <div class="form-group">
+            <label class="theme-input-label">{{ t('submitDate') }}</label>
+            <dx-date-box
+              name="submitDate"
+              formControlName="submitDate"
+              type="date"
+              placeholder="{{ t('submitDatePlaceholder') }}"
+              [useMaskBehavior]="true"
+              displayFormat="{{ t('submitDateDisplayFormat') }}"
+              pickerType="calendar"
+              applyValueMode="useButtons"
+              cancelButtonText="[Cancel]"
+            >
+            </dx-date-box>
+          </div>
 
-        <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
-          <label class="theme-input-label">{{ t('laborUnits')}} </label>
-          <ng-select
-            class="estimate-laborUnits-select"
-            [items]="allowedLaborUnits"
-             name="laborUnits"
-            formControlName="laborUnits"
-            [ngModel]="currentLaborUnit"
-            [ngModelOptions]="{ standalone: true }"
-            [multiple]="false"
-            [clearable]="false"
-          >
-          </ng-select>
-        </div>
-      </form>
+          <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
+            <label class="theme-input-label">{{ t('laborUnits') }} </label>
+            <ng-select
+              class="estimate-laborUnits-select"
+              [items]="allowedLaborUnits"
+              name="laborUnits"
+              formControlName="laborUnits"
+              [ngModel]="currentLaborUnit"
+              [ngModelOptions]="{ standalone: true }"
+              [multiple]="false"
+              [clearable]="false"
+            >
+            </ng-select>
+          </div>
+        </form>
+      </dx-scroll-view>
     </div>
+
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button class="theme-button-secondary" id="tset" form="estimatesForm" type="submit" (click)="closePopUp()">
+        {{ t('cancel') }}
+      </button>
+    </dxi-toolbar-item>
+
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button class="theme-button-primary" id="das" form="estimatesForm" type="submit" (click)="closePopUp()">
+        {{ t('create') }}
+      </button>
+    </dxi-toolbar-item>
   </dx-popup>
 </div>

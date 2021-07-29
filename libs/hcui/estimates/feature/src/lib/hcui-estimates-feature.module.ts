@@ -35,6 +35,7 @@ import { CreateEstimateComponent } from './components/create-estimate/create-est
 
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 export const estimatesRoutes: Route[] = [
   {
@@ -70,7 +71,8 @@ export const estimatesRoutes: Route[] = [
     TranslocoModule,
     TranslocoLocaleModule.init(),
     NgSelectModule,
-    DxDateBoxModule
+    DxDateBoxModule,
+    SharedUiModule
   ],
   declarations: [
     EstimatesComponent,
