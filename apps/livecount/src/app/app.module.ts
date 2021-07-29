@@ -73,6 +73,7 @@ import { applicationSettingsConfig } from './module-configs/application-settings
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/user-settings/data-access';
 import { userSettingsConfig } from './module-configs/user-settings.config';
+import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-access';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 
@@ -112,6 +113,7 @@ import { symbolPointsConfig } from './module-configs/symbolPoints.config';
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
+    SharedScalesDataAccessModule,
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig)
   ],
   providers: [
