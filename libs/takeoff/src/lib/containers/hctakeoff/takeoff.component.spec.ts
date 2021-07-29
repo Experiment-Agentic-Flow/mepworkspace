@@ -45,7 +45,6 @@ import {
   CanvasCommandRequest,
   KEY_BINDING_ACTION,
   initialTakeoffState,
-  MEPCanvas,
   CANVAS_CALLBACK
 } from '@hcworkspace/data-models/estimate-models';
 import { By } from '@angular/platform-browser';
@@ -58,6 +57,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { InstructionsService } from '../../services/instructions.service';
 import { Canvas } from 'fabric/fabric-impl';
 import { StateService as CanvasStateService } from '@hcworkspace/canvas'
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -350,10 +350,9 @@ describe('TakeoffComponent', () => {
     isNewApplicationNavigationEnabled$: of(false)
   }
 
-  canvasStateServiceStub = {
+  canvasStateServiceStub = <CanvasStateService>{
     lcCopyPasteAnnotations$: of(true),
     lcFeatures$: of(true),
-    newCanvasFramework$: of(true),
   };
 
   beforeEach(async(() => {
@@ -405,7 +404,7 @@ describe('TakeoffComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        { provide: MEPCanvas, useValue: MEPCanvasStub },
+        { provide: CanvasManager, useValue: MEPCanvasStub },
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
