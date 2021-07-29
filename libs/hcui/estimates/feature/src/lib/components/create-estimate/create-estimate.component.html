@@ -66,6 +66,21 @@
           >
           </dx-date-box>
         </div>
+
+        <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
+          <label class="theme-input-label">{{ t('laborUnits')}} </label>
+          <ng-select
+            class="estimate-laborUnits-select"
+            [items]="allowedLaborUnits"
+             name="laborUnits"
+            formControlName="laborUnits"
+            [ngModel]="currentLaborUnit"
+            [ngModelOptions]="{ standalone: true }"
+            [multiple]="false"
+            [clearable]="false"
+          >
+          </ng-select>
+        </div>
       </form>
     </div>
   </dx-popup>
