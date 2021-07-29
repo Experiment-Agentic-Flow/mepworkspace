@@ -6,7 +6,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Observable, of } from 'rxjs';
-import { hot } from 'jasmine-marbles';
+import { hot, initTestScheduler } from 'jasmine-marbles';
 import { TestBed } from '@angular/core/testing';
 import { HttpClient, HttpHandler } from '@angular/common/http';
 
@@ -35,6 +35,7 @@ const initialState = {
 
 describe('Initialize Distribution Effects Test', () => {
   beforeEach(() => {
+    initTestScheduler();
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       providers: [
