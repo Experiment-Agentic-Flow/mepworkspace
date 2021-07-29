@@ -16,9 +16,8 @@ import { BehaviorSubject } from 'rxjs';
 @Component({
   selector: 'mep-hangers-distribution',
   templateUrl: './distribution.component.html',
-  styleUrls: ['./distribution.component.scss']
+  styleUrls: ['./distribution.component.scss'],
 })
-
 export class DistributionComponent implements OnInit {
   readonly MaxTableSize: number = 1000;
   readonly MinTableSize: number = 1;
@@ -40,11 +39,11 @@ export class DistributionComponent implements OnInit {
     this.initializeDistribution();
   }
 
-  initializeDistribution(){
+  initializeDistribution() {
     this.store.dispatch(InitDistribution());
-    this.store.dispatch(PollDistributionStatus())
+    this.store.dispatch(PollDistributionStatus());
   }
-  
+
   connected(data: boolean) {
     this.connState = data;
     this.connected$.next(this.connState);
@@ -75,7 +74,6 @@ export class DistributionComponent implements OnInit {
     this.table = this.tables.find((tb) => tb.id === event.value);
     this.table = JSON.parse(JSON.stringify(this.table));
     this.store.dispatch(PollUploadModelStatus());
-
   }
 
   menuItems(event) {
@@ -87,15 +85,15 @@ export class DistributionComponent implements OnInit {
           text: 'Edit',
           onItemClick: function () {
             event.component.editRow(event.row.rowIndex);
-          }
-        }
+          },
+        },
       ];
       if (this.table.distributionDimensionsList.length < this.MaxTableSize - 1) {
         event.items.push({
           text: 'Insert',
           onItemClick: function () {
             event.component.addRow();
-          }
+          },
         });
       }
       if (this.table.distributionDimensionsList.length > this.MinTableSize) {
@@ -103,7 +101,7 @@ export class DistributionComponent implements OnInit {
           text: 'Delete',
           onItemClick: function () {
             event.component.deleteRow(event.row.rowIndex);
-          }
+          },
         });
       }
     }

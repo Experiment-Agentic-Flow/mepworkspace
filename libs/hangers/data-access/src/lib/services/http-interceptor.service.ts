@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 import { TokenProvider } from './token.provider';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class HttpInterceptorService implements HttpInterceptor {
   constructor(private token: TokenProvider) {}
@@ -17,8 +17,8 @@ export class HttpInterceptorService implements HttpInterceptor {
     request = request.clone({
       setHeaders: {
         Authorization: `Bearer ${this.token.getToken()}`,
-        Accept: 'application/json'
-      }
+        Accept: 'application/json',
+      },
     });
 
     return next.handle(request);

@@ -10,12 +10,9 @@ import { hot } from '@nrwl/angular/testing';
 
 import { HangersStartEffects } from './hangers-start.effects';
 import * as startActions from './hangers-start.actions';
-import { Observable, of} from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { HangersPropertiesClientService } from '../services/hangers-properties-client.service';
 import { URLProvider } from '../services/url.provider';
-import { Injectable } from '@angular/core';
-import { TransferStatus } from '../models/transfer-status.model';
-import { ClientController } from '../services/client-controller';
 import { StoreModule } from '@ngrx/store';
 import { HangersModelChecksService } from '../services/hangers-model-checks.service';
 import { Ticket } from '../models/ticket.model';
@@ -36,10 +33,10 @@ describe('Hangers Start Distribution Effects Tests', () => {
       hangersOptions: {
         TableName: '',
         EqualDistances: false,
-        DistanceFromFitting: 0.0
+        DistanceFromFitting: 0.0,
       },
-      hangersOptionsLoaded: false
-    }
+      hangersOptionsLoaded: false,
+    },
   };
 
   beforeEach(() => {
@@ -54,8 +51,8 @@ describe('Hangers Start Distribution Effects Tests', () => {
         HangersModelChecksService,
         HangersUiClientService,
         URLProvider,
-        HangersPropertiesClientService
-      ]
+        HangersPropertiesClientService,
+      ],
     });
   });
 
@@ -65,22 +62,16 @@ describe('Hangers Start Distribution Effects Tests', () => {
 
   it('startDistribution should dispatch startDistributionSuccess', () => {
     // Arrange
-    const effects = TestBed.inject<HangersStartEffects>(
-        HangersStartEffects
-    );
-    const service = TestBed.inject<HangersUiClientService>(
-        HangersUiClientService
-    );
+    const effects = TestBed.inject<HangersStartEffects>(HangersStartEffects);
+    const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
     const expectedTicket: Ticket = {
       id: 'abc',
       status: 'a',
       job: '',
-      propertySet: null
+      propertySet: null,
     };
 
-    spyOn(service, 'startDistribution').and.callFake(() =>
-     of(expectedTicket)
-    );
+    spyOn(service, 'startDistribution').and.callFake(() => of(expectedTicket));
 
     const action = startActions.StartDistribution({});
 
@@ -88,7 +79,7 @@ describe('Hangers Start Distribution Effects Tests', () => {
     store.setState({
       hangers: {
         progressStatus: '',
-      }
+      },
     });
 
     // Act
@@ -97,29 +88,23 @@ describe('Hangers Start Distribution Effects Tests', () => {
     // Assert
     expect(effects.startDistribution).toBeObservable(
       hot('b', {
-        b: startActions.StartDistributionSuccess()
+        b: startActions.StartDistributionSuccess(),
       })
     );
   });
 
   it('startDistribution should dispatch startDistributionCanceled', () => {
     // Arrange
-    const effects = TestBed.inject<HangersStartEffects>(
-        HangersStartEffects
-    );
-    const service = TestBed.inject<HangersUiClientService>(
-        HangersUiClientService
-    );
+    const effects = TestBed.inject<HangersStartEffects>(HangersStartEffects);
+    const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
     const expectedTicket: Ticket = {
       id: 'abc',
       status: 'a',
       job: '',
-      propertySet: null
+      propertySet: null,
     };
 
-    spyOn(service, 'startDistribution').and.callFake(() =>
-     of(expectedTicket)
-    );
+    spyOn(service, 'startDistribution').and.callFake(() => of(expectedTicket));
 
     const action = startActions.StartDistribution({});
 
@@ -127,7 +112,7 @@ describe('Hangers Start Distribution Effects Tests', () => {
     store.setState({
       hangers: {
         progressStatus: 'Cancel',
-      }
+      },
     });
 
     // Act
@@ -136,7 +121,7 @@ describe('Hangers Start Distribution Effects Tests', () => {
     // Assert
     expect(effects.startDistribution).toBeObservable(
       hot('b', {
-        b: startActions.StartDistributionCanceled()
+        b: startActions.StartDistributionCanceled(),
       })
     );
   });
@@ -145,11 +130,11 @@ describe('Hangers Start Distribution Effects Tests', () => {
     // Arrange
     const effects = TestBed.inject<HangersStartEffects>(HangersStartEffects);
 
-    const service = TestBed.inject<HangersUiClientService>(
-      HangersUiClientService
-    );
+    const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
 
-    spyOn(service, 'startDistribution').and.callFake(() => { throw new Error('Test error'); });
+    spyOn(service, 'startDistribution').and.callFake(() => {
+      throw new Error('Test error');
+    });
 
     const action = startActions.StartDistribution({});
 
@@ -157,17 +142,17 @@ describe('Hangers Start Distribution Effects Tests', () => {
     store.setState({
       hangers: {
         progressStatus: '',
-      }
+      },
     });
 
     // Act
     actions = hot('a', { a: action });
 
-      effects.startDistribution.subscribe(() => {
+    effects.startDistribution.subscribe(() => {
       // Assert
       expect(effects.startDistribution).toBeObservable(
         hot('-a', {
-          a: startActions.StartDistributionCanceled()
+          a: startActions.StartDistributionCanceled(),
         })
       );
     });

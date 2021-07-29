@@ -43,5 +43,4 @@ class HttpHandlerMock implements HttpHandler {
   handle(req: HttpRequest<any>): import('rxjs').Observable<import('@angular/common/http').HttpEvent<any>> {
     throw new Error('Method not implemented.');
   }
-
 }

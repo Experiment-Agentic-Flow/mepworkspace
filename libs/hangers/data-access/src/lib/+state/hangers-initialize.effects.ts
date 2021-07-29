@@ -15,22 +15,22 @@ export class HangersInitializeEffects {
   constructor(
     private readonly action$: Actions,
     private readonly store$: Store<any>,
-    private readonly configService: HangersConfigService,
+    private readonly configService: HangersConfigService
   ) {}
 
   initDistribution = createEffect(() =>
     this.action$.pipe(
       ofType(HangersInitializeActions.InitDistribution),
-      withLatestFrom(this.store$.select(store => store.hangers)),
+      withLatestFrom(this.store$.select((store) => store.hangers)),
       concatMap(([_, storeState]) => {
         //To be changed to dev later
-        return this.configService.getDefaultUrl("dev").pipe(
-          map(platformUrl => {
+        return this.configService.getDefaultUrl('dev').pipe(
+          map((platformUrl) => {
             if (storeState.distributionKey === '' || typeof storeState.distributionKey === 'undefined') {
-              alert("Initialize succesfully");
+              alert('Initialize succesfully');
               return HangersInitializeActions.InitDistributionSuccess({
                 distributionKey: 'CALC-HANGERS',
-                platformURL: platformUrl
+                platformURL: platformUrl,
               });
             }
             return HangersInitializeActions.InitDistributionNoAction();

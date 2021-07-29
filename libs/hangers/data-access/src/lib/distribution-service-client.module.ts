@@ -15,9 +15,9 @@ import { URLProvider } from './services/url.provider';
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptorService,
-      multi: true
-    }
-  ]
+      multi: true,
+    },
+  ],
 })
 export class DistributionServiceClientModule {
   public static forRoot(
@@ -26,7 +26,10 @@ export class DistributionServiceClientModule {
   ): ModuleWithProviders<DistributionServiceClientModule> {
     return {
       ngModule: DistributionServiceClientModule,
-      providers: [{ provide: TokenProvider, useClass: tokenProvider }, { provide: URLProvider, useClass: urlProvider }]
+      providers: [
+        { provide: TokenProvider, useClass: tokenProvider },
+        { provide: URLProvider, useClass: urlProvider },
+      ],
     };
   }
 }

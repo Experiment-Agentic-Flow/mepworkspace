@@ -9,7 +9,6 @@ import { DotNetRequestMessageService } from 'web-browser-bridge';
 import { ClientController } from './client-controller';
 
 describe('HangersConfigService', () => {
-
   @Injectable()
   class MessageHandlerMock extends DotNetRequestMessageService {
     public messageHandlerAvailable(): boolean {
@@ -17,9 +16,11 @@ describe('HangersConfigService', () => {
     }
   }
 
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [ { provide: DotNetRequestMessageService, useClass: MessageHandlerMock },]
-  }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [{ provide: DotNetRequestMessageService, useClass: MessageHandlerMock }],
+    })
+  );
 
   it('should be created', inject([ClientController], (service: ClientController) => {
     expect(service).toBeTruthy();

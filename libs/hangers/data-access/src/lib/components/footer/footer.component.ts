@@ -10,11 +10,10 @@ import { getValidSelection } from '../../+state/hangers.selectors';
 import * as HangersInitializeActions from '../../+state/hangers-initialize.actions';
 import * as HangersPrepareActions from '../../+state/hangers-prepare.actions';
 
-
 @Component({
   selector: 'mep-hangers-footer',
   templateUrl: './footer.component.html',
-  styleUrls: ['./footer.component.scss']
+  styleUrls: ['./footer.component.scss'],
 })
 export class FooterComponent implements OnInit {
   placeButtonEnableState: boolean;
@@ -22,14 +21,13 @@ export class FooterComponent implements OnInit {
   cancelButtonEnableState: boolean;
   cancelButtonTextName: string;
 
-  constructor(protected store: Store<HangersState>, 
-    private messageHandler: DotNetRequestMessageService,) {}
+  constructor(protected store: Store<HangersState>, private messageHandler: DotNetRequestMessageService) {}
 
   ngOnInit() {
     this.placeButtonTextName = 'Place';
     this.cancelButtonTextName = 'Cancel';
     this.cancelButtonEnableState = true;
-    
+
     this.store.select(getValidSelection).subscribe((value: boolean) => {
       this.placeButtonEnableState = value;
     });
@@ -41,24 +39,26 @@ export class FooterComponent implements OnInit {
 
   sendPlaceRequest() {
     const requestResponse = this.messageHandler.sendRequest('OnPlaceCommand');
-   
+
     if (requestResponse === null) {
-      console.log("Distribute hangers has failed");
+      console.log('Distribute hangers has failed');
       return;
     }
 
-    this.store.dispatch(HangersInitializeActions.InitPlaceDistributionSuccess({
-      accessToken: requestResponse.result.item1,
-      sessionId: requestResponse.result.item2
-    }));
-    
+    this.store.dispatch(
+      HangersInitializeActions.InitPlaceDistributionSuccess({
+        accessToken: requestResponse.result.item1,
+        sessionId: requestResponse.result.item2,
+      })
+    );
+
     this.store.dispatch(HangersPrepareActions.PollUploadModelStatus());
   }
 
   sendCancelRequest() {
     const requestResponse = this.messageHandler.sendRequest('OnCancelCommand');
     if (requestResponse === null) {
-      console.log("Window cancellation failed");
+      console.log('Window cancellation failed');
       return;
     }
   }

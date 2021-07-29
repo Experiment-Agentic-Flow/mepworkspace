@@ -27,10 +27,10 @@ const initialState = {
     platformURL: '',
     hangersOptions: {
       EqualDistances: false,
-      DistanceFromFitting: 0.0
+      DistanceFromFitting: 0.0,
     },
-    hangersOptionsLoaded: false
-  }
+    hangersOptionsLoaded: false,
+  },
 };
 
 describe('Initialize Distribution Effects Test', () => {
@@ -44,7 +44,7 @@ describe('Initialize Distribution Effects Test', () => {
         HttpHandler,
         HttpClient,
         HangersConfigService,
-      ]
+      ],
     }).compileComponents();
   });
 
@@ -60,11 +60,10 @@ describe('Initialize Distribution Effects Test', () => {
     // Assert
     expect(effects.initDistributionFailure).toBeObservable(
       hot('-a', {
-        a: initActions.InitDistributionNoAction()
+        a: initActions.InitDistributionNoAction(),
       })
     );
   });
-
 
   it('InitDistribution should dispatch InitDistributionSuccess', () => {
     // Arrange
@@ -80,8 +79,8 @@ describe('Initialize Distribution Effects Test', () => {
     const expected = hot('-a', {
       a: initActions.InitDistributionSuccess({
         distributionKey: 'CALC-HANGERS',
-        platformURL: 'dummy-url.com'
-      })
+        platformURL: 'dummy-url.com',
+      }),
     });
 
     expect(effects.initDistribution).toBeObservable(expected);
@@ -96,7 +95,7 @@ describe('Initialize Distribution Effects Test', () => {
     store.setState({
       hangers: {
         distributionKey: 'dummy-text-distributionKey',
-      }
+      },
     });
 
     spyOn(configService, 'getDefaultUrl').and.callFake(() => of('dummy-url.com'));
@@ -106,7 +105,7 @@ describe('Initialize Distribution Effects Test', () => {
 
     // Assert
     const expected = hot('-a', {
-      a: initActions.InitDistributionNoAction()
+      a: initActions.InitDistributionNoAction(),
     });
 
     expect(effects.initDistribution).toBeObservable(expected);

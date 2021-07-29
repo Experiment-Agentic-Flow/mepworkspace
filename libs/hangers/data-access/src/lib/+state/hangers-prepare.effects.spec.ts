@@ -42,10 +42,10 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
       hangersOptions: {
         TableName: '',
         EqualDistances: false,
-        DistanceFromFitting: 0.0
+        DistanceFromFitting: 0.0,
       },
-      hangersOptionsLoaded: false
-    }
+      hangersOptionsLoaded: false,
+    },
   };
 
   const status: TransferStatus = { returnCode: '', status: '' };
@@ -79,8 +79,8 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         HangersModelChecksService,
         HangersUiClientService,
         URLProvider,
-        HangersPropertiesClientService
-      ]
+        HangersPropertiesClientService,
+      ],
     });
   });
 
@@ -101,7 +101,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     // Assert
     expect(effects.loadUserPreferences).toBeObservable(
       hot('-a', {
-        a: prepareActions.LoadUserPreferencesSuccess({ distributionProperties: expectedValue })
+        a: prepareActions.LoadUserPreferencesSuccess({ distributionProperties: expectedValue }),
       })
     );
   });
@@ -110,7 +110,9 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const propertyClientService = TestBed.inject<HangersPropertiesClientService>(HangersPropertiesClientService);
-    spyOn(propertyClientService, 'getProperties').and.callFake(() => { throw new Error('Test error'); });
+    spyOn(propertyClientService, 'getProperties').and.callFake(() => {
+      throw new Error('Test error');
+    });
 
     // Act
     actions = hot('-a', { a: prepareActions.LoadUserPreferences() });
@@ -119,7 +121,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
       // Assert
       expect(effects.loadUserPreferences).toBeObservable(
         hot('-a', {
-          a: prepareActions.LoadUserPreferencesFailure()
+          a: prepareActions.LoadUserPreferencesFailure(),
         })
       );
     });
@@ -136,7 +138,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     // Assert
     expect(effects.loadUserPreferencesFailure).toBeObservable(
       hot('-a', {
-        a: prepareActions.PrepareDistributionIgnore()
+        a: prepareActions.PrepareDistributionIgnore(),
       })
     );
 
@@ -159,7 +161,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     // Assert
     expect(effects.pollUploadModelStatus).toBeObservable(
       hot('-a', {
-        a: prepareActions.PollUploadModelStatusSuccess()
+        a: prepareActions.PollUploadModelStatusSuccess(),
       })
     );
   });
@@ -178,7 +180,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     // Assert
     expect(effects.pollUploadModelStatus).toBeObservable(
       hot('-a', {
-        a: prepareActions.PollUploadModelStatusSuccess()
+        a: prepareActions.PollUploadModelStatusSuccess(),
       })
     );
   });
@@ -197,7 +199,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     // Assert
     expect(effects.pollUploadModelStatus).toBeObservable(
       hot('-a', {
-        a: prepareActions.PrepareDistributionIgnore()
+        a: prepareActions.PrepareDistributionIgnore(),
       })
     );
   });
@@ -219,7 +221,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     // Assert
     expect(effects.pollUploadModelStatus).toBeObservable(
       hot('-a', {
-        a: prepareActions.PollUploadModelStatusProgress({ status: 'Progress' })
+        a: prepareActions.PollUploadModelStatusProgress({ status: 'Progress' }),
       })
     );
     jasmine.clock().tick(500);
@@ -244,8 +246,8 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
       {
         id: 'Error! Model uploading failed!',
         issueType: 'Error',
-        affectedEntities: []
-      }
+        affectedEntities: [],
+      },
     ];
 
     const issueDefinitions: IssueDefinition[] = [
@@ -255,13 +257,13 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         name: '',
         longName: '',
         description: 'Model uploading failed!',
-        tags: []
-      }
+        tags: [],
+      },
     ];
 
     expect(effects.pollUploadModelStatus).toBeObservable(
       hot('-a', {
-        a: prepareActions.PrepareDistributionFailure({ issues, issueDefinitions })
+        a: prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }),
       })
     );
   });
@@ -275,8 +277,8 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
       {
         id: 'Error! Model uploading failed!',
         issueType: 'Error',
-        affectedEntities: []
-      }
+        affectedEntities: [],
+      },
     ];
 
     const issueDefinitions: IssueDefinition[] = [
@@ -286,15 +288,15 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         name: '',
         longName: '',
         description: 'Model uploading failed!',
-        tags: []
-      }
+        tags: [],
+      },
     ];
     actions = hot('-a', { a: prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }) }); //todo gfo, navigate errors?
 
     // Assert
     expect(effects.prepareDistributionFailure).toBeObservable(
       hot('-a', {
-        a: prepareActions.PrepareDistributionIgnore()
+        a: prepareActions.PrepareDistributionIgnore(),
       })
     );
   });
@@ -312,7 +314,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     // Assert
     expect(effects.pollUploadModelStatusSuccess).toBeObservable(
       hot('-a', {
-        a: startActions.StartDistribution({sessionId})
+        a: startActions.StartDistribution({ sessionId }),
       })
     );
   });
@@ -332,7 +334,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     // Assert
     expect(effects.startPreCheck).toBeObservable(
       hot('-a', {
-        a: prepareActions.PrepareDistributionIgnore()
+        a: prepareActions.PrepareDistributionIgnore(),
       })
     );
     effects.startPreCheck.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollCheckStatus()));
@@ -352,7 +354,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     //expect(console.error).toHaveBeenCalled();
     expect(effects.startPreCheck).toBeObservable(
       hot('-a', {
-        a: prepareActions.PrepareDistributionIgnore()
+        a: prepareActions.PrepareDistributionIgnore(),
       })
     );
   });
@@ -387,8 +389,8 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
       {
         issueType: 'Error',
         id: 'Error! PreCheck failed',
-        affectedEntities: []
-      }
+        affectedEntities: [],
+      },
     ];
     const issueDefinitions: IssueDefinition[] = [
       {
@@ -397,8 +399,8 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         name: '',
         longName: '',
         description: '',
-        tags: []
-      }
+        tags: [],
+      },
     ];
     spyOn(service, 'getDistributionStatus').and.returnValue(of('Failed'));
 
@@ -408,7 +410,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     // Assert
     expect(effects.pollCheckStatus).toBeObservable(
       hot('-a', {
-        a: prepareActions.PrepareDistributionIgnore()
+        a: prepareActions.PrepareDistributionIgnore(),
       })
     );
     effects.pollCheckStatus.subscribe(() =>
@@ -430,7 +432,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     // Assert
     expect(effects.pollCheckStatus).toBeObservable(
       hot('-a', {
-        a: prepareActions.PrepareDistributionIgnore()
+        a: prepareActions.PrepareDistributionIgnore(),
       })
     );
     effects.pollCheckStatus.subscribe(() =>
@@ -454,8 +456,8 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         name: 'Error',
         longName: 'Error',
         description: 'Error',
-        tags: []
-      }
+        tags: [],
+      },
     ];
 
     const spyDispatch = spyOn(store, 'dispatch');
@@ -492,8 +494,8 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         name: 'Warning',
         longName: 'Warning',
         description: 'Warning',
-        tags: []
-      }
+        tags: [],
+      },
     ];
 
     const spyDispatch = spyOn(store, 'dispatch');
@@ -526,8 +528,8 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         name: 'Information',
         longName: 'Information',
         description: 'Information',
-        tags: []
-      }
+        tags: [],
+      },
     ];
 
     const spyDispatch = spyOn(store, 'dispatch');
@@ -560,8 +562,8 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         name: 'Error',
         longName: 'Error',
         description: 'Error',
-        tags: []
-      }
+        tags: [],
+      },
     ];
 
     const spyDispatch = spyOn(store, 'dispatch');
