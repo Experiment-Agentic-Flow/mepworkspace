@@ -59,6 +59,8 @@
     "dateAndTime": "Submit by date & time",
     "select": "Select",
     "measurementUnits": "Measurement Units",
+    "metricMeasurementUnits": "Metric (centimeters, meters)",
+    "imperialMeasurementUnits": "Imperial (feet, inches)",
     "createEstimateButton": "Create estimate",
     "saveEstimateButton": "Save estimate",
     "estimateNameLength": "Estimate name cannot exceed 100 characters",

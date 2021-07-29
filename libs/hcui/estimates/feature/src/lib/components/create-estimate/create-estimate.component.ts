@@ -47,6 +47,7 @@ export class CreateEstimateComponent implements OnInit {
       status: [],
       submitDate: [],
       laborUnits: [],
+      measurementUnits: []
     });
 
     this.statuses = Object.entries(this.translocoService.translateObject('estimates.statuses')).map(([key, value]) => ({

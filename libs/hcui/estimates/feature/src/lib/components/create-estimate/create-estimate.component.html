@@ -41,7 +41,13 @@
 
           <div class="form-group">
             <label class="theme-input-label">{{ t('estimateID') }}</label>
-            <input class="theme-input" name="estimateId" formControlName="estimateId" [placeholder]="t('estimateIdPlaceholder')" clearButton />
+            <input
+              class="theme-input"
+              name="estimateId"
+              formControlName="estimateId"
+              [placeholder]="t('estimateIdPlaceholder')"
+              clearButton
+            />
           </div>
 
           <div class="form-group">
@@ -84,11 +90,25 @@
               name="laborUnits"
               formControlName="laborUnits"
               [ngModel]="currentLaborUnit"
-              [ngModelOptions]="{ standalone: true }"
               [multiple]="false"
               [clearable]="false"
             >
             </ng-select>
+          </div>
+
+          <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
+            <label class="theme-input-label">{{ t('measurementUnits') }}</label>
+            <div>
+              <input type="radio" class="measurements-units-input" value="imperial" formControlName="measurementUnits">
+              <label id="measurementUnitsLabel" class="theme-input-label" for="imperial">{{ t('imperialMeasurementUnits') }}</label>
+           </div>
+
+           <div>
+              <input type="radio" class="measurements-units-input" value="metric" formControlName="measurementUnits">
+              <label id="measurementUnitsLabel" class="theme-input-label" for="metric">{{ t('metricMeasurementUnits') }}</label>
+           </div>
+
+
           </div>
         </form>
       </dx-scroll-view>

@@ -22,4 +22,20 @@
   & .theme-input-label {
     margin-bottom: 4px;
   }
+
+  .measurements-units-input {
+    vertical-align: middle;
+    width: 10px;
+    height: 10px;
+    margin-right: 8px;
+    align-items: center;
+
+  }
+
+  #measurementUnitsLabel{
+    font-size: 12px;
+    align-items: center;
+  }
+
+
 }
