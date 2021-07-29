@@ -24,6 +24,7 @@ import {
   SearchItemCH_WithWBS,
   SearchItemUSElectrical_WithWBS,
   SearchItemUK_WithWBS1,
+  SearchItemUSMechanical_WithWBS,
 } from '../../../../common/data-setup/estimates/takeoff/search.data';
 import { AuditTrailTest1Data } from '../../../../common/data-setup/estimates/takeoff/audit-trail.data';
 import { TakeoffItemSliderPage } from '../../../../page-models/estimates/takeoff/search/takeoff-item-slider.page';
@@ -31,6 +32,7 @@ import {
   SwissWBSCustomItem1,
   UKWBSCustomItem1,
   USWBSCustomItem1,
+  USMechWBSCustomItem
 } from '../../../../common/data-setup/estimates/takeoff/custom-item.data';
 import * as CustomItemListsResources from '../../../../common/resources/estimates/estimate-setup/item-lists/custom-item-lists.resources.json';
 import * as ContentSourceResources from '../../../../common/resources/estimates/takeoff/content-source.resources.json';
@@ -79,7 +81,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       'CustomItemsId'
     );
     beforeAll(async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwissCompany);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
       await _estimatesHelper.createNewEstimate(testEstimate);
       await _drawingsPage.ClickContinueWithoutDrawingsLink();
       await _estimateTakeoffPage.clickCustomItemButton();
@@ -236,7 +238,8 @@ describe('Full Screen Takeoff - WBS test cases', () => {
 
     it('verify able to add an Item Library - Custom Item with WBS and add it to audit trail', async () => {
       await browser.sleep(2000);
-      await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+      await _itemManagerHelper.NavigateToMyContent();
+      await _itemManagerHelper.DeleteAllItemListsDisplayed();
       await _itemManagerHelper.CreateItemList(CustomItemListsResources.CustomItemList2);
       await _itemManagerHelper.CreateCustomItem(
         CompanySettingsResources.CHMech,
@@ -348,8 +351,7 @@ describe('Full Screen Takeoff - WBS test cases', () => {
     const testEstimate = _nameHandler.generateUniqueName(estimateUK, 'UK-FullscreenTakeoff-WBS-Tests', 'CustomItemsId');
     beforeAll(async () => {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKCompany);
-      await browser.sleep(10000);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);
       await _estimatesHelper.createNewEstimate(testEstimate);
       await _drawingsPage.ClickContinueWithoutDrawingsLink();
       await _estimateTakeoffPage.clickCustomItemButton();
@@ -510,7 +512,8 @@ describe('Full Screen Takeoff - WBS test cases', () => {
 
     it('verify able to add an Item Library - Custom Item with WBS and add it to audit trail', async () => {
       await browser.sleep(2000);
-      await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+      await _itemManagerHelper.NavigateToMyContent();
+      await _itemManagerHelper.DeleteAllItemListsDisplayed();
       await _itemManagerHelper.CreateItemList(CustomItemListsResources.CustomItemList2);
       await _itemManagerHelper.CreateCustomItem(
         CompanySettingsResources.UKMech,
@@ -628,10 +631,9 @@ describe('Full Screen Takeoff - WBS test cases', () => {
     );
     beforeAll(async () => {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USCompany);
-      await _companySettingsHelper.selectIndustry(CompanySettingsResources.Electrical);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
       await _estimatesHelper.createNewEstimate(testEstimate);
-      await _drawingsPage.ClickContinueWithoutDrawingsLink();
+      await _drawingsPage.ClickNextBeginTakeoffButton();
       await _estimateTakeoffPage.clickCustomItemButton();
     });
 
@@ -790,7 +792,8 @@ describe('Full Screen Takeoff - WBS test cases', () => {
 
     it('verify able to add an Item Library - Custom Item with WBS and add it to audit trail', async () => {
       await browser.sleep(2000);
-      await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+      await _itemManagerHelper.NavigateToMyContent();
+      await _itemManagerHelper.DeleteAllItemListsDisplayed();
       await _itemManagerHelper.CreateItemList(CustomItemListsResources.CustomItemList2);
       await _itemManagerHelper.CreateCustomItem(
         CompanySettingsResources.USElec,
@@ -961,4 +964,287 @@ describe('Full Screen Takeoff - WBS test cases', () => {
       await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
     });
   }); // End of US - Electrical describe
+
+  describe('US Mechanical Company - Full screen takeoff page WBS Tests', () => {
+    const testEstimate = _nameHandler.generateUniqueName(
+      estimateUS,
+      'US-Mechanical-FullscreenTakeoff-WBS Tests',
+      'CustomItemsId'
+    );
+    beforeAll(async () => {
+      await _navigationHelper.DirectlyTo(PagesResources.Customers);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
+      await _estimatesHelper.createNewEstimate(testEstimate);
+      await browser.sleep(1000);
+      await _drawingsPage.ClickNextBeginTakeoffButton();
+      await browser.sleep(2000);
+      await _estimateTakeoffPage.clickCustomItemButton();
+    });
+
+    it('verify able to create a custom item and add it to audit trail and custom item grid', async () => {
+      await _createCustomItemHelper.createAndTakeoffCustomItem(USMechWBSCustomItem);
+      await browser.sleep(5000);
+      await _estimateTakeoffPage.clickAuditTrailButton();
+      await _estimateTakeoffPage.clickCustomItemButton();
+      await browser.sleep(5000);
+      expect(await _estimateTakeoffPage.gridUSMechanical.getNumberOfAllDataRows()).toEqual(1);
+      const cellValuesForCustomItemRow = await _estimateTakeoffPage.gridUSMechanical.getAllCellValuesForRow(1);
+      expect(cellValuesForCustomItemRow).toEqual([
+        USMechWBSCustomItem.ItemDescription,
+        USMechWBSCustomItem.CatalogNumber,
+        USMechWBSCustomItem.SizeOne + 'x' + USMechWBSCustomItem.SizeTwo + 'x' + USMechWBSCustomItem.SizeThree,
+        USMechWBSCustomItem.Material,
+        USMechWBSCustomItem.ItemType,
+        USMechWBSCustomItem.Manufacturer,
+        USMechWBSCustomItem.Price,
+        USMechWBSCustomItem.Labor,
+        USMechWBSCustomItem.PriceLaborUnit,
+      ]);
+      await _estimateTakeoffPage.clickAuditTrailButton();
+      await browser.sleep(2000);
+      expect(await _auditTrailPage.gridUSMechanical.getNumberOfAllDataRows()).toEqual(1);
+      const cellValuesForAuditTrailRow = await _auditTrailPage.gridUSMechanical.getAllCellValuesForRow(1);
+      expect(cellValuesForAuditTrailRow).toEqual([
+        USMechWBSCustomItem.Catalog,
+        USMechWBSCustomItem.CatalogNumber,
+        USMechWBSCustomItem.ItemDescription,
+        USMechWBSCustomItem.SizeOne + 'x' + USMechWBSCustomItem.SizeTwo + 'x' + USMechWBSCustomItem.SizeThree,
+        USMechWBSCustomItem.WorkBreakdown,
+        USMechWBSCustomItem.Quantity,
+        USMechWBSCustomItem.Price,
+        USMechWBSCustomItem.DiscountMultiplier,
+        USMechWBSCustomItem.NetPrice,
+        USMechWBSCustomItem.Labor,
+        USMechWBSCustomItem.PriceLaborUnit,
+        USMechWBSCustomItem.TotalPrice,
+        USMechWBSCustomItem.TotalLabor,
+      ]);
+    });
+
+    it('Verify the newly created node is available in work breakdown dropdown field - Custom Item Page', async () => {
+      await _estimateTakeoffPage.clickCustomItemButton();
+      await _createAndAddTakeoffItemPage.clickCreateItemButton();
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(USMechWBSCustomItem.WorkBreakdown);
+    });
+
+    it('Verify the newly created node is available in manage work breakdown dialog - Custom Item Page', async () => {
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(USMechWBSCustomItem.WorkBreakdown);
+    });
+
+    it('Verify ability to delete and cancel the node from manage work breakdown dialog - Custom Item Page', async () => {
+      await _manageWbs.deleteAndCancelSelectedNode(USMechWBSCustomItem.WorkBreakdown);
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(USMechWBSCustomItem.WorkBreakdown);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(USMechWBSCustomItem.WorkBreakdown);
+    });
+
+    it('Verify ability to delete and save the node from manage work breakdown dialog - Custom Item Page', async () => {
+      await _manageWbs.deleteAndSaveSelectedNode(USMechWBSCustomItem.WorkBreakdown);
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).not.toContain(USMechWBSCustomItem.WorkBreakdown);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).not.toContain(USMechWBSCustomItem.WorkBreakdown);
+      await _manageWbs.clickCancelButton();
+    });
+
+    it('Verify ability to add and save the node from manage work breakdown dialog - Custom Item Page', async () => {
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      await _manageWbs.clickManageWorkBreakdown();
+      await _manageWbs.addAndSaveNode(USMechWBSCustomItem.WorkBreakdown);
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(USMechWBSCustomItem.WorkBreakdown);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(USMechWBSCustomItem.WorkBreakdown);
+      await _manageWbs.deleteSelectedNodes([USMechWBSCustomItem.WorkBreakdown]);
+    });
+
+    it('verify able to add a Trade Service item with WBS and add it to audit trail', async () => {
+      await _estimateTakeoffPage.clickSearchButton();
+      await _searchItemHelper.SearchAndAddTakeoffItem(
+        SearchItemUSMechanical_WithWBS.ItemDescription,
+        1,
+        SearchItemUSMechanical_WithWBS.Quantity,
+        SearchItemUSMechanical_WithWBS.WorkBreakdown,
+        SearchItemUSMechanical_WithWBS.Size
+      );
+      await _takeoffItemSliderPage.ClickCommitButton();
+      await browser.sleep(5000);
+      await _estimateTakeoffPage.clickAuditTrailButton();
+      await browser.sleep(5000);
+      const cellValuesForRow = await _auditTrailPage.gridUSMechanical.getAllCellValuesForRow(1);
+      expect(cellValuesForRow).toEqual([
+        SearchItemUSMechanical_WithWBS.Catalog,
+        SearchItemUSMechanical_WithWBS.CatalogNumber,
+        SearchItemUSMechanical_WithWBS.ItemDescription,
+        SearchItemUSMechanical_WithWBS.Size,
+        SearchItemUSMechanical_WithWBS.WorkBreakdown,
+        SearchItemUSMechanical_WithWBS.Quantity,
+        SearchItemUSMechanical_WithWBS.Price,
+        SearchItemUSMechanical_WithWBS.DiscountMultiplier,
+        SearchItemUSMechanical_WithWBS.NetPrice,
+        SearchItemUSMechanical_WithWBS.Labor,
+        SearchItemUSMechanical_WithWBS.PriceLaborUnit,
+        SearchItemUSMechanical_WithWBS.TotalPrice,
+        SearchItemUSMechanical_WithWBS.TotalLabor,
+      ]);
+    });
+
+    it('Verify the newly created node is available in work breakdown dropdown field - Trade Services Search Page', async () => {
+      await _estimateTakeoffPage.clickSearchButton();
+      await _searchItemHelper.SearchText(SearchItemUSMechanical_WithWBS.ItemDescription, true);
+      await _searchPage.grid.selectRow(1);
+      await _searchItemHelper.ClickTakeoffItemButton();
+      await browser.sleep(5000);
+      await _addTakeOffItemSliderPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+    });
+
+    it('Verify the newly created node is available in manage work breakdown dialog - Trade Services Search Page', async () => {
+      await browser.sleep(2000);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+    });
+
+    it('Verify ability to delete and cancel the node from manage work breakdown dialog - Trade Services Search Page', async () => {
+      await _manageWbs.deleteAndCancelSelectedNode(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+      await _addTakeOffItemSliderPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+    });
+
+    it('Verify ability to delete and save the node from manage work breakdown dialog - Trade Services Search Page', async () => {
+      await _manageWbs.deleteAndSaveSelectedNode(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+      await _addTakeOffItemSliderPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).not.toContain(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).not.toContain(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+      await _manageWbs.clickCancelButton();
+    });
+
+    it('Verify ability to add and save the node from manage work breakdown dialog - Trade Services Search Page', async () => {
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      await _manageWbs.clickManageWorkBreakdown();
+      await _manageWbs.addAndSaveNode(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+      await _manageWbs.deleteSelectedNodes([SearchItemUSMechanical_WithWBS.WorkBreakdown]);
+    });
+
+    it('verify able to add an Item Library - Custom Item with WBS and add it to audit trail', async () => {
+      await browser.sleep(2000);
+      await _itemManagerHelper.NavigateToMyContent();
+      await _itemManagerHelper.DeleteAllItemListsDisplayed();
+      await _itemManagerHelper.CreateItemList(CustomItemListsResources.CustomItemList2);
+      await _itemManagerHelper.CreateCustomItem(
+        CompanySettingsResources.USMech,
+        CustomItemListsResources.CustomItemDescription1,
+        CustomItemListsResources.Price,
+        CustomItemListsResources.Labor,
+        CustomItemListsResources.PriceLaborUnit,
+        CustomItemListsResources.SizeOne,
+        CustomItemListsResources.SizeTwo,
+        CustomItemListsResources.SizeThree,
+        CustomItemListsResources.Material,
+        CustomItemListsResources.ItemType,
+        CustomItemListsResources.Manufacturer,
+        CustomItemListsResources.LengthBased,
+        CustomItemListsResources.CustomItemList2,
+        CustomItemListsResources.CustomItemCatalogNumberInitial
+      );
+      await browser.sleep(1000);
+      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+      await browser.sleep(3000);
+      await _estimatesHelper.ClickOnEstimate(testEstimate.estimateName);
+      await browser.sleep(2000);
+
+      await _estimateTakeoffPage.clickSearchButton();
+      await _searchPage.ClickContentSourcesDropdownArrow();
+      await browser.sleep(1000);
+      await _searchPage.ClickItemLibraryContent();
+      await browser.sleep(1000);
+      await _searchItemHelper.SearchAndAddTakeoffItem(
+        CustomItemListsResources.CustomItemDescription1,
+        1,
+        SearchItemUSMechanical_WithWBS.Quantity,
+        SearchItemUSMechanical_WithWBS.WorkBreakdown
+      );
+      await _takeoffItemSliderPage.ClickCommitButton();
+      await browser.sleep(5000);
+      await _estimateTakeoffPage.clickAuditTrailButton();
+      const cellValuesForRow = await _auditTrailPage.gridUSMechanical.getAllCellValuesForRow(1);
+      expect(cellValuesForRow).toEqual([
+        CustomItemListsResources.Catalog,
+        CustomItemListsResources.CustomItemCatalogNumberInitial,
+        CustomItemListsResources.CustomItemDescription1,
+        CustomItemListsResources.SizeDisplayed,
+        CustomItemListsResources.WorkBreakdownDisplayed,
+        CustomItemListsResources.Quantity_1,
+        CustomItemListsResources.Price,
+        CustomItemListsResources.DiscountMultiplier,
+        CustomItemListsResources.NetPrice,
+        CustomItemListsResources.Labor,
+        CustomItemListsResources.PriceLaborUnit,
+        CustomItemListsResources.TotalPrice,
+        CustomItemListsResources.TotalLabor,
+      ]);
+    });
+
+    it('Verify the newly created node is available in work breakdown dropdown field - Item Library Search Page', async () => {
+      await _estimateTakeoffPage.clickSearchButton();
+      await _searchPage.ClickContentSourcesDropdownArrow();
+      await browser.sleep(1000);
+      await _searchPage.ClickItemLibraryContent();
+      await _searchItemHelper.SearchText(CustomItemListsResources.CustomItemDescription1, true);
+      await _searchPage.grid.selectRow(1);
+      await _searchItemHelper.ClickTakeoffItemButton();
+      await browser.sleep(5000);
+      await _addTakeOffItemSliderPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+    });
+
+    it('Verify the newly created node is available in manage work breakdown dialog - Item Library Search Page', async () => {
+      await browser.sleep(2000);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+    });
+
+    it('Verify ability to delete and cancel the node from manage work breakdown dialog - Item Library Search Page', async () => {
+      await _manageWbs.deleteAndCancelSelectedNode(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+      await _addTakeOffItemSliderPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+    });
+
+    it('Verify ability to delete and save the node from manage work breakdown dialog - Item Library Search Page', async () => {
+      await _manageWbs.deleteAndSaveSelectedNode(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+      await _addTakeOffItemSliderPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).not.toContain(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).not.toContain(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+      await _manageWbs.clickCancelButton();
+    });
+
+    it('Verify ability to add and save the node from manage work breakdown dialog - Item Library Search Page', async () => {
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      await _manageWbs.clickManageWorkBreakdown();
+      await _manageWbs.addAndSaveNode(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+      await _createAndAddTakeoffItemPage.clickWorkBreakdownInputBox();
+      expect(await _manageWbs.getAllWbsNodesInWbsDropdown()).toContain(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+      await _manageWbs.clickManageWorkBreakdown();
+      expect(await _manageWbs.getAllWbsNodesInManageWbs()).toContain(SearchItemUSMechanical_WithWBS.WorkBreakdown);
+      await _manageWbs.deleteSelectedNodes([SearchItemUSMechanical_WithWBS.WorkBreakdown]);
+    });
+
+    afterAll(async () => {
+      await _itemManagerHelper.DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
+      await _estimatesHelper.DeleteEstimate(testEstimate.estimateName);
+    });
+  }); // End of US - Mechanical describe
 }); // End of Spec

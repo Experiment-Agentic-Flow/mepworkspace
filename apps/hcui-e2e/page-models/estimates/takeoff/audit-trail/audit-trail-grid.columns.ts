@@ -76,3 +76,19 @@ export const AuditTrailGridUSElectricalColumns: AuditTrailGridColumns = {
     TotalPrice: 'priceTotal',
     TotalLabor: 'laborTotal',
 }
+
+export const AuditTrailGridUSMechanicalColumns: AuditTrailGridColumns = {
+    Catalog: 'catalog',
+    CatalogNumber: 'catalogNumber',
+    ItemDescription: 'itemDescription',
+    Size: 'sizeString',
+    WorkBreakdown: 'workBreakdown1',
+    Quantity: 'quantity',
+    Price: 'unitPrice',
+    DiscountMultiplier: 'discountMultiplier',
+    NetPrice: 'netPrice',
+    Labor: 'labor',
+    PriceLaborUnit: "priceLaborUnit",
+    TotalPrice: 'priceTotal',
+    TotalLabor: 'laborTotal',
+}
