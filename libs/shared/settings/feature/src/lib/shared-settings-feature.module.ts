@@ -10,6 +10,7 @@ import { DxDataGridModule, DxTabPanelModule, DxNumberBoxModule } from 'devextrem
 import { SettingsManagementComponent } from './containers/settings-management/settings-management.component';
 import { CanvasSettingsComponent } from './components/canvas-settings/canvas-settings.component';
 import { PolarSettingsComponent } from './components/polar-settings/polar-settings.component';
+import { SharedScalesFeatureModule } from '@hcworkspace/shared/scales/feature';
 import { SymbolPointsManagementComponent } from './components/symbol-points-management/symbol-points-management.component';
 import { DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, DxCheckBoxModule } from 'devextreme-angular';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
@@ -33,6 +34,7 @@ import { SettingsRoutingModule } from './settings-routing.module';
     DxCheckBoxModule,
     DxNumberBoxModule,
     NgSelectModule,
+    SharedScalesFeatureModule,
     SettingsRoutingModule
   ],
   declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent, SymbolPointsManagementComponent],

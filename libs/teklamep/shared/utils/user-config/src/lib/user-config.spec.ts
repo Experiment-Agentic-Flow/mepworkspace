@@ -60,6 +60,8 @@ describe('UserConfig', () => {
 
       expect(UserConfig.StringEmpty).toEqual('');
       expect(UserConfig.PipesCategory).toEqual('flowpath');
+      expect(UserConfig.PipeDiscipline).toEqual('Piping');
+
     });
   using
     .cases(['', undefined], ['Pump', 'pump'], ['Valve', 'valve'], ['Fittings', 'fittings'], ['Flowpath', 'flowpath'])

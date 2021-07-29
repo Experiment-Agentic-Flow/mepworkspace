@@ -1,5 +1,6 @@
 {
   "settings": "[Settings]",
+  "scales": "Échelles",
   "canvasSettings": {
     "userSettings": "[User Settings]",
     "verticalLength": "[Vertical Length]",

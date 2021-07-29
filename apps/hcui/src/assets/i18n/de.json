@@ -26,7 +26,6 @@
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Alle",
-  "add": "Hinzufügen",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -1249,6 +1248,9 @@
     "manufacturerPlaceholder": "Hersteller eingeben"
   },
   "workBreakdownStructure": {
+    "addTag": "Kennzeichen hinzufügen",
+    "deleteTag": "Kennzeichen löschen",
+    "tagName": "Kennzeichnen-Name",
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
       "workBreakdownPlaceholder": "Filtern oder neue Kennzeichnung hinzufügen",
