@@ -70,6 +70,7 @@ export default class KeyboardEvents {
         }
 
         ActiveCanvas.canvas.fire('key:down', e);
+        ActiveCanvas.foregroundCanvas.fire('key:down', e);
 
         return true;
       }
@@ -85,6 +86,7 @@ export default class KeyboardEvents {
         ActiveKeys.keys.ctrl = false;
         ActiveKeys.keys.alt = false;
         ActiveCanvas.canvas.fire('key:up', e);
+        ActiveCanvas.foregroundCanvas.fire('key:up', e);
         if (ActiveRun.inProgress) {
           Utilities.setCursors(Constants.CURSORS.activeTool, Constants.CURSORS.activeTool);
         }

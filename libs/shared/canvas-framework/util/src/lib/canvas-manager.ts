@@ -221,7 +221,7 @@ export class CanvasManager implements IMEPCanvas {
       return;
     }
 
-    ActiveCanvas.canvas = new fabric.AnnotationCanvas(options.canvasId, {
+    const canvasOptions = {
       renderOnAddRemove: false,
       enableRetinaScaling: false,
       skipOffscreen: true,
@@ -229,7 +229,16 @@ export class CanvasManager implements IMEPCanvas {
       defaultCursor: 'default',
       centeredRotation: true,
       fireRightClick: true,
+    };
+
+    ActiveCanvas.canvas = new fabric.AnnotationCanvas(options.canvasId, canvasOptions);
+
+    const foregroundCanvasOptions = Object.assign({}, canvasOptions, {
+      skipTargetFind: true,
+      selection: false,
     });
+
+    ActiveCanvas.foregroundCanvas = new fabric.AnnotationCanvas('foregroundCanvas', foregroundCanvasOptions);
 
     if (options.viewport) {
       ActiveCanvas.viewport = options.viewport;
@@ -298,7 +307,7 @@ export class CanvasManager implements IMEPCanvas {
     PaintBrushTool.bindToolBrush();
 
     const toolsHandler = new AnnotationToolsHandler();
-    toolsHandler.bindTools(ActiveCanvas.canvas, [
+    toolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
       new DimensionLineTool(),
       new HighlighterLineTool(),
       new RectangleWorkspaceTool(),
@@ -403,7 +412,9 @@ export class CanvasManager implements IMEPCanvas {
 
     // important: each time we setViewport ensure we start out with zoom (re)set to 1
     // otherwise the ActiveCanvas.canvas.calcViewportBoundaries() will use the zoom value that was previously set
-    ActiveCanvas.canvas.setZoom(zoom);
+    this.forEachCanvas((canvas) => {
+      canvas.setZoom(zoom);
+    });
 
     let derivedImgWidth = 0;
     let derivedImgHeight = 0;
@@ -428,14 +439,12 @@ export class CanvasManager implements IMEPCanvas {
       const isPortraitOrientation = derivedImgHeight > derivedImgWidth;
       zoom = this.determineZoom(isPortraitOrientation, derivedImgHeight, derivedImgWidth, viewport, zoom);
     }
-
-    ActiveCanvas.canvas.setDimensions({ width: viewport.width, height: viewport.height });
-    ActiveCanvas.canvas.calcOffset();
-
-    ActiveCanvas.canvas.forEachObject(function (o) {
-      o.setCoords();
-      o.dirty = true;
+    
+    this.forEachCanvas((canvas) => {
+      canvas.setDimensions({ width: viewport.width, height: viewport.height });
     });
+
+    ActiveCanvas.canvas.calcOffset();
 
     if (centerDrawing) {
       // get coordinates of top-left corner of background image (drawing) on the canvas then pan the viewport to there
@@ -457,11 +466,21 @@ export class CanvasManager implements IMEPCanvas {
       const panToLocation = new fabric.Point(panToLocationX, panToLocationY);
 
       // move the viewport so that top-left of viewport matches the given canvas coordinates
-      ActiveCanvas.canvas.absolutePan(panToLocation);
+      this.forEachCanvas((canvas) => {
+        canvas.absolutePan(panToLocation);
+      });
     }
 
-    ActiveCanvas.canvas.setZoom(zoom);
+    this.forEachCanvas((canvas) => {
+      canvas.setZoom(zoom);
+    });
+
     ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  forEachCanvas(func) {
+    func(ActiveCanvas.canvas);
+    func(ActiveCanvas.foregroundCanvas);
   }
 
   determineZoom(
@@ -627,9 +646,11 @@ export class CanvasManager implements IMEPCanvas {
   clearAnnotations() {
     ActiveCanvas.processEvent.select = false;
     ActiveCanvas.canvas.remove(...ActiveCanvas.canvas.getObjects().concat());
-    ActiveCanvas.canvas.clear();
-    ActiveCanvas.canvas.setZoom(1);
-    ActiveCanvas.canvas.setDimensions({ width: 300, height: 150 });
+    this.forEachCanvas((canvas) => {
+      canvas.clear();
+      canvas.setZoom(1);
+      canvas.setDimensions({ width: 300, height: 150 });
+    });
     ActiveCanvas.canvas.requestRenderAll();
     ActiveCanvas.processEvent.select = true;
     CallbackHandler.invoke({
@@ -1146,7 +1167,9 @@ export class CanvasManager implements IMEPCanvas {
   }
 
   resetZoom() {
-    ActiveCanvas.canvas.setZoom(1);
+    this.forEachCanvas((canvas) => {
+      canvas.setZoom(1);
+    });
     ActiveCanvas.canvas.requestRenderAll();
   }
 
@@ -1170,20 +1193,31 @@ export class CanvasManager implements IMEPCanvas {
     let height = ActiveCanvas.canvas.height ? ActiveCanvas.canvas.height / 2 : 0;
     let point = new fabric.Point(width, height);
 
-    ActiveCanvas.canvas.zoomToPoint(point, zoom);
+    //ActiveCanvas.canvas.zoomToPoint(point, zoom);
+
+    this.forEachCanvas((canvas) => {
+      canvas.zoomToPoint(point, zoom);
+    });
+
     ActiveCanvas.canvas.requestRenderAll();
   }
   //todo maybe use the step value?
   zoomOut(step: number) {
-    ActiveCanvas.canvas.setZoom(1);
+    this.forEachCanvas((canvas) => {
+      canvas.setZoom(1);
+    });
   }
 
   setPosition(settings: any) {
     if (settings.scale !== ActiveCanvas.canvasSettings.scale || !settings.loaded)
-      ActiveCanvas.canvas.setZoom(settings.scale);
+      this.forEachCanvas((canvas) => {
+        canvas.setZoom(settings.scale);
+      });
 
     var delta = new fabric.Point(-settings.x, -settings.y);
-    ActiveCanvas.canvas.absolutePan(delta);
+    this.forEachCanvas((canvas) => {
+      canvas.absolutePan(delta);
+    });
 
     ActiveCanvas.canvasSettings = {
       width: settings.width,
@@ -1536,7 +1570,7 @@ export class CanvasManager implements IMEPCanvas {
     DataSerializer.saveObjects(objectsToSave, options);
   }
 
-  getLastCanvasPointer(){
+  getLastCanvasPointer() {
     return CursorEvents.getLastCanvasPointer();
   }
 }

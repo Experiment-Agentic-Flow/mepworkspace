@@ -49,6 +49,7 @@ export default class PanMode {
       if (mouseDown) {
         var delta = new fabric.Point(event.e.movementX, event.e.movementY);
         ActiveCanvas.canvas.relativePan(delta);
+        ActiveCanvas.foregroundCanvas.relativePan(delta);
         ActiveCanvas.canvas.requestRenderAll();
       }
     });
@@ -79,6 +80,7 @@ export default class PanMode {
         }
 
         ActiveCanvas.canvas.relativePan(delta);
+        ActiveCanvas.foregroundCanvas.relativePan(delta);
         ActiveCanvas.canvas.requestRenderAll();
       }
     });
@@ -116,6 +118,7 @@ export default class PanMode {
       if (zoom < 0.1) zoom = 0.1;
       let point = new fabric.Point(event.e.offsetX, event.e.offsetY);
       ActiveCanvas.canvas.zoomToPoint(point, zoom);
+      ActiveCanvas.foregroundCanvas.zoomToPoint(point, zoom);
       ActiveCanvas.canvas.requestRenderAll();
       event.e.preventDefault();
       event.e.stopPropagation();
