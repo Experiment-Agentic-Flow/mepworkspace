@@ -737,28 +737,18 @@ describe('TakeoffAddItemComponent', () => {
     });
   });
 
-  describe('isSliderOpened Property', () => {
+  describe('onSliderOpen()', () => {
     it('should call setFocus on the itemQuantity component if isSliderOpen is true', () => {
       component.itemQuantity = <any>{
         setFocus(){}
       };
       const setFocusSpy = spyOn(component.itemQuantity, 'setFocus');
 
-      component.isSliderOpened = true;
+      component.onSliderOpen();
 
       expect(setFocusSpy).toHaveBeenCalled();
     });
-
-    it('should not call setFocus on the itemQuantity component if isSliderOpen is false', () => {
-      component.itemQuantity = <any>{
-        setFocus(){}
-      };
-      const setFocusSpy = spyOn(component.itemQuantity, 'setFocus');
-
-      component.isSliderOpened = false;
-
-      expect(setFocusSpy).not.toHaveBeenCalled();
-    });
+   
   });
 
   describe('Submit button', () => {
