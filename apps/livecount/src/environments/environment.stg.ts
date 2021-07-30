@@ -35,4 +35,7 @@ export const environment: IEnvironment = {
   systemURI: 'https://stg-services.trimbleplatform.ninja/estimates/system',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  features: {
+    copyPasteAnnotations: true,
+  },
 };

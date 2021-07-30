@@ -43,5 +43,8 @@ export const environment: IEnvironment = {
   symbolPointsURI: "https://dev-portal.mepdevelopment.com/symbolpoint",
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  features: {
+    copyPasteAnnotations: true,
+  },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
 };

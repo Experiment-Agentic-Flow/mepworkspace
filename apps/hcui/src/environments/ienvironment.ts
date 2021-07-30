@@ -15,6 +15,8 @@ export interface IEnvironment {
     readonly productSKUs: Array<Product>;
     readonly trialproductSKUs: Array<Product>;
     readonly regionLocales: LocalesRecord;
+    readonly features: IEnvironmentFeatures;
+
     readonly ampURI: string;
     readonly annotationsURI: string;
     readonly applicationSettingsURI: string;
@@ -57,7 +59,10 @@ export interface IEnvironment {
     readonly topazURI: string;
     readonly trimbleEcom: string;
     readonly wbsReferenceDataURI: string;
+}
 
+interface IEnvironmentFeatures {
+    copyPasteAnnotations: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -76,6 +81,7 @@ export class IEnvironmentTest implements IEnvironment {
     productSKUs = null;
     trialproductSKUs = null;
     regionLocales = null;
+    features = null;
 
     ampURI = null;
     annotationsURI = null;

@@ -43,6 +43,9 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
   ],
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  features: {
+    copyPasteAnnotations: false,
+  },
 
   get ampURI() {
     return "https://ecom-stg.trimblepaas.com/account";
