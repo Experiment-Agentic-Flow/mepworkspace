@@ -12,15 +12,17 @@
     
     </div>
     <div id="modalBody">
-        <div id="modalFooter">
-            <button id="modalCancel" type="button" class="btn btn-secondary modal-button" [dialogClose]="false">
-              {{ref?.data?.secondaryButtonText}}
-            </button>
-            <button id="modalSubmit" type="submit" class="btn btn-primary modal-button" [dialogClose]="true">
-              {{ref?.data?.primaryButtonText}}
-            </button>
-        </div>
-
+        
+        {{ref?.data?.message}}
+    </div>
+    
+    <div id="modalFooter">
+        <button id="modalCancel" type="button" class="btn btn-secondary modal-button" [dialogClose]="false">
+            {{ref?.data?.secondaryButtonText}}
+        </button>
+        <button id="modalSubmit" type="button" class="btn btn-primary modal-button" [dialogClose]="true">
+            {{ref?.data?.primaryButtonText}}
+        </button>
     </div>
 
 </div>

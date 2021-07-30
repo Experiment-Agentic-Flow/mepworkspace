@@ -184,12 +184,12 @@ export class ContactsPanelComponent implements OnInit {
 
   onDelete() {
     const deleteDialog = this.confirmationDialog.deleteConfirmation();
-    // const deleteDialog = this.confirmationDialog.deleteConfirmation();
-    // deleteDialog.then((dialogResult: any) => {
-    //   if (dialogResult) {
-    //     this.deleteContact.emit(this.currentSelectedContact.id);
-    //   }
-    // });
+
+    deleteDialog.afterClosed$.subscribe(dialogResult => {
+      if (dialogResult) {
+        this.deleteContact.emit(this.currentSelectedContact.id);
+      }
+    });
   }
 
   whitespaceValidator(control: AbstractControl) {
