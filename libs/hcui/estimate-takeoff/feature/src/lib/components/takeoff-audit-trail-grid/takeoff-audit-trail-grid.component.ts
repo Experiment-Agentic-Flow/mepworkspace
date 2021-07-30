@@ -79,6 +79,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.paging.pageSize = 100;
+    this.gridOptions.allowColumnReordering = true;
 
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
@@ -122,6 +123,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       valueExpr: 'key',
       displayExpr: 'translation',
     };
+
+    this.gridOptions.columns.find((col) => col.dataField === 'drawingName').calculateCellValue = this.getDrawingName;
   }
 
   ngOnInit() {
@@ -231,5 +234,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       case 'workBreakdown1':
         return { wbsNodes: this.wbsNodes, deletedWbsNodes: this.deletedWbsNodes };
     }
+  };
+
+  getDrawingName = (rowData) => {
+    // Do not check for drawingName === 'No drawing' since drawingName can be a translated value like 'Aucun dessin' (and magic strings are bad practice anyways).
+    if (!rowData.drawingName || rowData.estimateId === rowData.drawingId) {
+      return this.translocoService.translate('estimateTakeoff.grid.noDrawing');
+    }
+    return rowData.drawingName;
   };
 }

@@ -11,7 +11,6 @@ import { RouterModule } from '@angular/router';
 import { HangersDataAccessModule } from '@hcworkspace/hangers/data-access';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
-import { HangersConfigService } from '@hcworkspace/hangers/data-access';
 import { environment } from '../environments/environment';
 import { httpLoader } from './transloco.loader';
 import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
@@ -24,7 +23,7 @@ import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/tran
     StoreModule.forRoot([]),
     EffectsModule.forRoot([]),
     RouterModule.forRoot([]),
-    HangersDataAccessModule.forRoot(HangersConfigService),
+    HangersDataAccessModule.forRoot(),
     TranslocoModule
   ],
   providers: [ httpLoader,

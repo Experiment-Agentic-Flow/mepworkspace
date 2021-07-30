@@ -13,6 +13,7 @@ describe('ToolsService', () => {
   const stateService: StateService = {
     newCanvasFramework$: of(true),
     lcFeatures$: of(true),
+    lcCopyPasteAnnotations$: of(true),
   };
 
   beforeEach(() => {

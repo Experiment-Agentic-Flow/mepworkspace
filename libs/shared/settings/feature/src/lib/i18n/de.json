@@ -1,5 +1,6 @@
 {
   "settings": "[Settings]",
+  "scales": "Massstäbe",
   "canvasSettings": {
     "userSettings": "[User Settings]",
     "verticalLength": "[Vertical Length]",
