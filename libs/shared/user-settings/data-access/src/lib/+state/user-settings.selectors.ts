@@ -1,12 +1,12 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import {
-  SHARED_USER_SETTINGS_FEATURE_KEY,
+  USER_SETTINGS_FEATURE_KEY,
   SettingsState,
 } from './user-settings.reducer';
 
-const getSharedSettingsState = createFeatureSelector<SettingsState>(SHARED_USER_SETTINGS_FEATURE_KEY);
+const getSharedSettingsState = createFeatureSelector<SettingsState>(USER_SETTINGS_FEATURE_KEY);
 
-const getUserSettingsLoaded = createSelector(
+const getIsUserSettingsLoaded = createSelector(
   getSharedSettingsState, (state) => state.isUserSettingsLoaded
 );
 
@@ -18,7 +18,7 @@ export const getCanvasSettings = createSelector(getUserSettings, state => state?
 export const getPolarSettings = createSelector(getCanvasSettings, state => state?.polarSettings);
 
 export const userSettingsQuery = {
-  getUserSettingsLoaded,
+  getIsUserSettingsLoaded,
   getUserSettings,
   getCanvasSettings,
   getPolarSettings,

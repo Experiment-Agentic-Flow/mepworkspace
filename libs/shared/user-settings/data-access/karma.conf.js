@@ -10,12 +10,11 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/shared-settings-data-access',
+      outputDir: '../../../../testreports/shared-user-settings-data-access',
       outputFile: 'shared-user-settings-data-access.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/shared/settings/data-access'),
       dir: join(__dirname, '../../../../testreports/shared-user-settings-data-access/coverage'),
       thresholds: {
         emitWarning: false,

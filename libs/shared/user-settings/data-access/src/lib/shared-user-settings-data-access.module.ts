@@ -11,7 +11,7 @@ import { UserSettingsConfig } from './config/user-settings.config';
   imports: [
     CommonModule,
     StoreModule.forFeature(
-      fromSharedSettingsDataAccess.SHARED_USER_SETTINGS_FEATURE_KEY,
+      fromSharedSettingsDataAccess.USER_SETTINGS_FEATURE_KEY,
       fromSharedSettingsDataAccess.reducer
     ),
     EffectsModule.forFeature([SharedUserSettingsEffects]),
