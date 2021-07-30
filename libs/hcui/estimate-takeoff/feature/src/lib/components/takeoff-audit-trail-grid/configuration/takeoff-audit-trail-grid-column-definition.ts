@@ -165,6 +165,13 @@ export class TakeoffAuditTrailGridColumnDefinition {
     allowFiltering: true,
   });
 
+  drawing = createColumnOptions({
+    dataField: 'drawingName',
+    caption: this.translocoService.translate('estimateTakeoff.grid.drawing'),
+    allowSorting: true,
+    allowFiltering: true,
+  });
+
   validateAssemblyQuantity(eventArg) {
     if (eventArg.data.isAssembly && eventArg.value === 0) {
       return false;
