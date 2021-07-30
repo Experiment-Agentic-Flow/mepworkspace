@@ -27,5 +27,11 @@
     "drawingLengthRequired": "Die Zeichnungslänge ist erforderlich",
     "drawingLengthMinMessage": "Die Zeichnungslänge muss eine Zahl grösser als 0 sein",
     "unitsRequired": "Die Einheiten sind erforderlich"
-    }
+    },
+  "scaleUnitTypes": {
+    "Metric_Centimeters": "Zentimeter",
+    "Metric_Meter": "Meter",
+    "Imperial_Feet": "Füsse",
+    "Imperial_Inches": "Zoll"
+  }
 }
