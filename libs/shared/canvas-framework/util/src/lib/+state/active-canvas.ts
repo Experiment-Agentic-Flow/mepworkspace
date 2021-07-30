@@ -3,6 +3,7 @@ import { AnnotationCanvas } from 'fabric/fabric-impl';
 
 export default class ActiveCanvas {
   static canvas: AnnotationCanvas;
+  static foregroundCanvas: AnnotationCanvas;
 
   static viewport: any;
   static canvasSettings: any;

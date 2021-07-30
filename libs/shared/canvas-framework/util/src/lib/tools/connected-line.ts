@@ -64,7 +64,7 @@ export default class ConnectedLineTool {
     var keyboardCapturedData = '';
     var polarActive = false;
 
-    ActiveCanvas.canvas.on('mouse:up', function (event: any) {
+    ActiveCanvas.foregroundCanvas.on('mouse:up', function (event: any) {
       if (isConnectedLine() && event.e.button === 0) {
         if (ActiveTool.tool.continuedRun && !runStarted) {
           options = setContinuedRunValues(ActiveTool.tool.runInfo) as any;
@@ -95,7 +95,7 @@ export default class ConnectedLineTool {
         }
 
         runStarted = true;
-        var pointer = ActiveCanvas.canvas.getPointer(event.e);
+        var pointer = ActiveCanvas.foregroundCanvas.getPointer(event.e);
         var points = [pointer.x, pointer.y, pointer.x, pointer.y];
 
         if (!startDraw) {
@@ -178,7 +178,7 @@ export default class ConnectedLineTool {
           }
 
           lines.push(line);
-          ActiveCanvas.canvas.add(circle);
+          ActiveCanvas.foregroundCanvas.add(circle);
 
           //set style of uncounted circle
           if (
@@ -205,7 +205,7 @@ export default class ConnectedLineTool {
           Utilities.setObjectSpecialStyle(circle);
 
           objectsToSave.push(circle);
-          ActiveCanvas.canvas.add(line);
+          ActiveCanvas.foregroundCanvas.add(line);
 
           Utilities.setObjectSpecialStyle(line);
 
@@ -234,7 +234,7 @@ export default class ConnectedLineTool {
             type: 'notify',
             data: { currentRun: DataSerializer.serializeAllObjects(ActiveRun.run) },
           });
-          ActiveCanvas.canvas.requestRenderAll();
+          ActiveCanvas.foregroundCanvas.requestRenderAll();
         }
       }
     });
@@ -259,7 +259,7 @@ export default class ConnectedLineTool {
       return continuedRunOptions;
     }
 
-    ActiveCanvas.canvas.on('mouse:move', function (event: any) {
+    ActiveCanvas.foregroundCanvas.on('mouse:move', function (event: any) {
       if (isConnectedLine()) {
         if (ActiveTool.tool.isAddition) {
           // might not be the best place for this
@@ -304,7 +304,7 @@ export default class ConnectedLineTool {
             var lengthText = Decoration.drawLengthText('', { groupType: options.groupType });
             Decoration.attach(line, lengthText, false);
             lines.push(line);
-            ActiveCanvas.canvas.add(line);
+            ActiveCanvas.foregroundCanvas.add(line);
 
             var connection: ObjectConnection[] = [{ attach: 'start', line: line }];
 
@@ -369,14 +369,14 @@ export default class ConnectedLineTool {
         }
         line.setCoords();
         line.visible = true;
-        ActiveCanvas.canvas.requestRenderAll();
+        ActiveCanvas.foregroundCanvas.requestRenderAll();
       } else if (line) {
         line.visible = false;
       }
     });
 
     function redrawLine(event: any) {
-      var pointer = ActiveCanvas.canvas.getPointer(event.e);
+      var pointer = ActiveCanvas.foregroundCanvas.getPointer(event.e);
       var x2, y2;
       if (polarActive) {
         var points = Calculate.calculatePolarAngle(line.x1, line.y1, pointer.x, pointer.y);
@@ -390,7 +390,7 @@ export default class ConnectedLineTool {
       line.set({ x2: x2, y2: y2 }).set('scaleX', 1).set('scaleY', 1);
     }
 
-    ActiveCanvas.canvas.on('key:down', function (e: any) {
+    ActiveCanvas.foregroundCanvas.on('key:down', function (e: any) {
       if (isConnectedLine()) {
         if (e.which === Constants.KEY_CODES.Enter) {
           /* end run */
@@ -413,18 +413,18 @@ export default class ConnectedLineTool {
           }
 
           Utilities.setObjectSpecialStyle(line);
-          ActiveCanvas.canvas.requestRenderAll();
+          ActiveCanvas.foregroundCanvas.requestRenderAll();
         }
       }
     });
 
-    ActiveCanvas.canvas.on(Constants.EVENTS.endRun, function (e: any) {
+    ActiveCanvas.foregroundCanvas.on(Constants.EVENTS.endRun, function (e: any) {
       if (isConnectedLine()) {
         endRun(e.continueRun, false);
       }
     });
 
-    ActiveCanvas.canvas.on(Constants.EVENTS.setElevation, function (e: any) {
+    ActiveCanvas.foregroundCanvas.on(Constants.EVENTS.setElevation, function (e: any) {
       if (isConnectedLine()) {
         setElevation(e.elevation);
       }
@@ -489,7 +489,7 @@ export default class ConnectedLineTool {
         }
         //remove extra line from last circle
         objectsToSave[objectsToSave.length - 1].removeConnection(line.id);
-        ActiveCanvas.canvas.remove(line);
+        ActiveCanvas.foregroundCanvas.remove(line);
 
         if (line.decorations) line.removeDecorations();
 
@@ -523,7 +523,7 @@ export default class ConnectedLineTool {
               objectsToSave[i].counted = false;
               Utilities.setObjectSpecialStyle(objectsToSave[i]);
             }
-            ActiveCanvas.canvas.requestRenderAll();
+            ActiveCanvas.foregroundCanvas.requestRenderAll();
           }
         }
         for (var c = 0; c < objectsToSave.length; c++) {
@@ -648,14 +648,14 @@ export default class ConnectedLineTool {
 
         CallbackHandler.invoke({ name: Constants.CALLBACK.endRunCallBack, type: 'notify', data: {} });
         resetToolState();
-        ActiveCanvas.canvas.requestRenderAll();
+        ActiveCanvas.foregroundCanvas.requestRenderAll();
       } else {
         cancelRun(!runEndedFromCanvas);
         //cant create a single point in a run
       }
     }
 
-    ActiveCanvas.canvas.on(Constants.EVENTS.cancelRun, function (external: any) {
+    ActiveCanvas.foregroundCanvas.on(Constants.EVENTS.cancelRun, function (external: any) {
       if (isConnectedLine()) {
         cancelRun(external);
       }
@@ -664,15 +664,15 @@ export default class ConnectedLineTool {
     function undo() {
       //remove working line
       if (line && line.decorations) line.removeDecorations();
-      ActiveCanvas.canvas.remove(line);
+      ActiveCanvas.foregroundCanvas.remove(line);
       //set working line to last saved line
 
       //remove last circle and last saved line
-      ActiveCanvas.canvas.remove(objectsToSave[objectsToSave.length - 1]);
+      ActiveCanvas.foregroundCanvas.remove(objectsToSave[objectsToSave.length - 1]);
       if (objectsToSave[objectsToSave.length - 1].decorations)
         objectsToSave[objectsToSave.length - 1].removeDecorations();
       objectsToSave.pop();
-      ActiveCanvas.canvas.remove(objectsToSave[objectsToSave.length - 1]);
+      ActiveCanvas.foregroundCanvas.remove(objectsToSave[objectsToSave.length - 1]);
       if (objectsToSave[objectsToSave.length - 1].decorations)
         objectsToSave[objectsToSave.length - 1].removeDecorations();
       objectsToSave.pop();
@@ -682,9 +682,9 @@ export default class ConnectedLineTool {
         line = objectsToSave[objectsToSave.length - 1].connections[0].line;
       }
       options.ordinal = options.ordinal - 2;
-      ActiveCanvas.canvas.add(line);
+      ActiveCanvas.foregroundCanvas.add(line);
       line.showDecorations(false);
-      ActiveCanvas.canvas.requestRenderAll();
+      ActiveCanvas.foregroundCanvas.requestRenderAll();
       ActiveRun.run = objectsToSave;
 
       CallbackHandler.invoke({
@@ -698,7 +698,7 @@ export default class ConnectedLineTool {
       runStarted = false;
       if (line && line.decorations) line.removeDecorations();
 
-      ActiveCanvas.canvas.remove(line);
+      ActiveCanvas.foregroundCanvas.remove(line);
 
       for (var obj in objectsToSave) {
         if (objectsToSave.hasOwnProperty(obj)) {
@@ -708,14 +708,14 @@ export default class ConnectedLineTool {
               objectsToSave[obj].removeDecorations();
             }
 
-            ActiveCanvas.canvas.remove(objectsToSave[obj]);
+            ActiveCanvas.foregroundCanvas.remove(objectsToSave[obj]);
           } else if (ActiveTool.tool.isAddition && obj == (additionStarts - 1).toString()) {
             objectsToSave[obj].line2 = null;
             objectsToSave[obj].line2Id = -1;
             //if addition dont erase the last vertex
           } else if (!ActiveTool.tool.isAddition) {
             if (objectsToSave[obj].decorations) objectsToSave[obj].removeDecorations();
-            ActiveCanvas.canvas.remove(objectsToSave[obj]);
+            ActiveCanvas.foregroundCanvas.remove(objectsToSave[obj]);
           }
         }
       }

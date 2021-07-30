@@ -1,3 +1,8 @@
-<div #canvasContainer id="canvasContainer" (window:resize)="onCanvasResize($event)" >
-  <canvas id="annotationCanvas"></canvas>
+<div #canvasContainer id="canvasContainer" (window:resize)="onCanvasResize($event)">
+  <div id="annotation-canvas-container" style="position: absolute; left: 0px; top: 0px">
+    <canvas id="annotationCanvas"></canvas>
+  </div>
+  <div id="foreground-canvas-container" style="position: absolute; left: 0px; top: 0px" [hidden]="!foregroundCanvasVisible">
+    <canvas id="foregroundCanvas"></canvas>
+  </div>
 </div>
