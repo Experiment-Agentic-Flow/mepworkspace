@@ -5718,7 +5718,8 @@
             "main": "libs/hcui/shared/feature/src/test.ts",
             "tsConfig": "libs/hcui/shared/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/shared/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-shared-feature"]
         }
       },
       "schematics": {
@@ -5749,7 +5750,8 @@
             "main": "libs/shared/annotations/util/src/test.ts",
             "tsConfig": "libs/shared/annotations/util/tsconfig.spec.json",
             "karmaConfig": "libs/shared/annotations/util/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-annotations-util"]
         }
       },
       "schematics": {
@@ -6092,7 +6094,8 @@
             "main": "libs/shared/annotations/model/src/test.ts",
             "tsConfig": "libs/shared/annotations/model/tsconfig.spec.json",
             "karmaConfig": "libs/shared/annotations/model/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-annotations-model"]
         }
       },
       "schematics": {
