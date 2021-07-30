@@ -156,7 +156,7 @@ export class SitesPanelComponent implements OnInit {
 
   dialogResult(callback: () => any, isEdit: boolean): void {
     if (this.isSiteFormChanged) {
-      this.quitDialog().then((dialogResult: any) => {
+      this.quitDialog().afterClosed$.subscribe((dialogResult: any) => {
         if (dialogResult) {
           this.isEdit = isEdit;
           this.updateChangedObject(false);
