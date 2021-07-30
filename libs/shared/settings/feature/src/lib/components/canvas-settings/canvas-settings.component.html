@@ -1,4 +1,4 @@
-<div class="canvas-settings" id="canvas-settings" *transloco="let t">
+<div class="canvas-settings" id="canvas-settings" *transloco="let t; read: 'settings'">
   <form [formGroup]="canvasSettingsForm" novalidate class="settings-form" *ngIf="canvasSettingsForm">
 
     <div class="form-group">

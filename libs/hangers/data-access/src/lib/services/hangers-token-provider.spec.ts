@@ -7,16 +7,17 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { HangersTokenProvider } from './hangers-token-provider';
 
 describe('HangerURLProvider', () => {
-
   const initialState = {
     hangers: {
-        accessToken: 'dummy-token',
-    }
+      accessToken: 'dummy-token',
+    },
   };
 
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [HangersTokenProvider, provideMockStore({initialState})]
-  }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [HangersTokenProvider, provideMockStore({ initialState })],
+    })
+  );
 
   it('should be created', () => {
     const service: HangersTokenProvider = TestBed.inject(HangersTokenProvider);

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { CustomItemsOverviewComponent } from './custom-items-overview.component';
 import { StateService } from '../../application-services/state.service';
-import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, ItemMeasureType, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import {
   EstimateLineItemService,
   EstimateTakeoffConfig,
@@ -544,5 +544,47 @@ describe('CustomItemsOverviewComponent', () => {
       .query(By.directive(TakeoffAddCustomItemComponent))
       .injector.get(TakeoffAddCustomItemComponent);
     expect(addCustomItemSlider.isLineItemDescriptionUniqueError).toBeTruthy();
+  });
+
+  it('should update the selected custom item measure type when changes are made', () => {
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    fixture.componentInstance.selectedCustomItem = <any>{};
+    fixture.detectChanges();
+
+    const takeoffAddItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    takeoffAddItemComponent.measureTypeChanged.emit(ItemMeasureType.Length);
+
+    expect(fixture.componentInstance.selectedCustomItem.measureType).toEqual(ItemMeasureType.Length);
+  });
+
+  it('should update the selected custom item quantity when changes are made', () => {
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    fixture.componentInstance.selectedCustomItem = <any>{};
+    fixture.detectChanges();
+
+    const takeoffAddItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    takeoffAddItemComponent.estimateLineItemQuantityChanged.emit(10);
+
+    expect(fixture.componentInstance.selectedCustomItem.quantity).toEqual(10);
+  });
+
+  it('should update the selected custom item quantity when cleared', () => {
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    fixture.componentInstance.selectedCustomItem = <any>{};
+    fixture.detectChanges();
+
+    const takeoffAddItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    takeoffAddItemComponent.estimateLineItemQuantityCleared.emit();
+
+    expect(fixture.componentInstance.selectedCustomItem.quantity).toEqual(0);
   });
 });

@@ -10,23 +10,11 @@ import { ActivatedRoute } from '@angular/router';
 import { HangersConfigServiceProvider } from './hangers-config-service-provider';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class HangersConfigService extends HangersConfigServiceProvider {
-  constructor(private http: HttpClient, private route: ActivatedRoute) {
+  constructor(private http: HttpClient) {
     super();
-  }
-
-  public getParamsFromUrl(key: string) {
-    return this.route.snapshot.queryParamMap.get(key);
-  }
-
-  public loadConfig() {
-    return this.http.get('assets/config.json').toPromise();
-  }
-
-  public loadDefaultConfig() {
-    return this.http.get('assets/default-config.json').toPromise();
   }
 
   public getDefaultUrl(platform?: string): Observable<string> {
@@ -35,7 +23,7 @@ export class HangersConfigService extends HangersConfigServiceProvider {
     }
 
     return this.http.get<any>('assets/config.json').pipe(
-      map(config => {
+      map((config) => {
         if (!(platform in config)) {
           console.error("Platform: '" + platform + "' cannot be found in the configuration file!");
         }
@@ -46,9 +34,9 @@ export class HangersConfigService extends HangersConfigServiceProvider {
 
   private getUrl(): Observable<string> {
     return this.http.get<string>('assets/config.json').pipe(
-      mergeMap(urls => {
+      mergeMap((urls) => {
         return this.http.get<any>('assets/default-config.json').pipe(
-          map(enviroment => {
+          map((enviroment) => {
             return urls[enviroment.default];
           })
         );

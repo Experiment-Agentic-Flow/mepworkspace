@@ -23,7 +23,7 @@ export class DrawingsPage {
   DrawingUploadDateTime = element(by.css('[data-test="drawing-upload-date"]'));
   AllDrawingsInTheDrawingList = element(by.id('drawing-list')).all(by.className('dx-item dx-list-item'));
   NextSelectSystemsButton = element(by.id('btnNextSystems'));
-  ContinueWithoutDrawingsLink = element(by.id('btnNavigateSystems'));
+  ContinueWithoutDrawingsLink = element(by.id('btnNavigateTicksheet'));
   NextScheduleItemsButton = element(by.id('select-systems-button'));
   NextBeginTakeoffButton = element(by.id('nextTakeOffButton'));
   TakeoffLink = element(by.id('takeoff-link'));
