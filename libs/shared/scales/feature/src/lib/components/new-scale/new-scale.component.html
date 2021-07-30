@@ -1,93 +1,85 @@
-<div class="new-scale" *transloco="let t; read: 'scalesFeature'">
-    <form [formGroup]="createScaleForm" (ngSubmit)="onCreateScale()">
+  <form [formGroup]="createScaleForm" (ngSubmit)="onCreateScale()">
+    <div class="custom-scale-container" *transloco="let t; read: 'scalesFeature'">
+        <div class="custom-scale-content">
         <div class="row">
-            <div class="form-group col-md-6">
-                <span>
-                    <label>{{t('newScales.name')}}<span class="text-danger" *ngIf="createScaleForm.get('name').errors &&
-                        createScaleForm.get('name').hasError('required')">*</span>
-                    </label>
-                    <input type="text" class="form-control" placeholder="{{t('newScales.enterName')}}" formControlName="name">
-                </span>
-                <div *ngIf="submitted && formControls.name.errors" class="text-danger">
-                    <div *ngIf="formControls.name.errors.required">{{t('newScales.nameRequired')}}</div>
-                </div>
-            </div>
+          <div class="form-group col-md-6">
+            <label class="theme-input-label theme-input-required-asterisk">{{t('newScales.name')}}</label>
+            <input type="text" class="theme-input" placeholder="{{t('newScales.enterName')}}" formControlName="name">
+            <label class="theme-input-error-message" *ngIf="submitted && formControls.name.errors">
+              {{ t('newScales.nameRequired') }}
+            </label>
+          </div>
         </div>
         <div class="row">
-            <div class="form-group col-md-6">
-                <span>
-                    <label>{{t('newScales.screenLength')}}<span class="text-danger" *ngIf="createScaleForm.get('screenLength').errors &&
-                        createScaleForm.get('screenLength').hasError('required')">*</span>
-                    </label>
-                    <input type="number" class="form-control" formControlName="screenLength" placeholder="{{t('newScales.enterScreenlength')}}" min="0">
-                </span>
-                <div *ngIf="submitted && formControls.screenLength.errors" class="text-danger">
-                    <div *ngIf="formControls.screenLength.errors.required">{{t('newScales.screenLengthRequired')}}</div>
-                    <div *ngIf="formControls.screenLength.errors.min">{{t('newScales.screenLengthMinMessage')}}</div>
-                </div>
-             </div>
-             <div class="form-group col-md-6">
-                 <span>
-                    <label>{{t('newScales.selectUnits')}}<span class="text-danger" *ngIf="createScaleForm.get('screenLengthUoM').errors &&
-                        createScaleForm.get('screenLengthUoM').hasError('required')">*</span>
-                    </label>
-                     <ng-select
-                         [items]="screenLengths"
-                         [addTag]="true"
-                         [selectOnTab]="true"
-                         class="disable-arrow disable-dropdown"
-                         [clearable]="false"
-                         placeholder="Units"
-                         [searchable]="false">
-                     </ng-select>
-                     <div *ngIf="submitted && formControls.screenLengthUoM.errors" class="text-danger">
-                        <div *ngIf="formControls.screenLengthUoM.errors.required">{{t('newScales.unitsRequired')}}</div>
-                    </div>
-                 </span>
-             </div>
-             <div class="form-group col-md-6">
-                 <span>
-                    <label>{{t('newScales.drawingLength')}}<span class="text-danger" *ngIf="createScaleForm.get('drawingLength').errors &&
-                        createScaleForm.get('drawingLength').hasError('required')">*</span>
-                    </label>
-                     <input type="number" class="form-control" formControlName="drawingLength" placeholder="{{t('newScales.enterDrawinglength')}}" min="0">
-                 </span>
-                 <div *ngIf="submitted && formControls.drawingLength.errors" class="text-danger">
-                    <div *ngIf="formControls.drawingLength.errors.required">{{t('newScales.drawingLengthRequired')}}</div>
-                    <div *ngIf="formControls.drawingLength.errors.min">{{t('newScales.drawingLengthMinMessage')}}</div>
-                </div>
-             </div>
-             <div class="form-group col-md-6">
-                 <span>
-                    <label>{{t('newScales.selectUnits')}}<span class="text-danger" *ngIf="createScaleForm.get('drawingLengthUoM').errors &&
-                        createScaleForm.get('drawingLengthUoM').hasError('required')">*</span>
-                    </label>
-                     <ng-select
-                         [items]="drawingLengths"
-                         [addTag]="true"
-                         [selectOnTab]="true"
-                         addTagText=""
-                         formControlName="drawingLengthUoM"
-                         name="Units"
-                         class="disable-arrow disable-dropdown"
-                         [clearable]="false"
-                         placeholder="Units"
-                         [searchable]="false">
-                     </ng-select>
-                     <div *ngIf="submitted && formControls.drawingLengthUoM.errors" class="text-danger">
-                        <div *ngIf="formControls.drawingLengthUoM.errors.required">{{t('newScales.unitsRequired')}}</div>
-                    </div>
-                 </span>
-            </div>
-        </div>
-        <div class="buttons-section">
-          <button class="btn btn-secondary" (click)="onClose($event)">
-            {{t('newScales.cancel')}}
-          </button>
+          <div class="form-group col-md-6">
+            <label class="theme-input-label theme-input-required-asterisk">{{t('newScales.screenLength')}}</label>
+            <input type="number" class="theme-input" formControlName="screenLength"
+                   placeholder="{{t('newScales.enterScreenlength')}}" min="0">
 
-          <button class="btn btn-primary" (click)="onCreateScale($event)">
-                {{t('newScales.create')}}
-          </button>
+            <label class="theme-input-error-message"
+                   *ngIf="submitted && formControls.screenLength.errors && formControls.screenLength.errors.required">
+              {{ t('newScales.screenLengthRequired') }}
+            </label>
+            <label class="theme-input-error-message"
+                   *ngIf="submitted && formControls.screenLength.errors && formControls.screenLength.errors.min">
+              {{ t('newScales.screenLengthMinMessage') }}
+            </label>
+          </div>
+          <div class="form-group col-md-6">
+            <label class="theme-input-label theme-input-required-asterisk">{{t('newScales.selectUnits')}}</label>
+            <ng-select
+                    [items]="screenLengths"
+                    [addTag]="true"
+                    [selectOnTab]="true"
+                    formControlName="screenLengthUoM"
+                    class="disable-arrow disable-dropdown"
+                    [clearable]="false"
+                    placeholder="Units"
+                    [searchable]="false">
+            </ng-select>
+            <label class="theme-input-error-message" *ngIf="submitted && formControls.screenLengthUoM.errors && formControls.screenLengthUoM.errors.required">
+              {{ t('newScales.unitsRequired') }}
+            </label>
+          </div>
+          <div class="form-group col-md-6">
+            <label class="theme-input-label theme-input-required-asterisk">{{t('newScales.drawingLength')}}</label>
+            <input type="number" class="theme-input" formControlName="drawingLength"
+                   placeholder="{{t('newScales.enterDrawinglength')}}" min="0">
+
+            <label class="theme-input-error-message" *ngIf="submitted && formControls.drawingLength.errors && formControls.drawingLength.errors.required">
+              {{ t('newScales.drawingLengthRequired') }}
+            </label>
+            <label class="theme-input-error-message" *ngIf="submitted && formControls.drawingLength.errors && formControls.drawingLength.errors.min">
+              {{ t('newScales.drawingLengthMinMessage') }}
+            </label>
+          </div>
+
+          <div class="form-group col-md-6">
+            <label class="theme-input-label theme-input-required-asterisk">{{t('newScales.selectUnits')}}</label>
+            <ng-select
+                    [items]="drawingLengths"
+                    [addTag]="true"
+                    [selectOnTab]="true"
+                    addTagText=""
+                    formControlName="drawingLengthUoM"
+                    [clearable]="false"
+                    placeholder="Units"
+                    [searchable]="false">
+            </ng-select>
+            <label class="theme-input-error-message" *ngIf="submitted && formControls.drawingLengthUoM.errors && formControls.drawingLengthUoM.errors.required">
+              {{t('newScales.unitsRequired')}}
+            </label>
+          </div>
         </div>
-    </form>
-</div>
+      </div>
+      <div class="buttons-section">
+        <button class="btn btn-secondary" (click)="onClose()">
+          {{t('newScales.cancel')}}
+        </button>
+
+        <button class="btn btn-primary" (click)="onCreateScale()">
+          {{t('newScales.createScale')}}
+        </button>
+      </div>
+    </div>
+  </form>
