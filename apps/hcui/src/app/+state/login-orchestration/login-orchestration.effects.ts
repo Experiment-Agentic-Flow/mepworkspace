@@ -282,7 +282,7 @@ export class LoginOrchestrationEffects {
   );
 
   @Effect()
-  settings$ = this.actions$.pipe(
+  userSettings$ = this.actions$.pipe(
     ofType(SettingsActions.LoadUserSettingsSuccess, SettingsActions.LoadUserSettingsFailure),
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
   );

@@ -12,7 +12,7 @@ export class SharedUserSettingsFacade {
   constructor(private store: Store<SettingsPartialState>) {}
 
   userSettings$ = this.store.select(userSettingsQuery.getUserSettings);
-  userSettingsLoaded$ = this.store.select(userSettingsQuery.getUserSettingsLoaded);
+  IsUserSettingsLoaded$ = this.store.select(userSettingsQuery.getIsUserSettingsLoaded);
   canvasSettings$ = this.store.select(userSettingsQuery.getCanvasSettings);
   polarSettings$ = this.store.select(userSettingsQuery.getPolarSettings);
 

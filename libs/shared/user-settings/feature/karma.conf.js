@@ -10,7 +10,7 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/shared-settings-feature',
+      outputDir: '../../../../testreports/shared-user-settings-feature',
       outputFile: 'shared-user-settings-feature.xml'
     },
     coverageIstanbulReporter: {

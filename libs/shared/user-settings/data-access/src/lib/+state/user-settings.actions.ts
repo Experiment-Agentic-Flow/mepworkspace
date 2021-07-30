@@ -3,8 +3,8 @@ import { UserAppData } from '@hcworkspace/data-models/estimate-models';
 
 export enum UserSettingsActionTypes {
   LoadUserSettings = '[Settings] Load User Settings',
-  LoadUserSettingsSuccess = '[Settings] User App Loaded',
-  LoadUserSettingsFailure = '[Settings] User App Load Error',
+  LoadUserSettingsSuccess = '[Settings] User Settings Loaded',
+  LoadUserSettingsFailure = '[Settings] User Settings Load Error',
   
   SaveUserSettings = '[Settings] Save User Settings',
   SaveUserSettingsSuccess = '[Settings] User Settings Saved',

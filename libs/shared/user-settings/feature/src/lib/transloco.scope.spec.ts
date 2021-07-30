@@ -1,9 +1,9 @@
-import { SharedSettingsFeatureModule } from './shared-settings-feature.module';
+import { SharedUserSettingsFeatureModule } from './shared-user-settings-feature.module';
 import { scopeLoader } from './transloco.scope';
 
 describe('Shared settings feature transloco scope', () => {
   beforeEach(() => {
-    SharedSettingsFeatureModule.overrideTranslations({});
+    SharedUserSettingsFeatureModule.overrideTranslations({});
   });
 
   describe('Each language translation strings', () => {
@@ -65,7 +65,7 @@ describe('Shared settings feature transloco scope', () => {
 
   describe('Translation override', () => {
     it('should override value when US translation called', async () => {
-      SharedSettingsFeatureModule.overrideTranslations({
+      SharedUserSettingsFeatureModule.overrideTranslations({
         'en-US': {
           canvasSettings: {
             showOnCanvasRequired: 'Show On Canvas is required'
@@ -78,7 +78,7 @@ describe('Shared settings feature transloco scope', () => {
     });
 
     it('should not override value when UK translation called', async () => {
-      SharedSettingsFeatureModule.overrideTranslations({
+      SharedUserSettingsFeatureModule.overrideTranslations({
         'en-US': {
           canvasSettings: {
             showOnCanvasRequired: 'Show On Canvas is required'
