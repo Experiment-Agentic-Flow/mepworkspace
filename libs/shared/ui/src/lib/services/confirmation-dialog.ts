@@ -17,37 +17,72 @@ export class ConfirmationDialog {
     private dialog: DialogService) {}
 
   deleteConfirmation() {
+    const currentLanguage = this.translocoService.getActiveLang().substring(0,2);
+    let dialogHeight = "120px";
+    let dialogWidth = "307px";
+
+    if (currentLanguage === "fr"){
+      dialogHeight = "145px"; 
+    }
+
     const result = this.customDialog(
       'permanentlyDeleteItem',
       null,
       'yesDelete',
       'cancelButton',     
-      "120px",
-      "307px"
+      dialogHeight,
+      dialogWidth
     );
     return result;
   }
 
   quitEditConfirmation() {
+    const currentLanguage = this.translocoService.getActiveLang().substring(0,2);
+    let dialogHeight = "141px";
+    let dialogWidth = "307px";
+
+    if (currentLanguage === "fr"){
+      dialogHeight = "141px";
+      dialogWidth = "358px"; 
+    }
+    
+    if (currentLanguage === "de"){
+      dialogHeight = "162px"; 
+      dialogWidth = "348px"
+    }
+
     const result = this.customDialog(
       'quitEdit',
       'warningQuit',
       'yesQuit',
       'keepEditing',
-      '141px',
-      "307px"
+      dialogHeight,
+      dialogWidth
     );
     return result;
   }
 
   quitCreateConfirmation() {
+    const currentLanguage = this.translocoService.getActiveLang().substring(0,2);
+    let dialogHeight = "141px";
+    let dialogWidth = "307px";
+
+    if (currentLanguage === "fr"){
+      dialogWidth = "331px"; 
+    }
+    
+    if (currentLanguage === "de"){
+      dialogHeight = "162px"; 
+      dialogWidth = "348px"
+    }
+    
     const result = this.customDialog(
       'quitCreate',
       'warningQuit',
       'yesQuit',
       'keepCreating',
-      '141px',
-      "307px"
+      dialogHeight,
+      dialogWidth
     );
     return result;
   }
