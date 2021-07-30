@@ -21,6 +21,7 @@ import * as _ from 'lodash';
 import { StateService } from '../../application-services/state.service';
 import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 @Component({
   selector: 'mep-item-manager-item-list',
   templateUrl: './item-list.component.html',
@@ -65,7 +66,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     private route: ActivatedRoute,
     private appSettingsFacade: ApplicationSettingsFacade,
     private translocoService: TranslocoService,
-    private itemManagerStateService: StateService
+    private itemManagerStateService: StateService,
+    private confirmationDialog: ConfirmationDialog
   ) {
 
     this.itemManagerFacade.resetFolderState();
@@ -227,45 +229,16 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
 
   deleteItem() {
     if (this.selectedPartId) {
-      const result = this.showDeleteConfirmationDialog(this.selectedPartName);
-      if (result) {
-        result.show().then((dialogResult: any) =>{
-          if (dialogResult) {
-            this.itemManagerFacade.deletePart(this.selectedPartId);
-            this.selectedItemId = undefined;
-            this.itemManagerFacade.setSelectedItem(undefined);
-            this.selectedItem = undefined;
-          }
-        });
-      }
-    }
-  }
-
-  showDeleteConfirmationDialog(itemDescription: string) {
-    let title, message, confirmButtonLabel, cancelButtonLabel;
-      const translationRootKey = 'createCustomItem.deleteDialog';
-      title = this.translocoService.translate(`${translationRootKey}.title`);
-      message = this.translocoService.translate(`${translationRootKey}.message`, { itemDescription });
-      cancelButtonLabel = this.translocoService.translate(`${translationRootKey}.cancelButton`);
-      confirmButtonLabel = this.translocoService.translate(`${translationRootKey}.confirmButton`);
-
-    return custom({
-      title,
-      messageHtml: message,
-      buttons: [
-        <dxButtonOptions>{
-          text: cancelButtonLabel,
-          elementAttr: { class: 'modal-cancel-button' },
-          onClick: e =>  false
-        },
-        <dxButtonOptions>{
-          text: confirmButtonLabel,
-          elementAttr: { class: 'modal-delete-button' },
-          onClick: e => true
+      const deleteDialog = this.confirmationDialog.deleteConfirmation();
+      deleteDialog.afterClosed$.subscribe(dialogResult => {
+        if (dialogResult) {
+          this.itemManagerFacade.deletePart(this.selectedPartId);
+          this.selectedItemId = undefined;
+          this.itemManagerFacade.setSelectedItem(undefined);
+          this.selectedItem = undefined;
         }
-      ],
-      showTitle: true
-    });
+      });
+    }
   }
 
   clearSelectedItem() {

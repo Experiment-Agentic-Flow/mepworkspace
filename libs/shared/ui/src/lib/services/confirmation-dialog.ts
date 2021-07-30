@@ -17,10 +17,10 @@ export class ConfirmationDialog {
     private dialog: DialogService) {}
 
   deleteConfirmation() {
-    const result = this.customDialogNeat(
+    const result = this.customDialog(
       'permanentlyDeleteItem',
       null,
-      'deleteButton',
+      'yesDelete',
       'cancelButton',     
       "120px",
       "307px"
@@ -32,11 +32,10 @@ export class ConfirmationDialog {
     const result = this.customDialog(
       'quitEdit',
       'warningQuit',
-      'quit',
-      true,
-      'stay',
-      'modal-blue-button',
-      false
+      'yesQuit',
+      'keepEditing',
+      '141px',
+      "307px"
     );
     return result;
   }
@@ -45,16 +44,15 @@ export class ConfirmationDialog {
     const result = this.customDialog(
       'quitCreate',
       'warningQuit',
-      'quit',
-      true,
-      'stay',
-      'modal-blue-button',
-      false
+      'yesQuit',
+      'keepCreating',
+      '141px',
+      "307px"
     );
     return result;
   }
 
-  private customDialogNeat(
+  private customDialog(
     title: string,
     message: string,
     primaryButtonText: string,
@@ -76,37 +74,5 @@ export class ConfirmationDialog {
     });
 
     return dialogRef;
-  }
-
-  private customDialog(
-    title: string,
-    message: string,
-    firstButtonText: string,
-    firstButtonResponse:any,
-    secondButtonText: string,
-    secondButtonCssClass: string,
-    secondButtonResponse:any,
-  ): any {
-    const result = custom({
-      title: this.translocoService.translate(title),
-      messageHtml: this.translocoService.translate(message),
-      buttons: [
-        {
-          text: this.translocoService.translate(firstButtonText),
-          onClick: (e) => {
-            return firstButtonResponse;
-          },
-        },
-        {
-          text: this.translocoService.translate(secondButtonText),
-          elementAttr: { class: secondButtonCssClass },
-          onClick: (e) => {
-            return secondButtonResponse;
-          },
-        },
-      ],
-      showTitle: true,
-    }).show();
-    return result;
   }
 }
