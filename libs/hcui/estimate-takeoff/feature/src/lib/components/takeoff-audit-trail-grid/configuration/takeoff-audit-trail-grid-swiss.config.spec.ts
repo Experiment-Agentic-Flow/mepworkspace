@@ -43,6 +43,7 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
       'catalogNumber',
       'itemDescription',
       'workBreakdown1',
+      'drawingName',
       'quantity',
       'unitPrice',
       'discountMultiplier',
