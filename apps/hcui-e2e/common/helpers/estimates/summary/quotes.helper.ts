@@ -13,5 +13,6 @@ export class QuotesHelper {
         await browser.sleep(1000);
         await quotesSliderPage.enterContact(contact);
         await quotesSliderPage.clickConfirmSendForQuoteButton();
+        await browser.sleep(7000);
     }
 }

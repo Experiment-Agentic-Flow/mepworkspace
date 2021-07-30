@@ -26,7 +26,6 @@
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Alle",
-  "add": "Hinzufügen",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -720,7 +719,9 @@
         "greaterThanOrEqual": "Grösser oder gleich",
         "between": "Zwischen"
       },
-      "workBreakdown": "Gliederung"
+      "workBreakdown": "Gliederung",
+      "drawing": "Zeichnung",
+      "noDrawing": "Keine Zeichnung"
     },
     "addItem": {
       "takeoffItem": "Artikel hinzufügen",
@@ -1249,6 +1250,9 @@
     "manufacturerPlaceholder": "Hersteller eingeben"
   },
   "workBreakdownStructure": {
+    "addTag": "Kennzeichen hinzufügen",
+    "deleteTag": "Kennzeichen löschen",
+    "tagName": "Kennzeichnen-Name",
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
       "workBreakdownPlaceholder": "Filtern oder neue Kennzeichnung hinzufügen",

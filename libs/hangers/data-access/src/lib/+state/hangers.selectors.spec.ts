@@ -38,7 +38,7 @@ const createState = {
     validSelection: false,
     table: HarcodedUserTables.Table,
     tables: HarcodedUserTables.Tables,
-    distributionPreferences: { equalDistances: false, distanceFromFitting: 250, tableId: HarcodedUserTables.Table.id }
+    distributionPreferences: { equalDistances: false, distanceFromFitting: 250, tableId: HarcodedUserTables.Table.id },
   },
 };
 

@@ -176,6 +176,8 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
     this.polygon = null;
     this.runStarted = false;
 
+    this.canvas.remove(ActiveCanvas.line1Text);
+
     super.resetToolState();
   }
 

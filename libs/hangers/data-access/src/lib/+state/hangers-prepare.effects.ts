@@ -14,6 +14,7 @@ import { ClientController } from '../services/client-controller';
 import { HangersPropertiesClientService } from '../services/hangers-properties-client.service';
 import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import * as prepareActions from './hangers-prepare.actions';
+import * as startActions from './hangers-start.actions';
 import { IssueTypes } from '../models/issue-types.model';
 
 @Injectable()
@@ -30,12 +31,12 @@ export class HangersPrepareEffects {
   loadUserPreferences = createEffect(() =>
     this.action$.pipe(
       ofType(prepareActions.LoadUserPreferences),
-      withLatestFrom(this.store$.select(store => store.hangers)),
+      withLatestFrom(this.store$.select((store) => store.hangers)),
       concatMap(([_, storeState]) => {
         return this.propertiesClient.getProperties(storeState.sessionId).pipe(
-          map(properties => {
+          map((properties) => {
             return prepareActions.LoadUserPreferencesSuccess({
-              distributionProperties: properties
+              distributionProperties: properties,
             });
           })
         );
@@ -47,20 +48,10 @@ export class HangersPrepareEffects {
   loadUserPreferencesFailure = createEffect(() =>
     this.action$.pipe(
       ofType(prepareActions.LoadUserPreferencesFailure),
-      withLatestFrom(this.store$.select(store => store.hangers)),
+      withLatestFrom(this.store$.select((store) => store.hangers)),
       map(() => {
         console.error('Loading property model failed!'); //todo efenech
         return prepareActions.PrepareDistributionIgnore();
-      })
-    )
-  );
-
-  loadUserPreferencesSuccess = createEffect(() =>
-    this.action$.pipe(
-      ofType(prepareActions.LoadUserPreferencesSuccess),
-      withLatestFrom(this.store$.select(store => store.hangers)),
-      map(() => {
-        return prepareActions.PollUploadModelStatus();
       })
     )
   );
@@ -72,16 +63,15 @@ export class HangersPrepareEffects {
         if (!this.controller.isAvailable()) {
           return prepareActions.PollUploadModelStatusSuccess();
         }
-
         const transferStatus = this.controller.getTransferStatus();
-
+        alert('Check transfer status' + transferStatus.returnCode);
         if (transferStatus.returnCode === ReturnCodes.Failed) {
           const issues: Issue[] = [
             {
               id: 'Error! Model uploading failed!',
               issueType: 'Error',
-              affectedEntities: []
-            }
+              affectedEntities: [],
+            },
           ];
 
           const issueDefinitions: IssueDefinition[] = [
@@ -91,8 +81,8 @@ export class HangersPrepareEffects {
               name: '',
               longName: '',
               description: 'Model uploading failed!',
-              tags: []
-            }
+              tags: [],
+            },
           ];
 
           return prepareActions.PrepareDistributionFailure({ issues, issueDefinitions });
@@ -103,6 +93,7 @@ export class HangersPrepareEffects {
         }
 
         if (transferStatus.returnCode === ReturnCodes.Succeeded) {
+          alert('Upload return code: ' + transferStatus.returnCode);
           return prepareActions.PollUploadModelStatusSuccess();
         }
 
@@ -111,7 +102,7 @@ export class HangersPrepareEffects {
         }, 500);
 
         return prepareActions.PollUploadModelStatusProgress({
-          status: transferStatus.status
+          status: transferStatus.status,
         });
       })
     )
@@ -121,7 +112,9 @@ export class HangersPrepareEffects {
     this.action$.pipe(
       ofType(prepareActions.PollUploadModelStatusSuccess),
       map(() => {
-        return prepareActions.StartPreCheck();
+        const sessionId = this.controller.getSessionId();
+        alert('Start distribution');
+        return startActions.StartDistribution({ sessionId });
       })
     )
   );
@@ -138,14 +131,14 @@ export class HangersPrepareEffects {
   startPreCheck = createEffect(() =>
     this.action$.pipe(
       ofType(prepareActions.StartPreCheck),
-      withLatestFrom(this.store$.select(store => store.hangers)),
+      withLatestFrom(this.store$.select((store) => store.hangers)),
       map(([_, storeState]) => {
         const sessionId = storeState.sessionId;
         this.modelChecksService.runChecks(sessionId, ['CHECK-HG-PRECHECK']).subscribe(
           () => {
             this.store$.dispatch(prepareActions.PollCheckStatus());
           },
-          error => {
+          (error) => {
             console.log(error);
           }
         );
@@ -158,9 +151,9 @@ export class HangersPrepareEffects {
   pollCheckStatus = createEffect(() =>
     this.action$.pipe(
       ofType(prepareActions.PollCheckStatus),
-      withLatestFrom(this.store$.select(store => store.hangers)),
+      withLatestFrom(this.store$.select((store) => store.hangers)),
       map(([_, storeState]) => {
-        this.uiClient.getCalculationStatus(storeState.sessionId).subscribe(status => {
+        this.uiClient.getDistributionStatus(storeState.sessionId).subscribe((status) => {
           if (status === 'Succeeded') {
             this.store$.dispatch(prepareActions.RunCheckFinished());
             return;
@@ -169,8 +162,8 @@ export class HangersPrepareEffects {
               {
                 issueType: 'Error',
                 id: 'Error! PreCheck failed',
-                affectedEntities: []
-              }
+                affectedEntities: [],
+              },
             ];
 
             const issueDefinitions: IssueDefinition[] = [
@@ -180,8 +173,8 @@ export class HangersPrepareEffects {
                 name: '',
                 longName: '',
                 description: 'Model validation failed!',
-                tags: []
-              }
+                tags: [],
+              },
             ];
             this.store$.dispatch(prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }));
             return;
@@ -202,11 +195,11 @@ export class HangersPrepareEffects {
   runCheckFinished = createEffect(() =>
     this.action$.pipe(
       ofType(prepareActions.RunCheckFinished),
-      withLatestFrom(this.store$.select(store => store.hangers)),
+      withLatestFrom(this.store$.select((store) => store.hangers)),
       map(([_, storeState]) => {
-        this.uiClient.getTicketFromSession(storeState.sessionId).subscribe(ticket => {
-          this.modelChecksService.getCheckIssues(ticket.id, 0).subscribe(issues => {
-            this.modelChecksService.getCheckIssueDefinitions(ticket.id, 0).subscribe(issueDefinition => {
+        this.uiClient.getTicketFromSession(storeState.sessionId).subscribe((ticket) => {
+          this.modelChecksService.getCheckIssues(ticket.id, 0).subscribe((issues) => {
+            this.modelChecksService.getCheckIssueDefinitions(ticket.id, 0).subscribe((issueDefinition) => {
               const issueDefinitionsResponse: IssueDefinition[] = issueDefinition;
               const issueDefinitions: IssueDefinition[] = issueDefinitionsResponse;
 
@@ -214,7 +207,7 @@ export class HangersPrepareEffects {
                 this.store$.dispatch(prepareActions.CheckFinished());
               } else {
                 const resultedIssues = issues.filter(
-                  e => e.issueType === IssueTypes.Error || e.issueType === IssueTypes.Warning
+                  (e) => e.issueType === IssueTypes.Error || e.issueType === IssueTypes.Warning
                 );
                 if (resultedIssues.length > 0) {
                   this.store$.dispatch(prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }));
