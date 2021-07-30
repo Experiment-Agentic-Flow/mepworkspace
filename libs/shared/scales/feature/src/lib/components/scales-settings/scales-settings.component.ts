@@ -52,43 +52,26 @@ export class ScalesSettingsComponent implements OnInit {
       placeholder: this.translocoService.translate('scalesFeature.scalesList.search'),
     };
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
-    this.gridOptions.toolbarOptions.toolbarItemClicked = (item) => this.onToolbarItemClicked(item);
   }
 
   onToolbarPreparing(e) {
-    const items: [{ location: string; template: string; disableItem$?: Observable<boolean>, tooltipText?: string, name?: string }] = e.toolbarOptions.items;
+    const items: [{ location: string; template: string; text?: string; onClick?: () =>{}, disableItem$?: Observable<boolean>, tooltipText?: string, name?: string }] = e.toolbarOptions.items;
     const index = items.findIndex(item => item.name === 'searchPanel');
     items[index].location = 'before';
 
     items.unshift(
         {
           location: 'after',
-          template: 'addAction',
-          disableItem$: of(false),
-          tooltipText: this.translocoService.translate('scalesFeature.newScales.createScale')
+          template: 'createAction',
+          text: this.translocoService.translate('scalesFeature.newScales.createScale'),
+          onClick: this.createScale.bind(this)
         },
         {
         location: 'after',
         template: 'deleteAction',
         disableItem$: of(true),
         tooltipText: this.translocoService.translate('deleteButton')
-      },
-      {
-        location: 'after',
-        template: 'editAction',
-        disableItem$: of(true),
-        tooltipText: this.translocoService.translate('edit'),
       });
-  }
-
-  onToolbarItemClicked(item) {
-    switch (item){
-      case 'add':
-        this.createScale();
-        break;
-      default:
-        return;
-    }
   }
 
   onScaleCreated(scale){
@@ -98,6 +81,7 @@ export class ScalesSettingsComponent implements OnInit {
       screenUnitType: scale.screenLengthUoM.name,
       drawingLength: scale.drawingLength,
       drawingUnitType: scale.drawingLengthUoM.name,
+      scaleType: "custom"
     };
     this.scalesFacade.createScale(createdScale);
     this.scalesFacade.scaleCreated$.subscribe((createdScale: boolean) => {

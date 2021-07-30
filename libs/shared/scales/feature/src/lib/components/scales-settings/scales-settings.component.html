@@ -1,17 +1,17 @@
-<div id="scales-container" [mepBusy]="!isScalesLoaded$ | async" [mepBusySize]="'large'">
+<div id="scales-container" [mepBusy]="!(isScalesLoaded$ | async)" [mepBusySize]="'large'">
   <mep-grid id="scalesListGrid" [gridOptions]="gridOptions"></mep-grid>
 </div>
 <div *transloco="let t; read: 'scalesFeature'">
-  <dx-popup [width]="400"
-    [height]="375"
+  <dx-popup
+    *ngIf="popupVisible"
+    [width]="400"
+    [height]="450"
     [showTitle]="true"
     title="{{t('newScales.createScale')}}"
     [dragEnabled]="false"
     [closeOnOutsideClick]="false"
     [showCloseButton]="true"
     [(visible)]="popupVisible"
-    *ngIf="popupVisible"
-
   >
     <mep-new-scale (createScaleSaved)="onScaleCreated($event)" (createScaleCanceled)="onCreateScaleCanceled()">
     </mep-new-scale>

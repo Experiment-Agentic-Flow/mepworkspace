@@ -1,24 +1,33 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-.new-scale {
-  font-size: 1.2em;
-
-    .buttons-section{
-      margin-top: 25px;
-      display: flex;
-      justify-content: flex-end;
-
-      button{
-        margin-left: 12px !important;
-      }
-    }
-    input::-webkit-outer-spin-button,
-    input::-webkit-inner-spin-button {
-        -webkit-appearance: none;
-        margin: 0;
-    }
-
-    input[type=number] {
-    -moz-appearance: textfield;
-    }
+.custom-scale-container {
+  display: flex;
+  height: 345px;
+  flex-direction: column;
 }
+.custom-scale-content{
+  margin-bottom: auto;
+}
+.buttons-section {
+  margin-top: auto;
+  display: flex;
+  justify-content: flex-end;
+
+  button{
+    margin-left: 12px !important;
+  }
+}
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
+::ng-deep .dx-overlay-wrapper {
+  font-size: $font-size-regular;
+}
+
