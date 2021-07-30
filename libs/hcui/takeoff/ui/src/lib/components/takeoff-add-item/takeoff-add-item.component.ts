@@ -32,17 +32,7 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
   @Input() viewType: ContentViewType;
   @Input() currencySymbol: string;
   @Input() forceQuantityReadonly: boolean;
-
-  _isSliderOpened: boolean;
-  @Input() set isSliderOpened(value: boolean){
-    this._isSliderOpened = value;
-
-    if(this._isSliderOpened){
-      this.itemQuantity?.setFocus();
-    }
-
-  }
-
+  @Input() isSliderOpened: boolean;
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() featureWbs: boolean;
   @Input() wbsNodes: WbsNode[];
@@ -228,6 +218,10 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
 
   onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
     this.deleteAssemblyItemClicked.emit(assemblyItem);
+  }
+
+  onSliderOpen(){
+    this.itemQuantity?.setFocus();
   }
 
   get sizeString(): string {
