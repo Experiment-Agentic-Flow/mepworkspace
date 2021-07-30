@@ -1,7 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
-import { NavigationEnd, NavigationStart, Router } from '@angular/router';
+import { NavigationStart, Router } from '@angular/router';
 import { TopBarElements } from '@hcworkspace/data-models/estimate-models';
-import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { filter, map, takeWhile, withLatestFrom } from 'rxjs/operators';
@@ -17,6 +16,8 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
   @Input('topBarElements') set topBarElements(value: TopBarElements) {
     this.currentTopBarElements = value ? value : this.defaultTopBarElements;
   }
+  @Input() title: string;
+
   defaultTopBarElements: TopBarElements = {
     isGainsightIconHidden: false,
     isMenuIconAndEstimateNameHidden: false,
@@ -25,11 +26,9 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
     isEstimateIconLinkActive: true,
   };
   currentTopBarElements: TopBarElements;
-  showTopNav = false;
   alive = true;
   menuItems$: Observable<{ text: string; link: string; dataTest: string }[]>;
-  selectedEstimate$ : Observable<Estimate>;
-  userName$ : Observable<string>;
+  userName$: Observable<string>;
   headerIcon$: Observable<string>;
 
   @Output()
@@ -38,7 +37,6 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
   constructor(
     private router: Router,
     private customerFacade: CustomerFacade,
-    private estimatesFacade: EstimatesFacade,
     private productSetup: ProductSetupService,
     public navigationService: NavigationService,
   ) {
@@ -60,7 +58,6 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
       });
 
     this.menuItems$ = navigationService.menuItems$;
-    this.selectedEstimate$ = estimatesFacade.selectedEstimate$;
   }
 
   ngOnInit(): void {
@@ -74,17 +71,6 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
 
   toggleSidebar() {
     this.hamburgerButtonIsClicked.emit();
-  }
-
-  onCurrentRouteChanged(route) {
-    this.showTopNav =
-      route === '/drawings' ||
-      route === '/picklist' ||
-      route === '/summary' ||
-      route.startsWith('/closeout') ||
-      route.startsWith('/estimate-setup') ||
-      route === '/systems' ||
-      route === '/scheduleitems';
   }
 
   ngOnDestroy() {
