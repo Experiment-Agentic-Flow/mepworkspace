@@ -27,5 +27,11 @@
     "drawingLengthRequired": "La longueur de dessin est requise",
     "drawingLengthMinMessage": "La longueur de dessin doit être un nombre supérieur à 0",
     "unitsRequired": "Les unités sont requises"
-    }
+    },
+  "scaleUnitTypes": {
+    "Metric_Centimeters": "Centimètres",
+    "Metric_Meter": "Mètres",
+    "Imperial_Feet": "Pieds",
+    "Imperial_Inches": "Pouces"
+  }
 }
