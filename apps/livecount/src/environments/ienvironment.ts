@@ -26,10 +26,15 @@ export interface IEnvironment {
   readonly symbolPointsURI: string;
   readonly applicationSettingsURI: string;
   readonly regionLocales: LocalesRecord;
+  readonly features: IEnvironmentFeatures;
   readonly notificationsSettings: {
     notificationsURI: string,
     notificationsHubName: string
   };
+}
+
+interface IEnvironmentFeatures {
+  copyPasteAnnotations: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -59,6 +64,7 @@ export class IEnvironmentTest implements IEnvironment {
   notificationsSettings = null;
   annotationsURI = null;
   regionLocales = null;
+  features = null;
   applicationSettingsURI = null;
   symbolPointsURI = null;
 }
