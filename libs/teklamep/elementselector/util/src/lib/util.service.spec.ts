@@ -41,24 +41,24 @@ describe('UtilsService', () => {
 
   using
     .cases(
-      [UtilServiceMocks.itemWithComponents, UtilServiceMocks.selectableItems],
-      [UtilServiceMocks.itemWithoutComponents, UtilServiceMocks.emptySelectableItems]
+      ['Piping', UtilServiceMocks.itemWithComponents, UtilServiceMocks.selectableItems],
+      ['Duct', UtilServiceMocks.itemWithoutComponents, UtilServiceMocks.emptySelectableItems]
     )
-    .it('should retrieve components', (input, expectedResult) => {
+    .it('should retrieve components', (discipline, input, expectedResult) => {
       const mockedCollectionList = cold('(a|)', {
-        a: input.components
+        a: input.components,
       });
       const expectedObservable = cold('(a|)', {
         a: {
           selectableItems: expectedResult.selectableItems,
-          components: input.components
-        }
+          components: input.components,
+        },
       });
       spyOn((utilService as any).service, 'getCollectionList').and.returnValue(mockedCollectionList);
 
       spyOn(utilService, 'populatePropertySet').and.callThrough();
 
-      const result = utilService.getSelectableProperties(input.category, 'test');
+      const result = utilService.getSelectableProperties(discipline, input.category, 'test');
 
       expect((utilService as any).service.getCollectionList).toHaveBeenCalledTimes(1);
       expect(result).toBeObservable(expectedObservable);

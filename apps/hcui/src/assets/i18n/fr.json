@@ -26,7 +26,6 @@
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Tout",
-  "add": "Ajouter",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
@@ -719,7 +718,9 @@
         "greaterThanOrEqual": "Supérieur ou égal à",
         "between": "Entre"
       },
-      "workBreakdown": "Subdivision"
+      "workBreakdown": "Subdivision",
+      "drawing": "Dessin",
+      "noDrawing": "Aucun dessin"
     },
     "addItem": {
       "takeoffItem": "Ajouter un article",
@@ -1249,6 +1250,9 @@
     "manufacturerPlaceholder": "Saisir le fabricant"
   },
   "workBreakdownStructure": {
+    "addTag": "Ajouter une étiquette",
+    "deleteTag": "Supprimer une étiquette",
+    "tagName": "Nom de l'étiquette",
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",
       "workBreakdownPlaceholder": "Filtrer ou ajouter un nouvelle étiquette",

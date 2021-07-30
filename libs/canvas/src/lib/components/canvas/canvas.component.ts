@@ -7,11 +7,14 @@ import {
   Input,
   Output,
   EventEmitter,
-  AfterViewInit
+  AfterViewInit,
+  OnDestroy
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK, TOOL_TYPE, COMMAND, CANVAS_CALLBACK_TYPE, MEPCanvas, IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
+import { takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 
 
@@ -20,10 +23,14 @@ import { AnnotationClipboard } from '../../services/annotation.clipboard';
   templateUrl: './canvas.component.html',
   styleUrls: ['./canvas.component.css']
 })
-export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
+export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
+  private useCopyPasteAnnotationsFeature = false;
+  private isAlive = true;
+
   // tslint:disable-next-line:no-shadowed-variable
   constructor(
     @Inject(MEPCanvas) public MEPCanvas: IMEPCanvas,
+    stateService: StateService,
     private translocoService: TranslocoService,
     private activatedRoute: ActivatedRoute,
     private annotationClipboard: AnnotationClipboard
@@ -31,8 +38,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
     const canvasFramework = this.activatedRoute.snapshot.data.canvasFramework;
     if (canvasFramework) {
       this.MEPCanvas = canvasFramework;
-      this.useCanvasFramework = true;
     }
+
+    stateService.lcCopyPasteAnnotations$.pipe(takeWhile(() => this.isAlive)).subscribe((lcCopyPasteAnnotations) => {
+      this.useCopyPasteAnnotationsFeature = lcCopyPasteAnnotations;
+    });
   }
 
   @Input() userSettings: any;
@@ -59,14 +69,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   currentViewport = null;
   masterContainerElement;
 
-  private useCanvasFramework: boolean;
-
   // This was being used to get canvas/viewport size however at one point we were getting erroneous height values on resize
   // Now using 'takeoffMasterContainer' div which seems to always have correct dimensions of the canvas
   // @ViewChild('canvasContainer', { static: false }) canvasContainerElement: ElementRef;
 
   ngOnInit() {
-
     this.isCanvasRefreshEnabled = true;
 
     // TODO: this declaration of viewport likely uneccessary, however dimensions of canvas are not available in oninit
@@ -115,6 +122,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   ngAfterViewInit() {
     this.masterContainerElement = document.getElementById('takeoffMasterContainer');
     this.currentViewport = this.calculateCanvasSize();
+  }
+
+  ngOnDestroy() {
+    this.isAlive = false;
   }
 
   onCanvasResize(event: any) {
@@ -301,7 +312,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
           }
           break;
         case CANVAS_CALLBACK_TYPE.keyboard:
-          if (this.useCanvasFramework) {
+          if (this.useCopyPasteAnnotationsFeature) {
             if (callbackEvent.name === CANVAS_CALLBACK.copyAnnotationsCallback) {
               this.annotationClipboard.copy(this.MEPCanvas);
             }

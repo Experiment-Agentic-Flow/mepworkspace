@@ -99,7 +99,12 @@ describe('FooterComponent', () => {
 
   it('should send place command', () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest');
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(
+      {result: {
+       item1: "dummy-access-token",
+       item2: "dummy-sessionId"}
+      }
+    );
 
     component.sendPlaceRequest();
 
@@ -126,15 +131,18 @@ describe('FooterComponent', () => {
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
   });
 
+  
   it('should send cancel command - failed', () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
     const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(null);
     const consoleSpy = spyOn(window.console, 'log');
+
     component.sendCancelRequest();
 
     expect(consoleSpy).toHaveBeenCalled();
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
   });
+
 
 
 });
