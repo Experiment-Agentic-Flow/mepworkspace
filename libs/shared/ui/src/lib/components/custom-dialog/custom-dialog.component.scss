@@ -15,6 +15,10 @@
   padding:16px
 }
 
+#modalTitle{
+  color: $col_trimble_gray;
+}
+
 #modalHeader {
   display: flex;
   padding-bottom: 3px;
@@ -31,7 +35,7 @@
   display: flex;
   align-items: center;
   padding: 0 5px;
-  color: $col_gray_7;
+  color: $col_gray_8;
   background-color: $col_white;
 }
 
@@ -49,4 +53,5 @@
   line-height: 21px;
   letter-spacing: 0.0015em;
   text-align: left;
+  color: $col_trimble_gray;
 }
