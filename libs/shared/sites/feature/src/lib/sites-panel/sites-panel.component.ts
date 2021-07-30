@@ -112,7 +112,7 @@ export class SitesPanelComponent implements OnInit {
 
   onDelete() {
     const deleteDialog = this.confirmationDialog.deleteConfirmation();
-    deleteDialog.then((dialogResult: any) => {
+    deleteDialog.afterClosed$.subscribe(dialogResult => {
       if (dialogResult) {
         this.deleteSite.emit(this.currentSelectedSite.id);
       }

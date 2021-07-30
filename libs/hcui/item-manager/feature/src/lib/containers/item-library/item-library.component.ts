@@ -11,6 +11,7 @@ import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 @Component({
   selector: 'mep-item-library',
   templateUrl: './item-library.component.html',
@@ -45,7 +46,8 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     private translocoService: TranslocoService,
     private router: Router,
     private regionService: MepFeatureApi,
-    private route: ActivatedRoute) {
+    private route: ActivatedRoute,
+    private confirmationDialog: ConfirmationDialog) {
 
       this.itemManagerFacade.resetFolderState();
       this.activeElement$ = this.itemManagerFacade.selectedItemId$;
@@ -400,56 +402,15 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     this.isBenignClick = true;
     const itemType = this.getActiveElementType();
     let elementName = this.getActiveElementName();
-    const result = this.showDeleteConfirmationDialog(itemType, elementName);
-    if (result) {
-      result.show().then((dialogResult: any) =>{
-        if (dialogResult) {
-          this.itemManagerFacade.deleteFolder();
-        }
-      });
-    }
-  }
-
-  showDeleteConfirmationDialog(itemType: string , folderName: string) {
-    let title, message, confirmButtonLabel, cancelButtonLabel;
-    switch (itemType) {
-      case 'folder':{
-        title = this.translocoService.translate('itemManager.deleteFolderDialog.title');
-        message = this.translocoService.translate('itemManager.deleteFolderDialog.message', { folderName });
-        cancelButtonLabel = this.translocoService.translate('itemManager.deleteFolderDialog.cancelButton');
-        confirmButtonLabel = this.translocoService.translate('itemManager.deleteFolderDialog.confirmButton');
-        break;
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    
+    deleteDialog.afterClosed$.subscribe(dialogResult => {
+      if (dialogResult) {
+        this.itemManagerFacade.deleteFolder();
       }
-      case 'itemList': {
-        title = this.translocoService.translate('itemManager.deleteItemListDialog.title');
-        message = this.translocoService.translate('itemManager.deleteItemListDialog.message', { itemListName: folderName });
-        cancelButtonLabel = this.translocoService.translate('itemManager.deleteItemListDialog.cancelButton');
-        confirmButtonLabel = this.translocoService.translate('itemManager.deleteItemListDialog.confirmButton');
-        break;
-      }
-      default:
-        return;
-    }
-
-    return custom({
-      title,
-      messageHtml: message,
-      buttons: [
-        <dxButtonOptions>{
-          text: cancelButtonLabel,
-          elementAttr: { class: 'modal-cancel-button' },
-          onClick: e =>  false
-        },
-        <dxButtonOptions>{
-          text: confirmButtonLabel,
-          elementAttr: { class: 'modal-delete-button' },
-          onClick: e => true
-        }
-      ],
-      showTitle: true
     });
-
   }
+  
 
   clearSelectedItem() {
     this.resetActiveElement(true);
