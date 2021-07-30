@@ -2,23 +2,28 @@ import { Injectable } from '@angular/core';
 import { DialogService } from '@ngneat/dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { custom } from 'devextreme/ui/dialog';
+import { BehaviorSubject } from 'rxjs';
 import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog.component';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ConfirmationDialog {
+
+  afterClosed$ = new BehaviorSubject(undefined);
+
   constructor(
     private translocoService: TranslocoService,
     private dialog: DialogService) {}
 
   deleteConfirmation() {
     const result = this.customDialogNeat(
-      'deleteItem',
-      'warningDelete',
+      'permanentlyDeleteItem',
+      null,
+      'deleteButton',
       'cancelButton',     
-      'deleteButton'
-     
+      "120px",
+      "307px"
     );
     return result;
   }
@@ -54,9 +59,14 @@ export class ConfirmationDialog {
     message: string,
     primaryButtonText: string,
     secondaryButtonText: string,
+    dialogHeight: string,
+    dialogWidth: string
   ): any {
     const dialogRef = this.dialog.open(CustomDialogComponent, {      
       enableClose: false,
+      width:dialogWidth,
+      height: dialogHeight,
+      minHeight: dialogHeight,
       data: {
         title: this.translocoService.translate(title),
         message: this.translocoService.translate(message),
@@ -64,9 +74,8 @@ export class ConfirmationDialog {
         secondaryButtonText:this.translocoService.translate(secondaryButtonText),
       }
     });
-    dialogRef.afterClosed$.subscribe(result => {
-      console.log(`After dialog has been closed ${result}`);
-    });
+
+    return dialogRef;
   }
 
   private customDialog(
