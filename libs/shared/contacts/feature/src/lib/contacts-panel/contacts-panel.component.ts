@@ -184,7 +184,6 @@ export class ContactsPanelComponent implements OnInit {
 
   onDelete() {
     const deleteDialog = this.confirmationDialog.deleteConfirmation();
-
     deleteDialog.afterClosed$.subscribe(dialogResult => {
       if (dialogResult) {
         this.deleteContact.emit(this.currentSelectedContact.id);
