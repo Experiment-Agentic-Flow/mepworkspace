@@ -65,7 +65,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     private route: ActivatedRoute,
     private appSettingsFacade: ApplicationSettingsFacade,
     private translocoService: TranslocoService,
-    private itemManagerStateService: StateService,
+    private itemManagerStateService: StateService
   ) {
 
     this.itemManagerFacade.resetFolderState();
