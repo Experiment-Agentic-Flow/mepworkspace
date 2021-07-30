@@ -92,7 +92,7 @@ export class ContactsPanelComponent implements OnInit {
 
   private dialogResult(callback: () => any, isEdit: boolean): void {
     if (this.isContactFormChanged) {
-      this.quitDialog().then((dialogResult: any) => {
+      this.quitDialog().afterClosed$.subscribe((dialogResult: any) => {
         if (dialogResult) {
           this.isEdit = isEdit;
           this.updateChangedObject(false);
