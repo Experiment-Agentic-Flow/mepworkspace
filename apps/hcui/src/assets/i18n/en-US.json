@@ -744,7 +744,8 @@
       "listCannotBeEmpty": "Assembly item list cannot be empty",
       "deleteItemFromAssembly": "Delete item from assembly?",
       "delete": "Yes, Delete",
-      "descriptionRequired": "Description is required"
+      "descriptionRequired": "Description is required",
+      "assemblyDescriptionNotUnique": "Assembly Description must be unique"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",

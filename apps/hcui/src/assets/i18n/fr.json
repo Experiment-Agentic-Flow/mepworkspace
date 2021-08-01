@@ -744,7 +744,8 @@
       "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide",
       "deleteItemFromAssembly": "Supprimer l'article de l'assemblage ?",
       "delete": "Oui, supprimer",
-      "descriptionRequired": "La description est requise"
+      "descriptionRequired": "La description est requise",
+      "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique"
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",

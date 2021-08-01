@@ -47,6 +47,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     featureNewApplicationNavigation$: of(false),
     isLineItemDescriptionUniqueError$: of(true),
     setIsLineItemDescriptionUniqueError(isExists: boolean) {},
+    setIsAssemblyDescriptionUniqueError(isExists: boolean) {},
   };
 
   const config: EstimateTakeoffConfig = <any>{
@@ -414,6 +415,14 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
 
   it('should call setIsLineItemDescriptionUniqueError with false on onCreateCustomItem', () => {
     const setUniqueValidationSpy = spyOn(stateService, 'setIsLineItemDescriptionUniqueError');
+    fixture.detectChanges();
+    component.onCreateCustomItem();
+
+    expect(setUniqueValidationSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should call setIsAssemblyDescriptionUniqueError with false on onCreateCustomItem', () => {
+    const setUniqueValidationSpy = spyOn(stateService, 'setIsAssemblyDescriptionUniqueError');
     fixture.detectChanges();
     component.onCreateCustomItem();
 

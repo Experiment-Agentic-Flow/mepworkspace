@@ -94,6 +94,7 @@
   (addAssemblyItemClicked)="onAddAssemblyItemClicked()"
   [isCustomizeAssemblyEnabled]="isCustomizeAssemblyFeatureFlagEnabled$ |async"
   (deleteAssemblyItemClicked)="onDeleteAssemblyItemClicked($event)"
+  [isAssemblyDescriptionUniqueError]="isAssemblyDescriptionUniqueError$ | async"
 ></mep-takeoff-add-item>
 
 <mep-manage-work-breakdowns
