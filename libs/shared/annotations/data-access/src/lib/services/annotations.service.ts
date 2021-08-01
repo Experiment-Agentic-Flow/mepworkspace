@@ -3,8 +3,7 @@ import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of } from 'rxjs';
 import { AnnotationsConfig } from '../config/annotations.config';
-import { AnnotationGroup } from '../models/annotation-group.model';
-import { Annotation } from '../models/annotation.model';
+import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
 
 @Injectable({
   providedIn: 'root'
