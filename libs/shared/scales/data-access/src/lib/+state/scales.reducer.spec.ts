@@ -25,28 +25,59 @@ describe('Scales Reducer', () => {
       expect(result.error).toBeTruthy();
     });
   });
-  
-  describe('createScalesSuccess', () => {
+
+  describe('createScale', () => {
+    it('should set isSavingScale to true', () => {
+      const mockPayload:Scale = <any>{ id: 132557, name: "1/39 = 1"};
+      const action = scalesActions.createScale({payload: mockPayload});
+      const result: ScalesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.isSavingScale).toBeTruthy();
+    });
+  });
+
+  describe('openCreateScaleDialog', () => {
+    it('should set popupVisible to true', () => {
+      const action = scalesActions.openCreateScaleDialog();
+      const result: ScalesState = reducer(initialState, action);
+
+      expect(result.popupVisible).toBeTruthy();
+    });
+  });
+
+  describe('cancelCreateScaleDialog', () => {
+    it('should set popupVisible to false', () => {
+      const action = scalesActions.cancelCreateScaleDialog();
+      const result: ScalesState = reducer(initialState, action);
+
+      expect(result.popupVisible).toBeFalsy();
+    });
+  });
+
+  describe('createScaleSuccess', () => {
     it('should set createScalesSuccess and createSuccess to true', () => {
       const mockPayload:Scale = <any>{ id: 132557, name: "1/39 = 1"};
-      const action = scalesActions.createScalesSuccess({payload: mockPayload});
+      const action = scalesActions.createScaleSuccess({payload: mockPayload});
       const result: ScalesState = reducer(initialState, action);
-      
+
       expect(result).toBeDefined();
       expect(result.createSuccess).toBeTruthy();
       expect(result.scales).toEqual([mockPayload]);
+      expect(result.popupVisible).toBeFalsy();
       expect(result.createError).toBeFalsy();
     });
   });
 
   describe('createScalesError', () => {
     it('should set createScalesError to false', () => {
-      const action = scalesActions.createScalesError();
+      const action = scalesActions.createScaleError();
       const result: ScalesState = reducer(initialState, action);
-      
+
       expect(result).toBeDefined();
       expect(result.scales).toEqual([]);
       expect(result.createSuccess).toBeFalsy();
+      expect(result.popupVisible).toBeFalsy();
       expect(result.createError).toBeTruthy();
     });
   });
@@ -58,5 +89,5 @@ describe('Scales Reducer', () => {
       expect(result).toBe(initialState);
     });
   });
-  
+
 });

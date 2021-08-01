@@ -5,7 +5,7 @@
           <div class="form-group col-md-6">
             <label class="theme-input-label theme-input-required-asterisk">{{t('newScales.name')}}</label>
             <input type="text" class="theme-input" placeholder="{{t('newScales.enterName')}}" formControlName="name" [tabIndex]="0" maxlength="250">
-            <label class="theme-input-error-message" *ngIf="scaleNameErrors">
+            <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.required">
               {{ t('newScales.nameRequired') }}
             </label>
           </div>
@@ -17,11 +17,11 @@
                    placeholder="{{t('newScales.enterScreenlength')}}" min="0" maxLength="999999999">
 
             <label class="theme-input-error-message"
-                   *ngIf="screenLengthErrors?.required">
+                   *ngIf="this.submitted && this.formControls.screenLength.errors?.required">
               {{ t('newScales.screenLengthRequired') }}
             </label>
             <label class="theme-input-error-message"
-                   *ngIf="screenLengthErrors?.min">
+                   *ngIf="this.submitted && this.formControls.screenLength.errors?.min">
               {{ t('newScales.screenLengthMinMessage') }}
             </label>
           </div>
@@ -36,7 +36,7 @@
                     placeholder="{{ t('newScales.unitsLabel') }}"
                     [searchable]="false">
             </ng-select>
-            <label class="theme-input-error-message" *ngIf="screenLengthUnitErrors?.required">
+            <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.screenLengthUoM.errors?.required">
               {{ t('newScales.unitsRequired') }}
             </label>
           </div>
@@ -45,10 +45,10 @@
             <input type="number" class="theme-input" formControlName="drawingLength"
                    placeholder="{{t('newScales.enterDrawinglength')}}" min="0" maxLength="999999999">
 
-            <label class="theme-input-error-message" *ngIf="drawingLengthErrors?.required">
+            <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.drawingLength.errors?.required">
               {{ t('newScales.drawingLengthRequired') }}
             </label>
-            <label class="theme-input-error-message" *ngIf="drawingLengthErrors?.min">
+            <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.drawingLength.errors?.min">
               {{ t('newScales.drawingLengthMinMessage') }}
             </label>
           </div>
@@ -65,7 +65,7 @@
                     placeholder="{{ t('newScales.unitsLabel') }}"
                     [searchable]="false">
             </ng-select>
-            <label class="theme-input-error-message" *ngIf="drawingLengthUnitErrors?.required">
+            <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.drawingLengthUoM.errors?.required">
               {{t('newScales.unitsRequired')}}
             </label>
           </div>

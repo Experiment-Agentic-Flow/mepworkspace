@@ -51,35 +51,4 @@ export class NewScaleComponent implements OnInit {
     this.submitted = false;
     this.createScaleCanceled.emit();
   }
-
-  get scaleNameErrors() {
-    return this.submitted
-        && this.formControls.name.errors
-    ? this.formControls.name.errors : null;
-
-  }
-
-  get screenLengthErrors(){
-    return this.submitted
-    && this.formControls.screenLength.errors
-        ? this.formControls.screenLength.errors : null;
-  }
-
-  get screenLengthUnitErrors(){
-    return this.submitted
-    && this.formControls.screenLengthUoM.errors
-        ? this.formControls.screenLengthUoM.errors : null;
-  }
-
-  get drawingLengthErrors(){
-    return this.submitted
-    && this.formControls.drawingLength.errors
-        ? this.formControls.drawingLength.errors : null;
-  }
-
-  get drawingLengthUnitErrors(){
-    return this.submitted
-    && this.formControls.drawingLengthUoM.errors
-        ? this.formControls.drawingLengthUoM.errors : null;
-  }
 }
