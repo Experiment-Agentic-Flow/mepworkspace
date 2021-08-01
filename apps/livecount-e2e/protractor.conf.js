@@ -44,6 +44,8 @@ exports.config = {
     //'./specs/canvasAnnotationToolbar/verifyCanvasAnnotationToolbar-enUs.e2e-spec.ts',
     //'./specs/lineHighlighter/drawLineHighlighter.e2e-spec.ts',
     //'./specs/polygon/drawPolygon.e2e-spec.ts',
+    //'./specs/dimension/drawDimension.e2e-spec.ts',
+    //'./specs/dimension/deleteDimensionVerifyGreenToaster.e2e-spec.ts',
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
