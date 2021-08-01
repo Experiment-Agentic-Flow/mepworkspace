@@ -4,7 +4,8 @@ import { SCALES_FEATURE_KEY, ScalesState, ScalesPartialState } from './scales.re
 const getScalesState = createFeatureSelector<ScalesPartialState, ScalesState>(SCALES_FEATURE_KEY);
 const getScales = createSelector(getScalesState, (state: ScalesState) => state.scales);
 const isScalesLoaded = createSelector(getScalesState, (state: ScalesState) => state.scalesLoaded);
-
+const isSavingScale = createSelector(getScalesState, (state: ScalesState) => state.isSavingScale);
+const isPopupVisible = createSelector(getScalesState, (state) => state.popupVisible);
 const createdScale = createSelector(getScalesState,(state: ScalesState) => state.createSuccess);
 const createdScaleError = createSelector(getScalesState,(state: ScalesState) => state.createError);
 
@@ -12,6 +13,8 @@ const createdScaleError = createSelector(getScalesState,(state: ScalesState) => 
 export const scalesQuery = {
     getScales,
     isScalesLoaded,
+    isSavingScale,
+    isPopupVisible,
     createdScale,
     createdScaleError
 };

@@ -5,16 +5,20 @@ export interface ScalesState {
   scales: any;
   scalesLoaded: boolean;
   error: boolean,
+  isSavingScale: boolean,
   createSuccess: boolean,
-  createError: boolean
+  createError: boolean,
+  popupVisible: boolean
 }
 
 export const initialState: ScalesState = {
   scales: [],
   scalesLoaded: false,
   error: false,
+  isSavingScale: false,
   createSuccess: false,
-  createError: false
+  createError: false,
+  popupVisible: false
 };
 
 export interface ScalesPartialState {
@@ -38,12 +42,36 @@ const scalesReducer = createReducer(
     };
   }),
 
+  on(scalesActions.openCreateScaleDialog, (state) => {
+    return {
+      ...state,
+      popupVisible: true
+    }
+  }),
+
+  on(scalesActions.cancelCreateScaleDialog, (state) => {
+    return {
+      ...state,
+      popupVisible: false
+    }
+  }),
+
+
+    on(scalesActions.createScale,(state) => {
+    return {
+      ...state,
+      isSavingScale: true
+    };
+  }),
+
   on(scalesActions.createScaleSuccess, (state, action) => {
     return {
       ...state,
       scales: [ ...state.scales, action.payload ],
       createSuccess: true,
-      createError: false
+      isSavingScale: false,
+      createError: false,
+      popupVisible: false
     };
   }),
 
@@ -51,7 +79,9 @@ const scalesReducer = createReducer(
     return {
       ...state,
       createSuccess: false,
+      isSavingScale: false,
       createError: true,
+      popupVisible: false
     };
   }),
 );

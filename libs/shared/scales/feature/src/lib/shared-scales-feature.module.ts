@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import {SharedUiModule} from '@hcworkspace/shared/ui';
 import { DxDataGridModule, DxNumberBoxModule, DxPopupModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -19,6 +20,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     UtilsCommonModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
+    SharedUiModule,
     DxDataGridModule,
     DxPopupModule,
     DxListModule,

@@ -6,6 +6,8 @@ export enum ScalesActionTypes {
   loadScalesSuccess = '[Scales] Load Scales Success',
   loadScalesError = '[Scales] Load Scales Failure',
 
+  openCreateScaleDialog = '[Scales] Open Create Scale Dialog',
+  cancelCreateScaleDialog = '[Scales] Cancel Create Scale Dialog',
   createScale = '[Scales] Create Scale',
   createScaleSuccess = '[Scales] Create Scale Success',
   createScaleError = '[Scales] Create Scale Failure',
@@ -22,6 +24,14 @@ export const loadScalesSuccess = createAction(
 
 export const loadScalesError = createAction(
   ScalesActionTypes.loadScalesError
+);
+
+export const openCreateScaleDialog = createAction(
+    ScalesActionTypes.openCreateScaleDialog
+);
+
+export const cancelCreateScaleDialog = createAction(
+    ScalesActionTypes.cancelCreateScaleDialog
 );
 
 export const createScale = createAction(

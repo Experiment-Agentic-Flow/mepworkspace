@@ -26,7 +26,8 @@
     "screenLengthMinMessage": "Screen Length must be a number greater than 0",
     "drawingLengthRequired": "Drawing Length is required",
     "drawingLengthMinMessage": "Drawing Length must be a number greater than 0",
-    "unitsRequired": "Units is required"
+    "unitsRequired": "Units is required",
+    "unitsLabel": "Units"
     },
   "scaleUnitTypes": {
     "Metric_Centimeters": "Centimeters",

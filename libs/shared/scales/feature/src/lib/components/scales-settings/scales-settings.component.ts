@@ -16,8 +16,9 @@ export class ScalesSettingsComponent implements OnInit {
   alive = true;
   gridOptions: MEPGridOptions;
   isScalesLoaded$: Observable<boolean>;
-  isScalesLoading$:Observable<boolean>;
-  popupVisible = false;
+  isScalesLoading$: Observable<boolean>;
+  isScaleSaving$: Observable<boolean>;
+  isPopupVisible$: Observable<boolean>;
   isCreateScalePopupVisible$: Observable<boolean>;
 
   constructor(
@@ -30,6 +31,8 @@ export class ScalesSettingsComponent implements OnInit {
 
   ngOnInit(): void {
     this.isScalesLoaded$ = this.scalesFacade.isScalesLoaded$;
+    this.isScaleSaving$ = this.scalesFacade.isSavingScale$;
+    this.isPopupVisible$ = this.scalesFacade.isPopupVisible$;
     this.scalesFacade.scales$.pipe(takeWhile(() => this.alive)).subscribe(scalesData => {
      this.gridOptions.dataSource = scalesData;
     });
@@ -84,16 +87,17 @@ export class ScalesSettingsComponent implements OnInit {
       scaleType: "custom"
     };
     this.scalesFacade.createScale(createdScale);
-    this.scalesFacade.scaleCreated$.subscribe((createdScale: boolean) => {
-      this.popupVisible = false;
-    });
+    // this.scalesFacade.scaleCreated$.pipe(withLatestFrom(this.isScaleSaving$), take(1))
+    //   .subscribe(([created,saving]) => {
+    //       this.popupVisible = !(created === true && saving === false);
+    //   });
   }
 
   onCreateScaleCanceled(){
-    this.popupVisible = false;
+    this.scalesFacade.cancelScaleDialog();
   }
 
   createScale(){
-    this.popupVisible = true;
+    this.scalesFacade.openCreateScaleDialog();
   }
 }
