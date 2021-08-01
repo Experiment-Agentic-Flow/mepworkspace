@@ -14,7 +14,6 @@ import { ScalesConfig } from './config/scalesConfig';
     EffectsModule.forFeature([ScalesEffects])],
   providers: [ScalesFacade, ScalesService]
 })
-
 export class SharedScalesDataAccessModule {
   static forRoot(config: ScalesConfig): ModuleWithProviders<SharedScalesDataAccessModule> {
     return {

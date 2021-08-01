@@ -73,7 +73,7 @@ describe('ScalesEffects', () => {
       const serviceSpy = spyOn(scalesService, 'createScale').and.returnValue(<any>of(mockCreatedScale));
       effects = TestBed.inject(ScalesEffects);
 
-      expect(effects.createScale$).toBeObservable(hot('a', {a : ScalesActions.createScalesSuccess({
+      expect(effects.createScale$).toBeObservable(hot('a', {a : ScalesActions.createScaleSuccess({
         payload: mockCreatedScale
       })}));
 
@@ -87,7 +87,7 @@ describe('ScalesEffects', () => {
 
       const serviceSpy = spyOn(scalesService, 'createScale').and.returnValue(<any>throwError(''));
       effects = TestBed.inject(ScalesEffects);
-      expect(effects.createScale$).toBeObservable(hot('a', {a: ScalesActions.createScalesError()}));
+      expect(effects.createScale$).toBeObservable(hot('a', {a: ScalesActions.createScaleError()}));
     });
   });
 });

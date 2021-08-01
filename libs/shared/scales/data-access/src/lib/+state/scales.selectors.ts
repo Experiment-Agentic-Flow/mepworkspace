@@ -7,15 +7,12 @@ const isScalesLoaded = createSelector(getScalesState, (state: ScalesState) => st
 const isSavingScale = createSelector(getScalesState, (state: ScalesState) => state.isSavingScale);
 const isPopupVisible = createSelector(getScalesState, (state) => state.popupVisible);
 const createdScale = createSelector(getScalesState,(state: ScalesState) => state.createSuccess);
-const createdScaleError = createSelector(getScalesState,(state: ScalesState) => state.createError);
-
 
 export const scalesQuery = {
     getScales,
     isScalesLoaded,
     isSavingScale,
     isPopupVisible,
-    createdScale,
-    createdScaleError
+    createdScale
 };
 

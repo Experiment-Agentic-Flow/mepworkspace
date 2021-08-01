@@ -8,7 +8,10 @@ describe('Scales Selectors', () => {
         scales: { test: "12345" },
         scalesLoaded: true,
         createSuccess: true,
-        createError: false
+        error: false,
+        createError: false,
+        isSavingScale: false,
+        popupVisible: false
       }
     };
     storeNotLoaded = {
@@ -16,13 +19,16 @@ describe('Scales Selectors', () => {
         scales: null,
         scalesLoaded: false,
         createSuccess: false,
-        createError: true
+        error: true,
+        createError: false,
+        isSavingScale: false,
+        popupVisible: false
       }
     }
   });
 
   describe('Scales Selectors', () => {
-    it("isScalesLoading() should return the true when loading", () => {
+    it("isScalesLoaded() should return the true when loading", () => {
       const result = scalesQuery.isScalesLoaded(storeState);
       expect(result).toEqual(true);
     });
@@ -37,18 +43,40 @@ describe('Scales Selectors', () => {
       expect(result).toEqual(true);
     });
 
-    it("createdScaleError() should return the false when loading storeState", () => {
-      const result = scalesQuery.createdScaleError(storeState);
-      expect(result).toEqual(false);
-    });
-
     it("createdScale() should return the true when storeNotLoaded", () => {
       const result = scalesQuery.createdScale(storeNotLoaded);
       expect(result).toEqual(false);
     });
 
-    it("createdScaleError() should return the true when storeNotLoaded", () => {
-      const result = scalesQuery.createdScaleError(storeNotLoaded);
+    it("isSavingScale() should return the true when set", () => {
+      storeState = {
+        scales: {
+          scales: { test: "12345" },
+          scalesLoaded: true,
+          createSuccess: true,
+          error: false,
+          createError: false,
+          isSavingScale: true,
+          popupVisible: false
+        }
+      };
+      const result = scalesQuery.isSavingScale(storeState);
+      expect(result).toEqual(true);
+    });
+
+    it("isPopupVisible() should return the true when set", () => {
+      storeState = {
+        scales: {
+          scales: { test: "12345" },
+          scalesLoaded: true,
+          createSuccess: true,
+          error: false,
+          createError: false,
+          isSavingScale: false,
+          popupVisible: true
+        }
+      };
+      const result = scalesQuery.isPopupVisible(storeState);
       expect(result).toEqual(true);
     });
   });

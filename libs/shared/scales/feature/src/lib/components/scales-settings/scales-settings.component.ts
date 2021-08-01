@@ -84,7 +84,7 @@ export class ScalesSettingsComponent implements OnInit {
       screenUnitType: scale.screenLengthUoM.name,
       drawingLength: scale.drawingLength,
       drawingUnitType: scale.drawingLengthUoM.name,
-      scaleType: "custom"
+      scaleType: 'custom'
     };
     this.scalesFacade.createScale(createdScale);
   }
