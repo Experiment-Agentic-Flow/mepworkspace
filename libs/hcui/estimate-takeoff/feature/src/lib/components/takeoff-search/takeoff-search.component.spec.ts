@@ -77,7 +77,9 @@ describe('TakeoffSearchComponent', () => {
     clearSelectedLineItem() {},
     createLineItem() {},
     setSelectedLineItemSize() {},
-    updateSelectedLineItemDescription() { },
+    updateSelectedLineItemDescription() {},
+    isAssemblyDescriptionUniqueError$: of(false),
+    setIsAssemblyDescriptionUniqueError() {},
   };
 
   const estimateLineItemServiceStub = <any>{
@@ -150,6 +152,7 @@ describe('TakeoffSearchComponent', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => {});
     const resetSpy = spyOn(estimateTakeoffFacade, 'clearSelectedLineItem').and.callFake(() => {});
+    const clearError = spyOn(estimateTakeoffFacadeStub, 'setIsAssemblyDescriptionUniqueError').and.callFake(() => {});
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
@@ -159,6 +162,7 @@ describe('TakeoffSearchComponent', () => {
 
     expect(toggleSpy).toHaveBeenCalledWith(false);
     expect(resetSpy).toHaveBeenCalled();
+    expect(clearError).toHaveBeenCalled();
   });
 
   it('should convert the item from search into an estimate line item', () => {
@@ -505,6 +509,22 @@ describe('TakeoffSearchComponent', () => {
 
       expect(addTakeoffPanel.showBusy).toBeFalsy();
     });
+
+      fit('should hide busy spinner if there is an assembly description is unique error', () => {
+        const fixture = TestBed.createComponent(TakeoffSearchComponent);
+        const component = fixture.componentInstance;
+        const isUnique = new Subject<boolean>();
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        estimateTakeoffFacade.isAssemblyDescriptionUniqueError$ = isUnique.asObservable();        
+        component.isAddTakeoffBusy = true;
+        component.alive = true;
+        fixture.detectChanges();
+
+        isUnique.next(false);
+        fixture.detectChanges();
+       
+        expect(component.isAddTakeoffBusy).toEqual(false);
+      });
   });
 
   using.cases([true, false]).it('should open or hide the manage wbs slider', (isOpened: boolean) => {
