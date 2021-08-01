@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.config';
@@ -87,10 +87,6 @@ export class ScalesSettingsComponent implements OnInit {
       scaleType: "custom"
     };
     this.scalesFacade.createScale(createdScale);
-    // this.scalesFacade.scaleCreated$.pipe(withLatestFrom(this.isScaleSaving$), take(1))
-    //   .subscribe(([created,saving]) => {
-    //       this.popupVisible = !(created === true && saving === false);
-    //   });
   }
 
   onCreateScaleCanceled(){

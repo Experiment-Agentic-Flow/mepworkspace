@@ -10,11 +10,10 @@ export class NewScaleComponent implements OnInit {
   @Input() createScaleForm: FormGroup;
   screenLengths = [];
   drawingLengths = [];
-  @Input() submitted:boolean = false;
+  @Input() submitted = false;
 
   @Output() createScaleCanceled: EventEmitter<any> = new EventEmitter();
   @Output() createScaleSaved: EventEmitter<any> = new EventEmitter();
-
 
   constructor( public formBuilder: FormBuilder, private transLoco: TranslocoService )
     {
@@ -44,14 +43,6 @@ export class NewScaleComponent implements OnInit {
 
   onCreateScale(){
     this.submitted = true;
-    const errors: NodeListOf<HTMLElement> = document.querySelectorAll('.theme-input-error-message');
-    if(errors.length) {
-      for(let i = 1;i < errors.length; i++){
-        errors[i].style.display = 'none'
-      }
-      errors[0].style.display = 'block'
-    }
-
     if (this.createScaleForm.invalid) return;
     this.createScaleSaved.emit(this.createScaleForm.value);
   }
