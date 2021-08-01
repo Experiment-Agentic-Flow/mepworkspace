@@ -1,3 +1,4 @@
+import { Router } from '@angular/router';
 import { Menu } from './../menu/menu';
 import { AfterViewInit, Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
 import { MenuOptions } from '../menu/menu-options';
@@ -15,10 +16,18 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
       this.setDefaultActiveElement();
     }, 300);
   }
+  @Input('isSidebarExpanded') set isSidebarExpanded(value: boolean) {
+    this.sidebarExpanded = value;
+    this.expanded = false;
+    setTimeout(() => {
+      this.setDefaultActiveElement();
+    }, 300);
+  }
 
+  sidebarExpanded;
   activeItem: string;
   expanded = false;
-  constructor() {}
+  constructor(private router: Router) {}
 
   ngOnInit(): void {}
   ngAfterViewInit() {
@@ -31,6 +40,11 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
       this.setDefaultActiveElement();
     }, 300);
   };
+
+  navigateTo(url: string) {
+    this.expanded = false;
+    this.router.navigate([url]);
+  }
 
   setDefaultActiveElement() {
     switch (this.activeItem) {

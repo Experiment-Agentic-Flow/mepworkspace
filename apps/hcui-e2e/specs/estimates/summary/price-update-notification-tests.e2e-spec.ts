@@ -22,8 +22,8 @@ describe('Full screen takeoff , Price Update notification Tests', () => {
     beforeAll(async () => {
         if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
             await new NavigationHelper().LogonToSite(
-                browser.params.login.username,
-                browser.params.login.password
+                browser.params.regionLogin.email,
+                browser.params.regionLogin.password
             );
         } else {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
@@ -38,6 +38,7 @@ describe('Full screen takeoff , Price Update notification Tests', () => {
             await browser.sleep(2500);
             await new SeedDataHelper().createEUEstimateWithNoDrawingUploadTakeoff(testEstimate.estimateName, dataArray);
             await new EstimatesPage().clickOnEstimate(testEstimate.estimateName);
+            await browser.sleep(2500);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItemWith0Price0Labor);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItem1);
             await new NavigationHelper().DirectlyTo(PagesResources.Summary);

@@ -1,5 +1,7 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
+$addItemsPanelHeight: 80vh;
+
 .favorite-items-view-container {
   height: 100%;
 }
@@ -8,48 +10,45 @@
   max-width: fit-content !important;
 }
 
-:host ::ng-deep .favorite-items-view-container mep-slider-panel {
+:host ::ng-deep #favoriteItemsSearch {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  top: 0;
-  height: 100%;
-  visibility: collapse;
+  left: 0; // allows slider to fill screen horizontally
 
-  &.add-item-panel-open {
-    background-color: rgba($col_gray_8, .6);
-    visibility: visible !important;
-  }
-
-  & #sidePanel {
+  & .vertical-panel {
     width: 100% !important;
-    height: 0 !important;
-    bottom: 50px;
     border-radius: 10px 10px 0 0;
-    transition:0s;
 
-    &.open {
-      height: 75% !important;
+    &-bottom {
+      height: 0;
+      bottom: -2px;
+  
+      &.open {
+        height: $addItemsPanelHeight;
+      }
     }
 
     & .header, #closePanel {
       background-color: $col_gray_light;
       border-radius: 10px 10px 0 0;
     }
-  }
 
-  & .panel-content,
-  #contentSearchContainer,
-  #content-search-view {
-    height: -webkit-fill-available;
-  }
+    & .panel-content {
+      & #add-search-item {
+        margin-right: 10px;
+      }
+    
+      & #searchPanelView {
+        padding: 10px;
+      }
+    
+      & #filter-panel-view, #beginYourSearch {
+        background-color: white;
+      }
 
-  #filter-panel-view, #beginYourSearch {
-    background-color: white;
-  }
-
-  & #header-container {
-    padding: 0 10px;
+      & #main-container {
+        flex: none;
+        height: calc(#{$addItemsPanelHeight} - 102px);
+      }
+    }
   }
 }
