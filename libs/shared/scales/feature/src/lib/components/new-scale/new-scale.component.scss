@@ -2,7 +2,7 @@
 
 .custom-scale-container {
   display: flex;
-  height: 345px;
+  min-height: 330px;
   flex-direction: column;
 }
 .custom-scale-content{
@@ -31,3 +31,13 @@ input[type=number] {
   font-size: $font-size-regular;
 }
 
+::ng-deep ng-select:focus, ng-select:active {
+  .ng-select-container {
+    border-bottom: 2px solid $col_trimble_blue !important;
+  }
+}
+
+
+//.theme-input-error-message {
+//  display: none;
+//}
