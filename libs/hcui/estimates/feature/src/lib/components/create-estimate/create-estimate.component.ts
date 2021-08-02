@@ -25,6 +25,7 @@ export class CreateEstimateComponent implements OnInit {
   laborUnits: Array<LaborUnits | { text: string; disabled: boolean }> = [...Object.values(LaborUnits)];
   industry: DiscriminatorIndustry;
   currentLaborUnit: any;
+  selectedMeasuringUnit: string;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -36,6 +37,7 @@ export class CreateEstimateComponent implements OnInit {
     this.estimateStateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
       this.industry = companySettings.industry;
     });
+    this.selectedMeasuringUnit = "imperial";
   }
 
   ngOnInit(): void {
