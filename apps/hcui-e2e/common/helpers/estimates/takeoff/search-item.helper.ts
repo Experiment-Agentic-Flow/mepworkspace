@@ -31,12 +31,13 @@ export class SearchItemHelper {
         await this.EventHandler.BrowserWaitHelper.BrowserWaitUntilInvisibilityOf(new SearchPage().BusyIndicator, 50000);
     }
 
-    async SearchAndAddTakeoffItem(searchKey: string, selectRowNumber: number, quantity: string, workBreakdown?: string): Promise<void> {
+    async SearchAndAddTakeoffItem(searchKey: string, selectRowNumber: number, quantity: string, workBreakdown?: string, size?: string): Promise<void> {
         await this.SearchText(searchKey, true);
         await new SearchPage().grid.selectRow(selectRowNumber);
         await this.ClickTakeoffItemButton();
         await browser.sleep(5000);
         await new AddTakeoffItemSliderPage().enterQuantity(quantity);
         if(workBreakdown) { await new AddTakeoffItemSliderPage().enterWorkBreakdown(workBreakdown); }
+        if(size) { await new AddTakeoffItemSliderPage().selectSize(size); }
     }
 }

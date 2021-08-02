@@ -2,6 +2,7 @@ import { Product, LocalesRecord } from "@hcworkspace/data-models/estimate-models
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
+  applicationId: string;
   readonly production: boolean;
   tpassUrl: string;
   redirectUrl: string;
@@ -35,6 +36,7 @@ export interface IEnvironment {
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
 // If you add a new field on IEnvironment, you need to add it here (null value is OK) in order for the tests to work
 export class IEnvironmentTest implements IEnvironment {
+  applicationId = null;
   production = null;
   tpassUrl = null;
   redirectUrl = null;

@@ -718,7 +718,9 @@
         "greaterThanOrEqual": "Supérieur ou égal à",
         "between": "Entre"
       },
-      "workBreakdown": "Subdivision"
+      "workBreakdown": "Subdivision",
+      "drawing": "Dessin",
+      "noDrawing": "Aucun dessin"
     },
     "addItem": {
       "takeoffItem": "Ajouter un article",

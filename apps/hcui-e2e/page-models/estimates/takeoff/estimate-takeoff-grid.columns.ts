@@ -55,3 +55,15 @@ export const TakeoffGridUSElectricalColumns: TakeoffGridColumns = {
     Labor: 'labor',
     PriceLaborUnit: 'priceLaborUnit'
 }
+
+export const TakeoffGridUSMechanicalColumns: TakeoffGridColumns = {
+    ItemDescription: 'itemDescription',
+    CatalogNumber: 'catalogNumber',
+    Size: 'sizes',
+    Material: 'material',
+    ItemType: 'itemType',
+    Manufacturer: 'manufacturer',
+    Price: 'unitPrice',
+    Labor: 'labor',
+    PriceLaborUnit: 'priceLaborUnit'
+}
