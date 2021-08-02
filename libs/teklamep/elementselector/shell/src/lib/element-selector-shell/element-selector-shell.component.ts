@@ -97,7 +97,7 @@ export class ElementSelectorShellComponent implements OnInit {
   private setDiscipline() {
     if (util.disciplines && util.disciplines.length > 0) {
       const receivedDiscipline = util.disciplines.find((e) => e.id.toLocaleLowerCase() === UserConfig.Discipline);
-      const currentDiscipline = receivedDiscipline ? receivedDiscipline : util.disciplines[0];
+      const currentDiscipline = receivedDiscipline ?? util.disciplines[0];
       this.storeFilters.dispatch(fromESShellAction.changeDiscipline({ newDiscipline: currentDiscipline.id }));
     }
   }
