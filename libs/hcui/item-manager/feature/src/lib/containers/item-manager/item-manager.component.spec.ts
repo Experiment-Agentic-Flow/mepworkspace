@@ -48,43 +48,20 @@ class SliderPanelStub {
   @Input() isHeaderHidden = false;
 }
 
-@Component({ selector: 'mep-toolbar', template: '' })
-class ToolbarStub {
-  @Input() toolbarItems:dxToolbarItem[] = null;
-  @Input() toolbarHeight: string = null;
-}
- 
 describe('ItemManagerComponent', () => {
-  let toolbarItems: MEPToolbarItem[];
+  @Component({ selector: 'mep-toolbar', template: '' })
+  class MepToolBarComponentMock {
+    @Input() toolbarItems;
+    @Input() toolbarHeight;
+  }
 
-  beforeEach(async(() => {
-
-    toolbarItems = [
-      {
-        location: "after",
-        template: "deleteAction",
-        disableItem$: true,
-        tooltipText: "testDelete"
-      },
-      {
-        location: "after",
-        template: "editAction",
-        disableItem$: false,
-        tooltipText: "testEdit"
-      },
-      {
-        location: "after",
-        template: "createAction",
-        text: "testCreate"
-      }
-    ] as MEPToolbarItem[];
+  beforeEach(() => {
 
     const itemManagerFacadeStub = <any>{
       childFolders$: of([]),
       currentFolderInfo$: of({}),
       activeArea$: of({}),
       breadCrumbs$: of(""),
-      toolbarItems$: of(toolbarItems),
       loadFolder() { },
       saveFolder() { },
       editFolder() { },
@@ -128,7 +105,7 @@ describe('ItemManagerComponent', () => {
         UniqueItemNameStubDirective,
         MockComponent(NavigationBreadcrumbsComponent),
         SliderPanelStub,
-        ToolbarStub
+        MepToolBarComponentMock
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -138,7 +115,7 @@ describe('ItemManagerComponent', () => {
       ]
     })
       .compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(ItemManagerComponent);
@@ -190,142 +167,21 @@ describe('ItemManagerComponent', () => {
         expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(false);
       });
     });
-
-    describe('Toolbar Item Configuration', () => {
-      it('should set the toolbar items', (done) => {
-        // Arrange
-        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-        itemManagerFacadeStub.selectedItemId$ = of('selected42');
-        const mockToolbarItems = [ toolbarItems[0], toolbarItems[1] ];
-        mockToolbarItems[0].template = 'manamana';
-        itemManagerFacadeStub.toolbarItems$ = of(mockToolbarItems);
-
-        // Act
-        const fixture = TestBed.createComponent(ItemManagerComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        // Assert
-        fixture.whenStable().then(() => {
-          expect(component.toolbarItems.length).toEqual(2);
-          expect(component.toolbarItems.some(i=>i.template === 'manamana'));
-          done();
-        });
-      });
-
-      it('should enable buttons if there is a selected item', (done) => {
-        // Arrange
-        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-        itemManagerFacadeStub.selectedItemId$ = of('selected42');
-        const mockToolbarItems = [...toolbarItems];
-        mockToolbarItems.forEach(item => {
-          if (item.template === 'editAction' || item.template === 'deleteAction') {
-            item.disableItem$ = of(true);
-          }
-        });
-        itemManagerFacadeStub.toolbarItems$ = of(mockToolbarItems);
-
-        // Act
-        const fixture = TestBed.createComponent(ItemManagerComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        // Assert
-        fixture.whenStable().then(() => {
-          component.toolbarItems.forEach(item => {
-            if (item.template === 'editAction' || item.template === 'deleteAction') {
-              let btnStatus;
-              item.disableItem$.subscribe(status => btnStatus = status);
-              expect(btnStatus).withContext(`'${item.template}' button should be enabled`).toEqual(false);
-            }
-          });
-          done();
-        });
-      });
-
-      it('should disable buttons if there is no selected item', (done) => {
-        // Arrange
-        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-        itemManagerFacadeStub.selectedItemId$ = of(undefined);
-        const mockToolbarItems = [...toolbarItems];
-        mockToolbarItems.forEach(item => {
-          if (item.template === 'editAction' || item.template === 'deleteAction') {
-            item.disableItem$ = of(false);
-          }
-        });
-        itemManagerFacadeStub.toolbarItems$ = of(mockToolbarItems);
-
-        // Act
-        const fixture = TestBed.createComponent(ItemManagerComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        // Assert
-        fixture.whenStable().then(() => {
-          component.toolbarItems.forEach(item => {
-            if (item.template === 'editAction' || item.template === 'deleteAction') {
-              let btnStatus;
-              item.disableItem$.subscribe(status => btnStatus = status);
-              expect(btnStatus).withContext(`'${item.template}' button should be disabled`).toEqual(true);
-            }
-          });
-          done();
-        });
-      });
-
-      it('should disable buttons if isSeedData is true', (done) => {
-        // Arrange
-        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-        itemManagerFacadeStub.selectedItemId$ = of('selected42');
-        const mockToolbarItems = [...toolbarItems];
-        mockToolbarItems.forEach(item => {
-          item.options = {isSeedData: true}
-        });
-        itemManagerFacadeStub.toolbarItems$ = of(mockToolbarItems);
-
-        // Act
-        const fixture = TestBed.createComponent(ItemManagerComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        // Assert
-        fixture.whenStable().then(() => {
-          component.toolbarItems.forEach(item => {
-            let btnStatus;
-            item.disableItem$.subscribe(status => btnStatus = status);
-            expect(btnStatus).withContext(`'${item.template}' button with isSeedData of '${item.options.isSeedData}' should be disabled`).toEqual(true);
-          });
-          done();
-        });
-      });
-
-      it('should not disable buttons if isSeedData is undefined', (done) => {
-        // Arrange
-        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-        itemManagerFacadeStub.selectedItemId$ = of('selected42');
-        const mockToolbarItems = [...toolbarItems];
-        mockToolbarItems.forEach(item => {
-          item.disableItem$ = of(true);
-        });
-        itemManagerFacadeStub.toolbarItems$ = of(mockToolbarItems);
-
-        // Act
-        const fixture = TestBed.createComponent(ItemManagerComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        // Assert
-        fixture.whenStable().then(() => {
-          component.toolbarItems.forEach(item => {
-            let btnStatus;
-            item.disableItem$.subscribe(status => btnStatus = status);
-            expect(btnStatus).withContext(`'${item.template}' button with isSeedData of '${item.options?.isSeedData}' should be enabled`).toEqual(false);
-          });
-          done();
-        });
-      });
-    });
   });
+
+  describe('MepToolBar', () => {
+    it('Should set toolbarItems to the active child components toolbarItems', () =>{
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{ toolbarItems: [{id: "123456"}] }
+      component.showCreateListButton$ = of(true);
+
+      fixture.detectChanges();
+      const toolbarMock  = fixture.debugElement.query(By.directive(MepToolBarComponentMock)).injector.get(MepToolBarComponentMock);
+
+      expect(toolbarMock.toolbarItems).toEqual([{id: "123456"}]);
+    });
+  })
 
   describe('Add New Button', () => {
     it('should be hidden when the active area is Item Lists', fakeAsync(() => {

@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Routes } from '@angular/router';
+import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { using } from 'jasmine-test-cases';
@@ -13,10 +13,12 @@ describe('AppMenuComponent', () => {
   let component: AppMenuComponent;
   let fixture: ComponentFixture<AppMenuComponent>;
   let routes: Routes;
+  const routerSpy = { navigateByUrl: jasmine.createSpy('navigateByUrl'), navigate: jasmine.createSpy('navigateByUrl') };
   beforeEach(async () => {
     routes = [];
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule.withRoutes(routes), AngularSvgIconModule, HttpClientTestingModule],
+      providers: [{ provide: Router, useValue: routerSpy }],
       declarations: [AppMenuComponent],
     }).compileComponents();
   });
@@ -188,5 +190,14 @@ describe('AppMenuComponent', () => {
       menuEstimateTakeoffElement = document.getElementById('menuEstimates');
       expect(menuEstimateTakeoffElement.classList).toContain('menu-active');
     });
+  });
+  it('navigateTo should call router navigate and set expanded to false', () => {
+    const url = '/estimates';
+    const fixture = TestBed.createComponent(AppMenuComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.navigateTo(url);
+    expect(routerSpy.navigate).toHaveBeenCalledWith([url]);
+    expect(component.expanded).toBeFalsy();
   });
 });

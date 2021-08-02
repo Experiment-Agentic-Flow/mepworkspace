@@ -23,6 +23,7 @@ import { RouterNavigationAction, ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
 import { RequestSymbolPoints } from '@hcworkspace/shared/symbol-points/data-access';
 import { RequestSelectedSymbolPointIDs } from '@hcworkspace/shared/settings/data-access';
+import { loadScales } from '@hcworkspace/shared/scales/data-access';
 
 @Injectable()
 export class LoginEffects {
@@ -80,7 +81,7 @@ export class LoginEffects {
   @Effect()
   fetchFlags$ = this.actions$.pipe(
     ofType(LicenseActionTypes.LicenseCheckedOut),
-    mergeMap(() => [new RequestInitialFeatureFlags(), new RequestSymbolPoints(),new RequestSelectedSymbolPointIDs()])
+    mergeMap(() => [new RequestInitialFeatureFlags(), new RequestSymbolPoints(),new RequestSelectedSymbolPointIDs(), loadScales()])
   );
 
   @Effect({ dispatch: false })
