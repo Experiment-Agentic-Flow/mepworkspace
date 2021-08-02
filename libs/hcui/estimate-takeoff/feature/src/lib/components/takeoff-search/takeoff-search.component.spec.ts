@@ -511,19 +511,45 @@ describe('TakeoffSearchComponent', () => {
     });
 
       fit('should hide busy spinner if there is an assembly description is unique error', () => {
-        const fixture = TestBed.createComponent(TakeoffSearchComponent);
-        const component = fixture.componentInstance;
         const isUnique = new Subject<boolean>();
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.isAssemblyDescriptionUniqueError$ = isUnique.asObservable();        
+        estimateTakeoffFacade.isAssemblyDescriptionUniqueError$ = isUnique.asObservable();  
+        const fixture = TestBed.createComponent(TakeoffSearchComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+    
         component.isAddTakeoffBusy = true;
-        component.alive = true;
+        fixture.detectChanges();
+
+        isUnique.next(true);
+        fixture.detectChanges();
+
+        const addTakeoffPanel = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+       
+        expect(addTakeoffPanel.showBusy).toEqual(false);
+      });
+
+      fit('should not hide busy spinner if it is a unique assembly description', () => {
+        const isUnique = new Subject<boolean>();
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        estimateTakeoffFacade.isAssemblyDescriptionUniqueError$ = isUnique.asObservable();  
+        const fixture = TestBed.createComponent(TakeoffSearchComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+    
+        component.isAddTakeoffBusy = true;
         fixture.detectChanges();
 
         isUnique.next(false);
         fixture.detectChanges();
        
-        expect(component.isAddTakeoffBusy).toEqual(false);
+        const addTakeoffPanel = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+       
+        expect(addTakeoffPanel.showBusy).toEqual(true);
       });
   });
 
