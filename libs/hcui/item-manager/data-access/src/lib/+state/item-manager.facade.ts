@@ -83,7 +83,7 @@ export class ItemManagerFacade {
   addFavoriteList(favorite: FavoriteViewModel) {
     this.store.dispatch(ItemManagerActions.addFavoriteList(favorite));
   }
-  
+
   openCreateCustomItemModal() {
     this.store.dispatch(ItemManagerActions.openCreateCustomItemModal());
   }

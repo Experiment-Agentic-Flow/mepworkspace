@@ -83,4 +83,22 @@
       }
     }
   }
+  .custom-items-search-panel {
+    border-left: 1px solid #d0d0d7;
+    border-right: 1px solid #d0d0d7;
+    height: 48px;
+    display: flex;
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .custom-items-search-panel div {
+    margin: 8px;
+  }
+  .action-item {
+    min-width: 100px;
+    margin-left: 6px;
+  }
+  .assembly-item-search-panel mep-custom-item-grid .custom-item-grid-container {
+    height: calc(100% - 48px) !important;
+  }
 }

@@ -38,6 +38,10 @@
             [ngTemplateOutlet]="assemblyItemSearch"
             [ngTemplateOutletContext]="{ dataTest: 'assembly-item-search-library' }"
           ></ng-container>
+          <ng-container
+            *ngSwitchCase="toolbarOptions.CustomItem"
+            [ngTemplateOutlet]="assemblyItemSearchCustomItems"
+          ></ng-container>
         </div>
       </div>
     </ng-template>
@@ -45,5 +49,21 @@
 
   <ng-template #assemblyItemSearch let-dataTest="dataTest">
     <mep-content-search [attr.data-test]="dataTest" [options]="contentSearchOptions"></mep-content-search>
+  </ng-template>
+  <ng-template #assemblyItemSearchCustomItems>
+    <div class="custom-items-search-panel">
+      <div>
+        <button type="button" [disabled]="selectedCustomItems.length === 0" class="t-button --small action-item">
+          {{ 'estimateTakeoff.assemblyItemSearch.add' | transloco }}
+        </button>
+      </div>
+    </div>
+    <mep-custom-item-grid
+      [dataSource]="itemsDataSource"
+      [isGridEditingDisabled]="true"
+      [isToolbarVisible]="false"
+      gridStoreKey="add-assembly-custom-item-grid"
+      (selectionChanged)="onCustomItemSelectionChanged($event)"
+    ></mep-custom-item-grid>
   </ng-template>
 </div>
