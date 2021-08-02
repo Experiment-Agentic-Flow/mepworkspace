@@ -510,47 +510,47 @@ describe('TakeoffSearchComponent', () => {
       expect(addTakeoffPanel.showBusy).toBeFalsy();
     });
 
-      fit('should hide busy spinner if there is an assembly description is unique error', () => {
-        const isUnique = new Subject<boolean>();
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.isAssemblyDescriptionUniqueError$ = isUnique.asObservable();  
-        const fixture = TestBed.createComponent(TakeoffSearchComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-    
-        component.isAddTakeoffBusy = true;
-        fixture.detectChanges();
+    it('should hide busy spinner if there is an assembly description is unique error', () => {
+      const isUnique = new Subject<boolean>();
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isAssemblyDescriptionUniqueError$ = isUnique.asObservable();
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-        isUnique.next(true);
-        fixture.detectChanges();
+      component.isAddTakeoffBusy = true;
+      fixture.detectChanges();
 
-        const addTakeoffPanel = fixture.debugElement
+      isUnique.next(true);
+      fixture.detectChanges();
+
+      const addTakeoffPanel = fixture.debugElement
         .query(By.directive(TakeoffAddItemComponent))
         .injector.get(TakeoffAddItemComponent);
-       
-        expect(addTakeoffPanel.showBusy).toEqual(false);
-      });
 
-      fit('should not hide busy spinner if it is a unique assembly description', () => {
-        const isUnique = new Subject<boolean>();
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.isAssemblyDescriptionUniqueError$ = isUnique.asObservable();  
-        const fixture = TestBed.createComponent(TakeoffSearchComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-    
-        component.isAddTakeoffBusy = true;
-        fixture.detectChanges();
+      expect(addTakeoffPanel.showBusy).toEqual(false);
+    });
 
-        isUnique.next(false);
-        fixture.detectChanges();
-       
-        const addTakeoffPanel = fixture.debugElement
+    it('should not hide busy spinner if it is a unique assembly description', () => {
+      const isUnique = new Subject<boolean>();
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isAssemblyDescriptionUniqueError$ = isUnique.asObservable();
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.isAddTakeoffBusy = true;
+      fixture.detectChanges();
+
+      isUnique.next(false);
+      fixture.detectChanges();
+
+      const addTakeoffPanel = fixture.debugElement
         .query(By.directive(TakeoffAddItemComponent))
         .injector.get(TakeoffAddItemComponent);
-       
-        expect(addTakeoffPanel.showBusy).toEqual(true);
-      });
+
+      expect(addTakeoffPanel.showBusy).toEqual(true);
+    });
   });
 
   using.cases([true, false]).it('should open or hide the manage wbs slider', (isOpened: boolean) => {
