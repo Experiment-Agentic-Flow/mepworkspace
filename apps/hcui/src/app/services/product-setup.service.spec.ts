@@ -15,19 +15,6 @@ describe('ProductSetupService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should set estimation-mep favicon', () => {
-    const className = 'appIcon';
-    let dummyElement = document.createElement('link');
-    dummyElement.className = className;
-    dummyElement.href = 'assets/favicons/estimation-mep.png';
-    document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([dummyElement]);
-
-    expect(document.getElementsByClassName(className).length).toEqual(1);
-
-    const link = <any>document.getElementsByClassName(className)[0];
-    expect(link.href.indexOf('estimation-mep.png')).not.toEqual(-1);
-  });
-
   it('should return Estimation logo with title when isMenuHidden is true', () => {
     const logo = service.getHeaderIcon(true);
 
