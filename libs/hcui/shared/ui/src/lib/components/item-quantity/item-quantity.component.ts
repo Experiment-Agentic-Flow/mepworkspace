@@ -1,6 +1,7 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TakeoffMode } from '@hcworkspace/data-models/estimate-models';
+import { DxNumberBoxComponent } from 'devextreme-angular';
 import { TakeoffIdentifier } from '../../models/takeoff-identifier';
 
 @Component({
@@ -20,7 +21,7 @@ export class ItemQuantityComponent implements OnInit {
 
   quantityNumericRepresentation: number;
 
-  @ViewChild('quantityInput') quantityInput: ElementRef;
+  @ViewChild('quantityInput') quantityInput: DxNumberBoxComponent;
 
   @Input() set value(value: number) {
     // This setter has too much logic. Ticket raised: https://jira.trimble.tools/browse/HON-10950
@@ -84,6 +85,10 @@ export class ItemQuantityComponent implements OnInit {
     }
   }
 
+  setFocus(){
+    this.quantityInput.instance.focus();
+  }
+  
   resetForm() {
     this.quantityForm.reset();
     this.quantityNumericRepresentation = undefined;
