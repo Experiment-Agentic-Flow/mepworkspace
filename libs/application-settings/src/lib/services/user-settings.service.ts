@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
 import { UserData, UserAppData, SymbolPointIds } from '@hcworkspace/data-models/estimate-models';
 import { Observable, throwError } from 'rxjs';
@@ -15,7 +15,7 @@ export class UserSettingsService {
     @Inject(ApplicationSettingsConfigService) private env: ApplicationSettingsConfig,
     private httpClient: HttpClient,
     private logsFacade: LogsFacade
-  ) {}
+  ) { }
 
   // User Data
   getUserData(): Observable<UserData> {
@@ -39,18 +39,10 @@ export class UserSettingsService {
 
   saveUserAppData(data: UserAppData): Observable<UserAppData> {
     return this.httpClient
-      .post<UserAppData>(this.env.applicationSettingsURI + '/userappdata', {value:data})
+      .post<UserAppData>(this.env.applicationSettingsURI + '/userappdata', { value: data })
       .pipe(catchError(error => this.handleError('save User App Data', error)));
   }
-
-  getSelectedSymbolPoints(): Observable<SymbolPointIds>{
-    return this.httpClient.get<SymbolPointIds>(this.env.symbolPointsURI + '/UserSetting');
-  }
-
-  saveSelectedSymbolPoints(selectedIDs: string[]): Observable<SymbolPointIds>{
-    return this.httpClient.post<SymbolPointIds>(this.env.symbolPointsURI + '/UserSetting', {chosenSymbolPointIds: selectedIDs})
-  }
-
+  
   private handleError(operation, error): Observable<any> {
     console.error(error);
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
