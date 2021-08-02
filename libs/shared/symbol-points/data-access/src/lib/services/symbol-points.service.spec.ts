@@ -104,5 +104,97 @@ describe('SymbolPointsService', () => {
       expect(errors.length).toEqual(1);
       expect(testRequest.request.url).toEqual(config.symbolPointsURI + '/list');
     })
+  });
+  
+  describe('getSelectedSymbolPoints', () => {
+    it('should call getSelectedSymbolPoints and httpClient GET with correct url', () => {
+      const service: SymbolPointsService = TestBed.inject(SymbolPointsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const symbolPointsURI = config.symbolPointsURI + '/UserSetting';
+      const results = [];
+      const symbolPointIds = <any>{
+        value: 'mock user data'
+      };
+      service.getSelectedSymbolPoints().subscribe(result => {
+        results.push(result);
+      })
+
+      const testRequest = httpTestingController.expectOne(symbolPointsURI);
+      testRequest.flush(symbolPointIds);
+      expect(results).toBeDefined();
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.symbolPointsURI + '/UserSetting');
+      expect(results[0]).toEqual(symbolPointIds);
+    });
+
+    it('should catchError when the httpClient GET throws an error', () => {
+      const service: SymbolPointsService = TestBed.inject(SymbolPointsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const symbolPointsURI = config.symbolPointsURI + '/UserSetting';
+
+      let errors = [];
+
+      service.getSelectedSymbolPoints().subscribe({
+        error: result => {
+          errors.push(result);
+        }
+      });
+
+      const testRequest = httpTestingController.expectOne(symbolPointsURI);
+      const message = 'Server Error';
+      const code: number = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+      expect(errors.length).toEqual(1);
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(symbolPointsURI);
+    });
+  });
+
+  describe('saveSelectedSymbolPoints', () => {
+    it('should call saveSelectedSymbolPoints and httpClient POST with correct url', () => {
+      const service: SymbolPointsService = TestBed.inject(SymbolPointsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const results = [];
+      const symbolPointIds = <any>{
+        value: 'mock user data'
+      };
+      service.getSelectedSymbolPoints().subscribe(result => {
+        results.push(result);
+      })
+      const symbolPointsURI = config.symbolPointsURI + '/UserSetting';
+      const testRequest = httpTestingController.expectOne(symbolPointsURI);
+      testRequest.flush(symbolPointIds);
+      expect(results).toBeDefined();
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.symbolPointsURI + '/UserSetting');
+      expect(results[0]).toEqual(symbolPointIds);
+    });
+
+    it('should catchError when the httpClient POST throws an error', () => {
+      const service: SymbolPointsService = TestBed.inject(SymbolPointsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const symbolPointsURI = config.symbolPointsURI + '/UserSetting';
+
+      let errors = [];
+      const symbolPointIDs: string[] = ['1', '2']
+      service.saveSelectedSymbolPoints(symbolPointIDs).subscribe({
+        error: result => {
+          errors.push(result);
+        }
+      });
+
+      const testRequest = httpTestingController.expectOne(symbolPointsURI);
+
+      const message = 'Server Error';
+      const code: number = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(errors.length).toEqual(1);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.symbolPointsURI + '/UserSetting');
+
+    });
   })
 });
