@@ -90,7 +90,7 @@ export class UserConfig {
       : undefined;
 
     this.discipline = params.searchParams.get(this.disciplineWPF)
-      ? params.searchParams.get(this.disciplineWPF) 
+      ? params.searchParams.get(this.disciplineWPF).toString().toLowerCase()
       : undefined;
   }
 
