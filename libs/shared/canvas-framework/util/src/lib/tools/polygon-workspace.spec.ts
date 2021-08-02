@@ -354,6 +354,7 @@ describe('PolygonWorkspace', () => {
         })
       );
 
+      expect(Object.getPrototypeOf(polygonWorkspaceTool).endWorkspaceRun).toHaveBeenCalledWith(polygonWorkspace);
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(...objectsToRemove);
     });
   });
@@ -368,6 +369,7 @@ describe('PolygonWorkspace', () => {
       polygonWorkspaceTool.cancelRun();
 
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(...objectsToRemove);
+      expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(ActiveCanvas.line1Text);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
 
       expect(ActiveRun.inProgress).toBeFalsy();
