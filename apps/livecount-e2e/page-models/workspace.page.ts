@@ -14,17 +14,22 @@ export class WorkspacePage {
   //element locators
   createWorkspaceNameField = element(by.id('createWorkspaceNameInput'));
   createWorkspaceScaleDropdown = element(by.id('createWorkspaceScaleInput'));
-  createWorkspaceSaveButton= element(by.css('[class="dx-popup-content"]')).element(by.id('createWorkspaceSaveButton'));
+  createWorkspaceScaleDropdownOptions = element.all(by.css('[class="ng-option-label"]'));
+  createWorkspaceSaveButton= element(by.id('createWorkspaceForm')).element(by.id('createWorkspaceSaveButton'));
   
-  public async sendKeysCreateWorkspaceNameField(workspaceName) {
+  public async SendKeysCreateWorkspaceNameField(workspaceName) {
     await this.EventHandler.sendKeys(workspaceName, this.createWorkspaceNameField);
-  }
+  };
 
-  public async selectScaleCreateWorkspaceScaleDropdown(scale) {
-    await this.EventHandler.SelectValueFromElement(this.createWorkspaceScaleDropdown, scale);
-  }
+  public async ClickCreateWorkspaceScaleField() {
+    await this.EventHandler.Click(this.createWorkspaceScaleDropdown);
+  };
+
+  public async SelectScaleCreateWorkspaceScaleDropdown(scale) {
+    await this.EventHandler.SelectValueFromElement(this.createWorkspaceScaleDropdownOptions, scale);
+  };
 
   public async ClickCreateWorkspaceSaveButton() {
     await this.EventHandler.Click(this.createWorkspaceSaveButton);
-  }
+  };
 } // end WorkspacePage
