@@ -11,6 +11,8 @@ import { CustomItemFormModel, ItemManagerFacade } from '@hcworkspace/hcui/item-m
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('ItemListGridComponent', () => {
+  let fixture;
+  let component;
   let itemManagerFacadeStub;
 
   const stateServiceStub = {
@@ -106,16 +108,25 @@ describe('ItemListGridComponent', () => {
     }).compileComponents();
   });
 
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ItemListGridComponent);
+    component = fixture.componentInstance;
+    component.mepGrid = <any>{
+      dxGrid: {
+        instance: {
+          repaint: jasmine.createSpy('repaint'),
+          refresh: jasmine.createSpy('refresh')
+        },
+      },
+    };
+    fixture.detectChanges();
+  });
+
   it('should create', () => {
-    const fixture = TestBed.createComponent(ItemListGridComponent);
-    const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
 
   it('should set alive to false when ngOnDestroy() is called', () => {
-    const fixture = TestBed.createComponent(ItemListGridComponent);
-    const component = fixture.componentInstance;
-
     component.ngOnDestroy();
     fixture.detectChanges();
 
@@ -123,17 +134,6 @@ describe('ItemListGridComponent', () => {
   });
 
   it('should set specific configuration to the grid', () => {
-    const fixture = TestBed.createComponent(ItemListGridComponent);
-    const component = fixture.componentInstance;
-
-    component.mepGrid = <any>{
-      dxGrid: {
-        instance: {
-          repaint: jasmine.createSpy('repaint'),
-        },
-      },
-    };
-
     component.itemListParts$ = of({} as any);
 
     fixture.detectChanges();
@@ -148,18 +148,7 @@ describe('ItemListGridComponent', () => {
   });
 
   it('should call repaint in ngOnInit', () => {
-    const fixture = TestBed.createComponent(ItemListGridComponent);
-    const component = fixture.componentInstance;
-
     component.itemListParts$ = of({} as any);
-
-    component.mepGrid = <any>{
-      dxGrid: {
-        instance: {
-          repaint: jasmine.createSpy('repaint'),
-        },
-      },
-    };
 
     fixture.detectChanges();
 
@@ -167,17 +156,6 @@ describe('ItemListGridComponent', () => {
   });
 
   it('reloadGridData should call mepGrid\'s refresh', () => {
-    const fixture = TestBed.createComponent(ItemListGridComponent);
-    const component = fixture.componentInstance;
-
-    component.mepGrid = <any>{
-      dxGrid: {
-        instance: {
-          refresh: jasmine.createSpy('refresh'),
-        },
-      },
-    };
-
     fixture.detectChanges();
 
     component.reloadGridData();
@@ -186,11 +164,7 @@ describe('ItemListGridComponent', () => {
   });
 
   it('onSelectionChanged should emit to selectedItems', () => {
-    const fixture = TestBed.createComponent(ItemListGridComponent);
-    const component = fixture.componentInstance;
-
     component.itemListParts$ = of({} as any);
-
     const emitSpy = spyOn(component.selectedItems, 'emit');
     const testObj = {selectedRowsData: [{}]};
 
@@ -205,10 +179,7 @@ describe('ItemListGridComponent', () => {
     const stateservice = TestBed.inject(StateService);
     stateservice.userId$ = of('user-id-1');
 
-    const fixture = TestBed.createComponent(ItemListGridComponent);
-    const component = fixture.componentInstance;
-
-    fixture.detectChanges();
+    component.ngOnInit();
 
     expect(component.gridOptions.stateStoring.storageKey).toEqual('item-list-grid-user-state-user-id-1');
   });
