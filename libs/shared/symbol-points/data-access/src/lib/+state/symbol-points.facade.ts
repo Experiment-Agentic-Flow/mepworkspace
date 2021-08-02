@@ -8,10 +8,25 @@ import * as symbolPointsActions from './symbol-points.actions';
 export class SymbolPointsFacade {
   allSymbolPoints$ = this.store.select(symbolPointsQuery.getSymbolPoints);
   loadSymbolPointsStatus$ = this.store.select(symbolPointsQuery.getSymbolPointsLoaded);
+  
+  selectedSymbolPointIds$ = this.store.select(symbolPointsQuery.getSelectedSymbolPointIds);
+  LoadSelectedSymbolPointIds$ = this.store.select(symbolPointsQuery.getSelectedSymbolPointIdsStatus);
+
+  updatedSymbolPointIds$ = this.store.select(symbolPointsQuery.updatedSymbolPointIds);
+  LoadUpdatedSymbolPointIdsStatus$ = this.store.select(symbolPointsQuery.updatedSymbolPointIdsStatus);
+
   constructor(private store: Store<fromSymbolPoints.SymbolPointsPartialState>) {}
 
-  public loadSymbolPointIDs(){
+  public loadSymbolPoints(){
     this.store.dispatch(symbolPointsActions.loadSymbolPoints());
+  }
+
+  public loadSelectedSymbolPointIds(){
+    this.store.dispatch(symbolPointsActions.loadSelectedSymbolPointIds());
+  }
+
+  public saveSelectedSymbolPointIds(data: string[]){
+    this.store.dispatch(symbolPointsActions.loadUpdatedSymbolPointIds({payload: data}));
   }
 }
 

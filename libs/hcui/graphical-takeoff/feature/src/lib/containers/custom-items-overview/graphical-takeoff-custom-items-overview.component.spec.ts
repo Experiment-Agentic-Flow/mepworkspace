@@ -171,7 +171,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.featureWBS$ = of(false);
     component.isEstimateItemCreated$ = of();
     component.isEstimateItemError$ = of();
-    component.isCustomItemSubmitted$ = of();
+    component.isCustomItemSubmitted = false;
     component.wbsNodes$ = of([]);
 
     fixture.detectChanges();
@@ -203,7 +203,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isEstimateItemCreated$ = of();
     component.isEstimateItemError$ = of();
     component.featureWBS$ = of(true);
-    component.isCustomItemSubmitted$ = of();
+    component.isCustomItemSubmitted = false;
     fixture.detectChanges();
 
     let wbsNodesResult = [];
@@ -225,7 +225,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isEstimateItemCreated$ = of();
     component.isEstimateItemError$ = of();
     component.featureWBS$ = of(false);
-    component.isCustomItemSubmitted$ = of();
+    component.isCustomItemSubmitted = false;
 
     fixture.detectChanges();
 
@@ -236,8 +236,6 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
   it('should reload the grid, clear the form and stop the spinner only when a custom item is created', () => {
     const stateService: StateService = TestBed.inject(StateService);
 
-    const spinnerSubmittedSourceSpy = spyOn(stateService, 'updateCustomItemSubmittedSource');
-    const spinnerSourceSpy = spyOn(stateService, 'updateCustomItemSpinnerSource');
     const dataSource = <any>{
       store() {},
       reload() {},
@@ -255,18 +253,16 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isEstimateItemCreated$ = of(true);
     component.isEstimateItemError$ = of(false);
     component.featureWBS$ = of(false);
-    component.isCustomItemSubmitted$ = of();
+    component.isCustomItemSubmitted = false;
 
     fixture.detectChanges();
 
-    expect(spinnerSubmittedSourceSpy).toHaveBeenCalledWith(true);
-    expect(spinnerSourceSpy).toHaveBeenCalledWith(false);
+    expect(component.isCustomItemSubmitted).toBeTruthy();
+    expect(component.isCustomItemSpinnerVisible).toBeFalsy();
   });
 
   it('should stop the spinner and do not clear the form only for a custom item, in case of error', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    const spinnerSubmittedSourceSpy = spyOn(stateService, 'updateCustomItemSubmittedSource');
-    const spinnerSourceSpy = spyOn(stateService, 'updateCustomItemSpinnerSource');
 
     const dataSource = <any>{
       store() {},
@@ -283,12 +279,12 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isEstimateItemCreated$ = of(false);
     component.isEstimateItemError$ = of(true);
     component.featureWBS$ = of(false);
-    component.isCustomItemSubmitted$ = of();
+    component.isCustomItemSubmitted = false;
 
     fixture.detectChanges();
 
-    expect(spinnerSubmittedSourceSpy).toHaveBeenCalledWith(false);
-    expect(spinnerSourceSpy).toHaveBeenCalledWith(false);
+    expect(component.isCustomItemSubmitted).toBeFalsy();
+    expect(component.isCustomItemSpinnerVisible).toBeFalsy();
   });
 
   it('onCustomItemSelected should clone, edit, and emit the input element', () => {
@@ -346,7 +342,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isEstimateItemCreated$ = of(false);
     component.isEstimateItemError$ = of(true);
     component.featureWBS$ = of(false);
-    component.isCustomItemSubmitted$ = of();
+    component.isCustomItemSubmitted = false;
 
     fixture.detectChanges();
     const takeoffAddItemComponent = fixture.debugElement
@@ -371,7 +367,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isEstimateItemCreated$ = of(false);
     component.isEstimateItemError$ = of(true);
     component.featureWBS$ = of(false);
-    component.isCustomItemSubmitted$ = of();
+    component.isCustomItemSubmitted = false;
 
     fixture.detectChanges();
 

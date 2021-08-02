@@ -1,27 +1,59 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { SymbolPointsActionTypes, loadSymbolPointsSuccess, loadSymbolPointsFailure } from './symbol-points.actions';
+import * as SymbolPointsActions from './symbol-points.actions';
 import { catchError } from 'node_modules/rxjs/operators';
 import { of } from 'rxjs/internal/observable/of';
 import { map, switchMap } from 'rxjs/operators';
 import { SymbolPointsService } from '../services/symbol-points.service';
-import { SymbolPointIds } from '../models/symbol-point-ids.model';
-import { SymbolPoints } from '../models/symbol-points.model';
+import { ToastService } from '@hcworkspace/utils-common';
+import { DefaultSymbolPointIds, SymbolPointIds, SymbolPoints } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class SymbolPointsEffects {
+
   loadSymbolPoints$ = createEffect(() => this.actions$.pipe(
-    ofType(SymbolPointsActionTypes.loadSymbolPoints),
+    ofType(SymbolPointsActions.loadSymbolPoints),
     switchMap(() => {
       return this.symbolPointsService.getDefaultIds().pipe(
-      switchMap((IdsResponse: SymbolPointIds) => {
-        return this.symbolPointsService.getByIds(IdsResponse.data).pipe(
-          map((response: SymbolPoints) => loadSymbolPointsSuccess({ payload: response.data })),
-          catchError(() => of(loadSymbolPointsFailure()))
-        );
-      }),
-      catchError(() => of(loadSymbolPointsFailure())))
+        switchMap((IdsResponse: DefaultSymbolPointIds) => {
+          return this.symbolPointsService.getByIds(IdsResponse.data).pipe(
+            map((response: SymbolPoints) => SymbolPointsActions.loadSymbolPointsSuccess({ payload: response.data })),
+            catchError(() => of(SymbolPointsActions.loadSymbolPointsFailure()))
+          );
+        }),
+        catchError(() => of(SymbolPointsActions.loadSymbolPointsFailure())))
     }),
   ));
-  constructor(private actions$: Actions, private symbolPointsService: SymbolPointsService) { }
+
+  loadSelectedSymbolPoints$ = createEffect(() => this.actions$.pipe(
+    ofType(SymbolPointsActions.loadSelectedSymbolPointIds),
+    switchMap(() => {
+      return this.symbolPointsService.getSelectedSymbolPoints().pipe(
+        map((response: SymbolPointIds) => SymbolPointsActions.loadSelectedSymbolPointIdsSuccess({ payload: response.data.chosenSymbolPointIds })),
+        catchError(() => {
+          return of(SymbolPointsActions.loadSelectedSymbolPointIdsFailure())
+        })
+      )
+    })
+  ));
+
+  // update symbol points
+  saveSymbolPoints$ = createEffect(() => this.actions$.pipe(
+    ofType(SymbolPointsActions.loadUpdatedSymbolPointIds),
+    switchMap((action) => {
+      return this.symbolPointsService.saveSelectedSymbolPoints(action.payload).pipe(
+        map((updatedSymbolPoints: SymbolPointIds) => {
+          this.toastService.success('symbol points updated');
+          return SymbolPointsActions.loadUpdatedSymbolPointIdsSuccess({ payload: updatedSymbolPoints.data.chosenSymbolPointIds })
+        }),
+        catchError(() => {
+          return of(SymbolPointsActions.loadUpdatedSymbolPointIdsFailure());
+        })
+      );
+    })
+  ));
+  constructor(
+    private actions$: Actions,
+    private toastService: ToastService,
+    private symbolPointsService: SymbolPointsService) { }
 }
