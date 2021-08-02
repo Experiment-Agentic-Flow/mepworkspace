@@ -26,8 +26,6 @@ import { ToastService } from '@hcworkspace/utils-common';
 })
 export class EstimateLineItemService {
   headers = { headers: { 'No-Toast-On-Error': 'true' } };
-  private customItemSubmittedSource = new BehaviorSubject(false);
-  private customItemSpinnerSource = new BehaviorSubject(false);
 
   auditTrailDataSource: DataSource;
 
@@ -41,10 +39,7 @@ export class EstimateLineItemService {
     private httpClient: HttpClient,
     private toastService: ToastService,
     private translocoService: TranslocoService
-  ) {
-    this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
-    this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
-  }
+  ) {}
 
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
     const formData = new FormData();
@@ -161,14 +156,6 @@ export class EstimateLineItemService {
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/change-scale/${drawingId}`,
       scaleMultiplierRatio
     );
-  }
-
-  updateCustomItemSubmittedSource(shouldClearForm: boolean) {
-    this.customItemSubmittedSource.next(shouldClearForm);
-  }
-
-  updateCustomItemSpinnerSource(showSpinner: boolean) {
-    this.customItemSpinnerSource.next(showSpinner);
   }
 
   createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {

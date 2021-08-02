@@ -9,6 +9,7 @@ import {
   SummaryGridSwissColumns,
   SummaryGridUKColumns,
   SummaryGridUSElectricalColumns,
+  SummaryGridUSMechanicalColumns
 } from './summary-grid.columns';
 
 export enum NotificationsFilterPopup {
@@ -36,6 +37,10 @@ export class SummaryPage {
 
   get gridUSElectrical(): SummaryGrid {
     return new SummaryGrid('summaryGrid', SummaryGridUSElectricalColumns);
+  }
+
+  get gridUSMechanical(): SummaryGrid {
+    return new SummaryGrid('summaryGrid', SummaryGridUSMechanicalColumns);
   }
 
   summaryGrid = browser.element(by.id('summaryGrid'));

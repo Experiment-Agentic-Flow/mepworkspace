@@ -386,8 +386,8 @@ const appRoutes: Routes = [
   },
   {
     path: 'graphical-takeoff/settings',
-    loadChildren: () => 
-      import('@hcworkspace/shared/settings/feature').then((m) => m.SharedSettingsFeatureModule),
+    loadChildren: () =>
+      import('@hcworkspace/shared/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
     data: { featureFlagGuard: { name: 'TruEst_LC_Settings', redirectTo: 'estimates' } },
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
   },
@@ -399,4 +399,4 @@ const appRoutes: Routes = [
   imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }

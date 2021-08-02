@@ -53,9 +53,10 @@ const routes: Routes = [
   },
   {
     path: 'graphical-takeoff/settings',
-    loadChildren: () => import('@hcworkspace/shared/settings/feature').then((m) => m.SharedSettingsFeatureModule),
-    data: { featureFlagGuard: { name: 'TruEst_LC_Settings', redirectTo: ROUTE_PATHS.ESTIMATES } },
-    canActivate: [MepAuthenticateGuard, FeatureFlagGuard],
+    loadChildren: () =>
+      import('@hcworkspace/shared/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
+    data: { featureFlagGuard: { name: 'TruEst_LC_Settings',redirectTo: ROUTE_PATHS.ESTIMATES } },
+    canActivate: [ MepAuthenticateGuard, FeatureFlagGuard ]
   },
   { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
