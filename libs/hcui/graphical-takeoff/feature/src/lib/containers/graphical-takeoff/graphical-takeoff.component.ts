@@ -38,12 +38,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
   @ViewChild(TakeoffAddItemComponent) takeoffAddItemComponent: TakeoffAddItemComponent;
 
-  private customItemSubmittedSource = new BehaviorSubject(false);
-  private customItemSpinnerSource = new BehaviorSubject(false);
-
   currentAnnotation: AnnotationGroup;
-  isCustomItemSubmitted$: Observable<boolean>;
-  isCustomItemSpinnerVisible$: Observable<boolean>;
+  isCustomItemSubmitted: boolean;
+  isCustomItemSpinnerVisible: boolean;
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   isBaseManageWbsEnabled$: Observable<boolean>;
@@ -128,8 +125,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade
   ) {
-    this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
-    this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
     this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
 
@@ -501,7 +496,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isAddTakeoffBusy = true;
     this.formSubmitted = true;
     if (this.takeoffMode === TakeoffMode.NewCustomItem) {
-      this.stateService.updateCustomItemSpinnerSource(true);
+      this.isCustomItemSpinnerVisible = true;
     }
 
     this.graphicalTakeoffFacade.saveAnnotations();
@@ -551,8 +546,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe((_) => {
         this.isAddTakeoffBusy = false;
-        this.stateService.updateCustomItemSpinnerSource(false);
-        this.stateService.updateCustomItemSubmittedSource(false);
+        this.isCustomItemSubmitted = false;
+        this.isCustomItemSpinnerVisible = false;
       });
   }
 
