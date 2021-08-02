@@ -1,6 +1,5 @@
-import { AnnotationGroup } from '../models/annotation-group.model';
-import {Annotation} from '../models/annotation.model';
-import { annotationsQuery, getFlattenedAnnotations } from './annotations.selectors';
+import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
+import { annotationsQuery } from './annotations.selectors';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 
 describe('Annotations Selectors', () => {
@@ -93,22 +92,6 @@ describe('Annotations Selectors', () => {
       }
       const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
       expect(result).toBeUndefined();
-    });
-
-    it('should return an object with all annotations flattened into a single array', () => {
-      storeState = {
-         annotations: {
-           ...storeState.annotations,
-           annotationGroups: <AnnotationGroup[]> [{
-             annotations: [
-               <Annotation>{ type: 'line', length: 25 },
-               <Annotation> { type: 'line', length: 75 }
-             ]
-          }]
-        }
-      }
-      const result = annotationsQuery.getFlattenedAnnotations(storeState);
-      expect(result.objects.length).toEqual(2);
     });
 
     it('should return the current annotation', () => {

@@ -6,7 +6,6 @@ import {
   ActiveArea,
   AreaType,
   CustomItemFormModel,
-  ItemManagerChildComponent,
   ItemManagerFacade,
   ItemManagerObject,
   Origin,
@@ -21,7 +20,7 @@ import { distinctUntilChanged, filter, takeWhile, withLatestFrom } from 'rxjs/op
 import * as _ from 'lodash';
 import { StateService } from '../../application-services/state.service';
 import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
-
+import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 @Component({
   selector: 'mep-item-manager-item-list',
   templateUrl: './item-list.component.html',

@@ -11,44 +11,71 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { hot, cold } from '@nrwl/angular/testing';
 import * as actions from './elementselector-shell.actions';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
-import { categories, MeasureUnit, UtilsService, pipeCategories } from '@hcworkspace/teklamep/elementselector/util';
-import { provideMockStore } from '@ngrx/store/testing';
+import {
+  pipeFittingsCategories,
+  MeasureUnit,
+  UtilsService,
+  pipeCategories,
+  ductCategories,
+} from '@hcworkspace/teklamep/elementselector/util';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
 import { DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FiltersService } from '../filters/filters.service';
+import { ErrorState } from '@hcworkspace/teklamep/shared/state';
+import {
+  EditComponentState,
+  FiltersState,
+  SelectablePropertiesState,
+  TreeViewState,
+  TrimbleIdState,
+} from './elementselector-shell.reducer';
+import { Store } from '@ngrx/store';
 
 describe('ElementSelectorEffects', () => {
+  let store: MockStore<{
+    Error: ErrorState;
+    TreeView: TreeViewState;
+    SelectableProperties: SelectablePropertiesState;
+    Filters: FiltersState;
+    TrimbleId: TrimbleIdState;
+    EditComponent: EditComponentState;
+  }>;
+
   let esEffects: ElementSelectorEffects;
   let actions$: Observable<any>;
 
   const initialState = {
     Error: {
-      error: undefined
+      error: undefined,
+      warning: undefined,
     },
     TreeView: {
       manufacturers: [],
       noContent: false,
-      showTreeViewLoading: false
+      showTreeViewLoading: false,
     },
     SelectableProperties: {
       selectablePropertiesContent: {},
       selectablePropertiesHeader: [],
       components: [],
-      showSelectablePropertiesLoading: false
+      showSelectablePropertiesLoading: false,
+      noContent: false
     },
     Filters: {
       discipline: 'test_discipline',
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
-      fittingsList: ['test-fitting']
+      fittingsList: ['test-fitting'],
+      areFiltersDisabled: false,
     },
     TrimbleId: {
-      trimbleId: 'test_trimbleId'
+      trimbleId: 'test_trimbleId',
     },
     EditComponent: {
-      editComponent: undefined
-    }
+      editComponent: undefined,
+    },
   };
 
   const loadSelectablePropertiesResult = {
@@ -60,10 +87,10 @@ describe('ElementSelectorEffects', () => {
           displayValue: 'TypeTest1',
           measureUnit: MeasureUnit.none,
           softSelected: true,
-          value: 'test'
-        }
-      ]
-    }
+          value: 'test',
+        },
+      ],
+    },
   };
 
   const loadSelectablePropertiesExpectedResult = {
@@ -74,28 +101,28 @@ describe('ElementSelectorEffects', () => {
           displayValue: 'TypeTest1',
           measureUnit: MeasureUnit.none,
           softSelected: true,
-          value: 'test'
-        }
-      ]
+          value: 'test',
+        },
+      ],
     },
     components: [{ id: 'test_id', name: 'test_name' }],
-    noContent: false
+    noContent: false,
   };
 
   const loadSelectablePropertiesNoContentResult = {
     components: [],
-    selectableItems: {}
+    selectableItems: {},
   };
 
   const loadSelectablePropertiesNoContentExpectedResult = {
     selectablePropertiesContent: {},
     components: [],
-    noContent: true
+    noContent: true,
   };
 
   const loadManufacturersEmptyResult = {
     manufacturers: [],
-    noContent: true
+    noContent: true,
   };
 
   const loadManufacturersResult = {
@@ -105,10 +132,10 @@ describe('ElementSelectorEffects', () => {
         name: 'test',
         productLineList: [],
         categories: undefined,
-        disabled: false
-      }
+        disabled: false,
+      },
     ],
-    noContent: false
+    noContent: false,
   };
 
   const error = 'Error';
@@ -125,17 +152,34 @@ describe('ElementSelectorEffects', () => {
         provideMockActions(() => actions$),
         {
           provide: 'msdsApiUrl',
-          useValue: ''
+          useValue: '',
         },
         {
           provide: TRANSLOCO_CONFIG,
           useValue: {
             prodMode: true,
-            missingHandler: { logMissingKey: false }
-          }
-        }
-      ]
+            missingHandler: { logMissingKey: false },
+          },
+        },
+      ],
     });
+    store = TestBed.inject<
+      Store<{
+        Error: ErrorState;
+        TreeView: TreeViewState;
+        SelectableProperties: SelectablePropertiesState;
+        Filters: FiltersState;
+        TrimbleId: TrimbleIdState;
+        EditComponent: EditComponentState;
+      }>
+    >(Store) as MockStore<{
+      Error: ErrorState;
+      TreeView: TreeViewState;
+      SelectableProperties: SelectablePropertiesState;
+      Filters: FiltersState;
+      TrimbleId: TrimbleIdState;
+      EditComponent: EditComponentState;
+    }>;
     esEffects = TestBed.inject(ElementSelectorEffects);
   });
 
@@ -148,15 +192,15 @@ describe('ElementSelectorEffects', () => {
       [
         actions.changeDiscipline({ newDiscipline: 'test' }),
         [],
-        actions.loadManufacturersSuccess(loadManufacturersEmptyResult)
+        actions.loadManufacturersSuccess(loadManufacturersEmptyResult),
       ],
       [
         actions.loadFittingsSuccess({
           fittingsList: ['bend', 'doubleTee'],
-          newFitting: 'bend'
+          newFitting: 'bend',
         }),
         [],
-        actions.loadManufacturersSuccess(loadManufacturersEmptyResult)
+        actions.loadManufacturersSuccess(loadManufacturersEmptyResult),
       ],
       [
         actions.changeFitting({ newFitting: 'test' }),
@@ -166,15 +210,15 @@ describe('ElementSelectorEffects', () => {
             name: 'test',
             productLineList: [],
             categories: undefined,
-            disabled: false
-          }
+            disabled: false,
+          },
         ],
-        actions.loadManufacturersSuccess(loadManufacturersResult)
+        actions.loadManufacturersSuccess(loadManufacturersResult),
       ]
     )
     .it('loadManufacturers$', (action, getManufacturersAndProductLinesResult, expectedAction) => {
       actions$ = hot('-a', {
-        a: action
+        a: action,
       });
       const service = TestBed.inject(DataAccessMsdsService);
 
@@ -183,14 +227,14 @@ describe('ElementSelectorEffects', () => {
       );
       expect(esEffects.loadManufacturers$).toBeObservable(
         hot('-a', {
-          a: expectedAction
+          a: expectedAction,
         })
       );
     });
 
   it('loadManufacturers$ - throw error', () => {
     actions$ = hot('-a', {
-      a: actions.changeFitting({ newFitting: 'test' })
+      a: actions.changeFitting({ newFitting: 'test' }),
     });
 
     const service = TestBed.inject(DataAccessMsdsService);
@@ -199,7 +243,7 @@ describe('ElementSelectorEffects', () => {
 
     expect(esEffects.loadManufacturers$).toBeObservable(
       hot('-(a|)', {
-        a: actions.displayError({ newError: error })
+        a: actions.displayError({ newError: error }),
       })
     );
   });
@@ -209,15 +253,15 @@ describe('ElementSelectorEffects', () => {
       [
         actions.loadFittingsSuccess({
           fittingsList: ['bend', 'doubleTee'],
-          newFitting: 'bend'
-        })
+          newFitting: 'bend',
+        }),
       ],
       [actions.changeFitting({ newFitting: 'test' })],
       [actions.changeDiscipline({ newDiscipline: 'test' })]
     )
-    .it('treeViewShowLoading$', action => {
+    .it('treeViewShowLoading$', (action) => {
       actions$ = hot('-a', {
-        a: action
+        a: action,
       });
 
       expect(esEffects.treeViewShowLoading$).toBeObservable(
@@ -225,8 +269,8 @@ describe('ElementSelectorEffects', () => {
           a: actions.showTreeViewLoadingScreen({
             showTreeViewLoading: true,
             manufacturers: [],
-            noContent: false
-          })
+            noContent: false,
+          }),
         })
       );
     });
@@ -235,8 +279,8 @@ describe('ElementSelectorEffects', () => {
     actions$ = hot('-a', {
       a: actions.loadManufacturersSuccess({
         manufacturers: [],
-        noContent: true
-      })
+        noContent: true,
+      }),
     });
 
     expect(esEffects.treeViewHideLoading$).toBeObservable(
@@ -244,8 +288,8 @@ describe('ElementSelectorEffects', () => {
         a: actions.showTreeViewLoadingScreen({
           showTreeViewLoading: false,
           manufacturers: [],
-          noContent: false
-        })
+          noContent: false,
+        }),
       })
     );
   });
@@ -253,15 +297,15 @@ describe('ElementSelectorEffects', () => {
   it('selectablePropertiesShowLoading$', () => {
     actions$ = hot('-a', {
       a: actions.changeProductLine({
-        newSelectedProductLine: 'test'
-      })
+        newSelectedProductLine: 'test',
+      }),
     });
 
     expect(esEffects.selectablePropertiesShowLoading$).toBeObservable(
       hot('-a', {
         a: actions.showSelectablePropertiesLoadingScreen({
-          showSelectablePropertiesLoading: true
-        })
+          showSelectablePropertiesLoading: true,
+        }),
       })
     );
   });
@@ -271,15 +315,15 @@ describe('ElementSelectorEffects', () => {
       a: actions.loadSelectablePropertiesContentSuccess({
         selectablePropertiesContent: {},
         components: [],
-        noContent: true
-      })
+        noContent: true,
+      }),
     });
 
     expect(esEffects.selectablePropertiesHideLoading$).toBeObservable(
       hot('-a', {
         a: actions.showSelectablePropertiesLoadingScreen({
-          showSelectablePropertiesLoading: false
-        })
+          showSelectablePropertiesLoading: false,
+        }),
       })
     );
   });
@@ -288,17 +332,17 @@ describe('ElementSelectorEffects', () => {
     .cases(
       [
         loadSelectablePropertiesResult,
-        actions.loadSelectablePropertiesContentSuccess(loadSelectablePropertiesExpectedResult)
+        actions.loadSelectablePropertiesContentSuccess(loadSelectablePropertiesExpectedResult),
       ],
       [
         loadSelectablePropertiesNoContentResult,
 
-        actions.loadSelectablePropertiesContentSuccess(loadSelectablePropertiesNoContentExpectedResult)
+        actions.loadSelectablePropertiesContentSuccess(loadSelectablePropertiesNoContentExpectedResult),
       ]
     )
     .it('loadSelectablePropertiesContent$', (getSelectablePropertiesResult, expectedEffectResult) => {
       actions$ = hot('-a', {
-        a: actions.changeProductLine({ newSelectedProductLine: 'Generic' })
+        a: actions.changeProductLine({ newSelectedProductLine: 'Generic' }),
       });
 
       const service = TestBed.inject(UtilsService);
@@ -309,7 +353,7 @@ describe('ElementSelectorEffects', () => {
 
   it('loadSelectablePropertiesContent - throw error', () => {
     actions$ = hot('-a', {
-      a: actions.changeProductLine({ newSelectedProductLine: 'Generic' })
+      a: actions.changeProductLine({ newSelectedProductLine: 'Generic' }),
     });
 
     const service = TestBed.inject(UtilsService);
@@ -324,14 +368,14 @@ describe('ElementSelectorEffects', () => {
     .cases([null, 'Tee'], [{ attributeSets: { item: { data: { category: 'BEND' } } } }, 'bend'])
     .it('loadFittings$', (editComponent, expectedNewFitting) => {
       actions$ = hot('-a', {
-        a: actions.initializeFilters({ editComponent })
+        a: actions.initializeFilters({ editComponent }),
       });
 
       const service = TestBed.inject(FiltersService);
       spyOn(service, 'loadCategories').and.returnValue(
         of({
           categoriesList: ['Bend', 'Double Tee'],
-          defaultFitting: 'Tee'
+          defaultFitting: 'Tee',
         })
       );
 
@@ -339,15 +383,15 @@ describe('ElementSelectorEffects', () => {
         hot('-a', {
           a: actions.loadFittingsSuccess({
             fittingsList: ['Bend', 'Double Tee'],
-            newFitting: expectedNewFitting
-          })
+            newFitting: expectedNewFitting,
+          }),
         })
       );
     });
 
   it('loadFittings - throw error', () => {
     actions$ = hot('-a', {
-      a: actions.initializeFilters({ editComponent: null })
+      a: actions.initializeFilters({ editComponent: null }),
     });
 
     const service = TestBed.inject(FiltersService);
@@ -358,20 +402,29 @@ describe('ElementSelectorEffects', () => {
 
   using
     .cases(
-      ['flowpath', pipeCategories.get('flowpath')],
-      ['coupling', categories.get('coupling')],
-      ['notavalidcategory', categories[0]]
+      ['Duct', 'flowpathrect', ductCategories.get('flowpathrect')],
+      ['Piping', 'flowpath', pipeCategories.get('flowpath')],
+      ['Piping', 'coupling', pipeFittingsCategories.get('coupling')],
+      ['Piping', 'notavalidcategory', pipeFittingsCategories[0]]
     )
-    .it('loadSelectablePropertiesHeader$', (newFitting, expectedCategory) => {
+    .it('loadSelectablePropertiesHeader$', (discipline, newFitting, expectedCategory) => {
+      store.setState({
+        ...initialState,
+        Filters: {
+          ...initialState.Filters,
+          discipline: discipline
+        }
+      });
+
       actions$ = hot('a', {
-        a: actions.changeFitting({ newFitting })
+        a: actions.changeFitting({ newFitting }),
       });
 
       expect(esEffects.loadSelectablePropertiesHeader$).toBeObservable(
         hot('a', {
           a: actions.loadSelectablePropertiesHeaderSuccess({
-            selectablePropertiesHeader: expectedCategory
-          })
+            selectablePropertiesHeader: expectedCategory,
+          }),
         })
       );
     });
@@ -380,16 +433,16 @@ describe('ElementSelectorEffects', () => {
     actions$ = of(actions.changeFitting({ newFitting: 'coupling' }));
 
     // Can't be done with marble because it doesn't return a Observable
-    spyOn(categories, 'get').and.throwError('err');
+    spyOn(pipeFittingsCategories, 'get').and.throwError('err');
 
-    esEffects.loadSelectablePropertiesHeader$.subscribe(expectedResult => {
+    esEffects.loadSelectablePropertiesHeader$.subscribe((expectedResult) => {
       expect((expectedResult as any).newError.message).toEqual('err');
     });
   });
 
   it('loadEditComponent$ - throw error', () => {
     actions$ = hot('-a', {
-      a: actions.loadToBeEditedComponent({ id: 'test' })
+      a: actions.loadToBeEditedComponent({ id: 'test' }),
     });
 
     const service = TestBed.inject(DataAccessMsdsService);
@@ -400,8 +453,8 @@ describe('ElementSelectorEffects', () => {
       hot('-(a|)', {
         a: actions.loadToBeEditedComponentFail({
           errorObject: error,
-          errorType: errorUtil.errorType
-        })
+          errorType: errorUtil.errorType,
+        }),
       })
     );
   });
@@ -409,13 +462,13 @@ describe('ElementSelectorEffects', () => {
   using
     .cases([
       { id: '46365c0c-9c48-49c4-a3d2-6db6165399a9', catalogArticle: {} },
-      { id: '46365c0c-9c48-49c4-a3d2-6db6165399a9', catalogArticle: {} }
+      { id: '46365c0c-9c48-49c4-a3d2-6db6165399a9', catalogArticle: {} },
     ])
     .it('loadEditComponent$', (product, editComponent) => {
       actions$ = hot('-a', {
         a: actions.loadToBeEditedComponent({
-          id: '46365c0c-9c48-49c4-a3d2-6db6165399a9'
-        })
+          id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
+        }),
       });
 
       const service = TestBed.inject(DataAccessMsdsService);
@@ -426,17 +479,17 @@ describe('ElementSelectorEffects', () => {
       expect(esEffects.loadEditComponent$).toBeObservable(
         hot('-a', {
           a: actions.loadToBeEditedComponentSuccess({
-            editComponent
-          })
+            editComponent,
+          }),
         })
       );
     });
 
-  using.cases([null], [undefined]).it('loadEditComponentNullOrUndefined$', product => {
+  using.cases([null], [undefined]).it('loadEditComponentNullOrUndefined$', (product) => {
     actions$ = hot('-a', {
       a: actions.loadToBeEditedComponent({
-        id: '46365c0c-9c48-49c4-a3d2-6db6165399a9'
-      })
+        id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
+      }),
     });
 
     const service = TestBed.inject(DataAccessMsdsService);
@@ -448,8 +501,8 @@ describe('ElementSelectorEffects', () => {
       hot('-a', {
         a: actions.loadToBeEditedComponentFail({
           errorObject: errorUtil.wrongEditComponent,
-          errorType: errorUtil.warningType
-        })
+          errorType: errorUtil.warningType,
+        }),
       })
     );
   });
@@ -459,30 +512,30 @@ describe('ElementSelectorEffects', () => {
       [
         actions.loadToBeEditedComponentFail({
           errorObject: error,
-          errorType: errorUtil.errorType
+          errorType: errorUtil.errorType,
         }),
         actions.displayError({
-          newError: error
-        })
+          newError: error,
+        }),
       ],
       [
         actions.loadToBeEditedComponentFail({
           errorObject: { name: warning, type: errorUtil.warningType },
-          errorType: errorUtil.warningType
+          errorType: errorUtil.warningType,
         }),
         actions.displayWarning({
-          newWarning: { name: warning, type: errorUtil.warningType }
-        })
+          newWarning: { name: warning, type: errorUtil.warningType },
+        }),
       ]
     )
     .it('loadEditComponentFailError$', (action, expectedAction) => {
       actions$ = hot('a', {
-        a: action
+        a: action,
       });
 
       expect(esEffects.loadEditComponentFail$).toBeObservable(
         hot('a', {
-          a: expectedAction
+          a: expectedAction,
         })
       );
     });
@@ -493,20 +546,20 @@ describe('ElementSelectorEffects', () => {
       [
         actions.loadToBeEditedComponentFail({
           errorObject: {},
-          errorType: errorUtil.errorType
-        })
+          errorType: errorUtil.errorType,
+        }),
       ]
     )
-    .it('initializeFilters$', action => {
+    .it('initializeFilters$', (action) => {
       actions$ = hot('-a', {
-        a: action
+        a: action,
       });
 
       expect(esEffects.initializeFilters$).toBeObservable(
         hot('-a', {
           a: actions.initializeFilters({
-            editComponent: undefined
-          })
+            editComponent: undefined,
+          }),
         })
       );
     });

@@ -1,15 +1,15 @@
+import { map } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest } from 'rxjs';
 import { Component, Renderer2, OnInit, OnDestroy, Inject, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
 
-import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom, map } from 'rxjs/operators';
+import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom } from 'rxjs/operators';
 import {
   NavigationEnd,
   Router,
   NavigationStart,
   NavigationCancel,
   NavigationError,
-  ActivationStart,
-  ActivatedRoute,
 } from '@angular/router';
 import { Observable, race, merge, of } from 'rxjs';
 
@@ -30,6 +30,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { AppState, Storage } from '../+state/app.reducer';
 import { DxLoadMessages } from '../dx-load-message.model';
 import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
   selector: 'mep-new-layout',
@@ -39,10 +40,15 @@ import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-mode
 export class NewLayoutComponent implements OnInit, OnDestroy {
   sidebarWidth = '229px';
   isSidebarExpanded = true;
+  title = '';
+  menuType$ = new BehaviorSubject<MenuType>(MenuType.Home);
   @Input() isSidebarShown: boolean;
   @Input() activeMenu: string;
   @Input() isMarginTopShown: boolean;
-  @Input() menuType: MenuType;
+  @Input('menuType') set menuType(value: MenuType) {
+    this.currentMenuType = value;
+    this.menuType$.next(value);
+  }
   @Input() topBarElements: TopBarElements;
 
   showBusy$: Observable<boolean>;
@@ -50,6 +56,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
   userName: string;
   userEmail: string;
   isCollapseMenu = false;
+  currentMenuType: MenuType;
 
   constructor(
     private ipAddressFacade: IpAddressFacade,
@@ -61,7 +68,8 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
     private translocoLocaleService: TranslocoLocaleService,
     private appSettingsFacade: ApplicationSettingsFacade,
     @Inject(ApplicationSettingsConfigService) private appSettingsConfig: ApplicationSettingsConfig,
-    private aptrinsicService: AptrinsicService
+    private aptrinsicService: AptrinsicService,
+    private estimatesFacade: EstimatesFacade
   ) {
     this.ipAddressFacade.loadIpAddress();
 
@@ -140,6 +148,17 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
     this.renderer.listen('window', 'storage', (event) => {
       this.store.dispatch(new Storage(event.key));
     });
+
+    combineLatest([this.estimatesFacade.selectedEstimate$, this.menuType$])
+      .pipe(
+        takeWhile(() => this.alive)
+    ).subscribe(([selectedEstimate, menuType]) => {
+        if (selectedEstimate && menuType === MenuType.Estimates) {
+          this.title = selectedEstimate.name;
+        } else {
+          this.title = '';
+        }
+      });
   }
 
   ngOnDestroy() {
@@ -156,7 +175,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
   }
 
   loadDxMessages() {
-    let dxLoadMessages = new DxLoadMessages(this.translation.getActiveLang());
+    const dxLoadMessages = new DxLoadMessages(this.translation.getActiveLang());
     //For "Today" button text in dxDateBox control i am overriding with our transloco localization text
     dxLoadMessages.addMessage('dxCalendar-todayButtonText', this.translation.translate('calendar.today'));
 

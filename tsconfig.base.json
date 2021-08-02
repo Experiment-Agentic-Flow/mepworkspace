@@ -143,7 +143,11 @@
       "@hcworkspace/shared/storage/util": ["libs/shared/storage/util/src/index.ts"],
       "@hcworkspace/shared/symbol-points/data-access": ["libs/shared/symbol-points/data-access/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-grid": ["libs/shared/user-interface/mep-grid/src/index.ts"],
-      "@hcworkspace/shared/user-interface/mep-toolbar": ["libs/shared/user-interface/mep-toolbar/src/index.ts"]
+      "@hcworkspace/shared/user-interface/mep-toolbar": ["libs/shared/user-interface/mep-toolbar/src/index.ts"],
+      "@hcworkspace/hcui/projects/feature": ["libs/hcui/projects/feature/src/index.ts"],
+      "@hcworkspace/shared/annotations/model": ["libs/shared/annotations/model/src/index.ts"],
+      "@hcworkspace/shared/scales/data-access": ["libs/shared/scales/data-access/src/index.ts"],
+      "@hcworkspace/shared/scales/feature": ["libs/shared/scales/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
