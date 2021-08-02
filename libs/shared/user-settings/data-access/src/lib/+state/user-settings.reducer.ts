@@ -31,6 +31,11 @@ const sharedSettingsReducer = createReducer(
     isUserSettingsLoaded: true
   })),
 
+  on(SharedSettingsActions.LoadUserSettingsFailure, (state: SettingsState, action) => ({
+    ...state,
+    settings: <UserAppData>{},
+    isUserSettingsLoaded: true
+  })),
 );
 
 export function reducer(state: SettingsState | undefined, action: Action) {
