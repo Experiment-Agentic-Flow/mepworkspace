@@ -97,7 +97,7 @@ describe('WorkBreakdownSelectionComponent', () => {
     using
       .cases(['Level 1', 'Level 1 ', ' Level 1', ' Level 1 '])
       .it(
-        'should set selectedItem with a existing wbs node name if trim of this node name set by user is find in items',
+        'should set the selectedItem with an existing wbs node name if trim of the node name set by user is found in items list',
         (nodeName) => {
           fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
           component = fixture.componentInstance;
