@@ -5,40 +5,25 @@
 //import { DotNetRequestMessageService } from '@calculationworkspace/web-browser-bridge';
 import { TransferStatus } from '../models/transfer-status.model';
 import { Injectable } from '@angular/core';
+import { DotNetRequestMessageService } from 'web-browser-bridge';
 
 @Injectable({ providedIn: 'root' })
 export class ClientController {
-  constructor() //private messageHandler: DotNetRequestMessageService
-  {}
-
-  // public applyModel(): void {
-  //   // this.messageHandler.sendRequest('ApplyModel');
-  // }
-
-  // public prepareControlCalculation(): void {
-  //   // this.messageHandler.sendRequest('PrepareControlCalculation');
-  // }
+  constructor(private messageHandler: DotNetRequestMessageService) {}
 
   public getTransferStatus(): TransferStatus {
-    // return this.messageHandler.sendRequest('GetTransferStatus');
-    return null;
+    return this.messageHandler.sendRequest('GetTransferStatus');
   }
 
   public getSessionId(): string {
-    // return this.messageHandler.sendRequest('GetSessionId');
-    return null;
+    return this.messageHandler.sendRequest('GetSessionId');
   }
 
-  // public cancelApplyModel(): void {
-  //   // this.messageHandler.sendRequest('CancelApplyModel');
-  // }
-
-  // public cancelUpload(): void {
-  //   //  this.messageHandler.sendRequest('CancelUpload');
-  // }
+  public applyModel(): void {
+    this.messageHandler.sendRequest('OnApplyResultCommand');
+  }
 
   public isAvailable(): boolean {
-    //  return this.messageHandler.messageHandlerAvailable();
-    return true;
+    return this.messageHandler.messageHandlerAvailable();
   }
 }

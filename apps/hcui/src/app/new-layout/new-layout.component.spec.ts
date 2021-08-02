@@ -22,6 +22,7 @@ import { of, EMPTY } from 'rxjs';
 import * as specLocalization from 'devextreme/localization';
 
 import { NewLayoutComponent } from './new-layout.component';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({ selector: 'mep-settings-menu', template: '' })
 class SettingsMenuStubComponent {
@@ -42,7 +43,10 @@ class CheatSheetStubComponent {}
 class StubComponent {}
 
 @Component({ selector: 'mep-top-navigation', template: '' })
-class TopNavigationStubComponent {}
+class TopNavigationStubComponent {
+  @Input() topBarElements: TopBarElements;
+  @Input() title: string;
+}
 
 @Component({ selector: 'mep-left-navigation', template: '' })
 class LeftNavigationStubComponent {}
@@ -106,6 +110,12 @@ describe('NewLayoutComponent', () => {
       },
     };
 
+    const estimatesFacadeStub: EstimatesFacade = <any>{
+      get selectedEstimate$() {
+        return of(<any>{ name: 'test' });
+      },
+    };
+
     const appSettingsFacadeStub = {
       region$: EMPTY,
       get companySettings$() {
@@ -140,6 +150,7 @@ describe('NewLayoutComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store, useFactory: () => storeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: LoggerConfigService, useValue: {} },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
@@ -268,4 +279,21 @@ describe('NewLayoutComponent', () => {
     expect(subject.isSidebarExpanded).toEqual(true);
   });
 
+  it('should set the title to estimate name when menuType is Estimates', () => {
+    fixture = TestBed.createComponent(NewLayoutComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    subject.menuType = MenuType.Estimates;
+    expect(subject.title).toEqual('test');
+  });
+
+  it('should set the title to empty when menuType is not Estimates', () => {
+    fixture = TestBed.createComponent(NewLayoutComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    subject.menuType = MenuType.Home;
+    expect(subject.title).toEqual('');
+  });
 });

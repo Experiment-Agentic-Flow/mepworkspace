@@ -12,7 +12,6 @@ import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolb
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { SharedSettingsFeatureModule } from  '@hcworkspace/shared/settings/feature';
 
 @NgModule({
   imports: [
@@ -25,7 +24,6 @@ import { SharedSettingsFeatureModule } from  '@hcworkspace/shared/settings/featu
     TranslocoModule,
     DxPopupModule,
     FeatureToggleModule,
-    SharedSettingsFeatureModule,
     DxScrollViewModule,
     DxContextMenuModule,
     NgbTooltipModule
