@@ -54,7 +54,7 @@ export class EstimateListComponent implements OnInit, OnDestroy {
   translationEstimates: any;
   alive = true;
   scheduledItemsFlag = false;
-  newApplicationNavigationEnabledFlag = false;
+  featureNewEstimates = false;
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isPopupCreated: boolean;
@@ -85,8 +85,8 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     this.stateService.featureScheduleItems$.pipe(takeWhile(() => this.alive)).subscribe((flagSet) => {
       this.scheduledItemsFlag = flagSet;
     });
-    this.stateService.featureNewApplicationNavigation$.pipe(takeWhile(() => this.alive)).subscribe((flagSet) => {
-      this.newApplicationNavigationEnabledFlag = flagSet;
+    this.stateService.featureNewEstimates$.pipe(takeWhile(() => this.alive)).subscribe((flagSet) => {
+      this.featureNewEstimates = flagSet;
     });
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
@@ -147,7 +147,7 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     this.estimateViewModel = new EstimateViewModel(this.user);
     this.estimatesFacade.setEstimateCreatePopupVisibleStatus(true);
     this.isCreateEstimatePopupVisible$ = this.estimatesFacade.estimateCreatePopupVisibleStatus$;
-    if(this.newApplicationNavigationEnabledFlag){
+    if(this.featureNewEstimates){
       console.log("dialog new");
       this.isNewPopupCreated = true;
     } else{

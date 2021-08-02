@@ -99,15 +99,29 @@
           <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
             <label class="theme-input-label">{{ t('measurementUnits') }}</label>
             <div>
-              <input type="radio" class="measurements-units-input" value="imperial" formControlName="measurementUnits">
-              <label id="measurementUnitsLabel" class="theme-input-label" for="imperial">{{ t('imperialMeasurementUnits') }}</label>
-           </div>
-
-           <div>
-              <input type="radio" class="measurements-units-input" value="metric" formControlName="measurementUnits">
-              <label id="measurementUnitsLabel" class="theme-input-label" for="metric">{{ t('metricMeasurementUnits') }}</label>
-           </div>
-
+              <input
+                type="radio"
+                class="measurements-units-input"
+                value="imperial"
+                formControlName="measurementUnits"
+                [(ngModel)]="selectedMeasuringUnit"
+              />
+              <label id="measurementUnitsLabel" class="theme-input-label" for="imperial">{{
+                t('imperialMeasurementUnits')
+              }}</label>
+            </div>
+            <div>
+              <input
+                type="radio"
+                class="measurements-units-input"
+                value="metric"
+                formControlName="measurementUnits"
+                [(ngModel)]="selectedMeasuringUnit"
+              />
+              <label id="measurementUnitsLabel" class="theme-input-label" for="metric">{{
+                t('metricMeasurementUnits')
+              }}</label>
+            </div>
 
           </div>
         </form>
