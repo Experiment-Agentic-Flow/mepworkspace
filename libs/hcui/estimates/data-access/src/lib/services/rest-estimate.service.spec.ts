@@ -14,13 +14,9 @@ describe('RestEstimateService', () => {
   const config: EstimatesConfig = <any>{};
 
   beforeEach(() => {
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        RestEstimateService,
-        { provide: EstimatesConfig, useFactory: () => config }
-      ]
+      providers: [RestEstimateService, { provide: EstimatesConfig, useFactory: () => config }],
     });
 
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -42,11 +38,11 @@ describe('RestEstimateService', () => {
       const subject = TestBed.inject(RestEstimateService);
 
       const emissions = [];
-      subject.getEstimate('estimate-id').subscribe(e => emissions.push(e));
+      subject.getEstimate('estimate-id').subscribe((e) => emissions.push(e));
 
       const req = httpTestController.expectOne({
         url: 'http://service/estimates/estimate/estimate-id',
-        method: 'GET'
+        method: 'GET',
       });
 
       req.flush({ id: 'estimate-id' });
@@ -62,28 +58,30 @@ describe('RestEstimateService', () => {
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(RestEstimateService);
 
-      const emissions = []
-      subject.getEstimates().subscribe(e => emissions.push(e));
+      const emissions = [];
+      subject.getEstimates().subscribe((e) => emissions.push(e));
 
       const req = httpTestController.expectOne({
         url: 'http://service/estimates/estimate/list',
-        method: 'GET'
+        method: 'GET',
       });
 
-      req.flush([<any>{id: 'id1'}]);
+      req.flush([<any>{ id: 'id1' }]);
 
-      expect(emissions[0]).toEqual([<any>{id: 'id1'}]);
+      expect(emissions[0]).toEqual([<any>{ id: 'id1' }]);
     });
   });
 
   describe('getUOMList', () => {
     it('should return UOM list', () => {
-      const expectedList: UOMLookups[] = [{
-        'Name': 'US customary units (feet, inches)'
-      }, {
-
-        'Name': 'Metric (centimeters, meters)'
-      }];
+      const expectedList: UOMLookups[] = [
+        {
+          Name: 'US customary units (feet, inches)',
+        },
+        {
+          Name: 'Metric (centimeters, meters)',
+        },
+      ];
       const subject = TestBed.inject(RestEstimateService);
 
       const result = subject.getUOMList();
@@ -101,11 +99,11 @@ describe('RestEstimateService', () => {
 
       const emissions = [];
       const featureScheduleItems = true;
-      subject.createEstimate(<Estimate>{ id: 'estimate-id' }, featureScheduleItems).subscribe(e => emissions.push(e));
+      subject.createEstimate(<Estimate>{ id: 'estimate-id' }, featureScheduleItems).subscribe((e) => emissions.push(e));
 
       const req = httpTestController.expectOne({
         url: 'http://service/estimates/estimate?copyJobItems=false',
-        method: 'POST'
+        method: 'POST',
       });
       req.flush({ id: 'estimate-id' });
 
@@ -120,11 +118,11 @@ describe('RestEstimateService', () => {
 
       const emissions = [];
       const featureScheduleItems = false;
-      subject.createEstimate(<Estimate>{ id: 'estimate-id' }, featureScheduleItems).subscribe(e => emissions.push(e));
+      subject.createEstimate(<Estimate>{ id: 'estimate-id' }, featureScheduleItems).subscribe((e) => emissions.push(e));
 
       const req = httpTestController.expectOne({
         url: 'http://service/estimates/estimate?copyJobItems=true',
-        method: 'POST'
+        method: 'POST',
       });
       req.flush({ id: 'estimate-id' });
 
@@ -137,13 +135,15 @@ describe('RestEstimateService', () => {
       [RestEstimateService],
       (service: RestEstimateService) => {
         config.drawingsURI = 'http://www.drawings.com';
+        const estimateId = 'estimate-id';
+        service.getFirstDrawingForEstimate(estimateId).subscribe();
 
-        service.getFirstDrawingForEstimate('estimate-id').subscribe();
-
-        httpTestingController.expectOne({
-          url: 'http://www.drawings.com/drawing/list/estimate-id/1',
-          method: 'GET'
+        const testRequest = httpTestingController.expectOne({
+          url: config.drawingsURI + '/drawing/list/' + estimateId + '/1',
+          method: 'GET',
         });
+
+        expect(testRequest.request.url).toEqual(config.drawingsURI + '/drawing/list/' + estimateId + '/1');
       }
     ));
 
@@ -160,8 +160,8 @@ describe('RestEstimateService', () => {
             a: {
               url: 'http://www.drawings.com/drawing/list/estimate-id/1',
               method: 'GET',
-              value: [{ id: 'first-drawing-id' }]
-            }
+              value: [{ id: 'first-drawing-id' }],
+            },
           }
         );
 
@@ -193,7 +193,7 @@ describe('RestEstimateService', () => {
       const service: RestEstimateService = TestBed.inject(RestEstimateService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const est = new DuplicateEstimateViewModel('id1','estimator1','en');
+      const est = new DuplicateEstimateViewModel('id1', 'estimator1', 'en');
 
       config.estimateURI = 'http://service/estimates/estimate';
 
@@ -211,13 +211,13 @@ describe('RestEstimateService', () => {
       const service: RestEstimateService = TestBed.inject(RestEstimateService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const duplicatedEstimate = new DuplicateEstimateViewModel('id1','estimator1','en');
+      const duplicatedEstimate = new DuplicateEstimateViewModel('id1', 'estimator1', 'en');
 
       config.estimateURI = 'http://service/estimates/estimate';
 
       let estimate: Estimate;
 
-      service.duplicateEstimate(duplicatedEstimate).subscribe(result => estimate = result);
+      service.duplicateEstimate(duplicatedEstimate).subscribe((result) => (estimate = result));
 
       const testRequest = httpTestingController.expectOne(config.estimateURI + '/duplicate', null);
 
@@ -256,7 +256,7 @@ describe('RestEstimateService', () => {
 
       let drawingViews: DrawingView[];
 
-      service.getThumbNails(payload).subscribe(result => drawingViews = result);
+      service.getThumbNails(payload).subscribe((result) => (drawingViews = result));
 
       const testRequest = httpTestingController.expectOne(config.drawingsURI + '/drawing/list', null);
 
@@ -291,7 +291,7 @@ describe('RestEstimateService', () => {
       config.estimateURI = 'http://service/estimates/estimate';
       let deleteStatus: boolean;
 
-      service.deleteEstimate(estimateId).subscribe(result => deleteStatus = result);
+      service.deleteEstimate(estimateId).subscribe((result) => (deleteStatus = result));
 
       const testRequest = httpTestingController.expectOne(config.estimateURI + '/' + estimateId, null);
       testRequest.flush(estimateId);
@@ -325,7 +325,7 @@ describe('RestEstimateService', () => {
         region: 'US',
         industry: DiscriminatorIndustry.Mechanical,
         status: draft,
-        contentLanguage: 'en'
+        contentLanguage: 'en',
       };
 
       const estimates = [est];
@@ -366,14 +366,14 @@ describe('RestEstimateService', () => {
         region: 'US',
         industry: DiscriminatorIndustry.Mechanical,
         status: draft,
-        contentLanguage: 'en'
+        contentLanguage: 'en',
       };
 
       const estimates = [estimate];
       config.estimateURI = 'http://service/estimates/estimate';
       let resultingEstimates: Estimate[];
 
-      service.saveEstimates(estimates).subscribe(result => resultingEstimates = result);
+      service.saveEstimates(estimates).subscribe((result) => (resultingEstimates = result));
 
       const testRequest = httpTestingController.expectOne(config.estimateURI, null);
       const expected = <any>{ payload: estimates };
@@ -408,7 +408,7 @@ describe('RestEstimateService', () => {
 
       let savingResult: any;
 
-      service.saveConfigureMaterialsandItemsSeed().subscribe(result => savingResult = result);
+      service.saveConfigureMaterialsandItemsSeed().subscribe((result) => (savingResult = result));
 
       const testRequest = httpTestingController.expectOne(config.systemURI + '/setupTenantSystems', null);
 
