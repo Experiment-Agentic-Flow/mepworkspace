@@ -6,8 +6,11 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { of, EMPTY } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 describe('ItemManagerStateService', () => {
+  const mepAuthenticateFacadeStub = <any>{token$: EMPTY};
+
   const licenseFacade = {
     featureFlagData$: of()
   }
@@ -27,6 +30,7 @@ describe('ItemManagerStateService', () => {
     TestBed.configureTestingModule({
       providers: [ItemManagerStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub},
         { provide: ContentProviderFactory, useValue: {} },
         { provide: ApplicationSettingsFacade, useFactory: () =>  appSettingsFacadeStub },
         { provide: EstimatesFacade, useFactory: () =>  estimateFacadeStub },
@@ -42,9 +46,9 @@ describe('ItemManagerStateService', () => {
         expect(subject.importFavourites$).toBeObservable(hot('a', { a: value }));
       })
     );
-  }); 
-  
-  describe('clearSelectedEstimate', () => {    
+  });
+
+  describe('clearSelectedEstimate', () => {
       it(`should call clearSelectedEstimate on the estimate facade`, () => {
         const subject = TestBed.inject(ItemManagerStateService);
         const estimatesStub = TestBed.inject(EstimatesFacade);
@@ -52,8 +56,17 @@ describe('ItemManagerStateService', () => {
         const facadeSpy = spyOn(estimatesStub, 'clearSelectedEstimate');
 
         subject.clearSelectedEstimate();
-        
+
         expect(facadeSpy).toHaveBeenCalled();
       });
     });
-  });  
+
+    it('ngOnDestroy: should set alive to false ', () => {
+      const service: ItemManagerStateService = TestBed.inject(ItemManagerStateService);
+      service.alive = true;
+
+      service.ngOnDestroy();
+
+      expect(service.alive).toEqual(false);
+    });
+  });

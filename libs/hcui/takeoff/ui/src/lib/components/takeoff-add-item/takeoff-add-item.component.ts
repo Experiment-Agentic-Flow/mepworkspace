@@ -220,6 +220,10 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
     this.deleteAssemblyItemClicked.emit(assemblyItem);
   }
 
+  onSliderOpen(){
+    this.itemQuantity?.setFocus();
+  }
+
   get sizeString(): string {
     if (
       this.viewType === ContentViewType.Swiss ||
