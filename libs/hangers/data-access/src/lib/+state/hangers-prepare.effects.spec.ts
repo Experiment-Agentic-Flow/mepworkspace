@@ -206,31 +206,31 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     );
   });
 
-  it('PollUploadModelStatus should dispatch PollUploadModelStatus', () => {
-    // Arrange
-    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
-    const controller = TestBed.inject<ClientController>(ClientController);
-    const store = TestBed.inject<Store<HangersState>>(Store);
+  // it('PollUploadModelStatus should dispatch PollUploadModelStatus', () => {
+  //   // Arrange
+  //   const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+  //   const controller = TestBed.inject<ClientController>(ClientController);
+  //   const store = TestBed.inject<Store<HangersState>>(Store);
 
-    const spyDispatch = spyOn(store, 'dispatch');
+  //   const spyDispatch = spyOn(store, 'dispatch');
 
-    spyOn(controller, 'isAvailable').and.callFake(() => true);
-    spyOn(controller, 'getTransferStatus').and.returnValue({ returnCode: ReturnCodes.InProgress, status: 'Progress' });
+  //   spyOn(controller, 'isAvailable').and.callFake(() => true);
+  //   spyOn(controller, 'getTransferStatus').and.returnValue({ returnCode: ReturnCodes.InProgress, status: 'Progress' });
 
-    // Act
-    actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
+  //   // Act
+  //   actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
 
-    // Assert
-    expect(effects.pollUploadModelStatus).toBeObservable(
-      hot('-a', {
-        a: prepareActions.PollUploadModelStatusProgress({ status: 'Progress' }),
-      })
-    );
-    jasmine.clock().tick(500);
-    effects.pollUploadModelStatus.subscribe(() =>
-      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollUploadModelStatus())
-    );
-  });
+  //   // Assert
+  //   expect(effects.pollUploadModelStatus).toBeObservable(
+  //     hot('-a', {
+  //       a: prepareActions.PollUploadModelStatusProgress({ status: 'Progress' }),
+  //     })
+  //   );
+  //   jasmine.clock().tick(500);
+  //   effects.pollUploadModelStatus.subscribe(() =>
+  //     expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollUploadModelStatus())
+  //   );
+  // });
 
   it('PollUploadModelStatus should dispatch PrepareDistributionFailure - Message Handler available and Transfer Status is Failed', () => {
     // Arrange
