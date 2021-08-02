@@ -3,7 +3,7 @@
     <div class="dx-field-label" [ngClass]="{ 'text-disabled': disciplines.length === 1 }">
       {{ t('filters.discipline') }}
     </div>
-    <div *ngIf="currentDiscipline" class="dx-field-value">
+    <div class="dx-field-value">
       <dx-select-box
         [disabled]="disciplines.length === 1 || disabledFilters"
         #discipline
@@ -14,7 +14,7 @@
         [dataSource]="disciplines"
         displayExpr="name"
         valueExpr="name"
-        [value]="currentDiscipline.name"
+        [value]="currentDiscipline?.name"
         [searchMode]="searchModeOption"
         searchExpr="name"
         [searchTimeout]="searchTimeoutOption"
