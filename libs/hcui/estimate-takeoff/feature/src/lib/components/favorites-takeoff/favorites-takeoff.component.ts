@@ -141,6 +141,10 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.toggleManageWbsSlider(isOpened);
   }
 
+  onSizeChanged(sizeId) {
+    this.estimateTakeoffFacade.setSelectedLineItemSize(sizeId);
+  }
+
   ngOnDestroy(): void {
     this.alive = false;
   }
