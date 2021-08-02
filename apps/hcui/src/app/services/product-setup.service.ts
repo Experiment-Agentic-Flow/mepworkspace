@@ -6,7 +6,7 @@ import { DOCUMENT } from '@angular/common';
 })
 export class ProductSetupService {
 
-  constructor(@Inject(DOCUMENT) private document: HTMLDocument) {}
+  constructor() {}
 
   getHeaderIcon(isMenuHidden: boolean): string {
     const logo = isMenuHidden ? './assets/images/Estimation-MEP-logo.svg' : '../assets/images/blueMidBkg_logoOnly.svg';
