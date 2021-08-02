@@ -39,7 +39,7 @@ export class WorkBreakdownSelectionComponent implements OnInit, OnChanges {
       forestId: null,
       deleted: false,
     };
-    let existingWbs = this.items.find((item) => item.nodeName === nameTrimmed);
+    const existingWbs = this.items.find((item) => item.nodeName === nameTrimmed);
     if (existingWbs) {
       this.selectedItem = existingWbs;
       this.wbsNgSelect.close();
@@ -54,7 +54,7 @@ export class WorkBreakdownSelectionComponent implements OnInit, OnChanges {
     if (nodeEvent != null) {
       if (this.items.find((item) => item.nodeName === nodeEvent.nodeName)) {
         this.items = this.sortItems(this.items);
-        let wbsSelected = this.wbsNgSelect.itemsList.items.find((item) => item.label === nodeEvent.nodeName);
+        const wbsSelected = this.wbsNgSelect.itemsList.items.find((item) => item.label === nodeEvent.nodeName);
         this.wbsNgSelect.select(wbsSelected);
       } else {
         //when a new wbs is created, the items list is sorted alphabetically
