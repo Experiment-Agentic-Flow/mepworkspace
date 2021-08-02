@@ -51,7 +51,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
 
-    component.isFormSubmitted$ = of(false);
+    component.isFormSubmitted = false;
     component.featureWbs = false;
     component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
     component.itemDetails = mockItemDetailsComponent;
@@ -88,7 +88,7 @@ describe('TakeoffAddCustomItemComponent', () => {
   it('should call clearForm onOpen', () => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
-    component.isFormSubmitted$ = of(false);
+    component.isFormSubmitted = false;
     component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
 
     fixture.detectChanges();
@@ -277,7 +277,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     const clearSpy = spyOn(component, 'clearForm').and.callFake(() => { });
     const quantityEditedSpy = spyOn(component, 'onQuantityEdited');
     const measureTypeSpy = spyOn(component, 'onMeasureTypeChanged');
-    component.isFormSubmitted$ = of(true);
+    component.isFormSubmitted = true;
 
     component.alive = true;
     component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
@@ -365,7 +365,7 @@ describe('TakeoffAddCustomItemComponent', () => {
   it('should add wbs control when featureWbs is true', () => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
-    component.isFormSubmitted$ = of(false);
+    component.isFormSubmitted = false;
     component.featureWbs = true;
     fixture.detectChanges();
 
@@ -375,7 +375,7 @@ describe('TakeoffAddCustomItemComponent', () => {
   it('should not add wbs control when featureWbs is false', () => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
-    component.isFormSubmitted$ = of(false);
+    component.isFormSubmitted = false;
     component.featureWbs = false;
     fixture.detectChanges();
 
@@ -386,7 +386,7 @@ describe('TakeoffAddCustomItemComponent', () => {
   it('should update quantity and emit formUpdated on onQuantityEdited()', () => {
     const fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     const component = fixture.componentInstance;
-    component.isFormSubmitted$ = of(false);
+    component.isFormSubmitted = false;
     fixture.detectChanges();
 
     const price = 0;
@@ -722,7 +722,7 @@ describe('TakeoffAddCustomItemComponent', () => {
   it('should check for item optional fields in form', () => {
     const fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     const component = fixture.componentInstance;
-    component.isFormSubmitted$ = of(false);
+    component.isFormSubmitted = false;
     fixture.detectChanges();
     component.itemQuantity = mockItemQuantityComponent;
 
@@ -759,7 +759,7 @@ describe('TakeoffAddCustomItemComponent', () => {
   it('should check for item required fields in form', () => {
     const fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     const component = fixture.componentInstance;
-    component.isFormSubmitted$ = of(false);
+    component.isFormSubmitted = false;
     fixture.detectChanges();
 
     component.onFormSubmit();

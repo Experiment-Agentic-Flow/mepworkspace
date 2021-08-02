@@ -2,6 +2,7 @@ import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  applicationId: "livecount-next",
   production: true,
   productId: '2b3c583c-73ce-4470-9cb5-97f3f533c781',
   tpassUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep-workspace-livecount-prod&response_type=code&redirect_uri=',

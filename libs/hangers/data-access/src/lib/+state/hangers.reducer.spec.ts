@@ -4,37 +4,33 @@
 
 import { initialHangersState, hangersReducer } from './hangers.reducer';
 import * as initActions from './hangers-initialize.actions';
+import * as statusActions from './hangers-status.actions';
+import * as startActions from './hangers-start.actions';
 import { Table } from '../models/table.model';
 
 describe('ReducerTests', () => {
   it('InitDistributionSuccess reducer test', () => {
     // Arrange
-    const expectedAccessToken = 'dummy-access-token';
-    const expectedSessionId = 'dummy-session-Id';
     const expectedDistributionKey = 'dummy-distribution-key';
     const expectedPlatformURL = 'dummy-platform-url';
     const action = initActions.InitDistributionSuccess({
-      accessToken: 'dummy-access-token',
-      sessionId: 'dummy-session-Id',
       distributionKey: 'dummy-distribution-key',
-      platformURL: 'dummy-platform-url'
+      platformURL: 'dummy-platform-url',
     });
 
     // Act
     const newState = hangersReducer(initialHangersState, action);
 
     // Assert
-    expect(newState.accessToken).toBe(expectedAccessToken);
-    expect(newState.sessionId).toBe(expectedSessionId);
     expect(newState.distributionKey).toBe(expectedDistributionKey);
     expect(newState.platformURL).toBe(expectedPlatformURL);
   });
 
   it('InitPreferencesSuccess reducer test', () => {
     // Arrange
-    const expectedDistributionPreferences = {equalDistances:false, distanceFromFitting:250, tableId:''};
+    const expectedDistributionPreferences = { equalDistances: false, distanceFromFitting: 250, tableId: '' };
     const action = initActions.InitPreferencesSuccess({
-      distributionPreferences: {equalDistances:false, distanceFromFitting:250, tableId:''}
+      distributionPreferences: { equalDistances: false, distanceFromFitting: 250, tableId: '' },
     });
 
     // Act
@@ -47,16 +43,16 @@ describe('ReducerTests', () => {
   it('InitTableSuccess reducer test', () => {
     // Arrange
     const expectedTable = {
-      id : '',
+      id: '',
       presetName: '',
-      distributionDimensionsList: null
-    }
+      distributionDimensionsList: null,
+    };
     const action = initActions.InitTableSuccess({
       table: {
-        id : '',
+        id: '',
         presetName: '',
-        distributionDimensionsList: null
-      }
+        distributionDimensionsList: null,
+      },
     });
 
     // Act
@@ -68,13 +64,9 @@ describe('ReducerTests', () => {
 
   it('InitTablesSuccess reducer test', () => {
     // Arrange
-    const expectedTables: Table[] = [{id : '',
-    presetName: '',
-    distributionDimensionsList: null}];
+    const expectedTables: Table[] = [{ id: '', presetName: '', distributionDimensionsList: null }];
     const action = initActions.InitTablesSuccess({
-      tables: [{id : '',
-      presetName: '',
-      distributionDimensionsList: null}]
+      tables: [{ id: '', presetName: '', distributionDimensionsList: null }],
     });
 
     // Act
@@ -88,7 +80,7 @@ describe('ReducerTests', () => {
     // Arrange
     const expectedValidSelection = true;
     const action = initActions.UpdateValidSelection({
-      validSelection: true
+      validSelection: true,
     });
 
     // Act
@@ -96,5 +88,41 @@ describe('ReducerTests', () => {
 
     // Assert
     expect(newState.validSelection).toBe(expectedValidSelection);
+  });
+
+  it('PollDistributionSuccess reducer test', () => {
+    // Arrange
+    const progressStatus = 'Succeded';
+    const action = statusActions.PollDistributionSuccess();
+
+    // Act
+    const newState = hangersReducer(initialHangersState, action);
+
+    // Assert
+    expect(newState.progressStatus).toBe(progressStatus);
+  });
+
+  it('PollDistributionSuccess reducer test', () => {
+    // Arrange
+    const progressStatus = 'Poll';
+    const action = startActions.StartDistributionSuccess();
+
+    // Act
+    const newState = hangersReducer(initialHangersState, action);
+
+    // Assert
+    expect(newState.progressStatus).toBe(progressStatus);
+  });
+
+  it('PollDistributionSuccess reducer test', () => {
+    // Arrange
+    const progressStatus = 'Canceled';
+    const action = statusActions.PollDistributionCanceled();
+
+    // Act
+    const newState = hangersReducer(initialHangersState, action);
+
+    // Assert
+    expect(newState.progressStatus).toBe(progressStatus);
   });
 });
