@@ -3,7 +3,7 @@ import * as annotationsActions from '@hcworkspace/shared/annotations/data-access
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as MccaActions from '@hcworkspace/hcui/mcaa/data-access';
 import * as OrchestrationAction from './orchestration.actions';
-import * as SettingsAction from '@hcworkspace/shared/settings/data-access';
+import * as UserSettingsActions from '@hcworkspace/shared/user-settings/data-access';
 import * as SymbolPointsAction from '@hcworkspace/shared/symbol-points/data-access';
 import * as ScalesAction from '@hcworkspace/shared/scales/data-access';
 
@@ -37,7 +37,7 @@ export const initialState: OrchestrationState = {
     },
     {
       flag: 'TruEst_LC_Settings',
-      action: SettingsAction.LoadSelectedSymbolPointIds(),
+      action: SymbolPointsAction.loadSelectedSymbolPointIds(),
       isExecuted: false,
     }, 
     {
@@ -58,6 +58,11 @@ export const initialState: OrchestrationState = {
     {
       flag: 'TruEst_Dev_BaseWBS',
       action: WbsActions.loadWbsReferenceData(),
+      isExecuted: false,
+    },
+    {
+      flag: 'TruEst_LC_Settings',
+      action: UserSettingsActions.LoadUserSettings(),
       isExecuted: false,
     },
   ],
