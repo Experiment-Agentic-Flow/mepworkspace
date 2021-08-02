@@ -312,7 +312,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
             await browser.sleep(2500);
             await _estimatesHelper.createNewEstimate(testEstimate);
-            await _drawingsPage.ClickNextBeginTakeoffButton();
+            await _drawingsPage.ClickContinueWithoutDrawingsLink();
             await _estimateTakeoffPage.clickSearchButton();
             await _searchItemHelper.SearchAndAddTakeoffItem(SearchItemUSMechanical.ItemDescription, 1, SearchItemUSMechanical.Quantity, undefined, SearchItemUSMechanical.Size);
             await _takeoffItemSliderPage.ClickCommitButton();

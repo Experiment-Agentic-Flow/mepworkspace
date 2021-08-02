@@ -37,6 +37,7 @@ export class EstimateTakeoffPage {
     createAndTakeoffSliderPanel = element(by.id('customItemSidePanel'));
     customItemGrid = element(by.id('mepGrid'));
     auditTrailButton = element(by.id('estimateTakeoffAuditTrail'));
+    favouritesButton = element(by.id('favoritesTakeoff'));
     customItemButton = element(by.id('estimateTakeoffCustomItem'));
     searchButton = element(by.id('estimateTakeoffSearch'));
     takeoffButton = element(by.id('add-search-item'));
@@ -58,6 +59,10 @@ export class EstimateTakeoffPage {
 
     async clickSearchButton(): Promise<void> {
         await new EventHandler().Click(this.searchButton);
+    }
+
+    async clickFavouritesButton(): Promise<void> {
+        await new EventHandler().Click(this.favouritesButton);
     }
 
     async clickTakeoffButton(): Promise<void> {

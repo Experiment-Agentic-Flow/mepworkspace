@@ -747,7 +747,7 @@ describe('Custom item in full screen takeoff', () => {
     });
 
     it('verify navigation to new fullscreen takeoff page for without drawings', async () => {
-      await _drawingsPage.ClickNextBeginTakeoffButton();
+      await _drawingsPage.ClickContinueWithoutDrawingsLink();
       expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimate-takeoff/audit-trail');
     });
 
