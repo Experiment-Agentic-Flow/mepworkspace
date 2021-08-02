@@ -5,11 +5,10 @@ import { Site } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { EMPTY, of } from 'rxjs';
-import * as dialog from 'devextreme/ui/dialog';
-
 import { SitesPanelComponent } from './sites-panel.component';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { StateService } from '../application-services/state.service';
+import { TrimbleInputFieldComponent } from 'libs/ui-common/src/lib/components/trimble-input-field/trimble-input-field.component';
 
 describe('SitesPanelComponent', () => {
   let component: SitesPanelComponent;
@@ -101,6 +100,18 @@ describe('SitesPanelComponent', () => {
     langChanges$: of(),
   };
 
+  const confirmationDialogStub: ConfirmationDialog = <any>{
+    deleteConfirmation()  {
+      return { afterClosed$: of(undefined)}
+    },
+    quitCreateConfirmation(){
+      return { afterClosed$: of(undefined)}
+    },
+    quitEditConfirmation(){
+      return { afterClosed$: of(undefined)}
+    },
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SitesPanelComponent, SliderPanelStub],
@@ -109,6 +120,7 @@ describe('SitesPanelComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useValue: sitesStateServiceStub },
+        { provide: ConfirmationDialog, useFactory: () => confirmationDialogStub },
       ],
     }).compileComponents();
   });
@@ -537,13 +549,11 @@ describe('SitesPanelComponent', () => {
     expect(result).toEqual('test');
   });
 
-  it('onDelete should not emit delete action when there is a promise of false returned by the confirmation dialog', fakeAsync(() => {
-    const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-      show() {
-        return Promise.resolve(false);
-      },
-    });
+  it('onDelete should not emit delete action when false is returned by the confirmation dialog', fakeAsync(() => {
+    const confirmationDialog = TestBed.inject(ConfirmationDialog);
+    const deleteSpy = spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({afterClosed$: of(false)});
     const mockSelectedSite: Site = testSite;
+
     spyOn(component.deleteSite, 'emit');
     component.selectedSite = mockSelectedSite;
     fixture.detectChanges();
@@ -551,16 +561,14 @@ describe('SitesPanelComponent', () => {
     component.onDelete();
     tick(1000);
 
-    expect(confirmSpy).toHaveBeenCalled();
+    expect(deleteSpy).toHaveBeenCalled();
     expect(component.deleteSite.emit).toHaveBeenCalledTimes(0);
   }));
 
-  it('onDelete should emit delete action when there is a promise of true returned by the custom dialog', fakeAsync(() => {
-    const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-      show() {
-        return Promise.resolve(true);
-      },
-    });
+  it('onDelete should emit delete action when true is returned by the custom dialog', fakeAsync(() => {
+    const confirmationDialog = TestBed.inject(ConfirmationDialog);
+    const deleteSpy = spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
+    
     const mockSelectedSite: Site = testSite;
     spyOn(component.deleteSite, 'emit');
     component.selectedSite = mockSelectedSite;
@@ -569,7 +577,7 @@ describe('SitesPanelComponent', () => {
     component.onDelete();
     tick(1000);
 
-    expect(confirmSpy).toHaveBeenCalled();
+    expect(deleteSpy).toHaveBeenCalled();
     expect(component.deleteSite.emit).toHaveBeenCalledWith(mockSelectedSite.id);
   }));
 
@@ -755,73 +763,78 @@ describe('SitesPanelComponent', () => {
     expect(result).toBeFalsy();
   });
 
-  using.cases([true], [false]).it(
-    'dialogResult should set isEdit when siteForm is changed and dialog result is true',
-    fakeAsync((isEditStatus) => {
+  describe('dialogResult', () => {
+    using.cases([true], [false]).it(
+      'should set isEdit when siteForm is changed and dialog result is true',
+      fakeAsync((isEditStatus) => {
+        const confirmationDialog = TestBed.inject(ConfirmationDialog);
+        component.siteForm.markAsDirty();
+        component.siteForm.markAsTouched();
+        component.isEdit = isEditStatus;
+        fixture.detectChanges();
+        
+        let confirmSpy;
+        if (isEditStatus){
+          confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({afterClosed$: of(true)});
+          }
+          else{
+          confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(true)});
+        }
+
+        component.dialogResult(() => {}, isEditStatus);
+        tick(1000);
+
+        expect(confirmSpy).toHaveBeenCalled();
+        expect(component.isEdit).toEqual(isEditStatus);
+      })
+    );
+
+    it('should call updateChangedObject with false when siteForm is changed and dialog result is true', fakeAsync(() => {
+      const confirmationDialog = TestBed.inject(ConfirmationDialog);
       component.siteForm.markAsDirty();
       component.siteForm.markAsTouched();
+      
+      spyOn(component, 'updateChangedObject');
       fixture.detectChanges();
-      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-        show() {
-          return Promise.resolve(true);
-        },
-      });
+      
+      const confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(true)});
 
-      component.dialogResult(() => {}, isEditStatus);
+      component.dialogResult(() => {}, true);
       tick(1000);
 
       expect(confirmSpy).toHaveBeenCalled();
-      expect(component.isEdit).toEqual(isEditStatus);
-    })
-  );
+      expect(component.updateChangedObject).toHaveBeenCalledTimes(1);
+      expect(component.updateChangedObject).toHaveBeenCalledWith(false);
+    }));
 
-  it('dialogResult should call updateChangedObject with false when siteForm is changed and dialog result is true', fakeAsync(() => {
-    component.siteForm.markAsDirty();
-    component.siteForm.markAsTouched();
-    spyOn(component, 'updateChangedObject');
-    fixture.detectChanges();
-    const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-      show() {
-        return Promise.resolve(true);
-      },
-    });
+    it('should set selected site with data from the form when siteForm is changed and dialog result is false', fakeAsync(() => {
+      const confirmationDialog = TestBed.inject(ConfirmationDialog);
+      component.siteForm.markAsDirty();
+      component.siteForm.markAsTouched();
+      const mockSelectedSite: Site = testSite;
+      component.siteForm.patchValue(mockSelectedSite);
+      fixture.detectChanges();
+      
+      const confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(false)});
 
-    component.dialogResult(() => {}, true);
-    tick(1000);
 
-    expect(confirmSpy).toHaveBeenCalled();
-    expect(component.updateChangedObject).toHaveBeenCalledTimes(1);
-    expect(component.updateChangedObject).toHaveBeenCalledWith(false);
-  }));
-
-  it('dialogResult should set selected site with data from the form when siteForm is changed and dialog result is false', fakeAsync(() => {
-    component.siteForm.markAsDirty();
-    component.siteForm.markAsTouched();
-    const mockSelectedSite: Site = testSite;
-    component.siteForm.patchValue(mockSelectedSite);
-    fixture.detectChanges();
-    const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-      show() {
-        return Promise.resolve(false);
-      },
-    });
-
-    component.dialogResult(() => {}, true);
-    tick(1000);
-
-    expect(confirmSpy).toHaveBeenCalled();
-    expect(component.selectedSite).toEqual(mockSelectedSite);
-  }));
-
-  using.cases([true], [false]).it(
-    'dialogResult should set isEdit when site form is not changed',
-    fakeAsync((isEditStatus) => {
-      component.dialogResult(() => {}, isEditStatus);
+      component.dialogResult(() => {}, true);
       tick(1000);
 
-      expect(component.isEdit).toEqual(isEditStatus);
-    })
-  );
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(component.selectedSite).toEqual(mockSelectedSite);
+    }));
+
+    using.cases([true], [false]).it(
+      'should set isEdit when site form is not changed',
+      fakeAsync((isEditStatus) => {
+        component.dialogResult(() => {}, isEditStatus);
+        tick(1000);
+
+        expect(component.isEdit).toEqual(isEditStatus);
+      })
+    );
+  });
   
   it('onSelectedCountryChanged should set the selectedCountry with all detail when country code exist on accepted list', () => {
     const translocoService = TestBed.inject(TranslocoService);
