@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ItemListGridColumnDefinition } from './item-list-grid-column-definition';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { ItemListQuantityIsCellTemplateComponent } from '../templates/item-list-quantity-is-cell-template.component';
 
 describe('ItemListGridColumnDefinition', () => {
   beforeEach(() => {
@@ -90,6 +91,10 @@ describe('ItemListGridColumnDefinition', () => {
         propertyName: 'quantityIs',
         expected: {
           dataField: 'quantityIs',
+          customCellTemplate: {
+            templateName: 'itemListQuantityIsTemplate',
+            component: ItemListQuantityIsCellTemplateComponent,
+          },
           allowEditing: false,
           width: 'auto'
         },
