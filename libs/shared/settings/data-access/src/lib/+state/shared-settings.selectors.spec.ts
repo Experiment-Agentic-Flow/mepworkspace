@@ -43,9 +43,9 @@ describe('SharedSettingsDataAccess Selectors', () => {
     expect(result).not.toBeNull();
   });
 
-  it('should call getCanvasSettings and assign default data', () => {
+  it('should call getCanvasSettings when user app settings is null or undefined', () => {
     const result = sharedSettingsQuery.getCanvasSettings(storeStateNotLoaded);
-    expect(result).toEqual({ verticalLength: '', adderValue: 0, showOnCanvas: true });
+    expect(result).toBeUndefined();
   });
 
   it('getPolarSettings should return the polarSettings data', () => {
@@ -53,9 +53,9 @@ describe('SharedSettingsDataAccess Selectors', () => {
     expect(result).not.toBeNull();
   });
 
-  it('should call getPolarSettings and assign default data', () => {
+  it('should call getPolarSettings when user app settings is null or undefined', () => {
     const result = sharedSettingsQuery.getPolarSettings(storeStateNotLoaded);
-    expect(result).toEqual({ polarCountEnabled: false, angleInterval: 45 });
+    expect(result).toBeUndefined();
   });
 
   it("getSelectedSymbolPointIds should return all selected symbol IDs", () => {
