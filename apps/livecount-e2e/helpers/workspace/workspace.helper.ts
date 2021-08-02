@@ -12,16 +12,22 @@ export class WorkspaceHelper {
   BrowserWaitHelper: BrowserWaitHelper;
 
   public async DefineWorkspaceOnCreation(type, workspaceName?, scale?) {
+    await browser.sleep(1000);
+
     switch (type) {
       case 'default':
         break;
       case 'custom':
-        await this.WorkspacePage.sendKeysCreateWorkspaceNameField(workspaceName);
-        await this.WorkspacePage.selectScaleCreateWorkspaceScaleDropdown(scale);
+        await this.WorkspacePage.SendKeysCreateWorkspaceNameField(workspaceName);
+        await browser.sleep(500);
+        await this.WorkspacePage.ClickCreateWorkspaceScaleField();
+        await this.WorkspacePage.SelectScaleCreateWorkspaceScaleDropdown(scale);
         break;
       default:
         console.log('workspace type is invalid' + type);
-    }
+    };
+
     await this.WorkspacePage.ClickCreateWorkspaceSaveButton();
-  }
+  };
+  
 } // end WorkspaceHelper
