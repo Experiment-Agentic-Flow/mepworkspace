@@ -118,5 +118,12 @@ button.theme-input-icon {
         }
       }
     }
+    &:not(:checked):hover {
+      + .theme-radio-label {
+        &:before {
+          border: 2px solid $col_gray_8;
+        }
+      }
+    }
   }
 }
