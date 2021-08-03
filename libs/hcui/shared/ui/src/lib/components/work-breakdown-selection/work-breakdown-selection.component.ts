@@ -18,7 +18,7 @@ export class WorkBreakdownSelectionComponent implements OnInit, OnChanges {
   @Input() showHeader = true;
   @Output() onManageWbsOptionClicked = new EventEmitter();
   @Output() itemChanged = new EventEmitter();
-  @ViewChild('workBreakdownSelection') private wbsNgSelect: NgSelectComponent;
+  @ViewChild('workBreakdownSelection') wbsNgSelect: NgSelectComponent;
 
   constructor() {}
 
