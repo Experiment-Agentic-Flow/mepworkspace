@@ -28,7 +28,7 @@ import { ToolsService } from './services/tools.service';
 import { TranslocoModule } from '@ngneat/transloco';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-
+import { NgxResizeObserverModule } from 'ngx-resize-observer';
 
 @NgModule({
   imports: [
@@ -45,7 +45,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     DxTooltipModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    EstimateModelsModule
+    EstimateModelsModule,
+    NgxResizeObserverModule
   //  StoreModule.forFeature(fromCanvas.CANVAS_FEATURE_KEY, fromCanvas.canvasReducer)
   //  EffectsModule.forFeature([CanvasEffects])
   ],
