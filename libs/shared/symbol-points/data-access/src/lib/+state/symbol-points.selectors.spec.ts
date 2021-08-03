@@ -19,13 +19,19 @@ describe('SymbolPoints Selectors', () => {
     state = {
       symbolPoints: {
         symbolPoints: symbolPoints,
-        loaded: true
+        loaded: true,
+        selectedSymbolPointIds: ['1', '2'],
+        loadedSelectedSymbolPointIds: true,
+        loadedupdatedSymbolPointIds: true
       }
     };
     stateNotLoaded = {
       symbolPoints: {
         symbolPoints: null,
-        loaded: false
+        loaded: false,
+        selectedSymbolPointIds: null,
+        loadedSelectedSymbolPointIds: false,
+        loadedupdatedSymbolPointIds: false
       }
     }
   });
@@ -47,7 +53,36 @@ describe('SymbolPoints Selectors', () => {
     it('should call getSymbolPointsLoaded when all symbol points null and loaded is false', () => {
       const result = symbolPointsQuery.getSymbolPointsLoaded(stateNotLoaded);
       expect(result).toBeFalsy();
-    })
+    });
+    it("getSelectedSymbolPointIds should return all selected symbol IDs", () => {
+      const result = symbolPointsQuery.getSelectedSymbolPointIds(state);
+      expect(result).toEqual(['1', '2']);
+    });
+
+    it('should call getSelectedSymbolPointIds when all selected symbol IDs are null or undefined', () => {
+      const result = symbolPointsQuery.getSelectedSymbolPointIds(stateNotLoaded);
+      expect(result).toBeNull();
+    });
+
+    it("getSelectedSymbolPointIdsStatus should return true", () => {
+      const result = symbolPointsQuery.getSelectedSymbolPointIdsStatus(state);
+      expect(result).toEqual(true);
+    });
+
+    it("updatedSymbolPointIdsStatus should return true", () => {
+      const result = symbolPointsQuery.updatedSymbolPointIdsStatus(state);
+      expect(result).toEqual(true);
+    });
+
+    it("updatedSymbolPointIds should return all updated symbol IDs", () => {
+      const result = symbolPointsQuery.updatedSymbolPointIds(state);
+      expect(result).toEqual(['1', '2']);
+    });
+
+    it('should call updatedSymbolPointIds when all updated symbol IDs are null or undefined', () => {
+      const result = symbolPointsQuery.updatedSymbolPointIds(stateNotLoaded);
+      expect(result).toBeNull();
+    });
   });
 
 });

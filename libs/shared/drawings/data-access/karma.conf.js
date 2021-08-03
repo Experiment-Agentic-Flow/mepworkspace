@@ -11,7 +11,7 @@ module.exports = function(config) {
     junitReporter: {
       ...baseConfig.junitReporter,
       outputDir: '../../../../testreports/shared-drawings-data-access',
-      outputFile: 'hcui-drawings-data-access.xml'
+      outputFile: 'shared-drawings-data-access.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
