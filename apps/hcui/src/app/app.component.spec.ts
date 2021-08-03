@@ -226,7 +226,10 @@ describe('AppComponent', () => {
     '/estimate-takeoff',
     '/graphical-takeoff'
   ].forEach(route => {
-    it(`should set isMenuHidden to false if route url is ${route}`, () => {
+    it(`should set isMenuHidden to false if route url is ${route} and call getHeaderIcon with false`, () => {
+      const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
+      const productSetupServiceSpy = spyOn(productSetupService, 'getHeaderIcon');
+
       fixture = TestBed.createComponent(AppComponent);
       subject = fixture.componentInstance;
       fixture.detectChanges();
@@ -234,6 +237,7 @@ describe('AppComponent', () => {
       subject.onCurrentRouteChanged(route);
 
       expect(subject.isMenuHidden).toBe(false);
+      expect(productSetupServiceSpy).toHaveBeenCalledWith(false);
     });
   });
 
@@ -246,7 +250,10 @@ describe('AppComponent', () => {
     '/systems',
     '/scheduleitems'
   ].forEach(route => {
-    it(`should set isMenuHidden and showTopNav true when route url is ${route}`, () => {
+    it(`should set isMenuHidden and showTopNav true when route url is ${route} and call getHeaderIcon with true`, () => {
+      const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
+      const productSetupServiceSpy = spyOn(productSetupService, 'getHeaderIcon');
+
       fixture = TestBed.createComponent(AppComponent);
       subject = fixture.componentInstance;
       fixture.detectChanges();
@@ -255,6 +262,7 @@ describe('AppComponent', () => {
 
       expect(subject.isMenuHidden).toBe(true);
       expect(subject.showTopNav).toBe(true);
+      expect(productSetupServiceSpy).toHaveBeenCalledWith(true);
     });
   });
 
@@ -340,17 +348,6 @@ describe('AppComponent', () => {
       expect(subject.isGainsightIconHidden).toBe(false);
       done();
     });
-  });
-
-  it('should call getHeaderIcon with isMenuHidden variables', () => {
-    const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
-    const productSetupServiceSpy = spyOn(productSetupService, 'getHeaderIcon');
-
-    fixture = TestBed.createComponent(AppComponent);
-    subject = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(productSetupServiceSpy).toHaveBeenCalledWith(subject.isMenuHidden);
   });
 
   it('should check loadDxMessage', () => {
