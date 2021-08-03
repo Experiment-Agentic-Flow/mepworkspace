@@ -1,10 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { SizeEditCellTemplateComponent } from './size-edit-cell-template.component';
+import { MockDirective } from 'ng-mocks';
+import { DxTemplateDirective } from 'devextreme-angular';
 
 describe('SizeEditTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SizeEditCellTemplateComponent],
+      declarations: [SizeEditCellTemplateComponent,MockDirective(DxTemplateDirective)],
     }).compileComponents();
   });
 

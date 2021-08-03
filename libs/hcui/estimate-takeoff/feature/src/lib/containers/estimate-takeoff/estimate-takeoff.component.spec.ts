@@ -1,14 +1,17 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { HcuiEstimateTakeoffUiModule, TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import {
+  HcuiEstimateTakeoffUiModule,
+  TakeoffToolbarComponent,
+  ToolbarOptions,
+} from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { Router } from '@angular/router';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
-import { of, from } from 'rxjs';
-import { sequenceEqual } from 'rxjs/operators';
+import { of } from 'rxjs';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 
@@ -18,13 +21,13 @@ describe('EstimateTakeoffComponent', () => {
 
   beforeEach(async(() => {
     const estimateTakeoffFacadeStub = {
-      isAddTakeoffItemSliderOpened$: of(false)
+      isAddTakeoffItemSliderOpened$: of(false),
     };
 
-    const stateStub = <any> {
+    const stateStub = <any>{
       featureFavoriteListMgmt$: of(true),
       featureNewApplicationNavigation$: of(false),
-      isSwissRegion$: of(false)
+      isSwissRegion$: of(false),
     };
 
     TestBed.configureTestingModule({
@@ -33,13 +36,14 @@ describe('EstimateTakeoffComponent', () => {
         RouterTestingModule,
         HcuiEstimateTakeoffUiModule.forRoot(),
         HttpClientTestingModule,
-        TranslocoModule
+        TranslocoModule,
       ],
       declarations: [EstimateTakeoffComponent],
       providers: [
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: StateService, useFactory: () => stateStub }
-      ]
+        { provide: StateService, useFactory: () => stateStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     }).compileComponents();
   }));
 
@@ -69,7 +73,7 @@ describe('EstimateTakeoffComponent', () => {
     expect(newNavigationValues[0]).toEqual(true);
   });
 
-  describe('showFavoritesTakeoff$', () => { 
+  describe('showFavoritesTakeoff$', () => {
     [
       { hasFeature: true, expected: true },
       { hasFeature: false, expected: false },
@@ -143,7 +147,9 @@ describe('EstimateTakeoffComponent', () => {
         const fixture = TestBed.createComponent(EstimateTakeoffComponent);
         fixture.detectChanges();
 
-        const takeoffToolbar = fixture.debugElement.query(By.directive(TakeoffToolbarComponent)).injector.get(TakeoffToolbarComponent);
+        const takeoffToolbar = fixture.debugElement
+          .query(By.directive(TakeoffToolbarComponent))
+          .injector.get(TakeoffToolbarComponent);
         expect(takeoffToolbar.activeToolbarItem).toEqual(toolbarOption);
       });
     });
