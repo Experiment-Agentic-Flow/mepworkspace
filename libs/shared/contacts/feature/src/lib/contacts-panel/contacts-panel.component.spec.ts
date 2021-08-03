@@ -8,8 +8,8 @@ import { ContactsPanelComponent } from './contacts-panel.component';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
-import * as dialog from 'devextreme/ui/dialog';
 import { StateService } from '../application-services/state.service';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 describe('ContactsPanelComponent', () => {
   let component: ContactsPanelComponent;
@@ -89,6 +89,19 @@ describe('ContactsPanelComponent', () => {
     langChanges$: of(),
   };
 
+  const confirmationDialogStub: ConfirmationDialog = <any>{
+    deleteConfirmation()  {
+      return { afterClosed$: of(undefined)}
+    },
+    quitCreateConfirmation(){
+      return { afterClosed$: of(undefined)}
+    },
+    quitEditConfirmation(){
+      return { afterClosed$: of(undefined)}
+    },
+  };
+
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ContactsPanelComponent, SliderPanelStub],
@@ -97,6 +110,7 @@ describe('ContactsPanelComponent', () => {
         { provide: StateService, useFactory: () => stateService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: ConfirmationDialog, useFactory: () => confirmationDialogStub },
       ],
     }).compileComponents();
   });
@@ -207,11 +221,8 @@ describe('ContactsPanelComponent', () => {
       component.selectedContact = testContactWithId;
       component.selectedContact.country = 'DE';
 
-      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-        show() {
-          return Promise.resolve(true);
-        },
-      });
+      const confirmSpy = spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(true)});
+
       const translocoService = TestBed.inject(TranslocoService);
       const translationSpy = spyOn(translocoService, 'translate').and.returnValue('Germany');
 
@@ -313,11 +324,7 @@ describe('ContactsPanelComponent', () => {
         component.selectedContact = contact;
         spyOn(component, 'reset');
 
-        const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-          show() {
-            return Promise.resolve(true);
-          },
-        });
+        const confirmSpy = spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(true)});
 
         component.onOpenPanel();
         tick(1000);
@@ -362,11 +369,7 @@ describe('ContactsPanelComponent', () => {
         component.contactForm.markAsTouched();
         fixture.detectChanges();
 
-        spyOn(dialog, 'custom').and.returnValue({
-          show() {
-            return Promise.resolve(true);
-          },
-        });
+        spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(true)});
 
         component.onOpenPanel();
         tick(1000);
@@ -385,11 +388,8 @@ describe('ContactsPanelComponent', () => {
 
         fixture.detectChanges();
 
-        spyOn(dialog, 'custom').and.returnValue({
-          show() {
-            return Promise.resolve(false);
-          },
-        });
+        spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(false)});
+
 
         component.onOpenPanel();
         tick(1000);
@@ -406,12 +406,13 @@ describe('ContactsPanelComponent', () => {
           component.isEdit = isEdit;
           fixture.detectChanges();
 
-          spyOn(dialog, 'custom').and.returnValue({
-            show() {
-              return Promise.resolve(false);
-            },
-          });
-
+          if (isEdit){
+           spyOn(confirmationDialogStub, 'quitEditConfirmation').and.returnValue({afterClosed$: of(false)});
+          }
+          else{
+            spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(false)});
+          }
+         
           component.onOpenPanel();
           tick(1000);
 
@@ -440,11 +441,7 @@ describe('ContactsPanelComponent', () => {
         spyOn(component, 'reset');
         spyOn<any>(component, 'resetAndPatch');
 
-        const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-          show() {
-            return Promise.resolve(false);
-          },
-        });
+        const confirmSpy = spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(false)});
 
         component.onOpenPanel();
         tick(1000);
@@ -625,11 +622,8 @@ describe('ContactsPanelComponent', () => {
 
   describe('onDeleteContact', () => {
     it('should not close the panel when the cancel buttom is pressed', fakeAsync(() => {
-      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-        show() {
-          return Promise.resolve(false);
-        },
-      });
+      const confirmSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(false)});
+
       spyOn<any>(component, 'closePanel');
 
       component.selectedContact = testContactWithId;
@@ -643,11 +637,7 @@ describe('ContactsPanelComponent', () => {
     }));
 
     it('should not emit delete action when the cancel buttom is pressed', fakeAsync(() => {
-      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-        show() {
-          return Promise.resolve(false);
-        },
-      });
+      const confirmSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(false)});
 
       spyOn(component.deleteContact, 'emit');
 
@@ -662,11 +652,7 @@ describe('ContactsPanelComponent', () => {
     }));
 
     it('should emit delete action when the confirmation buttom is pressed', fakeAsync(() => {
-      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-        show() {
-          return Promise.resolve(true);
-        },
-      });
+      const confirmSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
 
       spyOn(component.deleteContact, 'emit');
 
