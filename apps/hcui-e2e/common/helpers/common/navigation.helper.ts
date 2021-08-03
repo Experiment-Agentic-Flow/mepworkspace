@@ -114,6 +114,7 @@ export class NavigationHelper {
 
   public async NavigateToSummary() {
     await this.MenuPage.ClickSummaryMenu();
+    await browser.sleep(5000);
   }
 
   public async NavigateToCloseout() {

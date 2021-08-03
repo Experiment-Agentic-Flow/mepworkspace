@@ -44,14 +44,14 @@ describe('Full screen takeoff, Assemblies and closeout tests', () => {
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '5.00');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel 4 x Beam Clamp + Bolt + Washer', '2.00');
-            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, 'BH-502', '10.00', '', '9');
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, 'BH-502', '10.00', '','', 9);
 
             await new NavigationHelper().NavigateToCloseout();
             await new NavigationHelper().NavigateToLabor();
         })
 
         it('should display correct total hours on Direct Labor card', async () => {
-            await browser.sleep(3500);
+            await browser.sleep(5000);
             expect(await new LaborPage().getHours(Cards.DirectLabor)).toEqual(expectedHours);
         })
 
