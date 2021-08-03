@@ -1,10 +1,21 @@
 import { TestBed, fakeAsync, flush } from '@angular/core/testing';
-import * as dialog from 'devextreme/ui/dialog';
 import { ConfirmationDialog } from './confirmation-dialog';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DialogService } from '@ngneat/dialog';
+import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog.component';
+import { using } from 'jasmine-test-cases';
 
 describe('SharedConfirmationDialog', () => {
   let confirmationDialog: ConfirmationDialog;
+
+  const translocoService = <any>{
+    getActiveLang(){},
+    translate(value){return value}
+  }
+
+  const dialogServiceStub = <any>{
+    open(){}
+  }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -12,6 +23,9 @@ describe('SharedConfirmationDialog', () => {
       providers: [
         ConfirmationDialog,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: DialogService, useFactory: () => dialogServiceStub },
+        { provide: TranslocoService, useFactory: () => translocoService }
+
       ],
     }).compileComponents();
   });
@@ -24,142 +38,201 @@ describe('SharedConfirmationDialog', () => {
     expect(confirmationDialog).toBeTruthy();
   });
 
-  it('should ask for confirmation before deleting', fakeAsync(() => {
-    const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+  describe('deleteConfirmation', () => {
+    using.cases(['de'], ['en-gb'],['en-us']).it(
+      'should call open on the dialog service with specific default if active language is not french', fakeAsync((activeLanguage) => {
+      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();  
+      const languageSpy = spyOn(translocoService, 'getActiveLang').and.returnValue(activeLanguage);
+      
+      confirmationDialog.deleteConfirmation();
+      flush();
+  
+      expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        enableClose: false,
+        width:"307px",
+        height: "120px",
+        minHeight: "120px",
+        data: {
+          title: 'permanentlyDeleteItem',
+          message: null,
+          primaryButtonText:"yesDelete",
+          secondaryButtonText:"cancelButton"
+        }
+      })
+    }));
 
-    confirmationDialog.deleteConfirmation();
-    flush();
+    it('should change the dialog height if active language is french', fakeAsync(() => {
+      const transloco = TestBed.inject(TranslocoService);
+      
+      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+      const languageSpy = spyOn(transloco, 'getActiveLang').and.returnValue('fr-test');
+      
+      confirmationDialog.deleteConfirmation();
+      flush();
+  
+      expect(languageSpy).toHaveBeenCalled();
+      expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, jasmine.objectContaining({
+        enableClose: false,
+        width:"307px",
+        height: "145px",
+        minHeight: "145px",
+        data: {
+          title: 'permanentlyDeleteItem',
+          message: null,
+          primaryButtonText:"yesDelete",
+          secondaryButtonText:"cancelButton"
+        }
+      }))
+    }));
 
-    expect(confirmSpy).toHaveBeenCalled();
-  }));
-
-  it('should have a dialog with a cancel and a delete button on delete confirmation dialog', () => {
-    const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
-
-    confirmationDialog.deleteConfirmation();
-
-    const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
-    expect(confirmSpy).toHaveBeenCalled();
-    expect(dialogButtons[0].onClick(null)).toBeFalsy();
-    expect(dialogButtons[1].elementAttr).toEqual({ class: 'modal-delete-button' });
-    expect(dialogButtons[1].onClick(null)).toBeTruthy();
-  });
-
-  it('should call the dialog method when a promise of true is used for showing', (done) => {
-    const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
-
-    const showFunc = {
-      show: (): Promise<boolean> => {
-        return Promise.resolve(true);
-      },
-    };
-    confirmSpy.and.returnValue(showFunc);
-    const showSpyOn = spyOn(showFunc, 'show').and.callThrough();
-
-    confirmationDialog.deleteConfirmation();
-
-    expect(showSpyOn).toHaveBeenCalled();
-    showSpyOn.calls.mostRecent().returnValue.then(() => {
-      done();
-    });
-  });
-
-  it('should call the dialog method when a promise of false is used for showing', (done) => {
-    const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
-
-    const showFunc = {
-      show: (): Promise<boolean> => {
-        return Promise.resolve(false);
-      },
-    };
-    confirmSpy.and.returnValue(showFunc);
-    const showSpyOn = spyOn(showFunc, 'show').and.callThrough();
-
-    confirmationDialog.deleteConfirmation();
-
-    expect(showSpyOn).toHaveBeenCalled();
-    showSpyOn.calls.mostRecent().returnValue.then(() => {
-      done();
-    });
   });
 
   describe('quitEditConfirmation', () => {
-    it('quitEditConfirmation should call custom form with two buttons', () => {
-      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
-
+    using.cases(['en-gb'],['en-us']).it(
+      'should call open on the dialog service with default parameters if active language is en', fakeAsync((activeLanguage) => {
+      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();  
+      const languageSpy = spyOn(translocoService, 'getActiveLang').and.returnValue(activeLanguage);
+      
       confirmationDialog.quitEditConfirmation();
+      flush();
+  
+      expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        enableClose: false,
+        width:"307px",
+        height: "141px",
+        minHeight: "141px",
+        data: {
+          title: 'quitEdit',
+          message: 'warningQuit',
+          primaryButtonText:"yesQuit",
+          secondaryButtonText:"keepEditing"
+        }
+      })
+    }));
 
-      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
-      expect(confirmSpy).toHaveBeenCalled();
-      expect(dialogButtons.length).toEqual(2);
-    });
-
-    it('quitEditConfirmation should return true on first button click', () => {
-      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
-
+    it('should change the dialog height and width if active language is french', fakeAsync(() => {
+      const transloco = TestBed.inject(TranslocoService);
+      
+      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+      const languageSpy = spyOn(transloco, 'getActiveLang').and.returnValue('fr-test');
+      
       confirmationDialog.quitEditConfirmation();
+      flush();
+  
+      expect(languageSpy).toHaveBeenCalled();
+      expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        enableClose: false,
+        width:"358px",
+        height: "141px",
+        minHeight: "141px",
+        data: {
+          title: 'quitEdit',
+          message: 'warningQuit',
+          primaryButtonText:"yesQuit",
+          secondaryButtonText:"keepEditing"
+        }
+      })
+    }));
 
-      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
-      expect(dialogButtons[0].onClick(null)).toBeTruthy();
-    });
-
-    it('quitEditConfirmation should return false on second button click', () => {
-      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
-
+    it('should change the dialog height and width if active language is German', fakeAsync(() => {
+      const transloco = TestBed.inject(TranslocoService);
+      
+      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+      const languageSpy = spyOn(transloco, 'getActiveLang').and.returnValue('de-test');
+      
       confirmationDialog.quitEditConfirmation();
+      flush();
+  
+      expect(languageSpy).toHaveBeenCalled();
+      expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent,{
+        enableClose: false,
+        width:"348px",
+        height: "162px",
+        minHeight: "162px",
+        data: {
+          title: 'quitEdit',
+          message: 'warningQuit',
+          primaryButtonText:"yesQuit",
+          secondaryButtonText:"keepEditing"
+        }
+      })
+    }));
 
-      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
-      expect(dialogButtons[1].onClick(null)).toBeFalsy();
-    });
-
-    it('quitEditConfirmation should have modal blue button style on second button', () => {
-      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
-
-      confirmationDialog.quitEditConfirmation();
-
-      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
-      expect(dialogButtons[1].elementAttr).toEqual({ class: 'modal-blue-button' });
-    });
   });
 
   describe('quitCreateConfirmation', () => {
-    it('quitCreateConfirmation should call custom form with two buttons', () => {
-      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
-
+    using.cases(['en-gb'],['en-us']).it(
+      'should call open on the dialog service with default parameters if active language is en', fakeAsync((activeLanguage) => {
+      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();  
+      const languageSpy = spyOn(translocoService, 'getActiveLang').and.returnValue(activeLanguage);
+      
       confirmationDialog.quitCreateConfirmation();
+      flush();
+  
+      expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        enableClose: false,
+        width:"307px",
+        height: "141px",
+        minHeight: "141px",
+        data: {
+          title: 'quitCreate',
+          message: 'warningQuit',
+          primaryButtonText:"yesQuit",
+          secondaryButtonText:"keepCreating"
+        }
+      })
+    }));
 
-      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
-      expect(confirmSpy).toHaveBeenCalled();
-      expect(dialogButtons.length).toEqual(2);
-    });
-
-    it('quitCreateConfirmation should return true on first button click', () => {
-      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
-
+    it('should change the dialog width if active language is french', fakeAsync(() => {
+      const transloco = TestBed.inject(TranslocoService);
+      
+      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+      const languageSpy = spyOn(transloco, 'getActiveLang').and.returnValue('fr-test');
+      
       confirmationDialog.quitCreateConfirmation();
+      flush();
+  
+      expect(languageSpy).toHaveBeenCalled();
+      expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        enableClose: false,
+        width:"331px",
+        height: "141px",
+        minHeight: "141px",
+        data: {
+          title: 'quitCreate',
+          message: 'warningQuit',
+          primaryButtonText:"yesQuit",
+          secondaryButtonText:"keepCreating"
+        }
+      })
+    }));
 
-      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
-      expect(dialogButtons[0].onClick(null)).toBeTruthy();
-    });
-
-    it('quitCreateConfirmation should return false on second button click', () => {
-      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
-
+    it('should change the dialog height and width if active language is German', fakeAsync(() => {
+      const transloco = TestBed.inject(TranslocoService);
+      
+      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+      const languageSpy = spyOn(transloco, 'getActiveLang').and.returnValue('de-test');
+      
       confirmationDialog.quitCreateConfirmation();
+      flush();
+  
+      expect(languageSpy).toHaveBeenCalled();
+      expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent,{
+        enableClose: false,
+        width:"348px",
+        height: "162px",
+        minHeight: "162px",
+        data: {
+          title: 'quitCreate',
+          message: 'warningQuit',
+          primaryButtonText:"yesQuit",
+          secondaryButtonText:"keepCreating"
+        }
+      })
+    }));
 
-      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
-      expect(dialogButtons[1].onClick(null)).toBeFalsy();
-    });
-
-    it('quitCreateConfirmation should have modal blue button style on second button', () => {
-      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
-
-      confirmationDialog.quitCreateConfirmation();
-
-      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
-      expect(dialogButtons[1].elementAttr).toEqual({ class: 'modal-blue-button' });
-    });
   });
-
+  
+  
 
 });

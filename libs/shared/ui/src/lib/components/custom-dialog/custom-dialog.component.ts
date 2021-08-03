@@ -1,7 +1,5 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { DialogRef } from '@ngneat/dialog';
-import { Observable } from 'rxjs';
-import { CustomDialogOptions } from '../../models/custom-dialog-options.model';
 
 @Component({
   selector: 'mep-custom-dialog',
@@ -14,7 +12,5 @@ export class CustomDialogComponent implements OnInit {
 
   ngOnInit(): void {
   }
-
-  
 
 }

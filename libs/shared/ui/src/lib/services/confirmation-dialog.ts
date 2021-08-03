@@ -1,16 +1,12 @@
 import { Injectable } from '@angular/core';
 import { DialogService } from '@ngneat/dialog';
 import { TranslocoService } from '@ngneat/transloco';
-import { custom } from 'devextreme/ui/dialog';
-import { BehaviorSubject } from 'rxjs';
 import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog.component';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ConfirmationDialog {
-
-  afterClosed$ = new BehaviorSubject(undefined);
 
   constructor(
     private translocoService: TranslocoService,
