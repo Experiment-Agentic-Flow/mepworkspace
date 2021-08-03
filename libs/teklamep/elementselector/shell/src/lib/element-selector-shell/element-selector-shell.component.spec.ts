@@ -267,6 +267,7 @@ describe('ElementSelectorShellComponent', () => {
     });
 
   it('onInit', () => {
+    spyOn(component as any, 'setDiscipline').and.callFake(() => {});
     spyOn(UserConfig, 'setBoundObject').and.callFake(() => '');
     spyOn(component as any, 'setPrimaryButtonText').and.callFake(() => {});
     spyOn(component as any, 'setTrimbleId').and.callFake(() => {});
@@ -279,6 +280,7 @@ describe('ElementSelectorShellComponent', () => {
 
     component.ngOnInit();
 
+    expect((component as any).setDiscipline).toHaveBeenCalledTimes(1);
     expect(component.isPipeSelector).toBe(true);
     expect(UserConfig.setBoundObject).toHaveBeenCalledTimes(1);
     expect((component as any).setPrimaryButtonText).toHaveBeenCalledTimes(1);
@@ -289,24 +291,47 @@ describe('ElementSelectorShellComponent', () => {
     expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
     expect((component as any).userInfoStore.dispatch).toHaveBeenCalledWith(fromSharedState.getUserInfo());
   });
+  
+  using
+  .cases(
+    [
+      '46365c0c-9c48-49c4-a3d2-6db6165399a9',
+      actions.loadToBeEditedComponent({
+        id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
+      }),
+    ],
+    [undefined, actions.initializeFilters({ editComponent: null })],
+    [null, actions.initializeFilters({ editComponent: null })]
+  )
+  .it('loadEditComponent', (trimbleId, parameterToHaveBeenCalledWith) => {
+    spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(trimbleId);
+
+    spyOn((component as any).storeEditComponent, 'dispatch').and.callFake(() => {});
+    (component as any).loadEditComponent();
+    expect((component as any).storeEditComponent.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
+  });
 
   using
     .cases(
       [
-        '46365c0c-9c48-49c4-a3d2-6db6165399a9',
-        actions.loadToBeEditedComponent({
-          id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
+        'ventilation',
+        actions.changeDiscipline({
+          newDiscipline: 'Ventilation',
         }),
       ],
-      [undefined, actions.initializeFilters({ editComponent: null })],
-      [null, actions.initializeFilters({ editComponent: null })]
+      [
+        undefined,
+        actions.changeDiscipline({
+          newDiscipline: 'Piping',
+        }),
+      ]
     )
-    .it('loadEditComponent', (trimbleId, parameterToHaveBeenCalledWith) => {
-      spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(trimbleId);
+    .it('setDiscipline', (discipline, parameterToHaveBeenCalledWith) => {
+      spyOnProperty(UserConfig, 'Discipline').and.returnValue(discipline);
 
-      spyOn((component as any).storeEditComponent, 'dispatch').and.callFake(() => {});
-      (component as any).loadEditComponent();
-      expect((component as any).storeEditComponent.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
+      spyOn((component as any).storeFilters, 'dispatch').and.callFake(() => {});
+      (component as any).setDiscipline();
+      expect((component as any).storeFilters.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
     });
 
   using

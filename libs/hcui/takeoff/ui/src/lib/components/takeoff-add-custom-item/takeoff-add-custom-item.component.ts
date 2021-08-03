@@ -1,7 +1,6 @@
 import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
 
 import {
   ItemQuantityComponent,
@@ -39,8 +38,8 @@ export class TakeoffAddCustomItemComponent implements OnInit, AfterViewInit, OnD
   @Output() measureTypeChanged = new EventEmitter();
   @Output() manageWbsOptionClicked = new EventEmitter();
 
-  @Input() isFormSubmitted$: Observable<boolean>;
-  @Input() isSpinnerVisible$: Observable<boolean>;
+  @Input() isFormSubmitted: boolean;
+  @Input() isSpinnerVisible: boolean;
   @Input() isSwissRegion$: Observable<boolean>;
   @Input() isEUContent$: Observable<boolean>;
   @Input() estimateIndustry$: Observable<DiscriminatorIndustry>;
@@ -82,7 +81,6 @@ export class TakeoffAddCustomItemComponent implements OnInit, AfterViewInit, OnD
   }
 
   itemForm: FormGroup;
-  isFormSubmitted: boolean;
   priceLaborQuantity: PriceLaborQuantity;
   takeoffIdentifier = TakeoffIdentifier;
   alive = true;
@@ -98,14 +96,11 @@ export class TakeoffAddCustomItemComponent implements OnInit, AfterViewInit, OnD
       this.itemForm.addControl('workBreakdown', new FormControl(''));
     }
 
-    this.isFormSubmitted$.pipe(takeWhile(() => this.alive)).subscribe((value) => {
-      this.isFormSubmitted = value;
-      if (this.isFormSubmitted) {
-        this.onQuantityEdited(0);
-        this.onMeasureTypeChanged(ItemMeasureType.Count); // Reset to count instead of null
-        this.clearForm();
-      }
-    });
+    if (this.isFormSubmitted) {
+      this.onQuantityEdited(0);
+      this.onMeasureTypeChanged(ItemMeasureType.Count); // Reset to count instead of null
+      this.clearForm();
+    }
   }
 
   ngAfterViewInit() {
