@@ -745,7 +745,8 @@
       "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein",
       "deleteItemFromAssembly": "Element aus Baugruppe löschen?",
       "delete": "Ja, löschen",
-      "descriptionRequired": "Die Bezeichnung ist erforderlich"
+      "descriptionRequired": "Die Bezeichnung ist erforderlich",
+      "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
