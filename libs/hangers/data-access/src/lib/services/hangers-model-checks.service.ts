@@ -12,7 +12,7 @@ import { Observable } from 'rxjs';
 import { Issue } from '../models/issue.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class HangersModelChecksService {
   constructor(private httpService: HttpService, private configservice: URLProvider) {}
@@ -23,7 +23,7 @@ export class HangersModelChecksService {
     const request: HttpRequest = {
       httpMethod: HttpMethod.POST,
       path: url,
-      body: { keys: checkDefinitionKeys }
+      body: { keys: checkDefinitionKeys },
     };
 
     return this.httpService.executeRequest<Ticket>(request);
@@ -35,7 +35,7 @@ export class HangersModelChecksService {
     const request: HttpRequest = {
       httpMethod: HttpMethod.GET,
       path: url,
-      body: {}
+      body: {},
     };
     return this.httpService.executeRequest<Issue[]>(request); //todo hangers
   }
@@ -46,7 +46,7 @@ export class HangersModelChecksService {
     const request: HttpRequest = {
       httpMethod: HttpMethod.GET,
       path: url,
-      body: {}
+      body: {},
     };
 
     return this.httpService.executeRequest<IssueDefinition[]>(request);

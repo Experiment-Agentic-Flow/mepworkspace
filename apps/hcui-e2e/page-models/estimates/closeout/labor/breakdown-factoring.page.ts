@@ -4,8 +4,8 @@ import * as DrawingBreakdownResources from '../../../../common/resources/estimat
 import * as SystemBreakdownResources from '../../../../common/resources/estimates/closeout/labor/breakdown-factoring/system-breakdown/system-breakdown.resources';
 import { CommonGridsPage } from '../../../common/common-grids.page';
 import { DrawingBreakdownUSElectricalGridColumns } from './drawing-breakdown-grid-columns';
-import { GlobalFactorUSElectricalGridColumns,GlobalFactorUKGridColumns,GlobalFactorCHGridColumns } from './global-factor-grid-columns';
-import { WBSBreakdownCHGridColumns, WBSBreakdownUKGridColumns, WBSBreakdownUSElectricalGridColumns } from './wbs-breakdown-grid-columns';
+import { GlobalFactorUSElectricalGridColumns, GlobalFactorUSMechanicalGridColumns, GlobalFactorUKGridColumns, GlobalFactorCHGridColumns } from './global-factor-grid-columns';
+import { WBSBreakdownCHGridColumns, WBSBreakdownUKGridColumns, WBSBreakdownUSElectricalGridColumns, WBSBreakdownUSMechanicalGridColumns } from './wbs-breakdown-grid-columns';
 
 export class GlobalFactorGrid extends CommonGridsPage {
   constructor(gridId: string, columns: {}) {
@@ -31,6 +31,10 @@ export class BreakdownFactoringPage {
     return new GlobalFactorGrid('gridContainerGlobalFactor', GlobalFactorUSElectricalGridColumns);
   }
 
+  get globalFactorGridUSMech(): GlobalFactorGrid {
+    return new GlobalFactorGrid('gridContainerGlobalFactor', GlobalFactorUSMechanicalGridColumns);
+  }
+
   get globalFactorGridUK(): GlobalFactorGrid {
     return new GlobalFactorGrid('gridContainerGlobalFactor', GlobalFactorUKGridColumns);
   }
@@ -53,6 +57,10 @@ export class BreakdownFactoringPage {
 
   get wbsBreakdownGridUSElectrical(): WBSBreakdownGrid {
     return new WBSBreakdownGrid('gridContainerSystemBreakdown', WBSBreakdownUSElectricalGridColumns);
+  }
+
+  get wbsBreakdownGridUSMechanical(): WBSBreakdownGrid {
+    return new WBSBreakdownGrid('gridContainerSystemBreakdown', WBSBreakdownUSMechanicalGridColumns);
   }
 
   EventHandler: EventHandler;

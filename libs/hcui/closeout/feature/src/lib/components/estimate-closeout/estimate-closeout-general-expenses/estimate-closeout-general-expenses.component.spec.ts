@@ -38,8 +38,12 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
   const closeoutFacadeStub: CloseoutFacade = <any>{
     saveGeneralExpense() {},
     loadGeneralExpense() {},
+    unloadGeneralExpense() {},
     get generalExpense$() {
       return of();
+    },
+    get loadedGeneralExpense$() {
+      return of(true);
     },
   };
 
@@ -120,6 +124,19 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
     expect(component.expenseState).toEqual(generalExpenseModelMock);
   });
 
+  it('should not set general expenses model with what is coming from the state when loadedGeneralExpense is false', () => {
+    const fixture = TestBed.createComponent(EstimateCloseoutGeneralExpensesComponent);
+    const component = fixture.componentInstance;
+
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+    spyOnProperty(closeoutFacade, 'loadedGeneralExpense$').and.returnValue(of(false));
+
+    fixture.detectChanges();
+
+    expect(component.updatedGeneralExpensePayload).toBeUndefined();
+    expect(component.expenseState).toBeUndefined();
+  });
+
   it('should set currency symbol with what is coming from the state', () => {
     const expectedCurrencySymbol = '$';
     jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
@@ -157,6 +174,19 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
     component.ngOnDestroy();
 
     expect(component.alive).toEqual(false);
+  });
+
+  it('ngOnDestroy() should call unloadGeneralExpense', () => {
+    const fixture = TestBed.createComponent(EstimateCloseoutGeneralExpensesComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+    const unloadSpy = spyOn(closeoutFacade, 'unloadGeneralExpense');
+
+    component.ngOnDestroy();
+
+    expect(unloadSpy).toHaveBeenCalled();
   });
 
   describe('handleExpenseChange', () => {
