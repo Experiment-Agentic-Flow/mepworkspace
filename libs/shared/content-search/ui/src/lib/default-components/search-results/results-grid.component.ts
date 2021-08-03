@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, EventEmitter, ViewChild, Output } from '@angular/core';
+import { Component, Input, OnInit, EventEmitter, ViewChild, Output, OnDestroy } from '@angular/core';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../interfaces/results-panel-component';
 import { ResultsComponentConfig } from '../../interfaces/results-component-config';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -6,7 +6,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
 @Component({
   selector: 'mep-content-search-results',
   templateUrl: './results-grid.component.html',
-  styleUrls: ['./results-grid.component.scss']
+  styleUrls: ['./results-grid.component.scss'],
 })
 export class ResultsGridComponent implements ISearchResultsPanelComponent, OnInit {
   @ViewChild('resultsGrid') dataGrid: DxDataGridComponent;
@@ -15,6 +15,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() paginationMode: 'client' | 'server';
   @Input() pageSize: number;
   @Input() enableColumnFilter: boolean;
+  @Input() showBeginYourSearchImage: boolean = true;
 
   private _selectedItems: string[];
   get selectedItems(): string[] {
@@ -38,13 +39,10 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   gridTotalCount = 0;
 
   private isResettingPageIndex = false;
-  hasSearched = false;
 
   constructor() {}
 
   ngOnInit(): void {
-    //setSearchResults is called before oninit, this resets the flag after first call to setSearchResults.
-    this.hasSearched = false;
   }
 
   setSearchResults(results: any[] = []) {
@@ -52,7 +50,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
     this.componentBusy.emit(true);
     this.searchResults = [...results];
-    this.hasSearched = true;
   }
 
   setPagedSearchResults(results: any[], pageNumber: number, totalCount: number) {
@@ -63,7 +60,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     }
 
     this.formPagedSearchResults(results, totalCount);
-    this.hasSearched = true;
   }
 
   //Specific to devextreme grid. When the datasource changes grid's pageIndex not changing automatically
@@ -78,9 +74,9 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     let paddedResults = [];
     if (totalCount > 0 && searchResults.length > 0) {
       const emptyItem = { ...searchResults[0] };
-      Object.keys(emptyItem).forEach(propertyName => (emptyItem[propertyName] = null));
+      Object.keys(emptyItem).forEach((propertyName) => (emptyItem[propertyName] = null));
       paddedResults = Array.from(new Array(totalCount), () => ({
-        ...emptyItem
+        ...emptyItem,
       }));
       paddedResults.splice(this.pageIndex * this.pageSize, this.pageSize, ...searchResults.slice(0, this.pageSize));
     }
