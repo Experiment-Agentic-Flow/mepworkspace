@@ -1,6 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import {Component, OnInit, ViewChild} from '@angular/core';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {DxDataGridComponent} from 'devextreme-angular';
+import {take, tap} from 'node_modules/rxjs/operators';
 import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.config';
 import { Observable, of } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
@@ -13,6 +15,7 @@ import { Scale } from '@hcworkspace/data-models/estimate-models';
   styleUrls: ['./scales-settings.component.scss']
 })
 export class ScalesSettingsComponent implements OnInit {
+  @ViewChild('scalesListGrid') scalesListGrid: DxDataGridComponent;
   alive = true;
   gridOptions: MEPGridOptions;
   isScalesLoaded$: Observable<boolean>;
@@ -20,6 +23,9 @@ export class ScalesSettingsComponent implements OnInit {
   isScaleSaving$: Observable<boolean>;
   isPopupVisible$: Observable<boolean>;
   isCreateScalePopupVisible$: Observable<boolean>;
+
+  disableDeleteScale$: Observable<boolean>;
+  selectionChangedRaised = false;
 
   constructor(
     private scalesFacade: ScalesFacade,
@@ -33,10 +39,12 @@ export class ScalesSettingsComponent implements OnInit {
     this.isScalesLoaded$ = this.scalesFacade.isScalesLoaded$;
     this.isScaleSaving$ = this.scalesFacade.isSavingScale$;
     this.isPopupVisible$ = this.scalesFacade.isPopupVisible$;
+    this.disableDeleteScale$ = this.scalesFacade.disableDeleteScale$;
+
     this.scalesFacade.scales$.pipe(takeWhile(() => this.alive)).subscribe(scalesData => {
      this.gridOptions.dataSource = scalesData;
     });
-  }
+}
 
   private configureGridOptions() {
     this.gridOptions = this.scalesGridConfig.getGridOptions();
@@ -54,6 +62,24 @@ export class ScalesSettingsComponent implements OnInit {
       placeholder: this.translocoService.translate('scalesFeature.scalesList.search'),
     };
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
+
+    this.gridOptions.onRowClick = (e) => {
+      if (!this.selectionChangedRaised) {
+        const dataGrid = e.component;
+        const keys = dataGrid.getSelectedRowKeys();
+        dataGrid.deselectRows(keys);
+      }
+      this.selectionChangedRaised = false;
+    }
+
+    this.gridOptions.onSelectionChanged = (e) => {
+      this.selectionChangedRaised = true;
+      if (e.selectedRowsData.length){
+        this.scalesFacade.selectScale(e.selectedRowsData[0]?.id)
+      } else {
+        this.scalesFacade.clearSelectedScale();
+      }
+    };
   }
 
   onToolbarPreparing(e) {
@@ -71,7 +97,7 @@ export class ScalesSettingsComponent implements OnInit {
         {
         location: 'after',
         template: 'deleteAction',
-        disableItem$: of(true),
+        disableItem$: this.disableDeleteScale$,
         tooltipText: this.translocoService.translate('deleteButton')
       });
   }
@@ -94,5 +120,9 @@ export class ScalesSettingsComponent implements OnInit {
 
   createScale(){
     this.scalesFacade.openCreateScaleDialog();
+  }
+
+  selectScale(scaleId) {
+    this.scalesFacade.selectScale(scaleId);
   }
 }

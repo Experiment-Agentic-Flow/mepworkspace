@@ -11,6 +11,11 @@ export enum ScalesActionTypes {
   createScale = '[Scales] Create Scale',
   createScaleSuccess = '[Scales] Create Scale Success',
   createScaleError = '[Scales] Create Scale Failure',
+  selectScale = '[Scales] Select Scale',
+  clearSelectedScale = '[Scales] Clear Selected Scale',
+  deleteScale = '[Scales] Delete Scale',
+  deleteScaleSuccess = '[Scales] Delete Scale Success',
+  deleteScaleFailed = '[Scales] Delete Scale Failed'
 }
 
 export const loadScales = createAction(
@@ -46,4 +51,26 @@ export const createScaleSuccess = createAction(
 
 export const createScaleError = createAction(
   ScalesActionTypes.createScaleError
+);
+
+export const selectScale = createAction(
+    ScalesActionTypes.selectScale,
+    props<{scaleId: string}>()
+);
+
+export const clearSelectedScale = createAction(
+    ScalesActionTypes.clearSelectedScale,
+);
+
+export const deleteScale = createAction(
+    ScalesActionTypes.deleteScale,
+    props<{scaleId: string}>()
+);
+
+export const deleteScaleSuccess = createAction(
+    ScalesActionTypes.deleteScaleSuccess,
+);
+
+export const deleteScaleFailed = createAction(
+    ScalesActionTypes.deleteScaleFailed
 );

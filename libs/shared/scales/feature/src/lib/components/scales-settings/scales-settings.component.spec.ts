@@ -19,6 +19,7 @@ describe('ScalesSettingsComponent', () => {
     createScale() {},
     openCreateScaleDialog(){},
     cancelScaleDialog(){},
+    selectScale(scaleId){}
   };
 
   const scalesGridConfigMock = {
@@ -182,4 +183,14 @@ describe('ScalesSettingsComponent', () => {
       expect(expectedSpy).toHaveBeenCalled();
     });
   });
+
+  it('selectScale should call scalesFacade' ,() => {
+    const scalesFacade = TestBed.inject(ScalesFacade);
+    const fixture = TestBed.createComponent(ScalesSettingsComponent);
+    const component = fixture.componentInstance;
+    component.selectScale('test-scale');
+    fixture.detectChanges();
+
+    expect(scalesFacade.selectScale).toHaveBeenCalled()
+  })
 });
