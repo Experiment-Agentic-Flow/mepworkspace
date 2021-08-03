@@ -1,17 +1,18 @@
 import { CustomerHelper } from '../../common/helpers/common/customer.helper';
 import { NavigationHelper } from '../../common/helpers/common/navigation.helper';
+import { ItemManagerHelper } from '../../common/helpers/item-manager/item-manager.helper';
 import * as CommonResources from '../../common/resources/common.resources.json';
 import * as CompanySettingsResources from '../../common/resources/company-settings/company-settings.resources.json';
 import * as PagesResources from '../../common/resources/pages/pages.resources.json';
-import { HeaderPage } from '../../page-models/common/header.page';
 import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.page';
 import { EstimatesPage } from '../../page-models/estimates/estimates.page';
 
-describe('Default Value', () => {
+describe('Visual Create Estimate United States', () => {
+  const _customerHelper = new CustomerHelper();
   const _navigationHelper = new NavigationHelper();
 
   beforeAll(async () => {
-    if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
+    if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.Estimates();
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
@@ -20,6 +21,7 @@ describe('Default Value', () => {
   });
 
   afterAll(async () => {
+    await new ItemManagerHelper().Cleanup();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
