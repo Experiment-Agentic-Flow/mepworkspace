@@ -154,14 +154,13 @@ export class AppComponent implements OnInit, OnDestroy {
     this.renderer.listen('window', 'storage', event => {
       this.store.dispatch(new Storage(event.key));
     });
-
-    this.headerIcon = this.productSetup.getHeaderIcon(this.isMenuHidden);
   }
 
   onCurrentRouteChanged(route) {
     this.isMenuHidden = this.hideMenu(route);
     this.showTopNav = (route === '/drawings' || route === '/picklist' || route === '/summary' ||
       route.startsWith('/closeout') || route.startsWith('/estimate-setup') || route === '/systems' || route === '/scheduleitems');
+    this.headerIcon = this.productSetup.getHeaderIcon(this.isMenuHidden);
   }
 
   @HostListener("document:click", ["$event"])
