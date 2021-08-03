@@ -18,7 +18,7 @@ describe('Item Manager drilldown with empty custom item in fullscreen takeoff', 
   const _searchPage = new SearchPage();
 
   beforeAll(async () => {
-    if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
+    if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
@@ -31,7 +31,6 @@ describe('Item Manager drilldown with empty custom item in fullscreen takeoff', 
   });
 
   afterAll(async () => {
-    await _itemManagerHelper.Cleanup();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
