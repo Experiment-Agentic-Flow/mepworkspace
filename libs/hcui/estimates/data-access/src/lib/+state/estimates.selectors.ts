@@ -103,6 +103,8 @@ const getIndustry = createSelector(getSelectedEstimate, getLoaded, (estimate: Es
   return selectedEstimateIndustry;
 });
 
+const getEstimatePopUpStatus = createSelector(getEstimatesState, (state => state.estimatePopUp))
+
 export const estimatesQuery = {
   getLoaded,
   getError,
@@ -122,5 +124,6 @@ export const estimatesQuery = {
   getCurrentStatus,
   getCurrentLaborUnits,
   getRegion,
-  getIndustry
+  getIndustry,
+  getEstimatePopUpStatus
 };

@@ -86,8 +86,8 @@
   </div>
 </dx-popup> -->
 
-<div id="createEstimateContent">
-  <mep-create-estimate (close)="onClosePupUp()" [isPopUpVisible]="isNewPopupCreated"></mep-create-estimate>
+<div id="createEstimateContainer" *ngIf="featureNewEstimates">
+  <mep-create-estimate  [isPopUpVisible]="isPopUpVisible$ | async"></mep-create-estimate>
 </div>
 
 

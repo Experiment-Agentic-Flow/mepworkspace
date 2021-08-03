@@ -30,6 +30,11 @@ class EditEstimateStatusComponentStub {
   @Input() estimateViewModel;
 }
 
+@Component({ selector: 'mep-create-estimate', template: '' })
+class CreateEstimateComponentStub {
+  @Input() isPopUpVisible;
+}
+
 @Pipe({ name: 'contains' })
 class ContainsPipeStub implements PipeTransform {
   transform(list: any[], filter: any) { }
@@ -64,6 +69,7 @@ describe('ViewComponent', () => {
       get loaded$() { return of(); },
       get allEstimates$() { return of([]); },
       get currentStatus$() { return of() },
+      get isEstimatePopUpVisible$() {return of(false)},
 
       setEstimateCreatePopupVisibleStatus: () => { },
       setEstimateEditPopupVisibleStatus: () => { },
@@ -77,12 +83,14 @@ describe('ViewComponent', () => {
       saveEstimates() { },
       editEstimateStatus() { },
       duplicateEstimate() { },
-      loadEstimateFinalPricing() { }
+      loadEstimateFinalPricing() { },
+      openEstimatePopUp() { }
     };
 
     const stateServiceStub: StateService = <any>{
       get featureScheduleItems$() { return of(true) },
       get featureWBS$() { return of(false) },
+      get featureNewEstimates$() {return of(false)},
       resetUnassignedScheduleItems: () => { },
       resetLastUserWbsNode: () => { }
     }
@@ -109,7 +117,7 @@ describe('ViewComponent', () => {
         UiCommonModule,
         TranslocoTestingModule
       ],
-      declarations: [EstimateListComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent), BusyStubDirective, EditEstimateStatusComponentStub],
+      declarations: [EstimateListComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent), BusyStubDirective, EditEstimateStatusComponentStub, CreateEstimateComponentStub],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store, useFactory: () => storeStub },
@@ -629,4 +637,18 @@ describe('ViewComponent', () => {
         expect(result[index].createdDate).toEqual(expectedResult[index].createdDate)
       }
     });
+
+  it('createEstimate should call openEstimatePopUp when featureNewEstimates is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'featureNewEstimates$').and.returnValue(of(true));
+    const estimateFacadeStub: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const openEstimatePopUpSpy = spyOn(estimateFacadeStub, 'openEstimatePopUp');
+    const testFixture = TestBed.createComponent(EstimateListComponent);
+    const component = testFixture.componentInstance;
+    testFixture.detectChanges();
+
+    component.createEstimate();
+
+    expect(openEstimatePopUpSpy).toHaveBeenCalledTimes(1);
+  });
 });
