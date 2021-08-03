@@ -37,11 +37,12 @@ describe('Full screen takeoff, Roll up assembly and non-assembly item tests', ()
             await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await new EstimateTakeoffPage().clickSearchButton();
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
-            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, 'BH-502', '10.00', '', '9');
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, 'BH-502', '10.00','','',9);
         })
 
         it('should display correct number of rows in audit trail grid', async () => {
             await new EstimateTakeoffPage().clickAuditTrailButton();
+            await browser.sleep(5000);
             expect(await new AuditTrailPage().gridUSElectrical.getNumberOfAllDataRows()).toEqual(2);
         })
 
