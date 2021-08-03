@@ -44,6 +44,7 @@ import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MenuType } from '@hcworkspace/data-models/estimate-models';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ItemListGridComponent } from './components/item-list-grid/item-list-grid.component';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -144,6 +145,7 @@ export const itemManagerRoutes: Routes = [
     ItemLibraryComponent,
     FavoriteListsComponent,
     UniqueItemNameDirective,
+    ItemListGridComponent,
     NoItemsComponent,
     NavigationSidebarComponent,
     FilterGroupingEditToolbarComponent,

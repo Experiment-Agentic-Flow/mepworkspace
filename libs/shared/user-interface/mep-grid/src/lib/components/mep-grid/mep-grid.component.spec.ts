@@ -46,7 +46,7 @@ class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
     </mep-grid>
   `,
 })
-class GridWrapperComponent {}
+class GridWrapperComponent { }
 
 describe('MEPGridComponent', () => {
   beforeEach(
@@ -551,7 +551,7 @@ describe('MEPGridComponent', () => {
         toolbarOptions: {
           items: [{ template: '123456' }],
           visible: true,
-          toolbarItemClicked() {},
+          toolbarItemClicked() { },
         },
       };
 
@@ -618,6 +618,43 @@ describe('MEPGridComponent', () => {
       component.onCellClick(args);
       expect(args.component.instance().clearSelection).toHaveBeenCalled();
       expect(args.component.instance().repaintRows).toHaveBeenCalledWith([1]);
+    });
+
+    it('should not change the currently selected row when user clicks off the grid', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      const gridOptions = <any>{
+        columns: [
+          {
+            dataField: 'itemId',
+          },
+        ],
+        selection: {
+          showRowSelector: true,
+          mode: 'single',
+        },
+      };
+      component.gridOptions = gridOptions;
+      fixture.detectChanges();
+
+      const gridInstance = {
+        getSelectedRowKeys: jasmine.createSpy('getSelectedRowKeys').and.returnValue(['id-1']),
+        clearSelection: jasmine.createSpy('clearSelection'),
+        repaintRows: jasmine.createSpy('repaintRows'),
+        getKeyByRowIndex: jasmine.createSpy('getKeyByRowIndex').withArgs(1).and.returnValue('id-1'),
+      };
+      const args = <any>{
+        rowIndex: undefined,
+        column: undefined,
+        component: {
+          instance() {
+            return gridInstance;
+          },
+        },
+      };
+      component.onCellClick(args);
+      expect(args.component.instance().clearSelection).not.toHaveBeenCalled();
+      expect(args.component.instance().repaintRows).not.toHaveBeenCalled();
     });
 
     it('should not clear selection when rowselector cell click of row which is not already selected row', () => {
