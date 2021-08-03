@@ -19,7 +19,7 @@
           ></i>
         </span>
       </div>
-      <ul class="menu-children">
+      <ul class="menu-children" *ngIf="menuTop.items.length !== 0" [ngClass]="{ 'menu-children-expanded': expanded }">
         <li class="sub-menu" *ngFor="let children of menuTop.items">
           <a *ngIf="expanded" routerLink="{{ children.link }}" id="{{ children.id }}">
             <div class="menu-item-content">
@@ -28,7 +28,7 @@
           </a>
         </li>
       </ul>
-      <a *ngIf="menuTop.items.length == 0" routerLink="{{ menuTop.link }}" id="{{ menuTop.id }}">
+      <a *ngIf="menuTop.items.length == 0" id="{{ menuTop.id }}" (click)="navigateTo( menuTop.link)">
         <div class="menu-item-content center">
           <span class="menu-icon"
             ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menuTop.icon }}"></svg-icon
@@ -36,6 +36,18 @@
           <span class="menu-text">{{ menuTop.text }}</span>
         </div>
       </a>
+
+	   <dx-tooltip
+     *ngIf="!sidebarExpanded && (!expanded ||  expanded && menuTop.items.length == 0)"
+     target="#{{ menuTop.id }}"
+     position="right"
+     showEvent="dxhoverstart"
+     hideEvent="dxhoverend"
+   >
+     <div *dxTemplate="let data of 'content'">
+       <p>{{ menuTop.text }}</p>
+     </div>
+   </dx-tooltip>
     </li>
   </ul>
 </div>
@@ -60,7 +72,7 @@
           ></i>
         </span>
       </div>
-      <ul class="menu-children">
+      <ul class="menu-children" *ngIf="menuBottom.items.length !== 0" [ngClass]="{ 'menu-children-expanded': expanded }">
         <li class="sub-menu" *ngFor="let children of menuBottom.items">
           <a *ngIf="expanded" routerLink="{{ children.link }}" id="{{ children.id }}">
             <div class="menu-item-content">
@@ -69,7 +81,8 @@
           </a>
         </li>
       </ul>
-      <a *ngIf="menuBottom.items.length == 0" routerLink="{{ menuBottom.link }}" id="{{ menuBottom.id }}">
+
+      <a *ngIf="menuBottom.items.length == 0"  id="{{ menuBottom.id }}" (click)="navigateTo( menuBottom.link)">
         <div class="menu-item-content center">
           <span class="menu-icon"
             ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menuBottom.icon }}"></svg-icon
@@ -77,6 +90,17 @@
           <span class="menu-text">{{ menuBottom.text }}</span>
         </div>
       </a>
+      <dx-tooltip
+      *ngIf="!sidebarExpanded"
+      target="#{{ menuBottom.id }}"
+      position="right"
+      showEvent="dxhoverstart"
+      hideEvent="dxhoverend"
+    >
+      <div *dxTemplate="let data of 'content'">
+        <p>{{ menuBottom.text }}</p>
+      </div>
+    </dx-tooltip>
     </li>
   </ul>
 </div>

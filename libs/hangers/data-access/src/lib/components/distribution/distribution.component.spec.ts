@@ -9,7 +9,6 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { HangersState } from '../../+state/hangers.reducer';
 import { DistributionPreferences } from '../../models/distribution-preferences.model';
 import { Table } from '../../models/table.model';
-import { DistributionTableService } from '../../services/distribution-table.service';
 import { DistributionComponent } from './distribution.component';
 import { getDistributionPreferences, getTablePreferences, getTables } from '../../+state/hangers.selectors';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -102,12 +101,11 @@ describe('DistributionComponent', () => {
   let component: DistributionComponent;
   let fixture: ComponentFixture<DistributionComponent>;
   let store: MockStore<HangersState>;
-  let distributionService: DistributionTableService;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [DistributionComponent],
-      providers: [DistributionTableService, Store, provideMockStore({ initialState: mockedState })],
+      providers: [Store, provideMockStore({ initialState: mockedState })],
       imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({})],
     }).compileComponents();
   }));
@@ -122,7 +120,6 @@ describe('DistributionComponent', () => {
     jasmine.clock().install();
 
     fixture = TestBed.createComponent(DistributionComponent);
-    distributionService = TestBed.inject(DistributionTableService);
     component = fixture.componentInstance;
 
     store.overrideSelector(getDistributionPreferences, { equalDistances: false, distanceFromFitting: 0, tableId: '1' });
@@ -194,13 +191,6 @@ describe('DistributionComponent', () => {
   //   expect(component.connState).toEqual(false);
   // });
 
-  it('should create table', () => {
-    component.createTable(component.table);
-    setTimeout(() => {
-      expect(component.table).toEqual(mockTable);
-    }, 100);
-  });
-
   it('get table by id', () => {
     component.getTable();
     setTimeout(() => {
@@ -216,28 +206,6 @@ describe('DistributionComponent', () => {
   it('get preference by userId', () => {
     component.setPreferences();
     expect(component.preferences).toEqual(mockedState.distributionPreferences);
-  });
-
-  it('update table', () => {
-    component.updateTable('5fca0b620737f008b936afb9', updatedTable);
-    setTimeout(() => {
-      expect(component.updatedTable).toEqual(mockTable);
-    }, 100);
-  });
-
-  it('update preference', () => {
-    component.updateDistributionPreferences('5fca0b620737f008b936afb9', updatedPreference);
-    setTimeout(() => {
-      expect(component.updatedPreference).toEqual(mockPreference);
-    }, 100);
-  });
-
-  it('delete', () => {
-    component.deleteTable('5fca0b620737f008b936afb9');
-    component.getAllTables();
-    setTimeout(() => {
-      expect(component.tables.length).toEqual(4);
-    }, 100);
   });
 
   it('should change preset', () => {

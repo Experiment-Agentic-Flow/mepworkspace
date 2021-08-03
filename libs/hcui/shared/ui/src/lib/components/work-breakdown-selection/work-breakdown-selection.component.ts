@@ -1,11 +1,12 @@
-import { Component, EventEmitter, Input, OnInit, Output, OnChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, OnChanges, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { NgSelectComponent } from '@ng-select/ng-select';
 
 @Component({
   selector: 'mep-work-breakdown-selection',
   templateUrl: './work-breakdown-selection.component.html',
-  styleUrls: ['./work-breakdown-selection.component.scss']
+  styleUrls: ['./work-breakdown-selection.component.scss'],
 })
 export class WorkBreakdownSelectionComponent implements OnInit, OnChanges {
   @Input() form: FormGroup = null;
@@ -17,6 +18,7 @@ export class WorkBreakdownSelectionComponent implements OnInit, OnChanges {
   @Input() showHeader = true;
   @Output() onManageWbsOptionClicked = new EventEmitter();
   @Output() itemChanged = new EventEmitter();
+  @ViewChild('workBreakdownSelection') wbsNgSelect: NgSelectComponent;
 
   constructor() {}
 
@@ -28,22 +30,37 @@ export class WorkBreakdownSelectionComponent implements OnInit, OnChanges {
     this.items = this.sortItems(this.items);
   }
 
-  onCreateNewWbs(name: string) {
+  onCreateNewWbs = (name: string) => {
+    const nameTrimmed = name.trim();
     const wbsNode: WbsNode = {
       id: null,
-      nodeName: name,
+      nodeName: nameTrimmed,
       treeId: null,
       forestId: null,
-      deleted: false
+      deleted: false,
     };
-    return wbsNode;
-  }
+    const existingWbs = this.items.find((item) => item.nodeName === nameTrimmed);
+    if (existingWbs) {
+      this.selectedItem = existingWbs;
+      this.wbsNgSelect.close();
+      return;
+    } else {
+      this.items = [...this.items, wbsNode];
+      return wbsNode;
+    }
+  };
 
   onNodeChange(nodeEvent: WbsNode) {
-    //when a new wbs is created, the items list is sorted alphabetically
-    if (nodeEvent != null && !this.items.find((item) => item.nodeName === nodeEvent.nodeName)) {
-      this.items = [...this.items, nodeEvent];
-      this.items = this.sortItems(this.items);
+    if (nodeEvent != null) {
+      if (this.items.find((item) => item.nodeName === nodeEvent.nodeName)) {
+        this.items = this.sortItems(this.items);
+        const wbsSelected = this.wbsNgSelect.itemsList.items.find((item) => item.label === nodeEvent.nodeName);
+        this.wbsNgSelect.select(wbsSelected);
+      } else {
+        //when a new wbs is created, the items list is sorted alphabetically
+        this.items = [...this.items, nodeEvent];
+        this.items = this.sortItems(this.items);
+      }
     }
 
     if (this.isEditMode) {

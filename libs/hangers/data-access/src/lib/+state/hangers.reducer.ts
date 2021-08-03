@@ -8,6 +8,8 @@ import { Issue } from '../models/issue.model';
 import { Table } from '../models/table.model';
 import { HarcodedUserTables } from '../repositories/harcoded-user-tables.repository';
 import * as HangersInitializeActions from './hangers-initialize.actions';
+import * as HangersStatusActions from './hangers-status.actions';
+import * as HangersStartActions from './hangers-start.actions';
 
 export const HANGERS_FEATURE_KEY = 'hangers';
 
@@ -60,18 +62,38 @@ export class HangersOptions {
 
 const reducerHangers = createReducer(
   initialHangersState,
-  on(
-    HangersInitializeActions.InitDistributionSuccess,
-    (state, { accessToken, sessionId, distributionKey, platformURL }) => {
-      return {
-        ...state,
-        accessToken,
-        sessionId,
-        distributionKey: distributionKey,
-        platformURL,
-      };
-    }
-  ),
+  on(HangersInitializeActions.InitDistributionSuccess, (state, { distributionKey, platformURL }) => {
+    return {
+      ...state,
+      distributionKey: distributionKey,
+      platformURL: platformURL,
+    };
+  }),
+  on(HangersStatusActions.PollDistributionSuccess, (state) => {
+    return {
+      ...state,
+      progressStatus: 'Succeded',
+    };
+  }),
+  on(HangersStartActions.StartDistributionSuccess, (state) => {
+    return {
+      ...state,
+      progressStatus: 'Poll',
+    };
+  }),
+  on(HangersStatusActions.PollDistributionCanceled, (state) => {
+    return {
+      ...state,
+      progressStatus: 'Canceled',
+    };
+  }),
+  on(HangersInitializeActions.InitPlaceDistributionSuccess, (state, { accessToken, sessionId }) => {
+    return {
+      ...state,
+      accessToken,
+      sessionId,
+    };
+  }),
   on(HangersInitializeActions.InitPreferencesSuccess, (state, { distributionPreferences }) => {
     return {
       ...state,

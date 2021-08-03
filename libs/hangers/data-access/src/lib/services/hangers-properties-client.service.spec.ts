@@ -14,7 +14,7 @@ import { of } from 'rxjs';
 describe('HangersPropertiesClientService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [{ provide: URLProvider, useClass: UrlProviderMock }, HttpHandler, HttpClient, HttpService]
+      providers: [{ provide: URLProvider, useClass: UrlProviderMock }, HttpHandler, HttpClient, HttpService],
     });
   });
 
@@ -31,12 +31,12 @@ describe('HangersPropertiesClientService', () => {
     const expectedProperties = {
       key1: 4711,
       key2: 'value',
-      key3: []
+      key3: [],
     };
     const expectedRequest: HttpRequest = {
       httpMethod: HttpMethod.GET,
       path: 'base/sessions/' + sessionId + '/properties/model',
-      body: null
+      body: null,
     };
     spyOn(httpService, 'executeRequest').and.returnValue(of(expectedProperties));
     spyOn(urlService, 'getURL').and.returnValue('base');
@@ -46,7 +46,7 @@ describe('HangersPropertiesClientService', () => {
     const resultProperties$ = clientService.getProperties(sessionId);
 
     // Assert
-    resultProperties$.subscribe(resultProps => {
+    resultProperties$.subscribe((resultProps) => {
       expect(resultProps).toEqual(expectedProperties);
     });
     expect(httpService.executeRequest).toHaveBeenCalledWith(expectedRequest);

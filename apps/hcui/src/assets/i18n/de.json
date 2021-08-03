@@ -23,10 +23,14 @@
   "warningQuit": "Vorgenommene Änderungen werden nicht gespeichert",
   "quit": "Beenden",
   "stay": "Bleiben",
+  "yesDelete": "Ja, löschen",
+  "permanentlyDeleteItem": "Artikel endgültig löschen?",
+  "yesQuit": "Ja, beenden",
+  "keepEditing": "Bearbeitung fortsetzen",
+  "keepCreating": "Erstellung fortsetzen",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Alle",
-  "add": "Hinzufügen",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -227,9 +231,10 @@
   "newSummary": {
     "loadSummaryError": "Fehler beim Laden von Artikeln",
     "grid": {
-      "noDataText1": "Keine Artikel zum Anzeigen vorhanden. Wechseln Sie zu",
+      "noDataClearFiltersText": "Keine Artikel zum Anzeigen vorhanden. Löschen Sie die Filter",
+      "noDataText1_of_2": "Keine Artikel zum Anzeigen vorhanden. Wechseln Sie zu",
       "noDataTextNavigateLink": "Stückliste",
-      "noDataText2": "und fügen Sie Artikel hinzu",
+      "noDataText2_of_2": "und fügen Sie Artikel hinzu",
       "totals": "Summe",
       "options": {
         "reset": "Zurücksetzen",
@@ -719,7 +724,9 @@
         "greaterThanOrEqual": "Grösser oder gleich",
         "between": "Zwischen"
       },
-      "workBreakdown": "Gliederung"
+      "workBreakdown": "Gliederung",
+      "drawing": "Zeichnung",
+      "noDrawing": "Keine Zeichnung"
     },
     "addItem": {
       "takeoffItem": "Artikel hinzufügen",
@@ -743,7 +750,8 @@
       "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein",
       "deleteItemFromAssembly": "Element aus Baugruppe löschen?",
       "delete": "Ja, löschen",
-      "descriptionRequired": "Die Bezeichnung ist erforderlich"
+      "descriptionRequired": "Die Bezeichnung ist erforderlich",
+      "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
@@ -813,6 +821,7 @@
       "polygon": "[Polygon]",
       "dimension": "Abmessung",
       "rectangleWorkspace": "[Rectangle Workspace]",
+      "polygonWorkspace": "[Polygon Workspace]",
       "rectangle": "Rechteck",
       "circle": "Zirkel",
       "arrow": "Pfeil",
@@ -1050,6 +1059,7 @@
     "perimeter": "Umfang",
     "area": "Bereich",
     "rectangleWorkspaceLabel": "[Workspace]",
+    "polygonWorkspaceLabel": "[Polygon Workspace]",
     "stickyNoteText": "Ihr Hinweis eingeben",
     "copy-paste": {
       "rulesWarningMessages": {
@@ -1246,6 +1256,9 @@
     "manufacturerPlaceholder": "Hersteller eingeben"
   },
   "workBreakdownStructure": {
+    "addTag": "Kennzeichen hinzufügen",
+    "deleteTag": "Kennzeichen löschen",
+    "tagName": "Kennzeichnen-Name",
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
       "workBreakdownPlaceholder": "Filtern oder neue Kennzeichnung hinzufügen",
@@ -1618,30 +1631,5 @@
     "myContent": "Meine Kataloge",
     "contacts": "Kontakte",
     "sites": "Standorte"
-  },
-  "userSettings": {
-    "title": "Settings",
-    "userSettings": "User Settings",
-    "verticalLength": "Vertical Length",
-    "elevation": "Elevation",
-    "adder": "Adder",
-    "adderValue": "Adder Value",
-    "showOnCanvas": "Show On Drawing",
-    "verticalLengthRequired": "Vertical Length is required",
-    "adderValueRequired": "Adder Value is required",
-    "showOnCanvasRequired": "Show On Drawing is required",
-    "adderValueValidation": "[Adder value muss eine Zahl grösser oder gleich 0 sein]",
-    "saveUserAppSettingsSuccess": "Saved successfully",
-    "saveUserAppSettingsError": "Failed to save user app settings"
-  },
-  "polarSettings": {
-    "polarSettings": "Polar Settings",
-    "polarAngles": "Polar Angles",
-    "polarCountEnabled": "Turn Polar Mode off while counting",
-    "polarAngleRequired": "Polar Angle is required"
-  },
-  "symbolPoints": {
-    "symbolPoints": "[Symbol Points]",
-    "applyChanges": "[Apply Changes]"
   }
 }

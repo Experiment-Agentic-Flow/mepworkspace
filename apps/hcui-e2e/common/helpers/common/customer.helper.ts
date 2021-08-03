@@ -11,7 +11,7 @@ export class CustomerHelper {
   public async ChooseYourCompany(company) {
     await this.CustomersPage.SelectCompany(company);
     await this.CustomersPage.ClickContinueButton();
-    await browser.sleep(5000);
+    await browser.sleep(10000);
   }
 
   public async AreYouOnTheCustomersPage() {

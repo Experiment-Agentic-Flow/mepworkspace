@@ -269,11 +269,11 @@ export class ItemManagerHelper {
 
     for (let i = 0; i < (await countOfItemLists); i++) {
       await this.ItemManagerPage.ClickFirstItemListDisplayed();
-      await browser.sleep(500);
+      await browser.sleep(1500);
       await this.ItemManagerPage.ClickDeleteButton();
-      await browser.sleep(500);
+      await browser.sleep(1500);
       await this.ItemManagerPage.ClickDeleteButtonPopup();
-      await browser.sleep(500);
+      await browser.sleep(1500);
     }
   }
 

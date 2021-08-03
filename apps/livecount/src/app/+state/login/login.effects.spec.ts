@@ -29,7 +29,9 @@ import { EstimatesActionTypes } from '@hcworkspace/hcui/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { RequestSymbolPoints } from '@hcworkspace/shared/symbol-points/data-access';
-import { RequestSelectedSymbolPointIDs } from '@hcworkspace/shared/settings/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
+import { RequestSelectedSymbolPointIDs } from '@hcworkspace/shared/symbol-points/data-access';
+import { loadScales } from '@hcworkspace/shared/scales/data-access';
 
 describe('LoginEffects', () => {
   let actions$: Observable<any>;
@@ -41,7 +43,7 @@ describe('LoginEffects', () => {
   };
 
   const customerFacadeStub = <any>{
-    sku$ : EMPTY
+    sku$: EMPTY
   };
 
   beforeEach(() => {
@@ -108,12 +110,14 @@ describe('LoginEffects', () => {
     });
   });
 
-  it(`should dispatch "${LicenseActionTypes.RequestInitialFeatureFlags}" and "${ new RequestSymbolPoints}" and "${ new RequestSelectedSymbolPointIDs}" on "${LicenseActionTypes.LicenseCheckedOut} "`, () => {
+  it(`should dispatch "${LicenseActionTypes.RequestInitialFeatureFlags}", "${new RequestSymbolPoints}", "${new RequestSelectedSymbolPointIDs}" and "${new RequestLoadUserSettings}" on "${LicenseActionTypes.LicenseCheckedOut} "`, () => {
     actions$ = hot('a', { a: new LicenseCheckedOut(<any>{}) });
-    expect(effects.fetchFlags$).toBeObservable(hot('(abc)', { 
-      a: new RequestInitialFeatureFlags(), 
+    expect(effects.fetchFlags$).toBeObservable(hot('(abcde)', {
+      a: new RequestInitialFeatureFlags(),
       b: new RequestSymbolPoints(),
-      c: new RequestSelectedSymbolPointIDs() 
+      c: new RequestSelectedSymbolPointIDs(),
+      d: new RequestLoadUserSettings(),
+      e: loadScales()
     }));
   });
 

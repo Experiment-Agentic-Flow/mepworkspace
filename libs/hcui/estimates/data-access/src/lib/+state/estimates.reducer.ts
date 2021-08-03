@@ -1,5 +1,7 @@
-import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
 import { ROUTER_NAVIGATED, RouterNavigatedAction } from '@ngrx/router-store';
+import { cloneDeep } from 'lodash';
+
+import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
 import { Estimate } from '../models';
 
 /**
@@ -84,7 +86,7 @@ export function estimatesReducer(
     }
 
     case EstimatesActionTypes.ThumbNailsLoaded: {
-      const estimateList = [...state.estimateList];
+      const estimateList = cloneDeep(state.estimateList);
       action.payload.forEach((a) => {
         const target = estimateList.find((p) => p.id === a.estimateId);
         if (target) {
