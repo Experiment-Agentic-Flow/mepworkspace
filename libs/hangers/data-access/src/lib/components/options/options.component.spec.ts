@@ -7,7 +7,6 @@ import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { hangersReducer, HangersState } from '../../+state/hangers.reducer';
 import { getDistributionPreferences } from '../../+state/hangers.selectors';
-import { DistributionTableService } from '../../services/distribution-table.service';
 import { OptionsComponent } from './options.component';
 
 const mockedState = {
@@ -52,7 +51,7 @@ describe('OptionsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      providers: [DistributionTableService, Store, provideMockStore({ initialState: mockedState })],
+      providers: [Store, provideMockStore({ initialState: mockedState })],
       declarations: [OptionsComponent],
       imports: [
         StoreModule.forRoot({

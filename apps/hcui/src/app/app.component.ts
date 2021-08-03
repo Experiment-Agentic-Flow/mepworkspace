@@ -40,7 +40,7 @@ export class AppComponent implements OnInit, OnDestroy {
   headerIcon$: Observable<string>;
   @Input() topBarElements: TopBarElements;
   isNewNavTopBar: boolean;
-  routesWithNewNavTopBar = ['/customers'];
+  routesWithNewNavTopBar = ['/customers', '/eula/download', '/eula'];
 
   constructor(
     private ipAddressFacade: IpAddressFacade,

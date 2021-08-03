@@ -34,6 +34,7 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
       this.columnDefinitions.workBreakdown,
+      this.columnDefinitions.drawing,
       this.columnDefinitions.quantity,
       this.columnDefinitions.price,
       this.columnDefinitions.discountMultiplier,

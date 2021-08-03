@@ -1,0 +1,186 @@
+import { TestBed } from '@angular/core/testing';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationSerializer } from './annotation.serializer';
+
+describe('AnnotationSerializer', () => {
+  let annotationSerializer: AnnotationSerializer;
+
+  beforeEach(() => {
+    annotationSerializer = TestBed.inject(AnnotationSerializer);
+  });
+
+  describe('groupObjects()', () => {
+    it('should group raw shapes', () => {
+      spyOn(annotationSerializer, 'groupRawShapes');
+      const objects = [
+        {
+          rawShape: JSON.stringify({
+            id: '1',
+          }),
+        },
+        {
+          rawShape: JSON.stringify({
+            id: '2',
+          }),
+        },
+      ];
+
+      annotationSerializer.groupObjects(objects, 'test-takeoff-id');
+
+      expect(annotationSerializer.groupRawShapes).toHaveBeenCalledWith(
+        [
+          JSON.stringify({
+            id: '1',
+          }),
+          JSON.stringify({
+            id: '2',
+          }),
+        ],
+        'test-takeoff-id'
+      );
+    });
+  });
+
+  describe('groupRawShapes()', () => {
+    it('should return null annotation if rawShape cannot be parsed', () => {
+      const result = annotationSerializer.groupRawShapes(['undefined']);
+      expect(result.annotations[0]).toBeNull();
+    });
+    it('should trim temporary properties from rawShape (like `ones reset on load by setting special style)', () => {
+      const result = annotationSerializer.groupRawShapes([
+        JSON.stringify({
+          fill: 'rgba(112, 105, 110, 1)',
+          stroke: 'rgba(107, 32, 112, 1)',
+          strokeDashArray: 'rgba(97, 110, 116, 1)',
+          vertexStroke: 'rgba(104, 101, 114, 1)',
+          somethingElse: 'rgba(0, 0, 0, 1)',
+        }),
+      ]);
+
+      const annotation = result.annotations[0];
+      expect(annotation.fill).not.toBeDefined();
+      expect(annotation.stroke).not.toBeDefined();
+      expect(annotation.strokeDashArray).not.toBeDefined();
+      expect(annotation.vertexStroke).not.toBeDefined();
+      expect(annotation['somethingElse']).toEqual('rgba(0, 0, 0, 1)');
+    });
+
+    it('should trim falsy properties from rawShape except numbers', () => {
+      const result = annotationSerializer.groupRawShapes([
+        JSON.stringify({
+          falsy0: undefined,
+          falsy1: null,
+          truthy0: {},
+          falsy2: 0,
+          falsy3: '',
+          truthy1: 1,
+          truthy2: 'test',
+          truthy3: [],
+        }),
+      ]);
+
+      const annotation = result.annotations[0];
+      expect(annotation['falsy0']).not.toBeDefined();
+      expect(annotation['falsy1']).not.toBeDefined();
+      expect(annotation['falsy2']).toEqual(0);
+      expect(annotation['falsy3']).not.toBeDefined();
+      expect(annotation['truthy0']).toEqual({});
+      expect(annotation['truthy1']).toEqual(1);
+      expect(annotation['truthy2']).toEqual('test');
+      expect(annotation['truthy3']).toEqual([]);
+    });
+
+    describe('angle', () => {
+      [
+        { existing: 90 * 0, expected: 90 * 0 },
+        { existing: 90 * 1, expected: 90 * 1 },
+        { existing: 90 * 2, expected: 90 * 2 },
+        { existing: 90 * 3, expected: 90 * 3 },
+        { existing: 90 * 4, expected: 90 * 0 },
+        { existing: 90 * 5, expected: 90 * 1 },
+        { existing: 90 * 235, expected: 90 * 3 },
+        { existing: 90 * -1, expected: 90 * -1 },
+        { existing: 90 * -2, expected: 90 * -2 },
+        { existing: 90 * -3, expected: 90 * -3 },
+        { existing: 90 * -4, expected: 90 * 0 },
+        { existing: 90 * -5, expected: 90 * -1 },
+        { existing: undefined, expected: undefined },
+        { existing: null, expected: undefined },
+      ].forEach((testCase) =>
+        it(`should reduce angle ${testCase.existing} to ${testCase.expected}`, () => {
+          const result = annotationSerializer.groupRawShapes([
+            JSON.stringify({
+              angle: testCase.existing,
+            }),
+          ]);
+          expect(result.annotations[0].angle).toBe(testCase.expected);
+        })
+      );
+    });
+
+    describe('newTakeoffId', () => {
+      it('should be set to every annotation if given', () => {
+        const result = annotationSerializer.groupRawShapes(
+          [
+            JSON.stringify({
+              id: '1',
+            }),
+            JSON.stringify({
+              id: '2',
+            }),
+          ],
+          'new-takeoff-id'
+        );
+
+        expect(result.annotations[0]).toEqual({
+          id: '1',
+          takeoffId: 'new-takeoff-id',
+        } as Annotation);
+        expect(result.annotations[1]).toEqual({
+          id: '2',
+          takeoffId: 'new-takeoff-id',
+        } as Annotation);
+      });
+
+      it('should NOT be set to any annotation if NOT given', () => {
+        const result = annotationSerializer.groupRawShapes([
+          JSON.stringify({
+            id: '1',
+          }),
+          JSON.stringify({
+            id: '2',
+          }),
+        ]);
+
+        expect(result.annotations[0]).toEqual({
+          id: '1',
+        } as Annotation);
+        expect(result.annotations[1]).toEqual({
+          id: '2',
+        } as Annotation);
+      });
+    });
+  });
+
+  describe('ungroup()', () => {
+    it('should set group properties to each annotation', () => {
+      const result = annotationSerializer.ungroup({
+        annotations: [{ id: '1' }, { id: '2' }],
+        detailScaleMultiplier: 3,
+        workspaceId: 'test-workspace-id',
+      } as AnnotationGroup);
+
+      expect(result[0]).toEqual({
+        id: '1',
+        detailScaleMultiplier: 3,
+        workspaceId: 'test-workspace-id',
+      } as Annotation);
+
+      expect(result[1]).toEqual({
+        id: '2',
+        detailScaleMultiplier: 3,
+        workspaceId: 'test-workspace-id',
+      } as Annotation);
+    });
+  });
+});

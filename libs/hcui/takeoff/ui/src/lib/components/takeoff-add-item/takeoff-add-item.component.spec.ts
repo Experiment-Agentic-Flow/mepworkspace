@@ -99,6 +99,24 @@ describe('TakeoffAddItemComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should reset the quantity form when the panel opens or closes', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const quantityFormInstance = { reset: jasmine.createSpy('reset') };
+    component.itemQuantity = <any>{
+      quantityForm: {
+        get() {
+          return quantityFormInstance;
+        },
+      },
+    };
+
+    component.ngOnChanges({ isSliderOpened: { firstChange: false } });
+
+    expect(quantityFormInstance.reset).toHaveBeenCalled();
+  });
+
   it('should emit measureTypeChanged when onMeasureTypeChanged is called', () => {
     const measureSpy = spyOn(component.measureTypeChanged, 'emit');
 
@@ -143,48 +161,16 @@ describe('TakeoffAddItemComponent', () => {
     expect(component.priceLaborQuantity.quantity).toEqual(1);
   });
 
-  it('should update the quantity when the form is submitted', () => {
+  it('should emit when the takeoff quantity is changed', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
-    const estimateLineItemSubmittedSpy = spyOn(component.estimateLineItemSubmitted, 'emit');
+    const estimateLineItemQuantityChanged = spyOn(component.estimateLineItemQuantityChanged, 'emit');
 
     component.estimateLineItem = estimateLineItem;
-    component.priceLaborQuantity = {
-      price: {
-        price: 2,
-      },
-      labor: {
-        labor: 2,
-      },
-      quantity: 1,
-      priceLaborUnit: 2,
-      priceLaborUnitDisplayValue: '2',
-    };
     fixture.detectChanges();
-    component.itemQuantity = mockItemQuantityComponent;
+    component.onQuantityEdited(3);
 
-    const expectedNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
-    component.itemForm = new FormBuilder().group({
-      ...estimateLineItem,
-      workBreakdown: expectedNode,
-    });
-
-    component.quantity = 9;
-    spyOnProperty(component.itemQuantity.quantityForm, 'valid').and.returnValue(true);
-
-    component.onFormSubmit();
-
-    expect(component.estimateLineItem.labor).toEqual(component.priceLaborQuantity.labor.labor);
-    expect(component.estimateLineItem.unitPrice).toEqual(component.priceLaborQuantity.price.price);
-    expect(component.estimateLineItem.quantity).toEqual(component.quantity);
-    expect(component.estimateLineItem.priceLaborUnit).toEqual(component.priceLaborQuantity.priceLaborUnit);
-    expect(component.estimateLineItem.priceLaborUnitDisplayValue).toEqual(
-      component.priceLaborQuantity.priceLaborUnitDisplayValue
-    );
-    expect(estimateLineItemSubmittedSpy).toHaveBeenCalledWith({
-      estimateItem: component.estimateLineItem,
-      node: expectedNode,
-    });
+    expect(estimateLineItemQuantityChanged).toHaveBeenCalledWith(3);
   });
 
   it('onFormSubmit() should create null selected node when workbreakdown is null', () => {
@@ -238,7 +224,7 @@ describe('TakeoffAddItemComponent', () => {
     };
     fixture.detectChanges();
 
-    component.ngOnChanges();
+    component.ngOnChanges({});
 
     expect(component.priceLaborQuantity.labor.labor).toEqual(10);
     expect(component.priceLaborQuantity.price.price).toEqual(10);
@@ -321,7 +307,7 @@ describe('TakeoffAddItemComponent', () => {
 
     // Act
     component.estimateLineItem = { ...lineItem, quantity: 100 };
-    component.ngOnChanges();
+    component.ngOnChanges({});
     fixture.detectChanges();
 
     const assemblyDetailsComponent = fixture.debugElement
@@ -428,7 +414,7 @@ describe('TakeoffAddItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
       component.estimateLineItem = estimateLineItem;
-      component.ngOnChanges();
+      component.ngOnChanges({});
       fixture.detectChanges();
       component.itemQuantity = mockItemQuantityComponent;
 
@@ -749,6 +735,20 @@ describe('TakeoffAddItemComponent', () => {
         expect(result).toBeFalsy();
       });
     });
+  });
+
+  describe('onSliderOpen()', () => {
+    it('should call setFocus on the itemQuantity component if isSliderOpen is true', () => {
+      component.itemQuantity = <any>{
+        setFocus(){}
+      };
+      const setFocusSpy = spyOn(component.itemQuantity, 'setFocus');
+
+      component.onSliderOpen();
+
+      expect(setFocusSpy).toHaveBeenCalled();
+    });
+   
   });
 
   describe('Submit button', () => {
