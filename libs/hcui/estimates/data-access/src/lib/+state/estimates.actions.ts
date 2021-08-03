@@ -40,6 +40,8 @@ export enum EstimatesActionTypes {
   ChangeLaborSavingStatus = '[Estimates] Change Labor Saving Status',
   LaborUnitsChanged = '[Estimates] Labor Units Changed',
   RevertEditedEstimateLaborUnits = '[Estimates] Revert Edited Estimate Labor Units',
+  OpenEstimatesPopUp = '[Estimates] Open Estimates Popup',
+  CloseEstimatesPopUp = '[Estimates] Close Estimates Popup',
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
@@ -197,6 +199,14 @@ export class RevertEditedEstimateLaborUnits implements Action {
   constructor(public payload: Estimate, public featureScheduleItems: boolean) {}
 }
 
+export class OpenEstimatesPopUp implements Action {
+  readonly type = EstimatesActionTypes.OpenEstimatesPopUp;
+}
+
+export class CloseEstimatesPopUp implements Action {
+  readonly type = EstimatesActionTypes.CloseEstimatesPopUp;
+}
+
 export type EstimatesAction =
   | ApiErrorEstimates
   | LoadEstimates
@@ -227,7 +237,9 @@ export type EstimatesAction =
   | ClearSelectedEstimate
   | ChangeLaborSavingStatus
   | LaborUnitsChanged
-  | RevertEditedEstimateLaborUnits;
+  | RevertEditedEstimateLaborUnits
+  | OpenEstimatesPopUp
+  | CloseEstimatesPopUp;
 
 export const fromEstimatesActions = {
   ApiErrorEstimates,
@@ -258,5 +270,7 @@ export const fromEstimatesActions = {
   ClearSelectedEstimate,
   ChangeLaborSavingStatus,
   LaborUnitsChanged,
-  RevertEditedEstimateLaborUnits
+  RevertEditedEstimateLaborUnits,
+  OpenEstimatesPopUp,
+  CloseEstimatesPopUp
 };

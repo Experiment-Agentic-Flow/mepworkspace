@@ -10,10 +10,12 @@ import {
   EstimateSelected,
   EstimateDelete,
   DuplicateEstimate,
-  LoadEstimates, 
-  ApiErrorEstimates, 
-  ClearSelectedEstimate, 
+  LoadEstimates,
+  ApiErrorEstimates,
+  ClearSelectedEstimate,
   ChangeLaborSavingStatus,
+  OpenEstimatesPopUp,
+  CloseEstimatesPopUp,
 } from './estimates.actions';
 
 import { EstimatesState, EstimatePartialState } from './estimates.reducer';
@@ -58,7 +60,8 @@ describe('EstimatesFacade', () => {
     selectedEstimateLoaded: false,
     estimateLaborChangeSaving: false,
     selectedPhysicalDrawingId: null,
-    estimatesNavigationList: {}
+    estimatesNavigationList: {},
+    estimatePopUp: false
   };
 
   beforeEach(() => {
@@ -438,5 +441,38 @@ describe('EstimatesFacade', () => {
 
     const action = dispatchSpy.calls.first().args[0];
     expect(action).toEqual(new ClearSelectedEstimate());
+  });
+
+  it('isEstimatePopUpVisible$ is updated with the popup status from the store', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === estimatesQuery.getEstimatePopUpStatus) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+    const facade = new EstimatesFacade(store);
+    let isEstimatePopUpVisible;
+    facade.isEstimatePopUpVisible$.subscribe((receivedStatus) => (isEstimatePopUpVisible = receivedStatus));
+    expect(isEstimatePopUpVisible).toEqual(true);
+  });
+
+  it('OpenEstimatesPopUp() shoud dispatch a open popup action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new EstimatesFacade(store);
+
+    facade.openEstimatePopUp();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new OpenEstimatesPopUp());
+  });
+
+  it('CloseEstimatesPopUp() shoud dispatch a close popup action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new EstimatesFacade(store);
+
+    facade.closeEstimatePopUp();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new CloseEstimatesPopUp());
   });
 });

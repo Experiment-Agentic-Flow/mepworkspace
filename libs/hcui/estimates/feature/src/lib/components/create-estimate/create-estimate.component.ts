@@ -4,7 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
 import { StateService } from '../../application-services/state.service';
 import { take } from 'rxjs/operators';
-import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
+import { LaborUnits, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
@@ -32,7 +32,8 @@ export class CreateEstimateComponent implements OnInit {
   constructor(
     private formBuilder: FormBuilder,
     private translocoService: TranslocoService,
-    private estimateStateService: StateService
+    private estimateStateService: StateService,
+    private estimatesFacade: EstimatesFacade
   ) {
     this.estimateStateService.isUkLicense$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
     this.estimateStateService.isCHLicense$.pipe(take(1)).subscribe((result) => (this.isCHLicense = result));
@@ -44,7 +45,6 @@ export class CreateEstimateComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.isPopUpVisible = false;
     this.estimateForm = this.formBuilder.group({
       id: [],
       estimateName: [],
@@ -85,7 +85,8 @@ export class CreateEstimateComponent implements OnInit {
   }
 
   closePopUp() {
-    this.close.emit(false);
+    this.estimatesFacade.closeEstimatePopUp();
+    this.estimateForm.reset();
   }
 
   onShown(){

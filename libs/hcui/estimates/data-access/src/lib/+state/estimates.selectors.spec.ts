@@ -232,14 +232,14 @@ describe('Estimates Selectors', () => {
     describe('getCurrency() ', () => {
       it('should return the currency of the selected estimate', () => {
         const results = estimatesQuery.getCurrency(storeState);
-  
+
         expect(results).toBe(Currency.USD);
       });
-  
+
       it('should return undefined if isLoaded is false', () => {
         storeState.estimates.loaded = false;
         const results = estimatesQuery.getCurrency(storeState);
-  
+
         expect(results).toBeUndefined();
       });
 
@@ -247,11 +247,11 @@ describe('Estimates Selectors', () => {
         storeState.estimates.selectedId = null;
 
         const results = estimatesQuery.getCurrency(storeState);
-        
+
         expect(results).toBe(undefined);
       });
     });
-    
+
     it('getCurrentStatus() should return the currentStatus', () => {
       const currentStatus = estimatesQuery.getCurrentStatus(storeState);
       const result = currentStatus('PRODUCT-AAA');
@@ -331,5 +331,11 @@ describe('Estimates Selectors', () => {
       const result = estimatesQuery.getSelectedEstimateMeasurementSystem(storeState);
       expect(result).toBeUndefined();
     });
+  });
+
+  it('getStatusPanel should return the current panel status', () => {
+    storeState.estimates.estimatePopUp = true;
+    const result = estimatesQuery.getEstimatePopUpStatus(storeState);
+    expect(result).toEqual(true);
   });
 });
