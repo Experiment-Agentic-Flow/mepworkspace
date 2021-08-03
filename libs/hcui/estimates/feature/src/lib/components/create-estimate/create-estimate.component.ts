@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, Input, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
@@ -15,6 +15,8 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 export class CreateEstimateComponent implements OnInit {
   @Input() isPopUpVisible: boolean;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
+
+  @ViewChild('nameEstimate') nameEstimateInput;
 
   estimateForm: FormGroup;
   statuses: { type: string; name: any }[];
@@ -38,6 +40,7 @@ export class CreateEstimateComponent implements OnInit {
       this.industry = companySettings.industry;
     });
     this.selectedMeasuringUnit = "imperial";
+
   }
 
   ngOnInit(): void {
@@ -83,5 +86,9 @@ export class CreateEstimateComponent implements OnInit {
 
   closePopUp() {
     this.close.emit(false);
+  }
+
+  onShown(){
+    this.nameEstimateInput.nativeElement.focus();
   }
 }

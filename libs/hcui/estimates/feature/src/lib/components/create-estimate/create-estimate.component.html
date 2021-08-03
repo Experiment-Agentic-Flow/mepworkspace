@@ -5,12 +5,13 @@
     [dragEnabled]="false"
     [closeOnOutsideClick]="false"
     [visible]="isPopUpVisible"
+    title="{{ t('createEstimate') }}"
+    [tabIndex]="-1"
     id="popupCreateEstimate"
     [showCloseButton]="false"
     (onHidden)="closePopUp()"
+    (onShown)="onShown()"
   >
-    <dxi-toolbar-item id="newCreateEstimateToolbarTop" text="{{ t('createEstimate') }}" toolbar="top" location="before">
-    </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="top" location="after">
       <button
@@ -24,13 +25,13 @@
       </button>
     </dxi-toolbar-item>
 
-    <div id="createEstimateContent" *dxTemplate="let data of 'content'">
+    <div id="createEstimateContent" *dxTemplate="let data of 'content'" >
       <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
         <form [formGroup]="estimateForm" id="estimatesForm">
           <input type="hidden" name="id" formControlName="id" />
           <div class="form-group">
             <label class="theme-input-label t-input-required-asterisk">{{ t('estimateNameLabel') }}</label>
-            <input
+            <input #nameEstimate
               class="theme-input"
               name="estimateName"
               formControlName="estimateName"
@@ -61,6 +62,8 @@
                 bindLabel="name"
                 [multiple]="false"
                 [clearable]="false"
+                tabIndex="0"
+                [attr.tabindex]="-1"
               >
               </ng-select>
             </div>
@@ -92,6 +95,8 @@
               [ngModel]="currentLaborUnit"
               [multiple]="false"
               [clearable]="false"
+              tabIndex="0"
+              [attr.tabindex]="-1"
             >
             </ng-select>
           </div>
@@ -126,13 +131,13 @@
       </dx-scroll-view>
     </div>
 
-    <dxi-toolbar-item toolbar="bottom" location="after">
+    <dxi-toolbar-item toolbar="bottom" location="after" >
       <button class="theme-button-secondary" id="tset" form="estimatesForm" type="submit" (click)="closePopUp()">
         {{ t('cancel') }}
       </button>
     </dxi-toolbar-item>
 
-    <dxi-toolbar-item toolbar="bottom" location="after">
+    <dxi-toolbar-item toolbar="bottom" location="after" >
       <button class="theme-button-primary" id="das" form="estimatesForm" type="submit" (click)="closePopUp()">
         {{ t('create') }}
       </button>
