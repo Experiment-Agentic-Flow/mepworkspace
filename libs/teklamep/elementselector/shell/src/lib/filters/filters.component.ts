@@ -47,6 +47,8 @@ export class FiltersComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+    this.disciplines = util.disciplines;
+
     this.filtersStore.pipe(select(fromESShellReducer.getFittings)).subscribe((data) => {
       if (data.fittingsList && data.fittingsList.length > 0) {
         this.populateAndTranslateCategories(data.fittingsList, data.fitting);
@@ -57,10 +59,9 @@ export class FiltersComponent implements OnInit {
       this.disabledFilters = data.areFiltersDisabled;
     });
 
-    if (util.disciplines && util.disciplines.length > 0) {
-      this.disciplines = util.disciplines;
-      this.currentDiscipline = util.disciplines[0];
-    }
+    this.filtersStore.pipe(select(fromESShellReducer.getDiscipline)).subscribe((data) => {
+      this.currentDiscipline = this.disciplines.find(e => e.id === data.discipline);
+    })
   }
 
   /**

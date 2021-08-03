@@ -33,5 +33,67 @@ describe('SymbolPoints Reducer', () => {
       expect(result).toBe(initialState);
     });
   });
+
+
+  // selected symbol points
+  describe('LoadSelectedSymbolPoints', () => {
+    it('should set loadedSelectedSymbolPoints to be false by default', () => {
+      const action = SymbolPointsActions.loadSelectedSymbolPointIds();
+      const result: SymbolPointsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.loadedSelectedSymbolPointIds).toEqual(false);
+    });
+
+  });
+
+  describe('LoadSelectedSymbolPointIdsSuccess', () => {
+    it('should set LoadSelectedSymbolPointIdsSuccess and loadedSelectedSymbolPoints to true', () => {
+      const mockPayload = ['1', '2'];
+      const action = SymbolPointsActions.loadSelectedSymbolPointIdsSuccess({ payload: mockPayload });
+      const result: SymbolPointsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.selectedSymbolPointIds).toEqual(mockPayload);
+    });
+  });
+
+  describe('LoadSelectedSymbolPointsFailure', () => {
+    it('should set loadedSelectedSymbolPoints to false', () => {
+      const action = SymbolPointsActions.loadSelectedSymbolPointIdsFailure();
+      const result: SymbolPointsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.loadedSelectedSymbolPointIds).toEqual(false);
+    });
+  });
+
+
+  describe('LoadUpdatedSymbolPointIds', () => {
+    it('should set LoadUpdatedSymbolPointIds to false', () => {
+      const symbolPoints = ['1', '2'];
+      const action = SymbolPointsActions.loadUpdatedSymbolPointIds({ payload: symbolPoints });
+      const result: SymbolPointsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.loadedupdatedSymbolPointIds).toEqual(false);
+    });
+  });
+
+  describe('LoadUpdatedSymbolPointIdsSuccess', () => {
+    it('should update symbolPoints and loadedsymbolPoints to true', () => {
+      const mockPayload = ['1', '2'];
+      const action = SymbolPointsActions.loadUpdatedSymbolPointIdsSuccess({ payload: mockPayload });
+      const result: SymbolPointsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.selectedSymbolPointIds).toEqual(mockPayload);
+      expect(result.loadedupdatedSymbolPointIds).toBeTruthy();
+    });
+  });
+
+  describe('LoadUpdatedSymbolPointIdsFailure', () => {
+    it('should set loadedupdatedSymbolPointIds to false', () => {
+      const action = SymbolPointsActions.loadUpdatedSymbolPointIdsFailure();
+      const result: SymbolPointsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.loadedupdatedSymbolPointIds).toEqual(false);
+    });
+  });
   
 });

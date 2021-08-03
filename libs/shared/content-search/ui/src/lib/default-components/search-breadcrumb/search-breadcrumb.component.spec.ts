@@ -1,16 +1,18 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormsModule } from '@angular/forms';
 import { SearchBreadcrumbComponent } from './search-breadcrumb.component';
+import { MockComponent } from 'ng-mocks';
+import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
 
 describe('SearchBreadcrumbComponent', () => {
   let component: SearchBreadcrumbComponent;
   let fixture: ComponentFixture<SearchBreadcrumbComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [SearchBreadcrumbComponent],
+      declarations: [SearchBreadcrumbComponent, MockComponent(NavigationBreadcrumbsComponent)],
       imports: [
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
