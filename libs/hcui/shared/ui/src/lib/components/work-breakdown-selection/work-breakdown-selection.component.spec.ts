@@ -17,7 +17,17 @@ describe('WorkBreakdownSelectionComponent', () => {
       treeName: 'Work Breakdown Structure',
     },
     {
+      nodeName: 'office area test',
+      treeId: 'wbs_1',
+      treeName: 'Work Breakdown Structure',
+    },
+    {
       nodeName: 'Office Area',
+      treeId: 'wbs_1',
+      treeName: 'Work Breakdown Structure',
+    },
+    {
+      nodeName: 'level 2',
       treeId: 'wbs_1',
       treeName: 'Work Breakdown Structure',
     },
@@ -35,7 +45,17 @@ describe('WorkBreakdownSelectionComponent', () => {
       treeName: 'Work Breakdown Structure',
     },
     {
+      nodeName: 'level 2',
+      treeId: 'wbs_1',
+      treeName: 'Work Breakdown Structure',
+    },
+    {
       nodeName: 'Office Area',
+      treeId: 'wbs_1',
+      treeName: 'Work Breakdown Structure',
+    },
+    {
+      nodeName: 'office area test',
       treeId: 'wbs_1',
       treeName: 'Work Breakdown Structure',
     },
@@ -166,10 +186,10 @@ describe('WorkBreakdownSelectionComponent', () => {
         treeId: '',
         treeName: '',
       };
-      const expectedWbsNode = [newWbsNode, ...wbsMockData];
+      const expectedWbsNodes = [newWbsNode, ...wbsMockData];
       component.onNodeChange(newWbsNode);
 
-      expect(component.items).toEqual(expectedWbsNode);
+      expect(component.items).toEqual(expectedWbsNodes);
     });
 
     it('should sort the items list alphabetically when an existing wbs node is selected', () => {
@@ -193,10 +213,9 @@ describe('WorkBreakdownSelectionComponent', () => {
       component.items = wbsMockData;
       fixture.detectChanges();
 
-      const expectedWbsNode = wbsMockData;
       component.onNodeChange(null);
 
-      expect(component.items).toEqual(expectedWbsNode);
+      expect(component.items).toEqual(sortedItems);
     });
 
     it('should emit the node if isEditMode is true', () => {
