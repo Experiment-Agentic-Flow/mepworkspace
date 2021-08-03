@@ -28,6 +28,7 @@ export class CreateEstimateComponent implements OnInit {
   industry: DiscriminatorIndustry;
   currentLaborUnit: any;
   selectedMeasuringUnit: string;
+  isMechanicalNA: boolean;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -40,8 +41,6 @@ export class CreateEstimateComponent implements OnInit {
     this.estimateStateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
       this.industry = companySettings.industry;
     });
-    this.selectedMeasuringUnit = "imperial";
-
   }
 
   ngOnInit(): void {
@@ -59,12 +58,11 @@ export class CreateEstimateComponent implements OnInit {
       type: key,
       name: value,
     }));
-    this.currentStatus = this.statuses.filter((status) => status.type === 'draft')[0];
 
-    const isMechanicalNA = this.industry === DiscriminatorIndustry.Mechanical;
+    this.isMechanicalNA = this.industry === DiscriminatorIndustry.Mechanical;
     this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
       if (laborUnit === LaborUnits.MCAALabor) {
-        if (isMechanicalNA) {
+        if (this.isMechanicalNA) {
           return true;
         } else {
           return false;
@@ -75,11 +73,8 @@ export class CreateEstimateComponent implements OnInit {
       }
       return true;
     });
-    if (isMechanicalNA) {
-      this.currentLaborUnit = this.allowedLaborUnits.filter((laborUnit) => laborUnit === LaborUnits.MCAALabor)[0];
-    } else {
-      this.currentLaborUnit = this.allowedLaborUnits.filter((laborUnit) => laborUnit === LaborUnits.TrimbleLabor)[0];
-    }
+
+    this.setDefaultValues();
 
     locale(this.translocoService.getActiveLang());
   }
@@ -87,9 +82,22 @@ export class CreateEstimateComponent implements OnInit {
   closePopUp() {
     this.estimatesFacade.closeEstimatePopUp();
     this.estimateForm.reset();
+    this.currentStatus=null;
+    this.currentLaborUnit=null;
+  }
+
+  setDefaultValues(){
+    this.selectedMeasuringUnit = "imperial";
+    this.currentStatus = this.statuses.filter((status) => status.type === 'draft')[0];
+    if (this.isMechanicalNA) {
+      this.currentLaborUnit = this.allowedLaborUnits.filter((laborUnit) => laborUnit === LaborUnits.MCAALabor)[0];
+    } else {
+      this.currentLaborUnit = this.allowedLaborUnits.filter((laborUnit) => laborUnit === LaborUnits.TrimbleLabor)[0];
+    }
   }
 
   onShown(){
     this.nameEstimateInput.nativeElement.focus();
+    this.setDefaultValues();
   }
 }
