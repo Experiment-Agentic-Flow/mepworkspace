@@ -6,6 +6,7 @@ export interface ScalesState {
   scalesLoaded: boolean;
   error: boolean,
   isSavingScale: boolean,
+  selectedScale: string,
   createSuccess: boolean,
   createError: boolean,
   popupVisible: boolean
@@ -17,6 +18,7 @@ export const initialState: ScalesState = {
   error: false,
   isSavingScale: false,
   createSuccess: false,
+  selectedScale: null,
   createError: false,
   popupVisible: false
 };
@@ -83,6 +85,26 @@ const scalesReducer = createReducer(
       createError: true,
       popupVisible: false
     };
+  }),
+
+  on(scalesActions.selectScale, (state, action) => {
+      return {
+        ...state,
+        selectedScale: action.scaleId
+      };
+  }),
+
+  on(scalesActions.clearSelectedScale, (state, action) => {
+    return {
+      ...state,
+      selectedScale: null
+    };
+  }),
+
+    on(scalesActions.deleteScaleSuccess, (state) => {
+      return {
+        selectedScale: null
+      };
   }),
 );
 
