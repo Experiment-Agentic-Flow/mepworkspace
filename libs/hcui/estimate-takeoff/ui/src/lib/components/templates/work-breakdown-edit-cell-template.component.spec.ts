@@ -1,14 +1,15 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { WorkBreakdownEditCellTemplateComponent } from './work-breakdown-edit-cell-template.component';
-import { of } from 'rxjs';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MockDirective } from 'ng-mocks';
+import { DxTemplateDirective } from 'devextreme-angular';
 
 describe('WorkBreakdownEditCellTemplateComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        declarations: [WorkBreakdownEditCellTemplateComponent],
+        declarations: [WorkBreakdownEditCellTemplateComponent,MockDirective(DxTemplateDirective)],
       }).compileComponents();
     })
   );
