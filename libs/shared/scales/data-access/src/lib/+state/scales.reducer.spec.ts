@@ -90,4 +90,34 @@ describe('Scales Reducer', () => {
     });
   });
 
+  describe('selectScale', () => {
+    it('should set the selectedScale', () => {
+      const action = scalesActions.selectScale({ scaleId: 'test-id'});
+      const result: ScalesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.selectedScale).toEqual('test-id');
+    });
+  });
+
+  describe('clearSelectedScale', () => {
+    it('should clear the selected', () => {
+      const action = scalesActions.clearSelectedScale();
+      const result: ScalesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.selectedScale).toBeNull();
+    });
+  });
+
+  describe('deleteScaleSuccess', () => {
+    it('should clear the selected', () => {
+      const action = scalesActions.deleteScaleSuccess({ scaleId: 'test-id'});
+      const result: ScalesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.selectedScale).toBeNull();
+      expect(result.scales).toEqual(result.scales.filter(x => x.id !== 'test-id'));
+    });
+  });
 });

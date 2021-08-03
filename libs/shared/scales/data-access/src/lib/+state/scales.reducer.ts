@@ -58,8 +58,7 @@ const scalesReducer = createReducer(
     }
   }),
 
-
-    on(scalesActions.createScale,(state) => {
+  on(scalesActions.createScale,(state) => {
     return {
       ...state,
       isSavingScale: true
@@ -94,15 +93,17 @@ const scalesReducer = createReducer(
       };
   }),
 
-  on(scalesActions.clearSelectedScale, (state, action) => {
+  on(scalesActions.clearSelectedScale, (state) => {
     return {
       ...state,
       selectedScale: null
     };
   }),
 
-    on(scalesActions.deleteScaleSuccess, (state) => {
+    on(scalesActions.deleteScaleSuccess, (state, action) => {
       return {
+        ...state,
+        scales: state.scales.filter((scale) => scale.id !== action.scaleId),
         selectedScale: null
       };
   }),
