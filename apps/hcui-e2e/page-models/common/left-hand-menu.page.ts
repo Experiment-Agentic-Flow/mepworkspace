@@ -14,7 +14,7 @@ export class LeftHandMenuPage {
   MyContentLink = element(by.id('menuMycontent'));
   SummaryLink = element(by.id('menuSummary'));
   TakeoffGraphicalLink = element(by.id('menuGraphicalTakeoff'));
-  TakeoFullScreenffLink = element(by.id('menuEstimateTakeoff'));
+  TakeoffFullScreenLink = element(by.id('menuEstimateTakeoff'));
   
   public async ClickBackToLaborLink() {
     await this.EventHandler.Click(this.BackToLaborLink);
@@ -37,7 +37,7 @@ export class LeftHandMenuPage {
   }
 
   public async ClickTakeoffLink(fullScreen?) {
-    fullScreen ? await this.EventHandler.Click(this.TakeoFullScreenffLink) : await this.EventHandler.Click(this.TakeoffGraphicalLink);
+    fullScreen ? await this.EventHandler.Click(this.TakeoffFullScreenLink) : await this.EventHandler.Click(this.TakeoffGraphicalLink);
   }
 
   
