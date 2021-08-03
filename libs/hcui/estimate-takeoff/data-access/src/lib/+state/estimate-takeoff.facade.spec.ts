@@ -293,4 +293,16 @@ describe('EstimateTakeoffFacade', () => {
       EstimateTakeoffActions.deleteAssemblyItem({ assemblyItem: deletedAssemblyItem })
     );
   });
+
+  it('setAssemblyDescriptionAlreadyExists should dispatch an action to set the setAssemblyDescriptionUniqueError for creating new custom item', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.setIsAssemblyDescriptionUniqueError(true);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.setIsAssemblyDescriptionUniqueError({ isError: true })
+    );
+  });
 });
