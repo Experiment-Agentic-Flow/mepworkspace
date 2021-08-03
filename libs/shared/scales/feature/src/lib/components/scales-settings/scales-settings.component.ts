@@ -1,10 +1,9 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import {DxDataGridComponent} from 'devextreme-angular';
-import {take, tap} from 'node_modules/rxjs/operators';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.config';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -63,23 +62,9 @@ export class ScalesSettingsComponent implements OnInit {
     };
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
 
-    this.gridOptions.onRowClick = (e) => {
-      if (!this.selectionChangedRaised) {
-        const dataGrid = e.component;
-        const keys = dataGrid.getSelectedRowKeys();
-        dataGrid.deselectRows(keys);
-      }
-      this.selectionChangedRaised = false;
-    }
+    this.gridOptions.onRowClick = (event) => this.onRowClick(event);
 
-    this.gridOptions.onSelectionChanged = (e) => {
-      this.selectionChangedRaised = true;
-      if (e.selectedRowsData.length){
-        this.scalesFacade.selectScale(e.selectedRowsData[0]?.id)
-      } else {
-        this.scalesFacade.clearSelectedScale();
-      }
-    };
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
   }
 
   onToolbarPreparing(e) {
@@ -112,6 +97,24 @@ export class ScalesSettingsComponent implements OnInit {
       scaleType: 'custom'
     };
     this.scalesFacade.createScale(createdScale);
+  }
+
+  onRowClick(event){
+    if (!this.selectionChangedRaised) {
+      const dataGrid = event.component;
+      const keys = dataGrid.getSelectedRowKeys();
+      dataGrid.deselectRows(keys);
+    }
+    this.selectionChangedRaised = false;
+  }
+
+  onSelectionChanged(event) {
+    this.selectionChangedRaised = true;
+    if (event.selectedRowsData.length){
+      this.scalesFacade.selectScale(event.selectedRowsData[0]?.id)
+    } else {
+      this.scalesFacade.clearSelectedScale();
+    }
   }
 
   onCreateScaleCanceled(){
