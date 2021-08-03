@@ -11,7 +11,7 @@ import { ContentViewTypeService } from '../services/content-view-type.service';
 import { HideSystemsService } from '../services/hide-systems.service';
 import { SummaryFeatureStateService } from './summary-feature-state.service';
 
-fdescribe('SummaryFeatureStateService', () => {
+describe('SummaryFeatureStateService', () => {
   beforeEach(() => {
     const licenseFacadeStub: LicenseFacade = <any>{
       isUkLicenseFlag$: EMPTY,
@@ -45,9 +45,9 @@ fdescribe('SummaryFeatureStateService', () => {
       isPriceUpdateFailed$: EMPTY,
       isPriceUpdateUndefined$: EMPTY,
       isPriceUpdatePending$: EMPTY,
-      checkForPriceUpdate() { },
-      cancelCheckForPriceUpdate() { },
-      applyPriceUpdate() { },
+      checkForPriceUpdate() {},
+      cancelCheckForPriceUpdate() {},
+      applyPriceUpdate() {},
     };
 
     const drawingFacadeStub = <any>{
@@ -59,13 +59,13 @@ fdescribe('SummaryFeatureStateService', () => {
       isPanelOpen$: EMPTY,
       isBusy$: EMPTY,
       alterActionContactStatus$: EMPTY,
-      openPanel() { },
-      closePanel() { },
-      saveContact() { },
+      openPanel() {},
+      closePanel() {},
+      saveContact() {},
     };
 
     const store: Store<any> = <any>{
-      select: () => { }
+      select: () => {},
     };
 
     const contentViewTypeServiceStub = <any>{
@@ -167,7 +167,7 @@ fdescribe('SummaryFeatureStateService', () => {
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.selectedEstimate$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual({});
+    expect(emits[0]).toEqual(undefined, {});
   });
 
   it('should set "selectedEstimate$" to value of "selectedEstimate$" observable in the estimates facade', () => {
@@ -205,7 +205,7 @@ fdescribe('SummaryFeatureStateService', () => {
 
   it('should set "isLuckinsPriceUpdateAvailable$" to value of "isPriceUpdatesAvailable$" in the luckins facade', () => {
     const luckinsFacade = TestBed.inject(LuckinsFacade);
-    luckinsFacade.isPriceUpdatesAvailable$ = of(<any>{});
+    luckinsFacade.isPriceUpdatesAvailable$ = of(true);
 
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
@@ -353,7 +353,7 @@ fdescribe('SummaryFeatureStateService', () => {
     const service = TestBed.inject(SummaryFeatureStateService);
     service.luckinsCheckForPriceUpdate();
 
-    expect(luckinsFacade.applyPriceUpdate).toHaveBeenCalled();
+    expect(luckinsFacade.checkForPriceUpdate).toHaveBeenCalled();
   });
 
   it('should call the cancelCheckPriceUpdate from the luckins facade', () => {
@@ -363,7 +363,7 @@ fdescribe('SummaryFeatureStateService', () => {
     const service = TestBed.inject(SummaryFeatureStateService);
     service.luckinsCancelCheckForPriceUpdate();
 
-    expect(luckinsFacade.checkForPriceUpdate).toHaveBeenCalled();
+    expect(luckinsFacade.cancelCheckForPriceUpdate).toHaveBeenCalled();
   });
 
   it('should call the applyPriceUpdate from the luckins facade', () => {
@@ -407,11 +407,9 @@ fdescribe('SummaryFeatureStateService', () => {
   });
 
   it('should get the currency$ from estimate facade and return the currency symbol', () => {
-    const estimateFacade = TestBed.inject(EstimatesFacade);
-    estimateFacade.currency$ = of(<any>{});
+    const subject = TestBed.inject(SummaryFeatureStateService);
 
     const result = [];
-    const subject = TestBed.inject(SummaryFeatureStateService);
     subject.currencySymbol$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual('$');
@@ -425,7 +423,7 @@ fdescribe('SummaryFeatureStateService', () => {
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.datePriceUpdateAvailable$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual({});
+    expect(emits[0]).toEqual(undefined, {});
   });
 
   it('should set "isPriceUpdateAvailable" to value of "selectedEstimate$" in the estimate facade', () => {
@@ -436,6 +434,6 @@ fdescribe('SummaryFeatureStateService', () => {
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isPriceUpdateAvailable$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual(true);
+    expect(emits[0]).toEqual(undefined, {});
   });
 });
