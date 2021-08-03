@@ -1,4 +1,5 @@
 
+import { UserAppData, UserData } from '@hcworkspace/data-models/estimate-models';
 import * as UserSettingsActions from '../+state/user-settings.actions';
 
 import { SettingsState, initialState, reducer } from './user-settings.reducer';
@@ -40,6 +41,17 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
     it('should call LoadUserSettingsSuccess', () => {
       const mockPayload = userData;
       const action = UserSettingsActions.LoadUserSettingsSuccess({ payload: mockPayload });
+      const result: SettingsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.settings).toEqual(mockPayload);
+      expect(result.isUserSettingsLoaded).toBeTruthy();
+    });
+  });
+
+  describe('LoadUserSettingsFailure', () => {
+    it('should call LoadUserSettingsFailure', () => {
+      const mockPayload = <UserAppData>{};
+      const action = UserSettingsActions.LoadUserSettingsFailure(<any>{});
       const result: SettingsState = reducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.settings).toEqual(mockPayload);
