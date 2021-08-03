@@ -7,7 +7,6 @@ import { SearchHelper } from "./search.helper";
 
 export class TakeoffHelper {
     async takeoffSearchedItem(contentSource: string, searchText: string, quantity: string, workBreakdown?: string,  size?: string, rowNumber: number = 1): Promise<void> {
-        //await new EstimateTakeoffPage().clickSearchButton();
         await new SearchHelper().selectContentSource(contentSource);
         await new SearchPage().enterSearchText(searchText);
         await browser.sleep(1500);

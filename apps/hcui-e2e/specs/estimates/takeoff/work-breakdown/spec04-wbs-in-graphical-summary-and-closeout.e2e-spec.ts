@@ -161,7 +161,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         });
 
         afterAll(async () => {
-            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new NavigationHelper().DirectlyTo('/graphical-takeoff');
             await new EstimateTakeoffPage().clickCustomItemButton();
             await new CreateAndAddTakeoffItemPage().clickCreateItemButton();
             await new CreateAndAddTakeoffItemPage().clickWorkBreakdownInputBox();
@@ -178,7 +178,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         const expectedTotal = '£84.01';
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
-            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKCompany);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKMech);
             await browser.sleep(10000);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsHelper().UploadAnyDrawingFile(drawingName);
@@ -186,9 +186,9 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new DrawingsPage().ClickNextBeginTakeoffButton();
             await browser.sleep(500);
             await new NewGraphicalTakeoffPage().ClickItemToSelectInScaleDropdown(GraphicalTakeoffResources.OneInTenScale);
-            await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKWBSCustomItem1);
+            await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKWBSCustomItem1,'Graphical');
             await browser.refresh();
-            await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKWBSCustomItem2);
+            await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKWBSCustomItem2,'Graphical');
             await browser.refresh();
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Luckins, SearchItemUK_WithWBS.CatalogNumber, SearchItemUK_WithWBS.Quantity, SearchItemUK_WithWBS.WorkBreakdown);
             await browser.refresh();
@@ -283,7 +283,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         });
 
         afterAll(async () => {
-            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new NavigationHelper().DirectlyTo('/graphical-takeoff');
             await new EstimateTakeoffPage().clickCustomItemButton();
             await new CreateAndAddTakeoffItemPage().clickCreateItemButton();
             await new CreateAndAddTakeoffItemPage().clickWorkBreakdownInputBox();
@@ -308,9 +308,9 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new DrawingsPage().ClickNextBeginTakeoffButton();
             await browser.sleep(500);
             await new NewGraphicalTakeoffPage().ClickItemToSelectInScaleDropdown(GraphicalTakeoffResources.OneInTenScale);
-            await new CreateCustomItemHelper().createAndTakeoffCustomItem(USWBSCustomItem1);
+            await new CreateCustomItemHelper().createAndTakeoffCustomItem(USWBSCustomItem1,'Graphical');
             await browser.refresh();
-            await new CreateCustomItemHelper().createAndTakeoffCustomItem(USWBSCustomItem2);
+            await new CreateCustomItemHelper().createAndTakeoffCustomItem(USWBSCustomItem2,'Graphical');
             await browser.refresh();
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, SearchItemUSElectrical_WithWBS.CatalogNumber, SearchItemUSElectrical_WithWBS.Quantity, SearchItemUSElectrical_WithWBS.WorkBreakdown);
             await browser.refresh();
@@ -408,7 +408,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         });
 
         afterAll(async () => {
-            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new NavigationHelper().DirectlyTo('/graphical-takeoff');
             await new EstimateTakeoffPage().clickCustomItemButton();
             await new CreateAndAddTakeoffItemPage().clickCreateItemButton();
             await new CreateAndAddTakeoffItemPage().clickWorkBreakdownInputBox();
@@ -429,13 +429,13 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
                 await browser.sleep(3500);
                 await new EstimatesHelper().createNewEstimate(testEstimate);
                 await new DrawingsHelper().UploadAnyDrawingFile(drawingName);
-            await browser.sleep(2500);
-            await new DrawingsPage().ClickNextBeginTakeoffButton();
-            await browser.sleep(500);
-            await new NewGraphicalTakeoffPage().ClickItemToSelectInScaleDropdown(GraphicalTakeoffResources.OneInTenScale);
-                await new CreateCustomItemHelper().createAndTakeoffCustomItem(USMechWBSCustomItem);
+                await browser.sleep(2500);
+                await new DrawingsPage().ClickNextBeginTakeoffButton();
+                await browser.sleep(500);
+                await new NewGraphicalTakeoffPage().ClickItemToSelectInScaleDropdown(GraphicalTakeoffResources.OneInTenScale);
+                await new CreateCustomItemHelper().createAndTakeoffCustomItem(USMechWBSCustomItem,'Graphical');
                 await browser.refresh();
-                await new CreateCustomItemHelper().createAndTakeoffCustomItem(USMechWBSCustomItem2);
+                await new CreateCustomItemHelper().createAndTakeoffCustomItem(USMechWBSCustomItem2,'Graphical');
                 await browser.refresh();
                 await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, SearchItemUSMechanical_WithWBS.ItemDescription, SearchItemUSMechanical_WithWBS.Quantity, SearchItemUSMechanical_WithWBS.WorkBreakdown, SearchItemUSMechanical_WithWBS.Size);
                 await browser.refresh();
@@ -533,7 +533,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             });
     
             afterAll(async () => {
-                await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+                await new NavigationHelper().DirectlyTo('/graphical-takeoff');
                 await new EstimateTakeoffPage().clickCustomItemButton();
                 await new CreateAndAddTakeoffItemPage().clickCreateItemButton();
                 await new CreateAndAddTakeoffItemPage().clickWorkBreakdownInputBox();
