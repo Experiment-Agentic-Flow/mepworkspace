@@ -5,19 +5,19 @@ import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/esti
 import { HeaderPage } from '../../../hcui-e2e/page-models/common/header.page';
 import { NavigationHelper } from '../../../hcui-e2e/common/helpers/common/navigation.helper';
 import { NewGraphicalTakeoffPage } from '../../../hcui-e2e/page-models/estimates/takeoff/new-graphical-takeoff.page';
-import { SystemsPage } from '../../../hcui-e2e/page-models/estimates/estimate-setup/systems/systems.page';
+import { LeftHandMenuPage } from '../../../hcui-e2e/page-models/common/left-hand-menu.page';
 
 export class CreateEstimateHelper {
   constructor() {
     this.Estimate = new Estimate();
     this.EstimatesHelper = new EstimatesHelper();
     this.NewGraphicalTakeoffPage = new NewGraphicalTakeoffPage();
-    this.SystemsPage = new SystemsPage();
+    this.LeftHandMenuPage = new LeftHandMenuPage();
   }
   Estimate: Estimate;
   EstimatesHelper: EstimatesHelper;
   NewGraphicalTakeoffPage: NewGraphicalTakeoffPage;
-  SystemsPage: SystemsPage;
+  LeftHandMenuPage: LeftHandMenuPage;
 
   public async CreateNewEstimateWithDrawing(drawingName) {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
@@ -30,7 +30,7 @@ export class CreateEstimateHelper {
 
   public async CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale) {
     await this.CreateNewEstimateWithDrawing(drawingName);
-    await new SystemsPage().ClickTakeoffButtonSideMenu();
+    await this.LeftHandMenuPage.ClickTakeoffLink()
     await this.NewGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(scale);
     await this.NewGraphicalTakeoffPage.ClickAuditTrailButton();
   };
