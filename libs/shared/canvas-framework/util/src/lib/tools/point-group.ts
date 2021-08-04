@@ -13,17 +13,8 @@ import { AnnotationTool } from './tool.annotation';
 
 /**
  *  Creates a collection of points used to count items on the canvas.
- *  Supports an optional SVG file path that will use that to render the point, otherwise it will default to a circle.
- *
- *  CanvasManager.init calls bindToolPointSVGGroup.
- *  Set ActiveTool.name = 'pointGroup' to activate.
  *
  *  Primary use is for the Count takeoff workflow. Each click creates a new circle the quantity of which is used to update the audit trail entry.
- *
- *  Callbacks:
- *  * self.CALLBACK.getCurrentRunCallBack
- *  * self.CALLBACK.cancelRunCallBack
- *  * self.CALLBACK.endRunCallBack
  */
 export default class PointGroupTool extends AnnotationTool {
   private readonly objectsToSave: any[] = [];
