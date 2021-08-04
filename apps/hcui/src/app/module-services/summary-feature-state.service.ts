@@ -6,19 +6,19 @@ import { filter, map, take } from 'rxjs/operators';
 import { Customer, CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/summary/feature';
-import { StateService as SummaryStateServiceDataAccess} from '@hcworkspace/hcui/summary/data-access';
+import { StateService as SummaryStateServiceDataAccess } from '@hcworkspace/hcui/summary/data-access';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { Currency } from '@hcworkspace/utils-common';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
-import { Drawing,DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Injectable({ providedIn: 'root' })
-export class SummaryFeatureStateService extends StateService implements SummaryStateServiceDataAccess{
+export class SummaryFeatureStateService extends StateService implements SummaryStateServiceDataAccess {
   allDrawings$: Observable<Drawing[]>;
   alterActionContactStatus$: Observable<boolean>;
   contacts$: Observable<Contact[]>;
@@ -104,7 +104,6 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
 
     this.selectedCustomer$ = customerFacade.selectedCustomer$;
   }
-  
 
   luckinsCheckForPriceUpdate() {
     this.luckinsFacade.checkForPriceUpdate();

@@ -294,7 +294,8 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   deleteItem() {
     if (this.selectedFavoriteList) {
       const deleteDialog = this.confirmationDialog.deleteConfirmation();
-      deleteDialog.then((dialogResult: any) => {
+      
+      deleteDialog.afterClosed$.subscribe(dialogResult => {
         if (dialogResult) {
           this.itemManagerFacade.deleteFavoriteList(this.selectedFavoriteList.id);         
           this.clearSelectedItem(true);

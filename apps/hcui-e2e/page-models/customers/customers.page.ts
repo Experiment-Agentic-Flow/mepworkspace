@@ -9,6 +9,7 @@ export class CustomersPage {
   EventHandler: EventHandler;
 
   AllCompanies = element.all(by.css('[class="ng-option-label"]'));
+  CompanyTitle =  element(by.id('company-title'));
   ContinueButton = element(by.id('company-submit'));
   CustomerDropdownArrow = element(by.id('company-select-input'));
   
@@ -25,5 +26,9 @@ export class CustomersPage {
     })
       .first()
       .click();
+  }
+
+  public async IsCompanyTitleDisplayed() {
+    return await this.EventHandler.isElementDisplayed(this.CompanyTitle);
   }
 } // end CustomersPage
