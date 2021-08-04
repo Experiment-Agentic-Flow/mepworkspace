@@ -12,6 +12,7 @@ export class ScalesSettingsGridColumnDefinition {
     caption: this.translocoService.translate('scalesFeature.scalesList.name'),
     cssClass: 'read-only-cell',
     allowSorting: true,
+    allowSearch: true,
     width: '35%',
   });
 
@@ -20,6 +21,7 @@ export class ScalesSettingsGridColumnDefinition {
     caption: this.translocoService.translate('scalesFeature.scalesList.screenLength'),
     cssClass: 'read-only-cell',
     allowSorting: true,
+    allowSearch: true,
     width: '35%',
     calculateCellValue: (rowData) => { return rowData.screenLength + ' ' + rowData.screenLengthUoM }
   });
@@ -29,6 +31,7 @@ export class ScalesSettingsGridColumnDefinition {
     caption: this.translocoService.translate('scalesFeature.scalesList.drawingLength'),
     cssClass: 'read-only-cell',
     allowSorting: true,
+    allowSearch: true,
     width: '30%',
     calculateCellValue: (rowData) => { return rowData.drawingLength + ' ' + rowData.drawingUoM }
   });
