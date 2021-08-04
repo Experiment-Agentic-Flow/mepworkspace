@@ -36,7 +36,7 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
       return true;
     }
     const navigateAway$: Subject<boolean> = new Subject<boolean>();
-    this.confirmationDialog.quitCreateConfirmation().then((dialogResult: any) => {
+    this.confirmationDialog.quitCreateConfirmation().afterClosed$.subscribe((dialogResult: any) => {
       navigateAway$.next(dialogResult);
     });
     return navigateAway$;

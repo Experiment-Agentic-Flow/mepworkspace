@@ -10,7 +10,6 @@ import * as CoordinatesResources from '../../../common/resources/estimates/estim
 import * as DrawingsResources from '../../../common/resources/estimates/estimate-setup/drawings/drawings.resources.json';
 import * as BranchWiringResources from '../../../common/resources/estimates/estimate-setup/systems/branch-wiring.resources.json';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
-import { HeaderPage } from '../../../page-models/common/header.page';
 import { AuditTrailPage } from '../../../page-models/estimates/takeoff/audit-trail.page';
 
 describe('Graphical Takeoff', () => {
@@ -36,7 +35,7 @@ describe('Graphical Takeoff', () => {
   ];
 
   beforeAll(async () => {
-    if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
+    if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
@@ -140,14 +139,14 @@ describe('Graphical Takeoff', () => {
       expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('LTA200-50');
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Conduit - LFMC Aluminum Gray');
       expect(await _auditTrailPage.ReturnSizeText(2)).toBe('2"');
-      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('54.18');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('53.48');
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('0.00');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('0.00');
       expect(await _auditTrailPage.ReturnLaborHrsText(5)).toBe('15.800');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('0.00');
-      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('8.560');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('8.450');
     });
   });
 });

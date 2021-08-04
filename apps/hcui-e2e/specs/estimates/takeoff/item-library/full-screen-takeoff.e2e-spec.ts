@@ -9,23 +9,19 @@ import * as CompanySettingsResources from '../../../../common/resources/company-
 import * as CustomItemListsResources from '../../../../common/resources/estimates/estimate-setup/item-lists/custom-item-lists.resources.json';
 import * as BranchWiringResources from '../../../../common/resources/estimates/estimate-setup/systems/branch-wiring.resources.json';
 import * as PagesResources from '../../../../common/resources/pages/pages.resources.json';
-import { HeaderPage } from '../../../../page-models/common/header.page';
-import { LaborPage } from '../../../../page-models/estimates/closeout/labor/labor.page';
 import { AuditTrailPage } from '../../../../page-models/estimates/takeoff/audit-trail.page';
 
 describe('Custom item in full screen takeoff', () => {
   const _auditTrailPage = new AuditTrailPage();
   const _customerHelper = new CustomerHelper();
   const _estimate = new Estimate();
-  const _headerPage = new HeaderPage();
   const _itemManagerHelper = new ItemManagerHelper();
-  const _laborPage = new LaborPage();
   const _navigationHelper = new NavigationHelper();
   const _newFullScreenTakeoffHelper = new NewFullScreenTakeoffHelper();
   const _screenshotHandler = new ScreenshotHandler();
 
   beforeAll(async () => {
-    if (!(await _headerPage.IsUserSettingsDisplayed())) {
+    if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
