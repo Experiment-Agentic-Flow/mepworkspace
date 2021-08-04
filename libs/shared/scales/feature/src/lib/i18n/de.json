@@ -1,7 +1,8 @@
 {
   "scalesList": {
-     "name": "Name",
-     "screenLength": "Bildschirmlänge",
-     "drawingLength": "Zeichnungslänge"
-    }
+    "name": "Name",
+    "screenLength": "Bildschirmlänge",
+    "drawingLength": "Zeichnungslänge",
+    "search": "Suchen"
+  }
 }
