@@ -41,7 +41,7 @@ export class AuditTrailPage {
 
   async deleteItem(rowNumber: number): Promise<void> {
     await browser.sleep(1500);
-    await this.grid.selectRow(rowNumber);
+    await this.grid.clickGridCell(rowNumber, AuditTrailGridUSElectricalColumns.ItemDescription);
     await new EventHandler().Click(this.deleteButton);
     await browser.sleep(5000);
   }
