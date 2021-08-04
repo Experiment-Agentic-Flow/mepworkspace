@@ -11,12 +11,11 @@
         (onItemClick)="sendSelectionMethod($event)"
       ></dx-drop-down-button>
     </div>
-    <div class="selection-label"> 
-      *ngIf="isSystemSelected; else noSystem">({{ numberOfSelectedSystems }} systems, {{ numberOfSelectedElements }} selected)
-      <ng-template #noSystem>
-        ({{ numberOfSelectedElements }} selected)
-      </ng-template>
+    <div class="selection-label" *ngIf="isSystemSelected; else noSystem"> 
+        ({{ numberOfSelectedSystems }} systems, {{ numberOfSelectedElements }} elements selected)
     </div>
-
+    <ng-template #noSystem>
+       ({{ numberOfSelectedElements }} elements selected)
+    </ng-template>
   </div>
 </div>

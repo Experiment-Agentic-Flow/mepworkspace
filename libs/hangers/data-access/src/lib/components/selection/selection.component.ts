@@ -26,12 +26,10 @@ export class SelectionComponent implements OnInit {
     this.options = selectionService.getSelectionOptions();
     this.numberOfSelectedElements = 0;
     this.numberOfSelectedSystems = 0;
-    //this.isSystemSelected = false;
-  }
-
-  ngOnInit() {
     this.isSystemSelected = false;
   }
+
+  ngOnInit() { }
 
   sendSelectionMethod(event: any) {
     if (event.selectedItem === null) {
@@ -47,6 +45,8 @@ export class SelectionComponent implements OnInit {
     this.numberOfSelectedSystems = requestResponse.result.item2;
     if(this.numberOfSelectedSystems > 0) {
       this.isSystemSelected = true;
+    } else {
+      this.isSystemSelected = false;
     }
 
     if (this.numberOfSelectedElements > 0) {
