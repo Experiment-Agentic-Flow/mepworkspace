@@ -25,6 +25,7 @@ class SliderPanelStub {
   @Input() mepBusyPosition = 'centre';
   @Input() isOpen = false;
   @Input() isHeaderHidden = false;
+  @Input() grayBackground = false;
 }
 
 @Directive({ selector: '[mepBusy]' })
