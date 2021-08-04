@@ -13,9 +13,7 @@ export class EstimatesPage {
   EventHandler: EventHandler;
 
   AllDrawingNames = element.all(by.css('[data-test="estimate-name"]'));
-  // AreYouSureDeleteButton = element(by.css('.dx-popup-normal'))
-  //   .element(by.css('.dx-popup-bottom'))
-  //   .element(by.css('.modal-delete-button'));
+  AreYouSureDeleteButton = element(by.css('[aria-label="Delete"]'));
   CreateEstimateButton = element(by.id('estimate-create-button'));
   CreateYourFirstEstimateButton = element(by.id('btnCreateEstimate'));
   DeleteButton = element.all(by.id('deleteEstimateKebabMenu'));
@@ -25,7 +23,6 @@ export class EstimatesPage {
   FilterEstimatesTextbox = element(by.id('estimate-filter-box')).element(by.css('[class="dx-texteditor-input"]'));
   createEstimateTrimbleButton = element(by.id('main-content')).element(by.css('trimble-button[class="btn btn-primary"]'));
   EstimateTitle = element(by.id('title'));
-  AreYouSureDeleteButton = element(by.css(".modal-delete-button > .dx-button-content"))
   getEstimateCardElement(estimateName): ElementFinder { return browser.element(by.css('[data-test="estimate-name:' + estimateName + '"]')); }
   
   public async ClickCreateEstimateButton() {
