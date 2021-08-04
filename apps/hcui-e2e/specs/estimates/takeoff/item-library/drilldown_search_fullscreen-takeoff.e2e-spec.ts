@@ -18,7 +18,7 @@ describe('Item Manager drilldown search for custom item in fullscreen takeoff', 
   const _searchPage = new SearchPage();
 
   beforeAll(async () => {
-    if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
+    if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);

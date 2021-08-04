@@ -18,11 +18,16 @@
   "deleteButton": "Supprimer",
   "deleteItem": "Supprimer l'article?",
   "warningDelete": "L'article sera supprimé définitivement.",
-  "quitEdit": "Quitter la modification?",
-  "quitCreate": "Quitter la création?",
-  "warningQuit": "Vos modifications ne seront pas enregistrées.",
+  "quitEdit": "Quitter la modification ?",
+  "quitCreate": "Quitter la création ?",
+  "warningQuit": "Vos modifications ne seront pas enregistrées",
   "quit": "Quitter",
   "stay": "Rester",
+  "yesDelete": "Oui, supprimer",
+  "permanentlyDeleteItem": "Supprimer définitivement l'article ?",
+  "yesQuit": "Oui, quitter",
+  "keepEditing": "Continuer la modification",
+  "keepCreating": "Continuer la création",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Tout",
@@ -358,7 +363,13 @@
     "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
     "sites": "Sites",
-    "acountManagementNewNavigation":"Gérer mon compte Trimble"
+    "acountManagementNewNavigation":"Gérer mon compte Trimble",
+    "tooltip":{
+      "mainMenu": "Menu principal",
+      "home": "Accueil",
+      "help": "Aide",
+      "profile": "Profil"
+    }
   },
   "systems": {
     "title": "Définir vos systèmes",
@@ -744,7 +755,8 @@
       "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide",
       "deleteItemFromAssembly": "Supprimer l'article de l'assemblage ?",
       "delete": "Oui, supprimer",
-      "descriptionRequired": "La description est requise"
+      "descriptionRequired": "La description est requise",
+      "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique"
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
