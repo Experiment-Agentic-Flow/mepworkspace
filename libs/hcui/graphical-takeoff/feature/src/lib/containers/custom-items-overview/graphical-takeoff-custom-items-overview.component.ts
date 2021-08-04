@@ -150,6 +150,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
   onCreateCustomItem() {
     this.isCustomItemSliderOpened = true;
     this.stateService.setIsLineItemDescriptionUniqueError(false);
+    this.stateService.setIsAssemblyDescriptionUniqueError(false);
     this.createCustomItem.emit();
   }
 

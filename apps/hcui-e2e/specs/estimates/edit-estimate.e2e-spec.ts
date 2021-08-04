@@ -11,21 +11,21 @@ import * as CommonResources from '../../common/resources/common.resources.json';
 import * as CompanySettingsResources from '../../common/resources/company-settings/company-settings.resources.json';
 import * as EstimatesResources from '../../common/resources/estimates/estimates.resources.json';
 import * as PagesResources from '../../common/resources/pages/pages.resources.json';
-import { HeaderPage } from '../../page-models/common/header.page';
 import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.page';
 
 describe('Edit Estimate', () => {
+  const _customerHelper = new CustomerHelper();
   const _dateHandler = new DateHandler();
   let _estimate;
   const _estimatesHelper = new EstimatesHelper();
   const _navigationHelper = new NavigationHelper();
 
   beforeAll(async () => {
-    if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
+    if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.Estimates();
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
-      await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
     }
     await new ItemManagerHelper().Cleanup();
     _estimate = await _estimatesHelper.InitializeEstimate();

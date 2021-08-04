@@ -112,6 +112,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   contentSearchOptions = new ContentSearchOptions();
   isCustomizeAssemblyFeatureFlagEnabled$: Observable<boolean>;
   isAssemblyItemSearchActive = false;
+  isAssemblyDescriptionUniqueError$ = this.stateService.isAssemblyDescriptionUniqueError$;
 
   emptyNewCustomItemObject = () => ({
     id: Guid.create().toString(),

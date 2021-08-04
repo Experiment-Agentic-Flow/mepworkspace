@@ -23,6 +23,11 @@
   "warningQuit": "Vorgenommene Änderungen werden nicht gespeichert",
   "quit": "Beenden",
   "stay": "Bleiben",
+  "yesDelete": "Ja, löschen",
+  "permanentlyDeleteItem": "Artikel endgültig löschen?",
+  "yesQuit": "Ja, beenden",
+  "keepEditing": "Bearbeitung fortsetzen",
+  "keepCreating": "Erstellung fortsetzen",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Alle",
@@ -751,7 +756,8 @@
       "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein",
       "deleteItemFromAssembly": "Element aus Baugruppe löschen?",
       "delete": "Ja, löschen",
-      "descriptionRequired": "Die Bezeichnung ist erforderlich"
+      "descriptionRequired": "Die Bezeichnung ist erforderlich",
+      "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
