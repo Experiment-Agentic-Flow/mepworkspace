@@ -7,7 +7,7 @@ import { HangersState } from '../+state/hangers.reducer';
 import { Store } from '@ngrx/store';
 import { take } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
-import { getHangersState } from '../+state/hangers.selectors';
+import { getHangersState, getPlatformURL } from '../+state/hangers.selectors';
 
 @Injectable()
 export class HangerURLProvider extends URLProvider {
@@ -21,7 +21,9 @@ export class HangerURLProvider extends URLProvider {
     this.store
       .select(getHangersState)
       .pipe(take(1))
-      .subscribe(s => (url = s.platformURL));
-    return url;
+      .subscribe((s) => (url = s.platformURL));
+
+    //return url;
+    return 'https://cloud.dev.api.trimblecloud.com/networkcalculations/platform/1.0';
   }
 }

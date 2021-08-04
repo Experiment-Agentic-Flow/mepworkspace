@@ -45,8 +45,8 @@ $addItemsPanelHeight: 80vh;
         background-color: white;
       }
 
-      & #search-results-panel, 
-      #main-container #beginYourSearch .begin-your-search {
+      & #main-container {
+        flex: none;
         height: calc(#{$addItemsPanelHeight} - 102px);
       }
     }

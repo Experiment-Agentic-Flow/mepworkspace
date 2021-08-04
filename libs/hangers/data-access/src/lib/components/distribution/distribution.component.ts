@@ -5,16 +5,18 @@
 import { Component, OnInit } from '@angular/core';
 import { DistributionPreferences } from '../../models/distribution-preferences.model';
 import { Table } from '../../models/table.model';
-import { DistributionTableService } from '../../services/distribution-table.service';
 import { HangersState } from '../../+state/hangers.reducer';
-import { select, Store } from '@ngrx/store';
 import { getDistributionPreferences, getTablePreferences, getTables } from '../../+state/hangers.selectors';
+import { InitDistribution } from '../../+state/hangers-initialize.actions';
+import { PollUploadModelStatus } from '../../+state/hangers-prepare.actions';
+import { PollDistributionStatus } from '../../+state/hangers-status.actions';
+import { select, Store } from '@ngrx/store';
 import { BehaviorSubject } from 'rxjs';
 
 @Component({
   selector: 'mep-hangers-distribution',
   templateUrl: './distribution.component.html',
-  styleUrls: ['./distribution.component.scss']
+  styleUrls: ['./distribution.component.scss'],
 })
 export class DistributionComponent implements OnInit {
   readonly MaxTableSize: number = 1000;
@@ -28,39 +30,20 @@ export class DistributionComponent implements OnInit {
   connected$ = new BehaviorSubject<boolean>(false);
   connState: boolean;
 
-  constructor(protected store: Store<HangersState>, private distributionTableWSService: DistributionTableService) {}
+  constructor(protected store: Store<HangersState>) {}
 
   ngOnInit() {
     this.getTable();
     this.getAllTables();
     this.setPreferences();
-
-    //Disable until we have a running microservice
-    
-    // this.distributionTableWSService.checkIfApiIsAvailable().pipe(first()).subscribe(resp => {
-    //   if(resp.status==200){
-    //     this.connected(true);
-    //     this.store.dispatch(InitTables());
-    //     this.getTable();
-    //     this.getAllTables();
-    //   }else{
-    //     this.connected(false);
-    //     this.getTable();
-    //     this.getAllTables();
-    //   }
-    // }),
-    // err => {
-    //   console.log(err);
-    //     this.connected(false);
-    //     this.getTable();
-    //     this.getAllTables();
-    //   }
-
-    //   this.connected$.subscribe(connected => {
-    //     console.log("Connected: ", connected);
-    //   });
+    this.initializeDistribution();
   }
-  
+
+  initializeDistribution() {
+    this.store.dispatch(InitDistribution());
+    this.store.dispatch(PollDistributionStatus());
+  }
+
   connected(data: boolean) {
     this.connState = data;
     this.connected$.next(this.connState);
@@ -87,29 +70,10 @@ export class DistributionComponent implements OnInit {
     });
   }
 
-  createTable(model: any): void {
-    this.distributionTableWSService.createTable(model).subscribe();
-  }
-
-  updateTable(tableId: string, table: Table): void {
-    this.distributionTableWSService.updateTable(tableId, table).subscribe((response) => {
-      this.updatedTable = response;
-    });
-  }
-
-  updateDistributionPreferences(userId: string, updatedPreference: DistributionPreferences): void {
-    this.distributionTableWSService.updateDistributionPreferences(userId, updatedPreference).subscribe((response) => {
-      this.updatedPreference = response;
-    });
-  }
-
-  deleteTable(tableId: string) {
-    this.distributionTableWSService.deleteTable(tableId).subscribe();
-  }
-
   onPresetChange(event) {
     this.table = this.tables.find((tb) => tb.id === event.value);
     this.table = JSON.parse(JSON.stringify(this.table));
+    this.store.dispatch(PollUploadModelStatus());
   }
 
   menuItems(event) {
@@ -121,15 +85,15 @@ export class DistributionComponent implements OnInit {
           text: 'Edit',
           onItemClick: function () {
             event.component.editRow(event.row.rowIndex);
-          }
-        }
+          },
+        },
       ];
       if (this.table.distributionDimensionsList.length < this.MaxTableSize - 1) {
         event.items.push({
           text: 'Insert',
           onItemClick: function () {
             event.component.addRow();
-          }
+          },
         });
       }
       if (this.table.distributionDimensionsList.length > this.MinTableSize) {
@@ -137,7 +101,7 @@ export class DistributionComponent implements OnInit {
           text: 'Delete',
           onItemClick: function () {
             event.component.deleteRow(event.row.rowIndex);
-          }
+          },
         });
       }
     }
