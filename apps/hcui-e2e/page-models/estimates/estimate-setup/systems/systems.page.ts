@@ -28,6 +28,7 @@ export class SystemsPage {
   NextBeginTakeoffButton = element(by.css('[aria-label="Next: Begin Takeoff"]'));
   NextSystemsButton = element(by.css('[aria-label="Next: Systems"]'));
   SelectOrTypeASystemTextbox = element(by.css('[class="ng-input"]')).element(by.tagName('input'));
+  TakeoffButtonSideMenu = element(by.id('menuGraphicalTakeoff'));
 
   public async ClickAddNewSystemButton() {
     await this.EventHandler.Click(this.AddNewSystemButton);
@@ -104,4 +105,9 @@ export class SystemsPage {
   public async ReturnCustomSystemText(nameToFind) {
     return await this.EventHandler.LoopThroughElements(this.CustomSystemText, nameToFind, true);
   }
+
+  public async ClickTakeoffButtonSideMenu() {
+    await this.EventHandler.Click(this.TakeoffButtonSideMenu);
+  }
+
 } // end SystemsPage

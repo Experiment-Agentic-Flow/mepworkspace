@@ -30,7 +30,7 @@ export class CreateEstimateHelper {
 
   public async CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale) {
     await this.CreateNewEstimateWithDrawing(drawingName);
-    await new SystemsPage().ClickNextBeginTakeoffButton();
+    await new SystemsPage().ClickTakeoffButtonSideMenu();
     await this.NewGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(scale);
     await this.NewGraphicalTakeoffPage.ClickAuditTrailButton();
   };
