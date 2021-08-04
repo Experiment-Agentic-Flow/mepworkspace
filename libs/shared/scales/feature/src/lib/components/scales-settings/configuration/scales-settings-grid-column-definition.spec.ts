@@ -35,16 +35,23 @@ describe('ScalesSettingsGridColumnDefinition', () => {
     it(`should set the  screenLength based on the rowsdata`, () => {
       const screenLength = "5 Inches";
       const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
-
-      expect(definitions['screenLength'].calculateCellValue({ screenLength: "5", screenLengthUoM: "Inches" })).toEqual(screenLength);
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'Inches';
+      };
+      expect(definitions['screenLength'].calculateCellValue({ screenLength: "5", screenUnitType: "Inches" })).toEqual(screenLength);
     });
 
     it(`should set the item drawingLength based on the rowsdata`, () => {
       const drawingLength = "5 Meters";
       const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'Meters';
+      };
 
-      expect(definitions['drawingLength'].calculateCellValue({ drawingLength: "5", drawingUoM: "Meters" })).toEqual(drawingLength);
+      expect(definitions['drawingLength'].calculateCellValue({ drawingLength: "5", drawingUnitType: "Meters" })).toEqual(drawingLength);
     });
   });
-  
+
 });

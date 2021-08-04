@@ -9,12 +9,16 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 
-describe('ScalesComponent', () => {
+describe('ScalesSettingsComponent', () => {
   let component: ScalesSettingsComponent;
   let fixture: ComponentFixture<ScalesSettingsComponent>;
   const scalesFacadetub = {
     isScalesLoaded$: of(),
     scales$: of(),
+    scaleCreated$: of(),
+    createScale() {},
+    openCreateScaleDialog(){},
+    cancelScaleDialog(){},
   };
 
   const scalesGridConfigMock = {
@@ -138,4 +142,50 @@ describe('ScalesComponent', () => {
     });
   });
 
+  it('should call createScale() on scales facade when onScaleCreated emits', () => {
+    const fixture = TestBed.createComponent(ScalesSettingsComponent);
+    const component = fixture.componentInstance;
+
+    const scale = <any>{
+      name: 'data',
+      screenLength:1,
+      screenLengthUoM: { name:'cm' },
+      drawingLength: 1,
+      drawingLengthUoM: { name: 'feet'},
+      scaleType: 'custom'
+    };
+    const scalesFacade = TestBed.inject(ScalesFacade);
+    const expectedSpy = spyOn(scalesFacade, 'createScale');
+
+    component.onScaleCreated(scale);
+    fixture.detectChanges();
+
+    expect(expectedSpy).toHaveBeenCalled();
+  });
+
+  it('should call cancelScaleDialog() on scales facade when onCreateScaleCanceled emits', () => {
+    const fixture = TestBed.createComponent(ScalesSettingsComponent);
+    const component = fixture.componentInstance;
+    const scalesFacade = TestBed.inject(ScalesFacade);
+    const expectedSpy = spyOn(scalesFacade, 'cancelScaleDialog');
+
+    component.onCreateScaleCanceled();
+    fixture.detectChanges();
+
+    expect(expectedSpy).toHaveBeenCalled();
+  });
+
+  describe('createScale', () => {
+    it('should call openCreateScaleDialog on the scales facade', () => {
+      const fixture = TestBed.createComponent(ScalesSettingsComponent);
+      const component = fixture.componentInstance;
+      const scalesFacade = TestBed.inject(ScalesFacade);
+      const expectedSpy = spyOn(scalesFacade, 'openCreateScaleDialog');
+
+      component.createScale();
+      fixture.detectChanges();
+
+      expect(expectedSpy).toHaveBeenCalled();
+    });
+  });
 });

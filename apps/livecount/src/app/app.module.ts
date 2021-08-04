@@ -76,6 +76,7 @@ import { userSettingsConfig } from './module-configs/user-settings.config';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-access';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
+import { scalesConfig } from './module-configs/scales.config';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -99,7 +100,7 @@ import { symbolPointsConfig } from './module-configs/symbolPoints.config';
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
-    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),   
+    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     HotkeyModule.forRoot(),
     // LivecountGraphicalTakeoffFeatureModule,
     GainsightModule.forRoot({} as any), // TODO: add config
@@ -113,7 +114,7 @@ import { symbolPointsConfig } from './module-configs/symbolPoints.config';
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
-    SharedScalesDataAccessModule,
+    SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig)
   ],
   providers: [
