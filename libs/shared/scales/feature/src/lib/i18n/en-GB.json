@@ -2,6 +2,7 @@
   "scalesList": {
     "name": "Name",
     "screenLength": "Screen Length",
-    "drawingLength": "Drawing Length"
+    "drawingLength": "Drawing Length",
+    "search": "Search"
    }
 }
