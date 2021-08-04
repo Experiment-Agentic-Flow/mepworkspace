@@ -31,6 +31,7 @@
           <div class="form-group">
             <label class="theme-input-label t-input-required-asterisk">{{ t('estimateNameLabel') }}</label>
             <input #nameEstimate
+              id="nameEstimate"
               class="theme-input"
               name="estimateName"
               formControlName="estimateName"
@@ -63,6 +64,7 @@
                 [clearable]="false"
                 tabIndex="0"
                 [attr.tabindex]="-1"
+                [searchable]="false"
               >
               </ng-select>
             </div>
@@ -79,7 +81,7 @@
               displayFormat="{{ t('submitDateDisplayFormat') }}"
               pickerType="calendar"
               applyValueMode="useButtons"
-              cancelButtonText="[Cancel]"
+              cancelButtonText="{{ t('cancel') }}"
             >
             </dx-date-box>
           </div>
@@ -96,6 +98,7 @@
               [clearable]="false"
               tabIndex="0"
               [attr.tabindex]="-1"
+              [searchable]="false"
             >
             </ng-select>
           </div>
