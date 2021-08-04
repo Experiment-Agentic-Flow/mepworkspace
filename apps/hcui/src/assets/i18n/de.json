@@ -363,7 +363,13 @@
     "graphicalTakeoffSettings": "Grafische Mengenermittlung Einstellungen",
     "contacts": "Kontakte",
     "sites": "Standorte",
-    "acountManagementNewNavigation":"MyTrimble-Konto verwalten"
+    "acountManagementNewNavigation":"MyTrimble-Konto verwalten",
+    "tooltip":{
+      "mainMenu": "Hauptmenü",
+      "home": "Startseite",
+      "help": "Hilfe",
+      "profile": "Profil"
+    }
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
