@@ -234,7 +234,7 @@ describe('CreateEstimateComponent', () => {
     const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
     const content: any = popupInstance.instance.content();
 
-    const element = content.querySelector('#nameEstimate');
+    const element = content.querySelector('#estimateName');
     element.focus = jasmine.createSpy('focus');
     fixture.componentInstance.onShown();
     expect(element.focus).toHaveBeenCalled();
