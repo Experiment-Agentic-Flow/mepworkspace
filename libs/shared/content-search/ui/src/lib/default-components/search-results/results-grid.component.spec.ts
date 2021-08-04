@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -55,6 +55,7 @@ describe('ResultsGridComponent', () => {
   });
 
   it('should emit component is not busy when datasource is ready', () => {
+    component.showBeginYourSearchImage = false;
     const mockEventArg = {
       component: {
         totalCount() {
@@ -69,9 +70,17 @@ describe('ResultsGridComponent', () => {
     expect(component.componentBusy.emit).toHaveBeenCalledWith(false);
   });
 
+  it('should not emit component busy until search been start', () => {
+    spyOn(component.componentBusy, 'emit');
+
+    component.setSearchResults();
+
+    expect(component.componentBusy.emit).not.toHaveBeenCalled();
+  });
+
   describe('After initialisation', () => {
     it('should display the Begin Your Search image instead of the search results ONLY up until a search has been performed', () => {
-      let beginYourSearchComponent = fixture.debugElement
+      const beginYourSearchComponent = fixture.debugElement
         .query(By.directive(BeginYourSearchComponent))
         .injector.get(BeginYourSearchComponent);
 
@@ -333,7 +342,7 @@ describe('ResultsGridComponent', () => {
     it('should emit the component is busy when the pagination mode is client', () => {
       spyOn(component.componentBusy, 'emit');
       component.paginationMode = 'client';
-      component.showBeginYourSearchImage = true;
+      component.showBeginYourSearchImage = false;
       fixture.detectChanges();
 
       // Act
@@ -423,6 +432,7 @@ describe('ResultsGridComponent', () => {
     it('should set component busy status while setting paged search results', () => {
       component.pageSize = 2;
       component.paginationMode = 'server';
+      component.showBeginYourSearchImage = false;
       spyOn(component.componentBusy, 'emit');
 
       component.setPagedSearchResults([{ id: '3' }, { id: '4' }], 2, 5);
