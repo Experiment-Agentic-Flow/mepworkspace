@@ -79,13 +79,6 @@
   </div>
 </dx-popup>
 
-<!-- <dx-popup *ngIf="isNewPopupCreated" (onHidden)="onHidden()" [width]="400" [height]="'auto'" [showTitle]="true" title="{{'estimates.createEstimate' | transloco}}" [dragEnabled]="false"
-  [closeOnOutsideClick]="false" [visible]="isCreateEstimatePopupVisible$ | async" id="newPopupCreateEstimate" [showCloseButton]="false">
-  <div id="createEstimateContent" *dxTemplate="let data of 'content'">
-    <mep-create-estimate *ngIf="isCreateEstimatePopupVisible$ | async" [estimateViewModel]="estimateViewModel"></mep-create-estimate>
-  </div>
-</dx-popup> -->
-
 <div id="createEstimateContainer" *ngIf="featureNewEstimates">
   <mep-create-estimate  [isPopUpVisible]="isPopUpVisible$ | async"></mep-create-estimate>
 </div>

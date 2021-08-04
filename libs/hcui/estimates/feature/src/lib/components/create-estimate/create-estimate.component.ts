@@ -16,7 +16,7 @@ export class CreateEstimateComponent implements OnInit {
   @Input() isPopUpVisible: boolean;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
 
-  @ViewChild('nameEstimate') nameEstimateInput: ElementRef;
+  @ViewChild('estimateName') estimateNameInput: ElementRef;
 
   estimateForm: FormGroup;
   statuses: { type: string; name: any }[];
@@ -97,7 +97,7 @@ export class CreateEstimateComponent implements OnInit {
   }
 
   onShown(){
-    this.nameEstimateInput.nativeElement.focus();
+    this.estimateNameInput.nativeElement.focus();
     this.setDefaultValues();
   }
 }
