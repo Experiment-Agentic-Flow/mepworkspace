@@ -12,10 +12,10 @@
         *ngIf="!currentTopBarElements.isEstimateIconLinkActive"
         id="logoImg"
         class="appIcon"
-        [src]="headerIcon$ | async"
+        [src]="headerIcon"
       />
       <a *ngIf="currentTopBarElements.isEstimateIconLinkActive" routerLink="/"
-        ><img id="logo" class="appIcon" [src]="headerIcon$ | async"
+        ><img id="logo" class="appIcon" [src]="headerIcon"
       /></a>
       <ng-container *ngIf="!currentTopBarElements.isMenuIconAndEstimateNameHidden">
         <div id="verticalLine"></div>
