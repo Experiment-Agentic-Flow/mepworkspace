@@ -11,9 +11,6 @@ import { StateService } from '../../application-services/state.service';
 import { CreateEstimateComponent } from './create-estimate.component';
 
 describe('CreateEstimateComponent', () => {
-  let component: CreateEstimateComponent;
-  let fixture: ComponentFixture<CreateEstimateComponent>;
-
   const estimateFacadeStub = {
     closeEstimatePopUp() {},
   };
@@ -48,7 +45,7 @@ describe('CreateEstimateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('LaborUnits', () => {
+  describe('Labor Units', () => {
     it('should show Trimble Labor as an option in Labor Units if NA Mechanical settings', () => {
       const expected = 'Mechanical';
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
@@ -109,134 +106,212 @@ describe('CreateEstimateComponent', () => {
       expect(component.allowedLaborUnits.length).toBe(1);
       expect(component.allowedLaborUnits).not.toContain('MCAA Labor');
     }));
+
+    it('should not show Labor Units control for UK license', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.isUkLicense$ = of(true);
+      stateServiceStub.isCHLicense$ = of(false);
+      const fixture = TestBed.createComponent(CreateEstimateComponent);
+      const component = fixture.componentInstance;
+      component.isPopUpVisible = true;
+
+      fixture.detectChanges();
+
+      const compiled = fixture.debugElement.nativeElement;
+      const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
+      const content: any = popupInstance.instance.content();
+      const element = content.querySelector('#laborUnits');
+      expect(element).toBeNull();
+    });
+
+    it('should show Labor Units control for US license', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
+      const fixture = TestBed.createComponent(CreateEstimateComponent);
+      const component = fixture.componentInstance;
+      component.isPopUpVisible = true;
+
+      fixture.detectChanges();
+
+      const compiled = fixture.debugElement.nativeElement;
+      const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
+      const content: any = popupInstance.instance.content();
+      const element = content.querySelector('#laborUnits');
+      expect(element).not.toBeNull();
+    });
   });
 
-  it('closePopUp should call closeEstimatePopUp', () => {
-    const fixture = TestBed.createComponent(CreateEstimateComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    const closeEstimatePopUpSpy = spyOn(estimateFacadeStub, 'closeEstimatePopUp');
+  describe('Measurements Units', () => {
+    it('should not show Measurements Units for UK license', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.isUkLicense$ = of(true);
+      stateServiceStub.isCHLicense$ = of(false);
+      const fixture = TestBed.createComponent(CreateEstimateComponent);
+      const component = fixture.componentInstance;
+      component.isPopUpVisible = true;
 
-    component.closePopUp();
+      fixture.detectChanges();
 
-    expect(closeEstimatePopUpSpy).toHaveBeenCalledTimes(1);
+      const compiled = fixture.debugElement.nativeElement;
+      const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
+      const content: any = popupInstance.instance.content();
+      const element = content.querySelector('#imperialUnit');
+      expect(element).toBeNull();
+    });
+
+    it('should show Measurements Units for US license', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
+      const fixture = TestBed.createComponent(CreateEstimateComponent);
+      const component = fixture.componentInstance;
+      component.isPopUpVisible = true;
+
+      fixture.detectChanges();
+
+      const compiled = fixture.debugElement.nativeElement;
+      const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
+      const content: any = popupInstance.instance.content();
+      const element = content.querySelector('#imperialUnit');
+      expect(element).not.toBeNull();
+    });
   });
 
-  it('closePopUp should reset the values in the form', () => {
-    const fixture = TestBed.createComponent(CreateEstimateComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+  describe('Methods', () => {
+    describe('closePopUp', () => {
+      it('closePopUp should call closeEstimatePopUp', () => {
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        const closeEstimatePopUpSpy = spyOn(estimateFacadeStub, 'closeEstimatePopUp');
 
-    component.closePopUp();
+        component.closePopUp();
 
-    expect(component.estimateForm.get('id').value).toBeNull();
-    expect(component.estimateForm.get('estimateName').value).toBeNull();
-    expect(component.estimateForm.get('estimateId').value).toBeNull();
-    expect(component.estimateForm.get('status').value).toBeNull();
-    expect(component.estimateForm.get('submitDate').value).toBeNull();
-    expect(component.estimateForm.get('laborUnits').value).toBeNull();
-    expect(component.estimateForm.get('measurementUnits').value).toBeNull();
-  });
+        expect(closeEstimatePopUpSpy).toHaveBeenCalledTimes(1);
+      });
 
-  it('closePopUp should set currentStatus to null', () => {
-    const fixture = TestBed.createComponent(CreateEstimateComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+      it('closePopUp should reset the values in the form', () => {
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
 
-    component.closePopUp();
+        component.closePopUp();
 
-    expect(component.currentStatus).toBeNull();
-  });
+        expect(component.estimateForm.get('id').value).toBeNull();
+        expect(component.estimateForm.get('estimateName').value).toBeNull();
+        expect(component.estimateForm.get('estimateId').value).toBeNull();
+        expect(component.estimateForm.get('status').value).toBeNull();
+        expect(component.estimateForm.get('submitDate').value).toBeNull();
+        expect(component.estimateForm.get('laborUnits').value).toBeNull();
+        expect(component.estimateForm.get('measurementUnits').value).toBeNull();
+      });
 
-  it('closePopUp should set currentLaborUnit to null', () => {
-    const fixture = TestBed.createComponent(CreateEstimateComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+      it('closePopUp should set currentStatus to null', () => {
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
 
-    component.closePopUp();
+        component.closePopUp();
 
-    expect(component.currentLaborUnit).toBeNull();
-  });
+        expect(component.currentStatus).toBeNull();
+      });
 
-  it('setDefaultValues should set selectedMeasuringUnit to default values', () => {
-    const fixture = TestBed.createComponent(CreateEstimateComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+      it('closePopUp should set currentLaborUnit to null', () => {
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
 
-    const expectedResult = 'imperial';
+        component.closePopUp();
 
-    component.setDefaultValues();
+        expect(component.currentLaborUnit).toBeNull();
+      });
+    });
+    
+    describe('setDefaultValues', () => {
+      it('setDefaultValues should set selectedMeasuringUnit to default values', () => {
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
 
-    expect(component.selectedMeasuringUnit).toEqual(expectedResult);
-  });
+        const expectedResult = 'imperial';
 
-  it('setDefaultValues should set currentStatus to default values', () => {
-    const fixture = TestBed.createComponent(CreateEstimateComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+        component.setDefaultValues();
 
-    component.statuses = [
-      { type: 'draft', name: 'Draft' },
-      { type: 'submited', name: 'Submited' },
-    ];
-    const expectedResult: { type: string; name: any } = { type: 'draft', name: 'Draft' };
-    fixture.detectChanges();
+        expect(component.selectedMeasuringUnit).toEqual(expectedResult);
+      });
 
-    component.setDefaultValues();
+      it('setDefaultValues should set currentStatus to default values', () => {
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
 
-    expect(component.currentStatus).toEqual(expectedResult);
-  });
+        component.statuses = [
+          { type: 'draft', name: 'Draft' },
+          { type: 'submited', name: 'Submited' },
+        ];
+        const expectedResult: { type: string; name: any } = { type: 'draft', name: 'Draft' };
+        fixture.detectChanges();
 
-  it('setDefaultValues should set currentLaborUnit to MCAA labour for MechanicalNA', () => {
-    stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
-    const fixture = TestBed.createComponent(CreateEstimateComponent);
-    const component = fixture.componentInstance;
-    const expectedResult = LaborUnits.MCAALabor;
-    fixture.detectChanges();
+        component.setDefaultValues();
 
-    component.setDefaultValues();
+        expect(component.currentStatus).toEqual(expectedResult);
+      });
 
-    expect(component.currentLaborUnit).toEqual(expectedResult);
-  });
+      it('setDefaultValues should set currentLaborUnit to MCAA labour for MechanicalNA', () => {
+        stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+        const expectedResult = LaborUnits.MCAALabor;
+        fixture.detectChanges();
 
-  it('setDefaultValues should set currentLaborUnit to trimble labour when not MechanicalNA', () => {
-    stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Electical' });
-    const fixture = TestBed.createComponent(CreateEstimateComponent);
-    const component = fixture.componentInstance;
-    const expectedResult = LaborUnits.TrimbleLabor;
-    fixture.detectChanges();
+        component.setDefaultValues();
 
-    component.setDefaultValues();
+        expect(component.currentLaborUnit).toEqual(expectedResult);
+      });
 
-    expect(component.currentLaborUnit).toEqual(expectedResult);
-  });
+      it('setDefaultValues should set currentLaborUnit to trimble labour when not MechanicalNA', () => {
+        stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Electical' });
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+        const expectedResult = LaborUnits.TrimbleLabor;
+        fixture.detectChanges();
 
-  it('onShown should call setDefaultValues', () => {
-    const fixture = TestBed.createComponent(CreateEstimateComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    const setDefaulValuesSpy = spyOn(component, 'setDefaultValues');
-    component.isPopUpVisible = true;
-    fixture.detectChanges();
+        component.setDefaultValues();
 
-    component.onShown();
+        expect(component.currentLaborUnit).toEqual(expectedResult);
+      });
+    });
 
-    expect(setDefaulValuesSpy).toHaveBeenCalledTimes(1);
-  });
+    describe('onShown', () => {
+      it('onShown should call setDefaultValues', () => {
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        const setDefaulValuesSpy = spyOn(component, 'setDefaultValues');
+        component.isPopUpVisible = true;
+        fixture.detectChanges();
 
-  it('onShown should set focus on name field', () => {
-    const fixture = TestBed.createComponent(CreateEstimateComponent);
-    const component = fixture.componentInstance;
-    component.isPopUpVisible = true;
-    fixture.detectChanges();
+        component.onShown();
 
-    const compiled = fixture.debugElement.nativeElement;
-    const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
-    const content: any = popupInstance.instance.content();
+        expect(setDefaulValuesSpy).toHaveBeenCalledTimes(1);
+      });
 
-    const element = content.querySelector('#estimateName');
-    element.focus = jasmine.createSpy('focus');
-    fixture.componentInstance.onShown();
-    expect(element.focus).toHaveBeenCalled();
+      it('onShown should set focus on name field', () => {
+        const fixture = TestBed.createComponent(CreateEstimateComponent);
+        const component = fixture.componentInstance;
+        component.isPopUpVisible = true;
+        fixture.detectChanges();
+
+        const compiled = fixture.debugElement.nativeElement;
+        const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
+        const content: any = popupInstance.instance.content();
+
+        const element = content.querySelector('#estimateName');
+        element.focus = jasmine.createSpy('focus');
+        fixture.componentInstance.onShown();
+        expect(element.focus).toHaveBeenCalled();
+      });
+    });
   });
 });
