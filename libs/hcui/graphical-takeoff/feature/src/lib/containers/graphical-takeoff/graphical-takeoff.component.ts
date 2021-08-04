@@ -514,6 +514,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stateService.clearSelectedLineItem();
         this.stateService.cancelCurrentTakeoff();
         this.isBottomPanelOpen = true;
+        this.isCustomItemSpinnerVisible = false;
 
         switch (this.takeoffMode) {
           case TakeoffMode.Favorites:

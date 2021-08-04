@@ -201,6 +201,8 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       break;
     }
 
+    // Note: item manager state code related to openCreateCustomItemModal, closeCreateCustomItemModal, and createCustomItemModalOpen
+    // should be removed as noted in https://jira.trimble.tools/browse/HON-1105656
     case openCreateCustomItemModal.type: {
       state = {
         ...state,

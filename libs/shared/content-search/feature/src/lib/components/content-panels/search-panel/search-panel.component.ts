@@ -72,7 +72,7 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
     });
   }
 
-  componentReady() {
+  componentBeforeInit() {
     if (this.options.searchTerm) {
       this.searchFacade.updateSearchTerm(this.options.searchTerm);
     }

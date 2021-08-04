@@ -13,7 +13,7 @@ describe('Visual Elements: Add New Folder Modal', () => {
     if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.ItemManager();
     } else {
-      await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+      await _navigationHelper.NavigateToMyContent();
     }
     await _itemManagerHelper.DisplayAddNewFolderModal();
   });
