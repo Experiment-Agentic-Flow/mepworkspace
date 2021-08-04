@@ -190,7 +190,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.currentLineItemQuantity$
       .pipe(
         takeWhile(() => this.alive),
-        filter((quantity) => quantity !== undefined),
+        filter((quantity) => Boolean(quantity || quantity === 0)),
         distinctUntilChanged()
       )
       .subscribe((quantity) => {
