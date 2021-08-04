@@ -63,10 +63,16 @@ export const InitDistributionFailure = createAction(
 export const InitDistributionSuccess = createAction(
   '[HangersInitialize] InitDistributionSuccess',
   props<{
-    accessToken: string;
-    sessionId: string;
     distributionKey: string;
     platformURL: string;
+  }>()
+);
+
+export const InitPlaceDistributionSuccess = createAction(
+  '[HangersInitialize] InitDistributionSuccess',
+  props<{
+    accessToken: string;
+    sessionId: string;
   }>()
 );
 

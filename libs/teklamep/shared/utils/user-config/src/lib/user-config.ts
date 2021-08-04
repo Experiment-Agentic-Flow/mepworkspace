@@ -8,7 +8,9 @@ import { Injectable } from '@angular/core';
 export class UserConfig {
   private static readonly stringEmpty = '';
   private static readonly categoryWPF = 'category';
+  private static readonly disciplineWPF = 'discipline';
   private static category = UserConfig.stringEmpty;
+  private static discipline = UserConfig.stringEmpty;
   private static editTrimbleId = UserConfig.stringEmpty;
   private static protractorTrimbleId = UserConfig.stringEmpty;
   private static protractorAccessToken = UserConfig.stringEmpty;
@@ -17,6 +19,7 @@ export class UserConfig {
   private static resultBoundObjectName: string;
 
   private static readonly pipesCategory = 'flowpath';
+  private static readonly pipeDiscipline = 'Piping';
 
   static get StringEmpty(): string {
     return UserConfig.stringEmpty;
@@ -28,6 +31,10 @@ export class UserConfig {
 
   static get Category(): string {
     return UserConfig.category;
+  }
+
+  static get Discipline(): string {
+    return UserConfig.discipline;
   }
 
   static get AccessToken(): string {
@@ -44,6 +51,10 @@ export class UserConfig {
 
   static get PipesCategory(): string {
     return UserConfig.pipesCategory;
+  }
+
+  static get PipeDiscipline(): string {
+    return UserConfig.pipeDiscipline;
   }
 
   static setBoundObject(params: URL): string {
@@ -68,10 +79,7 @@ export class UserConfig {
       ? params.searchParams.get(inputObjectParameter)
       : UserConfig.stringEmpty;
     this.category = params.searchParams.get(this.categoryWPF)
-      ? params.searchParams
-          .get(this.categoryWPF)
-          .toString()
-          .toLowerCase()
+      ? params.searchParams.get(this.categoryWPF).toString().toLowerCase()
       : undefined;
     this.protractorTrimbleId = params.searchParams.get(e2eTrimbleId)
       ? params.searchParams.get(e2eTrimbleId)
@@ -79,6 +87,10 @@ export class UserConfig {
 
     this.protractorAccessToken = params.searchParams.get(e2eAccessToken)
       ? params.searchParams.get(e2eAccessToken)
+      : undefined;
+
+    this.discipline = params.searchParams.get(this.disciplineWPF)
+      ? params.searchParams.get(this.disciplineWPF).toString().toLowerCase()
       : undefined;
   }
 
@@ -102,6 +114,10 @@ export class UserConfig {
     this.category =
       window[this.inputObjectName][this.categoryWPF] && window[this.inputObjectName][this.categoryWPF].toString()
         ? window[this.inputObjectName][this.categoryWPF].toString().toLowerCase()
+        : undefined;
+    this.discipline =
+      window[this.inputObjectName][this.disciplineWPF] && window[this.inputObjectName][this.disciplineWPF].toString()
+        ? window[this.inputObjectName][this.disciplineWPF].toString().toLowerCase()
         : undefined;
   }
 

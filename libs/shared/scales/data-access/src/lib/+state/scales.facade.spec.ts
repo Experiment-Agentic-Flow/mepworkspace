@@ -1,0 +1,49 @@
+import { TestBed } from '@angular/core/testing';
+import { ScalesFacade } from './scales.facade';
+import { provideMockStore } from '@ngrx/store/testing';
+import { Store } from '@ngrx/store';
+import { EMPTY, of } from 'rxjs';
+import { scalesQuery } from './scales.selectors';
+import * as ScalesActions from './scales.actions';
+
+describe('ScalesFacade', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [ScalesFacade, provideMockStore()],
+    });
+  });
+
+  it('should be created', () => {
+    const subject = TestBed.inject(ScalesFacade);
+    expect(subject).toBeTruthy();
+  });
+
+  describe('scales$', () => {
+    it('should return the scales data', () => {
+      const scales = {
+        id: 132557, name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches", drawingLength: 5, drawingUoM: "Meters", category: "Metric"
+      };
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === scalesQuery.getScales) {
+          return of(scales);
+        }
+        return EMPTY;
+      });
+      const subject = TestBed.inject(ScalesFacade);
+      const emits = [];
+      subject.scales$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(scales);
+    });
+  });
+
+  describe('loadScales', () => {
+    it('should dispatch an action to load the scales ', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(ScalesFacade);
+      subject.loadScales();
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ScalesActions.loadScales());
+    });
+  });
+});

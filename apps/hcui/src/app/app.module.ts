@@ -125,7 +125,7 @@ import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/dat
 import { DrawingsNavigationService } from '@hcworkspace/hcui/drawings/feature';
 import { StateService as DrawingsStateServiceInterface } from '@hcworkspace/hcui/drawings/feature';
 import { StateService as SharedDrawingsStateServiceInterface } from '@hcworkspace/shared/drawings/feature';
-import { StateService as SharedAnnonationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
+import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
 import { StateService as SharedContactsStateServiceInterface } from '@hcworkspace/shared/contacts/feature';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
@@ -175,11 +175,13 @@ import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import { MenuConfigFactory } from './menu/menu-config-factory';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { AppMenuComponent } from './app-menu/app-menu.component';
-import { SharedSettingsStateService } from './module-services/shared-settings-state.service';
-import { StateService as SharedSettingsStateServiceInterface } from '@hcworkspace/shared/settings/feature';
-import { SharedSettingsDataAccessModule } from '@hcworkspace/shared/settings/data-access';
+import { SharedUserSettingsStateService } from './module-services/shared-user-settings-state.service';
+import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/user-settings/feature';
+import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/user-settings/data-access';
+import { userSettingsConfig } from './module-configs/user-settings.config';
 import { StateService as SitesStateServiceInterface } from '@hcworkspace/shared/sites/feature';
 import { SitesStateService } from './module-services/sites-state.service';
+import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-access';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 @NgModule({
@@ -219,10 +221,10 @@ import { symbolPointsConfig } from './module-configs/symbolPoints.config';
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: EstimateExportStateService, useExisting: EstimateExportStateServiceInterface },
     { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
-    { provide: SharedAnnonationsStateServiceInterface, useExisting: SharedAnnotationStateService },
+    { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedContactsStateServiceInterface, useExisting: SharedContactsStateService },
     { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
-    { provide: SharedSettingsStateServiceInterface, useExisting: SharedSettingsStateService },
+    { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
     { provide: SitesStateServiceInterface, useExisting: SitesStateService },
     {
       provide: ScheduleItemsNavigationService,
@@ -336,8 +338,9 @@ import { symbolPointsConfig } from './module-configs/symbolPoints.config';
     HcuiEstimateExportDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
+    SharedScalesDataAccessModule,
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
-    SharedSettingsDataAccessModule.forRoot(applicationSettingsConfig),
+    SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     HcuiSharedFeatureModule.forRoot(sharedFeatureConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig)
   ],

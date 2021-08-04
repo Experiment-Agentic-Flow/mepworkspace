@@ -249,6 +249,7 @@ describe('ContentSearchService', () => {
         const providerConfig = new MockProviderConfig();
         providerConfig.providerName = 'mock-provider';
         providerConfig.searchAdapter = mockContentSearchAdapter;
+        providerConfig.components.searchComponent = undefined;
 
         subject.addSearchProviders([providerConfig]);
 

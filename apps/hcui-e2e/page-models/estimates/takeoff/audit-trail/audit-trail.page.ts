@@ -6,6 +6,7 @@ AuditTrailGridCommonColumns,
 AuditTrailGridSwissColumns,
 AuditTrailGridUKColumns,
 AuditTrailGridUSElectricalColumns,
+AuditTrailGridUSMechanicalColumns,
 } from './audit-trail-grid.columns';
 
 export class AuditTrailGrid extends CommonGridsPage {
@@ -29,6 +30,10 @@ export class AuditTrailPage {
 
   get gridUSElectrical(): AuditTrailGrid {
     return new AuditTrailGrid('auditTrailGrid', AuditTrailGridUSElectricalColumns);
+  }
+
+  get gridUSMechanical(): AuditTrailGrid {
+    return new AuditTrailGrid('auditTrailGrid', AuditTrailGridUSMechanicalColumns);
   }
 
   auditTrailGrid = element(by.id('auditTrailGrid'));

@@ -1,4 +1,3 @@
-import { browser } from 'protractor/built';
 import { NavigationHelper } from '../../../common/helpers/common/navigation.helper';
 import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-manager.helper';
 import { ModalHelper } from '../../../common/helpers/item-manager/modal.helper';
@@ -12,6 +11,7 @@ import { ModalPage } from '../../../page-models/item-manager/modal.page';
 
 describe('Add Item List', () => {
   const _itemLibraryPage = new ItemLibraryPage();
+  const _itemManagerPage = new ItemManagerPage();
   const _modalPage = new ModalPage();
   const _modalHelper = new ModalHelper();
   const _navigationHelper = new NavigationHelper();
@@ -33,9 +33,7 @@ describe('Add Item List', () => {
   });
 
   afterAll(async () => {
-    await browser.sleep(3000);
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
   });
 
   describe('Modal Window - Element Requirements Scenarios', () => {
@@ -56,9 +54,8 @@ describe('Add Item List', () => {
 
   describe('Add Item List - Item List Name Scenarios', () => {
     afterEach(async () => {
-      await new ItemManagerPage().ClickDeleteButton();
-      await browser.sleep(1000);
-      await new ItemManagerPage().ClickDeleteButtonPopup();
+      await _itemManagerPage.ClickDeleteButton();
+      await _itemManagerPage.ClickDeleteButtonPopup();
     });
 
     it('Single alpha', async () => {

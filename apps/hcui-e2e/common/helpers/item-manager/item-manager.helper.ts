@@ -9,21 +9,19 @@ import * as CompanySettingsResources from '../../../common/resources/company-set
 import * as CoordinatesResources from '../../../common/resources/estimates/estimate-setup/drawings/coordinates.resources.json';
 import * as DrawingsResources from '../../../common/resources/estimates/estimate-setup/drawings/drawings.resources.json';
 import * as CustomItemListsResources from '../../../common/resources/estimates/estimate-setup/item-lists/custom-item-lists.resources.json';
+import * as BranchWiringResources from '../../../common/resources/estimates/estimate-setup/systems/branch-wiring.resources.json';
 import * as PotableWaterColdResources from '../../../common/resources/estimates/estimate-setup/systems/potable-water-cold.resources.json';
-import * as SystemsResources from '../../../common/resources/estimates/estimate-setup/systems/systems.resources.json';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../../page-models/common/header.page';
 import { SystemsPage } from '../../../page-models/estimates/estimate-setup/systems/systems.page';
 import { GraphicalTakeoffPage } from '../../../page-models/estimates/takeoff/graphical-takeoff.page';
+import { NewGraphicalTakeoffPage } from '../../../page-models/estimates/takeoff/new-graphical-takeoff.page';
 import { SearchPage } from '../../../page-models/estimates/takeoff/search.page';
 import { TicksheetPage } from '../../../page-models/estimates/takeoff/ticksheet.page';
 import { CustomItemPage } from '../../../page-models/item-manager/item-library/custom-item.page';
 import { ItemManagerPage } from '../../../page-models/item-manager/item-manager.page';
-import { EstimatesHelper } from '../estimates/estimates.helper';
 import { ModalPage } from '../../../page-models/item-manager/modal.page';
-import { NewGraphicalTakeoffPage } from '../../../page-models/estimates/takeoff/new-graphical-takeoff.page';
-import * as BranchWiringResources from '../../../common/resources/estimates/estimate-setup/systems/branch-wiring.resources.json';
-import { CustomerHelper } from '../../../common/helpers/common/customer.helper';
+import { EstimatesHelper } from '../estimates/estimates.helper';
 
 export class ItemManagerHelper {
   constructor() {
@@ -62,17 +60,17 @@ export class ItemManagerHelper {
 
   public async AddCustomItemInFolderAndCustomItemAtRoot(company) {
     await this.NavigateToMyContent();
-    await browser.sleep(3000);
+    await browser.sleep(500);
     await this.DisplayAddNewFolderModal();
-    await browser.sleep(3000);
+    await browser.sleep(500);
     await this.ModalHelper.AddNewFolder(CustomItemListsResources.CustomFolder1);
-    await browser.sleep(3000);
+    await browser.sleep(500);
     await this.ItemManagerPage.DoubleClickFirstFolderDisplayed();
-    await browser.sleep(8000);
+    await browser.sleep(500);
     await this.DisplayAddNewItemListModal();
-    await browser.sleep(3000);
+    await browser.sleep(500);
     await this.ModalHelper.AddNewItemList(CustomItemListsResources.CustomItemList1);
-    await browser.sleep(2000);
+    await browser.sleep(500);
     await this.CreateCustomItem(
       company,
       CustomItemListsResources.CustomItemDescription1,
@@ -89,15 +87,14 @@ export class ItemManagerHelper {
       null,
       CustomItemListsResources.CustomItemCatalogNumberInitial
     );
-
-    await browser.sleep(3000);
+    await browser.sleep(500);
 
     await this.CustomItemPage.ClickItemLibraryBreadcrumb();
-    await browser.sleep(3000);
+    await browser.sleep(500);
     await this.DisplayAddNewItemListModal();
-    await browser.sleep(3000);
+    await browser.sleep(500);
     await this.ModalHelper.AddNewItemList(CustomItemListsResources.CustomItemList2);
-    await browser.sleep(3000);
+    await browser.sleep(500);
     await this.CreateCustomItem(
       company,
       CustomItemListsResources.CustomItemDescription2,
@@ -114,22 +111,19 @@ export class ItemManagerHelper {
       null,
       CustomItemListsResources.CustomItemCatalogNumberInitial
     );
-    await browser.sleep(3000);
+    await browser.sleep(500);
   }
 
   public async Cleanup() {
+    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
     await this.DeleteAllFoldersDisplayed();
-    await browser.sleep(3000);
     await this.DeleteAllItemListsDisplayed();
-    await browser.sleep(3000);
     await this.EstimatesHelper.DeleteAllEstimates();
-    await browser.sleep(3000);
   }
 
   public async CreateAnyEstimate(company, _estimate, graphical?) {
     await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
     const estimate = new Estimate(_estimate);
-    await browser.sleep(3000);
     switch (company) {
       case CompanySettingsResources.CHMech:
       case CompanySettingsResources.CHElec:
@@ -146,67 +140,23 @@ export class ItemManagerHelper {
       await this.DrawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
     }
 
-    switch (company) {
-      case CompanySettingsResources.USMech:
-      case CompanySettingsResources.CAMech:
-        await this.SystemsPage.ClickNextSystemsButton();
-        await browser.sleep(5000);
-        await this.SystemsPage.ClickAddNewSystemButton();
-        await browser.sleep(5000);
-        await this.SystemsPage.ClickSpecificSystem(SystemsResources.SanitaryVent);
-        await browser.sleep(5000);
-        await this.SystemsPage.ClickCreateNewSystemButton();
-        await browser.sleep(5000);
-        await this.SystemsPage.ClickAddThisSystemButton();
-        await browser.sleep(5000);
-        break;
-      default:
-        break;
-    }
-
     await this.SystemsPage.ClickNextBeginTakeoffButton();
-    await browser.sleep(5000);
     if (graphical === CustomItemListsResources.Graphical) {
       switch (company) {
-        case CompanySettingsResources.USMech:
-        case CompanySettingsResources.CAMech:
-          await this.GraphicalTakeoffHelper.SelectScaleAndClickStartTakeoff(PotableWaterColdResources.Scale);
-          break;
         case CompanySettingsResources.UKMech:
         case CompanySettingsResources.UKElec:
         case CompanySettingsResources.CHMech:
         case CompanySettingsResources.CHElec:
-          await browser.sleep(3000);
           await this.NewGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(PotableWaterColdResources.MetricScale);
           break;
+        case CompanySettingsResources.USMech:
+        case CompanySettingsResources.CAMech:
         case CompanySettingsResources.USElec:
         case CompanySettingsResources.CAElec:
-          await browser.sleep(3000);
           await this.NewGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(PotableWaterColdResources.Scale);
         default:
           break;
       }
-      await browser.sleep(3000);
-    } else {
-      switch (company) {
-        case CompanySettingsResources.USMech:
-        case CompanySettingsResources.CAMech:
-          await this.TicksheetPage.ClickStartTakeoffButton();
-          await browser.sleep(3000);
-          break;
-        default:
-          break;
-      }
-    }
-
-    switch (company) {
-      case CompanySettingsResources.USMech:
-      case CompanySettingsResources.CAMech:
-        await this.TicksheetPage.SelectCopperTakeoffList();
-        await browser.sleep(5000);
-        break;
-      default:
-        break;
     }
   }
 
@@ -226,16 +176,13 @@ export class ItemManagerHelper {
     ItemListName?,
     CatalogNumber?
   ) {
-    await browser.sleep(3000);
-
     ItemListName == null
       ? await this.ItemManagerPage.DoubleClickFirstItemListDisplayed()
       : await this.ItemManagerPage.DoubleClickSpecificItemListDisplayed(ItemListName);
 
-    await browser.sleep(8000);
+    await browser.sleep(500);
     await this.CustomItemPage.ClickCreateItemButton();
-    await browser.sleep(3000);
-
+    await browser.sleep(500);
     await this.EnterDataInCreateEditCustomItem(
       Region,
       ItemDescription,
@@ -252,109 +199,96 @@ export class ItemManagerHelper {
       ItemListName,
       CatalogNumber
     );
-
+    await browser.sleep(500);
     await this.CustomItemPage.ClickCreateButtonOnSlidout();
-    await browser.sleep(3000);
+    await browser.sleep(500);
     await this.CustomItemPage.ClickCreateItemButton();
-    await browser.sleep(3000);
+    await browser.sleep(500);
   }
 
   public async CreateFolder(folderName) {
     await this.DisplayAddNewFolderModal();
-    await browser.sleep(3000);
+    await browser.sleep(500);
     await this.ModalHelper.AddNewFolder(folderName);
-    await browser.sleep(3000);
+    await browser.sleep(500);
   }
 
   public async CreateItemList(listName) {
     await this.DisplayAddNewItemListModal();
-    await browser.sleep(3000);
+    await browser.sleep(500);
     await this.ModalHelper.AddNewItemList(listName);
-    await browser.sleep(3000);
+    await browser.sleep(500);
   }
 
   public async DeleteFirstFolderDisplayed() {
     await this.ItemManagerPage.ClickFirstFolderDisplayed();
     await this.ItemManagerPage.ClickDeleteButton();
-    await browser.sleep(3000);
     await this.ItemManagerPage.ClickDeleteButtonPopup();
-    await browser.sleep(3000);
   }
 
   public async DeleteAllFoldersDisplayed() {
-    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
-    await browser.sleep(3000);
     let countOfFolders = await this.ItemManagerPage.ReturnCountOfAllFoldersDisplayed().then(function (x1) {
       return x1;
     });
-    await browser.sleep(3000);
 
     for (let i = 0; i < (await countOfFolders); i++) {
       await this.ItemManagerPage.ClickFirstFolderDisplayed();
-      await browser.sleep(3000);
+      await browser.sleep(500);
       await this.ItemManagerPage.ClickDeleteButton();
-      await browser.sleep(3000);
+      await browser.sleep(500);
       await this.ItemManagerPage.ClickDeleteButtonPopup();
-      await browser.sleep(3000);
+      await browser.sleep(500);
     }
   }
 
   public async DeleteFirstItemListDisplayed() {
     await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
-    await browser.sleep(3000);
     await this.ItemManagerPage.ClickFirstItemListDisplayed();
-    await browser.sleep(3000);
     await this.ItemManagerPage.ClickDeleteButton();
-    await browser.sleep(3000);
     await this.ItemManagerPage.ClickDeleteButtonPopup();
-    await browser.sleep(3000);
   }
 
   public async DeleteItemListDisplayed(itemListName) {
-    await browser.sleep(1000);
     await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
-    await browser.sleep(1000);
     await this.ItemManagerPage.SelectItemListDisplayed(itemListName);
-    await browser.sleep(1000);
     await this.ItemManagerPage.ClickDeleteButton();
-    await browser.sleep(1000);
     await this.ItemManagerPage.ClickDeleteButtonPopup();
-    await browser.sleep(1000);
   }
 
   public async DeleteAllItemListsDisplayed() {
-    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
-    await browser.sleep(3000);
     let countOfItemLists = await this.ItemManagerPage.ReturnCountOfAllItemListDisplayed().then(function (x) {
       return x;
     });
-    await browser.sleep(3000);
+
     for (let i = 0; i < (await countOfItemLists); i++) {
       await this.ItemManagerPage.ClickFirstItemListDisplayed();
-      await browser.sleep(3000);
+      await browser.sleep(1500);
       await this.ItemManagerPage.ClickDeleteButton();
-      await browser.sleep(3000);
+      await browser.sleep(1500);
       await this.ItemManagerPage.ClickDeleteButtonPopup();
-      await browser.sleep(3000);
+      await browser.sleep(1500);
     }
-    await browser.sleep(3000);
   }
 
   public async DisplayAddNewFolderModal() {
     await this.ItemManagerPage.ClickAddNewButton();
-    await browser.sleep(3000);
+    await browser.sleep(500);
     await this.ItemManagerPage.ClickAddNewFolderButton();
-    await browser.sleep(3000);
+    await browser.sleep(500);
   }
 
   public async DisplayAddNewItemListModal() {
     await this.ItemManagerPage.ClickAddNewButton();
+    await browser.sleep(500);
     await this.ItemManagerPage.ClickAddNewItemListButton();
+    await browser.sleep(500);
   }
 
   public async DisplayAddNewTakeoffListModal() {
     await this.ItemManagerPage.ClickAddNewTakeoffListButton();
+    await browser.sleep(500);
     await this.ItemManagerPage.ClickAddNewButtonOldId();
+    await browser.sleep(500);
   }
 
   public async DrilldownEmptyItemsSearchFullscreenlTakeoff(company, _estimate) {
@@ -385,15 +319,24 @@ export class ItemManagerHelper {
     // step 1
     await this.NavigateToMyContent();
     await this.CreateFolder('Folder1');
+    await browser.sleep(500);
     await this.CreateFolder('Folder5');
+    await browser.sleep(500);
     await this.CreateFolder('Folder2');
+    await browser.sleep(500);
     await this.CreateFolder('Folder4');
+    await browser.sleep(500);
     await this.CreateFolder('Folder3');
+    await browser.sleep(500);
 
     await this.CreateItemList('List4');
+    await browser.sleep(500);
     await this.CreateItemList('List1');
+    await browser.sleep(500);
     await this.CreateItemList('List3');
+    await browser.sleep(500);
     await this.CreateItemList('List2');
+    await browser.sleep(500);
 
     await this.CreateCustomItem(
       company,
@@ -410,9 +353,10 @@ export class ItemManagerHelper {
       CustomItemListsResources.LengthBased,
       'List4'
     );
-    await browser.sleep(3000);
+    await browser.sleep(500);
 
     await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await browser.sleep(500);
 
     await this.CreateCustomItem(
       company,
@@ -429,9 +373,10 @@ export class ItemManagerHelper {
       CustomItemListsResources.LengthBased,
       'List1'
     );
-    await browser.sleep(3000);
+    await browser.sleep(500);
 
     await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await browser.sleep(500);
 
     await this.CreateCustomItem(
       company,
@@ -448,9 +393,10 @@ export class ItemManagerHelper {
       CustomItemListsResources.LengthBased,
       'List3'
     );
-    await browser.sleep(3000);
+    await browser.sleep(500);
 
     await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await browser.sleep(500);
 
     await this.CreateCustomItem(
       company,
@@ -467,22 +413,30 @@ export class ItemManagerHelper {
       CustomItemListsResources.LengthBased,
       'List2'
     );
-    await browser.sleep(3000);
+    await browser.sleep(500);
 
     await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await browser.sleep(500);
 
     // Step 2
     await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('Folder5');
-    await browser.sleep(3000);
+    await browser.sleep(500);
 
     await this.CreateFolder('F5L1Folder3');
+    await browser.sleep(500);
     await this.CreateFolder('F5L1Folder1');
+    await browser.sleep(500);
     await this.CreateFolder('F5L1Folder2');
+    await browser.sleep(500);
 
     await this.CreateItemList('F5L1List3');
+    await browser.sleep(500);
     await this.CreateItemList('F5L1List1');
+    await browser.sleep(500);
     await this.CreateItemList('F5L1List4');
+    await browser.sleep(500);
     await this.CreateItemList('F5L1List2');
+    await browser.sleep(500);
 
     await this.CreateCustomItem(
       company,
@@ -499,10 +453,12 @@ export class ItemManagerHelper {
       CustomItemListsResources.LengthBased,
       'F5L1List3'
     );
-    await browser.sleep(3000);
-
-    await this.ItemManagerPage.ClickAnyInactiveBreadcrumb('Folder5');
-    await browser.sleep(3000);
+    await browser.sleep(1000);
+    
+    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await browser.sleep(500);
+    await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('Folder5');    
+    await browser.sleep(1000);
 
     await this.CreateCustomItem(
       company,
@@ -519,10 +475,12 @@ export class ItemManagerHelper {
       CustomItemListsResources.LengthBased,
       'F5L1List1'
     );
-    await browser.sleep(3000);
+    await browser.sleep(1000);
 
-    await this.ItemManagerPage.ClickAnyInactiveBreadcrumb('Folder5');
-    await browser.sleep(3000);
+    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await browser.sleep(500);
+    await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('Folder5');
+    await browser.sleep(1000);
 
     await this.CreateCustomItem(
       company,
@@ -539,10 +497,12 @@ export class ItemManagerHelper {
       CustomItemListsResources.LengthBased,
       'F5L1List4'
     );
-    await browser.sleep(3000);
-
-    await this.ItemManagerPage.ClickAnyInactiveBreadcrumb('Folder5');
-    await browser.sleep(3000);
+    await browser.sleep(1000);
+    
+    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await browser.sleep(500);
+    await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('Folder5');
+    await browser.sleep(1000);
 
     await this.CreateCustomItem(
       company,
@@ -559,22 +519,30 @@ export class ItemManagerHelper {
       CustomItemListsResources.LengthBased,
       'F5L1List2'
     );
-    await browser.sleep(3000);
+    await browser.sleep(1000);
 
-    // Step 3
-    await this.ItemManagerPage.ClickAnyInactiveBreadcrumb('Folder5');
-    await browser.sleep(3000);
+    // Step 3    
+    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await browser.sleep(500);
+    await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('Folder5');
+    await browser.sleep(1000);
 
     await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('F5L1Folder1');
-    await browser.sleep(3000);
+    await browser.sleep(500);
 
     await this.CreateFolder('F5F1L2Folder3');
+    await browser.sleep(500);
     await this.CreateFolder('F5F1L2Folder2');
+    await browser.sleep(500);
     await this.CreateFolder('F5F1L2Folder1');
+    await browser.sleep(500);
 
     await this.CreateItemList('F5F1L2List3');
+    await browser.sleep(500);
     await this.CreateItemList('F5F1L2List1');
+    await browser.sleep(500);
     await this.CreateItemList('F5F1L2List2');
+    await browser.sleep(500);
 
     await this.CreateCustomItem(
       company,
@@ -591,10 +559,14 @@ export class ItemManagerHelper {
       CustomItemListsResources.LengthBased,
       'F5F1L2List3'
     );
-    await browser.sleep(3000);
-
-    await this.ItemManagerPage.ClickAnyInactiveBreadcrumb('F5L1Folder1');
-    await browser.sleep(3000);
+    await browser.sleep(1000);
+    
+    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await browser.sleep(500);
+    await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('Folder5');
+    await browser.sleep(500);
+    await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('F5L1Folder1');
+    await browser.sleep(1000);
 
     await this.CreateCustomItem(
       company,
@@ -611,10 +583,14 @@ export class ItemManagerHelper {
       CustomItemListsResources.LengthBased,
       'F5F1L2List1'
     );
-    await browser.sleep(3000);
-
-    await this.ItemManagerPage.ClickAnyInactiveBreadcrumb('F5L1Folder1');
-    await browser.sleep(3000);
+    await browser.sleep(1000);
+    
+    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await browser.sleep(500);
+    await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('Folder5');
+    await browser.sleep(500);
+    await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('F5L1Folder1');
+    await browser.sleep(1000);
 
     await this.CreateCustomItem(
       company,
@@ -631,59 +607,47 @@ export class ItemManagerHelper {
       CustomItemListsResources.LengthBased,
       'F5F1L2List2'
     );
-    await browser.sleep(3000);
+    await browser.sleep(500);
 
     graphical == null
       ? await this.CreateAnyEstimate(company, _estimate)
       : await this.CreateAnyEstimate(company, _estimate, graphical);
-
-    switch (company) {
-      case CompanySettingsResources.USMech:
-      case CompanySettingsResources.CAMech:
-        await this.OpenContentSearch();
-        break;
-      default:
-        await this.OpenNewContentSearch();
-        break;
-    }
+    
+    await browser.sleep(500);
+    await this.NewGraphicalTakeoffPage.ClickLibraryIcon();
+    await this.NewGraphicalTakeoffPage.ClickContentSource();
+    await this.NewGraphicalTakeoffPage.ClickContentSourceToSelect('Item Library');
+    await browser.sleep(500);
 
     // Drilldown stuff
     await this.SearchPage.ClickAllItemLibraryToggleArrowChevronsByName('Folder5');
-    await browser.sleep(5000);
-
+    await browser.sleep(500);
     await this.SearchPage.ClickAllItemLibraryCategoryChildSubFoldersByName('F5L1Folder1');
-    await browser.sleep(5000);
-
+    await browser.sleep(500);
     await this.SearchPage.ClickAllItemLibraryCategoryChildSubFoldersByName('F5F1L2List3');
-    await browser.sleep(5000);
+    await browser.sleep(500);
   }
 
   public async CreateDuplicateFolder(name) {
     await this.NavigateToMyContent();
-    await browser.sleep(3000);
     await this.CreateFolder(name);
-    await browser.sleep(3000);
     await this.DisplayAddNewFolderModal();
-    await browser.sleep(3000);
     await this.ModalPage.EnterValueInTextbox(name);
   }
 
   public async CreateDuplicateItemList(name) {
     await this.NavigateToMyContent();
-    await browser.sleep(3000);
     await this.CreateItemList(name);
-    await browser.sleep(3000);
     await this.DisplayAddNewItemListModal();
-    await browser.sleep(3000);
     await this.ModalPage.EnterValueInTextbox(name);
   }
 
   public async EditItem(region, initialData, editedData) {
     await this.HeaderPage.ClickUserSettings();
     await this.HeaderPage.ClickItemManagerLink();
-    await browser.sleep(3000);
     await this.DisplayAddNewItemListModal();
     await this.ModalHelper.AddNewItemList(CustomItemListsResources.CustomItemList1);
+
     // add initial data
     await this.CreateCustomItem(
       region,
@@ -701,12 +665,12 @@ export class ItemManagerHelper {
       null,
       initialData[1]
     );
+    await browser.sleep(500);
 
-    await browser.sleep(5000);
     await this.CustomItemPage.ClickSelectRow(0);
-    await browser.sleep(3000);
+    await browser.sleep(500);
     await this.CustomItemPage.ClickEditPencil();
-    await browser.sleep(3000);
+    await browser.sleep(500);
 
     // edit the item with updated data
     await this.EnterDataInCreateEditCustomItem(
@@ -725,9 +689,10 @@ export class ItemManagerHelper {
       null,
       editedData[1]
     );
-    await browser.sleep(2000);
+    
+    await browser.sleep(500);
     await this.CustomItemPage.ClickSaveButton();
-    await browser.sleep(2000);
+    await browser.sleep(500);
   }
 
   public async EnterDataInCreateEditCustomItem(
@@ -747,17 +712,12 @@ export class ItemManagerHelper {
     CatalogNumber?
   ) {
     await this.CustomItemPage.EnterValueInItemDescriptionTextbox(ItemDescription);
-    await browser.sleep(3000);
     if (CatalogNumber != null) {
       await this.CustomItemPage.EnterValueInCatalogNumber(CatalogNumber);
     }
-    await browser.sleep(3000);
     await this.CustomItemPage.EnterValueInPriceTextbox(Price);
-    await browser.sleep(3000);
     await this.CustomItemPage.EnterValueInLaborTextbox(Labor);
-    await browser.sleep(3000);
     await this.CustomItemPage.EnterValueInPriceLaborUnitTextbox(PriceLaborUnit);
-    await browser.sleep(3000);
 
     switch (Region) {
       case CompanySettingsResources.USMech:
@@ -767,15 +727,12 @@ export class ItemManagerHelper {
       case CompanySettingsResources.UKMech:
       case CompanySettingsResources.UKElec:
         await this.CustomItemPage.EnterValueInSizeOneTextbox(SizeOne);
-        await browser.sleep(3000);
         await this.CustomItemPage.EnterValueInSizeTwoTextbox(SizeTwo);
-        await browser.sleep(3000);
-        await this.CustomItemPage.EnterValueInSizeThreeTextbox(SizeThree);        
+        await this.CustomItemPage.EnterValueInSizeThreeTextbox(SizeThree);
         break;
       default:
         break;
     }
-    await browser.sleep(3000);
 
     switch (Region) {
       case CompanySettingsResources.USMech:
@@ -785,7 +742,6 @@ export class ItemManagerHelper {
       default:
         break;
     }
-    await browser.sleep(3000);
 
     switch (Region) {
       case CompanySettingsResources.USMech:
@@ -799,26 +755,22 @@ export class ItemManagerHelper {
       default:
         break;
     }
-    await browser.sleep(3000);
 
     await this.CustomItemPage.EnterValueInManufacturerTextbox(Manufacturer);
-    await browser.sleep(3000);
     await this.CustomItemPage.ClickQuantityIsSelectorDropdown();
-    await browser.sleep(3000);
 
     if (QuantityIs === CustomItemListsResources.LengthBased) {
       await this.CustomItemPage.SelectLengthBased();
     } else {
       await this.CustomItemPage.SelectCountBased();
     }
-    await browser.sleep(3000);
+    await browser.sleep(500);
   }
 
   public async FullScreenTakeoffWithCustomItems(company, _estimate, graphical?) {
     await this.AddCustomItemInFolderAndCustomItemAtRoot(company);
     await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
     const estimate = new Estimate(_estimate);
-    await browser.sleep(3000);
     switch (company) {
       case CompanySettingsResources.CHMech:
       case CompanySettingsResources.CHElec:
@@ -833,75 +785,41 @@ export class ItemManagerHelper {
 
     if (graphical === CustomItemListsResources.Graphical) {
       await this.DrawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
-    }
-
-    switch (company) {
-      case CompanySettingsResources.USMech:
-      case CompanySettingsResources.CAMech:
-        await this.SystemsPage.ClickNextSystemsButton();
-        await browser.sleep(5000);
-        await this.SystemsPage.ClickAddNewSystemButton();
-        await browser.sleep(5000);
-        await this.SystemsPage.ClickSpecificSystem(SystemsResources.SanitaryVent);
-        await browser.sleep(5000);
-        await this.SystemsPage.ClickCreateNewSystemButton();
-        await browser.sleep(5000);
-        await this.SystemsPage.ClickAddThisSystemButton();
-        await browser.sleep(5000);
-        break;
-      default:
-        break;
+      await browser.sleep(5000);
     }
 
     await this.SystemsPage.ClickNextBeginTakeoffButton();
-    await browser.sleep(5000);
+    await browser.sleep(500);
+
     if (graphical === CustomItemListsResources.Graphical) {
       switch (company) {
         case CompanySettingsResources.USMech:
         case CompanySettingsResources.USElec:
         case CompanySettingsResources.CAMech:
         case CompanySettingsResources.CAElec:
-          await this.GraphicalTakeoffHelper.SelectScaleAndClickStartTakeoff(PotableWaterColdResources.Scale);
+          await this.GraphicalTakeoffHelper.SelectScaleAndClickStartTakeoff(BranchWiringResources.OneEighthScale);
           break;
         case CompanySettingsResources.UKMech:
         case CompanySettingsResources.UKElec:
         case CompanySettingsResources.CHMech:
         case CompanySettingsResources.CHElec:
-          await this.GraphicalTakeoffHelper.SelectScaleAndClickStartTakeoff(PotableWaterColdResources.MetricScale);
+          await this.GraphicalTakeoffHelper.SelectScaleAndClickStartTakeoff(BranchWiringResources.MetricScale);
           break;
         default:
           break;
       }
-      await browser.sleep(3000);
+      await browser.sleep(500);
     } else {
       await this.TicksheetPage.ClickStartTakeoffButton();
-      await browser.sleep(5000);
-    }
-
-    switch (company) {
-      case CompanySettingsResources.USMech:
-      case CompanySettingsResources.CAMech:
-        await this.TicksheetPage.SelectCopperTakeoffList();
-        await browser.sleep(5000);
-        break;
-      default:
-        break;
     }
 
     await this.TicksheetPage.ClickSearchAndCreateItemLink();
-    await browser.sleep(5000);
     await this.SearchPage.ClickContentSourcesDropdownArrow();
-    await browser.sleep(3000);
     await this.SearchPage.ClickItemLibraryContent();
-    await browser.sleep(3000);
     await this.SearchPage.EnterValueInTypeHereToSearchTextbox(CustomItemListsResources.CustomItemDescription1);
-    await browser.sleep(5000);
     await this.SearchPage.ClickSearchButton();
-    await browser.sleep(5000);
     await this.SearchPage.ClickFirstItemReturnedFromSearch();
-    await browser.sleep(5000);
     await this.SearchPage.ClickTakeoffItemButton();
-    await browser.sleep(5000);
     if (graphical === CustomItemListsResources.Graphical) {
       const xArray = [
         CoordinatesResources.XCoord687,
@@ -916,10 +834,8 @@ export class ItemManagerHelper {
         CoordinatesResources.YCoord139,
       ];
       await this.AnnotationHelper.MoveMouseToXYCoordsArrayClick(xArray, yArray);
-      await browser.sleep(3000);
     } else {
       await this.TicksheetPage.EnterValueInQuantity(CustomItemListsResources.Quantity);
-      await browser.sleep(3000);
     }
 
     if (graphical === CustomItemListsResources.Graphical) {
@@ -928,11 +844,8 @@ export class ItemManagerHelper {
       await this.TicksheetPage.ClickDoneButton();
     }
 
-    await browser.sleep(3000);
     await this.TicksheetPage.ClickNextSummaryButton();
-    await browser.sleep(3000);
     await this.TicksheetPage.ClickNextCloseoutButton();
-    await browser.sleep(5000);
   }
 
   public async GraphicalTakeoffWithCustomItems(company, _estimate) {
@@ -941,54 +854,34 @@ export class ItemManagerHelper {
 
   public async NavigateToMyContent() {
     await this.HeaderPage.ClickUserSettings();
-    await browser.sleep(3000);
     await this.HeaderPage.ClickItemManagerLink();
-    await browser.sleep(3000);
   }
 
   public async OpenContentSearch() {
     await this.TicksheetPage.ClickSearchAndCreateItemLink();
-    await browser.sleep(5000);
     await this.SearchPage.ClickContentSourcesDropdownArrow();
-    await browser.sleep(3000);
     await this.SearchPage.ClickItemLibraryContent();
-    await browser.sleep(3000);
   }
 
   public async OpenNewContentSearch() {
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickSearchIcon();
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickContentSource();
-    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickContentSourceToSelect(BranchWiringResources.ItemLibrary);
-    await browser.sleep(3000);
   }
 
   public async RenameFolder(name, revisedName) {
     await this.NavigateToMyContent();
-    await browser.sleep(3000);
     await this.CreateFolder(name);
-    await browser.sleep(3000);
     await this.ItemManagerPage.ClickEditNameButton();
-    await browser.sleep(3000);
     await this.ModalPage.EnterValueInTextbox(revisedName, true);
-    await browser.sleep(3000);
     await this.ModalPage.ClickSubmitButton();
-    await browser.sleep(3000);
-  }
-  
-  public async RenameItemList(name, revisedName) {
-    await this.NavigateToMyContent();
-    await browser.sleep(3000);
-    await this.CreateItemList(name);
-    await browser.sleep(3000);
-    await this.ItemManagerPage.ClickEditNameButton();
-    await browser.sleep(3000);
-    await this.ModalPage.EnterValueInTextbox(revisedName, true);
-    await browser.sleep(3000);
-    await this.ModalPage.ClickSubmitButton();
-    await browser.sleep(3000);
   }
 
+  public async RenameItemList(name, revisedName) {
+    await this.NavigateToMyContent();
+    await this.CreateItemList(name);
+    await this.ItemManagerPage.ClickEditNameButton();
+    await this.ModalPage.EnterValueInTextbox(revisedName, true);
+    await this.ModalPage.ClickSubmitButton();
+  }
 } // end ItemManagerHelper

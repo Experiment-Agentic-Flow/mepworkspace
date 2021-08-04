@@ -25,7 +25,7 @@ describe('HttpService', () => {
     const result$ = service.executeRequest<Element>(getRequest);
 
     // Assert
-    result$.subscribe(result => {
+    result$.subscribe((result) => {
       expect(result.id).toEqual(element.id);
     });
     expect(httpClient.get).toHaveBeenCalled();
@@ -44,7 +44,7 @@ describe('HttpService', () => {
     const result$ = service.executeRequest<Element>(postRequest);
 
     // Assert
-    result$.subscribe(result => {
+    result$.subscribe((result) => {
       expect(result.id).toEqual(element.id);
     });
     expect(httpClient.post).toHaveBeenCalledWith('api', expectedBody);
@@ -63,7 +63,7 @@ describe('HttpService', () => {
     const result$ = service.executeRequest<Element>(postRequest);
 
     // Assert
-    result$.subscribe(result => {
+    result$.subscribe((result) => {
       expect(result.id).toEqual(element.id);
     });
     expect(httpClient.put).toHaveBeenCalledWith('api', expectedBody);
@@ -81,7 +81,7 @@ describe('HttpService', () => {
     const result$ = service.executeRequest<Element>(getRequest);
 
     // Assert
-    result$.subscribe(result => {
+    result$.subscribe((result) => {
       expect(result.id).toEqual(element.id);
     });
     expect(httpClient.delete).toHaveBeenCalled();

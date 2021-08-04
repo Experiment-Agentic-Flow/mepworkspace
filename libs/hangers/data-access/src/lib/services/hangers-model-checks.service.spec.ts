@@ -33,8 +33,8 @@ describe('HangersModelChecksService', () => {
         HttpClient,
         HttpService,
         Store,
-        { provide: URLProvider, useClass: UrlProviderMock }
-      ]
+        { provide: URLProvider, useClass: UrlProviderMock },
+      ],
     })
   );
 
@@ -53,13 +53,13 @@ describe('HangersModelChecksService', () => {
       id: '1',
       status: 'in progress',
       job: 'testJob',
-      propertySet: null
+      propertySet: null,
     };
     const checkDefinitionKeys = ['FishCheck', 'OctopusCheck'];
     const expectedRequest: HttpRequest = {
       httpMethod: HttpMethod.POST,
       path: 'url/sessions/' + sessionId + '/check',
-      body: { keys: checkDefinitionKeys }
+      body: { keys: checkDefinitionKeys },
     };
     spyOn(httpService, 'executeRequest').and.returnValue(of(expectedTicket));
     spyOn(urlService, 'getURL').and.returnValue('url');
@@ -68,7 +68,7 @@ describe('HangersModelChecksService', () => {
     const resultTicket$ = clientService.runChecks(sessionId, checkDefinitionKeys);
 
     // Assert
-    resultTicket$.subscribe(resultTicket => {
+    resultTicket$.subscribe((resultTicket) => {
       expect(resultTicket).toEqual(expectedTicket);
     });
     expect(httpService.executeRequest).toHaveBeenCalledWith(expectedRequest);
@@ -81,11 +81,11 @@ describe('HangersModelChecksService', () => {
     const clientService = TestBed.inject(HangersModelChecksService);
     const ticketId = '1234-1234-1234-1234';
     const page = 0;
-    const issues: Issue[] =  [{ id: 'IssueId', affectedEntities: [1, 2, 3], issueType: 'Test issue' }];
+    const issues: Issue[] = [{ id: 'IssueId', affectedEntities: [1, 2, 3], issueType: 'Test issue' }];
     const expectedRequest: HttpRequest = {
       httpMethod: HttpMethod.GET,
       path: 'url/modelchecks/' + ticketId + '/issues?Page=' + page,
-      body: {}
+      body: {},
     };
     spyOn(httpService, 'executeRequest').and.returnValue(of(issues));
     spyOn(configService, 'getURL').and.returnValue('url');
@@ -94,7 +94,7 @@ describe('HangersModelChecksService', () => {
     const resultTicket$ = clientService.getCheckIssues(ticketId, page);
 
     // Assert
-    resultTicket$.subscribe(issuePage => {
+    resultTicket$.subscribe((issuePage) => {
       expect(issuePage).toEqual(issues);
     });
     expect(httpService.executeRequest).toHaveBeenCalledWith(expectedRequest);
@@ -107,18 +107,20 @@ describe('HangersModelChecksService', () => {
     const clientService = TestBed.inject(HangersModelChecksService);
     const ticketId = '1234-1234-1234-1234';
     const page = 0;
-    const issueDefinition: IssueDefinition[] = [{
-      definitions: [],
-      id: 'dummyId',
-      name: 'dummy name',
-      longName: 'dummy longName',
-      description: 'dummy desc',
-      tags: []
-    }];
+    const issueDefinition: IssueDefinition[] = [
+      {
+        definitions: [],
+        id: 'dummyId',
+        name: 'dummy name',
+        longName: 'dummy longName',
+        description: 'dummy desc',
+        tags: [],
+      },
+    ];
     const expectedRequest: HttpRequest = {
       httpMethod: HttpMethod.GET,
       path: 'url/modelchecks/' + ticketId + '/issuedefinitions?Page=' + page,
-      body: {}
+      body: {},
     };
     spyOn(httpService, 'executeRequest').and.returnValue(of(issueDefinition));
     spyOn(urlService, 'getURL').and.returnValue('url');
@@ -127,7 +129,7 @@ describe('HangersModelChecksService', () => {
     const issueDefinitionsResults$ = clientService.getCheckIssueDefinitions(ticketId, page);
 
     // Assert
-    issueDefinitionsResults$.subscribe(issueDef => {
+    issueDefinitionsResults$.subscribe((issueDef) => {
       expect(issueDef).toEqual(issueDefinition);
     });
     expect(httpService.executeRequest).toHaveBeenCalledWith(expectedRequest);

@@ -20,7 +20,7 @@ import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
 @Component({
   selector: 'hcworkspace-element-selector-filters',
   templateUrl: './filters.component.html',
-  styleUrls: ['./filters.component.scss']
+  styleUrls: ['./filters.component.scss'],
 })
 export class FiltersComponent implements OnInit {
   categories = new Array<FilterItem>();
@@ -43,24 +43,25 @@ export class FiltersComponent implements OnInit {
   constructor(
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
     private readonly translocoService: TranslocoService,
-    private readonly aptrinsicService: AptrinsicService
+    private readonly aptrinsicService: AptrinsicService,
   ) {}
 
   ngOnInit() {
-    this.filtersStore.pipe(select(fromESShellReducer.getFittings)).subscribe(data => {
+    this.disciplines = util.disciplines;
+
+    this.filtersStore.pipe(select(fromESShellReducer.getFittings)).subscribe((data) => {
       if (data.fittingsList && data.fittingsList.length > 0) {
         this.populateAndTranslateCategories(data.fittingsList, data.fitting);
       }
     });
 
-    this.filtersStore.pipe(select(fromESShellReducer.getFiltersDisabledStatus)).subscribe(data => {
+    this.filtersStore.pipe(select(fromESShellReducer.getFiltersDisabledStatus)).subscribe((data) => {
       this.disabledFilters = data.areFiltersDisabled;
     });
 
-    if (util.disciplines && util.disciplines.length > 0) {
-      this.disciplines = util.disciplines;
-      this.currentDiscipline = util.disciplines[0];
-    }
+    this.filtersStore.pipe(select(fromESShellReducer.getDiscipline)).subscribe((data) => {
+      this.currentDiscipline = this.disciplines.find(e => e.id === data.discipline);
+    })
   }
 
   /**
@@ -71,14 +72,14 @@ export class FiltersComponent implements OnInit {
       this.translocoService
         .selectTranslate(fittingsList)
         .pipe(take(1))
-        .subscribe(translatedValues => {
+        .subscribe((translatedValues) => {
           this.categories = translatedValues.map((translatedValue: string, index: number) => {
             return { id: fittingsList[index], name: translatedValue };
           });
           this.categories = sortObjectsArrayByProperties(this.categories, nameof<FilterItem>('name'));
           if (this.categories && fitting) {
             this.currentFitting =
-              this.categories.find(f => {
+              this.categories.find((f) => {
                 return f.id === fitting;
               }) || this.categories[0];
 
@@ -102,10 +103,15 @@ export class FiltersComponent implements OnInit {
       this.currentDiscipline = event.itemData;
       this.filtersStore.dispatch(
         fromESShellAction.changeDiscipline({
-          newDiscipline: event.itemData.id
+          newDiscipline: event.itemData.id,
         })
       );
     }
+    this.filtersStore.dispatch(
+      fromESShellAction.initializeFilters({
+        editComponent: null,
+      })
+    );
   }
 
   /**
@@ -121,12 +127,12 @@ export class FiltersComponent implements OnInit {
       this.currentFitting = event.itemData;
       this.filtersStore.dispatch(
         fromESShellAction.changeFitting({
-          newFitting: event.itemData.id
+          newFitting: event.itemData.id,
         })
       );
 
       this.aptrinsicService.aptrinsicTrack(AptrinsicService.changeFitting, {
-        [AptrinsicService.newFitting]: this.currentFitting.name
+        [AptrinsicService.newFitting]: this.currentFitting.name,
       });
     }
   }
@@ -140,7 +146,7 @@ export class FiltersComponent implements OnInit {
     this.currentElement = event.element;
     this.dropdownContent = document.querySelector(util.dropdownContent);
 
-    this.inputContains = items.some(a => a.name.toUpperCase().includes(event.event.target.value.toUpperCase()));
+    this.inputContains = items.some((a) => a.name.toUpperCase().includes(event.event.target.value.toUpperCase()));
 
     if (this.inputContains) {
       this.removeMarginDropdown();
