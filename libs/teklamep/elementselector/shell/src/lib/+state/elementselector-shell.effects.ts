@@ -157,7 +157,7 @@ export class ElementSelectorEffects {
       withLatestFrom(this.store$.select((store) => store.Filters)),
       switchMap(([action, store]) =>
         this.utilService
-          .getSelectableProperties(store.discipline, store.shape, store.fitting, store.selectedProductLine)
+          .getSelectableProperties(store.discipline, store.shape.name, store.fitting, store.selectedProductLine)
           .pipe(
             map((selectablePropertiesResult) =>
               selectablePropertiesResult.components.length !== 0
