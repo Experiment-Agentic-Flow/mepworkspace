@@ -621,7 +621,7 @@ describe('ContactsPanelComponent', () => {
   });
 
   describe('onDeleteContact', () => {
-    it('should not close the panel when the cancel buttom is pressed', fakeAsync(() => {
+    it('should not close the panel and set awaitingDelete to false when the cancel buttom is pressed', fakeAsync(() => {
       const confirmSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(false)});
 
       spyOn<any>(component, 'closePanel');
@@ -632,11 +632,12 @@ describe('ContactsPanelComponent', () => {
       component.onDelete();
       tick(1000);
 
+      expect(component.awaitingDeleteResult).toEqual(false);
       expect(confirmSpy).toHaveBeenCalled();
       expect(component['closePanel']).not.toHaveBeenCalled();
     }));
 
-    it('should not emit delete action when the cancel buttom is pressed', fakeAsync(() => {
+    it('should not emit delete action and set awaitingDelete to false when the cancel buttom is pressed', fakeAsync(() => {
       const confirmSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(false)});
 
       spyOn(component.deleteContact, 'emit');
@@ -647,11 +648,12 @@ describe('ContactsPanelComponent', () => {
       component.onDelete();
       tick(1000);
 
+      expect(component.awaitingDeleteResult).toEqual(false);
       expect(confirmSpy).toHaveBeenCalled();
       expect(component.deleteContact.emit).not.toHaveBeenCalled();
     }));
 
-    it('should emit delete action when the confirmation buttom is pressed', fakeAsync(() => {
+    it('should emit delete action and set awaitingDelete to false when the confirmation buttom is pressed', fakeAsync(() => {
       const confirmSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
 
       spyOn(component.deleteContact, 'emit');
@@ -662,8 +664,23 @@ describe('ContactsPanelComponent', () => {
       component.onDelete();
       tick(1000);
 
+      expect(component.awaitingDeleteResult).toEqual(false);
       expect(confirmSpy).toHaveBeenCalled();
       expect(component.deleteContact.emit).toHaveBeenCalledWith(testContactWithId.id);
+    }));
+
+    it('should not allow for multiple delete dialogs to be open', fakeAsync(() => {
+      const confirmSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
+
+      spyOn<any>(component, 'closePanel');
+
+      component.selectedContact = testContactWithId;
+      fixture.detectChanges();
+      component.awaitingDeleteResult = true;
+      component.onDelete();
+      tick(1000);
+      component.onDelete();
+      expect(confirmSpy).toHaveBeenCalledTimes(0);   
     }));
   });
 
