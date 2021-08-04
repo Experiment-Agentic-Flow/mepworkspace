@@ -162,6 +162,7 @@ describe('PointGroupTool', () => {
           groupId: 'newTestGuid',
           counted: true,
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+          takeoffId: null,
           ordinal: 1,
           decorationText: null,
           width: 25,
@@ -175,6 +176,7 @@ describe('PointGroupTool', () => {
           decorationText: null,
           groupId: 'newTestGuid',
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+          takeoffId: null,
           height: 25,
           left: 2,
           ordinal: 1,
@@ -210,6 +212,7 @@ describe('PointGroupTool', () => {
           groupId: 'newTestGuid',
           counted: true,
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+          takeoffId: null,
           ordinal: 3,
           decorationText: null,
           width: 25,
@@ -223,6 +226,7 @@ describe('PointGroupTool', () => {
 
         expect(firstPoint).toEqual({
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+          takeoffId: null,
           type: 'circle',
           left: 2,
           top: 3,
@@ -236,6 +240,7 @@ describe('PointGroupTool', () => {
         });
         expect(secondPoint).toEqual({
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+          takeoffId: null,
           type: 'circle',
           left: 12,
           top: 13,
@@ -249,6 +254,7 @@ describe('PointGroupTool', () => {
         });
         expect(thirdPoint).toEqual({
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+          takeoffId: null,
           type: 'circle',
           left: 12,
           top: 13,
@@ -276,6 +282,7 @@ describe('PointGroupTool', () => {
           groupId: 'defined-groupId',
           counted: true,
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+          takeoffId: null,
           ordinal: 1,
           decorationText: null,
           width: 25,
@@ -289,6 +296,7 @@ describe('PointGroupTool', () => {
           decorationText: null,
           groupId: 'defined-groupId',
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+          takeoffId: null,
           height: 25,
           left: 2,
           ordinal: 1,
