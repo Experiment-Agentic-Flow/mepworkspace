@@ -1,6 +1,6 @@
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WbsFacade } from './wbs.facade';
-import { map, switchMap, tap, catchError, take, exhaustMap, withLatestFrom } from 'rxjs/operators';
+import { map, switchMap, tap, catchError, take, exhaustMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import { Observable, of, zip } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -11,12 +11,11 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { WbsService } from '../services/wbs.service';
 import { WbsStateService } from '../application-services/wbs-state.service';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
-import { ListNodesResponse, OrgChangesetResponseInline, ServiceResponse } from 'trimble-connect-sdk';
+import { ListNodesResponse, ServiceResponse } from 'trimble-connect-sdk';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { WbsConfig } from '../config/wbsConfig';
-import { EMPTY } from 'rxjs';
-
+import { cloneDeep } from 'lodash';
 @Injectable()
 export class WbsEffects {
   WBS_REFERENCE_TREE_NAME = 'Work Breakdown';
@@ -577,5 +576,50 @@ export class WbsEffects {
         })
       ),
     { dispatch: false }
+  );
+
+  setOrCreateWorkBreakdown$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.setOrCreateWorkBreakdown),
+      withLatestFrom(this.wbsFacade.defaultNodeCopies$, this.wbsFacade.activeWbsNodes$),
+      mergeMap(([action, defaultNodeCopies, activeWbsNodes]) => {
+        if (action.node.id == null && action.node.nodeName == null) {
+          //no tag has been selected
+          return [WbsActions.setLastUserWbsNode({ node: null })];
+        } else if (action.node.id != null) {
+          //the selected tag exists
+          return [WbsActions.setLastUserWbsNode({ node: action.node })];
+        } else {
+          //check if the selected node is a default node and has a copy
+          const defaultNodeCopiesClone = cloneDeep(defaultNodeCopies);
+          const activeWbsNodesClone = cloneDeep(activeWbsNodes);
+          const defaultNodeCopy = defaultNodeCopiesClone.find(
+            (defNodeCopy) => defNodeCopy.nodeName === action.node.nodeName
+          );
+          const defaultNode =
+            defaultNodeCopy != null ? activeWbsNodesClone.find((node) => node.id === defaultNodeCopy.id) : undefined;
+
+          //if the node is a default node copy and the default node is not undefined, use the details of the default node and reactivate the copy
+          //it handles the case when a user reactivates a default deleted node once an estimate line item is committed
+          if (defaultNodeCopy != null && defaultNode != null) {
+            defaultNodeCopy.deleted = false;
+            return [
+              WbsActions.setLastUserWbsNode({ node: defaultNode }),
+              WbsActions.bulkUpdateNodes({
+                nodes: [defaultNodeCopy],
+                forestId: defaultNodeCopy.forestId,
+                treeId: defaultNodeCopy.treeId,
+              }),
+            ];
+          } else {
+            return [
+              WbsActions.prepareNodeCreation({
+                nodeName: action.node.nodeName,
+              }),
+            ];
+          }
+        }
+      })
+    )
   );
 }

@@ -1,4 +1,3 @@
-import * as SearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { Injectable } from '@angular/core';
@@ -36,7 +35,7 @@ import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
-import { Catalog, LaborUnits } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, LaborUnits, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import {
   BuildingDataSearchService,
   UpdateFittingItemLaborViewModel,
@@ -127,7 +126,6 @@ export class OrchestrationEffects {
     map(() => EstimateTakeoffActions.setActivateTakeoff({ activated: true }))
   );
 
-
   @Effect()
   deactivateEstimateTakeoff$ = this.actions$.pipe(
     ofType(ROUTER_REQUEST),
@@ -139,7 +137,6 @@ export class OrchestrationEffects {
     }),
     map(() => EstimateTakeoffActions.setActivateTakeoff({ activated: false }))
   );
-
 
   loadContacts$ = createEffect(() =>
     this.actions$.pipe(
@@ -250,6 +247,29 @@ export class OrchestrationEffects {
     })
   );
 
+  cacheLineItemToCreate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.cacheLineItemToCreate),
+      map((action) => {
+        return WbsActions.setOrCreateWorkBreakdown({ node: action.node });
+      })
+    )
+  );
+
+  // populates the wbs metadata for the current line item and after will publish the line item
+  populateAndCreateLineItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.setLastUserWbsNode, WbsActions.createNodeSuccess),
+      withLatestFrom(this.estimateTakeoffFacade.estimateItemToCreate$),
+      map(([action, estimateItem]) => {
+        if (action.node) {
+          this.buildWbsMetadataForItems(estimateItem, action.node);
+        }
+        return EstimateTakeoffActions.createLineItem({ item: estimateItem });
+      })
+    )
+  );
+
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
@@ -264,5 +284,24 @@ export class OrchestrationEffects {
     estimate.laborUnits = oldLaborUnits;
     this.toastService.error(this.translocoService.translate('estimates.laborUnitsUpdateError'));
     return [new RevertEditedEstimateLaborUnits(estimate, featureScheduleItems), new ChangeLaborSavingStatus(false)];
+  }
+
+  private buildWbsMetadataForItems(estimateLineItem: EstimateLineItem, node: WbsNode) {
+    this.buildWbsMetadata(estimateLineItem, node);
+    if (estimateLineItem.isAssembly) {
+      estimateLineItem.children?.forEach((item) => {
+        this.buildWbsMetadata(item, node);
+      });
+    }
+  }
+
+  private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNode) {
+    estimateLineItem.workBreakdown1 = node.nodeName;
+    estimateLineItem.wbsMetadata = {};
+    estimateLineItem.wbsMetadata['workBreakdown1'] = {
+      nodeId: node.id,
+      forestId: node.forestId,
+      treeId: node.treeId,
+    };
   }
 }

@@ -431,4 +431,22 @@ describe('EstimateTakeoff Reducer', () => {
       expect(updatedState.selectedEstimateLineItem).toEqual(expectedLineItem);
     });
   });
+
+  describe('cacheLineItemToCreate', () => {
+    it('should set lineItemToCreate when cacheLineItemToCreate is invoked', () => {
+      const estimateItem: EstimateLineItem = <any>{
+        id: 'id',
+        itemDescription: 'itemDescription',
+      };
+      const action = EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: estimateItem, node: <any>{} });
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        selectedEstimateLineItem: <any>{},
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.lineItemToCreate).toBe(estimateItem);
+    });
+  });
 });

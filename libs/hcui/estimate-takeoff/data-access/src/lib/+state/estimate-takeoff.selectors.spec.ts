@@ -1,3 +1,4 @@
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 
 describe('EstimateTakeoff Selectors', () => {
@@ -67,5 +68,16 @@ describe('EstimateTakeoff Selectors', () => {
     const result = estimateTakeoffQuery.getIsLineItemDescriptionUniqueError(storeState);
 
     expect(result).toEqual(true);
+  });
+
+  it("getEstimateItemToCreate() should return the value for lineItemToCreate'", () => {
+    const estimateItem: EstimateLineItem = <any>{
+      id: 'id',
+      itemDescription: 'itemDescription',
+    };
+    const storeState = { estimateTakeoff:{lineItemToCreate: estimateItem}};
+    const result = estimateTakeoffQuery.getEstimateItemToCreate(storeState);
+
+    expect(result).toEqual(estimateItem);
   });
 });
