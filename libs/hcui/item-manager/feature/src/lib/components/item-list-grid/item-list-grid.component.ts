@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions, createScrollOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ActiveArea, ItemManagerFacade, PartViewModel } from '@hcworkspace/hcui/item-manager/data-access';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { combineLatest, Observable } from 'rxjs';
 import { ItemListGridConfig } from './configuration/item-list-grid.config';
@@ -19,6 +19,7 @@ export class ItemListGridComponent implements OnDestroy, OnInit {
 
   activeArea$: Observable<ActiveArea>;
   itemListParts$: Observable<PartViewModel[]>;
+  @Input() deselectRow: Observable<boolean>;
   @Output() selectedItems: EventEmitter<any> = new EventEmitter();
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
@@ -31,22 +32,25 @@ export class ItemListGridComponent implements OnDestroy, OnInit {
   }
 
   ngOnInit() {
-    this.itemListParts$.pipe(takeWhile(() => this.isAlive)).subscribe((data) => {
-      this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions = this.setupGridOptions();
 
-      this.stateService.userId$
-        .pipe(
-          take(1),
-          map((userId) => `item-list-grid-user-state-${userId}`)
-        )
-        .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
+    this.itemListParts$
+      .pipe(
+        takeWhile(() => this.isAlive),
+        withLatestFrom(this.stateService.userId$)
+      )
+      .subscribe(([data, userId]) => {
+        this.gridOptions.stateStoring.storageKey = `item-list-grid-user-state-${userId}`;
+        this.gridOptions.dataSource = data;
 
-      this.gridOptions.dataSource = data;
+        if (this.mepGrid?.dxGrid?.instance) {
+          this.mepGrid.dxGrid.instance?.repaint();
+        }
+      });
 
-      this.setupGridOptions();
-
-      if (this.mepGrid?.dxGrid?.instance) {
-        this.mepGrid.dxGrid.instance?.repaint();
+    this.deselectRow?.pipe(takeWhile(() => this.isAlive)).subscribe((deselectRow) => {
+      if (deselectRow) {
+        this.mepGrid.dxGrid?.instance.deselectAll();
       }
     });
   }
@@ -63,20 +67,22 @@ export class ItemListGridComponent implements OnDestroy, OnInit {
     this.selectedItems.emit(event.selectedRowsData[0]);
   };
 
-  private setupGridOptions() {
+  private setupGridOptions(): MEPGridOptions {
+    const options = this.gridConfig.getGridOptions();
     // config
-    this.gridOptions.remoteOperations = true;
-    this.gridOptions.allowColumnReordering = false;
-    this.gridOptions.editing.allowUpdating = false;
-    this.gridOptions.scrolling = createScrollOptions({
+    options.remoteOperations = true;
+    options.allowColumnReordering = false;
+    options.editing.allowUpdating = false;
+    options.scrolling = createScrollOptions({
       showScrollbar: 'onHover',
       mode: 'virtual',
       rowRenderingMode: 'virtual',
     });
-    this.gridOptions.paging.pageSize = 100;
-    this.gridOptions.sorting.mode = 'multiple';
+    options.paging.pageSize = 100;
+    options.sorting.mode = 'multiple';
 
     // event handlers
-    this.gridOptions.onSelectionChanged = this.onSelectionChanged;
+    options.onSelectionChanged = this.onSelectionChanged;
+    return options;
   }
 }
