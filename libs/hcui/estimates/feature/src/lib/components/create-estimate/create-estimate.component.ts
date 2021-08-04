@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
@@ -16,7 +16,7 @@ export class CreateEstimateComponent implements OnInit {
   @Input() isPopUpVisible: boolean;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
 
-  @ViewChild('nameEstimate') nameEstimateInput;
+  @ViewChild('nameEstimate') nameEstimateInput: ElementRef;
 
   estimateForm: FormGroup;
   statuses: { type: string; name: any }[];
