@@ -4,7 +4,7 @@
 
 import { createAction, props } from '@ngrx/store';
 
-import { Property, Manufacturer } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { Property, Manufacturer, FilterItem } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { SelectableProperties, SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
 
 /**
@@ -31,6 +31,10 @@ export const loadFittingsSuccess = createAction(
 
 /** Change Discipline Action */
 export const changeDiscipline = createAction('[Filters] ChangeDiscipline', props<{ newDiscipline: string }>());
+
+/** Change Shape Action */
+export const changeShape = createAction('[Filters] ChangeShape', props<{ newShape: FilterItem }>());
+
 
 /** Change Fitting Action */
 export const changeFitting = createAction('[Filters] ChangeFitting', props<{ newFitting: string }>());
