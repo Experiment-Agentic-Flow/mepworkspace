@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -95,24 +96,24 @@ describe('SummaryFeatureStateService', () => {
 
   it('should set "sessionToken$" to value of "sessionToken$" observale in the mep authenticate facade', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.sessionToken$ = of(<any>{});
+    mepAuthenticateFacade.sessionToken$ = of(<any>{ accessToken: 'Access Token' });
 
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.sessionToken$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual({});
+    expect(emits[0]).toEqual({ accessToken: 'Access Token' });
   });
 
   it('should set "userId$" to value of "userId$" observale in the mep authenticate facade', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.userId$ = of(<any>{});
+    mepAuthenticateFacade.userId$ = of('User Id');
 
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.userId$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual({});
+    expect(emits[0]).toEqual('User Id');
   });
 
   it('should set "isUkLicense$" to the value of "isUkLicenseFlag$ flag in the license facade', () => {
@@ -123,18 +124,18 @@ describe('SummaryFeatureStateService', () => {
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isUKLicense$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual(true);
+    expect(emits[0]).toBeTruthy();
   });
 
   it('should set "isEUContent$" to value of "isEUContent$" flag in the license facade', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.isEUContent$ = of(<any>{});
+    licenseFacade.isEUContent$ = of(true);
 
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isEUContent$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual({});
+    expect(emits[0]).toBeTruthy();
   });
 
   it('should set "isCHLicense" to value of "isCHLicenseFlag" flag in the license facade', () => {
@@ -145,7 +146,7 @@ describe('SummaryFeatureStateService', () => {
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isCHLicense$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual(true);
+    expect(emits[0]).toBeTruthy();
   });
 
   it('should set "hideSystem$ to value of "checkHideSystem in the hide system service', () => {
@@ -156,29 +157,29 @@ describe('SummaryFeatureStateService', () => {
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.hideSystems$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual(true);
+    expect(emits[0]).toBeTruthy();
   });
 
   it('should set "selectedEstimateId$" to value of "selectedEstimateId$" in the estimates facade', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimateId$ = of(<any>{});
+    estimatesFacade.selectedEstimateId$ = of('Estimate Id 1');
 
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.selectedEstimate$.subscribe((e) => emits.push(e));
+    subject.selectedEstimateId$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual(undefined, {});
+    expect(emits[0]).toEqual('Estimate Id 1');
   });
 
   it('should set "selectedEstimate$" to value of "selectedEstimate$" observable in the estimates facade', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of(<any>{});
+    estimatesFacade.selectedEstimate$ = of(<any>{ id: 'Estimate Id 1', estimateid: 'Estimate Id 1' });
 
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.selectedEstimate$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual({});
+    expect(emits[0]).toEqual({ id: 'Estimate Id 1', estimateid: 'Estimate Id 1' });
   });
 
   it('should set "isFeatureWbs$" to vlaue of "featureWBS$" in the license facade', () => {
@@ -189,18 +190,19 @@ describe('SummaryFeatureStateService', () => {
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isFeatureWbs$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual(true);
+    expect(emits[0]).toBeTruthy();
   });
 
   it('should set "luckinsDatePriceUpdateAvailable$" to value of "datePriceUpdateAvailable$" in the luckins facade', () => {
+    const expectedDate = new Date();
     const luckinsFacade = TestBed.inject(LuckinsFacade);
-    luckinsFacade.datePriceUpdateAvailable$ = of(<any>{});
+    luckinsFacade.datePriceUpdateAvailable$ = of(expectedDate);
 
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.luckinsDatePriceUpdateAvailable$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual({});
+    expect(emits[0]).toEqual(expectedDate);
   });
 
   it('should set "isLuckinsPriceUpdateAvailable$" to value of "isPriceUpdatesAvailable$" in the luckins facade', () => {
@@ -211,7 +213,7 @@ describe('SummaryFeatureStateService', () => {
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isLuckinsPriceUpdateAvailable$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual(true);
+    expect(emits[0]).toBeTruthy();
   });
 
   it('should set "isLuckinsPriceUpdateSuccess$ " to value of "isPriceUpdateSuccess$" in the luckins facade', () => {
@@ -222,7 +224,7 @@ describe('SummaryFeatureStateService', () => {
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isLuckinsPriceUpdateSuccess$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual(true);
+    expect(emits[0]).toBeTruthy();
   });
 
   it('should set "isLuckinsPriceUpdateFailed$" to value of "isPriceUpdateFailed$" in the luckins facade', () => {
@@ -233,7 +235,7 @@ describe('SummaryFeatureStateService', () => {
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isLuckinsPriceUpdateFailed$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual(true);
+    expect(emits[0]).toBeTruthy();
   });
 
   it('should set "isLuckinsPriceUpdateUndefined$" to value of "isPriceUpdateUndefined" in the luckins facade', () => {
@@ -244,7 +246,7 @@ describe('SummaryFeatureStateService', () => {
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isLuckinsPriceUpdateUndefined$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual(true);
+    expect(emits[0]).toBeTruthy();
   });
 
   it('should set "isLuckinsPriceUpdatePending$" to value of "isPriceUpdatePending$" in the luckins facade', () => {
@@ -255,18 +257,18 @@ describe('SummaryFeatureStateService', () => {
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isLuckinsPriceUpdatePending$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual(true);
+    expect(emits[0]).toBeTruthy();
   });
 
   it('should set "allDrawings$" to value of "allDrawings$" in the drawing facade', () => {
     const drawingFacade = TestBed.inject(DrawingsFacade);
-    drawingFacade.allDrawings$ = of(<any>{});
+    drawingFacade.allDrawings$ = of(<any>[{ id: 'Drawing Id 1' }]);
 
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.allDrawings$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual({});
+    expect(emits[0]).toEqual([{ id: 'Drawing Id 1' }]);
   });
 
   it('should set "featureNewApplicationNavigation" to value of "featureNewApplicationNavigation" in the license facade', () => {
@@ -277,18 +279,18 @@ describe('SummaryFeatureStateService', () => {
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.featureNewApplicationNavigation$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual(true);
+    expect(emits[0]).toBeTruthy();
   });
 
   it('should set "contacts$" to value of "contacts$" in the contacts facade', () => {
     const contactsFacade = TestBed.inject(ContactsFacade);
-    contactsFacade.contacts$ = of(<any>{});
+    contactsFacade.contacts$ = of(<any>[{ id: 'Contact id 1' }]);
 
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.contacts$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual({});
+    expect(emits[0]).toEqual([{ id: 'Contact id 1' }]);
   });
 
   it('should set "isContactsPanelVisible$" to value of "isPanelOpen$" in the contacts facade', () => {
@@ -299,7 +301,7 @@ describe('SummaryFeatureStateService', () => {
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isContactsPanelVisible$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual(true);
+    expect(emits[0]).toBeTruthy();
   });
 
   it('should set "isContactsSpinnerVisible$" to value of "isBusy$" in the contacts facade', () => {
@@ -310,7 +312,7 @@ describe('SummaryFeatureStateService', () => {
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isContactsSpinnerVisible$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual(true);
+    expect(emits[0]).toBeTruthy();
   });
 
   it('should set "alterActionContactStatus$" to value of "alterActionContactStatus$" in the contacts facade', () => {
@@ -321,29 +323,29 @@ describe('SummaryFeatureStateService', () => {
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.alterActionContactStatus$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual(true);
+    expect(emits[0]).toBeTruthy();
   });
 
   it('should set "contentViewType$" to value of "viewType$" in the content view type service', () => {
     const contentView = TestBed.inject(ContentViewTypeService);
-    contentView.viewType$ = of(<any>{});
+    contentView.viewType$ = of(ContentViewType.NAElectrical);
 
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.contentViewType$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual({});
+    expect(emits[0]).toEqual(ContentViewType.NAElectrical);
   });
 
   it('should set "selectedCustomer" to value of "selectedCustomer" in the content view type service', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.selectedCustomer$ = of(<any>{});
+    customerFacade.selectedCustomer$ = of(<any>{ accountId: 'Account Id' });
 
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.selectedCustomer$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual({});
+    expect(emits[0]).toEqual({ accountId: 'Account Id' });
   });
 
   it('should call the checkForPriceUpdate within the luckins facade', () => {
@@ -401,9 +403,9 @@ describe('SummaryFeatureStateService', () => {
     spyOn(contactsFacade, 'saveContact');
 
     const service = TestBed.inject(SummaryFeatureStateService);
-    service.saveContact(<any>{});
+    service.saveContact(<any>{ id: 'Contact Id 1' });
 
-    expect(contactsFacade.saveContact).toHaveBeenCalledWith({});
+    expect(contactsFacade.saveContact).toHaveBeenCalledWith({ id: 'Contact Id 1' });
   });
 
   it('should get the currency$ from estimate facade and return the currency symbol', () => {
@@ -416,24 +418,25 @@ describe('SummaryFeatureStateService', () => {
   });
 
   it('should set "datePriceUpdateAvailable$" to value of "selectedEstimate$" in the estimate facade', () => {
+    const expectedDate = new Date();
     const estimateFacade = TestBed.inject(EstimatesFacade);
-    estimateFacade.selectedEstimate$ = of(<any>{});
+    estimateFacade.selectedEstimate$ = of(<any>{ datePriceUpdateAvailable: expectedDate });
 
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.datePriceUpdateAvailable$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual(undefined, {});
+    expect(emits[0]).toEqual(expectedDate);
   });
 
   it('should set "isPriceUpdateAvailable" to value of "selectedEstimate$" in the estimate facade', () => {
     const estimateFacade = TestBed.inject(EstimatesFacade);
-    estimateFacade.selectedEstimate$ = of(<any>{});
+    estimateFacade.selectedEstimate$ = of(<any>{ priceUpdateAvailable: true });
 
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isPriceUpdateAvailable$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual(undefined, {});
+    expect(emits[0]).toBeTruthy();
   });
 });
