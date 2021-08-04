@@ -68,8 +68,7 @@ export class EstimatesHelper {
           await this.CreateEstimatePage.ClickFrenchContentLanguage();
         } else {
           await this.CreateEstimatePage.ClickGermanContentLanguage();
-        }
-        
+        }        
         break;
       default:
         break;

@@ -128,6 +128,42 @@ describe('EstimateTakeoffEffects', () => {
         expect(result).toEqual(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }));
       });
     });
+
+    it('should dispatch setAssemblyDescriptionAlreadyExists action when there is an error thrown by estimateItemService.createEstimateLineItem() and selected item is an assembly', () => {
+      actions$.next(EstimateTakeoffActions.createLineItem({ item: <any>{ isAssembly: true } }));
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+
+      const errorMessage = { message: 'Server error', status: 409 };
+      spyOn(estimateItemService, 'createEstimateLineItem').and.returnValue(throwError(errorMessage));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'error');
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      effect.createEstimateLineItem$.subscribe((result) => {
+        expect(createToastSpy).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(EstimateTakeoffActions.setIsAssemblyDescriptionUniqueError({ isError: true }));
+      });
+    });
+
+    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createEstimateLineItem() and is an asssembly', () => {
+      actions$.next(EstimateTakeoffActions.createLineItem({ item: <any>{ isAssembly: true } }));
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+
+      const errorMessage = { message: 'Server error', status: 500 };
+      spyOn(estimateItemService, 'createEstimateLineItem').and.returnValue(throwError(errorMessage));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'error');
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      effect.createEstimateLineItem$.subscribe((result) => {
+        expect(createToastSpy).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      });
+    });
   });
 
   describe('calculateAssemblyPriceLabour$ with updateSelectedLineItemQuantity', () => {
