@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
-import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -21,7 +21,7 @@ import { defaultKnownLength } from '../../utils/constants/default-known-length.m
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import * as _ from 'lodash';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
-import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
+import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -33,9 +33,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isNewApplicationNavigationEnabled$: Observable<boolean>;
   alive = true;
   drawings$: Observable<any>;
-  activeDrawing$: Observable<any> = this.stateService.selectedDrawing$;
   drawingToDelete = null;
-  scales$: Observable<Scale[]>;
   drawingsAndConversions$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingSearchText$ = this.drawingSearchText.asObservable();
@@ -56,7 +54,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isMetric = false;
   activeCommandId: string;
   knownLength: any = defaultKnownLength;
-  activeDrawing = null;
+  activeDrawing: Drawing = null;
   currentRotation = 0;
   activeCommand: CanvasCommand = null;
   activeCommand$: Observable<CanvasCommand>;
@@ -117,14 +115,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   /*****/
 
   constructor(
-    private annotationObjectInfo: AnnotationObjectInfo,
     private annotationSerializer: AnnotationSerializer,
     public stateService: StateService,
     public annotationsFacade: AnnotationsFacade,
     private toolsService: ToolsService,
     private translocoService: TranslocoService
   ) {
-    this.scales$ = stateService.allScales$;
     this.tools = this.toolsService.getCanvasTools();
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -185,12 +181,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.streamActiveCanvasCommand();
     this.streamActiveScale();
 
-    this.scales$.pipe(take(1)).subscribe((data) => {
+    this.stateService.allScales$.pipe(take(1)).subscribe((data) => {
       this.isMetric = data[0]?.drawingUoM.isMetric;
       this.knownLength.uom = data[0]?.drawingUoM;
     });
 
-    this.activeDrawing$.pipe(
+    this.stateService.selectedDrawing$.pipe(
       takeWhile(() => this.alive),
       filter(drawing => !!drawing)
     ).subscribe((drawing) => {
