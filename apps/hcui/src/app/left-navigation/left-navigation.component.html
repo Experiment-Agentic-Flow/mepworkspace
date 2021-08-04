@@ -4,10 +4,5 @@
     <div class="error-message">{{noMenuMessage}} </div>
   </div>
 
-  <div class="menu-top">
-    <mep-app-menu [menu]="(menuOptions$ | async)?.menuTop" [activeMenuItem]="activeMenuItem"></mep-app-menu>
-  </div>
-  <div class="menu-bottom">
-    <mep-app-menu [menu]="(menuOptions$ | async)?.menuBottom" [activeMenuItem]="activeMenuItem"></mep-app-menu>
-  </div>
+  <mep-app-menu [menuOptions]="(menuOptions$ | async)" [activeMenuItem]="activeMenuItem" [isSidebarExpanded]="isSidebarExpanded"></mep-app-menu>
 </div>

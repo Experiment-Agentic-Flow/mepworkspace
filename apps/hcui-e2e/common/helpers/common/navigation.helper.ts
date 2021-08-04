@@ -26,7 +26,7 @@ export class NavigationHelper {
 
   public async DirectlyTo(page: string) {
     await browser.driver.get(browser.baseUrl + page);
-    await browser.sleep(3000);
+    await browser.sleep(2000);
   }
 
   public async CompanySettings(email: string, password: string) {
@@ -56,9 +56,7 @@ export class NavigationHelper {
     await this.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     await browser.sleep(3000);
     await this.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
     await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
-    await browser.sleep(3000);
   }
 
   public async EstimatesViaRegion(email: string, password: string, region: string, industry: string) {
@@ -84,7 +82,7 @@ export class NavigationHelper {
   public async LogonToSite(email: string, password: string) {
     try {
       await this.Logon();
-      await browser.sleep(3000);
+      await browser.sleep(3500);
       await this.LogonHelper.Logon(email, password);
       await browser.sleep(5000);
     } catch (e) {

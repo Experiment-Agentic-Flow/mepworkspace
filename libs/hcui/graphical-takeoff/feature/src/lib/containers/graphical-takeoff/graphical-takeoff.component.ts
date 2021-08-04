@@ -22,7 +22,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -38,12 +38,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
   @ViewChild(TakeoffAddItemComponent) takeoffAddItemComponent: TakeoffAddItemComponent;
 
-  private customItemSubmittedSource = new BehaviorSubject(false);
-  private customItemSpinnerSource = new BehaviorSubject(false);
-
   currentAnnotation: AnnotationGroup;
-  isCustomItemSubmitted$: Observable<boolean>;
-  isCustomItemSpinnerVisible$: Observable<boolean>;
+  isCustomItemSubmitted: boolean;
+  isCustomItemSpinnerVisible: boolean;
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   isBaseManageWbsEnabled$: Observable<boolean>;
@@ -128,8 +125,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade
   ) {
-    this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
-    this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
     this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
 
@@ -195,7 +190,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.currentLineItemQuantity$
       .pipe(
         takeWhile(() => this.alive),
-        filter((quantity) => quantity !== undefined),
+        filter((quantity) => Boolean(quantity || quantity === 0)),
         distinctUntilChanged()
       )
       .subscribe((quantity) => {
@@ -465,6 +460,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   getMeasureType(): string {
     switch (this.takeoffMode) {
       case TakeoffMode.ContentSearch:
+      case TakeoffMode.ExistingCustomItem:
+      case TakeoffMode.Favorites:
         return this.estimateLineItem.measureType;
       case TakeoffMode.NewCustomItem:
         return this.newCustomItem.measureType;
@@ -499,7 +496,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isAddTakeoffBusy = true;
     this.formSubmitted = true;
     if (this.takeoffMode === TakeoffMode.NewCustomItem) {
-      this.stateService.updateCustomItemSpinnerSource(true);
+      this.isCustomItemSpinnerVisible = true;
     }
 
     this.graphicalTakeoffFacade.saveAnnotations();
@@ -549,8 +546,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe((_) => {
         this.isAddTakeoffBusy = false;
-        this.stateService.updateCustomItemSpinnerSource(false);
-        this.stateService.updateCustomItemSubmittedSource(false);
+        this.isCustomItemSubmitted = false;
+        this.isCustomItemSpinnerVisible = false;
       });
   }
 
@@ -645,7 +642,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   //Only when you click the Commit button inside the assembly takeoff form
   handleEstimateLineItemFormSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
-    if (this.currentAnnotation.annotations.length > 0) {
+    if (this.currentAnnotation?.annotations.length > 0) {
       eventObject.estimateItem.annotationGroupId = this.currentAnnotation.id;
     }
 

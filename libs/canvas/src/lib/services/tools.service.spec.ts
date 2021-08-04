@@ -13,6 +13,7 @@ describe('ToolsService', () => {
   const stateService: StateService = {
     newCanvasFramework$: of(true),
     lcFeatures$: of(true),
+    lcCopyPasteAnnotations$: of(true),
   };
 
   beforeEach(() => {
@@ -235,6 +236,19 @@ describe('ToolsService', () => {
 
         const tools = toolsService.getCanvasTools();
         const tool = tools.find(x => x.tool?.name === 'rectangleWorkspace');
+
+        expect(tool.tool.style.label).toBeTruthy();
+      });
+    });
+
+    describe('polygon workspace', () => {
+      it('should define a style label', () => {
+        stateService.newCanvasFramework$ = of(true);
+        stateService.lcFeatures$ = of(true);
+        const toolsService: ToolsService = TestBed.inject(ToolsService);
+
+        const tools = toolsService.getCanvasTools();
+        const tool = tools.find(x => x.tool?.name === 'polygonWorkspace');
 
         expect(tool.tool.style.label).toBeTruthy();
       });

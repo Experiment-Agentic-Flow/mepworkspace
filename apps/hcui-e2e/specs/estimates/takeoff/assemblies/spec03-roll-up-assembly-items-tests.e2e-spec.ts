@@ -17,13 +17,14 @@ import { AuditTrailPage } from "../../../../page-models/estimates/takeoff/audit-
 import { AuditTrailTest1Data } from "../../../../common/data-setup/estimates/takeoff/audit-trail.data";
 import { deleteEstimate } from "../../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { TakeoffHelper } from "../../../../common/helpers/estimates/takeoff/takeoff-helper";
+import { DrawingsPage } from "../../../../page-models/estimates/estimate-setup/drawings.page";
 
 describe('Full screen takeoff, Commit assemblies and roll up items tests', () => {
     beforeAll(async () => {
         if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
             await new NavigationHelper().LogonToSite(
-                browser.params.login.username,
-                browser.params.login.password
+                browser.params.regionLogin.email,
+                browser.params.regionLogin.password
             );
         } else {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
@@ -33,10 +34,11 @@ describe('Full screen takeoff, Commit assemblies and roll up items tests', () =>
     describe('US Electrical Company - Commit Assemblies and roll up items tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'CommitAssembliesRollUpTests', 'CommitAssembliesRollUpTestsId');
         beforeAll(async () => {
-            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
-            await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
+            await browser.sleep(1500);
+            await new DrawingsPage().ClickContinueWithoutDrawingsLink();
+            await browser.sleep(1500);
             await new EstimateTakeoffPage().clickSearchButton();
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '5.00');

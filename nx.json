@@ -385,13 +385,13 @@
     "shared-annotations-util": {
       "tags": ["scope:shared", "type:util"]
     },
-    "shared-settings-feature": {
+    "shared-user-settings-feature": {
       "tags": ["scope:shared", "type:feature"]
     },
     "livecount-graphical-takeoff-feature": {
       "tags": ["scope:livecount", "type:feature"]
     },
-    "shared-settings-data-access": {
+    "shared-user-settings-data-access": {
       "tags": ["scope:shared", "type:data-access"]
     },
     "shared-storage-util": {
@@ -405,6 +405,18 @@
     },
     "shared-user-interface-mep-toolbar": {
       "tags": ["scope:shared", "type:ui"]
-    }
-  }
+    },
+    "hcui-projects-feature": {
+      "tags": ["scope:hcui", "type:feature"]
+    },
+    "shared-annotations-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "shared-scales-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-scales-feature": {
+      "tags": ["scope:shared", "type:feature"]
+   }
+ } 
 }

@@ -199,6 +199,7 @@ export default class PointGroupTool extends AnnotationTool {
       ordinal: 0,
       counted: true,
       decorationText: null,
+      takeoffId: null,
     };
   }
 

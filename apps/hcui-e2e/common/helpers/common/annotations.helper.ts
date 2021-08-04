@@ -38,6 +38,7 @@ export class AnnotationHelper {
         })
         .perform()
         .then(() => browser.actions().click().perform());
+        await browser.sleep(100);
     }
   }
 } // end AnnotationHelper

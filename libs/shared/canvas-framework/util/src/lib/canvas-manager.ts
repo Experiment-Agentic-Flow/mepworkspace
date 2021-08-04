@@ -42,6 +42,7 @@ import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { Canvas } from 'fabric/fabric-impl';
+import { PolygonWorkspaceTool } from './tools/polygon-workspace';
 
 /** Core Annotation Manager functions including "public" API
  *  DOES WAY TOO MUCH!!!
@@ -302,6 +303,7 @@ export class CanvasManager implements IMEPCanvas {
       new HighlighterLineTool(),
       new RectangleWorkspaceTool(),
       new PointGroupTool(),
+      new PolygonWorkspaceTool()
     ]);
 
     //modes

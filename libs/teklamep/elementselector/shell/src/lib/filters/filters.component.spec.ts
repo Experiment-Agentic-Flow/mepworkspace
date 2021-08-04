@@ -229,11 +229,11 @@ describe('FiltersComponent', () => {
       // undefined disciplines
       [undefined, undefined, 0],
       // undefined initial discipline
-      [undefined, testDisciplines[0], 1],
+      [undefined, testDisciplines[0], 2],
       // the previous discipline is the same with the event discipline
-      [testDisciplines[0], testDisciplines[0], 0],
+      [testDisciplines[0], testDisciplines[0], 1],
       // the previous discipline is different than the event discipline
-      [testDisciplines[1], testDisciplines[0], 1]
+      [testDisciplines[1], testDisciplines[0], 2]
     )
     .it('selectDiscipline', (initialDiscipline, expectedCurrentDiscipline, expectedDispatchCalls) => {
       // Because the component is created ngOnInit is called first by beforeEach.
@@ -246,9 +246,9 @@ describe('FiltersComponent', () => {
 
       const event = {
         element: {
-          classList: inputElement.classList
+          classList: inputElement.classList,
         },
-        itemData: expectedCurrentDiscipline
+        itemData: expectedCurrentDiscipline,
       };
       component.selectDiscipline(event);
 
