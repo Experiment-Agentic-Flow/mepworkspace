@@ -101,7 +101,8 @@ export class FavoritesListsHelper {
   }
 
   public async DeleteFavoritesList() {
-    await this.NavigationHelper.DirectlyTo(PagesResources.FavoritesList);
+    await this.NavigationHelper.NavigateToMyContent();
+    await this.FavoritesListPage.ClickFavoritesListsLink();
     let countOfFavorites = await this.FavoritesListPage.ReturnCountOfAllFavoriteListsDisplayed().then(async function (
       x1
     ) {
