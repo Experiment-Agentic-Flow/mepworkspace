@@ -12,7 +12,6 @@ import * as DrawingsResources from '../../../../common/resources/estimates/estim
 import * as BranchWiringResources from '../../../../common/resources/estimates/estimate-setup/systems/branch-wiring.resources.json';
 import * as GraphicalTakeoffResources from '../../../../common/resources/estimates/estimate-takeoff/graphical-takeoff.resources.json';
 import * as PagesResources from '../../../../common/resources/pages/pages.resources.json';
-import { HeaderPage } from '../../../../page-models/common/header.page';
 import { AuditTrailPage } from '../../../../page-models/estimates/takeoff/audit-trail.page';
 
 describe('Create favorite list takeoff', () => {
@@ -20,7 +19,6 @@ describe('Create favorite list takeoff', () => {
   const _customerHelper = new CustomerHelper();
   const _estimate = new Estimate();
   const _favoritesListsHelper = new FavoritesListsHelper();
-  const _headerPage = new HeaderPage();
   const _itemManagerHelper = new ItemManagerHelper();
   const _newGraphicalTakeoffHelper = new NewGraphicalTakeoffHelper();
   const _navigationHelper = new NavigationHelper();
@@ -41,7 +39,7 @@ describe('Create favorite list takeoff', () => {
   ];
 
   beforeAll(async () => {
-    if (!(await _headerPage.IsUserSettingsDisplayed())) {
+    if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
@@ -58,7 +56,7 @@ describe('Create favorite list takeoff', () => {
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
-  describe('Create favorite list takeoff for United States companies', () => {    
+  describe('Create favorite list takeoff for United States companies', () => {
     it('should create new favorite list takeoff for United States Mechanical company using commit button', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await _favoritesListsHelper.DeleteFavoritesList();
@@ -408,7 +406,7 @@ describe('Create favorite list takeoff', () => {
     });
 
     it('should create favorite list takeoff for United Kingdom Mechanical company using right click commit', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);      
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);
       await _favoritesListsHelper.DeleteFavoritesList();
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddFavoriteListToGraphicalTakeoff(
@@ -445,7 +443,7 @@ describe('Create favorite list takeoff', () => {
     });
 
     it('should create favorite list takeoff for United Kingdom Electrical copmany using commit button', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);      
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);
       await _favoritesListsHelper.DeleteFavoritesList();
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddFavoriteListToGraphicalTakeoff(
@@ -481,7 +479,7 @@ describe('Create favorite list takeoff', () => {
     });
 
     it('should create favorite list takeoff for United Kingdom Electrical copmany using right click commit', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);      
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);
       await _favoritesListsHelper.DeleteFavoritesList();
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddFavoriteListToGraphicalTakeoff(
@@ -520,7 +518,7 @@ describe('Create favorite list takeoff', () => {
 
   describe('Create favorite list takeoff for Switzerland companies', () => {
     it('should create favorite list takeoff for Switzerland Mechanical company using commit button', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);      
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
       await _favoritesListsHelper.DeleteFavoritesList();
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddFavoriteListToGraphicalTakeoff(
@@ -558,7 +556,7 @@ describe('Create favorite list takeoff', () => {
     });
 
     it('should create favorite list takeoff for Switzerland Mechanical company using right click commit', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);      
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
       await _favoritesListsHelper.DeleteFavoritesList();
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddFavoriteListToGraphicalTakeoff(
@@ -596,7 +594,7 @@ describe('Create favorite list takeoff', () => {
     });
 
     it('should create favorite list takeoff for Switzerland Electrical copmany using commit button', async () => {
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);      
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
       await _favoritesListsHelper.DeleteFavoritesList();
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddFavoriteListToGraphicalTakeoff(

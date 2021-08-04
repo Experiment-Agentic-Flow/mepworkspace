@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { ItemListQuantityIsCellTemplateComponent } from '../templates/item-list-quantity-is-cell-template.component';
 
 @Injectable({
   providedIn: 'root',
@@ -100,6 +101,10 @@ export class ItemListGridColumnDefinition {
     return createColumnOptions({
       dataField: 'quantityIs',
       allowEditing: false,
+      customCellTemplate: {
+        templateName: 'itemListQuantityIsTemplate',
+        component: ItemListQuantityIsCellTemplateComponent,
+      },
       caption: this.translocoService.translate('itemList.quantityIs'),
       width: 'auto'
     });

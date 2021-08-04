@@ -36,9 +36,7 @@ describe('Full screen takeoff, Edit assemblies tests', () => {
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await browser.sleep(1500);
             await new DrawingsPage().ClickContinueWithoutDrawingsLink();
-            await browser.sleep(1500);
             await new EstimateTakeoffPage().clickSearchButton();
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
             await new EstimateTakeoffPage().clickAuditTrailButton();
@@ -52,7 +50,7 @@ describe('Full screen takeoff, Edit assemblies tests', () => {
         })
 
         it('should display correct column values for all rows in summary grid', async () => {
-            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new NavigationHelper().NavigateToSummary();
             await new SummaryPage().sortSizeColumn();
 
             const row1 = await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(1);

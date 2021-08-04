@@ -14,6 +14,7 @@ export interface EstimateTakeoffState {
   isEstimateItemError: boolean;
   availableLineItemSizes: ContentItemSize[];
   isLineItemDescriptionUniqueError: boolean;
+  isAssemblyDescriptionUniqueError: boolean;
 }
 
 export interface EstimateTakeoffPartialState {
@@ -31,6 +32,7 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemError: false,
   availableLineItemSizes: [],
   isLineItemDescriptionUniqueError: false,
+  isAssemblyDescriptionUniqueError: false,
 };
 
 export function estimatesTakeoffReducer(
@@ -93,6 +95,7 @@ export function estimatesTakeoffReducer(
         isAddTakeoffSliderOpened: false,
         isEstimateItemCreated: true,
         isLineItemDescriptionUniqueError: false,
+        isAssemblyDescriptionUniqueError: false,
       };
       break;
     }
@@ -136,11 +139,14 @@ export function estimatesTakeoffReducer(
       break;
     }
     case EstimateTakeoffActions.updateSelectedLineItemDescription.type: {
+      const myCatalog = state.selectedEstimateLineItem.isAssembly ? Catalog.Custom : state.selectedEstimateLineItem.catalog;
+
       state = {
         ...state,
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
           itemDescription: action.description,
+          catalog:  myCatalog,
         },
       };
       break;
@@ -218,6 +224,7 @@ export function estimatesTakeoffReducer(
         ...state,
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
+          catalog: Catalog.Custom,
           children: state.selectedEstimateLineItem.children.map((assemblyItem) =>
             assemblyItem.id === action.assemblyItem.id
               ? { ...assemblyItem, quantity: action.assemblyItem.quantity, quantityManuallyChanged: true }
@@ -239,6 +246,15 @@ export function estimatesTakeoffReducer(
             children: lineItemChildren,
           },
         });
+      break;
+    }
+    case EstimateTakeoffActions.setIsAssemblyDescriptionUniqueError.type: {
+      state = {
+        ...state,
+        isAssemblyDescriptionUniqueError: action.isError,
+        isEstimateItemError: action.isError,
+        isEstimateItemCreated: false,
+      };
       break;
     }
   }

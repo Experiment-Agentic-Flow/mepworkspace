@@ -6,19 +6,17 @@ import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-man
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import * as ItemManagerResources from '../../../common/resources/item-manager/item-manager.resources.json';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
-import { HeaderPage } from '../../../page-models/common/header.page';
 import { ItemManagerPage } from '../../../page-models/item-manager/item-manager.page';
 
 describe('Rename an existing item list', () => {
   const _customerHelper = new CustomerHelper();
-  const _headerPage = new HeaderPage();
   const _itemManagerHelper = new ItemManagerHelper();
   const _itemManagerPage = new ItemManagerPage();
   const _navigationHelper = new NavigationHelper();
   const _screenshotHandler = new ScreenshotHandler();
 
   beforeAll(async () => {
-    if (!(await _headerPage.IsUserSettingsDisplayed())) {
+    if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
@@ -26,9 +24,7 @@ describe('Rename an existing item list', () => {
   });
 
   afterEach(async () => {
-    await _itemManagerPage.ClickFirstItemListDisplayed();
-    await _itemManagerPage.ClickDeleteButton();
-    await _itemManagerPage.ClickDeleteButtonPopup();
+    await _itemManagerHelper.Cleanup();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
@@ -39,6 +35,7 @@ describe('Rename an existing item list', () => {
   describe('Rename an existing item list for United States companies', () => {
     it('should rename an existing item list for US Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
+      await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.RenameItemList(ItemManagerResources.ItemList, ItemManagerResources.ItemListEdited);
 
       await browser.takeScreenshot().then((png) => {
@@ -50,6 +47,7 @@ describe('Rename an existing item list', () => {
 
     it('should rename an existing item list for US Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
+      await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.RenameItemList(ItemManagerResources.ItemList, ItemManagerResources.ItemListEdited);
 
       await browser.takeScreenshot().then((png) => {
@@ -63,6 +61,7 @@ describe('Rename an existing item list', () => {
   describe('Rename an existing item list for Canada companies', () => {
     it('should rename an existing item list for Canada Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
+      await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.RenameItemList(ItemManagerResources.ItemList, ItemManagerResources.ItemListEdited);
 
       await browser.takeScreenshot().then((png) => {
@@ -74,6 +73,7 @@ describe('Rename an existing item list', () => {
 
     it('should rename an existing item list for Canada Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAElec);
+      await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.RenameItemList(ItemManagerResources.ItemList, ItemManagerResources.ItemListEdited);
 
       await browser.takeScreenshot().then((png) => {
@@ -87,6 +87,7 @@ describe('Rename an existing item list', () => {
   describe('Rename an existing item list for United Kingdom companies', () => {
     it('should rename an existing item list for UK Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);
+      await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.RenameItemList(ItemManagerResources.ItemList, ItemManagerResources.ItemListEdited);
 
       await browser.takeScreenshot().then((png) => {
@@ -98,6 +99,7 @@ describe('Rename an existing item list', () => {
 
     it('should rename an existing item list for UK Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);
+      await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.RenameItemList(ItemManagerResources.ItemList, ItemManagerResources.ItemListEdited);
 
       await browser.takeScreenshot().then((png) => {
@@ -111,6 +113,7 @@ describe('Rename an existing item list', () => {
   describe('Rename an existing item list for Switzerland companies', () => {
     it('should rename an existing item list for Switzerland Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
+      await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.RenameItemList(ItemManagerResources.ItemList, ItemManagerResources.ItemListEdited);
 
       await browser.takeScreenshot().then((png) => {
@@ -122,6 +125,7 @@ describe('Rename an existing item list', () => {
 
     it('should rename an existing item list for Switzerland Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
+      await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.RenameItemList(ItemManagerResources.ItemList, ItemManagerResources.ItemListEdited);
 
       await browser.takeScreenshot().then((png) => {
