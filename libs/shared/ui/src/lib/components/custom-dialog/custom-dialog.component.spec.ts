@@ -60,6 +60,18 @@ describe('CustomDialogComponent', () => {
 
   });
 
+  describe('afterViewInit', () => {
+    it('should set focus to the submit button', () => {
+      const focuSpy = spyOn(component.submitButton.nativeElement,'focus');
+
+      component.ngAfterViewInit();
+      
+      expect(focuSpy).toHaveBeenCalled();
+    });
+  
+  });
+
+
 
   
 });
