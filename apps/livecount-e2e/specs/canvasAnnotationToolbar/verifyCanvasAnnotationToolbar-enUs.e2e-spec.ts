@@ -20,7 +20,7 @@ describe('Verify Canvas Annotation Toolbar buttons - en US', () => {
     await _estimateHelper.DeleteAllEstimates();
     await _estimateHelper.CreateFirstEstimate(_estimate);
     await new DrawingsHelper().UploadAnyDrawingFile(drawingName);
-    await new SystemsPage().ClickNextBeginTakeoffButton();
+    await new SystemsPage().ClickTakeoffButtonSideMenu();
   });
 
   afterAll(async () => {
