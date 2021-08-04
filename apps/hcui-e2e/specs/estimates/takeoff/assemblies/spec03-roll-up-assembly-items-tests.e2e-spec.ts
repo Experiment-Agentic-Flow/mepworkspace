@@ -36,9 +36,7 @@ describe('Full screen takeoff, Commit assemblies and roll up items tests', () =>
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await browser.sleep(1500);
             await new DrawingsPage().ClickContinueWithoutDrawingsLink();
-            await browser.sleep(1500);
             await new EstimateTakeoffPage().clickSearchButton();
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '5.00');
@@ -56,7 +54,7 @@ describe('Full screen takeoff, Commit assemblies and roll up items tests', () =>
         })
 
         it('should display correct number of items in summary grid', async () => {
-            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new NavigationHelper().NavigateToSummary();
             await new SummaryPage().sortSizeColumn();
             expect(await new SummaryPage().grid.getNumberOfAllDataRows()).toEqual(6);
         })

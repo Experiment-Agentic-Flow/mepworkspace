@@ -57,7 +57,7 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.USMech);
-      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+      await _navigationHelper.NavigateToEstimates();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -92,7 +92,7 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.USElec);
-      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+      await _navigationHelper.NavigateToEstimates();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -129,7 +129,7 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.CAMech);
-      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+      await _navigationHelper.NavigateToEstimates();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -164,7 +164,7 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAElec);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.CAElec);
-      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+      await _navigationHelper.NavigateToEstimates();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -201,7 +201,7 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.UKMech);
-      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+      await _navigationHelper.NavigateToEstimates();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -236,7 +236,7 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.UKElec);
-      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+      await _navigationHelper.NavigateToEstimates();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -273,7 +273,7 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.CHMech);
-      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+      await _navigationHelper.NavigateToEstimates();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -307,7 +307,7 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.CHElec);
-      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+      await _navigationHelper.NavigateToEstimates();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,

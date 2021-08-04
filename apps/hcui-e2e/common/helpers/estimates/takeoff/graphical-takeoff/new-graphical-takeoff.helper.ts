@@ -101,7 +101,7 @@ export class NewGraphicalTakeoffHelper {
     language?
   ) {
     await this.FavoritesListsHelper.CreateFavoriteList(favoriteListName, region, source1, itemToSearch, language);
-    await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
+    await this.NavigationHelper.NavigateToEstimates();
 
     await this.CommonStepsToGetToDrawingScale(estimate, region, drawing, scale, language);
     

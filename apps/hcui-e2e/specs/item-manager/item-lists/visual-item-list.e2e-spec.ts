@@ -12,7 +12,7 @@ describe('Visual Elements: Add New Item List Modal', () => {
     if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.ItemManager();
     } else {
-      await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+      await _navigationHelper.NavigateToMyContent();
     }
     await new ItemManagerHelper().DisplayAddNewItemListModal();
   });
