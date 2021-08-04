@@ -363,7 +363,13 @@
     "graphicalTakeoffSettings": "Graphical Takeoff Settings",
     "contacts": "Contacts",
     "sites": "Sites",
-    "acountManagementNewNavigation":"Manage MyTrimble Account"
+    "acountManagementNewNavigation":"Manage MyTrimble Account",
+    "tooltip":{
+      "mainMenu": "Main menu",
+      "home": "Home",
+      "help": "Help",
+      "profile": "Profile"
+    }
   },
   "systems": {
     "title": "Define your systems",
@@ -956,6 +962,7 @@
     "editFolderName": "Edit Folder Name",
     "editItemListName": "Edit Item List Name",
     "editName": "Edit Name",
+    "edit": "Edit",
     "delete": "Delete",
     "folder": "Folder",
     "itemList": "Item List",

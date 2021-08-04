@@ -118,14 +118,14 @@ export class ItemManagerHelper {
   }
 
   public async Cleanup() {
-    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await this.NavigateToMyContent();
     await this.DeleteAllFoldersDisplayed();
     await this.DeleteAllItemListsDisplayed();
     await this.EstimatesHelper.DeleteAllEstimates();
   }
 
   public async CreateAnyEstimate(company, _estimate, graphical?) {
-    await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
+    await this.NavigationHelper.NavigateToEstimates();
     const estimate = new Estimate(_estimate);
     switch (company) {
       case CompanySettingsResources.CHMech:
@@ -249,14 +249,14 @@ export class ItemManagerHelper {
   }
 
   public async DeleteFirstItemListDisplayed() {
-    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await this.NavigateToMyContent();
     await this.ItemManagerPage.ClickFirstItemListDisplayed();
     await this.ItemManagerPage.ClickDeleteButton();
     await this.ItemManagerPage.ClickDeleteButtonPopup();
   }
 
   public async DeleteItemListDisplayed(itemListName) {
-    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await this.NavigateToMyContent();
     await this.ItemManagerPage.SelectItemListDisplayed(itemListName);
     await this.ItemManagerPage.ClickDeleteButton();
     await this.ItemManagerPage.ClickDeleteButtonPopup();
@@ -362,7 +362,7 @@ export class ItemManagerHelper {
     );
     await browser.sleep(500);
 
-    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await this.NavigateToMyContent();
     await browser.sleep(500);
 
     await this.CreateCustomItem(
@@ -382,7 +382,7 @@ export class ItemManagerHelper {
     );
     await browser.sleep(500);
 
-    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await this.NavigateToMyContent();
     await browser.sleep(500);
 
     await this.CreateCustomItem(
@@ -402,7 +402,7 @@ export class ItemManagerHelper {
     );
     await browser.sleep(500);
 
-    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await this.NavigateToMyContent();
     await browser.sleep(500);
 
     await this.CreateCustomItem(
@@ -422,7 +422,7 @@ export class ItemManagerHelper {
     );
     await browser.sleep(500);
 
-    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await this.NavigateToMyContent();
     await browser.sleep(500);
 
     // Step 2
@@ -461,8 +461,8 @@ export class ItemManagerHelper {
       'F5L1List3'
     );
     await browser.sleep(1000);
-
-    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    
+    await this.NavigateToMyContent();
     await browser.sleep(500);
     await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('Folder5');
     await browser.sleep(1000);
@@ -484,7 +484,7 @@ export class ItemManagerHelper {
     );
     await browser.sleep(1000);
 
-    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await this.NavigateToMyContent();
     await browser.sleep(500);
     await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('Folder5');
     await browser.sleep(1000);
@@ -505,8 +505,8 @@ export class ItemManagerHelper {
       'F5L1List4'
     );
     await browser.sleep(1000);
-
-    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    
+    await this.NavigateToMyContent();
     await browser.sleep(500);
     await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('Folder5');
     await browser.sleep(1000);
@@ -528,8 +528,8 @@ export class ItemManagerHelper {
     );
     await browser.sleep(1000);
 
-    // Step 3
-    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    // Step 3    
+    await this.NavigateToMyContent();
     await browser.sleep(500);
     await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('Folder5');
     await browser.sleep(1000);
@@ -567,8 +567,8 @@ export class ItemManagerHelper {
       'F5F1L2List3'
     );
     await browser.sleep(1000);
-
-    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    
+    await this.NavigateToMyContent();
     await browser.sleep(500);
     await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('Folder5');
     await browser.sleep(500);
@@ -591,8 +591,8 @@ export class ItemManagerHelper {
       'F5F1L2List1'
     );
     await browser.sleep(1000);
-
-    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    
+    await this.NavigateToMyContent();
     await browser.sleep(500);
     await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('Folder5');
     await browser.sleep(500);
@@ -757,7 +757,7 @@ export class ItemManagerHelper {
 
   public async FullScreenTakeoffWithCustomItems(company, _estimate, graphical?) {
     await this.AddCustomItemInFolderAndCustomItemAtRoot(company);
-    await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
+    await this.NavigationHelper.NavigateToEstimates();
     const estimate = new Estimate(_estimate);
     switch (company) {
       case CompanySettingsResources.CHMech:
@@ -776,7 +776,7 @@ export class ItemManagerHelper {
       await browser.sleep(5000);
     }
 
-    await this.SystemsPage.ClickNextBeginTakeoffButton();
+    await this.NavigationHelper.NavigateToTakeoff();
     await browser.sleep(500);
 
     if (graphical === CustomItemListsResources.Graphical) {
@@ -832,8 +832,8 @@ export class ItemManagerHelper {
       await this.TicksheetPage.ClickDoneButton();
     }
 
-    await this.TicksheetPage.ClickNextSummaryButton();
-    await this.TicksheetPage.ClickNextCloseoutButton();
+    await this.NavigationHelper.NavigateToSummary();
+    await this.NavigationHelper.NavigateToCloseout();
   }
 
   public async GraphicalTakeoffWithCustomItems(company, _estimate) {

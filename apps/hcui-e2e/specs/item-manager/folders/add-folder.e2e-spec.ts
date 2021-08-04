@@ -21,7 +21,7 @@ describe('Add Folder', () => {
     if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.ItemManager();
     } else {
-      await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+      await _navigationHelper.NavigateToMyContent();
     }
   });
 
@@ -32,7 +32,7 @@ describe('Add Folder', () => {
 
   afterEach(async () => {
     await _itemManagerHelper.Cleanup();
-    await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await _navigationHelper.NavigateToMyContent();
   });
 
   afterAll(async () => {
@@ -59,7 +59,7 @@ describe('Add Folder', () => {
   describe('Add Folder - Folder Name Scenarios', () => {
     afterEach(async () => {
       await _itemManagerHelper.Cleanup();
-      await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+      await _navigationHelper.NavigateToMyContent();
     });
 
     it('Single alpha', async () => {

@@ -66,16 +66,6 @@ describe('SettingsManagementComponent', () => {
       expect(component. canvasSettingsData.showOnCanvas).toBe(true);
     });
 
-    it('should call canvasSettings, getting no data and  assign default values', waitForAsync(() => {
-      component.canvasSettingsData = null;
-
-      const sharedUserSettingsFacade = TestBed.inject(SharedUserSettingsFacade);
-      sharedUserSettingsFacade.canvasSettings$ = of(undefined);
-      component.ngOnInit();
-      expect(component.canvasSettingsData.showOnCanvas).toEqual(undefined);
-
-    }));
-
     it('should call onCanvasSettingsChanged', () => {
       const event = { value: settingsData.canvasSettings };
      

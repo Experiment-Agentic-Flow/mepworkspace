@@ -2659,6 +2659,7 @@ describe('GraphicalTakeoffComponent', () => {
           .injector.get(TakeoffToolbarComponent);
         expect(takeoffToolbar.activeToolbarItem).toEqual(toolbarOption);
         expect(fixture.componentInstance.isBottomPanelOpen).toBeTruthy();
+        expect(fixture.componentInstance.isCustomItemSpinnerVisible).toBeFalsy();
       });
     });
   });
