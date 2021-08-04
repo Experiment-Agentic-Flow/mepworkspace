@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, EventEmitter, ViewChild, Output, OnDestroy } from '@angular/core';
+import { Component, Input, OnInit, EventEmitter, ViewChild, Output } from '@angular/core';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../interfaces/results-panel-component';
 import { ResultsComponentConfig } from '../../interfaces/results-component-config';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -15,7 +15,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() paginationMode: 'client' | 'server';
   @Input() pageSize: number;
   @Input() enableColumnFilter: boolean;
-  @Input() showBeginYourSearchImage: boolean = true;
+  @Input() showBeginYourSearchImage = true;
 
   private _selectedItems: string[];
   get selectedItems(): string[] {
@@ -42,13 +42,12 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   constructor() {}
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   setSearchResults(results: any[] = []) {
     this.changePageIndex(0);
 
-    this.componentBusy.emit(true);
+    this.emitComponentBusy(true);
     this.searchResults = [...results];
   }
 
@@ -56,7 +55,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.changePageIndex(pageNumber - 1);
 
     if (this.searchResults.length > 0 || totalCount > 0) {
-      this.componentBusy.emit(true);
+      this.emitComponentBusy(true);
     }
 
     this.formPagedSearchResults(results, totalCount);
@@ -104,7 +103,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
         (event.name === 'columns' &&
           (event.fullName.split('.')[1] === 'sortOrder' || event.fullName.split('.')[1] === 'filterValues'))
       ) {
-        this.componentBusy.emit(true);
+        this.emitComponentBusy(true);
       }
     }
   }
@@ -116,7 +115,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   datasourceReady(event) {
     this.gridTotalCount = event.component.totalCount();
-    this.componentBusy.emit(false);
+    this.emitComponentBusy(false);
   }
 
   private selectRows(keys: string[]) {
@@ -126,6 +125,12 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
       } else {
         this.dataGrid.instance.clearSelection();
       }
+    }
+  }
+
+  private emitComponentBusy(isBusy: boolean) {
+    if (!this.showBeginYourSearchImage) {
+      this.componentBusy.emit(isBusy);
     }
   }
 }
