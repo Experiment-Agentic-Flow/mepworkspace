@@ -33,7 +33,7 @@ describe('SymbolPointsEffects', () => {
         provideMockActions(() => actions$),
         provideMockStore(),
         { provide: SymbolPointsService, useFactory: () => symbolPointsstub },
-        { provide: TranslocoService, useFactory: () => transLocoServiceStub },
+        { provide: TranslocoService, useFactory: () => transLocoServiceStub }
       ],
     });
 
