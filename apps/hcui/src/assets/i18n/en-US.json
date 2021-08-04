@@ -23,10 +23,14 @@
   "warningQuit": "Changes you made will not be saved",
   "quit": "Quit",
   "stay": "Stay",
+  "yesDelete": "Yes, Delete",
+  "permanentlyDeleteItem": "Permanently Delete Item?",
+  "yesQuit": "Yes, Quit",
+  "keepEditing": "Keep Editing",
+  "keepCreating": "Keep Creating",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "All",
-  "add": "Add",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -227,9 +231,10 @@
   "newSummary": {
     "loadSummaryError": "Failed to load items",
     "grid": {
-      "noDataText1": "There are no items to display. Go to",
+      "noDataClearFiltersText": "There are no items to display. Clear the filters",
+      "noDataText1_of_2": "There are no items to display. Go to",
       "noDataTextNavigateLink": "Takeoff",
-      "noDataText2": "to add items.",
+      "noDataText2_of_2": "to add items",
       "totals": "Totals",
       "options": {
         "reset": "Reset",
@@ -358,7 +363,13 @@
     "graphicalTakeoffSettings": "Graphical Takeoff Settings",
     "contacts": "Contacts",
     "sites": "Sites",
-    "acountManagementNewNavigation":"Manage MyTrimble Account"
+    "acountManagementNewNavigation":"Manage MyTrimble Account",
+    "tooltip":{
+      "mainMenu": "Main menu",
+      "home": "Home",
+      "help": "Help",
+      "profile": "Profile"
+    }
   },
   "systems": {
     "title": "Define your systems",
@@ -482,7 +493,7 @@
         "totalIndirectLaborCost": "Total Indirect Labor Cost",
         "deleteIndirectLabor": "Delete Indirect Labor"
       },
-      "backToLabor": "Bact to Labor"
+      "backToLabor": "Back To Labor"
     },
     "subcontractorsTab": {
       "addSubcontractorGroup": "Add Sub-contractor Group",
@@ -718,7 +729,9 @@
         "greaterThanOrEqual": "Greater than or equal to",
         "between": "Between"
       },
-      "workBreakdown": "Work Breakdown"
+      "workBreakdown": "Work Breakdown",
+      "drawing": "Drawing",
+      "noDrawing": "No drawing"
     },
     "addItem": {
       "takeoffItem": "Takeoff Item",
@@ -742,7 +755,8 @@
       "listCannotBeEmpty": "Assembly item list cannot be empty",
       "deleteItemFromAssembly": "Delete item from assembly?",
       "delete": "Yes, Delete",
-      "descriptionRequired": "Description is required"
+      "descriptionRequired": "Description is required",
+      "assemblyDescriptionNotUnique": "Assembly Description must be unique"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
@@ -814,6 +828,7 @@
       "polygon": "Polygon",
       "dimension": "Dimension",
       "rectangleWorkspace": "Rectangular Workspace",
+      "polygonWorkspace": "Polygon Workspace",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",
@@ -1051,6 +1066,7 @@
     "perimeter": "Perimeter",
     "area": "Area",
     "rectangleWorkspaceLabel": "Workspace",
+    "polygonWorkspaceLabel": "Polygon Workspace",
     "stickyNoteText": "Enter your note",
     "copy-paste": {
       "rulesWarningMessages": {
@@ -1247,6 +1263,9 @@
     "manufacturerPlaceholder": "Enter manufacturer"
   },
   "workBreakdownStructure": {
+    "addTag": "Add Tag",
+    "deleteTag": "Delete Tag",
+    "tagName": "Tag Name",
     "workBreakdownSelection": {
       "workBreakdownSection": "Work Breakdown",
       "workBreakdownPlaceholder": "Filter or add new tag",
@@ -1619,30 +1638,5 @@
     "myContent": "My Content",
     "contacts": "Contacts",
     "sites": "Sites"
-  },
-  "canvasSettings": {
-    "title": "Settings",
-    "userSettings": "User Settings",
-    "verticalLength": "Vertical Length",
-    "elevation": "Elevation",
-    "adder": "Adder",
-    "adderValue": "Adder Value",
-    "showOnCanvas": "Show On Drawing",
-    "verticalLengthRequired": "Vertical Length is required",
-    "adderValueRequired": "Adder Value is required",
-    "showOnCanvasRequired": "Show On Drawing is required",
-    "adderValueValidation": "Adder value must be a number greater than or equal to 0",
-    "saveUserAppSettingsSuccess": "Saved successfully",
-    "saveUserAppSettingsError": "Failed to save user app settings"
-  },
-  "polarSettings": {
-    "polarSettings": "Polar Settings",
-    "polarAngles": "Polar Angles",
-    "polarCountEnabled": "Turn Polar Mode off while counting",
-    "polarAngleRequired": "Polar Angle is required"
-  },
-  "symbolPoints": {
-    "symbolPoints": "Symbol Points",
-    "applyChanges": "Apply Changes"
   }
 }

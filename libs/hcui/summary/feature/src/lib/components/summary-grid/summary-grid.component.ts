@@ -37,19 +37,21 @@ import { FilteringService } from '../../services/filtering.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SummaryGridComponent implements OnDestroy, OnInit {
-  isAlive = true;
-  gridOptions: MEPGridOptions;
-  groupByColumns$;
-  private priceUpdateItems: { [key: string]: boolean } = {};
-  requestOptions: SummaryRequestOptions = {
-    estimateId: undefined,
-    authorizationToken: undefined,
-  };
   @Output() emptyValueChanged = new EventEmitter<keyof EstimateLineItem>();
   @Output() recordsCountChanged: EventEmitter<any> = new EventEmitter();
   @Output() selectedItems: EventEmitter<any> = new EventEmitter();
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
-
+  gridOptions: MEPGridOptions;
+  groupByColumns$;
+  requestOptions: SummaryRequestOptions = {
+    estimateId: undefined,
+    authorizationToken: undefined,
+  };
+  private isAlive = true;
+  private priceUpdateItems: { [key: string]: boolean } = {};
+  private updatePropertyName = '';
+  private isColumnFilterActive = false;
+  
   constructor(
     private stateService: StateService,
     private gridConfigFactory: SummaryGridConfigFactory,
@@ -145,8 +147,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.mepGrid.dxGrid.instance.refresh();
   }
 
-  private updatePropertyName = '';
-
   private onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];
     const newValue = event.newData[updatePropertyName];
@@ -184,11 +184,14 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   };
 
   private onOptionChanged = (event) => {
-    if (event.fullName.match(/columns\[\d].sortOrder/)) {
+    if (event.fullName.match(/columns\[\d+].sortOrder/)) {
       event.component.instance().columnOption(this.summaryGridColumnDefinition.itemId.dataField, {
         sortOrder: 'asc',
         sortIndex: this.summaryGridColumnDefinition.itemId.sortIndex,
       });
+    }
+    else if(event.fullName.match(/columns\[\d+].filterValue/)) {
+      this.isColumnFilterActive = event.value !== null;
     }
   };
 
@@ -198,25 +201,28 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   private addNoDataText(event: any) {
     const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
-
     if (noDataSpan.length > 0) {
       const replaceNoDataSpan = document.createElement('span');
       replaceNoDataSpan.id = 'noDataSpan';
-      replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText1')} `);
 
-      const takeoffLink = document.createElement('a');
-      takeoffLink.id = 'noDataSpanTakeoffLink';
-      takeoffLink.style.cursor = 'pointer';
-      takeoffLink.style.fontWeight = 'bold';
-      takeoffLink.href = 'javascript:;';
-      takeoffLink.append(`${this.translocoService.translate('newSummary.grid.noDataTextNavigateLink')} `);
-      takeoffLink.onclick = () => {
-        this.router.navigate(['/takeoff']);
-      };
-      replaceNoDataSpan.append(takeoffLink);
+      if(this.isColumnFilterActive) {
+        replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataClearFiltersText')}`);
+      }
+      else {
+        replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText1_of_2')} `);
 
-      replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText2')}`);
-
+        const takeoffLink = document.createElement('a');
+        takeoffLink.id = 'noDataSpanTakeoffLink';
+        takeoffLink.style.cursor = 'pointer';
+        takeoffLink.style.fontWeight = 'bold';
+        takeoffLink.href = 'javascript:;';
+        takeoffLink.append(`${this.translocoService.translate('newSummary.grid.noDataTextNavigateLink')} `);
+        takeoffLink.onclick = () => {
+          this.router.navigate(['/takeoff']);
+        };
+        replaceNoDataSpan.append(takeoffLink);
+        replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText2_of_2')}`);
+      }
       setTimeout(() => noDataSpan.html(replaceNoDataSpan), 100);
     }
   }

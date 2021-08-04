@@ -562,32 +562,6 @@ describe('EstimateLineItemService', () => {
     expect(result).toBeDefined();
   });
 
-  describe('updateCustomItemSubmittedSource', () => {
-    it('should update isCustomItemSubmitted$', () => {
-      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-      const expected = true;
-      service.updateCustomItemSubmittedSource(expected);
-
-      const emits = [];
-      service.isCustomItemSubmitted$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(expected);
-    });
-  });
-
-  describe('updateCustomItemSpinnerSource', () => {
-    it('should update isCustomItemSpinnerVisible$', () => {
-      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-      const expected = true;
-      service.updateCustomItemSpinnerSource(expected);
-
-      const emits = [];
-      service.isCustomItemSpinnerVisible$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(expected);
-    });
-  });
-
   it('should save the EstimateLineItem', () => {
     const estimateLineItem: EstimateLineItem = {
       id: null,
