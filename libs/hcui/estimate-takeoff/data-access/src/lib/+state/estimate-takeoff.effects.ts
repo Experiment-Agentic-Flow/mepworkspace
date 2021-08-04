@@ -1,4 +1,4 @@
-import { concatMap, filter, withLatestFrom, switchMap, count } from 'rxjs/operators';
+import { concatMap, filter, withLatestFrom, switchMap } from 'rxjs/operators';
 import { catchError, map } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -8,6 +8,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Injectable()
 export class EstimateTakeoffEffects {
@@ -16,7 +17,8 @@ export class EstimateTakeoffEffects {
     private estimateItemService: EstimateLineItemService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private licenseFacade: LicenseFacade
   ) {}
 
   createEstimateLineItem$ = createEffect(() =>
@@ -107,6 +109,22 @@ export class EstimateTakeoffEffects {
               return of(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
             })
           );
+      })
+    )
+  );
+
+  saveEstimateLineItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.saveLineItem),
+      withLatestFrom(this.licenseFacade.featureWBS$),
+      map(([action, featureWbs]) => {
+        if (featureWbs) {
+          // if the user has the wbs feature flag it will be created a line item with wbs
+          return EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: action.estimateItem, node: action.node });
+        } else {
+          // if the user doesn't has the wbs feature flag it will be created a line item without wbs
+          return EstimateTakeoffActions.createLineItem({ item: action.estimateItem });
+        }
       })
     )
   );

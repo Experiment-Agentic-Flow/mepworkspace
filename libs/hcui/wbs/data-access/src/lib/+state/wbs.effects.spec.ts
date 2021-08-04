@@ -62,6 +62,9 @@ describe('WbsEffects', () => {
     get defaultNodeCopies$() {
       return EMPTY;
     },
+    get activeWbsNodes$() {
+      return EMPTY;
+    },
   };
 
   const wbsStateService: WbsStateService = <any>{
@@ -1419,6 +1422,129 @@ describe('WbsEffects', () => {
 
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
       expect(logsFacadeSpy).toHaveBeenCalledWith(fakeError, 'error');
+    });
+  });
+
+  describe('setOrCreateWorkBreakdown$', () => {
+    it('should call only prepareWbsNodeCreation() when the node does not exists', () => {
+      spyOnProperty(wbsFacade, 'activeWbsNodes$').and.returnValue(of([]));
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([]));
+      const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
+
+      actions$ = hot('a', {
+        a: WbsActions.setOrCreateWorkBreakdown({
+          node: selectedNode,
+        }),
+      });
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.setOrCreateWorkBreakdown$).toBeObservable(
+        hot('a', {
+          a: WbsActions.prepareNodeCreation({
+            nodeName: selectedNode.nodeName,
+          }),
+        })
+      );
+    });
+
+    it('should call setLastUserWbsNode() with null when no tag has been selected', () => {
+      spyOnProperty(wbsFacade, 'activeWbsNodes$').and.returnValue(of([]));
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([]));
+      const selectedNode = <WbsNode>{ id: null, nodeName: null };
+
+      actions$ = hot('a', {
+        a: WbsActions.setOrCreateWorkBreakdown({
+          node: selectedNode,
+        }),
+      });
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.setOrCreateWorkBreakdown$).toBeObservable(
+        hot('a', {
+          a: WbsActions.setLastUserWbsNode({
+            node: null,
+          }),
+        })
+      );
+    });
+
+    it('should call setLastUserWbsNode() with the selected node when the selected tag exists', () => {
+      spyOnProperty(wbsFacade, 'activeWbsNodes$').and.returnValue(of([]));
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([]));
+
+      const selectedNode: WbsNode = {
+        id: 'nodeId',
+        nodeName: 'newNode',
+        treeId: '44-231-treeId',
+        forestId: 'forestId',
+      };
+
+      actions$ = hot('-a', {
+        a: WbsActions.setOrCreateWorkBreakdown({
+          node: selectedNode,
+        }),
+      });
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.setOrCreateWorkBreakdown$).toBeObservable(
+        hot('-(a)', {
+          a: WbsActions.setLastUserWbsNode({
+            node: selectedNode,
+          }),
+        })
+      );
+    });
+
+    describe('estimate line item with a default deleted node', () => {
+      it('should call setLastUserWbsNode and bulkUpdateNodes when node is a default deleted node', () => {
+        const nodeName = 'Sanitary Vent';
+        const defaultNode: WbsNode = {
+          id: '567',
+          nodeName: nodeName,
+          treeId: '1234',
+          forestId: 'Default forest',
+          deleted: false,
+          isDefaultNodeCopy: false,
+        };
+        const defaultNodeCopy: WbsNode = {
+          id: defaultNode.id,
+          nodeName: nodeName,
+          treeId: defaultNode.treeId,
+          forestId: 'Customer forest',
+          deleted: true,
+          isDefaultNodeCopy: true,
+        };
+        spyOnProperty(wbsFacade, 'activeWbsNodes$').and.returnValue(of([defaultNode, <any>{}]));
+        spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([defaultNodeCopy, <any>{}]));
+
+        const selectedNode = <WbsNode>{ nodeName: nodeName };
+
+        actions$ = hot('-a', {
+          a: WbsActions.setOrCreateWorkBreakdown({
+            node: selectedNode,
+          }),
+        });
+
+        defaultNodeCopy.deleted = false;
+
+        effects = TestBed.inject(WbsEffects);
+
+        expect(effects.setOrCreateWorkBreakdown$).toBeObservable(
+          hot('-(ab)', {
+            a: WbsActions.setLastUserWbsNode({
+              node: defaultNode,
+            }),
+            b: WbsActions.bulkUpdateNodes({
+              nodes: [defaultNodeCopy],
+              forestId: defaultNodeCopy.forestId,
+              treeId: defaultNodeCopy.treeId,
+            }),
+          })
+        );
+      });
     });
   });
 });

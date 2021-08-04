@@ -7,13 +7,14 @@ export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 export interface EstimateTakeoffState {
   activated: boolean; // has the EstimateTakeoff been activated
   isAddTakeoffSliderOpened: boolean;
-  selectedEstimateLineItem: EstimateLineItem;
+  selectedEstimateLineItem: EstimateLineItem; // it's used when an item is selected after search
   isEstimateItemCreated: boolean;
   isEstimateItemQuantityUpdated: boolean;
   isEstimateItemDeleted: boolean;
   isEstimateItemError: boolean;
   availableLineItemSizes: ContentItemSize[];
   isLineItemDescriptionUniqueError: boolean;
+  lineItemToCreate: EstimateLineItem; // it's used when an item it's submitted from sliders
 }
 
 export interface EstimateTakeoffPartialState {
@@ -31,6 +32,7 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemError: false,
   availableLineItemSizes: [],
   isLineItemDescriptionUniqueError: false,
+  lineItemToCreate: undefined,
 };
 
 export function estimatesTakeoffReducer(
@@ -93,6 +95,7 @@ export function estimatesTakeoffReducer(
         isAddTakeoffSliderOpened: false,
         isEstimateItemCreated: true,
         isLineItemDescriptionUniqueError: false,
+        lineItemToCreate: undefined,
       };
       break;
     }
@@ -239,6 +242,13 @@ export function estimatesTakeoffReducer(
             children: lineItemChildren,
           },
         });
+      break;
+    }
+    case EstimateTakeoffActions.cacheLineItemToCreate.type: {
+      state = {
+        ...state,
+        lineItemToCreate: action.lineItem
+      };
       break;
     }
   }

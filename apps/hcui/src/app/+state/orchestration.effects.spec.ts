@@ -24,7 +24,7 @@ import { ROUTER_NAVIGATED, ROUTER_NAVIGATION, ROUTER_REQUEST } from '@ngrx/route
 import * as SearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { cacheLineItemToCreate, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   ApplyPricingUpdateSuccess,
   EstimateLineItemPriceUpdate,
@@ -33,7 +33,7 @@ import {
 } from '@hcworkspace/hcui/summary/data-access';
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { Catalog, EstimateLineItem, LaborUnits } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, LaborUnits, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
 import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
 import { MockService } from 'ng-mocks';
@@ -54,6 +54,9 @@ describe('Orchestration effects', () => {
 
     const estimateTakeoffFacadeStub = <any>{
       get isEstimateTakeoffActivated$() {
+        return EMPTY;
+      },
+      get estimateItemToCreate$() {
         return EMPTY;
       },
     };
@@ -644,5 +647,81 @@ describe('Orchestration effects', () => {
       );
       expect(toastService.error).toHaveBeenCalledWith('Failed to update labor units');
     });
+  });
+
+  it('should dispatch [Wbs] Set Or Create WorkBreakdown action on [EstimateTakeoff] Cache Line Item To Create action', () => {
+    const node: WbsNode = <any>{};
+    const estimateLineItem: EstimateLineItem = <any>{};
+
+    actions$ = hot('a', {
+      a: EstimateTakeoffActions.cacheLineItemToCreate({
+        lineItem: estimateLineItem,
+        node: node,
+      }),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    effect.cacheLineItemToCreate$.subscribe((result) => {
+      expect(result).toEqual(WbsActions.setOrCreateWorkBreakdown({ node: node }));
+    });
+  });
+
+  describe('populateAndCreateLineItem$', () => {
+    it('should dispatch [EstimateTakeoff] Create Line Item action on [Wbs] Set Last User Wbs Node action', () => {
+      const estimateLineItem: EstimateLineItem = <any>{};
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      spyOnProperty(estimateTakeoffFacade, 'estimateItemToCreate$').and.returnValue(of(estimateLineItem));
+
+      actions$ = hot('a', {
+        a: WbsActions.setLastUserWbsNode({
+          node: null,
+        }),
+      });
+
+      const effect = TestBed.inject(OrchestrationEffects);
+
+      effect.populateAndCreateLineItem$.subscribe((result) => {
+        expect(result).toEqual(EstimateTakeoffActions.createLineItem({ item: estimateLineItem }));
+      });
+    });
+
+    using
+      .cases(
+        [
+          true,
+          [
+            { id: '123', quantity: 3 },
+            { id: '1234', quantity: 5 },
+          ],
+        ],
+        [false, null]
+      )
+      .it(
+        'should dispatch [EstimateTakeoff] Create Line Item action on [Wbs] Create Node Success action',
+        (isAssembly, children) => {
+          const node: WbsNode = <any>{};
+          const estimateLineItem: EstimateLineItem = <any>{
+            isAssembly: isAssembly,
+            children: children,
+          };
+
+          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+          spyOnProperty(estimateTakeoffFacade, 'estimateItemToCreate$').and.returnValue(of(estimateLineItem));
+
+          actions$ = hot('a', {
+            a: WbsActions.createNodeSuccess({
+              node: node,
+            }),
+          });
+
+          const effect = TestBed.inject(OrchestrationEffects);
+
+          effect.populateAndCreateLineItem$.subscribe((result) => {
+            expect(result).toEqual(EstimateTakeoffActions.createLineItem({ item: estimateLineItem }));
+          });
+        }
+      );
   });
 });

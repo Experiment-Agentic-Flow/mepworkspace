@@ -205,7 +205,7 @@ describe('GraphicalTakeoffComponent', () => {
         featureNewApplicationNavigation$: of(false),
 
         addCanvasCommand(command: CanvasCommand) { },
-        addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode) { },
+        saveLineItem(estimateLineItem: EstimateLineItem, node: WbsNode) { },
         cancelCurrentTakeoff() { },
         canDeleteDrawing() { },
         clearCanvasCommand(id: string) { },
@@ -467,7 +467,7 @@ describe('GraphicalTakeoffComponent', () => {
         spyOn(component, 'setActiveBottomPanel');
         spyOn(component, 'toggleManageWbsSlider');
         spyOn(component, 'initializeContentSearch');
-  
+
         component.onTakeOffToolbarSearch();
 
         expect(component.setActiveBottomPanel).toHaveBeenCalledWith('search');
@@ -483,9 +483,9 @@ describe('GraphicalTakeoffComponent', () => {
         spyOn(component, 'setActiveBottomPanel');
         spyOn(component, 'toggleManageWbsSlider');
         spyOn(component, 'initializeContentSearch');
-  
+
         component.onTakeOffToolbarFavoritesTakeoff();
-  
+
         expect(component.setActiveBottomPanel).toHaveBeenCalledWith('favoritesTakeoff');
         expect(component.toggleManageWbsSlider).toHaveBeenCalledWith(false);
         expect(component.takeoffMode).toBe(TakeoffMode.Favorites);
@@ -522,9 +522,9 @@ describe('GraphicalTakeoffComponent', () => {
       it('should set activeBottomPanel to auditTrail and close wbs slider', () => {
         spyOn(component, 'setActiveBottomPanel');
         spyOn(component, 'toggleManageWbsSlider');
-  
+
         component.onTakeOffToolbarAuditTrail();
-  
+
         expect(component.setActiveBottomPanel).toHaveBeenCalledWith('auditTrail');
         expect(component.toggleManageWbsSlider).toHaveBeenCalledWith(false);
       });
@@ -1085,9 +1085,9 @@ describe('GraphicalTakeoffComponent', () => {
           spyOn(stateService, 'clearSelectedLineItem');
           spyOn(stateService, 'cancelCurrentTakeoff');
           spyOn(stateService, 'toggleAddTakeoffItemSlider');
-  
+
           component.onCancelForm();
-  
+
           expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
           expect(component.activeToolbarItem).toBeTruthy();
         });
@@ -1385,11 +1385,11 @@ describe('GraphicalTakeoffComponent', () => {
           component = fixture.componentInstance;
           component.isBottomPanelOpen = false;
           component.takeoffMode = null;
-  
+
           fixture.detectChanges();
           component.ngOnInit();
           flush();
-  
+
           expect(clearSpy).toHaveBeenCalled();
           expect(cancelSpy).toHaveBeenCalled();
           expect(component.isBottomPanelOpen).toBe(true);
@@ -1410,7 +1410,7 @@ describe('GraphicalTakeoffComponent', () => {
             component.isAddTakeoffBusy = true;
             component.activeToolbarItem = null;
             component.estimateLineItem = null;
-    
+
             fixture.detectChanges();
             component.ngOnInit();
             flush();
@@ -1437,7 +1437,7 @@ describe('GraphicalTakeoffComponent', () => {
           component.isAddTakeoffBusy = true;
           component.activeToolbarItem = null;
           component.estimateLineItem = null;
-  
+
           fixture.detectChanges();
           component.ngOnInit();
           flush();
@@ -1461,7 +1461,7 @@ describe('GraphicalTakeoffComponent', () => {
           component.takeoffMode = TakeoffMode.NewCustomItem;
           component.formSubmitted = true;
           component.newCustomItem = null;
-  
+
           fixture.detectChanges();
           component.ngOnInit();
           flush();
@@ -1482,11 +1482,11 @@ describe('GraphicalTakeoffComponent', () => {
           component.isAddTakeoffBusy = true;
           component.takeoffMode = TakeoffMode.ContentSearch;
           fixture.detectChanges();
-  
+
           const addTakeoffPanel = fixture.debugElement
             .query(By.directive(TakeoffAddItemComponent))
             .injector.get(TakeoffAddItemComponent);
-  
+
           expect(addTakeoffPanel.showBusy).toBeFalsy();
         });
       });
@@ -1671,7 +1671,7 @@ describe('GraphicalTakeoffComponent', () => {
         component = fixture.componentInstance;
         component.estimateLineItem = <any>{ measureType: 'count' };
         component.takeoffMode = takeoffMode;
-    
+
         const result = component.getMeasureType();
 
         expect(result).toEqual('count');
@@ -1683,7 +1683,7 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       component.newCustomItem = <any>{ measureType: 'length' };
       component.takeoffMode = TakeoffMode.NewCustomItem;
-  
+
       const result = component.getMeasureType();
 
       expect(result).toEqual('length');
@@ -2015,7 +2015,7 @@ describe('GraphicalTakeoffComponent', () => {
         component = fixture.componentInstance;
 
         spyOn(component, 'commitTakeoff');
-        const addEstimateItemSpy = spyOn(component.stateService, 'addEstimateItem');
+        const saveLineItemSpy = spyOn(component.stateService, 'saveLineItem');
         const mockEstimateLineItem = <any>{
           id: '',
           itemDescription: 'Item',
@@ -2043,7 +2043,7 @@ describe('GraphicalTakeoffComponent', () => {
         component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any>{} });
         fixture.detectChanges();
 
-        expect(addEstimateItemSpy).toHaveBeenCalledWith(updatedLineItem, {});
+        expect(saveLineItemSpy).toHaveBeenCalledWith(updatedLineItem, {});
       });
     });
 
@@ -2067,7 +2067,7 @@ describe('GraphicalTakeoffComponent', () => {
         spyOn(stateService, 'setSelectedLineItem');
         spyOn(stateService, 'toggleAddTakeoffItemSlider');
         spyOn(component, 'closeActiveBottomPanel');
-  
+
         component.handleCustomItemSelected(<any>{ id: 'exists' });
 
         expect(component.closeActiveBottomPanel).toHaveBeenCalled();
@@ -2083,7 +2083,7 @@ describe('GraphicalTakeoffComponent', () => {
         spyOn(stateService, 'setSelectedLineItem');
         spyOn(stateService, 'toggleAddTakeoffItemSlider');
         spyOn(component, 'closeActiveBottomPanel');
-  
+
         component.handleCustomItemSelected(<any>{ id: 'exists' });
 
         expect(component.takeoffMode).toEqual(TakeoffMode.ExistingCustomItem);
@@ -2098,7 +2098,7 @@ describe('GraphicalTakeoffComponent', () => {
         spyOn(stateService, 'setSelectedLineItem');
         spyOn(stateService, 'toggleAddTakeoffItemSlider');
         spyOn(component, 'closeActiveBottomPanel');
-  
+
         component.handleCustomItemSelected(null);
 
         expect(component.takeoffMode).toEqual(TakeoffMode.NewCustomItem);
@@ -2128,13 +2128,13 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       const commitTakeoffSpy = spyOn(component, 'commitTakeoff');
-      const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+      const saveLineItemSpy = spyOn(stateService, 'saveLineItem');
       component.currentAnnotation = null;
 
       component.handleEstimateLineItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: mockWbsNode });
 
       expect(commitTakeoffSpy).toHaveBeenCalled();
-      expect(addEstimateItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode);
+      expect(saveLineItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode);
       expect(mockEstimateLineItem.annotationGroupId).toBeNull();
     });
 
@@ -2159,13 +2159,13 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       const commitTakeoffSpy = spyOn(component, 'commitTakeoff');
-      const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+      const saveLineItemSpy = spyOn(stateService, 'saveLineItem');
       component.currentAnnotation = <any>{ id: 'new-annotation-group-id', annotations: [{ id: 'annotation-id' }] };
 
       component.handleEstimateLineItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: mockWbsNode });
 
       expect(commitTakeoffSpy).toHaveBeenCalled();
-      expect(addEstimateItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode);
+      expect(saveLineItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode);
       expect(mockEstimateLineItem.annotationGroupId).toEqual('new-annotation-group-id');
     });
   })

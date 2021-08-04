@@ -129,7 +129,7 @@ export class FavoritesTakeoffComponent implements OnInit, OnDestroy {
 
   onEstimateLineItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.isAddTakeoffBusy = true;
-    this.stateService.addEstimateItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
+    this.estimateTakeoffFacade.saveLineItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
   }
 
   onCancelForm() {
