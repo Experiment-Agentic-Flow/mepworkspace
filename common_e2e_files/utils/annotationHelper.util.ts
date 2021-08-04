@@ -19,13 +19,15 @@ export class AnnotationHelper {
                 x: xStart,
                 y: yStart
             })
+            .perform().then(() => browser.actions()
             .mouseDown(protractor.Button.LEFT)
             .mouseMove(this.annotationCanvas, {
                 x: xEnd,
                 y: yEnd
             })
+            .perform().then(() => browser.actions()
             .mouseUp(protractor.Button.LEFT)
-            .perform();
+            .perform()));
 
     };
 
@@ -80,8 +82,9 @@ export class AnnotationHelper {
                     x: xCoords[i],
                     y: yCoords[i]
                 })
+                .perform().then(() => browser.actions()
                 .click(protractor.Button.LEFT)
-                .perform();
+                .perform());
 
         };
 

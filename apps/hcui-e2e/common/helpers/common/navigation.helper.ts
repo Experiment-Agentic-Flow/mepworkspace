@@ -8,12 +8,14 @@ import { EstimatesPage } from '../../../page-models/estimates/estimates.page';
 import { StateHandler } from '../../handlers/state-handler';
 import { LogonHelper } from '../authentication/logon.helper';
 import { CustomerHelper } from './customer.helper';
+import { LeftHandMenuPage } from '../../../page-models/common/left-hand-menu.page';
 
 export class NavigationHelper {
   constructor() {
     this.CompanySettingsPage = new CompanySettingsPage();
     this.EstimatesPage = new EstimatesPage();
     this.HeaderPage = new HeaderPage();
+    this.LeftHandMenuPage = new LeftHandMenuPage();
     this.LogonHelper = new LogonHelper();
     this.StateHandler = new StateHandler();
   }
@@ -21,12 +23,13 @@ export class NavigationHelper {
   CompanySettingsPage: CompanySettingsPage;
   EstimatesPage: EstimatesPage;
   HeaderPage: HeaderPage;
+  LeftHandMenuPage: LeftHandMenuPage;
   LogonHelper: LogonHelper;
   StateHandler: StateHandler;
 
   public async DirectlyTo(page: string) {
     await browser.driver.get(browser.baseUrl + page);
-    await browser.sleep(3000);
+    await browser.sleep(2000);
   }
 
   public async CompanySettings(email: string, password: string) {
@@ -56,9 +59,7 @@ export class NavigationHelper {
     await this.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     await browser.sleep(3000);
     await this.DirectlyTo(PagesResources.Customers);
-    await browser.sleep(3000);
     await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
-    await browser.sleep(3000);
   }
 
   public async EstimatesViaRegion(email: string, password: string, region: string, industry: string) {
@@ -72,8 +73,7 @@ export class NavigationHelper {
 
   public async ItemManager() {
     await this.Estimates();
-    await this.HeaderPage.ClickUserSettings();
-    await this.HeaderPage.ClickItemManagerLink();
+    await this.LeftHandMenuPage.ClickMyContentLink();
   }
 
   public async Logon() {
@@ -84,7 +84,7 @@ export class NavigationHelper {
   public async LogonToSite(email: string, password: string) {
     try {
       await this.Logon();
-      await browser.sleep(3000);
+      await browser.sleep(3500);
       await this.LogonHelper.Logon(email, password);
       await browser.sleep(5000);
     } catch (e) {

@@ -27,6 +27,7 @@ export class SearchHelper {
     async selectSourceAndSearch(searchText: string, contentSource: string): Promise<void> {
         await this.selectContentSource(contentSource);
         await new SearchPage().enterSearchText(searchText);
+        await browser.sleep(5000);
     }
 
     async selectAndTakeoff(quantity: string, rowNumber: number = 1): Promise<void> {

@@ -48,6 +48,7 @@ export class SliderPanelComponent implements OnInit {
     return this._isFooterHidden
   }
 
+  @Input('grayBackground') public grayBackground: boolean = false;
   @Input('canTrapFocus') public canTrapFocus: boolean= false;
   @Input('direction') public slideDirection: string = 'right';
   @Input('panelWidth') public panelWidth: string = '300';

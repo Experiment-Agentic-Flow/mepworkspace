@@ -10,7 +10,7 @@ import { FilterProperties } from './models/filter-properties';
 
 @Injectable()
 export class ContentDataService {
-  readonly category = 'Category';
+  readonly discipline = 'Discipline';
   readonly manufacturer = 'Manufacturer';
   readonly httpOptions = {
     headers: new HttpHeaders({
@@ -49,19 +49,19 @@ export class ContentDataService {
     const mockedFilterCategories: SearchFilterCategory[] = [
       {
         filterKey: 'manufacturers',
-        filterHeading: 'Manufacturer',
+        filterHeading: this.manufacturer,
         filterValue: 'manufacturers',
         hasChildren: true,
         id: 'manufacturer_id',
         children: await this.getAllManufacturers(),
       },
       {
-        filterKey: 'categories',
-        filterHeading: 'Category',
-        filterValue: 'categories',
+        filterKey: 'disciplines',
+        filterHeading: this.discipline,
+        filterValue: 'disciplines',
         hasChildren: true,
-        id: 'category_id',
-        children: await this.getAllCategories(),
+        id: 'discipline_id',
+        children: await this.getAllDisciplines(),
       },
     ];
     return mockedFilterCategories;
@@ -71,64 +71,70 @@ export class ContentDataService {
     return this.convertToFilterCategory(
       await this.getData().then((data) =>
         data.map((data) => {
-          return data.manufacturerName;
+          console.log(data.product);
+
+          return data.product.manufacturerName;
         })
       ),
       true
     );
   }
 
-  async getAllCategories() {
+  async getAllDisciplines() {
     return this.convertToFilterCategory(
       await this.getData().then((data) =>
         data.map((data) => {
-          return data.componentGroup;
+          return data.product.tradeDisciplines;
         })
       ),
       true
     );
   }
 
-  async getManufacturerOrCategoryFilteredList(headingsList: string[]): Promise<SearchFilterCategory[]> {
-    const categoryOrManufacturer = headingsList[0];
+  async getManufacturerOrDisciplineFilteredList(headingsList: string[]): Promise<SearchFilterCategory[]> {
+    const disciplineOrManufacturer = headingsList[0];
     const filterValue = headingsList[1];
     // return of(
-    //   this.getFilteredDataByManufacturerOrCategory(categoryOrManufacturer, filterValue).map(
+    //   this.getFilteredDataByManufacturerOrCategory(disciplineOrManufacturer, filterValue).map(
     //     (data) => data.componentGroup
     //   )
     // );
     return this.convertToFilterCategory(
-      (await this.getFilteredDataByManufacturerOrCategory(categoryOrManufacturer, filterValue)).map(
-        (data) => data.componentGroup
+      (await this.getFilteredDataByManufacturerOrDiscipline(disciplineOrManufacturer, filterValue)).map(
+        (data) => data.product.componentGroup
       ),
       true
     );
   }
 
   async getComponentGroupFilteredList(headingsList: string[]): Promise<SearchFilterCategory[]> {
-    const categoryOrManufacturer = headingsList[0];
+    const disciplineOrManufacturer = headingsList[0];
     const manufacturerOrCategoryParam = headingsList[1];
     const componentGroup = headingsList[2];
 
     return this.convertToFilterCategory(
       (
-        await this.getFilteredDataByComponentGroup(categoryOrManufacturer, manufacturerOrCategoryParam, componentGroup)
-      ).map((data) => data.productType),
+        await this.getFilteredDataByComponentGroup(
+          disciplineOrManufacturer,
+          manufacturerOrCategoryParam,
+          componentGroup
+        )
+      ).map((data) => data.product.type),
       false
     );
   }
 
   async getFilteredDataByProductType(headingsList: string[]): Promise<any> {
-    const categoryOrManufacturer = headingsList[0];
+    const disciplineOrManufacturer = headingsList[0];
     const manufacturerOrCategoryParam = headingsList[1];
     const componentGroupParam = headingsList[2];
     const productType = headingsList[3];
 
     return await this.getFilteredDataByComponentGroup(
-      categoryOrManufacturer,
+      disciplineOrManufacturer,
       manufacturerOrCategoryParam,
       componentGroupParam
-    ).then((data) => data.filter((data) => data.productType === productType));
+    ).then((data) => data.filter((data) => data.product.type === productType));
   }
 
   async getPaginatedDataByFilters(filterProperties: FilterProperties, pageIndex: number, numberOfItemsOnPage: number) {
@@ -136,10 +142,10 @@ export class ContentDataService {
     const results = await this.getData().then((data: any[]) =>
       data.filter(
         (item) =>
-          (filters.manufacturers.length === 0 ? true : filters.manufacturers.includes(item.manufacturerName)) &&
-          (!filters.category ? true : filters.category === item.componentGroup) &&
-          filters.componentGroup === item.componentGroup &&
-          filters.productType === item.productType &&
+          (filters.manufacturers.length === 0 ? true : filters.manufacturers.includes(item.product.manufacturerName)) &&
+          (!filters.discipline ? true : filters.discipline === item.product.tradeDisciplines) &&
+          filters.componentGroup === item.product.componentGroup &&
+          filters.productType === item.product.type &&
           item.contributors.stabi &&
           (!filters.diameter ? true : filters.diameter === item.contributors.stabi.data.templateAttributes.diameter1) &&
           (!filters.productSeries
@@ -162,10 +168,10 @@ export class ContentDataService {
         .filter(
           (item) =>
             (filters.manufacturers.length !== 0
-              ? filters.manufacturers.includes(item.manufacturerName)
-              : filters.category === item.componentGroup) &&
-            filters.componentGroup === item.componentGroup &&
-            filters.productType === item.productType &&
+              ? filters.manufacturers.includes(item.product.manufacturerName)
+              : filters.discipline === item.product.tradeDisciplines) &&
+            filters.componentGroup === item.product.componentGroup &&
+            filters.productType === item.product.type &&
             item.contributors.stabi
         )
         .map((item) => item.manufacturerName)
@@ -178,10 +184,10 @@ export class ContentDataService {
         .filter(
           (item) =>
             (filters.manufacturers.length !== 0
-              ? filters.manufacturers.includes(item.manufacturerName)
-              : filters.category === item.componentGroup) &&
-            filters.componentGroup === item.componentGroup &&
-            filters.productType === item.productType &&
+              ? filters.manufacturers.includes(item.product.manufacturerName)
+              : filters.discipline === item.product.tradeDisciplines) &&
+            filters.componentGroup === item.product.componentGroup &&
+            filters.productType === item.product.type &&
             item.contributors.stabi
         )
         .map((item) => item.contributors.stabi.data.templateAttributes.diameter1)
@@ -194,10 +200,10 @@ export class ContentDataService {
         .filter(
           (item) =>
             (filters.manufacturers.length !== 0
-              ? filters.manufacturers.includes(item.manufacturerName)
-              : filters.category === item.componentGroup) &&
-            filters.componentGroup === item.componentGroup &&
-            filters.productType === item.productType &&
+              ? filters.manufacturers.includes(item.product.manufacturerName)
+              : filters.discipline === item.product.tradeDisciplines) &&
+            filters.componentGroup === item.product.componentGroup &&
+            filters.productType === item.product.type &&
             item.contributors.stabi &&
             item.contributors.stabi.data.templateAttributes.productSeries
         )
@@ -205,24 +211,24 @@ export class ContentDataService {
     );
   }
 
-  private getFilteredDataByManufacturerOrCategory(categoryOrManufacturer: string, filterValue: string) {
-    if (categoryOrManufacturer === this.category) {
-      return this.getData().then((data) => data.filter((data) => data.componentGroup === filterValue)); //TODO: check if filtering is correct
+  private getFilteredDataByManufacturerOrDiscipline(disciplineOrManufacturer: string, filterValue: string) {
+    if (disciplineOrManufacturer === this.discipline) {
+      return this.getData().then((data) => data.filter((data) => data.product.tradeDisciplines === filterValue)); //TODO: check if filtering is correct
     }
-    if (categoryOrManufacturer === this.manufacturer) {
-      return this.getData().then((data) => data.filter((data) => data.manufacturerName === filterValue));
+    if (disciplineOrManufacturer === this.manufacturer) {
+      return this.getData().then((data) => data.filter((data) => data.product.manufacturerName === filterValue));
     }
   }
 
   private getFilteredDataByComponentGroup(
-    categoryOrManufacturer: string,
+    disciplineOrManufacturer: string,
     manufacturerOrCategoryParam: string,
     componentGroup: string
   ) {
-    return this.getFilteredDataByManufacturerOrCategory(
-      categoryOrManufacturer,
+    return this.getFilteredDataByManufacturerOrDiscipline(
+      disciplineOrManufacturer,
       manufacturerOrCategoryParam
-    ).then((data) => data.filter((data) => data.componentGroup === componentGroup));
+    ).then((data) => data.filter((data) => data.product.componentGroup === componentGroup));
   }
 
   private convertToFilterCategory(dataList: string[], hasChildren: boolean): SearchFilterCategory[] {

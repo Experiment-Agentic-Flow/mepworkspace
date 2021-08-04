@@ -39,7 +39,7 @@ describe('ItemQuantityComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit measureTypeChanged when onMeasureTypeChanged is called', () => {
+  it('should emit measureTypeChanged when the onMeasureTypeChanged is called', () => {
     const measureSpy = spyOn(component.measureTypeChanged, 'emit');
 
     component.onMeasureTypeChanged('test');
@@ -110,6 +110,21 @@ describe('ItemQuantityComponent', () => {
     expect(quantityEditedSpy).toHaveBeenCalledWith(0);
   });
 
+  describe('setFocus()', () => {
+    it('should call focus on the quantity input component to reset takeoff and remove annotations', () => {
+      component.quantityInput = <any>{
+        instance:{
+          focus(){}
+        }
+      }
+  
+      const quantityInputSpy = spyOn(component.quantityInput.instance, 'focus');
+      component.setFocus();
+      
+      expect(quantityInputSpy).toHaveBeenCalled();
+    });
+  });
+
   describe('onClearButtonClicked()', () => {
     it('should call clearQuantityInput() to reset takeoff and remove annotations', () => {
       const clearInputSpy = spyOn(component, 'clearQuantityInput');
@@ -119,62 +134,51 @@ describe('ItemQuantityComponent', () => {
   });
 
   describe('onValueChanged', () => {
-    it('should change quantityNumericRepresentation and quantityInput when event value is null and previous value is not null', () => {
-      const event = { value: null, previousValue: 123 };
+    it('should blank the quantity field when the value is cleared', () => {
+      const valueChangedArgs = { value: null, previousValue: 123 };
+      component.quantity.setValue = jasmine.createSpy('setValue');
+      component.onValueChanged(valueChangedArgs);
+
+      expect(component.quantity.setValue).toHaveBeenCalledWith(undefined);
+    });
+
+    it('should blank the quantity field by default when the value is 0', () => {
+      const valueChangedArgs = { value: null, previousValue: 123 };
+      component.quantity.setValue = jasmine.createSpy('setValue');
+      component.onValueChanged(valueChangedArgs);
+
+      expect(component.quantity.setValue).toHaveBeenCalledWith(undefined);
+    });
+
+    it('should change quantityNumericRepresentation when input value is changed', () => {
+      const valueChangedArgs = { value: 123 };
+
+      component.onValueChanged(valueChangedArgs);
+
+      expect(component.quantityNumericRepresentation).toEqual(123);
+    });
+
+    it('should emit the changed value when changes were by the user', () => {
+      const valueChangedArgs = { 
+        value: 123, 
+        event: {} // Set when value change is due to user event
+      };
       const emitValueSpy = spyOn(component, 'emitValue');
 
-      component.onValueChanged(event);
-
-      expect(component.quantityNumericRepresentation).toEqual(event.value);
+      component.onValueChanged(valueChangedArgs);
       expect(emitValueSpy).toHaveBeenCalled();
     });
 
-    it('should change quantityNumericRepresentation and call emitValue when input value changed', () => {
-      const event = { value: 123 };
+    it('should NOT emit the value when changes were as a result of handling internal state i.e form reset, input value changed', () => {
+      const valueChangedArgs = { 
+        value: 123, 
+        event: null
+      };
       const emitValueSpy = spyOn(component, 'emitValue');
 
-      component.onValueChanged(event);
-
-      expect(component.quantityNumericRepresentation).toEqual(event.value);
-      expect(emitValueSpy).toHaveBeenCalled();
+      component.onValueChanged(valueChangedArgs);
+      expect(emitValueSpy).not.toHaveBeenCalled();
     });
-
-
-    using.cases(
-      [null, undefined],
-      [undefined, null],
-      ["", undefined],
-      [undefined, ""],
-      [null, ""],
-      ["", null]
-    ).it('should not call emitValue when current value and previous value are falsy',
-      (currentValue: string, previousValue: string) => {
-        const event = { value: currentValue, previousValue: previousValue };
-        const emitValueSpy = spyOn(component, 'emitValue');
-
-        component.onValueChanged(event);
-
-        expect(emitValueSpy).not.toHaveBeenCalled();
-      });
-
-
-    using.cases(
-      [null, '123'],
-      [undefined, "123"],
-      ["123", undefined],
-      [undefined, "123"],
-      [null, "123"],
-      ["123", null],
-      ["123", "123"]
-    ).it('should call emitValue when current value or previous value is truthy',
-      (currentValue: string, previousValue: string) => {
-        const event = { value: currentValue, previousValue: previousValue };
-        const emitValueSpy = spyOn(component, 'emitValue');
-
-        component.onValueChanged(event);
-
-        expect(emitValueSpy).toHaveBeenCalled();
-      });
   });
 
   it('should return undefined if the form does not have a quantity key', () => {
@@ -241,7 +245,7 @@ describe('ItemQuantityComponent', () => {
     expect(quantityClearedSpy).not.toHaveBeenCalled();
   });
 
-  it('quantity field should be blank and does not have any default values', () => {
+  it('should blank the quantity field by default', () => {
     component.ngOnInit();
     component.parentId = null;
     fixture.detectChanges();
@@ -289,5 +293,4 @@ describe('ItemQuantityComponent', () => {
       });
     });
   });
-
 });
