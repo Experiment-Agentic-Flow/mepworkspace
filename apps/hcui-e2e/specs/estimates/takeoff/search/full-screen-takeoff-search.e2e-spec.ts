@@ -126,7 +126,7 @@ describe('Full screen takeoff, Search', () => {
 
         it('should commit a custom item list to audit trail', async () => {
             await browser.sleep(2000);
-            await new ItemManagerHelper().NavigateToMyContent();
+            await new NavigationHelper().NavigateToMyContent();
             await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
             await new ItemManagerHelper().CreateCustomItem(
                 CompanySettingsResources.UK_Company,
@@ -146,7 +146,7 @@ describe('Full screen takeoff, Search', () => {
             );
 
             await browser.sleep(1000);
-            await new NavigationHelper().DirectlyTo(PagesResources.Estimates)
+            await new NavigationHelper().NavigateToEstimates();
             await browser.sleep(3000);
             await new EstimatesHelper().ClickOnEstimate(testEstimate.estimateName);
             await browser.sleep(2000);
@@ -282,7 +282,7 @@ describe('Full screen takeoff, Search', () => {
 
         it('should commit a custom item list to audit trail', async () => {
             await browser.sleep(2000);
-            await new ItemManagerHelper().NavigateToMyContent();
+            await new NavigationHelper().NavigateToMyContent();
             await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
             await new ItemManagerHelper().CreateCustomItem(
                 CompanySettingsResources.Swiss_Company,
@@ -301,7 +301,7 @@ describe('Full screen takeoff, Search', () => {
                 CustomItemListsResources.CustomItemCatalogNumberInitial,
             );
             await browser.sleep(1000);
-            await new NavigationHelper().DirectlyTo(PagesResources.Estimates)
+            await new NavigationHelper().NavigateToEstimates();
             await browser.sleep(3000);
             await new EstimatesHelper().ClickOnEstimate(testEstimate.estimateName);
             await browser.sleep(2000);
@@ -437,7 +437,7 @@ describe('Full screen takeoff, Search', () => {
 
         it('should commit a custom item list to audit trail', async () => {
             await browser.sleep(2000);
-            await new ItemManagerHelper().NavigateToMyContent();
+            await new NavigationHelper().NavigateToMyContent();
             await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
             await new ItemManagerHelper().CreateCustomItem(
                 CompanySettingsResources.US_Company,
@@ -456,7 +456,7 @@ describe('Full screen takeoff, Search', () => {
                 CustomItemListsResources.CustomItemCatalogNumberInitial,
             );
             await browser.sleep(1000);
-            await new NavigationHelper().DirectlyTo(PagesResources.Estimates)
+            await new NavigationHelper().NavigateToEstimates();
             await browser.sleep(3000);
             await new EstimatesHelper().ClickOnEstimate(testEstimate.estimateName);
             await browser.sleep(2000);
@@ -464,7 +464,7 @@ describe('Full screen takeoff, Search', () => {
             await new SearchPage().clickSearchButton();
             await new SearchPage().ClickContentSourcesDropdownArrow();
             await browser.sleep(1000);
-            await new SearchPage().ClickItemLibraryContentThrid();
+            await new SearchPage().ClickItemLibraryContentThird();
             await browser.sleep(1000);
             await new SearchItemHelper().SearchAndAddTakeoffItem(CustomItemListsResources.CustomItemDescription1, 1, SearchItemUSElectrical.Quantity);
             await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed();
@@ -593,7 +593,7 @@ describe('Full screen takeoff, Search', () => {
 
         it('should commit a custom item list to audit trail', async () => {
             await browser.sleep(2000);
-            await new ItemManagerHelper().NavigateToMyContent();
+            await new NavigationHelper().NavigateToMyContent();
             await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
             await new ItemManagerHelper().CreateCustomItem(
                 CompanySettingsResources.USMech,
@@ -612,7 +612,7 @@ describe('Full screen takeoff, Search', () => {
                 CustomItemListsResources.CustomItemCatalogNumberInitial,
             );
             await browser.sleep(1000);
-            await new NavigationHelper().DirectlyTo(PagesResources.Estimates)
+            await new NavigationHelper().NavigateToEstimates();
             await browser.sleep(3000);
             await new EstimatesHelper().ClickOnEstimate(testEstimate.estimateName);
             await browser.sleep(2000);

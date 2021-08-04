@@ -10,7 +10,6 @@ import { using } from 'jasmine-test-cases';
 import { EMPTY, Observable, of } from 'rxjs';
 import { SitesComponent } from './sites.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import * as dialog from 'devextreme/ui/dialog';
 import { StateService } from '../application-services/state.service';
 
 describe('SitesComponent', () => {
@@ -100,6 +99,18 @@ describe('SitesComponent', () => {
     langChanges$: of(),
   };
 
+  const confirmationDialogStub: ConfirmationDialog = <any>{
+    deleteConfirmation()  {
+      return { afterClosed$: of(undefined)}
+    },
+    quitCreateConfirmation(){
+      return { afterClosed$: of(undefined)}
+    },
+    quitEditConfirmation(){
+      return { afterClosed$: of(undefined)}
+    },
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [DxDataGridModule, UiCommonTestDoublesModule, TranslocoTestingModule, RouterTestingModule],
@@ -109,6 +120,7 @@ describe('SitesComponent', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SitesFacade, useValue: sitesFacadeStub },
         { provide: StateService, useValue: sitesStateServiceStub },
+        { provide: ConfirmationDialog, useFactory: () => confirmationDialogStub },
       ],
     }).compileComponents();
   }));
@@ -415,121 +427,142 @@ describe('SitesComponent', () => {
     expect(createConfirmationSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('canDeactivate should return true when isFormChanged is false', () => {
-    component.isFormChanged = false;
-    fixture.detectChanges();
-
-    const result = component.canDeactivate();
-
-    expect(result).toBeTruthy();
-  });
-
-  it('canDeactivate should call closePanel when isFormChanged is false', () => {
-    component.isFormChanged = false;
-    spyOn(sitesFacadeStub, 'closePanel');
-
-    component.canDeactivate();
-
-    expect(sitesFacadeStub.closePanel).toHaveBeenCalledTimes(1);
-  });
-
-  using.cases([true], [false]).it(
-    'canDeactivate should return false when isFormChanged is true and confirmationDialog returns false',
-    fakeAsync((isEdit) => {
-      const formChanged = {
-        isChangedForm: true,
-        isEdit: isEdit,
-      };
-      component.onSiteFormChanged(formChanged);
+  describe('canDeactivate', () => {
+    it('should return true when isFormChanged is false', () => {
+      component.isFormChanged = false;
       fixture.detectChanges();
-      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-        show() {
-          return Promise.resolve(false);
-        },
-      });
-
-      const result$ = component.canDeactivate() as Observable<boolean>;
-      tick(1000);
-
-      expect(confirmSpy).toHaveBeenCalled();
-      result$.subscribe((result) => {
-        fixture.detectChanges();
-        expect(result).toBeFalsy();
-      });
-    })
-  );
-
-  using.cases([true], [false]).it(
-    'canDeactivate should return true when isFormChanged is true and confirmationDialog returns true',
-    fakeAsync((isEdit) => {
-      const formChanged = {
-        isChangedForm: true,
-        isEdit: isEdit,
-      };
-      component.onSiteFormChanged(formChanged);
-      fixture.detectChanges();
-      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-        show() {
-          return Promise.resolve(true);
-        },
-      });
-
-      const result$ = component.canDeactivate() as Observable<boolean>;
-      tick(1000);
-
-      expect(confirmSpy).toHaveBeenCalled();
-      result$.subscribe((result) => {
-        fixture.detectChanges();
-        expect(result).toBeTruthy();
-      });
-    })
-  );
-
-  using.cases([true], [false]).it(
-    'canDeactivate should call closePanel when isFormChanged is true and confirmationDialog returns true',
-    fakeAsync((isEdit) => {
-      const formChanged = {
-        isChangedForm: true,
-        isEdit: isEdit,
-      };
-      component.onSiteFormChanged(formChanged);
-      fixture.detectChanges();
-      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-        show() {
-          return Promise.resolve(true);
-        },
-      });
-      spyOn(sitesFacadeStub, 'closePanel').and.callThrough();
-
-      component.canDeactivate() as Observable<boolean>;
-      tick(1000);
-
-      expect(confirmSpy).toHaveBeenCalled();
+  
+      const result = component.canDeactivate();
+  
+      expect(result).toBeTruthy();
+    });
+  
+    it('should call closePanel when isFormChanged is false', () => {
+      component.isFormChanged = false;
+      spyOn(sitesFacadeStub, 'closePanel');
+  
+      component.canDeactivate();
+  
       expect(sitesFacadeStub.closePanel).toHaveBeenCalledTimes(1);
-    })
-  );
+    });
+  
+    using.cases([true], [false]).it(
+      'should return false when isFormChanged is true and confirmationDialog returns false',
+      fakeAsync((isEdit) => {
+        const formChanged = {
+          isChangedForm: true,
+          isEdit: isEdit,
+        };
+        const confirmationDialog = TestBed.inject(ConfirmationDialog);
+        component.onSiteFormChanged(formChanged);
+        fixture.detectChanges();
+        let confirmSpy;
+        if (isEdit){
+          confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({afterClosed$: of(false)});
+         }
+         else{
+          confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(false)});
+         }
+  
+        const result$ = component.canDeactivate() as Observable<boolean>;
+        tick(1000);
+  
+        expect(confirmSpy).toHaveBeenCalled();
+        result$.subscribe((result) => {
+          fixture.detectChanges();
+          expect(result).toBeFalsy();
+        });
+      })
+    );
+  
+    using.cases([true], [false]).it(
+      'should return true when isFormChanged is true and confirmationDialog returns true',
+      fakeAsync((isEdit) => {
+        const formChanged = {
+          isChangedForm: true,
+          isEdit: isEdit,
+        };
+        const confirmationDialog = TestBed.inject(ConfirmationDialog);
+        component.onSiteFormChanged(formChanged);
+        fixture.detectChanges();
+        
+        let confirmSpy;
+        if (isEdit){
+          confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({afterClosed$: of(true)});
+         }
+         else{
+          confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(true)});
+         }
+        
+  
+        const result$ = component.canDeactivate() as Observable<boolean>;
+        tick(1000);
+  
+        expect(confirmSpy).toHaveBeenCalled();
+        result$.subscribe((result) => {
+          fixture.detectChanges();
+          expect(result).toBeTruthy();
+        });
+      })
+    );
+  
+    using.cases([true], [false]).it(
+      'should call closePanel when isFormChanged is true and confirmationDialog returns true',
+      fakeAsync((isEdit) => {
+        const formChanged = {
+          isChangedForm: true,
+          isEdit: isEdit,
+        };
+        const confirmationDialog = TestBed.inject(ConfirmationDialog);
+        component.onSiteFormChanged(formChanged);
+        fixture.detectChanges();
+  
+        let confirmSpy;
+        if (isEdit){
+          confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({afterClosed$: of(true)});
+         }
+         else{
+          confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(true)});
+         }
+        spyOn(sitesFacadeStub, 'closePanel').and.callThrough();
+  
+        component.canDeactivate() as Observable<boolean>;
+        tick(1000);
+  
+        expect(confirmSpy).toHaveBeenCalled();
+        expect(sitesFacadeStub.closePanel).toHaveBeenCalledTimes(1);
+      })
+    );
+  
+    using.cases([true], [false]).it(
+      'should not call closePanel when isFormChanged is true and confirmationDialog returns false',
+      fakeAsync((isEdit) => {
+        const formChanged = {
+          isChangedForm: true,
+          isEdit: isEdit,
+        };
+        const confirmationDialog = TestBed.inject(ConfirmationDialog);
+        component.onSiteFormChanged(formChanged);
+        fixture.detectChanges();
+  
+        let confirmSpy;
+        if (isEdit){
+          confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({afterClosed$: of(false)});
+         }
+         else{
+          confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(false)});
+         }
+  
+        spyOn(sitesFacadeStub, 'closePanel').and.callThrough();
+  
+        component.canDeactivate() as Observable<boolean>;
+        tick(1000);
+  
+        expect(confirmSpy).toHaveBeenCalled();
+        expect(sitesFacadeStub.closePanel).toHaveBeenCalledTimes(0);
+      })
+    );
+  });
 
-  using.cases([true], [false]).it(
-    'canDeactivate should not call closePanel when isFormChanged is true and confirmationDialog returns false',
-    fakeAsync((isEdit) => {
-      const formChanged = {
-        isChangedForm: true,
-        isEdit: isEdit,
-      };
-      component.onSiteFormChanged(formChanged);
-      fixture.detectChanges();
-      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-        show() {
-          return Promise.resolve(false);
-        },
-      });
-      spyOn(sitesFacadeStub, 'closePanel').and.callThrough();
-
-      component.canDeactivate() as Observable<boolean>;
-      tick(1000);
-
-      expect(confirmSpy).toHaveBeenCalled();
-      expect(sitesFacadeStub.closePanel).toHaveBeenCalledTimes(0);
-    })
-  );
+ 
 });

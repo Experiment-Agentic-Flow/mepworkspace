@@ -22,7 +22,7 @@ export class LaborPage {
   TotalLaborCostInFooter = element(by.css('[class="closeout-footer-labor"]')).element(by.css('[class="closeout-footer-value"]'));
   TotalLaborHoursInFooter = element.all(by.css('[class="total-value"]')).get(0);
   ProjectTotalInFooter = element.all(by.css('[class="total-value"]')).get(1);
-  allCardsOnLaborTab = element(by.id('main-content')).element(by.className('row')).all(by.css('[class^="card-body"]'));
+  allCardsOnLaborTab = element(by.id('estimateCloseout')).element(by.className('row')).all(by.css('[class^="card-body"]'));
 
   async getHours(requiredCard: Cards): Promise<string> {
     let hours;
