@@ -3,7 +3,7 @@ import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature
 import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, takeWhile } from 'rxjs/operators';
-import { FavoritesService, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { ActiveArea, AreaType, FavoritesService, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { 
   MEPGridComponent, 
   MEPGridOptions, 
@@ -42,6 +42,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   contentSearchOptions = new ContentSearchOptions();
   menuItemDisabled$ = new BehaviorSubject(true);
   addItemsDisabled$ = new BehaviorSubject(true);
+  activeArea: ActiveArea;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -51,6 +52,8 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     private route: ActivatedRoute,
     private favoritesService: FavoritesService
   ) {
+    this.activeArea = { id: '', isItemList: false, type: AreaType.FavoriteItems };
+    this.itemManagerFacade.setSelectedArea(this.activeArea);
     this.configureGridOptions();
     this.clearSelectedItem(true);
 
@@ -118,7 +121,6 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
         disableItem$: this.addItemsDisabled$,
       })
     ] as MEPToolbarItem[];
-   
   }
  
   getRemoveItemTooltip(): string {
