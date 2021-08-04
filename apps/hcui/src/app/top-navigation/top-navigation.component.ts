@@ -1,9 +1,7 @@
 import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
-import { NavigationStart, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { TopBarElements } from '@hcworkspace/data-models/estimate-models';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
-import { filter, map, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { NavigationService } from '../services/navigation.service';
 import { ProductSetupService } from '../services/product-setup.service';
 
@@ -29,44 +27,23 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
   alive = true;
   menuItems$: Observable<{ text: string; link: string; dataTest: string }[]>;
   userName$: Observable<string>;
-  headerIcon$: Observable<string>;
+  headerIcon: string;
 
   @Output()
   hamburgerButtonIsClicked: EventEmitter<any> = new EventEmitter();
 
   constructor(
     private router: Router,
-    private customerFacade: CustomerFacade,
     private productSetup: ProductSetupService,
     public navigationService: NavigationService,
   ) {
     this.topBarElements = this.defaultTopBarElements;
-    this.router.events
-      .pipe(
-        takeWhile(() => this.alive),
-        filter((event) => event instanceof NavigationStart),
-        map((event: NavigationStart) => event),
-        withLatestFrom(customerFacade.sku$)
-      )
-      .subscribe(([navEvent, sku]) => {
-        if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
-          this.productSetup.setGenericPage();
-        } else {
-          const product = this.productSetup.getProduct(sku);
-          this.productSetup.setFavicon(product);
-        }
-      });
 
     this.menuItems$ = navigationService.menuItems$;
   }
 
   ngOnInit(): void {
-    this.headerIcon$ = this.customerFacade.sku$.pipe(
-      map(sku => {
-        const product = this.productSetup.getProduct(sku);
-        return this.productSetup.getHeaderIcon(product, false);
-      })
-    );
+    this.headerIcon =  this.productSetup.getHeaderIcon(false);
   }
 
   toggleSidebar() {

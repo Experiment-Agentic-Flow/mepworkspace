@@ -242,7 +242,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   onSavingWbs(event: { changes?: any[] }) {
     //the insert case handles both creation of a new node and reactivation of an existing deleted node
     if (event.changes[0].type === 'insert') {
-      const nodeName = event.changes[0].data.nodeName;
+      const nodeName = event.changes[0].data.nodeName.trim();
       const nodeMarkedForDeleteIndex = this.nodesToBeDeleted.findIndex((node) => node.nodeName === nodeName);
 
       if (nodeMarkedForDeleteIndex !== -1) {

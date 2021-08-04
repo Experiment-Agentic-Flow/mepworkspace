@@ -163,7 +163,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         const expectedTotal = '£84.01';
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
-            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKCompany);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKMech);
             await browser.sleep(10000);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo('/estimate-takeoff');
@@ -270,7 +270,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new ItemManagerHelper().DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
             await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         });
-    }); 
+    });
 
     describe('US Electrical Company - WBS - Summary grouping and closeout breakdown factoring items tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'WBSGroupingItemsTests', 'WBSGroupingItemsTests');
@@ -391,126 +391,126 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new ItemManagerHelper().DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
             await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         });
-    }); 
-
-        describe('US Mechanical Company - WBS - Summary grouping and closeout breakdown factoring items tests', () => {
-            const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'WBSGroupingItemsTests', 'WBSGroupingItemsTests');
-            const expectedHours = '27.316';
-            const expectedTotal = '$1,864.68';
-            beforeAll(async () => {
-                await new NavigationHelper().DirectlyTo(PagesResources.Customers);
-                await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
-                await browser.sleep(3500);
-                await new EstimatesHelper().createNewEstimate(testEstimate);
-                await new NavigationHelper().DirectlyTo('/estimate-takeoff');
-                await browser.sleep(2000);
-                await new CreateCustomItemHelper().createAndTakeoffCustomItem(USMechWBSCustomItem);
-                await new CreateCustomItemHelper().createAndTakeoffCustomItem(USMechWBSCustomItem2);
-                await browser.sleep(2000);
-                await new EstimateTakeoffPage().clickSearchButton();
-                await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, SearchItemUSMechanical_WithWBS.ItemDescription, SearchItemUSMechanical_WithWBS.Quantity, SearchItemUSMechanical_WithWBS.WorkBreakdown, SearchItemUSMechanical_WithWBS.Size);
-                await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, SearchItemUSMechanical_WithWBS1.ItemDescription, SearchItemUSMechanical_WithWBS1.Quantity, SearchItemUSMechanical_WithWBS1.WorkBreakdown, SearchItemUSMechanical_WithWBS1.Size);
-                await browser.sleep(2000);
-                await new ItemManagerHelper().NavigateToMyContent();
-                await new ItemManagerHelper().DeleteAllItemListsDisplayed();
-                await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
-                await new ItemManagerHelper().CreateCustomItem(
-                    CompanySettingsResources.USMech,
-                    CustomItemListsResources.CustomItemDescription1,
-                    CustomItemListsResources.Price,
-                    CustomItemListsResources.Labor,
-                    CustomItemListsResources.PriceLaborUnit,
-                    CustomItemListsResources.SizeOne,
-                    CustomItemListsResources.SizeTwo,
-                    CustomItemListsResources.SizeThree,
-                    CustomItemListsResources.Material,
-                    CustomItemListsResources.ItemType,
-                    CustomItemListsResources.Manufacturer,
-                    CustomItemListsResources.LengthBased,
-                    CustomItemListsResources.CustomItemList2,
-                    CustomItemListsResources.CustomItemCatalogNumberInitial
-                );
-                await browser.sleep(1000);
-                await new NavigationHelper().DirectlyTo(PagesResources.Estimates);
-                await browser.sleep(3000);
-                await new EstimatesHelper().ClickOnEstimate(testEstimate.estimateName);
-                await browser.sleep(2000);
-                await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.ItemLibray, CustomItemListsResources.CustomItemDescription1, SearchItemUSMechanical_WithWBS.Quantity, SearchItemUSMechanical_WithWBS.WorkBreakdown);
-                await new NavigationHelper().DirectlyTo(PagesResources.Summary);
-                await browser.sleep(2000);
-                await new AddGroupingContainerPage().groupByColumn(SummaryGroupByColumns.WorkBreakdown);
-            });
-    
-            it('should display correct number of group header rows when grouped by a column', async () => {
-                await browser.sleep(2500);
-                expect(await new SummaryPage().gridUSMechanical.getNumberOfAllGroupHeaderRows()).toEqual(2);
-            });
-    
-            it('should display correct column values for group header row when grouped by a column - group1', async () => {
-                expect(await new SummaryPage().gridUSMechanical.getCellValuesForGroupHeaderRow(USMechGroupedByWBSDBGroup1.Group)).toEqual(
-                    ['', '', USMechGroupedByWBSDBGroup1.Group, USMechGroupedByWBSDBGroup1.TotalPrice, USMechGroupedByWBSDBGroup1.TotalLabor]);
-            });
-    
-            it('should display correct grouped data rows when grouped by a column - group1 - LineItems', async () => {
-                await new SummaryPage().gridUSMechanical.expandGroups(USMechGroupedByWBSDBGroup1.Group);
-                expect(await new SummaryPage().gridUSMechanical.getNumberOfAllDataRows()).toEqual(2);
-                expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(1, SummaryGroupByColumns.WorkBreakdown)).toEqual(Object.values(USMechGroupedByWBSDBItem1).slice(0, 15));
-                expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(2, SummaryGroupByColumns.WorkBreakdown)).toEqual(Object.values(USMechGroupedByWBSDBItem2).slice(0, 15));
-                await new SummaryPage().gridUSMechanical.collapseGroups(USMechGroupedByWBSDBGroup1.Group);
-            });
-    
-            it('should display correct column values for group header row when grouped by a column - group2', async () => {
-                expect(await new SummaryPage().gridUSMechanical.getCellValuesForGroupHeaderRow(USMechGroupedByWBSDBGroup2.Group)).toEqual(
-                    ['', '', USMechGroupedByWBSDBGroup2.Group, USMechGroupedByWBSDBGroup2.TotalPrice, USMechGroupedByWBSDBGroup2.TotalLabor]);
-            });
-    
-            it('should display correct grouped data rows when grouped by a column - group2', async () => {
-                await new SummaryPage().gridUSMechanical.expandGroups(USMechGroupedByWBSDBGroup2.Group);
-                expect(await new SummaryPage().gridUSMechanical.getNumberOfAllDataRows()).toEqual(3);
-                expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(1, SummaryGroupByColumns.WorkBreakdown)).toEqual(Object.values(USMechGroupedByWBSDBItem3).slice(0, 15));
-                expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(2, SummaryGroupByColumns.WorkBreakdown)).toEqual(Object.values(USMechGroupedByWBSDBItem4).slice(0, 15));
-                expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(3, SummaryGroupByColumns.WorkBreakdown)).toEqual(Object.values(USMechGroupedByWBSDBItem5).slice(0, 15));
-                await new SummaryPage().gridUSMechanical.collapseGroups(USMechGroupedByWBSDBGroup2.Group);
-            });
-    
-            it('should display correct total price on the footer of the summary page', async () => {
-                expect(await new SummaryPage().getFooterPriceTotal()).toEqual('$1,864.68');
-            });
-    
-            it('should display correct total labor on the footer of the summary page', async () => {
-                expect(await new SummaryPage().getFooterLaborTotal()).toEqual('27.316');
-            });
-    
-            it('Verify Initial Hours and Total Global Hours in Breakdown Factoring Page', async () => {
-                await new NavigationHelper().DirectlyTo(PagesResources.Closeout);
-                await new LaborPage().ClickBreakdownFactoringStartButton();
-                await browser.sleep(1000);
-                expect(await new BreakdownFactoringPage().globalFactorGrid.getAllCellValuesForRow(0)).toEqual([expectedHours, '1.000', '0.000', expectedHours]);
-                expect(await new CloseoutPage().getTotalLaborHours()).toEqual(expectedHours);
-                expect(await new CloseoutPage().getEstimateTotal()).toEqual(expectedTotal);
-            });
-    
-            it('Verify able to define breakdown by work breakdown and values based on nodes are displayed correctly', async () => {
-                await new BreakdownFactoringPage().ClickAddABreakdownButton();
-                await browser.sleep(2000);
-                await new BreakdownFactoringPage().SelectWBSBreakdownFromBreakdownDropdown();
-                await browser.sleep(3000);
-                expect(await new BreakdownFactoringPage().wbsBreakdownGridUSMechanical.getValueInGridCell(0, WBSBreakdownUSMechanicalGridColumns.InitialHours)).toEqual('15.741');
-                expect(await new BreakdownFactoringPage().wbsBreakdownGridUSMechanical.getValueInGridCell(0, WBSBreakdownUSMechanicalGridColumns.TotalWorkBreakdownHours)).toEqual('15.741');
-                expect(await new BreakdownFactoringPage().wbsBreakdownGridUSMechanical.getValueInGridCell(1, WBSBreakdownUSMechanicalGridColumns.InitialHours)).toEqual('11.575');
-                expect(await new BreakdownFactoringPage().wbsBreakdownGridUSMechanical.getValueInGridCell(1, WBSBreakdownUSMechanicalGridColumns.TotalWorkBreakdownHours)).toEqual('11.575');
-                await new CloseoutPage().clickLaborTab();
-            });
-    
-            afterAll(async () => {
-                await new NavigationHelper().DirectlyTo('/estimate-takeoff');
-                await new EstimateTakeoffPage().clickCustomItemButton();
-                await new CreateAndAddTakeoffItemPage().clickCreateItemButton();
-                await new CreateAndAddTakeoffItemPage().clickWorkBreakdownInputBox();
-                await new ManageWbsPage().clickManageWorkBreakdown();
-                await new ManageWbsPage().deleteSelectedNodes([USWBSCustomItem1.WorkBreakdown, USWBSCustomItem2.WorkBreakdown]);
-                await new ItemManagerHelper().DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
-                await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
-            });
-        });    
     });
+
+    describe('US Mechanical Company - WBS - Summary grouping and closeout breakdown factoring items tests', () => {
+        const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'WBSGroupingItemsTests', 'WBSGroupingItemsTests');
+        const expectedHours = '27.316';
+        const expectedTotal = '$1,864.68';
+        beforeAll(async () => {
+            await new NavigationHelper().DirectlyTo(PagesResources.Customers);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
+            await browser.sleep(3500);
+            await new EstimatesHelper().createNewEstimate(testEstimate);
+            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await browser.sleep(2000);
+            await new CreateCustomItemHelper().createAndTakeoffCustomItem(USMechWBSCustomItem);
+            await new CreateCustomItemHelper().createAndTakeoffCustomItem(USMechWBSCustomItem2);
+            await browser.sleep(2000);
+            await new EstimateTakeoffPage().clickSearchButton();
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, SearchItemUSMechanical_WithWBS.ItemDescription, SearchItemUSMechanical_WithWBS.Quantity, SearchItemUSMechanical_WithWBS.WorkBreakdown, SearchItemUSMechanical_WithWBS.Size);
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, SearchItemUSMechanical_WithWBS1.ItemDescription, SearchItemUSMechanical_WithWBS1.Quantity, SearchItemUSMechanical_WithWBS1.WorkBreakdown, SearchItemUSMechanical_WithWBS1.Size);
+            await browser.sleep(2000);
+            await new ItemManagerHelper().NavigateToMyContent();
+            await new ItemManagerHelper().DeleteAllItemListsDisplayed();
+            await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
+            await new ItemManagerHelper().CreateCustomItem(
+                CompanySettingsResources.USMech,
+                CustomItemListsResources.CustomItemDescription1,
+                CustomItemListsResources.Price,
+                CustomItemListsResources.Labor,
+                CustomItemListsResources.PriceLaborUnit,
+                CustomItemListsResources.SizeOne,
+                CustomItemListsResources.SizeTwo,
+                CustomItemListsResources.SizeThree,
+                CustomItemListsResources.Material,
+                CustomItemListsResources.ItemType,
+                CustomItemListsResources.Manufacturer,
+                CustomItemListsResources.LengthBased,
+                CustomItemListsResources.CustomItemList2,
+                CustomItemListsResources.CustomItemCatalogNumberInitial
+            );
+            await browser.sleep(1000);
+            await new NavigationHelper().DirectlyTo(PagesResources.Estimates);
+            await browser.sleep(3000);
+            await new EstimatesHelper().ClickOnEstimate(testEstimate.estimateName);
+            await browser.sleep(2000);
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.ItemLibray, CustomItemListsResources.CustomItemDescription1, SearchItemUSMechanical_WithWBS.Quantity, SearchItemUSMechanical_WithWBS.WorkBreakdown);
+            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await browser.sleep(2000);
+            await new AddGroupingContainerPage().groupByColumn(SummaryGroupByColumns.WorkBreakdown);
+        });
+
+        it('should display correct number of group header rows when grouped by a column', async () => {
+            await browser.sleep(2500);
+            expect(await new SummaryPage().gridUSMechanical.getNumberOfAllGroupHeaderRows()).toEqual(2);
+        });
+
+        it('should display correct column values for group header row when grouped by a column - group1', async () => {
+            expect(await new SummaryPage().gridUSMechanical.getCellValuesForGroupHeaderRow(USMechGroupedByWBSDBGroup1.Group)).toEqual(
+                ['', '', USMechGroupedByWBSDBGroup1.Group, USMechGroupedByWBSDBGroup1.TotalPrice, USMechGroupedByWBSDBGroup1.TotalLabor]);
+        });
+
+        it('should display correct grouped data rows when grouped by a column - group1 - LineItems', async () => {
+            await new SummaryPage().gridUSMechanical.expandGroups(USMechGroupedByWBSDBGroup1.Group);
+            expect(await new SummaryPage().gridUSMechanical.getNumberOfAllDataRows()).toEqual(2);
+            expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(1, SummaryGroupByColumns.WorkBreakdown)).toEqual(Object.values(USMechGroupedByWBSDBItem1).slice(0, 15));
+            expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(2, SummaryGroupByColumns.WorkBreakdown)).toEqual(Object.values(USMechGroupedByWBSDBItem2).slice(0, 15));
+            await new SummaryPage().gridUSMechanical.collapseGroups(USMechGroupedByWBSDBGroup1.Group);
+        });
+
+        it('should display correct column values for group header row when grouped by a column - group2', async () => {
+            expect(await new SummaryPage().gridUSMechanical.getCellValuesForGroupHeaderRow(USMechGroupedByWBSDBGroup2.Group)).toEqual(
+                ['', '', USMechGroupedByWBSDBGroup2.Group, USMechGroupedByWBSDBGroup2.TotalPrice, USMechGroupedByWBSDBGroup2.TotalLabor]);
+        });
+
+        it('should display correct grouped data rows when grouped by a column - group2', async () => {
+            await new SummaryPage().gridUSMechanical.expandGroups(USMechGroupedByWBSDBGroup2.Group);
+            expect(await new SummaryPage().gridUSMechanical.getNumberOfAllDataRows()).toEqual(3);
+            expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(1, SummaryGroupByColumns.WorkBreakdown)).toEqual(Object.values(USMechGroupedByWBSDBItem3).slice(0, 15));
+            expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(2, SummaryGroupByColumns.WorkBreakdown)).toEqual(Object.values(USMechGroupedByWBSDBItem4).slice(0, 15));
+            expect(await new SummaryPage().gridUSMechanical.getAllCellValuesForGroupedRow(3, SummaryGroupByColumns.WorkBreakdown)).toEqual(Object.values(USMechGroupedByWBSDBItem5).slice(0, 15));
+            await new SummaryPage().gridUSMechanical.collapseGroups(USMechGroupedByWBSDBGroup2.Group);
+        });
+
+        it('should display correct total price on the footer of the summary page', async () => {
+            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('$1,864.68');
+        });
+
+        it('should display correct total labor on the footer of the summary page', async () => {
+            expect(await new SummaryPage().getFooterLaborTotal()).toEqual('27.316');
+        });
+
+        it('Verify Initial Hours and Total Global Hours in Breakdown Factoring Page', async () => {
+            await new NavigationHelper().DirectlyTo(PagesResources.Closeout);
+            await new LaborPage().ClickBreakdownFactoringStartButton();
+            await browser.sleep(1000);
+            expect(await new BreakdownFactoringPage().globalFactorGrid.getAllCellValuesForRow(0)).toEqual([expectedHours, '1.000', '0.000', expectedHours]);
+            expect(await new CloseoutPage().getTotalLaborHours()).toEqual(expectedHours);
+            expect(await new CloseoutPage().getEstimateTotal()).toEqual(expectedTotal);
+        });
+
+        it('Verify able to define breakdown by work breakdown and values based on nodes are displayed correctly', async () => {
+            await new BreakdownFactoringPage().ClickAddABreakdownButton();
+            await browser.sleep(2000);
+            await new BreakdownFactoringPage().SelectWBSBreakdownFromBreakdownDropdown();
+            await browser.sleep(3000);
+            expect(await new BreakdownFactoringPage().wbsBreakdownGridUSMechanical.getValueInGridCell(0, WBSBreakdownUSMechanicalGridColumns.InitialHours)).toEqual('15.741');
+            expect(await new BreakdownFactoringPage().wbsBreakdownGridUSMechanical.getValueInGridCell(0, WBSBreakdownUSMechanicalGridColumns.TotalWorkBreakdownHours)).toEqual('15.741');
+            expect(await new BreakdownFactoringPage().wbsBreakdownGridUSMechanical.getValueInGridCell(1, WBSBreakdownUSMechanicalGridColumns.InitialHours)).toEqual('11.575');
+            expect(await new BreakdownFactoringPage().wbsBreakdownGridUSMechanical.getValueInGridCell(1, WBSBreakdownUSMechanicalGridColumns.TotalWorkBreakdownHours)).toEqual('11.575');
+            await new CloseoutPage().clickLaborTab();
+        });
+
+        afterAll(async () => {
+            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new EstimateTakeoffPage().clickCustomItemButton();
+            await new CreateAndAddTakeoffItemPage().clickCreateItemButton();
+            await new CreateAndAddTakeoffItemPage().clickWorkBreakdownInputBox();
+            await new ManageWbsPage().clickManageWorkBreakdown();
+            await new ManageWbsPage().deleteSelectedNodes([USWBSCustomItem1.WorkBreakdown, USWBSCustomItem2.WorkBreakdown]);
+            await new ItemManagerHelper().DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+        });
+    });
+});

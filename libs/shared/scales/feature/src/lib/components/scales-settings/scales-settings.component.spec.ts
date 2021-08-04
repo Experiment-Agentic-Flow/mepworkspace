@@ -3,6 +3,11 @@ import { of } from 'rxjs/internal/observable/of';
 import { ScalesSettingsComponent } from './scales-settings.component';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.config';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import DataSource from 'devextreme/data/data_source';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MockComponent } from 'ng-mocks';
+import { By } from '@angular/platform-browser';
 
 describe('ScalesComponent', () => {
   let component: ScalesSettingsComponent;
@@ -42,10 +47,12 @@ describe('ScalesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ScalesSettingsComponent],
+      imports: [TranslocoTestingModule],
+      declarations: [ScalesSettingsComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: ScalesFacade, useFactory: () => scalesFacadetub },
-        { provide: ScalesSettingsGridConfig, useFactory: () => scalesGridConfigMock }
+        { provide: ScalesSettingsGridConfig, useFactory: () => scalesGridConfigMock },
+        { provide: TranslocoService },
       ]
     })
       .compileComponents();
@@ -105,6 +112,29 @@ describe('ScalesComponent', () => {
     fixture.detectChanges();
     scalesFacade.scales$.subscribe(data => {
       expect(component.gridOptions.dataSource).toEqual(data);
+    });
+  });
+
+  describe('onToolbarPreparing', () => {
+    it('should add the search panel to the beginning of the toolbar', () => {
+      const fixture = TestBed.createComponent(ScalesSettingsComponent);
+      const component = fixture.componentInstance;
+
+      component.gridOptions.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [{ id: 132557, name: '1/39 = 1', screenLength: 1, screenLengthUoM: 'Inches', drawingLength: 5, drawingUoM: 'Meters', category: 'Metric' }],
+        },
+      });
+      fixture.detectChanges();
+
+      const args = { toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }] } };
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      mepGrid.gridOptions.onToolbarPreparing(args);
+      fixture.detectChanges();
+      expect(args.toolbarOptions.items[2]).toEqual({ location: 'before', name: 'searchPanel' });
     });
   });
 
