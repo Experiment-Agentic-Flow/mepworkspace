@@ -1,15 +1,16 @@
 import { browser } from 'protractor/built';
+import { CustomerHelper } from '../../../common/helpers/common/customer.helper';
 import { NavigationHelper } from '../../../common/helpers/common/navigation.helper';
 import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-manager.helper';
 import { ModalHelper } from '../../../common/helpers/item-manager/modal.helper';
 import * as commonResources from '../../../common/resources/common.resources.json';
 import * as itemManagerResources from '../../../common/resources/item-manager/item-manager.resources.json';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
-import { HeaderPage } from '../../../page-models/common/header.page';
 import { ItemLibraryPage } from '../../../page-models/item-manager/item-library/item-library.page';
 import { ModalPage } from '../../../page-models/item-manager/modal.page';
 
 describe('Add Folder', () => {
+  const _customerHelper = new CustomerHelper();
   const _itemLibraryPage = new ItemLibraryPage();
   const _itemManagerHelper = new ItemManagerHelper();
   const _modalPage = new ModalPage();
@@ -17,15 +18,15 @@ describe('Add Folder', () => {
   const _navigationHelper = new NavigationHelper();
 
   beforeAll(async () => {
-    if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
-      await _navigationHelper.NavigateToMyContent();
+    if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
+      await _navigationHelper.ItemManager();
     } else {
       await _navigationHelper.NavigateToMyContent();
     }
   });
 
   beforeEach(async () => {
-    await new ItemManagerHelper().DisplayAddNewFolderModal();
+    await _itemManagerHelper.DisplayAddNewFolderModal();
     await browser.sleep(500);
   });
 
@@ -35,7 +36,6 @@ describe('Add Folder', () => {
   });
 
   afterAll(async () => {
-    await _itemManagerHelper.Cleanup();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
@@ -57,7 +57,7 @@ describe('Add Folder', () => {
   });
 
   describe('Add Folder - Folder Name Scenarios', () => {
-    afterEach(async () => {      
+    afterEach(async () => {
       await _itemManagerHelper.Cleanup();
       await _navigationHelper.NavigateToMyContent();
     });

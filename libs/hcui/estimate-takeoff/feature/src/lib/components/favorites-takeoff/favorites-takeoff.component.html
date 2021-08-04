@@ -26,6 +26,7 @@
     (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
     [userId]="userId"
     [sizes]="sizes$ | async"
+    (sizeChanged)="onSizeChanged($event)"
   ></mep-takeoff-add-item>
 
   <mep-manage-work-breakdowns

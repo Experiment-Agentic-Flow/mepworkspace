@@ -22,6 +22,7 @@ import { CustomItemPage } from '../../../page-models/item-manager/item-library/c
 import { ItemManagerPage } from '../../../page-models/item-manager/item-manager.page';
 import { ModalPage } from '../../../page-models/item-manager/modal.page';
 import { EstimatesHelper } from '../estimates/estimates.helper';
+import { LeftHandMenuPage } from '../../../page-models/common/left-hand-menu.page';
 
 export class ItemManagerHelper {
   constructor() {
@@ -33,6 +34,7 @@ export class ItemManagerHelper {
     this.GraphicalTakeoffPage = new GraphicalTakeoffPage();
     this.HeaderPage = new HeaderPage();
     this.ItemManagerPage = new ItemManagerPage();
+    this.LeftHandMenuPage = new LeftHandMenuPage();
     this.ModalHelper = new ModalHelper();
     this.ModalPage = new ModalPage();
     this.NavigationHelper = new NavigationHelper();
@@ -50,6 +52,7 @@ export class ItemManagerHelper {
   GraphicalTakeoffPage: GraphicalTakeoffPage;
   HeaderPage: HeaderPage;
   ItemManagerPage: ItemManagerPage;
+  LeftHandMenuPage: LeftHandMenuPage;
   ModalHelper: ModalHelper;
   ModalPage: ModalPage;
   NavigationHelper: NavigationHelper;
@@ -140,7 +143,10 @@ export class ItemManagerHelper {
       await this.DrawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
     }
 
-    await this.NavigationHelper.NavigateToTakeoff();
+    graphical
+      ? await this.LeftHandMenuPage.ClickTakeoffLink()
+      : await this.LeftHandMenuPage.ClickTakeoffLink('fullScreen');
+
     if (graphical === CustomItemListsResources.Graphical) {
       switch (company) {
         case CompanySettingsResources.UKMech:
@@ -183,6 +189,7 @@ export class ItemManagerHelper {
     await browser.sleep(500);
     await this.CustomItemPage.ClickCreateItemButton();
     await browser.sleep(500);
+
     await this.EnterDataInCreateEditCustomItem(
       Region,
       ItemDescription,
@@ -457,7 +464,7 @@ export class ItemManagerHelper {
     
     await this.NavigateToMyContent();
     await browser.sleep(500);
-    await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('Folder5');    
+    await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('Folder5');
     await browser.sleep(1000);
 
     await this.CreateCustomItem(
@@ -612,7 +619,7 @@ export class ItemManagerHelper {
     graphical == null
       ? await this.CreateAnyEstimate(company, _estimate)
       : await this.CreateAnyEstimate(company, _estimate, graphical);
-    
+
     await browser.sleep(500);
     await this.NewGraphicalTakeoffPage.ClickLibraryIcon();
     await this.NewGraphicalTakeoffPage.ClickContentSource();
@@ -644,8 +651,11 @@ export class ItemManagerHelper {
 
   public async EditItem(region, initialData, editedData) {
     await this.NavigateToMyContent();
+    await browser.sleep(500);
     await this.DisplayAddNewItemListModal();
+    await browser.sleep(500);
     await this.ModalHelper.AddNewItemList(CustomItemListsResources.CustomItemList1);
+    await browser.sleep(500);
 
     // add initial data
     await this.CreateCustomItem(
@@ -688,7 +698,7 @@ export class ItemManagerHelper {
       null,
       editedData[1]
     );
-    
+
     await browser.sleep(500);
     await this.CustomItemPage.ClickSaveButton();
     await browser.sleep(500);
@@ -711,52 +721,31 @@ export class ItemManagerHelper {
     CatalogNumber?
   ) {
     await this.CustomItemPage.EnterValueInItemDescriptionTextbox(ItemDescription);
+    await browser.sleep(500);
     if (CatalogNumber != null) {
       await this.CustomItemPage.EnterValueInCatalogNumber(CatalogNumber);
     }
+    await browser.sleep(500);
     await this.CustomItemPage.EnterValueInPriceTextbox(Price);
+    await browser.sleep(500);
     await this.CustomItemPage.EnterValueInLaborTextbox(Labor);
+    await browser.sleep(500);
     await this.CustomItemPage.EnterValueInPriceLaborUnitTextbox(PriceLaborUnit);
-
-    switch (Region) {
-      case CompanySettingsResources.USMech:
-      case CompanySettingsResources.USElec:
-      case CompanySettingsResources.CAMech:
-      case CompanySettingsResources.CAElec:
-      case CompanySettingsResources.UKMech:
-      case CompanySettingsResources.UKElec:
-        await this.CustomItemPage.EnterValueInSizeOneTextbox(SizeOne);
-        await this.CustomItemPage.EnterValueInSizeTwoTextbox(SizeTwo);
-        await this.CustomItemPage.EnterValueInSizeThreeTextbox(SizeThree);
-        break;
-      default:
-        break;
-    }
-
-    switch (Region) {
-      case CompanySettingsResources.USMech:
-      case CompanySettingsResources.CAMech:
-        await this.CustomItemPage.EnterValueInMaterialTextbox(Material);
-        break;
-      default:
-        break;
-    }
-
-    switch (Region) {
-      case CompanySettingsResources.USMech:
-      case CompanySettingsResources.USElec:
-      case CompanySettingsResources.CAMech:
-      case CompanySettingsResources.CAElec:
-      case CompanySettingsResources.UKMech:
-      case CompanySettingsResources.UKElec:
-        await this.CustomItemPage.EnterValueInItemTypeTextbox(ItemType);
-        break;
-      default:
-        break;
-    }
-
+    await browser.sleep(500);
+    await this.CustomItemPage.EnterValueInSizeOneTextbox(SizeOne);
+    await browser.sleep(500);
+    await this.CustomItemPage.EnterValueInSizeTwoTextbox(SizeTwo);
+    await browser.sleep(500);
+    await this.CustomItemPage.EnterValueInSizeThreeTextbox(SizeThree);
+    await browser.sleep(500);
+    await this.CustomItemPage.EnterValueInMaterialTextbox(Material);
+    await browser.sleep(500);
+    await this.CustomItemPage.EnterValueInItemTypeTextbox(ItemType);
+    await browser.sleep(500);
     await this.CustomItemPage.EnterValueInManufacturerTextbox(Manufacturer);
+    await browser.sleep(500);
     await this.CustomItemPage.ClickQuantityIsSelectorDropdown();
+    await browser.sleep(500);
 
     if (QuantityIs === CustomItemListsResources.LengthBased) {
       await this.CustomItemPage.SelectLengthBased();
@@ -852,7 +841,7 @@ export class ItemManagerHelper {
   }
 
   public async NavigateToMyContent() {
-    await this.NavigationHelper.NavigateToMyContent();
+    await this.LeftHandMenuPage.ClickMyContentLink();
   }
 
   public async OpenContentSearch() {
@@ -879,7 +868,10 @@ export class ItemManagerHelper {
     await this.NavigateToMyContent();
     await this.CreateItemList(name);
     await this.ItemManagerPage.ClickEditNameButton();
+    await browser.sleep(500);
     await this.ModalPage.EnterValueInTextbox(revisedName, true);
+    await browser.sleep(500);
     await this.ModalPage.ClickSubmitButton();
+    await browser.sleep(500);
   }
 } // end ItemManagerHelper

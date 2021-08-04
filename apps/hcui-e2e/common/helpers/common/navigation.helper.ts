@@ -9,6 +9,7 @@ import { EstimatesPage } from '../../../page-models/estimates/estimates.page';
 import { StateHandler } from '../../handlers/state-handler';
 import { LogonHelper } from '../authentication/logon.helper';
 import { CustomerHelper } from './customer.helper';
+import { LeftHandMenuPage } from '../../../page-models/common/left-hand-menu.page';
 
 export class NavigationHelper {
   constructor() {
@@ -16,6 +17,7 @@ export class NavigationHelper {
     this.EstimatesPage = new EstimatesPage();
     this.HeaderPage = new HeaderPage();
     this.MenuPage = new MenuPage();
+    this.LeftHandMenuPage = new LeftHandMenuPage();
     this.LogonHelper = new LogonHelper();
     this.StateHandler = new StateHandler();
   }
@@ -24,6 +26,7 @@ export class NavigationHelper {
   EstimatesPage: EstimatesPage;
   HeaderPage: HeaderPage;
   MenuPage: MenuPage;
+  LeftHandMenuPage: LeftHandMenuPage;
   LogonHelper: LogonHelper;
   StateHandler: StateHandler;
 
@@ -73,8 +76,7 @@ export class NavigationHelper {
 
   public async ItemManager() {
     await this.Estimates();
-    await this.HeaderPage.ClickUserSettings();
-    await this.HeaderPage.ClickItemManagerLink();
+    await this.LeftHandMenuPage.ClickMyContentLink();
   }
 
   public async Logon() {

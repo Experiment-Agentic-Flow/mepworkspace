@@ -23,6 +23,11 @@
   "warningQuit": "Changes you made will not be saved",
   "quit": "Quit",
   "stay": "Stay",
+  "yesDelete": "Yes, Delete",
+  "permanentlyDeleteItem": "Permanently Delete Item?",
+  "yesQuit": "Yes, Quit",
+  "keepEditing": "Keep Editing",
+  "keepCreating": "Keep Creating",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "All",
@@ -744,7 +749,8 @@
       "listCannotBeEmpty": "Assembly item list cannot be empty",
       "deleteItemFromAssembly": "Delete item from assembly?",
       "delete": "Yes, Delete",
-      "descriptionRequired": "Description is required"
+      "descriptionRequired": "Description is required",
+      "assemblyDescriptionNotUnique": "Assembly Description must be unique"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
