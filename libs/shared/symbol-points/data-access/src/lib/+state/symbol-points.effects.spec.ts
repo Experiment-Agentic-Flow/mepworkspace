@@ -8,6 +8,7 @@ import { hot } from '@nrwl/angular/testing';
 import { SymbolPointsEffects } from './symbol-points.effects';
 import { SymbolPointsService } from '../services/symbol-points.service';
 import * as SymbolPointsActions from './symbol-points.actions';
+import { TranslocoService } from '@ngneat/transloco';
 
 describe('SymbolPointsEffects', () => {
   let actions$: Observable<any>;
@@ -18,6 +19,11 @@ describe('SymbolPointsEffects', () => {
     saveSelectedSymbolPoints() { },
     getSelectedSymbolPoints() { }
   }
+
+  const transLocoServiceStub: TranslocoService = <any>{
+    translate(): any { }
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot()],
@@ -26,7 +32,8 @@ describe('SymbolPointsEffects', () => {
         DataPersistence,
         provideMockActions(() => actions$),
         provideMockStore(),
-        { provide: SymbolPointsService, useFactory: () => symbolPointsstub }
+        { provide: SymbolPointsService, useFactory: () => symbolPointsstub },
+        { provide: TranslocoService, useFactory: () => transLocoServiceStub },
       ],
     });
 
