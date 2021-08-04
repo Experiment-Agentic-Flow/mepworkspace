@@ -11,15 +11,12 @@ import * as GlobalFactorResources from '../../../../common/resources/estimates/c
 import * as LaborResources from '../../../../common/resources/estimates/closeout/labor/labor.resources';
 import * as SystemsResources from '../../../../common/resources/estimates/estimate-setup/systems/systems.resources.json';
 import * as PagesResources from '../../../../common/resources/pages/pages.resources.json';
-import { BreakdownFactoringValidation } from '../../../../common/validation/estimates/closeout/breakdown-factoring.validation';
-import { HeaderPage } from '../../../../page-models/common/header.page';
 import { BreakdownFactoringPage } from '../../../../page-models/estimates/closeout/labor/breakdown-factoring.page';
 import { LaborPage } from '../../../../page-models/estimates/closeout/labor/labor.page';
 
 describe('Breakdown Factoring', () => {
   const _breakdownFactoringHelper = new BreakdownFactoringHelper();
   const _breakdownFactoringPage = new BreakdownFactoringPage();
-  const _breakdownFactoringValidation = new BreakdownFactoringValidation();
   const _customerHelper = new CustomerHelper();
   const _estimate = new Estimate();
   const _itemManagerHelper = new ItemManagerHelper();
@@ -28,7 +25,7 @@ describe('Breakdown Factoring', () => {
   const _screenshotHandler = new ScreenshotHandler();
 
   beforeAll(async () => {
-    if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
+    if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
@@ -41,7 +38,6 @@ describe('Breakdown Factoring', () => {
   });
 
   afterAll(async () => {
-    await _itemManagerHelper.Cleanup();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
@@ -162,8 +158,6 @@ describe('Breakdown Factoring', () => {
         _estimate,
         SystemsResources.SanitaryVent
       );
-
-      await _breakdownFactoringValidation.UpdatedDrawingAndGlobalBreakdownValues();
 
       await browser.takeScreenshot().then((png) => {
         _screenshotHandler.writeScreenShot(png);

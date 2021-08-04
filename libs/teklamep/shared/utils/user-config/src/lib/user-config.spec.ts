@@ -30,19 +30,21 @@ describe('UserConfig', () => {
           accessToken: 'testToken',
           resultBoundObjectName: 'testBoundObject',
           trimbleID: 'testTrimbleID',
-          category: 'category'
+          category: 'category',
+          discipline: 'discipline'
         },
         'testToken',
         'testBoundObject',
         'testTrimbleID',
         'category',
+        'discipline',
         'inputObject'
       ],
-      [null, undefined, undefined, undefined, undefined, 'inputObject'],
-      [{}, undefined, undefined, undefined, undefined, 'inputObject'],
-      [{}, undefined, undefined, undefined, undefined, 'wrongInputObjectName']
+      [null, undefined, undefined, undefined, undefined, undefined, 'inputObject'],
+      [{}, undefined, undefined, undefined, undefined, undefined, 'inputObject'],
+      [{}, undefined, undefined, undefined, undefined, undefined, 'wrongInputObjectName']
     )
-    .it('Set parameters', (inputObject, accessToken, resultObject, trimbleId, category, inputObjectName) => {
+    .it('Set parameters', (inputObject, accessToken, resultObject, trimbleId, category, discipline, inputObjectName) => {
       const params = new URL('http://test.com/');
       window[inputObjectName] = inputObject;
       params.searchParams.set('input_object_name', inputObjectName);
@@ -55,6 +57,7 @@ describe('UserConfig', () => {
       expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
       expect(UserConfig.TrimbleIdForEdit).toBe(trimbleId);
       expect(UserConfig.Category).toBe(category);
+      expect(UserConfig.Discipline).toBe(discipline);
       expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
       expect(resultObjectName).toBe(resultObject);
 
@@ -69,6 +72,14 @@ describe('UserConfig', () => {
       const params = new URL(`http://test.com/?category=${category}`);
       UserConfig.setBoundObject(params);
       expect(UserConfig.Category).toEqual(expectedCategory);
+    });
+
+  using
+    .cases(['', undefined], ['Piping', 'piping'], ['Ventilation', 'ventilation'])
+    .it('Set discipline from URL', (discipline, expectedDiscipline) => {
+      const params = new URL(`http://test.com/?discipline=${discipline}`);
+      UserConfig.setBoundObject(params);
+      expect(UserConfig.Discipline).toEqual(expectedDiscipline);
     });
 
   using

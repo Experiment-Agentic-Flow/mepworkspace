@@ -8,8 +8,11 @@ import { ContentSearchComponent } from '@hcworkspace/shared/content-search/featu
 import { TakeoffAssemblyItemSearchComponent } from './takeoff-assembly-item-search.component';
 import { StateService } from '../../application-services/state.service';
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { By } from '@angular/platform-browser';
+import { EstimateLineItemService, FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import DataSource from 'devextreme/data/data_source';
+import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -38,8 +41,13 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           <ContentProvider>{ providerKey: 'item-library', contentSearchConfig: { providerKey: 'item-library' } },
           <ContentProvider>{ providerKey: 'assemblies', contentSearchConfig: { providerKey: 'assemblies' } },
         ]),
+        selectedEstimateId$: EMPTY,
+        accessToken$: EMPTY,
       });
 
+      const estimateLineItemServiceStub: EstimateLineItemService = <any>{
+        getDataSourceConfiguration() {},
+      };
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule],
         declarations: [
@@ -47,10 +55,12 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           SliderPanelMockComponent,
           MockComponent(TakeoffToolbarComponent),
           MockComponent(ContentSearchComponent),
+          MockComponent(CustomItemGridComponent),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: StateService, useFactory: () => stateServiceStub },
+          { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
         ],
       }).compileComponents();
     })
@@ -61,6 +71,15 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance).toBeTruthy();
+  });
+
+  it('ngOnDestroy: should set isAlive to false ', () => {
+    const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+    const component = fixture.componentInstance;
+    component.isAlive = true;
+    component.ngOnDestroy();
+
+    expect(component.isAlive).toEqual(false);
   });
 
   describe('Slider Panel', () => {
@@ -164,7 +183,9 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       expect((contentSearch.nativeElement as HTMLElement).getAttribute('data-test')).toEqual(
         'assembly-item-search-library'
       );
-      expect(contentSearch.injector.get(ContentSearchComponent).options.providers[1].providerKey).toEqual('item-library');
+      expect(contentSearch.injector.get(ContentSearchComponent).options.providers[1].providerKey).toEqual(
+        'item-library'
+      );
     });
 
     it('should show library search provider when library search tab clicked', () => {
@@ -198,6 +219,58 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         .injector.get(ContentSearchComponent);
       expect(contentSearch.options.providers.map((provider) => provider.providerKey)).not.toContain('assemblies');
     });
+
+    it('should show custom item list when custom items tab clicked', () => {
+      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      fixture.detectChanges();
+
+      const takeoffToolbar = fixture.debugElement
+        .query(By.directive(TakeoffToolbarComponent))
+        .injector.get(TakeoffToolbarComponent);
+      takeoffToolbar.addCustomItemClicked.emit(ToolbarOptions.CustomItem);
+      fixture.detectChanges();
+
+      const customItemComponent = fixture.debugElement.query(By.directive(CustomItemGridComponent));
+      expect(customItemComponent).not.toBeNull();
+    });
+
+    it('should not load custom item list component when any of other tab clicked', () => {
+      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      fixture.detectChanges();
+
+      const takeoffToolbar = fixture.debugElement
+        .query(By.directive(TakeoffToolbarComponent))
+        .injector.get(TakeoffToolbarComponent);
+      takeoffToolbar.searchClicked.emit(ToolbarOptions.Search);
+      fixture.detectChanges();
+
+      const customItemComponent = fixture.debugElement.query(By.directive(CustomItemGridComponent));
+      expect(customItemComponent).toBeNull();
+    });
+
+    it('should show the custom item component with inputs add-assembly-custom-item-grid for gridstorekey, true for isGridEditingDisabled and false for isToolbarVisible when custom item tab clicked', () => {
+      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      fixture.detectChanges();
+      const takeoffToolbar = fixture.debugElement
+        .query(By.directive(TakeoffToolbarComponent))
+        .injector.get(TakeoffToolbarComponent);
+      takeoffToolbar.addCustomItemClicked.emit(ToolbarOptions.CustomItem);
+      fixture.detectChanges();
+
+      const customItemComponent = fixture.debugElement.query(By.directive(CustomItemGridComponent));
+
+      expect((customItemComponent.nativeElement as HTMLElement).getAttribute('gridstorekey')).toEqual(
+        'add-assembly-custom-item-grid'
+      );
+
+      expect(
+        (customItemComponent.nativeElement as HTMLElement).getAttribute('ng-reflect-is-grid-editing-disabled')
+      ).toEqual('true');
+
+      expect((customItemComponent.nativeElement as HTMLElement).getAttribute('ng-reflect-is-toolbar-visible')).toEqual(
+        'false'
+      );
+    });
   });
 
   describe('clickOnOutsideOfSliderPanel', () => {
@@ -222,6 +295,98 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       sliderPanelComponent.click();
 
       expect(fixture.componentInstance.closeAssemblyItemSearch.emit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Custom Items', () => {
+    it('getDataSourceConfiguration() should be called with catalog="Custom"', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const estimateId = '88877434532432';
+      const accessToken = '979659659-23131-2313';
+      stateService.selectedEstimateId$ = of(estimateId);
+      stateService.accessToken$ = of(accessToken);
+
+      const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const dataSource = <DataSource>{
+        store() {},
+        reload() {},
+      };
+      const getDataSourceConfigurationSpy = spyOn(
+        estimateLineItemService,
+        'getDataSourceConfiguration'
+      ).and.returnValue(dataSource);
+
+      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      const component = fixture.componentInstance;
+      component.itemsDataSource = dataSource;
+      fixture.detectChanges();
+
+      const expectedRequestOptions = <RequestOptions>{
+        authorizationToken: accessToken,
+        filterOptions: <FilterOptions>{
+          estimateId: estimateId,
+          catalog: 'Custom',
+        },
+      };
+
+      expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(dataSource, expectedRequestOptions);
+    });
+
+    it('should set selectedCustomItems with event data', () => {
+      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const selectedCustomItems: any = [{ id: 1 }, { id: 2 }];
+      component.onCustomItemSelectionChanged(selectedCustomItems);
+
+      expect(component.selectedCustomItems).toEqual(selectedCustomItems);
+    });
+
+    it('should reset selectedCustomItems while onTakeoffToolbarItemClick called', () => {
+      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const toolbarItem: any = { id: 1 };
+      component.onTakeoffToolbarItemClick(toolbarItem);
+
+      expect(component.selectedCustomItems).toEqual([]);
+    });
+
+    it('should NOT disable add button while custom items selected', () => {
+      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const takeoffToolbar = fixture.debugElement
+        .query(By.directive(TakeoffToolbarComponent))
+        .injector.get(TakeoffToolbarComponent);
+      takeoffToolbar.addCustomItemClicked.emit(ToolbarOptions.CustomItem);
+      const selectedCustomItems: any = [{ id: 1 }, { id: 2 }];
+      component.onCustomItemSelectionChanged(selectedCustomItems);
+      fixture.detectChanges();
+
+      const addButton = fixture.debugElement.query(By.css('.action-item')).nativeElement;
+
+      expect(addButton.disabled).toBeFalsy();
+    });
+
+    it('should disable add button while custom items NOT selected', () => {
+      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const takeoffToolbar = fixture.debugElement
+        .query(By.directive(TakeoffToolbarComponent))
+        .injector.get(TakeoffToolbarComponent);
+      takeoffToolbar.addCustomItemClicked.emit(ToolbarOptions.CustomItem);
+      const selectedCustomItems: any = [];
+      component.onCustomItemSelectionChanged(selectedCustomItems);
+      fixture.detectChanges();
+
+      const addButton = fixture.debugElement.query(By.css('.action-item')).nativeElement;
+
+      expect(addButton.disabled).toBeTruthy();
     });
   });
 });

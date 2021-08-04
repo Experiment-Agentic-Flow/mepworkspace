@@ -12,6 +12,7 @@
   [showMepBusy]="showBusy"
   mepBusySize="medium"
   (close)="onCancelForm()"
+  (open)="onSliderOpen()"
   *transloco="let t; read: 'estimateTakeoff.addItem'"
 >
   <ng-template #headerTitleTemplate>
@@ -33,7 +34,7 @@
             formControlName="assemblyDescriptionFormControl"
             [placeholder]="t('assemblyDescription')"
             title="{{ assemblyDescriptionControl.value }}"
-            [class.invalid]="assemblyDescriptionControl.errors"
+            [class.invalid]="assemblyDescriptionControl.errors || isAssemblyDescriptionUniqueError"
             maxlength="100"
             clearButton
             (focusout)="endEditAssemblyDescription()"
@@ -41,6 +42,9 @@
           </textarea>
           <div class="theme-input-error-message" *ngIf="assemblyDescriptionControl.errors && assemblyDescriptionControl.errors.required">
             {{ t('descriptionRequired') }}
+          </div>
+          <div class="theme-input-error-message" *ngIf="isAssemblyDescriptionUniqueError && !assemblyDescriptionControl.errors">
+            {{ t('assemblyDescriptionNotUnique') }}
           </div>
         </div>
         <ng-template #notAssembly>

@@ -300,7 +300,7 @@ describe('ContentSearchComponent', () => {
       searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
 
       const searchFilterFacade = TestBed.inject(SearchFilterFacade);
-      searchFilterFacade.selectedFilterCategories$ = <any>of([]);
+      searchFilterFacade.selectedFilterCategories$ = <any>of(undefined);
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;

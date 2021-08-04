@@ -9,22 +9,26 @@ import { FavoritesListPage } from '../../../page-models/item-manager/favorites-l
 export class FavoritesListsHelper {
   constructor() {
     this.FavoritesListPage = new FavoritesListPage();
-    this.ItemManagerHelper = new ItemManagerHelper();
     this.NavigationHelper = new NavigationHelper();
     this.NewGraphicalTakeoffPage = new NewGraphicalTakeoffPage();
   }
 
   FavoritesListPage: FavoritesListPage;
-  ItemManagerHelper: ItemManagerHelper;
   NavigationHelper: NavigationHelper;
   NewGraphicalTakeoffPage: NewGraphicalTakeoffPage;
 
   public async CreateFavoriteList(favoriteListName, region, source, itemToSearch, language?) {
-    await this.ItemManagerHelper.NavigateToMyContent();
+    await new ItemManagerHelper().NavigateToMyContent();
+    await browser.sleep(500);
     await this.FavoritesListPage.ClickFavoritesListsLink();
+    await browser.sleep(500);
     await this.FavoritesListPage.ClickCreateListButton();
+    await browser.sleep(500);
     await this.FavoritesListPage.EnterNameInFavoritesListNameTextbox(favoriteListName);
+    await browser.sleep(500);
     await this.FavoritesListPage.ClickIndustryDropdown();
+    await browser.sleep(500);
+
     switch (region) {
       case CompanySettingsResources.USMech:
       case CompanySettingsResources.CAMech:
@@ -41,6 +45,8 @@ export class FavoritesListsHelper {
       default:
         break;
     }
+
+    await browser.sleep(500);
 
     switch (region) {      
       case CompanySettingsResources.CHMech:
@@ -59,6 +65,8 @@ export class FavoritesListsHelper {
         break;
     }
 
+    await browser.sleep(500);
+
     await this.FavoritesListPage.ClickCreateButton();
     await browser.sleep(500);
 
@@ -69,19 +77,27 @@ export class FavoritesListsHelper {
     // since this is zero based need to remove one
     index--;
 
+    await browser.sleep(500);
     await this.FavoritesListPage.DoubleClickDataTestFieldName(index);
+    await browser.sleep(500);
     await this.FavoritesListPage.ClickAddItemsButton();
     await browser.sleep(500);
     await this.NewGraphicalTakeoffPage.ClickContentSource();
+    await browser.sleep(500);
     await this.NewGraphicalTakeoffPage.ClickContentSourceToSelect(source);
+    await browser.sleep(500);
     await this.NewGraphicalTakeoffPage.EnterValueInTypeHereToSearchTextbox(itemToSearch);
+    await browser.sleep(500);
     await this.NewGraphicalTakeoffPage.ClickSearchButton();
+    await browser.sleep(500);
     await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearch2ToDisappear(60000);
+    await browser.sleep(500);
     await this.NewGraphicalTakeoffPage.ClickFirstRecordReturnedFromSearch();
     await browser.sleep(500);
     await this.NewGraphicalTakeoffPage.ClickTakeoffButton();
     await browser.sleep(500);
     await this.FavoritesListPage.ClickXButton();
+    await browser.sleep(500);
   }
 
   public async DeleteFavoritesList() {
