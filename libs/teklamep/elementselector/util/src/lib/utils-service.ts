@@ -8,7 +8,18 @@ import './array.extend'; // Global declared extension cannot be used without thi
 import { SelectableProperties } from './selectable-properties';
 import { SelectableItem } from './selectable-item';
 import { MeasureUnit } from './measure-unit';
-import { pipeCategories, pipeFittingsCategories, ductCategories, ductFittingsCategories } from './util-data';
+import {
+  pipeCategories,
+  pipeFittingsCategories,
+  ductCategories,
+  ductFittingsCategories,
+  ductRectangularRoundFittingsCategories,
+  ductRoundRectangularFittingsCategories,
+  RectangularRoundShape,
+  RoundRectangularShape,
+  RoundShape,
+  RectangularShape,
+} from './util-data';
 import { Property, DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { map } from 'rxjs/operators';
@@ -33,11 +44,24 @@ export class UtilsService {
    */
   getSelectableProperties(
     discipline: string,
+    shape: string,
     fitting: string,
     productLine: string
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
-    const categories = (UserConfig.PipeDiscipline === discipline) ? pipeCategories : ductCategories;
-    const fittingCategories = (UserConfig.PipeDiscipline === discipline) ? pipeFittingsCategories : ductFittingsCategories;
+    const categories = UserConfig.PipeDiscipline === discipline ? pipeCategories : ductCategories;
+    let fittingCategories;
+    if (RoundShape === shape) {
+      fittingCategories = pipeFittingsCategories;
+    }
+    if (RectangularShape === shape) {
+      fittingCategories = ductFittingsCategories;
+    }
+    if (RectangularRoundShape === shape) {
+      fittingCategories = ductRectangularRoundFittingsCategories;
+    }
+    if (RoundRectangularShape === shape) {
+      fittingCategories = ductRoundRectangularFittingsCategories;
+    }
     const properties = categories.get(fitting)
       ? categories.get(fitting)
       : fittingCategories.get(fitting)
