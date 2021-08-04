@@ -45,6 +45,7 @@ exports.config = {
     //'./specs/lineHighlighter/drawLineHighlighter.e2e-spec.ts',
     //'./specs/polygon/drawPolygon.e2e-spec.ts',
     //'./specs/rectangularWorkspace/drawRectangularWorkspace.e2e-spec.ts',
+    //'./specs/polygonWorkspace/drawPolygonWorkspace.e2e-spec.ts',
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
