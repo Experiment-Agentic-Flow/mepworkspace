@@ -68,7 +68,6 @@ describe('ItemListGridComponent', () => {
       activeArea$: of({}),
       itemListLoaded$: of(false),
       itemListPartsLoaded$: of(false),
-      createCustomItemModalState$: of(),
       loadFolder() { },
       saveFolder() { },
       editFolder() { },
@@ -80,7 +79,6 @@ describe('ItemListGridComponent', () => {
       setBreadcrumbs(breadcrumbs: string) { },
       setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
       onOpen() {},
-      closeCreateCustomItemModal() {},
       setClearForm(clearForm: boolean) {},
       updateCreateItemFormState(event) {},
       createCustomItem(customItem: CustomItemFormModel) {},
@@ -89,7 +87,6 @@ describe('ItemListGridComponent', () => {
       loadMaterialsList(){},
       resetFolderState() { },
       editCustomItem() {},
-      openCreateCustomItemModal() {}
     };
 
     TestBed.configureTestingModule({
@@ -115,7 +112,8 @@ describe('ItemListGridComponent', () => {
       dxGrid: {
         instance: {
           repaint: jasmine.createSpy('repaint'),
-          refresh: jasmine.createSpy('refresh')
+          refresh: jasmine.createSpy('refresh'),
+          deselectAll: jasmine.createSpy('deselectAll')
         },
       },
     };
@@ -146,6 +144,33 @@ describe('ItemListGridComponent', () => {
     expect(mepGrid.gridOptions.paging.pageSize).toEqual(100);
     expect(mepGrid.gridOptions.onSelectionChanged).toBeDefined();
   });
+
+  describe('deselect row', () => {
+    it('should deselect row when deselectRow is true', () => {
+      const itemManagerFacadestub = TestBed.inject(ItemManagerFacade);
+      const stateServiceStub = TestBed.inject(StateService);
+      itemManagerFacadestub.partList$ = EMPTY;
+      stateServiceStub.userId$ = EMPTY;
+      component.deselectRow = of(true);
+  
+      component.ngOnInit();
+  
+      expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
+    });
+
+    it('should not deselect row when deselectRow is false', () => {
+      const itemManagerFacadestub = TestBed.inject(ItemManagerFacade);
+      const stateServiceStub = TestBed.inject(StateService);
+      itemManagerFacadestub.partList$ = EMPTY;
+      stateServiceStub.userId$ = EMPTY;
+      component.deselectRow = of(false);
+  
+      component.ngOnInit();
+  
+      expect(component.mepGrid.dxGrid.instance.deselectAll).not.toHaveBeenCalled();
+    });
+
+  })
 
   it('should call repaint in ngOnInit', () => {
     component.itemListParts$ = of({} as any);
