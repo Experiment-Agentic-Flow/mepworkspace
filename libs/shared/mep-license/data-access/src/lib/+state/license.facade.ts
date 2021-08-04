@@ -25,6 +25,7 @@ export class LicenseFacade {
   validationComplete$ = this.store.select(licenseQuery.validationComplete);
   trialExpired$ = this.store.select(licenseQuery.trialExpired);
   featureFlagsAcquired$ = this.store.select(licenseQuery.featureFlagsAcquired);
+
   featureFlagData$ = this.store.select(licenseQuery.featureFlagData);
   isUkLicenseFlag$ = this.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense));
   isCHLicenseFlag$ = this.featureFlagData$.pipe(map((data) => data.TruEst_SwissLicense));
@@ -45,6 +46,8 @@ export class LicenseFacade {
   featureEditCustomItems$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_EditCustomItems));
   featureTruEstLcSettings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_Settings));
   featureCustomizeAssembly$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CustomizeAssembly));
+  featureDuplicateRowAuditTrail$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DuplicateRowAuditTrail));
+  
 
   constructor(private store: Store<{ license: LicenseState }>) {}
 
