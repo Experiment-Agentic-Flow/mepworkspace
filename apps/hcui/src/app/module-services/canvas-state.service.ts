@@ -11,7 +11,7 @@ import { environment } from '../../environments/environment';
 export class CanvasStateService extends StateService {
   newCanvasFramework$: Observable<boolean>;
   lcFeatures$: Observable<boolean>;
-  lcCopyPasteAnnotations$: Observable<boolean>;
+  enableCopyPasteAnnotations$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade) {
     super();
@@ -20,7 +20,7 @@ export class CanvasStateService extends StateService {
 
     this.newCanvasFramework$ = featureFlagData$.pipe(map((data) => data.TruEst_NewCanvasFramework));
     this.lcFeatures$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
-    this.lcCopyPasteAnnotations$ = featureFlagData$.pipe(
+    this.enableCopyPasteAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_CopyPasteAnnotations || environmentFeatures.copyPasteAnnotations)
     );
   }

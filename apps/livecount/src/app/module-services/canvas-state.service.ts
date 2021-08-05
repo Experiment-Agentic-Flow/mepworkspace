@@ -11,14 +11,14 @@ import { map } from 'rxjs/operators';
 export class CanvasStateService extends StateService {
   newCanvasFramework$ = of(true);
   lcFeatures$ = of(true);
-  lcCopyPasteAnnotations$: Observable<boolean>;
+  enableCopyPasteAnnotations$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
 
-    this.lcCopyPasteAnnotations$ = featureFlagData$.pipe(
+    this.enableCopyPasteAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_CopyPasteAnnotations || environmentFeatures.copyPasteAnnotations)
     );
   }
