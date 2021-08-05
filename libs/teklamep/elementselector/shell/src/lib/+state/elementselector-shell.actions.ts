@@ -35,7 +35,6 @@ export const changeDiscipline = createAction('[Filters] ChangeDiscipline', props
 /** Change Shape Action */
 export const changeShape = createAction('[Filters] ChangeShape', props<{ newShape: FilterItem }>());
 
-
 /** Change Fitting Action */
 export const changeFitting = createAction('[Filters] ChangeFitting', props<{ newFitting: string }>());
 

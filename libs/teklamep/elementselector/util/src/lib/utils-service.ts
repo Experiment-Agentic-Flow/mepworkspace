@@ -12,13 +12,7 @@ import {
   pipeCategories,
   pipeFittingsCategories,
   ductCategories,
-  ductFittingsCategories,
-  ductRectangularRoundFittingsCategories,
-  ductRoundRectangularFittingsCategories,
-  RectangularRoundShape,
-  RoundRectangularShape,
-  RoundShape,
-  RectangularShape,
+  shapeFittings,
 } from './util-data';
 import { Property, DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
@@ -49,19 +43,7 @@ export class UtilsService {
     productLine: string
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
     const categories = UserConfig.PipeDiscipline === discipline ? pipeCategories : ductCategories;
-    let fittingCategories;
-    if (RoundShape === shape) {
-      fittingCategories = pipeFittingsCategories;
-    }
-    if (RectangularShape === shape) {
-      fittingCategories = ductFittingsCategories;
-    }
-    if (RectangularRoundShape === shape) {
-      fittingCategories = ductRectangularRoundFittingsCategories;
-    }
-    if (RoundRectangularShape === shape) {
-      fittingCategories = ductRoundRectangularFittingsCategories;
-    }
+    const fittingCategories = shapeFittings.get(shape);
     const properties = categories.get(fitting)
       ? categories.get(fitting)
       : fittingCategories.get(fitting)

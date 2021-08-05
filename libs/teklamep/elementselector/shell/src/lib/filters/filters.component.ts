@@ -65,10 +65,6 @@ export class FiltersComponent implements OnInit {
     this.filtersStore.pipe(select(fromESShellReducer.getDiscipline)).subscribe((data) => {
       this.currentDiscipline = this.disciplines.find(e => e.id === data.discipline);
     })
-    if (util.disciplines && util.disciplines.length > 0) {
-      this.disciplines = util.disciplines;
-      this.currentDiscipline = util.disciplines[0];
-    }
 
     if (util.shapes && util.shapes.size > 0) {
       this.filtersStore.pipe(select(fromESShellReducer.getShape)).subscribe((data) => {
@@ -98,7 +94,6 @@ export class FiltersComponent implements OnInit {
               this.categories.find((f) => {
                 return f.id === fitting;
               }) || this.categories[0];
-
             if (UserConfig.PipesCategory === fitting) {
               this.isFitting = false;
             }
