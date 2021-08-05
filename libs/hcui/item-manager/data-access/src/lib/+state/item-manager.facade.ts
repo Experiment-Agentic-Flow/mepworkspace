@@ -84,6 +84,8 @@ export class ItemManagerFacade {
     this.store.dispatch(ItemManagerActions.addFavoriteList(favorite));
   }
 
+  // Note: item manager state code related to openCreateCustomItemModal, closeCreateCustomItemModal, and createCustomItemModalOpen
+  // should be removed as noted in https://jira.trimble.tools/browse/HON-11056
   openCreateCustomItemModal() {
     this.store.dispatch(ItemManagerActions.openCreateCustomItemModal());
   }
