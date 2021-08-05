@@ -1,18 +1,18 @@
 import { browser } from 'protractor/built';
 import { CustomerHelper } from '../../common/helpers/common/customer.helper';
 import { NavigationHelper } from '../../common/helpers/common/navigation.helper';
+import { ItemManagerHelper } from '../../common/helpers/item-manager/item-manager.helper';
 import * as CompanySettingsResources from '../../common/resources/company-settings/company-settings.resources.json';
 import * as PagesResources from '../../common/resources/pages/pages.resources.json';
-import { HeaderPage } from '../../page-models/common/header.page';
 import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.page';
 import { EstimatesPage } from '../../page-models/estimates/estimates.page';
 
-describe('Default Value', () => {
+describe('Visual Create Estimate Canada', () => {
   const _customerHelper = new CustomerHelper();
   const _navigationHelper = new NavigationHelper();
 
   beforeAll(async () => {
-    if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
+    if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
@@ -23,6 +23,7 @@ describe('Default Value', () => {
   });
 
   afterAll(async () => {
+    await new ItemManagerHelper().Cleanup();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 

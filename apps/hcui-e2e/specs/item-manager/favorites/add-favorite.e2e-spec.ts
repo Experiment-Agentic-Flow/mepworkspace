@@ -3,23 +3,23 @@ import { ScreenshotHandler } from '../../../common/handlers/screenshot-handler';
 import { CustomerHelper } from '../../../common/helpers/common/customer.helper';
 import { NavigationHelper } from '../../../common/helpers/common/navigation.helper';
 import { FavoritesListsHelper } from '../../../common/helpers/item-manager/favorites-lists.helper';
+import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-manager.helper';
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import * as BranchWiringResources from '../../../common/resources/estimates/estimate-setup/systems/branch-wiring.resources.json';
 import * as GraphicalTakeoffResources from '../../../common/resources/estimates/estimate-takeoff/graphical-takeoff.resources.json';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
-import { HeaderPage } from '../../../page-models/common/header.page';
 import { FavoritesListPage } from '../../../page-models/item-manager/favorites-lists/favorite-list.page';
 
 describe('Add Favorite list', () => {
   const _customerHelper = new CustomerHelper();
   const _favoritesListsHelper = new FavoritesListsHelper();
   const _favoritesListPage = new FavoritesListPage();
-  const _headerPage = new HeaderPage();
+  const _itemManagerHelper = new ItemManagerHelper();
   const _navigationHelper = new NavigationHelper();
   const _screenshotHandler = new ScreenshotHandler();
 
   beforeAll(async () => {
-    if (!(await _headerPage.IsUserSettingsDisplayed())) {
+    if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
@@ -28,6 +28,7 @@ describe('Add Favorite list', () => {
 
   afterEach(async () => {
     await _favoritesListsHelper.DeleteFavoritesList();
+    await _itemManagerHelper.Cleanup();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
@@ -146,8 +147,12 @@ describe('Add Favorite list', () => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe(GraphicalTakeoffResources.UKCountBasedSearchItem);
-      expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('Polypipe PB1010 90Deg 10mm Elbow&Sleeve');
+      expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe(
+        GraphicalTakeoffResources.UKCountBasedSearchItem
+      );
+      expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe(
+        'Polypipe PB1010 90Deg 10mm Elbow&Sleeve'
+      );
       expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('10mm');
       expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('');
       expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe('Polypipe Building Products Ltd.');
@@ -168,8 +173,12 @@ describe('Add Favorite list', () => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe(GraphicalTakeoffResources.UKCountBasedSearchItem);
-      expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('Polypipe PB1010 90Deg 10mm Elbow&Sleeve');
+      expect(await _favoritesListPage.GetCatalogNumberDisplayedText()).toBe(
+        GraphicalTakeoffResources.UKCountBasedSearchItem
+      );
+      expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe(
+        'Polypipe PB1010 90Deg 10mm Elbow&Sleeve'
+      );
       expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('10mm');
       expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('');
       expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe('Polypipe Building Products Ltd.');
@@ -197,9 +206,7 @@ describe('Add Favorite list', () => {
       expect(await _favoritesListPage.GetItemDescriptionDisplayedText()).toBe('Clé à pipe débouchée, coudée 9 mm');
       expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('');
       expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('');
-      expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe(
-        'Debrunner Acifer SA - Fixation / Outils'
-      );
+      expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe('Debrunner Acifer SA - Fixation / Outils');
       expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe(GraphicalTakeoffResources.IGH);
     });
 

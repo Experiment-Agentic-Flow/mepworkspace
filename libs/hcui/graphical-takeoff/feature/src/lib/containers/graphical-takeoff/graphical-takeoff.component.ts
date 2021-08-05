@@ -112,6 +112,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   contentSearchOptions = new ContentSearchOptions();
   isCustomizeAssemblyFeatureFlagEnabled$: Observable<boolean>;
   isAssemblyItemSearchActive = false;
+  isAssemblyDescriptionUniqueError$ = this.stateService.isAssemblyDescriptionUniqueError$;
 
   emptyNewCustomItemObject = () => ({
     id: Guid.create().toString(),
@@ -513,6 +514,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stateService.clearSelectedLineItem();
         this.stateService.cancelCurrentTakeoff();
         this.isBottomPanelOpen = true;
+        this.isCustomItemSpinnerVisible = false;
 
         switch (this.takeoffMode) {
           case TakeoffMode.Favorites:

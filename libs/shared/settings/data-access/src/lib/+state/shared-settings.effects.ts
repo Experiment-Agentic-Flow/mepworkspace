@@ -35,7 +35,7 @@ export class SharedSettingsEffects {
             return SharedSettingsDataAccessActions.UserAppSettingsSaved({ payload: data.value })
           }),
           catchError((error) => {
-            this.toastService.success(this.translocoService.translate('settings.canvasSettings.saveUserAppSettingsError'));
+            this.toastService.error(this.translocoService.translate('settings.canvasSettings.saveUserAppSettingsError'));
             return of(SharedSettingsDataAccessActions.UserAppSettingsSaveError(error));
           })
         );
@@ -61,10 +61,11 @@ export class SharedSettingsEffects {
     switchMap((action) => {
       return this.userSettingsService.saveSelectedSymbolPoints(action.payload).pipe(
         map((updatedSymbolPoints: SymbolPointIds) => {
-          this.toastService.success('symbol points updated');
-          return SharedSettingsDataAccessActions.LoadUpdatedSymbolPointIdsSuccess({ payload: updatedSymbolPoints.data.chosenSymbolPointIds})
+          this.toastService.success(this.translocoService.translate('settings.symbolPoints.symbolPointsUpdated'));
+          return SharedSettingsDataAccessActions.LoadUpdatedSymbolPointIdsSuccess({ payload: updatedSymbolPoints.data.chosenSymbolPointIds })
         }),
         catchError(() => {            
+          this.toastService.error(this.translocoService.translate('settings.symbolPoints.symbolPointsCouldNotBeUpdated'));
           return of(SharedSettingsDataAccessActions.LoadUpdatedSymbolPointIdsFailure());
         })
       );
