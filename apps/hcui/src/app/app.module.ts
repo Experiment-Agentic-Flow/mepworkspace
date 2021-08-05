@@ -184,6 +184,7 @@ import { SitesStateService } from './module-services/sites-state.service';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-access';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
+import { scalesConfig } from './module-configs/scales.config';
 @NgModule({
   declarations: [
     AppComponent,
@@ -338,7 +339,7 @@ import { symbolPointsConfig } from './module-configs/symbolPoints.config';
     HcuiEstimateExportDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
-    SharedScalesDataAccessModule,
+    SharedScalesDataAccessModule.forRoot(scalesConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     HcuiSharedFeatureModule.forRoot(sharedFeatureConfig),

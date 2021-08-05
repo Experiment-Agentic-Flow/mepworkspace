@@ -31,8 +31,9 @@ export const environment: IEnvironment = {
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
-  symbolPointsURI: "https://dev-portal.mepdevelopment.com/symbolpoint",
+  symbolPointsURI: "https://services.trimbleplatform.com/symbolpoint",
   systemURI: 'https://services.trimbleplatform.com/estimates/system',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  scalesURI: "https://services.trimbleplatform.com/drawings/scales",
 };
