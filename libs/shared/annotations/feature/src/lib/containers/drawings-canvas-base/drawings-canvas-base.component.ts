@@ -33,7 +33,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isNewApplicationNavigationEnabled$: Observable<boolean>;
   alive = true;
   drawings$: Observable<any>;
+  activeDrawing$ = this.stateService.selectedDrawing$;
   drawingToDelete = null;
+  scales$ = this.stateService.allScales$;
   drawingsAndConversions$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingSearchText$ = this.drawingSearchText.asObservable();

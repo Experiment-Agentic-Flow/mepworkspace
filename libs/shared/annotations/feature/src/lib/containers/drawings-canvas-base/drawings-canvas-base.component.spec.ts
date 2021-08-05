@@ -259,6 +259,16 @@ describe('DrawingsCanvasBaseComponent', () => {
     fixture.detectChanges();
   });
 
+  it('activeDrawing$ should be stateService.selectedDrawing$', () => {
+    // must be defined for use in template
+    expect(component.activeDrawing$).toBe(stateService.selectedDrawing$);
+  });
+
+  it('scales$ should be stateService.allScales$', () => {
+    // must be defined for use in template
+    expect(component.scales$).toBe(stateService.allScales$);
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -1450,5 +1460,4 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
   });
-
 });
