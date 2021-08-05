@@ -1,4 +1,4 @@
-import { RestEstimateService } from '../services/rest-estimate.service';
+import { EstimateService } from '../services/estimate.service';
 import { TestBed } from '@angular/core/testing';
 
 import { Observable, of } from 'rxjs';
@@ -50,7 +50,7 @@ describe('EstimatesEffects', () => {
   let subject: EstimatesEffects;
 
   beforeEach(() => {
-    const restEstimateServiceStub: RestEstimateService = <any>{
+    const estimateServiceStub: EstimateService = <any>{
       createEstimate(estimate: Estimate) {},
       getEstimate() {},
       getThumbNails(a) {},
@@ -92,7 +92,7 @@ describe('EstimatesEffects', () => {
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
       providers: [
-        { provide: RestEstimateService, useFactory: () => restEstimateServiceStub },
+        { provide: EstimateService, useFactory: () => estimateServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
@@ -109,10 +109,10 @@ describe('EstimatesEffects', () => {
 
   describe('loadEstimates$', () => {
     it('should emit an error action when there has been error retrieving estimates', () => {
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
+      const estimateServiceStub = TestBed.inject(EstimateService);
 
       const createEstimateResponse = cold('#', null, 'error');
-      spyOn(restEstimateServiceStub, 'getEstimates').and.returnValue(createEstimateResponse);
+      spyOn(estimateServiceStub, 'getEstimates').and.returnValue(createEstimateResponse);
 
       actions$ = hot('-a', { a: new LoadEstimates() });
       expect(subject.loadEstimates$).toBeObservable(hot('-a', { a: new EstimatesLoadError('error') }));
@@ -120,11 +120,11 @@ describe('EstimatesEffects', () => {
     });
 
     it('should emit a EstimatesLoaded action after success retrieving estimates', () => {
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
+      const estimateServiceStub = TestBed.inject(EstimateService);
       const data = [{ id: 'estimate-1' }, { id: 'estimate-2' }];
       const createdEstimateResponse = cold('a', { a: data });
 
-      spyOn(restEstimateServiceStub, 'getEstimates').and.returnValue(createdEstimateResponse);
+      spyOn(estimateServiceStub, 'getEstimates').and.returnValue(createdEstimateResponse);
 
       actions$ = hot('-a', { a: new LoadEstimates() });
 
@@ -132,10 +132,10 @@ describe('EstimatesEffects', () => {
     });
 
     it('should emit a LoadEstimateSuccess action with the payload of the retrieved estimate that includes the drawing thumbnail Uri', () => {
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
-      restEstimateServiceStub.getEstimate = () => cold('-a|', { a: { id: 'estimate-1' } });
+      const estimateServiceStub = TestBed.inject(EstimateService);
+      estimateServiceStub.getEstimate = () => cold('-a|', { a: { id: 'estimate-1' } });
 
-      restEstimateServiceStub.getFirstDrawingForEstimate = () => cold('-a|', { a: { thumbnailPath: 'thumb-url' } });
+      estimateServiceStub.getFirstDrawingForEstimate = () => cold('-a|', { a: { thumbnailPath: 'thumb-url' } });
 
       actions$ = hot('-a', { a: new LoadEstimate('estimate-id-1') });
       expect(subject.loadEstimate$).toBeObservable(
@@ -152,10 +152,10 @@ describe('EstimatesEffects', () => {
 
   describe('load thumbmails$', () => {
     it('should emit an error action when there has been an error retrieving thumbnails', () => {
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
+      const estimateServiceStub = TestBed.inject(EstimateService);
 
       const createEstimateResponse = cold('#', null, 'error');
-      spyOn(restEstimateServiceStub, 'getThumbNails').and.returnValue(createEstimateResponse);
+      spyOn(estimateServiceStub, 'getThumbNails').and.returnValue(createEstimateResponse);
 
       actions$ = hot('-a', { a: new FetchThumbNails(['a', 'b']) });
       expect(subject.loadThumbNails$).toBeObservable(hot('-a', { a: new EstimatesLoadError('error') }));
@@ -163,12 +163,12 @@ describe('EstimatesEffects', () => {
     });
 
     it('should emit a thumbnails loaded action after success retieving thumbnails', () => {
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
+      const estimateServiceStub = TestBed.inject(EstimateService);
 
       const data = [{ id: 'estimate-id' }];
 
       const createdEstimateResponse = cold('a', { a: <any>data });
-      spyOn(restEstimateServiceStub, 'getThumbNails').and.returnValue(createdEstimateResponse);
+      spyOn(estimateServiceStub, 'getThumbNails').and.returnValue(createdEstimateResponse);
 
       actions$ = hot('-a', { a: new FetchThumbNails(['a', 'b']) });
       expect(subject.loadThumbNails$).toBeObservable(hot('-a', { a: new ThumbNailsLoaded(<any>data) }));
@@ -177,10 +177,10 @@ describe('EstimatesEffects', () => {
 
   describe('createEstimate$', () => {
     it('should emit actions for estimate created, with the payload of the created estimate', () => {
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
+      const estimateServiceStub = TestBed.inject(EstimateService);
 
       const createdEstimateResponse = cold('a', { a: <any>{ id: 'estimate-id' } });
-      spyOn(restEstimateServiceStub, 'createEstimate').and.callFake((estimate) => {
+      spyOn(estimateServiceStub, 'createEstimate').and.callFake((estimate) => {
         if (estimate.id === 'estimate-id') return createdEstimateResponse;
       });
       const featureScheduleItems = false;
@@ -190,17 +190,17 @@ describe('EstimatesEffects', () => {
     });
 
     it('should emit an error action when there has been error creating an estimate', () => {
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
+      const estimateServiceStub = TestBed.inject(EstimateService);
 
       const createEstimateResponse = cold('#', null, 'error');
-      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(createEstimateResponse);
+      spyOn(estimateServiceStub, 'createEstimate').and.returnValue(createEstimateResponse);
 
       const featureScheduleItems = false;
       actions$ = hot('-a', { a: new CreateEstimate(<any>{ id: 'estimate-id' }, featureScheduleItems) });
 
       expect(subject.createEstimate$).toBeObservable(hot('-a', { a: new EstimateCreateError('error') }));
       expect(console.error).toHaveBeenCalledTimes(2);
-      
+
     });
   });
 
@@ -217,8 +217,8 @@ describe('EstimatesEffects', () => {
           ],
         },
       });
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
-      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(
+      const estimateServiceStub = TestBed.inject(EstimateService);
+      spyOn(estimateServiceStub, 'createEstimate').and.returnValue(
         cold('-b|', { b: <any>{ id: 'estimate-id-1' } })
       );
 
@@ -266,8 +266,8 @@ describe('EstimatesEffects', () => {
           ],
         },
       });
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
-      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(
+      const estimateServiceStub = TestBed.inject(EstimateService);
+      spyOn(estimateServiceStub, 'createEstimate').and.returnValue(
         cold('-b|', { b: <any>{ id: 'estimate-id-1' } })
       );
       const toastService = TestBed.inject(ToastService);
@@ -313,8 +313,8 @@ describe('EstimatesEffects', () => {
           ],
         },
       });
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
-      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(
+      const estimateServiceStub = TestBed.inject(EstimateService);
+      spyOn(estimateServiceStub, 'createEstimate').and.returnValue(
         cold('-b|', { b: <any>{ id: 'estimate-id-1' } })
       );
       const toastService = TestBed.inject(ToastService);
@@ -360,8 +360,8 @@ describe('EstimatesEffects', () => {
           ],
         },
       });
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
-      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(
+      const estimateServiceStub = TestBed.inject(EstimateService);
+      spyOn(estimateServiceStub, 'createEstimate').and.returnValue(
         cold('-b|', { b: <any>{ id: 'estimate-id-1' } })
       );
       const toastService = TestBed.inject(ToastService);
@@ -407,8 +407,8 @@ describe('EstimatesEffects', () => {
           ],
         },
       });
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
-      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(
+      const estimateServiceStub = TestBed.inject(EstimateService);
+      spyOn(estimateServiceStub, 'createEstimate').and.returnValue(
         cold('-b|', { b: <any>{ id: 'estimate-id-1' } })
       );
       const toastService = TestBed.inject(ToastService);
@@ -440,10 +440,10 @@ describe('EstimatesEffects', () => {
     });
 
     it('should emit an error action when there has been error editing an estimate', () => {
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
+      const estimateServiceStub = TestBed.inject(EstimateService);
 
       const createEstimateResponse = cold('#', null, 'error');
-      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(createEstimateResponse);
+      spyOn(estimateServiceStub, 'createEstimate').and.returnValue(createEstimateResponse);
 
       const featureScheduleItems = false;
       actions$ = hot('-a', { a: new EditEstimate(<any>{ id: 'estimate-id' }, featureScheduleItems) });
@@ -455,8 +455,8 @@ describe('EstimatesEffects', () => {
 
   describe('revertEditedEstimateLaborUnits$', () => {
     it('should return edit success action when revert labor units changing success', () => {
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
-      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(cold('-b|', { b: <any>{ id: 'estimate-id' } }));
+      const estimateServiceStub = TestBed.inject(EstimateService);
+      spyOn(estimateServiceStub, 'createEstimate').and.returnValue(cold('-b|', { b: <any>{ id: 'estimate-id' } }));
 
       const featureScheduleItems = false;
       actions$ = hot('-a', { a: new RevertEditedEstimateLaborUnits(<any>{ id: 'estimate-id' }, featureScheduleItems) });
@@ -465,10 +465,10 @@ describe('EstimatesEffects', () => {
     });
 
     it('should return edit error action when revert labor units changing failed', () => {
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
+      const estimateServiceStub = TestBed.inject(EstimateService);
 
       const createEstimateResponse = cold('#', null, 'error');
-      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(createEstimateResponse);
+      spyOn(estimateServiceStub, 'createEstimate').and.returnValue(createEstimateResponse);
 
       const featureScheduleItems = false;
       actions$ = hot('-a', { a: new RevertEditedEstimateLaborUnits(<any>{ id: 'estimate-id' }, featureScheduleItems) });
@@ -482,8 +482,8 @@ describe('EstimatesEffects', () => {
     it('should return EstimateEdited action with estimate object on EditEstimateStatus success', () => {
       const estimate = <any>{ id: 'id112', status: 'Won' };
 
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
-      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(cold('a', { a: estimate }));
+      const estimateServiceStub = TestBed.inject(EstimateService);
+      spyOn(estimateServiceStub, 'createEstimate').and.returnValue(cold('a', { a: estimate }));
 
       const toastService = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastService, 'success');
@@ -500,9 +500,9 @@ describe('EstimatesEffects', () => {
     });
 
     it('should emit an error action when there has been error on editing the estimate', () => {
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
+      const estimateServiceStub = TestBed.inject(EstimateService);
 
-      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(cold('#', {}, 'error'));
+      spyOn(estimateServiceStub, 'createEstimate').and.returnValue(cold('#', {}, 'error'));
 
       const estimate = <any>{ id: 'id112', status: 'Won' };
 
@@ -515,10 +515,10 @@ describe('EstimatesEffects', () => {
 
   describe('deleteEstimate$', () => {
     it('should emit an error action when there has been error deleting an estimate', () => {
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
+      const estimateServiceStub = TestBed.inject(EstimateService);
 
       const deleteEstimateResponse = cold('#', null, 'error');
-      spyOn(restEstimateServiceStub, 'deleteEstimate').and.returnValue(deleteEstimateResponse);
+      spyOn(estimateServiceStub, 'deleteEstimate').and.returnValue(deleteEstimateResponse);
 
       actions$ = hot('-a', { a: new EstimateDelete('estimate-id') });
 
@@ -528,10 +528,10 @@ describe('EstimatesEffects', () => {
 
   describe('duplicateEstimate$', () => {
     it('should emit EstimateDuplicated action when estimate is duplicated successfully', () => {
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
+      const estimateServiceStub = TestBed.inject(EstimateService);
 
       const duplicateEstimateResponse = cold('a', { a: <any>{ id: 'estimate-id' } });
-      spyOn(restEstimateServiceStub, 'duplicateEstimate').and.returnValue(duplicateEstimateResponse);
+      spyOn(estimateServiceStub, 'duplicateEstimate').and.returnValue(duplicateEstimateResponse);
 
       actions$ = hot('-a', { a: new DuplicateEstimate(<any>{ id: 'estimate-id' }) });
 
@@ -541,10 +541,10 @@ describe('EstimatesEffects', () => {
     });
 
     it('should emit an error action when there has been error duplicating an estimate', () => {
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
+      const estimateServiceStub = TestBed.inject(EstimateService);
 
       const duplicateEstimateResponse = cold('#', null, 'error');
-      spyOn(restEstimateServiceStub, 'duplicateEstimate').and.returnValue(duplicateEstimateResponse);
+      spyOn(estimateServiceStub, 'duplicateEstimate').and.returnValue(duplicateEstimateResponse);
 
       actions$ = hot('-a', { a: new DuplicateEstimate(new DuplicateEstimateViewModel('id1', 'username', 'en')) });
 
