@@ -170,3 +170,9 @@ input::-webkit-inner-spin-button {
   justify-content: flex-start;
   max-height: 50px;
 }
+
+:host ::ng-deep #createCustomItemSliderPanel {
+  & .side-panel {
+    margin-top: 40px;
+  }
+}

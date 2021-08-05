@@ -15,9 +15,9 @@ export abstract class ContentPanelBase<T>  {
   protected loadComponent(providerId: string) {
     this.componentCreator.loadComponent(this.contentHost, providerId, this.contentComponentKey)
       .subscribe(component => {
+        this.componentBeforeInit();
         this.bindComponentInputs(component);
         this.bindComponentOutputs(component);
-        this.componentReady();
       });
   }
 
@@ -27,5 +27,5 @@ export abstract class ContentPanelBase<T>  {
 
   abstract bindComponentOutputs(component: T);
 
-  abstract componentReady();
+  abstract componentBeforeInit();
 }

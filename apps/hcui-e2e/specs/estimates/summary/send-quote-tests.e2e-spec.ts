@@ -40,7 +40,7 @@ describe('Full screen takeoff and send quote tests', () => {
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItem1);
-            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await new NavigationHelper().NavigateToSummary();
             await browser.sleep(2500);
             await new QuotesHelper().sendQuoteRequestToForRows('TEST', 'trimbleautoqa@gmail.com', 1);
             emailInfo = await new EmailHelper().getEmailInfo(notifierClient);
@@ -85,7 +85,7 @@ describe('Full screen takeoff and send quote tests', () => {
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItem1);
-            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await new NavigationHelper().NavigateToSummary();
             await browser.sleep(2500);
             await new QuotesHelper().sendQuoteRequestToForRows('TEST','trimbleautoqa@gmail.com', 1);
             emailInfo = await new EmailHelper().getEmailInfo(notifierClient);
@@ -130,7 +130,7 @@ describe('Full screen takeoff and send quote tests', () => {
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItem1);
-            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await new NavigationHelper().NavigateToSummary();
             await browser.sleep(2500);
             await new QuotesHelper().sendQuoteRequestToForRows('TEST','trimbleautoqa@gmail.com', 1);
             emailInfo = await new EmailHelper().getEmailInfo(notifierClient);
@@ -175,7 +175,7 @@ describe('Full screen takeoff and send quote tests', () => {
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsPage().ClickContinueWithoutDrawingsLink();
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USMechCustomItem1);
-            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await new NavigationHelper().NavigateToSummary();
             await browser.sleep(2500);
             await new QuotesHelper().sendQuoteRequestToForRows('TEST','trimbleautoqa@gmail.com', 1);
             emailInfo = await new EmailHelper().getEmailInfo(notifierClient);
