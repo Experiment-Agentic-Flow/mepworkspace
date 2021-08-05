@@ -1,18 +1,25 @@
 import { Injectable } from '@angular/core';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { StateService } from '@hcworkspace/shared/user-settings/feature';
+import { Observable, of } from 'rxjs';
+import { map } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root'
 })
 export class SharedUserSettingsStateService extends StateService {
   allSymbolPoints$;
   selectedSymbolPointIds$;
+  enableNewScalesFeature$: Observable<boolean>;
+
   constructor(
-    private symbolPointsFacade: SymbolPointsFacade
+    private symbolPointsFacade: SymbolPointsFacade,
+    private licenseFacade: LicenseFacade,
   ) {
     super();
     this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
     this.selectedSymbolPointIds$ = this.symbolPointsFacade.selectedSymbolPointIds$;
+    this.enableNewScalesFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Scales));
   }
   public loadAllSymbolPoints() {
     this.symbolPointsFacade.loadSymbolPoints();

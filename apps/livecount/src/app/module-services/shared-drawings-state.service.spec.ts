@@ -1,13 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { of } from 'rxjs';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('SharedDrawingsStateService', () => {
-
+  const licenseFacadeStub = <any>{
+    featureFlagData$: of()
+  }
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        SharedDrawingsStateService        
+        SharedDrawingsStateService,
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }, 
       ]
     });
   });

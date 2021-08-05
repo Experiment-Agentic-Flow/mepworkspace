@@ -3,8 +3,13 @@ import { SharedUserSettingsStateService } from './shared-user-settings-state.ser
 import { of } from 'rxjs';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { hot } from '@nrwl/angular/testing';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('SharedUserSettingsStateService', () => {
+  const licenseFacadeStub = <any>{
+    featureFlagData$: of()
+  }
+
   const symbolpointsFacadeStub = {
     allSymbolPoints$: of(),
     loadSymbolPoints() { },
@@ -17,7 +22,8 @@ describe('SharedUserSettingsStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         SharedUserSettingsStateService,
-        { provide: SymbolPointsFacade, useFactory: () => symbolpointsFacadeStub }
+        { provide: SymbolPointsFacade, useFactory: () => symbolpointsFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }, 
       ]
     });
   });
