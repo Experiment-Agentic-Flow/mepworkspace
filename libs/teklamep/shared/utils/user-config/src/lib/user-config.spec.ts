@@ -63,6 +63,7 @@ describe('UserConfig', () => {
 
       expect(UserConfig.StringEmpty).toEqual('');
       expect(UserConfig.PipesCategory).toEqual('flowpath');
+      expect(UserConfig.DuctsCategory).toEqual('flowpathrect');
       expect(UserConfig.PipeDiscipline).toEqual('Piping');
 
     });

@@ -283,6 +283,14 @@ describe('FiltersComponent', () => {
         ['en.coupling', 'en.bend'],
         [{ id: 'bend', name: 'en.bend' }, { id: 'coupling', name: 'en.coupling' }],
         false
+      ],
+      [
+        'flowpathrect',
+        ['coupling', 'bend'],
+        1,
+        ['en.coupling', 'en.bend'],
+        [{ id: 'bend', name: 'en.bend' }, { id: 'coupling', name: 'en.coupling' }],
+        false
       ]
     )
     .it(
