@@ -64,7 +64,6 @@ export class HangersPrepareEffects {
           return prepareActions.PollUploadModelStatusSuccess();
         }
         const transferStatus = this.controller.getTransferStatus();
-        alert('Check transfer status' + transferStatus.returnCode);
         if (transferStatus.returnCode === ReturnCodes.Failed) {
           const issues: Issue[] = [
             {
@@ -93,7 +92,6 @@ export class HangersPrepareEffects {
         }
 
         if (transferStatus.returnCode === ReturnCodes.Succeeded) {
-          alert('Upload return code: ' + transferStatus.returnCode);
           return prepareActions.PollUploadModelStatusSuccess();
         }
 
@@ -113,7 +111,6 @@ export class HangersPrepareEffects {
       ofType(prepareActions.PollUploadModelStatusSuccess),
       map(() => {
         const sessionId = this.controller.getSessionId();
-        alert('Start distribution');
         return startActions.StartDistribution({ sessionId });
       })
     )
