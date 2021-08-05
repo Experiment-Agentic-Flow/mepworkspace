@@ -2,7 +2,6 @@ import { browser } from 'protractor/built';
 import { NavigationHelper } from '../../../common/helpers/common/navigation.helper';
 import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-manager.helper';
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
-import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 import { NewGraphicalTakeoffPage } from '../../../page-models/estimates/takeoff/new-graphical-takeoff.page';
 import { FavoritesListPage } from '../../../page-models/item-manager/favorites-lists/favorite-list.page';
 
@@ -48,7 +47,7 @@ export class FavoritesListsHelper {
 
     await browser.sleep(500);
 
-    switch (region) {      
+    switch (region) {
       case CompanySettingsResources.CHMech:
       case CompanySettingsResources.CHElec:
         if (language === 'German') {
@@ -57,10 +56,10 @@ export class FavoritesListsHelper {
         } else if (language === 'French') {
           await this.FavoritesListPage.ClickContentLanguageDropdown();
           await this.FavoritesListPage.ClickFrenchLanguage();
-        }  else {
+        } else {
           break;
-        }      
-        break; 
+        }
+        break;
       default:
         break;
     }
@@ -102,19 +101,33 @@ export class FavoritesListsHelper {
 
   public async DeleteFavoritesList() {
     await this.NavigationHelper.NavigateToMyContent();
+    await browser.sleep(500);
     await this.FavoritesListPage.ClickFavoritesListsLink();
+    await browser.sleep(500);
     let countOfFavorites = await this.FavoritesListPage.ReturnCountOfAllFavoriteListsDisplayed().then(async function (
       x1
     ) {
       return x1;
     });
+    await browser.sleep(500);
 
-    for (let i = 0; i < (await countOfFavorites); i++) {
+    let startingCounter;
+
+    if (countOfFavorites >= 22) {
+      startingCounter = 22;
+    } else {
+      startingCounter = 0;
+    }
+
+    for (let i = startingCounter; i < (await countOfFavorites); i++) {
       await this.FavoritesListPage.ClickDataTestFieldName(i);
+      await browser.sleep(500);
       await this.FavoritesListPage.ClickTrashCanIcon();
+      await browser.sleep(500);
+
       if (await this.FavoritesListPage.IsDeleteButtonPopupVisible()) {
         await this.FavoritesListPage.ClickDeleteButtonPopup();
-        await browser.sleep(100);
+        await browser.sleep(500);
         if (i < (await countOfFavorites)) {
           // when you delete a record you need to decrement the counter i so you are on the new next row
           // and also decrement the entire coutOfFavorites so you don't go past the end of the available records

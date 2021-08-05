@@ -154,7 +154,7 @@ describe('Add Favorite list', () => {
         'Polypipe PB1010 90Deg 10mm Elbow&Sleeve'
       );
       expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('10mm');
-      expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('');
+      expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('Elbow');
       expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe('Polypipe Building Products Ltd.');
       expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe(GraphicalTakeoffResources.Luckins);
     });
@@ -180,7 +180,7 @@ describe('Add Favorite list', () => {
         'Polypipe PB1010 90Deg 10mm Elbow&Sleeve'
       );
       expect(await _favoritesListPage.GetSizeDisplayedText()).toBe('10mm');
-      expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('');
+      expect(await _favoritesListPage.GetItemTypeDisplayedText()).toBe('Elbow');
       expect(await _favoritesListPage.GetManufacturerDisplayedText()).toBe('Polypipe Building Products Ltd.');
       expect(await _favoritesListPage.GetItemSourceDisplayedText()).toBe(GraphicalTakeoffResources.Luckins);
     });

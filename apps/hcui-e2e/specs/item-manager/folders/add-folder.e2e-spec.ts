@@ -31,6 +31,7 @@ describe('Add Folder', () => {
   });
 
   afterEach(async () => {
+    await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
     await _itemManagerHelper.Cleanup();
     await _navigationHelper.NavigateToMyContent();
   });
