@@ -12,9 +12,9 @@ describe('ScalesSettingsGridColumnDefinition', () => {
 
   describe('configure custom item columns', () => {
     const cases = [
-      { propertyName: 'name', expected: { dataField: 'name', alignment: 'left', allowSorting: true, cssClass: 'read-only-cell', width: "35%" } },
-      { propertyName: 'screenLength', expected: { dataField: 'screenLength', alignment: 'left', allowSorting: true, cssClass: 'read-only-cell', width: "35%" } },
-      { propertyName: 'drawingLength', expected: { dataField: 'drawingLength', alignment: 'left', allowSorting: true, cssClass: 'read-only-cell', width: "30%" } },
+      { propertyName: 'name', expected: { dataField: 'name', alignment: 'left', cssClass: 'read-only-cell', width: "35%" } },
+      { propertyName: 'screenLength', expected: { dataField: 'screenLength', alignment: 'left', cssClass: 'read-only-cell', width: "35%" } },
+      { propertyName: 'drawingLength', expected: { dataField: 'drawingLength', alignment: 'left', cssClass: 'read-only-cell', width: "30%" } },
     ];
     cases.forEach(testData => {
       it(`should provide the ${testData.propertyName} column`, () => {
