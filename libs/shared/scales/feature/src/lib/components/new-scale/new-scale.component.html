@@ -33,7 +33,7 @@
                     [selectOnTab]="true"
                     formControlName="screenLengthUoM"
                     [clearable]="false"
-                    placeholder="{{ t('newScales.unitsLabel') }}"
+                    placeholder="{{ t('newScales.selectUnits') }}"
                     [searchable]="false">
             </ng-select>
             <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.screenLengthUoM.errors?.required">
@@ -62,7 +62,7 @@
                     addTagText=""
                     formControlName="drawingLengthUoM"
                     [clearable]="false"
-                    placeholder="{{ t('newScales.unitsLabel') }}"
+                    placeholder="{{ t('newScales.selectUnits') }}"
                     [searchable]="false">
             </ng-select>
             <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.drawingLengthUoM.errors?.required">
@@ -77,7 +77,7 @@
         </button>
 
         <button class="btn btn-primary" (click)="onCreateScale()">
-          {{t('newScales.createScale')}}
+          {{t('newScales.create')}}
         </button>
       </div>
     </div>
