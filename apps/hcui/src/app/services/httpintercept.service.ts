@@ -4,7 +4,6 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
-import { TopazDataAccessConfig } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { TrimbleLicense } from '@hcworkspace/shared/mep-license/data-access';
 import { WbsConfig } from '@hcworkspace/hcui/wbs/data-access';
@@ -17,7 +16,6 @@ export class HttpinterceptService implements HttpInterceptor {
   private license: TrimbleLicense;
 
   constructor(
-    @Inject(TopazDataAccessConfig) private topazConfig: TopazDataAccessConfig,
     @Inject(WbsConfig) private wbsConfig: WbsConfig,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private logsFacade: LogsFacade,
