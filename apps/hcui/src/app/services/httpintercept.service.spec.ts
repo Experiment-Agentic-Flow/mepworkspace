@@ -6,13 +6,11 @@ import { of, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TopazDataAccessConfig } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { using } from 'jasmine-test-cases';
 import { WbsConfig } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('HttpinterceptService', () => {
-  const topazConfig: TopazDataAccessConfig = <any>{ topazURI: 'testTopaz' };
   const wbsConfig: WbsConfig = <any>{ organizerURI: 'org.connect', connectEcomURI: 'ecom.connect' };
 
   beforeEach(() => {
@@ -30,7 +28,6 @@ describe('HttpinterceptService', () => {
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         HttpinterceptService,
-        { provide: TopazDataAccessConfig, useFactory: () => topazConfig },
         { provide: WbsConfig, useFactory: () => wbsConfig },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
