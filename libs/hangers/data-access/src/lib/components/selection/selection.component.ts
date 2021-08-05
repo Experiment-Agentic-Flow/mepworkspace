@@ -13,6 +13,8 @@ import { HangersState } from '../../+state/hangers.reducer';
 })
 export class SelectionComponent implements OnInit {
   numberOfSelectedElements: number;
+  numberOfSelectedSystems: number;
+  isSystemSelected: boolean;
   options: SelectionOptions[];
 
   constructor(
@@ -23,6 +25,8 @@ export class SelectionComponent implements OnInit {
   ) {
     this.options = selectionService.getSelectionOptions();
     this.numberOfSelectedElements = 0;
+    this.numberOfSelectedSystems = 0;
+    this.isSystemSelected = false;
   }
 
   ngOnInit() {}
@@ -37,7 +41,14 @@ export class SelectionComponent implements OnInit {
       return;
     }
 
-    this.numberOfSelectedElements = requestResponse.result;
+    this.numberOfSelectedElements = requestResponse.result.item1;
+    this.numberOfSelectedSystems = requestResponse.result.item2;
+    if(this.numberOfSelectedSystems > 0) {
+      this.isSystemSelected = true;
+    } else {
+      this.isSystemSelected = false;
+    }
+
     if (this.numberOfSelectedElements > 0) {
       this.store.dispatch(UpdateValidSelection({ validSelection: true }));
     }
