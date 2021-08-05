@@ -59,8 +59,6 @@
                 bindLabel="name"
                 [multiple]="false"
                 [clearable]="false"
-                tabIndex="0"
-                [attr.tabindex]="-1"
                 [searchable]="false"
               >
               </ng-select>
@@ -95,8 +93,6 @@
               [ngModel]="currentLaborUnit"
               [multiple]="false"
               [clearable]="false"
-              tabIndex="0"
-              [attr.tabindex]="-1"
               [searchable]="false"
             >
             </ng-select>
@@ -112,7 +108,7 @@
                 formControlName="measurementUnits"
                 [(ngModel)]="selectedMeasuringUnit"
               />
-              <label id="imperialUnitLabel" class="theme-radio-label" for="imperial">{{
+              <label id="imperialUnitLabel" class="theme-radio-label" for="imperialUnitLabel">{{
                 t('imperialMeasurementUnits')
               }}</label>
             </div>
@@ -125,7 +121,7 @@
                 formControlName="measurementUnits"
                 [(ngModel)]="selectedMeasuringUnit"
               />
-              <label id="metricUnitLabel" class="theme-radio-label" for="metric">{{
+              <label id="metricUnitLabel" class="theme-radio-label" for="metricUnitLabel">{{
                 t('metricMeasurementUnits')
               }}</label>
             </div>
