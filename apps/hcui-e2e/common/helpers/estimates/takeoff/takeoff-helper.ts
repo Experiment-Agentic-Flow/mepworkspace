@@ -16,6 +16,7 @@ export class TakeoffHelper {
         await new AddTakeoffItemSliderPage().enterQuantity(quantity);
         if(size) { await new AddTakeoffItemSliderPage().selectSize(size); }
         if(workBreakdown) { await new AddTakeoffItemSliderPage().enterWorkBreakdown(workBreakdown); }
+        await browser.sleep(1500);
         await new AddTakeoffItemSliderPage().clickCommitButton();
         await browser.sleep(2500);
     }

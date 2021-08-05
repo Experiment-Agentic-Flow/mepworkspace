@@ -13,50 +13,53 @@ import { SpinnerDirective } from '@hcworkspace/shared/ui';
 describe('ResultsPanelComponent', () => {
   let resultsComponentMock: ISearchResultsPanelComponent;
 
-  beforeEach(waitForAsync(() => {
-    resultsComponentMock = {
-      config: undefined,
-      selectedItems: [],
-      setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => { },
-      setSearchResults: (results: any[]) => { },
-      paginationMode: 'client',
-      pageSize: undefined,
-      pageChanged: new EventEmitter(),
-      selectedItemsChanged: new EventEmitter(),
-      componentBusy: new EventEmitter(),
-      enableColumnFilter: false
-    };
+  beforeEach(
+    waitForAsync(() => {
+      resultsComponentMock = {
+        config: undefined,
+        selectedItems: [],
+        setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => {},
+        setSearchResults: (results: any[]) => {},
+        paginationMode: 'client',
+        pageSize: undefined,
+        pageChanged: new EventEmitter(),
+        selectedItemsChanged: new EventEmitter(),
+        componentBusy: new EventEmitter(),
+        enableColumnFilter: false,
+        showBeginYourSearchImage: true,
+      };
 
-    const componentCreatorServiceStub = MockService(ComponentCreatorService, {
-      loadComponent() {
-        return EMPTY;
-      }
-    });
+      const componentCreatorServiceStub = MockService(ComponentCreatorService, {
+        loadComponent() {
+          return EMPTY;
+        },
+      });
 
-    const searchProviderFacadeStub = MockService(SearchProviderFacade,{
-      selectedSearchProvider$: EMPTY
-    });
+      const searchProviderFacadeStub = MockService(SearchProviderFacade, {
+        selectedSearchProvider$: EMPTY,
+      });
 
-    const searchFacadeStub = MockService(SearchFacade, {
-      updateSearchTerm() { },
-      isSearching$: EMPTY,
-      pageSize$: EMPTY,
-      pageNumber$: EMPTY,
-      totalResultsCount$: EMPTY,
-      searchResults$: EMPTY,
-      selectedSearchResults$: EMPTY,
-      updatePageSize() { }
-    });
+      const searchFacadeStub = MockService(SearchFacade, {
+        updateSearchTerm() {},
+        isSearching$: EMPTY,
+        pageSize$: EMPTY,
+        pageNumber$: EMPTY,
+        totalResultsCount$: EMPTY,
+        searchResults$: EMPTY,
+        selectedSearchResults$: EMPTY,
+        updatePageSize() {},
+      });
 
-    TestBed.configureTestingModule({
-      declarations: [ResultsPanelComponent, ContentHostDirective, MockComponent(SpinnerDirective)],
-      providers: [
-        { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
-        { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
-        { provide: SearchFacade, useFactory: () => searchFacadeStub }
-      ]
-    }).compileComponents();
-  }));
+      TestBed.configureTestingModule({
+        declarations: [ResultsPanelComponent, ContentHostDirective, MockComponent(SpinnerDirective)],
+        providers: [
+          { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
+          { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
+          { provide: SearchFacade, useFactory: () => searchFacadeStub },
+        ],
+      }).compileComponents();
+    })
+  );
 
   it('should create', () => {
     const fixture = TestBed.createComponent(ResultsPanelComponent);
@@ -128,7 +131,7 @@ describe('ResultsPanelComponent', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
-        searchAdapter: { paginationMode: 'client' }
+        searchAdapter: { paginationMode: 'client' },
       });
 
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
@@ -151,7 +154,7 @@ describe('ResultsPanelComponent', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
-        searchAdapter: { paginationMode: 'server' }
+        searchAdapter: { paginationMode: 'server' },
       });
 
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
@@ -174,7 +177,7 @@ describe('ResultsPanelComponent', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
-        searchAdapter: { paginationMode: 'client' }
+        searchAdapter: { paginationMode: 'client' },
       });
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
@@ -188,27 +191,27 @@ describe('ResultsPanelComponent', () => {
     });
 
     it('should set enableColumnFilter based on the configured options', () => {
-        const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
-        searchProviderFacade.selectedSearchProvider$ = of(<any>{
-          id: '1',
-          searchAdapter: { paginationMode: '' }
-        });
-  
-        const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-        componentCreatorService.loadComponent = () => of(resultsComponentMock);
-  
-        const fixture = TestBed.createComponent(ResultsPanelComponent);
-        fixture.componentInstance.options.enableColumnFilter = true;
-        fixture.detectChanges();
-  
-        expect(resultsComponentMock.enableColumnFilter).toBeTruthy();
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        id: '1',
+        searchAdapter: { paginationMode: '' },
       });
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.componentInstance.options.enableColumnFilter = true;
+      fixture.detectChanges();
+
+      expect(resultsComponentMock.enableColumnFilter).toBeTruthy();
+    });
 
     it('should stop subscriptions after the panel is destroyed', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
-        searchAdapter: { paginationMode: 'client' }
+        searchAdapter: { paginationMode: 'client' },
       });
 
       const resultsSource = new BehaviorSubject([]);
@@ -237,7 +240,7 @@ describe('ResultsPanelComponent', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
-        searchAdapter: { paginationMode: 'client' }
+        searchAdapter: { paginationMode: 'client' },
       });
 
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
@@ -260,7 +263,7 @@ describe('ResultsPanelComponent', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
-        searchAdapter: { paginationMode: 'client' }
+        searchAdapter: { paginationMode: 'client' },
       });
 
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
@@ -293,6 +296,49 @@ describe('ResultsPanelComponent', () => {
 
       expect(resultsComponentMock.selectedItems).toEqual(['1']);
     });
+
+    it('should not show begin your search image when the search triggered', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        id: '1',
+        searchAdapter: { paginationMode: 'client' },
+      });
+
+      const searchSubject = new BehaviorSubject(false);
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.isSearching$ = searchSubject.asObservable();
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+
+      searchSubject.next(true);
+      fixture.detectChanges();
+
+      expect(resultsComponentMock.showBeginYourSearchImage).toBeFalsy();
+    });
+
+    it('should show begin your search image when there is no search has been performed yet', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        id: '1',
+        searchAdapter: { paginationMode: 'client' },
+      });
+
+      const searchSubject = new BehaviorSubject(false);
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.isSearching$ = searchSubject.asObservable();
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+
+      expect(resultsComponentMock.showBeginYourSearchImage).toBeTruthy();
+    });
   });
 
   describe('Results Component Outputs', () => {
@@ -300,7 +346,7 @@ describe('ResultsPanelComponent', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
-        searchAdapter: { paginationMode: 'server' }
+        searchAdapter: { paginationMode: 'server' },
       });
 
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
@@ -323,7 +369,7 @@ describe('ResultsPanelComponent', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
-        searchAdapter: { paginationMode: 'client' }
+        searchAdapter: { paginationMode: 'client' },
       });
 
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
@@ -409,6 +455,101 @@ describe('ResultsPanelComponent', () => {
       // const busy = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
 
       // expect(busy.mepBusy).toBeFalsy();
+    });
+  });
+
+  describe('Stop stream on provider change', () => {
+    it('should not set the paged results when provider has been changed', () => {
+      const pageNumberSubject = new BehaviorSubject(1);
+      const selectedSearchProviderSubject = new BehaviorSubject(<any>{
+        id: '1',
+        searchAdapter: { paginationMode: 'server' },
+      });
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+      searchProviderFacade.selectedSearchProvider$ = selectedSearchProviderSubject.asObservable();
+
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.pageNumber$ = pageNumberSubject.asObservable();
+      searchFacade.totalResultsCount$ = of(100);
+      searchFacade.searchResults$ = of([{ id: '1' }]);
+
+      spyOn(resultsComponentMock, 'setPagedSearchResults');
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      const loadComponentSpyOn = spyOn(componentCreatorService, 'loadComponent');
+      loadComponentSpyOn.and.returnValue(of(resultsComponentMock));
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+
+      loadComponentSpyOn.and.returnValue(EMPTY);
+      selectedSearchProviderSubject.next(<any>{
+        id: '2',
+        searchAdapter: { paginationMode: 'server' },
+      });
+      pageNumberSubject.next(2);
+
+      expect(resultsComponentMock.setPagedSearchResults).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not set the search results when provider has been changed', () => {
+      const searchResultsSubject = new BehaviorSubject([{ id: '1' }]);
+      const selectedSearchProviderSubject = new BehaviorSubject(<any>{
+        id: '1',
+        searchAdapter: { paginationMode: 'client' },
+      });
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+      searchProviderFacade.selectedSearchProvider$ = selectedSearchProviderSubject.asObservable();
+
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.pageNumber$ = of(1);
+      searchFacade.totalResultsCount$ = of(100);
+      searchFacade.searchResults$ = searchResultsSubject.asObservable();
+
+      spyOn(resultsComponentMock, 'setSearchResults');
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      const loadComponentSpyOn = spyOn(componentCreatorService, 'loadComponent');
+      loadComponentSpyOn.and.returnValue(of(resultsComponentMock));
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+
+      loadComponentSpyOn.and.returnValue(EMPTY);
+      selectedSearchProviderSubject.next(<any>{
+        id: '2',
+        searchAdapter: { paginationMode: 'client' },
+      });
+      searchResultsSubject.next([{ id: '1' }, { id: '2' }]);
+
+      expect(resultsComponentMock.setSearchResults).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not set the selected search results when provider has been changed', () => {
+      const selectedSearchResultsSubject = new BehaviorSubject([{ id: '1' }]);
+      const selectedSearchProviderSubject = new BehaviorSubject(<any>{
+        id: '1',
+        searchAdapter: { paginationMode: 'client' },
+      });
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+      searchProviderFacade.selectedSearchProvider$ = selectedSearchProviderSubject.asObservable();
+
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.selectedSearchResults$ = selectedSearchResultsSubject.asObservable();
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      const loadComponentSpyOn = spyOn(componentCreatorService, 'loadComponent');
+      loadComponentSpyOn.and.returnValue(of(resultsComponentMock));
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+
+      loadComponentSpyOn.and.returnValue(EMPTY);
+      selectedSearchProviderSubject.next(<any>{
+        id: '2',
+        searchAdapter: { paginationMode: 'client' },
+      });
+      selectedSearchResultsSubject.next([{ id: '1' }, { id: '2' }]);
+
+      expect(resultsComponentMock.selectedItems).toEqual(['1']);
     });
   });
 });

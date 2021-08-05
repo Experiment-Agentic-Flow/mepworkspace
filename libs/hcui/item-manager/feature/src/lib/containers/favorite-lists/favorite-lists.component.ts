@@ -1,5 +1,5 @@
 import { Component, OnInit, EventEmitter, ViewChild, OnDestroy, ElementRef } from '@angular/core';
-import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
+import { ActiveArea, AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -57,6 +57,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   numberOfFiles = 0;
   filesLoadCompleted$ = new BehaviorSubject<FavoriteViewModel[]>([]);
   menuItemDisabled$ = new BehaviorSubject(true);
+  activeArea: ActiveArea;
 
   constructor(
     private translocoService: TranslocoService,
@@ -67,7 +68,8 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     private appSettingsStateService: AppSettingsStateService,
     private router: Router
   ) {
-    this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.FavoriteLists });
+    this.activeArea = { id: '', isItemList: false, type: AreaType.FavoriteLists };
+    this.itemManagerFacade.setSelectedArea(this.activeArea);
     this.itemManagerFacade.loadFavoriteLists();
     this.favouriteLists$ = this.itemManagerFacade.favoriteLists$.pipe(takeWhile(() => this.isAlive));
     this.favouriteListsLoaded$ = this.itemManagerFacade.favoriteListsLoaded$.pipe(takeWhile(() => this.isAlive));

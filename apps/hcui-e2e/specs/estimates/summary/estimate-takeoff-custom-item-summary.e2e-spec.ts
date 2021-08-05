@@ -41,7 +41,7 @@ describe('Full screen takeoff , Custom Item and Summary Tests', () => {
         })
 
         it('should display correct column values on summary page of custom item - takeoff from full screeen takeoff page', async () => {
-            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await new NavigationHelper().NavigateToSummary();
             await browser.sleep(2000);
             const cellValuesForRow = await new SummaryPage().gridSwiss.getAllCellValuesForRow(0);
             expect(cellValuesForRow).toEqual(Object.values(SwissCustomItem1).slice(0,13));
@@ -68,7 +68,7 @@ describe('Full screen takeoff , Custom Item and Summary Tests', () => {
         })
 
         it('should display correct column values on summary page of custom item - takeoff from full screeen takeoff page', async () => {
-            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await new NavigationHelper().NavigateToSummary();
             await browser.sleep(1500);
             expect(await new SummaryPage().gridUK.getAllCellValuesForRow(0)).toEqual(Object.values(UKCustomItem1).slice(0,15));
         })
@@ -83,7 +83,6 @@ describe('Full screen takeoff , Custom Item and Summary Tests', () => {
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
-            await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
         })
 
@@ -95,7 +94,7 @@ describe('Full screen takeoff , Custom Item and Summary Tests', () => {
         })
 
         it('should display correct column values on summary page of custom item - takeoff from full screeen takeoff page', async () => {
-            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await new NavigationHelper().NavigateToSummary();
             await browser.sleep(1500);
             const cellValuesForRow = await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(0);
             expect(cellValuesForRow).toEqual(Object.values(USCustomItem1).slice(0,15));
@@ -122,7 +121,7 @@ describe('Full screen takeoff , Custom Item and Summary Tests', () => {
         })
 
         it('should display correct column values on summary page of custom item - takeoff from full screeen takeoff page', async () => {
-            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await new NavigationHelper().NavigateToSummary();
             await browser.sleep(1500);
             const cellValuesForRow = await new SummaryPage().gridUSMechanical.getAllCellValuesForRow(0);
             expect(cellValuesForRow).toEqual(Object.values(USMechCustomItem1).slice(0,15));
