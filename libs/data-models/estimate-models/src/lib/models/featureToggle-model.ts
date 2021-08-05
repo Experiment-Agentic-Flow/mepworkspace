@@ -9,6 +9,7 @@ export interface IFeatureToggle {
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_TakeoffListMgmt: boolean;
   TruEst_NewTakeoff: boolean;
+  TruEst_ProjectAttachments: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_Dev_BaseWBS: boolean;
   TruEst_Assemblies: boolean;
@@ -42,6 +43,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_TakeoffListMgmt: boolean;
   TruEst_NewCanvasFramework: boolean;
   TruEst_NewTakeoff: boolean;
+  TruEst_ProjectAttachments: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_Hide_Systems: boolean;
   TruEst_Dev_BaseWBS: boolean;
@@ -76,6 +78,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_TakeoffListMgmt: false,
   TruEst_NewCanvasFramework: false,
   TruEst_NewTakeoff: false,
+  TruEst_ProjectAttachments: false,
   TruEst_Dev_SetCountLength: false,
   TruEst_Hide_Systems: false,
   TruEst_Dev_BaseWBS: false,
