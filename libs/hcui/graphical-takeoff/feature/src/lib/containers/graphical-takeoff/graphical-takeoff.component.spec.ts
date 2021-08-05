@@ -1527,9 +1527,8 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.isAddTakeoffBusy).toBe(true);
       });
 
-      it('should call updateCustomItemSpinnerSource when takeoff mode is NewCustomItem', () => {
+      it('should set isCustomItemSpinnerVisible with true when takeoff mode is NewCustomItem', () => {
         const stateService: StateService = TestBed.inject(StateService);
-        spyOn(stateService, 'updateCustomItemSpinnerSource');
         const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
         spyOn(graphicalTakeoffFacade, 'saveAnnotations');
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -1539,7 +1538,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         component.commitTakeoff();
 
-        expect(stateService.updateCustomItemSpinnerSource).toHaveBeenCalledWith(true);
+        expect(component.isCustomItemSpinnerVisible).toBeTruthy();
       });
 
       it('should busy the add takeoff panel after a line item is submitted', () => {
@@ -2660,6 +2659,7 @@ describe('GraphicalTakeoffComponent', () => {
           .injector.get(TakeoffToolbarComponent);
         expect(takeoffToolbar.activeToolbarItem).toEqual(toolbarOption);
         expect(fixture.componentInstance.isBottomPanelOpen).toBeTruthy();
+        expect(fixture.componentInstance.isCustomItemSpinnerVisible).toBeFalsy();
       });
     });
   });

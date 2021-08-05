@@ -54,7 +54,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
             await browser.sleep(2500);
             await _estimatesHelper.createNewEstimate(testEstimate);
-            await _drawingsPage.ClickNextBeginTakeoffButton();
+            await _drawingsPage.ClickContinueWithoutDrawingsLink();
             await _estimateTakeoffPage.clickSearchButton();
             await _searchItemHelper.SearchAndAddTakeoffItem(SearchItemCH.CatalogNumber, 1, SearchItemCH.Quantity);
             await _takeoffItemSliderPage.ClickCommitButton();
@@ -78,7 +78,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             expect(await _auditTrailPage.gridSwiss.getAllCellValuesForRow(1)).toEqual(AuditTrailTest2Data.AuditTrailTestItem1Swiss);
         });
 
-        xit('Ensure Discount Multiplier and Net Price in audit trail grid updating discount multiplier in summary', async () => {
+        /*xit('Ensure Discount Multiplier and Net Price in audit trail grid updating discount multiplier in summary', async () => {
             await _estimateTakeoffPage.clickNextSummaryButton();
             await browser.sleep(2000);
             await _summaryPage.gridSwiss.enterNewValueInGridCell(2, SummaryGridSwissColumns.DiscountMultiplier, '3.000', protractor.Key.ENTER);
@@ -109,7 +109,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             await _estimateTakeoffPage.clickAuditTrailButton();
             expect(await _auditTrailPage.gridSwiss.getAllCellValuesForRow(1)).toEqual(AuditTrailTest2Data.AuditTrailTestItem6);
             expect(await _auditTrailPage.gridSwiss.getAllCellValuesForRow(2)).toEqual(AuditTrailTest2Data.AuditTrailTestItem7);
-        });
+        });*/
 
         it('Ensure ability to delete added item from audit trail', async () => {
             await _auditTrailPage.deleteItem(3);
@@ -140,7 +140,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);
             await browser.sleep(2500);
             await _estimatesHelper.createNewEstimate(testEstimate);
-            await _drawingsPage.ClickNextBeginTakeoffButton();
+            await _drawingsPage.ClickContinueWithoutDrawingsLink();
             await _estimateTakeoffPage.clickSearchButton();
             await _searchItemHelper.SearchAndAddTakeoffItem(SearchItemUK.CatalogNumber, 1, SearchItemUK.Quantity);
             await _takeoffItemSliderPage.ClickCommitButton();
@@ -164,7 +164,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             expect(await _auditTrailPage.gridUK.getAllCellValuesForRow(1)).toEqual(AuditTrailTest2Data.AuditTrailTestItem1UK);
         });
 
-        xit('Ensure Discount Multiplier and Net Price in audit trail grid updating discount multiplier in summary', async () => {
+        /*xit('Ensure Discount Multiplier and Net Price in audit trail grid updating discount multiplier in summary', async () => {
             await _estimateTakeoffPage.clickNextSummaryButton();
             await browser.sleep(2000);
             await _summaryPage.gridUK.enterNewValueInGridCell(2, SummaryGridUKColumns.DiscountMultiplier, '3.000', protractor.Key.ENTER);
@@ -195,7 +195,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             await _estimateTakeoffPage.clickAuditTrailButton();
             expect(await _auditTrailPage.gridUK.getAllCellValuesForRow(1)).toEqual(AuditTrailTest2Data.AuditTrailTestItem6);
             expect(await _auditTrailPage.gridUK.getAllCellValuesForRow(2)).toEqual(AuditTrailTest2Data.AuditTrailTestItem7);
-        });
+        });*/
 
         it('Ensure ability to delete added item from audit trail', async () => {
             await _auditTrailPage.deleteItem(3);
@@ -226,7 +226,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
             await browser.sleep(2500);
             await _estimatesHelper.createNewEstimate(testEstimate);
-            await _drawingsPage.ClickNextBeginTakeoffButton();
+            await _drawingsPage.ClickContinueWithoutDrawingsLink();
             await _estimateTakeoffPage.clickSearchButton();
             await _searchItemHelper.SearchAndAddTakeoffItem(SearchItemUSElectrical.CatalogNumber, 1, SearchItemUSElectrical.Quantity);
             await _takeoffItemSliderPage.ClickCommitButton();
@@ -250,7 +250,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             expect(await _auditTrailPage.gridUSElectrical.getAllCellValuesForRow(1)).toEqual(AuditTrailTest2Data.AuditTrailTestItem1US);
         });
 
-        xit('Ensure Discount Multiplier and Net Price in audit trail grid updating discount multiplier in summary', async () => {
+        /*xit('Ensure Discount Multiplier and Net Price in audit trail grid updating discount multiplier in summary', async () => {
             await _estimateTakeoffPage.clickNextSummaryButton();
             await browser.sleep(2000);
             await _summaryPage.gridUSElectrical.enterNewValueInGridCell(2, SummaryGridUSElectricalColumns.DiscountMultiplier, '3.000', protractor.Key.ENTER);
@@ -281,7 +281,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             await _estimateTakeoffPage.clickAuditTrailButton();
             expect(await _auditTrailPage.gridUSElectrical.getAllCellValuesForRow(1)).toEqual(AuditTrailTest2Data.AuditTrailTestItem6);
             expect(await _auditTrailPage.gridUSElectrical.getAllCellValuesForRow(2)).toEqual(AuditTrailTest2Data.AuditTrailTestItem7);
-        });
+        });*/
 
         it('Ensure ability to delete added item from audit trail', async () => {
             await _auditTrailPage.deleteItem(3);
@@ -312,7 +312,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
             await browser.sleep(2500);
             await _estimatesHelper.createNewEstimate(testEstimate);
-            await _drawingsPage.ClickNextBeginTakeoffButton();
+            await _drawingsPage.ClickContinueWithoutDrawingsLink();
             await _estimateTakeoffPage.clickSearchButton();
             await _searchItemHelper.SearchAndAddTakeoffItem(SearchItemUSMechanical.ItemDescription, 1, SearchItemUSMechanical.Quantity, undefined, SearchItemUSMechanical.Size);
             await _takeoffItemSliderPage.ClickCommitButton();

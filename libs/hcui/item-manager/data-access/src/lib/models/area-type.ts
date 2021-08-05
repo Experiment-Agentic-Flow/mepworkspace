@@ -3,5 +3,5 @@
   AssemblyLibrary,
   FavoriteLists,
   ItemLists,
-  FavoriteList
+  FavoriteItems
 }

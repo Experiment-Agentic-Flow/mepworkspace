@@ -24,7 +24,6 @@ import { HangersPrepareEffects } from './+state/hangers-prepare.effects';
 import { DistributionServiceClientModule } from './distribution-service-client.module';
 import { HangersTokenProvider } from './services/hangers-token-provider';
 import { HangerURLProvider } from './services/hangers-url-provider';
-import { HangersConfigServiceProvider } from './services/hangers-config-service-provider';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule ,ReactiveFormsModule} from '@angular/forms';
 import { DxSelectBoxModule, DxFormModule, DxCheckBoxModule, DxTemplateModule, DxTextBoxModule, DxDropDownButtonModule } from 'devextreme-angular';
@@ -32,14 +31,15 @@ import { DxDataGridModule, DxTreeListModule} from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { LoadingSpinnerComponent } from './components/loading-spinner/loading-spinner.component';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { HangersStatusEffects } from './+state/hangers-status.effects';
+import { HangersStartEffects } from './+state/hangers-start.effects';
 
 @NgModule({
   imports: [
     CommonModule,
     HttpClientModule,
     TeklamepSharedButtonModule,
-    EffectsModule.forFeature([HangersInitializeEffects]),
-    EffectsModule.forFeature([HangersPrepareEffects]),
+    EffectsModule.forFeature([HangersInitializeEffects, HangersPrepareEffects, HangersStatusEffects, HangersStartEffects]),
     StoreModule.forFeature(fromHangers.HANGERS_FEATURE_KEY, fromHangers.hangersReducer),
     DistributionServiceClientModule.forRoot(HangersTokenProvider, HangerURLProvider),
     BrowserModule,
@@ -55,8 +55,6 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
     DxDataGridModule,
     DxTreeListModule,
     MatProgressSpinnerModule
-    // EffectsModule.forRoot([HangersInitializeEffects]), // todo
-    // EffectsModule.forRoot([HangersPrepareEffects])
   ],
   declarations: [
     FooterComponent,
@@ -71,10 +69,9 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
   providers: [HangersPrepareConfigurator, HangersPrepareResolver, HangersProgressConfigurator, HangersProgressResolver],
 })
 export class HangersDataAccessModule {
-  static forRoot(config: Type<HangersConfigServiceProvider>): ModuleWithProviders<DistributionServiceClientModule> {
+  static forRoot(): ModuleWithProviders<DistributionServiceClientModule> {
     return {
       ngModule: HangersDataAccessModule,
-      providers: [{ provide: HangersConfigServiceProvider, useClass: config }]
     };
   }
 }

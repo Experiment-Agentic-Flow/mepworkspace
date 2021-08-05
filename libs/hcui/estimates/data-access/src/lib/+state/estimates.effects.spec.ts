@@ -104,6 +104,7 @@ describe('EstimatesEffects', () => {
     });
 
     subject = TestBed.inject(EstimatesEffects);
+    spyOn(console, 'error');
   });
 
   describe('loadEstimates$', () => {
@@ -115,6 +116,7 @@ describe('EstimatesEffects', () => {
 
       actions$ = hot('-a', { a: new LoadEstimates() });
       expect(subject.loadEstimates$).toBeObservable(hot('-a', { a: new EstimatesLoadError('error') }));
+      expect(console.error).toHaveBeenCalledTimes(2);
     });
 
     it('should emit a EstimatesLoaded action after success retrieving estimates', () => {
@@ -128,6 +130,24 @@ describe('EstimatesEffects', () => {
 
       expect(subject.loadEstimates$).toBeObservable(hot('-a', { a: new EstimatesLoaded(<any>data) }));
     });
+
+    it('should emit a LoadEstimateSuccess action with the payload of the retrieved estimate that includes the drawing thumbnail Uri', () => {
+      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
+      restEstimateServiceStub.getEstimate = () => cold('-a|', { a: { id: 'estimate-1' } });
+
+      restEstimateServiceStub.getFirstDrawingForEstimate = () => cold('-a|', { a: { thumbnailPath: 'thumb-url' } });
+
+      actions$ = hot('-a', { a: new LoadEstimate('estimate-id-1') });
+      expect(subject.loadEstimate$).toBeObservable(
+        hot('--a', {
+          a: new LoadEstimateSuccess(<any>{
+            id: 'estimate-1',
+            firstDrawingThumbUri: 'thumb-url',
+            firstDrawingRotation: undefined,
+          }),
+        })
+      );
+    });
   });
 
   describe('load thumbmails$', () => {
@@ -139,6 +159,7 @@ describe('EstimatesEffects', () => {
 
       actions$ = hot('-a', { a: new FetchThumbNails(['a', 'b']) });
       expect(subject.loadThumbNails$).toBeObservable(hot('-a', { a: new EstimatesLoadError('error') }));
+      expect(console.error).toHaveBeenCalledTimes(2);
     });
 
     it('should emit a thumbnails loaded action after success retieving thumbnails', () => {
@@ -178,6 +199,8 @@ describe('EstimatesEffects', () => {
       actions$ = hot('-a', { a: new CreateEstimate(<any>{ id: 'estimate-id' }, featureScheduleItems) });
 
       expect(subject.createEstimate$).toBeObservable(hot('-a', { a: new EstimateCreateError('error') }));
+      expect(console.error).toHaveBeenCalledTimes(2);
+      
     });
   });
 
@@ -426,6 +449,7 @@ describe('EstimatesEffects', () => {
       actions$ = hot('-a', { a: new EditEstimate(<any>{ id: 'estimate-id' }, featureScheduleItems) });
 
       expect(subject.editEstimate$).toBeObservable(hot('-a', { a: new EditEstimateError('error') }));
+      expect(console.error).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -450,34 +474,7 @@ describe('EstimatesEffects', () => {
       actions$ = hot('-a', { a: new RevertEditedEstimateLaborUnits(<any>{ id: 'estimate-id' }, featureScheduleItems) });
 
       expect(subject.revertEditedEstimateLaborUnits$).toBeObservable(hot('-a', { a: new EditEstimateError('error') }));
-    });
-  });
-
-  describe('loadEstimate$', () => {
-    it('should emit an error action when there has been error retrieving estimate', () => {
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
-      restEstimateServiceStub.getEstimate = () => cold('#', null, 'error');
-
-      actions$ = hot('-a', { a: new LoadEstimate('estimate-id') });
-      expect(subject.loadEstimate$).toBeObservable(hot('-a', { a: new LoadEstimateError('error') }));
-    });
-
-    it('should emit a LoadEstimateSuccess action with the payload of the retrieved estimate that includes the drawing thumbnail Uri', () => {
-      const restEstimateServiceStub = TestBed.inject(RestEstimateService);
-      restEstimateServiceStub.getEstimate = () => cold('-a|', { a: { id: 'estimate-1' } });
-
-      restEstimateServiceStub.getFirstDrawingForEstimate = () => cold('-a|', { a: { thumbnailPath: 'thumb-url' } });
-
-      actions$ = hot('-a', { a: new LoadEstimate('estimate-id-1') });
-      expect(subject.loadEstimate$).toBeObservable(
-        hot('--a', {
-          a: new LoadEstimateSuccess(<any>{
-            id: 'estimate-1',
-            firstDrawingThumbUri: 'thumb-url',
-            firstDrawingRotation: undefined,
-          }),
-        })
-      );
+      expect(console.error).toHaveBeenCalledTimes(2);
     });
   });
 

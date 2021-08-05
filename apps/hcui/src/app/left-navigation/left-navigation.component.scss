@@ -1,5 +1,4 @@
-@import '../../../../../trimbleStyles/colors.scss';
-
+@import 'trimbleThemes/hcui/theme.scss';
 #left-sidebar {
   background-color: $col_trimble_blue_dark;
   color: $col_white;
@@ -14,4 +13,11 @@
     align-items: center;
     height: 100%;
   }
+}
+::ng-deep .dx-tooltip-wrapper .dx-overlay-content .dx-popup-content {
+  padding: 10px !important;
+  font-size: 12px;
+}
+::ng-deep .dx-tooltip-wrapper .dx-overlay-content[role=tooltip]{
+  height: 45px!important;
 }

@@ -47,6 +47,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
         {
           dataField: 'catalog',
         },
+        {
+          dataField: 'drawingName',
+        }
       ],
       stateStoring: { storageKey: '' },
     },
@@ -720,6 +723,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
         {
           dataField: 'catalog',
         },
+        {
+          dataField: 'drawingName',
+        }
       ],
     };
 
@@ -745,5 +751,41 @@ describe('TakeoffAuditTrailGridComponent', () => {
     component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
 
     expect(showDeleteButton).toEqual([false && false]);
+  });
+
+  describe('getDrawingName()', () => {
+    it('should provide a translated value for "No drawing" if the estimate line item drawingName is falsy', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translocoService, 'translate');
+      const mockData = <any>{ drawingName: null, estimateId: "asdf", drawingId: "qwerty" };
+
+      component.getDrawingName(mockData);
+
+      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.grid.noDrawing');
+    });
+
+    it('should provide a translated value for "No drawing" if the estimate line item estimateId matches drawingId', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translocoService, 'translate');
+      const mockData = <any>{ drawingName: "abc42", estimateId: "qwerty", drawingId: "qwerty" };
+
+      component.getDrawingName(mockData);
+
+      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.grid.noDrawing');
+    });
+
+    it('should return the drawing name of the estimate line item as default behavior', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mockData = <any>{ drawingName: "abc42", estimateId: "asdf", drawingId: "qwerty" };
+
+      const result = component.getDrawingName(mockData);
+
+      expect(result).toEqual("abc42");
+    });
   });
 });
