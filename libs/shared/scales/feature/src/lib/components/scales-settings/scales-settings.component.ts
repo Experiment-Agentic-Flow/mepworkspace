@@ -6,6 +6,7 @@ import { Observable, of } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 @Component({
   selector: 'mep-scales-settings',
   templateUrl: './scales-settings.component.html',
@@ -15,6 +16,11 @@ export class ScalesSettingsComponent implements OnInit {
   alive = true;
   gridOptions: MEPGridOptions;
   isScalesLoaded$: Observable<boolean>;
+  isScalesLoading$: Observable<boolean>;
+  isScaleSaving$: Observable<boolean>;
+  isPopupVisible$: Observable<boolean>;
+  isCreateScalePopupVisible$: Observable<boolean>;
+
   constructor(
     private scalesFacade: ScalesFacade,
     private scalesGridConfig: ScalesSettingsGridConfig,
@@ -25,6 +31,8 @@ export class ScalesSettingsComponent implements OnInit {
 
   ngOnInit(): void {
     this.isScalesLoaded$ = this.scalesFacade.isScalesLoaded$;
+    this.isScaleSaving$ = this.scalesFacade.isSavingScale$;
+    this.isPopupVisible$ = this.scalesFacade.isPopupVisible$;
     this.scalesFacade.scales$.pipe(takeWhile(() => this.alive)).subscribe(scalesData => {
      this.gridOptions.dataSource = scalesData;
     });
@@ -50,23 +58,42 @@ export class ScalesSettingsComponent implements OnInit {
   }
 
   onToolbarPreparing(e) {
-    const items: [{ location: string; template: string; disableItem$?: Observable<boolean>, tooltipText?: string, name?: string }] = e.toolbarOptions.items;
+    const items: [{ location: string; template: string; text?: string; onClick?: () =>{}, disableItem$?: Observable<boolean>, tooltipText?: string, name?: string }] = e.toolbarOptions.items;
     const index = items.findIndex(item => item.name === 'searchPanel');
     items[index].location = 'before';
 
     items.unshift(
-      {
+        {
+          location: 'after',
+          template: 'createAction',
+          text: this.translocoService.translate('scalesFeature.newScales.createScale'),
+          onClick: this.createScale.bind(this)
+        },
+        {
         location: 'after',
         template: 'deleteAction',
         disableItem$: of(true),
         tooltipText: this.translocoService.translate('deleteButton')
-      },
-      {
-        location: 'after',
-        template: 'editAction',
-        disableItem$: of(true),
-        tooltipText: this.translocoService.translate('edit'),
       });
   }
 
+  onScaleCreated(scale){
+    const createdScale: Scale = {
+      name: scale.name,
+      screenLength: scale.screenLength,
+      screenUnitType: scale.screenLengthUoM.name,
+      drawingLength: scale.drawingLength,
+      drawingUnitType: scale.drawingLengthUoM.name,
+      scaleType: 'custom'
+    };
+    this.scalesFacade.createScale(createdScale);
+  }
+
+  onCreateScaleCanceled(){
+    this.scalesFacade.cancelScaleDialog();
+  }
+
+  createScale(){
+    this.scalesFacade.openCreateScaleDialog();
+  }
 }
