@@ -19,6 +19,7 @@ export class UserConfig {
   private static resultBoundObjectName: string;
 
   private static readonly pipesCategory = 'flowpath';
+  private static readonly ductsCategory = 'flowpathrect';
   private static readonly pipeDiscipline = 'Piping';
 
   static get StringEmpty(): string {
@@ -51,6 +52,10 @@ export class UserConfig {
 
   static get PipesCategory(): string {
     return UserConfig.pipesCategory;
+  }
+
+  static get DuctsCategory(): string {
+    return UserConfig.ductsCategory;
   }
 
   static get PipeDiscipline(): string {
