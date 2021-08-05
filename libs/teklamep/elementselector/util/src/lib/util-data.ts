@@ -210,11 +210,18 @@ export const disciplines: FilterItem[] = [
   },
 ];
 
+export const shapeFittings: Map<string, Map<string, Property[]>> = new Map([
+  [RoundShape, pipeFittingsCategories],
+  [RectangularShape, ductFittingsCategories],
+  [RoundRectangularShape, ductRoundRectangularFittingsCategories],
+  [RectangularRoundShape, ductRectangularRoundFittingsCategories],
+]);
+
 export const shapes: Map<string, string[]> = new Map([
-  ['Round', ['bend', 'tee', 'reducer', 'saddle', 'coupling']],
-  ['Rectangular', ['bendrect', 'teerect', 'reducerrect', 'saddlerect', 'couplingrect']],
-  ['Round - rectangular', ['saddle']],
-  ['Rectangular - round', ['saddle', 'tee', 'reducer']],
+  [RoundShape, ['bend', 'tee', 'reducer', 'saddle', 'coupling']],
+  [RectangularShape, ['bendrect', 'teerect', 'reducerrect', 'saddlerect', 'couplingrect']],
+  [RoundRectangularShape, ['saddle']],
+  [RectangularRoundShape, ['saddle', 'tee', 'reducer']],
 ]);
 
 export const getShapes = (): FilterItem[] => {
