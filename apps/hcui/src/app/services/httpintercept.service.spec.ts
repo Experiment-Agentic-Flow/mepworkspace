@@ -75,18 +75,15 @@ describe('HttpinterceptService', () => {
     expect(nextHandlerStub.handle).toHaveBeenCalledWith(
       jasmine.objectContaining({
         setHeaders: {
-          Authorization: 'auth-token',
+          Authorization: 'Bearer auth-token',
           'Accept-Language': 'fr-CH',
         },
       })
     );
   });
 
-  using
-    .cases(['testTopaz'], ['ecom.connect'], ['org.connect'])
-    .it(
-      'should include Bearer in the authentication credentials for all http requests that starts with topaz, organizer or ecom connect URI',
-      (url) => {
+  it('should include Bearer in the authentication credentials for all http requests',
+      () => {
         const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
         mepAuthenticateFacade.token$ = of('test-token');
 
@@ -100,9 +97,8 @@ describe('HttpinterceptService', () => {
           clone(request) {
             return { ...request };
           },
+          url: 'testURI',
         };
-
-        fakeRequest.url = url;
 
         let translation = TestBed.inject(TranslocoService);
         let activeLangSpyOn = spyOn(translation, 'getActiveLang');
@@ -125,7 +121,7 @@ describe('HttpinterceptService', () => {
         );
       }
     );
-  
+
   // See note on licence in ts file for why this has been disabled.
   xit('should include license credentials for all http requests when present', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
@@ -157,7 +153,7 @@ describe('HttpinterceptService', () => {
       jasmine.objectContaining({
         setHeaders: {
           ['x-licenseid']: 'license-id',
-          Authorization: 'auth-token',
+          Authorization: 'Bearer auth-token',
           'Accept-Language': 'de-CH',
         },
       })
