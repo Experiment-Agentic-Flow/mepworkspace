@@ -241,7 +241,7 @@ describe('Estimate Line Item Summary Service', () => {
       const beforeSendOptions = { headers: <any>{} };
       createStoreSpy.calls.first().args[0].onBeforeSend(undefined, beforeSendOptions);
 
-      expect(beforeSendOptions.headers.Authorization).toEqual('token');
+      expect(beforeSendOptions.headers.Authorization).toEqual('Bearer token');
     });
 
     it('should make the load request with rollup keys', () => {
