@@ -11,12 +11,14 @@ export class SharedDrawingsStateService extends StateService {
   lcFeatures$: Observable<boolean>;
   enableMultiSelection$: Observable<boolean> = of(false);
   enableReordering$: Observable<boolean> = of(false);
+  enableNewDrawingList$: Observable<boolean>;
   constructor( 
     private takeoffService: TakeoffService,
     private licenseFacade:LicenseFacade, 
   ) {
     super();
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
+    this.enableNewDrawingList$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingList));
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
