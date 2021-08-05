@@ -96,7 +96,7 @@ export class EstimatesHelper {
   }
 
   public async DeleteAllEstimates() {
-    await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
+    await this.NavigationHelper.NavigateToEstimates();
     const countOfEstimates = await this.EstimatesPage.CountOfElipsisIcon();
 
     for (let i = 0; i < (await countOfEstimates); i++) {
@@ -110,7 +110,7 @@ export class EstimatesHelper {
   }
 
   public async DeleteEstimate(estimateName: string) {
-    await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
+    await this.NavigationHelper.NavigateToEstimates();
     await this.EstimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
     await this.EstimatesPage.ClickElipsisIcon();
     await this.EstimatesPage.ClickDeleteButton();
@@ -195,7 +195,7 @@ export class EstimatesHelper {
     }
 
     await new CreateEstimatePage().ClickCreateEstimateButton();
-    await browser.sleep(2500);
+    await browser.sleep(3500);
   }
 
   async ClickOnEstimate(estimateName: string) {

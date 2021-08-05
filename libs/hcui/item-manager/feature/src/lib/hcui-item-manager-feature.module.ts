@@ -33,7 +33,7 @@ import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component';
 import { MyContentGuard } from './my-content.guard';
-import { FilterGroupingEditToolbarComponent } from './components/filter-grouping-edit-toolbar/filter-grouping-edit-toolbar.component';
+
 import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { FavoriteListModalComponent } from './components/favorite-list-modal/favorite-list-modal.component';
@@ -150,7 +150,6 @@ export const itemManagerRoutes: Routes = [
     NoItemsComponent,
     ItemListQuantityIsCellTemplateComponent,
     NavigationSidebarComponent,
-    FilterGroupingEditToolbarComponent,
     FavoriteListModalComponent,
     FavoriteItemsComponent,
   ],

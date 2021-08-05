@@ -41,7 +41,7 @@ describe('Full screen takeoff , Price Update notification Tests', () => {
             await browser.sleep(2500);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItemWith0Price0Labor);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItem1);
-            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await new NavigationHelper().NavigateToSummary();
         })
 
         it('should display correct missing price and labor notifications', async () => {

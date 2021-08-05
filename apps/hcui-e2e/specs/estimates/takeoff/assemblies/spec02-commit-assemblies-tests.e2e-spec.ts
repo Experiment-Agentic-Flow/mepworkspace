@@ -53,7 +53,7 @@ describe('Full screen takeoff, Commit assemblies tests', () => {
         })
 
         it('should display correct number of items in summary grid', async () => {
-            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new NavigationHelper().NavigateToSummary();
             await new SummaryPage().sortSizeColumn();
             expect(await new SummaryPage().gridUSElectrical.getNumberOfAllDataRows()).toEqual(6);
         })
