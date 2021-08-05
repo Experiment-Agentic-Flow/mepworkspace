@@ -34,7 +34,7 @@ describe('LicenseFacade', () => {
         'TruEst_ServerSideCalculations',
         'TruEst_LC_Settings',
         'TruEst_Dev_EditCustomItems',
-        'TruEst_NewEstimates'
+        'TruEst_NewEstimates',
       ]),
     };
 
@@ -239,6 +239,21 @@ describe('LicenseFacade', () => {
       spyOn(mockStore, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.featureFlagData) {
           return of(<FeatureToggleData>{ TruEst_Dev_BaseWBS: true });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureWBS$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('featureProWBS$ should return whether the current user has the TruEst_Dev_ProWBS feature flag', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_Dev_ProWBS: true });
         }
       });
       const facade: LicenseFacade = TestBed.inject(LicenseFacade);
