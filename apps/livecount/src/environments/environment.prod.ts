@@ -36,6 +36,6 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
-    copyPasteAnnotations: true,
+    copyPasteAnnotations: false,
   },
 };
