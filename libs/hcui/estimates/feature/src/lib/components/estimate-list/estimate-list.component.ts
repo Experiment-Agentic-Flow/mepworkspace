@@ -58,7 +58,7 @@ export class EstimateListComponent implements OnInit, OnDestroy {
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isPopupCreated: boolean;
-  isPopUpVisible$: Observable<boolean>;
+  isPopUpVisible: boolean;
 
   statusList: Array<{ statusKey: estimateStatus; localisedStatus: string }> = [
     { statusKey: 'Draft', localisedStatus: this.translocoService.translate('status.draft') },
@@ -91,7 +91,6 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
     });
-    this.isPopUpVisible$ = this.estimatesFacade.isEstimatePopUpVisible$;
   }
 
   ngOnInit() {
@@ -149,7 +148,7 @@ export class EstimateListComponent implements OnInit, OnDestroy {
     this.estimatesFacade.setEstimateCreatePopupVisibleStatus(true);
     this.isCreateEstimatePopupVisible$ = this.estimatesFacade.estimateCreatePopupVisibleStatus$;
     if(this.featureNewEstimates){
-      this.estimatesFacade.openEstimatePopUp();
+      this.isPopUpVisible = true;
     } else{
       this.isPopupCreated = true;
     }
@@ -302,5 +301,9 @@ export class EstimateListComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  onClosePopup() {
+    this.isPopUpVisible = false;
   }
 }

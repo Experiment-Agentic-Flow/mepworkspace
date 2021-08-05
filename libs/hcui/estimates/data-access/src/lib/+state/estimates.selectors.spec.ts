@@ -332,10 +332,4 @@ describe('Estimates Selectors', () => {
       expect(result).toBeUndefined();
     });
   });
-
-  it('getStatusPanel should return the current panel status', () => {
-    storeState.estimates.estimatePopUp = true;
-    const result = estimatesQuery.getEstimatePopUpStatus(storeState);
-    expect(result).toEqual(true);
-  });
 });

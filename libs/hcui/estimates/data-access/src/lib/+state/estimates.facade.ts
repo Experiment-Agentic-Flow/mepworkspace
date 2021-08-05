@@ -15,9 +15,7 @@ import {
   FetchThumbNails,
   EditEstimateStatus,
   ClearSelectedEstimate,
-  ChangeLaborSavingStatus,
-  OpenEstimatesPopUp,
-  CloseEstimatesPopUp
+  ChangeLaborSavingStatus
 } from './estimates.actions';
 import { Estimate, DuplicateEstimateViewModel } from '../models';
 import { BehaviorSubject } from 'rxjs';
@@ -55,8 +53,6 @@ export class EstimatesFacade {
   currentStatus$ = this.store.select(estimatesQuery.getCurrentStatus);
 
   selectedEstimateLabor$ = this.store.select(estimatesQuery.getCurrentLaborUnits);
-
-  isEstimatePopUpVisible$ = this.store.select(estimatesQuery.getEstimatePopUpStatus)
 
   private EstimateCreatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
   estimateCreatePopupVisibleStatus$ = this.EstimateCreatePopupVisible.asObservable();
@@ -141,13 +137,5 @@ export class EstimatesFacade {
 
   changeLaborSavingStatus(status: boolean) {
     this.store.dispatch(new ChangeLaborSavingStatus(status));
-  }
-
-  openEstimatePopUp() {
-    this.store.dispatch(new OpenEstimatesPopUp());
-  }
-
-  closeEstimatePopUp() {
-    this.store.dispatch(new CloseEstimatesPopUp());
   }
 }

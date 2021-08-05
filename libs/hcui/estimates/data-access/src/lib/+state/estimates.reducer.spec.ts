@@ -14,9 +14,7 @@ import {
   LoadEstimates,
   EstimateDeleted,
   ChangeLaborSavingStatus,
-  ClearSelectedEstimate,
-  OpenEstimatesPopUp,
-  CloseEstimatesPopUp
+  ClearSelectedEstimate
 } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, draft } from '../models';
@@ -462,21 +460,5 @@ describe('Estimates Reducer', () => {
     const result = estimatesReducer(<any>state, new ChangeLaborSavingStatus(true));
 
     expect(result.estimateLaborChangeSaving).toBeTruthy();
-  });
-
-  it('OpenEstimatesPopUp - should put the popup status on true', () => {
-    const state = { estimatePopUp: false };
-
-    const result = estimatesReducer(<any>state, new OpenEstimatesPopUp())
-
-    expect(result.estimatePopUp).toBeTruthy();
-  });
-
-  it('ClosePanel - should put the panel status on false', () => {
-    const state = { estimatePopUp: true };
-
-    const result = estimatesReducer(<any>state, new CloseEstimatesPopUp())
-
-    expect(result.estimatePopUp).toBeFalsy();
   });
 });
