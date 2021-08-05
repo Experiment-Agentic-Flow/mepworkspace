@@ -33,7 +33,7 @@ import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component';
 import { MyContentGuard } from './my-content.guard';
-import { FilterGroupingEditToolbarComponent } from './components/filter-grouping-edit-toolbar/filter-grouping-edit-toolbar.component';
+
 import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { FavoriteListModalComponent } from './components/favorite-list-modal/favorite-list-modal.component';
@@ -45,6 +45,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { MenuType } from '@hcworkspace/data-models/estimate-models';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ItemListGridComponent } from './components/item-list-grid/item-list-grid.component';
+import { ItemListQuantityIsCellTemplateComponent } from './components/item-list-grid/templates/item-list-quantity-is-cell-template.component';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -147,10 +148,13 @@ export const itemManagerRoutes: Routes = [
     UniqueItemNameDirective,
     ItemListGridComponent,
     NoItemsComponent,
+    ItemListQuantityIsCellTemplateComponent,
     NavigationSidebarComponent,
-    FilterGroupingEditToolbarComponent,
     FavoriteListModalComponent,
     FavoriteItemsComponent,
   ],
+  exports: [
+    ItemListQuantityIsCellTemplateComponent
+  ]
 })
 export class HcuiItemManagerFeatureModule {}

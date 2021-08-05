@@ -30,7 +30,11 @@ describe('Shared settings feature transloco scope', () => {
     ];
     const symbolPointsKeys = [
       'symbolPoints',
-      'applyChanges'
+      'applyChanges',
+      'search',
+      'noDataFound',
+      'symbolPointsUpdated',
+      'symbolPointsCouldNotBeUpdated'
     ];
 
     it('should check translation strings for US', async () => {

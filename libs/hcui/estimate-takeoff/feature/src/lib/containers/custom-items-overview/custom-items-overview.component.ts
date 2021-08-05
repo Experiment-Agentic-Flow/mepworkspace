@@ -202,6 +202,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   onCreateCustomItem() {
     this.isCreateCustomItemSliderOpened = true;
     this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(false);
+    this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false);
   }
 
   ngOnDestroy(): void {

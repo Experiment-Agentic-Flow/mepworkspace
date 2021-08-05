@@ -75,7 +75,7 @@ export class TakeoffItemSliderPage {
   workBreakdown = element(by.id('workBreakdownSelection'));
   workBreakdownInputBox = this.workBreakdown.element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
   CancelTakeoffItemButton = this.TakeoffItemSldier.element(by.id('cancelButton'));
-  CommitTakeoffItemButton = this.TakeoffItemSldier.element(by.id('submitButton'));
+  CommitTakeoffItemButton = element(by.id('submitButton'));
   QuanityInputBox = element(by.id('quantityInput-takeoff-add-item')).element(by.css('[class="dx-texteditor-input"]'));
 
   

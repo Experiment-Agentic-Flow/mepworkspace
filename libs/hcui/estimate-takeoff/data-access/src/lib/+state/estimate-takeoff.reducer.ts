@@ -15,6 +15,7 @@ export interface EstimateTakeoffState {
   availableLineItemSizes: ContentItemSize[];
   isLineItemDescriptionUniqueError: boolean;
   lineItemToCreate: EstimateLineItem; // it's used when an item it's submitted from sliders
+  isAssemblyDescriptionUniqueError: boolean;
 }
 
 export interface EstimateTakeoffPartialState {
@@ -33,6 +34,7 @@ export const initialState: EstimateTakeoffState = {
   availableLineItemSizes: [],
   isLineItemDescriptionUniqueError: false,
   lineItemToCreate: undefined,
+  isAssemblyDescriptionUniqueError: false,
 };
 
 export function estimatesTakeoffReducer(
@@ -96,6 +98,7 @@ export function estimatesTakeoffReducer(
         isEstimateItemCreated: true,
         isLineItemDescriptionUniqueError: false,
         lineItemToCreate: undefined,
+        isAssemblyDescriptionUniqueError: false,
       };
       break;
     }
@@ -139,11 +142,14 @@ export function estimatesTakeoffReducer(
       break;
     }
     case EstimateTakeoffActions.updateSelectedLineItemDescription.type: {
+      const myCatalog = state.selectedEstimateLineItem.isAssembly ? Catalog.Custom : state.selectedEstimateLineItem.catalog;
+
       state = {
         ...state,
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
           itemDescription: action.description,
+          catalog:  myCatalog,
         },
       };
       break;
@@ -221,6 +227,7 @@ export function estimatesTakeoffReducer(
         ...state,
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
+          catalog: Catalog.Custom,
           children: state.selectedEstimateLineItem.children.map((assemblyItem) =>
             assemblyItem.id === action.assemblyItem.id
               ? { ...assemblyItem, quantity: action.assemblyItem.quantity, quantityManuallyChanged: true }
@@ -242,6 +249,15 @@ export function estimatesTakeoffReducer(
             children: lineItemChildren,
           },
         });
+      break;
+    }
+    case EstimateTakeoffActions.setIsAssemblyDescriptionUniqueError.type: {
+      state = {
+        ...state,
+        isAssemblyDescriptionUniqueError: action.isError,
+        isEstimateItemError: action.isError,
+        isEstimateItemCreated: false,
+      };
       break;
     }
     case EstimateTakeoffActions.cacheLineItemToCreate.type: {

@@ -23,6 +23,11 @@
   "warningQuit": "Vorgenommene Änderungen werden nicht gespeichert",
   "quit": "Beenden",
   "stay": "Bleiben",
+  "yesDelete": "Ja, löschen",
+  "permanentlyDeleteItem": "Artikel endgültig löschen?",
+  "yesQuit": "Ja, beenden",
+  "keepEditing": "Bearbeitung fortsetzen",
+  "keepCreating": "Erstellung fortsetzen",
   "createdBy": "Created By",
   "lastModified": "Last Modified",
   "allText": "Alle",
@@ -358,7 +363,13 @@
     "graphicalTakeoffSettings": "Grafische Mengenermittlung Einstellungen",
     "contacts": "Kontakte",
     "sites": "Standorte",
-    "acountManagementNewNavigation":"MyTrimble-Konto verwalten"
+    "acountManagementNewNavigation":"MyTrimble-Konto verwalten",
+    "tooltip":{
+      "mainMenu": "Hauptmenü",
+      "home": "Startseite",
+      "help": "Hilfe",
+      "profile": "Profil"
+    }
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
@@ -745,7 +756,8 @@
       "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein",
       "deleteItemFromAssembly": "Element aus Baugruppe löschen?",
       "delete": "Ja, löschen",
-      "descriptionRequired": "Die Bezeichnung ist erforderlich"
+      "descriptionRequired": "Die Bezeichnung ist erforderlich",
+      "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
@@ -950,6 +962,7 @@
     "editFolderName": "Ordnername bearbeiten",
     "editItemListName": "Name der Artikelliste bearbeiten",
     "editName": "Name bearbeiten",
+    "edit": "Bearbeiten",
     "delete": "Löschen",
     "folder": "Ordner",
     "itemList": "Artikelliste",

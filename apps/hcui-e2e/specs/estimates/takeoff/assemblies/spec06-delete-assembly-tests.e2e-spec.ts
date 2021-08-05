@@ -37,14 +37,12 @@ describe('Full screen takeoff, Delete assemblies tests', () => {
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USElec);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await browser.sleep(1500);
             await new DrawingsPage().ClickContinueWithoutDrawingsLink();
-            await browser.sleep(1500);
             await new EstimateTakeoffPage().clickSearchButton();
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '5.00');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel 4 x Beam Clamp + Bolt + Washer', '2.00');
-            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, 'BH-502', '10.00', '', '9');
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, 'BH-502', '10.00', '', '',9);
             await new EstimateTakeoffPage().clickAuditTrailButton();
             await browser.sleep(1500);
             await new AuditTrailPage().deleteItem(3);
@@ -64,7 +62,7 @@ describe('Full screen takeoff, Delete assemblies tests', () => {
         })
 
         it('should display correct number of rows in summary grid after assembly is deleted', async () => {
-            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new NavigationHelper().NavigateToSummary();
             await new SummaryPage().sortSizeColumn();
             expect(await new SummaryPage().grid.getNumberOfAllDataRows()).toEqual(6);
         })

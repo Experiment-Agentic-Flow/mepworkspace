@@ -10,10 +10,17 @@ import {
   Origin,
   PartViewModel
 } from '@hcworkspace/hcui/item-manager/data-access';
+import {
+  createToolbarItem,
+  defaultCreateToolbarItem,
+  defaultDeleteToolbarItem,
+  defaultEditToolbarItem,
+  MEPToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { dxButtonOptions } from 'devextreme/ui/button';
 import { custom } from 'devextreme/ui/dialog';
-import { combineLatest, Observable } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { distinctUntilChanged, filter, takeWhile, withLatestFrom } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
@@ -38,8 +45,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   activeArea: ActiveArea;
   currentFolderInfo$: Observable<ItemManagerObject>;
   isGridRendered = false;
-
-  createCustomItemModalState$: Observable<boolean>;
+  toolbarItems = [];
+  menuItemDisabled$ = new BehaviorSubject(true);
   materialsList$: Observable<string[]>;
   itemTypesList$: Observable<string[]>;
   manufacturersList$: Observable<string[]>;
@@ -51,8 +58,10 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   selectedPartId: string;
   selectedPartName: string;
   selectedItemId: string;
-  sidePanelOpen = false;
+  isSliderOpen = false;
+  inEditMode = false;
   selectedItem: CustomItemFormModel;
+  deselectRow$ = new BehaviorSubject(false);
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -81,7 +90,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
       })
     );
 
-    this.createCustomItemModalState$ = this.itemManagerFacade.createCustomItemModalState$;
     this.itemListParts$ = this.itemManagerFacade.partList$;
     this.activeArea$ = this.itemManagerFacade.activeArea$;
     this.selectCachedCreateCustomItemFormData$ = this.itemManagerFacade.selectCachedCreateCustomItemFormData$;
@@ -96,7 +104,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     this.itemTypesList$ = this.itemManagerFacade.itemTypesList$;
     this.manufacturersList$ = this.itemManagerFacade.manufacturersList$;
 
-    this.createCustomItemModalState$.pipe(takeWhile(() => this.alive)).subscribe(state =>this.sidePanelOpen = state);
+    this.setToolbarItems();
   }
 
   ngOnInit() {
@@ -118,6 +126,26 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     )
   }
 
+  setToolbarItems() {
+    this.toolbarItems = [
+      createToolbarItem({
+        ...defaultDeleteToolbarItem,
+        tooltipText: this.translocoService.translate('itemManager.delete'),
+        disableItem$: this.menuItemDisabled$
+     }),
+      createToolbarItem({
+        ...defaultEditToolbarItem,
+        tooltipText: this.translocoService.translate('itemManager.edit'),
+        disableItem$: this.menuItemDisabled$
+      }),
+      createToolbarItem({
+        ...defaultCreateToolbarItem,
+        disableItem$: of(false),
+        text: this.translocoService.translate('itemManager.createItem')
+      }),
+    ] as MEPToolbarItem[];
+  }
+
   calculateQuantityIsValue = (rowData) :string => {
     const i18nkeys = ['count-based','length-based'];
     if ( rowData.quantityIs in i18nkeys ) {
@@ -126,12 +154,15 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     return '';
   };
 
-  updateRowSelection(e) {
-    this.selectedItemId = e?.id ?? undefined;
-    this.itemManagerFacade.setSelectedItem(e?.id ?? undefined);
-    this.selectedItem = e;
+  onRowSelection(e) {
+    // if runs after form submission e is undefined
+    if (e) {
+      this.selectedItemId = e.id ?? undefined;
+      this.itemManagerFacade.setSelectedItem(e.id ?? undefined);
+      this.selectedItem = e;
+      this.menuItemDisabled$.next(false);
+    }
   }
-
 
   populateNavItems(breadCrumbData: ItemManagerObject) {
     let crumbs = [];
@@ -155,19 +186,13 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   }
 
   addItem() {
-    throw new Error("Method not implemented.");
+    this.isSliderOpen = true;
+    this.inEditMode = false;
   }
 
   editItem() {
-    throw new Error("Method not implemented.");
-  }
-
-  onEditItemClicked() {
-    if (!this.sidePanelOpen) {
-      this.itemManagerFacade.openCreateCustomItemModal();
-    } else {
-      this.itemManagerFacade.closeCreateCustomItemModal();
-    }
+    this.isSliderOpen = true;
+    this.inEditMode = true;
   }
 
   deleteItem() {
@@ -177,9 +202,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
         result.show().then((dialogResult: any) =>{
           if (dialogResult) {
             this.itemManagerFacade.deletePart(this.selectedPartId);
-            this.selectedItemId = undefined;
-            this.itemManagerFacade.setSelectedItem(undefined);
-            this.selectedItem = undefined;
+            this.clearSelectedItem(true);
           }
         });
       }
@@ -213,13 +236,23 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     });
   }
 
-  clearSelectedItem() {
-    throw new Error("Method not implemented.");
+  clearSelectedItem(internalCall = false) {
+    // ItemManager component calls clearSelectedItem from a hostlistener (click add button, etc),
+    // check for this to avoid duplicate calls to setSelectedItem()
+    if (internalCall) {
+      this.menuItemDisabled$.next(true);
+      this.itemManagerFacade.setSelectedItem(undefined);
+      this.selectedItemId = undefined;
+      this.selectedItem = undefined;
+      this.deselectRow$.next(true);
+    }
   }
 
   onCreateCustomItem(customItem: CustomItemFormModel) {
     customItem.parentId = this.activeArea.id;
-    this.itemManagerFacade.createCustomItem(customItem)
+    this.itemManagerFacade.createCustomItem(customItem);
+    this.closePanel();
+    this.clearSelectedItem(true);
   }
 
   onEditCustomItem(customItem: CustomItemFormModel) {
@@ -227,10 +260,13 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     customItem.id = this.selectedItemId;
     this.itemManagerFacade.editCustomItem(customItem);
     this.closePanel();
+    // there is a grid reload/repaid happening after save, need to ensure item is deselected to disable buttons etc
+    this.clearSelectedItem(true);
   }
 
   closePanel() {
-    this.itemManagerFacade.closeCreateCustomItemModal();
+    this.isSliderOpen = false;
+    this.inEditMode = false;
   }
 
   onUpdateCreateItemFormState(formState) {

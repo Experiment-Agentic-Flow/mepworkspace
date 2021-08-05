@@ -69,6 +69,7 @@ describe('FavoritesTakeoffComponent', () => {
     updateSelectedLineItemDescription() { },
     availableLineItemSizes$: of(),
     saveLineItem() {},
+    setSelectedLineItemSize() {}
   };
 
   const estimateLineItemServiceStub = <any>{
@@ -695,5 +696,18 @@ describe('FavoritesTakeoffComponent', () => {
 
       expect(takeoffAddItemComponent.sizes).toEqual(['size 1', 'size 2']);
     });
+
+    it('onSizeChanged should call the estimateTakeoffFacade', () => {
+      const takeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      spyOn(takeoffFacade, 'setSelectedLineItemSize');
+
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onSizeChanged('2');
+
+      expect(takeoffFacade.setSelectedLineItemSize).toHaveBeenCalledWith('2');
+    })
   });
 });
