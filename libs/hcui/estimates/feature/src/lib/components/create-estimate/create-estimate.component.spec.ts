@@ -11,10 +11,6 @@ import { StateService } from '../../application-services/state.service';
 import { CreateEstimateComponent } from './create-estimate.component';
 
 describe('CreateEstimateComponent', () => {
-  const estimateFacadeStub = {
-    closeEstimatePopUp() {},
-  };
-
   const stateServiceStub = {
     isUkLicense$: EMPTY,
     isCHLicense$: EMPTY,
@@ -31,7 +27,6 @@ describe('CreateEstimateComponent', () => {
             provide: TRANSLOCO_CONFIG,
             useValue: { missingHandler: { logMissingKey: false } },
           },
-          { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
           { provide: StateService, useFactory: () => stateServiceStub },
         ],
       }).compileComponents();
@@ -184,11 +179,11 @@ describe('CreateEstimateComponent', () => {
         const fixture = TestBed.createComponent(CreateEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
-        const closeEstimatePopUpSpy = spyOn(estimateFacadeStub, 'closeEstimatePopUp');
+        spyOn(component.close, 'emit');
 
         component.closePopUp();
 
-        expect(closeEstimatePopUpSpy).toHaveBeenCalledTimes(1);
+        expect(component.close.emit).toHaveBeenCalledWith(false);
       });
 
       it('closePopUp should reset the values in the form', () => {
@@ -227,7 +222,7 @@ describe('CreateEstimateComponent', () => {
         expect(component.currentLaborUnit).toBeNull();
       });
     });
-    
+
     describe('setDefaultValues', () => {
       it('setDefaultValues should set selectedMeasuringUnit to default values', () => {
         const fixture = TestBed.createComponent(CreateEstimateComponent);

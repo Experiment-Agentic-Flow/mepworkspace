@@ -638,17 +638,24 @@ describe('ViewComponent', () => {
       }
     });
 
-  it('createEstimate should call openEstimatePopUp when featureNewEstimates is true', () => {
+  it('createEstimate should set isPopUpVisible to true when featureNewEstimates is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'featureNewEstimates$').and.returnValue(of(true));
-    const estimateFacadeStub: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    const openEstimatePopUpSpy = spyOn(estimateFacadeStub, 'openEstimatePopUp');
     const testFixture = TestBed.createComponent(EstimateListComponent);
     const component = testFixture.componentInstance;
     testFixture.detectChanges();
 
     component.createEstimate();
 
-    expect(openEstimatePopUpSpy).toHaveBeenCalledTimes(1);
+    expect(component.isPopUpVisible).toBeTruthy();
+  });
+
+  it('onClosePopup should set isPopUpVisible to false', () => {
+    const testFixture = TestBed.createComponent(EstimateListComponent);
+    const component = testFixture.componentInstance;
+
+    component.onClosePopup();
+
+    expect()
   });
 });

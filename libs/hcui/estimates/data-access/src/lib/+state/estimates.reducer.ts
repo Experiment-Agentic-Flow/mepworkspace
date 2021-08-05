@@ -24,7 +24,6 @@ export interface EstimatesState {
   estimateLaborChangeSaving: boolean; //provices the busy spinner when user change labor units in editing estimate
   selectedPhysicalDrawingId?: string;
   estimatesNavigationList: { [estimateId: string]: string };
-  estimatePopUp: boolean;
 }
 
 export const initialStateEst: EstimatesState = {
@@ -35,7 +34,6 @@ export const initialStateEst: EstimatesState = {
   estimateLaborChangeSaving: false,
   selectedPhysicalDrawingId: null,
   estimatesNavigationList: {},
-  estimatePopUp: false,
 };
 
 export function estimatesReducer(
@@ -220,20 +218,6 @@ export function estimatesReducer(
         ...state,
         selectedId: null,
         selectedEstimateLoaded: false,
-      };
-      break;
-    }
-    case EstimatesActionTypes.OpenEstimatesPopUp: {
-      state = {
-        ...state,
-        estimatePopUp: true,
-      };
-      break;
-    }
-    case EstimatesActionTypes.CloseEstimatesPopUp: {
-      state = {
-        ...state,
-        estimatePopUp: false,
       };
       break;
     }
